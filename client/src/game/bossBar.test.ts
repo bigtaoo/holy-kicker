@@ -1,12 +1,27 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, t } from '../i18n';
 import { installHeadless } from '../testkit/headless';
+import { setMotionInstant } from '../ui/motion/policy';
 import { BossBar } from './bossBar';
 
 installHeadless();
 
 describe('BossBar', () => {
-  afterEach(() => setLocale('en'));
+  afterEach(() => {
+    setLocale('en');
+    setMotionInstant(true);
+  });
+
+  it("does not carry the last boss's hit flash onto a new one", () => {
+    setMotionInstant(false);
+    const bar = new BossBar('boss.carp');
+    const hit = bar.view.children[2];
+    bar.set(10, 10);
+    bar.set(5, 10);
+    expect(hit.alpha).toBeGreaterThan(0);
+    bar.set(20, 20);
+    expect(hit.alpha).toBe(0);
+  });
 
   it('reads its name again after a language switch in the pause menu', () => {
     const bar = new BossBar('boss.twins');

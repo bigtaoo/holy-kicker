@@ -1,15 +1,22 @@
-// The entrance of the level-up and shrine cards (cardPanel.ts). The cards rise into place one
-// after another and stay grey and deaf to taps for CARD_LOCK seconds while a gold line runs round
-// each rim; when it closes they light up with a small pop. A thumb that was steering the hero
-// when the panel opened cannot pick a card it never saw. Pure, so it is tested without Pixi.
+// The entrance of the level-up and shrine cards (cardPanel.ts). The cards are dealt from the bottom
+// one after another, back up and a little tilted, and turn over to their face as they land; they
+// stay grey and deaf to taps for CARD_LOCK seconds while a gold line runs round each rim, and when
+// it closes they light up with a small pop. A thumb that was steering the hero when the panel
+// opened cannot pick a card it never saw. Pure, so it is tested without Pixi.
 
 /** Seconds the cards ignore taps after the panel opens. */
 export const CARD_LOCK = 0.6;
-/** How far below its place a card starts, and how long it takes to rise, seconds. */
+/** How far below its place a card starts by default (cardPanel deals from below the screen), and how long it travels, seconds. */
 export const CARD_RISE_Y = 90;
 const RISE = 0.22;
-/** Each card starts this much later than the one above it. */
-const STAGGER = 0.07;
+/** Each card starts this much later than the one above it, up to DEAL_CAP. */
+const STAGGER = 0.08;
+const DEAL_CAP = 0.24;
+/** The turn from back to face starts near the end of the travel and takes FLIP seconds. */
+const FLIP_AT = 0.8;
+const FLIP = 0.14;
+/** The tilt a card leaves the deck with, radians, alternating side. */
+const TILT = 0.13;
 /** The pop when the cards light up, and the rim's fade after it, seconds. */
 const POP = 0.16;
 
@@ -17,6 +24,12 @@ export interface CardPose {
   /** Offset below the card's place. */
   y: number;
   alpha: number;
+  /** Tilt in radians, settling to 0 as the card lands. */
+  rotation: number;
+  /** Horizontal scale of the turn over, 1 flat and 0 edge-on. */
+  flip: number;
+  /** The card still shows its back. */
+  back: boolean;
   /** Still locked: drawn grey, taps ignored. */
   locked: boolean;
   /** How much of the gold rim is drawn, 0..1, and its opacity. */
@@ -25,16 +38,29 @@ export interface CardPose {
   scale: number;
 }
 
-/** Card `index` (from the top) `age` seconds after the panel opened. */
-export function cardPose(age: number, index: number): CardPose {
-  const k = Math.max(0, Math.min(1, (age - index * STAGGER) / RISE));
+/** Seconds after the panel opened when card `index` leaves the deck. */
+export function dealStart(index: number): number {
+  return Math.min(DEAL_CAP, index * STAGGER);
+}
+
+/** Seconds after the panel opened when every card of the deal is face up and in place. */
+export const DEAL_END = DEAL_CAP + RISE * FLIP_AT + FLIP;
+
+/** Card `index` (from the top) `age` seconds after the panel opened, dealt from `from` units below its place. */
+export function cardPose(age: number, index: number, from = CARD_RISE_Y): CardPose {
+  const start = dealStart(index);
+  const k = Math.max(0, Math.min(1, (age - start) / RISE));
   const ease = 1 - (1 - k) * (1 - k) * (1 - k);
+  const turn = Math.max(0, Math.min(1, (age - start - RISE * FLIP_AT) / FLIP));
   const locked = age < CARD_LOCK;
   const after = age - CARD_LOCK;
   const pop = !locked && after < POP ? Math.sin((Math.PI * after) / POP) : 0;
   return {
-    y: CARD_RISE_Y * (1 - ease),
-    alpha: k,
+    y: from * (1 - ease),
+    alpha: Math.min(1, k * 3),
+    rotation: (index % 2 === 0 ? -TILT : TILT) * (1 - ease),
+    flip: Math.abs(Math.cos(Math.PI * turn)),
+    back: turn < 0.5,
     locked,
     rim: Math.min(1, Math.max(0, age) / CARD_LOCK),
     rimAlpha: locked ? 1 : Math.max(0, 1 - after / POP),

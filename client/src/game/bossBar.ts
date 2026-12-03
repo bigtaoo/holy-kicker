@@ -1,11 +1,13 @@
-import { Container, type Text } from 'pixi.js';
+import { Container, Graphics, type Text } from 'pixi.js';
 import { getLocale, t, type Key } from '../i18n';
+import { motionInstant } from '../ui/motion/policy';
 import { COLORS, fit, label, meter } from '../ui/widgets';
 
 // A boss's health bar across the top of the play area, under the build strip, the wave
 // counter, the last-fall and next-chest lines and the run buttons (RunHud, which end at about 460):
 // the name over a violet fill, drawn as the lobby's meter. The chapter boss has one; the mid-boss
-// twins share one.
+// twins share one. A boss that comes in at full health fills the bar up from empty; a hit flashes
+// it white (FLASH_GAP frames apart at least) and the lost health drains behind the fill as a white trail.
 
 /** A cold violet, the enemies' side of the palette. */
 const VIOLET = 0xa064f0;
@@ -16,15 +18,23 @@ export const BOSS_BAR_TOP = 550;
 export const BOSS_BAR_H = BAR_H;
 /** A long name ("Black Carp King, Empowered" in some languages) shrinks to this width. */
 const NAME_W = 960;
+/** A hit's flash: its alpha, how much it fades each frame, and the frames between two at least. */
+const FLASH = 0.45;
+const FLASH_FADE = 0.09;
+const FLASH_GAP = 6;
 
 export class BossBar {
   /** Screen-space, placed by the game in play-area units. */
   readonly view = new Container();
-  private readonly gauge = meter(BAR_W, 1, VIOLET, BAR_H);
+  private readonly gauge = meter(BAR_W, 0, VIOLET, BAR_H);
+  private readonly hit = new Graphics().roundRect(-BAR_W / 2, -BAR_H / 2, BAR_W, BAR_H, 10).fill(0xffffff);
   private readonly label: Text;
   private key: Key;
   /** The language the name was read in: a switch in the pause menu reads it again. */
   private locale = getLocale();
+  /** The share shown last (0 before any, so the first fills up from empty), and frames since the last flash. */
+  private share = 0;
+  private sinceHit = FLASH_GAP;
 
   constructor(key: Key) {
     this.key = key;
@@ -32,7 +42,8 @@ export class BossBar {
     title.anchor.set(0.5, 1);
     title.y = -BAR_H / 2 - 10;
     fit(title, NAME_W);
-    this.view.addChild(this.gauge.view, title);
+    this.hit.alpha = 0;
+    this.view.addChild(this.gauge.view, title, this.hit);
   }
 
   rename(key: Key): void {
@@ -45,7 +56,20 @@ export class BossBar {
 
   set(hp: number, maxHp: number): void {
     this.rename(this.key);
-    this.gauge.set(Math.max(0, hp) / Math.max(1, maxHp));
+    const share = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+    // full health after an emptier bar is a new boss (or its next phase): it fills up from empty
+    if (share >= 1 && this.share < 0.999) {
+      this.gauge.set(0, { snap: true });
+      this.hit.alpha = 0; // the last boss's hit flash does not carry over
+      this.sinceHit = FLASH_GAP;
+    }
+    this.sinceHit++;
+    if (share < this.share - 0.001 && this.sinceHit >= FLASH_GAP && !motionInstant()) {
+      this.hit.alpha = FLASH;
+      this.sinceHit = 0;
+    } else if (this.hit.alpha > 0) this.hit.alpha = Math.max(0, this.hit.alpha - FLASH_FADE);
+    this.share = share;
+    this.gauge.set(share);
   }
 
   /** Keeps the bar centred across the top of the play area (its width in pixels; the HUD's scale). */

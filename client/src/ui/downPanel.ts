@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import type { DownInfo, Goal } from './deathInfo';
 import type { IconSheet } from './buildBar';
 import { fallFigures, fallIcon } from './fallIcons';
+import { breathe, fadeIn, popIn } from './motion/nodeTween';
 import { spinner } from './spinner';
 import type { UiFrame } from './uiLayout';
 import { COLORS, backdrop, button, fit, keyCap, label, panel } from './widgets';
@@ -52,11 +53,15 @@ export function fallLines(info: DownInfo, wave: number, width: number, icons: Ic
   return items;
 }
 
-/** `keys`: a desktop, where the buttons wear their keys (Enter revives, Escape gives up; RunHud.key). */
-export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: number, actions: DownActions, icons: IconSheet, keys = false): DownPanel {
+/**
+ * `keys`: a desktop, where the buttons wear their keys (Enter revives, Escape gives up; RunHud.key);
+ * `enter`: the panel just opened, so it pops in over a fading backdrop. A revive on offer beats like a heart.
+ */
+export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: number, actions: DownActions, icons: IconSheet, keys = false, enter = false): DownPanel {
   const layer = new Container();
   let wait: Graphics | null = null;
-  layer.addChild(backdrop(f.w, f.h));
+  const shade = backdrop(f.w, f.h);
+  layer.addChild(shade);
   // stacked top down: [view, height it takes]
   const items: [Container, number][] = [[label(t('run.down'), 80, COLORS.text), 120]];
   if (info) items.push(...fallLines(info, wave, TEXT_W, icons));
@@ -80,6 +85,7 @@ export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: n
     if (down === 'playing') giveUp.eventMode = 'none';
     else if (keys && !waiting) keyCap(revive, 640, 150, t('common.keyEnter'));
     items.push([revive, 190]);
+    if (!waiting) breathe(revive, { amp: 0.05, period: 0.9 });
   }
   if (keys && down !== 'playing') keyCap(giveUp, 640, 150, t('common.keyEsc'));
   items.push([giveUp, 190]);
@@ -94,5 +100,9 @@ export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: n
     y += step;
   }
   layer.addChild(box);
+  if (enter) {
+    fadeIn(shade);
+    popIn(box, { from: 0.8, dur: 0.24 });
+  }
   return { view: layer, spinner: wait };
 }

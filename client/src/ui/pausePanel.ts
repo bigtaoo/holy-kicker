@@ -3,6 +3,7 @@ import { getLocale, localeName, t } from '../i18n';
 import type { Sound } from '../audio/Sound';
 import { loadSettings, updateSettings } from '../meta/settings';
 import type { KeyValueStore } from '../meta/saveStore';
+import { fadeIn, popIn } from './motion/nodeTween';
 import { toggle } from './toggle';
 import { COLORS, backdrop, button, fit, keyCap, label, panel } from './widgets';
 import { spot } from './spots';
@@ -84,9 +85,11 @@ function switchGrid(sw: PauseSwitches, redraw: () => void): Container {
   return grid;
 }
 
-export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseSwitches | null, a: PausePanelActions, redraw: () => void): Container {
+/** `enter`: the panel just opened, so it pops in over a fading backdrop (a redraw of an open one does not). */
+export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseSwitches | null, a: PausePanelActions, redraw: () => void, enter = false): Container {
   const view = new Container();
-  view.addChild(backdrop(w, h));
+  const shade = backdrop(w, h);
+  view.addChild(shade);
   const box = new Container();
   box.position.set(w / 2, h / 2);
   // stacked top down: [view, height it takes]
@@ -127,5 +130,9 @@ export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseS
   }
   box.scale.set(Math.min(1, (h - 40) / boxH));
   view.addChild(box);
+  if (enter) {
+    fadeIn(shade);
+    popIn(box, { from: 0.8, dur: 0.24 });
+  }
   return view;
 }

@@ -4,7 +4,10 @@ import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { cardHand } from './cardHand';
 import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
-import { cardPose, cardsSettled, rimPoints } from './cardGate';
+import { CARD_LOCK, DEAL_END, cardPose, cardsSettled, rimPoints } from './cardGate';
+import { cardBack, cardBands, cardSheen } from './cardDress';
+import { motionInstant } from './motion/policy';
+import { tween } from './motion/nodeTween';
 import { cardKey } from './cardKeys';
 import { cardSpots, cardsInRow, cardWidth } from './hudLayout';
 import { spot } from './spots';
@@ -20,7 +23,10 @@ import { COLORS, backdrop, fit, isFramed, label, panel } from './widgets';
 // once a gold line has run round their rims (cardGate.ts). On a desktop the keys pick too
 // (cardKeys.ts): each card wears its number, and a gold ring shows the one Enter takes. A player
 // who does nothing for a while is shown a hand tapping the suggested card (cardNudge.ts); in a new
-// player's first runs that card also wears a "Top pick" tag from the start.
+// player's first runs that card also wears a "Top pick" tag from the start. The cards are dealt
+// back up from below the screen and turn over as they land (cardGate.ts); each wears its kind's
+// colour behind the icon and the name, and an evolution a gold sheen (cardDress.ts). The card
+// taken grows and flashes while the others sink away (pick), and its icon flies off to the build strip (RunHud).
 
 const CARD_W = 960;
 const CARD_H = 330;
@@ -100,6 +106,8 @@ function icon(text: CardText, icons: IconSheet): Container {
 
 /** Where the name and the effect lines start on a card `w` wide, right of the icon disc, and how wide they run. */
 const textX = (w: number) => -w / 2 + 80 + ICON_R * 2;
+/** The icon disc's middle, from the middle of a card `w` wide. */
+const iconX = (w: number) => -w / 2 + 40 + ICON_R;
 const textW = (w: number) => w / 2 - textX(w) - 36;
 /** The effect lines' top, under the name, and the room kept below them. */
 const LINES_TOP = 122;
@@ -143,15 +151,15 @@ function cardHead(text: CardText, w: number): { name: Text; tag: Text; below: bo
   return { name, tag, below, linesTop: LINES_TOP + (below ? TAG_ROW : 0) };
 }
 
-function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet, onTap: () => void, locked: () => boolean): Container {
+function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet, onTap: () => void, locked: () => boolean): { c: Container; art: Container } {
   const c = new Container();
-  const left = -w / 2;
   const gold = text.kind === 'evolve';
   const back = panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
   if (gold && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
-  c.addChild(back, icon(text, icons));
-  c.children[1].position.set(left + 40 + ICON_R, 0);
+  const art = icon(text, icons);
+  art.position.set(iconX(w), 0);
   const x = textX(w);
+  c.addChild(back, cardBands(KIND_COLOR[text.kind], w, h, x, -h / 2 + 70), art);
   const { name, tag } = head;
   name.anchor.set(0, 0.5);
   name.position.set(x, -h / 2 + 70);
@@ -184,7 +192,7 @@ function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Containe
     reset();
     if (fire) onTap();
   });
-  return c;
+  return { c, art };
 }
 
 export interface CardPanel {
@@ -193,7 +201,20 @@ export interface CardPanel {
   update(age: number): void;
   /** A key went down (cardKeys.ts); ignored on touch screens and while the cards are locked. */
   key(code: string, repeat: boolean): void;
+  /** Card `index` was taken: it grows and flashes, the rest sink and fade, then the panel destroys itself. */
+  pick(index: number): void;
+  /** Where card `index`'s icon disc sits in the panel's view, and the icon's size there; null for no such card. */
+  iconSpot(index: number): { x: number; y: number; size: number } | null;
+  /** Card `index`'s own icon goes blank, as a copy of it leaves for the build strip. */
+  hideIcon(index: number): void;
 }
+
+/** The pick: the others sink this far and fade over PICK_OUT seconds, then the panel fades over PICK_FADE. */
+const PICK_SINK = 60;
+const PICK_OUT = 0.18;
+const PICK_FADE = 0.14;
+/** Seconds the pick plays out; a banner waits for it (RunHud). */
+export const PICK_TIME = PICK_OUT + PICK_FADE;
 
 /** Where the hand's fingertip taps, from the middle of a card `w` wide: low on the icon, so the hand
  *  hangs over the icons below rather than the level line or the next card's name. */
@@ -267,14 +288,17 @@ export function cardPanel(
   if (keys && keys.focus >= texts.length) keys.focus = 0;
   const spots = cardSpots(f, texts.length, cardW, cardH, GAP, top);
   const cards = texts.map((text, i) => {
-    const body = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locked);
+    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locked);
+    const backFace = cardBack(cardW, cardH, text.kind === 'evolve' ? GOLD_PANEL : KIND_COLOR[text.kind]);
+    const sheen = text.kind === 'evolve' ? cardSheen(cardW, cardH) : null;
+    if (sheen) body.addChild(sheen.view);
     const rim = new Graphics();
     const ring = new Graphics()
       .roundRect(-cardW / 2 - FOCUS_PAD, -cardH / 2 - FOCUS_PAD, cardW + 2 * FOCUS_PAD, cardH + 2 * FOCUS_PAD, CARD_RADIUS + FOCUS_PAD)
       .stroke({ color: GOLD_RIM, width: 10 });
     ring.visible = false;
     const c = new Container();
-    c.addChild(ring, body, rim);
+    c.addChild(ring, body, backFace, rim);
     if (i === 0) spot('card', body);
     if (keys) {
       // the card's number key, on its upper left corner
@@ -291,7 +315,7 @@ export function cardPanel(
     }
     if (nudge?.tagged && nudge.suggest === i) body.addChild(suggestTag(cardW, cardH));
     view.addChild(c);
-    return { c, body, rim, ring, ...spots[i] };
+    return { c, body, art, backFace, sheen, rim, ring, ...spots[i] };
   });
   const showFocus = () => cards.forEach(({ ring }, i) => (ring.visible = !!keys && !locked && keys.focus === i));
   const hand = nudge && cards[nudge.suggest] ? cardHand() : null;
@@ -309,7 +333,12 @@ export function cardPanel(
     });
   }
   let settled = false;
+  let taken = false;
+  // dealt from just under the screen's bottom edge; under ?still and reduced motion they lie in place at once
+  const instant = motionInstant();
   const update = (age: number) => {
+    if (taken) return;
+    for (const { sheen } of cards) sheen?.update(instant || age < CARD_LOCK ? null : age - CARD_LOCK);
     if (hand && nudge) {
       const on = nudgeOn(age, nudge.touched, nudge.soon);
       if (on && !hand.view.visible && keys) {
@@ -321,12 +350,16 @@ export function cardPanel(
     }
     if (settled) return;
     settled = cardsSettled(age);
-    cards.forEach(({ c, body, rim, x, y }, i) => {
-      const pose = cardPose(age, i);
+    cards.forEach(({ c, body, backFace, rim, x, y }, i) => {
+      const pose = cardPose(age, i, f.h + cardH / 2 + 40 - y);
+      const deal = instant ? cardPose(DEAL_END, i) : pose;
       locked = pose.locked;
-      c.position.set(x, y + pose.y);
-      c.alpha = pose.alpha;
-      c.scale.set(pose.scale);
+      c.position.set(x, y + deal.y);
+      c.alpha = deal.alpha;
+      c.rotation = deal.rotation;
+      c.scale.set(pose.scale * deal.flip, pose.scale);
+      body.visible = !deal.back;
+      backFace.visible = deal.back;
       body.tint = pose.locked ? LOCKED_TINT : 0xffffff;
       rim.clear();
       if (pose.rimAlpha > 0 && pose.rim > 0) {
@@ -345,6 +378,39 @@ export function cardPanel(
       showFocus();
     } else if (k) onPick(k.pick);
   };
+  const pick = (index: number) => {
+    if (taken || !cards[index]) return;
+    taken = true;
+    locked = true;
+    if (hand) hand.view.visible = false;
+    for (const { ring } of cards) ring.visible = false;
+    const chosen = cards[index];
+    chosen.c.rotation = 0;
+    const flash = new Graphics().roundRect(-cardW / 2, -cardH / 2, cardW, cardH, CARD_RADIUS).fill(0xffffff);
+    chosen.body.addChild(flash);
+    const rest = cards.filter((_, i) => i !== index);
+    const total = PICK_OUT + PICK_FADE;
+    tween(view, (p) => {
+      const k = Math.min(1, (p * total) / PICK_OUT);
+      chosen.c.scale.set(1 + 0.08 * Math.sin(k * Math.PI * 0.75));
+      flash.alpha = 0.7 * (1 - k);
+      for (const r of rest) {
+        r.c.y = r.y + PICK_SINK * k;
+        r.c.alpha = 1 - k;
+      }
+      // the backdrop and the heading go with the others; the chosen card fades last, its icon already off
+      for (const v of view.children) if (!cards.some((cd) => cd.c === v)) v.alpha = 1 - k;
+      chosen.c.alpha = 1 - Math.max(0, (p * total - PICK_OUT) / PICK_FADE);
+    }, { dur: total, ease: (t) => t, onDone: () => view.destroy({ children: true }) });
+  };
+  const iconSpot = (index: number) => {
+    const cd = cards[index];
+    return cd ? { x: cd.x + iconX(cardW), y: cd.y, size: ICON_R * 1.5 } : null;
+  };
+  const hideIcon = (index: number) => {
+    const cd = cards[index];
+    if (cd) cd.art.visible = false;
+  };
   update(0);
-  return { view, update, key };
+  return { view, update, key, pick, iconSpot, hideIcon };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_LOCK, CARD_RISE_Y, cardPose, cardsSettled, rimPoints } from './cardGate';
+import { CARD_LOCK, CARD_RISE_Y, DEAL_END, cardPose, cardsSettled, dealStart, rimPoints } from './cardGate';
 
 describe('cardPose', () => {
   it('rises the cards in one after another, locked', () => {
@@ -47,5 +47,31 @@ describe('rimPoints', () => {
     expect(length(full)).toBeGreaterThan(1150);
     expect(length(rimPoints(400, 200, 20, 0.5))).toBeCloseTo(length(full) / 2, 0);
     expect(rimPoints(400, 200, 20, 0)).toEqual([0, -100]);
+  });
+});
+
+describe('the deal', () => {
+  it('deals each card later, tilted and back up, and turns it face up as it lands', () => {
+    expect(dealStart(1)).toBeGreaterThan(dealStart(0));
+    const leaving = cardPose(0.01, 1);
+    expect(leaving.back).toBe(true);
+    expect(Math.abs(leaving.rotation)).toBeGreaterThan(0.05);
+    // neighbours lean to opposite sides
+    expect(Math.sign(cardPose(0.01, 0).rotation)).toBe(-Math.sign(cardPose(0.09, 1).rotation));
+    const landed = cardPose(DEAL_END, 2);
+    expect(landed).toMatchObject({ back: false, y: 0 });
+    expect(landed.rotation).toBeCloseTo(0);
+    expect(landed.flip).toBeCloseTo(1);
+  });
+
+  it('is face up before the lock opens', () => {
+    expect(DEAL_END).toBeLessThanOrEqual(CARD_LOCK);
+    for (let i = 0; i < 4; i++) expect(cardPose(CARD_LOCK, i).back).toBe(false);
+  });
+
+  it('turns edge-on halfway through the flip', () => {
+    let least = 1;
+    for (let a = 0; a < DEAL_END; a += 0.005) least = Math.min(least, cardPose(a, 0).flip);
+    expect(least).toBeLessThan(0.1);
   });
 });

@@ -1,6 +1,10 @@
 import { ColorMatrixFilter, Container, Graphics, GraphicsContext, Sprite, type Text, type Texture } from 'pixi.js';
 import { MAX_LEVEL } from '@hk/engine';
 import type { BuildSlot, Charge } from './buildSlots';
+import { bump, goldBurst } from './hudFx';
+import { slotChange, type SlotChange } from './hudMotion';
+import { popIn } from './motion/nodeTween';
+import { uiSound } from './uiSound';
 import { COLORS, label } from './widgets';
 
 // The build strip under the experience bar: one round badge per slot with the item icon and
@@ -8,6 +12,9 @@ import { COLORS, label } from './widgets';
 // (its evolution comes on the next level-up); a maxed one still missing its passive shows that
 // passive small on its corner. A spell recharging is darkened by a clock sweep that opens from
 // twelve o'clock, with the seconds left on the bell and the incense.
+// Each slot is redrawn on its own when it changes: a new item pops in, a level's new pips light
+// one after another, an evolution turns the rim gold with a burst. While a picked card's icon is
+// on its way (expect), that slot's change waits for it to land (land), or HOLD_MAX seconds at most.
 
 export type IconSheet = ReadonlyMap<string, Texture>;
 
@@ -83,6 +90,19 @@ function sweepShape(step: number): GraphicsContext {
   return g;
 }
 
+/** Seconds a slot's change waits at most for the picked card's icon to land. */
+const HOLD_MAX = 1.2;
+/** Seconds between two new pips lighting. */
+const PIP_STAGGER = 0.09;
+
+/** One slot's badge as drawn, and the parts update and setCharges reach. */
+interface SlotView {
+  slot: BuildSlot;
+  view: Container;
+  sweep: Sweep | null;
+  glow: Graphics | null;
+}
+
 /** A spell badge's recharge overlay, changed only when its numbers change. */
 interface Sweep {
   dark: Graphics;
@@ -94,10 +114,9 @@ interface Sweep {
 
 export class BuildBar {
   readonly view = new Container();
-  /** Gold rings of the slots whose evolution is ready, pulsed by update. */
-  private glows: Graphics[] = [];
-  /** The spell badges' recharge overlays, in spell slot order (null for an empty slot). */
-  private sweeps: (Sweep | null)[] = [];
+  private slots: SlotView[] = [];
+  /** The picked card's icon on its way here, and the change it holds back until it lands. */
+  private awaiting: { icon: string; t: number; held: { index: number; next: BuildSlot } | null } | null = null;
   private t = 0;
 
   constructor(private readonly icons: IconSheet) {
@@ -109,31 +128,70 @@ export class BuildBar {
     return count * R * 2 + (count - 3) * GAP + 2 * GROUP_GAP;
   }
 
+  /** The strip's slots; the first look, or a different number of slots, draws them all as they are. */
   draw(slots: readonly BuildSlot[]): void {
-    this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
-    this.glows = [];
-    this.sweeps = [];
-    let x = -BuildBar.width(slots.length) / 2 + R;
-    slots.forEach((slot, i) => {
-      if (i > 0) x += slots[i - 1].kind === slot.kind ? R * 2 + GAP : R * 2 + GROUP_GAP;
-      const badge = this.badge(slot);
-      badge.x = x;
-      this.view.addChild(badge);
+    if (slots.length !== this.slots.length) {
+      this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
+      this.awaiting = null;
+      let x = -BuildBar.width(slots.length) / 2 + R;
+      this.slots = slots.map((slot, i) => {
+        if (i > 0) x += slots[i - 1].kind === slot.kind ? R * 2 + GAP : R * 2 + GROUP_GAP;
+        const sv = this.badge(slot, slot.level);
+        sv.view.x = x;
+        this.view.addChild(sv.view);
+        return sv;
+      });
+      return;
+    }
+    slots.forEach((next, i) => {
+      const a = this.awaiting;
+      if (a?.held?.index === i) a.held.next = next;
+      else if (slotChange(this.slots[i].slot, next) === 'none') return;
+      else if (a && !a.held && next.icon === a.icon) a.held = { index: i, next };
+      else this.swap(i, next);
     });
+  }
+
+  /** A picked card's icon `icon` is flying here: the slot it changes waits for land. */
+  expect(icon: string): void {
+    this.flush();
+    this.awaiting = { icon, t: HOLD_MAX, held: null };
+  }
+
+  /**
+   * Where the slot for `icon` sits, in the strip's parent, and the icon's size there: the slot
+   * holding it, else the first empty one of `kind`; null when no slot takes it.
+   */
+  target(kind: BuildSlot['kind'] | null, icon: string): { x: number; y: number; size: number } | null {
+    let i = this.slots.findIndex((s) => s.slot.icon === icon);
+    if (i < 0 && kind) i = this.slots.findIndex((s) => s.slot.kind === kind && s.slot.state === 'empty');
+    return i >= 0 ? { x: this.view.x + this.slots[i].view.x, y: this.view.y, size: R * 1.6 } : null;
+  }
+
+  /** The flying icon arrived: its slot shows its change now, with a bump. */
+  land(): void {
+    const a = this.awaiting;
+    const index = a ? (a.held?.index ?? this.slots.findIndex((s) => s.slot.icon === a.icon)) : -1;
+    this.flush();
+    uiSound('pick');
+    if (index >= 0) bump(this.slots[index].view);
   }
 
   update(dt: number): void {
     this.t += dt;
+    if (this.awaiting && (this.awaiting.t -= dt) <= 0) this.flush();
     const a = 0.55 + 0.45 * Math.sin(this.t * 6);
-    for (const g of this.glows) g.alpha = a;
+    for (const s of this.slots) if (s.glow) s.glow.alpha = a;
   }
 
   /** Each spell's recharge, in spell slot order (spellCharges). */
   setCharges(charges: readonly (Charge | null)[]): void {
-    for (let i = 0; i < this.sweeps.length; i++) {
-      const w = this.sweeps[i];
+    let i = 0;
+    for (const s of this.slots) {
+      if (s.slot.kind !== 'spell') continue;
+      const c = charges[i++];
+      const w = s.sweep;
       if (!w) continue;
-      const c = charges[i];
       const step = c ? Math.round(c.share * SWEEP_STEPS) : 0;
       if (step !== w.step) w.dark.context = sweepShape((w.step = step));
       const secs = c ? c.secs : 0;
@@ -141,36 +199,70 @@ export class BuildBar {
     }
   }
 
-  private badge(slot: BuildSlot): Container {
+  /** Lets a held change go. */
+  private flush(): void {
+    const held = this.awaiting?.held;
+    this.awaiting = null;
+    if (held) this.swap(held.index, held.next);
+  }
+
+  /** Redraws slot `i` as `next` in its place, animating how it changed. */
+  private swap(i: number, next: BuildSlot): void {
+    const old = this.slots[i];
+    const change: SlotChange = slotChange(old.slot, next);
+    if (change === 'none') return;
+    const fresh = this.badge(next, change === 'level' ? old.slot.level : next.level);
+    fresh.view.x = old.view.x;
+    this.view.addChildAt(fresh.view, this.view.getChildIndex(old.view));
+    old.view.destroy({ children: true });
+    this.slots[i] = fresh;
+    if (change === 'new') popIn(fresh.view, { from: 0.3, dur: 0.28 });
+    if (change === 'evolve') {
+      goldBurst(this.view, fresh.view.x, 0, R);
+      bump(fresh.view, 0.3, 0.32);
+    }
+  }
+
+  /** A slot's badge; its pips from `lit` up light one after another. */
+  private badge(slot: BuildSlot, lit: number): SlotView {
     const c = new Container();
+    const sv: SlotView = { slot, view: c, sweep: null, glow: null };
     const empty = slot.state === 'empty';
     const rim = slot.state === 'evolved' ? GOLD : empty ? COLORS.dim : KIND_RIM[slot.kind];
     c.addChild(new Graphics().circle(0, 0, R).fill(empty ? COLORS.panelLocked : COLORS.panel)
       .stroke({ color: COLORS.outline, width: 10 }).circle(0, 0, R - 4).stroke({ color: rim, width: slot.state === 'evolved' ? 6 : 4 }));
     if (empty) {
-      if (slot.kind === 'spell') this.sweeps.push(null);
       c.alpha = 0.6;
-      return c;
+      return sv;
     }
     if (slot.state === 'ready') {
       const glow = new Graphics().circle(0, 0, R + 8).stroke({ color: GOLD, width: 6 });
-      this.glows.push(glow);
+      sv.glow = glow;
       c.addChild(glow);
     }
     const icon = slot.icon && (slot.state === 'evolved' ? evolvedIcon : iconSprite)(this.icons, slot.icon, R * 1.6);
     if (icon) c.addChild(icon);
     const sweep = slot.kind === 'spell' ? { dark: new Graphics(sweepShape(0)), secs: label('', 48, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } }), step: 0, shown: 0 } : null;
     if (sweep) {
-      this.sweeps.push(sweep);
+      sv.sweep = sweep;
       c.addChild(sweep.dark);
     }
     const pips = new Graphics();
     const left = -((MAX_LEVEL - 1) * PIP_STEP) / 2;
+    const lights: Graphics[] = [];
+    const lit2 = slot.state === 'evolved' ? GOLD : rim;
     for (let i = 0; i < MAX_LEVEL; i++) {
-      const fill = i < slot.level ? (slot.state === 'evolved' ? GOLD : rim) : COLORS.panelLocked;
-      pips.circle(left + i * PIP_STEP, R + 14, PIP_R).fill(fill).stroke({ color: COLORS.outline, width: 3 });
+      const px = left + i * PIP_STEP;
+      // a pip lit before this look is drawn with the rest; a new one is its own node, to pop in
+      const fill = i < slot.level && i < lit ? lit2 : COLORS.panelLocked;
+      pips.circle(px, R + 14, PIP_R).fill(fill).stroke({ color: COLORS.outline, width: 3 });
+      if (i < lit || i >= slot.level) continue;
+      const g = new Graphics().circle(0, 0, PIP_R).fill(lit2).stroke({ color: COLORS.outline, width: 3 });
+      g.position.set(px, R + 14);
+      lights.push(g);
     }
-    c.addChild(pips);
+    c.addChild(pips, ...lights);
+    lights.forEach((g, k) => popIn(g, { from: 0.2, dur: 0.24, delay: k * PIP_STAGGER }));
     if (slot.needs) {
       // the passive this maxed item still needs, on its lower right
       const r = R * 0.6;
@@ -186,6 +278,6 @@ export class BuildBar {
       c.addChild(hint);
     }
     if (sweep) c.addChild(sweep.secs);
-    return c;
+    return sv;
   }
 }
