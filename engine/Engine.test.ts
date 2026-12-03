@@ -99,7 +99,7 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-11-06 for ENGINE_VERSION 53 (53: a first run's opening packs, its talismans as the first hand-picked card, of two, with a blast, which no golden run plays; 52: every wave's end sweeps the gems left on the field to the nearest standing hero, which every chapter run meets; 51: a charging elite has super armor, no knockback or stun from its aim to its dash's end, which the sandbox, snow, peak, hard and monk runs meet; 50: a first run deals FIRST_RUN_DEALS, steering to the healing incense, which no golden run plays; 49: run_end's movement counters on the player and fairer evolution pairs (fish to Alms Rice, beads to Calm Mind, halo to Focus), Wrath crit 7, Karma xp 12 / magnet 20; 48: cymbals thrown one after another at the nearest foes and ricochet, the halo's beams shoot needles, a lotus bloom scatters petals that can set off the next seed; 47: the acts' rules, acts.ts: the next map's newcomers and paired elites from act 2, elite and boss affixes from act 3, the boss rush from act 4; every foe holds its affixes and shield; 46: twenty chapters on the five maps in turn, health and hurt by LADDER, hard mode HARD percent more, the hero's lowest health kept for the stars; 45: the talisman, cluster bomb and Blade Circle spells join the pool and the opening deal, with their evolutions; 44: half a second untouchable after a pick, HERO.pickGuard, which the golden runs do; 42: from chapter 3 waves wait for kills and outrun mobs come back ahead, PACE.gate*, PACE.lag*; 43: chapter 4 hurts 150 %, which no golden run reaches).
+    // Recorded 2026-12-03 for ENGINE_VERSION 53 (53: a first run's opening packs, its talismans as the first hand-picked card, of two, with a blast, which no golden run plays, and the player's `hand` flag for it, which every run hashes; 52: every wave's end sweeps the gems left on the field to the nearest standing hero, which every chapter run meets; 51: a charging elite has super armor, no knockback or stun from its aim to its dash's end, which the sandbox, snow, peak, hard and monk runs meet; 50: a first run deals FIRST_RUN_DEALS, steering to the healing incense, which no golden run plays; 49: run_end's movement counters on the player and fairer evolution pairs (fish to Alms Rice, beads to Calm Mind, halo to Focus), Wrath crit 7, Karma xp 12 / magnet 20; 48: cymbals thrown one after another at the nearest foes and ricochet, the halo's beams shoot needles, a lotus bloom scatters petals that can set off the next seed; 47: the acts' rules, acts.ts: the next map's newcomers and paired elites from act 2, elite and boss affixes from act 3, the boss rush from act 4; every foe holds its affixes and shield; 46: twenty chapters on the five maps in turn, health and hurt by LADDER, hard mode HARD percent more, the hero's lowest health kept for the stars; 45: the talisman, cluster bomb and Blade Circle spells join the pool and the opening deal, with their evolutions; 44: half a second untouchable after a pick, HERO.pickGuard, which the golden runs do; 42: from chapter 3 waves wait for kills and outrun mobs come back ahead, PACE.gate*, PACE.lag*; 43: chapter 4 hurts 150 %, which no golden run reaches).
     // A change here is a rules change: bump the version.
     expect(ENGINE_VERSION).toBe(53);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
@@ -130,15 +130,15 @@ describe('Engine', () => {
   });
 });
 
-const GOLDEN = 887211434;
-const GOLDEN_CHAPTER = 2395483942;
-const GOLDEN_MARSH = 2808164593;
-const GOLDEN_SNOW = 3774827925;
-const GOLDEN_GHOST = 251977057;
-const GOLDEN_PEAK = 1067374249;
-const GOLDEN_ACT2 = 220271991;
-const GOLDEN_ACT3 = 2305808903;
-const GOLDEN_HARD = 2970453418;
-const GOLDEN_FAT = 973239009;
-const GOLDEN_NOVICE = 259813038;
-const GOLDEN_MUTATED = [1877095256, 1786072420, 1222364531];
+const GOLDEN = 712880499;
+const GOLDEN_CHAPTER = 698757803;
+const GOLDEN_MARSH = 811162694;
+const GOLDEN_SNOW = 1632547570;
+const GOLDEN_GHOST = 641153930;
+const GOLDEN_PEAK = 1714436240;
+const GOLDEN_ACT2 = 3653506312;
+const GOLDEN_ACT3 = 4220054346;
+const GOLDEN_HARD = 1626339625;
+const GOLDEN_FAT = 3618642192;
+const GOLDEN_NOVICE = 1656285583;
+const GOLDEN_MUTATED = [3606830899, 3394203105, 411183520];

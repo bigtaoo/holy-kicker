@@ -21,7 +21,7 @@ function fakeHud(): RunHud & { calls: Record<string, unknown[][]> } {
 }
 
 function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false, hold?: { reach(): boolean; start(): void }) {
-  const game = { engine: new Engine({ ...DEFAULT_RUN, waves: 50, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn() } as unknown as Game;
+  const game = { engine: new Engine({ ...DEFAULT_RUN, waves: 50, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(), slowMo: vi.fn() } as unknown as Game;
   const hud = fakeHud();
   const portal = { gameplayStart: vi.fn(), gameplayStop: vi.fn() } as unknown as Portal;
   const net = { track: vi.fn() } as unknown as Backend;
@@ -126,6 +126,42 @@ describe('RunWatch', () => {
     w.update(1 / 30);
     expect(hud.calls.showOffer).toHaveLength(2);
     expect(game.pick).toHaveBeenCalledTimes(BALANCE.firstRun.autoPicks + 1);
+  });
+
+  it("plays the hand pick's beat on the engine's pick event, also when the next offer came in the same tick", () => {
+    const { game, hud, w } = watch(false);
+    const p = game.engine.state.players[0];
+    p.offer = [{ kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'bolt' }];
+    p.hand = true;
+    w.update(1 / 30);
+    expect(hud.calls.showOffer?.[0][4]).toBe(true);
+    // the pick levels up again at once: the engine deals the next offer in the pick's tick
+    w.see([{ type: 'pick', owner: 0, kind: 'spell', id: 'bolt' }]);
+    p.offer = [{ kind: 'spell', id: 'palm' }, { kind: 'spell', id: 'incense' }, { kind: 'spell', id: 'bell' }];
+    p.hand = false;
+    w.update(1 / 30);
+    expect(game.slowMo).toHaveBeenCalledTimes(1);
+    expect(hud.calls.say).toEqual([[t('card.gained', { name: cardText({ kind: 'spell', id: 'bolt' }, p).name })]]);
+    expect(hud.calls.showOffer?.[1][4]).toBe(false);
+    // its pick is an ordinary one
+    w.see([{ type: 'pick', owner: 0, kind: 'spell', id: 'palm' }]);
+    p.offer = [];
+    w.update(1 / 30);
+    expect(game.slowMo).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays the beat for a hand-picked card that took itself, naming it once', () => {
+    const { game, hud, w } = watch(true);
+    const p = game.engine.state.players[0];
+    p.level = FIRST_RUN_PICK.level;
+    p.offer = [{ kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'bolt' }];
+    p.hand = true;
+    w.update(1 / 30);
+    expect(game.pick).toHaveBeenLastCalledWith(0);
+    expect(hud.calls.say).toBeUndefined();
+    w.see([{ type: 'pick', owner: 0, kind: 'spell', id: 'talisman' }]);
+    expect(game.slowMo).toHaveBeenCalledTimes(1);
+    expect(hud.calls.say).toEqual([[t('card.gained', { name: cardText({ kind: 'spell', id: 'talisman' }, p).name })]]);
   });
 
   it('deals every card on a later run', () => {

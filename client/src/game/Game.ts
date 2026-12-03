@@ -104,8 +104,6 @@ export class Game {
   private readonly healthBar: HealthBar;
   private reviving = false; // a revive to send with the next command (the death screen's ad paid)
   private picking: number | undefined; // a level-up card to send with the next command
-  /** The card last picked (an index into its offer), for the shell. */
-  picked = -1;
   private readonly slow = new SlowMo();
   private readonly corpses: Corpses;
   private readonly fx: FxLayer;
@@ -307,7 +305,7 @@ export class Game {
 
   /** Takes card `index` of the open level-up offer on the next tick. */
   pick(index: number): void {
-    this.picking = this.picked = index;
+    this.picking = index;
   }
 
   /** A short slow motion (the first run's beats, game/slowMo.ts). */

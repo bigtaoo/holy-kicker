@@ -7,7 +7,7 @@ import { hashState } from '../hash';
 import type { PlayerCommand } from '../input';
 import { TICK_RATE, toFp } from '../math/fixed';
 import { newElite, newMob } from '../state';
-import { cardPool, stat } from './build';
+import { cardPool, openShrine, stat } from './build';
 
 const CHAPTER: RunConfig = { ...DEFAULT_RUN, waves: 50 };
 
@@ -110,6 +110,42 @@ describe('levelling', () => {
     // the next level-ups deal OFFER_SIZE again, and their picks set off nothing
     p.xp = xpToNext(p.level);
     e.step([cmd(e)]);
+    expect(p.offer).toHaveLength(OFFER_SIZE);
+  });
+
+  it("blasts on a first run's hand pick only once, not again on a shrine's insight dealt at that level", () => {
+    const e = quiet(true);
+    const p = e.state.players[0];
+    while (p.level < FIRST_RUN_PICK.level) {
+      p.xp = xpToNext(p.level);
+      e.step([cmd(e)]);
+      if (p.level < FIRST_RUN_PICK.level) {
+        expect(p.hand).toBe(false);
+        e.step([cmd(e, { pick: 0 })]);
+      }
+    }
+    expect(p.hand).toBe(true);
+    const novas = (events: SimEvent[]) => events.filter((ev) => ev.type === 'cast' && ev.kind === 'nova').length;
+    expect(novas(e.step([cmd(e, { pick: 0 })]))).toBe(1);
+    expect(p.hand).toBe(false);
+    // the wave-5 shrine opens while the hero is still on that level: insight deals an ordinary offer
+    openShrine(e.state);
+    e.step([cmd(e, { pick: 1 })]);
+    expect(p.level).toBe(FIRST_RUN_PICK.level);
+    expect(p.offer).toHaveLength(OFFER_SIZE);
+    expect(p.hand).toBe(false);
+    expect(novas(e.step([cmd(e, { pick: 0 })]))).toBe(0);
+  });
+
+  it("does not hand-pick or blast outside a first run", () => {
+    const e = quiet();
+    const p = e.state.players[0];
+    while (p.level < FIRST_RUN_PICK.level) {
+      p.xp = xpToNext(p.level);
+      e.step([cmd(e)]);
+      if (p.level < FIRST_RUN_PICK.level) e.step([cmd(e, { pick: 0 })]);
+    }
+    expect(p.hand).toBe(false);
     expect(p.offer).toHaveLength(OFFER_SIZE);
   });
 

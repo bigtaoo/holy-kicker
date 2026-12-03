@@ -130,16 +130,19 @@ export class RunFlow {
     // no run draws the lobby
     h.freeLobbyArt();
     const { bonus, freeRevives } = loadout(save, chapter, this.hard);
+    const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena ? 0 : freeRevives;
     const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : {
       chapter,
-      waves: h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0,
+      waves,
       revives: BALANCE.revives + freeRevives,
       relic: h.scene.relic ?? save.relic,
       sutras: h.scene.sutras ? SUTRA_IDS : earnedSutras(save),
       bonus: h.scene.bare ? {} : bonus,
       hard: this.hard,
-      monk: h.scene.monk ?? save.monk, firstRun: !save.firstRunDone && h.scene.waves,
+      // the engine's first run (its packs, magnet, dealt cards and hand pick) is the short one only,
+      // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
+      monk: h.scene.monk ?? save.monk, firstRun: !save.firstRunDone && waves > 0 && waves < BALANCE.waves,
     }, left?.state));
     h.replays.begin(game, rankedRun(h.scene) && !h.scene.record);
     this.kills = left?.kills ?? 0;

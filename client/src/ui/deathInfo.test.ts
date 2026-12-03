@@ -45,6 +45,13 @@ describe('nearestGoal', () => {
     expect(nearestGoal(9, 50, past())).toEqual({ kind: 'chest', wave: 10, n: 2 });
   });
 
+  it("points the short first run at its first chest on BALANCE.firstRun.chestWave", () => {
+    const at = BALANCE.firstRun.chestWave;
+    // fell on its chest's own wave: one wave short of it, not of the usual first chest
+    expect(nearestGoal(at, BALANCE.firstRun.waves, past(), true)).toEqual({ kind: 'chest', wave: at, n: 1 });
+    expect(nearestGoal(at, BALANCE.firstRun.waves, past())?.wave).toBe(BALANCE.chests[0].wave);
+  });
+
   it('skips claimed chests and picks the nearest of the rest', () => {
     // the first two chests claimed, best 28 cleared (wave 29 reached, as the lobby says): fell on
     // wave 27 (26 cleared), beating the best 3 waves away, the wave 30 chest 4, the shrine on 35 8

@@ -49,6 +49,8 @@ export interface Player extends Body {
   bell: boolean;
   /** The level-up or shrine cards on offer; the sim stands still while any player has some. */
   offer: Card[];
+  /** The offer up is the first run's one hand-picked level-up (FIRST_RUN_PICK): its pick blasts the crowd. */
+  hand: boolean;
   /** An offering stands, paid at the next shrine or the win if the hero is up then. */
   bet: boolean;
   /** Offerings paid so far (extra copper at the results). */
@@ -90,7 +92,7 @@ export function newPlayer(owner: number, x: number, y: number, hp = HERO.hp, rev
   return {
     x, y, px: x, py: y, owner, vx: 0, vy: 0, facing: -1, moving: false, still: 0, moveBrad: 0, moveMag: 0,
     action: 'none', actionT: 0, struck: false, kickCd: 0, hurtCd: 0, level: 1, xp: 0, xpPart: 0,
-    hp, maxHp: hp, dead: false, revives, lowest: 100, regen: 0, relicId, relic: 1, awakened: false, spells: [], passives: [], bell: false, offer: [],
+    hp, maxHp: hp, dead: false, revives, lowest: 100, regen: 0, relicId, relic: 1, awakened: false, spells: [], passives: [], bell: false, offer: [], hand: false,
     bet: false, offerings: 0, taps: 0, halo: 0, bonus, monk, dodge: 0,
     live: 0, moved: 0, travel: 0,
   };

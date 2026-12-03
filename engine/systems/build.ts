@@ -132,10 +132,11 @@ export function cardPool(p: Player, sutras: readonly SutraId[] = []): Card[] {
 
 /**
  * Ready evolutions first, then distinct cards from the pool (a partial shuffle), OFFER_SIZE in
- * all; the first level-ups deal from the opening spells only (OPENING_DEAL).
+ * all (FIRST_RUN_PICK.offer for the first run's hand-picked one, `hand`); the first level-ups
+ * deal from the opening spells only (OPENING_DEAL).
  */
-function deal(s: SimState, p: Player): Card[] {
-  const size = firstPick(s, p) ? FIRST_RUN_PICK.offer : OFFER_SIZE;
+function deal(s: SimState, p: Player, hand = false): Card[] {
+  const size = hand ? FIRST_RUN_PICK.offer : OFFER_SIZE;
   const first = evolutions(p).slice(0, size);
   const fixed = firstRunCard(s, p);
   if (fixed && first.length < size) first.push(fixed);
@@ -151,8 +152,8 @@ function deal(s: SimState, p: Player): Card[] {
   return first.concat(pool.slice(0, n));
 }
 
-/** A first run's first level-up the player picks by hand (FIRST_RUN_PICK). */
-export function firstPick(s: SimState, p: Player): boolean {
+/** A first run's first level-up the player picks by hand (FIRST_RUN_PICK); a level is reached once, so it comes once. */
+function firstPick(s: SimState, p: Player): boolean {
   return !!s.config.firstRun && p.level === FIRST_RUN_PICK.level;
 }
 
@@ -174,7 +175,8 @@ function levelUp(s: SimState, events: SimEvent[], p: Player): void {
   while (p.offer.length === 0 && p.xp >= xpToNext(p.level)) {
     p.xp -= xpToNext(p.level);
     p.level++;
-    p.offer = deal(s, p);
+    p.hand = firstPick(s, p);
+    p.offer = deal(s, p, p.hand);
     events.push({ type: 'levelUp', owner: p.owner, level: p.level });
   }
 }
@@ -184,6 +186,7 @@ export function pickCard(s: SimState, events: SimEvent[], p: Player, index: numb
   const card = p.offer[index];
   if (!card) return;
   p.offer = [];
+  p.hand = false;
   if (card.kind === 'shrine') shrineCard(s, p, card.id);
   else if (card.kind === 'relic') p.relic++;
   else if (card.kind === 'evolve') evolve(p, card.id);
@@ -226,6 +229,7 @@ export function openShrine(s: SimState): void {
   for (const p of s.players) {
     if (p.dead) continue;
     payBet(p);
+    p.hand = false;
     p.offer = SHRINE_IDS.map((id): Card => ({ kind: 'shrine', id }));
   }
 }

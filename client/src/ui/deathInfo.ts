@@ -1,6 +1,7 @@
 import { isShrineWave, type HurtSource, type MonkId } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { RunPast } from '../meta/falls';
+import { chestWaves } from '../meta/progress';
 
 // What the death panel says about a fall (docs/design.md "Flow"): what killed the hero, read
 // from the last blow that hurt him, and the nearest goal he fell short of. Pure.
@@ -67,16 +68,18 @@ const RANK: Goal['kind'][] = ['clear', 'chest', 'best', 'shrine'];
 /**
  * The nearest goal of a run that fell on `wave` of a chapter of `last` waves: a new best when it
  * beat the chapter's, else whichever of the next unclaimed progress chest, beating the best, the
- * next shrine and the chapter clear is the fewest waves away. Null in the sandbox.
+ * next shrine and the chapter clear is the fewest waves away (the short first run, `first`, pays
+ * its first chest sooner: chestWaves). Null in the sandbox.
  */
-export function nearestGoal(wave: number, last: number, past: RunPast): Goal | null {
+export function nearestGoal(wave: number, last: number, past: RunPast, first = false): Goal | null {
   if (last <= 0) return null;
   const cleared = Math.max(0, wave - 1);
   if (past.best > 0 && cleared > past.best) return { kind: 'record', wave: Math.min(wave, last), n: 0 };
   // chests, the best and the clear count waves cleared; a shrine waits at the start of its wave
   const goals: Goal[] = [{ kind: 'clear', wave: last, n: last - cleared }];
-  const chest = BALANCE.chests.findIndex((c, k) => !(past.chests & (1 << k)) && c.wave > cleared);
-  if (chest >= 0) goals.push({ kind: 'chest', wave: BALANCE.chests[chest].wave, n: BALANCE.chests[chest].wave - cleared });
+  const chests = chestWaves(first);
+  const chest = chests.findIndex((w, k) => !(past.chests & (1 << k)) && w > cleared);
+  if (chest >= 0) goals.push({ kind: 'chest', wave: chests[chest], n: chests[chest] - cleared });
   if (past.best > 0) goals.push({ kind: 'best', wave: Math.min(past.best + 1, last), n: past.best + 1 - cleared });
   for (let w = wave + 1; w < last; w++) {
     if (isShrineWave(w, last)) {

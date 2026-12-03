@@ -223,7 +223,7 @@ A/B test (the `first20` experiment is gone): traffic is too thin for arms, so re
 minutes before and after the change. Its rules:
 
 - A won short run is no clear: chapter 2 stays locked, no stars, no grit; it pays its copper and
-  xp, the first-run gear drop and the chests on waves 10 and 20 (`Reward.intro`, `settleRun`).
+  xp, the first-run gear drop and the chests on waves 5 and 20 (`Reward.intro`, `settleRun`).
 - The engine ends a run whose last wave is a mid-boss on that boss falling, as a daily does.
 - The results say "First trial passed!" (corgi "Boot camp complete!"), show wave 20 and "Next: all
   50 waves of chapter 1"; the second button is "Clear chapter 1", the full chapter.
@@ -241,12 +241,17 @@ points instead of a long middle of auto-picked cards:
   engine/content.ts) deals 2 cards, not 3, the hand nudges after 1 s instead of 3
   (`cardNudge.soon`), and the pick sets off a blast around the hero (`pickBlast`, a nova of 10
   hits) under a 1.2 s slow-motion with a "Learned: X" banner (`firstRun.slowMo`,
-  client/src/game/slowMo.ts). The first-run deals moved the talismans to that card, so it is a
-  new spell that homes in, not a passive's number.
+  client/src/game/slowMo.ts). It comes once: the engine marks that level-up's offer
+  (`Player.hand`), so a shrine's insight dealt at level 7 is an ordinary offer, and the client
+  plays the beat on the engine's `pick` event, also when the card took itself or the next
+  level's offer came in the same tick. Only the short first run is a `firstRun` to the engine.
+  The first-run deals moved the talismans to that card, so it is a new spell that homes in,
+  not a passive's number.
 - **A near goal**: the HUD's goal line counts down to the first elite ("Elite in 58s"), then to
   the first chest ("Chest in 15s"); the wave-5 elite wears its own bar labelled "Elite", and its
   fall gets a slow-motion and "Elite defeated!". A first run pays its first chest on wave 5
-  (`firstRun.chestWave`, `chestWaves(first)` in meta/progress.ts) as well as 10 and 20.
+  instead of 10 (`firstRun.chestWave`, `chestWaves(first)` in meta/progress.ts), so its two
+  chests are on waves 5 and 20; the death panel's nearest goal counts to the same chests.
 - **The opening horde** comes as 4 packs on the ring (`WAVES.openingPacks`), not a scattered
   ring, so the first seconds mow clumps; the camera starts 1.18x closer and eases out over waves
   1-2 (`firstRun.zoom`, `openingZoom`).
