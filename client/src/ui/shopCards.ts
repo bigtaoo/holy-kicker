@@ -4,6 +4,7 @@ import { BALANCE } from '../meta/balance';
 import type { SaveData } from '../meta/save';
 import { chestBlock, chestContents, chestsLeft, copperChestPrice, type ChestKind } from '../meta/shop';
 import { iconSprite, type IconSheet } from './buildBar';
+import { jiggle } from './rewardFx';
 import { badge, COLORS, button, label, panel } from './widgets';
 
 // The Shop tab's chest cards (lobbyEconomy.ts holds the tab and what a tap does). Portrait stacks
@@ -132,5 +133,7 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
   if (d.playing) b.eventMode = 'none';
   card.addChild(b);
   if (kind === 'free' && !block) card.addChild(badge(w / 2 - 20, -h / 2 + 20, 1));
+  // a chest that opens for nothing but a tap (or an ad) jiggles now and then, the two out of step
+  if (icon && ok && (kind === 'free' || kind === 'ad')) jiggle(icon, kind === 'ad' ? 1.3 : 0);
   return card;
 }

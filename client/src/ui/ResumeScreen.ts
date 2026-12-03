@@ -6,6 +6,7 @@ import { panelKey } from './panelKeys';
 import { CARD_STROKE } from './playCard';
 import type { Screen, UiFrame } from './uiLayout';
 import { COLORS, button, fit, keyCap, label, panel, playTap } from './widgets';
+import { StepReveal } from './stepReveal';
 
 // On launch, when the last chapter run was left unfinished (meta/resume.ts): which run it was,
 // and whether to go on with it or give it up. Giving up settles it like the pause panel's
@@ -30,6 +31,8 @@ export class ResumeScreen implements Screen {
   private chosen = false;
   private frame: UiFrame | null = null;
   private backdrop: Texture | null = null;
+  /** The card's lines and buttons rising in one after another (stepReveal.ts). */
+  private readonly reveal = new StepReveal();
 
   constructor(
     private readonly run: ResumeInfo,
@@ -50,7 +53,11 @@ export class ResumeScreen implements Screen {
     this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
-    this.view.addChild(menuCover(f, this.backdrop));
+    // a tap anywhere off the card shows it all at once
+    const back = menuCover(f, this.backdrop);
+    back.on('pointertap', () => this.reveal.skip());
+    this.view.addChild(back);
+    this.reveal.reset();
 
     const { chapter: n, hard, wave, waves } = this.run;
     const box = new Container();
@@ -76,10 +83,19 @@ export class ResumeScreen implements Screen {
     giveUp.y = 310;
     box.addChild(resume, giveUp);
     this.view.addChild(box);
+    // after the card's own panel, its lines and buttons in order
+    box.children.slice(1).forEach((line, i) => this.reveal.rise(line, i + 1));
+    this.reveal.show();
+  }
+
+  update(dt: number): void {
+    this.reveal.update(dt);
   }
 
   key(code: string, repeat: boolean): void {
     if (!this.keys || this.chosen || panelKey(code, repeat) !== 'ok') return;
+    // the first key shows the card whole; only a key on a card already shown resumes
+    if (!this.reveal.done) return this.reveal.skip();
     playTap();
     this.choose(() => this.actions.resume());
   }

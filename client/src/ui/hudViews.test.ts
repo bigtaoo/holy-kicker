@@ -131,6 +131,18 @@ describe('HudXp', () => {
     expect(texts(xp.build(2560))).toContain(t('run.level', { level: 2 }));
   });
 
+  it('celebrates a level up only between two real readings, not on the first after a build', () => {
+    setMotionInstant(false);
+    const xp = new HudXp();
+    let view = xp.build(1080);
+    const level = () => view.children.find((c) => (c as Text).text === t('run.level', { level: xp['level'] })) as Text;
+    xp.set(3, 0.2); // a resumed run's first reading: no level gained
+    expect(level().onRender).toBeFalsy();
+    view = xp.build(1080); // a relayout redraws what it held
+    xp.set(4, 0.1);
+    expect(level().onRender).toBeTruthy(); // the label pops
+  });
+
   it('throws a spark off the bar for a gem when motion plays, at most one a moment', () => {
     const xp = new HudXp();
     const view = xp.build(1080);

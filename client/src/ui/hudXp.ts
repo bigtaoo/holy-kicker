@@ -66,16 +66,19 @@ export class HudXp {
       this.sparks.push({ g, age: SPARK_LIFE, n: 0 });
     }
     bar.eventMode = 'none';
-    this.set(this.level, this.share);
+    this.set(this.level, this.share, false);
     return bar;
   }
 
-  /** The level and how far the experience is toward the next one, 0..1. */
-  set(level: number, share: number): void {
+  /**
+   * The level and how far the experience is toward the next one, 0..1. `known` is false for a redraw
+   * of what the bar already holds: only a real reading after a real reading counts levels gained.
+   */
+  set(level: number, share: number, known = true): void {
     // each level gained runs the bar to full once more, then on from empty
     const gained = this.known ? Math.max(0, level - this.level) : 0;
     const up = gained > 0;
-    this.known = true;
+    this.known ||= known;
     this.level = level;
     this.share = Math.max(0, Math.min(1, share));
     this.gauge?.set(this.share, { wrap: gained });

@@ -6,8 +6,11 @@ import { nextNode, trainBlock, trainingStats, trainNode, type TrainStat } from '
 import { iconSprite, lockedLook, type IconSheet } from './buildBar';
 import { statsPanel } from './gearTab';
 import { BADGE } from './playCard';
+import { glow } from './rewardFx';
 import { statLines, statText } from './statText';
-import { boardPage, boardPos, boardRows, BOARD_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
+import { boardPage, boardRows, BOARD_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
+import { pathPos } from './trainPath';
+import { roadLights, roadView, trainTapped } from './trainRoad';
 import { COLORS, button, fit, label, panel, shade } from './widgets';
 
 // The lobby's Train tab (docs/design.md "Training", "Lobby layout"): the whole line on its own
@@ -183,36 +186,30 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
   }
   const top = -h / 2 + HEAD;
   const at = (n: number) => {
-    const p = boardPos(n - first + 1, row);
+    const p = pathPos(n - first + 1, row);
     return { x: p.x, y: top + p.y };
   };
-  // the road under the nodes: lit as far as the training has come, dark beyond
-  const road = new Graphics();
-  for (const lit of [false, true]) {
-    for (let n = first; n < last; n++) {
-      if ((n + 1 <= save.trained + 1) !== lit) continue;
-      const a = at(n);
-      const b = at(n + 1);
-      road.moveTo(a.x, a.y).lineTo(b.x, b.y);
-    }
-    road.stroke({ color: lit ? BADGE.fill : ROAD, width: lit ? 12 : 8, cap: 'round' });
-  }
-  c.addChild(road);
   const next = nextNode(save)?.n ?? null;
+  const road = { first, last, trained: save.trained, row, at, r: NODE_R, color: (n: number) => STAT_COLOR[trainNode(n).stat] ?? COLORS.dim };
+  // the road winding under the nodes: lit as far as the training has come, dark beyond
+  const under = c.addChild(roadView(road));
   const chips: Container[] = [];
+  const views = new Map<number, Container>();
   for (let n = first; n <= last; n++) {
     const node = nodeView(icons, trainNode(n).stat, n <= save.trained ? 'trained' : n === next ? 'next' : 'future', n === shown && n !== next);
     node.position.copyFrom(at(n));
     node.eventMode = 'static';
     node.cursor = 'pointer';
     node.on('pointertap', () => actions.pick(n));
-    c.addChild(node);
+    views.set(n, c.addChild(node));
     if (pages === 1 && n > PAGE && (n - 1) % PAGE === 0) {
       const chip = timesChip(boardPage(n, PAGE), 30);
       chip.position.set(node.x + NODE_R * 0.6, node.y - NODE_R);
       chips.push(chip);
     }
   }
+  // the walking spark and a just-trained node's moment, over the nodes
+  c.addChild(roadLights(road, next, views, under));
   // over the nodes, so the next one's ring does not hide them
   if (chips.length) c.addChild(...chips);
   return c;
@@ -256,17 +253,21 @@ function nodeView(icons: IconSheet, stat: TrainStat, state: NodeState, picked: b
   const color = STAT_COLOR[stat] ?? COLORS.dim;
   if (picked) c.addChild(new Graphics().circle(0, 0, r + 12).stroke({ color: 0xffffff, width: 6 }));
   if (state === 'next') {
-    // a saffron ring breathing round the badge, so the next step finds the eye
+    // a saffron glow and ring breathing round the badge, so the next step finds the eye
+    const halo = glow(r * 2, r * 2, COLORS.saffron, { steps: 3, spread: 12, alpha: 0.7, round: true });
     const ring = new Graphics().circle(0, 0, r + 8).stroke({ color: COLORS.saffron, width: 7 });
     ring.onRender = () => {
       const p = ringPulse(performance.now() / 1000);
       ring.scale.set(p.scale);
       ring.alpha = p.alpha;
+      halo.alpha = 1.25 - p.alpha;
+      halo.scale.set(2 - p.scale);
     };
-    c.addChild(ring);
+    c.addChild(halo, ring);
   }
   const disc = new Graphics().circle(0, 0, r);
-  if (state === 'future') disc.fill(SLOT).stroke({ color: ROAD, width: 5 });
+  // a node ahead: a dark disc with a faint rim in its stat's colour, so the line reads as a pattern
+  if (state === 'future') disc.fill(SLOT).stroke({ color: shade(color, -0.45), width: 5 });
   else disc.fill(BADGE.fill).stroke({ color: state === 'next' ? COLORS.saffron : color, width: state === 'next' ? 9 : 7 });
   c.addChild(disc);
   const icon = statIcon(icons, stat, r * 1.5);
@@ -314,7 +315,10 @@ function nodeCard(save: SaveData, icons: IconSheet, n: number | null, actions: T
     ? t('train.needLevel', { level: node.level })
     : `${t('train.buy')}  ${formatAmount(node.cost)}`;
   const b = button(text, 620, 140, () => {
-    if (ok) actions.train();
+    if (ok) {
+      trainTapped(n);
+      actions.train();
+    }
     else if (isNext && block === 'copper') actions.toast(t('gear.noCopper'));
     // the level is the player's, the one under his name in the top bar: say so, and how it grows
     else if (isNext && block === 'level') actions.toast(t('train.levelHint'));

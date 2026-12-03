@@ -5,6 +5,7 @@ import type { Haul } from '../meta/haul';
 import type { SaveData } from '../meta/save';
 import { giftHaul, giftReady } from '../meta/welcome';
 import { iconSprite, type IconSheet } from './buildBar';
+import { jiggle, rays, spin } from './rewardFx';
 import { gearTiles } from './gearTiles';
 import { isWideFrame } from './hudLayout';
 import { COLORS, backdrop, button, dot, fit, label, panel } from './widgets';
@@ -94,6 +95,14 @@ function cell(day: number, haul: Haul, monk: string | undefined, state: 'claimed
   if (art) {
     art.y = owned ? -40 : coins.length > 0 ? -10 : 20;
     c.addChild(art);
+    if (lit) {
+      // today's gift turns slow rays behind it and jiggles now and then, waiting to be claimed
+      const r = rays(12, Math.min(cw, CELL_H) * 0.42, COLORS.gold, 0.3);
+      r.y = art.y;
+      c.addChildAt(r, c.getChildIndex(art));
+      spin(r);
+      jiggle(art);
+    }
   }
   if (owned) {
     const l = fit(label(t('shop.owned'), 48, COLORS.dim), cw - 30);
