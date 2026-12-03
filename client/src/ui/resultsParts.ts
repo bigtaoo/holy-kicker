@@ -242,7 +242,7 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
   });
   if (gear.length > 0) {
     y += Math.ceil(gear.length / per) * 140 + 10;
-    const name = label('', 62, COLORS.text, {}, true);
+    const name = label('', 64, COLORS.text, {}, true);
     name.anchor.set(0.5, 0);
     name.y = y + 4;
     const ring = new Graphics().roundRect(-72, -72, 144, 144, 28).stroke({ color: COLORS.text, width: 5 });
