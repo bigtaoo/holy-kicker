@@ -160,7 +160,8 @@ export class LobbyScreen implements Screen {
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
     this.econ.reset();
-    this.view.addChild(new Graphics().rect(0, -f.h, f.w, 3 * f.h).fill(COLORS.bg), this.scenery(f));
+    const scene = this.scenery(f);
+    this.view.addChild(new Graphics().rect(0, -f.h, f.w, 3 * f.h).fill(COLORS.bg), scene);
     this.figure = null;
     this.play = null;
     // the specks drift over the painted stage only (Play, Gear); on the menu tabs they were stray dots
@@ -221,7 +222,8 @@ export class LobbyScreen implements Screen {
     if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
       const set = this.actions.settings;
-      this.view.addChild(this.motion.panel('settings', settingsPanel(f.w, f.h, {
+      // its account page is a panel of its own, so going there and back pops like opening one
+      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : 'settings', settingsPanel(f.w, f.h, {
         ...set,
         privacy,
         reminders,
@@ -266,7 +268,7 @@ export class LobbyScreen implements Screen {
     }
     if (this.monksOpen) this.view.addChild(this.motion.panel('monks', this.monkPanel(f)));
     if (this.merging) this.view.addChild(this.merging.view);
-    this.motion.after(this.view, { f, tabs, content, tab: this.tab, purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
+    this.motion.after(this.view, { f, scene, tabs, content, tab: this.tab, purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
     this.flight.attach(this.view, bar, f);
     this.toasts.restore(this.view, f);
     this.idle = !nextStep(this.save, Date.now()) && !privacy?.asking() && !reminders?.offering() && !(this.tab === 'gear' && this.gearOpen)

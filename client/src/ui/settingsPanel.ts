@@ -8,6 +8,7 @@ import type { AdPrivacy, Portal } from '../platform/types';
 import { loadSettings, updateSettings, VOLUME_STEPS } from '../meta/settings';
 import { accountOffered, accountPanel } from './accountPanel';
 import { languagePanel } from './languagePanel';
+import { fadeAway, popIn } from './panelMotion';
 import type { ReminderUi } from './reminders';
 import { COLORS, backdrop, button, fit, label, panel, playTap } from './widgets';
 import { toggle } from './toggle';
@@ -217,7 +218,7 @@ function topRow(view: Container, w: number, h: number, a: SettingsActions): { he
   right.x = half;
   heads.addChild(left, right);
   const lang = button(localeName(getLocale()), bw, 110, () => {
-    const picker = languagePanel(w, h, (l) => a.setLanguage(l), () => picker.destroy({ children: true }));
+    const picker = popIn(languagePanel(w, h, (l) => a.setLanguage(l), () => fadeAway(picker)), w, h);
     view.addChild(picker);
   }, { fill: COLORS.panelLocked, size: 48 });
   lang.x = -half;

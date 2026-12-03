@@ -1,13 +1,15 @@
 import type { Container } from 'pixi.js';
 import { TABS, type Tab } from '../meta/progress';
 import { entrances } from './motion/clock';
-import { clamp01 } from './motion/ease';
+import { clamp01, inOutSine } from './motion/ease';
 import { drive } from './motion/nodeTween';
 import { motionInstant } from './motion/policy';
 import {
-  badgeHop, BADGE_HOP, breatheAt, GLOW, glowX, HOP, hopY, PANEL_CLOSE, PANEL_FADE, PANEL_POP, panelOpen, rowIn, rowsEnd, TAB_SLIDE, tabSlide,
+  badgeHop, BADGE_HOP, breatheAt, GLOW, glowX, HOP, hopY, rowIn, rowsEnd, SCENE_FADE,
+  TAB_OUT, TAB_SLIDE, tabOut, tabSlide,
 } from './lobbyMotionTiming';
 import { purse, type Purse } from './lobbyPurse';
+import { fadeAway, popFrames } from './panelMotion';
 import type { UiFrame } from './uiLayout';
 import { uiSound } from './uiSound';
 
@@ -35,6 +37,8 @@ function play(node: Container, frame: () => boolean): void {
 /** The panels this layout shows, as the lobby builds them, and what the rest of the motion needs. */
 export interface LobbyMoves {
   f: UiFrame;
+  /** The courtyard behind the tab, drawn under everything but the plain fill. */
+  scene: Container;
   tabs: Container;
   /** The open tab's nodes, between the top bar and the tab bar. */
   content: Container[];
@@ -55,10 +59,15 @@ export class LobbyMotion {
   private switched = false;
   /** Each badge's last count, by where it stands. */
   private readonly counts = new Map<string, string>();
+  /** The last layout's courtyard and tab content, taken out before a rebuild to leave if the tab changed. */
+  private scene: Container | null = null;
+  private content: Container[] = [];
 
-  /** Before the lobby clears its view: the last layout's panels are taken out so they live on to close. */
+  /** Before the lobby clears its view: the last layout's panels, courtyard and tab are taken out so they live on to leave. */
   before(): void {
     for (const node of this.shown.values()) node.parent?.removeChild(node);
+    if (this.scene) this.scene.parent?.removeChild(this.scene);
+    for (const node of this.content) node.parent?.removeChild(node);
   }
 
   /** Registers `node` (or `root` inside it) as the panel `key` of this layout; returns `node`. */
@@ -70,82 +79,91 @@ export class LobbyMotion {
   /** After the lobby has built its view: opens and closes the panels, moves the tab bar and the marks. */
   after(view: Container, m: LobbyMoves): void {
     this.marks(view);
-    for (const [key, root] of this.fresh) this.open(key, root, m.f);
+    // one panel giving way to another (settings to its account page) keeps the lobby dimmed throughout
+    const closing = [...this.shown.keys()].some((k) => !this.fresh.has(k));
+    const opening = [...this.fresh.keys()].some((k) => !this.shown.has(k));
+    for (const [key, root] of this.fresh) this.open(key, root, m.f, closing);
     for (const [key, old] of this.shown) {
       if (this.fresh.has(key)) old.destroy({ children: true });
-      else this.close(view, key, old);
+      else this.close(view, key, old, opening);
     }
     for (const key of openKeys) if (!this.fresh.has(key) && !this.shown.has(key)) entrances.end(key);
     openKeys = new Set(this.fresh.keys());
     this.shown = this.fresh;
     this.fresh = new Map();
-    this.tabs(m);
+    const turned = this.tabs(m);
     purse(m.purse);
+    this.leave(view, m, turned);
   }
 
-  private open(key: string, root: Container, f: UiFrame): void {
-    if (entrances.begin(key)) uiSound('uiOpen');
-    // the backdrop fades in; everything over it pops from the frame's middle
-    const kids = root.children.slice();
-    const base = kids.map((k) => ({ x: k.x, y: k.y, sx: k.scale.x, sy: k.scale.y, a: k.alpha }));
-    const cx = f.w / 2, cy = f.h / 2;
-    play(root, () => {
-      const age = entrances.age(key);
-      const o = panelOpen(age);
-      kids.forEach((k, i) => {
-        const b = base[i];
-        if (k.destroyed) return;
-        if (i === 0) {
-          k.alpha = b.a * o.back;
-          return;
+  /** The tab left fades out over the new one: its courtyard under the new content, its content sliding off the other way. */
+  private leave(view: Container, m: LobbyMoves, turned: boolean): void {
+    const scene = this.scene, content = this.content;
+    this.scene = m.scene;
+    this.content = m.content.slice();
+    const gone = [scene, ...content].filter((n): n is Container => !!n && !n.destroyed);
+    if (!turned || motionInstant() || m.scene.parent !== view) {
+      for (const n of gone) n.destroy({ children: true });
+      return;
+    }
+    let at = view.getChildIndex(m.scene) + 1;
+    const dir = this.dir;
+    for (const n of gone) {
+      view.addChildAt(n, at++);
+      n.eventMode = 'none';
+      n.interactiveChildren = false;
+      const x = n.x, a = n.alpha, dur = n === scene ? SCENE_FADE : TAB_OUT;
+      let t = 0;
+      drive(n, (dt) => {
+        t += dt;
+        const p = clamp01(t / dur);
+        if (n === scene) n.alpha = a * (1 - inOutSine(p));
+        else {
+          const o = tabOut(p, dir);
+          n.x = x + o.dx;
+          n.alpha = a * o.alpha;
         }
-        k.position.set(cx + (b.x - cx) * o.scale, cy + (b.y - cy) * o.scale);
-        k.scale.set(b.sx * o.scale, b.sy * o.scale);
-        k.alpha = b.a * o.alpha;
+        if (p < 1) return false;
+        n.visible = false;
+        // not inside the render pass that calls this
+        setTimeout(() => n.destroyed || n.destroy({ children: true }), 0);
+        return true;
       });
-      return age >= Math.max(PANEL_POP, PANEL_FADE);
-    });
+    }
+  }
+
+  /** Pops the panel `key` open, once; `swap`: it takes over from a panel closing now, whose backdrop it keeps. */
+  private open(key: string, root: Container, f: UiFrame, swap: boolean): void {
+    if (entrances.begin(key)) uiSound('uiOpen');
+    else swap = false;
+    const at = popFrames(root, f.w / 2, f.h / 2, swap);
+    play(root, () => at(entrances.age(key)));
     lists(root, key);
   }
 
-  private close(view: Container, key: string, node: Container): void {
+  /** The panel `key` is gone from the layout: it lives on over the rebuilt lobby, deaf to taps, until it has faded. */
+  private close(view: Container, key: string, node: Container, swap: boolean): void {
     entrances.end(key);
-    uiSound('uiClose');
-    if (motionInstant() || node.destroyed) {
-      if (!node.destroyed) node.destroy({ children: true });
-      return;
-    }
-    // over the rebuilt lobby, deaf to taps, fading out
-    view.addChild(node);
-    node.eventMode = 'none';
-    node.interactiveChildren = false;
-    const a = node.alpha;
-    let t = 0;
-    drive(node, (dt) => {
-      t += dt;
-      node.alpha = a * (1 - clamp01(t / PANEL_CLOSE));
-      if (t < PANEL_CLOSE) return false;
-      node.visible = false;
-      // not inside the render pass that calls this
-      setTimeout(() => node.destroyed || node.destroy({ children: true }), 0);
-      return true;
-    });
+    if (!node.destroyed && !motionInstant()) view.addChild(node);
+    fadeAway(node, swap);
   }
 
   /** The highlight springs from the tab left to the new one, its icon hops, the content slides in from the side of travel. */
-  private tabs(m: LobbyMoves): void {
+  private tabs(m: LobbyMoves): boolean {
     const glow = m.tabs.getChildByLabel('tabGlow');
     const at = glow?.x ?? 0;
-    if (this.tab !== null && this.tab !== m.tab) {
+    const was = this.tab;
+    const turned = was !== null && was !== m.tab;
+    if (turned) {
       this.glowFrom = this.glowAt;
-      this.dir = Math.sign(TABS.indexOf(m.tab) - TABS.indexOf(this.tab));
+      this.dir = Math.sign(TABS.indexOf(m.tab) - TABS.indexOf(was));
       this.switched = true;
       entrances.start(TAB);
       uiSound('uiTab');
     }
     this.tab = m.tab;
     this.glowAt = at;
-    if (!this.switched) return;
+    if (!this.switched) return turned;
     const from = this.glowFrom, dir = this.dir;
     if (glow) play(glow, () => {
       const p = entrances.progress(TAB, GLOW);
@@ -172,6 +190,7 @@ export class LobbyMotion {
       });
       lists(node, TAB);
     }
+    return turned;
   }
 
   /** Red dots breathe, badges hop when their count changed since the last layout, PLAY breathes. */

@@ -966,8 +966,12 @@ The shell and the lobby: screens change under an ink-brush wipe (`screenWipe.ts`
 lobby rebuilds its view on every relayout, so its moves (`lobbyMotion.ts`, times in
 `lobbyMotionTiming.ts`) are keyed on the entrance clock and put back on the fresh nodes: a tab
 switch springs the highlight across, hops the icon and slides the content 60 px in from the side
-of travel; a panel's backdrop fades while its box pops from 0.92 (outBack, 220 ms) and it fades
-out in 120 ms on closing; rows of any node labelled `list` deal 40 ms apart; red dots and Play
+of travel while the tab left slides off the other way and is gone in 100 ms, its courtyard
+crossfading to the new one over 260 ms; a panel's backdrop fades while its box pops from 0.92
+(outBack, 220 ms) and it fades out in 120 ms on closing (`panelMotion.ts`; a panel that is not
+rebuilt, the language picker, uses `popIn` and `fadeAway`); when one panel gives way to another
+(settings and its account page, each a panel of its own) the lobby stays dimmed and only the box
+pops; rows of any node labelled `list` deal 40 ms apart; red dots and Play
 breathe on a shared clock and a badge hops when its count changes. The purse (`lobbyPurse.ts`)
 rolls to a new amount, floats a spend down from the counter and bumps the coin on a gain; a
 reward flight counts its own landing. Toasts (`lobbyToast.ts`) slide up over the tab bar and

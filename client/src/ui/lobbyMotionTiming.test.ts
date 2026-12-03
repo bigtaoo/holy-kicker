@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  badgeHop, BADGE_HOP, breatheAt, glowX, hopY, PANEL_FADE, PANEL_FROM, PANEL_POP, panelOpen, rowIn, rowsEnd, spendFloat, TAB_DX, tabSlide, toastLook, TOAST_IN, TOAST_OUT,
+  badgeHop, BADGE_HOP, breatheAt, glowX, hopY, PANEL_FADE, PANEL_FROM, PANEL_POP, panelOpen, rowIn, rowsEnd, spendFloat, TAB_DX, tabOut, tabSlide, toastLook, TOAST_IN, TOAST_OUT,
 } from './lobbyMotionTiming';
 
 describe('lobby motion timing', () => {
@@ -11,6 +11,13 @@ describe('lobby motion timing', () => {
     const mid = tabSlide(0.5, 1);
     expect(mid.dx).toBeGreaterThan(0);
     expect(mid.dx).toBeLessThan(TAB_DX / 2);
+  });
+
+  it('sends the tab left off the other way, mostly gone before the new one is half in', () => {
+    expect(tabOut(0, 1)).toEqual({ dx: -0, alpha: 1 });
+    expect(tabOut(1, 1)).toEqual({ dx: -TAB_DX / 2, alpha: 0 });
+    expect(tabOut(1, -1).dx).toBe(TAB_DX / 2);
+    expect(tabOut(0.5, 1).alpha).toBeLessThan(tabSlide(0.5, 1).alpha / 2);
   });
 
   it('springs the highlight past the new tab and back, hopping the icon up and down', () => {

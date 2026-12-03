@@ -8,6 +8,9 @@ import { clamp01, inOutSine, lerp, outBack, outCubic, stagger } from './motion/e
 export const TAB_SLIDE = 0.16;
 export const TAB_DX = 60;
 export const GLOW = 0.24;
+/** The tab left: its content slides out the other way and fades, its background fades under the new one. */
+export const TAB_OUT = 0.1;
+export const SCENE_FADE = 0.26;
 export const HOP = 0.3;
 const HOP_H = 28;
 
@@ -39,6 +42,13 @@ export const GAIN_BUMP = 0.3;
 /** Where a tab's content stands at `p` through its slide in from side `dir` (-1 left, 1 right). */
 export function tabSlide(p: number, dir: number): { dx: number; alpha: number } {
   return { dx: dir * TAB_DX * (1 - outCubic(p)), alpha: outCubic(p) };
+}
+
+/** Where the tab left stands at `p` through its slide out (the new tab comes from side `dir`). */
+export function tabOut(p: number, dir: number): { dx: number; alpha: number } {
+  // gone fast, so the two tabs never stand over each other at half strength
+  const q = clamp01(p);
+  return { dx: -dir * TAB_DX * 0.5 * q * q, alpha: (1 - q) * (1 - q) };
 }
 
 /** The highlight's x at `p` of its spring from the old tab's `from` to the new tab's `to`. */
