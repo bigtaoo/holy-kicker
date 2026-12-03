@@ -2,14 +2,14 @@ import { Container, Graphics, type Text } from 'pixi.js';
 import { iconSprite, type IconSheet } from './buildBar';
 import { TIER_COLORS } from './gearText';
 import {
-  burstAt, CEREMONY, coinAt, coinPulseAt, copperAt, flipAt, glowAt, ribbonAt, stampAt,
+  burstAt, CEREMONY, coinAt, coinPulseAt, copperAt, copperShownAt, flipAt, gearNameAt, glowAt, ribbonAt, stampAt,
   type CeremonyPlan,
 } from './resultsCeremony';
 import { Burst, tileBack, tileHalo } from './rewardFx';
 import { COLORS } from './widgets';
 
 // Draws the results ceremony (resultsCeremony.ts) on the parts the screen already built: the
-// stars stamp in over their hollows with rays and dust, the record ribbon unfurls, coins arc into
+// stars stamp in over their hollows with rays and a spray of gold sparks, the record ribbon unfurls, coins arc into
 // the copper icon as the total steps up, the gear tiles turn over from a plain back and the fine
 // ones keep a glow. `set(age)` shows the moment `age` seconds after the screen opened.
 
@@ -19,24 +19,27 @@ export interface CeremonyHooks {
   stars: Container | null;
   starSize: number;
   ribbon: Container | null;
-  /** The rewards part, its copper chip and coin icon, the count, and the gear tiles with their tiers. */
+  /** The rewards part, its copper chip and coin icon, the count, the gear tiles with their tiers and "×N" counts, and the name under them. */
   part: Container;
   chip: Container;
   coin: Container;
   copper: Text;
-  tiles: readonly { tile: Container; tier: number }[];
+  tiles: readonly { tile: Container; tier: number; count: Container | null }[];
+  gearName: Container | null;
+  ring: Container | null;
   total: number;
 }
 
 interface Flip {
   tile: Container;
   back: Graphics;
+  count: Container | null;
   glow: Container | null;
   start: number;
 }
 
 export class ResultsCeremonyView {
-  private readonly stamps: { star: Container; rays: Burst; dust: Burst; land: number }[] = [];
+  private readonly stamps: { star: Container; rays: Burst; sparks: Burst; land: number }[] = [];
   private readonly coins: { c: Container; base: number }[] = [];
   private readonly flips: Flip[] = [];
   private readonly coinScale: number;
@@ -52,21 +55,23 @@ export class ResultsCeremonyView {
       this.coins.push({ c, base: c.scale.x });
     }
     h.part.addChild(flock);
-    h.tiles.forEach(({ tile, tier }, i) => {
+    h.tiles.forEach(({ tile, tier, count }, i) => {
       const back = tile.addChild(tileBack(124));
       const halo = tileHalo(124, tier, TIER_COLORS[tier]!);
       if (halo) {
         halo.position.copyFrom(tile.position);
         h.part.addChildAt(halo, h.part.getChildIndex(tile));
       }
-      this.flips.push({ tile, back, glow: halo, start: plan.flips[i] ?? 0 });
+      this.flips.push({ tile, back, count, glow: halo, start: plan.flips[i] ?? 0 });
     });
   }
 
   private starsFx(row: Container, size: number): void {
     const r = size / 2;
+    // taken before the hollows and rays go in at the bottom of the row, which shifts the indices
+    const stars = [...row.children];
     this.plan.stars.forEach((land, i) => {
-      const star = row.children[i] as Container | undefined;
+      const star = stars[i] as Container | undefined;
       if (!star) return;
       // the hollow the star lands in, as the unlit ones look
       const hollow = new Graphics()
@@ -75,12 +80,13 @@ export class ResultsCeremonyView {
       hollow.position.copyFrom(star.position);
       const ray = new Burst({ rays: { n: 12, r: size * 1.35, color: COLORS.gold, peak: 0.55 } });
       ray.view.position.copyFrom(star.position);
-      const dust = new Burst({ dust: { n: 6, spread: size * 0.9 } });
-      dust.view.position.set(star.x, star.y + r * 0.7);
+      // gold sparks flung from the landing (grey puffs read as smudges on the dark panel)
+      const sparks = new Burst({ sparks: { n: 7, reach: size * 0.95, colors: [COLORS.gold, 0xffffff, COLORS.saffron], size: Math.max(12, size * 0.16) } });
+      sparks.view.position.copyFrom(star.position);
       row.addChildAt(hollow, 0);
       row.addChildAt(ray.view, 0);
-      row.addChild(dust.view);
-      this.stamps.push({ star, rays: ray, dust, land });
+      row.addChild(sparks.view);
+      this.stamps.push({ star, rays: ray, sparks, land });
     });
   }
 
@@ -90,7 +96,7 @@ export class ResultsCeremonyView {
       s.star.scale.set(st.scale);
       s.star.alpha = st.alpha;
       s.rays.set(burstAt(age, s.land));
-      s.dust.set(burstAt(age, s.land, CEREMONY.burst * 0.9));
+      s.sparks.set(burstAt(age, s.land, CEREMONY.burst));
     }
     if (this.h.ribbon) {
       const k = ribbonAt(age, this.plan.ribbon);
@@ -98,10 +104,15 @@ export class ResultsCeremonyView {
       this.h.ribbon.alpha = Math.min(1, k * 3);
     }
     this.coinsAt(age);
+    const named = gearNameAt(age, this.plan);
+    if (this.h.gearName) this.h.gearName.alpha = named;
+    if (this.h.ring) this.h.ring.alpha = named;
     for (const f of this.flips) {
       const fl = flipAt(age, f.start);
       f.tile.scale.x = fl.sx;
       f.back.visible = !fl.face;
+      // the count sits over the tile's corner, so it would peek out from under the back
+      if (f.count) f.count.visible = fl.face;
       if (f.glow) {
         const g = glowAt(age, f.start);
         f.glow.alpha = g;
@@ -132,6 +143,8 @@ export class ResultsCeremonyView {
       c.alpha = Math.min(1, p * 5);
     });
     h.coin.scale.set(this.coinScale * coinPulseAt(age, this.plan));
-    if (!h.copper.destroyed) h.copper.text = `+${copperAt(age, this.plan, h.total)}`;
+    if (h.copper.destroyed) return;
+    h.copper.text = `+${copperAt(age, this.plan, h.total)}`;
+    h.copper.visible = copperShownAt(age, this.plan);
   }
 }

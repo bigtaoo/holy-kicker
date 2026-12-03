@@ -1,33 +1,8 @@
-import { clamp01, outCubic } from './motion/ease';
+import { outCubic } from './motion/ease';
 
-// Where the pieces of a reward burst are at a moment of it (rewardFx.ts draws them): dust puffs
-// rolling out along the ground from a landing, sparks flung out in a ring and falling a little,
-// and the halo's flare. `q` is the burst's progress 0..1. The spread is fixed per index (a
+// Where the pieces of a reward burst are at a moment of it (rewardFx.ts draws them): sparks
+// flung out in a ring and falling a little, and the rays' flare. `q` is the burst's progress 0..1. The spread is fixed per index (a
 // golden-angle walk, no randomness), so a view rebuilt mid-burst draws the same frame. Pure maths.
-
-export interface Puff {
-  x: number;
-  y: number;
-  r: number;
-  alpha: number;
-}
-
-/** `n` puffs from a landing at (0, 0): they roll out to either side (`spread` at most), swell, rise a little and fade. */
-export function dustPuffs(n: number, q: number, spread: number): Puff[] {
-  const e = outCubic(q);
-  return Array.from({ length: n }, (_, i) => {
-    const side = i % 2 === 0 ? -1 : 1;
-    // the near ones slower and bigger, the far ones quick and small
-    const reach = spread * (0.45 + 0.55 * ((i * 0.618) % 1));
-    const lift = 10 + 26 * ((i * 0.37) % 1);
-    return {
-      x: side * reach * e,
-      y: -lift * e,
-      r: (14 + 10 * ((i * 0.71) % 1)) * (0.6 + 0.7 * e),
-      alpha: 0.75 * (1 - q) * clamp01(q * 6),
-    };
-  });
-}
 
 export interface Spark {
   x: number;

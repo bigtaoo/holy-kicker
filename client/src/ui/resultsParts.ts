@@ -175,7 +175,7 @@ export function fallPart(fall: DownInfo, waves: number, width: number, icons: Ic
 }
 
 /** The gear found, one framed icon per item and tier with a count, the best first, each with its name ("Fine Dog Tag ×2") and tier colour. */
-function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container; name: string; color: number; tier: number }[] {
+function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container; name: string; color: number; tier: number; count: Text | null }[] {
   const seen = new Map<string, { d: Drop; n: number }>();
   for (const d of [...drops].sort((a, b) => b.tier - a.tier)) {
     const key = `${d.tier}|${d.item}`;
@@ -189,18 +189,27 @@ function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container;
     const color = TIER_COLORS[d.tier];
     c.addChild(new Graphics().roundRect(-62, -62, 124, 124, 22).fill(shade(color, -0.55)).stroke({ color, width: 7 }));
     c.addChild(iconSprite(icons, d.item, 100) ?? fit(label(dropName(d), 24, color), 110));
+    let count: Text | null = null;
     if (n > 1) {
       const k = label(t('gear.count', { n }), 48, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } });
       k.anchor.set(1, 1);
       k.position.set(72, 76);
       c.addChild(k);
+      count = k;
     }
-    return { tile: c, name: names[i][0], color, tier: d.tier };
+    return { tile: c, name: names[i][0], color, tier: d.tier, count };
   });
 }
 
-/** The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles and their tiers. */
-export type Rewards = Part & { copper: Text; chip: Container; coin: Container; tiles: { tile: Container; tier: number }[] };
+/** The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles (tier, "×N" count) and the name under them with its ring. */
+export type Rewards = Part & {
+  copper: Text;
+  chip: Container;
+  coin: Container;
+  tiles: { tile: Container; tier: number; count: Text | null }[];
+  gearName: Container | null;
+  ring: Container | null;
+};
 
 /**
  * The copper paid, `total` (its number stepped up through `copper`), and the gear found, in rows,
@@ -219,6 +228,8 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
   chip.position.set(-(12 + copper.width) / 2, 60);
   c.addChild(chip);
   let y = 130;
+  let gearName: Text | null = null;
+  let gearRing: Graphics | null = null;
   const gear = gearTiles(shownDrops(r), icons);
   // as many rows as the width needs, the tiles shared out evenly between them (7 as 4 + 3, not 6 + 1)
   const fits = Math.max(1, Math.floor((width + 16) / 140));
@@ -254,9 +265,14 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
     });
     show(0);
     c.addChild(ring, name);
+    gearName = name;
+    gearRing = ring;
     y += 84;
   }
-  return Object.assign([c, y] as Part, { copper, chip, coin, tiles: gear.map(({ tile, tier }) => ({ tile, tier })) });
+  return Object.assign([c, y] as Part, {
+    copper, chip, coin, gearName, ring: gearRing,
+    tiles: gear.map(({ tile, tier, count }) => ({ tile, tier, count })),
+  });
 }
 
 /** The gear the rewards row shows: a newcomer's welcome gift (told in the news otherwise) joins the run's drops. */

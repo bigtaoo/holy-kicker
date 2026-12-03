@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { burstSparks, dustPuffs, rayState } from './burstMath';
+import { burstSparks, rayState } from './burstMath';
 import { jiggleAt } from './haulCeremony';
 import { drive } from './motion/nodeTween';
 import { motionInstant } from './motion/policy';
@@ -72,11 +72,10 @@ function spark(g: Graphics, x: number, y: number, k: number, rot: number, color:
 
 export interface BurstOptions {
   rays?: { n: number; r: number; color: number; peak?: number };
-  dust?: { n: number; spread: number; color?: number };
   sparks?: { n: number; reach: number; colors: readonly number[]; size?: number };
 }
 
-/** A burst at the container's origin: rays opening behind, dust rolling out, sparks flung; `set(q)` shows progress q (null hides it). */
+/** A burst at the container's origin: rays opening behind, sparks flung; `set(q)` shows progress q (null hides it). */
 export class Burst {
   readonly view = new Container();
   private readonly ray: Graphics | null = null;
@@ -102,12 +101,6 @@ export class Burst {
       this.ray.rotation = rot;
     }
     const g = this.bits.clear();
-    const d = this.o.dust;
-    if (d) {
-      for (const p of dustPuffs(d.n, q, d.spread)) {
-        if (p.alpha > 0) g.circle(p.x, p.y, p.r).fill({ color: d.color ?? 0xf3ead8, alpha: p.alpha });
-      }
-    }
     const s = this.o.sparks;
     if (s) {
       burstSparks(s.n, q, s.reach, s.size).forEach((p, i) => {

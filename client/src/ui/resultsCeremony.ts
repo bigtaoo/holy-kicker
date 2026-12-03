@@ -1,10 +1,10 @@
 import { clamp01, outBack, outCubic, stagger } from './motion/ease';
 
 // The results screen's ceremony (ResultsScreen.ts, drawn by resultsCeremonyView.ts): after the
-// header comes in, a won run's stars stamp down one by one (from twice their size, a puff of dust
-// and a flash of rays as each lands), a new best unfurls its ribbon, coins fly from the rewards
-// into the copper total (which steps up as each lands), and the gear found flips over from its
-// back, the rarer pieces with a glow. Everything is a function of the screen's age, so a relayout
+// header comes in, a won run's stars stamp down one by one (from twice their size, a spray of gold
+// sparks and a flash of rays as each lands), a new best unfurls its ribbon, coins fly from the rewards
+// into the copper total (which shows once the first lands and steps up as each one does), and the gear
+// found flips over from its back, the rarer pieces with a glow, its name fading in with the first face. Everything is a function of the screen's age, so a relayout
 // mid-ceremony redraws the same moment, and a tap (age jumps to REVEALED) shows the end. Pure maths.
 
 export const CEREMONY = {
@@ -116,6 +116,17 @@ export function copperAt(age: number, plan: CeremonyPlan, total: number): number
   if (n === 0) return total;
   const landed = plan.coins.filter((d) => age >= d + CEREMONY.coinFly).length;
   return Math.round((total * landed) / n);
+}
+
+/** Whether the copper count shows: hidden while the first coin is still in the air (no "+0" waiting), shown with none flying. */
+export function copperShownAt(age: number, plan: CeremonyPlan): boolean {
+  return plan.coins.length === 0 || age >= plan.coins[0] + CEREMONY.coinFly;
+}
+
+/** The gear name's fade under the tiles, 0..1: it comes in as the first tile shows its face, 1 without gear. */
+export function gearNameAt(age: number, plan: CeremonyPlan): number {
+  if (plan.flips.length === 0) return 1;
+  return clamp01((age - plan.flips[0] - CEREMONY.flip / 2) / 0.12);
 }
 
 /** The copper icon's swell from the latest coin landed, 1 at rest. */

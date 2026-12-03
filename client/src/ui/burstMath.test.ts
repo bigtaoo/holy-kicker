@@ -1,20 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { burstSparks, dustPuffs, rayState } from './burstMath';
-
-describe('dustPuffs', () => {
-  it('starts at the landing, rolls out to both sides within the spread and fades', () => {
-    expect(dustPuffs(4, 0, 100).every((p) => p.x === 0 && p.alpha === 0)).toBe(true);
-    const mid = dustPuffs(6, 0.5, 100);
-    expect(mid.some((p) => p.x < 0)).toBe(true);
-    expect(mid.some((p) => p.x > 0)).toBe(true);
-    expect(mid.every((p) => Math.abs(p.x) <= 100 && p.y <= 0 && p.alpha > 0)).toBe(true);
-    expect(dustPuffs(6, 1, 100).every((p) => p.alpha === 0)).toBe(true);
-  });
-
-  it('draws the same frame every time', () => {
-    expect(dustPuffs(5, 0.3, 80)).toEqual(dustPuffs(5, 0.3, 80));
-  });
-});
+import { burstSparks, rayState } from './burstMath';
 
 describe('burstSparks', () => {
   it('flings sparks out to about the reach, falling and shrinking, gone at the end', () => {

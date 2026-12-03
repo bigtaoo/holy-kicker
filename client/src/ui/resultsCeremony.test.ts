@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  burstAt, CEREMONY, ceremonyPlan, coinAt, coinPulseAt, copperAt, cuesBetween, flipAt, glowAt, ribbonAt, stampAt,
+  burstAt, CEREMONY, ceremonyPlan, coinAt, coinPulseAt, copperAt, copperShownAt, cuesBetween, flipAt, gearNameAt, glowAt, ribbonAt, stampAt,
 } from './resultsCeremony';
 import { REVEALED } from './resultsReveal';
 
@@ -70,6 +70,22 @@ describe('beats', () => {
     expect(copperAt(REVEALED, won, 480)).toBe(480);
     const none = ceremonyPlan({ stars: 0, record: false, rewardsAt: 0, copper: 0, gear: 0 });
     expect(copperAt(0, none, 0)).toBe(0);
+  });
+
+  it('hides the count while the first coin is in the air, so no "+0" waits', () => {
+    expect(copperShownAt(won.coins[0], won)).toBe(false);
+    expect(copperShownAt(won.coins[0] + CEREMONY.coinFly, won)).toBe(true);
+    expect(copperShownAt(REVEALED, won)).toBe(true);
+    const none = ceremonyPlan({ stars: 0, record: false, rewardsAt: 0, copper: 0, gear: 0 });
+    expect(copperShownAt(0, none)).toBe(true);
+  });
+
+  it('brings the gear name in as the first tile shows its face', () => {
+    const faced = won.flips[0] + CEREMONY.flip / 2;
+    expect(gearNameAt(won.flips[0], won)).toBe(0);
+    expect(gearNameAt(faced + 0.06, won)).toBeCloseTo(0.5);
+    expect(gearNameAt(REVEALED, won)).toBe(1);
+    expect(gearNameAt(0, ceremonyPlan({ stars: 0, record: false, rewardsAt: 0, copper: 0, gear: 0 }))).toBe(1);
   });
 
   it('a coin flies only between leaving and landing, and its landing swells the icon', () => {
