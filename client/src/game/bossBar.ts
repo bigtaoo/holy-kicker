@@ -58,7 +58,11 @@ export class BossBar {
     this.rename(this.key);
     const share = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
     // full health after an emptier bar is a new boss (or its next phase): it fills up from empty
-    if (share >= 1 && this.share < 0.999) this.gauge.set(0, { snap: true });
+    if (share >= 1 && this.share < 0.999) {
+      this.gauge.set(0, { snap: true });
+      this.hit.alpha = 0; // the last boss's hit flash does not carry over
+      this.sinceHit = FLASH_GAP;
+    }
     this.sinceHit++;
     if (share < this.share - 0.001 && this.sinceHit >= FLASH_GAP && !motionInstant()) {
       this.hit.alpha = FLASH;

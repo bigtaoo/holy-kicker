@@ -214,7 +214,7 @@ export class RunWatch {
       this.chestAhead = chest;
       hud.setNextChest(chest);
       const last = s.config.waves;
-      const warning = isBossWave(s.wave, last) ? t('run.boss') : isEliteWave(s.wave, last) ? t('run.elite') : null;
+      const warning = isBossWave(s.wave, last) ? 'boss' : isEliteWave(s.wave, last) ? 'elite' : null;
       if (s.wave > 0) {
         const cheer = record ? t('run.newRecord') : broke ? t('run.brokeThrough') : null;
         hud.announce(s.wave, warning, waveLine(d.chapter, s.wave, last), cheer, record, earned);

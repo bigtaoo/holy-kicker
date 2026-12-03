@@ -12,6 +12,9 @@ import { uiSound } from './uiSound';
 import { BOSS_WARN, waveBanner, type WaveBanner } from './waveBanner';
 import { COLORS, fit, label } from './widgets';
 
+/** Which warning a wave's banner carries. */
+export type WaveWarning = 'boss' | 'elite' | null;
+
 // What the HUD announces (RunHud): the banner across the middle when a wave starts or a line is
 // said (waveBanner.ts), a boss's name plate sliding in at the right edge on a boss wave, and the
 // stamp for an elite defeated. The banner lives in the HUD's overlay and waits out a panel unseen;
@@ -59,15 +62,15 @@ export class HudBanner {
   }
 
   /**
-   * The wave number, for elite and boss waves a warning, and around a boss its line of the story;
+   * The wave number, for elite and boss waves a warning (by kind, never by its words, which a language can share), and around a boss its line of the story;
    * `cheer` (passing the last run's fall) under the number, and `chest` that the wave cleared earned one.
    */
-  announce(wave: number, warning: string | null, story: StoryLine | null, cheer: string | null, record: boolean, chest: boolean): void {
+  announce(wave: number, warning: WaveWarning, story: StoryLine | null, cheer: string | null, record: boolean, chest: boolean): void {
     const lines: [string, number][] = [[t('run.waveStart', { wave }), 96]];
     if (cheer) lines.push([cheer, record ? 88 : 72]);
     if (chest) lines.push([t('run.chestEarned'), 64], [t('run.chestLater'), 48]);
-    if (warning) lines.push([warning, 64]);
-    const boss = warning !== null && warning === t('run.boss');
+    if (warning) lines.push([t(warning === 'boss' ? 'run.boss' : 'run.elite'), 64]);
+    const boss = warning === 'boss';
     const time = Math.max(story ? STORY_TIME : BANNER_TIME, record ? RECORD_BURST.length : 0);
     this.show({ lines, story, t: time, record: record && !!cheer, age: 0, boss });
     // the boss speaks its line, but for the mute twins, whose line is the monk's

@@ -94,7 +94,7 @@ export class HudColumn {
    */
   setNextChest(wave: number, line: string | null = null, secs: number | null = null): void {
     if (wave === this.nextChest && line === this.goalLine) return;
-    const ticked = secs !== null && this.goalSecs !== null && secs !== this.goalSecs;
+    const ticked = secs !== null && secs !== this.goalSecs;
     this.nextChest = wave;
     this.goalLine = line;
     this.goalSecs = line === null ? null : secs;
@@ -105,9 +105,7 @@ export class HudColumn {
   /** The countdown's number changed: it flips over, and pulses big when `pulse`. */
   private tickGoal(pulse: boolean): void {
     const goal = this.goalText;
-    if (!goal) return;
-    if (pulse !== this.hot) goal.style.fill = (this.hot = pulse) ? COLORS.saffron : COLORS.gold;
-    if (motionInstant()) return;
+    if (!goal || motionInstant()) return;
     stopTweens(goal);
     tween(goal, (p) => {
       const s = pulse ? 1 + 0.3 * Math.sin(p * Math.PI) : 1;
@@ -130,10 +128,9 @@ export class HudColumn {
     lastFallText.text = t('run.lastFall', { wave: this.lastFall });
     goalText.visible = on && (this.nextChest > 0 || this.goalLine !== null);
     goalText.text = this.goalLine ?? t('run.nextChest', { wave: this.nextChest });
-    if (this.hot && this.goalSecs === null) {
-      this.hot = false;
-      goalText.style.fill = COLORS.gold;
-    }
+    // the last seconds burn saffron, from whatever number the line starts on and over a relayout
+    const hot = this.goalSecs !== null && countdownPulses(this.goalSecs);
+    if (hot !== this.hot) goalText.style.fill = (this.hot = hot) ? COLORS.saffron : COLORS.gold;
     let y = this.top + FIRST_DOWN;
     for (const l of [timerText, lastFallText, goalText]) {
       l.y = y;

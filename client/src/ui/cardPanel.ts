@@ -198,8 +198,10 @@ export interface CardPanel {
   key(code: string, repeat: boolean): void;
   /** Card `index` was taken: it grows and flashes, the rest sink and fade, then the panel destroys itself. */
   pick(index: number): void;
-  /** Where card `index`'s icon disc sits in the panel's view, and the icon's size there. */
-  iconSpot(index: number): { x: number; y: number; size: number };
+  /** Where card `index`'s icon disc sits in the panel's view, and the icon's size there; null for no such card. */
+  iconSpot(index: number): { x: number; y: number; size: number } | null;
+  /** Card `index`'s own icon goes blank, as a copy of it leaves for the build strip. */
+  hideIcon(index: number): void;
 }
 
 /** The pick: the others sink this far and fade over PICK_OUT seconds, then the panel fades over PICK_FADE. */
@@ -396,12 +398,14 @@ export function cardPanel(
       chosen.c.alpha = 1 - Math.max(0, (p * total - PICK_OUT) / PICK_FADE);
     }, { dur: total, ease: (t) => t, onDone: () => view.destroy({ children: true }) });
   };
-  // asked as the icon leaves for the build strip, so the card's own icon goes blank then
   const iconSpot = (index: number) => {
-    const cd = cards[index] ?? cards[0];
-    cd.art.visible = false;
-    return { x: cd.x + iconX(cardW), y: cd.y, size: ICON_R * 1.5 };
+    const cd = cards[index];
+    return cd ? { x: cd.x + iconX(cardW), y: cd.y, size: ICON_R * 1.5 } : null;
+  };
+  const hideIcon = (index: number) => {
+    const cd = cards[index];
+    if (cd) cd.art.visible = false;
   };
   update(0);
-  return { view, update, key, pick, iconSpot };
+  return { view, update, key, pick, iconSpot, hideIcon };
 }

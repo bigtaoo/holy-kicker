@@ -41,7 +41,7 @@ describe('HudBanner', () => {
     const overlay = new Container();
     const b = new HudBanner(fx);
     b.draw(overlay, FRAME);
-    b.announce(20, t('run.boss'), STORY, null, false, false);
+    b.announce(20, 'boss', STORY, null, false, false);
     expect(b.up).toBe(true);
     expect(texts(overlay)).toContain(t('run.waveStart', { wave: 20 }));
     // the plate sits at the right edge, its text right-aligned into the frame
@@ -59,7 +59,7 @@ describe('HudBanner', () => {
     const fx = new Container();
     const b = new HudBanner(fx);
     b.draw(new Container(), FRAME);
-    b.announce(20, t('run.boss'), null, null, false, false);
+    b.announce(20, 'boss', null, null, false, false);
     const plate = fx.children[0];
     expect(plate.x).toBeGreaterThan(FRAME.w);
     b.update(0.5, false, false);
@@ -228,5 +228,17 @@ describe('HudColumn countdown', () => {
     expect(goal().style.fill).toBe(COLORS.saffron);
     col.setNextChest(5);
     expect(goal().style.fill).toBe(COLORS.gold);
+  });
+
+  it('starts saffron on a last-seconds number and stays so over a relayout', () => {
+    const col = new HudColumn(30, false);
+    let view = new Container();
+    col.layout(view, 300);
+    col.setWave(1);
+    col.setNextChest(5, 'in 3', 3);
+    expect((view.children[3] as Text).style.fill).toBe(COLORS.saffron);
+    view = new Container();
+    col.layout(view, 300);
+    expect((view.children[3] as Text).style.fill).toBe(COLORS.saffron);
   });
 });

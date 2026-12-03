@@ -9,7 +9,7 @@ import type { DownInfo } from './deathInfo';
 import { downPanel, type Down } from './downPanel';
 import { spin } from './spinner';
 import { languagePanel } from './languagePanel';
-import { HudBanner } from './hudBanner';
+import { HudBanner, type WaveWarning } from './hudBanner';
 import { HudColumn } from './hudColumn';
 import { hudRows } from './hudLayout';
 import { FLIGHT, FLIGHT_DELAY, dealsBetween, flightPoint } from './hudMotion';
@@ -62,8 +62,10 @@ export class RunHud implements Screen {
   /** What is always up, built by layout; relayout rebuilds `overlay` alone (all of it was a hitch on slow phones). */
   private readonly base = new Container();
   private readonly overlay = new Container();
-  /** Between the two, what outlives a relayout: the boss plate, the stamp, a picked card going and its icon flying. */
+  /** Between the two, what outlives a relayout: the boss plate, the stamp, a picked card going. */
   private readonly fx = new Container();
+  /** Over everything, so it is never under the next cards: the picked icon flying to its slot. */
+  private readonly top = new Container();
   private readonly banners = new HudBanner(this.fx);
   private readonly xp = new HudXp();
   private buttons: { pause: Container; fast: Container } | null = null;
@@ -119,7 +121,7 @@ export class RunHud implements Screen {
     private readonly keysReach: () => boolean = () => true,
   ) {
     this.column = new HudColumn(total, hard);
-    this.view.addChild(this.base, this.fx, this.overlay);
+    this.view.addChild(this.base, this.fx, this.overlay, this.top);
   }
 
   layout(f: UiFrame): void {
@@ -252,12 +254,9 @@ export class RunHud implements Screen {
     this.relayout();
   }
 
-  /**
-   * A banner across the middle: the wave number, for elite and boss waves a warning, and around
-   * a boss its line of the story; `cheer` (passing the last run's fall) under the number, and
-   * `chest` says the wave just cleared earned a chest, to open in the lobby.
-   */
-  announce(wave: number, warning: string | null, story: StoryLine | null = null, cheer: string | null = null, record = false, chest = false): void {
+  /** A banner across the middle: the wave, a boss or elite warning, around a boss its line of the story;
+   * `cheer` (passing the last run's fall) under the number, `chest` that the wave just cleared earned a chest. */
+  announce(wave: number, warning: WaveWarning, story: StoryLine | null = null, cheer: string | null = null, record = false, chest = false): void {
     this.banners.announce(wave, warning, story, cheer, record, chest);
   }
 
@@ -307,7 +306,9 @@ export class RunHud implements Screen {
       const was = this.offerAge;
       this.offerAge += dt;
       this.cards.update(this.offerAge);
-      if (dealsBetween(was, this.offerAge, this.offer.map((_, i) => dealStart(i))) > 0) uiSound('deal');
+      // still motion lays the hand down at once: one cue for it, not one per card's would-be beat
+      const starts = motionInstant() ? [0] : this.offer.map((_, i) => dealStart(i));
+      if (dealsBetween(was, this.offerAge, starts) > 0) uiSound('deal');
     }
     this.hint?.update(this.clock);
     if (this.giveUpArmed !== null && (this.giveUpArmed -= dt) <= 0) {
@@ -391,23 +392,28 @@ export class RunHud implements Screen {
     if (cards && text) {
       // the panel plays its pick out in the effects layer, past the overlay's next rebuild
       this.fx.addChild(cards.view);
+      const spot = cards.iconSpot(index);
+      if (spot && this.flyIcon(text, spot)) cards.hideIcon(index); // the card goes blank only as its icon leaves
       cards.pick(index);
-      this.flyIcon(text, cards.iconSpot(index));
     }
     this.actions.pick(index);
   }
 
-  /** The picked card's icon arcs from `from` to its slot, which shows its change as it lands. */
-  private flyIcon(text: CardText, from: { x: number; y: number; size: number }): void {
+  /** The picked card's icon arcs from `from` to its slot, which shows its change as it lands; false when nothing flies. */
+  private flyIcon(text: CardText, from: { x: number; y: number; size: number }): boolean {
     const kind = text.kind === 'spell' || text.kind === 'passive' || text.kind === 'relic' ? text.kind : null;
     const icon = text.kind === 'shrine' ? null : text.icon;
     const to = icon ? this.build?.target(kind, icon) : null;
     const art = icon && to ? (text.kind === 'evolve' ? evolvedIcon : iconSprite)(this.icons, icon, from.size) : null;
-    if (!icon || !to || !art || !this.build) return uiSound('pick');
+    if (!icon || !to || !art || !this.build) {
+      art?.destroy();
+      uiSound('pick');
+      return false;
+    }
     this.build.expect(icon);
     const base = art.scale.x;
     art.position.set(from.x, from.y);
-    this.fx.addChild(art);
+    this.top.addChild(art);
     tween(art, (p) => {
       const at = flightPoint(p, from, to, to.size / from.size);
       art.position.set(at.x, at.y);
@@ -416,6 +422,7 @@ export class RunHud implements Screen {
       art.destroy();
       this.build?.land();
     } });
+    return true;
   }
 
   /** The hint low on the screen, under the fight (tutorialHint.ts). */
