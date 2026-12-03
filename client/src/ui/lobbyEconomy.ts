@@ -183,6 +183,7 @@ export class EconomyUi {
   /** The Shop tab, its top centre at 0,0; `row` lays a landscape frame `frameW` wide out as one row of tall cards. */
   shopTab(room: number, frameW: number, row: boolean): Container {
     const c = new Container();
+    c.label = 'list'; // the cards are dealt in as the tab opens (lobbyMotion.ts)
     const kinds = CHEST_KINDS.filter((k) => k !== 'ad' || this.adOk);
     if ((chestsLeft(this.host.save(), this.now(), 'ad') ?? 0) > 0) this.offers.place('lobby_chest');
     const store = this.host.store;
@@ -221,6 +222,11 @@ export class EconomyUi {
   }
 
   /** The open panel and the haul over it, or null. */
+  /** The open panel's key for the lobby's motion (lobbyMotion.ts); null while none is. */
+  get panelKey(): string | null {
+    return this.modal && `econ:${this.modal}`;
+  }
+
   overlay(w: number, h: number): Container | null {
     if (!this.modal && !this.haul) return null;
     const c = new Container();

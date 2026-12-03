@@ -28,6 +28,7 @@ export interface BoardActions {
 /** A board's rows in the tasks panel's box, from the box top `top`. */
 export function boardRows(b: Board, text: BoardText, box: TasksBox, top: number, a: BoardActions): Container {
   const c = new Container();
+  c.label = 'list'; // its rows are dealt in as the panel opens (lobbyMotion.ts)
   const reward = fit(label(text.reward, 48, COLORS.dim), 880, 130);
   reward.y = top + box.head + 215;
   c.addChild(reward);

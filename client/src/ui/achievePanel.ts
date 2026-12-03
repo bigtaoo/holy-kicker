@@ -98,6 +98,7 @@ function goalText(g: AchievementGoal): string {
 /** The rows of page `page` (ready ones first), the claim-all offer and the pager, from the box top `top`. */
 export function achieveRows(save: SaveData, page: number, box: TasksBox, top: number, a: AchievePanelActions): Container {
   const c = new Container();
+  c.label = 'list'; // its rows are dealt in as the panel opens (lobbyMotion.ts)
   const goals = BALANCE.achievements;
   const pages = achievePages();
   const p = Math.min(Math.max(page, 0), pages - 1);
