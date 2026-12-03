@@ -19,6 +19,7 @@
 //   node build/smoke.mjs                 every dist below but the frozen corgi (build them first)
 //   node build/smoke.mjs web ios         just those
 //   SMOKE_QUICK=1 node build/smoke.mjs   only the first run's fight, for SMOKE_SECONDS (30)
+//   SMOKE_CPU=8 node build/smoke.mjs     the page's CPU slowed 8x, frames as slow as on a CI runner
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
@@ -33,6 +34,8 @@ const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
 const SECONDS = Number(process.env.SMOKE_SECONDS) || 30;
 /** SMOKE_QUICK=1: only the first run's fight, as before the loop (quick local runs). */
 const QUICK = process.env.SMOKE_QUICK === '1';
+/** SMOKE_CPU=N: Chrome slows the page's CPU N times (a CI runner's frames take seconds; this box's don't). */
+const CPU = Number(process.env.SMOKE_CPU) || 1;
 /** The backend every release build calls (build/theme.mjs), answered by the server's own router. */
 const API = 'https://hk.gamestao.com/';
 /** Every dev switch at once (CLAUDE.md "Dev URL switches"); a release reads none of them. */
@@ -227,6 +230,7 @@ async function smoke(browser, name, { root, page: path }) {
   await context.addInitScript(LEVEL_UP);
   await context.addInitScript(FAKE_AD_WATCH);
   const page = await context.newPage();
+  if (CPU > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const outside = new Set();
   await context.route('**/*', (route) => {
     const url = route.request().url();

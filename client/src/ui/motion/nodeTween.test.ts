@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Container, Text } from 'pixi.js';
-import { breathe, fadeIn, popIn, rollNumber, shake, slideIn, stopTweens, tween } from './nodeTween';
+import { breathe, fadeIn, popIn, rollNumber, shake, slideIn, stopTweens, tween, tweening } from './nodeTween';
 import { setMotionInstant } from './policy';
 
 let clock = 0;
@@ -19,6 +19,22 @@ describe('node tweens', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     setMotionInstant(null);
+  });
+
+  it('says a node is tweening until its tweens end or stop, never for an endless breathe', () => {
+    const node = new Container();
+    const stopBreath = breathe(node);
+    expect(tweening(node)).toBe(false);
+    popIn(node, { dur: 0.2 });
+    expect(tweening(node)).toBe(true);
+    frame(node, 0.1);
+    expect(tweening(node)).toBe(true);
+    frame(node, 0.15);
+    expect(tweening(node)).toBe(false);
+    fadeIn(node);
+    stopTweens(node);
+    expect(tweening(node)).toBe(false);
+    stopBreath();
   });
 
   it('runs over its duration after the delay, then lets go of the node', () => {

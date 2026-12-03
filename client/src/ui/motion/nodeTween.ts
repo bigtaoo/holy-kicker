@@ -16,6 +16,8 @@ interface Driven {
 }
 
 const driven = new WeakMap<Container, Driven>();
+/** The steps of tween() (they end), as against drive()'s endless ones such as breathe(). */
+const finite = new WeakSet<Step>();
 const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** Runs `step` every frame the node is drawn until it returns true. Returns a stop function. */
@@ -41,6 +43,14 @@ export function drive(node: Container, step: Step): () => void {
 /** Whether `step` still runs on `node` (stopTweens or a finished step lets it go). */
 export function driving(node: Container, step: Step): boolean {
   return driven.get(node)?.steps.has(step) ?? false;
+}
+
+/** Whether a tween (one that ends, not an endless drive) still moves `node`. */
+export function tweening(node: Container): boolean {
+  const d = driven.get(node);
+  if (!d) return false;
+  for (const s of d.steps) if (finite.has(s)) return true;
+  return false;
 }
 
 /** Stops every tween on `node` where it stands. */
@@ -76,7 +86,7 @@ export function tween(node: Container, apply: (p: number) => void, o: TweenOptio
   }
   let t = -(o.delay ?? 0);
   apply(ease(0));
-  return drive(node, (dt) => {
+  const step: Step = (dt) => {
     t += dt;
     if (t < 0) return false;
     const p = Math.min(1, t / dur);
@@ -84,7 +94,9 @@ export function tween(node: Container, apply: (p: number) => void, o: TweenOptio
     if (p < 1) return false;
     o.onDone?.();
     return true;
-  });
+  };
+  finite.add(step);
+  return drive(node, step);
 }
 
 /** Scales the node up from `from` of its size with a little overshoot, fading in. */

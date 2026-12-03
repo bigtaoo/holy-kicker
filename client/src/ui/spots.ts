@@ -1,4 +1,5 @@
 import type { Container } from 'pixi.js';
+import { tweening } from './motion/nodeTween';
 
 // Where the main buttons sit, written onto the page for scripts that drive the game by input
 // (build/smoke.mjs walks a release build through a run, the results, the lobby and the daily).
@@ -16,11 +17,15 @@ export function spot<T extends Container>(name: string, view: T): T {
   return view;
 }
 
-/** True while `view` is on `stage`, visible, and takes taps. */
+/**
+ * True while `view` is on `stage`, visible, takes taps and has come to rest: a button whose panel
+ * still pops or slides in is left out, since where it shows now is not where a tap sent a moment
+ * later lands (on a CI runner's software GL a 0.24 s pop takes seconds of frames).
+ */
 function shown(view: Container, stage: Container): boolean {
   if (view.destroyed || view.eventMode === 'none') return false;
   for (let v: Container | null = view; v; v = v.parent) {
-    if (!v.visible || v.destroyed) return false;
+    if (!v.visible || v.destroyed || tweening(v)) return false;
     if (v === stage) return true;
   }
   return false;
