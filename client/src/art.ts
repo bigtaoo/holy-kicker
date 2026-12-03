@@ -11,6 +11,7 @@ import { sliceDeco, TEMPLE_DECO, type DecoFrame, type DecoSheet } from './game/d
 import WEBP_ART from './webpArt.json';
 import { THEME } from './theme';
 import { fill, loadLate, placeholder, toFill } from './lateArt';
+import { loadFrames } from './ui/frames';
 
 /** Loads of late art (lateArt.ts), started once the first screen's art is in. */
 type Late = (() => Promise<void>)[];
@@ -49,6 +50,9 @@ export async function loadArt(
     tick(loadSheet(platform, 'art/mobs/general', undefined, late)),
     tick(loadSheet(platform, 'art/mobs/lady', undefined, late)),
   ]);
+  // the UI's lacquer frames (ui/frames.ts), before the shell draws its first panel; mipmapped
+  // since a small button shows its corners at a third of their texels (pack.py pads for it)
+  const frames = tick(loadFrames((png) => loadPic(png).then(mipmapped)));
   const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss, icons] = await Promise.all([
     tick(loadTao(platform, 'art/hero')),
     // the monks' portraits for the lobby, 256 px (tools/pack_icons.py --cell 256)
@@ -75,6 +79,7 @@ export async function loadArt(
     // 128 px cells, drawn from about 40 to 100 px
     tick(loadDeco(platform, 'art/icons/icons')),
   ]);
+  await frames;
   const elites = monkElites && await monkElites.then(([general, lady]) => ({ general, lady }));
   if (late) void loadLate(() => Promise.all(late.map((load) => load())).then(() => undefined));
   return { hero, jiangshi, elites: elites ?? undefined, fox, cuju, staff, fish, awakened: { meteor, ruyi, bell: morningBell, lion }, palm, mountain, stages: [

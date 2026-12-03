@@ -88,7 +88,7 @@ export class RunHud implements Screen {
   private xpView: Container | null = null;
   private xpGauge: ReturnType<typeof meter> | null = null;
   private levelText: Text | null = null;
-  private xp = { level: 1, share: 0 };
+  private xp: { level: number; share: number } | null = null; // null until the first setXp, which never wraps
   /** The level levelText shows (0 for none yet): the label is formatted only when it changes. */
   private levelShown = 0;
   /** The open level-up cards, and whether one was tapped (waiting for the engine). */
@@ -224,7 +224,7 @@ export class RunHud implements Screen {
 
   /** The level and how far the experience is toward the next one, 0..1. */
   setXp(level: number, share: number): void {
-    const wrap = level > this.xp.level; // a level gained runs the bar to full and on from empty
+    const wrap = this.xp ? Math.max(0, level - this.xp.level) : 0; // each level gained runs the bar to full
     this.xp = { level, share: Math.max(0, Math.min(1, share)) };
     this.xpGauge?.set(this.xp.share, { wrap });
     if (this.levelText && level !== this.levelShown) this.levelText.text = t('run.level', { level: (this.levelShown = level) });
@@ -376,7 +376,7 @@ export class RunHud implements Screen {
   private xpBar(f: UiFrame): void {
     const bar = (this.xpView = new Container());
     const w = f.w - 260;
-    const gauge = meter(w, this.xp.share, COLORS.trim, XP_H);
+    const gauge = meter(w, this.xp?.share ?? 0, COLORS.trim, XP_H);
     gauge.view.position.set(40 + w / 2, XP_Y);
     this.xpGauge = gauge;
     const level = label('', 52, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } });
@@ -386,7 +386,7 @@ export class RunHud implements Screen {
     this.levelShown = 0;
     bar.addChild(gauge.view, level);
     this.base.addChild(bar);
-    this.setXp(this.xp.level, this.xp.share);
+    if (this.xp) this.setXp(this.xp.level, this.xp.share); else level.text = t('run.level', { level: 1 });
   }
 
   /**

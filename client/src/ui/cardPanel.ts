@@ -9,8 +9,9 @@ import { cardKey } from './cardKeys';
 import { cardSpots, cardsInRow, cardWidth } from './hudLayout';
 import { spot } from './spots';
 import type { CardText } from './cardText';
+import type { FrameName } from './frames';
 import type { UiFrame } from './uiLayout';
-import { COLORS, backdrop, fit, label, panel } from './widgets';
+import { COLORS, backdrop, fit, isFramed, label, panel } from './widgets';
 
 // The level-up or shrine choice: three large cards stacked down the middle of the portrait screen, one
 // thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's icon on a disc in its kind's colour (with what it
@@ -38,6 +39,10 @@ export const KIND_COLOR: Record<CardKind, number> = {
 };
 /** An evolution is a gold card: a warm panel with a bright rim. */
 const GOLD_PANEL = 0x5a4216;
+/** Each kind's lacquer frame (frames.ts), its colour on the rim; a shrine keeps the plain panel. */
+const KIND_FRAME: Record<CardKind, FrameName | undefined> = {
+  relic: 'card_relic', spell: 'card_spell', passive: 'card_passive', shrine: undefined, evolve: 'card_evolve',
+};
 const GOLD_RIM = COLORS.gold;
 
 function shape(kind: CardKind): Graphics {
@@ -142,8 +147,8 @@ function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Containe
   const c = new Container();
   const left = -w / 2;
   const gold = text.kind === 'evolve';
-  const back = panel(w, h, gold ? GOLD_PANEL : COLORS.panel);
-  if (gold) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
+  const back = panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
+  if (gold && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
   c.addChild(back, icon(text, icons));
   c.children[1].position.set(left + 40 + ICON_R, 0);
   const x = textX(w);

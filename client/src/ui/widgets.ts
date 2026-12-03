@@ -2,8 +2,9 @@ import { Container, Graphics, Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale } from '../i18n';
 import { THEME } from '../theme';
 import { DISPLAY_SIZE, fontFor } from './fonts';
+import { drawFrame, type FrameName } from './frames';
 import { spring, springRest, type Spring } from './motion/ease';
-import { drive } from './motion/nodeTween';
+import { drive, driving } from './motion/nodeTween';
 import { motionInstant } from './motion/policy';
 import { pressSpring } from './motion/pressSpring';
 
@@ -65,7 +66,66 @@ export function label(text: string, size = 48, fill = COLORS.text, extra: TextSt
   return t;
 }
 
-export function panel(w: number, h: number, fill = COLORS.panel, radius = 28): Graphics {
+/** The lacquer frame (frames.ts) a panel of `fill` takes by default, with a tint; others keep the
+ *  drawn look unless the caller names a frame (panel's `frame`). */
+const PANEL_FRAMES = new Map<number, [FrameName, number]>([
+  [COLORS.panel, ['panel', 0xffffff]],
+  [COLORS.panelLocked, ['panel', 0xb4b4b4]],
+]);
+
+/** A button fill's lacquer frame; others keep the drawn look. */
+const BUTTON_FRAMES = new Map<number, [FrameName, number]>([
+  [COLORS.saffron, ['btn_saffron', 0xffffff]],
+  [COLORS.jade, ['btn_jade', 0xffffff]],
+  [COLORS.copper, ['btn_copper', 0xffffff]],
+  [COLORS.panel, ['btn_grey', 0xa0a0a0]],
+  [COLORS.panelLocked, ['btn_grey', 0x8c8c8c]],
+]);
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** The panels drawn in a lacquer frame, whose art brings its own inner rim. */
+const framedPanels = new WeakSet<Graphics>();
+
+/** Whether `panel()` drew `g` in a lacquer frame (so a caller adds no rim of its own). */
+export function isFramed(g: Graphics): boolean {
+  return framedPanels.has(g);
+}
+
+/**
+ * An invisible fill over the box: a frame is drawn only with textures, which Pixi's hit test
+ * skips, so this is what a tap on a framed panel or button lands on. Drawn after the frame: Pixi's
+ * texture() takes its alpha from the last fill, so a frame drawn after this one would be clear too.
+ */
+function hitPath(g: Graphics, x: number, y: number, w: number, h: number, radius: number): void {
+  g.roundRect(x, y, w, h, radius).fill({ color: 0x000000, alpha: 0 });
+}
+
+/**
+ * A panel in its lacquer frame, or null (the corgi, no frame for its fill or a `frame` of null, an
+ * inner row drawn with a small radius, the atlas not in). The frame's art reaches a little past its
+ * outline, so the box is grown to put the outline where the drawn panel's is.
+ */
+function framedPanel(w: number, h: number, fill: number, radius: number, frame: FrameName | null | undefined): Graphics | null {
+  if (THEME === 'corgi' || radius < 24 || frame === null) return null;
+  const f: [FrameName, number] | undefined = frame ? [frame, 0xffffff] : PANEL_FRAMES.get(fill);
+  if (!f) return null;
+  const c = clamp(Math.min(w, h) / 240, 0.4, 1.4);
+  const g = new Graphics();
+  const side = 6 * c;
+  if (!drawFrame(g, f[0], -w / 2 - side, -h / 2 - 9 * c, w + 2 * side, h + 16 * c, { corner: c, tint: f[1] })) return null;
+  hitPath(g, -w / 2, -h / 2, w, h, radius);
+  framedPanels.add(g);
+  return g;
+}
+
+/**
+ * A w x h panel of `fill` centred on its origin. COLORS.panel and panelLocked take the lacquer
+ * frame once the atlas is in; `frame` names another (a card's kind) or, null, keeps the drawn look.
+ */
+export function panel(w: number, h: number, fill = COLORS.panel, radius = 28, frame?: FrameName | null): Graphics {
+  const framed = framedPanel(w, h, fill, radius, frame);
+  if (framed) return framed;
   const g = new Graphics()
     .roundRect(-w / 2, -h / 2 + DROP, w, h, radius).fill({ color: 0x000000, alpha: 0.4 })
     .roundRect(-w / 2, -h / 2, w, h, radius).fill(fill).stroke({ color: COLORS.outline, width: 8 });
@@ -95,6 +155,15 @@ function corners(g: Graphics, w: number, h: number, inset: number): void {
 /** A raised button face: the lip, the face over it, a highlight; the outline round both. */
 function buttonFace(w: number, h: number, fill: number): { base: Graphics; face: Graphics } {
   const r = Math.min(28, h / 3);
+  const f = THEME === 'corgi' ? undefined : BUTTON_FRAMES.get(fill);
+  if (f) {
+    // the whole button rides on the face (its lip is in the art), over a soft shadow that stays
+    const face = new Graphics();
+    if (drawFrame(face, f[0], -w / 2, -h / 2, w, h, { corner: clamp(h / 100, 0.5, 1.3), tint: f[1] })) {
+      hitPath(face, -w / 2, -h / 2, w, h, r);
+      return { base: new Graphics().roundRect(-w / 2 + 6, -h / 2 + DROP, w - 12, h, r).fill({ color: 0x000000, alpha: 0.3 }), face };
+    }
+  }
   const base = new Graphics()
     .roundRect(-w / 2, -h / 2 + DROP, w, h, r).fill({ color: 0x000000, alpha: 0.35 })
     .roundRect(-w / 2, -h / 2, w, h, r).fill(shade(fill, -0.35)).stroke({ color: COLORS.outline, width: 8 });
@@ -310,8 +379,9 @@ export function oneDot(groups: readonly Container[]): void {
 export interface Meter {
   view: Container;
   /** Moves the fill to `share`: it springs there, a drop leaving a pale trail that catches up
-   *  after a beat. `wrap` (a level gained) runs it to full, flashes, then on from empty. */
-  set(share: number, o?: { wrap?: boolean; snap?: boolean }): void;
+   *  after a beat. `wrap` (the levels gained) runs it to full and flashes once per level, then on
+   *  from empty. */
+  set(share: number, o?: { wrap?: number; snap?: boolean }): void;
   /** A brief white flash over the bar. */
   flash(): void;
 }
@@ -339,8 +409,9 @@ export function meter(w: number, share: number, color: number, h = 28): Meter {
   let tail = s.x;
   let hold = 0;
   let wrapTo: number | null = null;
+  /** The fills to full still to run before wrapTo: one per level gained. */
+  let wraps = 0;
   let glowing = 0;
-  let running = false;
   const draw = () => {
     fill.scale.x = clamp(s.x);
     trail.scale.x = clamp(Math.max(tail, s.x));
@@ -350,12 +421,15 @@ export function meter(w: number, share: number, color: number, h = 28): Meter {
   const step = (dt: number) => {
     spring(s, target, dt, 5, 0.85);
     if (wrapTo !== null && s.x >= 0.985) {
-      // full: flash, then on from empty with no trail
+      // full: flash, then on from empty with no trail (to full again for each further level)
       s.x = tail = 0.001;
       s.v = 0;
-      target = wrapTo;
-      wrapTo = null;
       glowing = 1;
+      if (--wraps <= 0) {
+        target = wrapTo;
+        wrapTo = null;
+        wraps = 0;
+      }
     }
     hold -= dt;
     if (hold <= 0) tail += (s.x - tail) * (1 - Math.exp(-dt * 9));
@@ -364,26 +438,28 @@ export function meter(w: number, share: number, color: number, h = 28): Meter {
     const rest = wrapTo === null && springRest(s, target) && tail - s.x < 0.002 && glowing <= 0;
     if (rest) tail = s.x;
     draw();
-    if (rest) running = false;
     return rest;
   };
   const run = () => {
-    if (running || view.destroyed) return;
-    running = true;
-    drive(view, step);
+    // asking the node (not a flag) survives a stopTweens
+    if (!view.destroyed && !driving(view, step)) drive(view, step);
   };
-  const set = (share: number, o: { wrap?: boolean; snap?: boolean } = {}) => {
+  const set = (share: number, o: { wrap?: number; snap?: boolean } = {}) => {
     const to = clamp(share);
-    if (!o.wrap && wrapTo === null && to === target) return;
+    const gained = Math.max(0, Math.floor(o.wrap ?? 0));
+    if (!gained && wrapTo === null && to === target) return;
     if (o.snap || motionInstant()) {
       s.x = tail = target = to;
       s.v = 0;
       wrapTo = null;
+      wraps = 0;
       draw();
       return;
     }
-    if (o.wrap) {
+    if (gained) {
+      // a level gained runs to full, flashes, then on from empty; levels still pending add up
       wrapTo = to;
+      wraps += gained;
       target = 1;
     } else if (wrapTo !== null) {
       wrapTo = to;

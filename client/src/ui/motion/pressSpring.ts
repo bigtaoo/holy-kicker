@@ -1,6 +1,6 @@
 import type { Container, FederatedPointerEvent } from 'pixi.js';
 import { spring, springRest, type Spring } from './ease';
-import { drive } from './nodeTween';
+import { drive, driving } from './nodeTween';
 import { motionInstant } from './policy';
 
 // How a raised button moves (widgets.ts button): pressed, its face sinks onto the lip and the
@@ -31,7 +31,6 @@ export function pressSpring(c: Container, p: PressParts): PressSpring {
   let target = 0;
   let pressed = false;
   let hovered = false;
-  let running = false;
   const apply = () => {
     p.top.y = p.restY + p.sink * s.x;
     const k = 1 - 0.05 * Math.max(0, s.x) - 0.04 * Math.min(0, s.x);
@@ -48,15 +47,14 @@ export function pressSpring(c: Container, p: PressParts): PressSpring {
     // the press itself lands almost at once; only the way back springs
     if (pressed) s.x = Math.max(s.x, 0.7);
     apply();
-    if (running) return;
-    running = true;
-    drive(c, (dt) => {
-      spring(s, target, dt, 9, 0.45);
-      const done = springRest(s, target);
-      apply();
-      if (done) running = false;
-      return done;
-    });
+    // one step at a time; asking the node (not a flag) survives a stopTweens
+    if (!driving(c, step)) drive(c, step);
+  };
+  const step = (dt: number) => {
+    spring(s, target, dt, 9, 0.45);
+    const done = springRest(s, target);
+    apply();
+    return done;
   };
   apply();
   return {

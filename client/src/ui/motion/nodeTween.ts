@@ -38,6 +38,11 @@ export function drive(node: Container, step: Step): () => void {
   return () => d.steps.delete(step);
 }
 
+/** Whether `step` still runs on `node` (stopTweens or a finished step lets it go). */
+export function driving(node: Container, step: Step): boolean {
+  return driven.get(node)?.steps.has(step) ?? false;
+}
+
 /** Stops every tween on `node` where it stands. */
 export function stopTweens(node: Container): void {
   const d = driven.get(node);

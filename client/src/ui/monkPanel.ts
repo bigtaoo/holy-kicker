@@ -58,7 +58,7 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c:
   const bx = textX + 170;
   const by = Math.max(ROW_H - 62, stats.y + stats.height + 16 + 48);
   const h = Math.max(ROW_H, by + 48 + 14);
-  const back = panel(W - 60, h, chosen ? 0x3a3326 : COLORS.panelLocked);
+  const back = panel(W - 60, h, chosen ? 0x3a3326 : COLORS.panelLocked, 28, chosen ? 'card_evolve' : undefined);
   back.y = h / 2;
   c.addChildAt(back, 0);
   if (chosen) c.addChildAt(new Graphics().roundRect(-(W - 60) / 2, 0, W - 60, h, 28).stroke({ color: COLORS.saffron, width: 8 }), 1);

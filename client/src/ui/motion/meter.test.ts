@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import { meter } from '../widgets';
+import { stopTweens } from './nodeTween';
 import { pressSpring } from './pressSpring';
 import { setMotionInstant } from './policy';
 
@@ -50,7 +51,7 @@ describe('meter and button motion', () => {
 
   it('wraps through full with a flash instead of draining back', () => {
     const m = meter(400, 0.9, 0x00ff00);
-    m.set(0.2, { wrap: true });
+    m.set(0.2, { wrap: 1 });
     let low = 1;
     let flashed = false;
     for (let i = 0; i < 90; i++) {
@@ -65,6 +66,21 @@ describe('meter and button motion', () => {
     expect(widths(m.view).glow).toBe(0);
   });
 
+  it('runs to full once for each level gained in one step', () => {
+    const m = meter(400, 0.5, 0x00ff00);
+    m.set(0.3, { wrap: 2 });
+    let flashes = 0;
+    let last = 0;
+    for (let i = 0; i < 150; i++) {
+      frame(m.view, 1 / 30);
+      const { glow } = widths(m.view);
+      if (glow > last + 0.1) flashes++;
+      last = glow;
+    }
+    expect(flashes).toBe(2);
+    expect(widths(m.view).fill).toBeCloseTo(0.3, 2);
+  });
+
   it('snaps under instant motion or when asked, and ignores a repeat', () => {
     const m = meter(400, 0.5, 0);
     m.set(0.5);
@@ -72,7 +88,7 @@ describe('meter and button motion', () => {
     m.set(0.1, { snap: true });
     expect(widths(m.view).fill).toBeCloseTo(0.1);
     setMotionInstant(true);
-    m.set(0.7, { wrap: true });
+    m.set(0.7, { wrap: 1 });
     expect(widths(m.view).fill).toBeCloseTo(0.7);
     m.flash();
     expect(m.view.onRender).toBeFalsy();
@@ -103,5 +119,26 @@ describe('meter and button motion', () => {
     for (let i = 0; i < 60; i++) frame(c, 1 / 60);
     expect(top.y).toBeLessThan(rest);
     expect(top.scale.x).toBeGreaterThan(1);
+  });
+
+  it('moves again after its tweens were stopped mid-way', () => {
+    const m = meter(400, 0.2, 0);
+    m.set(0.6);
+    frame(m.view, 1 / 30);
+    stopTweens(m.view);
+    m.set(0.9);
+    for (let i = 0; i < 60; i++) frame(m.view, 1 / 30);
+    expect(widths(m.view).fill).toBeCloseTo(0.9, 2);
+    const c = new Container();
+    const top = c.addChild(new Container());
+    const motion = pressSpring(c, { parts: [top], top, restY: 0, sink: 6 });
+    motion.press(true);
+    motion.press(false);
+    frame(c, 1 / 60);
+    stopTweens(c);
+    motion.press(true);
+    motion.press(false);
+    for (let i = 0; i < 60; i++) frame(c, 1 / 60);
+    expect(top.y).toBeCloseTo(0, 3);
   });
 });
