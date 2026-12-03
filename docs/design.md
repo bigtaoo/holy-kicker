@@ -958,8 +958,8 @@ panel rebuilt on relayout does not replay its entrance), `nodeTween.ts` (`tween`
 `fadeIn`, `slideIn`, `rollNumber`, `breathe`, `shake`, run from the node's own `onRender` and
 gone with it) and `pressSpring.ts` (the raised button: it sinks when pressed, springs back past
 rest and lifts under a mouse). `meter()` in `widgets.ts` springs to its value, leaves a pale
-trail behind a drop that catches up after 0.4 s, and with `{ wrap: true }` runs to full, flashes
-and goes on from empty (the XP bar's level up).
+trail behind a drop that catches up after 0.4 s, and with `{ wrap: n }` runs to full once per
+level gained, flashes and goes on from empty (the XP bar's level up).
 
 The shell and the lobby: screens change under an ink-brush wipe (`screenWipe.ts`, its sweep in
 `inkWipe.ts`); a lobby screen stays up under the covering half, a run's HUD goes at once. The
@@ -976,6 +976,40 @@ breathe on a shared clock and a badge hops when its count changes. The purse (`l
 rolls to a new amount, floats a spend down from the counter and bumps the coin on a gain; a
 reward flight counts its own landing. Toasts (`lobbyToast.ts`) slide up over the tab bar and
 back down.
+
+The run's HUD: the XP bar (`hudXp.ts`) runs through full for each level gained, flashes gold and
+pops "Lv.N"; only a reading after a reading counts a level, so a resumed run or a relayout
+celebrates nothing. A gem picked up throws a spark of its colour off the fill's end. The level-up
+cards (`cardGate.ts`) are dealt from the bottom, back up and tilted, and turn to their face as
+they land; each wears its kind's band and name strip, an evolution a sweeping gold sheen
+(`cardDress.ts`). The picked card grows while the others sink, and its icon flies to its slot on
+the build strip (`buildBar.ts`), which redraws slot by slot: a new item pops in, new pips light in
+turn, an evolution turns the rim gold with a burst. A wave's banner slams down from big; a boss
+wave slides a name plate in at the right edge and an elite defeated is stamped with rays, all
+off the middle of the field (`hudBanner.ts`). The boss bar fills up as its boss comes in, flashes
+white on a hit and drains behind as a trail (`game/bossBar.ts`). The next-chest countdown turns
+saffron in its last seconds.
+
+Rewards: the results ceremony (`resultsCeremony.ts`, pure, a function of the screen's age, so a
+relayout redraws the same moment and a tap jumps to the end) stamps the stars in one by one with
+gold sparks and rays, unfurls a new best's ribbon, flies coins into the copper total as it steps
+up, and turns the gear found over from its back, the rarer pieces glowing. The rarer news is a
+row of quiet chips (`resultsNews.ts`): an icon and a few white words on a dark pill whose rim
+carries the colour, instead of coloured sentences. The Train board is a winding road
+(`trainPath.ts`, drawn by `trainRoad.ts`) lit gold as far as the training goes; training a node
+bursts it, runs a light to the next one and pops that into its ring.
+
+### UI material: lacquer frames
+
+Panels, cards and buttons wear dark lacquer with gold trim (direction A of the
+`art/ui_v2/` studies, 2026-12-03): one small atlas, `client/public/art/ui/frames.png` with
+`client/src/ui/frames.json`, packed by `art/ui_v2/pack.py` from `art/ui_v2/lacquer/parts` (512×443,
+about 45 KB, PNG only: too small to need a WebP twin). `frames.ts` draws a frame as 9-slices into the caller's Graphics
+(`drawFrame(g, name, x, y, w, h, { corner, tint })`, the slice maths in `frameSlices.ts`), so a
+framed panel is still the plain Graphics its callers draw on. Until the atlas loads, and in the
+corgi's build, panels and buttons keep their drawn look. Two Pixi traps: a Graphics `texture()`
+takes the alpha of the last fill, and texture-only shapes take no taps, so a widget draws its
+invisible hit area *after* the frame (`frames.test.ts` keeps the slices opaque).
 
 ## Pacing targets
 
