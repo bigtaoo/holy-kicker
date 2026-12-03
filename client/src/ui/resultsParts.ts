@@ -34,10 +34,10 @@ export type RankNote = RunRank | RunMiss | 'guest' | null;
 
 export const MISS = { off: 'results.rankOff', queued: 'results.rankQueued', unverified: 'results.rankUnverified', guest: 'results.rankGuest' } as const;
 
-/** A rounded pill with `text` in it, `fill` coloured. */
 /** One header star's width. */
 export const STAR = 90;
 
+/** A rounded pill with `text` in it, `fill` coloured. */
 export function pill(text: string, color: number, size = 48): Container {
   const c = new Container();
   const l = label(text, size, color, {}, true);

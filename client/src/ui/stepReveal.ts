@@ -21,6 +21,8 @@ export const STEP = {
   rise: 36,
   /** Seconds a total takes to count up. */
   count: 0.6,
+  /** How far a line has risen in before it takes taps (a button still faint is not live yet). */
+  live: 0.6,
 };
 
 /** When line `i` (0 first) starts to rise in. */
@@ -40,7 +42,7 @@ export function countAt(age: number, at: number, total: number): number {
 
 export class StepReveal {
   private age = 0;
-  private rises: { view: Container; rest: number; at: number }[] = [];
+  private rises: { view: Container; rest: number; at: number; mode: Container['eventMode']; held: boolean }[] = [];
   private stamps: { view: Container; base: number; land: number }[] = [];
   private counts: { text: Text; total: number; at: number }[] = [];
 
@@ -54,7 +56,7 @@ export class StepReveal {
   /** Line `i` rises in from under its place; returns when it starts. */
   rise(view: Container, i: number): number {
     const at = stepAt(i);
-    this.rises.push({ view, rest: view.y, at });
+    this.rises.push({ view, rest: view.y, at, mode: view.eventMode, held: false });
     return at;
   }
 
@@ -71,6 +73,11 @@ export class StepReveal {
   /** When the last beat is over. */
   get end(): number {
     return Math.max(0, ...this.rises.map((r) => r.at + STEP.fade), ...this.stamps.map((s) => s.land + 0.12), ...this.counts.map((c) => c.at + STEP.count));
+  }
+
+  /** Whether every beat is over (a key then acts; before, it shows the end first). */
+  get done(): boolean {
+    return motionInstant() || this.age >= this.end;
   }
 
   /** Moves on `dt` seconds, playing the beats passed. */
@@ -99,6 +106,15 @@ export class StepReveal {
       const k = riseAt(age, r.at);
       r.view.alpha = k;
       r.view.y = r.rest + (1 - k) * STEP.rise;
+      // a line still faint takes no taps, so a button nobody can see yet cannot be pressed
+      const live = k >= STEP.live;
+      if (!live && !r.held && r.view.eventMode !== 'none') {
+        r.held = true;
+        r.view.eventMode = 'none';
+      } else if (live && r.held) {
+        r.held = false;
+        r.view.eventMode = r.mode;
+      }
     }
     for (const s of this.stamps) {
       if (s.view.destroyed) continue;
@@ -106,6 +122,12 @@ export class StepReveal {
       s.view.scale.set(s.base * st.scale);
       s.view.alpha = st.alpha;
     }
-    for (const c of this.counts) if (!c.text.destroyed) c.text.text = `+${countAt(age, c.at, c.total)}`;
+    for (const c of this.counts) {
+      if (c.text.destroyed) continue;
+      const n = countAt(age, c.at, c.total);
+      // no "+0" waiting: the count shows once it is under way (or all of it, once done)
+      c.text.visible = n > 0 || age >= c.at + STEP.count;
+      c.text.text = `+${n}`;
+    }
   }
 }

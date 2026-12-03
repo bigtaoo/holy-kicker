@@ -208,6 +208,8 @@ export class ArenaResultsScreen implements Screen {
   key(code: string, repeat: boolean): void {
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
+    // the first key shows the card whole; only a key on a card already shown acts
+    if (!this.reveal.done) return this.reveal.skip();
     playTap();
     this.leave(this.actions.next);
   }

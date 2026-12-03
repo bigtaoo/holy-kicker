@@ -55,19 +55,27 @@ interface Row {
   flip?: { tile: Container; back: Graphics; halo: Container | null; at: number };
 }
 
+/** The chest icons' halves, cut once per icon (a sprite destroyed with the panel leaves them be). */
+const halves = new WeakMap<Texture, { body: Texture; lid: Texture }>();
+
 /** The chest icon cut in two at the lid's seam, its pieces hinged at the seam's middle. */
 function chestParts(icons: IconSheet, id: string | null): { body: Sprite; lid: Sprite } | null {
   const tex = id ? icons.get(id) : undefined;
   if (!tex) return null;
   const f = tex.frame;
-  const cut = Math.round(f.height * LID);
-  const part = (y: number, h: number, ay: number) => {
-    const s = new Sprite(new Texture({ source: tex.source, frame: new Rectangle(f.x, f.y + y, f.width, h) }));
+  let cut = halves.get(tex);
+  if (!cut) {
+    const seam = Math.round(f.height * LID);
+    const slice = (y: number, h: number) => new Texture({ source: tex.source, frame: new Rectangle(f.x, f.y + y, f.width, h) });
+    halves.set(tex, (cut = { body: slice(seam, f.height - seam), lid: slice(0, seam) }));
+  }
+  const part = (piece: Texture, ay: number) => {
+    const s = new Sprite(piece);
     s.anchor.set(0.5, ay);
     s.scale.set(CHEST / Math.max(f.width, f.height));
     return s;
   };
-  return { body: part(cut, f.height - cut, 0), lid: part(0, cut, 1) };
+  return { body: part(cut.body, 0), lid: part(cut.lid, 1) };
 }
 
 export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, close: () => void, chest: string | null = null): HaulView {

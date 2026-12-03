@@ -75,6 +75,29 @@ describe('StepReveal', () => {
     expect(still.text.text).toBe('+90');
   });
 
+  it('a line still faint takes no taps, the count waits unseen, and a key knows when it is done', () => {
+    setMotionInstant(false);
+    const { r, text } = build();
+    const button = new Container();
+    button.eventMode = 'static';
+    const off = new Container();
+    off.eventMode = 'none';
+    r.rise(button, 1);
+    r.rise(off, 1);
+    r.show();
+    expect(button.eventMode).toBe('none');
+    expect(text.visible).toBe(false);
+    expect(r.done).toBe(false);
+    r.update(stepAt(1) + STEP.fade);
+    expect(button.eventMode).toBe('static');
+    expect(off.eventMode).toBe('none');
+    r.skip();
+    expect(text.visible).toBe(true);
+    expect(r.done).toBe(true);
+    setMotionInstant(true);
+    expect(build().r.done).toBe(true);
+  });
+
   it('a relayout keeps the age: the rebuilt views show the same moment', () => {
     setMotionInstant(false);
     const { r } = build();

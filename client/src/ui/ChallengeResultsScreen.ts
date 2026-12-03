@@ -273,7 +273,7 @@ export class ChallengeResultsScreen implements Screen {
     const r = this.reward;
     const row = new Container();
     row.y = y;
-    const chip = (icon: string, text: string, fill: number) => {
+    const chip = (icon: string, text: string, fill: number): [Container, Text] => {
       const c = new Container();
       const s = iconSprite(this.icons, icon, 80);
       const l = label(text, 60, fill, { stroke: { color: COLORS.outline, width: 8 } });
@@ -281,13 +281,14 @@ export class ChallengeResultsScreen implements Screen {
       l.x = 50;
       if (s) c.addChild(s);
       c.addChild(l);
-      return c;
+      return [c, l];
     };
     const total = this.offer === 'paid' ? 2 * r.copper : r.copper;
-    const chips = [chip('copper', `+${total}`, COLORS.copper)];
-    // the count, the chip's last child, counts up as the row comes in
-    this.copper = { text: chips[0].children[chips[0].children.length - 1] as Text, total, row };
-    if (r.jade > 0) chips.push(chip('jade', `+${r.jade}`, COLORS.jade));
+    const [coins, count] = chip('copper', `+${total}`, COLORS.copper);
+    const chips = [coins];
+    // the count counts up as the row comes in
+    this.copper = { text: count, total, row };
+    if (r.jade > 0) chips.push(chip('jade', `+${r.jade}`, COLORS.jade)[0]);
     let x = 0;
     for (const ch of chips) {
       ch.x = x + 40;
@@ -358,6 +359,8 @@ export class ChallengeResultsScreen implements Screen {
   key(code: string, repeat: boolean): void {
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
+    // the first key shows the card whole; only a key on a card already shown acts
+    if (!this.reveal.done) return this.reveal.skip();
     playTap();
     this.leave();
   }

@@ -94,6 +94,8 @@ export class ResumeScreen implements Screen {
 
   key(code: string, repeat: boolean): void {
     if (!this.keys || this.chosen || panelKey(code, repeat) !== 'ok') return;
+    // the first key shows the card whole; only a key on a card already shown resumes
+    if (!this.reveal.done) return this.reveal.skip();
     playTap();
     this.choose(() => this.actions.resume());
   }

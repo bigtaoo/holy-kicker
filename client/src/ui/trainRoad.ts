@@ -137,7 +137,12 @@ export function roadLights(s: RoadSpec, next: number | null, nodes: ReadonlyMap<
   const walk: Pt[] = [];
   const end = Math.min(s.last, next ?? s.trained);
   for (let n = s.first; n < end; n++) walk.push(...linkOf(s, n));
+  // whether the road stands at rest with no spark walking: nothing to redraw until that changes
+  let still = false;
   const pose = (age: number | null, seconds: number) => {
+    const w = age === null && walk.length > 1 ? walkAt(seconds, end - s.first) : null;
+    if (age === null && !w && still) return;
+    still = age === null && !w;
     road.clear();
     dots.clear();
     if (age !== null) {
@@ -155,7 +160,6 @@ export function roadLights(s: RoadSpec, next: number | null, nodes: ReadonlyMap<
     nodes.get(node)?.scale.set(1);
     if (next !== null) nodes.get(next)?.scale.set(1);
     if (run) litRoad(road, [run]);
-    const w = walk.length > 1 ? walkAt(seconds, end - s.first) : null;
     if (w) lightDot(dots, along(walk, w.u), w.alpha * 0.8, 0.7);
   };
   pose(age0, 0);
