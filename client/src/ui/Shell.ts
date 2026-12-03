@@ -51,6 +51,7 @@ import { touchOnly } from './media';
 import { onButtonTap } from './widgets';
 import { noted, type NotedBoard } from './boardPanel';
 import { onUiSound } from './uiSound';
+import { ScreenWipe } from './screenWipe';
 
 // The game's flow (docs/design.md "Flow"): the first launch goes straight into chapter 1, afterwards lobby -> run ->
 // results -> lobby. Owns the save, the current screen, the lobby and its routes (a chapter, a challenge, a replay, the
@@ -67,6 +68,9 @@ export class Shell {
   private screen: Screen | null = null;
   private shownMs = 0; // milliseconds on screen since the last `leave` event
   private screenKey = '';
+  /** The ink wipe between screens; a screen that draws only its own nodes may stay up under its first half. */
+  private readonly wipe = new ScreenWipe(this.ui, () => this.app.screen, (s) => s instanceof LobbyScreen || s instanceof ResultsScreen
+    || s instanceof ChallengeResultsScreen || s instanceof ArenaResultsScreen || s instanceof ResumeScreen);
   /** The "turn upright" cover while a touch-only device is held sideways, and the size it was drawn for. */
   private upright: { view: Container; key: string } | null = null;
   private readonly touchOnly = touchOnly();
@@ -234,12 +238,13 @@ export class Shell {
         this.screenKey = '';
       });
     }
-    this.screen?.destroy();
+    const prev = this.screen;
     this.screen = screen;
     if (screen) {
       this.ui.addChild(screen.view);
       this.screenKey = '';
     }
+    this.wipe.swap(prev, screen);
   }
 
   /** `save` put in the experiments running here (meta/experiments.ts), and the events tagged with its arms. */

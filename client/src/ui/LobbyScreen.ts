@@ -17,7 +17,9 @@ import { EconomyUi, type LobbyTrack } from './lobbyEconomy';
 import type { PatrolLook } from './economyPanels';
 import { gearDetail, gearTab, type GearActions } from './gearTab';
 import { MergeView } from './MergeView';
-import { hintArrow, menuBackdrop, scenery, tabBar, toastPill, topBar } from './lobbyBars';
+import { hintArrow, menuBackdrop, scenery, tabBar, topBar } from './lobbyBars';
+import { LobbyMotion } from './lobbyMotion';
+import { LobbyToast } from './lobbyToast';
 import { RewardFlight } from './rewardFlightView';
 import { hintTab, nextStep } from './lobbyHint';
 import { figureFeet, isWide, PLAY_H, PLAY_W, playSpots, playY, TAB_H, TOP_H } from './lobbyLayout';
@@ -97,11 +99,9 @@ export class LobbyScreen implements Screen {
   private trainedAt = -Infinity;
   private merging: MergeView | null = null;
   private frame: UiFrame | null = null;
-  private toast: Container | null = null;
   private readonly flight: RewardFlight;
-  private toastTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The toast's line and when it goes, so a relayout puts it back for the time it has left. */
-  private toastLine: { text: string; until: number } | null = null;
+  private readonly toasts = new LobbyToast();
+  private readonly motion = new LobbyMotion();
   private readonly econ: EconomyUi;
   private readonly boards: BoardUi;
   private readonly challenge: ChallengeUi;
@@ -155,6 +155,7 @@ export class LobbyScreen implements Screen {
     this.frame = f;
     // the merge effect lives across relayouts
     if (this.merging) this.view.removeChild(this.merging.view);
+    this.motion.before();
     this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
@@ -211,16 +212,16 @@ export class LobbyScreen implements Screen {
     const reminders = this.actions.settings.reminders && redrawn(this.actions.settings.reminders, () => this.relayout());
     if (privacy?.asking()) this.view.addChild(consentCard(f.w, f.h - TAB_H - 200, privacy));
     else if (reminders?.offering()) this.view.addChild(reminderCard(f.w, f.h - TAB_H - 200, reminders));
-    if (this.tab === 'gear' && this.gearOpen) this.view.addChild(gearDetail(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions()));
+    if (this.tab === 'gear' && this.gearOpen) this.view.addChild(this.motion.panel('gear', gearDetail(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
     const overlay = this.econ.overlay(f.w, f.h);
-    if (overlay) this.view.addChild(overlay);
+    if (overlay) this.view.addChild(this.motion.panel(this.econ.panelKey, overlay, overlay.children[0]));
     const daily = this.tab === 'play' ? this.challenge.overlay(f.w, f.h) : null;
-    if (daily) this.view.addChild(daily);
+    if (daily) this.view.addChild(this.motion.panel('daily', daily));
     const board = this.boards.overlay(f.w, f.h);
-    if (board) this.view.addChild(board);
+    if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
       const set = this.actions.settings;
-      this.view.addChild(settingsPanel(f.w, f.h, {
+      this.view.addChild(this.motion.panel('settings', settingsPanel(f.w, f.h, {
         ...set,
         privacy,
         reminders,
@@ -261,13 +262,13 @@ export class LobbyScreen implements Screen {
           this.settingsOpen = this.accountOpen = false;
           this.relayout();
         },
-      }));
+      })));
     }
-    if (this.monksOpen) this.view.addChild(this.monkPanel(f));
+    if (this.monksOpen) this.view.addChild(this.motion.panel('monks', this.monkPanel(f)));
     if (this.merging) this.view.addChild(this.merging.view);
+    this.motion.after(this.view, { f, tabs, content, tab: this.tab, purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
     this.flight.attach(this.view, bar, f);
-    const line = this.toastLine;
-    if (line && line.until > Date.now()) this.showToast(line.text, line.until - Date.now());
+    this.toasts.restore(this.view, f);
     this.idle = !nextStep(this.save, Date.now()) && !privacy?.asking() && !reminders?.offering() && !(this.tab === 'gear' && this.gearOpen)
       && !overlay && !daily && !board && !this.settingsOpen && !this.monksOpen && !this.merging;
   }
@@ -309,7 +310,7 @@ export class LobbyScreen implements Screen {
   }
 
   destroy(): void {
-    clearTimeout(this.toastTimer);
+    this.toasts.destroy();
     this.merging?.destroy();
     this.view.destroy({ children: true });
   }
@@ -486,14 +487,6 @@ export class LobbyScreen implements Screen {
   }
 
   private showToast(text: string, ms = 1800): void {
-    if (!this.frame) return;
-    this.toastLine = { text, until: Date.now() + ms };
-    this.toast?.destroy();
-    const toast = this.view.addChild(toastPill(this.frame, text));
-    this.toast = toast;
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => {
-      if (!toast.destroyed) toast.destroy({ children: true });
-    }, ms);
+    if (this.frame) this.toasts.show(this.view, this.frame, text, ms);
   }
 }

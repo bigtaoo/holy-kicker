@@ -961,6 +961,18 @@ rest and lifts under a mouse). `meter()` in `widgets.ts` springs to its value, l
 trail behind a drop that catches up after 0.4 s, and with `{ wrap: true }` runs to full, flashes
 and goes on from empty (the XP bar's level up).
 
+The shell and the lobby: screens change under an ink-brush wipe (`screenWipe.ts`, its sweep in
+`inkWipe.ts`); a lobby screen stays up under the covering half, a run's HUD goes at once. The
+lobby rebuilds its view on every relayout, so its moves (`lobbyMotion.ts`, times in
+`lobbyMotionTiming.ts`) are keyed on the entrance clock and put back on the fresh nodes: a tab
+switch springs the highlight across, hops the icon and slides the content 60 px in from the side
+of travel; a panel's backdrop fades while its box pops from 0.92 (outBack, 220 ms) and it fades
+out in 120 ms on closing; rows of any node labelled `list` deal 40 ms apart; red dots and Play
+breathe on a shared clock and a badge hops when its count changes. The purse (`lobbyPurse.ts`)
+rolls to a new amount, floats a spend down from the counter and bumps the coin on a gain; a
+reward flight counts its own landing. Toasts (`lobbyToast.ts`) slide up over the tab bar and
+back down.
+
 ## Pacing targets
 
 - Chapter 1: the first run is 20 waves (since 2026-11-18, docs/retention.md "A shorter first

@@ -294,13 +294,17 @@ export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons
     const cell = new Container();
     cell.position.set(x0 + tw * i, h - TAB_H / 2 + 4);
     if (active) {
-      cell.addChild(new Graphics()
+      // the raised highlight is the bar's, under every cell, so it can spring across to the next tab (lobbyMotion.ts)
+      const glow = c.addChildAt(new Graphics()
         .roundRect(-tw / 2 + 8, -TAB_H / 2 + 6, tw - 16, TAB_H - 20, 26).fill(shade(COLORS.saffron, -0.35)).stroke({ color: COLORS.outline, width: 6 })
-        .roundRect(-tw / 2 + 12, -TAB_H / 2 + 10, tw - 24, TAB_H - 40, 22).fill(COLORS.saffron));
+        .roundRect(-tw / 2 + 12, -TAB_H / 2 + 10, tw - 24, TAB_H - 40, 22).fill(COLORS.saffron), 1);
+      glow.position.copyFrom(cell.position);
+      glow.label = 'tabGlow';
     }
     const pic = iconSprite(icons, TAB_ICONS[tab], active ? 100 : 86);
     if (pic) {
       pic.y = active ? -38 : -30;
+      if (active) pic.label = 'tabPic';
       if (lock) lockedLook(pic, true);
       cell.addChild(pic);
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInventory, ITEM_IDS } from '../meta/gear';
-import { BURST, bumpAt, FLIGHT, flightLength, gainOf, landsAt, MAX_COINS, MAX_GEAR, piecesOf, poseAt, shownAt, type Wallet } from './rewardFlight';
+import { BURST, bumpAt, FLIGHT, flightLength, gainOf, landingsBetween, landsAt, MAX_COINS, MAX_GEAR, piecesOf, poseAt, ROLL, shownAt, type Wallet } from './rewardFlight';
 
 const wallet = (copper: number, jade: number, gear = emptyInventory()): Wallet => ({ copper, jade, gear });
 const [first, second] = ITEM_IDS;
@@ -56,10 +56,24 @@ describe('reward flight', () => {
     const mid = shownAt('copper', 600, gain, pieces, landsAt(pieces[1]));
     expect(mid).toBeGreaterThan(500);
     expect(mid).toBeLessThan(600);
-    expect(shownAt('copper', 600, gain, pieces, flightLength(pieces))).toBe(600);
+    // a landed piece's share rolls in rather than jumping
+    const landing = shownAt('copper', 600, gain, pieces, landsAt(pieces[0]));
+    expect(shownAt('copper', 600, gain, pieces, landsAt(pieces[0]) + ROLL / 2)).toBeGreaterThan(landing);
+    expect(shownAt('copper', 600, gain, pieces, flightLength(pieces))).toBeLessThan(600);
+    expect(shownAt('copper', 600, gain, pieces, flightLength(pieces) + ROLL)).toBe(600);
     expect(shownAt('jade', 25, gain, pieces, 0)).toBe(25);
     expect(bumpAt('copper', pieces, 0)).toBe(1);
     expect(bumpAt('copper', pieces, landsAt(pieces[0]))).toBeGreaterThan(1.2);
     expect(bumpAt('copper', pieces, flightLength(pieces) + 1)).toBe(1);
+  });
+
+  it('counts the pieces that land between two ages, so each clinks once', () => {
+    const pieces = piecesOf({ copper: 100, jade: 5, items: [] });
+    const end = flightLength(pieces);
+    expect(landingsBetween(pieces, -1, end)).toBe(pieces.length);
+    expect(landingsBetween(pieces, -1, end, 'jade')).toBe(pieces.filter((p) => p.kind === 'jade').length);
+    expect(landingsBetween(pieces, 0, landsAt(pieces[0]) - 0.001)).toBe(0);
+    expect(landingsBetween(pieces, landsAt(pieces[0]) - 0.001, landsAt(pieces[0]))).toBe(1);
+    expect(landingsBetween(pieces, end, end + 1)).toBe(0);
   });
 });

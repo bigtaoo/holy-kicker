@@ -30,6 +30,8 @@ export const FLIGHT = 0.55;
 /** Seconds a counter swells for after a piece lands, and by how much at most. */
 export const BUMP = 0.16;
 export const BUMP_SCALE = 0.28;
+/** Seconds a counter takes to roll up by a landed piece's share. */
+export const ROLL = 0.25;
 
 function count(inv: Inventory, id: ItemId): number {
   return (inv[id] ?? []).reduce((a, b) => a + b, 0);
@@ -117,12 +119,21 @@ export function poseAt(p: Piece, age: number, from: { x: number; y: number }, to
   };
 }
 
-/** What a counter of `kind` shows at `age`: the amount before the gain, rising by a share as each of its pieces lands. */
+/** What a counter of `kind` shows at `age`: the amount before the gain, rolling up by a share as each of its pieces lands. */
 export function shownAt(kind: 'copper' | 'jade', final: number, gain: Gain, pieces: readonly Piece[], age: number): number {
   const mine = pieces.filter((p) => p.kind === kind);
   if (mine.length === 0) return final;
-  const landed = mine.filter((p) => age >= landsAt(p)).length;
+  let landed = 0;
+  for (const p of mine) {
+    const k = Math.min(1, Math.max(0, (age - landsAt(p)) / ROLL));
+    landed += 1 - (1 - k) * (1 - k);
+  }
   return final - Math.round(gain[kind] * (mine.length - landed) / mine.length);
+}
+
+/** How many pieces of `kind` (any kind when null) land after `from` and by `to` seconds: each one clinks. */
+export function landingsBetween(pieces: readonly Piece[], from: number, to: number, kind: PieceKind | null = null): number {
+  return pieces.filter((p) => (kind === null || p.kind === kind) && landsAt(p) > from && landsAt(p) <= to).length;
 }
 
 /** How much bigger a counter of `kind` is drawn at `age`: it swells as each piece lands and settles back. */
