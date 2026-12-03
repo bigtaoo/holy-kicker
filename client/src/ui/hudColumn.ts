@@ -1,6 +1,9 @@
 import type { Container, Text } from 'pixi.js';
 import { t } from '../i18n';
 import { clockSecs, shownSecond } from './clearTime';
+import { countdownPulses } from './hudMotion';
+import { stopTweens, tween } from './motion/nodeTween';
+import { motionInstant } from './motion/policy';
 import { COLORS, label } from './widgets';
 
 const STROKE = { stroke: { color: COLORS.outline, width: 8 } };
@@ -11,7 +14,8 @@ const STEP = 60;
 /**
  * The HUD's top-left column: the wave counter, then the run's clock (where it is shown), the
  * wave the last run fell on and the next chest's wave, each line closing up when one above hides.
- * Its values outlive the layouts that rebuild its labels.
+ * Its values outlive the layouts that rebuild its labels. A countdown's number flips as it
+ * changes, and in its last seconds (hudMotion.ts COUNTDOWN_PULSE) turns saffron and pulses.
  */
 export class HudColumn {
   private wave = 0;
@@ -28,6 +32,9 @@ export class HudColumn {
   private nextChest = 0;
   private goalLine: string | null = null;
   private goalText: Text | null = null;
+  /** The seconds the countdown line shows (null for none), and whether it is pulsing. */
+  private goalSecs: number | null = null;
+  private hot = false;
   /** The wave counter's row (hudLayout.ts). */
   private top = 0;
 
@@ -46,6 +53,7 @@ export class HudColumn {
     const timer = (this.timerText = label('', 48, COLORS.dim, STROKE));
     const fell = (this.lastFallText = label('', 48, COLORS.dim, STROKE));
     const goal = (this.goalText = label('', 48, COLORS.gold, STROKE));
+    this.hot = false;
     for (const l of [wave, timer, fell, goal]) {
       l.anchor.set(0, 0.5);
       l.x = 40;
@@ -80,12 +88,33 @@ export class HudColumn {
     this.refresh();
   }
 
-  /** The next chest's wave; 0 hides it. `line` stands in its place (the first run's countdowns). */
-  setNextChest(wave: number, line: string | null = null): void {
+  /**
+   * The next chest's wave; 0 hides it. `line` stands in its place (the first run's countdowns),
+   * `secs` the number it counts down.
+   */
+  setNextChest(wave: number, line: string | null = null, secs: number | null = null): void {
     if (wave === this.nextChest && line === this.goalLine) return;
+    const ticked = secs !== null && this.goalSecs !== null && secs !== this.goalSecs;
     this.nextChest = wave;
     this.goalLine = line;
+    this.goalSecs = line === null ? null : secs;
     this.refresh();
+    if (ticked) this.tickGoal(countdownPulses(secs));
+  }
+
+  /** The countdown's number changed: it flips over, and pulses big when `pulse`. */
+  private tickGoal(pulse: boolean): void {
+    const goal = this.goalText;
+    if (!goal) return;
+    if (pulse !== this.hot) goal.style.fill = (this.hot = pulse) ? COLORS.saffron : COLORS.gold;
+    if (motionInstant()) return;
+    stopTweens(goal);
+    tween(goal, (p) => {
+      const s = pulse ? 1 + 0.3 * Math.sin(p * Math.PI) : 1;
+      // the flip: the line folds shut and opens on the new number in the first half
+      const fold = p < 0.5 ? Math.max(0.08, Math.abs(1 - 4 * p)) : 1;
+      goal.scale.set(s, s * fold);
+    }, { dur: pulse ? 0.4 : 0.22, ease: (k) => k });
   }
 
   private refresh(): void {
@@ -101,6 +130,10 @@ export class HudColumn {
     lastFallText.text = t('run.lastFall', { wave: this.lastFall });
     goalText.visible = on && (this.nextChest > 0 || this.goalLine !== null);
     goalText.text = this.goalLine ?? t('run.nextChest', { wave: this.nextChest });
+    if (this.hot && this.goalSecs === null) {
+      this.hot = false;
+      goalText.style.fill = COLORS.gold;
+    }
     let y = this.top + FIRST_DOWN;
     for (const l of [timerText, lastFallText, goalText]) {
       l.y = y;

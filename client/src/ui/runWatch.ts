@@ -58,15 +58,21 @@ export function nextChest(wave: number, claimed: number, first = false): number 
  * without a near goal; null on the chest's own boss wave (the plain next-chest line).
  */
 export function firstGoal(wave: number, waveT: number, chest: number, last: number): string | null {
+  const g = goalCountdown(wave, waveT, chest, last);
+  return g ? t(g.key, { n: g.n }) : null;
+}
+
+/** firstGoal's line as its text key and the seconds it counts. */
+export function goalCountdown(wave: number, waveT: number, chest: number, last: number): { key: 'run.eliteIn' | 'run.chestIn' | 'run.bossIn'; n: number } | null {
   const at = BALANCE.firstRun.chestWave;
   const n = (ticks: number) => Math.max(0, Math.ceil(ticks / TICK_RATE));
   if (chest === at && wave <= at) {
-    return wave < at ? t('run.eliteIn', { n: n((at - wave) * WAVES.ticks - waveT) }) : t('run.chestIn', { n: n(WAVES.ticks - waveT) });
+    return wave < at ? { key: 'run.eliteIn', n: n((at - wave) * WAVES.ticks - waveT) } : { key: 'run.chestIn', n: n(WAVES.ticks - waveT) };
   }
   for (let w = wave + 1; w <= Math.min(chest, last); w++) {
     const left = n((w - wave) * WAVES.ticks - waveT);
-    if (isBossWave(w, last)) return t('run.bossIn', { n: left });
-    if (isEliteWave(w, last)) return t('run.eliteIn', { n: left });
+    if (isBossWave(w, last)) return { key: 'run.bossIn', n: left };
+    if (isEliteWave(w, last)) return { key: 'run.eliteIn', n: left };
   }
   return null;
 }
@@ -164,6 +170,7 @@ export class RunWatch {
   see(events: readonly SimEvent[]): void {
     for (const e of events) {
       if (e.type === 'hurt' && e.owner === 0 && e.value > 0) this.lastBlow = e.src;
+      if (e.type === 'pickup' && e.owner === 0) this.hud.gemSpark(e.tier);
       // the first run's hand-picked card, taken however it was (a tap, the bot, a card that took
       // itself) and even when the next level's offer came in the same tick: slow motion and its name
       if (e.type === 'pick' && e.owner === 0 && this.handUp) {
@@ -171,11 +178,11 @@ export class RunWatch {
         this.game.slowMo();
         this.hud.say(t('card.gained', { name: cardText({ kind: e.kind, id: e.id }, this.game.engine.state.players[0]).name }));
       }
-      // the first run's first elite down: a beat of slow motion and a cheer
+      // the first run's first elite down: a beat of slow motion and a stamp
       if (e.type === 'eliteDown' && this.first && !this.eliteBeat) {
         this.eliteBeat = true;
         this.game.slowMo();
-        this.hud.say(t('run.eliteDown'));
+        this.hud.stamp(t('run.eliteDown'));
       }
     }
   }
@@ -216,7 +223,10 @@ export class RunWatch {
         d.keepRun();
       }
     }
-    if (this.first && this.chestAhead > 0) hud.setNextChest(this.chestAhead, firstGoal(s.wave, s.waveT, this.chestAhead, s.config.waves));
+    if (this.first && this.chestAhead > 0) {
+      const g = goalCountdown(s.wave, s.waveT, this.chestAhead, s.config.waves);
+      hud.setNextChest(this.chestAhead, g ? t(g.key, { n: g.n }) : null, g?.n ?? null);
+    }
     const p = s.players[0];
     // a beat each minute of play (a frame's step capped, so a stalled tab does not count as play)
     if (s.outcome === 'playing' && !game.paused && (this.sinceAlive += Math.min(dt, 1)) >= ALIVE_EVERY) {
