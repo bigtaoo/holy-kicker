@@ -26,6 +26,7 @@ export class HudColumn {
   private lastFallText: Text | null = null;
   /** The wave of the next chest this run can earn (0 for none). */
   private nextChest = 0;
+  private goalLine: string | null = null;
   private goalText: Text | null = null;
   /** The wave counter's row (hudLayout.ts). */
   private top = 0;
@@ -79,9 +80,11 @@ export class HudColumn {
     this.refresh();
   }
 
-  /** The next chest's wave; 0 hides it. */
-  setNextChest(wave: number): void {
+  /** The next chest's wave; 0 hides it. `line` stands in its place (the first run's countdowns). */
+  setNextChest(wave: number, line: string | null = null): void {
+    if (wave === this.nextChest && line === this.goalLine) return;
     this.nextChest = wave;
+    this.goalLine = line;
     this.refresh();
   }
 
@@ -96,8 +99,8 @@ export class HudColumn {
     if (timerText.visible && this.second < 0) this.timerLabel();
     lastFallText.visible = on && this.lastFall > 0;
     lastFallText.text = t('run.lastFall', { wave: this.lastFall });
-    goalText.visible = on && this.nextChest > 0;
-    goalText.text = t('run.nextChest', { wave: this.nextChest });
+    goalText.visible = on && (this.nextChest > 0 || this.goalLine !== null);
+    goalText.text = this.goalLine ?? t('run.nextChest', { wave: this.nextChest });
     let y = this.top + FIRST_DOWN;
     for (const l of [timerText, lastFallText, goalText]) {
       l.y = y;

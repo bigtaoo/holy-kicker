@@ -3,7 +3,7 @@ import type { CardKind } from '@hk/engine';
 import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { cardHand } from './cardHand';
-import { CARD_NUDGE, keyWakes, moveWakes, nudgeOn } from './cardNudge';
+import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
 import { cardPose, cardsSettled, rimPoints } from './cardGate';
 import { cardKey } from './cardKeys';
 import { cardSpots, cardsInRow, cardWidth } from './hudLayout';
@@ -206,6 +206,8 @@ export interface CardNudgeState {
   suggest: number;
   touched: boolean;
   tagged: boolean;
+  /** The hand comes sooner (nudgeAfter). */
+  soon?: boolean;
 }
 
 /** The tag pill's height; it sits a little above the card's top edge, so its foot clears the name. */
@@ -304,13 +306,13 @@ export function cardPanel(
   let settled = false;
   const update = (age: number) => {
     if (hand && nudge) {
-      const on = nudgeOn(age, nudge.touched);
+      const on = nudgeOn(age, nudge.touched, nudge.soon);
       if (on && !hand.view.visible && keys) {
         keys.focus = nudge.suggest;
         showFocus();
       }
       hand.view.visible = on;
-      if (on) hand.update(age - CARD_NUDGE.after);
+      if (on) hand.update(age - nudgeAfter(nudge.soon));
     }
     if (settled) return;
     settled = cardsSettled(age);

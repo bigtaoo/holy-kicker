@@ -1,6 +1,6 @@
 import { DROPS, HERO, SHRINE, ZEN } from '../config';
 import {
-  BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE, OPENING_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS,
+  BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE, OPENING_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS,
   xpToNext, type BeadsRing, type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId,
 } from '../content';
 import type { SimEvent } from '../events';
@@ -135,12 +135,13 @@ export function cardPool(p: Player, sutras: readonly SutraId[] = []): Card[] {
  * all; the first level-ups deal from the opening spells only (OPENING_DEAL).
  */
 function deal(s: SimState, p: Player): Card[] {
-  const first = evolutions(p).slice(0, OFFER_SIZE);
+  const size = firstPick(s, p) ? FIRST_RUN_PICK.offer : OFFER_SIZE;
+  const first = evolutions(p).slice(0, size);
   const fixed = firstRunCard(s, p);
-  if (fixed && first.length < OFFER_SIZE) first.push(fixed);
+  if (fixed && first.length < size) first.push(fixed);
   const pool = (p.level <= 1 + OPENING_DEAL.deals ? openingPool(s, p) : cardPool(p, s.config.sutras))
     .filter((c) => !(fixed && c.kind === fixed.kind && c.id === fixed.id));
-  const n = Math.min(OFFER_SIZE - first.length, pool.length);
+  const n = Math.min(size - first.length, pool.length);
   for (let i = 0; i < n; i++) {
     const j = i + s.cards.int(pool.length - i);
     const t = pool[i];
@@ -148,6 +149,11 @@ function deal(s: SimState, p: Player): Card[] {
     pool[j] = t;
   }
   return first.concat(pool.slice(0, n));
+}
+
+/** A first run's first level-up the player picks by hand (FIRST_RUN_PICK). */
+export function firstPick(s: SimState, p: Player): boolean {
+  return !!s.config.firstRun && p.level === FIRST_RUN_PICK.level;
 }
 
 /** In a first run's first level-ups, the card FIRST_RUN_DEALS has for this one, if it can still be taken; else null. */

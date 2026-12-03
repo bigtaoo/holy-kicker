@@ -9,7 +9,7 @@
   "lowHealth": { "percent": 30, "hysteresis": 5, "bpm": [66, 120] },
   "grit": {"max": 20, "minWaves": 5, "bonus": {"attack": 3, "maxHp": 4}},
   "novice": {"runs": 3, "bonus": {"attack": 25, "maxHp": 40}},
-  "cardNudge": { "after": 3 },
+  "cardNudge": { "after": 3, "soon": 1 },
   "copperPerWave": 10,
   "copperChapterStep": 0.5,
   "chests": [
@@ -234,7 +234,11 @@
     { "kind": "streak", "n": 14, "jade": 60 }
   ],
   "monks": { "kicker": 0, "fat": 500, "novice": 300 },
-  "firstRun": { "seed": 146, "autoPicks": 5, "waves": 20 },
+  "firstRun": {
+    "seed": 146, "autoPicks": 5, "waves": 20, "chestWave": 5,
+    "slowMo": { "secs": 1.2, "scale": 0.3 },
+    "zoom": { "scale": 1.18, "hold": 20, "ease": 25 }
+  },
   "fall": { "levelEvery": 5, "levels": [7, 11, 14, 17, 20, 23, 25, 27, 29, 31], "levelGap": 4 },
   "challenge": {
     "unlockLevel": 2,

@@ -9,7 +9,7 @@ import { arm } from './affixes';
 import { newBoss } from './boss';
 import { openShrine, payBet } from './build';
 import { sweepGems } from './drops';
-import { comeBack, ringPoint, spawnPoint } from './horde';
+import { comeBack, packPoint, ringPoint, spawnPoint } from './horde';
 import { arenaRun } from '../arena';
 import { resetMob } from './marsh';
 
@@ -245,12 +245,16 @@ export function beginWave(s: SimState, wave: number): void {
       comeBack(s, p, m);
     }
   }
+  // a first run's opening packs: the first pack's angle, or -1
+  const packed1 = wave === 1 && s.config.firstRun && !arenaRun(s.config) ? s.ai.int(65536) : -1;
   for (let n = s.mobs.length - extra; n < hordeSize(wave, s.config.chapter); n++) {
     const kind = newcomer(s.config.chapter, wave, n);
     const m = newMob(0, 0, mobHp(wave, kind, s.config.chapter, s.config.hard), kind);
     resetMob(s, m);
-    // the first wave's start in view (WAVES.openingRing), the rest from just outside it
-    if (wave === 1 && !arenaRun(s.config)) ringPoint(s.ai, p.x, p.y, m, WAVES.openingRingMin, WAVES.openingRingMax);
+    // the first wave's start in view (WAVES.openingRing), in a first run as a few packs to mow
+    // through (WAVES.openingPacks); the rest from just outside it
+    if (wave === 1 && packed1 >= 0) packPoint(s.ai, p.x, p.y, m, n, packed1, WAVES.openingPacks, WAVES.openingRingMin, WAVES.openingRingMax, WAVES.openingPackSpread);
+    else if (wave === 1 && !arenaRun(s.config)) ringPoint(s.ai, p.x, p.y, m, WAVES.openingRingMin, WAVES.openingRingMax);
     else comeBack(s, p, m);
     s.mobs.push(m);
   }

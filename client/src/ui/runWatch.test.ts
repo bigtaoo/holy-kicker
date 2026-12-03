@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_RUN, Engine, type SimEvent } from '@hk/engine';
+import { DEFAULT_RUN, Engine, FIRST_RUN_PICK, TICK_RATE, WAVES, isEliteWave, type SimEvent } from '@hk/engine';
 import type { Game } from '../game/Game';
 import { t } from '../i18n';
 import { BALANCE } from '../meta/balance';
@@ -7,7 +7,8 @@ import type { RunPast } from '../meta/falls';
 import type { Backend } from '../net/backend';
 import type { Ads, Portal } from '../platform/types';
 import type { RunHud } from './RunHud';
-import { ALIVE_EVERY, RunWatch } from './runWatch';
+import { ALIVE_EVERY, RunWatch, firstGoal, nextChest } from './runWatch';
+import { cardText } from './cardText';
 import { TUTORIAL_MOVE } from './tutorial';
 
 /** A HUD whose every method is a spy (RunWatch only calls them). */
@@ -105,7 +106,8 @@ describe('RunWatch', () => {
       w.update(1 / 30);
       expect(game.pick).toHaveBeenLastCalledWith(0);
     }
-    expect(hud.calls.gained).toHaveLength(BALANCE.firstRun.autoPicks);
+    expect(hud.calls.say).toHaveLength(BALANCE.firstRun.autoPicks);
+    expect(hud.calls.say?.[0]).toEqual([t('card.gained', { name: cardText({ kind: 'passive', id: 'rice' }, p).name })]);
     expect(hud.calls.showOffer).toBeUndefined();
     // before the player moved the first card is still taken
     p.offer = [{ kind: 'passive', id: 'iron' }, { kind: 'passive', id: 'eye' }, { kind: 'passive', id: 'rice' }];
@@ -279,5 +281,26 @@ describe('RunWatch', () => {
     game.engine.state.wave = 1;
     w.update(1 / 30);
     expect(hud.calls.setLastFall).toEqual([[0]]);
+  });
+});
+
+describe('the goal line of a first run', () => {
+  const at = BALANCE.firstRun.chestWave;
+
+  it('meets the first hand pick and an elite wave', () => {
+    expect(BALANCE.firstRun.autoPicks + 2).toBe(FIRST_RUN_PICK.level);
+    expect(isEliteWave(at, BALANCE.firstRun.waves)).toBe(true);
+  });
+
+  it('counts down to the elite, then to the chest its wave pays, then gives way', () => {
+    expect(nextChest(1, 0, true)).toBe(at);
+    expect(nextChest(1, 0)).toBe(BALANCE.chests[0].wave);
+    expect(nextChest(at + 1, 1, true)).toBe(BALANCE.chests[1].wave);
+    expect(firstGoal(1, 0, at)).toBe(t('run.eliteIn', { n: ((at - 1) * WAVES.ticks) / TICK_RATE }));
+    expect(firstGoal(at - 1, WAVES.ticks - 1, at)).toBe(t('run.eliteIn', { n: 1 }));
+    expect(firstGoal(at, 0, at)).toBe(t('run.chestIn', { n: WAVES.ticks / TICK_RATE }));
+    expect(firstGoal(at, WAVES.ticks + 30, at)).toBe(t('run.chestIn', { n: 0 }));
+    expect(firstGoal(at + 1, 0, at)).toBeNull();
+    expect(firstGoal(1, 0, BALANCE.chests[1].wave)).toBeNull();
   });
 });

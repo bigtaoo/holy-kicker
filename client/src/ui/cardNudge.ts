@@ -10,15 +10,22 @@ import { BALANCE } from '../meta/balance';
 export const CARD_NUDGE = {
   /** Seconds after the cards open before the hand comes. */
   after: BALANCE.cardNudge.after,
+  /** The same for the first run's first hand-picked card, its one big choice (FIRST_RUN_PICK in the engine). */
+  soon: BALANCE.cardNudge.soon,
   /** Seconds of one tap: down, held, up and a rest. */
   beat: 1.2,
   /** Logical units the pointer must travel before a move counts as the player doing something. */
   slack: 40,
 };
 
+/** Seconds after the cards open before the hand comes, `soon` for the first run's first hand pick. */
+export function nudgeAfter(soon = false): number {
+  return soon ? CARD_NUDGE.soon : CARD_NUDGE.after;
+}
+
 /** Whether the hand shows `age` seconds after the cards opened, `touched` if the player did anything since. */
-export function nudgeOn(age: number, touched: boolean): boolean {
-  return !touched && age >= CARD_NUDGE.after;
+export function nudgeOn(age: number, touched: boolean, soon = false): boolean {
+  return !touched && age >= nudgeAfter(soon);
 }
 
 /**

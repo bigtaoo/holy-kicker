@@ -1,5 +1,5 @@
 import { Application, BlurFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
-import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, type MonkId, type SimEvent, type SimState } from '@hk/engine';
+import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import type { DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -48,6 +48,7 @@ import { LowHealthView } from './lowHealthView';
 import { runConfig, runSeed, type RunSetup } from './runSetup';
 import { monkRig, type Art } from './artTypes';
 import { frameWork } from './frameWork';
+import { openingZoom, SlowMo } from './slowMo';
 import { drawStick, heroBacking, hurtTint, makeRing, nightTint, sideGround, stageGround, stickSprites } from './stageArt';
 import { sortSteadily } from './steadySort';
 import { lateHold } from '../lateArt';
@@ -103,6 +104,9 @@ export class Game {
   private readonly healthBar: HealthBar;
   private reviving = false; // a revive to send with the next command (the death screen's ad paid)
   private picking: number | undefined; // a level-up card to send with the next command
+  /** The card last picked (an index into its offer), for the shell. */
+  picked = -1;
+  private readonly slow = new SlowMo();
   private readonly corpses: Corpses;
   private readonly fx: FxLayer;
   /** Effects lying on the ground, under the gems and the figures (fxView.ts GROUND_FX_Z). */
@@ -303,7 +307,12 @@ export class Game {
 
   /** Takes card `index` of the open level-up offer on the next tick. */
   pick(index: number): void {
-    this.picking = index;
+    this.picking = this.picked = index;
+  }
+
+  /** A short slow motion (the first run's beats, game/slowMo.ts). */
+  slowMo(): void {
+    this.slow.start();
   }
 
   private frame(frameMs: number): void {
@@ -333,7 +342,7 @@ export class Game {
       this.draw(this.loop.alpha, 0, real);
       return;
     }
-    const speed = this.rushing ? RUSH_SPEED : this.speed, steps = this.loop.advance(frameMs, speed), start = performance.now();
+    const speed = (this.rushing ? RUSH_SPEED : this.speed) * this.slow.step(real), steps = this.loop.advance(frameMs, speed), start = performance.now();
     for (let i = 0; i < steps && !(this.watchEnd && s.tick >= this.watchEnd); i++) {
       this.engine.submit(this.command());
       const events = this.engine.advance();
@@ -390,7 +399,7 @@ export class Game {
     this.lowHp.update(real, p.hp, p.maxHp, s.config.waves > 0 && s.outcome === 'playing' && !p.dead);
 
     this.horde.draw(s.mobs, alpha, dt, hx, hy, this.vp);
-    this.elites?.draw(this.horde.routed ? [] : s.elites, alpha, dt, hx, hy, isMidBoss(s.wave, s.config.waves), 2 * twinHp(s.config.chapter, s.wave, s.config.hard));
+    this.elites?.draw(this.horde.routed ? [] : s.elites, alpha, dt, hx, hy, isMidBoss(s.wave, s.config.waves), 2 * twinHp(s.config.chapter, s.wave, s.config.hard), !!s.config.firstRun);
     this.corpses.update(dt);
     this.mist?.update(dt);
     this.balls.sync(s.balls, alpha, dt);
@@ -422,7 +431,8 @@ export class Game {
     const sh = this.shake.step(real); // real time, not sim time
     // the kill cam eases in toward the killing blow
     const cam = this.downCam.frame(this.camPos, vp.playW / vp.scale, vp.playH / vp.scale);
-    const k = vp.scale * cam.zoom;
+    // the first run starts a little closer, so its opening crowd fills the screen
+    const k = vp.scale * cam.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
 

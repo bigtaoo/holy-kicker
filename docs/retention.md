@@ -232,6 +232,39 @@ minutes before and after the change. Its rules:
 - It is never a clear on the server and never goes on a board (runEnd.ts `counted`): `run_start`
   and `run_end` carry `waves: 20`.
 
+## The first three minutes (2026-12-03)
+
+A first run's opening (ENGINE_VERSION 53), shaped so the first minutes have a goal and two high
+points instead of a long middle of auto-picked cards:
+
+- **The first card the player picks** (level 7, about a minute in; `FIRST_RUN_PICK` in
+  engine/content.ts) deals 2 cards, not 3, the hand nudges after 1 s instead of 3
+  (`cardNudge.soon`), and the pick sets off a blast around the hero (`pickBlast`, a nova of 10
+  hits) under a 1.2 s slow-motion with a "Learned: X" banner (`firstRun.slowMo`,
+  client/src/game/slowMo.ts). The first-run deals moved the talismans to that card, so it is a
+  new spell that homes in, not a passive's number.
+- **A near goal**: the HUD's goal line counts down to the first elite ("Elite in 58s"), then to
+  the first chest ("Chest in 15s"); the wave-5 elite wears its own bar labelled "Elite", and its
+  fall gets a slow-motion and "Elite defeated!". A first run pays its first chest on wave 5
+  (`firstRun.chestWave`, `chestWaves(first)` in meta/progress.ts) as well as 10 and 20.
+- **The opening horde** comes as 4 packs on the ring (`WAVES.openingPacks`), not a scattered
+  ring, so the first seconds mow clumps; the camera starts 1.18x closer and eases out over waves
+  1-2 (`firstRun.zoom`, `openingZoom`).
+
+**Bots** (first run, 20 waves, no revive, 60 seeds, old engine vs new): casual wins 57 → 60,
+the still bot 20 → 20 (death wave median 20), the straight-line bot 11 → 11 (median 13); casual's
+median lowest health 73% → 68%, kills at 60 s 598 → 619. Each change alone sits within noise. The
+difficulty is unchanged; the opening is busier.
+
+**Expected** (written before the data, docs/retention.md "The loop"; read with the data-check
+method, first runs of new players who touched the screen):
+
+- Of first runs alive at 60 s, the share alive at 150 s: about 70% before → **90% or more** means
+  it works, under 75% means no effect.
+- First runs left with the level 7-9 card open: about 1 in 4 of those that left between 60 and
+  120 s before → 0-1 after.
+- First runs of 30 s or more must not drop (the packs and the zoom touch the first seconds).
+
 ## Performance
 
 A device that stutters loses players before any design lever matters, so the dash also shows how

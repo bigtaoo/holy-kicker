@@ -215,17 +215,26 @@ export const OPENING_DEAL = { deals: 2, spells: ['cymbal', 'bolt', 'palm', 'ince
 /**
  * A new player's first run (RunConfig.firstRun) steers to the healing incense: its first
  * level-ups each deal the card here first (level-up k the k-th), while it can still be taken.
- * The bomb opens and the knives and talismans follow, so a hero who hardly moves yet already
- * throws, circles and homes in; the incense comes level by level in between with the rice (its
- * evolution's pair), so the evolved incense, which heals the hero standing in it, is offered
- * around wave 8-10 to a player who follows the suggested cards (ui/runWatch.ts).
+ * The bomb opens and the knives follow, so a hero who hardly moves yet already throws and
+ * circles; the incense comes level by level in between with the rice (its evolution's pair), so
+ * the evolved incense, which heals the hero standing in it, is offered around wave 8-10 to a
+ * player who follows the suggested cards (ui/runWatch.ts). The talismans wait for the first card
+ * the player picks by hand (FIRST_RUN_PICK): a new spell that homes in, not a passive's number.
  */
 export const FIRST_RUN_DEALS: readonly Card[] = [
   { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'incense' }, { kind: 'spell', id: 'knives' },
-  { kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'incense' }, { kind: 'passive', id: 'rice' },
+  { kind: 'spell', id: 'incense' }, { kind: 'passive', id: 'rice' }, { kind: 'spell', id: 'talisman' },
   { kind: 'spell', id: 'incense' }, { kind: 'spell', id: 'knives' }, { kind: 'spell', id: 'incense' },
   { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'incense' },
 ];
+
+/**
+ * A first run's first level-up the player picks by hand (the client picks the ones before it,
+ * balance.json firstRun.autoPicks, and a test keeps the two in step): it deals `offer` cards, not
+ * OFFER_SIZE, and the pick sets off a blast around the hero of `blastPct` percent of a hit
+ * (systems/spells.ts pickBlast), so the first choice lands as the run's first big moment.
+ */
+export const FIRST_RUN_PICK = { level: 7, offer: 2, blastPct: 1000 };
 
 /**
  * Spells and passives that start out of the level-up pool: each comes with a sutra

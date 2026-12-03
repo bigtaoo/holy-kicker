@@ -4,13 +4,13 @@ import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, FP } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { underground, type Player, type SimState } from '../state';
-import { bowlLevel, pickCard, relicCooldown, relicLevel, relicPct, stat } from './build';
+import { bowlLevel, firstPick, pickCard, relicCooldown, relicLevel, relicPct, stat } from './build';
 import { bowlInAir, throwBowl } from './bowl';
 import { bigTarget, bossIndex, kickTarget, launchBall, markOf, nearestTarget, targetAt } from './combat';
 import { spawnPoint } from './horde';
 import { arenaRun, keepIn } from '../arena';
 import { bellyBounce, dodged } from './monks';
-import { breakBell } from './spells';
+import { breakBell, pickBlast } from './spells';
 import { fishStart, tap } from './fish';
 import { openingShare } from './waves';
 import { staffStart, sweep } from './staff';
@@ -30,7 +30,11 @@ export function applyInput(s: SimState, events: SimEvent[], cmds: readonly Playe
     p.moveBrad = c.moveBrad & 65535;
     p.moveMag = Math.max(0, Math.min(MAG_FULL, c.moveMag | 0));
     if (c.revive && p.dead && p.revives > 0) revive(s, events, p);
-    if (c.pick !== undefined) pickCard(s, events, p, c.pick | 0);
+    if (c.pick !== undefined && p.offer[c.pick | 0]) {
+      const blast = firstPick(s, p) && p.offer[c.pick | 0].kind !== 'shrine';
+      pickCard(s, events, p, c.pick | 0);
+      if (blast) pickBlast(s, events, p);
+    }
     if (c.kick) holyKick(s, events, p);
   }
 }

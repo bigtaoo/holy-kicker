@@ -46,7 +46,7 @@ describe('the first run', () => {
       }
       e.step([{ owner: 0, tick: s.tick, moveBrad: 0, moveMag: 0, pick }]);
     }
-    expect(taken).toEqual(['spell:bomb', 'spell:incense', 'spell:knives', 'spell:talisman', 'spell:incense']);
+    expect(taken).toEqual(['spell:bomb', 'spell:incense', 'spell:knives', 'spell:incense', 'passive:rice']);
     expect(wave).toBeLessThanOrEqual(3);
   });
 });

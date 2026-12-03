@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import { runWaves, settleRun } from './progress';
+import { chestWaves, runWaves, settleRun } from './progress';
 import { newSave } from './save';
 
 // The first run ends on the first mid-boss (docs/retention.md "A shorter first run"): a first win
@@ -29,7 +29,7 @@ describe('the short first run', () => {
     const { save, reward } = settleRun(newSave(), { chapter: 1, waves: SHORT, length: SHORT }, () => 0.5);
     expect(reward).toMatchObject({ intro: true, firstClear: false, stars: 0, grit: 0, newcomer: true, newBest: true });
     expect(reward.copper).toBeGreaterThan(0);
-    expect(reward.chests.map((c) => c.wave)).toEqual(BALANCE.chests.filter((c) => c.wave <= SHORT).map((c) => c.wave));
+    expect(reward.chests.map((c) => c.wave)).toEqual(chestWaves(true).filter((w) => w <= SHORT));
     expect(save).toMatchObject({ firstRunDone: true, cleared: 0, chapter: 1, grit: 0, runs: 1 });
     expect(save.best[0]).toBe(SHORT);
     expect(save.stars[0]).toBe(0);
@@ -47,5 +47,18 @@ describe('the short first run', () => {
     expect(won.reward).toMatchObject({ intro: false, firstClear: true });
     const lost = settleRun({ ...newSave(), firstRunDone: true }, { chapter: 1, waves: SHORT }, () => 0.5);
     expect(lost.reward).toMatchObject({ intro: false, firstClear: false, grit: 1 });
+  });
+
+  it('pays its first chest early, on the wave of the first elite (docs/retention.md "The first three minutes")', () => {
+    const at = BALANCE.firstRun.chestWave;
+    expect(chestWaves(true)).toEqual([at, ...BALANCE.chests.slice(1).map((c) => c.wave)]);
+    expect(chestWaves(false)).toEqual(BALANCE.chests.map((c) => c.wave));
+    expect(at).toBeLessThan(BALANCE.chests[0].wave);
+    const early = settleRun(newSave(), { chapter: 1, waves: at, length: SHORT }, () => 0.5).reward;
+    expect(early.chests.map((c) => c.wave)).toEqual([at]);
+    expect(settleRun(newSave(), { chapter: 1, waves: at - 1, length: SHORT }, () => 0.5).reward.chests).toEqual([]);
+    // a full chapter keeps its chests where they were
+    const full = settleRun({ ...newSave(), firstRunDone: true }, { chapter: 1, waves: at, length: BALANCE.waves }, () => 0.5).reward;
+    expect(full.chests).toEqual([]);
   });
 });

@@ -182,9 +182,9 @@ export class RunHud implements Screen {
     this.column.setLastFall(wave);
   }
 
-  /** The next chest's wave under the counter (and the last fall); 0 hides it. */
-  setNextChest(wave: number): void {
-    this.column.setNextChest(wave);
+  /** The next chest's wave under the counter (and the last fall); 0 hides it; `line` says another goal there. */
+  setNextChest(wave: number, line: string | null = null): void {
+    this.column.setNextChest(wave, line);
   }
 
   /** The run's clock under the counter against a best in tenths (0 for none); null hides it. */
@@ -232,10 +232,10 @@ export class RunHud implements Screen {
 
   /**
    * The level-up or shrine cards under `title`, a hand tapping card `suggest` for a player who
-   * hesitates and, if `tagged`, a tag on it from the start; they stay until hideOffer.
+   * hesitates (sooner if `soon`) and, if `tagged`, a tag on it from the start; they stay until hideOffer.
    */
-  showOffer(title: string, cards: CardText[], suggest = 0, tagged = false): void {
-    this.cardNudge = { suggest, touched: false, tagged };
+  showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false): void {
+    this.cardNudge = { suggest, touched: false, tagged, soon };
     this.offer = cards;
     this.offerTitle = title;
     this.offerAge = 0;
@@ -264,9 +264,9 @@ export class RunHud implements Screen {
     this.showBanner({ lines, story, t: time, record: record && !!cheer, age: 0 });
   }
 
-  /** One short line across the middle: a card the first run took for a player still standing. */
-  gained(name: string): void {
-    this.showBanner({ lines: [[t('card.gained', { name }), 72]], story: null, t: BANNER_TIME, record: false, age: 0 });
+  /** One short line across the middle: a card the first run took or its player picked first, its first elite down. */
+  say(line: string): void {
+    this.showBanner({ lines: [[line, 72]], story: null, t: BANNER_TIME, record: false, age: 0 });
   }
 
   /** A story line alone across the middle (the monk's, once the chapter boss fell). */

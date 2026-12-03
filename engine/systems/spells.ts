@@ -1,5 +1,5 @@
 import { SPELLS } from '../config';
-import { EVOLVE, SPELL_CAST, SPELL_LEVELS } from '../content';
+import { EVOLVE, FIRST_RUN_PICK, SPELL_CAST, SPELL_LEVELS } from '../content';
 import type { SimEvent } from '../events';
 import { dist2, TICK_RATE, toFp } from '../math/fixed';
 import type { Palm, Player, SimState, SpellSlot } from '../state';
@@ -42,6 +42,12 @@ function area(s: SimState, events: SimEvent[], by: Player, x: number, y: number,
     const t = targetAt(s, i);
     if (t && dist2(t.x - x, t.y - y) < r2) damage(s, events, i, by, null, pct(s, i, damagePct));
   }
+}
+
+/** The blast a first run's first hand-picked card sets off around the hero (FIRST_RUN_PICK). */
+export function pickBlast(s: SimState, events: SimEvent[], p: Player): void {
+  events.push({ type: 'cast', kind: 'nova', x: p.x, y: p.y, radius: SPELLS.novaRadius });
+  area(s, events, p, p.x, p.y, SPELLS.novaRadius, FIRST_RUN_PICK.blastPct);
 }
 
 function near(s: SimState, p: Player, spread: number): [number, number] {

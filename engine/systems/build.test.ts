@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, HERO, type RunConfig } from '../config';
-import { FIRST_RUN_DEALS, LEVELING, MAX_LEVEL, MAX_PASSIVES, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS, SPELL_CAST, SPELL_LEVELS, xpToNext } from '../content';
+import { FIRST_RUN_DEALS, FIRST_RUN_PICK, LEVELING, MAX_LEVEL, MAX_PASSIVES, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS, SPELL_CAST, SPELL_LEVELS, xpToNext } from '../content';
 import type { SimEvent } from '../events';
 import { Engine } from '../Engine';
 import { hashState } from '../hash';
 import type { PlayerCommand } from '../input';
-import { TICK_RATE } from '../math/fixed';
+import { TICK_RATE, toFp } from '../math/fixed';
 import { newElite, newMob } from '../state';
 import { cardPool, stat } from './build';
 
@@ -85,6 +85,32 @@ describe('levelling', () => {
     p.xp = xpToNext(p.level);
     e.step([cmd(e)]);
     expect(p.offer[0]).toEqual({ kind: 'evolve', id: 'incense' });
+  });
+
+  it("deals a first run's first hand pick as two cards, the talismans first, and its pick blasts the mobs around", () => {
+    const e = quiet(true);
+    const p = e.state.players[0];
+    while (p.level < FIRST_RUN_PICK.level) {
+      p.xp = xpToNext(p.level);
+      e.step([cmd(e)]);
+      if (p.level < FIRST_RUN_PICK.level) e.step([cmd(e, { pick: 0 })]);
+    }
+    expect(p.offer).toHaveLength(FIRST_RUN_PICK.offer);
+    expect(p.offer[0]).toEqual({ kind: 'spell', id: 'talisman' });
+    const near = newMob(p.x + toFp(300), p.y, 50);
+    const far = newMob(p.x + toFp(3000), p.y, 50);
+    e.state.mobs.push(near, far);
+    const events = e.step([cmd(e, { pick: 1 })]);
+    const hits = events.filter((ev) => ev.type === 'hit');
+    // the near one falls to the blast (and comes back on the ring), the far one is not touched
+    expect(hits.map((h) => h.type === 'hit' && h.index)).toEqual([0]);
+    expect(hits[0].type === 'hit' && hits[0].value).toBeGreaterThanOrEqual(50);
+    expect(far.hp).toBe(50);
+    expect(events.some((ev) => ev.type === 'cast' && ev.kind === 'nova')).toBe(true);
+    // the next level-ups deal OFFER_SIZE again, and their picks set off nothing
+    p.xp = xpToNext(p.level);
+    e.step([cmd(e)]);
+    expect(p.offer).toHaveLength(OFFER_SIZE);
   });
 
   it("skips a first run's card that can no longer be taken", () => {

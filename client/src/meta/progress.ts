@@ -163,6 +163,15 @@ export function runWaves(save: SaveData, chapter: number, hard: boolean, from = 
   return short ? BALANCE.firstRun.waves : BALANCE.waves;
 }
 
+/**
+ * The wave whose clearing pays each progress chest: BALANCE.chests, but the short first run
+ * (`first`) pays its first chest on BALANCE.firstRun.chestWave, the same chest only sooner, so
+ * a new player's first reward comes in the first minutes (docs/retention.md "The first three minutes").
+ */
+export function chestWaves(first: boolean): number[] {
+  return BALANCE.chests.map((c, k) => (first && k === 0 ? BALANCE.firstRun.chestWave : c.wave));
+}
+
 /** Pays the run into the save: copper, xp, best wave, chapter clear; the chests it reached wait in the lobby. */
 export function settleRun(save: SaveData, run: RunResult, rand: () => number = Math.random): { save: SaveData; reward: Reward } {
   const i = run.chapter - 1;
@@ -172,11 +181,14 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   const at = stage(run.chapter, hard);
   const chests: ChestReward[] = [];
   let claimed = was.chests[i];
-  BALANCE.chests.forEach((c, index) => {
+  // the short first run, played to its end or not
+  const short = runWaves(save, run.chapter, hard);
+  const first = short < BALANCE.waves && run.length === short;
+  chestWaves(first).forEach((wave, index) => {
     const bit = 1 << index;
-    if (waves >= c.wave && !(claimed & bit)) {
+    if (waves >= wave && !(claimed & bit)) {
       claimed |= bit;
-      chests.push({ index, ...chestPay(at, index) });
+      chests.push({ index, ...chestPay(at, index), wave });
     }
   });
   const base = waves * copperPerWave(at);
@@ -193,8 +205,7 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
 
   const won = waves >= BALANCE.waves;
   // the short first run, played to its end: paid like the waves it cleared, but no clear, stars or grit
-  const short = runWaves(save, run.chapter, hard);
-  const intro = !won && short < BALANCE.waves && run.length === short && waves >= short;
+  const intro = !won && first && waves >= short;
   const firstClear = won && !isCleared(save, run.chapter, hard);
   const cleared = !hard && firstClear ? run.chapter : save.cleared;
   const stars = runStars(won, run.revived === true, run.lowest ?? 0);

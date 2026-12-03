@@ -39,8 +39,8 @@ export interface Balance {
   lowHealth: LowHealthBalance;
   grit: GritBalance;
   novice: NoviceBalance;
-  /** Seconds the level-up cards stand open untouched before a hand taps the suggested one (ui/cardNudge.ts). */
-  cardNudge: { after: number };
+  /** Seconds the level-up cards stand open untouched before a hand taps the suggested one; `soon` for the first run's first hand pick (ui/cardNudge.ts). */
+  cardNudge: { after: number; soon: number };
   copperPerWave: number;
   copperChapterStep: number;
   chests: Chest[];
@@ -98,6 +98,12 @@ export interface FirstRunBalance {
    * about 8 minutes that opens the lobby; it is no clear, the full chapter comes next.
    */
   waves: number;
+  /** The wave whose clearing pays its first chest (BALANCE.chests[0]), earlier than a later run's (progress.ts chestWaves). */
+  chestWave: number;
+  /** After its first hand-picked card and its first elite down: seconds of slow motion and the sim's speed in it (game/slowMo.ts). */
+  slowMo: { secs: number; scale: number };
+  /** Its camera starts this much closer and eases out to 1 from `hold` seconds over `ease` more (game/slowMo.ts openingZoom). */
+  zoom: { scale: number; hold: number; ease: number };
 }
 
 /**

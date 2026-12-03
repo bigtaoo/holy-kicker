@@ -1,7 +1,8 @@
-import { FP, isBossWave, isEliteWave, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
+import { FIRST_RUN_PICK, FP, isBossWave, isEliteWave, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../i18n';
 import { BALANCE } from '../meta/balance';
+import { chestWaves } from '../meta/progress';
 import type { Game } from '../game/Game';
 import type { RunPast } from '../meta/falls';
 import type { Backend } from '../net/backend';
@@ -43,10 +44,23 @@ export function lyingShare(s: SimState, p: Player): number {
   return xp / Math.max(1, xpToNext(p.level) - p.xp);
 }
 
-/** The wave of the next chest (BALANCE.chests) a run on `wave` can still earn, `claimed` a bit per chest; 0 for none. */
-export function nextChest(wave: number, claimed: number): number {
+/** The wave of the next chest (BALANCE.chests) a run on `wave` can still earn, `claimed` a bit per chest, `first` the short first run's (chestWaves); 0 for none. */
+export function nextChest(wave: number, claimed: number, first = false): number {
   const cleared = Math.max(0, wave - 1);
-  return BALANCE.chests.find((c, k) => !(claimed & (1 << k)) && c.wave > cleared)?.wave ?? 0;
+  return chestWaves(first).find((w, k) => !(claimed & (1 << k)) && w > cleared) ?? 0;
+}
+
+/**
+ * The first run's goal line under the wave counter (docs/retention.md "The first three minutes"):
+ * on `wave`, `waveT` ticks in, heading for `chest`, the seconds to its first elite and then, on
+ * the elite's wave, to the chest its clearing pays (BALANCE.firstRun.chestWave); null once that
+ * chest is no longer ahead (the plain next-chest line).
+ */
+export function firstGoal(wave: number, waveT: number, chest: number): string | null {
+  const at = BALANCE.firstRun.chestWave;
+  if (chest !== at || wave > at) return null;
+  const n = (ticks: number) => Math.max(0, Math.ceil(ticks / TICK_RATE));
+  return wave < at ? t('run.eliteIn', { n: n((at - wave) * WAVES.ticks - waveT) }) : t('run.chestIn', { n: n(WAVES.ticks - waveT) });
 }
 
 export interface RunWatchDeps {
@@ -87,6 +101,11 @@ export function autoPick(offer: readonly Card[]): number {
 export class RunWatch {
   /** The wave of the chest the run was last heading for (0 for none). */
   private chestAhead = 0;
+  /** The short first run: its earlier first chest, its countdowns and its beats (FIRST_RUN_PICK, the first elite down). */
+  private readonly first: boolean;
+  /** The first run's first hand-picked offer while it is up, to name the card taken; whether its first elite fell. */
+  private firstHand: readonly Card[] | null = null;
+  private eliteBeat = false;
   /** The wave the HUD last showed, and whether the death panel is up. */
   private shownWave = -1;
   downShown = false;
@@ -125,6 +144,8 @@ export class RunWatch {
     teach: boolean,
   ) {
     this.tutorial = teach ? newTutorial() : null;
+    const c = game.engine.state.config;
+    this.first = !!c.firstRun && c.waves < BALANCE.waves;
     this.autoPicks = teach ? BALANCE.firstRun.autoPicks : 0;
     this.held = teach && !!d.hold && !d.hold.reach();
     if (this.held) game.paused = true;
@@ -133,7 +154,15 @@ export class RunWatch {
 
   /** The run's events (Shell feeds them in from Game.onEvents): remembers the last blow that hurt. */
   see(events: readonly SimEvent[]): void {
-    for (const e of events) if (e.type === 'hurt' && e.owner === 0 && e.value > 0) this.lastBlow = e.src;
+    for (const e of events) {
+      if (e.type === 'hurt' && e.owner === 0 && e.value > 0) this.lastBlow = e.src;
+      // the first run's first elite down: a beat of slow motion and a cheer
+      if (e.type === 'eliteDown' && this.first && !this.eliteBeat) {
+        this.eliteBeat = true;
+        this.game.slowMo();
+        this.hud.say(t('run.eliteDown'));
+      }
+    }
   }
 
   update(dt: number): void {
@@ -156,7 +185,7 @@ export class RunWatch {
       this.shownWave = s.wave;
       hud.setWave(s.wave);
       hud.setLastFall(s.wave <= fell ? fell : 0);
-      const ahead = d.past ? nextChest(s.wave, d.past.chests) : 0;
+      const ahead = d.past ? nextChest(s.wave, d.past.chests, this.first) : 0;
       const chest = ahead <= s.config.waves ? ahead : 0;
       // the chest the last shown wave was heading for has just been earned
       const earned = this.chestAhead > 0 && s.wave - 1 >= this.chestAhead;
@@ -172,6 +201,7 @@ export class RunWatch {
         d.keepRun();
       }
     }
+    if (this.first && this.chestAhead > 0) hud.setNextChest(this.chestAhead, firstGoal(s.wave, s.waveT, this.chestAhead));
     const p = s.players[0];
     // a beat each minute of play (a frame's step capped, so a stalled tab does not count as play)
     if (s.outcome === 'playing' && !game.paused && (this.sinceAlive += Math.min(dt, 1)) >= ALIVE_EVERY) {
@@ -206,7 +236,7 @@ export class RunWatch {
         this.autoPicks = Math.max(0, this.autoPicks - 1);
         const i = autoPick(p.offer);
         game.pick(i);
-        hud.gained(cardText(p.offer[i], p).name);
+        hud.say(t('card.gained', { name: cardText(p.offer[i], p).name }));
       } else {
         const title = p.offer[0].kind === 'shrine' ? t('card.shrine') : t('card.levelUp');
         const texts = p.offer.map((c) => cardText(c, p));
@@ -216,11 +246,19 @@ export class RunWatch {
           paired.lines.push(pairsLine(paired));
           d.pairHint!.done();
         }
-        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer), !!this.d.novice);
+        // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
+        this.firstHand = this.first && p.level === FIRST_RUN_PICK.level && p.offer[0].kind !== 'shrine' ? p.offer : null;
+        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer), !!this.d.novice, this.firstHand !== null);
       }
     } else if (p.offer.length === 0 && this.shownOffer) {
       this.shownOffer = null;
       hud.hideOffer();
+      const took = this.firstHand?.[game.picked];
+      this.firstHand = null;
+      if (took) {
+        game.slowMo();
+        hud.say(t('card.gained', { name: cardText(took, p).name }));
+      }
     }
     if (s.outcome === 'playing' && this.downShown) {
       this.downShown = false;

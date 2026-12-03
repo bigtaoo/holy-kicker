@@ -165,8 +165,8 @@ export class EliteCrowd {
     return k >= 0 ? this.views[k] : null;
   }
 
-  /** `twins` shows the shared bar over the elites' health out of `twinsHp`. */
-  draw(elites: readonly Elite[], alpha: number, dt: number, hx: number, hy: number, twins: boolean, twinsHp: number): void {
+  /** `twins` shows the shared bar over the elites' health out of `twinsHp`; `solo`, a lone elite's own (the first run's). */
+  draw(elites: readonly Elite[], alpha: number, dt: number, hx: number, hy: number, twins: boolean, twinsHp: number, solo = false): void {
     for (let k = 0; k < this.ids.length; k++) if (!elites.some((e) => e.id === this.ids[k])) this.ids[k] = -1;
     for (const e of elites) {
       if (this.ids.includes(e.id)) continue;
@@ -183,10 +183,13 @@ export class EliteCrowd {
       this.views[k].draw(e, alpha, dt, hx, hy, twins);
     }
     if (!this.bar) return;
-    this.bar.view.visible = twins && elites.length > 0;
+    const one = solo && !twins && elites.length === 1;
+    this.bar.view.visible = (twins || one) && elites.length > 0;
+    if (!this.bar.view.visible) return;
+    this.bar.rename(one ? 'run.eliteBar' : 'boss.twins');
     let hp = 0;
     for (const e of elites) hp += e.hp;
-    this.bar.set(hp, twinsHp);
+    this.bar.set(hp, one ? elites[0].maxHp : twinsHp);
   }
 }
 

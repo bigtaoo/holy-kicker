@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_NUDGE, keyWakes, moveWakes, nudgeOn, tapPose } from './cardNudge';
+import { CARD_NUDGE, keyWakes, moveWakes, nudgeAfter, nudgeOn, tapPose } from './cardNudge';
 
 describe('card nudge', () => {
   it('comes after the wait, unless the player touched anything', () => {
     expect(nudgeOn(CARD_NUDGE.after - 0.1, false)).toBe(false);
     expect(nudgeOn(CARD_NUDGE.after, false)).toBe(true);
     expect(nudgeOn(CARD_NUDGE.after + 10, true)).toBe(false);
+  });
+
+  it('comes sooner on the first hand pick of a first run', () => {
+    expect(nudgeAfter(true)).toBe(CARD_NUDGE.soon);
+    expect(nudgeAfter(true)).toBeLessThan(nudgeAfter());
+    expect(nudgeOn(CARD_NUDGE.soon, false, true)).toBe(true);
+    expect(nudgeOn(CARD_NUDGE.soon, false)).toBe(false);
+    expect(nudgeOn(CARD_NUDGE.soon + 10, true, true)).toBe(false);
   });
 
   it('counts a pointer only once it moves away, and a key only when it is not a repeat', () => {

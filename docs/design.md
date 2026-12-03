@@ -288,6 +288,13 @@ blows land, the bigger each one is drawn. None of this touches the engine.
   Every new colour has a corgi variant (`CORGI_FX`). The particle atlas keeps a gutter between
   its cells, so a scaled-up glow never samples its neighbour's edge as a thin line.
 
+### The first three minutes
+
+A new player's first run aims its opening at a goal and two high points (docs/retention.md "The
+first three minutes"): the opening horde in packs under a closer camera; a goal line counting
+down to the wave-5 elite and the chest it pays; the first hand-picked card (level 7, 2 cards)
+setting off a blast in slow motion; the first elite's fall in slow motion. Later runs have none of it.
+
 ### Arena
 
 A lobby mode of its own, the ground for co-op later. It opens with the first clear

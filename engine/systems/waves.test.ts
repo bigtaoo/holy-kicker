@@ -56,6 +56,23 @@ describe('wave plan', () => {
     expect(openingShare(30, 1)).toBe(100);
   });
 
+  it("brings a first run's opening horde in packs, each bunched around its own point of the ring", () => {
+    const e = new Engine({ ...DEFAULT_RUN, waves: 20, firstRun: true });
+    const p = e.state.players[0];
+    const mobs = e.state.mobs;
+    expect(mobs).toHaveLength(WAVES.openingHorde);
+    for (let k = 0; k < WAVES.openingPacks; k++) {
+      const pack = mobs.filter((_, n) => n % WAVES.openingPacks === k);
+      const cx = pack.reduce((a, m) => a + m.x, 0) / pack.length;
+      const cy = pack.reduce((a, m) => a + m.y, 0) / pack.length;
+      const r = Math.hypot(cx - p.x, cy - p.y);
+      expect(r).toBeGreaterThan(WAVES.openingRingMin - WAVES.openingPackSpread);
+      expect(r).toBeLessThan(WAVES.openingRingMax + WAVES.openingPackSpread);
+      // bunched: every mob of the pack within the spread of its centre
+      for (const m of pack) expect(Math.hypot(m.x - cx, m.y - cy)).toBeLessThan(3 * WAVES.openingPackSpread);
+    }
+  });
+
   it('toughens the horde faster in later waves; the sandbox horde dies in one hit', () => {
     expect(mobHp(0)).toBe(1);
     expect(mobHp(1, 'chaser', 2)).toBe(HORDE.hp);

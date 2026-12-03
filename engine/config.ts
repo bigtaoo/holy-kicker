@@ -351,6 +351,9 @@ export const WAVES = {
   openingHorde: 50,
   openingRingMin: toFp(560),
   openingRingMax: toFp(1200),
+  /** A first run's first wave comes as this many packs, each within openingPackSpread of its centre on the ring. */
+  openingPacks: 4,
+  openingPackSpread: toFp(220),
   /**
    * While the opening horde is on the field (openingShare under 100) its frail mobs fall fast, so
    * one that falls comes back just off a phone's screen, past this half width and height plus up
