@@ -67,6 +67,7 @@ export const ko: Table<typeof en> = {
     elite: '정예 등장!',
     eliteIn: '정예까지 {n}초',
     chestIn: '상자까지 {n}초',
+    bossIn: '보스까지 {n}초',
     eliteBar: '정예',
     eliteDown: '정예 처치!',
     boss: '보스전!',

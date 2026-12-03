@@ -67,6 +67,7 @@ export const ru: Table<typeof en> = {
     elite: 'Идёт элитный враг!',
     eliteIn: 'Элита через {n} с',
     chestIn: 'Сундук через {n} с',
+    bossIn: 'Босс через {n} с',
     eliteBar: 'Элита',
     eliteDown: 'Элита повержена!',
     boss: 'Битва с боссом!',

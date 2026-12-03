@@ -53,14 +53,22 @@ export function nextChest(wave: number, claimed: number, first = false): number 
 /**
  * The first run's goal line under the wave counter (docs/retention.md "The first three minutes"):
  * on `wave`, `waveT` ticks in, heading for `chest`, the seconds to its first elite and then, on
- * the elite's wave, to the chest its clearing pays (BALANCE.firstRun.chestWave); null once that
- * chest is no longer ahead (the plain next-chest line).
+ * the elite's wave, to the chest its clearing pays (BALANCE.firstRun.chestWave); past that chest,
+ * the seconds to the next elite or boss wave up to the next chest, so no stretch of the run goes
+ * without a near goal; null on the chest's own boss wave (the plain next-chest line).
  */
-export function firstGoal(wave: number, waveT: number, chest: number): string | null {
+export function firstGoal(wave: number, waveT: number, chest: number, last: number): string | null {
   const at = BALANCE.firstRun.chestWave;
-  if (chest !== at || wave > at) return null;
   const n = (ticks: number) => Math.max(0, Math.ceil(ticks / TICK_RATE));
-  return wave < at ? t('run.eliteIn', { n: n((at - wave) * WAVES.ticks - waveT) }) : t('run.chestIn', { n: n(WAVES.ticks - waveT) });
+  if (chest === at && wave <= at) {
+    return wave < at ? t('run.eliteIn', { n: n((at - wave) * WAVES.ticks - waveT) }) : t('run.chestIn', { n: n(WAVES.ticks - waveT) });
+  }
+  for (let w = wave + 1; w <= Math.min(chest, last); w++) {
+    const left = n((w - wave) * WAVES.ticks - waveT);
+    if (isBossWave(w, last)) return t('run.bossIn', { n: left });
+    if (isEliteWave(w, last)) return t('run.eliteIn', { n: left });
+  }
+  return null;
 }
 
 export interface RunWatchDeps {
@@ -208,7 +216,7 @@ export class RunWatch {
         d.keepRun();
       }
     }
-    if (this.first && this.chestAhead > 0) hud.setNextChest(this.chestAhead, firstGoal(s.wave, s.waveT, this.chestAhead));
+    if (this.first && this.chestAhead > 0) hud.setNextChest(this.chestAhead, firstGoal(s.wave, s.waveT, this.chestAhead, s.config.waves));
     const p = s.players[0];
     // a beat each minute of play (a frame's step capped, so a stalled tab does not count as play)
     if (s.outcome === 'playing' && !game.paused && (this.sinceAlive += Math.min(dt, 1)) >= ALIVE_EVERY) {

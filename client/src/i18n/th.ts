@@ -67,6 +67,7 @@ export const th: Table<typeof en> = {
     elite: 'อีลีทกำลังมา!',
     eliteIn: 'อีลีทมาใน {n} วิ',
     chestIn: 'หีบใน {n} วิ',
+    bossIn: 'บอสมาใน {n} วิ',
     eliteBar: 'อีลีท',
     eliteDown: 'ปราบอีลีทแล้ว!',
     boss: 'สู้บอส!',

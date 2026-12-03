@@ -67,6 +67,7 @@ export const vi: Table<typeof en> = {
     elite: 'Tinh anh xuất hiện!',
     eliteIn: 'Tinh anh sau {n} giây',
     chestIn: 'Rương sau {n} giây',
+    bossIn: 'Trùm sau {n} giây',
     eliteBar: 'Tinh anh',
     eliteDown: 'Đã hạ tinh anh!',
     boss: 'Đánh trùm!',

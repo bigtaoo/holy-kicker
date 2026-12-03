@@ -67,6 +67,7 @@ export const zh: Table<typeof en> = {
     elite: '精英来袭！',
     eliteIn: '{n} 秒后精英来袭',
     chestIn: '再撑 {n} 秒得宝箱',
+    bossIn: '{n} 秒后首领来袭',
     eliteBar: '精英',
     eliteDown: '击败精英！',
     boss: '首领战！',

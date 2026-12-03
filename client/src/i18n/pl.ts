@@ -67,6 +67,7 @@ export const pl: Table<typeof en> = {
     elite: 'Nadchodzi elitarny wróg!',
     eliteIn: 'Elita za {n} s',
     chestIn: 'Skrzynia za {n} s',
+    bossIn: 'Boss za {n} s',
     eliteBar: 'Elita',
     eliteDown: 'Elita pokonana!',
     boss: 'Walka z bossem!',

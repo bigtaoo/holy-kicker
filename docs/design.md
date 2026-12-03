@@ -292,7 +292,7 @@ blows land, the bigger each one is drawn. None of this touches the engine.
 
 A new player's first run aims its opening at a goal and two high points (docs/retention.md "The
 first three minutes"): the opening horde in packs under a closer camera; a goal line counting
-down to the wave-5 elite and the chest it pays; the first hand-picked card (level 7, 2 cards)
+down to the wave-5 elite and the chest it pays, then to each next elite and the boss; the first hand-picked card (level 7, 2 cards)
 setting off a blast in slow motion; the first elite's fall in slow motion. Later runs have none of it.
 
 ### Arena

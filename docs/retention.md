@@ -248,7 +248,8 @@ points instead of a long middle of auto-picked cards:
   The first-run deals moved the talismans to that card, so it is a new spell that homes in,
   not a passive's number.
 - **A near goal**: the HUD's goal line counts down to the first elite ("Elite in 58s"), then to
-  the first chest ("Chest in 15s"); the wave-5 elite wears its own bar labelled "Elite", and its
+  the first chest ("Chest in 15s"), and after it to each next elite and the boss ("Boss in 40s"),
+  so no stretch of the 20 waves goes without one; the wave-5 elite wears its own bar labelled "Elite", and its
   fall gets a slow-motion and "Elite defeated!". A first run pays its first chest on wave 5
   instead of 10 (`firstRun.chestWave`, `chestWaves(first)` in meta/progress.ts), so its two
   chests are on waves 5 and 20; the death panel's nearest goal counts to the same chests.

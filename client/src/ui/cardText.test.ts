@@ -116,6 +116,10 @@ describe('card text', () => {
     expect(cardText({ kind: 'spell', id: 'lotus' }, p).lines).toEqual(['Walking sows lotus seeds that burst into petals under enemies']);
     p.spells = [{ id: 'lotus', level: 1, cd: 0, evolved: false }, { id: 'halo', level: 2, cd: 0, evolved: false }];
     expect(cardText({ kind: 'spell', id: 'lotus' }, p).lines).toEqual(['Cooldown 0.6s → 0.5s']);
+    // a step that rounds alike at one decimal shows a second one instead of "0.5s → 0.5s"
+    p.spells.push({ id: 'knives', level: 1, cd: 0, evolved: false });
+    const knives = cardText({ kind: 'spell', id: 'knives' }, p).lines.find((l) => l.startsWith('Cooldown'))!;
+    expect(knives).toMatch(/^Cooldown 0\.5s → 0\.4\ds$/);
     // the halo's shorter turn reads as a faster spin
     expect(cardText({ kind: 'spell', id: 'halo' }, p).lines).toEqual(['Spin +14%', 'Damage +20%']);
     expect(cardText({ kind: 'evolve', id: 'halo' }, p).lines).toEqual(['3 beams turn around you, shooting needles', 'Area +8%', 'Damage +33%']);

@@ -65,6 +65,7 @@ export const en = {
     elite: 'An elite is coming!',
     eliteIn: 'Elite in {n}s',
     chestIn: 'Chest in {n}s',
+    bossIn: 'Boss in {n}s',
     eliteBar: 'Elite',
     eliteDown: 'Elite defeated!',
     boss: 'Boss fight!',

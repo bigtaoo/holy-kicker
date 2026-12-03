@@ -27,8 +27,15 @@ export interface CardText {
 /** The stats a passive can raise (every stat but attack, which only gear and training give). */
 type StepStat = Exclude<Stat, 'attack'>;
 
-function seconds(ticks: number): string {
-  return String(Math.round((ticks / TICK_RATE) * 10) / 10);
+function seconds(ticks: number, places = 1): string {
+  const k = 10 ** places;
+  return String(Math.round((ticks / TICK_RATE) * k) / k);
+}
+
+/** A time's step "0.5s → 0.4s", one more decimal where one rounds both ends alike ("0.5s → 0.47s"). */
+function secondsStep(a: number, b: number): { a: string; b: string } {
+  const places = seconds(a) === seconds(b) ? 2 : 1;
+  return { a: seconds(a, places), b: seconds(b, places) };
 }
 
 /** "+40" for 100 -> 140. */
@@ -43,7 +50,7 @@ function reachLines(rows: readonly { reach: number; damage: number; cooldown: nu
   const lines: string[] = [];
   if (b.reach !== a.reach) lines.push(t('card.reach', { n: gain(a.reach, b.reach) }));
   if (b.damage !== a.damage) lines.push(t('card.damage', { n: gain(a.damage, b.damage) }));
-  if (b.cooldown !== a.cooldown) lines.push(t('card.cooldown', { a: seconds(a.cooldown), b: seconds(b.cooldown) }));
+  if (b.cooldown !== a.cooldown) lines.push(t('card.cooldown', secondsStep(a.cooldown, b.cooldown)));
   return lines;
 }
 
@@ -72,7 +79,7 @@ function relicLines(id: RelicId, level: number): string[] {
   const lines: string[] = [];
   if (b.hits !== a.hits) lines.push(t('card.bounces', { a: a.hits, b: b.hits }));
   if (b.damage !== a.damage) lines.push(t('card.damage', { n: gain(a.damage, b.damage) }));
-  if (b.cooldown !== a.cooldown) lines.push(t('card.cooldown', { a: seconds(a.cooldown), b: seconds(b.cooldown) }));
+  if (b.cooldown !== a.cooldown) lines.push(t('card.cooldown', secondsStep(a.cooldown, b.cooldown)));
   return lines;
 }
 
@@ -94,9 +101,9 @@ function spellLines(id: SpellId, level: number): string[] {
   if (b.radius !== a.radius) lines.push(t('card.area', { n: gain(a.radius, b.radius) }));
   // the halo's life is its time for a turn: shorter spins faster
   if (b.life !== a.life && id === 'halo') lines.push(t('card.spin', { n: gain(b.life, a.life) }));
-  else if (b.life !== a.life) lines.push(t('card.duration', { a: seconds(a.life), b: seconds(b.life) }));
+  else if (b.life !== a.life) lines.push(t('card.duration', secondsStep(a.life, b.life)));
   if (b.damage !== a.damage) lines.push(t('card.damage', { n: gain(a.damage, b.damage) }));
-  if (b.cooldown !== a.cooldown) lines.push(t('card.cooldown', { a: seconds(a.cooldown), b: seconds(b.cooldown) }));
+  if (b.cooldown !== a.cooldown) lines.push(t('card.cooldown', secondsStep(a.cooldown, b.cooldown)));
   return lines;
 }
 

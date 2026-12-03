@@ -67,6 +67,7 @@ export const tr: Table<typeof en> = {
     elite: 'Seçkin bir düşman geliyor!',
     eliteIn: 'Seçkin düşmana {n} sn',
     chestIn: 'Sandığa {n} sn',
+    bossIn: 'Patrona {n} sn',
     eliteBar: 'Seçkin düşman',
     eliteDown: 'Seçkin düşman yenildi!',
     boss: 'Patron savaşı!',

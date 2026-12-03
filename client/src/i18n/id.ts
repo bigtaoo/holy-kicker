@@ -67,6 +67,7 @@ export const id: Table<typeof en> = {
     elite: 'Elit datang!',
     eliteIn: 'Elit dalam {n} dtk',
     chestIn: 'Peti dalam {n} dtk',
+    bossIn: 'Bos dalam {n} dtk',
     eliteBar: 'Elit',
     eliteDown: 'Elit dikalahkan!',
     boss: 'Lawan bos!',

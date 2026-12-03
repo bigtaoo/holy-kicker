@@ -332,11 +332,18 @@ describe('the goal line of a first run', () => {
     expect(nextChest(1, 0, true)).toBe(at);
     expect(nextChest(1, 0)).toBe(BALANCE.chests[0].wave);
     expect(nextChest(at + 1, 1, true)).toBe(BALANCE.chests[1].wave);
-    expect(firstGoal(1, 0, at)).toBe(t('run.eliteIn', { n: ((at - 1) * WAVES.ticks) / TICK_RATE }));
-    expect(firstGoal(at - 1, WAVES.ticks - 1, at)).toBe(t('run.eliteIn', { n: 1 }));
-    expect(firstGoal(at, 0, at)).toBe(t('run.chestIn', { n: WAVES.ticks / TICK_RATE }));
-    expect(firstGoal(at, WAVES.ticks + 30, at)).toBe(t('run.chestIn', { n: 0 }));
-    expect(firstGoal(at + 1, 0, at)).toBeNull();
-    expect(firstGoal(1, 0, BALANCE.chests[1].wave)).toBeNull();
+    const last = BALANCE.firstRun.waves;
+    expect(firstGoal(1, 0, at, last)).toBe(t('run.eliteIn', { n: ((at - 1) * WAVES.ticks) / TICK_RATE }));
+    expect(firstGoal(at - 1, WAVES.ticks - 1, at, last)).toBe(t('run.eliteIn', { n: 1 }));
+    expect(firstGoal(at, 0, at, last)).toBe(t('run.chestIn', { n: WAVES.ticks / TICK_RATE }));
+    expect(firstGoal(at, WAVES.ticks + 30, at, last)).toBe(t('run.chestIn', { n: 0 }));
+    // past the first chest: the next elite, then the boss that ends the run
+    const chest = nextChest(at + 1, 1, true);
+    const elite = at + WAVES.eliteEvery;
+    expect(isEliteWave(elite, last)).toBe(true);
+    expect(firstGoal(at + 1, 0, chest, last)).toBe(t('run.eliteIn', { n: ((elite - at - 1) * WAVES.ticks) / TICK_RATE }));
+    expect(firstGoal(elite, 0, chest, last)).toBe(t('run.eliteIn', { n: (WAVES.eliteEvery * WAVES.ticks) / TICK_RATE }));
+    expect(firstGoal(last - 1, WAVES.ticks / 2, chest, last)).toBe(t('run.bossIn', { n: Math.ceil(WAVES.ticks / 2 / TICK_RATE) }));
+    expect(firstGoal(last, 0, chest, last)).toBeNull();
   });
 });

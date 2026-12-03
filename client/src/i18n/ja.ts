@@ -67,6 +67,7 @@ export const ja: Table<typeof en> = {
     elite: 'エリート襲来！',
     eliteIn: 'エリートまで {n} 秒',
     chestIn: '宝箱まで {n} 秒',
+    bossIn: 'ボスまで {n} 秒',
     eliteBar: 'エリート',
     eliteDown: 'エリート撃破！',
     boss: 'ボス戦！',
