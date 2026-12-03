@@ -45,11 +45,12 @@ export const SPARK_LIFE = 0.4;
 export function sparkPose(age: number, n: number): { x: number; y: number; alpha: number; scale: number } | null {
   if (age < 0 || age >= SPARK_LIFE) return null;
   const k = age / SPARK_LIFE;
-  // a fan upward and back along the bar, five directions in turn
+  // a low fountain along the bar, five directions in turn: the bar sits under the screen's top edge,
+  // so the sparks spread sideways, rise a little and fall back over it
   const a = -Math.PI / 2 + ((n % 5) - 2) * 0.42;
-  const reach = 34 + (n % 3) * 10;
+  const reach = 52 + (n % 3) * 14;
   const d = reach * outCubic(k);
-  return { x: Math.cos(a) * d, y: Math.sin(a) * d + 30 * k * k, alpha: 1 - k * k, scale: 1 - 0.6 * k };
+  return { x: Math.cos(a) * d * 1.4, y: Math.sin(a) * d * 0.45 + 40 * k * k, alpha: 1 - k * k, scale: 1 - 0.5 * k };
 }
 
 export type SlotChange = 'none' | 'new' | 'level' | 'evolve' | 'redraw';

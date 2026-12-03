@@ -83,6 +83,20 @@ describe('HudBanner', () => {
     expect(b.up).toBe(false);
   });
 
+  it('keeps a banner drawn while held (a picked card going) hidden, its slam waiting', () => {
+    const overlay = new Container();
+    const b = new HudBanner(new Container());
+    b.draw(overlay, FRAME);
+    b.update(0, true, false);
+    b.say('Learned');
+    const box = overlay.children[0];
+    expect(box.visible).toBe(false);
+    b.update(5, true, false);
+    expect(b.up).toBe(true);
+    b.update(0.1, false, false);
+    expect(box.visible).toBe(true);
+  });
+
   it('stamps an elite down with rays, hidden under a panel, gone after a while', () => {
     setMotionInstant(false);
     const fx = new Container();

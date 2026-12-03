@@ -60,7 +60,7 @@ export class HudXp {
     bar.addChild(gauge.view, flash, level);
     this.sparks = [];
     for (let i = 0; i < SPARKS; i++) {
-      const g = new Graphics().poly([0, -9, 6, 0, 0, 9, -6, 0]).fill(0xffffff).stroke({ color: COLORS.outline, width: 3 });
+      const g = new Graphics().poly([0, -15, 10, 0, 0, 15, -10, 0]).fill(0xffffff).stroke({ color: COLORS.outline, width: 3 });
       g.visible = false;
       bar.addChild(g);
       this.sparks.push({ g, age: SPARK_LIFE, n: 0 });

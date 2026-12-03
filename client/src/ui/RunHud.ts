@@ -3,7 +3,7 @@ import { t, type Locale } from '../i18n';
 import { BuildBar, evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { buildKey, type BuildSlot, type Charge } from './buildSlots';
 import { dealStart } from './cardGate';
-import { cardPanel, type CardNudgeState, type CardPanel } from './cardPanel';
+import { PICK_TIME, cardPanel, type CardNudgeState, type CardPanel } from './cardPanel';
 import { panelKey } from './panelKeys';
 import type { DownInfo } from './deathInfo';
 import { downPanel, type Down } from './downPanel';
@@ -15,6 +15,7 @@ import { hudRows } from './hudLayout';
 import { FLIGHT, FLIGHT_DELAY, dealsBetween, flightPoint } from './hudMotion';
 import { HudXp } from './hudXp';
 import { tween } from './motion/nodeTween';
+import { motionInstant } from './motion/policy';
 import { GIVE_UP_WAIT, pausePanel, type PauseSwitches } from './pausePanel';
 import type { CardText } from './cardText';
 import type { StoryLine } from './story';
@@ -93,6 +94,8 @@ export class RunHud implements Screen {
   private cardFocus = { focus: 0 };
   private cardNudge: CardNudgeState = { suggest: 0, touched: false, tagged: false };
   private picked = false;
+  /** Seconds the picked card still plays out, a banner waiting under it. */
+  private pickHold = 0;
   /** The panel drawn last, so one pops in only as it opens. */
   private panelShown: 'pause' | 'down' | null = null;
   private build: BuildBar | null = null;
@@ -311,8 +314,9 @@ export class RunHud implements Screen {
       this.giveUpArmed = null;
       this.relayout();
     }
-    // a banner waits out the card choice
-    this.banners.update(dt, !!this.offer, this.paused || !!this.down || !!this.offer);
+    // a banner waits out the card choice and the picked card's exit
+    this.pickHold = Math.max(0, this.pickHold - dt);
+    this.banners.update(dt, !!this.offer || this.pickHold > 0, this.paused || !!this.down || !!this.offer);
   }
 
   destroy(): void {
@@ -380,6 +384,7 @@ export class RunHud implements Screen {
   private pickCard(index: number): void {
     if (this.picked) return;
     this.picked = true;
+    this.pickHold = motionInstant() ? 0 : PICK_TIME;
     const cards = this.cards;
     const text = this.offer?.[index];
     this.cards = null;

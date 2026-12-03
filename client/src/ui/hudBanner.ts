@@ -46,6 +46,8 @@ export class HudBanner {
   /** Where the banner is drawn now: the overlay, or null under a panel. */
   private parent: Container | null = null;
   private frame: UiFrame | null = null;
+  /** The last update's `held`: a banner drawn meanwhile stays hidden until it shows. */
+  private held = false;
   private plate: { view: Container; w: number; h: number; age: number; placed: boolean } | null = null;
   private stampView: { view: Container; burst: RecordBurstView; age: number } | null = null;
 
@@ -132,6 +134,9 @@ export class HudBanner {
       }
     }
     const b = this.banner;
+    // a held banner keeps its slam for when it shows
+    this.held = held;
+    if (this.drawn) this.drawn.box.visible = !held;
     if (!b || held) return;
     b.t -= dt;
     b.age += dt;
@@ -156,6 +161,7 @@ export class HudBanner {
     const d = (this.drawn = waveBanner(f.w, b.lines, b.story, b.record, b.age, b.boss));
     d.box.position.set(f.w / 2, f.h * 0.36);
     d.box.alpha = Math.min(1, b.t / BANNER_FADE) * d.update(b.age);
+    d.box.visible = !this.held;
     parent.addChild(d.box);
   }
 

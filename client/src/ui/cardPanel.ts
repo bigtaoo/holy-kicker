@@ -206,6 +206,8 @@ export interface CardPanel {
 const PICK_SINK = 60;
 const PICK_OUT = 0.18;
 const PICK_FADE = 0.14;
+/** Seconds the pick plays out; a banner waits for it (RunHud). */
+export const PICK_TIME = PICK_OUT + PICK_FADE;
 
 /** Where the hand's fingertip taps, from the middle of a card `w` wide: low on the icon, so the hand
  *  hangs over the icons below rather than the level line or the next card's name. */
