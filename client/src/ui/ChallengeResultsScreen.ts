@@ -1,4 +1,4 @@
-import { Container, Graphics, type Texture } from 'pixi.js';
+import { Container, Graphics, type Text, type Texture } from 'pixi.js';
 import { topPercent, type ChallengeRunReply } from '@hk/protocol';
 import { t } from '../i18n';
 import { chapterName } from '../i18n/chapterName';
@@ -16,6 +16,7 @@ import { reachedWave } from './runSummary';
 import type { Screen, UiFrame } from './uiLayout';
 import { COLORS, button, buttonLabel, fit, keyCap, label, panel, playTap } from './widgets';
 import { spot } from './spots';
+import { StepReveal } from './stepReveal';
 
 // The results of a daily challenge run (docs/design.md "Challenges"): the wave reached, the four
 // milestones with the ones reached lit, what the counted run paid (a later run of the day is
@@ -52,6 +53,10 @@ export class ChallengeResultsScreen implements Screen {
   private off = false;
   private left = false;
   private link: Link = 'idle';
+  /** The lines rising in, the lit milestones stamping down and the copper counting up (stepReveal.ts). */
+  private readonly reveal = new StepReveal();
+  private row: { view: Container; lit: Container[] } | null = null;
+  private copper: { text: Text; total: number; row: Container } | null = null;
   private readonly reward: ChallengeReward;
   private readonly chapter: number;
   private readonly waves: number;
@@ -101,7 +106,13 @@ export class ChallengeResultsScreen implements Screen {
     this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
-    this.view.addChild(menuCover(f, this.backdrop));
+    // a tap anywhere off the buttons shows everything at once
+    const back = menuCover(f, this.backdrop);
+    back.on('pointertap', () => this.reveal.skip());
+    this.view.addChild(back);
+    this.reveal.reset();
+    this.row = null;
+    this.copper = null;
 
     const card = new Container();
     const body = this.body();
@@ -113,7 +124,25 @@ export class ChallengeResultsScreen implements Screen {
     body.y = -cardH / 2 + 50;
     card.addChild(body);
     this.view.addChild(card);
+    const before = this.view.children.length;
     this.buttons(f.w / 2, card.y + (k * cardH) / 2 + 130);
+    this.revealIn(body, this.view.children.slice(before));
+  }
+
+  /** The card's lines in order, then the buttons; the lit milestones stamp down once their row is in. */
+  private revealIn(body: Container, buttons: Container[]): void {
+    const r = this.reveal;
+    body.children.forEach((line, i) => {
+      const at = r.rise(line, i);
+      if (line === this.row?.view) this.row.lit.forEach((b, j) => r.stamp(b, at + 0.2 + j * 0.14));
+      if (line === this.copper?.row) r.count(this.copper.text, this.copper.total, at + 0.1);
+    });
+    buttons.forEach((b, j) => r.rise(b, body.children.length + j));
+    r.show();
+  }
+
+  update(dt: number): void {
+    this.reveal.update(dt);
   }
 
   /** The card's contents, centred on x 0 with their top at y 0. */
@@ -223,6 +252,7 @@ export class ChallengeResultsScreen implements Screen {
     const row = new Container();
     row.y = y;
     const list = BALANCE.challenge.milestones;
+    this.row = { view: row, lit: [] };
     list.forEach((m, i) => {
       const lit = this.waves >= m.wave;
       const b = new Container();
@@ -233,6 +263,7 @@ export class ChallengeResultsScreen implements Screen {
       pay.y = BADGE_R + 36;
       b.addChild(n, pay);
       row.addChild(b);
+      if (lit) this.row?.lit.push(b);
     });
     return row;
   }
@@ -252,7 +283,10 @@ export class ChallengeResultsScreen implements Screen {
       c.addChild(l);
       return c;
     };
-    const chips = [chip('copper', `+${this.offer === 'paid' ? 2 * r.copper : r.copper}`, COLORS.copper)];
+    const total = this.offer === 'paid' ? 2 * r.copper : r.copper;
+    const chips = [chip('copper', `+${total}`, COLORS.copper)];
+    // the count, the chip's last child, counts up as the row comes in
+    this.copper = { text: chips[0].children[chips[0].children.length - 1] as Text, total, row };
     if (r.jade > 0) chips.push(chip('jade', `+${r.jade}`, COLORS.jade));
     let x = 0;
     for (const ch of chips) {

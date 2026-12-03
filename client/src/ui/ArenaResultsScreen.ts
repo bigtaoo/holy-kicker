@@ -1,4 +1,4 @@
-import { Container, type Texture } from 'pixi.js';
+import { Container, type Text, type Texture } from 'pixi.js';
 import { t } from '../i18n';
 import type { ArenaReward } from '../meta/arena';
 import { iconSprite, type IconSheet } from './buildBar';
@@ -10,6 +10,8 @@ import { panelKey } from './panelKeys';
 import type { Screen, UiFrame } from './uiLayout';
 import { COLORS, button, buttonLabel, fit, keyCap, label, panel, playTap } from './widgets';
 import { spot } from './spots';
+import { ribbon } from './resultsNews';
+import { StepReveal } from './stepReveal';
 
 // The results of an arena run (docs/design.md "Arena"): the wave reached and the time survived, a
 // new best or the best that stands, the board's place once the server answers, and the copper the
@@ -43,6 +45,10 @@ export class ArenaResultsScreen implements Screen {
   private offer: Offer = 'hidden';
   private rank: RankNote = null;
   private left = false;
+  /** The lines rising in, a new best's waves stamping down and the copper counting up (stepReveal.ts). */
+  private readonly reveal = new StepReveal();
+  private big: Container | null = null;
+  private copper: { text: Text; total: number; row: Container } | null = null;
 
   constructor(
     private readonly run: ArenaRun,
@@ -73,7 +79,11 @@ export class ArenaResultsScreen implements Screen {
     this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
-    this.view.addChild(menuCover(f, this.backdrop));
+    // a tap anywhere off the buttons shows everything at once
+    const back = menuCover(f, this.backdrop);
+    back.on('pointertap', () => this.reveal.skip());
+    this.view.addChild(back);
+    this.reveal.reset();
     const card = new Container();
     const body = this.body();
     const cardH = body.height + 100;
@@ -85,7 +95,21 @@ export class ArenaResultsScreen implements Screen {
     body.y = -cardH / 2 + 50;
     card.addChild(body);
     this.view.addChild(card);
+    const before = this.view.children.length;
     this.buttons(f.w / 2, card.y + (k * cardH) / 2 + 130);
+    // the card's lines in order, then the buttons; a new best's waves stamp down as they come in
+    const r = this.reveal;
+    body.children.forEach((line, i) => {
+      const at = r.rise(line, i);
+      if (line === this.big && this.run.reward.newBest) r.stamp(line, at + 0.16);
+      if (line === this.copper?.row) r.count(this.copper.text, this.copper.total, at + 0.1);
+    });
+    this.view.children.slice(before).forEach((b, j) => r.rise(b, body.children.length + j));
+    r.show();
+  }
+
+  update(dt: number): void {
+    this.reveal.update(dt);
   }
 
   /** The card's contents, centred on x 0 with their top at y 0. */
@@ -101,12 +125,13 @@ export class ArenaResultsScreen implements Screen {
     const big = label(String(wave), 170, reward.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
     big.y = 160;
     c.addChild(big);
+    this.big = big;
     add(t('results.waves'), 48, COLORS.dim, 270);
     add(t('arena.survived', { time: clockTenths(tenths) }), 56, COLORS.text, 350);
     let y = 440;
     // the best (or a new one) and the board's place, side by side
     const badges: Container[] = [];
-    if (reward.newBest) badges.push(pill(t('results.newBest'), COLORS.gold));
+    if (reward.newBest) badges.push(ribbon(t('results.newBest')));
     else if (reward.before.waves > 0) badges.push(pill(t('arena.best', { wave: reward.before.waves, time: clockTenths(reward.before.tenths) }), COLORS.dim));
     const rank = this.rank;
     if (rank && typeof rank === 'object') badges.push(rankPill(rank));
@@ -140,7 +165,9 @@ export class ArenaResultsScreen implements Screen {
     const row = new Container();
     row.y = y;
     const s = iconSprite(this.icons, 'copper', 80);
-    const l = label(`+${this.offer === 'paid' ? 2 * copper : copper}`, 60, COLORS.copper, { stroke: { color: COLORS.outline, width: 8 } });
+    const total = this.offer === 'paid' ? 2 * copper : copper;
+    const l = label(`+${total}`, 60, COLORS.copper, { stroke: { color: COLORS.outline, width: 8 } });
+    this.copper = { text: l, total, row };
     l.anchor.set(0, 0.5);
     l.x = 50;
     if (s) row.addChild(s);

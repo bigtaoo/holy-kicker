@@ -1,4 +1,4 @@
-import { Container, Graphics, type Text, type Texture } from 'pixi.js';
+import { Container, Graphics, type Texture } from 'pixi.js';
 import type { ChapterLook } from '../chapterArt';
 import { t } from '../i18n';
 import type { Reward, Tab } from '../meta/progress';
@@ -7,13 +7,18 @@ import type { IconSheet } from './buildBar';
 import type { DownInfo } from './deathInfo';
 import { menuCover } from './lobbyBars';
 import { dailyPart, nextStepPart, previewPart } from './resultsNext';
-import { fallPart, headerPart, newsLines, rewardsPart, type Part, type RankNote } from './resultsParts';
+import { fallPart, headerPart, rewardsPart, STAR, type Part, type RankNote } from './resultsParts';
+import { newsPart } from './resultsNews';
+import { ceremonyPlan, cuesBetween, type CeremonyPlan } from './resultsCeremony';
+import { ResultsCeremonyView } from './resultsCeremonyView';
+import { motionInstant } from './motion/policy';
+import { uiSound } from './uiSound';
 import { newcomerUnlocks, unlocksPart } from './resultsUnlocks';
-import { REVEAL, REVEALED, countUp, partIn } from './resultsReveal';
+import { REVEAL, REVEALED, partIn } from './resultsReveal';
 import { fitScale, rowCentres, WIDE_PAD, widePlan } from './resultsLayout';
 import type { Screen, UiFrame } from './uiLayout';
 import { panelKey } from './panelKeys';
-import { COLORS, button, buttonLabel, keyCap, label, panel, playTap } from './widgets';
+import { COLORS, button, buttonLabel, keyCap, panel, playTap } from './widgets';
 import { spot } from './spots';
 
 // Results after a run, in three zones on one card: the header (the title, the wave reached as
@@ -78,7 +83,9 @@ export class ResultsScreen implements Screen {
   private age = 0;
   /** The parts in reveal order with where each rests, and the copper count with its part. */
   private parts: [Container, number][] = [];
-  private copper: { text: Text; part: number } | null = null;
+  /** The stars, ribbon, coins and gear flips (resultsCeremony.ts), rebuilt with the parts; the plan stays. */
+  private ceremony: ResultsCeremonyView | null = null;
+  private plan: CeremonyPlan | null = null;
   private look: ChapterLook | null = null;
   /** What Enter does: the first button's action. */
   private primary: () => void = () => this.actions.next();
@@ -131,7 +138,8 @@ export class ResultsScreen implements Screen {
 
     const r = this.reward;
     // the zones top down, each [view, height], in two groups: the run, then what it brought; the rewards' copper counts up
-    const run: Part[] = [headerPart(r, this.waves, this.rank, INNER_W)];
+    const header = headerPart(r, this.waves, this.rank, INNER_W);
+    const run: Part[] = [header];
     if (this.fall) {
       run.push(fallPart(this.fall, this.waves, INNER_W, this.icons));
       const step = this.actions.step();
@@ -144,25 +152,24 @@ export class ResultsScreen implements Screen {
     const haul: Part[] = [rewards];
     const unlocks = unlocksPart(r.newcomer ? newcomerUnlocks(r.unlocks) : r.unlocks, this.icons, INNER_W);
     if (unlocks) haul.push(unlocks);
-    const news = new Container();
-    let ny = 0;
-    // a long line (a long translation) wraps rather than shrinking below the card's text size
-    for (const [text, size, fill, style] of newsLines(r, this.offer === 'paid')) {
-      const l = label(text, size, fill, { ...style, wordWrap: true, wordWrapWidth: INNER_W, breakWords: true });
-      l.anchor.set(0.5, 0);
-      l.y = ny;
-      news.addChild(l);
-      ny += l.height + 20;
-    }
-    if (ny > 0) haul.push([news, ny]);
+    const news = newsPart(r, this.offer === 'paid', this.icons, INNER_W);
+    if (news) haul.push(news);
     if (this.look && this.actions.again) haul.push(previewPart(this.look, INNER_W));
     const zones = [...run, ...haul];
     this.parts = [];
-    this.copper = { text: rewards.copper, part: zones.indexOf(rewards) };
     // a landscape frame (at least 2560 x 1440) has room for one wide panel: the run beside what it brought, the buttons along its foot
     if (f.w > f.h) this.wide(f, run, haul);
     else this.tall(f, zones);
-    this.update(0, total);
+    // the ceremony's timing is fixed by the run (the doubled copper only changes the total it steps to)
+    this.plan ??= ceremonyPlan({
+      stars: header.stars ? r.stars : 0,
+      record: !!header.ribbon,
+      rewardsAt: zones.indexOf(rewards) * REVEAL.step,
+      copper: r.copper,
+      gear: rewards.tiles.length,
+    });
+    this.ceremony = new ResultsCeremonyView(this.plan, { ...rewards, part: rewards[0], stars: header.stars, starSize: STAR, ribbon: header.ribbon, total }, this.icons);
+    this.update(0);
   }
 
   /** Portrait: the zones down one card, the buttons under it. */
@@ -290,21 +297,26 @@ export class ResultsScreen implements Screen {
     line.forEach(([b], i) => b.position.set(x + xs[i], first ? y - 185 : y));
   }
 
-  update(dt: number, total = this.offer === 'paid' ? 2 * this.reward.copper : this.reward.copper): void {
+  update(dt: number): void {
+    const from = this.age;
     this.age += dt;
+    // ?still and reduced motion show the end at once (the keys still count the real age)
+    const age = motionInstant() ? REVEALED : this.age;
     for (const [i, [view, rest]] of this.parts.entries()) {
-      const k = partIn(this.age, i);
+      const k = partIn(age, i);
       view.alpha = k;
       view.y = rest + (1 - k) * REVEAL.rise;
     }
-    if (this.copper && !this.copper.text.destroyed) this.copper.text.text = `+${countUp(this.age, this.copper.part, total)}`;
+    this.ceremony?.set(age);
+    // a skip jumps the age between frames, so the beats it passes stay silent
+    if (this.plan && dt > 0 && age === this.age) for (const cue of cuesBetween(this.plan, from, this.age)) uiSound(cue);
   }
 
-  /** Enter: the first key press while the parts come in shows them all, the next takes the first button; Escape goes to the lobby. */
+  /** Enter: the first key press while the parts or the ceremony come in shows them all, the next takes the first button; Escape goes to the lobby. */
   key(code: string, repeat: boolean): void {
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
-    if (k === 'ok' && this.age < REVEALED && partIn(this.age, this.parts.length - 1) < 1) return this.skip();
+    if (k === 'ok' && this.age < REVEALED && (partIn(this.age, this.parts.length - 1) < 1 || this.age < (this.plan?.end ?? 0))) return this.skip();
     playTap();
     if (k === 'ok') this.primary();
     else this.actions.next();

@@ -9,21 +9,20 @@ import { clockTenths, verdict } from './clearTime';
 import type { DownInfo } from './deathInfo';
 import { goalText } from './downPanel';
 import { fallFigures, fallIcon } from './fallIcons';
-import { dropLines, dropName, haulName, TIER_COLORS } from './gearText';
-import { tomorrowText } from './resultsNext';
+import { dropLines, dropName, TIER_COLORS } from './gearText';
+import { ribbon } from './resultsNews';
 import { goalShare } from './resultsReveal';
 import { reachedWave } from './runSummary';
-import { statLines } from './statText';
-import { CARD_STROKE } from './playCard';
 import { starRow } from './stars';
 import { COLORS, fit, label, shade } from './widgets';
 
 // The parts of the results screen (ResultsScreen.ts), each a view centred on x 0 with its top at
 // y 0 and the height it takes: the header (the title, the wave reached as one big number and a
 // badge for the best and the leaderboard), the strip saying what felled the hero and how near the
-// next goal was, the rewards as a row of icons, and the rarer news as short lines. A newcomer's
+// next goal was, and the rewards as a row of icons. A newcomer's
 // card (Reward.newcomer: no chapter cleared before the run) keeps to the title, the waves, the
-// stars and the rewards; the welcome gift's gear joins the drops (`shownDrops`).
+// stars and the rewards; the welcome gift's gear joins the drops (`shownDrops`). The rarer news is
+// a row of chips (resultsNews.ts).
 
 export type Part = [Container, number];
 
@@ -36,6 +35,9 @@ export type RankNote = RunRank | RunMiss | 'guest' | null;
 export const MISS = { off: 'results.rankOff', queued: 'results.rankQueued', unverified: 'results.rankUnverified', guest: 'results.rankGuest' } as const;
 
 /** A rounded pill with `text` in it, `fill` coloured. */
+/** One header star's width. */
+export const STAR = 90;
+
 export function pill(text: string, color: number, size = 48): Container {
   const c = new Container();
   const l = label(text, size, color, {}, true);
@@ -46,8 +48,12 @@ export function pill(text: string, color: number, size = 48): Container {
   return c;
 }
 
-export function headerPart(r: Reward, waves: number, rank: RankNote, width: number): Part {
+/** The header's view and height, with its star row and record ribbon for the ceremony (resultsCeremonyView.ts). */
+export type Header = Part & { stars: Container | null; ribbon: Container | null };
+
+export function headerPart(r: Reward, waves: number, rank: RankNote, width: number): Header {
   const c = new Container();
+  const out = (h: number, stars: Container | null = null, rib: Container | null = null): Header => Object.assign([c, h] as Part, { stars, ribbon: rib });
   // a won run (a replay too: it may bring a star) is a clear, gold on the first one
   const won = r.stars > 0;
   const name = r.intro ? t('results.introDone') : won ? t(r.hard ? 'results.hardCleared' : 'results.cleared') : t('results.fallen');
@@ -67,17 +73,18 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
     const next = fit(label(t('results.introNext', { n: BALANCE.waves }), 48, COLORS.dim), width);
     next.y = 384;
     c.addChild(next);
-    return [c, 430];
+    return out(430);
   }
   if (r.stars > 0 && r.newcomer) {
-    const stars = starRow(r.stars, 90);
-    stars.y = 390;
-    c.addChild(stars);
-    return [c, 450];
+    const row = starRow(r.stars, STAR);
+    row.y = 390;
+    c.addChild(row);
+    return out(450, row);
   }
-  if (r.newcomer) return [c, top];
+  if (r.newcomer) return out(top);
+  let stars: Container | null = null;
   if (r.stars > 0) {
-    const stars = starRow(r.stars, 90);
+    stars = starRow(r.stars, STAR);
     stars.y = 390;
     c.addChild(stars);
     top = 450;
@@ -98,7 +105,9 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
   }
   // the best (or a new one), the time against the best time and the leaderboard place, side by side under the number
   const badges: Container[] = [];
-  if (r.newBest) badges.push(pill(t('results.newBest'), COLORS.gold, 48));
+  // a new best wears the ribbon, which unfurls once the stars are down
+  const rib = r.newBest ? ribbon(t('results.newBest')) : null;
+  if (rib) badges.push(rib);
   else if (!won && r.best > 0) badges.push(pill(t('results.best', { wave: reachedWave(r.best, BALANCE.waves) }), COLORS.dim));
   const v = r.time ? verdict(r.time.tenths, r.time.best) : null;
   if (v?.kind === 'faster') badges.push(pill(t('results.timeFaster', { s: v.s }), COLORS.gold, 48));
@@ -126,7 +135,7 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
     c.addChild(why);
     top += why.height + 30;
   }
-  return [c, top];
+  return out(top, stars, rib);
 }
 
 /** What felled the hero (its picture beside it), the nearest goal across the strip with a bar for how near it came, and one short tip. */
@@ -166,7 +175,7 @@ export function fallPart(fall: DownInfo, waves: number, width: number, icons: Ic
 }
 
 /** The gear found, one framed icon per item and tier with a count, the best first, each with its name ("Fine Dog Tag ×2") and tier colour. */
-function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container; name: string; color: number }[] {
+function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container; name: string; color: number; tier: number }[] {
   const seen = new Map<string, { d: Drop; n: number }>();
   for (const d of [...drops].sort((a, b) => b.tier - a.tier)) {
     const key = `${d.tier}|${d.item}`;
@@ -186,15 +195,18 @@ function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container;
       k.position.set(72, 76);
       c.addChild(k);
     }
-    return { tile: c, name: names[i][0], color };
+    return { tile: c, name: names[i][0], color, tier: d.tier };
   });
 }
 
+/** The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles and their tiers. */
+export type Rewards = Part & { copper: Text; chip: Container; coin: Container; tiles: { tile: Container; tier: number }[] };
+
 /**
- * The copper paid, `total` (its number counted up through `copper`), and the gear found, in rows,
+ * The copper paid, `total` (its number stepped up through `copper`), and the gear found, in rows,
  * under them the name of one piece: the best, or the one the pointer is over or last tapped (ringed).
  */
-export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: number): Part & { copper: Text } {
+export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: number): Rewards {
   const c = new Container();
   const coin = iconSprite(icons, 'copper', 96) ?? new Graphics().circle(0, 0, 32).fill(COLORS.copper).stroke({ color: COLORS.outline, width: 5 });
   const copper = label(`+${total}`, 64, COLORS.copper, { stroke: { color: COLORS.outline, width: 8 } });
@@ -244,48 +256,12 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
     c.addChild(ring, name);
     y += 84;
   }
-  return Object.assign([c, y] as Part, { copper });
+  return Object.assign([c, y] as Part, { copper, chip, coin, tiles: gear.map(({ tile, tier }) => ({ tile, tier })) });
 }
 
 /** The gear the rewards row shows: a newcomer's welcome gift (told in the news otherwise) joins the run's drops. */
 export function shownDrops(r: Reward): readonly Drop[] {
   return r.newcomer && r.gift ? [...r.drops, ...r.gift.drops] : r.drops;
-}
-
-/** A news line: its text, font size, colour and, for red on the dark card, the outline the chapter card's red wears. */
-export type NewsLine = [string, number, number, { stroke: { color: number; width: number } }?];
-
-/**
- * The rarer news, one short line each: Codex entries, the chests waiting in the lobby, the welcome gift
- * and tomorrow's. One colour per meaning, as in the lobby: copper for copper, white for what the
- * run unlocked, jade for what waits to be claimed, the tier's colour for gear, red (outlined) for
- * hard mode.
- */
-export function newsLines(r: Reward, doubled: boolean): NewsLine[] {
-  const lines: NewsLine[] = [];
-  if (doubled) lines.push([t('results.doubled'), 48, COLORS.copper]);
-  // a newcomer hears of the doubling only: the gift's gear joins the drops, the chests and the
-  // next gift wait in the lobby with their dots and the hint arrow
-  if (r.newcomer) return lines;
-  if (r.hardUnlocked) lines.push([t('results.hardUnlocked'), 48, COLORS.danger, CARD_STROKE]);
-  for (const id of r.newCodex) lines.push([t('results.newCodex', { name: t(`evolve.${id}.name`) }), 48, COLORS.text]);
-  if (r.grit > 0) lines.push([t('results.grit', { n: r.grit }), 48, COLORS.text]);
-  // the chests reached wait in the lobby (progressChests.ts): one line, however many
-  if (r.chests.length > 0) lines.push([t('results.chests', { n: r.chests.length }), 48, COLORS.jade]);
-  // the first run's welcome gift, worn in the next run when it is better (so the next try is
-  // visibly stronger), and the one waiting tomorrow (welcome.ts)
-  const gift = r.gift?.drops[0];
-  const gain = r.gift?.gain;
-  if (gift && gain) {
-    lines.push([t('results.giftWorn', { gift: dropName(gift) }), 48, TIER_COLORS[gift.tier]]);
-    const stats = statLines(gain);
-    if (stats.length > 0) lines.push([stats.join('  ·  '), 48, COLORS.text]);
-  } else if (gift) lines.push([t('results.gift', { gift: dropName(gift) }), 48, TIER_COLORS[gift.tier]]);
-  const tomorrow = r.gift?.next;
-  if (tomorrow) lines.push([t('gift.tomorrow', { gift: haulName(tomorrow) }), 48, COLORS.jade]);
-  // once today's daily is played, what tomorrow holds (tomorrow.ts)
-  else if (r.tomorrow) lines.push([tomorrowText(r.tomorrow), 48, COLORS.jade]);
-  return lines;
 }
 
 /** The leaderboard place: a new best stays "checking" until the server has re-simulated it. */
