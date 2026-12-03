@@ -16,7 +16,7 @@
 // re-simulation refuses, or a ranked or challenge run that ended but was never posted fails it.
 // The portal SDKs are fakes served in place of their CDN scripts, and every other outside request
 // is answered empty, so the test needs no network and sends nothing anywhere.
-//   node build/smoke.mjs                 every dist below (build them first)
+//   node build/smoke.mjs                 every dist below but the frozen corgi (build them first)
 //   node build/smoke.mjs web ios         just those
 //   SMOKE_QUICK=1 node build/smoke.mjs   only the first run's fight, for SMOKE_SECONDS (30)
 import { createServer } from 'node:http';
@@ -46,7 +46,8 @@ const SHOTS = tmpdir();
 /** Each build: the folder served as the site's root and the page opened in it. */
 const TARGETS = {
   web: { root: 'dist', page: '/' },
-  corgi: { root: 'dist-new', page: '/new/' },
+  // frozen (docs/reskin.md "Frozen"): played only when asked for by name
+  corgi: { root: 'dist-new', page: '/new/', frozen: true },
   crazygames: { root: 'dist-crazygames', page: '/' },
   playgama: { root: 'dist-playgama', page: '/' },
   ios: { root: 'dist-ios', page: '/' },
@@ -292,7 +293,7 @@ async function main() {
   const asked = process.argv.slice(2);
   const unknown = asked.filter((n) => !TARGETS[n]);
   if (unknown.length) throw new Error(`unknown build ${unknown.join(', ')}; one of ${Object.keys(TARGETS).join(', ')}`);
-  const names = asked.length ? asked : Object.keys(TARGETS);
+  const names = asked.length ? asked : Object.keys(TARGETS).filter((n) => !TARGETS[n].frozen);
   const t0 = Date.now();
   // Chrome itself: the runner's (and a desktop's) installed Chrome, no download
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

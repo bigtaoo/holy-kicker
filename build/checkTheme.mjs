@@ -2,7 +2,8 @@
 // client/public the list lacks, an entry for a file the game does not have, a source that is not
 // there, or a drawn sheet whose WebP twin is another size. Entries still null only count: the
 // theme's own build is what refuses them. `-- --sync` adds the missing files as null and drops the
-// unknown entries, keeping the rest.
+// unknown entries, keeping the rest. A frozen theme (docs/reskin.md "Frozen") is skipped, so new
+// files of client/public need no entry in its list while it rests.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { imageSize } from './imageSize.mjs';
@@ -15,6 +16,10 @@ const files = publicFiles();
 let bad = 0;
 
 for (const name of Object.keys(THEMES).filter((n) => THEMES[n].list)) {
+  if (THEMES[name].frozen && !sync) {
+    console.log(`theme ${name}: frozen, not checked (docs/reskin.md "Frozen")`);
+    continue;
+  }
   let list = readList(name);
   if (sync) {
     list = Object.fromEntries(files.map((f) => [f, list[f] ?? null]));

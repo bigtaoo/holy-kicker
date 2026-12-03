@@ -7,7 +7,7 @@
 // that handles URLSearchParams (game/scene.ts parseScene, net/backend.ts apiBase, the web
 // platform's fakes, ...), so a new switch is covered the day it is added.
 //   node build/releaseSwitches.mjs       the dists `npm run check` builds (CrazyGames, Playgama, iOS, WeChat)
-// build/smoke.mjs runs the same check on every dist it plays (web and corgi too).
+// build/smoke.mjs runs the same check on every dist it plays (web too).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

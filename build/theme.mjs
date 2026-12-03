@@ -18,7 +18,8 @@ export const PUBLIC = join(ROOT, 'client/public');
  */
 export const THEMES = {
   monk: { api: 'https://hk.gamestao.com' },
-  corgi: { api: 'https://hk.gamestao.com', list: 'client/themes/corgi.json' },
+  // frozen since 2026-12-03 (docs/reskin.md "Frozen"): check:theme and the smoke leave it alone
+  corgi: { api: 'https://hk.gamestao.com', list: 'client/themes/corgi.json', frozen: true },
 };
 
 export function themeOf(name) {

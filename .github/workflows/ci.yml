@@ -8,13 +8,15 @@ name: ci
 # Cloudflare at h.gamestao.com (wrangler/web.jsonc). Backend first, so a client never goes
 # live talking to routes the server does not have yet. A push that leaves the server bundle
 # unchanged restarts nothing (server/deploy/ci-deploy.sh compares the files).
-# Beside `check`, `smoke` builds every web dist (web, corgi, CrazyGames, Playgama, iOS) and plays
+# Beside `check`, `smoke` builds every web dist (web, CrazyGames, Playgama, iOS) and plays
 # each in headless Chrome through runs, results, lobby, the daily and a stale deploy's reload,
 # against the server's own router (build/smoke.mjs): a page error, a console error, a stuck step
 # or a post the server refuses fails it, and no deploy runs without it.
 # The corgi reskin (docs/reskin.md "Builds") publishes the same way to h.gamestao.com/new/
 # (wrangler/new.jsonc) once NEW_WEB_DEPLOY_ENABLED is set; its build fails while any corgi art
 # is missing, so the switch only goes on with the art complete. It shares hk.gamestao.com (server/src/game.ts).
+# Frozen since 2026-12-03 (docs/reskin.md "Frozen"): NEW_WEB_DEPLOY_ENABLED is false, smoke
+# neither builds nor plays the corgi, and /new keeps its last deploy.
 #
 # The deploys need, in Settings -> Secrets and variables -> Actions:
 #   Secrets    CLOUDFLARE_API_TOKEN   gamestao.com account, at least Workers Scripts:Edit
@@ -25,7 +27,7 @@ name: ci
 #                                     (local copy D:\cloud\holykicker_ci_ed25519; server/README.md)
 #   Variables  WEB_DEPLOY_ENABLED = true, SERVER_DEPLOY_ENABLED = true   (unset: that deploy
 #                                     is skipped, so CI stays green before the secrets are in)
-#              NEW_WEB_DEPLOY_ENABLED = true   the corgi build at h.gamestao.com/new/
+#              NEW_WEB_DEPLOY_ENABLED = true   the corgi build at h.gamestao.com/new/ (false while frozen)
 #              SERVER_SSH_KNOWN_HOSTS   the box's pinned host key line
 
 on:
@@ -76,7 +78,7 @@ jobs:
         run: |
           set -eu
           pids=""
-          for c in vite.config.js vite.new.config.js vite.crazygames.config.js vite.playgama.config.js vite.ios.config.js; do
+          for c in vite.config.js vite.crazygames.config.js vite.playgama.config.js vite.ios.config.js; do
             npx vite build --config "$c" --logLevel warn > "/tmp/$c.log" 2>&1 & pids="$pids $!"
           done
           for p in $pids; do wait "$p" || { cat /tmp/*.log; exit 1; }; done

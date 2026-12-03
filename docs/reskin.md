@@ -25,6 +25,27 @@ found on the App Store or itch.io). On iOS it ships as its own app:
 The iOS app's plumbing (bundle id `com.gamestao.corgi`, its workflows and the owner's steps) is in
 docs/ios.md "Second app: Corgi Commando".
 
+## Frozen
+
+Since 2026-12-03 the corgi rests, and all the work goes into Holy Kicker's art and play, to be
+retested on Playgama. CrazyGames turned it down twice (10-27, 11-03), GameDistribution once
+(11-03), and Playgama's catalog brought a handful of players. What that means in the repo:
+
+- `THEMES.corgi.frozen` (`build/theme.mjs`): `npm run check:theme` skips the corgi, so a new file
+  of `client/public` needs no entry in `corgi.json`; `--sync` still works on it.
+- CI's `smoke` neither builds `vite.new.config.js` nor plays the corgi (`build/smoke.mjs` plays a
+  frozen target only when named: `node build/smoke.mjs corgi`).
+- The repository variable `NEW_WEB_DEPLOY_ENABLED` is `false`, so `deploy-new` is skipped and
+  h.gamestao.com/new/ keeps its last deploy (d8edb44).
+- What is live stays as it is: the Playgama catalog game (d8edb44), the Corgi Commando build on
+  TestFlight (never submitted, and not to be while frozen), the `/new` site and its boards.
+- Kept in step anyway, because the tests hold them: the corgi's string tables
+  (`i18n/themes.test.ts`: a new word naming the world still goes into both themes) and the corgi
+  code paths (`corgiFace`, `corgiFx`, `corgiMotion` and the platform tests).
+
+To thaw it: drop `frozen` in both files, `npm run check:theme -- --sync`, draw the new nulls, put
+`vite.new.config.js` back into ci.yml's smoke build, and set `NEW_WEB_DEPLOY_ENABLED` to `true`.
+
 ## Heroes
 
 The squad wears matching white armour with an open helmet and dark gunmetal pistols, so the

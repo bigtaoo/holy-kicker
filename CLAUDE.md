@@ -94,7 +94,9 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   (`-- --sync` after adding or removing public files). `npm run dev:new`; `npm run build:new` →
   h.gamestao.com/new/ and `npm run build:crazygames:new` fail until every entry is drawn. Corgi
   builds share hk.gamestao.com, tagged `game: 'corgi'` with boards of their own (`server/src/game.ts`),
-  and keep their browser saves under `corgi:`.
+  and keep their browser saves under `corgi:`. **Frozen since 2026-12-03** (docs/reskin.md "Frozen"):
+  check:theme and smoke skip it, its web deploy is off; new public files need no corgi entry, but
+  new world words still go into both themes' tables.
 - `art/` — source art and style exploration; `tools/` — art scripts.
 - `build/` — check scripts. `npm run sweep:layout` (not in check) judges every screen's labels at phone,
   tablet and desktop sizes against `build/layout-baseline.json`; layout work may only shrink it (`docs/layout-sweep.md`).
