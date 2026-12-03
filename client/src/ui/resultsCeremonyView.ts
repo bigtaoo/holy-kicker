@@ -2,11 +2,11 @@ import { Container, Graphics, type Text } from 'pixi.js';
 import { iconSprite, type IconSheet } from './buildBar';
 import { TIER_COLORS } from './gearText';
 import {
-  burstAt, CEREMONY, coinAt, coinPulseAt, copperAt, flipAt, GLOW_TIER, glowAt, ribbonAt, stampAt,
+  burstAt, CEREMONY, coinAt, coinPulseAt, copperAt, flipAt, glowAt, ribbonAt, stampAt,
   type CeremonyPlan,
 } from './resultsCeremony';
-import { Burst, glow, rays } from './rewardFx';
-import { COLORS, shade } from './widgets';
+import { Burst, tileBack, tileHalo } from './rewardFx';
+import { COLORS } from './widgets';
 
 // Draws the results ceremony (resultsCeremony.ts) on the parts the screen already built: the
 // stars stamp in over their hollows with rays and dust, the record ribbon unfurls, coins arc into
@@ -53,20 +53,10 @@ export class ResultsCeremonyView {
     }
     h.part.addChild(flock);
     h.tiles.forEach(({ tile, tier }, i) => {
-      const color = TIER_COLORS[tier];
-      // the plain back the tile shows until it turns over
-      const back = new Graphics()
-        .roundRect(-62, -62, 124, 124, 22).fill(shade(COLORS.panel, 0.08)).stroke({ color: COLORS.outline, width: 7 })
-        .poly([0, -30, 30, 0, 0, 30, -30, 0]).fill(shade(COLORS.panel, 0.22)).stroke({ color: COLORS.outline, width: 4 });
-      tile.addChild(back);
-      let halo: Container | null = null;
-      if (tier >= GLOW_TIER) {
-        halo = new Container();
-        // the finest pieces also get rays behind the halo
-        if (tier >= GLOW_TIER + 2) halo.addChild(rays(14, 150, color, 0.35));
-        halo.addChild(glow(124, 124, color, { steps: 3, spread: 12, alpha: 0.8 }));
+      const back = tile.addChild(tileBack(124));
+      const halo = tileHalo(124, tier, TIER_COLORS[tier]!);
+      if (halo) {
         halo.position.copyFrom(tile.position);
-        halo.eventMode = 'none';
         h.part.addChildAt(halo, h.part.getChildIndex(tile));
       }
       this.flips.push({ tile, back, glow: halo, start: plan.flips[i] ?? 0 });

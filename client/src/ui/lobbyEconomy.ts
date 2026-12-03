@@ -21,6 +21,7 @@ import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
 import { iconSprite, lockIcon, type IconSheet } from './buildBar';
 import { hoursText, patrolPanel, tasksPanel, type Live, type PatrolLook, type Tick } from './economyPanels';
+import { haulChest } from './haulCeremony';
 import { haulPanel } from './haulPanel';
 import { railButton, setRailSub } from './lobbyRail';
 import { COLORS, fit, label } from './widgets';
@@ -68,6 +69,8 @@ export class EconomyUi {
   private haul: Haul | null = null;
   /** Seconds the haul popup has been up, for its pop (haulPanel.ts). */
   private haulAge = 0;
+  /** The chest it came out of, opened before it shows (haulCeremony.ts); null for a patrol. */
+  private haulChest: string | null = null;
   private adOk = false;
   private playing = false;
   /** An ad-free buy or restore is under way. */
@@ -270,7 +273,7 @@ export class EconomyUi {
       const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
         this.haul = null;
         this.host.relayout();
-      });
+      }, this.haulChest);
       haul.pop(this.haulAge);
       this.ticks.push(() => haul.pop(this.haulAge));
       c.addChild(haul.view);
@@ -296,6 +299,7 @@ export class EconomyUi {
     const spent = this.host.save().jade + r.haul.jade - r.save.jade;
     this.haul = r.haul;
     this.haulAge = 0;
+    this.haulChest = haulChest(p);
     this.host.change(r.save);
     this.host.track(e, { ...p, ...(e === 'buy' ? { spent } : {}), copper: r.haul.copper, jade: r.haul.jade, drops: r.haul.drops.length });
   }

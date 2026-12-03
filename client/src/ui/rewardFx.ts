@@ -1,6 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
 import { burstSparks, dustPuffs, rayState } from './burstMath';
-import { COLORS } from './widgets';
+import { jiggleAt } from './haulCeremony';
+import { drive } from './motion/nodeTween';
+import { motionInstant } from './motion/policy';
+import { GLOW_TIER } from './resultsCeremony';
+import { COLORS, shade } from './widgets';
 
 // The reward moments' drawn effects (results stars, chests, training), all plain Graphics: no
 // filters and no textures, so they cost nothing to load and draw the same on WeChat. A glow is a
@@ -34,6 +38,25 @@ export function glow(w: number, h: number, color: number, o: { steps?: number; s
     g.fill({ color, alpha: (a * (steps - i + 1)) / (steps * 1.6) });
   }
   return g;
+}
+
+/** The plain back a gear tile (`size` across) shows until it turns over. */
+export function tileBack(size: number): Graphics {
+  const h = size / 2;
+  const d = size * 0.24;
+  return new Graphics()
+    .roundRect(-h, -h, size, size, 22).fill(shade(COLORS.panel, 0.08)).stroke({ color: COLORS.outline, width: 7 })
+    .poly([0, -d, d, 0, 0, d, -d, 0]).fill(shade(COLORS.panel, 0.22)).stroke({ color: COLORS.outline, width: 4 });
+}
+
+/** The halo behind a fine gear tile (`size` across) in its tier's colour, with rays for the finest; null below GLOW_TIER. */
+export function tileHalo(size: number, tier: number, color: number): Container | null {
+  if (tier < GLOW_TIER) return null;
+  const halo = new Container();
+  if (tier >= GLOW_TIER + 2) halo.addChild(rays(14, size * 1.2, color, 0.35));
+  halo.addChild(glow(size, size, color, { steps: 3, spread: 12, alpha: 0.8 }));
+  halo.eventMode = 'none';
+  return halo;
 }
 
 /** A four-pointed star `k` across the middle, outlined. */
@@ -92,4 +115,28 @@ export class Burst {
       });
     }
   }
+}
+
+/** Makes a waiting chest (or gift) jiggle now and then while it is drawn, starting `phase` seconds into the cycle; still under ?still. */
+export function jiggle(node: Container, phase = 0): void {
+  if (motionInstant()) return;
+  const y = node.y;
+  const rot = node.rotation;
+  let t = phase;
+  drive(node, (dt) => {
+    t += dt;
+    const j = jiggleAt(t);
+    node.rotation = rot + j.rot;
+    node.y = y - j.hop;
+    return false;
+  });
+}
+
+/** Turns `node` slowly round, `speed` radians a second, while it is drawn; still under ?still. */
+export function spin(node: Container, speed = 0.25): void {
+  if (motionInstant()) return;
+  drive(node, (dt) => {
+    node.rotation += speed * dt;
+    return false;
+  });
 }
