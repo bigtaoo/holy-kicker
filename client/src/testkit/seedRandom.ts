@@ -9,8 +9,11 @@
  *   line coverage moved by about a point from one day to the next, against a ratchet of 0.5.
  * A test that fakes timers itself takes over from here; afterEach hands back the real ones until
  * the next test pins them again.
+ * - UI motion shows its end at once (ui/motion/policy.ts), so a screen's bounds, alphas and text
+ *   read a few frames after it opens are its settled ones; a motion test turns it back on.
  */
 import { afterEach, beforeEach, vi } from 'vitest';
+import { setMotionInstant } from '../ui/motion/policy';
 
 /** A Wednesday, mid-week and mid-day in every time zone, away from day and week ends. */
 export const TEST_NOW = Date.UTC(2026, 9, 21, 12, 0, 0);
@@ -29,6 +32,7 @@ function seeded(seed: number): () => number {
 
 function pin(): void {
   Math.random = seeded(0x5eed);
+  setMotionInstant(true);
   vi.useFakeTimers({ toFake: ['Date'], now: TEST_NOW, shouldAdvanceTime: true });
 }
 

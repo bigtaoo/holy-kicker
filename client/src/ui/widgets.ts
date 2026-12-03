@@ -2,6 +2,10 @@ import { Container, Graphics, Text, type TextStyleOptions } from 'pixi.js';
 import { getLocale } from '../i18n';
 import { THEME } from '../theme';
 import { DISPLAY_SIZE, fontFor } from './fonts';
+import { spring, springRest, type Spring } from './motion/ease';
+import { drive } from './motion/nodeTween';
+import { motionInstant } from './motion/policy';
+import { pressSpring } from './motion/pressSpring';
 
 // Small UI building blocks in logical units (the 1080-wide design), in the sticker style of the
 // figures: flat colours, a thick dark outline and one hard shadow. Panels sit on a dark drop
@@ -133,7 +137,8 @@ export function showVideoBadges(on: boolean): void {
 
 /**
  * A tappable raised button with a centred label. It sinks onto its lip while pressed and fires
- * on release over it, so a drag that starts on a button and leaves it does nothing.
+ * on release over it, so a drag that starts on a button and leaves it does nothing; released, it
+ * springs back, and a mouse over it lifts it (motion/pressSpring.ts).
  */
 export function button(text: string, w: number, h: number, onTap: () => void, o: ButtonOptions = {}): Container {
   const c = new Container();
@@ -162,20 +167,19 @@ export function button(text: string, w: number, h: number, onTap: () => void, o:
   c.eventMode = 'static';
   c.cursor = 'pointer';
   let down = false;
-  const press = (on: boolean) => {
-    top.y = -LIP / 2 + (on ? LIP * 0.6 : 0);
-  };
-  press(false);
+  const motion = pressSpring(c, { parts: [base, top], top, restY: -LIP / 2, sink: LIP * 0.6 });
   c.on('pointerdown', () => {
     down = true;
-    press(true);
+    motion.press(true);
   });
   const reset = () => {
     down = false;
-    press(false);
+    motion.press(false);
   };
   c.on('pointerupoutside', reset);
   c.on('pointerleave', reset);
+  c.on('pointerover', (e) => motion.hover(true, e));
+  c.on('pointerout', () => motion.hover(false));
   c.on('pointerup', () => {
     const fire = down;
     reset();
@@ -303,17 +307,104 @@ export function oneDot(groups: readonly Container[]): void {
   groups.forEach(walk);
 }
 
-/** A horizontal bar `h` tall centred on (0, 0), filled to `share`; `set` rescales the fill, so
- *  updating it every frame redraws nothing. */
-export function meter(w: number, share: number, color: number, h = 28): { view: Container; set(share: number): void } {
+export interface Meter {
+  view: Container;
+  /** Moves the fill to `share`: it springs there, a drop leaving a pale trail that catches up
+   *  after a beat. `wrap` (a level gained) runs it to full, flashes, then on from empty. */
+  set(share: number, o?: { wrap?: boolean; snap?: boolean }): void;
+  /** A brief white flash over the bar. */
+  flash(): void;
+}
+
+const TRAIL_HOLD = 0.4;
+
+/** A horizontal bar `h` tall centred on (0, 0), filled to `share`; moving it rescales the fill,
+ *  so updating it every frame redraws nothing. */
+export function meter(w: number, share: number, color: number, h = 28): Meter {
   const view = new Container();
   const back = new Graphics().roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 14).fill(COLORS.outline);
-  const fill = new Graphics().roundRect(0, 0, w, h, 10).fill(color);
-  fill.position.set(-w / 2, -h / 2);
-  view.addChild(back, fill);
-  const set = (s: number) => {
-    fill.scale.x = Math.max(0.001, Math.min(1, s));
+  const bar = (fill: number, alpha = 1) => {
+    const g = new Graphics().roundRect(0, 0, w, h, 10).fill({ color: fill, alpha });
+    g.position.set(-w / 2, -h / 2);
+    return g;
   };
-  set(share);
-  return { view, set };
+  const trail = bar(0xffffff, 0.55);
+  const fill = bar(color);
+  const glow = new Graphics().roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 14).fill(0xffffff);
+  glow.alpha = 0;
+  view.addChild(back, trail, fill, glow);
+  const clamp = (x: number) => Math.max(0.001, Math.min(1, x));
+  const s: Spring = { x: clamp(share), v: 0 };
+  let target = s.x;
+  let tail = s.x;
+  let hold = 0;
+  let wrapTo: number | null = null;
+  let glowing = 0;
+  let running = false;
+  const draw = () => {
+    fill.scale.x = clamp(s.x);
+    trail.scale.x = clamp(Math.max(tail, s.x));
+    trail.visible = tail > s.x + 0.002;
+    glow.alpha = 0.6 * Math.max(0, glowing);
+  };
+  const step = (dt: number) => {
+    spring(s, target, dt, 5, 0.85);
+    if (wrapTo !== null && s.x >= 0.985) {
+      // full: flash, then on from empty with no trail
+      s.x = tail = 0.001;
+      s.v = 0;
+      target = wrapTo;
+      wrapTo = null;
+      glowing = 1;
+    }
+    hold -= dt;
+    if (hold <= 0) tail += (s.x - tail) * (1 - Math.exp(-dt * 9));
+    if (tail < s.x) tail = s.x;
+    glowing -= dt * 3.5;
+    const rest = wrapTo === null && springRest(s, target) && tail - s.x < 0.002 && glowing <= 0;
+    if (rest) tail = s.x;
+    draw();
+    if (rest) running = false;
+    return rest;
+  };
+  const run = () => {
+    if (running || view.destroyed) return;
+    running = true;
+    drive(view, step);
+  };
+  const set = (share: number, o: { wrap?: boolean; snap?: boolean } = {}) => {
+    const to = clamp(share);
+    if (!o.wrap && wrapTo === null && to === target) return;
+    if (o.snap || motionInstant()) {
+      s.x = tail = target = to;
+      s.v = 0;
+      wrapTo = null;
+      draw();
+      return;
+    }
+    if (o.wrap) {
+      wrapTo = to;
+      target = 1;
+    } else if (wrapTo !== null) {
+      wrapTo = to;
+    } else {
+      // a fresh drop holds its trail a beat; under steady damage the trail drains behind the fill
+      if (to < target && tail - s.x < 0.002) {
+        tail = s.x;
+        hold = TRAIL_HOLD;
+      }
+      target = to;
+    }
+    run();
+  };
+  draw();
+  return {
+    view,
+    set,
+    flash() {
+      if (motionInstant()) return;
+      glowing = 1;
+      run();
+    },
+  };
 }

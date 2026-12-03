@@ -23,6 +23,7 @@ import { healthAdvice } from './ui/healthAdvice';
 import { privacyToast } from './ui/privacyUi';
 import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/fonts';
 import { Shell } from './ui/Shell';
+import { setStill } from './ui/motion/policy';
 import { lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
 
@@ -94,6 +95,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   stage('gl', `res=${app.renderer.resolution} msaa=${msaa ? 1 : 0} ${app.screen.width}x${app.screen.height}`);
   await Assets.init({ skipDetections: opts.skipDetections });
   const query = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  // dev: ?still shows every UI tween's end at once (ui/motion/policy.ts)
+  if (import.meta.env.DEV) setStill(query.has('still'));
   const api = apiBase(platform.host, import.meta.env.DEV, query, import.meta.env.VITE_HK_API);
   // a host that blocks the backend plays offline, but its own analytics still follow the privacy answer
   const base = platform.backendBlocked ? null : api;

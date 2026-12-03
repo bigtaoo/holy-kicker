@@ -224,9 +224,9 @@ export class RunHud implements Screen {
 
   /** The level and how far the experience is toward the next one, 0..1. */
   setXp(level: number, share: number): void {
-    this.xp.level = level;
-    this.xp.share = Math.max(0, Math.min(1, share));
-    this.xpGauge?.set(this.xp.share);
+    const wrap = level > this.xp.level; // a level gained runs the bar to full and on from empty
+    this.xp = { level, share: Math.max(0, Math.min(1, share)) };
+    this.xpGauge?.set(this.xp.share, { wrap });
     if (this.levelText && level !== this.levelShown) this.levelText.text = t('run.level', { level: (this.levelShown = level) });
   }
 

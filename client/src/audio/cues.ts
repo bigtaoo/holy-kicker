@@ -19,8 +19,8 @@ export type Cue =
   | 'splash' | 'howl' | 'summon' | 'bossCast' | 'windup' | 'slam' | 'bossDown' | 'blast'
   // the run
   | 'gem' | 'levelUp' | 'pick' | 'wave' | 'cleared'
-  // screens
-  | 'tap';
+  // screens: a click, panels opening and closing, tabs, cards dealt, a stamp, coins counted, a chest
+  | 'tap' | 'uiOpen' | 'uiClose' | 'uiTab' | 'deal' | 'stamp' | 'coin' | 'chest';
 
 export interface CueDef {
   priority: number;
@@ -76,4 +76,14 @@ export const CUES: Record<Cue, CueDef> = {
   wave: { priority: 3, gain: 0.9, gap: 1 },
   cleared: { priority: 6, gain: 0.7, gap: 2 },
   tap: { priority: 6, gain: 0.35, gap: 0.05 },
+  // the screen cues stay under the click, which a tap that opens a panel also plays
+  uiOpen: { priority: 5, gain: 0.22, gap: 0.1 },
+  uiClose: { priority: 5, gain: 0.18, gap: 0.1 },
+  uiTab: { priority: 5, gain: 0.2, gap: 0.06 },
+  // three cards dealt one after another are three deals, so the gap is shorter than the stagger
+  deal: { priority: 5, gain: 0.3, gap: 0.05 },
+  stamp: { priority: 5, gain: 0.5, gap: 0.12 },
+  // a counter rolling up ticks many times a second; the gap keeps it a patter, not a buzz
+  coin: { priority: 4, gain: 0.16, gap: 0.06 },
+  chest: { priority: 6, gain: 0.55, gap: 0.5 },
 };

@@ -933,6 +933,34 @@ The battlefield should never look frozen, even on an empty screen:
   the player is not fighting: the lobby's falling leaves and rising motes (`ui/lobbyAmbient.ts`).
 - All of it is view-side and runs on the real clock; the engine never knows.
 
+## UI motion
+
+Every tap answers, every screen and panel comes and goes with a move, and the reward moments
+get a small ceremony. The rules:
+
+- **Durations.** A tap answers in 80–120 ms; panels and screens open in 180–240 ms and close
+  faster; a ceremony (stars stamping, a chest opening, cards dealt) is at most 1.2 s and a tap
+  skips to its end. Input is never blocked for more than 250 ms.
+- **One loud thing per screen.** A single element at a time pops, flashes or shakes; the rest
+  slide or fade. A breathing call to action (Play, Revive) stays soft.
+- **In a run, motion stays on the HUD and the edges.** Nothing moves over the middle of the
+  battlefield and nothing pauses the engine for show (see "Ambient life" and "Combat feedback").
+- **Still when asked.** Under the system's reduced motion, the dev switch `?still` and in every
+  test, all of it shows its end state at once (`motionInstant()`), so layout checks read final
+  geometry.
+- **Sound.** UI moments have procedural cues (`uiOpen`, `uiClose`, `uiTab`, `deal`, `pick`,
+  `stamp`, `coin`, `chest`, `levelUp`), played through `uiSound(cue)` so a widget needs no
+  handle on the Shell.
+
+The parts, in `client/src/ui/motion/`: `ease.ts` (curves, a frame-rate-free spring, stagger),
+`policy.ts` (`motionInstant`), `clock.ts` (entrance clocks keyed outside the views, so a lobby
+panel rebuilt on relayout does not replay its entrance), `nodeTween.ts` (`tween`, `popIn`,
+`fadeIn`, `slideIn`, `rollNumber`, `breathe`, `shake`, run from the node's own `onRender` and
+gone with it) and `pressSpring.ts` (the raised button: it sinks when pressed, springs back past
+rest and lifts under a mouse). `meter()` in `widgets.ts` springs to its value, leaves a pale
+trail behind a drop that catches up after 0.4 s, and with `{ wrap: true }` runs to full, flashes
+and goes on from empty (the XP bar's level up).
+
 ## Pacing targets
 
 - Chapter 1: the first run is 20 waves (since 2026-11-18, docs/retention.md "A shorter first

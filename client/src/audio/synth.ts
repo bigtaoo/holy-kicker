@@ -202,6 +202,28 @@ export const VOICES: Record<Cue, (k: Kit) => void> = {
     k.metal(110, GONG, 2.4, 0.7, 0.45);
   },
   tap: (k) => k.metal(1400, WOOD, 0.05, 0.7),
+  // a soft rising whoosh with a wood knock as the panel lands; closing falls instead
+  uiOpen: (k) => {
+    k.noise(0.14, 0.6, { type: 'bandpass', cut: 600, to: 2200, q: 1.2, attack: 0.03 });
+    k.metal(980, WOOD, 0.06, 0.5, 0.1);
+  },
+  uiClose: (k) => k.noise(0.12, 0.6, { type: 'bandpass', cut: 2000, to: 500, q: 1.2, attack: 0.01 }),
+  // a paper flick
+  uiTab: (k) => k.noise(0.05, 0.8, { type: 'bandpass', cut: 2600, to: 3600, q: 2.5 }),
+  deal: (k) => k.noise(0.09, 0.8, { type: 'bandpass', cut: 1400, to: 4200, q: 1.8, attack: 0.01 }),
+  // a seal pressed onto paper: a dull thud and a wood knock
+  stamp: (k) => {
+    k.tone(150, 0.12, 1, { to: 60 });
+    k.noise(0.05, 0.7, { cut: 900 });
+    k.metal(620, WOOD, 0.08, 0.5, 0.01);
+  },
+  coin: (k) => k.metal(2350, [1, 2.4], 0.07, 0.6),
+  // the lid knocks, then a bright bell run
+  chest: (k) => {
+    k.metal(420, WOOD, 0.1, 0.9);
+    [784, 988, 1175, 1568].forEach((f, i) => k.tone(f, 0.35, 0.45, { type: 'triangle', at: 0.08 + i * 0.05 }));
+    k.metal(1568, BELL, 0.9, 0.3, 0.25);
+  },
 };
 
 /** One second of white noise, made once per context and sliced by every burst. */
