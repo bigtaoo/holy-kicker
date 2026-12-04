@@ -52,4 +52,19 @@ describe('loadLate', () => {
     expect(lateHold(run(LATE_FROM.wave))).toBe(false);
     vi.useRealTimers();
   });
+
+  it('queues a load that joins while one is in flight, and is ready only once both are in', async () => {
+    let first!: () => void;
+    const order: string[] = [];
+    void loadLate(() => new Promise<void>((done) => (first = () => (order.push('fox'), done()))));
+    const joined = loadLate(async () => void order.push('temple'));
+    await Promise.resolve();
+    expect(order).toEqual([]);
+    expect(lateArtReady()).toBe(false);
+    first();
+    await joined;
+    await lateArt();
+    expect(order).toEqual(['fox', 'temple']);
+    expect(lateArtReady()).toBe(true);
+  });
 });

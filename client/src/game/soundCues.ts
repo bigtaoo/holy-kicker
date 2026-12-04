@@ -102,5 +102,12 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'boom';
     case 'kickEnd':
       return null;
+    // chapter 1's temple mobs: a rat tide's scurry, a hungry ghost's gulp, a night crow's dive
+    case 'rats':
+      return 'summon';
+    case 'gulp':
+      return 'thump';
+    case 'dive':
+      return 'swish';
   }
 }

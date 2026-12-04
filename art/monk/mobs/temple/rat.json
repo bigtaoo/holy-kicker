@@ -1,0 +1,53 @@
+{
+  "source": "rat_v2.png",
+  "out": "../../../../client/public/art/ch1/mobs/rat",
+  "frames": 10,
+  "fps": 20,
+  "height": 104,
+  "sticker": {"drawn": 52, "flat": false},
+  "ground": [294, 666],
+  "pad": [110, 110, 70, 10],
+  "body": {
+    "dy": {"sin": 14, "bias": -14, "cycles": 2, "phase": 0.25}
+  },
+  "rig": {
+    "parts": [
+      {"name": "tail", "parent": "body",
+       "poly": [[748, 560], [800, 420], [860, 340], [1030, 340], [1030, 690], [752, 690]],
+       "pivot": [755, 630]},
+      {"name": "leg_f", "parent": "squash",
+       "poly": [[690, 742], [742, 742], [745, 690], [778, 690], [778, 818], [668, 818]],
+       "pivot": [755, 705]},
+      {"name": "arm_b", "parent": "body",
+       "poly": [[345, 575], [380, 554], [440, 538], [453, 538], [453, 596], [412, 600], [412, 637], [345, 637]],
+       "pivot": [450, 560]},
+      {"name": "body", "parent": "squash", "rest": true, "pivot": [580, 660]},
+      {"name": "leg_b", "parent": "squash",
+       "poly": [[420, 640], [452, 640], [468, 692], [500, 716], [540, 730], [562, 745], [562, 818],
+                [378, 818], [378, 700]],
+       "pivot": [485, 705]},
+      {"name": "arm_f", "parent": "body",
+       "poly": [[474, 590], [495, 570], [540, 554], [572, 538], [602, 543], [606, 585], [562, 600], [542, 615], [538, 642], [474, 642]],
+       "pivot": [585, 560]},
+      {"name": "head", "parent": "body",
+       "poly": [[270, 120], [750, 120], [750, 380], [700, 440], [640, 480], [560, 520], [440, 534],
+                [350, 512], [270, 492]],
+       "pivot": [540, 520]}
+    ],
+    "claim": ["head", "arm_f", "leg_b", "arm_b", "leg_f", "tail", "body"],
+    "bones": {"squash": {"pivot": [580, 805], "parent": "root"}},
+    "anim": {
+      "squash": {"sy": {"sin": 0.035, "bias": 1, "cycles": 2, "phase": 0.25},
+                 "sx": {"sin": -0.025, "bias": 1, "cycles": 2, "phase": 0.25}},
+      "body": {"rot": {"sin": 3, "bias": -5, "cycles": 2}},
+      "head": {"rot": {"sin": 3, "cycles": 2, "phase": 0.15}, "dy": {"sin": 6, "cycles": 2, "phase": 0.6}},
+      "tail": {"rot": {"sin": 14, "cycles": 1, "phase": 0.1}, "sy": {"sin": 0.06, "bias": 1, "cycles": 2}},
+      "arm_b": {"rot": {"sin": 26, "cycles": 1, "phase": 0.5}},
+      "arm_f": {"rot": {"sin": 26, "cycles": 1}},
+      "leg_b": {"rot": {"sin": 30, "cycles": 1},
+                "dy": {"sin": -15, "bias": -15, "phase": 0.25}},
+      "leg_f": {"rot": {"sin": 30, "cycles": 1, "phase": 0.5},
+                "dy": {"sin": -15, "bias": -15, "phase": 0.75}}
+    }
+  }
+}

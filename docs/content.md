@@ -353,6 +353,26 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   drawn in code (`client/src/game/wispSheet.ts`), the big jiangshi is the jiangshi sheet
   scaled and tinted steel blue. Balance (40 runs, casual): 36/40 won at level 33, against
   37/40 at level 30 before; skilled 39/40; every relic 17–20/20 out of 20.
+- **Chapter 1's temple mobs** (`TEMPLE` and `CHAPTER_MOBS` in `engine/mobs.ts`, `engine/systems/temple.ts`,
+  ENGINE_VERSION 54, 2026-12-04). One jiangshi kind for the first five minutes read as a demo, so
+  five small kinds join the fox: the **ghost jar** (from wave 7, every 7th newcomer, 90% health)
+  breaks into 3 wisps as it falls, while fewer than 40 stand; **rat tides** (wave 4, then every 3rd
+  wave but the boss waves) run a line of 10 rats straight across the screen, falling to any hit and
+  gone once past; the **hungry ghost** (wave 9, every 45th, 110%) walks to the nearest gem within 700
+  and eats it, dropping what it ate and half as much again when it falls; the **night crow** (wave 11,
+  every 11th, 50%) hovers 420 from the hero and every 4–6 s stares along a line at him (0.6 s) and
+  dives down it; the **tomb beast** (wave 13, every 24th, triple health) is slow, shoves through the
+  crowd, hits half again as hard and drops 3 gems. On the temple map a horde mob coming back takes
+  the kind of the wave's newcomer of its place (`recast`), so the crowd standing since the opening
+  takes in the new kinds as it is felled. Map 5's chapters (10, 15, 20) take them in through the
+  mix rule from act 2. Art: baked sheets in `client/public/art/ch1/mobs/` (the `ch1` WeChat
+  subpackage, about 320 KB; sources in `art/monk/mobs/temple/`); a web first run fetches them
+  behind its late art (`client/src/lateArt.ts`), as they first come on wave 4. The corgi, frozen,
+  draws them as its jiangshi and fox. Balance (60 runs each, chapter 1 against ENGINE_VERSION 53):
+  the 20-wave first run is unchanged for every style; skilled and casual unchanged (casual 14/60
+  against 15/60); the bot that stands still wins 9/60 against 16/60, dying on waves 10–14, which is
+  meant: the crow's dive and the beast punish standing still. If it is too harsh, soften
+  `TEMPLE.crow` (cooldown, diveSpeed) or `TEMPLE.beast` first.
 - **The mid-boss twins** (`WAVES.twinHp`, `WAVES.twinDelay`, ENGINE_VERSION 15). The state
   holds a list of elites (targets number mobs, then the elites, then the boss). Wave 25
   brings two big jiangshi from opposite sides of the hero, 650 health each (the stand-in
@@ -586,7 +606,7 @@ mobs (lesson from the readability test: grass works best).
 
 | # | Ground | Mobs | Elites | Mid-boss (20, 35) | Boss (50) |
 |---|---|---|---|---|---|
-| 1 | **Ruined Temple** / 荒寺: grass and broken stones | Jiangshi, the hopping vampire (chaser), fox spirit (runner), ghost wisp (swarm) | Big jiangshi (charger, implemented) | Two big jiangshi (implemented) | **Fallen Abbot** / 堕落方丈 (implemented): slam |
+| 1 | **Ruined Temple** / 荒寺: grass and broken stones | Jiangshi, the hopping vampire (chaser), fox spirit (runner), ghost wisp (swarm), ghost jar, rat tide, hungry ghost, night crow, tomb beast (implemented) | Big jiangshi (charger, implemented) | Two big jiangshi (implemented) | **Fallen Abbot** / 堕落方丈 (implemented): slam |
 | 2 | **Misty Marsh** / 雾沼: reeds, shallow water (implemented: tile, props and drifting low mist) | Water ghost (emerger), toad (shooter), wisp | Toad king (shooter + zone, implemented) | Fallen Abbot, empowered (implemented) | **Black Carp King** / 黑鱼精 (implemented): dives, surfaces with a shockwave |
 | 3 | **Snow Pass** / 雪岭: snow, pines (implemented: tile and props) | Snow wolf (runner pack), ice wraith (zone), jiangshi recolour (implemented) | Wolf leader (charger + howl buffs, implemented) | Black Carp, empowered (implemented) | **Bone Witch** / 白骨精 (implemented): summons skeletons (splitters) |
 | 4 | **Ghost Market** / 鬼市: night street, blue lanterns (implemented: tile and props) | Paper effigy (splitter), lantern ghost (shooter), long-tongue ghost (emerger) (implemented) | Door god statue (shielder, implemented) | Bone Witch, empowered (implemented) | **Underworld Judge** / 判官 (implemented): writes zones in lines, crosses them below half health |

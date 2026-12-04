@@ -1,4 +1,5 @@
-import { CASTER, ELITE, HORDE, PACE, SHOOTER, VIEW, VIEW_WIDE, WAVES, WIDE_RING } from '../config';
+import { CASTER, ELITE, HORDE, PACE, SHOOTER, TEMPLE, VIEW, VIEW_WIDE, WAVES, WIDE_RING } from '../config';
+import type { SimEvent } from '../events';
 import { SpatialGrid } from '../grid';
 import { dist, dist2, isqrt } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
@@ -7,6 +8,7 @@ import { teleport, underground, type Body, type Mob, type Player, type SimState 
 import { mutatorSpeed } from '../mutators';
 import { arenaRun, gatePoint } from '../arena';
 import { mobSpeed } from './snow';
+import { templeStill, templeSystem } from './temple';
 
 // Horde movement: every mob walks toward its nearest player, then soft collision moves it out
 // of any neighbour closer than the separation radius (resolving overlap in position holds up
@@ -33,6 +35,8 @@ export interface MoveParams {
   stopOf?: (i: number) => number;
   /** Mob i neither walks nor is pushed this tick (an emerger under the ground). */
   still?: (i: number) => boolean;
+  /** Mob i shoves through the crowd: it neither waits behind nor makes way for a neighbour (a tomb beast). */
+  heavy?: (i: number) => boolean;
   /** 0 turns separation off. */
   sep: number;
   queue: boolean;
@@ -79,12 +83,13 @@ export function stepHorde(mobs: Body[], players: readonly Player[], p: MoveParam
     const dx = t.x - m.x;
     const dy = t.y - m.y;
     const d = dist(dx, dy);
-    if (d > (p.stopOf ? p.stopOf(i) : p.stopDist) && !(p.queue && separate && blocked(mobs, i, dx, dy, d, p.sep, grid!))) {
+    const heavy = p.heavy?.(i) === true;
+    if (d > (p.stopOf ? p.stopOf(i) : p.stopDist) && !(p.queue && separate && !heavy && blocked(mobs, i, dx, dy, d, p.sep, grid!))) {
       const v = p.speedOf ? p.speedOf(i) : p.speed;
       m.x += Math.trunc((dx * v) / d);
       m.y += Math.trunc((dy * v) / d);
     }
-    const n = separate ? grid!.near(m.x, m.y, near) : 0;
+    const n = separate && !heavy ? grid!.near(m.x, m.y, near) : 0;
     for (let k = 0; k < n; k++) {
       const j = near[k];
       if (j === i) continue;
@@ -222,16 +227,19 @@ function stunned(s: SimState): void {
 }
 
 /**
- * The horde step (each kind at its own speed, shooters and casters stopping at their range,
- * those under the ground staying put), then mobs left far behind come back around their player
+ * The horde step (each kind at its own speed, shooters, casters and night crows stopping at
+ * their range, those under the ground staying put, tomb beasts shoving through), the temple
+ * mobs' own steps (systems/temple.ts), then mobs left far behind come back around their player
  * (ahead of him while he runs, respawnPoint), and from chapter PACE.from those outrun too.
  */
-export function hordeSystem(s: SimState, grid: SpatialGrid): void {
+export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
   const c = s.config;
   const speedOf = (i: number) => mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator);
   const stopOf = (i: number) => stopDist(s.mobs[i]);
-  const still = (i: number) => underground(s.mobs[i]);
-  stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, sep: grid.cell, queue: c.queue }, grid);
+  const still = (i: number) => underground(s.mobs[i]) || templeStill(s.mobs[i]);
+  const heavy = (i: number) => s.mobs[i].kind === 'beast';
+  stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell, queue: c.queue }, grid);
+  templeSystem(s, events);
   pin(s);
   stunned(s);
   // walls keep every mob near: nothing is left behind or outrun
@@ -240,7 +248,8 @@ export function hordeSystem(s: SimState, grid: SpatialGrid): void {
   const lagging = c.chapter >= PACE.from;
   let back = lagging && s.tick % PACE.lagEvery === 0;
   for (const m of s.mobs) {
-    if (underground(m)) continue;
+    // a rat runs its course and is gone
+    if (underground(m) || m.kind === 'rat') continue;
     const t = nearestPlayer(s.players, m.x, m.y);
     if (dist2(m.x - t.x, m.y - t.y) > far) {
       comeBack(s, t, m);
@@ -249,8 +258,9 @@ export function hordeSystem(s: SimState, grid: SpatialGrid): void {
   }
 }
 
-/** How near mob `m` walks to its hero: shooters and casters stop at their range. */
+/** How near mob `m` walks to its hero: shooters, casters and night crows stop at their range. */
 function stopDist(m: Mob): number {
+  if (m.kind === 'crow') return TEMPLE.crow.stopDist;
   return m.kind === 'shooter' ? SHOOTER.stopDist : m.kind === 'caster' ? CASTER.stopDist : HORDE.stopDist;
 }
 

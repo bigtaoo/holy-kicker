@@ -22,13 +22,21 @@ export interface Mob extends Body {
   hp: number;
   /** Ticks left standing stunned (the Stunning Bell). */
   stun: number;
-  /** An emerger: ticks until it rises (0 once up). A shooter or caster: ticks to its next attack. */
+  /**
+   * An emerger: ticks until it rises (0 once up). A shooter, caster or night crow: ticks to its
+   * next attack (a crow's dive below 0). A rat: ticks left on its run. A hungry ghost: 1 while it goes for a gem.
+   */
   t: number;
   /** Ticks left running fast (the wolf leader's howl). */
   haste: number;
   /** Ticks off every hero's screen (PACE.lagTicks), and its distance to its hero when they began. */
   lag: number;
   gap: number;
+  /** A rat's run or a night crow's dive, per tick (systems/temple.ts). */
+  vx: number;
+  vy: number;
+  /** The gem value a hungry ghost ate. */
+  ate: number;
 }
 
 /**
@@ -416,7 +424,7 @@ export function createState(config: RunConfig): SimState {
 }
 
 export function newMob(x: number, y: number, hp = 1, kind: MobKind = 'chaser', t = 0): Mob {
-  return { ...body(x, y), kind, hp, stun: 0, t, haste: 0, lag: 0, gap: 0 };
+  return { ...body(x, y), kind, hp, stun: 0, t, haste: 0, lag: 0, gap: 0, vx: 0, vy: 0, ate: 0 };
 }
 
 

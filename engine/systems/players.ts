@@ -1,4 +1,4 @@
-import { BALL, HARD, HERO, HURT, ladder, LADDER, rampChapter, ZEN } from '../config';
+import { BALL, HARD, HERO, HURT, ladder, LADDER, rampChapter, TEMPLE, ZEN, type MobKind } from '../config';
 import type { HurtSource, SimEvent } from '../events';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, FP } from '../math/fixed';
@@ -181,7 +181,7 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     // a mob of chapter 1's bigger opening horde hits for its share (openingShare)
     const mob = () => Math.max(1, Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
     const value = t < s.mobs.length
-      ? s.mobs[t].kind === 'swarm' || s.mobs[t].kind === 'shard' ? HURT.swarm : mob()
+      ? mobBlow(s.mobs[t].kind, mob)
       : t < bossIndex(s) ? HURT.elite : HURT.boss;
     if (t >= s.mobs.length) {
       const big = t < bossIndex(s) ? s.elites[t - s.mobs.length] : s.boss;
@@ -192,6 +192,12 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     const m = s.mobs[t];
     hurtPlayer(s, events, p.owner, Math.trunc((value * (100 + HURT.crowdPercent * press)) / 100), press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
   }
+}
+
+/** What a horde mob of `kind` hits for: wisps, shards and rats little, a tomb beast more, the rest `mob()`. */
+function mobBlow(kind: MobKind, mob: () => number): number {
+  if (kind === 'swarm' || kind === 'shard' || kind === 'rat') return HURT.swarm;
+  return kind === 'beast' ? Math.trunc((mob() * TEMPLE.beast.hurtPercent) / 100) : mob();
 }
 
 /** Mobs pressing in on p (within HURT.crowdDist) besides the one that hits, up to HURT.crowdMax. */

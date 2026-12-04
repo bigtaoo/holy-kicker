@@ -1,5 +1,5 @@
 import { Graphics, Sprite, type Container, type Texture } from 'pixi.js';
-import { CASTER, EMERGE, FP, HORDE, SHOOTER, TICK_RATE, rising, underground, type Mob, type MobKind } from '@hk/engine';
+import { CASTER, EMERGE, FP, HORDE, SHOOTER, TEMPLE, TICK_RATE, rising, underground, type Mob, type MobKind } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { depthShade } from './mobAnim';
@@ -27,6 +27,7 @@ import type { Viewport } from './viewport';
 /** In-world height by mob kind. */
 export const MOB_HEIGHT: Record<MobKind, number> = {
   chaser: 80, runner: 76, swarm: 62, emerger: 84, shooter: 66, wolf: 70, caster: 90, skeleton: 84, shard: 50, effigy: 86, scrap: 48, monk: 84,
+  jar: 82, rat: 52, hungry: 86, crow: 78, beast: 112,
 };
 /** World units per second, for the jiangshi's hop pacing. */
 const MOB_WALK = (HORDE.speed * TICK_RATE) / FP;
@@ -43,6 +44,11 @@ const RIM_OFFSETS = rimOffsets(6, 10);
 const SWELL = 0.22;
 /** An ice wraith's swell at the end of its wind-up. */
 const CAST_SWELL = 0.15;
+/** A hungry ghost grows this much for each point of experience it ate, up to GORGED. */
+const GULP_SWELL = 0.03;
+const GORGED = 0.45;
+/** A night crow's dive line: as wide as this, world units. */
+const DIVE_WIDE = 16;
 /** A hasted mob's cycle runs this much faster, and kicks up this many snow puffs a second. */
 const HASTE_CYCLE = 1.7;
 const HASTE_PUFFS = 5;
@@ -60,6 +66,8 @@ export interface HordeOptions {
 
 export class HordeView {
   private readonly mobs: MobView[] = [];
+  /** The kind each view was made for. */
+  private readonly kinds: MobKind[] = [];
   private readonly marks = new Graphics();
   /** Marks were drawn last frame: clearing an empty Graphics still makes Pixi rebuild it. */
   private marked = false;
@@ -89,6 +97,17 @@ export class HordeView {
     this.shadows = new ShadowBatch(Object.values(looks)[0][0].shadowTex);
     this.shadows.view.zIndex = SHADOW_Z + 0.25;
     world.addChild(this.shadows.view, this.marks);
+  }
+
+  /** A view for mob `i`, of `kind`: the kind's looks are dealt out by index. */
+  private viewOf(i: number, kind: MobKind): MobView {
+    const look = this.looks[kind][i % this.looks[kind].length];
+    const v = new MobView(look, this.world, this.opts.calm, this.shadows);
+    // a multiply tint is free: it turns the pale fox lavender, away from the teal jiangshi
+    if (this.opts.foxTint && kind === 'runner') v.tint(FOX_TINT);
+    if (look.tint !== undefined) v.tint(look.tint);
+    this.kinds[i] = kind;
+    return v;
   }
 
   /** The first look of a kind of mob (a kicked body's, kickView.ts). */
@@ -128,16 +147,7 @@ export class HordeView {
 
   /** `vp` and the world's transform give the view to cull against (nothing is culled without it). */
   draw(mobs: readonly Mob[], alpha: number, dt: number, hx: number, hy: number, vp?: Viewport): void {
-    while (this.mobs.length < mobs.length) {
-      const m = mobs[this.mobs.length];
-      const looks = this.looks[m.kind];
-      const v = new MobView(looks[this.mobs.length % looks.length], this.world, this.opts.calm, this.shadows);
-      // a multiply tint is free: it turns the pale fox lavender, away from the teal jiangshi
-      if (this.opts.foxTint && m.kind === 'runner') v.tint(FOX_TINT);
-      const tint = looks[this.mobs.length % looks.length].tint;
-      if (tint !== undefined) v.tint(tint);
-      this.mobs.push(v);
-    }
+    while (this.mobs.length < mobs.length) this.mobs.push(this.viewOf(this.mobs.length, mobs[this.mobs.length].kind));
     const g = this.marks;
     if (this.marked) g.clear();
     this.marked = false;
@@ -157,6 +167,11 @@ export class HordeView {
     this.placed = true;
     for (let i = 0; i < this.mobs.length; i++) {
       const m = mobs[i];
+      // the temple's fallen mobs come back as another kind (engine recast)
+      if (this.kinds[i] !== m.kind) {
+        this.mobs[i].sprite.destroy();
+        this.mobs[i] = this.viewOf(i, m.kind);
+      }
       const v = this.mobs[i];
       const x = lerpX(m, alpha);
       const y = lerpY(m, alpha);
@@ -170,7 +185,10 @@ export class HordeView {
       v.swell = m.stun > 0 ? 0
         : m.kind === 'shooter' && m.t <= SHOOTER.windup ? SWELL * (1 - (m.t - alpha) / SHOOTER.windup)
         : m.kind === 'caster' && m.t <= CASTER.windup ? CAST_SWELL * (1 - (m.t - alpha) / CASTER.windup)
+        : m.kind === 'hungry' ? Math.min(GORGED, m.ate * GULP_SWELL)
         : 0;
+      // a night crow stares down its line before it dives
+      if (m.kind === 'crow' && m.stun === 0 && m.t > 0 && m.t <= TEMPLE.crow.warn) this.diveLine(g, x, y, m.vx, m.vy, 1 - (m.t - alpha) / TEMPLE.crow.warn);
       if (m.haste > 0 && m.stun === 0 && Math.random() < dt * HASTE_PUFFS) this.kick(x, y);
       // a stunned mob (the Stunning Bell) freezes mid-pose
       const walk = this.opts.settle && m.kind === 'chaser' ? MOB_WALK : 0;
@@ -224,6 +242,22 @@ export class HordeView {
       shape: 'puff', x: x + (Math.random() - 0.5) * 30, y: y - 6, vx: (Math.random() - 0.5) * 60, vy: -50, life: 0.35, size0: 14, size1: 4,
       rotation: 0, spin: 0, drag: 0.1, color: SNOW, alpha: 0.8,
     });
+  }
+
+  /** A night crow's dive line from (x, y) along (vx, vy), its speed a tick, `k` (0..1) of the way to the dive. */
+  private diveLine(g: Graphics, x: number, y: number, vx: number, vy: number, k: number): void {
+    const len = (TEMPLE.crow.diveTicks * Math.hypot(vx, vy)) / FP;
+    if (len <= 0) return;
+    this.marked = true;
+    k = Math.max(0, Math.min(1, k));
+    const d = Math.hypot(vx, vy);
+    const ex = x + (vx / d) * len, ey = y + (vy / d) * len;
+    // the line fills in from the crow to its end as the dive nears
+    const fx = x + (ex - x) * k, fy = y + (ey - y) * k;
+    g.moveTo(x, y).lineTo(ex, ey).stroke({ color: OUTLINE, width: DIVE_WIDE + 6, alpha: 0.35, cap: 'round' });
+    g.moveTo(x, y).lineTo(ex, ey).stroke({ color: RIM, width: DIVE_WIDE, alpha: 0.18, cap: 'round' });
+    g.moveTo(x, y).lineTo(fx, fy).stroke({ color: RIM, width: DIVE_WIDE * 0.5, alpha: 0.85, cap: 'round' });
+    g.circle(ex, ey, DIVE_WIDE).stroke({ color: RIM, width: 4, alpha: 0.4 + 0.5 * k });
   }
 
   /** A water ghost's mark, `k` (0..1) of the way to its rising. */

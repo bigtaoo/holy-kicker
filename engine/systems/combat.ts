@@ -1,9 +1,9 @@
-import { BALL, DAMAGE, DOOR_GOD, ELITE, MIX, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
+import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
 import { EVOLVE } from '../content';
 import type { SimEvent } from '../events';
 import { fillCharge } from '../kick';
 import { dist, dist2 } from '../math/fixed';
-import { submerged, underground, type Ball, type Body, type Elite, type Player, type SimState } from '../state';
+import { submerged, underground, type Ball, type Body, type Elite, type Mob, type Player, type SimState } from '../state';
 import { foeHurt, guards } from './affixes';
 import { hurtBoss } from './boss';
 import { stat } from './build';
@@ -14,7 +14,8 @@ import { shielded, tear } from './ghost';
 import { comeBack, inView } from './horde';
 import { resetMob } from './marsh';
 import { split } from './snow';
-import { bossThins, fewKind, mobHp, openingShare } from './waves';
+import { jarBreaks } from './temple';
+import { bossThins, fewKind, mobHp, newcomer, openingShare } from './waves';
 
 // Hit targets and damage. Targets are numbered: the horde mobs first (by index), then the
 // elites, then the boss, so a ball can remember "the one I hit last" as a plain integer.
@@ -169,8 +170,10 @@ export function damage(
 
 /**
  * Mob i goes down (dropping its gem, unless swallowed; only some swarm mobs and shards leave
- * one) and respawns on the ring with the wave's health (an emerger goes under the ground to
- * rise again); a paper effigy tears into scraps as it goes. A skeleton, a shard or a scrap falls
+ * one, a tomb beast several, a hungry ghost what it ate and more) and respawns on the ring with
+ * the wave's health (an emerger goes under the ground to rise again; on the temple map as the
+ * wave's newcomer of its place, so the opening's crowd takes in the new kinds as it is felled);
+ * a paper effigy tears into scraps as it goes, a ghost jar breaks into wisps. A skeleton, a shard or a scrap falls
  * for good, a skeleton splitting into shards. In a boss fight with the horde thinned enough
  * (WAVES.bossHordePercent) it rests at health 0 until the next wave.
  */
@@ -179,7 +182,9 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   fillCharge(events, by);
   events.push({ type: 'mobDown', index: i, x: m.x, y: m.y, dx: m.x - by.x, dy: m.y - by.y });
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
-  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM);
+  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, m.kind === 'beast' ? MOB_GEM * TEMPLE.beast.gems : MOB_GEM);
+  if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
+  m.ate = 0;
   m.stun = 0;
   if (!fewKind(m.kind) && !tempKind(m.kind)) s.waveKills++;
   if (tempKind(m.kind)) {
@@ -189,15 +194,26 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
     return;
   }
   if (m.kind === 'effigy') tear(s, m.x, m.y);
+  if (m.kind === 'jar') jarBreaks(s, m.x, m.y);
   if (bossThins(s)) {
     m.hp = 0;
     m.haste = 0;
     return;
   }
+  recast(s, m, i);
   m.hp = mobHp(s.wave, m.kind, s.config.chapter, s.config.hard);
   resetMob(s, m);
   // the opening's frail crowd comes back close, so the screen stays full
   comeBack(s, by, m, pct < 100 && !fewKind(m.kind));
+}
+
+/**
+ * On the temple map a horde mob coming back takes the kind of the wave's newcomer `n` (its
+ * place in the horde), so the crowd standing since the opening takes in the kinds that start
+ * joining later.
+ */
+export function recast(s: SimState, m: Mob, n: number): void {
+  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) === 1) m.kind = newcomer(s.config.chapter, s.wave, n);
 }
 
 function aim(b: Ball, tx: number, ty: number): void {

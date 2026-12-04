@@ -4,6 +4,7 @@ import { dist, dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { teleport, type Elite, type Mob, type SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
+import { crowCooldown } from './temple';
 import { fan } from './threats';
 
 // Chapter 2's mob mechanics (docs/content.md "Enemies"): the water ghost, an emerger, waits
@@ -18,9 +19,11 @@ export function resetMob(s: SimState, m: Mob): void {
   else if (m.kind === 'shooter') m.t = SHOOTER.cooldown + s.ai.int(SHOOTER.spread + 1);
   else if (m.kind === 'caster') m.t = CASTER.cooldown + s.ai.int(CASTER.spread + 1);
   else if (m.kind === 'monk') m.t = MONK.blocks;
+  else if (m.kind === 'crow') m.t = crowCooldown(s);
   else m.t = 0;
   m.haste = 0;
   m.lag = 0;
+  m.ate = 0;
 }
 
 /**

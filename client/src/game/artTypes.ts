@@ -42,6 +42,8 @@ export interface Art {
   patrol: PatrolArt | null;
   /** Build icons by item id (relic, spells, passives) for the HUD and the cards. */
   icons: ReadonlyMap<string, Texture>;
+  /** Chapter 1's temple mobs (art pack ch1): null until a run that meets them loads them, and in the corgi's builds, which have none. */
+  temple: TempleArt | null;
   /** Chapter 2's mobs and elite (tools/bake_mob.py, specs in art/monk/mobs): null until a run from chapter 2 on loads them. */
   marsh: MarshArt | null;
   /** Chapter 3's, from its art pack: null until a run from chapter 3 on loads it. */
@@ -59,6 +61,14 @@ export interface Art {
 
 /** The bosses drawn from a baked sheet (the abbot and the Inner Demon are rigs). */
 export type SheetBoss = 'carp' | 'witch' | 'judge';
+
+export interface TempleArt {
+  jar: MobSheet;
+  rat: MobSheet;
+  hungry: MobSheet;
+  crow: MobSheet;
+  beast: MobSheet;
+}
 
 export interface MarshArt {
   ghost: MobSheet;

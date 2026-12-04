@@ -84,7 +84,7 @@ export async function loadArt(
   if (late) void loadLate(() => Promise.all(late.map((load) => load())).then(() => undefined));
   return { hero, jiangshi, elites: elites ?? undefined, fox, cuju, staff, fish, awakened: { meteor, ruyi, bell: morningBell, lion }, palm, mountain, stages: [
     { ground: groundTex, deco: decoSheet, style: TEMPLE_DECO, mist: null },
-  ], monks: {}, boss, lobby: null, patrol: null, icons: new Map([...icons.frames, ...monkIcons.frames, ['fig_jiangshi', jiangshi.textures[0]]]), marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
+  ], monks: {}, boss, lobby: null, patrol: null, icons: new Map([...icons.frames, ...monkIcons.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null, marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
 }
 
 /**

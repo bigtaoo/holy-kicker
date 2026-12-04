@@ -5,30 +5,37 @@ import type { SimState } from '@hk/engine';
 // comes in behind the first frame, a third of a megabyte less to wait for on a slow phone
 // network. Until it lands, every texture of it is a placeholder the views already hold; the
 // load fills them in place, so nothing has to be handed out again. A run that could draw one
-// before then (lateHold) stands still, drawn, until it is in.
+// before then (lateHold) stands still, drawn, until it is in. Chapter 1's temple mobs, first
+// met on wave 4, join the queue as the first run loads (chapterArt.ts).
 
 /** From the opening on, a run may draw late art: the fox runners come in wave 3, level 3 may deal an awakening's card. */
 export const LATE_FROM = { wave: 2, level: 3 } as const;
 /** Ms between tries of a failed late load. */
 const RETRY_MS = 2000;
 
-let ready = true;
+/** Late loads queued and not in yet. */
+let waiting = 0;
 let pending: Promise<void> = Promise.resolve();
 
-/** Settles once the late art is in (at once where none was deferred). */
+/** Settles once all the late art is in (at once where none was deferred). */
 export function lateArt(): Promise<void> {
   return pending;
 }
 
 /** Whether the late art is in. */
 export function lateArtReady(): boolean {
-  return ready;
+  return waiting === 0;
 }
 
-/** Starts `load`, trying again until it works (a lost request must not keep the fox away for good). */
+/**
+ * Starts `load` once the late loads before it are in, trying again until it works (a lost
+ * request must not keep the fox away for good).
+ */
 export function loadLate(load: () => Promise<void>): Promise<void> {
-  ready = false;
+  waiting++;
+  const before = pending;
   pending = (async () => {
+    await before;
     for (;;) {
       try {
         await load();
@@ -38,7 +45,7 @@ export function loadLate(load: () => Promise<void>): Promise<void> {
         await new Promise((done) => setTimeout(done, RETRY_MS));
       }
     }
-    ready = true;
+    waiting--;
   })();
   return pending;
 }
@@ -68,5 +75,5 @@ export function mayNeedLate(s: Pick<SimState, 'wave' | 'config' | 'players'>): b
 
 /** Whether a run in `s` waits for the late art before its next step. */
 export function lateHold(s: Pick<SimState, 'wave' | 'config' | 'players'>): boolean {
-  return !ready && mayNeedLate(s);
+  return waiting > 0 && mayNeedLate(s);
 }

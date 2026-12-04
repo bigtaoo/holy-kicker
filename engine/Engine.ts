@@ -30,7 +30,7 @@ import { mutatorBonus } from './mutators';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 53;
+export const ENGINE_VERSION = 54;
 
 export const STEP_ORDER = [
   'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
@@ -75,7 +75,7 @@ export class Engine {
     // or a pick (in the input) sets it going again
     if (s.outcome !== 'playing' || choosing(s)) return events;
     movePlayers(s, events);
-    hordeSystem(s, this.grid);
+    hordeSystem(s, this.grid, events);
     emergeSystem(s, events, hurt);
     eliteSystem(s, events, hurt);
     bossSystem(s, events, hurt);

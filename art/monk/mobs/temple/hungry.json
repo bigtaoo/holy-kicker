@@ -1,0 +1,50 @@
+{
+  "source": "hungry_v2.png",
+  "out": "../../../../client/public/art/ch1/mobs/hungry",
+  "frames": 10,
+  "fps": 10,
+  "height": 172,
+  "sticker": {"drawn": 86, "flat": false},
+  "ground": [389, 797],
+  "pad": [60, 50, 50, 10],
+  "body": {
+    "dy": {"sin": 10, "bias": -10, "cycles": 2, "phase": 0.25}
+  },
+  "rig": {
+    "parts": [
+      {"name": "arm_b", "parent": "torso",
+       "poly": [[685, 440], [810, 436], [865, 545], [902, 590], [902, 674], [800, 674], [800, 600],
+                [828, 575], [790, 482], [700, 480]],
+       "pivot": [705, 462]},
+      {"name": "leg_b", "parent": "squash",
+       "poly": [[452, 688], [518, 688], [542, 760], [572, 798], [572, 852], [438, 852], [452, 760]],
+       "not_hsv": [[128, 20, 40], [150, 255, 255]], "not_grow": 6,
+       "pivot": [495, 705]},
+      {"name": "leg_f", "parent": "squash",
+       "poly": [[688, 688], [762, 688], [802, 760], [832, 798], [832, 854], [738, 854], [700, 760]],
+       "not_hsv": [[128, 20, 40], [150, 255, 255]], "not_grow": 6,
+       "pivot": [722, 705]},
+      {"name": "torso", "parent": "squash", "rest": true, "pivot": [630, 700]},
+      {"name": "arm_f", "parent": "torso",
+       "poly": [[238, 472], [356, 472], [460, 498], [505, 478], [512, 520], [472, 542], [362, 532],
+                [362, 602], [238, 602]],
+       "pivot": [482, 515]},
+      {"name": "head", "parent": "torso",
+       "poly": [[330, 30], [905, 30], [905, 422], [620, 418], [600, 402], [560, 432], [520, 446],
+                [460, 442], [400, 412], [330, 402]],
+       "pivot": [570, 432]}
+    ],
+    "claim": ["head", "arm_f", "leg_b", "leg_f", "arm_b", "torso"],
+    "bones": {"squash": {"pivot": [635, 845], "parent": "root"}},
+    "anim": {
+      "squash": {"sy": {"sin": 0.025, "bias": 1, "cycles": 2, "phase": 0.25},
+                 "sx": {"sin": -0.02, "bias": 1, "cycles": 2, "phase": 0.25}},
+      "torso": {"rot": {"sin": 4, "bias": -2, "cycles": 1}},
+      "head": {"rot": {"sin": 5, "cycles": 1, "phase": 0.85}, "dx": {"sin": -8, "cycles": 2, "phase": 0.1}},
+      "arm_f": {"rot": {"keys": [[0, 0], [0.3, 14], [0.5, 4], [0.75, -10]]}},
+      "arm_b": {"rot": {"sin": 10, "cycles": 1, "phase": 0.5}},
+      "leg_b": {"rot": {"sin": 12, "cycles": 1}, "dy": {"sin": -9, "bias": -9, "phase": 0.25}},
+      "leg_f": {"rot": {"sin": 12, "cycles": 1, "phase": 0.5}, "dy": {"sin": -9, "bias": -9, "phase": 0.75}}
+    }
+  }
+}

@@ -68,6 +68,7 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
   const effigy = market?.effigy ?? art.jiangshi;
   // chapter 5's walkers are every earlier chapter's in turn, its runners shadows
   const peak = map >= 5 ? art.peak : null;
+  const temple = art.temple;
   const walkers = peak ? [look(art.jiangshi, 'chaser', [27, 9]), look(ghost, 'chaser', [27, 9], true, ghostTint), look(waterGhost, 'chaser', [27, 9], true, art.marsh ? WATER_TINT : undefined)]
     : map === 2 || (market && map >= 4) ? [look(ghost, 'chaser', [27, 9], true, ghostTint)]
       : jiangshi.flatMap((sheet) => (map === 3 ? [FROST_TINT] : JIANGSHI_TINTS).map((t) => look(sheet, 'chaser', [27, 9], true, t)));
@@ -86,6 +87,12 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     effigy: [look(effigy, 'effigy', [28, 9], true, market ? EFFIGY_TINT : undefined)],
     scrap: [look(effigy, 'scrap', [18, 6], true, market ? EFFIGY_TINT : undefined)],
     monk: [look(art.peak?.monk ?? art.jiangshi, 'monk', [30, 9])],
+    // chapter 1's temple mobs (the corgi has none drawn: its jiangshi and fox stand in)
+    jar: [look(temple?.jar ?? art.jiangshi, 'jar', [28, 9])],
+    rat: [temple ? look(temple.rat, 'rat', [24, 7]) : look(art.fox, 'rat', [24, 7], false)],
+    hungry: [look(temple?.hungry ?? art.jiangshi, 'hungry', [28, 9])],
+    crow: [look(temple?.crow ?? art.jiangshi, 'crow', [26, 8])],
+    beast: [look(temple?.beast ?? art.jiangshi, 'beast', [44, 13])],
   };
 }
 

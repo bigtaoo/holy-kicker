@@ -1,4 +1,4 @@
-import { CASTER, HURT, MOB_KINDS, WITCH, WOLF_LEADER, tempKind } from '../config';
+import { CASTER, HURT, MOB_KINDS, WITCH, WOLF_LEADER, tempKind, type MobKind } from '../config';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { newMob, teleport, underground, type Mob, type SimState } from '../state';
@@ -51,17 +51,24 @@ export function split(s: SimState, x: number, y: number): void {
  * back up, else a new one is added. Run last, so target numbers hold through the tick.
  */
 export function spawnSystem(s: SimState): void {
-  for (const sp of s.spawns) {
-    let m = s.mobs.find((q) => q.kind === sp.kind && tempKind(q.kind) && q.hp === 0);
-    if (!m) {
-      m = newMob(0, 0, 1, sp.kind);
-      s.mobs.push(m);
-    }
-    teleport(m, sp.x, sp.y);
-    m.hp = mobHp(s.wave, sp.kind, s.config.chapter, s.config.hard);
-    m.stun = 0;
-    m.haste = 0;
-    m.t = 0;
-  }
+  for (const sp of s.spawns) join(s, sp.kind, sp.x, sp.y);
   s.spawns.length = 0;
+}
+
+/**
+ * A mob of `kind` joins at (x, y) with the wave's health: one of that kind that fell for good
+ * (tempKind, lying under the ground) comes back up, else a new one is added.
+ */
+export function join(s: SimState, kind: MobKind, x: number, y: number): Mob {
+  let m = s.mobs.find((q) => q.kind === kind && tempKind(q.kind) && q.hp === 0);
+  if (!m) {
+    m = newMob(0, 0, 1, kind);
+    s.mobs.push(m);
+  }
+  teleport(m, x, y);
+  m.hp = mobHp(s.wave, kind, s.config.chapter, s.config.hard);
+  m.stun = 0;
+  m.haste = 0;
+  m.t = 0;
+  return m;
 }

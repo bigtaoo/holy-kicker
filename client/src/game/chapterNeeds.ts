@@ -9,12 +9,14 @@ import type { SheetBoss } from './artTypes';
 // map and, empowered, as the next one's mid-boss, the Inner Demon (in the peak's art) on the
 // temple map from chapter 6 (cast.ts makeBosses). From act 2 the next map's newcomers join the
 // horde, from act 3 split affixes send out the snow map's bone crawlers, and from act 4 the last
-// wave is a rush of bosses (engine acts.ts). Map 1's art is in from the start and always stays.
+// wave is a rush of bosses (engine acts.ts). Map 1's art is in from the start and always stays,
+// but for its own mobs (the temple piece, a pack of its own so the main package stays small), which
+// only map 1's horde, and from act 2 map 5's, brings.
 
-export type ChapterPiece = 'marsh' | 'snow' | 'ghost' | 'peak' | SheetBoss;
+export type ChapterPiece = 'temple' | 'marsh' | 'snow' | 'ghost' | 'peak' | SheetBoss;
 
 /** In load order: the packs come in chapter by chapter. */
-export const CHAPTER_PIECES: readonly ChapterPiece[] = ['marsh', 'carp', 'snow', 'witch', 'ghost', 'judge', 'peak'];
+export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'marsh', 'carp', 'snow', 'witch', 'ghost', 'judge', 'peak'];
 
 /** The map whose horde and elite each piece holds. */
 const HORDE_FROM: Partial<Record<ChapterPiece, number>> = { marsh: 2, snow: 3, ghost: 4, peak: 5 };
@@ -28,6 +30,9 @@ export function piecesFor(chapter: number): Set<ChapterPiece> {
   const map = chapter > 0 && actRule(chapter, ACTS.mix) ? Math.max(own, mapOf(chapter + 1)) : own;
   for (const [piece, from] of Object.entries(HORDE_FROM)) if (map >= from) out.add(piece as ChapterPiece);
   if (chapter < 1) return out;
+  // the temple's own mobs (ghost jars, rats, hungry ghosts, crows, tomb beasts) only walk the temple map's
+  // horde, and the horde of the map before it from act 2
+  if (own === 1 || (mapOf(chapter + 1) === 1 && actRule(chapter, ACTS.mix))) out.add('temple');
   if (actRule(chapter, ACTS.affixes)) out.add('snow');
   for (const boss of [...rushOf(chapter), chapter >= 2 ? chapterBoss(chapter - 1) : null]) {
     if (boss && SHEET_BOSSES.includes(boss as ChapterPiece)) out.add(boss as ChapterPiece);

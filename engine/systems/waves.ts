@@ -12,6 +12,8 @@ import { sweepGems } from './drops';
 import { comeBack, packPoint, ringPoint, spawnPoint } from './horde';
 import { arenaRun } from '../arena';
 import { resetMob } from './marsh';
+import { recast } from './combat';
+import { ratTide, ratWave } from './temple';
 
 // The chapter's waves (docs/design.md "Chapters"): each lasts WAVES.ticks; the horde grows
 // at the start of every wave (the map's kinds joining it, CHAPTER_MOBS, and wisp or wolf
@@ -57,9 +59,9 @@ export function mobHp(wave: number, kind: MobKind = 'chaser', chapter = 1, hard 
   return Math.max(1, Math.trunc((hp * MOB_KINDS[kind].hpPercent * chapterHp(chapter, wave, hard) * share) / 1000000));
 }
 
-/** The small kinds that come many at once (wisps, ice shards, effigy scraps), outside the horde's count. */
+/** The small kinds that come many at once (wisps, ice shards, effigy scraps, rats), outside the horde's count. */
 export function fewKind(kind: MobKind): boolean {
-  return kind === 'swarm' || kind === 'shard' || kind === 'scrap';
+  return kind === 'swarm' || kind === 'shard' || kind === 'scrap' || kind === 'rat';
 }
 
 /** Mob health percent of chapter `chapter` on wave `wave` (LADDER.hp, HARD.hp more in hard mode, ramped in over the run). */
@@ -235,11 +237,13 @@ export function beginWave(s: SimState, wave: number): void {
   const k = chapterPack(s.config.chapter);
   let extra = 0;
   let packed = 0;
-  for (const m of s.mobs) {
+  for (let i = 0; i < s.mobs.length; i++) {
+    const m = s.mobs[i];
     if (extraKind(m.kind)) extra++;
     if (m.kind === k.kind) packed++;
     // the mobs that rested out the boss fight come back
     if (m.hp === 0 && !tempKind(m.kind)) {
+      recast(s, m, i);
       m.hp = mobHp(wave, m.kind, s.config.chapter, s.config.hard);
       resetMob(s, m);
       comeBack(s, p, m);
@@ -321,6 +325,7 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
   sweepGems(s);
   beginWave(s, s.wave + 1);
   events.push({ type: 'wave', wave: s.wave });
+  if (ratWave(s, s.wave)) ratTide(s, s.players[0], events);
   if (isShrineWave(s.wave, last)) openShrine(s);
 }
 

@@ -27,13 +27,14 @@ function alone(m: Mob): Engine {
 }
 
 describe('chapter mix', () => {
-  it('brings toads and water ghosts into the marsh horde, foxes only into chapter 1', () => {
+  it('brings toads and water ghosts into the marsh horde, foxes and temple mobs only into chapter 1', () => {
     const kinds = (chapter: number) => {
       const e = new Engine({ ...MARSH, chapter });
       for (let w = 2; w <= 20; w++) beginWave(e.state, w);
       return new Set(e.state.mobs.map((m) => m.kind));
     };
-    expect([...kinds(1)].sort()).toEqual(['chaser', 'runner', 'swarm']);
+    // hungry ghosts and tomb beasts take places the opening's crowd holds: they come as it is felled (recast)
+    expect([...kinds(1)].sort()).toEqual(['chaser', 'crow', 'jar', 'runner', 'swarm']);
     expect([...kinds(2)].sort()).toEqual(['chaser', 'emerger', 'shooter', 'swarm']);
     // chapters without their own list play the last one
     expect(newcomer(6, 30, 7)).toBe(newcomer(5, 30, 7));

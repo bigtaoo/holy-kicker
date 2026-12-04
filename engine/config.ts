@@ -153,108 +153,6 @@ export const HURT = {
   demonLeap: 20,
 };
 
-export const HORDE = {
-  speed: perTick(125),
-  stopDist: toFp(70),
-  respawnDist: toFp(2200),
-  ringMin: toFp(900),
-  ringMax: toFp(1400),
-  /** While the hero runs, mobs come back on the ring within this angle either side of his heading (systems/horde.ts respawnPoint). */
-  aheadArc: degToBrad(75),
-  /**
-   * Mob health on wave w: hp + (hpStep * n + hpSquare * n^2) / 1000 with n = w - 1, steeper
-   * late so a finished build still meets a threat (the sandbox horde dies in one hit).
-   */
-  hp: 10,
-  hpStep: 300,
-  hpSquare: 85,
-};
-
-export type MobKind = 'chaser' | 'runner' | 'swarm' | 'emerger' | 'shooter' | 'wolf' | 'caster' | 'skeleton' | 'shard' | 'effigy' | 'scrap' | 'monk';
-
-/**
- * Kinds of horde mob (docs/content.md "Enemies"): how fast each walks and its share of the
- * wave's mob health. A swarm mob falls to any hit whatever the wave.
- */
-export const MOB_KINDS: Record<MobKind, { speed: number; hpPercent: number }> = {
-  chaser: { speed: HORDE.speed, hpPercent: 100 },
-  runner: { speed: perTick(185), hpPercent: 60 },
-  swarm: { speed: perTick(150), hpPercent: 0 },
-  emerger: { speed: HORDE.speed, hpPercent: 100 },
-  shooter: { speed: perTick(95), hpPercent: 80 },
-  wolf: { speed: perTick(215), hpPercent: 70 },
-  caster: { speed: perTick(90), hpPercent: 90 },
-  skeleton: { speed: perTick(120), hpPercent: 100 },
-  shard: { speed: perTick(160), hpPercent: 35 },
-  effigy: { speed: perTick(115), hpPercent: 90 },
-  scrap: { speed: perTick(170), hpPercent: 30 },
-  monk: { speed: perTick(100), hpPercent: 120 },
-};
-
-/**
- * Mobs that come and go outside the horde's count: swarm and wolf packs (they still come back
- * on the ring when they fall), and the Bone Witch's skeletons and their shards and the paper
- * effigies' scraps, which do not: fallen, they lie under the ground (health 0) until called
- * up again.
- */
-export function extraKind(kind: MobKind): boolean {
-  return kind === 'swarm' || kind === 'wolf' || tempKind(kind);
-}
-
-/** Mobs that fall for good (lying under the ground until called up again), see extraKind. */
-export function tempKind(kind: MobKind): boolean {
-  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap';
-}
-
-/**
- * Who joins the horde on each map (docs/content.md "Chapters"; chapter c plays map mapOf(c)): from wave `from`, newcomer n
- * with n % every === every - 1 is of `kind` (the first rule that matches wins), the rest are
- * chasers. Chapter 1 has fox runners; chapter 2 water ghosts that rise next to the hero and
- * toads that shoot; chapter 3 ice wraiths that mark frost circles (its wolves come in packs,
- * CHAPTER_PACKS); chapter 4 lantern ghosts that shoot, long-tongue ghosts that rise next to the
- * hero and paper effigies that tear into scraps; chapter 5 fallen monks behind their gongs (shielders)
- * and shadows (runners) among every earlier kind. Chapters 6–20 play these again (CHAPTERS).
- */
-export const CHAPTER_MOBS: readonly (readonly { kind: MobKind; from: number; every: number }[])[] = [
-  [{ kind: 'runner', from: 3, every: 4 }],
-  [{ kind: 'shooter', from: 3, every: 10 }, { kind: 'emerger', from: 2, every: 5 }],
-  [{ kind: 'caster', from: 3, every: 6 }],
-  [{ kind: 'shooter', from: 3, every: 9 }, { kind: 'emerger', from: 2, every: 6 }, { kind: 'effigy', from: 2, every: 3 }],
-  [
-    { kind: 'monk', from: 2, every: 5 }, { kind: 'runner', from: 2, every: 4 }, { kind: 'shooter', from: 4, every: 11 },
-    { kind: 'caster', from: 5, every: 9 }, { kind: 'effigy', from: 3, every: 7 }, { kind: 'emerger', from: 2, every: 6 },
-  ],
-];
-
-/**
- * Pack waves (from, then every `every`) bring a bunched pack of `size` mobs of `kind` on top of
- * the horde, up to `max` of that kind in all: ghost wisps in chapters 1, 2 and 4, snow wolves in 3 and 5.
- */
-export interface Pack {
-  kind: MobKind;
-  from: number;
-  every: number;
-  size: number;
-  max: number;
-  spread: number;
-}
-
-const WISPS: Pack = { kind: 'swarm', from: 6, every: 4, size: 10, max: 40, spread: toFp(110) };
-
-/** Each map's packs. */
-export const CHAPTER_PACKS: readonly Pack[] = [
-  WISPS,
-  WISPS,
-  { kind: 'wolf', from: 3, every: 3, size: 6, max: 36, spread: toFp(160) },
-  WISPS,
-  { kind: 'wolf', from: 4, every: 3, size: 6, max: 30, spread: toFp(160) },
-];
-
-export const MIX = {
-  /** Share of fallen swarm mobs, shards and scraps that leave a gem, so they do not flood the run with levels. */
-  swarmGemPercent: 25,
-};
-
 /**
  * The elite kinds: the big jiangshi charges, the toad king spits fans and poison pools, the
  * wolf leader charges and howls, the door god shields itself and smashes.
@@ -492,6 +390,7 @@ export const SPELLS = {
   chainRange: toFp(350),
 };
 
+export * from './mobs';
 export * from './chapters';
 export * from './acts';
 export * from './foes';

@@ -2,7 +2,7 @@ import { Assets, type Renderer, type Texture } from 'pixi.js';
 import { mapOf, type MonkId } from '@hk/engine';
 import { loadDeco, loadMonkArt, loadSheet, loadTao } from './art';
 import { warmTextures } from './gpuWarm';
-import { lateArt } from './lateArt';
+import { lateArt, lateArtReady, loadLate } from './lateArt';
 import type { Art } from './game/Game';
 import { CHAPTER_PIECES, piecesFor, piecesKept, type ChapterPiece } from './game/chapterNeeds';
 import { GHOST_DECO, MARSH_DECO, PEAK_DECO, SNOW_DECO } from './game/decoView';
@@ -10,12 +10,13 @@ import { MARSH_MIST } from './game/mistView';
 import type { MobSheet } from './game/mobView';
 import type { SceneOptions } from './game/scene';
 import type { Platform } from './platform/types';
+import { THEME } from './theme';
 
 /** The late art (lateArt.ts), for the shell's lobby-art queue. */
 export { lateArt };
 
-// The later chapters' art, piece by piece (game/chapterNeeds.ts), in art packs (art/ch<n>/, WeChat
-// subpackages): chapter 2's misty marsh (which the lobby fetches behind the first screen, Shell
+// The chapters' art, piece by piece (game/chapterNeeds.ts), in art packs (art/ch<n>/, WeChat
+// subpackages): chapter 1's own mobs (its ground and jiangshi are in the main package), chapter 2's misty marsh (which the lobby fetches behind the first screen, Shell
 // start, so chapter 2 never waits on it), chapter 3's snow pass, chapter 4's ghost market and
 // chapter 5's Demon Peak, each with its ground and props, mobs and elite, and the baked bosses on
 // their own. A run loads what
@@ -33,13 +34,31 @@ interface Piece {
   drop(art: Art): void;
 }
 
-/** A baked mob sheet whose png goes into `got`. */
-function sheet(platform: Platform, path: string, got: string[]) {
+/** A baked mob sheet whose png goes into `got`; with `late`, a placeholder its load fills (lateArt.ts). */
+function sheet(platform: Platform, path: string, got: string[], late?: (() => Promise<void>)[] | null) {
   got.push(`${path}.png`);
-  return loadSheet(platform, path);
+  return loadSheet(platform, path, undefined, late);
 }
 
+/** The corgi's builds have no temple mobs drawn (docs/reskin.md "Frozen"): the jiangshi and fox stand in. */
+const TEMPLE_DRAWN = THEME !== 'corgi';
+
 const PIECES: Record<ChapterPiece, Piece> = {
+  // chapter 1's ghost jars, rats, hungry ghosts, night crows and tomb beasts; a first run still
+  // fetching its late art takes them in behind it, as they first come on wave 4
+  temple: {
+    pack: TEMPLE_DRAWN ? 'ch1' : undefined,
+    async load(platform, _scene, art, got) {
+      if (!TEMPLE_DRAWN) return;
+      const late: (() => Promise<void>)[] | null = lateArtReady() ? null : [];
+      const [jar, rat, hungry, crow, beast] = await Promise.all(
+        (['jar', 'rat', 'hungry', 'crow', 'beast'] as const).map((name) => sheet(platform, `art/ch1/mobs/${name}`, got, late)),
+      );
+      art.temple = { jar, rat, hungry, crow, beast };
+      if (late) void loadLate(() => Promise.all(late.map((load) => load())).then(() => undefined));
+    },
+    drop: (art) => void (art.temple = null),
+  },
   marsh: {
     pack: 'ch2',
     async load(platform, { ground, deco }, art, got) {
@@ -170,6 +189,8 @@ export async function loadRunArt(renderer: Renderer, platform: Platform, scene: 
   await freeChapterArt(art, chapter);
   await Promise.all([loadChapterArt(platform, scene, art, chapter), loadMonkArt(platform, art, monk)]);
   warmTextures(renderer, art);
+  // art that joined the late queue (the temple mobs) uploads once it is in, not on its first draw
+  if (!lateArtReady()) void lateArt().then(() => warmTextures(renderer, art));
 }
 
 /** A chapter as the results' "Up next" shows it: its map's ground tile and its signature enemy's first frame. */

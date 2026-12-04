@@ -46,6 +46,12 @@ export type SimEvent =
   | { type: 'emerge'; index: number; x: number; y: number }
   /** A wolf leader howled at (x, y): the mobs within `radius` run fast for a while. */
   | { type: 'howl'; x: number; y: number; radius: number }
+  /** A rat tide comes in at (x, y), running along `dir` (-1 left, 1 right). */
+  | { type: 'rats'; x: number; y: number; dir: number }
+  /** A hungry ghost ate a gem at (x, y). */
+  | { type: 'gulp'; x: number; y: number }
+  /** A night crow dives from (x, y). */
+  | { type: 'dive'; x: number; y: number }
   /** The Bone Witch called a skeleton up at (x, y). */
   | { type: 'summon'; x: number; y: number }
   /** The Bone Witch brought her staff down (a summons or a bone fan), or the Judge his brush, standing at (x, y). */

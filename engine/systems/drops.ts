@@ -54,6 +54,30 @@ export function dropGem(s: SimState, x: number, y: number, value: number): void 
   s.resting++;
 }
 
+/** Resting gem `g` leaves the field (a hungry ghost eats it, systems/temple.ts). */
+export function takeGem(s: SimState, g: Gem): void {
+  const i = s.gems.indexOf(g);
+  if (i < 0 || g.flying) return;
+  s.gems.splice(i, 1);
+  s.gemCells.delete(g.cell);
+  s.resting--;
+}
+
+/** The resting gem nearest to (x, y) within r, or null. */
+export function nearestGem(s: SimState, x: number, y: number, r: number): Gem | null {
+  let best: Gem | null = null;
+  let bestD = r * r;
+  for (const g of s.gems) {
+    if (g.flying) continue;
+    const d = dist2(g.x - x, g.y - y);
+    if (d <= bestD) {
+      best = g;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
 function launch(s: SimState, g: Gem, p: Player): void {
   s.gemCells.delete(g.cell);
   s.resting--;
