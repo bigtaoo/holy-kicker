@@ -974,7 +974,10 @@ rebuilt, the language picker, uses `popIn` and `fadeAway`); when one panel gives
 pops; rows of any node labelled `list` deal 40 ms apart; red dots and Play
 breathe on a shared clock and a badge hops when its count changes. The purse (`lobbyPurse.ts`)
 rolls to a new amount, floats a spend down from the counter and bumps the coin on a gain; a
-reward flight counts its own landing. Toasts (`lobbyToast.ts`) slide up over the tab bar and
+reward flight counts its own landing. A chest or gift opens on a stage of its own (`haulPanel.ts`,
+`haulCeremony.ts`): the lobby dims far down, the chest drops to the middle and shakes with its lid
+seated on it, then the lid flies off behind the "You got" box as the box pops out in front; only
+the seam's flash and the sparks draw over the box, gone before its rows land. Toasts (`lobbyToast.ts`) slide up over the tab bar and
 back down.
 
 The run's HUD: the XP bar (`hudXp.ts`) runs through full for each level gained, flashes gold and
