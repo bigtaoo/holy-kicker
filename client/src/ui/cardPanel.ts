@@ -1,7 +1,11 @@
-import { Container, Graphics, type Text } from 'pixi.js';
+import { CanvasTextMetrics, Container, Graphics, type Text } from 'pixi.js';
 import type { CardKind } from '@hk/engine';
 import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
+import { balancedWidth, splitsWord } from './balancedWrap';
+import { swashUnder } from './brushSwash';
+import { swashWipe } from './swashShape';
+import { CARDS_TOP, cardStage } from './cardStage';
 import { cardHand } from './cardHand';
 import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
 import { cardPose, cardsSettled, headingPose, lightAt, rimPoints, shadeIn } from './cardGate';
@@ -121,8 +125,6 @@ const textW = (w: number) => w / 2 - textX(w) - 36;
 const LINES_TOP = 122;
 const LINES_BOTTOM = 40;
 const LINE_GAP = 8;
-/** The first card's top edge at the highest; the heading and the hint sit above it. */
-const CARDS_TOP = 600;
 
 /**
  * Up to three effect lines, at 48 and wrapped to the card's text column rather than squeezed: a new
@@ -134,6 +136,13 @@ function effectLines(text: CardText, wrapW: number): { block: Container; h: numb
   let y = 0;
   for (const line of text.lines.slice(0, 3)) {
     const l = label(line, 48, CARD_INK.text, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
+    // no lone short word on the last row, and no word split to avoid one (balancedWrap.ts)
+    const wrapAt = (w: number) => {
+      l.style.wordWrapWidth = w;
+      const m = CanvasTextMetrics.measureText(line, l.style, undefined, true);
+      return splitsWord(line, m.lines) ? null : m.lineWidths;
+    };
+    l.style.wordWrapWidth = balancedWidth(wrapW, wrapAt);
     l.anchor.set(0, 0);
     l.y = y;
     block.addChild(l);
@@ -144,6 +153,8 @@ function effectLines(text: CardText, wrapW: number): { block: Container; h: numb
 
 /** The tag's own row, when it goes under the name. */
 const TAG_ROW = 64;
+/** The heading's swash starts wiping in this long after the panel opens, as the heading drops in. */
+const SWASH_AT = 0.05;
 
 /** The tag's right margin: a paper card keeps it clear of the key in the corner of its red rule. */
 const TAG_RIGHT = PAPER_CARDS ? 68 : 36;
@@ -283,20 +294,20 @@ export function cardPanel(
   // one height for all the cards: the tallest effect lines, within what the screen leaves
   const blocks = texts.map((text) => effectLines(text, textW(cardW)));
   const row = cardsInRow(f, texts.length, cardW, GAP);
-  const roomH = row ? f.h - CARDS_TOP - 60 : Math.floor((f.h - CARDS_TOP - 60 - (texts.length - 1) * GAP) / Math.max(1, texts.length));
   const heads = texts.map((text) => cardHead(text, cardW));
   const want = Math.max(CARD_H, ...blocks.map((b, i) => heads[i].linesTop + b.h + LINES_BOTTOM));
-  const cardH = Math.max(CARD_H, Math.min(want, roomH));
+  // a row of paper cards stands taller, centred with the heading (cardStage.ts)
+  const { cardH, top } = cardStage(f.h, row, texts.length, cardW, want, CARD_H, GAP, PAPER_CARDS);
   for (const [i, b] of blocks.entries()) {
     const fitsIn = cardH - heads[i].linesTop - LINES_BOTTOM;
     if (b.h > fitsIn) b.block.scale.set(Math.max(40 / 48, fitsIn / b.h));
   }
-  const total = row ? cardH : texts.length * cardH + (texts.length - 1) * GAP;
-  // the heading stays below the wave counter (RunHud, y 300) however tall the cards grow
-  const top = Math.max(CARDS_TOP, f.h / 2 - total / 2 + 60);
-  const heading = label(title, 96, COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } });
+  // goldLeaf on the lacquer swash, the bible's heading colour on lacquer (art-direction.md); saffron stays the action's
+  const heading = label(title, 96, PAPER_CARDS ? TEMPLE.goldLeaf : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } });
   fit(heading, f.w - 80);
   heading.position.set(f.w / 2, top - 190);
+  const swash = PAPER_CARDS ? swashUnder(heading, f.w - 40) : null;
+  if (swash) view.addChild(swash.view);
   const hint = label(t('card.pickOne'), 52, PAPER_CARDS ? TEMPLE.cream : COLORS.text);
   hint.position.set(f.w / 2, top - 90);
   view.addChild(heading, hint);
@@ -375,6 +386,11 @@ export function cardPanel(
     const n = headingPose(at, true);
     heading.position.y = headingY + h.y;
     heading.alpha = h.alpha;
+    if (swash) {
+      // no fade: the wipe is its entrance
+      swash.view.position.y = headingY + h.y;
+      swash.reveal(swashWipe(at - SWASH_AT));
+    }
     hint.position.y = hintY + n.y;
     hint.alpha = n.alpha;
     cards.forEach(({ c, body, rim, x, y }, i) => {

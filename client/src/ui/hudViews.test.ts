@@ -3,7 +3,7 @@ import { Container, Graphics, Texture, type Text } from 'pixi.js';
 import { t } from '../i18n';
 import { BuildBar } from './buildBar';
 import type { BuildSlot } from './buildSlots';
-import { cardBands, cardSheen } from './cardDress';
+import { PAPER_CARDS, cardBands, cardSheen } from './cardDress';
 import { HudBanner } from './hudBanner';
 import { HudColumn } from './hudColumn';
 import { bump, goldBurst } from './hudFx';
@@ -251,5 +251,23 @@ describe('HudColumn countdown', () => {
     view = new Container();
     col.layout(view, 300);
     expect((view.children[3] as Text).style.fill).toBe(COLORS.saffron);
+  });
+
+  it('hides the lines under the counter while the cards are open, the counter staying', () => {
+    const col = new HudColumn(30, false);
+    const view = new Container();
+    col.layout(view, 300);
+    col.setWave(4);
+    col.setTimer(0);
+    col.setLastFall(9);
+    col.setNextChest(5);
+    const shown = () => view.children.map((c) => c.visible);
+    expect(shown()).toEqual([true, true, true, true]);
+    col.hush(true);
+    expect(shown()).toEqual(PAPER_CARDS ? [true, false, false, false] : [true, true, true, true]);
+    col.layout((view.removeChildren(), view), 300);
+    expect(shown()).toEqual(PAPER_CARDS ? [true, false, false, false] : [true, true, true, true]);
+    col.hush(false);
+    expect(shown()).toEqual([true, true, true, true]);
   });
 });
