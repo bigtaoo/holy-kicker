@@ -92,8 +92,11 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
   const plan: HaulPlan = haulPlan({ chest: parts !== null, lines: lines.length, tiers });
   const gearH = tiles.length * GEAR_TILE_STEP;
   const root = new Container();
-  const shade = root.addChild(backdrop(w, h, 0.7));
-  // the rays open behind the box, the chest and its sparks in front of it
+  // a chest opens on a stage of its own: the lobby behind it dimmed far enough that the chest does
+  // not read as part of the list it was opened from
+  const shade = root.addChild(backdrop(w, h, parts ? 0.86 : 0.7));
+  // the rays and the opening chest behind the box (the box pops out in front of the chest, its lid
+  // flung out from behind it, never over its rows), the flash and the sparks in front
   const rays = new Burst({ rays: { n: 16, r: 640, color: COLORS.gold, peak: 0.5 } });
   rays.view.position.set(w / 2, h / 2);
   root.addChild(rays.view);
@@ -146,9 +149,8 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
   const ok = button(t('haul.ok'), 400, 120, close);
   ok.y = boxH / 2 - 100;
   box.addChild(ok);
-  root.addChild(box);
-  // the chest stands on the middle of the screen, its lid hinged on top
-  const hinge = parts ? parts.body.height : 0;
+  // the chest stands on the middle of the screen, its lid hinged on top: the body hangs from the
+  // seam (its top) and the lid stands on it (its foot), so both turn about the seam
   // the seam where the chest's middle (lid and body together) is the screen's
   const seam = h / 2 - (parts ? (parts.body.height - parts.lid.height) / 2 : 0);
   const body = new Container();
@@ -159,8 +161,11 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
   if (parts) {
     body.addChild(parts.body);
     lid.addChild(parts.lid);
-    root.addChild(body, flash, lid);
+    root.addChild(body, lid);
   }
+  root.addChild(box);
+  // the seam's flash over the box as it pops, gone before its rows have landed
+  if (parts) root.addChild(flash);
   const sparks = new Burst({ sparks: { n: 16, reach: 460, colors: [COLORS.gold, COLORS.saffron, COLORS.jade, COLORS.copper], size: 28 } });
   sparks.view.position.set(w / 2, h / 2);
   root.addChild(sparks.view);
@@ -178,9 +183,8 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
       const l = lidPose(age, plan);
       lid.visible = l !== null && c.alpha > 0.01;
       if (l) {
-        // the seam's middle, carried by the body's squash and tilt
-        const up = hinge * c.sy;
-        lid.position.set(body.x + up * Math.sin(c.rot) + l.dx, body.y - up * Math.cos(c.rot) + l.dy);
+        // on the seam's middle, the body's own origin
+        lid.position.set(body.x + l.dx, body.y + l.dy);
         lid.rotation = c.rot + l.rot;
         lid.scale.set(c.sx, c.sy);
         lid.alpha = l.alpha * Math.min(1, c.alpha * 3);
@@ -189,7 +193,7 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
       // the flash at the seam is quicker than the rays, so the rows come out of it clear
       const fq = q === null ? 1 : (q * HAUL.burst) / HAUL.flash;
       flash.visible = fq < 1;
-      flash.position.set(body.x, body.y - hinge * c.sy);
+      flash.position.set(body.x, body.y);
       if (fq < 1) {
         flash.alpha = (1 - fq) * (1 - fq);
         flash.scale.set(0.6 + 1.2 * fq);
