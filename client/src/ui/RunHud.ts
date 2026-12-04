@@ -149,6 +149,7 @@ export class RunHud implements Screen {
     this.overlay.removeChildren().forEach((c) => c.destroy({ children: true }));
     if (this.buttons) this.buttons.pause.visible = this.buttons.fast.visible = !this.down && !this.offer;
     this.hint = null;
+    this.column.hush(!!this.offer);
     if (this.tutorial !== 'done' && !this.paused && !this.down && !this.offer) this.drawTutorial(f);
     // a panel covers the middle, so a banner then waits out its time unseen
     this.banners.draw(!this.paused && !this.down && !this.offer ? this.overlay : null, f);

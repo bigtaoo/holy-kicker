@@ -1,6 +1,7 @@
 import type { Container, Text } from 'pixi.js';
 import { t } from '../i18n';
 import { clockSecs, shownSecond } from './clearTime';
+import { PAPER_CARDS } from './cardDress';
 import { countdownPulses } from './hudMotion';
 import { stopTweens, tween } from './motion/nodeTween';
 import { motionInstant } from './motion/policy';
@@ -37,6 +38,7 @@ export class HudColumn {
   private hot = false;
   /** The wave counter's row (hudLayout.ts). */
   private top = 0;
+  private hushed = false;
 
   constructor(
     /** The run's last wave; 0 for an arena run, which has none. */
@@ -82,6 +84,17 @@ export class HudColumn {
     if (this.timerText?.visible && shownSecond(tick) !== this.second) this.timerLabel();
   }
 
+  /**
+   * A choice of cards is open: on the paper theme the lines under the counter hide, so the
+   * heading over the cards (cardPanel.ts) keeps clear of the column on a phone; the clock stops anyway.
+   */
+  hush(on: boolean): void {
+    if (on === this.hushed || !PAPER_CARDS) return;
+    this.hushed = on;
+    this.second = -1;
+    this.refresh();
+  }
+
   /** The wave the chapter's last run fell on; 0 hides it. */
   setLastFall(wave: number): void {
     this.lastFall = wave;
@@ -120,13 +133,14 @@ export class HudColumn {
     if (!waveText || !timerText || !lastFallText || !goalText) return;
     const on = this.wave > 0;
     waveText.visible = on;
+    const lines = on && !this.hushed;
     // an arena run (no last wave) counts up alone
     waveText.text = this.total === 0 ? t('arena.wave', { wave: this.wave }) : t(this.hard ? 'run.hardWave' : 'run.wave', { wave: this.wave, total: this.total });
-    timerText.visible = on && this.best !== null;
+    timerText.visible = lines && this.best !== null;
     if (timerText.visible && this.second < 0) this.timerLabel();
-    lastFallText.visible = on && this.lastFall > 0;
+    lastFallText.visible = lines && this.lastFall > 0;
     lastFallText.text = t('run.lastFall', { wave: this.lastFall });
-    goalText.visible = on && (this.nextChest > 0 || this.goalLine !== null);
+    goalText.visible = lines && (this.nextChest > 0 || this.goalLine !== null);
     goalText.text = this.goalLine ?? t('run.nextChest', { wave: this.nextChest });
     // the last seconds burn saffron, from whatever number the line starts on and over a relayout
     const hot = this.goalSecs !== null && countdownPulses(this.goalSecs);
