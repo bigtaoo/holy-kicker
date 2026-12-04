@@ -303,7 +303,7 @@ export function cardPanel(
     const fitsIn = cardH - heads[i].linesTop - LINES_BOTTOM;
     if (b.h > fitsIn) b.block.scale.set(Math.max(40 / 48, fitsIn / b.h));
   }
-  // goldLeaf on the ink swash, the theme's heading colour on a dark ground (art-direction.md); saffron stays the action's
+  // goldLeaf on the lacquer swash, the bible's heading colour on lacquer (art-direction.md); saffron stays the action's
   const heading = label(title, 96, PAPER_CARDS ? TEMPLE.goldLeaf : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } });
   fit(heading, f.w - 80);
   heading.position.set(f.w / 2, top - 190);
@@ -388,8 +388,8 @@ export function cardPanel(
     heading.position.y = headingY + h.y;
     heading.alpha = h.alpha;
     if (swash) {
+      // no fade: the wipe is its entrance
       swash.view.position.y = headingY + h.y;
-      swash.view.alpha = h.alpha;
       swash.reveal(swashWipe(at - SWASH_AT));
     }
     hint.position.y = hintY + n.y;

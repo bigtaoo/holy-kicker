@@ -19,8 +19,10 @@ describe('brush swash', () => {
     expect(part.width).toBeGreaterThan(0);
     expect(full.width).toBeGreaterThan(part.width);
     expect(full.x).toBeCloseTo(part.x, 0);
-    // the body is shifted right, under a centred title
+    // the body is shifted right, under a centred title, and sunk a little under its letters
     expect(g.x).toBeGreaterThan(0);
+    expect(g.y).toBeGreaterThan(0);
+    expect(g.y).toBeLessThan(120 / 2);
   });
 
   it('sizes itself to a title, longer than it, no longer than asked, placed at its middle', () => {
