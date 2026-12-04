@@ -29,6 +29,8 @@ const KEY = 26;
 const KEY_SMALL = 17;
 /** Below this many screen pixels wide a card is small: a phone's column, a short landscape window's row. */
 const SMALL_CARD_PX = 460;
+/** The one hard cel shadow the ribbon, the icon disc and the pair badge cast on the paper: its offset and ink. */
+const CAST = { x: 6, y: 8, alpha: 0.22 } as const;
 
 /** Whether a card `w` units wide, at `scale` screen pixels per unit, draws the plain border (one rule, small keys). */
 export function smallCard(w: number, scale: number): boolean {
@@ -121,6 +123,8 @@ export function paperFace(kind: CardKind, w: number, h: number, radius: number, 
   const tail = h / 2 - INK_IN - 18;
   const notch = 26;
   const ribbon = [rl, top, rr, top, rr, tail, ribbonX, tail - notch, rl, tail];
+  // its hard shadow on the paper, below the top edge so it never darkens the card's outline
+  g.poly(ribbon.map((v, i) => (i % 2 ? Math.max(top + 4, v + CAST.y) : v + CAST.x))).fill({ color: TEMPLE.outline, alpha: CAST.alpha });
   g.poly(ribbon).fill(RIBBON[kind]);
   g.rect(rl + 10, top, 8, tail - top - 8).rect(rr - 18, top, 8, tail - top - 8).fill({ color: 0xffffff, alpha: 0.18 });
   g.poly(ribbon).stroke({ color: TEMPLE.outline, width: 5, join: 'round' });
@@ -137,7 +141,8 @@ export function paperFace(kind: CardKind, w: number, h: number, radius: number, 
 export function iconDisc(kind: CardKind, r: number, corgi: number): Graphics {
   if (!PAPER_CARDS) return new Graphics().circle(0, 0, r).fill(corgi).stroke({ color: COLORS.outline, width: 8 });
   const lit = kind === 'evolve';
-  const g = new Graphics().circle(0, 0, r).fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 8 })
+  const g = new Graphics().circle(CAST.x, CAST.y, r + 4).fill({ color: TEMPLE.outline, alpha: CAST.alpha })
+    .circle(0, 0, r).fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 8 })
     .circle(0, 0, r - 13).fill(discFill(lit)).stroke({ color: TEMPLE.bronze, width: 3 });
   return lit ? g.circle(0, 0, r - 20).stroke({ color: TEMPLE.goldLeaf, width: 4 }) : g;
 }
@@ -145,7 +150,8 @@ export function iconDisc(kind: CardKind, r: number, corgi: number): Graphics {
 /** The small badge of what an item evolves with, `r` in radius: lit paper in an ink ring on a paper card. */
 export function pairBadge(r: number): Graphics {
   return PAPER_CARDS
-    ? new Graphics().circle(0, 0, r).fill(TEMPLE.paperLit).stroke({ color: TEMPLE.outline, width: 6 })
+    ? new Graphics().circle(CAST.x / 2, CAST.y / 2, r + 3).fill({ color: TEMPLE.outline, alpha: CAST.alpha })
+      .circle(0, 0, r).fill(TEMPLE.paperLit).stroke({ color: TEMPLE.outline, width: 6 })
     : new Graphics().circle(0, 0, r).fill(COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 })
       .circle(0, 0, r - 4).stroke({ color: COLORS.gold, width: 3 });
 }

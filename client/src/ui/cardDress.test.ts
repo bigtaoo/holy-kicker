@@ -43,8 +43,9 @@ describe('card dress', () => {
         expect(face).toBeInstanceOf(Graphics);
         expect(face.width).toBeGreaterThanOrEqual(960);
       }
-      expect(iconDisc(kind, 92, 0).width).toBeCloseTo(192, 0);
+      // the disc and its hard shadow, cast 6 units right
+      expect(iconDisc(kind, 92, 0).width).toBeCloseTo(198, 0);
     }
-    expect(pairBadge(36).width).toBeCloseTo(78, 0);
+    expect(pairBadge(36).width).toBeCloseTo(81, 0);
   });
 });

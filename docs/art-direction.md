@@ -90,7 +90,8 @@ border, clearly apart):
 A paper card (`ui/cardDress.ts`): paper shaded from a lit top to aged paper at the foot with its
 corners a little darker, an ink red border, the ribbon (90 units wide) hanging behind the icon, and
 the icon on a disc of aged paper in a gold-leaf bezel (an evolution's is lit paper with a second gold
-ring), so every icon, red ones too, reads on it. A card under about 460 screen pixels wide (a phone's
+ring), so every icon, red ones too, reads on it. The ribbon, the disc and the pair badge each cast the
+one hard cel shadow down and to the right onto the paper (ink at 22 %). A card under about 460 screen pixels wide (a phone's
 column, a short landscape window's row) keeps one border and smaller corner keys; a larger one adds
 the thin inner rule.
 
