@@ -1,26 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { balancedWidth, SCRAP } from './balancedWrap';
+import { balancedWidth, SCRAP, splitsWord } from './balancedWrap';
 
-/** Greedy wrapping by a fixed advance of 10 a character: words at spaces, a text without spaces character by character. */
+/**
+ * Greedy wrapping by a fixed advance of 10 a character: words at spaces, a text without spaces
+ * character by character; a word wider than the width breaks into characters, as Pixi's breakWords does.
+ */
 function wrapper(text: string): (w: number) => string[] {
   const spaced = text.includes(' ');
   const parts = spaced ? text.split(' ') : [...text];
   const sep = spaced ? ' ' : '';
   return (w: number) => {
+    const room = Math.max(1, Math.floor(w / 10));
     const lines: string[] = [];
     let line = '';
     for (const p of parts) {
       const next = line ? line + sep + p : p;
-      if (line && next.length * 10 > w) {
-        lines.push(line);
-        line = p;
-      } else line = next;
+      if (next.length <= room) {
+        line = next;
+        continue;
+      }
+      if (line) lines.push(line);
+      let rest = p;
+      for (; rest.length > room; rest = rest.slice(room)) lines.push(rest.slice(0, room));
+      line = rest;
     }
     if (line) lines.push(line);
     return lines;
   };
 }
-const widths = (text: string) => (w: number) => wrapper(text)(w).map((l) => l.length * 10);
+/** What cardPanel hands balancedWidth: the line widths, or null when the width splits a word. */
+const widths = (text: string) => (w: number) => {
+  const lines = wrapper(text)(w);
+  return splitsWord(text, lines) ? null : lines.map((l) => l.length * 10);
+};
 
 describe('balanced wrap', () => {
   it('leaves a text alone that fits one line or ends on a long line', () => {
@@ -50,9 +62,25 @@ describe('balanced wrap', () => {
     expect(lines[1].length * 10).toBeGreaterThanOrEqual(SCRAP * 170);
   });
 
+  it('never splits a word to fill the last line', () => {
+    // narrower widths would give "Unbreakab" / "le ox": same line count, a longer last line, a broken word
+    expect(wrapper('Unbreakable ox')(130)).toEqual(['Unbreakable', 'ox']);
+    expect(wrapper('Unbreakable ox')(99)).toEqual(['Unbreakab', 'le ox']);
+    expect(balancedWidth(130, widths('Unbreakable ox'))).toBe(130);
+    expect(balancedWidth(150, widths('Lebensenergie +2'))).toBe(150);
+  });
+
+  it('tells a split word from a break at a space or between Chinese characters', () => {
+    expect(splitsWord('Unbreakable ox', ['Unbreakab', 'le ox'])).toBe(true);
+    expect(splitsWord('Unbreakable ox', ['Unbreakable ', 'ox'])).toBe(false);
+    expect(splitsWord('a ring for 3s', ['a ring for 3', 's'])).toBe(true);
+    expect(splitsWord('Lv.5 时有斋饭', ['Lv.5 时有', '斋饭'])).toBe(false);
+    expect(splitsWord('每波恢复 Lv.5', ['每波恢复 Lv', '.5'])).toBe(false);
+    // lines the text does not hold count as no split
+    expect(splitsWord('one two', ['uno', 'dos'])).toBe(false);
+  });
+
   it('keeps the line count when no narrower width can help, taking the longest last line it found', () => {
-    // two words: narrowing past the first one would only add a line
-    expect(balancedWidth(300, widths('Unbreakable ox'))).toBe(300);
     // a scrap that only an extra line would fix stays as it is
     const text = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bb';
     expect(wrapper(text)(340)).toHaveLength(2);

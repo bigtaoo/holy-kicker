@@ -2,7 +2,7 @@ import { CanvasTextMetrics, Container, Graphics, type Text } from 'pixi.js';
 import type { CardKind } from '@hk/engine';
 import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
-import { balancedWidth } from './balancedWrap';
+import { balancedWidth, splitsWord } from './balancedWrap';
 import { swashUnder } from './brushSwash';
 import { swashWipe } from './swashShape';
 import { CARDS_TOP, cardStage } from './cardStage';
@@ -143,8 +143,12 @@ function effectLines(text: CardText, wrapW: number): { block: Container; h: numb
   let y = 0;
   for (const line of text.lines.slice(0, 3)) {
     const l = label(line, 48, CARD_INK.text, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
-    // no lone short word on the last row (balancedWrap.ts)
-    const wrapAt = (w: number) => ((l.style.wordWrapWidth = w), CanvasTextMetrics.measureText(line, l.style, undefined, true).lineWidths);
+    // no lone short word on the last row, and no word split to avoid one (balancedWrap.ts)
+    const wrapAt = (w: number) => {
+      l.style.wordWrapWidth = w;
+      const m = CanvasTextMetrics.measureText(line, l.style, undefined, true);
+      return splitsWord(line, m.lines) ? null : m.lineWidths;
+    };
     l.style.wordWrapWidth = balancedWidth(wrapW, wrapAt);
     l.anchor.set(0, 0);
     l.y = y;

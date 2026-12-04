@@ -37,4 +37,14 @@ describe('brush swash', () => {
     // the rounded press of the head reaches a little past the stroke's length
     expect(short.view.width).toBeLessThan(100 + 0.3 * title.height);
   });
+
+  it('stays within its width around a long title, though its body sits right of the middle', () => {
+    const title = label('Bodhisattva of the Ten Thousand Kicks', 96);
+    const swash = swashUnder(title, 1000);
+    swash.reveal(1);
+    const b = swash.view.getLocalBounds();
+    expect(title.width + 1.4 * title.height).toBeGreaterThan(1000);
+    expect(b.maxX).toBeLessThanOrEqual(500 + 0.15 * title.height);
+    expect(b.minX).toBeGreaterThanOrEqual(-500);
+  });
 });

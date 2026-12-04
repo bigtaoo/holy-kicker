@@ -43,10 +43,14 @@ export function brushSwash(len: number, thick: number, color: number = TEMPLE.la
   return { view, reveal };
 }
 
-/** A swash sized to `title` (a centred label, its scale from fit included), no longer than `maxLen`, placed under it. */
+/**
+ * A swash sized to `title` (a centred label, its scale from fit included), placed under it and
+ * kept within `maxLen` centred on it: the shifted stroke reaches (1/2 + BODY_SHIFT) of its length right of the middle.
+ */
 export function swashUnder(title: Text, maxLen: number, color?: number): BrushSwash {
   const size = title.height;
-  const swash = brushSwash(Math.min(maxLen, title.width + OVERHANG * size), THICK * size, color);
+  const len = Math.min(maxLen / (1 + 2 * BODY_SHIFT), title.width + OVERHANG * size);
+  const swash = brushSwash(len, THICK * size, color);
   swash.view.position.set(title.x, title.y);
   return swash;
 }
