@@ -11,8 +11,9 @@ import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
 import { cardPose, cardsSettled, headingPose, lightAt, rimPoints, shadeIn } from './cardGate';
 import { CARD_INK, PAPER_CARDS, cardBands, cardShadow, cardSheen, iconDisc, pairBadge, paperFace, smallCard } from './cardDress';
 import { motionInstant } from './motion/policy';
-import { tween } from './motion/nodeTween';
 import { cardKey } from './cardKeys';
+import { focusMark, keyChip, suggestTag } from './cardFocus';
+import { playPick } from './cardPick';
 import { cardSpots, cardsInRow, cardWidth } from './hudLayout';
 import { spot } from './spots';
 import type { CardText } from './cardText';
@@ -30,8 +31,9 @@ import { COLORS, backdrop, fit, isFramed, label, panel } from './widgets';
 // who does nothing for a while is shown a hand tapping the suggested card (cardNudge.ts); in a new
 // player's first runs that card also wears a "Top pick" tag from the start. The shade, the heading
 // and then the cards come in as one choreography, each card lighting up on its own (cardGate.ts); each wears its kind's
-// colour behind the icon and the name, and an evolution a gold sheen (cardDress.ts). The card
-// taken grows and flashes while the others sink away (pick), and its icon flies off to the build strip (RunHud).
+// colour behind the icon and the name, and an evolution a gold sheen (cardDress.ts). The keys, the
+// focus and the tag are drawn in cardFocus.ts; the card taken is sealed while the others fall away
+// (cardPick.ts), and its icon flies off to the build strip (RunHud).
 
 const CARD_W = 960;
 const CARD_H = 330;
@@ -227,7 +229,7 @@ export interface CardPanel {
   update(age: number): void;
   /** A key went down (cardKeys.ts); ignored on touch screens and while the cards are locked. */
   key(code: string, repeat: boolean): void;
-  /** Card `index` was taken: it grows and flashes, the rest sink and fade, then the panel destroys itself. */
+  /** Card `index` was taken: it is sealed (cardPick.ts), the rest fall away, then the panel destroys itself. */
   pick(index: number): void;
   /** Where card `index`'s icon disc sits in the panel's view, and the icon's size there; null for no such card. */
   iconSpot(index: number): { x: number; y: number; size: number } | null;
@@ -235,20 +237,13 @@ export interface CardPanel {
   hideIcon(index: number): void;
 }
 
-/** The pick: the others sink this far and fade over PICK_OUT seconds, then the panel fades over PICK_FADE. */
-const PICK_SINK = 60;
-const PICK_OUT = 0.18;
-const PICK_FADE = 0.14;
 /** Seconds the pick plays out; a banner waits for it (RunHud). */
-export const PICK_TIME = PICK_OUT + PICK_FADE;
+export { PICK_TIME } from './sealTimeline';
 
 /** Where the hand's fingertip taps, from the middle of a card `w` wide: low on the icon, so the hand
  *  hangs over the icons below rather than the level line or the next card's name. */
 const handX = (w: number) => -w / 2 + 40 + ICON_R * 0.6;
 const HAND_DOWN = 0;
-
-/** The ring round the highlighted card. */
-const FOCUS_PAD = 14;
 
 /**
  * The card nudge's state, kept by the caller across layouts: the card to suggest, whether the
@@ -260,19 +255,6 @@ export interface CardNudgeState {
   tagged: boolean;
   /** The hand comes sooner (nudgeAfter). */
   soon?: boolean;
-}
-
-/** The tag pill's height; it sits a little above the card's top edge, so its foot clears the name. */
-const PILL_H = 60;
-
-/** The suggested card's tag, a pill on its top edge over the start of the name. */
-function suggestTag(cardW: number, cardH: number): Container {
-  const c = new Container();
-  const text = label(t('card.suggested'), 48, COLORS.outline);
-  const w = Math.ceil(text.width) + 40;
-  c.addChild(new Graphics().roundRect(-w / 2, -PILL_H / 2, w, PILL_H, PILL_H / 2).fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 6 }), text);
-  c.position.set(textX(cardW) + w / 2, -cardH / 2 - 8);
-  return c;
 }
 
 /**
@@ -322,31 +304,30 @@ export function cardPanel(
     const sheen = text.kind === 'evolve' ? cardSheen(cardW, cardH) : null;
     if (sheen) body.addChild(sheen.view);
     const rim = new Graphics();
-    const ring = new Graphics()
-      .roundRect(-cardW / 2 - FOCUS_PAD, -cardH / 2 - FOCUS_PAD, cardW + 2 * FOCUS_PAD, cardH + 2 * FOCUS_PAD, CARD_RADIUS + FOCUS_PAD)
-      .stroke({ color: GOLD_RIM, width: 10 });
-    ring.visible = false;
+    // the deal poses `c`; the focus lifts `lift` inside it (cardFocus.ts)
+    const lift = new Container();
+    const focus = focusMark(lift, cardW, cardH, CARD_RADIUS);
+    lift.addChild(focus.ring, body, rim);
     const c = new Container();
-    c.addChild(ring, body, rim);
+    c.addChild(lift);
     if (i === 0) spot('card', body);
     if (keys) {
-      // the card's number key, on its upper left corner
-      const chip = new Container();
-      const n = label(String(i + 1), 48, COLORS.outline);
-      chip.addChild(new Graphics().roundRect(-34, -34, 68, 68, 16).fill(GOLD_RIM).stroke({ color: COLORS.outline, width: 6 }), n);
-      chip.position.set(-cardW / 2 + 8, -cardH / 2 + 8);
-      body.addChild(chip);
+      body.addChild(keyChip(i + 1, cardW, cardH));
       // the mouse moves the highlight too, so keys and mouse never disagree
       body.on('pointerover', () => {
         keys.focus = i;
         showFocus();
       });
     }
-    if (nudge?.tagged && nudge.suggest === i) body.addChild(suggestTag(cardW, cardH));
+    if (nudge?.tagged && nudge.suggest === i) body.addChild(suggestTag(textX(cardW), cardH));
     view.addChild(c);
-    return { c, body, art, sheen, rim, ring, ...spots[i] };
+    return { c, lift, body, art, sheen, rim, focus, ...spots[i] };
   });
-  const showFocus = () => cards.forEach(({ ring }, i) => (ring.visible = !!keys && !locks[i] && keys.focus === i));
+  const showFocus = () => {
+    // once a card is taken the focus stays where the pick left it (a late pointerover moves nothing)
+    if (taken) return;
+    cards.forEach(({ focus }, i) => focus.set(!!keys && !locks[i] && keys.focus === i));
+  };
   const hand = nudge && cards[nudge.suggest] ? cardHand() : null;
   if (hand && nudge) {
     // the fingertip rests on the card's lower left, by the icon, clear of the name and the level step
@@ -426,29 +407,17 @@ export function cardPanel(
     taken = true;
     locks.fill(true);
     if (hand) hand.view.visible = false;
-    for (const { ring } of cards) ring.visible = false;
-    const chosen = cards[index];
-    chosen.c.rotation = 0;
-    const flash = new Graphics().roundRect(-cardW / 2, -cardH / 2, cardW, cardH, CARD_RADIUS).fill(0xffffff);
-    chosen.body.addChild(flash);
-    const rest = cards.filter((_, i) => i !== index);
-    const total = PICK_OUT + PICK_FADE;
-    tween(view, (p) => {
-      const k = Math.min(1, (p * total) / PICK_OUT);
-      chosen.c.scale.set(1 + 0.08 * Math.sin(k * Math.PI * 0.75));
-      flash.alpha = 0.7 * (1 - k);
-      for (const r of rest) {
-        r.c.y = r.y + PICK_SINK * k;
-        r.c.alpha = 1 - k;
-      }
-      // the backdrop and the heading go with the others; the chosen card fades last, its icon already off
-      for (const v of view.children) if (!cards.some((cd) => cd.c === v)) v.alpha = 1 - k;
-      chosen.c.alpha = 1 - Math.max(0, (p * total - PICK_OUT) / PICK_FADE);
-    }, { dur: total, ease: (t) => t, onDone: () => view.destroy({ children: true }) });
+    // the card taken keeps its lift where it stands; the edge goes, as the seal takes its place
+    for (const { focus } of cards) focus.freeze();
+    playPick(view, cards, index, cardW, cardH, CARD_RADIUS);
   };
   const iconSpot = (index: number) => {
     const cd = cards[index];
-    return cd ? { x: cd.x + iconX(cardW), y: cd.y, size: ICON_R * 1.5 } : null;
+    if (!cd) return null;
+    // the card's own pop (or press) scale and the focus lift both size and move the icon
+    const pop = cd.c.scale.x;
+    const s = cd.lift.scale.x * pop;
+    return { x: cd.c.x + iconX(cardW) * s, y: cd.c.y + cd.lift.y * pop, size: ICON_R * 1.5 * s };
   };
   const hideIcon = (index: number) => {
     const cd = cards[index];

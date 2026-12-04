@@ -85,11 +85,12 @@ describe('level-up cards on a live run', { timeout: 30_000 }, () => {
     expect(shown(hand)).toBe(true);
     // level with the suggested card, over its left side where the icon is
     const suggest = suggestCard(run.sim().players[0]);
-    const card = cardOnScreen(run, suggest);
-    expect(hand.y).toBeCloseTo(card.parent!.y, 0);
-    expect(hand.x).toBeLessThan(card.parent!.x);
+    // a card's place on the panel: the node the deal poses, round the one its focus lifts
+    const slot = (i: number) => cardOnScreen(run, i).parent!.parent!;
+    expect(hand.y).toBeCloseTo(slot(suggest).y, 0);
+    expect(hand.x).toBeLessThan(slot(suggest).x);
     for (let i = 0; i < run.sim().players[0].offer.length; i++) {
-      if (i !== suggest) expect(Math.abs(cardOnScreen(run, i).parent!.y - hand.y)).toBeGreaterThan(100);
+      if (i !== suggest) expect(Math.abs(slot(i).y - hand.y)).toBeGreaterThan(100);
     }
     hand.parent!.emit('pointermove', { global: { x: 500, y: 900 } } as never);
     hand.parent!.emit('pointermove', { global: { x: 500, y: 900 + 2 * CARD_NUDGE.slack } } as never);

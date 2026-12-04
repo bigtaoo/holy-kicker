@@ -2,13 +2,15 @@ import { Container, Graphics } from 'pixi.js';
 import type { CardKind } from '@hk/engine';
 import type { PickWire } from '@hk/protocol';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
+import { PAPER_CARDS } from './cardDress';
 import { KIND_COLOR } from './cardPanel';
 import { SHRINE_ICON } from './cardText';
+import { TEMPLE } from './palette';
 import { timelineLayout } from './replaySeek';
 import { COLORS, label } from './widgets';
 
 // A weekly top run's picks in order (docs/design.md "Challenges"): each card taken as a disc in
-// its kind's colour with the item's icon (an evolution with a gold rim, a shrine blessing with its
+// its kind's colour (on paper the card's lacquer disc ringed in it) with the item's icon (an evolution with a gold rim, a shrine blessing with its
 // own, SHRINE_ICON), the wave it came on under it. Under the board for the top rows, and under the
 // replay, where the pick at the replay's tick is ringed, the ones still to come are dimmed, and a
 // tap on one jumps the replay there.
@@ -52,7 +54,13 @@ function pickCell(p: PickWire, icons: IconSheet, cell: number, ringed: boolean):
   const r = cell * 0.4;
   const disc = new Graphics();
   if (ringed) disc.circle(0, 0, r + 8).fill(COLORS.saffron);
-  disc.circle(0, 0, r).fill(KIND_COLOR[kind] ?? COLORS.dim).stroke({ color: kind === 'evolve' ? GOLD_RIM : COLORS.outline, width: kind === 'evolve' ? 6 : 4 });
+  if (PAPER_CARDS) {
+    // the card's own lacquer disc, its kind's ribbon colour (an evolution's gold leaf) as the inner ring
+    disc.circle(0, 0, r).fill(kind === 'evolve' ? TEMPLE.lacquerLit : TEMPLE.lacquer).stroke({ color: TEMPLE.outline, width: 4 })
+      .circle(0, 0, r - 6).stroke({ color: kind === 'evolve' ? TEMPLE.goldLeaf : KIND_COLOR[kind] ?? COLORS.dim, width: 4 });
+  } else {
+    disc.circle(0, 0, r).fill(KIND_COLOR[kind] ?? COLORS.dim).stroke({ color: kind === 'evolve' ? GOLD_RIM : COLORS.outline, width: kind === 'evolve' ? 6 : 4 });
+  }
   c.addChild(disc);
   const shrine = kind === 'shrine' ? SHRINE_ICON[id as keyof typeof SHRINE_ICON] : undefined;
   const icon = kind === 'shrine' ? (shrine ? iconSprite(icons, shrine, r * 1.5) : null) : (kind === 'evolve' ? evolvedIcon : iconSprite)(icons, id, r * 1.5);
