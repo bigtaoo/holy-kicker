@@ -1,4 +1,4 @@
-import { Container, Graphics, type Text } from 'pixi.js';
+import { Container, Graphics, RoundedRectangle, type Text } from 'pixi.js';
 import type { CardKind } from '@hk/engine';
 import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
@@ -176,6 +176,8 @@ function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Containe
   const c = new Container();
   const gold = text.kind === 'evolve';
   const back = PAPER_CARDS ? paperFace(text.kind, w, h, CARD_RADIUS, iconX(w)) : panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
+  // the slip alone takes taps: the shadow drawn under it would widen the card 12 units downwards
+  if (PAPER_CARDS) back.hitArea = new RoundedRectangle(-w / 2, -h / 2, w, h, CARD_RADIUS);
   if (gold && !PAPER_CARDS && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
   const art = icon(text, icons);
   art.position.set(iconX(w), 0);
@@ -317,7 +319,11 @@ export function cardPanel(
     view.addChild(c);
     return { c, lift, body, art, sheen, rim, focus, ...spots[i] };
   });
-  const showFocus = () => cards.forEach(({ focus }, i) => focus.set(!!keys && !locks[i] && keys.focus === i));
+  const showFocus = () => {
+    // once a card is taken the focus stays where the pick left it (a late pointerover moves nothing)
+    if (taken) return;
+    cards.forEach(({ focus }, i) => focus.set(!!keys && !locks[i] && keys.focus === i));
+  };
   const hand = nudge && cards[nudge.suggest] ? cardHand() : null;
   if (hand && nudge) {
     // the fingertip rests on the card's lower left, by the icon, clear of the name and the level step
@@ -390,14 +396,17 @@ export function cardPanel(
     taken = true;
     locks.fill(true);
     if (hand) hand.view.visible = false;
-    // the card taken keeps its lift; the edge goes, as the seal takes its place
-    for (const { focus } of cards) focus.ring.visible = false;
+    // the card taken keeps its lift where it stands; the edge goes, as the seal takes its place
+    for (const { focus } of cards) focus.freeze();
     playPick(view, cards, index, cardW, cardH, CARD_RADIUS);
   };
   const iconSpot = (index: number) => {
     const cd = cards[index];
-    const s = cd ? cd.lift.scale.x : 1;
-    return cd ? { x: cd.x + iconX(cardW) * s, y: cd.y + cd.lift.y, size: ICON_R * 1.5 * s } : null;
+    if (!cd) return null;
+    // the card's own pop (or press) scale and the focus lift both size and move the icon
+    const pop = cd.c.scale.x;
+    const s = cd.lift.scale.x * pop;
+    return { x: cd.c.x + iconX(cardW) * s, y: cd.c.y + cd.lift.y * pop, size: ICON_R * 1.5 * s };
   };
   const hideIcon = (index: number) => {
     const cd = cards[index];

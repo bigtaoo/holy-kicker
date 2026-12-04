@@ -51,6 +51,25 @@ describe('the card focus', () => {
     expect(focus.ring.visible).toBe(false);
   });
 
+  it('holds a card frozen mid-spring where it stands, its edge gone, deaf to later focus', () => {
+    const lift = new Container();
+    const focus = focusMark(lift, 900, 330, 28);
+    focus.set(true);
+    frames(lift, 0.05);
+    const y = lift.y;
+    expect(y).toBeLessThan(0);
+    focus.freeze();
+    expect(focus.ring.visible).toBe(false);
+    frames(lift, 1);
+    expect(lift.y).toBe(y);
+    expect(lift.onRender).toBeNull();
+    focus.set(false);
+    focus.set(true);
+    frames(lift, 1);
+    expect(lift.y).toBe(y);
+    expect(focus.ring.visible).toBe(false);
+  });
+
   it('jumps into focus under still motion', () => {
     setMotionInstant(true);
     const lift = new Container();

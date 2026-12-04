@@ -2,6 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { t, type Locale } from '../i18n';
 import { BuildBar, evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { buildKey, type BuildSlot, type Charge } from './buildSlots';
+import { PAPER_CARDS } from './cardDress';
 import { dealStart } from './cardGate';
 import { PICK_TIME, cardPanel, type CardNudgeState, type CardPanel } from './cardPanel';
 import { panelKey } from './panelKeys';
@@ -407,7 +408,7 @@ export class RunHud implements Screen {
     const art = icon && to ? (text.kind === 'evolve' ? evolvedIcon : iconSprite)(this.icons, icon, from.size) : null;
     if (!icon || !to || !art || !this.build) {
       art?.destroy();
-      uiSound('pick');
+      if (!PAPER_CARDS) uiSound('pick'); // on paper the seal's thump (cardPick.ts) is the pick's one sound
       return false;
     }
     this.build.expect(icon);

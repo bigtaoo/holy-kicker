@@ -68,6 +68,8 @@ export interface FocusMark {
   ring: Graphics;
   /** Shows or hides the focus; a paper card springs up into it and back down out of it. */
   set(on: boolean): void;
+  /** Hides the edge and holds the card where it stands: once a card is taken, focus never moves it again. */
+  freeze(): void;
 }
 
 /**
@@ -80,7 +82,17 @@ export function focusMark(lift: Container, w: number, h: number, r: number): Foc
     ring.roundRect(-w / 2 - FOCUS_PAD, -h / 2 - FOCUS_PAD, w + 2 * FOCUS_PAD, h + 2 * FOCUS_PAD, r + FOCUS_PAD)
       .stroke({ color: COLORS.gold, width: 10 });
     ring.visible = false;
-    return { ring, set: (on) => (ring.visible = on) };
+    let still = false;
+    return {
+      ring,
+      set: (on) => {
+        if (!still) ring.visible = on;
+      },
+      freeze: () => {
+        still = true;
+        ring.visible = false;
+      },
+    };
   }
   ring.roundRect(-w / 2 - GLOW_PAD, -h / 2 - GLOW_PAD, w + 2 * GLOW_PAD, h + 2 * GLOW_PAD, r + GLOW_PAD)
     .stroke({ color: TEMPLE.goldLeaf, width: 10, alpha: 0.28 })
@@ -88,6 +100,8 @@ export function focusMark(lift: Container, w: number, h: number, r: number): Foc
     .stroke({ color: TEMPLE.goldLeaf, width: 5 });
   const s: Spring = { x: 0, v: 0 };
   let target = 0;
+  let still = false;
+  let stop: (() => void) | null = null;
   const apply = () => {
     const p = liftPose(s.x);
     lift.y = p.y;
@@ -106,7 +120,7 @@ export function focusMark(lift: Container, w: number, h: number, r: number): Foc
     ring,
     set(on) {
       const want = on ? 1 : 0;
-      if (want === target && (driving(lift, step) || s.x === want)) return;
+      if (still || (want === target && (driving(lift, step) || s.x === want))) return;
       target = want;
       if (motionInstant() || lift.destroyed) {
         s.x = target;
@@ -114,7 +128,13 @@ export function focusMark(lift: Container, w: number, h: number, r: number): Foc
         apply();
         return;
       }
-      if (!driving(lift, step)) drive(lift, step);
+      if (!driving(lift, step)) stop = drive(lift, step);
+    },
+    freeze() {
+      still = true;
+      if (stop && driving(lift, step)) stop();
+      stop = null;
+      ring.visible = false;
     },
   };
 }
