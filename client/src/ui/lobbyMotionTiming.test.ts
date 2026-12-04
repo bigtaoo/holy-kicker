@@ -30,7 +30,7 @@ describe('lobby motion timing', () => {
     expect(hopY(0.5)).toBeLessThan(-20);
   });
 
-  it('opens a panel: the backdrop fades in, the box pops from 92% past full size and settles', () => {
+  it('opens a panel: the backdrop fades in, the box grows from a little smaller just past full size and settles', () => {
     const start = panelOpen(0);
     expect(start).toEqual({ back: 0, scale: PANEL_FROM, alpha: 0 });
     const end = panelOpen(Math.max(PANEL_POP, PANEL_FADE));

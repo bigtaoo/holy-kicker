@@ -54,3 +54,20 @@ export function nineSlices(frame: AtlasFrame, texels: number, x: number, y: numb
   }
   return out;
 }
+
+/** A frame's flat centre: margins [left, top, right, bottom] and corner radius, in atlas px. */
+export type Inner = readonly number[];
+
+/**
+ * Where the flat centre of `frame` (its `inner` margins and corner radius) lands in the box
+ * (x, y, w, h), in logical units: scaled as nineSlices scales the corners, so the area stays inside
+ * the rim at every size.
+ */
+export function innerBox(frame: AtlasFrame, inner: Inner, texels: number, x: number, y: number, w: number, h: number, corner = 1): { x: number; y: number; w: number; h: number; r: number } {
+  const [l, t, r, b] = frame.insets;
+  const unit = corner / texels;
+  const k = Math.min(1, w / ((l + r) * unit), h / ((t + b) * unit));
+  const s = unit * k;
+  const [il, it, ir, ib, radius] = inner;
+  return { x: x + il * s, y: y + it * s, w: Math.max(0, w - (il + ir) * s), h: Math.max(0, h - (it + ib) * s), r: radius * s };
+}

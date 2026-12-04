@@ -980,9 +980,15 @@ back down.
 The run's HUD: the XP bar (`hudXp.ts`) runs through full for each level gained, flashes gold and
 pops "Lv.N"; only a reading after a reading counts a level, so a resumed run or a relayout
 celebrates nothing. A gem picked up throws a spark of its colour off the fill's end. The level-up
-cards (`cardGate.ts`) are dealt from the bottom, back up and tilted, and turn to their face as
-they land; each wears its kind's band and name strip, an evolution a sweeping gold sheen
-(`cardDress.ts`). The picked card grows while the others sink, and its icon flies to its slot on
+cards (`cardGate.ts`) enter as one choreography: the shade darkens over 0.18 s, the heading drops
+40 units into place with the hint just after it, then the cards rise 160 units one after another
+(0.34 s each, 0.07 s apart, a slight tilt and a light overshoot, no flip), grey under a gold line
+running round each rim; each lights up with a small pop as its own rim closes, the first no
+sooner than 0.6 s after the panel opened, so a thumb that was steering cannot pick a card it
+never saw. Each card wears its kind's lacquer frame and name strip, an evolution a sweeping gold
+sheen (`cardDress.ts`). The pause, down and lobby panels share the same timings
+(`motion/tokens.ts`: the shade first, the box 0.06 s later growing from 0.94 over 0.26 s,
+leaving in 0.14 s), so every modal moves alike. The picked card grows while the others sink, and its icon flies to its slot on
 the build strip (`buildBar.ts`), which redraws slot by slot: a new item pops in, new pips light in
 turn, an evolution turns the rim gold with a burst. A wave's banner slams down from big; a boss
 wave slides a name plate in at the right edge and an elite defeated is stamped with rays, all
@@ -1007,7 +1013,18 @@ Panels, cards and buttons wear dark lacquer with gold trim (direction A of the
 about 45 KB, PNG only: too small to need a WebP twin). `frames.ts` draws a frame as 9-slices into the caller's Graphics
 (`drawFrame(g, name, x, y, w, h, { corner, tint })`, the slice maths in `frameSlices.ts`), so a
 framed panel is still the plain Graphics its callers draw on. Until the atlas loads, and in the
-corgi's build, panels and buttons keep their drawn look. Two Pixi traps: a Graphics `texture()`
+corgi's build, panels and buttons keep their drawn look.
+
+Inside a panel or card frame lies a quiet wood grain, so a big panel is not one flat colour:
+`client/public/art/ui/grain.png`, a 256² seamless greyscale tile (about 33 KB, cut by `pack.py`
+from the AI study `art/ui_v2/lacquer/r1/grain_b.jpg`, crossfaded over its own edges and mapped to
+0.80–1.00). `frames.json` gives each panel and card frame its flat middle (`inner`: insets and a
+corner radius in atlas px) and that middle's painted colour (`fill`); `drawFrame` fills the
+middle with the tile, tinted by `fill` (and the caller's tint) and divided by the tile's mean, so
+the panel averages its painted colour with about ±10% grain. Each frame shifts the tile by its
+own amount so neighbouring cards do not show the same streaks. Buttons have no grain. The tint
+goes through a texture fill (`{ texture, matrix, color }`): Pixi 8 forces a `FillPattern` fill to
+white. If the tile fails to load, the frames draw without it. Two Pixi traps: a Graphics `texture()`
 takes the alpha of the last fill, and texture-only shapes take no taps, so a widget draws its
 invisible hit area *after* the frame (`frames.test.ts` keeps the slices opaque).
 

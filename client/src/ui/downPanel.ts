@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import type { DownInfo, Goal } from './deathInfo';
 import type { IconSheet } from './buildBar';
 import { fallFigures, fallIcon } from './fallIcons';
-import { breathe, fadeIn, popIn } from './motion/nodeTween';
+import { breathe, enterPanel } from './motion/nodeTween';
 import { spinner } from './spinner';
 import type { UiFrame } from './uiLayout';
 import { COLORS, backdrop, button, fit, keyCap, label, panel } from './widgets';
@@ -101,8 +101,7 @@ export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: n
   }
   layer.addChild(box);
   if (enter) {
-    fadeIn(shade);
-    popIn(box, { from: 0.8, dur: 0.24 });
+    enterPanel(shade, box);
   }
   return { view: layer, spinner: wait };
 }

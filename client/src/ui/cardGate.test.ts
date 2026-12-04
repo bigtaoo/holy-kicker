@@ -1,26 +1,63 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_LOCK, CARD_RISE_Y, DEAL_END, cardPose, cardsSettled, dealStart, rimPoints } from './cardGate';
+import { CARD_LOCK, CARD_RISE_Y, DEAL_END, cardPose, cardsSettled, dealStart, headingPose, lightAt, rimPoints, shadeIn } from './cardGate';
 
 describe('cardPose', () => {
-  it('rises the cards in one after another, locked', () => {
-    const first = cardPose(0, 0);
-    expect(first).toMatchObject({ y: CARD_RISE_Y, alpha: 0, locked: true, rim: 0, scale: 1 });
+  it('rises the cards in one after another after the shade, fading in, locked', () => {
+    expect(cardPose(0, 0)).toMatchObject({ alpha: 0, locked: true, light: 0, rim: 0, scale: 1 });
+    expect(cardPose(0, 0).y).toBeCloseTo(CARD_RISE_Y);
+    // the shade is mostly down before the first card moves
+    expect(shadeIn(dealStart(0))).toBeGreaterThan(0.7);
     // the lower card is still further down than the upper one
-    expect(cardPose(0.1, 2).y).toBeGreaterThan(cardPose(0.1, 0).y);
-    expect(cardPose(0.45, 2)).toMatchObject({ y: 0, alpha: 1, locked: true });
+    expect(cardPose(0.2, 2).y).toBeGreaterThan(cardPose(0.2, 0).y);
+    expect(cardPose(DEAL_END, 2)).toMatchObject({ y: 0, alpha: 1, locked: true });
   });
 
-  it('stays deaf to taps for the whole lock while the rim closes', () => {
-    expect(cardPose(CARD_LOCK - 0.01, 0).locked).toBe(true);
-    expect(cardPose(CARD_LOCK / 2, 1).rim).toBeCloseTo(0.5);
-    expect(cardPose(CARD_LOCK, 1)).toMatchObject({ locked: false, rim: 1, rimAlpha: 1 });
+  it('fades a card in over its rise instead of snapping it on', () => {
+    const mid = cardPose(dealStart(0) + 0.06, 0).alpha;
+    expect(mid).toBeGreaterThan(0.2);
+    expect(mid).toBeLessThan(0.95);
   });
 
-  it('pops and lets the rim fade once unlocked, then settles', () => {
+  it('settles with a light overshoot, never a bounce', () => {
+    let least = CARD_RISE_Y;
+    for (let a = 0; a < DEAL_END; a += 0.005) least = Math.min(least, cardPose(a, 0).y);
+    expect(least).toBeLessThan(0);
+    expect(least).toBeGreaterThan(-CARD_RISE_Y * 0.08);
+  });
+
+  it('keeps every card deaf to taps for the whole lock, then lights them one by one', () => {
+    for (let i = 0; i < 4; i++) expect(cardPose(CARD_LOCK - 0.01, i).locked).toBe(true);
+    expect(cardPose(CARD_LOCK, 0)).toMatchObject({ locked: false, rim: 1, rimAlpha: 1 });
+    expect(cardPose(CARD_LOCK, 1).locked).toBe(true);
+    expect(lightAt(1)).toBeGreaterThan(lightAt(0));
+    expect(cardPose(lightAt(2), 2)).toMatchObject({ locked: false, rim: 1 });
+    // each rim closes just as its card lights
+    expect(cardPose(lightAt(1) - 0.01, 1).rim).toBeLessThan(1);
+    expect(cardPose(lightAt(1) - 0.01, 1).rim).toBeGreaterThan(0.9);
+  });
+
+  it('pops and lets the rim fade once lit, then settles', () => {
     expect(cardPose(CARD_LOCK + 0.08, 0).scale).toBeGreaterThan(1);
-    expect(cardsSettled(CARD_LOCK + 0.08)).toBe(false);
-    expect(cardsSettled(CARD_LOCK + 0.2)).toBe(true);
-    expect(cardPose(CARD_LOCK + 0.2, 0)).toMatchObject({ scale: 1, rimAlpha: 0 });
+    expect(cardPose(CARD_LOCK + 0.08, 0).light).toBeGreaterThan(0.5);
+    expect(cardsSettled(CARD_LOCK + 0.08, 3)).toBe(false);
+    expect(cardsSettled(lightAt(2) + 0.2, 3)).toBe(true);
+    expect(cardPose(lightAt(2) + 0.2, 2)).toMatchObject({ scale: 1, rimAlpha: 0, light: 1 });
+  });
+});
+
+describe('the heading', () => {
+  it('drops in and fades, the hint just after it', () => {
+    expect(headingPose(0)).toMatchObject({ alpha: 0 });
+    expect(headingPose(0).y).toBeLessThan(0);
+    expect(headingPose(0.1).alpha).toBeGreaterThan(headingPose(0.1, true).alpha);
+    expect(headingPose(1)).toEqual({ y: 0, alpha: 1 });
+    expect(headingPose(1, true)).toEqual({ y: 0, alpha: 1 });
+  });
+
+  it('lies in place at once when told the end', () => {
+    expect(headingPose(Infinity)).toEqual({ y: 0, alpha: 1 });
+    expect(shadeIn(Infinity)).toBe(1);
+    expect(cardPose(Infinity, 3)).toMatchObject({ y: 0, alpha: 1, rotation: 0, scale: 1, light: 1 });
   });
 });
 
@@ -51,27 +88,16 @@ describe('rimPoints', () => {
 });
 
 describe('the deal', () => {
-  it('deals each card later, tilted and back up, and turns it face up as it lands', () => {
+  it('starts each card later, leaning to alternate sides, and lands it upright', () => {
     expect(dealStart(1)).toBeGreaterThan(dealStart(0));
-    const leaving = cardPose(0.01, 1);
-    expect(leaving.back).toBe(true);
-    expect(Math.abs(leaving.rotation)).toBeGreaterThan(0.05);
-    // neighbours lean to opposite sides
-    expect(Math.sign(cardPose(0.01, 0).rotation)).toBe(-Math.sign(cardPose(0.09, 1).rotation));
+    expect(Math.sign(cardPose(dealStart(0), 0).rotation)).toBe(-Math.sign(cardPose(dealStart(1), 1).rotation));
     const landed = cardPose(DEAL_END, 2);
-    expect(landed).toMatchObject({ back: false, y: 0 });
+    expect(landed.y).toBeCloseTo(0);
     expect(landed.rotation).toBeCloseTo(0);
-    expect(landed.flip).toBeCloseTo(1);
   });
 
-  it('is face up before the lock opens', () => {
-    expect(DEAL_END).toBeLessThanOrEqual(CARD_LOCK);
-    for (let i = 0; i < 4; i++) expect(cardPose(CARD_LOCK, i).back).toBe(false);
-  });
-
-  it('turns edge-on halfway through the flip', () => {
-    let least = 1;
-    for (let a = 0; a < DEAL_END; a += 0.005) least = Math.min(least, cardPose(a, 0).flip);
-    expect(least).toBeLessThan(0.1);
+  it('is in place before the lock opens', () => {
+    expect(DEAL_END).toBeLessThanOrEqual(CARD_LOCK + 0.1);
+    for (let i = 0; i < 3; i++) expect(cardPose(CARD_LOCK, i).y).toBeCloseTo(0, 0);
   });
 });

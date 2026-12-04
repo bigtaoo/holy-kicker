@@ -3,7 +3,7 @@ import { getLocale, localeName, t } from '../i18n';
 import type { Sound } from '../audio/Sound';
 import { loadSettings, updateSettings } from '../meta/settings';
 import type { KeyValueStore } from '../meta/saveStore';
-import { fadeIn, popIn } from './motion/nodeTween';
+import { enterPanel } from './motion/nodeTween';
 import { toggle } from './toggle';
 import { COLORS, backdrop, button, fit, keyCap, label, panel } from './widgets';
 import { spot } from './spots';
@@ -131,8 +131,7 @@ export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseS
   box.scale.set(Math.min(1, (h - 40) / boxH));
   view.addChild(box);
   if (enter) {
-    fadeIn(shade);
-    popIn(box, { from: 0.8, dur: 0.24 });
+    enterPanel(shade, box);
   }
   return view;
 }

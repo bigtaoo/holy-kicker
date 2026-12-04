@@ -4,8 +4,8 @@ import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { cardHand } from './cardHand';
 import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
-import { CARD_LOCK, DEAL_END, cardPose, cardsSettled, rimPoints } from './cardGate';
-import { cardBack, cardBands, cardSheen } from './cardDress';
+import { CARD_LOCK, cardPose, cardsSettled, headingPose, rimPoints, shadeIn } from './cardGate';
+import { cardBands, cardSheen } from './cardDress';
 import { motionInstant } from './motion/policy';
 import { tween } from './motion/nodeTween';
 import { cardKey } from './cardKeys';
@@ -23,8 +23,8 @@ import { COLORS, backdrop, fit, isFramed, label, panel } from './widgets';
 // once a gold line has run round their rims (cardGate.ts). On a desktop the keys pick too
 // (cardKeys.ts): each card wears its number, and a gold ring shows the one Enter takes. A player
 // who does nothing for a while is shown a hand tapping the suggested card (cardNudge.ts); in a new
-// player's first runs that card also wears a "Top pick" tag from the start. The cards are dealt
-// back up from below the screen and turn over as they land (cardGate.ts); each wears its kind's
+// player's first runs that card also wears a "Top pick" tag from the start. The shade, the heading
+// and then the cards come in as one choreography, each card lighting up on its own (cardGate.ts); each wears its kind's
 // colour behind the icon and the name, and an evolution a gold sheen (cardDress.ts). The card
 // taken grows and flashes while the others sink away (pick), and its icon flies off to the build strip (RunHud).
 
@@ -36,6 +36,13 @@ const PAIR_R = 36;
 const CARD_RADIUS = 28;
 /** A locked card is drawn this grey. */
 const LOCKED_TINT = 0x8a8a8a;
+
+/** The tint from locked grey (0) to full colour (1). */
+function mixGrey(light: number): number {
+  const lo = LOCKED_TINT & 0xff;
+  const v = Math.round(lo + (0xff - lo) * Math.max(0, Math.min(1, light)));
+  return (v << 16) | (v << 8) | v;
+}
 
 /** A shrine's disc: temple lacquer, deeper than the danger red. */
 const SHRINE_RED = 0xb04a42;
@@ -259,7 +266,8 @@ export function cardPanel(
   keys: { focus: number } | null = null, nudge: CardNudgeState | null = null,
 ): CardPanel {
   const view = new Container();
-  view.addChild(backdrop(f.w, f.h, 0.7));
+  const shade = backdrop(f.w, f.h, 0.7);
+  view.addChild(shade);
   // a landscape frame too short for the column and too narrow for the row narrows the cards to fit
   // the row, their lines wrapping into the height the row leaves free
   const columnH = CARDS_TOP + texts.length * (CARD_H + GAP) - GAP + 60;
@@ -284,12 +292,14 @@ export function cardPanel(
   const hint = label(t('card.pickOne'), 52, COLORS.text);
   hint.position.set(f.w / 2, top - 90);
   view.addChild(heading, hint);
-  let locked = true;
+  const headingY = heading.y;
+  const hintY = hint.y;
+  // each card takes taps from its own light-up on (cardGate.ts lightAt)
+  const locks = texts.map(() => true);
   if (keys && keys.focus >= texts.length) keys.focus = 0;
   const spots = cardSpots(f, texts.length, cardW, cardH, GAP, top);
   const cards = texts.map((text, i) => {
-    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locked);
-    const backFace = cardBack(cardW, cardH, text.kind === 'evolve' ? GOLD_PANEL : KIND_COLOR[text.kind]);
+    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locks[i]);
     const sheen = text.kind === 'evolve' ? cardSheen(cardW, cardH) : null;
     if (sheen) body.addChild(sheen.view);
     const rim = new Graphics();
@@ -298,7 +308,7 @@ export function cardPanel(
       .stroke({ color: GOLD_RIM, width: 10 });
     ring.visible = false;
     const c = new Container();
-    c.addChild(ring, body, backFace, rim);
+    c.addChild(ring, body, rim);
     if (i === 0) spot('card', body);
     if (keys) {
       // the card's number key, on its upper left corner
@@ -315,9 +325,9 @@ export function cardPanel(
     }
     if (nudge?.tagged && nudge.suggest === i) body.addChild(suggestTag(cardW, cardH));
     view.addChild(c);
-    return { c, body, art, backFace, sheen, rim, ring, ...spots[i] };
+    return { c, body, art, sheen, rim, ring, ...spots[i] };
   });
-  const showFocus = () => cards.forEach(({ ring }, i) => (ring.visible = !!keys && !locked && keys.focus === i));
+  const showFocus = () => cards.forEach(({ ring }, i) => (ring.visible = !!keys && !locks[i] && keys.focus === i));
   const hand = nudge && cards[nudge.suggest] ? cardHand() : null;
   if (hand && nudge) {
     // the fingertip rests on the card's lower left, by the icon, clear of the name and the level step
@@ -334,11 +344,12 @@ export function cardPanel(
   }
   let settled = false;
   let taken = false;
-  // dealt from just under the screen's bottom edge; under ?still and reduced motion they lie in place at once
+  // risen from just under the screen's bottom edge; under ?still and reduced motion all lies in place at
+  // once, the cards still taking taps only from their light-up on
   const instant = motionInstant();
   const update = (age: number) => {
     if (taken) return;
-    for (const { sheen } of cards) sheen?.update(instant || age < CARD_LOCK ? null : age - CARD_LOCK);
+    for (const [i, { sheen }] of cards.entries()) sheen?.update(instant || locks[i] ? null : age - CARD_LOCK);
     if (hand && nudge) {
       const on = nudgeOn(age, nudge.touched, nudge.soon);
       if (on && !hand.view.visible && keys) {
@@ -349,18 +360,24 @@ export function cardPanel(
       if (on) hand.update(age - nudgeAfter(nudge.soon));
     }
     if (settled) return;
-    settled = cardsSettled(age);
-    cards.forEach(({ c, body, backFace, rim, x, y }, i) => {
+    settled = cardsSettled(age, cards.length);
+    const at = instant ? Infinity : age;
+    shade.alpha = shadeIn(at);
+    const h = headingPose(at);
+    const n = headingPose(at, true);
+    heading.position.y = headingY + h.y;
+    heading.alpha = h.alpha;
+    hint.position.y = hintY + n.y;
+    hint.alpha = n.alpha;
+    cards.forEach(({ c, body, rim, x, y }, i) => {
       const pose = cardPose(age, i, f.h + cardH / 2 + 40 - y);
-      const deal = instant ? cardPose(DEAL_END, i) : pose;
-      locked = pose.locked;
+      const deal = instant ? cardPose(Infinity, i) : pose;
+      locks[i] = pose.locked;
       c.position.set(x, y + deal.y);
       c.alpha = deal.alpha;
       c.rotation = deal.rotation;
-      c.scale.set(pose.scale * deal.flip, pose.scale);
-      body.visible = !deal.back;
-      backFace.visible = deal.back;
-      body.tint = pose.locked ? LOCKED_TINT : 0xffffff;
+      c.scale.set(pose.scale);
+      body.tint = mixGrey(pose.light);
       rim.clear();
       if (pose.rimAlpha > 0 && pose.rim > 0) {
         rim.poly(rimPoints(cardW, cardH, CARD_RADIUS, pose.rim), false)
@@ -371,17 +388,17 @@ export function cardPanel(
   };
   const key = (code: string, repeat: boolean) => {
     if (nudge && keyWakes(repeat)) nudge.touched = true;
-    if (!keys || locked) return;
+    if (!keys || locks[0]) return;
     const k = cardKey(code, repeat, keys.focus, cards.length);
     if (k && 'focus' in k) {
       keys.focus = k.focus;
       showFocus();
-    } else if (k) onPick(k.pick);
+    } else if (k && !locks[k.pick]) onPick(k.pick);
   };
   const pick = (index: number) => {
     if (taken || !cards[index]) return;
     taken = true;
-    locked = true;
+    locks.fill(true);
     if (hand) hand.view.visible = false;
     for (const { ring } of cards) ring.visible = false;
     const chosen = cards[index];

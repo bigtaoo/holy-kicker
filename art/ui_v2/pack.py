@@ -1,5 +1,6 @@
 """Packs the chosen lacquer parts into the game's frame atlas:
-client/public/art/ui/frames.png and client/src/ui/frames.json.
+client/public/art/ui/frames.png and client/src/ui/frames.json, and the grain tile laid inside them,
+client/public/art/ui/grain.png.
 
     python art/ui_v2/pack.py
 
@@ -20,6 +21,13 @@ HERE = pathlib.Path(__file__).parent
 PARTS = HERE / "lacquer" / "parts"
 OUT_PNG = ROOT / "client" / "public" / "art" / "ui" / "frames.png"
 OUT_JSON = ROOT / "client" / "src" / "ui" / "frames.json"
+OUT_GRAIN = ROOT / "client" / "public" / "art" / "ui" / "grain.png"
+GRAIN_SRC = HERE / "lacquer" / "r1" / "grain_b.jpg"
+GRAIN_SIDE = 768     # the square of the sheet the tile is made of, and the overlap faded over its seams
+GRAIN_FADE = 128
+GRAIN_PX = 256       # the tile's side: a power of two, so it repeats on WebGL 1 too
+GRAIN_LO = 0.80      # the tile's darkest and lightest share of the tint: a low-contrast grain
+GRAIN_HI = 1.00
 
 # atlas texels per logical unit: 1.5 keeps the corners sharp on a large phone or a tablet
 SCALE = 1.5
@@ -32,6 +40,12 @@ WIDTH = 512  # atlas width
 # pill, tabbar, tab_active, bar_*) wait in parts/ until a screen draws them, so no texel ships unused
 SHIP = {"panel", "card_spell", "card_relic", "card_passive", "card_evolve",
         "btn_saffron", "btn_jade", "btn_copper", "btn_grey"}
+
+
+# a card kind's deep lacquer inside its rim (the rest keep their art's centre): dark enough for the
+# cream text, apart enough to tell a spell from a passive at a glance
+INNER_FILL = dict(card_spell=0x2b3654, card_passive=0x24432f, card_relic=0x5a2c14, card_evolve=0x5e3c12)
+FLAT = 10  # how far (any channel) a pixel may be from the centre's colour and still be the flat centre
 
 
 def corner_of(name):
@@ -111,6 +125,59 @@ def dark_shadow(im):
     return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
+def inner_of(im):
+    """The flat centre of a scaled frame: its margins [l, t, r, b] and corner radius, atlas px, and its colour."""
+    a = np.asarray(im).astype(int)
+    h, w = a.shape[:2]
+    c = a[h // 2, w // 2]
+
+    def flat(y, x):
+        return a[y, x, 3] == 255 and np.abs(a[y, x, :3] - c[:3]).max() <= FLAT
+
+    def edge(points):
+        """Steps out from the middle along `points` (middle first) to the last flat one: the margin."""
+        n = next((i for i, (y, x) in enumerate(points) if not flat(y, x)), len(points))
+        return len(points) - n
+
+    l = edge([(h // 2, x) for x in range(w // 2, -1, -1)])
+    r = edge([(h // 2, x) for x in range(w // 2, w)])
+    t = edge([(y, w // 2) for y in range(h // 2, -1, -1)])
+    b = edge([(y, w // 2) for y in range(h // 2, h)])
+
+    def first(points):
+        return next((i for i, (y, x) in enumerate(points) if flat(y, x)), len(points))
+
+    # a rounded corner of radius R meets the diagonal from (l, t) R(1 - 1/sqrt 2) in
+    n = min(h - t - b, w - l - r) // 2
+    d = max(first([(t + i, l + i) for i in range(n)]),
+            first([(t + i, w - 1 - r - i) for i in range(n)]),
+            first([(h - 1 - b - i, l + i) for i in range(n)]),
+            first([(h - 1 - b - i, w - 1 - r - i) for i in range(n)]))
+    radius = round(d / (1 - 2 ** -0.5))
+    return [l, t, r, b, radius], (int(c[0]) << 16) | (int(c[1]) << 8) | int(c[2])
+
+
+def grain():
+    """The grain tile: a square of the chosen grain sheet made seamless (each side's last GRAIN_FADE
+    px crossfaded into the sheet's continuation past it), in grey from GRAIN_LO to GRAIN_HI, which
+    the game tints with each frame's fill."""
+    a = np.asarray(Image.open(GRAIN_SRC).convert("L")).astype(float)
+    side, o = GRAIN_SIDE, GRAIN_FADE
+    assert side + o <= min(a.shape)
+    ramp = np.linspace(0, 1, o)
+    # across: the first o columns fade in from what follows column side-1 in the sheet
+    a = a[: side + o, : side + o]
+    a[:, :o] = a[:, :o] * ramp + a[:, side:side + o] * (1 - ramp)
+    a[:o, :] = a[:o, :] * ramp[:, None] + a[side:side + o, :] * (1 - ramp[:, None])
+    a = a[:side, :side]
+    a = np.asarray(Image.fromarray(a).resize((GRAIN_PX, GRAIN_PX), Image.LANCZOS)).astype(float)
+    lo, hi = np.percentile(a, (1, 99))
+    a = GRAIN_LO + (GRAIN_HI - GRAIN_LO) * np.clip((a - lo) / (hi - lo), 0, 1)
+    Image.fromarray(np.round(a * 255).astype(np.uint8), "L").save(OUT_GRAIN, optimize=True)
+    print(OUT_GRAIN, f"mean {a.mean():.3f}", OUT_GRAIN.stat().st_size // 1024, "KB")
+    return a.mean()
+
+
 def extrude(im, pad):
     """The image with its border pixels repeated `pad` times outwards."""
     a = np.asarray(im)
@@ -133,25 +200,31 @@ def pack(tiles):
 
 def main():
     meta = json.loads((PARTS / "insets.json").read_text())
-    tiles, insets = {}, {}
+    tiles, insets, inners = {}, {}, {}
     for name in (n for n in meta if n in SHIP):
         im, ins = scaled(name, meta)
         tiles[name] = extrude(dark_shadow(im), PAD)
         insets[name] = ins
+        if not name.startswith("btn"):  # a button's face stays flat: the grain is for the boards
+            inner, fill = inner_of(im)
+            inners[name] = dict(inner=inner, fill=f"0x{INNER_FILL.get(name, fill):06x}")
     pos, height = pack(tiles)
     atlas = Image.new("RGBA", (WIDTH, height))
     frames = {}
     for name, (x, y) in pos.items():
         atlas.paste(tiles[name], (x, y))
         w, h = tiles[name].width - 2 * PAD, tiles[name].height - 2 * PAD
-        frames[name] = dict(x=x + PAD, y=y + PAD, w=w, h=h, insets=insets[name])
+        frames[name] = dict(x=x + PAD, y=y + PAD, w=w, h=h, insets=insets[name], **inners.get(name, {}))
     OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
     # 256 colours like the icon sheet (tools/pack_icons.py): a fifth of the bytes
     atlas.quantize(256, method=Image.Quantize.FASTOCTREE).save(OUT_PNG, optimize=True)
     # one line per frame
     rows = [f'  "{n}": {json.dumps(f)}' for n, f in sorted(frames.items())]
-    head = "python art/ui_v2/pack.py: atlas px per logical unit, frame rects and 9-slice insets in atlas px"
-    lines = ["{", f' "_": "{head}",', f' "scale": {SCALE},', ' "frames": {', ",\n".join(rows), " }", "}", ""]
+    mean = grain()
+    head = ("python art/ui_v2/pack.py: atlas px per logical unit, frame rects, 9-slice insets and the flat"
+            " centre's margins and corner radius in atlas px, the centre's tint, and the grain tile's mean grey")
+    lines = ["{", f' "_": "{head}",', f' "scale": {SCALE},', f' "grain": {mean:.3f},', ' "frames": {',
+             ",\n".join(rows), " }", "}", ""]
     OUT_JSON.write_text("\n".join(lines))
     print(OUT_PNG, atlas.size, OUT_PNG.stat().st_size // 1024, "KB")
 

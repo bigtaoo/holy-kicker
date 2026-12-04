@@ -1,6 +1,7 @@
 import type { Container, Text } from 'pixi.js';
 import { inOutSine, outBack, outCubic } from './ease';
 import { motionInstant } from './policy';
+import { PANEL_ENTERED, panelEnter } from './tokens';
 
 // Small self-running tweens on Pixi nodes, driven by the node's own onRender: they play while
 // the node is drawn and stop with it, so no screen has to tick them and a destroyed node takes
@@ -160,4 +161,18 @@ export function shake(node: Container, o: TweenOptions & { amp?: number } = {}):
   const x = node.x;
   const amp = o.amp ?? 8;
   return tween(node, (p) => (node.x = x + (p >= 1 ? 0 : amp * (1 - p) * Math.sin(p * Math.PI * 7))), { dur: 0.3, ease: (t) => t, ...o });
+}
+
+/** Brings a modal in the shared way (motion/tokens.ts): `shade` darkens first, then `box` grows in and settles. */
+export function enterPanel(shade: Container, box: Container): () => void {
+  const a = shade.alpha;
+  const sx = box.scale.x;
+  const sy = box.scale.y;
+  const b = box.alpha;
+  return tween(box, (p) => {
+    const o = panelEnter(p * PANEL_ENTERED);
+    shade.alpha = a * o.shade;
+    box.scale.set(sx * o.scale, sy * o.scale);
+    box.alpha = b * o.alpha;
+  }, { dur: PANEL_ENTERED, ease: (t) => t });
 }

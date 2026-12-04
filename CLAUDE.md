@@ -42,7 +42,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `ui/hudLayout.ts`, `ui/lobbyLayout.ts`); squarer desktop windows keep the 3:4 portrait frame zoomed
   1.3x. iOS and WeChat stay portrait; only a phone on its side is asked to turn. Every screen needs both layouts.
 - In-world sizes (logical units): hero 120, mob 80, elite 130; UI text at least 48.
-- Art: thick-outline sticker style, flat colours, one hard cel shadow. Hero is warm
+- Art: thick-outline sticker style, flat colours, one hard cel shadow (the UI's lacquer panels and
+  cards may carry a quiet low-contrast wood grain; in-world art stays flat). Hero is warm
   (saffron/gold), enemies are cold (teal/purple/grey) with red eyes; no saturated warm
   colours on enemies.
 - Hero and bosses use cutout skeletal animation; mobs use baked frame sequences.

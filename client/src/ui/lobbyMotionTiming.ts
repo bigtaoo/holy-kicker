@@ -1,4 +1,5 @@
 import { clamp01, inOutSine, lerp, outBack, outCubic, stagger } from './motion/ease';
+import { PANEL_ENTERED, PANEL_FROM, PANEL_OUT, SHADE_IN, panelEnter } from './motion/tokens';
 
 // The lobby's motion as numbers (lobbyMotion.ts puts them on the nodes): how a tab's content
 // slides in, how the tab highlight springs across, how a panel opens and closes, how a list
@@ -14,11 +15,11 @@ export const SCENE_FADE = 0.26;
 export const HOP = 0.3;
 const HOP_H = 28;
 
-/** A panel: its backdrop fades in, its box pops from 92% with an overshoot, and it fades out on closing. */
-export const PANEL_FADE = 0.15;
-export const PANEL_POP = 0.22;
-export const PANEL_FROM = 0.92;
-export const PANEL_CLOSE = 0.12;
+/** A panel: its backdrop fades in, its box comes in from a little smaller and fades out on closing (motion/tokens.ts). */
+export const PANEL_FADE = SHADE_IN;
+export const PANEL_POP = PANEL_ENTERED;
+export { PANEL_FROM };
+export const PANEL_CLOSE = PANEL_OUT;
 
 /** A list's rows, dealt 40 ms apart as its panel opens. */
 export const ROW = 0.18;
@@ -63,12 +64,8 @@ export function hopY(p: number): number {
 
 /** A panel opening, `age` seconds in: its backdrop's alpha and its box's scale and alpha. */
 export function panelOpen(age: number): { back: number; scale: number; alpha: number } {
-  const pop = clamp01(age / PANEL_POP);
-  return {
-    back: outCubic(age / PANEL_FADE),
-    scale: PANEL_FROM + (1 - PANEL_FROM) * outBack(pop),
-    alpha: Math.min(1, pop * 2.5),
-  };
+  const o = panelEnter(age);
+  return { back: o.shade, scale: o.scale, alpha: o.alpha };
 }
 
 /** Row `i` of a list whose panel opened `age` seconds ago: its alpha and how far below its place it is. */

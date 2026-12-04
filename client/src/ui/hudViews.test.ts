@@ -3,7 +3,7 @@ import { Container, Graphics, Texture, type Text } from 'pixi.js';
 import { t } from '../i18n';
 import { BuildBar } from './buildBar';
 import type { BuildSlot } from './buildSlots';
-import { cardBack, cardBands, cardSheen } from './cardDress';
+import { cardBands, cardSheen } from './cardDress';
 import { HudBanner } from './hudBanner';
 import { HudColumn } from './hudColumn';
 import { bump, goldBurst } from './hudFx';
@@ -173,8 +173,7 @@ describe('hudFx and cardDress', () => {
     expect(node.scale.x).toBeCloseTo(2);
   });
 
-  it('dresses a card: its back, its bands and a sheen that sweeps and rests', () => {
-    expect(cardBack(960, 330, 0x336699).width).toBeGreaterThan(900);
+  it('dresses a card: its bands and a sheen that sweeps and rests', () => {
     expect(cardBands(0x336699, 960, 330, -200, -100).width).toBeGreaterThan(200);
     const sheen = cardSheen(960, 330);
     sheen.update(SHEEN_SWEEP * 0.4);

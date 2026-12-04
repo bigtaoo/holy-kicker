@@ -1,6 +1,6 @@
 import { Graphics, Texture } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { drawFrame, FRAMES_PNG, framesReady, loadFrames, unloadFrames } from './frames';
+import { drawFrame, FRAMES_PNG, framesReady, GRAIN_PNG, grainColor, loadFrames, unloadFrames } from './frames';
 import { COLORS, isFramed, panel } from './widgets';
 
 afterEach(() => unloadFrames());
@@ -17,8 +17,10 @@ describe('frames', () => {
     const load = vi.fn(async () => Texture.WHITE);
     await loadFrames(load);
     await loadFrames(load);
-    expect(load).toHaveBeenCalledTimes(1);
+    // the atlas and the grain, once each
+    expect(load).toHaveBeenCalledTimes(2);
     expect(load).toHaveBeenCalledWith(FRAMES_PNG);
+    expect(load).toHaveBeenCalledWith(GRAIN_PNG);
     expect(framesReady()).toBe(true);
     const g = new Graphics();
     expect(drawFrame(g, 'btn_saffron', -100, -40, 200, 80, { corner: 0.8, tint: 0xa0a0a0 })).toBe(true);
@@ -58,5 +60,41 @@ describe('frames', () => {
     const slices = g.context.instructions.filter((i) => i.action === 'texture');
     expect(slices.length).toBe(9);
     for (const s of slices) expect((s.data as { alpha: number }).alpha).toBe(1);
+  });
+
+  it('lays a tinted grain inside a panel or card frame, but not inside a button', async () => {
+    await loadFrames(async () => Texture.WHITE);
+    const fills = (g: Graphics) => g.context.instructions.filter((i) => i.action === 'fill');
+    const card = new Graphics();
+    drawFrame(card, 'card_spell', -200, -100, 400, 200);
+    const [grain] = fills(card);
+    expect(grain).toBeDefined();
+    const style = grain.data.style as { color: number; texture: Texture };
+    expect(style.texture).toBe(Texture.WHITE);
+    // the grain's mean brings the card back to its painted colour
+    expect(style.color).toBe(grainColor(0x2b3654, 0xffffff, 0.899));
+    const button = new Graphics();
+    drawFrame(button, 'btn_saffron', -100, -40, 200, 80);
+    expect(fills(button)).toHaveLength(0);
+  });
+
+  it('keeps the frames when only the grain fails to load', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await loadFrames(async (png) => {
+      if (png === GRAIN_PNG) throw new Error('offline');
+      return Texture.WHITE;
+    });
+    expect(framesReady()).toBe(true);
+    const g = new Graphics();
+    expect(drawFrame(g, 'panel', -200, -150, 400, 300)).toBe(true);
+    expect(g.context.instructions.filter((i) => i.action === 'fill')).toHaveLength(0);
+    error.mockRestore();
+  });
+
+  it('brightens the fill by the grain mean and darkens it by the tint, per channel', () => {
+    expect(grainColor(0x808080, 0xffffff, 0.5)).toBe(0xffffff);
+    expect(grainColor(0x404040, 0xffffff, 0.5)).toBe(0x808080);
+    expect(grainColor(0x404040, 0x808080, 0.5)).toBe(0x404040);
+    expect(grainColor(0x102030, 0xffffff, 1)).toBe(0x102030);
   });
 });

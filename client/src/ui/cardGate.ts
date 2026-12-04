@@ -1,24 +1,35 @@
-// The entrance of the level-up and shrine cards (cardPanel.ts). The cards are dealt from the bottom
-// one after another, back up and a little tilted, and turn over to their face as they land; they
-// stay grey and deaf to taps for CARD_LOCK seconds while a gold line runs round each rim, and when
-// it closes they light up with a small pop. A thumb that was steering the hero when the panel
-// opened cannot pick a card it never saw. Pure, so it is tested without Pixi.
+// The entrance of the level-up and shrine cards (cardPanel.ts), as one choreography: the shade
+// darkens first, the heading drops in and the hint after it, then the cards rise from below one
+// after another, fading in and settling with a light overshoot. They come up grey and deaf to taps
+// while a gold line runs round each rim; each card lights up with a small pop as its own rim
+// closes, the first no sooner than CARD_LOCK seconds after the panel opened, so a thumb that was
+// steering the hero when the panel opened cannot pick a card it never saw. Pure, so it is tested
+// without Pixi.
 
-/** Seconds the cards ignore taps after the panel opens. */
+import { clamp01, outBack, outCubic } from './motion/ease';
+import { PANEL_DROP, PANEL_IN, SHADE_IN } from './motion/tokens';
+
+/** Seconds the first card ignores taps after the panel opens. */
 export const CARD_LOCK = 0.6;
-/** How far below its place a card starts by default (cardPanel deals from below the screen), and how long it travels, seconds. */
-export const CARD_RISE_Y = 90;
-const RISE = 0.22;
-/** Each card starts this much later than the one above it, up to DEAL_CAP. */
-const STAGGER = 0.08;
-const DEAL_CAP = 0.24;
-/** The turn from back to face starts near the end of the travel and takes FLIP seconds. */
-const FLIP_AT = 0.8;
-const FLIP = 0.14;
-/** The tilt a card leaves the deck with, radians, alternating side. */
-const TILT = 0.13;
-/** The pop when the cards light up, and the rim's fade after it, seconds. */
-const POP = 0.16;
+/** How far below its place a card starts, and how long it travels, seconds. */
+export const CARD_RISE_Y = 160;
+const RISE = 0.34;
+/** The first card leaves once the shade is mostly down; each next one this much later, up to DEAL_CAP. */
+const DEAL_AT = 0.1;
+const STAGGER = 0.07;
+const DEAL_CAP = 0.21;
+/** The share of the rise over which a card fades in. */
+const FADE_SHARE = 0.45;
+/** A light overshoot: the cards settle, they do not bounce. */
+const OVERSHOOT = 0.9;
+/** The tilt a card rises with, radians, alternating side. */
+const TILT = 0.05;
+/** Each card lights up this much after the one above it. */
+const LIGHT_STAGGER = 0.06;
+/** The pop when a card lights up, and its rim's fade after it, seconds. */
+const POP = 0.18;
+/** The hint follows the heading by this much. */
+const HINT_AFTER = 0.06;
 
 export interface CardPose {
   /** Offset below the card's place. */
@@ -26,51 +37,64 @@ export interface CardPose {
   alpha: number;
   /** Tilt in radians, settling to 0 as the card lands. */
   rotation: number;
-  /** Horizontal scale of the turn over, 1 flat and 0 edge-on. */
-  flip: number;
-  /** The card still shows its back. */
-  back: boolean;
-  /** Still locked: drawn grey, taps ignored. */
+  /** Still locked: taps ignored. */
   locked: boolean;
+  /** How lit the card is, 0 grey to 1 full colour. */
+  light: number;
   /** How much of the gold rim is drawn, 0..1, and its opacity. */
   rim: number;
   rimAlpha: number;
   scale: number;
 }
 
-/** Seconds after the panel opened when card `index` leaves the deck. */
+/** Seconds after the panel opened when card `index` starts to rise. */
 export function dealStart(index: number): number {
-  return Math.min(DEAL_CAP, index * STAGGER);
+  return DEAL_AT + Math.min(DEAL_CAP, Math.max(0, index) * STAGGER);
 }
 
-/** Seconds after the panel opened when every card of the deal is face up and in place. */
-export const DEAL_END = DEAL_CAP + RISE * FLIP_AT + FLIP;
+/** Seconds after the panel opened when card `index` lights up and takes taps. */
+export function lightAt(index: number): number {
+  return CARD_LOCK + Math.min(DEAL_CAP, Math.max(0, index) * LIGHT_STAGGER);
+}
 
-/** Card `index` (from the top) `age` seconds after the panel opened, dealt from `from` units below its place. */
+/** Seconds after the panel opened when every card of the deal is in place. */
+export const DEAL_END = dealStart(99) + RISE;
+
+/** Card `index` (from the top) `age` seconds after the panel opened, risen from `from` units below its place. */
 export function cardPose(age: number, index: number, from = CARD_RISE_Y): CardPose {
   const start = dealStart(index);
-  const k = Math.max(0, Math.min(1, (age - start) / RISE));
-  const ease = 1 - (1 - k) * (1 - k) * (1 - k);
-  const turn = Math.max(0, Math.min(1, (age - start - RISE * FLIP_AT) / FLIP));
-  const locked = age < CARD_LOCK;
-  const after = age - CARD_LOCK;
+  const k = clamp01((age - start) / RISE);
+  const ease = outBack(k, OVERSHOOT);
+  const lit = lightAt(index);
+  const locked = age < lit;
+  const after = age - lit;
   const pop = !locked && after < POP ? Math.sin((Math.PI * after) / POP) : 0;
   return {
     y: from * (1 - ease),
-    alpha: Math.min(1, k * 3),
-    rotation: (index % 2 === 0 ? -TILT : TILT) * (1 - ease),
-    flip: Math.abs(Math.cos(Math.PI * turn)),
-    back: turn < 0.5,
+    alpha: outCubic(clamp01(k / FADE_SHARE)),
+    rotation: (index % 2 === 0 ? -TILT : TILT) * (1 - outCubic(k)),
     locked,
-    rim: Math.min(1, Math.max(0, age) / CARD_LOCK),
+    light: locked ? 0 : outCubic(clamp01(after / POP)),
+    rim: clamp01((age - start) / (lit - start)),
     rimAlpha: locked ? 1 : Math.max(0, 1 - after / POP),
-    scale: 1 + 0.04 * pop,
+    scale: 1 + 0.035 * pop,
   };
 }
 
-/** The entrance is over: nothing changes any more. */
-export function cardsSettled(age: number): boolean {
-  return age >= CARD_LOCK + POP;
+/** The shade's opacity share `age` seconds after the panel opened. */
+export function shadeIn(age: number): number {
+  return outCubic(clamp01(age / SHADE_IN));
+}
+
+/** The heading's (or with `hint`, the hint's) drop above its place and opacity. */
+export function headingPose(age: number, hint = false): { y: number; alpha: number } {
+  const k = clamp01((age - (hint ? HINT_AFTER : 0)) / PANEL_IN);
+  return { y: PANEL_DROP * (outCubic(k) - 1), alpha: outCubic(clamp01(k * 1.6)) };
+}
+
+/** The entrance of `count` cards is over: nothing changes any more. */
+export function cardsSettled(age: number, count: number): boolean {
+  return age >= Math.max(DEAL_END, lightAt(count - 1) + POP);
 }
 
 /**
