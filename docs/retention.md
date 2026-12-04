@@ -240,7 +240,7 @@ points instead of a long middle of auto-picked cards:
 - **The first card the player picks** (level 7, about a minute in; `FIRST_RUN_PICK` in
   engine/content.ts) deals 2 cards, not 3, the hand nudges after 1 s instead of 3
   (`cardNudge.soon`), and the pick sets off a blast around the hero (`pickBlast`, a nova of 10
-  hits) under a 1.2 s slow-motion with a "Learned: X" banner (`firstRun.slowMo`,
+  hits) under a 1.2 s slow-motion with a "Learned: X" banner (`firstRun.slowMo.card`,
   client/src/game/slowMo.ts). It comes once: the engine marks that level-up's offer
   (`Player.hand`), so a shrine's insight dealt at level 7 is an ordinary offer, and the client
   plays the beat on the engine's `pick` event, also when the card took itself or the next
@@ -250,7 +250,11 @@ points instead of a long middle of auto-picked cards:
 - **A near goal**: the HUD's goal line counts down to the first elite ("Elite in 58s"), then to
   the first chest ("Chest in 15s"), and after it to each next elite and the boss ("Boss in 40s"),
   so no stretch of the 20 waves goes without one; the wave-5 elite wears its own bar labelled "Elite", and its
-  fall gets a slow-motion and "Elite defeated!". A first run pays its first chest on wave 5
+  fall gets a hit-stop and "Elite defeated!": the sim stops for 80 ms (5 frames, the corpse held in
+  its white hit flash), then eases back to full speed by 0.33 s, while the camera snaps in 7 %, a
+  10-unit jolt shakes it and a flash, two rings and sparks burst from the elite at full speed (`firstRun.slowMo.elite`,
+  `FxPool.beat`). The first version slowed everything to 0.3x for 1.2 s, the hero included, with
+  nothing on screen marking why, and players read it as the game stuttering. A first run pays its first chest on wave 5
   instead of 10 (`firstRun.chestWave`, `chestWaves(first)` in meta/progress.ts), so its two
   chests are on waves 5 and 20; the death panel's nearest goal counts to the same chests.
 - **The opening horde** comes as 4 packs on the ring (`WAVES.openingPacks`), not a scattered

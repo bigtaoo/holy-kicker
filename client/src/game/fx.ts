@@ -190,6 +190,28 @@ export class FxPool {
     this.puff(x, y, Math.round(byHeat(heat, 8, 3)));
   }
 
+  /**
+   * The first run's first elite down (game/slowMo.ts's elite beat), centred at (x, y): a white
+   * flash, a white and a gold ring and a spray of gold sparks, big whatever the heat. Game.ts
+   * steps them at full speed while the beat slows the battle, so they burst out of a stopped
+   * frame and mark it as a blow, not a stall.
+   */
+  beat(x: number, y: number): void {
+    const r = this.rand;
+    this.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.16, size0: 260, size1: 90, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 1 });
+    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: 60, size1: 340, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.95 });
+    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.45, size0: 40, size1: 460, rotation: 0, spin: 0, drag: 1, color: 0xffd166, alpha: 0.85 });
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + r() * 0.3;
+      const v = 700 + r() * 500;
+      this.emit({
+        shape: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3 + r() * 0.15,
+        size0: 40 + r() * 16, size1: 6, rotation: r() * Math.PI, spin: (r() - 0.5) * 20, drag: 0.03,
+        color: i % 3 ? 0xffe27a : 0xffffff, alpha: 1,
+      }, FX_TIER.hero);
+    }
+  }
+
   /** True if a down was shown near (x, y) just now; otherwise remembers this one. */
   private mergeDown(x: number, y: number): boolean {
     for (const d of this.recent) {

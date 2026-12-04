@@ -24,7 +24,7 @@ import { AuraStack } from './aura';
 import { ZenRing } from './zenView';
 import type { BossStage } from './bossStage';
 import { BOSS_BAR_TOP } from './bossBar';
-import { hordeLooks, makeBosses, makeElites } from './cast';
+import { ELITE_HEIGHT, hordeLooks, makeBosses, makeElites } from './cast';
 import { SpellView } from './spellView';
 import { ArsenalView } from './arsenalView';
 import { learnSpells } from '../dev/learn';
@@ -48,7 +48,7 @@ import { LowHealthView } from './lowHealthView';
 import { runConfig, runSeed, type RunSetup } from './runSetup';
 import { monkRig, type Art } from './artTypes';
 import { frameWork } from './frameWork';
-import { openingZoom, SlowMo } from './slowMo';
+import { openingZoom, SlowMo, type BeatKind } from './slowMo';
 import { drawStick, heroBacking, hurtTint, makeRing, nightTint, sideGround, stageGround, stickSprites } from './stageArt';
 import { sortSteadily } from './steadySort';
 import { lateHold } from '../lateArt';
@@ -81,6 +81,8 @@ const HERO_TOP_Z = 5e6;
 const HERO_OVER_FX_Z = 1e7 + 0.5;
 const SCREEN_AREA = 1080 * 1920;
 const DOWN_TINT = 0x8a8a8a;
+/** Px the camera jolts as the first run's first elite falls (its hit-stop). */
+const ELITE_JOLT = 10;
 
 export class Game {
   readonly engine: Engine;
@@ -308,9 +310,15 @@ export class Game {
     this.picking = index;
   }
 
-  /** A short slow motion (the first run's beats, game/slowMo.ts). */
-  slowMo(): void {
-    this.slow.start();
+  /**
+   * A beat of slow motion (the first run's, game/slowMo.ts). The elite's lands as a blow at
+   * (x, y), world units: a burst on the fallen elite and a jolt of the camera.
+   */
+  slowMo(kind: BeatKind = 'card', x = 0, y = 0): void {
+    this.slow.start(kind);
+    if (kind !== 'elite') return;
+    this.fx.pool.beat(x, y - ELITE_HEIGHT / 2);
+    this.shake.blow(ELITE_JOLT);
   }
 
   private frame(frameMs: number): void {
@@ -416,9 +424,11 @@ export class Game {
     // just after a blow the effects round the hero fade, so the mobs biting him show through
     this.alarmT = Math.max(0, this.alarmT - dt);
     Object.assign(this.alarm, { x: hx, y: hy - HERO_MIDDLE, level: alarmLevel(this.alarmT) });
-    this.fx.update(dt, this.aura.parts, this.alarm);
-    this.groundFx.update(dt, [], this.alarm);
-    this.damage.update(dt, hx, hy, this.alarm);
+    // the elite's hit-stop slows the bodies but not the bursts and the numbers, so it reads as a blow, not a stall
+    const fxDt = this.slow.kind === 'elite' ? real : dt;
+    this.fx.update(fxDt, this.aura.parts, this.alarm);
+    this.groundFx.update(fxDt, [], this.alarm);
+    this.damage.update(fxDt, hx, hy, this.alarm);
     this.drops.draw(s.gems, alpha);
     this.threats?.draw(s.bullets, s.zones, alpha);
     this.boss?.draw(s.boss, alpha, dt, hx);
@@ -430,7 +440,7 @@ export class Game {
     // the kill cam eases in toward the killing blow
     const cam = this.downCam.frame(this.camPos, vp.playW / vp.scale, vp.playH / vp.scale);
     // the first run starts a little closer, so its opening crowd fills the screen
-    const k = vp.scale * cam.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
+    const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
 

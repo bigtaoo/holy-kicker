@@ -236,7 +236,10 @@
   "monks": { "kicker": 0, "fat": 500, "novice": 300 },
   "firstRun": {
     "seed": 146, "autoPicks": 5, "waves": 20, "chestWave": 5,
-    "slowMo": { "secs": 1.2, "scale": 0.3 },
+    "slowMo": {
+      "card": { "stop": 0, "hold": 0.6, "ease": 0.6, "scale": 0.3, "zoom": 1 },
+      "elite": { "stop": 0.08, "hold": 0, "ease": 0.25, "scale": 0.4, "zoom": 1.07 }
+    },
     "zoom": { "scale": 1.18, "hold": 20, "ease": 25 }
   },
   "fall": { "levelEvery": 5, "levels": [7, 11, 14, 17, 20, 23, 25, 27, 29, 31], "levelGap": 4 },

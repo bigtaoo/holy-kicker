@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_RUN, Engine, FIRST_RUN_PICK, TICK_RATE, WAVES, isEliteWave, type SimEvent } from '@hk/engine';
+import { DEFAULT_RUN, Engine, FIRST_RUN_PICK, FP, TICK_RATE, WAVES, isEliteWave, type SimEvent } from '@hk/engine';
 import type { Game } from '../game/Game';
 import { t } from '../i18n';
 import { BALANCE } from '../meta/balance';
@@ -20,8 +20,8 @@ function fakeHud(): RunHud & { calls: Record<string, unknown[][]> } {
   }) as unknown as RunHud & { calls: Record<string, unknown[][]> };
 }
 
-function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false, hold?: { reach(): boolean; start(): void }) {
-  const game = { engine: new Engine({ ...DEFAULT_RUN, waves: 50, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(), slowMo: vi.fn() } as unknown as Game;
+function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false, hold?: { reach(): boolean; start(): void }, waves = 50) {
+  const game = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(), slowMo: vi.fn() } as unknown as Game;
   const hud = fakeHud();
   const portal = { gameplayStart: vi.fn(), gameplayStop: vi.fn() } as unknown as Portal;
   const net = { track: vi.fn() } as unknown as Backend;
@@ -162,6 +162,21 @@ describe('RunWatch', () => {
     w.see([{ type: 'pick', owner: 0, kind: 'spell', id: 'talisman' }]);
     expect(game.slowMo).toHaveBeenCalledTimes(1);
     expect(hud.calls.say).toEqual([[t('card.gained', { name: cardText({ kind: 'spell', id: 'talisman' }, p).name })]]);
+  });
+
+  it("lands the first run's first elite down as a hit-stop on it, once, with a stamp", () => {
+    const { game, hud, w } = watch(true, undefined, undefined, undefined, false, undefined, BALANCE.firstRun.waves);
+    w.see([{ type: 'eliteDown', id: 1, x: 300 * FP, y: -120 * FP }]);
+    expect(game.slowMo).toHaveBeenCalledWith('elite', 300, -120);
+    expect(hud.calls.stamp).toEqual([[t('run.eliteDown')]]);
+    w.see([{ type: 'eliteDown', id: 2, x: 0, y: 0 }]);
+    expect(game.slowMo).toHaveBeenCalledTimes(1);
+  });
+
+  it('plays no elite beat on a later run', () => {
+    const { game, w } = watch(false);
+    w.see([{ type: 'eliteDown', id: 1, x: 0, y: 0 }]);
+    expect(game.slowMo).not.toHaveBeenCalled();
   });
 
   it('deals every card on a later run', () => {

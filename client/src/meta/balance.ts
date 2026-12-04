@@ -90,6 +90,18 @@ export interface Balance {
  * client/src/game/firstRun.test.ts locks its first cards, so an engine change that reshuffles
  * them fails there and wants the seed search run again.
  */
+/**
+ * A beat of slow motion, real seconds: the sim stands still for `stop`, runs at `scale` for `hold`,
+ * then eases back up to full speed over `ease`; the camera punches in to `zoom` and back meanwhile.
+ */
+export interface SlowBeat {
+  stop: number;
+  hold: number;
+  ease: number;
+  scale: number;
+  zoom: number;
+}
+
 export interface FirstRunBalance {
   seed: number;
   autoPicks: number;
@@ -100,8 +112,8 @@ export interface FirstRunBalance {
   waves: number;
   /** The wave whose clearing pays its first chest (BALANCE.chests[0]), earlier than a later run's (progress.ts chestWaves). */
   chestWave: number;
-  /** After its first hand-picked card and its first elite down: seconds of slow motion and the sim's speed in it (game/slowMo.ts). */
-  slowMo: { secs: number; scale: number };
+  /** The beats after its first hand-picked card and its first elite down (game/slowMo.ts). */
+  slowMo: { card: SlowBeat; elite: SlowBeat };
   /** Its camera starts this much closer and eases out to 1 from `hold` seconds over `ease` more (game/slowMo.ts openingZoom). */
   zoom: { scale: number; hold: number; ease: number };
 }

@@ -178,10 +178,10 @@ export class RunWatch {
         this.game.slowMo();
         this.hud.say(t('card.gained', { name: cardText({ kind: e.kind, id: e.id }, this.game.engine.state.players[0]).name }));
       }
-      // the first run's first elite down: a beat of slow motion and a stamp
+      // the first run's first elite down: a hit-stop on it and a stamp
       if (e.type === 'eliteDown' && this.first && !this.eliteBeat) {
         this.eliteBeat = true;
-        this.game.slowMo();
+        this.game.slowMo('elite', e.x / FP, e.y / FP);
         this.hud.stamp(t('run.eliteDown'));
       }
     }
