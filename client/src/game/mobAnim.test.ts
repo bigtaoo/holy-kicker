@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { RECOIL, recoilTilt, swayTilt, CORPSE_LIFE, corpseAlpha, corpseRise, corpseScale, frameAt, knockDown, stepCorpse, type SheetMeta, holdsStill, SETTLE, stepPace, depthShade, greyTint, DEPTH_SHADE } from './mobAnim';
+import { RECOIL, recoilTilt, swayTilt, CORPSE_LIFE, corpseAlpha, corpseRise, corpseScale, frameAt, knockDown, stepCorpse, type SheetMeta, holdsStill, SETTLE, stepPace, depthShade, greyTint, DEPTH_SHADE, settleWalk } from './mobAnim';
+import fox from '../../public/art/mobs/fox.json';
+import jiangshi from '../../public/art/mobs/jiangshi.json';
 
 const meta: SheetMeta = { frames: 10, flash: 10, cols: 4, frameW: 1, frameH: 1, fps: 20, anchor: [0, 0], height: 1, lift: [] };
 
@@ -68,6 +70,19 @@ describe('jammed mobs', () => {
     expect(holdsStill(hop, 3, 0.1)).toBe(true);
     expect(holdsStill(hop, 2, 0.1)).toBe(false);
     expect(holdsStill(hop, 0, 0.9)).toBe(false);
+  });
+
+  it('lets the jiangshi and the fox settle, at their own walking speeds', () => {
+    expect(settleWalk('runner')).toBeCloseTo(185, 0);
+    expect(settleWalk('chaser')).toBeGreaterThan(0);
+    expect(settleWalk('runner')).toBeGreaterThan(settleWalk('chaser'));
+    expect(settleWalk('wolf')).toBe(0);
+  });
+
+  it('gives each settling sheet a frame to stand on', () => {
+    for (const sheet of [fox, jiangshi] as SheetMeta[]) {
+      expect(sheet.lift.slice(0, sheet.frames).some((_, f) => holdsStill(sheet, f, 0))).toBe(true);
+    }
   });
 });
 

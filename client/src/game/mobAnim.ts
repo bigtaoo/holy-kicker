@@ -1,6 +1,8 @@
 // Baked mob animation (tools/bake_mob.py writes <name>.png + <name>.json): one looping
 // frame sequence per mob type. Pure frame and corpse maths, tested without Pixi.
 
+import { FP, MOB_KINDS, TICK_RATE, type MobKind } from '@hk/engine';
+
 export interface SheetMeta {
   frames: number;
   /** Index of the first white hit-flash copy of the frames; 0 for a sheet baked without them (a boss, which flashes through `whiteFlash`). */
@@ -149,6 +151,14 @@ const PACE_EASE = 0.15;
 export function stepPace(pace: number, moved: number, walk: number, dt: number): number {
   const target = Math.min(1, moved / Math.max(1e-6, walk * dt));
   return pace + (target - pace) * (1 - Math.exp(-dt / PACE_EASE));
+}
+
+/** Kinds that land and stand when jammed in the crowd: the jiangshi's hop and the fox's gallop. */
+const SETTLERS: ReadonlySet<MobKind> = new Set<MobKind>(['chaser', 'runner']);
+
+/** World units per second a kind walks at, for the kinds that settle once jammed; 0 for the rest. */
+export function settleWalk(kind: MobKind): number {
+  return SETTLERS.has(kind) ? (MOB_KINDS[kind].speed * TICK_RATE) / FP : 0;
 }
 
 /** True when a jammed mob should stand still on this frame instead of hopping in place. */

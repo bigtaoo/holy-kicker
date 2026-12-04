@@ -1,8 +1,8 @@
 import { Graphics, Sprite, type Container, type Texture } from 'pixi.js';
-import { CASTER, EMERGE, FP, HORDE, SHOOTER, TEMPLE, TICK_RATE, rising, underground, type Mob, type MobKind } from '@hk/engine';
+import { CASTER, EMERGE, FP, SHOOTER, TEMPLE, rising, underground, type Mob, type MobKind } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
-import { depthShade } from './mobAnim';
+import { depthShade, settleWalk } from './mobAnim';
 import { MobView, type MobLook } from './mobView';
 import { rimOffsets } from './outline';
 import { SHADOW_Z, ShadowBatch } from './shadow';
@@ -29,8 +29,6 @@ export const MOB_HEIGHT: Record<MobKind, number> = {
   chaser: 80, runner: 76, swarm: 62, emerger: 84, shooter: 66, wolf: 70, caster: 90, skeleton: 84, shard: 50, effigy: 86, scrap: 48, monk: 84,
   jar: 82, rat: 52, hungry: 86, crow: 78, beast: 112,
 };
-/** World units per second, for the jiangshi's hop pacing. */
-const MOB_WALK = (HORDE.speed * TICK_RATE) / FP;
 const FOX_TINT = 0xc8a8ff;
 const VIOLET = 0xb04cff;
 const OUTLINE = 0x140c18;
@@ -191,7 +189,7 @@ export class HordeView {
       if (m.kind === 'crow' && m.stun === 0 && m.t > 0 && m.t <= TEMPLE.crow.warn) this.diveLine(g, x, y, m.vx, m.vy, 1 - (m.t - alpha) / TEMPLE.crow.warn);
       if (m.haste > 0 && m.stun === 0 && Math.random() < dt * HASTE_PUFFS) this.kick(x, y);
       // a stunned mob (the Stunning Bell) freezes mid-pose
-      const walk = this.opts.settle && m.kind === 'chaser' ? MOB_WALK : 0;
+      const walk = this.opts.settle ? settleWalk(m.kind) : 0;
       v.update(dt, x, y, hx - x, m.stun > 0 ? 0 : m.haste > 0 ? HASTE_CYCLE : 1, walk, this.opts.sway);
       if (this.opts.calm) v.shade(depthShade(Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy))));
       if (v.sprite.visible && v.rim > 0) this.rimOf(v.sprite, v.frameTexture(true), v.rim);
