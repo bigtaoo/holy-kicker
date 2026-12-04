@@ -63,7 +63,7 @@ async function giveUp(page) {
   // one loop from what shows each time, never from what an Escape was meant to do: on a CI runner a
   // frame can take seconds, so an Escape sent again closes the panel the last one opened while the
   // written buttons still show it, and a give-up that only taps from then on waits on nothing
-  const end = Date.now() + 60_000;
+  const end = Date.now() + 120_000;
   while (Date.now() < end) {
     const l = await look(page);
     if (l.screen === 'results') return;
@@ -76,8 +76,10 @@ async function giveUp(page) {
       await page.mouse.click(l.spots.card[0], l.spots.card[1]);
       await page.waitForTimeout(500);
     } else {
+      // a button is written only once its panel has popped in (spots.ts), which on a CI runner's
+      // software GL takes seconds of frames: an Escape sent again before then shuts the panel
       await page.keyboard.press('Escape');
-      await waitFor(page, (s) => s.spots.giveUp || s.spots.card || s.screen === 'results', 2000, 'the pause panel').catch(() => {});
+      await waitFor(page, (s) => s.spots.giveUp || s.spots.card || s.screen === 'results', 20_000, 'the pause panel').catch(() => {});
     }
   }
   await waitFor(page, (l) => l.screen === 'results', 1, 'the results');
