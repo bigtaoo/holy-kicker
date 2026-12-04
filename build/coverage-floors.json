@@ -1,11 +1,11 @@
 {
   "engine": 98.04,
   "server": 88.88,
-  "client": 92.35,
+  "client": 92.37,
   "client/meta": 93.01,
   "client/net": 92.45,
   "client/platform": 88.56,
   "client/game": 89.1,
-  "client/ui": 94.91,
+  "client/ui": 94.93,
   "client/audio": 89.36
 }

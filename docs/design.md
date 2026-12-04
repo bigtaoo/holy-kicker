@@ -1008,7 +1008,8 @@ bursts it, runs a light to the next one and pops that into its ring.
 ### UI material: lacquer frames
 
 Panels, cards and buttons wear dark lacquer with gold trim (direction A of the
-`art/ui_v2/` studies, 2026-12-03): one small atlas, `client/public/art/ui/frames.png` with
+`art/ui_v2/` studies, 2026-12-03). docs/art-direction.md (2026-12-04) moves this towards red
+lacquer frames, paper cards and an indigo night; until it is built, this is what ships: one small atlas, `client/public/art/ui/frames.png` with
 `client/src/ui/frames.json`, packed by `art/ui_v2/pack.py` from `art/ui_v2/lacquer/parts` (512×443,
 about 45 KB, PNG only: too small to need a WebP twin). `frames.ts` draws a frame as 9-slices into the caller's Graphics
 (`drawFrame(g, name, x, y, w, h, { corner, tint })`, the slice maths in `frameSlices.ts`), so a

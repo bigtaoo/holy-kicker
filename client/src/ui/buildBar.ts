@@ -5,6 +5,8 @@ import { bump, goldBurst } from './hudFx';
 import { slotChange, type SlotChange } from './hudMotion';
 import { popIn } from './motion/nodeTween';
 import { uiSound } from './uiSound';
+import { THEME } from '../theme';
+import { RIBBON } from './palette';
 import { COLORS, label } from './widgets';
 
 // The build strip under the experience bar: one round badge per slot with the item icon and
@@ -26,7 +28,9 @@ const PIP_R = 7;
 const PIP_STEP = 16;
 const GOLD = COLORS.gold;
 
-export const KIND_RIM: Record<BuildSlot['kind'], number> = { relic: COLORS.saffron, spell: COLORS.slate, passive: COLORS.jade };
+export const KIND_RIM: Record<BuildSlot['kind'], number> = {
+  relic: COLORS.saffron, spell: THEME === 'corgi' ? COLORS.slate : RIBBON.spell, passive: COLORS.jade,
+};
 
 /** The icon of `id` scaled to fit `size`, or null if the sheet lacks it. */
 export function iconSprite(icons: IconSheet, id: string, size: number): Sprite | null {

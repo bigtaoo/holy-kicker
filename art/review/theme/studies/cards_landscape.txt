@@ -1,0 +1,20 @@
+Restyle this mobile game LEVEL-UP (pick one of three) screen.
+- Each choice card becomes an aged yellow talisman paper card with a red ink double border; text in ink brown.
+- The card's kind is shown by a coloured cloth ribbon tied at the card's top-left corner (spell = vermilion, relic = saffron, passive = jade green); the card colour itself stays paper.
+- Icons sit in round red-lacquer moon-gate frames with a gold rim.
+- The first card is the selected one: lifted slightly, warm saffron glow around it, a small square red seal stamp with an abstract swirl in its corner.
+- The "Level up!" title sits on a single black ink brush-stroke swash; "Pick one" small below in cream.
+- Behind the cards the battlefield stays dim and cold (indigo/teal), so the warm paper pops.
+- The top HUD (wave text, skill slots) stays but in lacquer and cream.
+This is a wide 16:9 landscape screen; keep it wide.
+
+THEME: "a cheerful little monk keeps the night at bay". Every UI piece is the warm temple side; the background world is the cold night side.
+MATERIALS (apply strictly):
+- Frames, top bar, bottom tab bar, panel rims and secondary buttons: deep dark red lacquer (#6B1C14, deeper #4A120D), thin gold-leaf trim lines (#E8B84A), small Chinese auspicious cloud-scroll curls at frame corners instead of plain brackets. Top bar and tab bar have a gently upturned temple-eave silhouette on their top edge.
+- Anything the player reads or picks (cards, list rows, info boxes): aged yellow talisman paper slips (#F2D98A) with a thin red ink border, dark ink-brown text (#2E1C12).
+- Background shade and sky: dusk indigo night (#1B2140). No brown wood, no slate grey, no navy blue panels anywhere.
+- Exactly one saffron-orange (#F0A020) primary button per screen; everything else is lacquer or paper.
+- Red and gold stay deep and thin: like a temple in lamplight, never like a restaurant sign.
+STYLE: thick dark outlines, flat colours, one hard cel shadow, sticker-style cartoon mobile game UI, crisp and readable.
+KEEP: the exact layout and positions, the bald monk in the saffron robe, and every English label and number exactly as written.
+NEVER: written Chinese characters (seals and talismans use abstract swirl marks only), swastika symbols, dragons, yin-yang, faux-Chinese "wonton" lettering, extra text, debug text.

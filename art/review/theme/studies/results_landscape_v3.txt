@@ -1,0 +1,22 @@
+Restyle this mobile game RESULTS (chapter cleared) screen. Change materials and colours only; keep every text label exactly as written in the input.
+- The big board becomes a red lacquer panel (its whole face deep red lacquer, not blue) with gold trim and cloud-scroll corners, on a dusk-indigo backdrop.
+- The three gold stars stay; give them a small ink-dust burst behind.
+- The "New best!" ribbon keeps its exact words; recolour it deep red with cream lettering.
+- The reward row (gear items) and "+1750" sit on a plain talisman-paper strip.
+- The tip box keeps its exact words "3 stars! Hard mode open for this chapter"; make it a quiet paper slip with ink-brown text, no red or teal fill. Keep the small "x5" chest chip below it as it is.
+- "Up next" box keeps its label "Chapter 7: Misty Marsh II" exactly; the same boss face (grey ghoul with red eyes) stays, inside a round gold-rimmed frame on lacquer.
+- "Next chapter" stays the one saffron button; the two small buttons are lacquer with gold trim.
+This is a wide 16:9 landscape screen; keep it wide.
+
+THEME: "a cheerful little monk keeps the night at bay". Every UI piece is the warm temple side; the background world is the cold night side.
+MATERIALS (apply strictly):
+- Frames, top bar, bottom tab bar, panel rims and secondary buttons: deep dark red lacquer, thin gold-leaf trim lines, small Chinese auspicious cloud-scroll curls at frame corners instead of plain brackets. Top bar and tab bar have a gently upturned temple-eave silhouette on their top edge.
+- Anything the player reads or picks (cards, list rows, info boxes): aged yellow talisman paper slips with a thin red ink border, dark ink-brown text.
+- Background shade and sky: dusk indigo night. No brown wood, no slate grey, no navy blue panels anywhere.
+- Exactly one saffron-orange primary button per screen; everything else is lacquer or paper.
+- Red and gold stay deep and thin: like a temple in lamplight, never like a restaurant sign.
+STYLE: thick dark outlines, flat colours, one hard cel shadow, sticker-style cartoon mobile game UI, crisp and readable.
+KEEP: the exact layout and positions, the bald monk in the saffron robe, and every English label and number exactly as written.
+NEVER: written Chinese characters (seals and talismans use abstract swirl marks only), swastika symbols, dragons, yin-yang, faux-Chinese "wonton" lettering, extra text, debug text.
+
+TEXT RULE: copy every existing word and number letter for letter; do not retype, invent, translate or add any text, banner or label. If unsure, leave a label exactly as it is in the input.

@@ -1,0 +1,18 @@
+Restyle this mobile game SHOP tab.
+- Each offer row becomes an aged talisman paper slip with a red ink border on a deep lacquer field; titles and text in ink brown.
+- The item art: the gift becomes a red lacquer gift box tied with red cord; the chests become lacquer boxes with brass locks (copper chest bronze-bound, jade chest inlaid with green jade, bonus chest red lacquer).
+- Price buttons are small lacquer buttons with gold trim and cream text; the one free "Open" offer is the only saffron button.
+- Jade currency icon becomes a green jade bi disc (a ring with a hole); copper icon a round cash coin with a square hole.
+- Top bar and tab bar are lacquer beams with the eave line; tab icons: lantern, robe, cuju ball, wooden training dummy, scroll.
+This is a wide 16:9 landscape screen; keep it wide.
+
+THEME: "a cheerful little monk keeps the night at bay". Every UI piece is the warm temple side; the background world is the cold night side.
+MATERIALS (apply strictly):
+- Frames, top bar, bottom tab bar, panel rims and secondary buttons: deep dark red lacquer (#6B1C14, deeper #4A120D), thin gold-leaf trim lines (#E8B84A), small Chinese auspicious cloud-scroll curls at frame corners instead of plain brackets. Top bar and tab bar have a gently upturned temple-eave silhouette on their top edge.
+- Anything the player reads or picks (cards, list rows, info boxes): aged yellow talisman paper slips (#F2D98A) with a thin red ink border, dark ink-brown text (#2E1C12).
+- Background shade and sky: dusk indigo night (#1B2140). No brown wood, no slate grey, no navy blue panels anywhere.
+- Exactly one saffron-orange (#F0A020) primary button per screen; everything else is lacquer or paper.
+- Red and gold stay deep and thin: like a temple in lamplight, never like a restaurant sign.
+STYLE: thick dark outlines, flat colours, one hard cel shadow, sticker-style cartoon mobile game UI, crisp and readable.
+KEEP: the exact layout and positions, the bald monk in the saffron robe, and every English label and number exactly as written.
+NEVER: written Chinese characters (seals and talismans use abstract swirl marks only), swastika symbols, dragons, yin-yang, faux-Chinese "wonton" lettering, extra text, debug text.

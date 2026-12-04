@@ -1,0 +1,7 @@
+Restyle this mobile game level-up screen for a cute kung-fu monk game with a "temple at night" theme. Keep the exact layout, all English label texts, the three choices and their icons. Change only the card materials:
+- Each of the three choice cards becomes a tall aged yellow Taoist talisman paper slip with a red ink double border and a small round red seal stamp in a corner (abstract seal pattern, no readable characters). Card text in dark ink brown.
+- The kind of each card is shown by a coloured cloth ribbon tied at the top of the slip (gold, jade green, vermilion), not by the card colour.
+- The selected first card glows with a warm saffron light and is slightly raised.
+- The "Level up!" title sits on an ink brush stroke swash.
+- Behind the cards keep the dim cool indigo battlefield, so the warm paper cards pop against the cold night.
+- Thick dark outlines, flat colours, one hard cel shadow, sticker style, clean mobile game UI. No written Chinese characters, no swastika symbols, no extra text.

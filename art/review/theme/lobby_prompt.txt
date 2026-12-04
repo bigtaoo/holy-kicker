@@ -1,0 +1,8 @@
+Restyle this mobile game lobby screen into a cohesive "temple at night" theme for a cute kung-fu monk game. Keep the exact layout, the bald monk in the saffron robe, every label text and every icon position. Change only the UI materials and icon drawings:
+- All panels and bars: deep vermilion red lacquer (dark, rich, like a temple door in lamplight) with thin gold-leaf trim and small Chinese auspicious cloud-scroll curls in the corners instead of plain brackets. No brown wood.
+- Top bar and bottom tab bar: a dark red lacquer beam with a gently upturned temple-eave silhouette on the top edge.
+- The chapter box: an aged yellow talisman paper slip with a red ink border; the five chests become small red lacquer boxes with brass locks.
+- PLAY button: saffron gold, rounded, with a small kick-ball emblem; it stays the brightest thing on screen.
+- Tab icons: Shop a small hanging paper lantern, Gear the saffron robe, Play the cuju ball, Train a wooden kung-fu training dummy, Codex a rolled scroll. Daily a bronze temple bell, Tasks bamboo slips.
+- Sky and background: dusk indigo night with warm lantern glow in the courtyard, so warm UI sits against a cool night.
+- Thick dark outlines, flat colours, one hard cel shadow, sticker style, clean mobile game UI. No written Chinese characters, no swastika symbols, no extra text.

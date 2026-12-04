@@ -1,0 +1,250 @@
+# Holy Kicker — art direction (the theme bible)
+
+Status: draft, 2026-12-04, for the monk (the corgi is frozen, docs/reskin.md "Frozen"). Not yet
+built: today's screens still wear the brown lacquer, the navy cards and the slate grey this page
+replaces. One decision is open: whether the Holy Kick stays (section 12). When a choice of colour,
+material, icon, sound or motion is unclear, this page answers it; a change to it is a decision,
+recorded here first.
+
+Concept studies: `art/review/theme/` (the lobby and the level-up in this direction, AI drafts that
+show the direction, not the final art).
+
+## 1. The theme in one line
+
+**A cheerful little monk keeps the night at bay.**
+
+The temple is the monk's side: warm, lit, made by hand from red lacquer, gold leaf, talisman paper,
+bronze and incense. The night is the enemies' side: cool, dark and drifting, in indigo, teal, purple
+and grey, with red eyes. Every screen shows both sides, and what the player holds is always the
+warm one.
+
+Tone: funny outside, serious threat. The comedy comes from the monk alone (his face, his slapstick,
+his kick); the world, the ghosts and the temple are played straight.
+
+## 2. Why this page
+
+Until now the theme lived in the nouns (monk, talisman, cuju, ghost market) while the screens were
+built from a generic mobile kit: an orange pill button, brown wood with gold corner brackets, navy
+cards, a trophy, Western treasure chests, a blue book. Three surface families (brown wood, navy,
+slate grey) sat side by side, and the player's own powers, the level-up cards, wore the enemies'
+cold colours. Any of those screens could go into a knight or a robot game unchanged.
+
+The rule this page sets: **the theme shows in colour, material, shape, icon, sound and motion, not
+only in names.**
+
+## 3. Warm side, cold side
+
+| Warm (the monk's side) | Cold (the night's side) |
+|---|---|
+| The hero, his relics, his spells' light | Every enemy, boss and their attacks' bodies |
+| Every UI frame, bar, button and card | The battlefield's ground and its night tint |
+| Rewards, currencies, the player's choices | The shade behind a modal, the lobby's sky at dusk |
+| What is ready, lit, won | What is far, waiting or hostile |
+
+- **Danger red is not lacquer red.** Telegraphs, enemy eyes, damage and alerts keep the bright
+  `danger` (`#E0303A`); lacquer is deep and dark and never means "watch out".
+- **Locked is unlit, not grey.** A locked tab or chest is the same warm thing, darker and
+  desaturated, like a lantern not yet lit. No slate grey anywhere in the UI.
+
+## 4. Palette
+
+| Token | Hex | Use | Never |
+|---|---|---|---|
+| `night` | `#1B2140` (deep `#141A33`) | Modal shade, backdrops, the lobby's dusk sky, behind the cards | A frame, a button |
+| `lacquer` | `#6B1C14` face, `#4A120D` deep, `#8A2A1C` lit edge | Frames, the top bar, the tab bar, panel fields, secondary buttons | A full-screen fill, an alert |
+| `goldLeaf` | `#E8B84A` | Trim lines, corner curls, heading text on lacquer | Large areas |
+| `gold` | `#FFD860` (today's) | The one bright highlight: selected, evolved, found, new best | Body text |
+| `paper` | `#F2D98A`, aged `#E6C676`, lit `#FFF3D0` | Content slips: cards, rows, the chapter box, tooltips | Frames, backgrounds |
+| `ink` | `#2E1C12`, muted `#6B4426` | Text and marks on paper | Text on lacquer |
+| `cream` | `#FFF4DE`, muted `#C9A27A` | Text on lacquer and night | Text on paper |
+| `saffron` | `#F0A020` (today's) | The hero's robe and the screen's one primary action (PLAY, Confirm) | A second button on the same screen |
+| `copper`, `jade` | `#D88A4A`, `#4FD1A0` (today's) | The two currencies | Decoration |
+| `danger` | `#E0303A` (today's) | Threats, damage, alerts, the red dot | Lacquer, decoration |
+| `outline` | `#1A0E0A` (UI) | The sticker outline round UI pieces | |
+
+Proportions on a lobby screen: night and the world about 60 %, lacquer about 25 %, paper about 10 %,
+saffron and gold together under 5 %. Red and gold stay deep and thin so they look like a temple in
+lamplight, not a restaurant sign.
+
+Contrast (WCAG ratio, body text needs 4.5): ink on paper 11.7 (on aged paper 9.8), muted ink on
+paper 6.1, cream on lacquer 10.7, cream on deep
+lacquer 13.9, goldLeaf on deep lacquer 8.2, muted cream on deep lacquer 6.5, saffron on deep
+lacquer 7.1. Lacquer on night is only 1.3, so a frame against the night always carries its gold rim
+and dark outline.
+
+Card kinds are told by a ribbon colour on a paper card, not by the card's colour:
+
+| Kind | Ribbon | Today (`KIND_COLOR` in `ui/cardPanel.ts`) |
+|---|---|---|
+| Relic | saffron | saffron |
+| Spell | vermilion `#B0281C` | slate (cool: replace) |
+| Passive | jade | jade |
+| Shrine | bronze `#9A6A2E` | `#B04A42` |
+| Evolution | gold, with the sheen | gold |
+
+## 5. Materials
+
+Three layers, always in this order from outside in:
+
+1. **Frame: red lacquer.** The rim of every panel, the top bar, the tab bar, the bases of buttons.
+   A big panel's field is deep lacquer with a quiet grain (at most about ±6 % on a panel wider than
+   800 units; the cards' ±10 % is too loud there).
+2. **Content: talisman paper.** Whatever the player reads or picks sits on a paper slip on that
+   field: level-up and shrine cards, shop offers, task rows, the chapter box, tooltips. Ink text, a
+   red ink border, a faint fibre (at most ±4 %).
+3. **Night: indigo.** Behind everything: the shade under a modal, the sky, the battlefield's tint.
+   The baked menu blur (`menuBackdrop`) is tinted towards `night`, not grey.
+
+Accents: bronze (bells, locks, the settings cog), jade (the jade currency and jade chest inlay).
+Control panels with no list in them (settings, pause, the revive panel) keep lacquer inside and
+lay their controls straight on it.
+
+## 6. Shapes and motifs
+
+| Motif | Where | Replaces |
+|---|---|---|
+| Cloud-scroll curls (祥云) | Frame corners | Generic gold corner brackets |
+| Upturned eave line | The top edge of the top bar, the tab bar and big panel headers | Straight bars |
+| Moon gate (round frame) | Portraits, the boss face on "Up next", the relic picker | Plain circles |
+| Seal stamp (square, red, abstract mark) | Confirm moments: a card picked, stars won, new best, chapter cleared | Plain pops |
+| Ink brush swash | Under titles, the wave banner, "Level up!" | Bare text |
+| Prayer beads | Progress: the XP bar, the chapter's milestones | Flat bars |
+| Paper lantern | Lit means done or ready: milestones, streaks, the kick when ready | Ticks and dots |
+
+**Never:**
+
+- Chinese characters that carry meaning (seals, talismans and signs use abstract marks)
+- The 卍 symbol
+- A Buddha figure as an enemy or a joke
+- Faux-Chinese "wonton" Latin fonts
+- Full-screen red and gold
+- Dragons and yin-yang as decoration: they say "China", not "this temple"
+
+These come from docs/content.md "International players".
+
+## 7. Icons
+
+Universal controls (settings, close, back, pause, sound, arrows) keep their universal shapes, drawn
+in the house style: bronze and cream on lacquer. Things and places get the theme:
+
+| Today | Becomes |
+|---|---|
+| Shop: red bag | A hanging paper lantern |
+| Gear: robe | Robe (keep) |
+| Play: cuju ball | Cuju ball (keep) |
+| Train: barrel | A wooden training dummy |
+| Codex: blue book | A rolled scroll |
+| Daily challenge: trophy | A bronze temple bell |
+| Tasks: clipboard | Bamboo slips |
+| Achievements | A sutra scroll (achievements are the sutras) |
+| Welcome gift: gift box | A lacquer box tied with red cord |
+| Patrol: bundle on a stick | Keep |
+| Chests (copper, bonus, jade): Western chests | Lacquer boxes with brass locks; the jade one inlaid with jade |
+| Jade: water drop | A jade bi disc (a ring with a hole) |
+| Copper: ring | A cash coin with its square hole plain to see |
+| Stars | Keep (everyone reads them), stamped in |
+
+## 8. Type
+
+- **Display:** Lilita One stays for titles, buttons and big numbers in the Latin languages
+  (`ui/fonts.ts`). The theme comes from what a title sits on (the brush swash, the eave), not from
+  the letters.
+- **Body:** system fonts today; a rounded body font for the Latin languages is a separate
+  decision, still open.
+- **Colour:** ink on paper, cream on lacquer, goldLeaf for headings on lacquer. White stays only
+  for numbers flying over the battlefield.
+- CJK, Thai and the rest keep the system fonts.
+
+## 9. Sound
+
+The UI sounds like the temple's own objects:
+
+| Moment | Sound |
+|---|---|
+| A tap | A wooden fish "tok" (the relic itself) |
+| A tab | A softer wood block |
+| A panel opens | A paper rustle, a short scroll unroll |
+| A card picked | A seal stamp's thump |
+| Level up | A small hand bell |
+| A chest opens | A lacquer lid, then coins |
+| Chapter cleared | A temple bell |
+
+The cues go through the existing table and rate limits (`src/audio`).
+
+## 10. Motion character
+
+The rules in docs/design.md "UI motion" stand; this is how the materials move:
+
+- **Paper** flutters in: a slight turn that settles, never a hard slide.
+- **Stamps** drop fast, squash once and stay: no bounce.
+- **Brush** swashes wipe left to right under their title.
+- **Lacquer** panels have weight: they drop and overshoot a little (the `PANEL_*` tokens).
+- **Lanterns** breathe when something is ready.
+
+## 11. The world
+
+- The night must show and the hero must carry the warmth: the ground stays cold and low in
+  contrast (the cyan mobs must read, docs/content.md "Chapters"), and the only warm things in the
+  field are the hero, his attacks, the pickups and the temple's own remains.
+- **Each map tells its place by its props, not its grass.** The Ruined Temple today reads as grass
+  and stumps; it needs broken roof tiles, toppled stone lanterns, steps and a fallen bell. The
+  marsh gets a stilt shrine, the snow pass a mountain gate, the ghost market its effigy stalls, and
+  Demon Peak a broken pagoda in purple fire.
+- No full-screen effects in a run (docs/design.md "Ambient life").
+
+## 12. The kick (open)
+
+The game is called Holy Kicker, so the title promises a kick. Today the kick is only the starter
+relic's attack, and the move of its own is a prototype (`?kick`, docs/kick-prototype.md, not yet
+played by hand).
+
+- **If it stays,** the kick is the brand: the logo is the ball in mid-kick, the PLAY button carries
+  the ball, the HUD's one action is the kick's charge as a ring of beads with a lantern when it is
+  ready, and the cover and the store video open on a kick chain. Pitch: "One monk. One ball. A night
+  full of ghosts."
+- **If it goes,** the identity is the line in section 1 alone, the ball is one relic of five, and the
+  name needs a look, since nothing in the run is the kick it promises.
+
+## 13. Per screen
+
+- **Lobby:**
+  - The top bar and the tab bar become lacquer beams with the eave line.
+  - The sky turns to dusk indigo with warm lantern light in the courtyard.
+  - The chapter box becomes a paper slip with lacquer milestone boxes on a string of beads.
+  - PLAY is the only saffron thing.
+- **Level-up and shrine:** three paper cards on the night, each with its kind's ribbon. A pick
+  stamps its seal; the other cards drop away.
+- **Results:** a lacquer frame on the night. Stars stamp in, and the reward rows are paper slips.
+  "Up next" shows the boss in a moon gate. The red and teal sentence tips become quiet icon rows.
+- **HUD:** the XP bar is a string of beads. The wave banner sits on an ink swash. The boss bar is
+  lacquer with the boss's cold colour inside. Nothing covers the middle of the field.
+- **Shop:** each offer is a paper slip with a lacquer box icon. Prices sit on lacquer buttons, and
+  the one free or ad offer is saffron.
+- **Train:** the 100 dots become a stone stair up a mountain to a temple, with the wooden dummy at
+  the top. Each step is lit when trained.
+- **Settings, pause, revive:** lacquer panels with cream text and bronze controls. The settings'
+  grain is the quiet ±6 %.
+
+## 14. How we check it
+
+- **The swap test:** if a screen's frame could go into a knight game unchanged, it is not done.
+- **The squint test:** at thumbnail size every screen reads as warm pieces on a cold night.
+- **Contrast:** body text 4.5 or more (section 4), and text at least 48 units (CLAUDE.md).
+- **Layout:** `npm run sweep:layout` must not grow its baseline (docs/layout-sweep.md).
+- **A sample room first:** before rolling out, the palette and the level-up cards are built in code
+  and shot at phone, tablet and desktop sizes. This page is locked only after that.
+
+## 15. Order of work
+
+1. Settle section 12 (the kick) and lock this page.
+2. Studies of five screens (lobby, level-up, results, HUD, shop), portrait and landscape.
+3. The sample room: palette tokens and paper cards in code.
+4. The palette through `COLORS` and the frames:
+   - The monk's `SURFACES` in `ui/widgets.ts`, today a green-grey lacquer, become these tokens.
+   - The `fill` of the frames in `ui/frames.json` (the panel's brown, the cards' dark kind tints)
+     becomes lacquer for panels and paper for cards.
+   - The corgi's values stay as they are.
+5. Paper cards and seals; the kind ribbons.
+6. The icons (section 7).
+7. The cloud and eave frame atlas, beads, the Train stair.
+8. The world's props (section 11).

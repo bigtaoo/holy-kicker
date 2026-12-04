@@ -323,9 +323,9 @@ function shrink(t: Text, s: number): Text {
 }
 
 /** A dark full-screen layer that swallows taps, for modal panels. */
-export function backdrop(w: number, h: number, alpha = 0.6): Graphics {
+export function backdrop(w: number, h: number, alpha = 0.6, color = 0x000000): Graphics {
   // reaches past the frame's top and bottom, over the safe-area bands the UI keeps clear of
-  const g = new Graphics().rect(0, -h, w, 3 * h).fill({ color: 0x000000, alpha });
+  const g = new Graphics().rect(0, -h, w, 3 * h).fill({ color, alpha });
   g.eventMode = 'static';
   return g;
 }

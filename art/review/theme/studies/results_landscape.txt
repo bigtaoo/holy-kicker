@@ -1,0 +1,20 @@
+Restyle this mobile game RESULTS (chapter cleared) screen.
+- The big board becomes a red lacquer frame with cloud-scroll corners on a dusk-indigo backdrop.
+- The three stars look stamped in, each with a little ink-dust burst.
+- "New best!" becomes a small red seal-stamp ribbon.
+- The reward row (gear items) sits on a talisman paper strip; copper amount on paper with a cash-coin icon (round coin with a square hole).
+- The tip line ("3 stars! Hard mode open...") becomes a quiet paper slip with ink text, no red or teal fill.
+- "Up next" shows the boss face inside a round moon-gate frame on lacquer.
+- "Next chapter" is the one saffron button; the two small buttons below are lacquer with gold trim.
+This is a wide 16:9 landscape screen; keep it wide.
+
+THEME: "a cheerful little monk keeps the night at bay". Every UI piece is the warm temple side; the background world is the cold night side.
+MATERIALS (apply strictly):
+- Frames, top bar, bottom tab bar, panel rims and secondary buttons: deep dark red lacquer (#6B1C14, deeper #4A120D), thin gold-leaf trim lines (#E8B84A), small Chinese auspicious cloud-scroll curls at frame corners instead of plain brackets. Top bar and tab bar have a gently upturned temple-eave silhouette on their top edge.
+- Anything the player reads or picks (cards, list rows, info boxes): aged yellow talisman paper slips (#F2D98A) with a thin red ink border, dark ink-brown text (#2E1C12).
+- Background shade and sky: dusk indigo night (#1B2140). No brown wood, no slate grey, no navy blue panels anywhere.
+- Exactly one saffron-orange (#F0A020) primary button per screen; everything else is lacquer or paper.
+- Red and gold stay deep and thin: like a temple in lamplight, never like a restaurant sign.
+STYLE: thick dark outlines, flat colours, one hard cel shadow, sticker-style cartoon mobile game UI, crisp and readable.
+KEEP: the exact layout and positions, the bald monk in the saffron robe, and every English label and number exactly as written.
+NEVER: written Chinese characters (seals and talismans use abstract swirl marks only), swastika symbols, dragons, yin-yang, faux-Chinese "wonton" lettering, extra text, debug text.

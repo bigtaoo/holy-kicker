@@ -46,6 +46,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   cards may carry a quiet low-contrast wood grain; in-world art stays flat). Hero is warm
   (saffron/gold), enemies are cold (teal/purple/grey) with red eyes; no saturated warm
   colours on enemies.
+- Theme and UI look: `docs/art-direction.md` (the theme bible: warm temple UI against a cold night,
+  palette tokens, materials, motifs, icons, sounds); check a screen against it before styling it.
 - Hero and bosses use cutout skeletal animation; mobs use baked frame sequences.
 - Buffs are a data-driven modifier stack.
 

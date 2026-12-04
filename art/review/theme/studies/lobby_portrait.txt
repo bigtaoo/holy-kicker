@@ -1,0 +1,20 @@
+Restyle this mobile game LOBBY screen.
+- Top bar and bottom tab bar become lacquer beams with the eave line; the selected tab is a saffron-lit lacquer tile.
+- Tab icons redrawn: Shop = a small hanging red paper lantern, Gear = saffron robe, Play = cuju ball, Train = a wooden kung-fu training dummy, Codex = a rolled scroll.
+- Side buttons: Daily = a bronze temple bell, Tasks = a bundle of bamboo slips, Welcome = a red lacquer box tied with red cord, Patrol = keep the bundle on a stick.
+- The chapter box becomes a talisman paper slip; the five chests become small red lacquer boxes with brass locks hung on a string of wooden prayer beads.
+- The Normal/Hard/Arena pills become small lacquer tabs, the selected one saffron.
+- Sky becomes dusk indigo with warm lantern glow in the courtyard; the monk stays the warm centre.
+- PLAY stays the one big saffron button with a small cuju-ball emblem.
+This is a tall portrait phone screen.
+
+THEME: "a cheerful little monk keeps the night at bay". Every UI piece is the warm temple side; the background world is the cold night side.
+MATERIALS (apply strictly):
+- Frames, top bar, bottom tab bar, panel rims and secondary buttons: deep dark red lacquer (#6B1C14, deeper #4A120D), thin gold-leaf trim lines (#E8B84A), small Chinese auspicious cloud-scroll curls at frame corners instead of plain brackets. Top bar and tab bar have a gently upturned temple-eave silhouette on their top edge.
+- Anything the player reads or picks (cards, list rows, info boxes): aged yellow talisman paper slips (#F2D98A) with a thin red ink border, dark ink-brown text (#2E1C12).
+- Background shade and sky: dusk indigo night (#1B2140). No brown wood, no slate grey, no navy blue panels anywhere.
+- Exactly one saffron-orange (#F0A020) primary button per screen; everything else is lacquer or paper.
+- Red and gold stay deep and thin: like a temple in lamplight, never like a restaurant sign.
+STYLE: thick dark outlines, flat colours, one hard cel shadow, sticker-style cartoon mobile game UI, crisp and readable.
+KEEP: the exact layout and positions, the bald monk in the saffron robe, and every English label and number exactly as written.
+NEVER: written Chinese characters (seals and talismans use abstract swirl marks only), swastika symbols, dragons, yin-yang, faux-Chinese "wonton" lettering, extra text, debug text.

@@ -5,7 +5,7 @@ import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { cardHand } from './cardHand';
 import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
 import { CARD_LOCK, cardPose, cardsSettled, headingPose, rimPoints, shadeIn } from './cardGate';
-import { cardBands, cardSheen } from './cardDress';
+import { CARD_INK, PAPER_CARDS, cardBands, cardSheen, paperFace } from './cardDress';
 import { motionInstant } from './motion/policy';
 import { tween } from './motion/nodeTween';
 import { cardKey } from './cardKeys';
@@ -14,6 +14,7 @@ import { spot } from './spots';
 import type { CardText } from './cardText';
 import type { FrameName } from './frames';
 import type { UiFrame } from './uiLayout';
+import { RIBBON, TEMPLE } from './palette';
 import { COLORS, backdrop, fit, isFramed, label, panel } from './widgets';
 
 // The level-up or shrine choice: three large cards stacked down the middle of the portrait screen, one
@@ -44,12 +45,19 @@ function mixGrey(light: number): number {
   return (v << 16) | (v << 8) | v;
 }
 
-/** A shrine's disc: temple lacquer, deeper than the danger red. */
+/** A shrine's disc on the corgi's cards: temple lacquer, deeper than the danger red. */
 const SHRINE_RED = 0xb04a42;
 
-export const KIND_COLOR: Record<CardKind, number> = {
+/** Each kind's colour: the monk's ribbons (palette.ts), the corgi's discs as they were. */
+export const KIND_COLOR: Record<CardKind, number> = PAPER_CARDS ? RIBBON : {
   relic: COLORS.saffron, spell: COLORS.slate, passive: COLORS.jade, shrine: SHRINE_RED, evolve: COLORS.gold,
 };
+/** The icon disc's fill: lacquer on a paper card (its kind is the ribbon behind it), the kind's colour on the corgi's. */
+const discFill = (kind: CardKind) => (PAPER_CARDS ? (kind === 'evolve' ? TEMPLE.lacquerLit : TEMPLE.lacquer) : KIND_COLOR[kind]);
+/** The ring inside a paper card's disc outline: gold leaf, as on every lacquer piece. */
+function discRing(g: Graphics, r: number): Graphics {
+  return PAPER_CARDS ? g.circle(0, 0, r - 9).stroke({ color: TEMPLE.goldLeaf, width: 4 }) : g;
+}
 /** An evolution is a gold card: a warm panel with a bright rim. */
 const GOLD_PANEL = 0x5a4216;
 /** Each kind's lacquer frame (frames.ts), its colour on the rim; a shrine keeps the plain panel. */
@@ -59,7 +67,7 @@ const KIND_FRAME: Record<CardKind, FrameName | undefined> = {
 const GOLD_RIM = COLORS.gold;
 
 function shape(kind: CardKind): Graphics {
-  const g = new Graphics().circle(0, 0, ICON_R).fill(KIND_COLOR[kind]).stroke({ color: COLORS.outline, width: 8 });
+  const g = discRing(new Graphics().circle(0, 0, ICON_R).fill(discFill(kind)).stroke({ color: COLORS.outline, width: 8 }), ICON_R);
   if (kind === 'relic') {
     // the cuju: a ball with two seams
     g.circle(0, 0, ICON_R * 0.55).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 6 });
@@ -88,7 +96,7 @@ function icon(text: CardText, icons: IconSheet): Container {
   const art = text.icon && (text.kind === 'evolve' ? evolvedIcon : iconSprite)(icons, text.icon, ICON_R * 1.5);
   if (!art) return shape(text.kind);
   const c = new Container();
-  c.addChild(new Graphics().circle(0, 0, ICON_R).fill(KIND_COLOR[text.kind]).stroke({ color: COLORS.outline, width: 8 }), art);
+  c.addChild(discRing(new Graphics().circle(0, 0, ICON_R).fill(discFill(text.kind)).stroke({ color: COLORS.outline, width: 8 }), ICON_R), art);
   if (text.kind === 'evolve') {
     // the rising arrow of the evolution, on the upper right
     const r = PAIR_R;
@@ -102,7 +110,7 @@ function icon(text: CardText, icons: IconSheet): Container {
   text.pairs.slice(0, 2).forEach((id, i) => {
     const pair = new Container();
     pair.position.set(ICON_R * 0.78 - i * PAIR_R * 1.7, ICON_R * 0.78);
-    pair.addChild(new Graphics().circle(0, 0, PAIR_R).fill(COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 })
+    pair.addChild(new Graphics().circle(0, 0, PAIR_R).fill(PAPER_CARDS ? TEMPLE.lacquerDeep : COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 })
       .circle(0, 0, PAIR_R - 4).stroke({ color: GOLD_RIM, width: 3 }));
     const small = iconSprite(icons, id, PAIR_R * 1.5);
     if (small) pair.addChild(small);
@@ -132,7 +140,7 @@ function effectLines(text: CardText, wrapW: number): { block: Container; h: numb
   const block = new Container();
   let y = 0;
   for (const line of text.lines.slice(0, 3)) {
-    const l = label(line, 48, COLORS.text, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
+    const l = label(line, 48, CARD_INK.text, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
     l.anchor.set(0, 0);
     l.y = y;
     block.addChild(l);
@@ -144,6 +152,9 @@ function effectLines(text: CardText, wrapW: number): { block: Container; h: numb
 /** The tag's own row, when it goes under the name. */
 const TAG_ROW = 64;
 
+/** The tag's right margin: a paper card keeps it clear of the key in the corner of its red rule. */
+const TAG_RIGHT = PAPER_CARDS ? 68 : 36;
+
 /**
  * A card's name and tag ("New!", "Lv.2 → 3") on a card `w` wide, and where its effect lines start.
  * The tag keeps its size and the name takes the rest of the row; on a card too narrow for the name
@@ -151,22 +162,24 @@ const TAG_ROW = 64;
  */
 function cardHead(text: CardText, w: number): { name: Text; tag: Text; below: boolean; linesTop: number } {
   const room = textW(w);
-  const tag = fit(label(text.tag, 48, text.fresh ? COLORS.saffron : COLORS.dim), room * 0.45);
-  const name = label(text.name, 60);
-  const below = name.width * 48 / 60 > room - tag.width - 28;
-  fit(name, below ? room : room - tag.width - 28);
+  const tag = fit(label(text.tag, 48, text.fresh ? CARD_INK.fresh : CARD_INK.tag), room * 0.45);
+  const name = label(text.name, 60, CARD_INK.text);
+  const beside = room - tag.width - 28 - (TAG_RIGHT - 36);
+  const below = name.width * 48 / 60 > beside;
+  fit(name, below ? room : beside);
   return { name, tag, below, linesTop: LINES_TOP + (below ? TAG_ROW : 0) };
 }
 
 function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet, onTap: () => void, locked: () => boolean): { c: Container; art: Container } {
   const c = new Container();
   const gold = text.kind === 'evolve';
-  const back = panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
-  if (gold && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
+  const back = PAPER_CARDS ? paperFace(text.kind, w, h, CARD_RADIUS, iconX(w)) : panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
+  if (gold && !PAPER_CARDS && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
   const art = icon(text, icons);
   art.position.set(iconX(w), 0);
   const x = textX(w);
-  c.addChild(back, cardBands(KIND_COLOR[text.kind], w, h, x, -h / 2 + 70), art);
+  c.addChild(back, art);
+  if (!PAPER_CARDS) c.addChildAt(cardBands(KIND_COLOR[text.kind], w, h, x, -h / 2 + 70), 1);
   const { name, tag } = head;
   name.anchor.set(0, 0.5);
   name.position.set(x, -h / 2 + 70);
@@ -175,7 +188,7 @@ function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Containe
     tag.position.set(x, -h / 2 + 70 + TAG_ROW);
   } else {
     tag.anchor.set(1, 0.5);
-    tag.position.set(w / 2 - 36, -h / 2 + 70);
+    tag.position.set(w / 2 - TAG_RIGHT, -h / 2 + 70);
   }
   lines.position.set(x, -h / 2 + head.linesTop);
   c.addChild(name, tag, lines);
@@ -266,7 +279,7 @@ export function cardPanel(
   keys: { focus: number } | null = null, nudge: CardNudgeState | null = null,
 ): CardPanel {
   const view = new Container();
-  const shade = backdrop(f.w, f.h, 0.7);
+  const shade = backdrop(f.w, f.h, PAPER_CARDS ? 0.78 : 0.7, PAPER_CARDS ? TEMPLE.nightDeep : 0x000000);
   view.addChild(shade);
   // a landscape frame too short for the column and too narrow for the row narrows the cards to fit
   // the row, their lines wrapping into the height the row leaves free
@@ -289,7 +302,7 @@ export function cardPanel(
   const heading = label(title, 96, COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } });
   fit(heading, f.w - 80);
   heading.position.set(f.w / 2, top - 190);
-  const hint = label(t('card.pickOne'), 52, COLORS.text);
+  const hint = label(t('card.pickOne'), 52, PAPER_CARDS ? TEMPLE.cream : COLORS.text);
   hint.position.set(f.w / 2, top - 90);
   view.addChild(heading, hint);
   const headingY = heading.y;

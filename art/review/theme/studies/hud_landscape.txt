@@ -1,0 +1,18 @@
+Restyle the HUD of this mobile game RUN screen (the battlefield seen from above). Keep the battlefield art and all enemies and the monk exactly as they are, cold and dark; change only the HUD overlay.
+- The experience bar at the very top becomes a string of small wooden prayer beads, the filled beads glowing warm gold.
+- The skill slots become small round red-lacquer moon-gate frames with gold rims; empty slots are dark unlit lacquer.
+- "Wave 11/50" sits on a short black ink brush swash in cream lettering; the next-chest line below in muted cream.
+- Fast-forward and pause buttons become small lacquer tiles with bronze icons.
+- Remove the debug text lines (fps, xp, tick). Nothing covers the middle of the battlefield.
+This is a wide 16:9 landscape screen; keep it wide.
+
+THEME: "a cheerful little monk keeps the night at bay". Every UI piece is the warm temple side; the background world is the cold night side.
+MATERIALS (apply strictly):
+- Frames, top bar, bottom tab bar, panel rims and secondary buttons: deep dark red lacquer (#6B1C14, deeper #4A120D), thin gold-leaf trim lines (#E8B84A), small Chinese auspicious cloud-scroll curls at frame corners instead of plain brackets. Top bar and tab bar have a gently upturned temple-eave silhouette on their top edge.
+- Anything the player reads or picks (cards, list rows, info boxes): aged yellow talisman paper slips (#F2D98A) with a thin red ink border, dark ink-brown text (#2E1C12).
+- Background shade and sky: dusk indigo night (#1B2140). No brown wood, no slate grey, no navy blue panels anywhere.
+- Exactly one saffron-orange (#F0A020) primary button per screen; everything else is lacquer or paper.
+- Red and gold stay deep and thin: like a temple in lamplight, never like a restaurant sign.
+STYLE: thick dark outlines, flat colours, one hard cel shadow, sticker-style cartoon mobile game UI, crisp and readable.
+KEEP: the exact layout and positions, the bald monk in the saffron robe, and every English label and number exactly as written.
+NEVER: written Chinese characters (seals and talismans use abstract swirl marks only), swastika symbols, dragons, yin-yang, faux-Chinese "wonton" lettering, extra text, debug text.
