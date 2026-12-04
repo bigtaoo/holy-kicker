@@ -56,6 +56,9 @@ only in names.**
 | `gold` | `#FFD860` (today's) | The one bright highlight: selected, evolved, found, new best | Body text |
 | `paper` | `#F2D98A`, aged `#E6C676`, lit `#FFF3D0` | Content slips: cards, rows, the chapter box, tooltips | Frames, backgrounds |
 | `ink` | `#2E1C12`, muted `#6B4426` | Text and marks on paper | Text on lacquer |
+| `inkRed` | `#7A2418` | A paper card's border, its inner rule and corner keys: quiet, a frame | A tag, an alert |
+| `vermilion` | `#B0281C` | The loud red ink: a new item's tag, a seal stamp | A border, a ribbon |
+| `cinnabar` | `#E8642A` | A spell's ribbon (bright enough to stand off the ink red border and the danger red) | Text |
 | `cream` | `#FFF4DE`, muted `#C9A27A` | Text on lacquer and night | Text on paper |
 | `saffron` | `#F0A020` (today's) | The hero's robe and the screen's one primary action (PLAY, Confirm) | A second button on the same screen |
 | `copper`, `jade` | `#D88A4A`, `#4FD1A0` (today's) | The two currencies | Decoration |
@@ -67,20 +70,30 @@ saffron and gold together under 5 %. Red and gold stay deep and thin so they loo
 lamplight, not a restaurant sign.
 
 Contrast (WCAG ratio, body text needs 4.5): ink on paper 11.7 (on aged paper 9.8), muted ink on
-paper 6.1, cream on lacquer 10.7, cream on deep
+paper 6.1 (on aged paper, a card's foot, still above 4.5), cream on lacquer 10.7, cream on deep
 lacquer 13.9, goldLeaf on deep lacquer 8.2, muted cream on deep lacquer 6.5, saffron on deep
 lacquer 7.1. Lacquer on night is only 1.3, so a frame against the night always carries its gold rim
 and dark outline.
 
-Card kinds are told by a ribbon colour on a paper card, not by the card's colour:
+Card kinds are told by a ribbon colour on a paper card, not by the card's colour (`RIBBON` in
+`ui/palette.ts`; `palette.test.ts` keeps every pair of ribbons, and each ribbon against the ink red
+border, clearly apart):
 
-| Kind | Ribbon | Today (`KIND_COLOR` in `ui/cardPanel.ts`) |
+| Kind | Ribbon | The corgi's disc (frozen) |
 |---|---|---|
 | Relic | saffron | saffron |
-| Spell | vermilion `#B0281C` | slate (cool: replace) |
+| Spell | cinnabar `#E8642A` | slate |
 | Passive | jade | jade |
 | Shrine | bronze `#9A6A2E` | `#B04A42` |
 | Evolution | gold, with the sheen | gold |
+
+A paper card (`ui/cardDress.ts`): paper shaded from a lit top to aged paper at the foot with its
+corners a little darker, an ink red border, the ribbon (90 units wide) hanging behind the icon, and
+the icon on a disc of aged paper in a gold-leaf bezel (an evolution's is lit paper with a second gold
+ring), so every icon, red ones too, reads on it. The ribbon, the disc and the pair badge each cast the
+one hard cel shadow down and to the right onto the paper (ink at 22 %). A card under about 460 screen pixels wide (a phone's
+column, a short landscape window's row) keeps one border and smaller corner keys; a larger one adds
+the thin inner rule.
 
 ## 5. Materials
 
@@ -91,7 +104,7 @@ Three layers, always in this order from outside in:
    800 units; the cards' ±10 % is too loud there).
 2. **Content: talisman paper.** Whatever the player reads or picks sits on a paper slip on that
    field: level-up and shrine cards, shop offers, task rows, the chapter box, tooltips. Ink text, a
-   red ink border, a faint fibre (at most ±4 %).
+   ink red border, a faint fibre (at most ±4 %).
 3. **Night: indigo.** Behind everything: the shade under a modal, the sky, the battlefield's tint.
    The baked menu blur (`menuBackdrop`) is tinted towards `night`, not grey.
 

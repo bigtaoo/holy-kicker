@@ -4,8 +4,8 @@ import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { cardHand } from './cardHand';
 import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
-import { CARD_LOCK, cardPose, cardsSettled, headingPose, rimPoints, shadeIn } from './cardGate';
-import { CARD_INK, PAPER_CARDS, cardBands, cardSheen, paperFace } from './cardDress';
+import { cardPose, cardsSettled, headingPose, lightAt, rimPoints, shadeIn } from './cardGate';
+import { CARD_INK, PAPER_CARDS, cardBands, cardShadow, cardSheen, iconDisc, pairBadge, paperFace, smallCard } from './cardDress';
 import { motionInstant } from './motion/policy';
 import { tween } from './motion/nodeTween';
 import { cardKey } from './cardKeys';
@@ -18,7 +18,7 @@ import { RIBBON, TEMPLE } from './palette';
 import { COLORS, backdrop, fit, isFramed, label, panel } from './widgets';
 
 // The level-up or shrine choice: three large cards stacked down the middle of the portrait screen, one
-// thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's icon on a disc in its kind's colour (with what it
+// thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's icon on a disc (aged paper on the monk's, its kind's colour on the corgi's; with what it
 // evolves with small on the corner), the name, "New!" or the level step, and its effect lines.
 // Shrine blessings wear an icon of their own (SHRINE_ICON); a card whose sheet lacks its icon keeps a drawn shape. The cards rise in grey and only take taps
 // once a gold line has run round their rims (cardGate.ts). On a desktop the keys pick too
@@ -52,12 +52,6 @@ const SHRINE_RED = 0xb04a42;
 export const KIND_COLOR: Record<CardKind, number> = PAPER_CARDS ? RIBBON : {
   relic: COLORS.saffron, spell: COLORS.slate, passive: COLORS.jade, shrine: SHRINE_RED, evolve: COLORS.gold,
 };
-/** The icon disc's fill: lacquer on a paper card (its kind is the ribbon behind it), the kind's colour on the corgi's. */
-const discFill = (kind: CardKind) => (PAPER_CARDS ? (kind === 'evolve' ? TEMPLE.lacquerLit : TEMPLE.lacquer) : KIND_COLOR[kind]);
-/** The ring inside a paper card's disc outline: gold leaf, as on every lacquer piece. */
-function discRing(g: Graphics, r: number): Graphics {
-  return PAPER_CARDS ? g.circle(0, 0, r - 9).stroke({ color: TEMPLE.goldLeaf, width: 4 }) : g;
-}
 /** An evolution is a gold card: a warm panel with a bright rim. */
 const GOLD_PANEL = 0x5a4216;
 /** Each kind's lacquer frame (frames.ts), its colour on the rim; a shrine keeps the plain panel. */
@@ -67,7 +61,7 @@ const KIND_FRAME: Record<CardKind, FrameName | undefined> = {
 const GOLD_RIM = COLORS.gold;
 
 function shape(kind: CardKind): Graphics {
-  const g = discRing(new Graphics().circle(0, 0, ICON_R).fill(discFill(kind)).stroke({ color: COLORS.outline, width: 8 }), ICON_R);
+  const g = iconDisc(kind, ICON_R, KIND_COLOR[kind]);
   if (kind === 'relic') {
     // the cuju: a ball with two seams
     g.circle(0, 0, ICON_R * 0.55).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 6 });
@@ -96,7 +90,7 @@ function icon(text: CardText, icons: IconSheet): Container {
   const art = text.icon && (text.kind === 'evolve' ? evolvedIcon : iconSprite)(icons, text.icon, ICON_R * 1.5);
   if (!art) return shape(text.kind);
   const c = new Container();
-  c.addChild(discRing(new Graphics().circle(0, 0, ICON_R).fill(discFill(text.kind)).stroke({ color: COLORS.outline, width: 8 }), ICON_R), art);
+  c.addChild(iconDisc(text.kind, ICON_R, KIND_COLOR[text.kind]), art);
   if (text.kind === 'evolve') {
     // the rising arrow of the evolution, on the upper right
     const r = PAIR_R;
@@ -110,8 +104,7 @@ function icon(text: CardText, icons: IconSheet): Container {
   text.pairs.slice(0, 2).forEach((id, i) => {
     const pair = new Container();
     pair.position.set(ICON_R * 0.78 - i * PAIR_R * 1.7, ICON_R * 0.78);
-    pair.addChild(new Graphics().circle(0, 0, PAIR_R).fill(PAPER_CARDS ? TEMPLE.lacquerDeep : COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 })
-      .circle(0, 0, PAIR_R - 4).stroke({ color: GOLD_RIM, width: 3 }));
+    pair.addChild(pairBadge(PAIR_R));
     const small = iconSprite(icons, id, PAIR_R * 1.5);
     if (small) pair.addChild(small);
     c.addChild(pair);
@@ -170,15 +163,17 @@ function cardHead(text: CardText, w: number): { name: Text; tag: Text; below: bo
   return { name, tag, below, linesTop: LINES_TOP + (below ? TAG_ROW : 0) };
 }
 
-function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet, onTap: () => void, locked: () => boolean): { c: Container; art: Container } {
+function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet, onTap: () => void, locked: () => boolean, small: boolean): { c: Container; art: Container } {
   const c = new Container();
   const gold = text.kind === 'evolve';
-  const back = PAPER_CARDS ? paperFace(text.kind, w, h, CARD_RADIUS, iconX(w)) : panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
+  const back = PAPER_CARDS ? paperFace(text.kind, w, h, CARD_RADIUS, iconX(w), small) : panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
   if (gold && !PAPER_CARDS && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
   const art = icon(text, icons);
   art.position.set(iconX(w), 0);
   const x = textX(w);
   c.addChild(back, art);
+  // the paper's drop shadow is apart from the slip, so a tap just below the card never picks it
+  if (PAPER_CARDS) c.addChildAt(cardShadow(w, h, CARD_RADIUS), 0);
   if (!PAPER_CARDS) c.addChildAt(cardBands(KIND_COLOR[text.kind], w, h, x, -h / 2 + 70), 1);
   const { name, tag } = head;
   name.anchor.set(0, 0.5);
@@ -312,7 +307,7 @@ export function cardPanel(
   if (keys && keys.focus >= texts.length) keys.focus = 0;
   const spots = cardSpots(f, texts.length, cardW, cardH, GAP, top);
   const cards = texts.map((text, i) => {
-    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locks[i]);
+    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locks[i], smallCard(cardW, f.scale));
     const sheen = text.kind === 'evolve' ? cardSheen(cardW, cardH) : null;
     if (sheen) body.addChild(sheen.view);
     const rim = new Graphics();
@@ -362,7 +357,7 @@ export function cardPanel(
   const instant = motionInstant();
   const update = (age: number) => {
     if (taken) return;
-    for (const [i, { sheen }] of cards.entries()) sheen?.update(instant || locks[i] ? null : age - CARD_LOCK);
+    for (const [i, { sheen }] of cards.entries()) sheen?.update(instant || locks[i] ? null : age - lightAt(i));
     if (hand && nudge) {
       const on = nudgeOn(age, nudge.touched, nudge.soon);
       if (on && !hand.view.visible && keys) {
@@ -403,7 +398,9 @@ export function cardPanel(
     if (nudge && keyWakes(repeat)) nudge.touched = true;
     if (!keys || locks[0]) return;
     const k = cardKey(code, repeat, keys.focus, cards.length);
+    // a card still dark takes neither the highlight nor a pick (cardGate.ts lightAt)
     if (k && 'focus' in k) {
+      if (locks[k.focus]) return;
       keys.focus = k.focus;
       showFocus();
     } else if (k && !locks[k.pick]) onPick(k.pick);
