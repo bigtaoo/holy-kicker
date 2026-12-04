@@ -18,6 +18,8 @@ export interface CardText {
   tag: string;
   fresh: boolean;
   lines: string[];
+  /** A one-time teaching line under the effect lines, in a quieter ink (the evolution badge's, runWatch.ts). */
+  note?: string;
   /** The item's icon, or a shrine blessing's (SHRINE_ICON); null for none. */
   icon: IconId | ShrineIcon | null;
   /** What the item evolves with (shown small on the icon), see pairsOf. */

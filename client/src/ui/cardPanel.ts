@@ -136,8 +136,11 @@ const LINE_GAP = 8;
 function effectLines(text: CardText, wrapW: number): { block: Container; h: number } {
   const block = new Container();
   let y = 0;
-  for (const line of text.lines.slice(0, 3)) {
-    const l = label(line, 48, CARD_INK.text, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
+  const rows = text.lines.slice(0, 3).map((line) => ({ line, ink: CARD_INK.text }));
+  // the teaching note is quieter than the effects, so the card's own news reads first
+  if (text.note && rows.length < 3) rows.push({ line: text.note, ink: CARD_INK.tag });
+  for (const { line, ink } of rows) {
+    const l = label(line, 48, ink, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
     // no lone short word on the last row, and no word split to avoid one (balancedWrap.ts)
     const wrapAt = (w: number) => {
       l.style.wordWrapWidth = w;
@@ -164,15 +167,17 @@ const TAG_RIGHT = PAPER_CARDS ? 68 : 36;
 /**
  * A card's name and tag ("New!", "Lv.2 → 3") on a card `w` wide, and where its effect lines start.
  * The tag keeps its size and the name takes the rest of the row; on a card too narrow for the name
- * at 48 beside the tag (a landscape row), the tag drops to its own row under the name.
+ * at 48 beside the tag (a landscape row), the tag drops to its own row under the name; `under`
+ * drops it anyway, so a row's cards all keep their tags alike.
  */
-function cardHead(text: CardText, w: number): { name: Text; tag: Text; below: boolean; linesTop: number } {
+function cardHead(text: CardText, w: number, under = false): { name: Text; tag: Text; below: boolean; linesTop: number } {
   const room = textW(w);
   const tag = fit(label(text.tag, 48, text.fresh ? CARD_INK.fresh : CARD_INK.tag), room * 0.45);
   const name = label(text.name, 60, CARD_INK.text);
   const beside = room - tag.width - 28 - (TAG_RIGHT - 36);
-  const below = name.width * 48 / 60 > beside;
-  fit(name, below ? room : beside);
+  const below = under || name.width * 48 / 60 > beside;
+  // under its tag or not, the name keeps clear of the corner ornament the tag keeps clear of
+  fit(name, below ? room - (TAG_RIGHT - 36) : beside);
   return { name, tag, below, linesTop: LINES_TOP + (below ? TAG_ROW : 0) };
 }
 
@@ -276,7 +281,15 @@ export function cardPanel(
   // one height for all the cards: the tallest effect lines, within what the screen leaves
   const blocks = texts.map((text) => effectLines(text, textW(cardW)));
   const row = cardsInRow(f, texts.length, cardW, GAP);
-  const heads = texts.map((text) => cardHead(text, cardW));
+  let heads = texts.map((text) => cardHead(text, cardW));
+  // a row reads as one: when one card's tag drops under its name, every card's does
+  if (row && heads.some((h) => h.below) && !heads.every((h) => h.below)) {
+    for (const h of heads) {
+      h.name.destroy();
+      h.tag.destroy();
+    }
+    heads = texts.map((text) => cardHead(text, cardW, true));
+  }
   const want = Math.max(CARD_H, ...blocks.map((b, i) => heads[i].linesTop + b.h + LINES_BOTTOM));
   // a row of paper cards stands taller, centred with the heading (cardStage.ts)
   const { cardH, top } = cardStage(f.h, row, texts.length, cardW, want, CARD_H, GAP, PAPER_CARDS);
@@ -288,7 +301,8 @@ export function cardPanel(
   const heading = label(title, 96, PAPER_CARDS ? TEMPLE.goldLeaf : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } });
   fit(heading, f.w - 80);
   heading.position.set(f.w / 2, top - 190);
-  const swash = PAPER_CARDS ? swashUnder(heading, f.w - 40) : null;
+  // the lit lacquer: the deep one sinks into the night shade behind the heading
+  const swash = PAPER_CARDS ? swashUnder(heading, f.w - 40, TEMPLE.lacquerLit) : null;
   if (swash) view.addChild(swash.view);
   const hint = label(t('card.pickOne'), 52, PAPER_CARDS ? TEMPLE.cream : COLORS.text);
   hint.position.set(f.w / 2, top - 90);

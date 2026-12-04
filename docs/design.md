@@ -989,8 +989,10 @@ never saw. On the monk the cards are paper slips (docs/art-direction.md): lit to
 red ink border, the kind's ribbon hanging from the top edge, the icon on an aged paper disc in a
 gold-leaf bezel, the ribbon, disc and pair badge casting one hard cel shadow; an evolution is lit
 paper with a sweeping gold sheen from its own light-up (`cardDress.ts`). The heading is gold leaf
-over a lacquer-red brush swash that wipes in under it (`brushSwash.ts`), and effect lines wrap to
-balanced widths without splitting a word (`balancedWrap.ts`). The corgi's cards keep their kind's
+over a lit lacquer-red brush swash that wipes in under it (`brushSwash.ts`), and effect lines wrap to
+balanced widths without splitting a word (`balancedWrap.ts`); the one-time line that explains the
+evolution badge comes last in a quieter ink. In a row of cards, when one name is too long for its
+tag beside it, every tag in the row drops under its name, so the row reads alike. The corgi's cards keep their kind's
 lacquer frame and name strip. The pause, down and lobby panels share the same timings
 (`motion/tokens.ts`: the shade first, the box 0.06 s later growing from 0.94 over 0.26 s,
 leaving in 0.14 s), so every modal moves alike. On the monk the card taken is sealed like a

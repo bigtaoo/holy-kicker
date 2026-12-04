@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Container, Graphics } from 'pixi.js';
+import type { Container, Graphics, Text } from 'pixi.js';
 import { LIFT_Y } from './cardFocus';
 import { cardPanel } from './cardPanel';
 import type { CardText } from './cardText';
@@ -83,5 +83,33 @@ describe('the level-up card panel', () => {
     const popped = panel.iconSpot(0)!;
     expect(popped.size).toBeCloseTo(rest.size * 1.1);
     expect(popped.x - c.x).toBeCloseTo((rest.x - c.x) * 1.1);
+  });
+
+  it("drops every tag in a row under its name when one card's name is too long for its tag beside it", () => {
+    const wide = { scale: 1, x: 0, y: 0, w: 2560, h: 1440 };
+    const tagsOf = (names: string[]) => {
+      const panel = cardPanel(wide, 'Level up', names.map(text), new Map(), () => {});
+      return bodies(panel.view).map((b) => (b.children as Text[]).find((c) => c.text === 'New!')!);
+    };
+    const short = tagsOf(['A', 'B', 'C']);
+    expect(short.every((tag) => tag.anchor.x === 1)).toBe(true);
+    const mixed = tagsOf(['A', 'A name far too long to share its row with any tag', 'C']);
+    expect(mixed.every((tag) => tag.anchor.x === 0)).toBe(true);
+    expect(new Set(mixed.map((tag) => tag.y)).size).toBe(1);
+  });
+
+  it("prints a card's teaching note under its effects in the quieter ink", () => {
+    const card = { ...text('A'), note: 'Evolves with B' };
+    const panel = cardPanel(FRAME, 'Level up', [card], new Map(), () => {});
+    const all: Text[] = [];
+    const walk = (n: Container) => {
+      if ('text' in n) all.push(n as Text);
+      for (const c of n.children) walk(c as Container);
+    };
+    walk(panel.view);
+    const line = all.find((l) => l.text === 'A line')!;
+    const note = all.find((l) => l.text === 'Evolves with B')!;
+    expect(note.style.fill).not.toEqual(line.style.fill);
+    expect(note.getGlobalPosition().y).toBeGreaterThan(line.getGlobalPosition().y);
   });
 });

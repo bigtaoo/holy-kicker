@@ -270,7 +270,7 @@ export class RunWatch {
         // the evolution badge, explained on the first card that wears one and has a line to spare
         const paired = d.pairHint?.due() ? texts.find((c) => c.pairs.length > 0 && c.lines.length < 3) : undefined;
         if (paired) {
-          paired.lines.push(pairsLine(paired));
+          paired.note = pairsLine(paired);
           d.pairHint!.done();
         }
         // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
