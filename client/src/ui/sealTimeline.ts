@@ -11,19 +11,19 @@ export const STAMP_FROM = 1.6;
 /** Seconds the squash at the impact takes to settle, and how wide it spreads at the start. */
 export const STAMP_SQUASH = 0.07;
 const SQUASH = 0.12;
-/** Seconds the dust puff of the impact lasts. */
-export const STAMP_DUST = 0.2;
-/** Seconds until the seal is still (the dust may still be settling). */
+/** Seconds the impact lines and the flung ink last. */
+export const STAMP_IMPACT = 0.2;
+/** Seconds until the seal is still (its impact lines may still be flying). */
 export const STAMP_SETTLED = STAMP_DROP + STAMP_SQUASH;
 /** Seconds until nothing about the seal moves any more. */
-export const STAMP_END = STAMP_DROP + Math.max(STAMP_SQUASH, STAMP_DUST);
+export const STAMP_END = STAMP_DROP + Math.max(STAMP_SQUASH, STAMP_IMPACT);
 
 export interface StampPose {
   scaleX: number;
   scaleY: number;
   alpha: number;
-  /** The dust puff's progress 0..1 once the seal has landed, null before it lands and after it is gone. */
-  dust: number | null;
+  /** The impact's progress 0..1 once the seal has landed, null before it lands and after it is gone. */
+  impact: number | null;
   landed: boolean;
 }
 
@@ -35,12 +35,12 @@ export function stampPose(t: number): StampPose {
   const landed = t >= STAMP_DROP;
   const u = clamp01((t - STAMP_DROP) / STAMP_SQUASH);
   const q = landed ? SQUASH * (1 - u) * (1 - u) : 0;
-  const d = (t - STAMP_DROP) / STAMP_DUST;
+  const d = (t - STAMP_DROP) / STAMP_IMPACT;
   return {
     scaleX: s * (1 + q),
     scaleY: s * (1 - q),
     alpha: outCubic(clamp01(k * 2.5)),
-    dust: landed && d < 1 ? d : null,
+    impact: landed && d < 1 ? d : null,
     landed,
   };
 }

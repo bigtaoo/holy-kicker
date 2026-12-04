@@ -38,7 +38,7 @@ describe('the seal', () => {
     const parent = new Container();
     const a = sealStamp(parent, 0, 0, 100);
     const b = sealStamp(parent, 10, 10, 60, 0.2);
-    const inkOf = (v: Container) => v.children[1] as Graphics;
+    const inkOf = (v: Container) => v.getChildByLabel('ink') as Graphics;
     expect(inkOf(a.view).context).toBe(sealContext());
     expect(inkOf(b.view).context).toBe(inkOf(a.view).context);
     expect(sealContext().bounds.width).toBeGreaterThan(95);
@@ -50,16 +50,22 @@ describe('the seal', () => {
 
   it('is unseen before it falls and still at its own size once it has landed', () => {
     const seal = sealStamp(new Container(), 0, 0, 120);
-    const [dust, ink] = seal.view.children;
+    const [impact, ink, shadow] = (['impact', 'ink', 'shadow'] as const).map((l) => seal.view.getChildByLabel(l)!);
     expect(ink.alpha).toBe(0);
-    expect(dust.visible).toBe(false);
+    expect(impact.visible).toBe(false);
+    seal.pose(STAMP_DROP / 2);
+    // the shadow lies off the seal while it is still in the air
+    expect(shadow.visible).toBe(true);
+    expect(shadow.x).toBeGreaterThan(0);
+    expect(shadow.y).toBeGreaterThan(shadow.x);
     seal.pose(STAMP_DROP + 0.01);
-    expect(dust.visible).toBe(true);
+    expect(impact.visible).toBe(true);
+    expect(shadow.visible).toBe(false);
     seal.pose(seal.duration);
     expect(ink.alpha).toBe(1);
     expect(ink.scale.x).toBeCloseTo(1);
     expect(ink.scale.y).toBeCloseTo(1);
-    expect(dust.visible).toBe(false);
+    expect(impact.visible).toBe(false);
   });
 
   it('stamps itself with one thump as it lands', () => {
@@ -70,14 +76,14 @@ describe('the seal', () => {
     expect(cues).toEqual(['stamp']);
     frame(seal.view, STAMP_END);
     expect(cues).toEqual(['stamp']);
-    expect(seal.view.children[1].scale.x).toBeCloseTo(1);
+    expect(seal.view.getChildByLabel('ink')!.scale.x).toBeCloseTo(1);
   });
 
   it('is down at once under still motion', () => {
     setMotionInstant(true);
     const seal = playSeal(new Container(), 0, 0, 100);
-    expect(seal.view.children[1].alpha).toBe(1);
-    expect(seal.view.children[1].scale.x).toBeCloseTo(1);
+    expect(seal.view.getChildByLabel('ink')!.alpha).toBe(1);
+    expect(seal.view.getChildByLabel('ink')!.scale.x).toBeCloseTo(1);
   });
 });
 

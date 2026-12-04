@@ -23,8 +23,8 @@ const PICK_FADE = PICK_TIME - PICK_OUT;
 
 /** The seal's size on a card `h` high, and how far in from the card's lower right corner it lands. */
 const sealSize = (h: number) => Math.min(150, h * 0.46);
-const SEAL_IN_X = 44;
-const SEAL_IN_Y = 40;
+const SEAL_IN_X = 56;
+const SEAL_IN_Y = 50;
 /** The seal lands a little askew, as a hand stamps it. */
 const SEAL_TURN = -0.12;
 

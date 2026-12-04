@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PICK_DROP, PICK_HOLD, PICK_OUT, PICK_TIME, STAMP_DROP, STAMP_DUST, STAMP_END, STAMP_FROM, STAMP_SETTLED,
+  PICK_DROP, PICK_HOLD, PICK_OUT, PICK_TIME, STAMP_DROP, STAMP_IMPACT, STAMP_END, STAMP_FROM, STAMP_SETTLED,
   landsBetween, pickPose, stampPose,
 } from './sealTimeline';
 
@@ -42,12 +42,12 @@ describe('the seal stamp', () => {
     expect(still.scaleY).toBeCloseTo(1, 9);
   });
 
-  it('puffs its dust only from the landing until the dust is gone', () => {
-    expect(stampPose(STAMP_DROP - 0.001).dust).toBeNull();
-    expect(stampPose(STAMP_DROP).dust).toBe(0);
-    expect(stampPose(STAMP_DROP + STAMP_DUST / 2).dust).toBeCloseTo(0.5);
-    expect(stampPose(STAMP_DROP + STAMP_DUST).dust).toBeNull();
-    expect(STAMP_END).toBeCloseTo(STAMP_DROP + STAMP_DUST);
+  it('throws its impact lines only from the landing until they are gone', () => {
+    expect(stampPose(STAMP_DROP - 0.001).impact).toBeNull();
+    expect(stampPose(STAMP_DROP).impact).toBe(0);
+    expect(stampPose(STAMP_DROP + STAMP_IMPACT / 2).impact).toBeCloseTo(0.5);
+    expect(stampPose(STAMP_DROP + STAMP_IMPACT).impact).toBeNull();
+    expect(STAMP_END).toBeCloseTo(STAMP_DROP + STAMP_IMPACT);
   });
 
   it('thumps once, in the step that crosses the landing', () => {
