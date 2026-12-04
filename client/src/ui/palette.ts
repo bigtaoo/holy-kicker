@@ -25,8 +25,12 @@ export const TEMPLE = {
   /** Text on lacquer and night. */
   cream: 0xfff4de,
   creamMuted: 0xc9a27a,
-  /** The red ink of a talisman's border and its seal; deeper than the danger red. */
+  /** The red ink of a new item's tag and a talisman's seal; deeper than the danger red. */
   vermilion: 0xb0281c,
+  /** The quiet ink red of a paper card's border and rule, so the ribbon is the card's one bright red. */
+  inkRed: 0x7a2418,
+  /** A spell's ribbon: a bright orange-leaning red, apart from both the border's ink and the danger red. */
+  cinnabar: 0xe8642a,
   /** Bells, locks and the shrine's blessings. */
   bronze: 0x9a6a2e,
   /** The sticker outline round UI pieces. */
@@ -35,12 +39,18 @@ export const TEMPLE = {
 
 /**
  * The ribbon a paper card wears for its kind: a card's kind is told by this, never by the card's
- * own colour. Relic saffron, spell vermilion, passive jade, shrine bronze, evolution gold.
+ * own colour. Relic saffron, spell cinnabar, passive jade, shrine bronze, evolution gold.
  */
 export const RIBBON: Record<CardKind, number> = {
   relic: 0xf0a020,
-  spell: TEMPLE.vermilion,
+  spell: TEMPLE.cinnabar,
   passive: 0x4fd1a0,
   shrine: TEMPLE.bronze,
   evolve: 0xffd860,
 };
+
+/** a..b by k in 0..1, channel by channel. */
+export function mixColor(a: number, b: number, k: number): number {
+  const ch = (s: number) => Math.round(((a >> s) & 0xff) + (((b >> s) & 0xff) - ((a >> s) & 0xff)) * k) << s;
+  return ch(16) | ch(8) | ch(0);
+}
