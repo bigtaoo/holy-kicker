@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Container, Graphics, RoundedRectangle } from 'pixi.js';
+import type { Container, Graphics } from 'pixi.js';
 import { LIFT_Y } from './cardFocus';
 import { cardPanel } from './cardPanel';
 import type { CardText } from './cardText';
@@ -64,12 +64,14 @@ describe('the level-up card panel', () => {
 
   it('takes taps on the paper slip only, not on the shadow under it', () => {
     const panel = cardPanel(FRAME, 'Level up', [text('A')], new Map(), () => {});
-    const back = bodies(panel.view)[0].children[0] as Graphics;
-    const slip = back.hitArea as RoundedRectangle;
-    const under = { x: 0, y: slip.y + slip.height + 6 };
-    expect(back.containsPoint(under)).toBe(true);
-    expect(slip.contains(under.x, under.y)).toBe(false);
-    expect(slip.contains(0, slip.y + slip.height - 6)).toBe(true);
+    const card = bodies(panel.view)[0];
+    // the shadow sits under the slip and takes no events, so the card's hit test never reaches it
+    const [shadow, slip] = card.children as Graphics[];
+    expect(shadow.eventMode).toBe('none');
+    const foot = slip.getLocalBounds().maxY;
+    expect(shadow.getLocalBounds().maxY).toBeGreaterThan(foot);
+    expect(slip.containsPoint({ x: 0, y: foot + 6 })).toBe(false);
+    expect(slip.containsPoint({ x: 0, y: foot - 6 })).toBe(true);
   });
 
   it("puts the icon's flight start where the card's pop scale draws it", () => {

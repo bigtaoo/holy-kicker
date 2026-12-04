@@ -985,10 +985,18 @@ cards (`cardGate.ts`) enter as one choreography: the shade darkens over 0.18 s, 
 (0.34 s each, 0.07 s apart, a slight tilt and a light overshoot, no flip), grey under a gold line
 running round each rim; each lights up with a small pop as its own rim closes, the first no
 sooner than 0.6 s after the panel opened, so a thumb that was steering cannot pick a card it
-never saw. Each card wears its kind's lacquer frame and name strip, an evolution a sweeping gold
-sheen (`cardDress.ts`). The pause, down and lobby panels share the same timings
+never saw. On the monk the cards are paper slips (docs/art-direction.md): lit to aged paper in a
+red ink border, the kind's ribbon hanging from the top edge, the icon on an aged paper disc in a
+gold-leaf bezel, the ribbon, disc and pair badge casting one hard cel shadow; an evolution is lit
+paper with a sweeping gold sheen from its own light-up (`cardDress.ts`). The heading is gold leaf
+over a lacquer-red brush swash that wipes in under it (`brushSwash.ts`), and effect lines wrap to
+balanced widths without splitting a word (`balancedWrap.ts`). The corgi's cards keep their kind's
+lacquer frame and name strip. The pause, down and lobby panels share the same timings
 (`motion/tokens.ts`: the shade first, the box 0.06 s later growing from 0.94 over 0.26 s,
-leaving in 0.14 s), so every modal moves alike. The picked card grows while the others sink, and its icon flies to its slot on
+leaving in 0.14 s), so every modal moves alike. On the monk the card taken is sealed like a
+talisman: a vermilion seal drops on its lower right corner, squashes once and stays while the
+others fall away, all within the old exit's 0.32 s (`cardPick.ts`, `sealTimeline.ts`); the corgi's
+picked card grows and flashes while the others sink. Either way its icon flies to its slot on
 the build strip (`buildBar.ts`), which redraws slot by slot: a new item pops in, new pips light in
 turn, an evolution turns the rim gold with a burst. A wave's banner slams down from big; a boss
 wave slides a name plate in at the right edge and an elite defeated is stamped with rays, all
@@ -1009,7 +1017,8 @@ bursts it, runs a light to the next one and pops that into its ring.
 
 Panels, cards and buttons wear dark lacquer with gold trim (direction A of the
 `art/ui_v2/` studies, 2026-12-03). docs/art-direction.md (2026-12-04) moves this towards red
-lacquer frames, paper cards and an indigo night; until it is built, this is what ships: one small atlas, `client/public/art/ui/frames.png` with
+lacquer frames, paper cards and an indigo night; the level-up cards are already paper (above), the
+rest still ships this: one small atlas, `client/public/art/ui/frames.png` with
 `client/src/ui/frames.json`, packed by `art/ui_v2/pack.py` from `art/ui_v2/lacquer/parts` (512×443,
 about 45 KB, PNG only: too small to need a WebP twin). `frames.ts` draws a frame as 9-slices into the caller's Graphics
 (`drawFrame(g, name, x, y, w, h, { corner, tint })`, the slice maths in `frameSlices.ts`), so a

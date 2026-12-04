@@ -420,10 +420,7 @@ export class RunHud implements Screen {
       const at = flightPoint(p, from, to, to.size / from.size);
       art.position.set(at.x, at.y);
       art.scale.set(base * at.scale);
-    }, { dur: FLIGHT, delay: FLIGHT_DELAY, ease: (k) => k, onDone: () => {
-      art.destroy();
-      this.build?.land();
-    } });
+    }, { dur: FLIGHT, delay: FLIGHT_DELAY, ease: (k) => k, onDone: () => (art.destroy(), this.build?.land()) });
     return true;
   }
 

@@ -10,7 +10,7 @@ import { timelineLayout } from './replaySeek';
 import { COLORS, label } from './widgets';
 
 // A weekly top run's picks in order (docs/design.md "Challenges"): each card taken as a disc in
-// its kind's colour (on paper the card's lacquer disc ringed in it) with the item's icon (an evolution with a gold rim, a shrine blessing with its
+// its kind's colour (on paper the card's aged paper disc ringed in it) with the item's icon (an evolution with a gold rim, a shrine blessing with its
 // own, SHRINE_ICON), the wave it came on under it. Under the board for the top rows, and under the
 // replay, where the pick at the replay's tick is ringed, the ones still to come are dimmed, and a
 // tap on one jumps the replay there.
@@ -55,9 +55,12 @@ function pickCell(p: PickWire, icons: IconSheet, cell: number, ringed: boolean):
   const disc = new Graphics();
   if (ringed) disc.circle(0, 0, r + 8).fill(COLORS.saffron);
   if (PAPER_CARDS) {
-    // the card's own lacquer disc, its kind's ribbon colour (an evolution's gold leaf) as the inner ring
-    disc.circle(0, 0, r).fill(kind === 'evolve' ? TEMPLE.lacquerLit : TEMPLE.lacquer).stroke({ color: TEMPLE.outline, width: 4 })
-      .circle(0, 0, r - 6).stroke({ color: kind === 'evolve' ? TEMPLE.goldLeaf : KIND_COLOR[kind] ?? COLORS.dim, width: 4 });
+    // the card's own disc, scaled down (cardDress.ts iconDisc): aged paper in a gold-leaf bezel, here with
+    // the kind's ribbon colour as the inner ring, since the timeline has no ribbon to tell the kinds apart
+    const bezel = Math.max(3, Math.round(r * 0.16));
+    disc.circle(0, 0, r).fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 4 })
+      .circle(0, 0, r - bezel).fill(kind === 'evolve' ? TEMPLE.paperLit : TEMPLE.paperAged)
+      .stroke({ color: kind === 'evolve' ? TEMPLE.goldLeaf : KIND_COLOR[kind] ?? COLORS.dim, width: Math.max(2, Math.round(r * 0.1)) });
   } else {
     disc.circle(0, 0, r).fill(KIND_COLOR[kind] ?? COLORS.dim).stroke({ color: kind === 'evolve' ? GOLD_RIM : COLORS.outline, width: kind === 'evolve' ? 6 : 4 });
   }
