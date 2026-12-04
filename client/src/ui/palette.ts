@@ -49,8 +49,9 @@ export const RIBBON: Record<CardKind, number> = {
   evolve: 0xffd860,
 };
 
-/** a..b by k in 0..1, channel by channel. */
-export function mixColor(a: number, b: number, k: number): number {
+/** a..b by k in 0..1 (clamped), channel by channel. */
+export function mixColor(a: number, b: number, mix: number): number {
+  const k = Math.min(1, Math.max(0, mix));
   const ch = (s: number) => Math.round(((a >> s) & 0xff) + (((b >> s) & 0xff) - ((a >> s) & 0xff)) * k) << s;
   return ch(16) | ch(8) | ch(0);
 }

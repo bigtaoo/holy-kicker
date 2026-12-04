@@ -49,11 +49,15 @@ export const PAPER_SHADES = {
 export const FIBRE_ALPHA = 0.04;
 const CORNER_SHADE: readonly (readonly [number, number, number])[] = [[4, 40, 0.06], [6, 80, 0.05], [8, 130, 0.04]];
 
-/** The paper's gradients and the icon disc's, lighter in its middle: made once, as each is a texture. */
+/**
+ * The paper's gradients and the icon disc's, lighter in its middle: made once, as each is a texture,
+ * and shared by every card. A card destroyed with its textures destroys the one it holds too (Pixi
+ * empties its stops), so a destroyed one is made again.
+ */
 const gradients = new Map<string, FillGradient>();
 function gradient(key: string, make: () => FillGradient): FillGradient {
   let g = gradients.get(key);
-  if (!g) gradients.set(key, (g = make()));
+  if (!g || g.colorStops.length === 0) gradients.set(key, (g = make()));
   return g;
 }
 const stops = (colours: readonly number[]) => colours.map((c, i) => ({ offset: i / (colours.length - 1), color: new Color(c).toHex() }));
@@ -75,16 +79,14 @@ function fibreRandom(seed: number): () => number {
 }
 
 /**
- * A paper card w x h centred on its origin: shadow, the slip shading from a lit top to an aged foot
- * with its corners a little darker, the fibre, the ink red border, and the kind's ribbon hanging over
- * it from the top edge at `ribbonX` to a notched tail. An evolution is lit paper. A `small` card
- * keeps one border and smaller keys, so four nested lines never crowd a phone's card. Its hit area
- * is the slip (a Graphics fill).
+ * A paper card w x h centred on its origin: the slip shading from a lit top to an aged foot with its
+ * corners a little darker, the fibre, the ink red border, and the kind's ribbon hanging over it from
+ * the top edge at `ribbonX` to a notched tail. An evolution is lit paper. A `small` card keeps one
+ * border and smaller keys, so four nested lines never crowd a phone's card. Its hit area is the slip
+ * (a Graphics fill); its drop shadow is `cardShadow`, apart, so a tap just below never picks it.
  */
 export function paperFace(kind: CardKind, w: number, h: number, radius: number, ribbonX: number, small = false): Graphics {
-  const g = new Graphics()
-    .roundRect(-w / 2, -h / 2 + 12, w, h, radius).fill({ color: 0x000000, alpha: 0.45 })
-    .roundRect(-w / 2, -h / 2, w, h, radius).fill(paperFill(kind === 'evolve'));
+  const g = new Graphics().roundRect(-w / 2, -h / 2, w, h, radius).fill(paperFill(kind === 'evolve'));
   // handled paper: darker towards the corners, in a few quiet steps
   for (const [d, r, alpha] of CORNER_SHADE) {
     g.roundRect(-w / 2, -h / 2, w, h, radius).fill({ color: TEMPLE.inkMuted, alpha })
@@ -98,6 +100,15 @@ export function paperFace(kind: CardKind, w: number, h: number, radius: number, 
     g.moveTo(x, y).bezierCurveTo(x + w * 0.15, y - 3, x + w * 0.3, y + 3, x + w * (0.2 + rnd() * 0.25), y + (rnd() - 0.5) * 6);
   }
   g.stroke({ color: TEMPLE.inkMuted, width: 3, alpha: FIBRE_ALPHA });
+  const rl = ribbonX - RIBBON_W / 2;
+  const rr = ribbonX + RIBBON_W / 2;
+  const top = -h / 2;
+  const tail = h / 2 - INK_IN - 18;
+  const notch = 26;
+  const ribbon = [rl, top, rr, top, rr, tail, ribbonX, tail - notch, rl, tail];
+  // the ribbon's hard shadow on the paper, under the border so the ink red reads one colour all round,
+  // and below the top edge so it never darkens the card's outline
+  g.poly(ribbon.map((v, i) => (i % 2 ? Math.max(top + 4, v + CAST.y) : v + CAST.x))).fill({ color: TEMPLE.outline, alpha: CAST.alpha });
   // the ink red border: a bold rule, on a large card a thin one inside it, a key in each corner
   const ink = TEMPLE.inkRed;
   const key = small ? KEY_SMALL : KEY;
@@ -117,19 +128,18 @@ export function paperFace(kind: CardKind, w: number, h: number, radius: number, 
   }
   g.stroke({ color: ink, width: small ? 3.5 : 4, cap: 'square', join: 'miter' });
   // the ribbon, over the border: from the top edge down to a notched tail above the bottom border
-  const rl = ribbonX - RIBBON_W / 2;
-  const rr = ribbonX + RIBBON_W / 2;
-  const top = -h / 2;
-  const tail = h / 2 - INK_IN - 18;
-  const notch = 26;
-  const ribbon = [rl, top, rr, top, rr, tail, ribbonX, tail - notch, rl, tail];
-  // its hard shadow on the paper, below the top edge so it never darkens the card's outline
-  g.poly(ribbon.map((v, i) => (i % 2 ? Math.max(top + 4, v + CAST.y) : v + CAST.x))).fill({ color: TEMPLE.outline, alpha: CAST.alpha });
   g.poly(ribbon).fill(RIBBON[kind]);
   g.rect(rl + 10, top, 8, tail - top - 8).rect(rr - 18, top, 8, tail - top - 8).fill({ color: 0xffffff, alpha: 0.18 });
   g.poly(ribbon).stroke({ color: TEMPLE.outline, width: 5, join: 'round' });
   // the outline last, over the ribbon's top end
   g.roundRect(-w / 2, -h / 2, w, h, radius).stroke({ color: TEMPLE.outline, width: 8 });
+  return g;
+}
+
+/** A paper card's drop shadow, w x h under the slip: it takes no taps, so the card's hit area stays the slip. */
+export function cardShadow(w: number, h: number, radius: number): Graphics {
+  const g = new Graphics().roundRect(-w / 2, -h / 2 + 12, w, h, radius).fill({ color: 0x000000, alpha: 0.45 });
+  g.eventMode = 'none';
   return g;
 }
 

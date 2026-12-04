@@ -4,8 +4,8 @@ import { t } from '../i18n';
 import { evolvedIcon, iconSprite, type IconSheet } from './buildBar';
 import { cardHand } from './cardHand';
 import { keyWakes, moveWakes, nudgeAfter, nudgeOn } from './cardNudge';
-import { CARD_LOCK, cardPose, cardsSettled, headingPose, rimPoints, shadeIn } from './cardGate';
-import { CARD_INK, PAPER_CARDS, cardBands, cardSheen, iconDisc, pairBadge, paperFace, smallCard } from './cardDress';
+import { cardPose, cardsSettled, headingPose, lightAt, rimPoints, shadeIn } from './cardGate';
+import { CARD_INK, PAPER_CARDS, cardBands, cardShadow, cardSheen, iconDisc, pairBadge, paperFace, smallCard } from './cardDress';
 import { motionInstant } from './motion/policy';
 import { tween } from './motion/nodeTween';
 import { cardKey } from './cardKeys';
@@ -172,6 +172,8 @@ function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Containe
   art.position.set(iconX(w), 0);
   const x = textX(w);
   c.addChild(back, art);
+  // the paper's drop shadow is apart from the slip, so a tap just below the card never picks it
+  if (PAPER_CARDS) c.addChildAt(cardShadow(w, h, CARD_RADIUS), 0);
   if (!PAPER_CARDS) c.addChildAt(cardBands(KIND_COLOR[text.kind], w, h, x, -h / 2 + 70), 1);
   const { name, tag } = head;
   name.anchor.set(0, 0.5);
@@ -355,7 +357,7 @@ export function cardPanel(
   const instant = motionInstant();
   const update = (age: number) => {
     if (taken) return;
-    for (const [i, { sheen }] of cards.entries()) sheen?.update(instant || locks[i] ? null : age - CARD_LOCK);
+    for (const [i, { sheen }] of cards.entries()) sheen?.update(instant || locks[i] ? null : age - lightAt(i));
     if (hand && nudge) {
       const on = nudgeOn(age, nudge.touched, nudge.soon);
       if (on && !hand.view.visible && keys) {
@@ -396,7 +398,9 @@ export function cardPanel(
     if (nudge && keyWakes(repeat)) nudge.touched = true;
     if (!keys || locks[0]) return;
     const k = cardKey(code, repeat, keys.focus, cards.length);
+    // a card still dark takes neither the highlight nor a pick (cardGate.ts lightAt)
     if (k && 'focus' in k) {
+      if (locks[k.focus]) return;
       keys.focus = k.focus;
       showFocus();
     } else if (k && !locks[k.pick]) onPick(k.pick);

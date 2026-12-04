@@ -74,5 +74,8 @@ describe('temple palette', () => {
     expect(mixColor(0x000000, 0xffffff, 0.5)).toBe(0x808080);
     expect(mixColor(0x102030, 0x405060, 0)).toBe(0x102030);
     expect(mixColor(0x102030, 0x405060, 1)).toBe(0x405060);
+    // out of range clamps to the ends, never spilling into a neighbouring channel
+    expect(mixColor(0x000000, 0xffffff, 1.2)).toBe(0xffffff);
+    expect(mixColor(0x102030, 0x405060, -0.5)).toBe(0x102030);
   });
 });
