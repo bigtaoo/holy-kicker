@@ -334,6 +334,9 @@ async function sweepViewport(browser, url, storage, vp) {
     hasTouch: vp.touch,
   });
   await context.addInitScript(pinDate, SWEEP_NOW);
+  // a desktop size has no touch whatever the machine: Chrome on a touch screen reports touch points
+  // without hasTouch, which adds the settings' vibration row (WebPlatform's vibrate)
+  if (!vp.touch) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 0 }));
   // every page load starts from the same mid-game save, no run left to resume and the same dice
   // (the view's rolls, such as a results screen's drops, size its panels: as in testkit/seedRandom.ts)
   await context.addInitScript((entries) => {

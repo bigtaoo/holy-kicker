@@ -75,6 +75,9 @@ are not layout.
 | `1280x720`, `1366x768`, `1920x1080` | desktop windows (DPR 1, no touch) |
 | `1920x945`, `1280x575` | short desktop windows: a browser's toolbars over a 1080p screen, a small laptop |
 
+The sizes without touch report no touch points even on a touch-screen machine (Chrome reports the
+hardware's otherwise), so the settings show no vibration row there and a sweep reads the same on every machine.
+
 ## Findings
 
 `client/src/dev/layoutAudit.ts` is adapted from D:\funny's auditor. It walks the live Pixi
