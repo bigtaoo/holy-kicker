@@ -35,12 +35,16 @@ export function adFreeCard(store: Store, busy: boolean, w: number, h: number, a:
     [t('shop.adFreeInfo'), 48, COLORS.dim],
     owned ? [t('shop.adFreeOwned'), 48, COLORS.saffron] : [t('shop.adFreeCaps'), 48, COLORS.dim],
   ];
-  lines.forEach(([text, size, fill], i) => {
-    const l = fit(label(text, size, fill, { align: 'left' }), 420);
-    l.anchor.set(0, 0.5);
-    l.position.set(-270, -80 + i * 75);
+  // stacked by their own heights, centred on the card: fit() may wrap a line to two
+  const texts = lines.map(([text, size, fill]) => fit(label(text, size, fill, { align: 'left' }), 420));
+  const gap = 10;
+  let y = -(texts.reduce((sum, l) => sum + l.height, 0) + gap * (texts.length - 1)) / 2;
+  for (const l of texts) {
+    l.anchor.set(0, 0);
+    l.position.set(-270, y);
+    y += l.height + gap;
     card.addChild(l);
-  });
+  }
   if (owned) {
     const b = button(t('shop.owned'), 300, 130, () => {}, { fill: COLORS.panelLocked, textFill: COLORS.dim, size: 48 });
     b.x = 320;
