@@ -336,6 +336,8 @@ export class Game {
       // a tap or Space on a stopped run (a card, the pause) is no kick
       this.taps = this.stick.taps;
       this.kickKey = false;
+      // a beat runs out on real time behind a card or the pause, so its camera punch eases off instead of freezing in
+      this.slow.step(real);
       // a stopped run stands still, but for the kill cam's slow motion after the hero goes down
       // and a won run, where the last boss falls and the fx play out under the closing line
       const cam = this.downCam.step(this.paused ? 0 : real, this.stick.presses);

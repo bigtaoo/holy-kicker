@@ -37,10 +37,10 @@ describe('slowScale', () => {
     }
   });
 
-  it("keeps the elite's hit-stop a blow, not a stall: still for 2 to 6 frames, the whole beat under half a second", () => {
+  it("keeps the elite's hit-stop a blow, not a stall: still for 2 to 3 frames at 30 Hz, the whole beat under half a second", () => {
     const b = BALANCE.firstRun.slowMo.elite;
     expect(b.stop).toBeGreaterThanOrEqual(2 / 30);
-    expect(b.stop).toBeLessThanOrEqual(6 / 60);
+    expect(b.stop).toBeLessThanOrEqual(3 / 30);
     expect(beatLength(b)).toBeLessThan(0.5);
   });
 });

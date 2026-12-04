@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RECOIL, recoilTilt, swayTilt, CORPSE_LIFE, corpseAlpha, corpseRise, corpseScale, frameAt, knockDown, stepCorpse, type SheetMeta, holdsStill, SETTLE, stepPace, depthShade, greyTint, DEPTH_SHADE, settleWalk } from './mobAnim';
+import { RECOIL, recoilTilt, swayTilt, CORPSE_LIFE, corpseAlpha, corpseRise, corpseScale, frameAt, knockDown, stepCorpse, type SheetMeta, holdsStill, SETTLE, stepPace, depthShade, greyTint, DEPTH_SHADE, settleWalk, stepClock, swaysOnFeet } from './mobAnim';
 import fox from '../../public/art/mobs/fox.json';
 import jiangshi from '../../public/art/mobs/jiangshi.json';
 
@@ -77,6 +77,31 @@ describe('jammed mobs', () => {
     expect(settleWalk('chaser')).toBeGreaterThan(0);
     expect(settleWalk('runner')).toBeGreaterThan(settleWalk('chaser'));
     expect(settleWalk('wolf')).toBe(0);
+  });
+
+  it('lands a settling fox even when each step spans 1.5 frames', () => {
+    const sheet = fox as SheetMeta;
+    const step = 1.5 / sheet.fps;
+    for (let p = 0; p < 20; p++) {
+      const phase = p / 20;
+      let time = 0;
+      let landed = false;
+      for (let i = 0; i < 12 && !landed; i++) {
+        time = stepClock(sheet, time, phase, step, true);
+        landed = holdsStill(sheet, frameAt(sheet, time, phase), 0);
+      }
+      expect(landed).toBe(true);
+    }
+  });
+
+  it('runs the clock straight through while not settling', () => {
+    expect(stepClock(fox as SheetMeta, 1, 0.3, 0.05, false)).toBeCloseTo(1.05, 9);
+    expect(stepClock(fox as SheetMeta, 1, 0.3, 0, true)).toBe(1);
+  });
+
+  it('sways only the upright jiangshi on its feet', () => {
+    expect(swaysOnFeet('chaser')).toBe(true);
+    expect(swaysOnFeet('runner')).toBe(false);
   });
 
   it('gives each settling sheet a frame to stand on', () => {

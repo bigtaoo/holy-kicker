@@ -161,9 +161,32 @@ export function settleWalk(kind: MobKind): number {
   return SETTLERS.has(kind) ? (MOB_KINDS[kind].speed * TICK_RATE) / FP : 0;
 }
 
+/** Whether a jammed kind sways on its feet: the upright jiangshi does, the long fox would seesaw. */
+export function swaysOnFeet(kind: MobKind): boolean {
+  return kind === 'chaser';
+}
+
 /** True when a jammed mob should stand still on this frame instead of hopping in place. */
 export function holdsStill(meta: SheetMeta, frame: number, pace: number): boolean {
   return pace < SETTLE && (meta.lift[frame] ?? 0) <= 1;
+}
+
+/**
+ * The animation clock `dt` on from `time`. A settling mob stops on the first ground frame the step
+ * crosses, so a sheet with one short landing (the fox's) still lands when a step spans more than a
+ * frame (fast-forward on a 30 Hz screen, a dropped frame).
+ */
+export function stepClock(meta: SheetMeta, time: number, phase: number, dt: number, settling: boolean): number {
+  const next = time + dt;
+  if (!settling || dt <= 0) return next;
+  const off = phase * meta.frames;
+  const from = Math.floor(time * meta.fps + off);
+  const to = Math.min(Math.floor(next * meta.fps + off), from + meta.frames);
+  for (let k = from + 1; k <= to; k++) {
+    const f = ((k % meta.frames) + meta.frames) % meta.frames;
+    if ((meta.lift[f] ?? 0) <= 1) return (k + 0.5 - off) / meta.fps;
+  }
+  return next;
 }
 
 /** Mobs fade toward this brightness with distance from the hero, between NEAR and FAR. */

@@ -84,13 +84,6 @@ export interface Balance {
 }
 
 /**
- * A new player's first run: the engine seed it always plays (so its card deals are known), and
- * how many level-ups take a card by themselves (ui/runWatch.ts autoPick). Seed 92 was the best of
- * 200 for the casual and standing-still balance bots with 5 spell-first picks (2026-10-17);
- * client/src/game/firstRun.test.ts locks its first cards, so an engine change that reshuffles
- * them fails there and wants the seed search run again.
- */
-/**
  * A beat of slow motion, real seconds: the sim stands still for `stop`, runs at `scale` for `hold`,
  * then eases back up to full speed over `ease`; the camera punches in to `zoom` and back meanwhile.
  */
@@ -102,6 +95,14 @@ export interface SlowBeat {
   zoom: number;
 }
 
+/**
+ * A new player's first run: the engine seed it always plays (so its card deals are known), and
+ * how many level-ups take a card by themselves (ui/runWatch.ts autoPick). Seed 146 was picked
+ * (2026-10-24, engine 50, was 92) with the balance bots following the suggested card: on it the
+ * standing-still bot gets the healing pool and the casual one evolves by wave 6.
+ * client/src/game/firstRun.test.ts locks its first cards, so an engine change that reshuffles
+ * them fails there and wants the seed search run again.
+ */
 export interface FirstRunBalance {
   seed: number;
   autoPicks: number;
