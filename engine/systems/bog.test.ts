@@ -4,9 +4,11 @@ import { Engine } from '../Engine';
 import type { SimEvent } from '../events';
 import type { PlayerCommand } from '../input';
 import { dist } from '../math/fixed';
+import { atan2B, BRAD_FULL, normBrad } from '../math/trig';
 import { newMob, type Mob } from '../state';
 import { clamShut, latched, mosquitoRing, mosquitoWave } from './bog';
-import { damage, downMob } from './combat';
+import { aimTarget, damage, downMob, nearestTarget } from './combat';
+import { kickable } from './holyKick';
 import { standing } from './ghost';
 
 // Chapter 2's marsh mobs (docs/content.md "Enemies"): clams, leeches and mosquito rings.
@@ -62,6 +64,20 @@ describe('clam', () => {
     expect(m.hp).toBeLessThan(50);
     steps(e, MARSH.clam.open);
     expect(clamShut(m)).toBe(true);
+  });
+
+  it('aimed attacks and the kick pass a shut clam over; what only touches still meets it', () => {
+    const clam = newMob(100_000, 0, 50, 'clam', 0);
+    const chaser = newMob(300_000, 0, 50, 'chaser', 0);
+    const e = alone(clam, chaser);
+    const s = e.state;
+    const p = s.players[0];
+    clam.t = 50;
+    expect(nearestTarget(s, p.x, p.y, 1_000_000)).toBe(0);
+    expect(aimTarget(s, p.x, p.y, 1_000_000)).toBe(1);
+    expect(kickable(s, p)).toBe(1);
+    clam.t = -5;
+    expect(aimTarget(s, p.x, p.y, 1_000_000)).toBe(0);
   });
 
   it('drops its pearl: several gems', () => {
@@ -136,5 +152,21 @@ describe('mosquito ring', () => {
     expect(m.hp).toBe(0);
     for (let i = 0; i < 5; i++) mosquitoRing(s, p, null);
     expect(standing(s, 'mosquito')).toBe(k.maxStanding);
+  });
+
+  it('a ring the cap cuts short still closes all round the hero', () => {
+    const k = MARSH.mosquito;
+    const e = alone();
+    const s = e.state;
+    const p = s.players[0];
+    // all but half a ring already stand
+    for (let i = 0; i < k.maxStanding - Math.trunc(k.count / 2); i++) s.mobs.push(newMob(9_000_000, 0, 5, 'mosquito', 100));
+    const before = s.mobs.length;
+    mosquitoRing(s, p, null);
+    const ring = s.mobs.slice(before).map((m) => normBrad(atan2B(m.y - p.y, m.x - p.x))).sort((a, b) => a - b);
+    expect(ring.length).toBe(Math.trunc(k.count / 2));
+    // no gap between neighbours much wider than an even share of the circle
+    const gaps = ring.map((a, j) => (j + 1 < ring.length ? ring[j + 1] : ring[0] + BRAD_FULL) - a);
+    expect(Math.max(...gaps)).toBeLessThan(Math.trunc((BRAD_FULL * 3) / (2 * ring.length)));
   });
 });

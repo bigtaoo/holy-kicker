@@ -4,6 +4,7 @@ import { dist, dist2 } from '../math/fixed';
 import type { Bowl, Player, SimState } from '../state';
 import { bowlLevel, gainXp, relicPct } from './build';
 import { bossIndex, damage, downMob, kickTarget, MOB_GEM, targetAt } from './combat';
+import { clamShut } from './bog';
 
 // The alms bowl relic (docs/content.md "Relics"): thrown at a target in reach, it flies its
 // reach and comes back to the hero, hitting each enemy it passes once each way, the elite and
@@ -88,7 +89,8 @@ function hit(s: SimState, events: SimEvent[], b: Bowl, by: Player): void {
   }
   for (const i of hits) {
     const mob = i < s.mobs.length;
-    if (mob && b.swallow && b.swallowed < b.carry) {
+    // a shut clam is not swallowed: it takes the bowl's hit, and blocks it (damage)
+    if (mob && b.swallow && b.swallowed < b.carry && !clamShut(s.mobs[i])) {
       b.swallowed++;
       downMob(s, events, i, by, false);
       gainXp(by, MOB_GEM);

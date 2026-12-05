@@ -49,12 +49,25 @@ export function targetAt(s: SimState, i: number): Body | null {
 
 /** Index of the nearest target within maxDist of (x, y), skipping `skip` (one or a list); -1 if none. */
 export function nearestTarget(s: SimState, x: number, y: number, maxDist: number, skip: number | readonly number[] = -1): number {
+  return nearest(s, x, y, maxDist, skip, false);
+}
+
+/**
+ * nearestTarget for aiming (a cast, a seeking shot, a bounce): a shut clam, which blocks every
+ * hit, is passed over, so aimed attacks go to what they can hurt. What only touches (a ball's
+ * hit, a hero's contact) still meets it.
+ */
+export function aimTarget(s: SimState, x: number, y: number, maxDist: number, skip: number | readonly number[] = -1): number {
+  return nearest(s, x, y, maxDist, skip, true);
+}
+
+function nearest(s: SimState, x: number, y: number, maxDist: number, skip: number | readonly number[], aim: boolean): number {
   let best = -1;
   let bestD = maxDist * maxDist;
   const n = bossIndex(s);
   for (let i = 0; i <= n; i++) {
     const t = (typeof skip === 'number' ? i === skip : skip.includes(i)) ? null : targetAt(s, i);
-    if (!t) continue;
+    if (!t || (aim && i < s.mobs.length && clamShut(s.mobs[i]))) continue;
     const d = dist2(t.x - x, t.y - y);
     if (d < bestD) {
       bestD = d;
@@ -97,7 +110,7 @@ function markTarget(s: SimState, mark: number): number {
 /** The boss, else the nearest elite, when in range (the relic locks onto them first), else the nearest target. */
 export function kickTarget(s: SimState, p: Player, range: number): number {
   const big = bigTarget(s, p, range);
-  return big >= 0 ? big : nearestTarget(s, p.x, p.y, range);
+  return big >= 0 ? big : aimTarget(s, p.x, p.y, range);
 }
 
 /**
@@ -300,7 +313,7 @@ export function ballSystem(s: SimState, events: SimEvent[]): void {
       b.hits++;
       b.last = hit;
       b.travel = BALL.maxTravel;
-      const next = b.hits < b.maxHits ? nearestTarget(s, b.x, b.y, BALL.seekRange, hit) : -1;
+      const next = b.hits < b.maxHits ? aimTarget(s, b.x, b.y, BALL.seekRange, hit) : -1;
       alive = next >= 0;
       if (alive) {
         const t = targetAt(s, next)!;

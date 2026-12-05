@@ -7,6 +7,7 @@ import { atan2B, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Player } from '../player';
 import type { SimState } from '../state';
 import { choosing } from './build';
+import { clamShut } from './bog';
 import { bossIndex, damage, downMob, eliteAt, targetAt } from './combat';
 import { superArmor } from './elite';
 
@@ -39,7 +40,7 @@ export function holyKick(s: SimState, events: SimEvent[], p: Player): boolean {
   return true;
 }
 
-/** The nearest mob within KICK.reach on the side p faces, else on either side; -1 if none. */
+/** The nearest mob within KICK.reach on the side p faces, else on either side (never a shut clam, which no blow fells); -1 if none. */
 export function kickable(s: SimState, p: Player): number {
   let best = -1;
   let behind = -1;
@@ -47,7 +48,7 @@ export function kickable(s: SimState, p: Player): number {
   let behindD = bestD;
   for (let i = 0; i < s.mobs.length; i++) {
     const t = targetAt(s, i);
-    if (!t) continue;
+    if (!t || clamShut(s.mobs[i])) continue;
     const d = dist2(t.x - p.x, t.y - p.y);
     if ((t.x - p.x) * p.facing >= 0) {
       if (d < bestD) {

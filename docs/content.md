@@ -378,14 +378,14 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   made it read alive while maps 2 and 3 still had two kinds each, so each gets three more, each
   with one idea. The marsh: the **clam** (from wave 9, every 13th newcomer, 110% health) crawls
   shut, when every hit glances off it (the block spark), for 1.6–2.4 s, then sits open over its
-  pearl for 2.2 s, when it can be hurt, and drops 3 gems; the **leech** (wave 5, every 8th, 70%)
+  pearl for 2.2 s, when it can be hurt, and drops 3 gems (aimed attacks, the Bottomless Bowl's swallow and the kick pass a shut clam over, `aimTarget`, ENGINE_VERSION 56); the **leech** (wave 5, every 8th, 70%)
   latches on within 70 of the hero and rides along at his side, so running does not shake it off
   (it keeps hurting as a mob in contact; at most 2 on him; a knock past 200 lets go); **mosquito
   rings** (wave 8, then every 5th wave but the boss waves) put 10 mosquitoes in a circle 520 out
   that hover 1.2 s, then close in fast, falling to any hit (pooled like the rats, at most 36). The
   snow: the **frost child** (wave 5, every 7th, 90%) breathes a ring of frost 230 wide that slows
   the hero by 20% inside it; the **snowball** (wave 8, every 9th, 110%) rolls faster and bigger
-  for 5 s, up to twice its speed, bursts on the hero for up to 1.5 times a mob's blow and rolls in
+  for 5 s, up to twice its speed, bursts on the hero for up to 1.5 times a mob's blow (not while he is still untouchable from the last one) and rolls in
   again from the ring; the **ice tomb** (wave 12, every 14th, 160%) stands frozen, where it neither
   takes nor deals a hit, up to 14 s, and bursts out when the hero comes within 340,
   running hasted for 1.5 s (it trembles in its last 1.5 s). Map 5's chapters take them in through

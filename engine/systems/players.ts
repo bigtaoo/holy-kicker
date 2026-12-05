@@ -193,8 +193,10 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     const press = pressing(s, p);
     const m = s.mobs[t];
     const blow = m.kind === 'snowball' ? snowballBlow(m, value) : value;
+    // a snowball bursts on a hero it can hit, not on one still untouchable from the last blow
+    const open = p.hurtCd === 0;
     hurtPlayer(s, events, p.owner, Math.trunc((blow * (100 + HURT.crowdPercent * press)) / 100), press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
-    if (m.kind === 'snowball') burst(s, m, p, events);
+    if (m.kind === 'snowball' && open) burst(s, m, p, events);
   }
 }
 

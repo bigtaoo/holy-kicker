@@ -4,7 +4,7 @@ import type { SimEvent } from '../events';
 import { dist2, TICK_RATE, toFp } from '../math/fixed';
 import type { Palm, Player, SimState, SpellSlot } from '../state';
 import { lasting, slotStats, stat } from './build';
-import { bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { cymbalSystem, flingCymbal, spinWheel, throwCymbals } from './cymbals';
 import { bombSystem, throwBombs } from './bombs';
 import { dartSystem } from './darts';
@@ -83,7 +83,7 @@ function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range:
   let y = p.y - CHEST;
   const hit: number[] = [];
   for (let j = 0; j < jumps; j++) {
-    const best = nearestTarget(s, x, y, j === 0 ? range * 2 : range, hit);
+    const best = aimTarget(s, x, y, j === 0 ? range * 2 : range, hit);
     if (best < 0) break;
     hit.push(best);
     const t = targetAt(s, best)!;
@@ -93,7 +93,7 @@ function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range:
     damage(s, events, best, p, null, pct(s, best, damagePct));
     x = tx;
     y = ty;
-    const side = fork ? nearestTarget(s, x, y, Math.trunc((range * EVOLVE.forkRangePercent) / 100), hit) : -1;
+    const side = fork ? aimTarget(s, x, y, Math.trunc((range * EVOLVE.forkRangePercent) / 100), hit) : -1;
     if (side >= 0) {
       hit.push(side);
       const f = targetAt(s, side)!;

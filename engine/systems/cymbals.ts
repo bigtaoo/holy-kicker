@@ -3,7 +3,7 @@ import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Cymbal, Player, SimState } from '../state';
-import { bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 
 // Flying Cymbals: `count` cymbals thrown one after another (SPELL_CAST.cymbalStagger), each at
@@ -42,7 +42,7 @@ export function throwCymbals(s: SimState, p: Player, count: number, radius: numb
 
 /** The Cymbal Wheel flings one ricocheting cymbal from the rim nearest the nearest enemy. */
 export function flingCymbal(s: SimState, p: Player, radius: number, life: number, damagePct: number): boolean {
-  const i = nearestTarget(s, p.x, p.y, SPELL_CAST.cymbalReach);
+  const i = aimTarget(s, p.x, p.y, SPELL_CAST.cymbalReach);
   if (i < 0) return false;
   const t = targetAt(s, i)!;
   let from: Cymbal | null = null;
@@ -78,7 +78,7 @@ export function spinWheel(s: SimState, p: Player, count: number, radius: number,
 
 /** Sends c on from the target it struck to the nearest one it has not hit; false when there is none. */
 function ricochet(s: SimState, events: SimEvent[], c: Cymbal): boolean {
-  const next = nearestTarget(s, c.x, c.y, SPELL_CAST.cymbalBounceReach, c.hit);
+  const next = aimTarget(s, c.x, c.y, SPELL_CAST.cymbalBounceReach, c.hit);
   if (next < 0) return false;
   aimAt(s, c, next);
   c.bounces--;

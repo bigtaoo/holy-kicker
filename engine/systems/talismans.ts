@@ -3,7 +3,8 @@ import type { SimEvent } from '../events';
 import { dist2, toFp } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState, Talisman } from '../state';
-import { bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { clamShut } from './bog';
+import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
 
 // Demon-Binding Talismans: `count` talismans fan out from the hero in an even star, then each
 // turns toward its own enemy (the nearest ones in reach, a different one each while there are
@@ -16,13 +17,13 @@ import { bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat
 /** A target that moved further than this in one tick respawned: look for another. */
 const JUMP = toFp(200);
 
-/** Up to n target numbers within reach of p, nearest first (ties by number). */
+/** Up to n target numbers within reach of p to aim at, nearest first (ties by number); never a shut clam (aimTarget). */
 export function nearestTargets(s: SimState, x: number, y: number, reach: number, n: number): number[] {
   const r2 = reach * reach;
   const found: { i: number; d: number }[] = [];
   for (let i = 0; i <= bossIndex(s); i++) {
     const t = targetAt(s, i);
-    if (!t) continue;
+    if (!t || (i < s.mobs.length && clamShut(s.mobs[i]))) continue;
     const d = dist2(t.x - x, t.y - y);
     if (d < r2) found.push({ i, d });
   }
@@ -53,7 +54,7 @@ function track(s: SimState, q: Talisman): boolean {
     q.ty = t.y;
     return true;
   }
-  const i = nearestTarget(s, q.x, q.y, TALISMAN.reach);
+  const i = aimTarget(s, q.x, q.y, TALISMAN.reach);
   if (i < 0) return false;
   const n = targetAt(s, i)!;
   q.target = i;

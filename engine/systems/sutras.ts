@@ -4,7 +4,7 @@ import { dist, dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF, normBrad } from '../math/trig';
 import type { Lotus, Player, SimState } from '../state';
 import { lasting, slotStats, stat } from './build';
-import { bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
 import { shootDart } from './darts';
 import { pullGems } from './drops';
 
@@ -138,7 +138,7 @@ export function haloSystem(s: SimState, events: SimEvent[]): void {
 export function roar(s: SimState, events: SimEvent[], p: Player, radius: number, damagePct: number, full: boolean): boolean {
   const r = grown(p, radius);
   const r2 = r * r;
-  const near = nearestTarget(s, p.x, p.y, r);
+  const near = aimTarget(s, p.x, p.y, r);
   if (near < 0) return false;
   const aim = targetAt(s, near)!;
   const brad = normBrad(atan2B(aim.y - p.y, aim.x - p.x));

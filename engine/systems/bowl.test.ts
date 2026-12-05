@@ -111,6 +111,25 @@ describe('alms bowl', () => {
     expect(s.gems.length).toBe(0);
     expect(p.xp + p.xpPart / 100).toBeGreaterThanOrEqual(xp + downs);
   });
+
+  it('does not swallow a shut clam: it blocks the bowl', () => {
+    const e = quiet();
+    const s = e.state;
+    const p = s.players[0];
+    p.relic = MAX_LEVEL;
+    p.awakened = true;
+    p.level = 50;
+    // a shut clam (held shut by a stun) in the bowl's path to a chaser
+    const clam = newMob(p.x + 150_000, p.y, 1e9, 'clam', 1e6);
+    clam.stun = 1e6;
+    const chaser = newMob(p.x + 300_000, p.y, 1e9);
+    chaser.stun = 1e6;
+    s.mobs.push(clam, chaser);
+    const events = oneThrow(e);
+    expect(clam.hp).toBe(1e9);
+    expect(events.some((v) => v.type === 'block')).toBe(true);
+    expect(events.filter((v) => v.type === 'mobDown').length).toBe(1);
+  });
 });
 
 describe('Karma', () => {

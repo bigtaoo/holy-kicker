@@ -76,6 +76,15 @@ describe('snowball', () => {
     expect(big.m.hp).toBeGreaterThan(0);
     expect(dist(big.m.x - big.p.x, big.m.y - big.p.y)).toBeGreaterThan(500_000);
   });
+
+  it('does not burst on a hero still untouchable from the last blow', () => {
+    const s = alone(newMob(0, 0, 50, 'snowball', 30)).state;
+    s.players[0].hurtCd = 10;
+    const events: SimEvent[] = [];
+    contactSystem(s, events);
+    expect(events.map((ev) => ev.type)).not.toContain('snowburst');
+    expect(s.mobs[0].t).toBe(30);
+  });
 });
 
 describe('frost child', () => {

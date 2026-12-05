@@ -46,7 +46,7 @@ export function mosquitoRing(s: SimState, p: Player, events: SimEvent[] | null):
   if (n <= 0) return;
   const a0 = s.ai.int(BRAD_FULL);
   for (let j = 0; j < n; j++) {
-    const a = a0 + Math.trunc((j * BRAD_FULL) / k.count);
+    const a = a0 + Math.trunc((j * BRAD_FULL) / n);
     const m = join(s, 'mosquito', p.x + Math.trunc((cosB(a) * k.radius) / TRIG_ONE), p.y + Math.trunc((sinB(a) * k.radius) / TRIG_ONE));
     m.t = k.hover;
   }
