@@ -1,0 +1,155 @@
+{
+ "source": "frostchild_v1.png",
+ "out": "../../../../client/public/art/ch3/mobs/frostchild",
+ "frames": 10,
+ "fps": 10,
+ "height": 144,
+ "sticker": {
+  "drawn": 72,
+  "flat": false
+ },
+ "ground": [
+  345,
+  758
+ ],
+ "pad": [
+  60,
+  50,
+  50,
+  30
+ ],
+ "body": {
+  "dy": {
+   "sin": 10,
+   "bias": -14,
+   "cycles": 1
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     600,
+     600
+    ]
+   },
+   {
+    "name": "tip",
+    "parent": "body",
+    "poly": [
+     [
+      760,
+      135
+     ],
+     [
+      895,
+      135
+     ],
+     [
+      895,
+      290
+     ],
+     [
+      790,
+      290
+     ]
+    ],
+    "pivot": [
+     790,
+     170
+    ]
+   },
+   {
+    "name": "puff",
+    "parent": "body",
+    "poly": [
+     [
+      245,
+      370
+     ],
+     [
+      485,
+      370
+     ],
+     [
+      485,
+      540
+     ],
+     [
+      245,
+      540
+     ]
+    ],
+    "pivot": [
+     470,
+     460
+    ]
+   }
+  ],
+  "claim": [
+   "puff",
+   "tip",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 2,
+     "cycles": 1,
+     "phase": 0.3
+    }
+   },
+   "tip": {
+    "rot": {
+     "sin": 6,
+     "cycles": 1
+    }
+   },
+   "puff": {
+    "sx": {
+     "keys": [
+      [
+       0,
+       0.75
+      ],
+      [
+       0.3,
+       1.12
+      ],
+      [
+       0.6,
+       1.0
+      ],
+      [
+       0.9,
+       0.8
+      ]
+     ]
+    },
+    "sy": {
+     "keys": [
+      [
+       0,
+       0.75
+      ],
+      [
+       0.3,
+       1.12
+      ],
+      [
+       0.6,
+       1.0
+      ],
+      [
+       0.9,
+       0.8
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

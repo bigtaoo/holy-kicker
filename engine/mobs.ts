@@ -24,7 +24,8 @@ export const HORDE = {
 
 export type MobKind =
   | 'chaser' | 'runner' | 'swarm' | 'emerger' | 'shooter' | 'wolf' | 'caster' | 'skeleton' | 'shard' | 'effigy' | 'scrap' | 'monk'
-  | 'jar' | 'rat' | 'hungry' | 'crow' | 'beast';
+  | 'jar' | 'rat' | 'hungry' | 'crow' | 'beast'
+  | 'clam' | 'leech' | 'mosquito' | 'snowball' | 'frostchild' | 'icetomb';
 
 /**
  * Kinds of horde mob (docs/content.md "Enemies"): how fast each walks and its share of the
@@ -48,6 +49,12 @@ export const MOB_KINDS: Record<MobKind, { speed: number; hpPercent: number }> = 
   hungry: { speed: perTick(105), hpPercent: 110 },
   crow: { speed: perTick(170), hpPercent: 50 },
   beast: { speed: perTick(80), hpPercent: 300 },
+  clam: { speed: perTick(95), hpPercent: 110 },
+  leech: { speed: perTick(150), hpPercent: 70 },
+  mosquito: { speed: perTick(270), hpPercent: 0 },
+  snowball: { speed: perTick(110), hpPercent: 110 },
+  frostchild: { speed: perTick(105), hpPercent: 90 },
+  icetomb: { speed: perTick(130), hpPercent: 160 },
 };
 
 /**
@@ -62,7 +69,7 @@ export function extraKind(kind: MobKind): boolean {
 
 /** Mobs that fall for good (lying under the ground until called up again), see extraKind. */
 export function tempKind(kind: MobKind): boolean {
-  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat';
+  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito';
 }
 
 /**
@@ -70,8 +77,9 @@ export function tempKind(kind: MobKind): boolean {
  * with n % every === every - 1 is of `kind` (the first rule that matches wins), the rest are
  * chasers. Chapter 1 has fox runners, then ghost jars, hungry ghosts, night crows and tomb beasts
  * (TEMPLE, with its rat tides); chapter 2 water ghosts that rise next to the hero and
- * toads that shoot; chapter 3 ice wraiths that mark frost circles (its wolves come in packs,
- * CHAPTER_PACKS); chapter 4 lantern ghosts that shoot, long-tongue ghosts that rise next to the
+ * toads that shoot, then leeches, clams (and mosquito rings, MARSH); chapter 3 ice wraiths that
+ * mark frost circles (its wolves come in packs, CHAPTER_PACKS), then frost children, snowballs
+ * and ice tombs (FROST); chapter 4 lantern ghosts that shoot, long-tongue ghosts that rise next to the
  * hero and paper effigies that tear into scraps; chapter 5 fallen monks behind their gongs (shielders)
  * and shadows (runners) among every earlier kind. Chapters 6–20 play these again (CHAPTERS).
  */
@@ -80,8 +88,14 @@ export const CHAPTER_MOBS: readonly (readonly { kind: MobKind; from: number; eve
     { kind: 'hungry', from: 9, every: 45 }, { kind: 'beast', from: 13, every: 24 }, { kind: 'crow', from: 11, every: 11 },
     { kind: 'jar', from: 7, every: 7 }, { kind: 'runner', from: 3, every: 4 },
   ],
-  [{ kind: 'shooter', from: 3, every: 10 }, { kind: 'emerger', from: 2, every: 5 }],
-  [{ kind: 'caster', from: 3, every: 6 }],
+  [
+    { kind: 'clam', from: 9, every: 13 }, { kind: 'leech', from: 5, every: 8 },
+    { kind: 'shooter', from: 3, every: 10 }, { kind: 'emerger', from: 2, every: 5 },
+  ],
+  [
+    { kind: 'icetomb', from: 12, every: 14 }, { kind: 'snowball', from: 8, every: 9 },
+    { kind: 'frostchild', from: 5, every: 7 }, { kind: 'caster', from: 3, every: 6 },
+  ],
   [{ kind: 'shooter', from: 3, every: 9 }, { kind: 'emerger', from: 2, every: 6 }, { kind: 'effigy', from: 2, every: 3 }],
   [
     { kind: 'monk', from: 2, every: 5 }, { kind: 'runner', from: 2, every: 4 }, { kind: 'shooter', from: 4, every: 11 },
@@ -138,4 +152,32 @@ export const TEMPLE = {
     diveSpeed: perTick(900), diveTicks: ticks(0.75),
   },
   beast: { hurtPercent: 150, gems: 3 },
+};
+
+/**
+ * Chapter 2's marsh mobs (docs/content.md "Enemies"; systems/bog.ts). A clam crawls shut, when
+ * every hit glances off it, for `shut` (+ up to `spread`) ticks, then sits open for `open` ticks;
+ * it drops a pearl worth `gems` gems. A leech latches on within `reach` of the hero, `hold` from
+ * his middle, and rides along until it falls (at most `max` on him; one knocked further than
+ * `slip` lets go). A mosquito ring (from wave `from`, then every `every` waves but the boss waves)
+ * puts `count` mosquitoes around the hero at `radius`, hovering `hover` ticks before they close in,
+ * while fewer than `maxStanding` fly.
+ */
+export const MARSH = {
+  clam: { shut: ticks(1.6), spread: ticks(0.8), open: ticks(2.2), gems: 3 },
+  leech: { reach: toFp(70), hold: toFp(46), max: 2, slip: toFp(200) },
+  mosquito: { from: 8, every: 5, count: 10, radius: toFp(520), hover: ticks(1.2), maxStanding: 36 },
+};
+
+/**
+ * Chapter 3's snow mobs (docs/content.md "Enemies"; systems/frost.ts). A snowball rolls faster
+ * and bigger for `grow` ticks, up to `topPercent` of its speed, and bursts on the hero for up to
+ * `blowPercent` of a mob's blow, rolling in again from the ring. A frost child's breath slows a
+ * hero within `radius` by `slowPercent`. An ice tomb stands frozen (it cannot be hit) up to `wait`
+ * ticks, bursts out when the hero comes within `wake` and runs fast (the howl's haste) for `burst` ticks.
+ */
+export const FROST = {
+  snowball: { grow: ticks(5), topPercent: 200, blowPercent: 150 },
+  frostchild: { radius: toFp(230), slowPercent: 20 },
+  icetomb: { wait: ticks(14), wake: toFp(340), burst: ticks(1.5) },
 };

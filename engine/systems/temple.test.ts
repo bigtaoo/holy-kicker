@@ -52,13 +52,18 @@ describe('temple horde', () => {
     expect(m.kind).toBe('hungry');
     recast(s, m, 0);
     expect(m.kind).toBe('chaser');
-    // pack mobs keep their kind, and other maps and the sandbox do not recast
+    // pack mobs keep their kind, the marsh recasts too, and maps 4 and 5 and the sandbox do not
     const wisp = newMob(0, 0, 10, 'swarm');
     recast(s, wisp, 23);
     expect(wisp.kind).toBe('swarm');
     const marsh = new Engine({ ...TEMPLE_RUN, chapter: 2 }).state;
     marsh.wave = 13;
     recast(marsh, m, 23);
+    expect(m.kind).toBe('leech');
+    m.kind = 'chaser';
+    const ghosts = new Engine({ ...TEMPLE_RUN, chapter: 4 }).state;
+    ghosts.wave = 13;
+    recast(ghosts, m, 23);
     expect(m.kind).toBe('chaser');
     const sandbox = new Engine({ ...TEMPLE_RUN, waves: 0 }).state;
     recast(sandbox, m, 23);

@@ -1,0 +1,260 @@
+{
+ "source": "clam_shut_v1.png",
+ "out": "../../../../client/public/art/ch2/mobs/clam",
+ "frames": 10,
+ "fps": 14,
+ "height": 168,
+ "sticker": {
+  "drawn": 84,
+  "flat": false
+ },
+ "ground": [
+  350,
+  769
+ ],
+ "pad": [
+  60,
+  60,
+  60,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 8,
+   "bias": -8,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "leg_b",
+    "parent": "squash",
+    "poly": [
+     [
+      395,
+      735
+     ],
+     [
+      555,
+      735
+     ],
+     [
+      555,
+      845
+     ],
+     [
+      390,
+      845
+     ]
+    ],
+    "pivot": [
+     475,
+     740
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "squash",
+    "rest": true,
+    "pivot": [
+     600,
+     620
+    ]
+   },
+   {
+    "name": "shell",
+    "parent": "body",
+    "poly": [
+     [
+      245,
+      55
+     ],
+     [
+      965,
+      55
+     ],
+     [
+      965,
+      445
+     ],
+     [
+      890,
+      452
+     ],
+     [
+      600,
+      468
+     ],
+     [
+      400,
+      458
+     ],
+     [
+      245,
+      430
+     ]
+    ],
+    "pivot": [
+     880,
+     450
+    ]
+   },
+   {
+    "name": "arm",
+    "parent": "body",
+    "poly": [
+     [
+      705,
+      515
+     ],
+     [
+      960,
+      515
+     ],
+     [
+      960,
+      690
+     ],
+     [
+      860,
+      700
+     ],
+     [
+      840,
+      750
+     ],
+     [
+      705,
+      750
+     ]
+    ],
+    "pivot": [
+     790,
+     560
+    ]
+   },
+   {
+    "name": "leg_f",
+    "parent": "squash",
+    "poly": [
+     [
+      655,
+      755
+     ],
+     [
+      825,
+      755
+     ],
+     [
+      825,
+      848
+     ],
+     [
+      655,
+      848
+     ]
+    ],
+    "pivot": [
+     735,
+     760
+    ]
+   }
+  ],
+  "claim": [
+   "leg_f",
+   "arm",
+   "shell",
+   "leg_b",
+   "body"
+  ],
+  "bones": {
+   "squash": {
+    "pivot": [
+     600,
+     835
+    ],
+    "parent": "root"
+   }
+  },
+  "anim": {
+   "squash": {
+    "sy": {
+     "sin": 0.03,
+     "bias": 1,
+     "cycles": 2,
+     "phase": 0.25
+    },
+    "sx": {
+     "sin": -0.02,
+     "bias": 1,
+     "cycles": 2,
+     "phase": 0.25
+    }
+   },
+   "body": {
+    "rot": {
+     "sin": 3,
+     "cycles": 1
+    }
+   },
+   "shell": {
+    "rot": {
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.2,
+       -3
+      ],
+      [
+       0.35,
+       0
+      ],
+      [
+       0.7,
+       -2
+      ],
+      [
+       0.85,
+       0
+      ]
+     ]
+    }
+   },
+   "arm": {
+    "rot": {
+     "sin": 10,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   },
+   "leg_b": {
+    "rot": {
+     "sin": 18,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -10,
+     "bias": -10,
+     "phase": 0.25
+    }
+   },
+   "leg_f": {
+    "rot": {
+     "sin": 18,
+     "cycles": 1,
+     "phase": 0.5
+    },
+    "dy": {
+     "sin": -10,
+     "bias": -10,
+     "phase": 0.75
+    }
+   }
+  }
+ }
+}

@@ -17,6 +17,8 @@ export { FP, TICK_RATE, fromFp } from './math/fixed';
 export { beadsRings, bowlLevel, cardPool, evolutions, inZen, magnetOf, maxHpOf, slotStats, stat } from './systems/build';
 export { kickTarget, targetAt } from './systems/combat';
 export { tierOf } from './systems/drops';
+export { clamShut, latched } from './systems/bog';
+export { frozen, rolled } from './systems/frost';
 export { spellCooldown } from './systems/spells';
 export { DASH_TICKS } from './systems/elite';
 export { haloLength, haloSpin } from './systems/sutras';

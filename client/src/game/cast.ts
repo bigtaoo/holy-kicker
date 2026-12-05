@@ -64,6 +64,7 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
   const ghost = tongue ? art.ghost!.tongue : waterGhost;
   const ghostTint = tongue ? TONGUE_TINT : art.marsh ? WATER_TINT : undefined;
   const snow = art.snow;
+  const marsh = art.marsh;
   const market = art.ghost;
   const effigy = market?.effigy ?? art.jiangshi;
   // chapter 5's walkers are every earlier chapter's in turn, its runners shadows
@@ -93,6 +94,14 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     hungry: [look(temple?.hungry ?? art.jiangshi, 'hungry', [28, 9])],
     crow: [look(temple?.crow ?? art.jiangshi, 'crow', [26, 8])],
     beast: [look(temple?.beast ?? art.jiangshi, 'beast', [44, 13])],
+    // chapter 2's clam (shut, and open over its pearl), leech and mosquitoes; chapter 3's snowball,
+    // frost child and ice tomb (frozen, and the jiangshi it frees)
+    clam: [{ ...look(marsh?.clam ?? art.jiangshi, 'clam', [36, 10]), alt: marsh?.clamOpen ?? undefined }],
+    leech: [look(marsh?.leech ?? art.jiangshi, 'leech', [32, 9])],
+    mosquito: [look(marsh?.mosquito ?? art.jiangshi, 'mosquito', [14, 5])],
+    snowball: [look(snow?.snowball ?? art.jiangshi, 'snowball', [36, 10])],
+    frostchild: [look(snow?.frostchild ?? art.jiangshi, 'frostchild', [26, 8])],
+    icetomb: [{ ...look(snow?.icetomb ?? art.jiangshi, 'icetomb', [34, 10]), alt: snow?.icetombFree ?? undefined }],
   };
 }
 

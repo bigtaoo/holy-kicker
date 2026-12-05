@@ -35,6 +35,8 @@ export interface MobLook {
   shadowTex: Texture;
   /** A multiply tint, e.g. chapter 3's frosted jiangshi. */
   tint?: number;
+  /** A second state's sheet, baked at the same pixels per unit (a clam open, an ice tomb's freed jiangshi): see useAlt. */
+  alt?: MobSheet;
 }
 
 /** Cuts the frames out of a sheet, which may sit at (x0, y0) inside a larger atlas page. */
@@ -84,6 +86,8 @@ export class MobView {
   private z = NaN;
   /** Extra size, e.g. a toad swelling before it spits (0 for none). */
   swell = 0;
+  /** The sheet drawn now: the look's, or its alt. */
+  private sheet: MobSheet;
 
   /**
    * `calm` gives each mob a slightly different size and brightness, and draws it easing after
@@ -97,6 +101,7 @@ export class MobView {
     private readonly shadows?: ShadowBatch,
   ) {
     const vary = calm;
+    this.sheet = look.sheet;
     const { meta, textures } = look.sheet;
     this.scale = (look.height / meta.height) * (vary ? 0.94 + Math.random() * 0.12 : 1);
     this.tone = vary ? 0.9 + Math.random() * 0.1 : 1;
@@ -104,6 +109,17 @@ export class MobView {
     this.sprite.anchor.set(meta.anchor[0] / meta.frameW, meta.anchor[1] / meta.frameH);
     this.shadow = shadows ? null : layer.addChild(makeShadow(look.shadowTex, ...look.shadow));
     layer.addChild(this.sprite);
+  }
+
+  /** Draws the look's alt sheet (or its own again): the same scale, so the alt shows at its own baked size. */
+  useAlt(on: boolean): void {
+    const sheet = on && this.look.alt ? this.look.alt : this.look.sheet;
+    if (sheet === this.sheet) return;
+    this.sheet = sheet;
+    const { meta } = sheet;
+    this.sprite.anchor.set(meta.anchor[0] / meta.frameW, meta.anchor[1] / meta.frameH);
+    this.time = 0;
+    this.frame = 0;
   }
 
   /** Hides a mob that is not in the sim right now (an elite that has not come yet, or fell). */
@@ -162,7 +178,7 @@ export class MobView {
 
   /** The current frame, plain or as its white flash copy. */
   frameTexture(white: boolean): Texture {
-    const { meta, textures } = this.look.sheet;
+    const { meta, textures } = this.sheet;
     return textures[this.frame + (white ? meta.flash : 0)];
   }
 
@@ -172,7 +188,7 @@ export class MobView {
    * and with `sway` it sways on its feet while it stands.
    */
   update(dt: number, x: number, y: number, faceX: number, speed = 1, walk = 0, sway = false): void {
-    const { meta, textures } = this.look.sheet;
+    const { meta, textures } = this.sheet;
     if (walk > 0 && dt > 0) {
       const moved = Number.isNaN(this.lastX) ? walk * dt : Math.sqrt((x - this.lastX) ** 2 + (y - this.lastY) ** 2);
       this.pace = stepPace(this.pace, moved, walk, dt);

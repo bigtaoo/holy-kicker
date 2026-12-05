@@ -1,0 +1,32 @@
+{
+ "source": "icetomb_v1.png",
+ "out": "../../../../client/public/art/ch3/mobs/icetomb",
+ "frames": 4,
+ "fps": 6,
+ "height": 192,
+ "sticker": {
+  "drawn": 96,
+  "flat": false
+ },
+ "ground": [
+  285,
+  753
+ ],
+ "pad": [
+  40,
+  40,
+  40,
+  10
+ ],
+ "body": {
+  "dy": 0,
+  "sx": {
+   "sin": 0.006,
+   "bias": 1
+  },
+  "sy": {
+   "sin": -0.006,
+   "bias": 1
+  }
+ }
+}

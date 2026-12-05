@@ -109,5 +109,14 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'thump';
     case 'dive':
       return 'swish';
+    // chapter 2's mosquitoes ringing in and a leech latching on; chapter 3's snowball bursting, an ice tomb thawing
+    case 'mosquitoes':
+      return 'summon';
+    case 'latch':
+      return 'splash';
+    case 'snowburst':
+      return 'thump';
+    case 'thaw':
+      return 'clang';
   }
 }

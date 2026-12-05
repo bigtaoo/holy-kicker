@@ -1,0 +1,279 @@
+{
+ "source": "icetomb_free_v1.png",
+ "out": "../../../../client/public/art/ch3/mobs/icetomb_free",
+ "frames": 8,
+ "fps": 16,
+ "height": 168,
+ "sticker": {
+  "drawn": 84,
+  "flat": false
+ },
+ "ground": [
+  265,
+  670
+ ],
+ "pad": [
+  60,
+  40,
+  60,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 12,
+   "bias": -12,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "shard1",
+    "parent": "root",
+    "drop": true,
+    "pivot": [
+     378,
+     242
+    ],
+    "poly": [
+     [
+      340,
+      200
+     ],
+     [
+      415,
+      200
+     ],
+     [
+      415,
+      285
+     ],
+     [
+      340,
+      285
+     ]
+    ]
+   },
+   {
+    "name": "shard2",
+    "parent": "root",
+    "drop": true,
+    "pivot": [
+     735,
+     150
+    ],
+    "poly": [
+     [
+      680,
+      95
+     ],
+     [
+      790,
+      95
+     ],
+     [
+      790,
+      160
+     ],
+     [
+      745,
+      165
+     ],
+     [
+      700,
+      205
+     ],
+     [
+      680,
+      205
+     ]
+    ]
+   },
+   {
+    "name": "shard3",
+    "parent": "root",
+    "drop": true,
+    "pivot": [
+     771,
+     260
+    ],
+    "poly": [
+     [
+      722,
+      225
+     ],
+     [
+      820,
+      225
+     ],
+     [
+      820,
+      295
+     ],
+     [
+      722,
+      295
+     ]
+    ]
+   },
+   {
+    "name": "shard4",
+    "parent": "root",
+    "drop": true,
+    "pivot": [
+     737,
+     397
+    ],
+    "poly": [
+     [
+      695,
+      375
+     ],
+     [
+      780,
+      375
+     ],
+     [
+      780,
+      420
+     ],
+     [
+      695,
+      420
+     ]
+    ]
+   },
+   {
+    "name": "leg_b",
+    "parent": "body",
+    "poly": [
+     [
+      410,
+      610
+     ],
+     [
+      545,
+      610
+     ],
+     [
+      545,
+      740
+     ],
+     [
+      410,
+      740
+     ]
+    ],
+    "pivot": [
+     500,
+     625
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     600,
+     600
+    ]
+   },
+   {
+    "name": "leg_f",
+    "parent": "body",
+    "poly": [
+     [
+      738,
+      690
+     ],
+     [
+      815,
+      690
+     ],
+     [
+      815,
+      795
+     ],
+     [
+      738,
+      795
+     ]
+    ],
+    "pivot": [
+     765,
+     700
+    ]
+   },
+   {
+    "name": "arms",
+    "parent": "body",
+    "poly": [
+     [
+      330,
+      438
+     ],
+     [
+      430,
+      430
+     ],
+     [
+      525,
+      455
+     ],
+     [
+      525,
+      565
+     ],
+     [
+      330,
+      565
+     ]
+    ],
+    "pivot": [
+     520,
+     490
+    ]
+   }
+  ],
+  "claim": [
+   "shard1",
+   "shard2",
+   "shard3",
+   "shard4",
+   "arms",
+   "leg_f",
+   "leg_b",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 3,
+     "bias": -4,
+     "cycles": 2
+    }
+   },
+   "arms": {
+    "rot": {
+     "sin": 6,
+     "cycles": 2,
+     "phase": 0.1
+    }
+   },
+   "leg_b": {
+    "rot": {
+     "sin": 24,
+     "cycles": 1
+    }
+   },
+   "leg_f": {
+    "rot": {
+     "sin": 24,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   }
+  }
+ }
+}

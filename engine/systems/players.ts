@@ -1,4 +1,5 @@
 import { BALL, HARD, HERO, HURT, ladder, LADDER, rampChapter, TEMPLE, ZEN, type MobKind } from '../config';
+import { burst, chill, frozen, snowballBlow } from './frost';
 import type { HurtSource, SimEvent } from '../events';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, FP } from '../math/fixed';
@@ -62,7 +63,8 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
       p.still = 0;
       continue;
     }
-    const top = Math.trunc((HERO.speed * (100 + stat(p, 'speed'))) / 100);
+    // a frost child's breath slows him (systems/frost.ts)
+    const top = Math.trunc((Math.trunc((HERO.speed * (100 + stat(p, 'speed'))) / 100) * chill(s, p)) / 100);
     const speed = Math.trunc((p.moveMag * top) / MAG_FULL);
     const cos = cosB(p.moveBrad);
     const tx = Math.trunc((cos * speed) / TRIG_ONE);
@@ -190,13 +192,15 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     }
     const press = pressing(s, p);
     const m = s.mobs[t];
-    hurtPlayer(s, events, p.owner, Math.trunc((value * (100 + HURT.crowdPercent * press)) / 100), press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
+    const blow = m.kind === 'snowball' ? snowballBlow(m, value) : value;
+    hurtPlayer(s, events, p.owner, Math.trunc((blow * (100 + HURT.crowdPercent * press)) / 100), press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
+    if (m.kind === 'snowball') burst(s, m, p, events);
   }
 }
 
-/** What a horde mob of `kind` hits for: wisps, shards and rats little, a tomb beast more, the rest `mob()`. */
+/** What a horde mob of `kind` hits for: wisps, shards, rats and mosquitoes little, a tomb beast more, the rest `mob()` (a snowball more as it rolls). */
 function mobBlow(kind: MobKind, mob: () => number): number {
-  if (kind === 'swarm' || kind === 'shard' || kind === 'rat') return HURT.swarm;
+  if (kind === 'swarm' || kind === 'shard' || kind === 'rat' || kind === 'mosquito') return HURT.swarm;
   return kind === 'beast' ? Math.trunc((mob() * TEMPLE.beast.hurtPercent) / 100) : mob();
 }
 
@@ -205,7 +209,7 @@ function pressing(s: SimState, p: Player): number {
   const r2 = HURT.crowdDist * HURT.crowdDist;
   let n = -1;
   for (const m of s.mobs) {
-    if (m.hp > 0 && !underground(m) && dist2(m.x - p.x, m.y - p.y) < r2 && ++n === HURT.crowdMax) break;
+    if (m.hp > 0 && !underground(m) && !frozen(m) && dist2(m.x - p.x, m.y - p.y) < r2 && ++n === HURT.crowdMax) break;
   }
   return Math.max(0, n);
 }

@@ -373,6 +373,32 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   against 15/60); the bot that stands still wins 9/60 against 16/60, dying on waves 10–14, which is
   meant: the crow's dive and the beast punish standing still. If it is too harsh, soften
   `TEMPLE.crow` (cooldown, diveSpeed) or `TEMPLE.beast` first.
+- **The marsh's and the snow's newer mobs** (`MARSH`, `FROST` and `CHAPTER_MOBS` in `engine/mobs.ts`,
+  `engine/systems/bog.ts` and `frost.ts`, ENGINE_VERSION 55, 2026-12-05). Chapter 1's five kinds
+  made it read alive while maps 2 and 3 still had two kinds each, so each gets three more, each
+  with one idea. The marsh: the **clam** (from wave 9, every 13th newcomer, 110% health) crawls
+  shut, when every hit glances off it (the block spark), for 1.6–2.4 s, then sits open over its
+  pearl for 2.2 s, when it can be hurt, and drops 3 gems; the **leech** (wave 5, every 8th, 70%)
+  latches on within 70 of the hero and rides along at his side, so running does not shake it off
+  (it keeps hurting as a mob in contact; at most 2 on him; a knock past 200 lets go); **mosquito
+  rings** (wave 8, then every 5th wave but the boss waves) put 10 mosquitoes in a circle 520 out
+  that hover 1.2 s, then close in fast, falling to any hit (pooled like the rats, at most 36). The
+  snow: the **frost child** (wave 5, every 7th, 90%) breathes a ring of frost 230 wide that slows
+  the hero by 20% inside it; the **snowball** (wave 8, every 9th, 110%) rolls faster and bigger
+  for 5 s, up to twice its speed, bursts on the hero for up to 1.5 times a mob's blow and rolls in
+  again from the ring; the **ice tomb** (wave 12, every 14th, 160%) stands frozen, where it neither
+  takes nor deals a hit, up to 14 s, and bursts out when the hero comes within 340,
+  running hasted for 1.5 s (it trembles in its last 1.5 s). Map 5's chapters take them in through
+  the mix rule from act 2, as chapter 6 does the marsh's and chapter 11 the snow's. Art: baked
+  sheets in `client/public/art/ch2/mobs/` and `ch3/mobs/` (the clam and the ice tomb each with a
+  second sheet, open and freed, `MobView.useAlt`; sources in `art/monk/mobs/marsh/` and `snow/`,
+  concepts in `art/review/snow_marsh_mobs_concepts.png`). The corgi, frozen, draws them as its jiangshi.
+  Balance (`build/balance.mjs`, 30 seeds, attack +100 and health +120, skilled / casual bots): the
+  first cut, a clam shut 65% of the time and the harder leech, ring, breath and snowball above it,
+  won chapter 2 17/30 and 15/30 against 22 and 18 before, chapter 3 12 and 8 against 16 and 12.
+  Taking each marsh mob out in turn showed the clam's block cost the most damage; with it open
+  more than shut and the rest softened to the numbers above, chapter 2 wins 22 and 18 again and
+  chapter 3 14 and 11. If the marsh feels a chore, shorten `MARSH.clam.shut` first.
 - **The mid-boss twins** (`WAVES.twinHp`, `WAVES.twinDelay`, ENGINE_VERSION 15). The state
   holds a list of elites (targets number mobs, then the elites, then the boss). Wave 25
   brings two big jiangshi from opposite sides of the hero, 650 health each (the stand-in
@@ -607,8 +633,8 @@ mobs (lesson from the readability test: grass works best).
 | # | Ground | Mobs | Elites | Mid-boss (20, 35) | Boss (50) |
 |---|---|---|---|---|---|
 | 1 | **Ruined Temple** / 荒寺: grass and broken stones | Jiangshi, the hopping vampire (chaser), fox spirit (runner), ghost wisp (swarm), ghost jar, rat tide, hungry ghost, night crow, tomb beast (implemented) | Big jiangshi (charger, implemented) | Two big jiangshi (implemented) | **Fallen Abbot** / 堕落方丈 (implemented): slam |
-| 2 | **Misty Marsh** / 雾沼: reeds, shallow water (implemented: tile, props and drifting low mist) | Water ghost (emerger), toad (shooter), wisp | Toad king (shooter + zone, implemented) | Fallen Abbot, empowered (implemented) | **Black Carp King** / 黑鱼精 (implemented): dives, surfaces with a shockwave |
-| 3 | **Snow Pass** / 雪岭: snow, pines (implemented: tile and props) | Snow wolf (runner pack), ice wraith (zone), jiangshi recolour (implemented) | Wolf leader (charger + howl buffs, implemented) | Black Carp, empowered (implemented) | **Bone Witch** / 白骨精 (implemented): summons skeletons (splitters) |
+| 2 | **Misty Marsh** / 雾沼: reeds, shallow water (implemented: tile, props and drifting low mist) | Water ghost (emerger), toad (shooter), wisp, clam, leech, mosquito ring (implemented) | Toad king (shooter + zone, implemented) | Fallen Abbot, empowered (implemented) | **Black Carp King** / 黑鱼精 (implemented): dives, surfaces with a shockwave |
+| 3 | **Snow Pass** / 雪岭: snow, pines (implemented: tile and props) | Snow wolf (runner pack), ice wraith (zone), jiangshi recolour, frost child, snowball, ice tomb (implemented) | Wolf leader (charger + howl buffs, implemented) | Black Carp, empowered (implemented) | **Bone Witch** / 白骨精 (implemented): summons skeletons (splitters) |
 | 4 | **Ghost Market** / 鬼市: night street, blue lanterns (implemented: tile and props) | Paper effigy (splitter), lantern ghost (shooter), long-tongue ghost (emerger) (implemented) | Door god statue (shielder, implemented) | Bone Witch, empowered (implemented) | **Underworld Judge** / 判官 (implemented): writes zones in lines, crosses them below half health |
 | 5 | **Demon Peak** / 魔窟: dark rock, purple fire (implemented: tile and props) | Fallen monk (shielder), shadow (runner), every earlier type (implemented) | Two elites at once (implemented) | Underworld Judge, empowered (implemented) | **Inner Demon** / 心魔 (implemented): a cold-coloured copy of the hero, uses the player's own relic |
 

@@ -43,6 +43,11 @@ function sheet(platform: Platform, path: string, got: string[], late?: (() => Pr
 /** The corgi's builds have no temple mobs drawn (docs/reskin.md "Frozen"): the jiangshi and fox stand in. */
 const TEMPLE_DRAWN = THEME !== 'corgi';
 
+/** A mob sheet only the monk has drawn (the marsh's and the snow's newer mobs); null in the corgi's builds. */
+function monkSheet(platform: Platform, path: string, got: string[]): Promise<MobSheet> | null {
+  return TEMPLE_DRAWN ? sheet(platform, path, got) : null;
+}
+
 const PIECES: Record<ChapterPiece, Piece> = {
   // chapter 1's ghost jars, rats, hungry ghosts, night crows and tomb beasts; a first run still
   // fetching its late art takes them in behind it, as they first come on wave 4
@@ -62,16 +67,20 @@ const PIECES: Record<ChapterPiece, Piece> = {
   marsh: {
     pack: 'ch2',
     async load(platform, { ground, deco }, art, got) {
-      const [marsh, marshDeco, ghost, toad, toadKing] = await Promise.all([
+      const [marsh, marshDeco, ghost, toad, toadKing, clam, clamOpen, leech, mosquito] = await Promise.all([
         ground === 'flat' ? null : Assets.load<Texture>('art/ch2/ground/marsh.png'),
         deco === 'none' ? null : loadDeco(platform, 'art/ch2/ground/marsh_deco'),
-        // the water ghost, toad and toad king
+        // the water ghost, toad and toad king, the clam (shut and open), leech and mosquito
         sheet(platform, 'art/ch2/mobs/waterghost', got),
         sheet(platform, 'art/ch2/mobs/toad', got),
         sheet(platform, 'art/ch2/mobs/toad_king', got),
+        monkSheet(platform, 'art/ch2/mobs/clam', got),
+        monkSheet(platform, 'art/ch2/mobs/clam_open', got),
+        monkSheet(platform, 'art/ch2/mobs/leech', got),
+        monkSheet(platform, 'art/ch2/mobs/mosquito', got),
       ]);
       art.stages[1] = { ground: marsh, deco: marshDeco, style: MARSH_DECO, mist: MARSH_MIST };
-      art.marsh = { ghost, toad, toadKing };
+      art.marsh = { ghost, toad, toadKing, clam, clamOpen, leech, mosquito };
     },
     drop: (art) => void (art.marsh = null),
   },
@@ -84,7 +93,7 @@ const PIECES: Record<ChapterPiece, Piece> = {
   snow: {
     pack: 'ch3',
     async load(platform, { ground, deco }, art, got) {
-      const [snow, snowDeco, wolf, wolfLeader, wraith, skeleton, shard] = await Promise.all([
+      const [snow, snowDeco, wolf, wolfLeader, wraith, skeleton, shard, snowball, frostchild, icetomb, icetombFree] = await Promise.all([
         ground === 'flat' ? null : Assets.load<Texture>('art/ch3/ground/snow.png'),
         deco === 'none' ? null : loadDeco(platform, 'art/ch3/ground/snow_deco'),
         sheet(platform, 'art/ch3/mobs/wolf', got),
@@ -92,9 +101,13 @@ const PIECES: Record<ChapterPiece, Piece> = {
         sheet(platform, 'art/ch3/mobs/icewraith', got),
         sheet(platform, 'art/ch3/mobs/skeleton', got),
         sheet(platform, 'art/ch3/mobs/shard', got),
+        monkSheet(platform, 'art/ch3/mobs/snowball', got),
+        monkSheet(platform, 'art/ch3/mobs/frostchild', got),
+        monkSheet(platform, 'art/ch3/mobs/icetomb', got),
+        monkSheet(platform, 'art/ch3/mobs/icetomb_free', got),
       ]);
       art.stages[2] = { ground: snow, deco: snowDeco, style: SNOW_DECO, mist: null };
-      art.snow = { wolf, wolfLeader, wraith, skeleton, shard };
+      art.snow = { wolf, wolfLeader, wraith, skeleton, shard, snowball, frostchild, icetomb, icetombFree };
     },
     drop: (art) => void (art.snow = null),
   },

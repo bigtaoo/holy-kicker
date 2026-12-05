@@ -74,6 +74,11 @@ export interface MarshArt {
   ghost: MobSheet;
   toad: MobSheet;
   toadKing: MobSheet;
+  /** The clam crawling shut, and sitting open over its pearl. */
+  clam: MobSheet | null;
+  clamOpen: MobSheet | null;
+  leech: MobSheet | null;
+  mosquito: MobSheet | null;
 }
 
 export interface SnowArt {
@@ -82,6 +87,11 @@ export interface SnowArt {
   wraith: MobSheet;
   skeleton: MobSheet;
   shard: MobSheet;
+  snowball: MobSheet | null;
+  frostchild: MobSheet | null;
+  /** The ice tomb frozen, and the jiangshi it frees. */
+  icetomb: MobSheet | null;
+  icetombFree: MobSheet | null;
 }
 
 export interface PeakArt {

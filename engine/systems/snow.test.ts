@@ -43,7 +43,8 @@ describe('snow horde', () => {
     expect(count('caster')).toBeGreaterThan(0);
     expect(count('runner') + count('swarm') + count('emerger') + count('shooter')).toBe(0);
     // the wolves do not count toward the horde size
-    expect(count('chaser') + count('caster')).toBe(hordeSize(20));
+    expect(count('chaser') + count('caster') + count('frostchild') + count('snowball') + count('icetomb')).toBe(hordeSize(20));
+    expect(count('frostchild') * count('snowball') * count('icetomb')).toBeGreaterThan(0);
     const packs = Array.from({ length: 19 }, (_, i) => i + 2).filter((w) => isPackWave(3, w, 50)).length;
     expect(count('wolf')).toBe(Math.min(pack.max, packs * pack.size));
     for (let w = 21; w <= 49; w++) beginWave(s, w);

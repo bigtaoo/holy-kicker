@@ -1,4 +1,4 @@
-import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
+import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
 import { EVOLVE } from '../content';
 import type { SimEvent } from '../events';
 import { fillCharge } from '../kick';
@@ -8,7 +8,9 @@ import { foeHurt, guards } from './affixes';
 import { hurtBoss } from './boss';
 import { stat } from './build';
 import { dropGem } from './drops';
+import { clamShut } from './bog';
 import { superArmor } from './elite';
+import { frozen } from './frost';
 import { gonged } from './demon';
 import { shielded, tear } from './ghost';
 import { comeBack, inView } from './horde';
@@ -37,9 +39,9 @@ export function eliteAt(s: SimState, i: number): Elite | null {
   return i >= s.mobs.length ? (s.elites[i - s.mobs.length] ?? null) : null;
 }
 
-/** Target i, or null if it is not there (an emerger under the ground, the boss lying defeated or under water, or no boss). */
+/** Target i, or null if it is not there (an emerger under the ground, an ice tomb still frozen, the boss lying defeated or under water, or no boss). */
 export function targetAt(s: SimState, i: number): Body | null {
-  if (i < s.mobs.length) return underground(s.mobs[i]) ? null : s.mobs[i];
+  if (i < s.mobs.length) return underground(s.mobs[i]) || frozen(s.mobs[i]) ? null : s.mobs[i];
   if (i < bossIndex(s)) return s.elites[i - s.mobs.length];
   if (i === bossIndex(s) && s.boss && s.boss.phase !== 'down' && !submerged(s.boss)) return s.boss;
   return null;
@@ -105,7 +107,8 @@ export function kickTarget(s: SimState, p: Player, range: number): number {
  * barely; none when `knock` is off: the staff keeps it in reach, nor while it charges), the boss
  * loses health.
  * A relic hit comes `from` a point (the ball's, else the one given): a door god's shield
- * facing it takes the hit whole, as does a fallen monk's gong. Spells give none, so they always land.
+ * facing it takes the hit whole, as does a fallen monk's gong. Spells give none, so they always land;
+ * but a shut clam turns every hit.
  */
 export function damage(
   s: SimState, events: SimEvent[], i: number, by: Player, ball: Body | null, pct = 100, knock = true, from: { x: number; y: number } | null = null,
@@ -118,7 +121,8 @@ export function damage(
     events.push({ type: 'block', index: i, x: t.x, y: t.y });
     return;
   }
-  if (src && i < s.mobs.length && gonged(s, s.mobs[i], src.x, src.y)) {
+  // a fallen monk's gong takes a relic hit from its front, a shut clam any hit
+  if (i < s.mobs.length && (clamShut(s.mobs[i]) || (src && gonged(s, s.mobs[i], src.x, src.y)))) {
     events.push({ type: 'block', index: i, x: t.x, y: t.y });
     return;
   }
@@ -170,8 +174,8 @@ export function damage(
 
 /**
  * Mob i goes down (dropping its gem, unless swallowed; only some swarm mobs and shards leave
- * one, a tomb beast several, a hungry ghost what it ate and more) and respawns on the ring with
- * the wave's health (an emerger goes under the ground to rise again; on the temple map as the
+ * one, a tomb beast several, a clam its pearl, a hungry ghost what it ate and more) and respawns on the ring with
+ * the wave's health (an emerger goes under the ground to rise again; on the first three maps as the
  * wave's newcomer of its place, so the opening's crowd takes in the new kinds as it is felled);
  * a paper effigy tears into scraps as it goes, a ghost jar breaks into wisps. A skeleton, a shard or a scrap falls
  * for good, a skeleton splitting into shards. In a boss fight with the horde thinned enough
@@ -182,7 +186,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   fillCharge(events, by);
   events.push({ type: 'mobDown', index: i, x: m.x, y: m.y, dx: m.x - by.x, dy: m.y - by.y });
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
-  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, m.kind === 'beast' ? MOB_GEM * TEMPLE.beast.gems : MOB_GEM);
+  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
   if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
   m.ate = 0;
   m.stun = 0;
@@ -207,13 +211,18 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   comeBack(s, by, m, pct < 100 && !fewKind(m.kind));
 }
 
+/** Gems mob m drops: a tomb beast several, a clam its pearl, the rest one. */
+function gemsOf(m: Mob): number {
+  return m.kind === 'beast' ? TEMPLE.beast.gems : m.kind === 'clam' ? MARSH.clam.gems : 1;
+}
+
 /**
- * On the temple map a horde mob coming back takes the kind of the wave's newcomer `n` (its
+ * On the first three maps a horde mob coming back takes the kind of the wave's newcomer `n` (its
  * place in the horde), so the crowd standing since the opening takes in the kinds that start
- * joining later.
+ * joining later (maps 4 and 5 keep their mobs' kinds).
  */
 export function recast(s: SimState, m: Mob, n: number): void {
-  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) === 1) m.kind = newcomer(s.config.chapter, s.wave, n);
+  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) <= 3) m.kind = newcomer(s.config.chapter, s.wave, n);
 }
 
 function aim(b: Ball, tx: number, ty: number): void {

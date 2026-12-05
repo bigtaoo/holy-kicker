@@ -27,7 +27,7 @@ function alone(m: Mob): Engine {
 }
 
 describe('chapter mix', () => {
-  it('brings toads and water ghosts into the marsh horde, foxes and temple mobs only into chapter 1', () => {
+  it('brings toads, water ghosts, leeches and clams into the marsh horde, foxes and temple mobs only into chapter 1', () => {
     const kinds = (chapter: number) => {
       const e = new Engine({ ...MARSH, chapter });
       for (let w = 2; w <= 20; w++) beginWave(e.state, w);
@@ -35,7 +35,7 @@ describe('chapter mix', () => {
     };
     // hungry ghosts and tomb beasts take places the opening's crowd holds: they come as it is felled (recast)
     expect([...kinds(1)].sort()).toEqual(['chaser', 'crow', 'jar', 'runner', 'swarm']);
-    expect([...kinds(2)].sort()).toEqual(['chaser', 'emerger', 'shooter', 'swarm']);
+    expect([...kinds(2)].sort()).toEqual(['chaser', 'clam', 'emerger', 'leech', 'shooter', 'swarm']);
     // chapters without their own list play the last one
     expect(newcomer(6, 30, 7)).toBe(newcomer(5, 30, 7));
     expect(newcomer(2, 1, 5)).toBe('chaser');
@@ -71,13 +71,17 @@ describe('water ghost (emerger)', () => {
     const e = alone(m);
     const s = e.state;
     const p = s.players[0];
+    // the fifth of a marsh horde is a water ghost again when it falls (recast)
+    s.mobs = [0, 1, 2, 3].map(() => newMob(9_000_000, 0, 50, 'chaser')).concat(m);
+    s.wave = 2;
     e.step([still(e)]);
     p.x = m.x;
     p.y = m.y;
     let hurt = 0;
     for (let i = 0; i < EMERGE.warn; i++) for (const ev of e.step([still(e)])) if (ev.type === 'hurt') hurt += ev.value;
     expect(hurt).toBe(HURT.emerge);
-    downMob(s, [], 0, p, true);
+    downMob(s, [], 4, p, true);
+    expect(m.kind).toBe('emerger');
     expect(underground(m)).toBe(true);
     expect(m.t).toBeGreaterThan(EMERGE.under + EMERGE.warn - 1);
   });

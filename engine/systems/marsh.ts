@@ -1,9 +1,10 @@
-import { CASTER, EMERGE, HURT, MONK, SHOOTER, TOAD_KING } from '../config';
+import { CASTER, EMERGE, FROST, HURT, MONK, SHOOTER, TOAD_KING } from '../config';
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { teleport, type Elite, type Mob, type SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
+import { clamTimer } from './bog';
 import { crowCooldown } from './temple';
 import { fan } from './threats';
 
@@ -20,6 +21,8 @@ export function resetMob(s: SimState, m: Mob): void {
   else if (m.kind === 'caster') m.t = CASTER.cooldown + s.ai.int(CASTER.spread + 1);
   else if (m.kind === 'monk') m.t = MONK.blocks;
   else if (m.kind === 'crow') m.t = crowCooldown(s);
+  else if (m.kind === 'clam') m.t = clamTimer(s);
+  else if (m.kind === 'icetomb') m.t = FROST.icetomb.wait;
   else m.t = 0;
   m.haste = 0;
   m.lag = 0;

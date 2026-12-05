@@ -1,4 +1,4 @@
-import { CASTER, HURT, MOB_KINDS, WITCH, WOLF_LEADER, tempKind, type MobKind } from '../config';
+import { CASTER, HURT, WITCH, WOLF_LEADER, tempKind, type MobKind } from '../config';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { newMob, teleport, underground, type Mob, type SimState } from '../state';
@@ -26,12 +26,6 @@ export function casterSystem(s: SimState): void {
     s.zones.push({ x: p.x, y: p.y, radius: CASTER.radius, age: 0, hurt: HURT.frost });
     m.t = CASTER.cooldown + s.ai.int(CASTER.spread + 1);
   }
-}
-
-/** Mob i's speed this tick: its kind's, raised while a howl drives it. */
-export function mobSpeed(m: Mob): number {
-  const v = MOB_KINDS[m.kind].speed;
-  return m.haste > 0 ? Math.trunc((v * WOLF_LEADER.hastePercent) / 100) : v;
 }
 
 /** The wolf leader (or a hasted foe, systems/affixes.ts) howls: every mob standing within reach of it runs fast for a while. */

@@ -7,7 +7,8 @@ import type { Prng } from '../math/prng';
 import { teleport, underground, type Body, type Mob, type Player, type SimState } from '../state';
 import { mutatorSpeed } from '../mutators';
 import { arenaRun, gatePoint } from '../arena';
-import { mobSpeed } from './snow';
+import { bogStill, bogSystem } from './bog';
+import { frostSystem, frozen, mobSpeed } from './frost';
 import { templeStill, templeSystem } from './temple';
 
 // Horde movement: every mob walks toward its nearest player, then soft collision moves it out
@@ -228,18 +229,20 @@ function stunned(s: SimState): void {
 
 /**
  * The horde step (each kind at its own speed, shooters, casters and night crows stopping at
- * their range, those under the ground staying put, tomb beasts shoving through), the temple
- * mobs' own steps (systems/temple.ts), then mobs left far behind come back around their player
+ * their range, those under the ground staying put, tomb beasts shoving through), the temple,
+ * marsh and snow mobs' own steps (systems/temple.ts, bog.ts, frost.ts), then mobs left far behind come back around their player
  * (ahead of him while he runs, respawnPoint), and from chapter PACE.from those outrun too.
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
   const c = s.config;
   const speedOf = (i: number) => mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator);
   const stopOf = (i: number) => stopDist(s.mobs[i]);
-  const still = (i: number) => underground(s.mobs[i]) || templeStill(s.mobs[i]);
+  const still = (i: number) => underground(s.mobs[i]) || templeStill(s.mobs[i]) || bogStill(s.mobs[i]) || frozen(s.mobs[i]);
   const heavy = (i: number) => s.mobs[i].kind === 'beast';
   stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell, queue: c.queue }, grid);
   templeSystem(s, events);
+  bogSystem(s, events);
+  frostSystem(s, events);
   pin(s);
   stunned(s);
   // walls keep every mob near: nothing is left behind or outrun

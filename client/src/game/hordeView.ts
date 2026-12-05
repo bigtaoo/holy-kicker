@@ -1,5 +1,5 @@
 import { Graphics, Sprite, type Container, type Texture } from 'pixi.js';
-import { CASTER, EMERGE, FP, SHOOTER, TEMPLE, rising, underground, type Mob, type MobKind } from '@hk/engine';
+import { CASTER, EMERGE, FP, FROST, SHOOTER, TEMPLE, frozen, rising, rolled, underground, type Mob, type MobKind } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { depthShade, settleWalk, swaysOnFeet } from './mobAnim';
@@ -17,6 +17,9 @@ import type { Viewport } from './viewport';
 // layer's), a mob a howl drives runs its cycle fast and kicks up snow, and a fallen skeleton
 // or shard lies hidden under the ground until the witch calls it up again. Chapter 4: a paper
 // effigy tears into flying scraps of paper as it falls (its scraps are small effigies).
+// The marsh's clam is drawn open over its pearl while it sits (its alt sheet); the snow's
+// snowball grows as it rolls, a frost child breathes a pale ring of frost on the ground (its
+// slowing reach), and an ice tomb trembles as it is about to break, then runs as the freed jiangshi.
 // A mob that just hurt the hero, or rose beside him, wears a red rim (threat.ts): its white
 // silhouette stamped round it, tinted, just under it, from a pool, as only a few ever wear one.
 //
@@ -28,6 +31,7 @@ import type { Viewport } from './viewport';
 export const MOB_HEIGHT: Record<MobKind, number> = {
   chaser: 80, runner: 76, swarm: 62, emerger: 84, shooter: 66, wolf: 70, caster: 90, skeleton: 84, shard: 50, effigy: 86, scrap: 48, monk: 84,
   jar: 82, rat: 52, hungry: 86, crow: 78, beast: 112,
+  clam: 84, leech: 80, mosquito: 46, snowball: 84, frostchild: 72, icetomb: 96,
 };
 const FOX_TINT = 0xc8a8ff;
 const VIOLET = 0xb04cff;
@@ -47,6 +51,12 @@ const GULP_SWELL = 0.03;
 const GORGED = 0.45;
 /** A night crow's dive line: as wide as this, world units. */
 const DIVE_WIDE = 16;
+/** How much a fully rolled snowball has grown. */
+const ROLL_SWELL = 0.45;
+/** The frost child's breath on the ground, and an ice tomb's tremble: this many ticks before it breaks, this far at most. */
+const FROST_RING = 0xd8ecff;
+const TREMBLE_TICKS = 45;
+const TREMBLE = 3;
 /** A hasted mob's cycle runs this much faster, and kicks up this many snow puffs a second. */
 const HASTE_CYCLE = 1.7;
 const HASTE_PUFFS = 5;
@@ -179,18 +189,26 @@ export class HordeView {
         if (rising(m, EMERGE.warn)) this.mark(g, x, y, 1 - (m.t - alpha) / EMERGE.warn);
         continue;
       }
-      // a toad swells over its wind-up, an ice wraith over its cast
-      v.swell = m.stun > 0 ? 0
+      // a snowball grows as it rolls, a toad swells over its wind-up, an ice wraith over its cast
+      v.swell = m.kind === 'snowball' ? (ROLL_SWELL * rolled(m)) / 100
+        : m.stun > 0 ? 0
         : m.kind === 'shooter' && m.t <= SHOOTER.windup ? SWELL * (1 - (m.t - alpha) / SHOOTER.windup)
         : m.kind === 'caster' && m.t <= CASTER.windup ? CAST_SWELL * (1 - (m.t - alpha) / CASTER.windup)
         : m.kind === 'hungry' ? Math.min(GORGED, m.ate * GULP_SWELL)
         : 0;
+      let drawX = x;
+      if (m.kind === 'clam') v.useAlt(m.t < 0);
+      else if (m.kind === 'icetomb') {
+        const ice = frozen(m);
+        v.useAlt(!ice);
+        if (ice && m.t <= TREMBLE_TICKS) drawX += (Math.random() * 2 - 1) * TREMBLE * (1 - m.t / TREMBLE_TICKS);
+      } else if (m.kind === 'frostchild' && v.sprite.visible) this.breath(g, x, y);
       // a night crow stares down its line before it dives
       if (m.kind === 'crow' && m.stun === 0 && m.t > 0 && m.t <= TEMPLE.crow.warn) this.diveLine(g, x, y, m.vx, m.vy, 1 - (m.t - alpha) / TEMPLE.crow.warn);
       if (m.haste > 0 && m.stun === 0 && Math.random() < dt * HASTE_PUFFS) this.kick(x, y);
       // a stunned mob (the Stunning Bell) freezes mid-pose
       const walk = this.opts.settle ? settleWalk(m.kind) : 0;
-      v.update(dt, x, y, hx - x, m.stun > 0 ? 0 : m.haste > 0 ? HASTE_CYCLE : 1, walk, this.opts.sway && swaysOnFeet(m.kind));
+      v.update(dt, drawX, y, hx - x, m.stun > 0 ? 0 : m.haste > 0 ? HASTE_CYCLE : 1, walk, this.opts.sway && swaysOnFeet(m.kind));
       if (this.opts.calm) v.shade(depthShade(Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy))));
       if (v.sprite.visible && v.rim > 0) this.rimOf(v.sprite, v.frameTexture(true), v.rim);
     }
@@ -256,6 +274,13 @@ export class HordeView {
     g.moveTo(x, y).lineTo(ex, ey).stroke({ color: RIM, width: DIVE_WIDE, alpha: 0.18, cap: 'round' });
     g.moveTo(x, y).lineTo(fx, fy).stroke({ color: RIM, width: DIVE_WIDE * 0.5, alpha: 0.85, cap: 'round' });
     g.circle(ex, ey, DIVE_WIDE).stroke({ color: RIM, width: 4, alpha: 0.4 + 0.5 * k });
+  }
+
+  /** A frost child's breath at (x, y): a pale ring on the ground as wide as its slowing reach. */
+  private breath(g: Graphics, x: number, y: number): void {
+    const r = FROST.frostchild.radius / FP;
+    this.marked = true;
+    g.ellipse(x, y, r, r * 0.45).fill({ color: FROST_RING, alpha: 0.1 }).stroke({ color: FROST_RING, width: 4, alpha: 0.35 });
   }
 
   /** A water ghost's mark, `k` (0..1) of the way to its rising. */

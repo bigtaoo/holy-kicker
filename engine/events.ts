@@ -48,6 +48,14 @@ export type SimEvent =
   | { type: 'howl'; x: number; y: number; radius: number }
   /** A rat tide comes in at (x, y), running along `dir` (-1 left, 1 right). */
   | { type: 'rats'; x: number; y: number; dir: number }
+  /** A ring of mosquitoes comes in around (x, y). */
+  | { type: 'mosquitoes'; x: number; y: number }
+  /** A leech latched onto the hero at (x, y). */
+  | { type: 'latch'; x: number; y: number }
+  /** A snowball burst on the hero at (x, y). */
+  | { type: 'snowburst'; x: number; y: number }
+  /** An ice tomb burst out of its ice at (x, y). */
+  | { type: 'thaw'; x: number; y: number }
   /** A hungry ghost ate a gem at (x, y). */
   | { type: 'gulp'; x: number; y: number }
   /** A night crow dives from (x, y). */
