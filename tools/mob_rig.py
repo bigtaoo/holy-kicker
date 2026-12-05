@@ -56,10 +56,12 @@ def cut_parts(path, rig, holes=()):
     outside = np.pad((closed == 0).astype(np.uint8), 1, constant_values=1)
     cv2.floodFill(outside, None, (0, 0), 2)
     fg[outside[1:-1, 1:-1] != 2] = 255
+    clear = np.zeros(fg.shape, bool)
     if holes:  # paper the spec seeds as a hole stays clear, however closed its mouth is
         _, comp = cv2.connectedComponents((np.array(bg) > 0).astype(np.uint8), connectivity=4)
         for fx, fy in holes:
-            fg[comp == comp[round(fy * src.height), round(fx * src.width)]] = 0
+            clear |= comp == comp[round(fy * src.height), round(fx * src.width)]
+        fg[clear] = 0
     rgb = np.array(src)
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     parts = rig["parts"]
@@ -82,7 +84,7 @@ def cut_parts(path, rig, holes=()):
     for p in parts:
         if p.get("rest"):
             owned[p["name"]] = (fg > 0) & ~taken
-    owned = _tidy(owned, rig.get("crumb", 400))
+    owned = _tidy(owned, rig.get("crumb", 400), clear)
     dropped = {p["name"] for p in parts if p.get("drop")}
     parts = [p for p in parts if p["name"] not in dropped]
     union = np.zeros(fg.shape, bool)
@@ -181,10 +183,11 @@ def _clean(frame, r=4):
     return np.dstack([straight * soft[..., None], soft]).astype(np.float32)
 
 
-def _tidy(owned, crumb):
+def _tidy(owned, crumb, clear):
     """Crumbs a part's polygon cut off from the rest of it (a dash of outline, a sliver of the
     neighbour's paint) go to the part they touch most, and holes inside a part are its own: a
-    crumb would fly off on its own and a hole would show the ground through it."""
+    crumb would fly off on its own and a hole would show the ground through it. The spec's
+    seeded holes (`clear`) stay see-through."""
     names = list(owned)
     for _ in range(2):
         for name in names:
@@ -202,7 +205,7 @@ def _tidy(owned, crumb):
         m = owned[name].astype(np.uint8)
         outside = np.pad(1 - m, 1, constant_values=1)
         cv2.floodFill(outside, None, (0, 0), 2)
-        hole = (outside[1:-1, 1:-1] != 2) & ~owned[name]
+        hole = (outside[1:-1, 1:-1] != 2) & ~owned[name] & ~clear
         for o in names:
             if o != name:
                 hole &= ~owned[o]

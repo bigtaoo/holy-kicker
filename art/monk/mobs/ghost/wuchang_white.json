@@ -1,0 +1,259 @@
+{
+ "source": "wuchang_white_v1.png",
+ "out": "../../../../client/public/art/ch4/mobs/wuchang_white",
+ "frames": 8,
+ "fps": 12,
+ "height": 192,
+ "sticker": {
+  "drawn": 96,
+  "flat": false
+ },
+ "ground": [
+  186,
+  800
+ ],
+ "pad": [
+  60,
+  50,
+  60,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 6,
+   "bias": -6,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "foot_b",
+    "parent": "body",
+    "poly": [
+     [
+      668,
+      770
+     ],
+     [
+      762,
+      770
+     ],
+     [
+      762,
+      852
+     ],
+     [
+      668,
+      852
+     ]
+    ],
+    "pivot": [
+     705,
+     775
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     580,
+     800
+    ]
+   },
+   {
+    "name": "chain",
+    "parent": "body",
+    "poly": [
+     [
+      700,
+      640
+     ],
+     [
+      800,
+      676
+     ],
+     [
+      880,
+      750
+     ],
+     [
+      1098,
+      748
+     ],
+     [
+      1098,
+      822
+     ],
+     [
+      850,
+      826
+     ],
+     [
+      762,
+      764
+     ],
+     [
+      690,
+      700
+     ]
+    ],
+    "pivot": [
+     690,
+     655
+    ]
+   },
+   {
+    "name": "head",
+    "parent": "body",
+    "poly": [
+     [
+      395,
+      40
+     ],
+     [
+      795,
+      40
+     ],
+     [
+      795,
+      470
+     ],
+     [
+      700,
+      482
+     ],
+     [
+      560,
+      500
+     ],
+     [
+      500,
+      470
+     ],
+     [
+      395,
+      470
+     ]
+    ],
+    "pivot": [
+     560,
+     490
+    ]
+   },
+   {
+    "name": "tongue",
+    "parent": "head",
+    "poly": [
+     [
+      424,
+      452
+     ],
+     [
+      505,
+      452
+     ],
+     [
+      505,
+      556
+     ],
+     [
+      424,
+      556
+     ]
+    ],
+    "pivot": [
+     470,
+     462
+    ]
+   },
+   {
+    "name": "foot_f",
+    "parent": "body",
+    "poly": [
+     [
+      405,
+      775
+     ],
+     [
+      505,
+      775
+     ],
+     [
+      505,
+      852
+     ],
+     [
+      405,
+      852
+     ]
+    ],
+    "pivot": [
+     465,
+     780
+    ]
+   }
+  ],
+  "claim": [
+   "tongue",
+   "head",
+   "chain",
+   "foot_f",
+   "foot_b",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 2,
+     "cycles": 1
+    }
+   },
+   "head": {
+    "rot": {
+     "sin": 3,
+     "cycles": 2,
+     "phase": 0.1
+    }
+   },
+   "tongue": {
+    "rot": {
+     "sin": 12,
+     "cycles": 2,
+     "phase": 0.35
+    }
+   },
+   "chain": {
+    "rot": {
+     "sin": 4,
+     "cycles": 2,
+     "phase": 0.2
+    }
+   },
+   "foot_f": {
+    "dx": {
+     "sin": 22,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -8,
+     "bias": -8,
+     "phase": 0.25
+    }
+   },
+   "foot_b": {
+    "dx": {
+     "sin": -22,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -8,
+     "bias": -8,
+     "phase": 0.75
+    }
+   }
+  }
+ }
+}

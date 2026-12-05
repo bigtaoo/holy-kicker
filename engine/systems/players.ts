@@ -180,8 +180,7 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     if (p.dead) continue;
     const t = nearestTarget(s, p.x, p.y, HERO.hurtDist);
     if (t < 0) continue;
-    // a mob of chapter 1's bigger opening horde hits for its share (openingShare)
-    const mob = () => Math.max(1, Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
+    const mob = () => mobHurt(s);
     const value = t < s.mobs.length
       ? mobBlow(s.mobs[t].kind, mob)
       : t < bossIndex(s) ? HURT.elite : HURT.boss;
@@ -198,6 +197,11 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     hurtPlayer(s, events, p.owner, Math.trunc((blow * (100 + HURT.crowdPercent * press)) / 100), press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
     if (m.kind === 'snowball' && open) burst(s, m, p, events);
   }
+}
+
+/** A horde mob's blow this wave; a mob of chapter 1's bigger opening horde hits for its share (openingShare). */
+export function mobHurt(s: SimState): number {
+  return Math.max(1, Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
 }
 
 /** What a horde mob of `kind` hits for: wisps, shards, rats and mosquitoes little, a tomb beast more, the rest `mob()` (a snowball more as it rolls). */

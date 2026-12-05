@@ -37,13 +37,13 @@ function steps(e: Engine, n: number): SimEvent[] {
 }
 
 describe('demon peak horde', () => {
-  it('brings fallen monks, shadows and every earlier kind, and wolves in packs on top', () => {
+  it('brings fallen monks, shadows, drum demons, eye pillars, soul hooks and every earlier kind, and wolves in packs on top', () => {
     const e = new Engine(PEAK);
     const s = e.state;
     const count = (k: string) => s.mobs.filter((m) => m.kind === k).length;
     for (let w = 2; w <= 20; w++) beginWave(s, w);
-    for (const k of ['monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'chaser']) expect(count(k)).toBeGreaterThan(0);
-    const horde = ['chaser', 'monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger'].reduce((n, k) => n + count(k), 0);
+    for (const k of ['monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'chaser', 'drum', 'hook']) expect(count(k)).toBeGreaterThan(0);
+    const horde = ['chaser', 'monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'drum', 'eyepillar', 'hook'].reduce((n, k) => n + count(k), 0);
     expect(horde).toBe(hordeSize(20));
     expect(count('wolf')).toBeGreaterThan(0);
     expect(CHAPTER_PACKS[4].kind).toBe('wolf');

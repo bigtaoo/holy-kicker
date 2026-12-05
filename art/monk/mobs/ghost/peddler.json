@@ -1,0 +1,193 @@
+{
+ "source": "peddler_v2.png",
+ "out": "../../../../client/public/art/ch4/mobs/peddler",
+ "frames": 8,
+ "fps": 14,
+ "height": 164,
+ "sticker": {
+  "drawn": 82,
+  "flat": false
+ },
+ "ground": [
+  276,
+  668
+ ],
+ "pad": [
+  70,
+  60,
+  70,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 10,
+   "bias": -10,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "leg_b",
+    "parent": "body",
+    "poly": [
+     [
+      355,
+      700
+     ],
+     [
+      475,
+      700
+     ],
+     [
+      475,
+      808
+     ],
+     [
+      355,
+      808
+     ]
+    ],
+    "pivot": [
+     445,
+     708
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     520,
+     700
+    ]
+   },
+   {
+    "name": "tail",
+    "parent": "body",
+    "poly": [
+     [
+      790,
+      585
+     ],
+     [
+      975,
+      585
+     ],
+     [
+      975,
+      705
+     ],
+     [
+      790,
+      705
+     ]
+    ],
+    "pivot": [
+     795,
+     650
+    ]
+   },
+   {
+    "name": "sacks",
+    "parent": "body",
+    "poly": [
+     [
+      630,
+      300
+     ],
+     [
+      720,
+      215
+     ],
+     [
+      960,
+      215
+     ],
+     [
+      960,
+      575
+     ],
+     [
+      640,
+      575
+     ]
+    ],
+    "pivot": [
+     760,
+     345
+    ]
+   },
+   {
+    "name": "leg_f",
+    "parent": "body",
+    "poly": [
+     [
+      676,
+      700
+     ],
+     [
+      745,
+      700
+     ],
+     [
+      745,
+      812
+     ],
+     [
+      676,
+      812
+     ]
+    ],
+    "pivot": [
+     702,
+     705
+    ]
+   }
+  ],
+  "claim": [
+   "sacks",
+   "tail",
+   "leg_f",
+   "leg_b",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 3,
+     "bias": -3,
+     "cycles": 2
+    }
+   },
+   "sacks": {
+    "rot": {
+     "sin": 6,
+     "cycles": 2,
+     "phase": 0.15
+    }
+   },
+   "tail": {
+    "rot": {
+     "sin": 10,
+     "cycles": 2,
+     "phase": 0.4
+    }
+   },
+   "leg_b": {
+    "rot": {
+     "sin": 30,
+     "cycles": 1
+    }
+   },
+   "leg_f": {
+    "rot": {
+     "sin": 30,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   }
+  }
+ }
+}

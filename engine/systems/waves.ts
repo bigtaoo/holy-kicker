@@ -15,6 +15,7 @@ import { resetMob } from './marsh';
 import { recast } from './combat';
 import { ratTide, ratWave } from './temple';
 import { mosquitoRing, mosquitoWave } from './bog';
+import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 
 // The chapter's waves (docs/design.md "Chapters"): each lasts WAVES.ticks; the horde grows
 // at the start of every wave (the map's kinds joining it, CHAPTER_MOBS, and wisp or wolf
@@ -328,6 +329,8 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
   events.push({ type: 'wave', wave: s.wave });
   if (ratWave(s, s.wave)) ratTide(s, s.players[0], events);
   if (mosquitoWave(s, s.wave)) mosquitoRing(s, s.players[0], events);
+  if (pairWave(s, s.wave)) pairUp(s, s.players[0], events);
+  if (peddlerWave(s, s.wave)) peddlerComes(s, s.players[0], events);
   if (isShrineWave(s.wave, last)) openShrine(s);
 }
 

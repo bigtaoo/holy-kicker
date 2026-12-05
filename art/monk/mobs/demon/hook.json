@@ -1,0 +1,181 @@
+{
+ "source": "hook_v1.png",
+ "out": "../../../../client/public/art/ch5/mobs/hook",
+ "frames": 8,
+ "fps": 12,
+ "height": 172,
+ "sticker": {
+  "drawn": 86,
+  "flat": false
+ },
+ "ground": [
+  550,
+  752
+ ],
+ "pad": [
+  80,
+  50,
+  60,
+  10
+ ],
+ "holes": [
+  [
+   0.793918918918919,
+   0.6361607142857143
+  ]
+ ],
+ "body": {
+  "dy": {
+   "sin": 5,
+   "bias": -5,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "leg_b",
+    "parent": "body",
+    "poly": [
+     [
+      515,
+      770
+     ],
+     [
+      620,
+      770
+     ],
+     [
+      620,
+      832
+     ],
+     [
+      515,
+      832
+     ]
+    ],
+    "pivot": [
+     585,
+     772
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     690,
+     800
+    ]
+   },
+   {
+    "name": "lash",
+    "parent": "body",
+    "poly": [
+     [
+      140,
+      560
+     ],
+     [
+      330,
+      560
+     ],
+     [
+      440,
+      535
+     ],
+     [
+      462,
+      600
+     ],
+     [
+      360,
+      640
+     ],
+     [
+      352,
+      812
+     ],
+     [
+      140,
+      812
+     ]
+    ],
+    "pivot": [
+     445,
+     585
+    ]
+   },
+   {
+    "name": "leg_f",
+    "parent": "body",
+    "poly": [
+     [
+      755,
+      755
+     ],
+     [
+      865,
+      755
+     ],
+     [
+      865,
+      836
+     ],
+     [
+      755,
+      836
+     ]
+    ],
+    "pivot": [
+     800,
+     758
+    ]
+   }
+  ],
+  "claim": [
+   "lash",
+   "leg_f",
+   "leg_b",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 2,
+     "bias": -2,
+     "cycles": 2
+    }
+   },
+   "lash": {
+    "rot": {
+     "sin": 12,
+     "cycles": 1
+    }
+   },
+   "leg_b": {
+    "dx": {
+     "sin": 16,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -6,
+     "bias": -6,
+     "phase": 0.25
+    }
+   },
+   "leg_f": {
+    "dx": {
+     "sin": -16,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -6,
+     "bias": -6,
+     "phase": 0.75
+    }
+   }
+  }
+ }
+}

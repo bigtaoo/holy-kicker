@@ -50,6 +50,20 @@ export type SimEvent =
   | { type: 'rats'; x: number; y: number; dir: number }
   /** A ring of mosquitoes comes in around (x, y). */
   | { type: 'mosquitoes'; x: number; y: number }
+  /** A Wuchang pair comes in around (x, y). */
+  | { type: 'pair'; x: number; y: number }
+  /** The ghost peddler turns up at (x, y). */
+  | { type: 'peddler'; x: number; y: number }
+  /** The ghost peddler got away from (x, y). */
+  | { type: 'escape'; x: number; y: number }
+  /** A Wuchang at (x, y) lost its partner and rages. */
+  | { type: 'rage'; x: number; y: number }
+  /** A drum demon at (x, y) beat: the mobs within `radius` run fast. */
+  | { type: 'drum'; x: number; y: number; radius: number }
+  /** A soul hook at (x, y) fixed its line on the hero. */
+  | { type: 'hookWarn'; x: number; y: number }
+  /** A soul hook caught the hero at (x, y). */
+  | { type: 'hooked'; x: number; y: number }
   /** A leech latched onto the hero at (x, y). */
   | { type: 'latch'; x: number; y: number }
   /** A snowball burst on the hero at (x, y). */

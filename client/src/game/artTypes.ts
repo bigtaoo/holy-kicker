@@ -99,6 +99,9 @@ export interface PeakArt {
   shadow: MobSheet;
   /** The Inner Demon: the hero's rig on a cold recolour of his atlas. */
   demon: TaoAsset;
+  drum: MobSheet | null;
+  eyepillar: MobSheet | null;
+  hook: MobSheet | null;
 }
 
 export interface GhostArt {
@@ -106,6 +109,11 @@ export interface GhostArt {
   lantern: MobSheet;
   effigy: MobSheet;
   doorGod: MobSheet;
+  /** The Wuchang pair: the white one, and the black one (its alt). */
+  wuchang: MobSheet | null;
+  wuchangBlack: MobSheet | null;
+  umbrella: MobSheet | null;
+  peddler: MobSheet | null;
 }
 
 /** The rig a run plays monk `monk` with. */

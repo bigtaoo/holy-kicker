@@ -38,14 +38,14 @@ function steps(e: Engine, n: number): SimEvent[] {
 }
 
 describe('ghost market horde', () => {
-  it('brings lantern ghosts, long-tongue ghosts and effigies, and wisps in packs on top', () => {
+  it('brings lantern ghosts, long-tongue ghosts, effigies and paper umbrellas, and wisps in packs on top', () => {
     const e = new Engine(GHOST);
     const s = e.state;
     const count = (k: string) => s.mobs.filter((m) => m.kind === k).length;
     for (let w = 2; w <= 20; w++) beginWave(s, w);
-    for (const k of ['shooter', 'emerger', 'effigy']) expect(count(k)).toBeGreaterThan(0);
+    for (const k of ['shooter', 'emerger', 'effigy', 'umbrella']) expect(count(k)).toBeGreaterThan(0);
     expect(count('runner') + count('caster') + count('wolf')).toBe(0);
-    expect(count('chaser') + count('shooter') + count('emerger') + count('effigy')).toBe(hordeSize(20));
+    expect(count('chaser') + count('shooter') + count('emerger') + count('effigy') + count('umbrella')).toBe(hordeSize(20));
     expect(count('swarm')).toBeGreaterThan(0);
     expect(CHAPTER_PACKS[3].kind).toBe('swarm');
   });

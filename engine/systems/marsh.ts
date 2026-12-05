@@ -6,6 +6,7 @@ import { teleport, type Elite, type Mob, type SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
 import { clamTimer } from './bog';
 import { crowCooldown } from './temple';
+import { drumTimer, hookTimer } from './peak';
 import { fan } from './threats';
 
 // Chapter 2's mob mechanics (docs/content.md "Enemies"): the water ghost, an emerger, waits
@@ -23,7 +24,10 @@ export function resetMob(s: SimState, m: Mob): void {
   else if (m.kind === 'crow') m.t = crowCooldown(s);
   else if (m.kind === 'clam') m.t = clamTimer(s);
   else if (m.kind === 'icetomb') m.t = FROST.icetomb.wait;
+  else if (m.kind === 'drum') m.t = drumTimer(s);
+  else if (m.kind === 'hook') m.t = hookTimer(s);
   else m.t = 0;
+  if (m.kind === 'umbrella') m.vx = m.vy = 0;
   m.haste = 0;
   m.lag = 0;
   m.ate = 0;

@@ -11,6 +11,7 @@ import type { HitFeedback } from './hitFeedback';
 import type { HordeView } from './hordeView';
 import type { KickView } from './kickView';
 import type { KillCamView } from './killCamView';
+import { drumFx, escapeFx, hookedFx, pairFx, peddlerFx, rageFx } from './marketPeakFx';
 import type { LowHealthView } from './lowHealthView';
 import type { Shake } from './shake';
 import type { SpellView } from './spellView';
@@ -120,6 +121,24 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         break;
       case 'thaw':
         thawFx(v.fx.pool, e.x / FP, e.y / FP);
+        break;
+      case 'pair':
+        pairFx(v.fx.pool, e.x / FP, e.y / FP);
+        break;
+      case 'peddler':
+        peddlerFx(v.fx.pool, e.x / FP, e.y / FP);
+        break;
+      case 'escape':
+        escapeFx(v.fx.pool, e.x / FP, e.y / FP);
+        break;
+      case 'rage':
+        rageFx(v.fx.pool, e.x / FP, e.y / FP);
+        break;
+      case 'drum':
+        drumFx(v.fx.pool, e.x / FP, e.y / FP, e.radius / FP);
+        break;
+      case 'hooked':
+        hookedFx(v.fx.pool, e.x / FP, e.y / FP);
         break;
       case 'bossCast':
       case 'bossDive':

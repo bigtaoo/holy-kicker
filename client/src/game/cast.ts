@@ -102,6 +102,14 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     snowball: [look(snow?.snowball ?? art.jiangshi, 'snowball', [36, 10])],
     frostchild: [look(snow?.frostchild ?? art.jiangshi, 'frostchild', [26, 8])],
     icetomb: [{ ...look(snow?.icetomb ?? art.jiangshi, 'icetomb', [34, 10]), alt: snow?.icetombFree ?? undefined }],
+    // chapter 4's Wuchang pair (white, and black from the alt sheet), paper umbrella and ghost peddler;
+    // chapter 5's drum demon, eye pillar and soul hook
+    wuchang: [{ ...look(market?.wuchang ?? art.jiangshi, 'wuchang', [28, 9]), alt: market?.wuchangBlack ?? undefined }],
+    umbrella: [look(market?.umbrella ?? art.jiangshi, 'umbrella', [24, 7])],
+    peddler: [look(market?.peddler ?? art.jiangshi, 'peddler', [30, 9])],
+    drum: [look(art.peak?.drum ?? art.jiangshi, 'drum', [38, 11])],
+    eyepillar: [look(art.peak?.eyepillar ?? art.jiangshi, 'eyepillar', [40, 12])],
+    hook: [look(art.peak?.hook ?? art.jiangshi, 'hook', [32, 9])],
   };
 }
 

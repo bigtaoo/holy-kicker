@@ -9,6 +9,7 @@ import { hurtBoss } from './boss';
 import { stat } from './build';
 import { dropGem } from './drops';
 import { clamShut } from './bog';
+import { spill } from './market';
 import { superArmor } from './elite';
 import { frozen } from './frost';
 import { gonged } from './demon';
@@ -206,6 +207,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   if (!fewKind(m.kind) && !tempKind(m.kind)) s.waveKills++;
   if (tempKind(m.kind)) {
     if (m.kind === 'skeleton') split(s, m.x, m.y);
+    if (m.kind === 'peddler' && gem) spill(s, m.x, m.y);
     m.hp = 0;
     m.haste = 0;
     return;

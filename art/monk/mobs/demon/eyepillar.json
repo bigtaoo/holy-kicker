@@ -1,0 +1,132 @@
+{
+ "source": "eyepillar_v2.png",
+ "out": "../../../../client/public/art/ch5/mobs/eyepillar",
+ "frames": 8,
+ "fps": 8,
+ "height": 240,
+ "sticker": {
+  "drawn": 120,
+  "flat": false
+ },
+ "ground": [
+  308,
+  796
+ ],
+ "pad": [
+  40,
+  40,
+  40,
+  10
+ ],
+ "rig": {
+  "parts": [
+   {
+    "name": "flames",
+    "parent": "root",
+    "poly": [
+     [
+      428,
+      40
+     ],
+     [
+      745,
+      40
+     ],
+     [
+      745,
+      218
+     ],
+     [
+      428,
+      218
+     ]
+    ],
+    "pivot": [
+     585,
+     215
+    ]
+   },
+   {
+    "name": "eye",
+    "parent": "root",
+    "poly": [
+     [
+      468,
+      348
+     ],
+     [
+      682,
+      348
+     ],
+     [
+      682,
+      552
+     ],
+     [
+      468,
+      552
+     ]
+    ],
+    "pivot": [
+     575,
+     450
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     585,
+     840
+    ]
+   }
+  ],
+  "claim": [
+   "flames",
+   "eye",
+   "body"
+  ],
+  "anim": {
+   "flames": {
+    "sy": {
+     "keys": [
+      [
+       0,
+       1
+      ],
+      [
+       0.25,
+       1.12
+      ],
+      [
+       0.5,
+       0.95
+      ],
+      [
+       0.75,
+       1.08
+      ]
+     ]
+    },
+    "sx": {
+     "sin": 0.04,
+     "bias": 1,
+     "cycles": 2
+    }
+   },
+   "eye": {
+    "sx": {
+     "sin": 0.05,
+     "bias": 1,
+     "cycles": 1
+    },
+    "sy": {
+     "sin": 0.05,
+     "bias": 1,
+     "cycles": 1
+    }
+   }
+  }
+ }
+}

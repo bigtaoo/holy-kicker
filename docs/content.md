@@ -399,6 +399,31 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   Taking each marsh mob out in turn showed the clam's block cost the most damage; with it open
   more than shut and the rest softened to the numbers above, chapter 2 wins 22 and 18 again and
   chapter 3 14 and 11. If the marsh feels a chore, shorten `MARSH.clam.shut` first.
+- **The ghost market's and Demon Peak's newer mobs** (`MARKET`, `PEAK` and `CHAPTER_MOBS` in
+  `engine/mobs.ts`, `engine/systems/market.ts` and `peak.ts`, ENGINE_VERSION 57, 2026-12-05). Maps 4
+  and 5 get three kinds each, like the marsh and the snow. The market: **Wuchang pairs** (from wave
+  6, then every 4th wave but the boss waves, at most 4 standing, 250% health) come in 360 apart, the
+  white and the black (`MobView.useAlt`) chained: the chain hurts a hero within 34 of it as a mob in
+  contact does, and stretched past 480 it pulls the two together; fell one and the other rages (the
+  howl's haste) until it falls. The **paper umbrella** (wave 7, every 8th newcomer, 60%) flies
+  straight on at 240, aimed within 30° of the hero when it starts, past him, and turns back at the
+  edge of his screen. The **ghost peddler** (wave 5, then every 6th wave) turns up 380 from the hero
+  with its sack and flees him at 260, slower than he walks, so a chase catches it; felled within 10 s it spills 8 gems worth
+  2 each, else it vanishes in smoke. The peak: the **drum demon** (wave 6, every 10th, 140%) beats
+  every 4–5.5 s with a hero within 700, and the mobs within 320 run hasted for 1.5 s; the **eye
+  pillar** (wave 12, every 41st, 400%) walks in until the hero is within 480, then stands for good
+  and sweeps a beam 600 long and 80 wide once round every 10 s, starting turned away from him (it
+  hurts for 150% of a blow; a stunned pillar holds its beam and shows none); the **soul hook** (wave
+  9, every 13th, 90%) stops 360 off, and every 5–7 s with the hero within 560 fixes its line on him
+  for 0.8 s (a red line that fills in, like the crow's dive), then throws: a hero still on the line
+  is hurt and pulled 260 toward it (never nearer than 110; one hook pulls at a time). Chapters 9 and
+  10 play them again. Art: baked sheets in `client/public/art/ch4/mobs/` and `ch5/mobs/` (sources in
+  `art/monk/mobs/ghost/` and `demon/`, concepts in `art/review/ghost_demon_mobs_concepts.png`); the
+  chain, the beam and the hook's line are drawn on the horde's ground marks
+  (`client/src/game/marketPeakFx.ts`). Balance (30 seeds, attack +100 and health +120, skilled /
+  casual): chapter 4 wins 9/30 and 6/30 against 5 and 4 before (the peddler's gems make it easier),
+  chapter 5 5 and 2 against 4 and 3. If the hook plays badly, shorten `PEAK.hook.pullTicks` first,
+  or take it out of `CHAPTER_MOBS`.
 - **The mid-boss twins** (`WAVES.twinHp`, `WAVES.twinDelay`, ENGINE_VERSION 15). The state
   holds a list of elites (targets number mobs, then the elites, then the boss). Wave 25
   brings two big jiangshi from opposite sides of the hero, 650 health each (the stand-in
@@ -635,8 +660,8 @@ mobs (lesson from the readability test: grass works best).
 | 1 | **Ruined Temple** / 荒寺: grass and broken stones | Jiangshi, the hopping vampire (chaser), fox spirit (runner), ghost wisp (swarm), ghost jar, rat tide, hungry ghost, night crow, tomb beast (implemented) | Big jiangshi (charger, implemented) | Two big jiangshi (implemented) | **Fallen Abbot** / 堕落方丈 (implemented): slam |
 | 2 | **Misty Marsh** / 雾沼: reeds, shallow water (implemented: tile, props and drifting low mist) | Water ghost (emerger), toad (shooter), wisp, clam, leech, mosquito ring (implemented) | Toad king (shooter + zone, implemented) | Fallen Abbot, empowered (implemented) | **Black Carp King** / 黑鱼精 (implemented): dives, surfaces with a shockwave |
 | 3 | **Snow Pass** / 雪岭: snow, pines (implemented: tile and props) | Snow wolf (runner pack), ice wraith (zone), jiangshi recolour, frost child, snowball, ice tomb (implemented) | Wolf leader (charger + howl buffs, implemented) | Black Carp, empowered (implemented) | **Bone Witch** / 白骨精 (implemented): summons skeletons (splitters) |
-| 4 | **Ghost Market** / 鬼市: night street, blue lanterns (implemented: tile and props) | Paper effigy (splitter), lantern ghost (shooter), long-tongue ghost (emerger) (implemented) | Door god statue (shielder, implemented) | Bone Witch, empowered (implemented) | **Underworld Judge** / 判官 (implemented): writes zones in lines, crosses them below half health |
-| 5 | **Demon Peak** / 魔窟: dark rock, purple fire (implemented: tile and props) | Fallen monk (shielder), shadow (runner), every earlier type (implemented) | Two elites at once (implemented) | Underworld Judge, empowered (implemented) | **Inner Demon** / 心魔 (implemented): a cold-coloured copy of the hero, uses the player's own relic |
+| 4 | **Ghost Market** / 鬼市: night street, blue lanterns (implemented: tile and props) | Paper effigy (splitter), lantern ghost (shooter), long-tongue ghost (emerger), Wuchang pair, paper umbrella, ghost peddler (implemented) | Door god statue (shielder, implemented) | Bone Witch, empowered (implemented) | **Underworld Judge** / 判官 (implemented): writes zones in lines, crosses them below half health |
+| 5 | **Demon Peak** / 魔窟: dark rock, purple fire (implemented: tile and props) | Fallen monk (shielder), shadow (runner), every earlier type, drum demon, eye pillar, soul hook (implemented) | Two elites at once (implemented) | Underworld Judge, empowered (implemented) | **Inner Demon** / 心魔 (implemented): a cold-coloured copy of the hero, uses the player's own relic |
 
 - The Inner Demon reuses the hero rig with a cold recolour, which saves a full boss rig and
   is the story beat: the last enemy is yourself.

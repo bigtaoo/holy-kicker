@@ -43,7 +43,7 @@ function sheet(platform: Platform, path: string, got: string[], late?: (() => Pr
 /** The corgi's builds have no temple mobs drawn (docs/reskin.md "Frozen"): the jiangshi and fox stand in. */
 const TEMPLE_DRAWN = THEME !== 'corgi';
 
-/** A mob sheet only the monk has drawn (the marsh's and the snow's newer mobs); null in the corgi's builds. */
+/** A mob sheet only the monk has drawn (every map's newer mobs); null in the corgi's builds. */
 function monkSheet(platform: Platform, path: string, got: string[]): Promise<MobSheet> | null {
   return TEMPLE_DRAWN ? sheet(platform, path, got) : null;
 }
@@ -120,16 +120,21 @@ const PIECES: Record<ChapterPiece, Piece> = {
   ghost: {
     pack: 'ch4',
     async load(platform, { ground, deco }, art, got) {
-      const [street, streetDeco, tongue, lantern, effigy, doorGod] = await Promise.all([
+      const [street, streetDeco, tongue, lantern, effigy, doorGod, wuchang, wuchangBlack, umbrella, peddler] = await Promise.all([
         ground === 'flat' ? null : Assets.load<Texture>('art/ch4/ground/street.png'),
         deco === 'none' ? null : loadDeco(platform, 'art/ch4/ground/street_deco'),
         sheet(platform, 'art/ch4/mobs/tongue', got),
         sheet(platform, 'art/ch4/mobs/lantern', got),
         sheet(platform, 'art/ch4/mobs/effigy', got),
         sheet(platform, 'art/ch4/mobs/doorgod', got),
+        // the Wuchang pair (white and black), the paper umbrella and the ghost peddler
+        monkSheet(platform, 'art/ch4/mobs/wuchang_white', got),
+        monkSheet(platform, 'art/ch4/mobs/wuchang_black', got),
+        monkSheet(platform, 'art/ch4/mobs/umbrella', got),
+        monkSheet(platform, 'art/ch4/mobs/peddler', got),
       ]);
       art.stages[3] = { ground: street, deco: streetDeco, style: GHOST_DECO, mist: null };
-      art.ghost = { tongue, lantern, effigy, doorGod };
+      art.ghost = { tongue, lantern, effigy, doorGod, wuchang, wuchangBlack, umbrella, peddler };
     },
     drop: (art) => void (art.ghost = null),
   },
@@ -142,15 +147,19 @@ const PIECES: Record<ChapterPiece, Piece> = {
   peak: {
     pack: 'ch5',
     async load(platform, { ground, deco }, art, got) {
-      const [cave, caveDeco, monk, shadow, demon] = await Promise.all([
+      const [cave, caveDeco, monk, shadow, demon, drum, eyepillar, hook] = await Promise.all([
         ground === 'flat' ? null : Assets.load<Texture>('art/ch5/ground/cave.png'),
         deco === 'none' ? null : loadDeco(platform, 'art/ch5/ground/cave_deco'),
         sheet(platform, 'art/ch5/mobs/monk', got),
         sheet(platform, 'art/ch5/mobs/shadow', got),
         loadTao(platform, 'art/ch5/demon').then((a) => (got.push('art/ch5/demon/atlas.png'), a)),
+        // the drum demon, the eye pillar and the soul hook
+        monkSheet(platform, 'art/ch5/mobs/drum', got),
+        monkSheet(platform, 'art/ch5/mobs/eyepillar', got),
+        monkSheet(platform, 'art/ch5/mobs/hook', got),
       ]);
       art.stages[4] = { ground: cave, deco: caveDeco, style: PEAK_DECO, mist: null };
-      art.peak = { monk, shadow, demon };
+      art.peak = { monk, shadow, demon, drum, eyepillar, hook };
     },
     drop: (art) => void (art.peak = null),
   },

@@ -1,4 +1,4 @@
-import { CASTER, ELITE, HORDE, PACE, SHOOTER, TEMPLE, VIEW, VIEW_WIDE, WAVES, WIDE_RING } from '../config';
+import { CASTER, ELITE, HORDE, PACE, PEAK, SHOOTER, TEMPLE, VIEW, VIEW_WIDE, WAVES, WIDE_RING } from '../config';
 import type { SimEvent } from '../events';
 import { SpatialGrid } from '../grid';
 import { dist, dist2, isqrt } from '../math/fixed';
@@ -9,6 +9,8 @@ import { mutatorSpeed } from '../mutators';
 import { arenaRun, gatePoint } from '../arena';
 import { bogStill, bogSystem } from './bog';
 import { frostSystem, frozen, mobSpeed } from './frost';
+import { cameBack, marketStill, marketSystem } from './market';
+import { peakStill, peakSystem } from './peak';
 import { templeStill, templeSystem } from './temple';
 
 // Horde movement: every mob walks toward its nearest player, then soft collision moves it out
@@ -229,20 +231,22 @@ function stunned(s: SimState): void {
 
 /**
  * The horde step (each kind at its own speed, shooters, casters and night crows stopping at
- * their range, those under the ground staying put, tomb beasts shoving through), the temple,
- * marsh and snow mobs' own steps (systems/temple.ts, bog.ts, frost.ts), then mobs left far behind come back around their player
+ * their range, those under the ground staying put, tomb beasts and eye pillars shoving through), the
+ * temple, marsh, snow, market and peak mobs' own steps (systems/temple.ts, bog.ts, frost.ts, market.ts, peak.ts), then mobs left far behind come back around their player
  * (ahead of him while he runs, respawnPoint), and from chapter PACE.from those outrun too.
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
   const c = s.config;
   const speedOf = (i: number) => mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator);
   const stopOf = (i: number) => stopDist(s.mobs[i]);
-  const still = (i: number) => underground(s.mobs[i]) || templeStill(s.mobs[i]) || bogStill(s.mobs[i]) || frozen(s.mobs[i]);
-  const heavy = (i: number) => s.mobs[i].kind === 'beast';
+  const still = (i: number) => underground(s.mobs[i]) || templeStill(s.mobs[i]) || bogStill(s.mobs[i]) || frozen(s.mobs[i]) || marketStill(s.mobs[i]) || peakStill(s.mobs[i]);
+  const heavy = (i: number) => s.mobs[i].kind === 'beast' || s.mobs[i].kind === 'eyepillar';
   stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell, queue: c.queue }, grid);
   templeSystem(s, events);
   bogSystem(s, events);
   frostSystem(s, events);
+  marketSystem(s, events);
+  peakSystem(s, events);
   pin(s);
   stunned(s);
   // walls keep every mob near: nothing is left behind or outrun
@@ -251,19 +255,21 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   const lagging = c.chapter >= PACE.from;
   let back = lagging && s.tick % PACE.lagEvery === 0;
   for (const m of s.mobs) {
-    // a rat runs its course and is gone
-    if (underground(m) || m.kind === 'rat') continue;
+    // a rat runs its course and is gone, a peddler gets away or not
+    if (underground(m) || m.kind === 'rat' || m.kind === 'peddler') continue;
     const t = nearestPlayer(s.players, m.x, m.y);
     if (dist2(m.x - t.x, m.y - t.y) > far) {
       comeBack(s, t, m);
+      cameBack(s, m);
       m.lag = 0;
     } else if (lagging && outrun(s, m, t, back)) back = false;
   }
 }
 
-/** How near mob `m` walks to its hero: shooters, casters and night crows stop at their range. */
+/** How near mob `m` walks to its hero: shooters, casters, night crows and soul hooks stop at their range. */
 function stopDist(m: Mob): number {
   if (m.kind === 'crow') return TEMPLE.crow.stopDist;
+  if (m.kind === 'hook') return PEAK.hook.stopDist;
   return m.kind === 'shooter' ? SHOOTER.stopDist : m.kind === 'caster' ? CASTER.stopDist : HORDE.stopDist;
 }
 
@@ -288,6 +294,7 @@ function outrun(s: SimState, m: Mob, t: Player, back: boolean): boolean {
   }
   if (!back) return false;
   comeBack(s, t, m);
+  cameBack(s, m);
   m.lag = 0;
   return true;
 }

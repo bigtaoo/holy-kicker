@@ -2,6 +2,7 @@ import { Graphics, Sprite, type Container, type Texture } from 'pixi.js';
 import { CASTER, EMERGE, FP, FROST, SHOOTER, TEMPLE, frozen, rising, rolled, underground, type Mob, type MobKind } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
+import { marketPeakLines } from './marketPeakFx';
 import { depthShade, settleWalk, swaysOnFeet } from './mobAnim';
 import { MobView, type MobLook } from './mobView';
 import { rimOffsets } from './outline';
@@ -20,6 +21,8 @@ import type { Viewport } from './viewport';
 // The marsh's clam is drawn open over its pearl while it sits (its alt sheet); the snow's
 // snowball grows as it rolls, a frost child breathes a pale ring of frost on the ground (its
 // slowing reach), and an ice tomb trembles as it is about to break, then runs as the freed jiangshi.
+// Chapter 4's black Wuchang is drawn from its look's alt sheet, the peddler faces the way it flees
+// and an umbrella the way it flies; the chains, beams and hook lines lie on the ground marks (marketPeakFx.ts).
 // A mob that just hurt the hero, or rose beside him, wears a red rim (threat.ts): its white
 // silhouette stamped round it, tinted, just under it, from a pool, as only a few ever wear one.
 //
@@ -32,6 +35,7 @@ export const MOB_HEIGHT: Record<MobKind, number> = {
   chaser: 80, runner: 76, swarm: 62, emerger: 84, shooter: 66, wolf: 70, caster: 90, skeleton: 84, shard: 50, effigy: 86, scrap: 48, monk: 84,
   jar: 82, rat: 52, hungry: 86, crow: 78, beast: 112,
   clam: 84, leech: 80, mosquito: 46, snowball: 84, frostchild: 72, icetomb: 96,
+  wuchang: 104, umbrella: 84, peddler: 84, drum: 100, eyepillar: 130, hook: 92,
 };
 const FOX_TINT = 0xc8a8ff;
 const VIOLET = 0xb04cff;
@@ -203,15 +207,18 @@ export class HordeView {
         v.useAlt(!ice);
         if (ice && m.t <= TREMBLE_TICKS) drawX += (Math.random() * 2 - 1) * TREMBLE * (1 - m.t / TREMBLE_TICKS);
       } else if (m.kind === 'frostchild' && v.sprite.visible) this.breath(g, x, y);
+      else if (m.kind === 'wuchang') v.useAlt(m.vy === 1);
       // a night crow stares down its line before it dives
       if (m.kind === 'crow' && m.stun === 0 && m.t > 0 && m.t <= TEMPLE.crow.warn) this.diveLine(g, x, y, m.vx, m.vy, 1 - (m.t - alpha) / TEMPLE.crow.warn);
       if (m.haste > 0 && m.stun === 0 && Math.random() < dt * HASTE_PUFFS) this.kick(x, y);
       // a stunned mob (the Stunning Bell) freezes mid-pose
       const walk = this.opts.settle ? settleWalk(m.kind) : 0;
-      v.update(dt, drawX, y, hx - x, m.stun > 0 ? 0 : m.haste > 0 ? HASTE_CYCLE : 1, walk, this.opts.sway && swaysOnFeet(m.kind));
+      const face = m.kind === 'peddler' ? x - hx : m.kind === 'umbrella' ? m.vx : hx - x;
+      v.update(dt, drawX, y, face, m.stun > 0 ? 0 : m.haste > 0 ? HASTE_CYCLE : 1, walk, this.opts.sway && swaysOnFeet(m.kind));
       if (this.opts.calm) v.shade(depthShade(Math.sqrt((x - hx) * (x - hx) + (y - hy) * (y - hy))));
       if (v.sprite.visible && v.rim > 0) this.rimOf(v.sprite, v.frameTexture(true), v.rim);
     }
+    if (marketPeakLines(g, mobs, alpha, hx, hy)) this.marked = true;
     this.shadows.end();
     this.hideRims();
   }

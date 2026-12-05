@@ -25,7 +25,8 @@ export const HORDE = {
 export type MobKind =
   | 'chaser' | 'runner' | 'swarm' | 'emerger' | 'shooter' | 'wolf' | 'caster' | 'skeleton' | 'shard' | 'effigy' | 'scrap' | 'monk'
   | 'jar' | 'rat' | 'hungry' | 'crow' | 'beast'
-  | 'clam' | 'leech' | 'mosquito' | 'snowball' | 'frostchild' | 'icetomb';
+  | 'clam' | 'leech' | 'mosquito' | 'snowball' | 'frostchild' | 'icetomb'
+  | 'wuchang' | 'umbrella' | 'peddler' | 'drum' | 'eyepillar' | 'hook';
 
 /**
  * Kinds of horde mob (docs/content.md "Enemies"): how fast each walks and its share of the
@@ -55,13 +56,19 @@ export const MOB_KINDS: Record<MobKind, { speed: number; hpPercent: number }> = 
   snowball: { speed: perTick(110), hpPercent: 110 },
   frostchild: { speed: perTick(105), hpPercent: 90 },
   icetomb: { speed: perTick(130), hpPercent: 160 },
+  wuchang: { speed: perTick(115), hpPercent: 250 },
+  umbrella: { speed: perTick(240), hpPercent: 60 },
+  peddler: { speed: perTick(260), hpPercent: 150 },
+  drum: { speed: perTick(90), hpPercent: 140 },
+  eyepillar: { speed: perTick(125), hpPercent: 400 },
+  hook: { speed: perTick(100), hpPercent: 90 },
 };
 
 /**
  * Mobs that come and go outside the horde's count: swarm and wolf packs (they still come back
  * on the ring when they fall), and the Bone Witch's skeletons and their shards and the paper
  * effigies' scraps, which do not: fallen, they lie under the ground (health 0) until called
- * up again.
+ * up again, like rats, mosquitoes, the Wuchang pairs and the ghost peddler.
  */
 export function extraKind(kind: MobKind): boolean {
   return kind === 'swarm' || kind === 'wolf' || tempKind(kind);
@@ -69,7 +76,7 @@ export function extraKind(kind: MobKind): boolean {
 
 /** Mobs that fall for good (lying under the ground until called up again), see extraKind. */
 export function tempKind(kind: MobKind): boolean {
-  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito';
+  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito' || kind === 'wuchang' || kind === 'peddler';
 }
 
 /**
@@ -80,8 +87,10 @@ export function tempKind(kind: MobKind): boolean {
  * toads that shoot, then leeches, clams (and mosquito rings, MARSH); chapter 3 ice wraiths that
  * mark frost circles (its wolves come in packs, CHAPTER_PACKS), then frost children, snowballs
  * and ice tombs (FROST); chapter 4 lantern ghosts that shoot, long-tongue ghosts that rise next to the
- * hero and paper effigies that tear into scraps; chapter 5 fallen monks behind their gongs (shielders)
- * and shadows (runners) among every earlier kind. Chapters 6–20 play these again (CHAPTERS).
+ * hero and paper effigies that tear into scraps, then paper umbrellas (and Wuchang pairs and the ghost
+ * peddler, MARKET); chapter 5 fallen monks behind their gongs (shielders) and shadows (runners) among
+ * every earlier kind, then drum demons, soul hooks and eye pillars (PEAK). Chapters 6–20 play these
+ * again (CHAPTERS).
  */
 export const CHAPTER_MOBS: readonly (readonly { kind: MobKind; from: number; every: number }[])[] = [
   [
@@ -96,8 +105,12 @@ export const CHAPTER_MOBS: readonly (readonly { kind: MobKind; from: number; eve
     { kind: 'icetomb', from: 12, every: 14 }, { kind: 'snowball', from: 8, every: 9 },
     { kind: 'frostchild', from: 5, every: 7 }, { kind: 'caster', from: 3, every: 6 },
   ],
-  [{ kind: 'shooter', from: 3, every: 9 }, { kind: 'emerger', from: 2, every: 6 }, { kind: 'effigy', from: 2, every: 3 }],
   [
+    { kind: 'umbrella', from: 7, every: 8 },
+    { kind: 'shooter', from: 3, every: 9 }, { kind: 'emerger', from: 2, every: 6 }, { kind: 'effigy', from: 2, every: 3 },
+  ],
+  [
+    { kind: 'eyepillar', from: 12, every: 41 }, { kind: 'hook', from: 9, every: 13 }, { kind: 'drum', from: 6, every: 10 },
     { kind: 'monk', from: 2, every: 5 }, { kind: 'runner', from: 2, every: 4 }, { kind: 'shooter', from: 4, every: 11 },
     { kind: 'caster', from: 5, every: 9 }, { kind: 'effigy', from: 3, every: 7 }, { kind: 'emerger', from: 2, every: 6 },
   ],
@@ -180,4 +193,39 @@ export const FROST = {
   snowball: { grow: ticks(5), topPercent: 200, blowPercent: 150 },
   frostchild: { radius: toFp(230), slowPercent: 20 },
   icetomb: { wait: ticks(14), wake: toFp(340), burst: ticks(1.5) },
+};
+
+/**
+ * Chapter 4's ghost-market mobs (docs/content.md "Enemies"; systems/market.ts). A Wuchang pair
+ * (from wave `from`, then every `every` waves but the boss waves, while fewer than `maxStanding`
+ * stand) comes in `gap` apart, chained: the chain hurts a hero within `width` of it, and stretched
+ * past `reach` it pulls the two together (at most `tug` a tick); one felled, the other rages (the
+ * howl's haste) until it falls. A paper umbrella flies straight on, turning back at the edge of the
+ * hero's screen, and drifts within `jitter` of the way to him when it starts. The ghost peddler
+ * (its own waves) turns up `near` the hero and flees him; felled within `escape` ticks it spills
+ * `gems` gems `spill` around, else it is gone.
+ */
+export const MARKET = {
+  pair: { from: 6, every: 4, maxStanding: 4, gap: toFp(360), reach: toFp(480), tug: perTick(200), width: toFp(34) },
+  umbrella: { jitter: degToBrad(30) },
+  peddler: { from: 5, every: 6, near: toFp(380), escape: ticks(10), gems: 8, value: 2, spill: toFp(130) },
+};
+
+/**
+ * Chapter 5's Demon Peak mobs (docs/content.md "Enemies"; systems/peak.ts). A drum demon beats
+ * every `beat` (+ up to `spread`) ticks with a hero within `range`: the mobs within `radius` run
+ * fast (the howl's haste) for `haste` ticks. An eye pillar walks in until a hero is within `plant`,
+ * then stands for good, sweeping a beam `length` long and `width` wide one turn every `turn`
+ * ticks; the beam hurts for `hurtPercent` of a mob's blow. A soul hook stops at `stopDist`; every
+ * `cooldown` (+ up to `spread`) ticks with a hero within `range` it fixes its line on him for
+ * `warn` ticks, then throws: a hero within `width` of the line (and open to a blow) is hurt and
+ * pulled `pull` a tick for `pullTicks` ticks toward it, never nearer than `near`. One hook pulls at a time.
+ */
+export const PEAK = {
+  drum: { beat: ticks(4), spread: ticks(1.5), range: toFp(700), radius: toFp(320), haste: ticks(1.5) },
+  eyepillar: { plant: toFp(480), length: toFp(600), width: toFp(40), turn: ticks(10), hurtPercent: 150 },
+  hook: {
+    stopDist: toFp(360), range: toFp(560), cooldown: ticks(5), spread: ticks(2), warn: ticks(0.8),
+    width: toFp(55), pull: perTick(780), pullTicks: ticks(0.33), near: toFp(110),
+  },
 };

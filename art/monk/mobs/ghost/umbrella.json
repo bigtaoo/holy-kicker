@@ -1,0 +1,86 @@
+{
+ "source": "umbrella_v2.png",
+ "out": "../../../../client/public/art/ch4/mobs/umbrella",
+ "frames": 8,
+ "fps": 10,
+ "height": 168,
+ "sticker": {
+  "drawn": 84,
+  "flat": false
+ },
+ "ground": [
+  81,
+  773
+ ],
+ "pad": [
+  90,
+  90,
+  90,
+  40
+ ],
+ "body": {
+  "dy": {
+   "sin": 10,
+   "bias": -26,
+   "cycles": 1
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     640,
+     330
+    ]
+   },
+   {
+    "name": "tongue",
+    "parent": "body",
+    "poly": [
+     [
+      296,
+      445
+     ],
+     [
+      480,
+      445
+     ],
+     [
+      480,
+      595
+     ],
+     [
+      296,
+      595
+     ]
+    ],
+    "pivot": [
+     470,
+     475
+    ]
+   }
+  ],
+  "claim": [
+   "tongue",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 7,
+     "cycles": 1
+    }
+   },
+   "tongue": {
+    "rot": {
+     "sin": 16,
+     "cycles": 2,
+     "phase": 0.2
+    }
+   }
+  }
+ }
+}

@@ -118,5 +118,21 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'thump';
     case 'thaw':
       return 'clang';
+    // chapter 4's Wuchang pair coming in and raging, the peddler turning up and getting away;
+    // chapter 5's drumbeat, a soul hook's stare and its bite
+    case 'pair':
+      return 'summon';
+    case 'rage':
+      return 'howl';
+    case 'peddler':
+      return 'gem';
+    case 'escape':
+      return 'swish';
+    case 'drum':
+      return 'thump';
+    case 'hookWarn':
+      return 'windup';
+    case 'hooked':
+      return 'clang';
   }
 }
