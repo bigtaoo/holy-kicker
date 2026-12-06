@@ -1,6 +1,7 @@
 import { DEFAULT_RUN, type RunConfig } from '../config';
 import type { MonkId, RelicId, StatBonus, SutraId } from '../content';
 import { Engine } from '../Engine';
+import type { FormId } from '../forms';
 import { TICK_RATE } from '../math/fixed';
 import { isMidBoss } from '../systems/waves';
 import { Bot, type BotStyle } from './bot';
@@ -35,9 +36,11 @@ export interface RunStats {
 /** Plays one chapter with a bot; stops at the first death or after `maxMinutes`. */
 export function playChapter(
   seed: number, style: BotStyle, waves = 50, maxMinutes = 30, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false,
+  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, form?: FormId,
 ): RunStats {
-  const config: RunConfig = { ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}) };
+  const config: RunConfig = {
+    ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(form ? { form } : {}),
+  };
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);
@@ -104,15 +107,15 @@ function median(xs: number[]): number {
 /** Runs `runs` seeds per style and returns the report as text lines. */
 export function balanceReport(
   runs: number, styles: readonly BotStyle[] = ['skilled', 'casual', 'still'], waves = 50, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false,
+  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, form?: FormId,
 ): string[] {
   const out: string[] = [];
   for (const style of styles) {
     const all: RunStats[] = [];
     const extra = Object.entries(bonus).map(([k, v]) => `${k} +${v}`).join(' ');
-    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}) ==`);
+    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}${form ? `, form ${form}` : ''}) ==`);
     for (let seed = 1; seed <= runs; seed++) {
-      const r = playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide);
+      const r = playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, form);
       all.push(r);
       const t = (xs: (number | null)[]) => xs.map((x) => (x === null ? '-' : `${x}s`)).join('/');
       out.push(

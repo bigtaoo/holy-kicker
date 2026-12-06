@@ -304,4 +304,11 @@ export const corgiEs: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, un planeta lleno de bichos. ¿Cuántas oleadas aguantarás?',
   },
+  forms: {
+    ball: { a: { name: 'Ráfaga dispersa', desc: 'Tres rebotes más, cada uno más suave' }, b: { name: 'Bala pesada', desc: 'Un golpe fuerte que empuja al bicho' } },
+    staff: { a: { name: 'Tajo giratorio', desc: 'Barre en círculo completo, algo más corto' }, b: { name: 'Estocada', desc: 'Un golpe estrecho que llega lejos' } },
+    fish: { a: { name: 'Pulso rápido', desc: 'Pulsa más rápido, los anillos llegan menos' }, b: { name: 'Onda de choque', desc: 'Anillos lentos y amplios que empujan bichos' } },
+    beads: { a: { name: 'Órbita amplia', desc: 'Una órbita más amplia con un dron menos' }, b: { name: 'Dron de ataque', desc: 'A veces un dron se lanza a un bicho y vuelve' } },
+    bowl: { a: { name: 'Discos gemelos', desc: 'Dos discos a dos bichos, más suaves' }, b: { name: 'Sierra giratoria', desc: 'Se para en el enemigo y gira, atrayendo todo' } },
+  },
 };

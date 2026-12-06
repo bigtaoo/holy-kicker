@@ -305,4 +305,11 @@ export const corgiVi: Table<typeof corgiEn> = {
   share: {
     title: 'Một chú corgi, một khẩu blaster, cả hành tinh đầy bọ. Bạn trụ được bao nhiêu đợt?',
   },
+  forms: {
+    ball: { a: { name: 'Đạn Chùm', desc: 'Nảy thêm ba lần, mỗi lần nhẹ hơn' }, b: { name: 'Đạn Nặng', desc: 'Một đòn mạnh đánh bật con bọ' } },
+    staff: { a: { name: 'Chém Xoay', desc: 'Quét trọn một vòng, hơi ngắn hơn' }, b: { name: 'Đâm Lao', desc: 'Một cú đâm hẹp vươn rất xa' } },
+    fish: { a: { name: 'Xung Nhanh', desc: 'Phát xung nhanh hơn, vòng sóng ngắn hơn' }, b: { name: 'Sóng Xung Kích', desc: 'Chậm hơn, vòng sóng rộng đẩy lùi lũ bọ' } },
+    beads: { a: { name: 'Quỹ Đạo Rộng', desc: 'Quỹ đạo rộng hơn, bớt một drone' }, b: { name: 'Drone Tấn Công', desc: 'Thỉnh thoảng một drone lao vào bọ rồi về' } },
+    bowl: { a: { name: 'Song Đĩa', desc: 'Hai đĩa đánh hai con bọ, mỗi đĩa nhẹ hơn' }, b: { name: 'Đĩa Cưa', desc: 'Dừng trên kẻ địch rồi xoay, hút mọi thứ gần' } },
+  },
 };

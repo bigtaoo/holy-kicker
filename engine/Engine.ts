@@ -25,12 +25,13 @@ import { casterSystem, spawnSystem } from './systems/snow';
 import { beginWave, waveSystem } from './systems/waves';
 import { monkBonus } from './systems/monks';
 import { mutatorBonus } from './mutators';
+import { FORM, formFlag } from './forms';
 
 // The simulation: fixed 30 Hz steps over plain integer state, fed only by player commands.
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 57;
+export const ENGINE_VERSION = 58;
 
 export const STEP_ORDER = [
   'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
@@ -117,6 +118,8 @@ function setup(s: SimState): void {
     const p = newPlayer(i, i * toFp(120), 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);
     if (c.kick) p.charge = p.chain = p.kickDealt = 0;
+    if (c.form) p.form = c.form;
+    if (formFlag(c.relic, c.form) === 'fling') p.fling = FORM.flingEvery;
     s.players.push(p);
   }
   if (c.waves > 0) return beginWave(s, 1);

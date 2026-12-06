@@ -226,6 +226,9 @@ export const zh: Table<typeof en> = {
     runs: '完成 {n} 局',
   },
   results: {
+    rank: '{relic}精通 {n} 阶！',
+    rankForm: '新形态：{name}。在大厅选用',
+    mastered: '已精通！金边，外加 +{price}',
     newMonk: '{name}可以加入了！',
     sutraCards: '升级卡里会出现它了',
     newTier: '开始掉落{tier}装备！',
@@ -445,5 +448,16 @@ export const zh: Table<typeof en> = {
     allow: '允许',
     decline: '不用了',
     link: '隐私',
+  },
+  mastery: {
+    title: '{relic}：形态',
+    base: '本相',
+    use: '使用',
+    using: '使用中',
+    rank: '精通 {n}/3 阶',
+    progress: '用它打过 {waves}/{goal} 波',
+    mastered: '已精通：用它打过 {waves} 波',
+    goal: '{n} 阶：用{relic}打过 {goal} 波',
+    how: '除每周挑战和竞技场外，打过的波次都算',
   },
 };

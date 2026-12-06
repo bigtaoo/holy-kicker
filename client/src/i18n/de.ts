@@ -228,6 +228,9 @@ export const de: Table<typeof en> = {
     runs: 'Beende {n} {n|one:Lauf|other:Läufe}',
   },
   results: {
+    rank: '{relic}: Meisterschaftsrang {n}!',
+    rankForm: 'Neue Form: {name}. Wählbar in der Lobby',
+    mastered: 'Gemeistert! Goldrand und +{price}',
     newMonk: '{name} kann sich dir jetzt anschließen!',
     sutraCards: 'Erscheint jetzt beim Stufenaufstieg',
     newTier: 'Jetzt fällt {tier}-Ausrüstung!',
@@ -447,5 +450,16 @@ export const de: Table<typeof en> = {
     allow: 'Erlauben',
     decline: 'Nein danke',
     link: 'Datenschutz',
+  },
+  mastery: {
+    title: '{relic}: Formen',
+    base: 'Grundform',
+    use: 'Wählen',
+    using: 'Aktiv',
+    rank: 'Meisterschaftsrang {n}/3',
+    progress: '{waves}/{goal} Wellen damit geschafft',
+    mastered: 'Gemeistert: {waves} Wellen damit geschafft',
+    goal: 'Rang {n}: {goal} Wellen mit: {relic}',
+    how: 'Jede geschaffte Welle zählt, außer in der Wochenherausforderung und der Arena',
   },
 };

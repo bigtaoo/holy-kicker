@@ -1,5 +1,6 @@
 import { HERO } from './config';
 import type { Card, MonkId, PassiveId, RelicId, SpellId, StatBonus } from './content';
+import type { FormId } from './forms';
 import type { Body } from './state';
 
 // A hero in the simulation state (state.ts): position, the stick, health, the build.
@@ -73,6 +74,10 @@ export interface Player extends Body {
   chain?: number;
   /** Kick runs only: the damage the kick's bodies and bursts dealt so far (for the bot's balance numbers and run_end). */
   kickDealt?: number;
+  /** The relic's form (forms.ts), set only when the run plays one. */
+  form?: FormId;
+  /** Flung Bead only: ticks to the next throw. */
+  fling?: number;
 }
 
 export interface SpellSlot {

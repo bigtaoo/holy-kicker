@@ -1,15 +1,18 @@
 import { BEADS, type BeadsRing } from '../content';
 import type { SimEvent } from '../events';
-import { dist2 } from '../math/fixed';
+import { FORM } from '../forms';
+import { dist, dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Bead, Player, SimState } from '../state';
 import { beadsRings, relicPct } from './build';
-import { bossIndex, damage, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, targetAt } from './combat';
 
 // The prayer beads relic (docs/content.md "Relics"): the beads circle the hero for good and
 // hit each enemy they touch once per pass, the elite and the boss at full relic damage, with
 // no knockback (the big ones stay on the ring). Awakened (108 Beads) a second ring circles
 // further out the other way. The hero never swings: kickSystem leaves a beads player alone.
+// Its forms (forms.ts): the Wide Ring circles further out with a bead fewer; the Flung Bead
+// now and then throws its lead bead at a foe and back, hitting on the way.
 
 function place(b: Bead, p: Player, orbit: number): void {
   b.x = p.x + Math.trunc((cosB(b.angle) * orbit) / TRIG_ONE);
@@ -34,9 +37,48 @@ function lay(s: SimState, p: Player, rings: readonly BeadsRing[]): void {
   });
 }
 
+/**
+ * Flung Bead: when its timer runs out, the owner's lead bead (the first on the inner ring not
+ * already out) flies at the nearest foe within FORM.flingRange; with none the timer waits.
+ */
+function fling(s: SimState, p: Player): void {
+  if (p.fling! > 0) {
+    p.fling!--;
+    return;
+  }
+  if (p.dead) return;
+  const t = aimTarget(s, p.x, p.y, FORM.flingRange);
+  const b = s.beads.find((q) => q.owner === p.owner && q.ring === 0 && !q.fly);
+  if (t < 0 || !b) return;
+  const foe = targetAt(s, t)!;
+  b.fly = 1;
+  b.fx = foe.x;
+  b.fy = foe.y;
+  p.fling = FORM.flingEvery;
+}
+
+/** A flung bead one tick along: out to its mark, then back to its place on the ring (ox, oy). */
+function flyBead(b: Bead, ox: number, oy: number): void {
+  const tx = b.fly === 1 ? b.fx! : ox;
+  const ty = b.fly === 1 ? b.fy! : oy;
+  const d = dist(tx - b.x, ty - b.y);
+  if (d <= FORM.flingSpeed) {
+    b.x = tx;
+    b.y = ty;
+    b.fly = b.fly === 1 ? 2 : 0;
+    return;
+  }
+  b.x += Math.trunc(((tx - b.x) * FORM.flingSpeed) / d);
+  b.y += Math.trunc(((ty - b.y) * FORM.flingSpeed) / d);
+}
+
 /** Turns every bead one tick around its owner and hits the targets it newly touches. */
 export function beadSystem(s: SimState, events: SimEvent[]): void {
-  for (const p of s.players) if (p.relicId === 'beads') lay(s, p, beadsRings(p));
+  for (const p of s.players) {
+    if (p.relicId !== 'beads') continue;
+    lay(s, p, beadsRings(p));
+    if (p.fling !== undefined) fling(s, p);
+  }
   const r2 = BEADS.radius * BEADS.radius;
   for (const b of s.beads) {
     const p = s.players.find((q) => q.owner === b.owner) ?? s.players[0];
@@ -46,7 +88,14 @@ export function beadSystem(s: SimState, events: SimEvent[]): void {
     b.angle = (b.angle + (b.ring % 2 ? BRAD_FULL - spin : spin)) % BRAD_FULL;
     b.px = b.x;
     b.py = b.y;
-    place(b, p, ring.orbit);
+    if (b.fly) {
+      // its place on the ring keeps turning while it is out
+      const ox = p.x + Math.trunc((cosB(b.angle) * ring.orbit) / TRIG_ONE);
+      const oy = p.y + Math.trunc((sinB(b.angle) * ring.orbit) / TRIG_ONE);
+      flyBead(b, ox, oy);
+    } else {
+      place(b, p, ring.orbit);
+    }
     // a downed hero's beads turn without hitting
     if (p.dead) {
       b.touching.length = 0;

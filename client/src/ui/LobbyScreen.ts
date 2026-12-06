@@ -7,7 +7,6 @@ import type { SaveData } from '../meta/save';
 import type { Store } from '../platform/types';
 import type { EvolveId } from '../meta/codex';
 import { merge, mergeAll, type GearSlot, type ItemId, type Tier } from '../meta/gear';
-import { buyMonk, chooseMonk, monkPrice } from '../meta/monks';
 import { train } from '../meta/training';
 import type { IconSheet } from './buildBar';
 import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
@@ -28,7 +27,7 @@ import { stageTint } from './lobbyAmbient';
 import { THEME } from '../theme';
 import { playButton, type PlayButton } from './lobbyPlay';
 import { relicRow } from './playCard';
-import { monkPanel } from './monkPanel';
+import { lobbySheet, type Sheet } from './lobbySheets';
 import type { PlayerName } from './playerName';
 import { settingsPanel, type SettingsActions } from './settingsPanel';
 import { trainTab } from './trainTab';
@@ -89,7 +88,7 @@ export class LobbyScreen implements Screen {
   private tab: Tab = 'play';
   private settingsOpen = false;
   private accountOpen = false; // settings' second panel
-  private monksOpen = false;
+  private sheet: Sheet | null = null; // the monk or the form panel
   /** The Codex entry shown in detail. */
   private codexPick: EvolveId | null = null;
   /** The gear slot open in detail, the training node shown, the merge effect playing. */
@@ -176,7 +175,7 @@ export class LobbyScreen implements Screen {
     const bar = this.view.addChild(topBar(f.w, this.save, this.names.shown(this.save), this.icons, {
       reroll,
       monks: () => {
-        this.monksOpen = true;
+        this.sheet = 'monks';
         this.relayout();
       },
       settings: () => {
@@ -266,32 +265,25 @@ export class LobbyScreen implements Screen {
         },
       })));
     }
-    if (this.monksOpen) this.view.addChild(this.motion.panel('monks', this.monkPanel(f)));
+    if (this.sheet) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(this.sheet, f)));
     if (this.merging) this.view.addChild(this.merging.view);
     this.motion.after(this.view, { f, scene, tabs, content, tab: this.tab, purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
     this.flight.attach(this.view, bar, f);
     this.toasts.restore(this.view, f);
     this.idle = !nextStep(this.save, Date.now()) && !privacy?.asking() && !reminders?.offering() && !(this.tab === 'gear' && this.gearOpen)
-      && !overlay && !daily && !board && !this.settingsOpen && !this.monksOpen && !this.merging;
+      && !overlay && !daily && !board && !this.settingsOpen && !this.sheet && !this.merging;
   }
 
-  /** The monk panel over the lobby: buying a monk plays him at once. */
-  private monkPanel(f: UiFrame): Container {
-    return monkPanel(f.w, f.h, this.save, this.icons, {
-      choose: (id) => {
-        this.change(chooseMonk(this.save, id));
-        this.relayout();
-      },
-      buy: (id) => {
-        const next = buyMonk(this.save, id);
-        if (!next) return this.showToast(t('shop.noJade'));
-        this.change(next);
-        this.actions.track('buy', { item: 'monk', monk: id, spent: monkPrice(id) });
-        this.relayout();
-        this.showToast(t('monk.joined', { name: t(`monk.${id}.name`) }));
-      },
+  /** The monk or form panel over the lobby (lobbySheets.ts); a change redraws it. */
+  private sheetPanel(sheet: Sheet, f: UiFrame): Container {
+    const redraw = (save: SaveData) => {
+      this.change(save);
+      this.relayout();
+    };
+    return lobbySheet(sheet, f, {
+      save: this.save, icons: this.icons, change: redraw, toast: (text) => this.showToast(text), track: this.actions.track,
       close: () => {
-        this.monksOpen = false;
+        this.sheet = null;
         this.relayout();
       },
     });
@@ -455,7 +447,10 @@ export class LobbyScreen implements Screen {
     this.figureH = at.figureH;
     this.figure = new LobbyFigure(look.rig, this.figureH);
     this.figure.view.position.set(at.feet.x, at.feet.y);
-    const relics = relicRow(this.save, this.icons, (id) => this.actions.selectRelic(id), at.relicW);
+    const relics = relicRow(this.save, this.icons, (id) => this.actions.selectRelic(id), at.relicW, () => {
+      this.sheet = 'forms';
+      this.relayout();
+    });
     relics.position.set(at.feet.x, at.feet.y + 5);
     this.view.addChild(this.figure.view, relics);
     if (open || arena) {

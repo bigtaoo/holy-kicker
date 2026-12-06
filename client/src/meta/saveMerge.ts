@@ -6,6 +6,7 @@ import { mergeMerit } from './merit';
 import { readSave, type SaveData } from './save';
 import { unlockedRelics } from './unlocks';
 import { arenaBetter } from './arena';
+import { mergeMastery } from './mastery';
 
 // Two saves of the same player into one (docs/cloud-save.md "Merging two saves"): the cloud
 // save's copy and this device's. Progress takes the furthest of the two field by field, so a
@@ -86,6 +87,8 @@ export function mergeSaves(mine: SaveData, other: SaveData): SaveData {
     arenaBest: arenaBetter(trail.arenaBest, lead.arenaBest) ? trail.arenaBest : lead.arenaBest,
     // an experiment the save that played more was offered keeps its arm; one only the other was offered comes along
     arms: { ...trail.arms, ...lead.arms },
+    // the forms picked follow the lead (selections); the waves keep the larger count per relic
+    mastery: mergeMastery(lead.mastery, trail.mastery),
     tester: lead.tester || trail.tester,
   };
   // the same checks as a stored save: relics the clears unlock are owned, the shown chapter is open

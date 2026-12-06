@@ -305,4 +305,11 @@ export const corgiPl: Table<typeof corgiEn> = {
   share: {
     title: 'Jeden corgi, jeden blaster, planeta pełna robali. Ile fal wytrzymasz?',
   },
+  forms: {
+    ball: { a: { name: 'Śrut', desc: 'Trzy odbicia więcej, każde słabsze' }, b: { name: 'Ciężki pocisk', desc: 'Jedno mocne uderzenie odrzuca robala' } },
+    staff: { a: { name: 'Cięcie obrotowe', desc: 'Zmiata dookoła, nieco krócej' }, b: { name: 'Wypad', desc: 'Wąskie pchnięcie o dużym zasięgu' } },
+    fish: { a: { name: 'Szybki impuls', desc: 'Pulsuje szybciej, fale sięgają bliżej' }, b: { name: 'Fala uderzeniowa', desc: 'Wolniej, szersze fale odpychają robale' } },
+    beads: { a: { name: 'Szeroka orbita', desc: 'Szersza orbita, jeden dron mniej' }, b: { name: 'Dron szturmowy', desc: 'Czasem dron nurkuje na robala i wraca' } },
+    bowl: { a: { name: 'Bliźniacze dyski', desc: 'Dwa dyski na dwa robale, każdy słabszy' }, b: { name: 'Piła tarczowa', desc: 'Staje na wrogu i wiruje, przyciągając wszystko' } },
+  },
 };

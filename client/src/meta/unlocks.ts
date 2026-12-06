@@ -1,6 +1,7 @@
 import { MONK_IDS, RELIC_IDS, SUTRA_IDS, type MonkId, type RelicId, type Stat, type SutraId } from '@hk/engine';
 import { BALANCE, type Blessing, type SutraGoal } from './balance';
 import { bestTier, grantRelics, TIERS } from './gear';
+import { rankUps } from './mastery';
 import type { SaveData } from './save';
 
 // When each unlockable opens over the twenty chapters (docs/unlocks.md): relics, sutras and
@@ -12,7 +13,9 @@ export type Unlock =
   | { kind: 'sutra'; id: SutraId }
   | { kind: 'monk'; id: MonkId }
   | { kind: 'tier'; tier: number }
-  | { kind: 'blessing'; stat: Stat; n: number };
+  | { kind: 'blessing'; stat: Stat; n: number }
+  /** A relic's mastery rank (mastery.ts): 1 and 2 open its forms, 3 masters it. */
+  | { kind: 'rank'; relic: RelicId; rank: number };
 
 /** The chapter to clear for relic `id` (0 for the cuju). */
 export function relicChapter(id: RelicId): number {
@@ -131,5 +134,6 @@ export function newUnlocks(before: SaveData, after: SaveData): Unlock[] {
   }
   const [was, now] = [starTotal(before), starTotal(after)];
   for (const b of BALANCE.blessings) if (b.stars > was && b.stars <= now) out.push({ kind: 'blessing', stat: b.stat, n: b.n });
+  for (const up of rankUps(before, after)) out.push({ kind: 'rank', ...up });
   return out;
 }

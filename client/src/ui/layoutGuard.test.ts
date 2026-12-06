@@ -35,7 +35,8 @@ const PANELS: Record<string, (s: Lobby) => void> = {
   achievements: (s) => { s.openTab('play'); s.econ.tasksView = 'achieve'; s.econ.modal = 'tasks'; },
   patrol: (s) => { s.openTab('play'); s.econ.modal = 'patrol'; },
   gift: (s) => { s.openTab('play'); s.econ.modal = 'gift'; },
-  monks: (s) => { s.openTab('play'); s.monksOpen = true; },
+  monks: (s) => { s.openTab('play'); s.sheet = 'monks'; },
+  forms: (s) => { s.openTab('play'); s.sheet = 'forms'; },
   settings: (s) => { s.openTab('play'); s.openSettings(); },
   account: (s) => { s.openTab('play'); s.settingsOpen = true; s.accountOpen = true; },
   'challenge.daily': (s) => { s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'; },
@@ -52,7 +53,7 @@ interface Lobby {
   challenge: { open: boolean; tab: string };
   settingsOpen: boolean;
   accountOpen: boolean;
-  monksOpen: boolean;
+  sheet: string | null;
   gearOpen: string | null;
   openTab(tab: string): void;
   openSettings(): void;
@@ -78,7 +79,8 @@ function judged(rig: ShellRig, scale: number): string[] {
 }
 
 function reset(s: Lobby): void {
-  s.settingsOpen = s.accountOpen = s.monksOpen = false;
+  s.settingsOpen = s.accountOpen = false;
+  s.sheet = null;
   s.gearOpen = null;
   s.econ.modal = null;
   s.challenge.open = false;

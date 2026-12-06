@@ -305,4 +305,11 @@ export const monkDe: Table<typeof monkEn> = {
   share: {
     title: 'Ein Mönch, ein Ball, ein Bildschirm voller Dämonen. Wie viele Wellen hältst du durch?',
   },
+  forms: {
+    ball: { a: { name: 'Flachschuss', desc: 'Drei Abpraller mehr, jeder schwächer' }, b: { name: 'Wuchtschuss', desc: 'Ein harter Treffer, der den Feind zurückstößt' } },
+    staff: { a: { name: 'Wirbel', desc: 'Fegt einmal ganz herum, etwas kürzer' }, b: { name: 'Stoß', desc: 'Ein schmaler Stich mit großer Reichweite' } },
+    fish: { a: { name: 'Schnelle Schläge', desc: 'Schlägt schneller, Ringe reichen kürzer' }, b: { name: 'Große Glocke', desc: 'Langsamer, größere Ringe stoßen Feinde zurück' } },
+    beads: { a: { name: 'Weiter Kreis', desc: 'Ein weiterer Kreis, eine Perle weniger' }, b: { name: 'Wurfperle', desc: 'Ab und zu fliegt eine Perle zum Feind und zurück' } },
+    bowl: { a: { name: 'Doppelschale', desc: 'Zwei Schalen auf zwei Feinde, je schwächer' }, b: { name: 'Kreiselschale', desc: 'Hält am Gegner, kreiselt und zieht alles heran' } },
+  },
 };

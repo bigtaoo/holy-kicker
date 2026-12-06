@@ -226,6 +226,9 @@ export const ja: Table<typeof en> = {
     runs: 'プレイを{n}回完了',
   },
   results: {
+    rank: '{relic}：熟練ランク{n}！',
+    rankForm: '新しいフォーム：{name}。ロビーで選べる',
+    mastered: '熟練を極めた！金の縁取りと+{price}',
     newMonk: '{name}を仲間にできる！',
     sutraCards: 'レベルアップカードに出るようになった',
     newTier: '{tier}の装備がドロップするように！',
@@ -445,5 +448,16 @@ export const ja: Table<typeof en> = {
     allow: '許可する',
     decline: '許可しない',
     link: 'プライバシー',
+  },
+  mastery: {
+    title: '{relic}：フォーム',
+    base: '基本',
+    use: '使う',
+    using: '使用中',
+    rank: '熟練ランク {n}/3',
+    progress: 'これで{waves}/{goal}ウェーブクリア',
+    mastered: '極めた：これで{waves}ウェーブクリア',
+    goal: 'ランク{n}：{relic}で{goal}ウェーブ',
+    how: 'ウィークリーチャレンジとアリーナ以外でクリアしたウェーブが対象',
   },
 };

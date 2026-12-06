@@ -1,10 +1,13 @@
 import { Container, Graphics } from 'pixi.js';
 import type { RelicId } from '@hk/engine';
 import { t } from '../i18n';
+import { chosenForm, MASTERED, rankOf } from '../meta/mastery';
 import { unlockedRelics } from '../meta/progress';
 import type { SaveData } from '../meta/save';
 import { THEME } from '../theme';
 import { iconSprite, type IconSheet } from './buildBar';
+import { formName } from './formText';
+import { masteryRim } from './masteryRim';
 import { COLORS, fit, label, shade } from './widgets';
 
 // The Play tab's pieces around the chapter card (LobbyScreen.playTab, chapterCard.ts): its
@@ -26,15 +29,18 @@ export const BADGE = THEME === 'corgi' ? { fill: 0xe6edf1, off: 0xb4bec6 } : { f
 /** The outline that keeps a light word readable on the light card. */
 export const CARD_STROKE = { stroke: { color: COLORS.outline, width: 10 } };
 /**
- * The relic for the next run, top at 0: its name, then one badge per relic the player has.
+ * The relic for the next run, top at 0: its name (and its form's, docs/mastery.md Part 2), then
+ * one badge per relic the player has, each with its mastery: pips for ranks 1 and 2, a gold rim
+ * once mastered. Tapping the chosen badge opens its forms (`forms`, formPanel.ts).
  */
 /** `maxW`: the room between the rails' labels; a head too wide for it drops its 'Relic:' and then shrinks. */
-export function relicRow(save: SaveData, icons: IconSheet, select: (id: RelicId) => void, maxW = Infinity): Container {
+export function relicRow(save: SaveData, icons: IconSheet, select: (id: RelicId) => void, maxW = Infinity, forms?: () => void): Container {
   const row = new Container();
   const chosen = save.relic;
   // straight on the courtyard, outlined like the HUD's words, so the picture shows between the badges
   const stroke = { stroke: { color: COLORS.outline, width: 10 } };
-  const name = t(`relic.${chosen}.name`);
+  const form = chosenForm(save, chosen);
+  const name = form ? `${t(`relic.${chosen}.name`)} · ${formName(chosen, form)}` : t(`relic.${chosen}.name`);
   let head = label(`${t('lobby.relic')}: ${name}`, 48, COLORS.text, stroke);
   if (head.width > maxW) head = fit(label(name, 48, COLORS.text, stroke), maxW);
   head.y = 48;
@@ -44,16 +50,30 @@ export function relicRow(save: SaveData, icons: IconSheet, select: (id: RelicId)
   open.forEach((id, i) => {
     const c = new Container();
     c.position.set((i - (open.length - 1) / 2) * (RELIC_R * 2 + 40), 160);
+    const rank = rankOf(save, id);
+    if (rank >= MASTERED) c.addChild(masteryRim(RELIC_R + 8, 8));
     c.addChild(new Graphics().circle(0, 0, RELIC_R).fill(BADGE.fill)
       .stroke({ color: id === chosen ? COLORS.saffron : COLORS.outline, width: id === chosen ? 10 : 6 }));
     const icon = iconSprite(icons, id, RELIC_R * 1.5);
     if (icon) c.addChild(icon);
+    if (rank > 0 && rank < MASTERED) c.addChild(rankPips(rank));
+    c.label = `relic_${id}`; // tests find the badge by it
     c.eventMode = 'static';
     c.cursor = 'pointer';
     c.on('pointertap', () => {
       if (id !== chosen) select(id);
+      else forms?.();
     });
     row.addChild(c);
   });
   return row;
+}
+
+/** A relic's rank as gold pips at its badge's foot, out of the two that open forms. */
+function rankPips(rank: number): Graphics {
+  const g = new Graphics();
+  for (let k = 0; k < MASTERED - 1; k++) {
+    g.circle((k - 0.5) * 30, RELIC_R + 4, 11).fill(k < rank ? COLORS.gold : BADGE.off).stroke({ color: COLORS.outline, width: 4 });
+  }
+  return g;
 }

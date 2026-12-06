@@ -304,4 +304,11 @@ export const monkKo: Table<typeof monkEn> = {
   share: {
     title: '스님 하나, 공 하나, 화면 가득 요괴. 몇 웨이브나 버틸 수 있을까?',
   },
+  forms: {
+    ball: { a: { name: '물수제비 차기', desc: '세 번 더 튕기지만 매번 약해짐' }, b: { name: '무거운 차기', desc: '한 방이 세고 적을 밀쳐 냄' } },
+    staff: { a: { name: '회오리', desc: '한 바퀴 다 쓸지만 조금 짧음' }, b: { name: '찌르기', desc: '좁게 찌르지만 멀리 닿음' } },
+    fish: { a: { name: '빠른 두드림', desc: '더 빨리 두드리지만 고리가 작음' }, b: { name: '큰 종', desc: '느리지만 큰 고리가 적을 밀어냄' } },
+    beads: { a: { name: '넓은 고리', desc: '고리가 넓어지고 알이 하나 줄어듦' }, b: { name: '날리는 알', desc: '가끔 알이 적에게 날아갔다 돌아옴' } },
+    bowl: { a: { name: '쌍발우', desc: '발우 둘이 적 둘을 침, 각각 약함' }, b: { name: '회전 발우', desc: '적 위에서 멈춰 돌며 주변을 끌어당김' } },
+  },
 };

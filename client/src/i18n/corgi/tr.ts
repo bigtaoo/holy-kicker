@@ -305,4 +305,11 @@ export const corgiTr: Table<typeof corgiEn> = {
   share: {
     title: 'Bir corgi, bir blaster, böcek dolu bir gezegen. Kaç dalga dayanabilirsin?',
   },
+  forms: {
+    ball: { a: { name: 'Saçma Mermi', desc: 'Üç sekme daha, her biri daha zayıf' }, b: { name: 'Ağır Mermi', desc: 'Böceği geri iten tek sert vuruş' } },
+    staff: { a: { name: 'Dönen Kesik', desc: 'Tam tur süpürür, biraz daha kısa' }, b: { name: 'Hamle', desc: 'Uzağa uzanan dar bir saplama' } },
+    fish: { a: { name: 'Hızlı Darbe', desc: 'Daha sık darbe, halkalar daha kısa' }, b: { name: 'Şok Dalgası', desc: 'Daha yavaş, geniş halkalar böcekleri iter' } },
+    beads: { a: { name: 'Geniş Yörünge', desc: 'Daha geniş yörünge, bir dron eksik' }, b: { name: 'Saldırı Dronu', desc: 'Arada bir dron böceğe dalıp döner' } },
+    bowl: { a: { name: 'İkiz Disk', desc: 'İki böceğe iki disk, ikisi de daha zayıf' }, b: { name: 'Testere', desc: 'Düşmanda durup döner, yakındakileri çeker' } },
+  },
 };

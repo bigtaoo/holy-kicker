@@ -59,7 +59,7 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         v.feedback.sweep(e);
         const p = s.players.find((q) => q.owner === e.owner);
         if (e.owner !== LOCAL || !p) break;
-        v.staff.swing(e.brad, e.reach / FP, e.full, p.facing);
+        v.staff.swing(e.brad, e.reach / FP, e.full, p.facing, e.half);
         v.hero.swing();
         break;
       }

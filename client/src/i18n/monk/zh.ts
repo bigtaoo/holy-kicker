@@ -304,4 +304,11 @@ export const monkZh: Table<typeof monkEn> = {
   share: {
     title: '一个和尚一只鞠，满屏妖怪踢不完，你能撑几波？',
   },
+  forms: {
+    ball: { a: { name: '点水踢', desc: '多弹三次，每次轻一些' }, b: { name: '重踢', desc: '只打一下，又重又把敌人踢飞' } },
+    staff: { a: { name: '旋风杖', desc: '整圈横扫，范围略短' }, b: { name: '突刺', desc: '窄窄一刺，够得很远' } },
+    fish: { a: { name: '急敲', desc: '敲得更快，声波范围小些' }, b: { name: '洪钟', desc: '敲得慢，声波更大并推开敌人' } },
+    beads: { a: { name: '广环', desc: '圈更大，少一颗珠' }, b: { name: '飞珠', desc: '不时甩出一颗珠打敌人再飞回' } },
+    bowl: { a: { name: '双钵', desc: '两只钵打两个敌人，各轻一些' }, b: { name: '旋钵', desc: '停在敌人身上旋转，把身边的敌人吸过来打' } },
+  },
 };

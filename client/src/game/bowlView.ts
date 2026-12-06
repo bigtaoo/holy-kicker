@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle, Sprite, type Renderer, type Texture } from 'pixi.js';
 import { bakeTexture } from './bake';
 import { TrailHistory } from './ballTrail';
+import { pulseRing, SPIN_RADIUS, spinPhase } from './bowlSpin';
 import { CORGI, CORGI_FX, corgiDisc } from './corgiFx';
 import type { Bowl } from '@hk/engine';
 import { lerpX, lerpY } from './fixedStep';
@@ -13,7 +14,8 @@ import { ViewPool } from './viewPool';
 // ordinary mobs the sim moves along with it. The Bottomless Bowl's opening is a dark void. The
 // corgi throws a striped disc, steel and cyan for the Saw Storm. `heat` (relicBlow.ts, set
 // every frame) draws a gold streak behind a bowl in flight while the screen is quiet (orange
-// behind the disc, cyan behind the Saw Storm), faint late.
+// behind the disc, cyan behind the Saw Storm), faint late. The Spinning Bowl (bowlSpin.ts) spins
+// faster at its far end inside a gold ring at its pulses' reach, each pulse a ring growing out to it.
 
 /** Drawn this far above its ground point. */
 const LIFT = 45;
@@ -31,6 +33,9 @@ const STREAK = [CORGI ? CORGI_FX.orange : 0xffd860, CORGI ? CORGI_FX.cyan : 0xff
 const STREAK_TIME = 0.12;
 const STREAK_W = SIZE * 0.7;
 const STREAK_POINTS = 6;
+/** The Spinning Bowl's turn rate at its far end, and its rings' gold over the dark outline. */
+const SPIN_TURN = 26;
+const SPIN_GOLD = CORGI ? CORGI_FX.orange : RIM;
 
 /** A streak and the bowl's recent places it is drawn through. */
 class Streak {
@@ -63,6 +68,8 @@ interface Flight {
   sprite: Sprite;
   shadow: Sprite;
   streak: Streak;
+  /** The Spinning Bowl's rings at its far end. */
+  rings: Graphics;
   color: number;
   seen: boolean;
   /** Where it left the hand, from its drawn point, and how much of that is left (1 → 0). */
@@ -79,6 +86,7 @@ export class BowlView {
   private readonly bowls: ViewPool<Sprite>;
   private readonly shadows: ViewPool<Sprite>;
   private readonly streaks: ViewPool<Streak>;
+  private readonly rings: ViewPool<Graphics>;
   private readonly pts = new Float64Array(STREAK_POINTS * 2);
   private readonly quad: number[] = [];
   private now = 0;
@@ -88,6 +96,7 @@ export class BowlView {
     this.shadows = new ViewPool(() => makeShadow(shadowTex, SIZE * 0.4, SIZE * 0.14), (s) => layer.addChild(s));
     this.bowls = new ViewPool(() => new Sprite({ anchor: 0.5 }), (s) => layer.addChild(s));
     this.streaks = new ViewPool(() => new Streak(), (s) => layer.addChild(s.g));
+    this.rings = new ViewPool(() => new Graphics(), (g) => layer.addChild(g));
   }
 
   /** `hand` is the thrower's hand from his feet, where a new bowl starts out. */
@@ -101,7 +110,7 @@ export class BowlView {
         sprite.texture = this.textures[b.swallow ? 1 : 0];
         const streak = this.streaks.take();
         streak.hist.clear();
-        f = { sprite, shadow: this.shadows.take(), streak, color: STREAK[b.swallow ? 1 : 0], seen: false, fromX: hand.x, fromY: hand.y + LIFT, from: 1 };
+        f = { sprite, shadow: this.shadows.take(), streak, rings: this.rings.take().clear(), color: STREAK[b.swallow ? 1 : 0], seen: false, fromX: hand.x, fromY: hand.y + LIFT, from: 1 };
         this.live.set(b.id, f);
       }
       f.seen = true;
@@ -110,10 +119,12 @@ export class BowlView {
       f.from = Math.max(0, f.from - dt / FROM_HAND);
       f.sprite.position.set(x + f.fromX * f.from, y - LIFT + f.fromY * f.from);
       f.sprite.scale.set(1 - f.from / 2);
-      f.sprite.rotation += dt * 9;
+      const spin = spinPhase(b, alpha);
+      f.sprite.rotation += dt * (spin === null ? 9 : SPIN_TURN);
       // over the mobs it carries
       f.sprite.zIndex = y + 60;
       f.shadow.position.set(x, y);
+      this.drawRings(f.rings, x, y, spin, f.sprite.zIndex - 2);
       f.streak.hist.push(f.sprite.x, f.sprite.y, this.now);
       this.drawStreak(f);
     }
@@ -122,8 +133,19 @@ export class BowlView {
       this.bowls.give(f.sprite);
       this.shadows.give(f.shadow);
       this.streaks.give(f.streak);
+      this.rings.give(f.rings.clear());
       this.live.delete(id);
     }
+  }
+
+  /** The Spinning Bowl's steady ring at its reach and the pulse growing out to it; nothing in flight. */
+  private drawRings(g: Graphics, x: number, y: number, k: number | null, z: number): void {
+    g.clear();
+    if (k === null) return;
+    g.zIndex = z;
+    g.circle(x, y, SPIN_RADIUS).stroke({ color: OUTLINE, width: 12, alpha: 0.55 }).circle(x, y, SPIN_RADIUS).stroke({ color: SPIN_GOLD, width: 6, alpha: 0.8 });
+    const p = pulseRing(k, SIZE / 2);
+    g.circle(x, y, p.r).stroke({ color: OUTLINE, width: 14, alpha: 0.6 * p.alpha }).circle(x, y, p.r).stroke({ color: SPIN_GOLD, width: 8, alpha: p.alpha });
   }
 
   /** The streak through the bowl's last places, tapering to a point. */

@@ -305,4 +305,11 @@ export const corgiZh: Table<typeof corgiEn> = {
   share: {
     title: '一只柯基一把枪，满星球的虫子打不完，你能撑几波？',
   },
+  forms: {
+    ball: { a: { name: '散射弹', desc: '多弹三次，每次轻一些' }, b: { name: '重弹', desc: '只打一下，又重又把虫子击飞' } },
+    staff: { a: { name: '回旋斩', desc: '整圈横扫，范围略短' }, b: { name: '突刺', desc: '窄窄一刺，够得很远' } },
+    fish: { a: { name: '速射脉冲', desc: '脉冲更快，冲击波范围小些' }, b: { name: '震荡波', desc: '脉冲更慢，冲击波更大并推开虫子' } },
+    beads: { a: { name: '广域轨道', desc: '轨道更大，少一架无人机' }, b: { name: '突击无人机', desc: '不时派一架无人机冲向虫子再飞回' } },
+    bowl: { a: { name: '双飞盘', desc: '两只飞盘打两只虫子，各轻一些' }, b: { name: '电锯盘', desc: '停在虫子身上旋转，把身边的虫子吸过来打' } },
+  },
 };

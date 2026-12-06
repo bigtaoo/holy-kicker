@@ -305,4 +305,11 @@ export const corgiId: Table<typeof corgiEn> = {
   share: {
     title: 'Satu corgi, satu blaster, planet penuh serangga. Berapa gelombang kamu bisa bertahan?',
   },
+  forms: {
+    ball: { a: { name: 'Peluru Sebar', desc: 'Tiga pantulan lagi, tiap kali lebih lemah' }, b: { name: 'Peluru Berat', desc: 'Satu hantaman keras yang mendorong serangga' } },
+    staff: { a: { name: 'Tebasan Putar', desc: 'Menyapu memutar penuh, sedikit lebih pendek' }, b: { name: 'Terjangan', desc: 'Tusukan sempit yang menjangkau jauh' } },
+    fish: { a: { name: 'Denyut Cepat', desc: 'Berdenyut lebih cepat, gelombang lebih dekat' }, b: { name: 'Gelombang Kejut', desc: 'Lebih lambat, gelombang lebar mendorong serangga' } },
+    beads: { a: { name: 'Orbit Lebar', desc: 'Orbit lebih lebar, kurang satu drone' }, b: { name: 'Drone Serbu', desc: 'Sesekali drone menukik ke serangga lalu kembali' } },
+    bowl: { a: { name: 'Cakram Kembar', desc: 'Dua cakram ke dua serangga, tiap lebih lemah' }, b: { name: 'Gergaji Putar', desc: 'Berhenti di musuh, berputar, menarik sekitar' } },
+  },
 };

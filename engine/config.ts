@@ -62,6 +62,8 @@ export interface RunConfig {
   arena?: boolean;
   /** The Holy Kick prototype (kick.ts) is on. Missing on every other run. */
   kick?: boolean;
+  /** The relic's form (forms.ts, docs/mastery.md Part 2): 1 or 2; missing plays the base relic. */
+  form?: 1 | 2;
 }
 
 export const DEFAULT_RUN: RunConfig = {

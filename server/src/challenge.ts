@@ -54,7 +54,7 @@ export function challengeFor(id: string, now: number): Challenge | null {
  * Why a run and its replay cannot be a run of `c`, or null when they can (the cheap checks
  * before any re-simulation): the engine version, the seed, the mutator, no revives, the challenge's
  * waves from the start (a win on its last), the run's own fields matching its config, and a weekly's loadout
- * whole: its relic, monk and sutras, and no gear or training.
+ * whole: its relic, monk and sutras, and no gear, training or relic form.
  */
 export function misfit(c: Challenge, run: RunEntry, replay: ReplayWire): string | null {
   const cfg = replay.config;
@@ -68,7 +68,7 @@ export function misfit(c: Challenge, run: RunEntry, replay: ReplayWire): string 
   if (cfg.relic !== run.relic || cfg.monk !== run.monk) return 'loadout';
   const l = c.loadout;
   if (l) {
-    if (cfg.relic !== l.relic || cfg.monk !== l.monk) return 'loadout';
+    if (cfg.relic !== l.relic || cfg.monk !== l.monk || cfg.form !== undefined) return 'loadout';
     const sutras = Array.isArray(cfg.sutras) ? cfg.sutras : [];
     if (sutras.length !== l.sutras.length || !l.sutras.every((s) => sutras.includes(s))) return 'loadout';
     const bonus = cfg.bonus && typeof cfg.bonus === 'object' ? Object.values(cfg.bonus) : [1];

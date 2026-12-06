@@ -1,10 +1,13 @@
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../i18n';
 import type { Tier } from '../meta/gear';
+import { MASTERED } from '../meta/mastery';
 import type { Unlock } from '../meta/unlocks';
 import { iconSprite, type IconSheet } from './buildBar';
 import { sutraName } from './cardText';
+import { rankUpLine } from './formText';
 import { tierName, TIER_COLORS } from './gearText';
+import { MASTERED_RIM, rimmed } from './masteryRim';
 import { statArgs } from './monkPanel';
 import type { Part } from './resultsParts';
 import { starRow } from './stars';
@@ -29,6 +32,13 @@ function content(u: Unlock, icons: IconSheet): { icon: Container; title: string;
       return { icon: iconOr(icons, u.id), title: t('results.newSutra', { name: sutraName(u.id) }), color: COLORS.gold, line: t('results.sutraCards') };
     case 'monk':
       return { icon: iconOr(icons, `monk_${u.id}`, 1.2), title: t('results.newMonk', { name: t(`monk.${u.id}.name`) }), color: COLORS.gold, line: t(`monk.${u.id}.role`, statArgs(u.id)) };
+    case 'rank': {
+      const top = u.rank >= MASTERED;
+      return {
+        icon: rimmed(iconOr(icons, u.relic), 64, top), title: t('results.rank', { relic: t(`relic.${u.relic}.name`), n: u.rank }),
+        color: top ? MASTERED_RIM : COLORS.gold, line: rankUpLine(u.relic, u.rank),
+      };
+    }
     case 'tier': {
       const color = TIER_COLORS[u.tier];
       const gem = new Graphics()
@@ -52,7 +62,7 @@ function iconOr(icons: IconSheet, id: string, k = 1): Container {
 }
 
 /** What a newcomer's card names, most telling first: a sutra's spell needs no card, its level-up card says New. */
-const FIRST: readonly Unlock['kind'][] = ['relic', 'monk', 'tier', 'blessing'];
+const FIRST: readonly Unlock['kind'][] = ['relic', 'monk', 'rank', 'tier', 'blessing'];
 
 /** The unlocks a newcomer's card shows: the most telling one, or none. */
 export function newcomerUnlocks(unlocks: readonly Unlock[]): Unlock[] {

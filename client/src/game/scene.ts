@@ -2,7 +2,7 @@
 // &hero=top|overfx|sort&ring=1&elite=1, plus types/page/mobres for the mob-type stress test) so readability variants can be compared side by side. WeChat and a
 // bare URL get the defaults.
 
-import { CHAPTERS, MONK_IDS, RELIC_IDS, SPELL_KINDS, type MonkId, type RelicId, type SpellKind } from '@hk/engine';
+import { CHAPTERS, MONK_IDS, RELIC_IDS, SPELL_KINDS, type FormId, type MonkId, type RelicId, type SpellKind } from '@hk/engine';
 import type { RingMode } from './spells';
 import { QUALITY_MODES, type QualityMode } from './quality';
 import { GEM_PALETTE, GEM_PALETTES, type GemPalette } from './dropView';
@@ -91,6 +91,8 @@ export interface SceneOptions {
   chapter: number;
   /** Dev: the relic for every run, whatever the save says (?relic=staff); null keeps the save's. */
   relic: RelicId | null;
+  /** Dev: the relic's form for every chapter run (?form=1 or 2, docs/mastery.md Part 2), mastered or not; null keeps the save's. */
+  form: FormId | null;
   /** Dev: every sutra for every run, whatever the save has earned (?sutras). */
   sutras: boolean;
   /** Dev: the run starts with these spells, e.g. `talisman,bomb:5,knives` (?learn; dev/learn.ts). */
@@ -150,6 +152,7 @@ export const DEFAULT_SCENE: SceneOptions = {
   wave: 1,
   chapter: 0,
   relic: null,
+  form: null,
   sutras: false,
   learn: '',
   bare: false,
@@ -169,7 +172,7 @@ export const DEFAULT_SCENE: SceneOptions = {
 export function rankedRun(s: SceneOptions): boolean {
   const d = DEFAULT_SCENE;
   return s.waves && s.wave === d.wave && s.mobs === d.mobs && s.spells.length === 0 && s.drops === d.drops && !s.threats
-    && s.relic === d.relic && !s.sutras && !s.learn && !s.bare && !s.hard && s.monk === d.monk && !s.autoplay;
+    && s.relic === d.relic && s.form === d.form && !s.sutras && !s.learn && !s.bare && !s.hard && s.monk === d.monk && !s.autoplay;
 }
 
 export function parseScene(query: string): SceneOptions {
@@ -221,6 +224,7 @@ export function parseScene(query: string): SceneOptions {
     wave: Math.min(50, intAtLeast(q.get('wave'), 1, DEFAULT_SCENE.wave)),
     chapter: Math.min(CHAPTERS, intAtLeast(q.get('chapter'), 1, DEFAULT_SCENE.chapter)),
     relic: RELIC_IDS.find((r) => r === q.get('relic')) ?? DEFAULT_SCENE.relic,
+    form: q.get('form') === '1' ? 1 : q.get('form') === '2' ? 2 : DEFAULT_SCENE.form,
     sutras: q.has('sutras'),
     learn: q.get('learn') ?? '',
     bare: q.has('bare'),

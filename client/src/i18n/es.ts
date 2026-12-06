@@ -228,6 +228,9 @@ export const es: Table<typeof en> = {
     runs: 'Termina {n} {n|one:partida|other:partidas}',
   },
   results: {
+    rank: '{relic}: ¡rango de maestría {n}!',
+    rankForm: 'Nueva forma: {name}. Elígela en el lobby',
+    mastered: '¡Maestría completa! Borde dorado y +{price}',
     newMonk: '¡{name} ya puede unirse!',
     sutraCards: 'Ahora aparece en tus cartas de nivel',
     newTier: '¡Ya cae equipo {tier}!',
@@ -447,5 +450,16 @@ export const es: Table<typeof en> = {
     allow: 'Permitir',
     decline: 'No, gracias',
     link: 'Privacidad',
+  },
+  mastery: {
+    title: '{relic}: formas',
+    base: 'Base',
+    use: 'Usar',
+    using: 'En uso',
+    rank: 'Rango de maestría {n}/3',
+    progress: '{waves}/{goal} oleadas superadas',
+    mastered: 'Maestría completa: {waves} oleadas superadas',
+    goal: 'Rango {n}: {goal} oleadas con: {relic}',
+    how: 'Cuenta cada oleada superada, salvo en el desafío semanal y la arena',
   },
 };

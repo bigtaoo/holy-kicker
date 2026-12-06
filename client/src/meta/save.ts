@@ -9,6 +9,7 @@ import { parseWeeks, type WeekEntry } from './weekly';
 import { emptyInventory, grantRelics, ITEM_IDS, TIERS, type Inventory } from './gear';
 import { keepUnlocks } from './unlocks';
 import type { ArenaScore } from './arena';
+import { newForms, newMastery, parseForms, parseMastery, type Forms, type Mastery } from './mastery';
 
 // The player's progress (docs/design.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
@@ -107,6 +108,9 @@ export interface SaveData {
   arenaBest: ArenaScore;
   /** The experiments this save was offered (experiments.ts): id → arm, '' when it was not enrolled (an older player). */
   arms: Record<string, string>;
+  /** Waves cleared per relic towards its mastery ranks, and the form picked per relic (mastery.ts). */
+  mastery: Mastery;
+  forms: Forms;
   /** The player marked this device as a tester (settings): its events stay out of the dashboard's numbers. */
   tester: boolean;
 }
@@ -119,7 +123,7 @@ export function newSave(): SaveData {
     gear: grantRelics(emptyInventory(), ['ball']), sutras: 0, trained: 0, patrol: 0, daily: newDaily(), weekly: newWeekly(), merit: newMerit(), seen: 0, grit: 0,
     hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
     kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
-    arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, tester: false,
+    arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false,
   };
 }
 
@@ -207,6 +211,7 @@ function owned(monks: number, id: unknown): boolean {
  * A save without the last falls reads as none fallen yet, one without clear times as none timed.
  * A save without stored sutras is from before the re-paced unlocks (docs/unlocks.md): it keeps
  * the relics and sutras the old gates gave (unlocks.ts keepUnlocks).
+ * A save without mastery has played no relic towards it and picked no form (mastery.ts).
  * A save without experiment arms was offered none (experiments.ts enrolls it only while its first
  * run is still to come) and is no tester's. They came without a version: an added field changes
  * no field's meaning, and an older build keeps them (saveKeep.ts).
@@ -314,6 +319,8 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     arena: raw.arena === true,
     arenaBest: arenaScoreOf(raw.arenaBest),
     arms: armsOf(raw.arms),
+    mastery: parseMastery(raw.mastery),
+    forms: parseForms(raw.forms),
     tester: raw.tester === true,
   };
   return keepUnlocks(save, raw.relic, raw.sutras === undefined);

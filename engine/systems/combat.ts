@@ -187,6 +187,27 @@ export function damage(
 }
 
 /**
+ * damage() from a relic form that also shoves (Heavy Kick, Great Bell): target i is pushed
+ * `push` away from (ox, oy) unless the hit felled it (a mob that went down stands elsewhere
+ * or rests; a fallen elite left the list). Mobs and elites not in super armour move; the
+ * boss stands.
+ */
+export function shoveHit(
+  s: SimState, events: SimEvent[], i: number, by: Player, ball: Body | null, pct: number, push: number, ox: number, oy: number, from: { x: number; y: number } | null = null,
+): void {
+  const t = targetAt(s, i);
+  const x0 = t?.x;
+  const y0 = t?.y;
+  damage(s, events, i, by, ball, pct, !!ball, from);
+  if (!t || targetAt(s, i) !== t || i >= bossIndex(s)) return;
+  const e = eliteAt(s, i);
+  if (e ? superArmor(e) : s.mobs[i].hp <= 0 || t.x !== x0 || t.y !== y0) return;
+  const d = dist(t.x - ox, t.y - oy) || 1;
+  t.x += Math.trunc(((t.x - ox) * push) / d);
+  t.y += Math.trunc(((t.y - oy) * push) / d);
+}
+
+/**
  * Mob i goes down (dropping its gem, unless swallowed; only some swarm mobs and shards leave
  * one, a tomb beast several, a clam its pearl, a hungry ghost what it ate and more) and respawns on the ring with
  * the wave's health (an emerger goes under the ground to rise again; on the first three maps as the
@@ -323,7 +344,8 @@ export function ballSystem(s: SimState, events: SimEvent[]): void {
       }
       if (b.split) splinter(s, b, hit, next);
       const by = s.players.find((p) => p.owner === b.owner) ?? s.players[0];
-      damage(s, events, hit, by, b, b.damage);
+      if (b.heavy) shoveHit(s, events, hit, by, b, b.damage, b.heavy, b.px, b.py);
+      else damage(s, events, hit, by, b, b.damage);
     }
     if (!alive) {
       // order kept (not swap-removed), so the hash and the view see a stable sequence

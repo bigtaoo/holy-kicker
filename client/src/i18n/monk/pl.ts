@@ -305,4 +305,11 @@ export const monkPl: Table<typeof monkEn> = {
   share: {
     title: 'Jeden mnich, jedna piłka, ekran pełen demonów. Ile fal wytrzymasz?',
   },
+  forms: {
+    ball: { a: { name: 'Płaski strzał', desc: 'Trzy odbicia więcej, każde słabsze' }, b: { name: 'Ciężki strzał', desc: 'Jedno mocne uderzenie odrzuca wroga' } },
+    staff: { a: { name: 'Wir', desc: 'Zmiata dookoła, nieco krócej' }, b: { name: 'Pchnięcie', desc: 'Wąskie pchnięcie o dużym zasięgu' } },
+    fish: { a: { name: 'Szybkie stuki', desc: 'Stuka szybciej, fale sięgają bliżej' }, b: { name: 'Wielki dzwon', desc: 'Wolniej, szersze fale odpychają wrogów' } },
+    beads: { a: { name: 'Szeroki krąg', desc: 'Szerszy krąg, jeden paciorek mniej' }, b: { name: 'Lotny paciorek', desc: 'Czasem paciorek leci do wroga i wraca' } },
+    bowl: { a: { name: 'Bliźniacze misy', desc: 'Dwie misy na dwóch wrogów, każda słabsza' }, b: { name: 'Wirująca misa', desc: 'Staje na wrogu i wiruje, przyciągając wszystko' } },
+  },
 };

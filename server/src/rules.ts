@@ -66,7 +66,7 @@ const oneOf = (list: readonly string[]) => (x: PropValue) => typeof x === 'strin
 /** The fields runWire.ts names (a run's `waves`, an offer's place and outcome, an interstitial's), where present: each must have its shape. */
 export function wireOk(e: string, p: Record<string, PropValue>): boolean {
   const is = (k: string, ok: (x: PropValue) => boolean) => p[k] === undefined || ok(p[k]);
-  if (e === 'run_start' || e === 'run_end') return is('waves', (x) => x === LIMITS.arenaWaves || isInt(x, 0, LIMITS.waves));
+  if (e === 'run_start' || e === 'run_end') return is('waves', (x) => x === LIMITS.arenaWaves || isInt(x, 0, LIMITS.waves)) && is('form', (x) => x === 1 || x === 2);
   if (e === 'offer') return oneOf(OFFER_PLACES)(p.at) && oneOf(OFFER_OUTCOMES)(p.outcome);
   if (e === 'ad' && p.kind !== undefined) return p.kind === 'inter' && oneOf(INTER_PLACES)(p.at);
   return true;

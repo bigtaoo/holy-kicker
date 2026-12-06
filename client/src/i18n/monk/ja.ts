@@ -304,4 +304,11 @@ export const monkJa: Table<typeof monkEn> = {
   share: {
     title: '坊主ひとり、鞠ひとつ、画面いっぱいの妖怪。何ウェーブ耐えられる？',
   },
+  forms: {
+    ball: { a: { name: '水切り蹴り', desc: 'さらに3回跳ねるが、毎回弱まる' }, b: { name: '重蹴り', desc: '一撃が重く、敵を吹き飛ばす' } },
+    staff: { a: { name: '旋風', desc: '一周なぎ払うが、少し短い' }, b: { name: '突き', desc: '細く鋭い突きが遠くまで届く' } },
+    fish: { a: { name: '早打ち', desc: '速く叩くが、輪は小さめ' }, b: { name: '大鐘', desc: '遅いが大きな輪で敵を押し返す' } },
+    beads: { a: { name: '広輪', desc: '輪が広がるが、玉が一つ減る' }, b: { name: '飛び玉', desc: '時々玉が敵へ飛んで戻る' } },
+    bowl: { a: { name: '双鉢', desc: '二つの鉢が二体の敵へ、少し弱い' }, b: { name: '回転鉢', desc: '敵の上で止まって回り、周りを引き寄せて打つ' } },
+  },
 };

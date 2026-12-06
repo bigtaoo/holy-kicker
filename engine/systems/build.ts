@@ -4,6 +4,7 @@ import {
   xpToNext, type BeadsRing, type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId,
 } from '../content';
 import type { SimEvent } from '../events';
+import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, formFlag, formRow, STAFF_FORMS, type FormFlag } from '../forms';
 import { TICK_RATE } from '../math/fixed';
 import type { Player, SimState, SpellSlot } from '../state';
 
@@ -63,24 +64,30 @@ export function relicPct(p: Player, pct: number): number {
 }
 
 export function relicLevel(p: Player) {
-  return p.awakened ? RELIC_AWAKENED : RELIC_LEVELS[p.relic - 1];
+  return p.form ? formRow(BALL_FORMS[p.form - 1], p.relic, p.awakened) : p.awakened ? RELIC_AWAKENED : RELIC_LEVELS[p.relic - 1];
 }
 
 export function staffLevel(p: Player) {
-  return p.awakened ? STAFF_AWAKENED : STAFF_LEVELS[p.relic - 1];
+  return p.form ? formRow(STAFF_FORMS[p.form - 1], p.relic, p.awakened) : p.awakened ? STAFF_AWAKENED : STAFF_LEVELS[p.relic - 1];
 }
 
 export function fishLevel(p: Player) {
-  return p.awakened ? FISH_AWAKENED : FISH_LEVELS[p.relic - 1];
+  return p.form ? formRow(FISH_FORMS[p.form - 1], p.relic, p.awakened) : p.awakened ? FISH_AWAKENED : FISH_LEVELS[p.relic - 1];
 }
 
 /** The prayer beads' rings: one per level row, two awakened. */
 export function beadsRings(p: Player): readonly BeadsRing[] {
+  if (p.form) return formRow(BEADS_FORMS[p.form - 1], p.relic, p.awakened);
   return p.awakened ? BEADS_AWAKENED : [BEADS_LEVELS[p.relic - 1]];
 }
 
 export function bowlLevel(p: Player) {
-  return p.awakened ? BOWL_AWAKENED : BOWL_LEVELS[p.relic - 1];
+  return p.form ? formRow(BOWL_FORMS[p.form - 1], p.relic, p.awakened) : p.awakened ? BOWL_AWAKENED : BOWL_LEVELS[p.relic - 1];
+}
+
+/** The player's relic form's behaviour flag (forms.ts), null for the base relic. */
+export function flagOf(p: Player): FormFlag | null {
+  return formFlag(p.relicId, p.form);
 }
 
 /** Ticks between two attacks of the player's relic (the beads never stop, so never asked). */

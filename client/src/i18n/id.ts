@@ -228,6 +228,9 @@ export const id: Table<typeof en> = {
     runs: 'Selesaikan {n} permainan',
   },
   results: {
+    rank: '{relic}: tingkat penguasaan {n}!',
+    rankForm: 'Wujud baru: {name}. Pilih di lobi',
+    mastered: 'Dikuasai! Bingkai emas dan +{price}',
     newMonk: '{name} kini bisa bergabung!',
     sutraCards: 'Kini muncul di kartu naik level',
     newTier: 'Perlengkapan {tier} kini jatuh!',
@@ -447,5 +450,16 @@ export const id: Table<typeof en> = {
     allow: 'Izinkan',
     decline: 'Tidak',
     link: 'Privasi',
+  },
+  mastery: {
+    title: '{relic}: wujud',
+    base: 'Dasar',
+    use: 'Pakai',
+    using: 'Dipakai',
+    rank: 'Tingkat penguasaan {n}/3',
+    progress: '{waves}/{goal} gelombang dilewati dengannya',
+    mastered: 'Dikuasai: {waves} gelombang dilewati dengannya',
+    goal: 'Tingkat {n}: {goal} gelombang dengan {relic}',
+    how: 'Setiap gelombang yang lewat dihitung, kecuali di Tantangan Mingguan dan arena',
   },
 };

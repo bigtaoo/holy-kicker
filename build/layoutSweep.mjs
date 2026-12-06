@@ -54,7 +54,8 @@ const PANELS = {
   achievements: `s.openTab('play'); s.econ.tasksView = 'achieve'; s.econ.modal = 'tasks'`,
   patrol: `s.openTab('play'); s.econ.modal = 'patrol'`,
   gift: `s.openTab('play'); s.econ.modal = 'gift'`,
-  monks: `s.openTab('play'); s.monksOpen = true`,
+  monks: `s.openTab('play'); s.sheet = 'monks'`,
+  forms: `s.openTab('play'); s.sheet = 'forms'`,
   account: `s.openTab('play'); s.settingsOpen = true; s.accountOpen = true`,
   'challenge.daily': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'`,
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
@@ -83,6 +84,8 @@ if (update && opt('now')) throw new Error('--now sweeps another day: its finding
 const SAVE_PATCH = {
   firstRunDone: true, dice: 1 + 14 + 16 * 0 + 256 * (48 - 10), level: 18, xp: 0, copper: 12000, jade: 450, chapter: 6, cleared: 5,
   stars: [3, 3, 3, 2, 2], runs: 46, seen: 31, kills: 25000,
+  // the Cuju Ball at mastery rank 1 (form B still locked), short of rank 2 after the won run
+  mastery: { ball: 60, staff: 0, fish: 0, beads: 0, bowl: 0 },
 };
 
 /**
@@ -256,7 +259,8 @@ function stops(url) {
     screen: `lobby.${name}`,
     go: (page) => page.evaluate((code) => {
       const s = __shell.screen;
-      s.settingsOpen = s.accountOpen = s.monksOpen = false;
+      s.settingsOpen = s.accountOpen = false;
+      s.sheet = null;
       s.gearOpen = null;
       s.econ.modal = null;
       s.challenge.open = false;

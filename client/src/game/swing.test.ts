@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { swingAngle, swingArc } from './swing';
+import { jabOut, swingAngle, swingArc } from './swing';
 
 describe('staff swing', () => {
   it('turns a half circle centred on the aim, clockwise when facing right', () => {
@@ -20,4 +20,22 @@ describe('staff swing', () => {
     expect(full.to - full.from).toBeCloseTo(Math.PI * 2);
     expect(full.swing).toBeGreaterThan(left.swing);
   });
+
+  it('jabs along the aim over a narrow wedge for the Thrust, out fast and back slower', () => {
+    // aim straight right, a 45 degree half angle
+    const a = swingArc(0, 500, false, -1, 8192);
+    expect(a.jab).toBe(true);
+    expect(a.from).toBeCloseTo(-Math.PI / 4);
+    expect(a.to).toBeCloseTo(Math.PI / 4);
+    expect(swingAngle(a, 0)).toBeCloseTo(0);
+    expect(swingAngle(a, 0.7)).toBeCloseTo(0);
+    expect(swingArc(16384, 300, true, 1).jab).toBe(false);
+    expect(jabOut(0)).toBe(0);
+    expect(jabOut(0.35)).toBeCloseTo(1);
+    expect(jabOut(0.2)).toBeGreaterThan(0.2 / 0.35);
+    expect(jabOut(0.9)).toBeGreaterThan(0);
+    expect(jabOut(0.9)).toBeLessThan(jabOut(0.5));
+    expect(jabOut(1)).toBe(0);
+  });
 });
+

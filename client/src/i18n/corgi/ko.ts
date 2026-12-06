@@ -305,4 +305,11 @@ export const corgiKo: Table<typeof corgiEn> = {
   share: {
     title: '코기 한 마리, 블래스터 하나, 행성 가득한 벌레. 몇 웨이브나 버틸 수 있을까?',
   },
+  forms: {
+    ball: { a: { name: '산탄', desc: '세 번 더 튕기지만 매번 약해짐' }, b: { name: '중탄', desc: '한 방이 세고 벌레를 밀쳐 냄' } },
+    staff: { a: { name: '회전 베기', desc: '한 바퀴 다 쓸지만 조금 짧음' }, b: { name: '돌진 찌르기', desc: '좁게 찌르지만 멀리 닿음' } },
+    fish: { a: { name: '속사 펄스', desc: '더 빨리 발사하지만 고리가 작음' }, b: { name: '충격파', desc: '느리지만 큰 고리가 벌레를 밀어냄' } },
+    beads: { a: { name: '넓은 궤도', desc: '궤도가 넓어지고 드론이 하나 줄어듦' }, b: { name: '돌격 드론', desc: '가끔 드론이 벌레에게 돌진했다 돌아옴' } },
+    bowl: { a: { name: '쌍디스크', desc: '디스크 둘이 벌레 둘을 침, 각각 약함' }, b: { name: '회전 톱날', desc: '적 위에서 멈춰 돌며 주변을 끌어당김' } },
+  },
 };
