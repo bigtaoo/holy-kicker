@@ -307,6 +307,7 @@ export const corgiEs: Table<typeof corgiEn> = {
   inscribe: {
     title: 'Mods',
     unlocked: 'Nuevo mod: {name}',
+    card: 'Mod: {line}',
     held: 'Mods aquí: {list}',
     goal: 'Planeta {n}',
     goalStars: 'Planeta {n}, {stars} {stars|one:estrella|other:estrellas}',

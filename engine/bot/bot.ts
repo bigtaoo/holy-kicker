@@ -221,7 +221,11 @@ export class Bot {
   }
 }
 
-/** What an inscription the run carries adds to the want of its spell or passive: the build plays to its gear. */
+/**
+ * What an inscription the run carries adds to the want of its spell or passive: a light lean, mostly
+ * hidden by choose's random 0-24, on purpose (docs/mastery.md Part 3): a want of 15 steered the bot into
+ * its inscribed spells so reliably that the set gained 14-21 wins in 40, more than the power target.
+ */
 export const INSCRIBED_WANT = 3;
 
 /**

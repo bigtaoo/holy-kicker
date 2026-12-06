@@ -8,6 +8,7 @@ export const en = {
   common: {
     continue: 'Continue',
     back: 'Back',
+    listSep: ', ',
     locked: 'Locked',
     keyEnter: 'Enter',
     keyEsc: 'Esc',

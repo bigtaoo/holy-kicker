@@ -308,6 +308,7 @@ export const corgiZh: Table<typeof corgiEn> = {
   inscribe: {
     title: '模组',
     unlocked: '新模组：{name}',
+    card: '模组：{line}',
     held: '此星球模组：{list}',
     goal: '星球 {n}',
     goalStars: '星球 {n} {stars} 星',

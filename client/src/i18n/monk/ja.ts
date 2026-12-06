@@ -307,6 +307,7 @@ export const monkJa: Table<typeof monkEn> = {
   inscribe: {
     title: '銘文',
     unlocked: '新しい銘文：{name}',
+    card: '銘文：{line}',
     held: 'この章の銘文：{list}',
     goal: '第{n}章',
     goalStars: '第{n}章 星{stars}',

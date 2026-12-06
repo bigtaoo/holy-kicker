@@ -308,6 +308,7 @@ export const monkPt: Table<typeof monkEn> = {
   inscribe: {
     title: 'Inscrições',
     unlocked: 'Nova inscrição: {name}',
+    card: 'Inscrição: {line}',
     held: 'Inscrições aqui: {list}',
     goal: 'Capítulo {n}',
     goalStars: 'Capítulo {n}, {stars} {stars|one:estrela|other:estrelas}',

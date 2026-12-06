@@ -312,6 +312,7 @@ export const corgiEn: Table<typeof monkEn> = {
   inscribe: {
     title: 'Mods',
     unlocked: 'New mod: {name}',
+    card: 'Mod: {line}',
     held: 'Mods here: {list}',
     goal: 'Planet {n}',
     goalStars: 'Planet {n}, {stars} {stars|one:star|other:stars}',

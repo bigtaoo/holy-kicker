@@ -308,6 +308,7 @@ export const corgiJa: Table<typeof corgiEn> = {
   inscribe: {
     title: 'モジュール',
     unlocked: '新しいモジュール：{name}',
+    card: 'モジュール：{line}',
     held: 'この惑星のモジュール：{list}',
     goal: '惑星{n}',
     goalStars: '惑星{n} 星{stars}',

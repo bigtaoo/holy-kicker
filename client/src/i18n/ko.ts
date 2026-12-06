@@ -10,6 +10,7 @@ export const ko: Table<typeof en> = {
   common: {
     continue: '계속',
     back: '뒤로',
+    listSep: ', ',
     locked: '잠김',
     keyEnter: '엔터',
     keyEsc: 'Esc',

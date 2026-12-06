@@ -44,8 +44,12 @@ describe('mergeSaves', () => {
   });
 
   it('takes the wallet and the selections from the save that played more', () => {
-    for (const m of [mergeSaves(browser(), phone()), mergeSaves(phone(), browser())]) {
+    // the sockets too (docs/mastery.md "Save and migration"): a fresh device takes the played one's
+    const played = { ...phone(), inscriptions: ['cymbal', null, null, null, 'bolt'] as SaveData['inscriptions'] };
+    const fresh = { ...browser(), inscriptions: ['incense', null, null, null, null] as SaveData['inscriptions'] };
+    for (const m of [mergeSaves(fresh, played), mergeSaves(played, fresh)]) {
       expect(m).toMatchObject({ copper: 900, jade: 30, chapter: 3, relic: 'staff', monk: 'fat', dice: 77 });
+      expect(m.inscriptions).toEqual(['cymbal', null, null, null, 'bolt']);
     }
     expect(leaderOf(phone(), browser())).toBe('mine');
     // a tie keeps this device's

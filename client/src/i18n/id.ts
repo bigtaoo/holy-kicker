@@ -10,6 +10,7 @@ export const id: Table<typeof en> = {
   common: {
     continue: 'Lanjut',
     back: 'Kembali',
+    listSep: ', ',
     locked: 'Terkunci',
     keyEnter: 'Enter',
     keyEsc: 'Esc',

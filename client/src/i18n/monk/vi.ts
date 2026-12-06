@@ -307,6 +307,7 @@ export const monkVi: Table<typeof monkEn> = {
   inscribe: {
     title: 'Ấn văn',
     unlocked: 'Ấn văn mới: {name}',
+    card: 'Ấn văn: {line}',
     held: 'Ấn văn ở đây: {list}',
     goal: 'Chương {n}',
     goalStars: 'Chương {n}, {stars} sao',

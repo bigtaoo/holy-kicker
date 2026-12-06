@@ -308,6 +308,7 @@ export const corgiVi: Table<typeof corgiEn> = {
   inscribe: {
     title: 'Mod',
     unlocked: 'Mod mới: {name}',
+    card: 'Mod: {line}',
     held: 'Mod ở đây: {list}',
     goal: 'Hành tinh {n}',
     goalStars: 'Hành tinh {n}, {stars} sao',

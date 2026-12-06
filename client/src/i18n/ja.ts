@@ -10,6 +10,7 @@ export const ja: Table<typeof en> = {
   common: {
     continue: '続ける',
     back: '戻る',
+    listSep: '、',
     locked: '未解放',
     keyEnter: 'Enter',
     keyEsc: 'Esc',

@@ -307,6 +307,7 @@ export const monkId: Table<typeof monkEn> = {
   inscribe: {
     title: 'Prasasti',
     unlocked: 'Prasasti baru: {name}',
+    card: 'Prasasti: {line}',
     held: 'Prasasti di sini: {list}',
     goal: 'Bab {n}',
     goalStars: 'Bab {n}, {stars} bintang',

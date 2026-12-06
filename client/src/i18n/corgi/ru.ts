@@ -308,6 +308,7 @@ export const corgiRu: Table<typeof corgiEn> = {
   inscribe: {
     title: 'Моды',
     unlocked: 'Новый мод: {name}',
+    card: 'Мод: {line}',
     held: 'Моды здесь: {list}',
     goal: 'Планета {n}',
     goalStars: 'Планета {n}, звёзд: {stars}',

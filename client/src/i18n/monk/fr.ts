@@ -308,6 +308,7 @@ export const monkFr: Table<typeof monkEn> = {
   inscribe: {
     title: 'Inscriptions',
     unlocked: 'Nouvelle inscription : {name}',
+    card: 'Inscription : {line}',
     held: 'Inscriptions ici : {list}',
     goal: 'Chapitre {n}',
     goalStars: 'Chapitre {n}, {stars} {stars|one:étoile|other:étoiles}',

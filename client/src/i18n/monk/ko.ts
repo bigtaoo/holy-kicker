@@ -307,6 +307,7 @@ export const monkKo: Table<typeof monkEn> = {
   inscribe: {
     title: '각인',
     unlocked: '새 각인: {name}',
+    card: '각인: {line}',
     held: '이 장의 각인: {list}',
     goal: '{n}장',
     goalStars: '{n}장 별 {stars}개',

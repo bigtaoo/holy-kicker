@@ -307,6 +307,7 @@ export const monkZh: Table<typeof monkEn> = {
   inscribe: {
     title: '铭文',
     unlocked: '新铭文：{name}',
+    card: '铭文：{line}',
     held: '此章铭文：{list}',
     goal: '第 {n} 章',
     goalStars: '第 {n} 章 {stars} 星',

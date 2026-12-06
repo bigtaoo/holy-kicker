@@ -156,7 +156,7 @@ function cardLines(save: SaveData, n: number, open: boolean): [string, number][]
   if (n > save.cleared) {
     const names = clearUnlocks(n).flatMap((u) =>
       u.kind === 'relic' ? [t(`relic.${u.id}.name`)] : u.kind === 'sutra' ? [sutraName(u.id)] : u.kind === 'monk' ? [t(`monk.${u.id}.name`)] : []);
-    if (names.length > 0) out.push([t('lobby.clearFor', { list: names.join(', ') }), CARD.accent]);
+    if (names.length > 0) out.push([t('lobby.clearFor', { list: names.join(t('common.listSep')) }), CARD.accent]);
   } else if ((save.stars[n - 1] ?? 0) < 3) {
     const b = nextBlessing(save);
     if (b) out.push([t('lobby.nextBlessing', { have: starTotal(save), need: b.stars, stats: statLines({ [b.stat]: b.n }).join('') }), CARD.accent]);
@@ -164,6 +164,6 @@ function cardLines(save: SaveData, n: number, open: boolean): [string, number][]
   // the inscriptions its clear and its three stars still hold, from the first clear on (a first
   // lobby has enough to read)
   const held = save.cleared > 0 ? heldInscriptions(save, n) : [];
-  if (held.length > 0) out.push([t('inscribe.held', { list: held.map(inscriptionName).join(', ') }), CARD.quiet]);
+  if (held.length > 0) out.push([t('inscribe.held', { list: held.map(inscriptionName).join(t('common.listSep')) }), CARD.quiet]);
   return out;
 }

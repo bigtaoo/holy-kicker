@@ -308,6 +308,7 @@ export const monkRu: Table<typeof monkEn> = {
   inscribe: {
     title: 'Надписи',
     unlocked: 'Новая надпись: {name}',
+    card: 'Надпись: {line}',
     held: 'Надписи здесь: {list}',
     goal: 'Глава {n}',
     goalStars: 'Глава {n}, звёзд: {stars}',

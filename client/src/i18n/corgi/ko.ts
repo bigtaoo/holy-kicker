@@ -308,6 +308,7 @@ export const corgiKo: Table<typeof corgiEn> = {
   inscribe: {
     title: '모드',
     unlocked: '새 모드: {name}',
+    card: '모드: {line}',
     held: '이 행성의 모드: {list}',
     goal: '행성 {n}',
     goalStars: '행성 {n} 별 {stars}개',

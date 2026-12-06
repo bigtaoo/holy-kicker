@@ -307,6 +307,7 @@ export const monkTr: Table<typeof monkEn> = {
   inscribe: {
     title: 'Yazıtlar',
     unlocked: 'Yeni yazıt: {name}',
+    card: 'Yazıt: {line}',
     held: 'Buradaki yazıtlar: {list}',
     goal: 'Bölüm {n}',
     goalStars: 'Bölüm {n}, {stars} yıldız',

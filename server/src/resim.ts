@@ -14,7 +14,7 @@ export type Verdict = { ok: true; picks: PickWire[] } | { ok: false; why: string
 /** What a re-simulation takes from an engine: an older version's module has the same names (engines.ts). */
 export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE' | 'hashState' | 'replayEngine'>
   // engines before 58 have no inscriptions, so a config carrying them is no run of theirs
-  & Partial<Pick<typeof CURRENT, 'INSCRIPTION_IDS' | 'MAX_INSCRIPTIONS'>>;
+  & Partial<Pick<typeof CURRENT, 'validInscriptions'>>;
 
 /** This server's own engine. */
 export const CURRENT_ENGINE: EngineModule = CURRENT;
@@ -44,8 +44,9 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
   if (typeof bonus !== 'object' || bonus === null || Array.isArray(bonus)) return null;
   for (const [k, v] of Object.entries(bonus)) if (!oneOf(k, STATS) || !isInt(v, -1000, 10_000)) return null;
   if (c.wide !== undefined && typeof c.wide !== 'boolean') return null;
-  const ins = c.inscriptions;
-  if (ins !== undefined && !inscriptionsOk(ins, E)) return null;
+  // engine E's own check (unique known ids, at most its MAX_INSCRIPTIONS); one without any has none
+  const ins = c.inscriptions === undefined ? [] : E.validInscriptions?.(c.inscriptions);
+  if (!ins) return null;
   return {
     seed: c.seed, players: 1, mobs: d.mobs, sep: d.sep, queue: d.queue, heroEase: c.heroEase, elite: true, boss: true, threats: false,
     spells: [], spellRate: d.spellRate, drops: 0, waves: c.waves, relic: c.relic, monk: c.monk, sutras, chapter: c.chapter,
@@ -53,15 +54,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
     // a landscape screen's run; kept off a portrait one, as the client leaves it
     ...(c.wide === true ? { wide: true } : {}),
     // the inscriptions set in the gear; kept off a run without any, as the client leaves them
-    ...(Array.isArray(ins) && ins.length > 0 ? { inscriptions: ins as RunConfig['inscriptions'] } : {}),
+    ...(ins.length > 0 ? { inscriptions: ins } : {}),
   };
-}
-
-/** Whether `ins` is a set of inscriptions engine E knows: unique, at most its MAX_INSCRIPTIONS. */
-function inscriptionsOk(ins: unknown, E: EngineModule): boolean {
-  const ids = E.INSCRIPTION_IDS;
-  if (!ids || !E.MAX_INSCRIPTIONS || !Array.isArray(ins) || ins.length > E.MAX_INSCRIPTIONS) return false;
-  return ins.every((id) => oneOf(id, ids)) && new Set(ins).size === ins.length;
 }
 
 /** The replay's config as a RunConfig a challenge run could have had, or null: no revives, normal mode, a known mutator or none. */

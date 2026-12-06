@@ -147,7 +147,8 @@ the five spells it favours and plays to them gains at most a few wins in 40 on c
 
 *Bot check as built* (`playChapter` with each chapter's gear bonus, 40 seeds, wins plain →
 inscribed). The bot adds `INSCRIBED_WANT` = 3 to an inscribed card's score (`engine/bot/bot.ts`):
-a tiebreak toward the inscribed spell, never above a new spell.
+a light lean toward the inscribed spell, never above a new spell, and mostly hidden by the
+bot's random 0–24 per card: the check measures the inscriptions themselves more than a build steered into them.
 
 | Set | Style | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
 |---|---|---|---|---|---|
@@ -211,7 +212,9 @@ One save version for all parts that ship together, or one per part:
   per-relic history exists to seed them from.
 - `inscriptions: (InscriptionId | null)[5]`; which are open is derived from `cleared` and stars,
   so old saves get them at once.
-- Merging two saves: the larger mastery per relic, the device's own picks.
+- Merging two saves: the larger mastery per relic, the device's own picks. Sockets as built
+  (Part 3) follow the save that played more instead, like the relic and the monk
+  (`client/src/meta/saveMerge.ts`): a fresh device then takes the played one's sockets, not five empty ones.
 
 ## How we will know
 

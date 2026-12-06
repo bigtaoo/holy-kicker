@@ -308,6 +308,7 @@ export const monkIt: Table<typeof monkEn> = {
   inscribe: {
     title: 'Iscrizioni',
     unlocked: 'Nuova iscrizione: {name}',
+    card: 'Iscrizione: {line}',
     held: 'Iscrizioni qui: {list}',
     goal: 'Capitolo {n}',
     goalStars: 'Capitolo {n}, {stars} {stars|one:stella|other:stelle}',

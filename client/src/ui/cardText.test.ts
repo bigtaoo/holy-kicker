@@ -20,6 +20,17 @@ describe('card text', () => {
     });
   });
 
+  it('notes the run\'s inscription on a new spell or passive card, not on its level steps', () => {
+    const p = newPlayer(0, 0, 0);
+    expect(cardText({ kind: 'spell', id: 'bolt' }, p, ['bolt']).note).toBe('Inscription: Jumps through 1 more enemy');
+    expect(cardText({ kind: 'passive', id: 'wrath' }, p, ['wrath']).note).toBe('Inscription: Crits knock enemies back');
+    expect(cardText({ kind: 'spell', id: 'bolt' }, p, ['cymbal']).note).toBeUndefined();
+    p.spells.push({ id: 'bolt', level: 1, cd: 0, evolved: false });
+    expect(cardText({ kind: 'spell', id: 'bolt' }, p, ['bolt']).note).toBeUndefined();
+    setLocale('zh');
+    expect(cardText({ kind: 'spell', id: 'cymbal' }, p, ['cymbal']).note).toMatch(/^铭文：/);
+  });
+
   it('describes relic steps and passives', () => {
     const p = newPlayer(0, 0, 0);
     expect(cardText({ kind: 'relic', id: 'ball' }, p).lines).toEqual(['Bounces 3 → 4']);

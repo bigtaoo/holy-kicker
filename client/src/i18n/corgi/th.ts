@@ -308,6 +308,7 @@ export const corgiTh: Table<typeof corgiEn> = {
   inscribe: {
     title: 'ม็อด',
     unlocked: 'ม็อดใหม่: {name}',
+    card: 'ม็อด: {line}',
     held: 'ม็อดที่นี่: {list}',
     goal: 'ดาวที่ {n}',
     goalStars: 'ดาวที่ {n} ดาว {stars} ดวง',

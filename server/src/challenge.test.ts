@@ -119,7 +119,7 @@ describe('re-simulation', () => {
     expect(rankedConfig({ ...c, inscriptions: ['palm', 'palm'] })).toBeNull();
     expect(rankedConfig({ ...c, inscriptions: ['palm', 'wrath', 'bomb', 'bell', 'bolt', 'karma'] })).toBeNull();
     expect(rankedConfig({ ...c, inscriptions: 'palm' })).toBeNull();
-    expect(rankedConfig({ ...c, inscriptions: ['palm'] }, undefined, { ...CURRENT_ENGINE, INSCRIPTION_IDS: undefined })).toBeNull();
+    expect(rankedConfig({ ...c, inscriptions: ['palm'] }, undefined, { ...CURRENT_ENGINE, validInscriptions: undefined })).toBeNull();
   });
 });
 

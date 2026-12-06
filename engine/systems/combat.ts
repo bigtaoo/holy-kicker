@@ -15,7 +15,7 @@ import { superArmor } from './elite';
 import { frozen } from './frost';
 import { gonged } from './demon';
 import { shielded, tear } from './ghost';
-import { comeBack, inView } from './horde';
+import { comeBack, inView, mobStill } from './horde';
 import { resetMob } from './marsh';
 import { split } from './snow';
 import { jarBreaks } from './temple';
@@ -188,8 +188,13 @@ export function damage(
   }
 }
 
-/** Wrath's inscription: a crit's mob that stands is pushed away from the hero. */
+/**
+ * Wrath's inscription: a crit's mob that stands is pushed away from the hero, unless it holds its
+ * ground (a planted pillar, a staring hook: mobStill); in an arena the tick's arenaSystem puts it
+ * back inside the walls, as it does after every other knockback.
+ */
 function wrathPush(m: Mob, by: Player): void {
+  if (mobStill(m)) return;
   const d = dist(m.x - by.x, m.y - by.y) || 1;
   m.x += Math.trunc(((m.x - by.x) * INSCRIPTION.wrathPush) / d);
   m.y += Math.trunc(((m.y - by.y) * INSCRIPTION.wrathPush) / d);

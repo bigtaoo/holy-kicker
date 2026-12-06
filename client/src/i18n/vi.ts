@@ -10,6 +10,7 @@ export const vi: Table<typeof en> = {
   common: {
     continue: 'Tiếp tục',
     back: 'Quay lại',
+    listSep: ', ',
     locked: 'Đã khóa',
     keyEnter: 'Enter',
     keyEsc: 'Esc',

@@ -10,6 +10,7 @@ export const zh: Table<typeof en> = {
   common: {
     continue: '继续',
     back: '返回',
+    listSep: '、',
     locked: '未解锁',
     keyEnter: '回车',
     keyEsc: 'Esc',

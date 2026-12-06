@@ -10,6 +10,7 @@ export const pl: Table<typeof en> = {
   common: {
     continue: 'Dalej',
     back: 'Wróć',
+    listSep: ', ',
     locked: 'Zablokowane',
     keyEnter: 'Enter',
     keyEsc: 'Esc',

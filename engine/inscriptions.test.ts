@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ARENA } from './arena';
 import { DEFAULT_RUN, DROPS, type RunConfig } from './config';
 import { SPELL_CAST, xpToNext, type SpellId } from './content';
 import { Engine } from './Engine';
@@ -180,5 +181,34 @@ describe('inscriptions', () => {
     };
     expect(moved(false)).toBe(0);
     expect(moved(true)).toBe(INSCRIPTION.wrathPush);
+  });
+
+  it('leaves a planted mob where it stands and keeps a pushed one inside the arena walls', () => {
+    const e = quiet(['wrath']);
+    const s: SimState = e.state;
+    const p = s.players[0];
+    p.bonus = { crit: 1000 };
+    p.passives = [{ id: 'wrath', level: 1, ins: true }];
+    const pillar = newMob(p.x + toFp(200), p.y, 1e9, 'eyepillar');
+    pillar.t = 1;
+    s.mobs.push(pillar);
+    damage(s, [], 0, p, null);
+    expect(pillar.x).toBe(p.x + toFp(200));
+
+    const a = new Engine({ ...CHAPTER, arena: true, inscriptions: ['wrath'] });
+    a.state.mobs.length = 0;
+    const h = a.state.players[0];
+    const lim = ARENA.half - ARENA.inset;
+    h.x = lim - toFp(100);
+    h.y = 0;
+    h.hurtCd = 1e6;
+    h.bonus = { crit: 1000 };
+    h.passives = [{ id: 'wrath', level: 1, ins: true }];
+    const m = newMob(lim - toFp(2), 0, 1e9);
+    a.state.mobs.push(m);
+    damage(a.state, [], 0, h, null);
+    expect(m.x).toBeGreaterThan(lim);
+    steps(a, 1);
+    expect(m.x).toBeLessThanOrEqual(lim);
   });
 });

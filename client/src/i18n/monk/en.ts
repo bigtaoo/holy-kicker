@@ -306,6 +306,7 @@ export const monkEn = {
   inscribe: {
     title: 'Inscriptions',
     unlocked: 'New inscription: {name}',
+    card: 'Inscription: {line}',
     held: 'Inscriptions here: {list}',
     goal: 'Chapter {n}',
     goalStars: 'Chapter {n}, {stars} {stars|one:star|other:stars}',

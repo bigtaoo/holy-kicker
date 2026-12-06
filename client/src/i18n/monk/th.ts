@@ -307,6 +307,7 @@ export const monkTh: Table<typeof monkEn> = {
   inscribe: {
     title: 'จารึก',
     unlocked: 'จารึกใหม่: {name}',
+    card: 'จารึก: {line}',
     held: 'จารึกที่นี่: {list}',
     goal: 'บทที่ {n}',
     goalStars: 'บทที่ {n} ดาว {stars} ดวง',

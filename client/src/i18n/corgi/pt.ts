@@ -308,6 +308,7 @@ export const corgiPt: Table<typeof corgiEn> = {
   inscribe: {
     title: 'Mods',
     unlocked: 'Novo mod: {name}',
+    card: 'Mod: {line}',
     held: 'Mods aqui: {list}',
     goal: 'Planeta {n}',
     goalStars: 'Planeta {n}, {stars} {stars|one:estrela|other:estrelas}',

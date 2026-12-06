@@ -10,6 +10,7 @@ export const th: Table<typeof en> = {
   common: {
     continue: 'ไปต่อ',
     back: 'กลับ',
+    listSep: ', ',
     locked: 'ล็อกอยู่',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
