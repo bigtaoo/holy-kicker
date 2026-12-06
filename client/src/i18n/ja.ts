@@ -446,4 +446,10 @@ export const ja: Table<typeof en> = {
     decline: '許可しない',
     link: 'プライバシー',
   },
+  inscription: {
+    none: '空にする',
+    here: 'このスロット',
+    on: '装着先：{item}',
+    shut: 'このスロットに{tier}の装備で開放',
+  },
 };

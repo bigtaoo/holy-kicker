@@ -9,6 +9,7 @@ import type { GoalsBalance } from './goals';
 import type { MeritBalance } from './merit';
 import type { LowHealthBalance } from '../game/lowHealth';
 import type { GearBalance } from './gear';
+import type { InscriptionBalance } from './inscriptions';
 import type { PatrolBalance } from './patrol';
 import type { ReminderBalance } from './reminders';
 import type { ShopBalance } from './shop';
@@ -55,6 +56,8 @@ export interface Balance {
    * bought (unlocks.ts, docs/unlocks.md).
    */
   unlocks: { trainLevel: number; codexChapter: number; relics: number[]; monks: Record<MonkId, number> };
+  /** Where each inscription opens and the gear tier that opens a slot's socket (inscriptions.ts). */
+  inscriptions: InscriptionBalance;
   /** Star blessings (unlocks.ts): a permanent bonus of `n` to `stat` once the normal chapters' stars total `stars`. */
   blessings: Blessing[];
   /** What earns each sutra (progress.ts sutraGoal), in SUTRA_IDS order. */

@@ -304,4 +304,21 @@ export const monkVi: Table<typeof monkEn> = {
   share: {
     title: 'Một nhà sư, một quả bóng, cả màn hình yêu ma. Bạn trụ được bao nhiêu đợt?',
   },
+  inscribe: {
+    title: 'Ấn văn',
+    unlocked: 'Ấn văn mới: {name}',
+    held: 'Ấn văn ở đây: {list}',
+    goal: 'Chương {n}',
+    goalStars: 'Chương {n}, {stars} sao',
+    cymbal: 'Nảy thêm {n} lần',
+    incense: 'Rộng hơn {n}%',
+    bolt: 'Nhảy thêm {n} kẻ địch',
+    karma: 'Mỗi lần lên cấp hút đá quý gần đó',
+    bell: 'Hồi nhanh hơn {n}%',
+    palm: 'Đánh lại sau {s} giây với {n}% sát thương',
+    talisman: '+{n} mỗi lần',
+    knives: '+{n} lưỡi dao',
+    bomb: 'Vụ nổ để lại lửa {s} giây',
+    wrath: 'Chí mạng đẩy lùi kẻ địch',
+  },
 };

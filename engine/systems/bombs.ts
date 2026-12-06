@@ -5,6 +5,7 @@ import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Bomb, Player, SimState } from '../state';
 import { bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
+import { inscribed, INSCRIPTION } from '../inscriptions';
 
 // Thunder Fire, a cluster bomb: lobbed from the hero at the nearest enemy, it lands after
 // BOMB.flight in a blast that hits everything inside and pushes the mobs that survive away
@@ -46,6 +47,11 @@ function explode(s: SimState, events: SimEvent[], b: Bomb, small: boolean): void
     m.y += Math.trunc(((m.y - b.y) * BOMB.knockback) / d);
   }
   if (b.split === 0) return;
+  // the inscribed bomb's big blast leaves its ground burning, from the next field tick
+  if (inscribed(by, 'bomb')) {
+    const damage = Math.trunc((b.damage * INSCRIPTION.bombFirePercent) / 100);
+    s.fields.push({ id: s.nextId++, owner: b.owner, x: b.x, y: b.y, radius: b.radius, life: INSCRIPTION.bombFire, damage, age: 0, next: SPELL_CAST.fieldTick, pin: false, heal: 0, fire: true });
+  }
   const a0 = s.spell.int(BRAD_FULL);
   const radius = Math.trunc((b.radius * BOMB.bombletRadiusPercent) / 100);
   const dmg = Math.trunc((b.damage * BOMB.bombletDamagePercent) / 100);

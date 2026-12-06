@@ -304,4 +304,21 @@ export const corgiEs: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, un planeta lleno de bichos. ¿Cuántas oleadas aguantarás?',
   },
+  inscribe: {
+    title: 'Mods',
+    unlocked: 'Nuevo mod: {name}',
+    held: 'Mods aquí: {list}',
+    goal: 'Planeta {n}',
+    goalStars: 'Planeta {n}, {stars} {stars|one:estrella|other:estrellas}',
+    cymbal: 'Rebota {n} {n|one:vez|other:veces} más',
+    incense: 'Llega un {n} % más lejos',
+    bolt: 'Salta entre {n} {n|one:bicho|other:bichos} más',
+    karma: 'Cada subida de nivel atrae las golosinas cercanas',
+    bell: 'Se recarga un {n} % antes',
+    palm: 'Golpea otra vez {s} s después con {n} % de daño',
+    talisman: '+{n} por lanzamiento',
+    knives: '+{n} {n|one:hoja|other:hojas}',
+    bomb: 'Las explosiones dejan fuego {s} s',
+    wrath: 'Los críticos empujan a los bichos',
+  },
 };

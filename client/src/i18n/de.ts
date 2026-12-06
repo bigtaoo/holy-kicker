@@ -448,4 +448,10 @@ export const de: Table<typeof en> = {
     decline: 'Nein danke',
     link: 'Datenschutz',
   },
+  inscription: {
+    none: 'Leer lassen',
+    here: 'In diesem Platz',
+    on: 'Auf: {item}',
+    shut: 'Öffnet sich mit {tier}-Ausrüstung in diesem Platz',
+  },
 };

@@ -450,4 +450,10 @@ export const en = {
     decline: 'No thanks',
     link: 'Privacy',
   },
+  inscription: {
+    none: 'Leave empty',
+    here: 'In this slot',
+    on: 'On: {item}',
+    shut: 'Opens with {tier} gear in this slot',
+  },
 };

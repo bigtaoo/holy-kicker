@@ -274,7 +274,7 @@ export class RunWatch {
           d.pairHint!.done();
         }
         // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
-        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer), !!this.d.novice, p.hand);
+        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer, this.game.engine.state.config.inscriptions ?? []), !!this.d.novice, p.hand);
       }
     } else if (p.offer.length === 0 && this.shownOffer) {
       this.shownOffer = null;

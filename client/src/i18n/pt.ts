@@ -448,4 +448,10 @@ export const pt: Table<typeof en> = {
     decline: 'Não, obrigado',
     link: 'Privacidade',
   },
+  inscription: {
+    none: 'Deixar vazio',
+    here: 'Neste espaço',
+    on: 'Em: {item}',
+    shut: 'Abre com equipamento {tier} neste espaço',
+  },
 };

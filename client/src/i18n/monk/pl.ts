@@ -305,4 +305,21 @@ export const monkPl: Table<typeof monkEn> = {
   share: {
     title: 'Jeden mnich, jedna piłka, ekran pełen demonów. Ile fal wytrzymasz?',
   },
+  inscribe: {
+    title: 'Inskrypcje',
+    unlocked: 'Nowa inskrypcja: {name}',
+    held: 'Inskrypcje tutaj: {list}',
+    goal: 'Rozdział {n}',
+    goalStars: 'Rozdział {n}, gwiazdki: {stars}',
+    cymbal: 'Dodatkowe odbicia: +{n}',
+    incense: 'Zasięg większy o {n}%',
+    bolt: 'Dodatkowe przeskoki: +{n}',
+    karma: 'Każdy awans przyciąga pobliskie klejnoty',
+    bell: 'Ładuje się o {n}% szybciej',
+    palm: 'Uderza ponownie po {s} s z {n}% obrażeń',
+    talisman: '+{n} na rzut',
+    knives: 'Dodatkowe ostrza: +{n}',
+    bomb: 'Wybuchy zostawiają ogień na {s} s',
+    wrath: 'Krytyki odrzucają wrogów',
+  },
 };

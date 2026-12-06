@@ -4,6 +4,7 @@ import { BALANCE } from './balance';
 import { challengeBonus } from './challenge';
 import { earnedSutras } from './progress';
 import { countRun } from './codex';
+import { socketed } from './inscriptions';
 import type { SaveData } from './save';
 
 // The arena (docs/design.md "Arena"): a lobby mode of its own, open once chapter 1 is cleared. One
@@ -35,6 +36,7 @@ export function arenaSetup(save: SaveData): RunSetup {
   return {
     chapter: ARENA.chapter, waves: ARENA.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
     bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, arena: true,
+    inscriptions: socketed(save),
   };
 }
 

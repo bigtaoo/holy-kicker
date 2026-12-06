@@ -309,4 +309,21 @@ export const corgiEn: Table<typeof monkEn> = {
   share: {
     title: 'One corgi, one blaster, a planet full of bugs. How many waves can you last?',
   },
+  inscribe: {
+    title: 'Mods',
+    unlocked: 'New mod: {name}',
+    held: 'Mods here: {list}',
+    goal: 'Planet {n}',
+    goalStars: 'Planet {n}, {stars} {stars|one:star|other:stars}',
+    cymbal: 'Ricochets {n} more {n|one:time|other:times}',
+    incense: 'Reaches {n}% wider',
+    bolt: 'Jumps through {n} more {n|one:bug|other:bugs}',
+    karma: 'Each level-up draws in the treats nearby',
+    bell: 'Recharges {n}% sooner',
+    palm: 'Strikes again {s}s later at {n}% damage',
+    talisman: '+{n} per cast',
+    knives: '+{n} {n|one:blade|other:blades}',
+    bomb: 'Blasts leave fire for {s}s',
+    wrath: 'Crits knock bugs back',
+  },
 };

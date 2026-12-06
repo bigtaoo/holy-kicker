@@ -305,4 +305,21 @@ export const monkFr: Table<typeof monkEn> = {
   share: {
     title: 'Un moine, une balle, un écran de démons. Combien de vagues tiendras-tu ?',
   },
+  inscribe: {
+    title: 'Inscriptions',
+    unlocked: 'Nouvelle inscription : {name}',
+    held: 'Inscriptions ici : {list}',
+    goal: 'Chapitre {n}',
+    goalStars: 'Chapitre {n}, {stars} {stars|one:étoile|other:étoiles}',
+    cymbal: 'Ricoche {n} fois de plus',
+    incense: 'Brûle {n} % plus large',
+    bolt: 'Saute entre {n} {n|one:ennemi|other:ennemis} de plus',
+    karma: 'Chaque niveau attire les gemmes proches',
+    bell: 'Se recharge {n} % plus vite',
+    palm: 'Frappe encore {s} s plus tard à {n} % des dégâts',
+    talisman: '+{n} par lancer',
+    knives: '+{n} {n|one:lame|other:lames}',
+    bomb: 'Les explosions laissent du feu {s} s',
+    wrath: 'Les critiques repoussent les ennemis',
+  },
 };

@@ -304,4 +304,21 @@ export const monkZh: Table<typeof monkEn> = {
   share: {
     title: '一个和尚一只鞠，满屏妖怪踢不完，你能撑几波？',
   },
+  inscribe: {
+    title: '铭文',
+    unlocked: '新铭文：{name}',
+    held: '此章铭文：{list}',
+    goal: '第 {n} 章',
+    goalStars: '第 {n} 章 {stars} 星',
+    cymbal: '多弹射 {n} 次',
+    incense: '范围扩大 {n}%',
+    bolt: '多跳 {n} 个敌人',
+    karma: '每次升级吸来附近的宝石',
+    bell: '冷却缩短 {n}%',
+    palm: '{s} 秒后再拍一次，{n}% 伤害',
+    talisman: '每次多 {n} 张',
+    knives: '多 {n} 把刀',
+    bomb: '爆炸处燃烧 {s} 秒',
+    wrath: '暴击击退敌人',
+  },
 };

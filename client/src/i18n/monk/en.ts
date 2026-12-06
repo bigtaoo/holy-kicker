@@ -303,4 +303,21 @@ export const monkEn = {
   share: {
     title: 'One monk, one ball, a screen of demons. How many waves can you last?',
   },
+  inscribe: {
+    title: 'Inscriptions',
+    unlocked: 'New inscription: {name}',
+    held: 'Inscriptions here: {list}',
+    goal: 'Chapter {n}',
+    goalStars: 'Chapter {n}, {stars} {stars|one:star|other:stars}',
+    cymbal: 'Ricochets {n} more {n|one:time|other:times}',
+    incense: 'Burns {n}% wider',
+    bolt: 'Jumps through {n} more {n|one:enemy|other:enemies}',
+    karma: 'Each level-up draws in the gems nearby',
+    bell: 'Recharges {n}% sooner',
+    palm: 'Slams again {s}s later at {n}% damage',
+    talisman: '+{n} per cast',
+    knives: '+{n} {n|one:blade|other:blades}',
+    bomb: 'Blasts leave fire for {s}s',
+    wrath: 'Crits knock enemies back',
+  },
 };

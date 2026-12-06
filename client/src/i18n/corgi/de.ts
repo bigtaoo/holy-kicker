@@ -304,4 +304,21 @@ export const corgiDe: Table<typeof corgiEn> = {
   share: {
     title: 'Ein Corgi, ein Blaster, ein Planet voller Käfer. Wie viele Wellen hältst du durch?',
   },
+  inscribe: {
+    title: 'Mods',
+    unlocked: 'Neuer Mod: {name}',
+    held: 'Mods hier: {list}',
+    goal: 'Planet {n}',
+    goalStars: 'Planet {n}, {stars} {stars|one:Stern|other:Sterne}',
+    cymbal: 'Prallt {n}-mal öfter ab',
+    incense: 'Reicht {n} % weiter',
+    bolt: 'Springt durch {n} Käfer mehr',
+    karma: 'Jeder Aufstieg zieht nahe Leckerli heran',
+    bell: 'Lädt {n} % schneller auf',
+    palm: 'Schlägt {s} s später erneut ein, mit {n} % Schaden',
+    talisman: '+{n} pro Wirkung',
+    knives: '+{n} {n|one:Klinge|other:Klingen}',
+    bomb: 'Explosionen hinterlassen {s} s Feuer',
+    wrath: 'Krits stoßen Käfer zurück',
+  },
 };

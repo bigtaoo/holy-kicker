@@ -1,6 +1,7 @@
 import { FP, perTick, TICK_RATE, ticks, toFp } from './math/fixed';
 import { degToBrad } from './math/trig';
 import type { MonkId, RelicId, StatBonus, SutraId } from './content';
+import type { InscriptionId } from './inscriptions';
 import type { MutatorId } from './mutators';
 
 // Run configuration (what a match is set up with, part of a replay) and the tuning numbers,
@@ -62,6 +63,11 @@ export interface RunConfig {
   arena?: boolean;
   /** The Holy Kick prototype (kick.ts) is on. Missing on every other run. */
   kick?: boolean;
+  /**
+   * The inscriptions set in the player's gear (inscriptions.ts): at most MAX_INSCRIPTIONS, each
+   * once, changing their spell or passive once the run takes it. Missing or empty for none.
+   */
+  inscriptions?: readonly InscriptionId[];
 }
 
 export const DEFAULT_RUN: RunConfig = {

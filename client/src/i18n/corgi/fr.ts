@@ -304,4 +304,21 @@ export const corgiFr: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, une planète pleine de bestioles. Combien de vagues tiendras-tu ?',
   },
+  inscribe: {
+    title: 'Mods',
+    unlocked: 'Nouveau mod : {name}',
+    held: 'Mods ici : {list}',
+    goal: 'Planète {n}',
+    goalStars: 'Planète {n}, {stars} {stars|one:étoile|other:étoiles}',
+    cymbal: 'Ricoche {n} fois de plus',
+    incense: 'Porte {n} % plus loin',
+    bolt: 'Saute entre {n} {n|one:bestiole|other:bestioles} de plus',
+    karma: 'Chaque niveau attire les friandises proches',
+    bell: 'Se recharge {n} % plus vite',
+    palm: 'Frappe encore {s} s plus tard à {n} % des dégâts',
+    talisman: '+{n} par lancer',
+    knives: '+{n} {n|one:lame|other:lames}',
+    bomb: 'Les explosions laissent du feu {s} s',
+    wrath: 'Les critiques repoussent les bestioles',
+  },
 };

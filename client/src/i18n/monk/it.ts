@@ -305,4 +305,21 @@ export const monkIt: Table<typeof monkEn> = {
   share: {
     title: 'Un monaco, una palla, uno schermo di demoni. Quante ondate resisti?',
   },
+  inscribe: {
+    title: 'Iscrizioni',
+    unlocked: 'Nuova iscrizione: {name}',
+    held: 'Iscrizioni qui: {list}',
+    goal: 'Capitolo {n}',
+    goalStars: 'Capitolo {n}, {stars} {stars|one:stella|other:stelle}',
+    cymbal: 'Rimbalza {n} {n|one:volta|other:volte} in più',
+    incense: 'Brucia il {n}% più largo',
+    bolt: 'Salta tra {n} {n|one:nemico|other:nemici} in più',
+    karma: 'Ogni livello attira le gemme vicine',
+    bell: 'Si ricarica il {n}% prima',
+    palm: 'Colpisce di nuovo {s} s dopo al {n}% dei danni',
+    talisman: '+{n} per lancio',
+    knives: '+{n} {n|one:lama|other:lame}',
+    bomb: 'Le esplosioni lasciano fuoco per {s} s',
+    wrath: 'I critici respingono i nemici',
+  },
 };

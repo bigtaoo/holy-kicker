@@ -447,4 +447,10 @@ export const ru: Table<typeof en> = {
     decline: 'Нет, спасибо',
     link: 'Конфиденциальность',
   },
+  inscription: {
+    none: 'Оставить пустым',
+    here: 'В этой ячейке',
+    on: 'На: {item}',
+    shut: 'Откроется, когда здесь будет снаряжение: {tier}',
+  },
 };

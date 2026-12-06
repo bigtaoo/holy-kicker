@@ -304,4 +304,21 @@ export const monkId: Table<typeof monkEn> = {
   share: {
     title: 'Satu biksu, satu bola, selayar penuh iblis. Berapa gelombang kamu bisa bertahan?',
   },
+  inscribe: {
+    title: 'Prasasti',
+    unlocked: 'Prasasti baru: {name}',
+    held: 'Prasasti di sini: {list}',
+    goal: 'Bab {n}',
+    goalStars: 'Bab {n}, {stars} bintang',
+    cymbal: 'Memantul {n} kali lagi',
+    incense: '{n}% lebih luas',
+    bolt: 'Melompati {n} musuh lagi',
+    karma: 'Tiap naik level menarik permata di dekat',
+    bell: 'Terisi {n}% lebih cepat',
+    palm: 'Menghantam lagi {s} dtk kemudian dengan {n}% damage',
+    talisman: '+{n} per serangan',
+    knives: '+{n} bilah',
+    bomb: 'Ledakan meninggalkan api {s} dtk',
+    wrath: 'Kritikal mendorong musuh mundur',
+  },
 };

@@ -305,4 +305,21 @@ export const corgiId: Table<typeof corgiEn> = {
   share: {
     title: 'Satu corgi, satu blaster, planet penuh serangga. Berapa gelombang kamu bisa bertahan?',
   },
+  inscribe: {
+    title: 'Mod',
+    unlocked: 'Mod baru: {name}',
+    held: 'Mod di sini: {list}',
+    goal: 'Planet {n}',
+    goalStars: 'Planet {n}, {stars} bintang',
+    cymbal: 'Memantul {n} kali lagi',
+    incense: '{n}% lebih luas',
+    bolt: 'Melompati {n} serangga lagi',
+    karma: 'Tiap naik level menarik camilan di dekat',
+    bell: 'Terisi {n}% lebih cepat',
+    palm: 'Menghantam lagi {s} dtk kemudian dengan {n}% damage',
+    talisman: '+{n} per serangan',
+    knives: '+{n} bilah',
+    bomb: 'Ledakan meninggalkan api {s} dtk',
+    wrath: 'Kritikal mendorong serangga mundur',
+  },
 };

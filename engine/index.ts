@@ -8,6 +8,7 @@ export * from './input';
 export * from './state';
 export { Engine, ENGINE_VERSION, STEP_ORDER } from './Engine';
 export { hashState } from './hash';
+export { INSCRIPTION, INSCRIPTION_IDS, MAX_INSCRIPTIONS, inscribed, inscriptionOf, marksPassive, validInscriptions, type InscriptionId } from './inscriptions';
 export { MUTATOR_IDS, MUTATORS, mutatorOf, type MutatorId } from './mutators';
 export { ARENA, ARENA_GATES, arenaRun } from './arena';
 export { KICK, type Flyer } from './kick';

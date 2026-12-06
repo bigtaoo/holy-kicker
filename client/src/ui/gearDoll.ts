@@ -4,6 +4,8 @@ import type { GearSlot, ItemId, Tier } from '../meta/gear';
 import type { SaveData } from '../meta/save';
 import { lockedLook, type IconSheet } from './buildBar';
 import { gearIcon } from './gearIcons';
+import { SOCKET_SLOTS, type SocketSlot } from '../meta/inscriptions';
+import { showsSockets, socketSeal } from './inscriptionSeal';
 import { itemName, mergeReady, TIER_COLORS, tierName } from './gearText';
 import { BADGE } from './playCard';
 import { COLORS, label, playTap, shade } from './widgets';
@@ -14,6 +16,8 @@ import { COLORS, label, playTap, shade } from './widgets';
 // its tier under that. Weapon, wrists and waist on the left; neck, body and feet on the right.
 
 const SLOT_R = 66;
+/** A socket's seal on a slot's shoulder. */
+const SEAL_R = 32;
 /** From one slot's badge centre to the next one's down a side. */
 const SLOT_STEP = 318;
 /** A side's centre from the middle; its labels' width, clear of the hero and the screen's edge. */
@@ -44,19 +48,31 @@ export interface DollSlot {
   tier: Tier | -1;
 }
 
-/** The six slots around x = 0 from y = 0 down, room for the hero between them; `wide` widens their labels. */
-export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], open: (slot: GearSlot) => void, wide = false): Container {
+/**
+ * The six slots around x = 0 from y = 0 down, room for the hero between them; `wide` widens their
+ * labels. Once sockets show, each slot but the relic carries its socket's seal, which `pick` opens.
+ */
+export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], open: (slot: GearSlot) => void, wide = false, pick?: (i: number) => void): Container {
   const textW = wide ? WIDE_TEXT_W : TEXT_W;
   const c = new Container();
+  const seals: Container[] = [];
   const place = (side: readonly GearSlot[], x: number) => side.forEach((slot, i) => {
     const s = slots.find((w) => w.slot === slot)!;
     const ready = mergeReady(save, s.item);
     const b = slotBadge(icons, s.item, s.tier, ready, textW, () => open(slot));
     b.position.set(x, SLOT_R + i * SLOT_STEP);
     c.addChild(b);
+    const k = SOCKET_SLOTS.indexOf(slot as SocketSlot);
+    if (pick && k >= 0 && showsSockets(save)) {
+      // on the badge's other shoulder from the merge dot, over the badge so it takes the tap
+      const seal = socketSeal(save, k, icons, SEAL_R, () => pick(k));
+      seal.position.set(b.x - SLOT_R * 0.78, b.y - SLOT_R * 0.78);
+      seals.push(seal);
+    }
   });
   place(LEFT, -SIDE_X);
   place(RIGHT, SIDE_X);
+  for (const seal of seals) c.addChild(seal);
   return c;
 }
 

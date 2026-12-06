@@ -11,6 +11,7 @@ import { dartSystem } from './darts';
 import { castKnives, knifeSystem } from './knives';
 import { dropLotus, haloSystem, lotusSystem, roar } from './sutras';
 import { castTalismans, talismanSystem } from './talismans';
+import { INSCRIPTION } from '../inscriptions';
 
 // Area spells. Each player casts the spells of their build on their own cooldowns (shrunk by
 // the cooldown stat, grown by the area stat); the sandbox can also cast the stress-test spells
@@ -176,6 +177,12 @@ function cast(s: SimState, events: SimEvent[], p: Player, slot: SpellSlot): bool
       cast.push(palm);
       s.palms.push(palm);
       events.push({ type: 'palm', owner: p.owner, x: palm.x, y: palm.y, radius: r, fall: palm.t, print: palm.print });
+      // the inscribed palm slams the same ground again, weaker and with no print of its own
+      if (slot.ins) {
+        const echo = { ...palm, damage: Math.trunc((l.damage * INSCRIPTION.palmEchoPercent) / 100), t: palm.t + INSCRIPTION.palmEcho, print: 0 };
+        s.palms.push(echo);
+        events.push({ type: 'palm', owner: p.owner, x: echo.x, y: echo.y, radius: r, fall: echo.t, print: 0 });
+      }
     }
     return cast.length > 0;
   }

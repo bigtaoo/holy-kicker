@@ -305,4 +305,21 @@ export const corgiVi: Table<typeof corgiEn> = {
   share: {
     title: 'Một chú corgi, một khẩu blaster, cả hành tinh đầy bọ. Bạn trụ được bao nhiêu đợt?',
   },
+  inscribe: {
+    title: 'Mod',
+    unlocked: 'Mod mới: {name}',
+    held: 'Mod ở đây: {list}',
+    goal: 'Hành tinh {n}',
+    goalStars: 'Hành tinh {n}, {stars} sao',
+    cymbal: 'Nảy thêm {n} lần',
+    incense: 'Rộng hơn {n}%',
+    bolt: 'Nhảy thêm {n} con bọ',
+    karma: 'Mỗi lần lên cấp hút đồ ăn vặt gần đó',
+    bell: 'Hồi nhanh hơn {n}%',
+    palm: 'Đánh lại sau {s} giây với {n}% sát thương',
+    talisman: '+{n} mỗi lần',
+    knives: '+{n} lưỡi dao',
+    bomb: 'Vụ nổ để lại lửa {s} giây',
+    wrath: 'Chí mạng đẩy lùi bọ',
+  },
 };

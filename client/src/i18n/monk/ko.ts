@@ -304,4 +304,21 @@ export const monkKo: Table<typeof monkEn> = {
   share: {
     title: '스님 하나, 공 하나, 화면 가득 요괴. 몇 웨이브나 버틸 수 있을까?',
   },
+  inscribe: {
+    title: '각인',
+    unlocked: '새 각인: {name}',
+    held: '이 장의 각인: {list}',
+    goal: '{n}장',
+    goalStars: '{n}장 별 {stars}개',
+    cymbal: '튕김 +{n}회',
+    incense: '범위 {n}% 확대',
+    bolt: '도약 +{n}마리',
+    karma: '레벨 업마다 주변 보석을 끌어당김',
+    bell: '충전 {n}% 단축',
+    palm: '{s}초 후 {n}% 피해로 한 번 더',
+    talisman: '시전당 +{n}장',
+    knives: '칼날 +{n}개',
+    bomb: '폭발 자리에 {s}초간 불',
+    wrath: '치명타가 적을 밀쳐냄',
+  },
 };

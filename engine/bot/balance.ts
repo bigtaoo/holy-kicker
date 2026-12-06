@@ -3,6 +3,7 @@ import type { MonkId, RelicId, StatBonus, SutraId } from '../content';
 import { Engine } from '../Engine';
 import { TICK_RATE } from '../math/fixed';
 import { isMidBoss } from '../systems/waves';
+import type { InscriptionId } from '../inscriptions';
 import { Bot, type BotStyle } from './bot';
 
 // The balance report: bots play whole chapters over many seeds and the numbers that tell how
@@ -35,9 +36,11 @@ export interface RunStats {
 /** Plays one chapter with a bot; stops at the first death or after `maxMinutes`. */
 export function playChapter(
   seed: number, style: BotStyle, waves = 50, maxMinutes = 30, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false,
+  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, inscriptions: readonly InscriptionId[] = [],
 ): RunStats {
-  const config: RunConfig = { ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}) };
+  const config: RunConfig = {
+    ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(inscriptions.length ? { inscriptions } : {}),
+  };
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);
@@ -85,8 +88,8 @@ export function playChapter(
   stats.lowest = p.lowest;
   stats.build = [
     `${p.relicId}${p.relic}${p.awakened ? '*' : ''}`,
-    ...p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '*' : ''}`),
-    ...p.passives.map((ps) => `${ps.id}${ps.level}`),
+    ...p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '*' : ''}${sp.ins ? '#' : ''}`),
+    ...p.passives.map((ps) => `${ps.id}${ps.level}${ps.ins ? '#' : ''}`),
   ].join(' ');
   return stats;
 }
@@ -104,15 +107,15 @@ function median(xs: number[]): number {
 /** Runs `runs` seeds per style and returns the report as text lines. */
 export function balanceReport(
   runs: number, styles: readonly BotStyle[] = ['skilled', 'casual', 'still'], waves = 50, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false,
+  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, inscriptions: readonly InscriptionId[] = [],
 ): string[] {
   const out: string[] = [];
   for (const style of styles) {
     const all: RunStats[] = [];
     const extra = Object.entries(bonus).map(([k, v]) => `${k} +${v}`).join(' ');
-    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}) ==`);
+    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}${inscriptions.length ? `, inscribed ${inscriptions.join(' ')}` : ''}) ==`);
     for (let seed = 1; seed <= runs; seed++) {
-      const r = playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide);
+      const r = playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, inscriptions);
       all.push(r);
       const t = (xs: (number | null)[]) => xs.map((x) => (x === null ? '-' : `${x}s`)).join('/');
       out.push(

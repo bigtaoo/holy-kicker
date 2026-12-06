@@ -305,4 +305,21 @@ export const corgiJa: Table<typeof corgiEn> = {
   share: {
     title: 'コーギー1匹、ブラスター1丁、星いっぱいの虫。何ウェーブ耐えられる？',
   },
+  inscribe: {
+    title: 'モジュール',
+    unlocked: '新しいモジュール：{name}',
+    held: 'この惑星のモジュール：{list}',
+    goal: '惑星{n}',
+    goalStars: '惑星{n} 星{stars}',
+    cymbal: '跳ね返り+{n}回',
+    incense: '範囲{n}%拡大',
+    bolt: '跳躍+{n}匹',
+    karma: 'レベルアップごとに近くのおやつを引き寄せる',
+    bell: 'チャージ{n}%短縮',
+    palm: '{s}秒後に{n}%ダメージでもう一撃',
+    talisman: '1回ごとに+{n}',
+    knives: '刃+{n}本',
+    bomb: '爆発跡が{s}秒燃える',
+    wrath: 'クリティカルで虫をノックバック',
+  },
 };

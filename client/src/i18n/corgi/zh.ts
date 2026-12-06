@@ -305,4 +305,21 @@ export const corgiZh: Table<typeof corgiEn> = {
   share: {
     title: '一只柯基一把枪，满星球的虫子打不完，你能撑几波？',
   },
+  inscribe: {
+    title: '模组',
+    unlocked: '新模组：{name}',
+    held: '此星球模组：{list}',
+    goal: '星球 {n}',
+    goalStars: '星球 {n} {stars} 星',
+    cymbal: '多弹射 {n} 次',
+    incense: '范围扩大 {n}%',
+    bolt: '多跳 {n} 只虫子',
+    karma: '每次升级吸来附近的零食',
+    bell: '冷却缩短 {n}%',
+    palm: '{s} 秒后再打击一次，{n}% 伤害',
+    talisman: '每次多 {n} 个',
+    knives: '多 {n} 把刀',
+    bomb: '爆炸处燃烧 {s} 秒',
+    wrath: '暴击击退虫子',
+  },
 };

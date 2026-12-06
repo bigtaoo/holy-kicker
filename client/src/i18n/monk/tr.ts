@@ -304,4 +304,21 @@ export const monkTr: Table<typeof monkEn> = {
   share: {
     title: 'Bir keşiş, bir top, ekran dolusu şeytan. Kaç dalga dayanabilirsin?',
   },
+  inscribe: {
+    title: 'Yazıtlar',
+    unlocked: 'Yeni yazıt: {name}',
+    held: 'Buradaki yazıtlar: {list}',
+    goal: 'Bölüm {n}',
+    goalStars: 'Bölüm {n}, {stars} yıldız',
+    cymbal: '{n} kez daha seker',
+    incense: '%{n} daha geniş',
+    bolt: '{n} düşman daha sıçrar',
+    karma: 'Her seviye yakındaki mücevherleri çeker',
+    bell: '%{n} daha hızlı dolar',
+    palm: '{s} sn sonra %{n} hasarla yine vurur',
+    talisman: 'Atış başına +{n}',
+    knives: '+{n} bıçak',
+    bomb: 'Patlamalar {s} sn ateş bırakır',
+    wrath: 'Kritikler düşmanları iter',
+  },
 };

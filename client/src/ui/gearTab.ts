@@ -10,14 +10,22 @@ import { statLines } from './statText';
 import { DOLL_H, gearDoll, HERO_FEET } from './gearDoll';
 import { CARD_STROKE } from './playCard';
 import { COLORS, backdrop, button, fit, label, panel } from './widgets';
+import type { InscriptionId } from '@hk/engine';
+import { inscriptionPicker, socketIndex } from './inscriptionPanel';
+import { showsSockets, socketSeal } from './inscriptionSeal';
 
 // The lobby's Gear tab (docs/design.md "Meta progression", "Lobby layout"): the six worn slots
 // around the hero (gearDoll.ts), "Merge all" and what they add up to; tapping a slot opens its item, with its stats now and at the next
 // tier and one merge row per tier. The best tier owned is worn, so there is nothing to equip.
 
+/** What the tab has open over it: an item's panel, or socket `socket`'s picker (closing back to `back`'s panel or the doll). */
+export type GearOpen = GearSlot | { socket: number; back: GearSlot | null };
+
 export interface GearActions {
-  open(slot: GearSlot): void;
+  open(what: GearOpen): void;
   close(): void;
+  /** Sets socket `i` to inscription `id` (null empties it). */
+  inscribe(i: number, id: InscriptionId | null): void;
   merge(item: ItemId, tier: Tier): void;
   mergeAll(): void;
   /** A short message over the tab bar (why a button does nothing). */
@@ -106,7 +114,7 @@ export function gearTab(save: SaveData, icons: IconSheet, actions: GearActions, 
   const [card, h] = statsCard(t('gear.total'), statLines(gearStats(save)), side ? SIDE_STATS_W : STATS_W);
   card.position.set(side ? SIDE_STATS_X : 0, h / 2);
   const feet = stand?.feet ?? room - DOLL_FLOOR - DOLL_H + HERO_FEET;
-  const doll = gearDoll(save, icons, worn(save), (slot) => actions.open(slot), side);
+  const doll = gearDoll(save, icons, worn(save), (slot) => actions.open(slot), side, (i) => actions.open({ socket: i, back: null }));
   // the lowest badges level with his feet, unless a long stats panel pushes them lower (or the tab is too short for
   // that); beside the card, names on one line leave the doll shorter than DOLL_H, so it is measured
   const dollH = side ? doll.getLocalBounds().maxY : DOLL_H;
@@ -172,6 +180,13 @@ export function statsPanel(title: string, lines: string[], h: number, w = STATS_
  * The item of a slot, full screen: its badge, its stats now and at the next tier side by side,
  * one row per tier with its count and merge, and Back under them; the panel is as tall as that.
  */
+/** The panel over the tab: an item's, or a socket's inscription picker. */
+export function gearOverlay(save: SaveData, open: GearOpen, icons: IconSheet, w: number, h: number, actions: GearActions): Container {
+  if (typeof open === 'string') return gearDetail(save, open, icons, w, h, actions);
+  const done = () => (open.back ? actions.open(open.back) : actions.close());
+  return inscriptionPicker(save, open.socket, icons, w, h, { inscribe: (i, id) => actions.inscribe(i, id), done });
+}
+
 export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: number, h: number, actions: GearActions): Container {
   const root = new Container();
   root.addChild(backdrop(w, h));
@@ -184,6 +199,12 @@ export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: 
   const b = badge(icons, item, tier, 76);
   b.y = y + 130;
   body.addChild(title, b);
+  const socket = socketIndex(slot);
+  if (socket >= 0 && showsSockets(save)) {
+    const seal = socketSeal(save, socket, icons, 44, () => actions.open({ socket, back: slot }));
+    seal.position.set(150, b.y);
+    body.addChild(seal);
+  }
   y += 250;
 
   const colW = (boxW - 60) / 2;

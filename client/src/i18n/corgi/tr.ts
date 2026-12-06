@@ -305,4 +305,21 @@ export const corgiTr: Table<typeof corgiEn> = {
   share: {
     title: 'Bir corgi, bir blaster, böcek dolu bir gezegen. Kaç dalga dayanabilirsin?',
   },
+  inscribe: {
+    title: 'Modlar',
+    unlocked: 'Yeni mod: {name}',
+    held: 'Buradaki modlar: {list}',
+    goal: 'Gezegen {n}',
+    goalStars: 'Gezegen {n}, {stars} yıldız',
+    cymbal: '{n} kez daha seker',
+    incense: '%{n} daha geniş',
+    bolt: '{n} böcek daha sıçrar',
+    karma: 'Her seviye yakındaki ikramları çeker',
+    bell: '%{n} daha hızlı dolar',
+    palm: '{s} sn sonra %{n} hasarla yine vurur',
+    talisman: 'Atış başına +{n}',
+    knives: '+{n} bıçak',
+    bomb: 'Patlamalar {s} sn ateş bırakır',
+    wrath: 'Kritikler böcekleri iter',
+  },
 };

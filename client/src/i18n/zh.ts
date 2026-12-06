@@ -446,4 +446,10 @@ export const zh: Table<typeof en> = {
     decline: '不用了',
     link: '隐私',
   },
+  inscription: {
+    none: '留空',
+    here: '在此槽位',
+    on: '镶在：{item}',
+    shut: '此槽位穿上{tier}装备后开启',
+  },
 };

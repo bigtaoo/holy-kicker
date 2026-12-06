@@ -4,6 +4,8 @@ import {
   xpToNext, type BeadsRing, type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId,
 } from '../content';
 import type { SimEvent } from '../events';
+import { pullGems } from './drops';
+import { inscribed, inscribedRow, inscriptionOf, INSCRIPTION } from '../inscriptions';
 import { TICK_RATE } from '../math/fixed';
 import type { Player, SimState, SpellSlot } from '../state';
 
@@ -93,7 +95,14 @@ export function relicCooldown(p: Player): number {
 
 /** The numbers a spell slot casts with: its level's row, or the evolved one. */
 export function slotStats(slot: SpellSlot): SpellLevel {
-  return slot.evolved ? SPELL_EVOLVED[slot.id] : spellLevel(slot.id, slot.level);
+  const l = slot.evolved ? SPELL_EVOLVED[slot.id] : spellLevel(slot.id, slot.level);
+  return slot.ins ? inscribedRow(slot.id, l) : l;
+}
+
+/** Whether the run's config carries the inscription of spell or passive `id`. */
+function takesInscription(s: SimState, id: SpellId | PassiveId): boolean {
+  const ins = inscriptionOf(id);
+  return ins !== null && (s.config.inscriptions ?? []).includes(ins);
 }
 
 function hasPassive(p: Player, id: PassiveId): boolean {
@@ -178,6 +187,7 @@ function levelUp(s: SimState, events: SimEvent[], p: Player): void {
     p.hand = firstPick(s, p);
     p.offer = deal(s, p, p.hand);
     events.push({ type: 'levelUp', owner: p.owner, level: p.level });
+    if (inscribed(p, 'karma')) pullGems(s, p, p.x, p.y, INSCRIPTION.karmaPull);
   }
 }
 
@@ -193,11 +203,17 @@ export function pickCard(s: SimState, events: SimEvent[], p: Player, index: numb
   else if (card.kind === 'spell') {
     const slot = p.spells.find((sp) => sp.id === card.id);
     if (slot) slot.level++;
-    else p.spells.push({ id: card.id as SpellId, level: 1, cd: SPELL_CAST.first, evolved: false });
+    else {
+      p.spells.push({ id: card.id as SpellId, level: 1, cd: SPELL_CAST.first, evolved: false });
+      if (takesInscription(s, card.id as SpellId)) p.spells[p.spells.length - 1].ins = true;
+    }
   } else {
     const slot = p.passives.find((ps) => ps.id === card.id);
     if (slot) slot.level++;
-    else p.passives.push({ id: card.id as PassiveId, level: 1 });
+    else {
+      p.passives.push({ id: card.id as PassiveId, level: 1 });
+      if (takesInscription(s, card.id as PassiveId)) p.passives[p.passives.length - 1].ins = true;
+    }
     // more max health comes filled
     const max = maxHpOf(p);
     p.hp += max - p.maxHp;

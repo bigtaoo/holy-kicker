@@ -305,4 +305,21 @@ export const corgiPl: Table<typeof corgiEn> = {
   share: {
     title: 'Jeden corgi, jeden blaster, planeta pełna robali. Ile fal wytrzymasz?',
   },
+  inscribe: {
+    title: 'Mody',
+    unlocked: 'Nowy mod: {name}',
+    held: 'Mody tutaj: {list}',
+    goal: 'Planeta {n}',
+    goalStars: 'Planeta {n}, gwiazdki: {stars}',
+    cymbal: 'Dodatkowe odbicia: +{n}',
+    incense: 'Zasięg większy o {n}%',
+    bolt: 'Dodatkowe przeskoki: +{n}',
+    karma: 'Każdy awans przyciąga pobliskie smakołyki',
+    bell: 'Ładuje się o {n}% szybciej',
+    palm: 'Uderza ponownie po {s} s z {n}% obrażeń',
+    talisman: '+{n} na rzut',
+    knives: 'Dodatkowe ostrza: +{n}',
+    bomb: 'Wybuchy zostawiają ogień na {s} s',
+    wrath: 'Krytyki odrzucają robale',
+  },
 };

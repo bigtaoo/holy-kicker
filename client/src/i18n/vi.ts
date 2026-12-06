@@ -448,4 +448,10 @@ export const vi: Table<typeof en> = {
     decline: 'Không, cảm ơn',
     link: 'Bảo mật',
   },
+  inscription: {
+    none: 'Để trống',
+    here: 'Ở ô này',
+    on: 'Trên: {item}',
+    shut: 'Mở khi ô này có trang bị {tier}',
+  },
 };

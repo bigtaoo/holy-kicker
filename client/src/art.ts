@@ -53,7 +53,7 @@ export async function loadArt(
   // the UI's lacquer frames (ui/frames.ts), before the shell draws its first panel; mipmapped
   // since a small button shows its corners at a third of their texels (pack.py pads for it)
   const frames = tick(loadFrames((png) => loadPic(png).then(mipmapped)));
-  const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss, icons] = await Promise.all([
+  const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss, icons, seals] = await Promise.all([
     tick(loadTao(platform, 'art/hero')),
     // the monks' portraits for the lobby, 256 px (tools/pack_icons.py --cell 256)
     tick(loadDeco(platform, 'art/icons/monks')),
@@ -78,13 +78,15 @@ export async function loadArt(
     tick(scene.boss ? loadTao(platform, 'art/boss_monk', late) : null),
     // 128 px cells, drawn from about 40 to 100 px
     tick(loadDeco(platform, 'art/icons/icons')),
+    // the inscriptions' seals (art/monk/icons/inscriptions): the gear tab and a results card
+    tick(loadDeco(platform, 'art/icons/seals')),
   ]);
   await frames;
   const elites = monkElites && await monkElites.then(([general, lady]) => ({ general, lady }));
   if (late) void loadLate(() => Promise.all(late.map((load) => load())).then(() => undefined));
   return { hero, jiangshi, elites: elites ?? undefined, fox, cuju, staff, fish, awakened: { meteor, ruyi, bell: morningBell, lion }, palm, mountain, stages: [
     { ground: groundTex, deco: decoSheet, style: TEMPLE_DECO, mist: null },
-  ], monks: {}, boss, lobby: null, patrol: null, icons: new Map([...icons.frames, ...monkIcons.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null, marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
+  ], monks: {}, boss, lobby: null, patrol: null, icons: new Map([...icons.frames, ...monkIcons.frames, ...seals.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null, marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
 }
 
 /**

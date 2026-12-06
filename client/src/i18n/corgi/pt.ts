@@ -305,4 +305,21 @@ export const corgiPt: Table<typeof corgiEn> = {
   share: {
     title: 'Um corgi, um blaster, um planeta cheio de insetos. Quantas ondas você aguenta?',
   },
+  inscribe: {
+    title: 'Mods',
+    unlocked: 'Novo mod: {name}',
+    held: 'Mods aqui: {list}',
+    goal: 'Planeta {n}',
+    goalStars: 'Planeta {n}, {stars} {stars|one:estrela|other:estrelas}',
+    cymbal: 'Ricocheteia mais {n} {n|one:vez|other:vezes}',
+    incense: 'Alcança {n}% mais longe',
+    bolt: 'Salta por mais {n} {n|one:inseto|other:insetos}',
+    karma: 'Cada nível puxa os petiscos próximos',
+    bell: 'Recarrega {n}% mais rápido',
+    palm: 'Golpeia de novo {s}s depois com {n}% de dano',
+    talisman: '+{n} por lançamento',
+    knives: '+{n} {n|one:lâmina|other:lâminas}',
+    bomb: 'Explosões deixam fogo por {s}s',
+    wrath: 'Críticos empurram os insetos',
+  },
 };

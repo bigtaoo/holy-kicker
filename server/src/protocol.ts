@@ -42,7 +42,8 @@ export type Device = (typeof DEVICES)[number];
  * (`chapter`, `wave`, `level`, `kills`, `card`, `tutorial`). `run_resume` has `chapter`, `hard` and
  * `wave`. `run_end` also has the final build and how the run was moved through (RUN_BUILD).
  * A daily challenge run's `run_start` and `run_end` also have `challenge`, the
- * challenge's id (`d20261019`). `iap` has `what` (`buy` or
+ * challenge's id (`d20261019`). A `run_start` with inscriptions set in the gear has `inscriptions`,
+ * their ids joined by commas (`palm,wrath`). `iap` has `what` (`buy` or
  * `restore`), `item` (`adfree`) and `outcome` (`owned`, `cancelled`, `pending` or `failed`, and
  * `none` for a restore that found nothing).
  *

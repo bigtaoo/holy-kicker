@@ -448,4 +448,10 @@ export const id: Table<typeof en> = {
     decline: 'Tidak',
     link: 'Privasi',
   },
+  inscription: {
+    none: 'Biarkan kosong',
+    here: 'Di slot ini',
+    on: 'Di: {item}',
+    shut: 'Terbuka dengan perlengkapan {tier} di slot ini',
+  },
 };

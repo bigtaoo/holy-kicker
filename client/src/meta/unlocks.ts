@@ -1,6 +1,7 @@
-import { MONK_IDS, RELIC_IDS, SUTRA_IDS, type MonkId, type RelicId, type Stat, type SutraId } from '@hk/engine';
+import { MONK_IDS, RELIC_IDS, SUTRA_IDS, type InscriptionId, type MonkId, type RelicId, type Stat, type SutraId } from '@hk/engine';
 import { BALANCE, type Blessing, type SutraGoal } from './balance';
 import { bestTier, grantRelics, TIERS } from './gear';
+import { openInscriptions } from './inscriptions';
 import type { SaveData } from './save';
 
 // When each unlockable opens over the twenty chapters (docs/unlocks.md): relics, sutras and
@@ -11,6 +12,7 @@ export type Unlock =
   | { kind: 'relic'; id: RelicId }
   | { kind: 'sutra'; id: SutraId }
   | { kind: 'monk'; id: MonkId }
+  | { kind: 'inscription'; id: InscriptionId }
   | { kind: 'tier'; tier: number }
   | { kind: 'blessing'; stat: Stat; n: number };
 
@@ -125,6 +127,8 @@ export function newUnlocks(before: SaveData, after: SaveData): Unlock[] {
   const sutras = earnedSutras(before);
   for (const id of earnedSutras(after)) if (!sutras.includes(id)) out.push({ kind: 'sutra', id });
   for (const id of MONK_IDS) if (monkOpen(after, id) && !monkOpen(before, id)) out.push({ kind: 'monk', id });
+  const inscriptions = openInscriptions(before);
+  for (const id of openInscriptions(after)) if (!inscriptions.includes(id)) out.push({ kind: 'inscription', id });
   for (let tier = 1; tier < TIERS; tier++) {
     const c = tierChapter(tier);
     if (c > before.cleared + 1 && c <= after.cleared + 1) out.push({ kind: 'tier', tier });

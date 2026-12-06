@@ -73,6 +73,8 @@ export function misfit(c: Challenge, run: RunEntry, replay: ReplayWire): string 
     if (sutras.length !== l.sutras.length || !l.sutras.every((s) => sutras.includes(s))) return 'loadout';
     const bonus = cfg.bonus && typeof cfg.bonus === 'object' ? Object.values(cfg.bonus) : [1];
     if (bonus.some((n) => n !== 0)) return 'loadout';
+    // a weekly's loadout is the same for everyone: no inscriptions
+    if (Array.isArray(cfg.inscriptions) && cfg.inscriptions.length > 0) return 'loadout';
   }
   return null;
 }

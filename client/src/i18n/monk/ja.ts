@@ -304,4 +304,21 @@ export const monkJa: Table<typeof monkEn> = {
   share: {
     title: '坊主ひとり、鞠ひとつ、画面いっぱいの妖怪。何ウェーブ耐えられる？',
   },
+  inscribe: {
+    title: '銘文',
+    unlocked: '新しい銘文：{name}',
+    held: 'この章の銘文：{list}',
+    goal: '第{n}章',
+    goalStars: '第{n}章 星{stars}',
+    cymbal: '跳ね返り+{n}回',
+    incense: '範囲{n}%拡大',
+    bolt: '跳躍+{n}体',
+    karma: 'レベルアップごとに近くのジェムを引き寄せる',
+    bell: 'チャージ{n}%短縮',
+    palm: '{s}秒後に{n}%ダメージでもう一撃',
+    talisman: '1回ごとに+{n}枚',
+    knives: '刃+{n}本',
+    bomb: '爆発跡が{s}秒燃える',
+    wrath: 'クリティカルで敵をノックバック',
+  },
 };

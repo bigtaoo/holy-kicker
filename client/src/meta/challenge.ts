@@ -3,6 +3,7 @@ import type { Challenge } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { countRun } from './codex';
 import { gearStats } from './gear';
+import { socketed } from './inscriptions';
 import { chapterMul, earnedSutras, playableChapters } from './progress';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
@@ -51,12 +52,13 @@ export function challengeChapter(save: SaveData, c: Challenge): number {
   return c.chapter === 'furthest' ? playableChapters(save) : c.chapter;
 }
 
-/** What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and mutator, no revives, the player's relic, monk, sutras, gear and training (no grit or head start: they are not the same for everyone at a level). */
+/** What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and mutator, no revives, the player's relic, monk, sutras, gear, inscriptions and training (no grit or head start: they are not the same for everyone at a level). */
 export function challengeSetup(save: SaveData, c: Challenge): RunSetup {
   if (c.loadout) return weeklySetup(c);
   return {
     chapter: challengeChapter(save, c), waves: c.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
     bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, seed: c.seed, mutator: mutatorOf(c.mutator),
+    inscriptions: socketed(save),
   };
 }
 

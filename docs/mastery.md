@@ -112,6 +112,10 @@ picker's chips, the rank-up moment on the results.
 
 ## Part 3 — Inscriptions: gear that names a build, chapters that drop them
 
+**Built** (2026-12-06, engine 58): engine `inscriptions.ts`, client `meta/inscriptions.ts`, the
+seals on the gear tab's paper doll and the picker (`ui/inscriptionPanel.ts`), the chapter card's
+teaser and the results card; numbers below as built.
+
 **What it is.** From the **Fine** tier on, each of the five non-relic gear slots has an
 *inscription* socket. An inscription changes one spell or passive, and does nothing in a run
 that does not take it, so it pulls the player's picks toward a build. Any inscription fits any
@@ -125,13 +129,14 @@ named prize, beside the blessings.
 
 | Chapter (map) | First clear | 3 stars |
 |---|---|---|
-| 1 Temple | Cymbals: +1 ricochet | Incense Ring: 30 % wider |
-| 2 Marsh | Vajra Bolt: +2 jumps | Karma: each level-up pulls the gems within 600 |
-| 3 Snow Ridge | Golden Bell: recharges 25 % sooner | Buddha Palm: slams again 0.5 s later at 50 % |
-| 4 Ghost Market | Talisman: +1 per cast | Knives: +2 blades |
-| 5 Demon Peak | Bomb: blasts leave fire for 1 s | Wrath: crits push mobs back 60 |
+| 1 Temple | Cymbals: +1 ricochet | Incense Ring: 15 % wider |
+| 2 Marsh | Vajra Bolt: +1 jump | Karma: each level-up pulls the gems within 600 |
+| 3 Snow Ridge | Golden Bell: recharges 15 % sooner | Buddha Palm: slams again 0.5 s later at 30 % |
+| 4 Ghost Market | Talisman: +1 per cast | Knives: +1 blade |
+| 5 Demon Peak | Bomb: blasts leave fire for 1 s (20 % a tick) | Wrath: crits push mobs back 10 |
 
-All *(tune)*. Acts 2–4 replay the same maps (every 5 chapters), so if this works their chapters
+Values as built (`engine/inscriptions.ts` `INSCRIPTION`, cut from the first draft's +2 jumps,
+30 % wider, 25 % sooner, 50 % echo, +2 blades and push 60 by the bot check below). Acts 2–4 replay the same maps (every 5 chapters), so if this works their chapters
 open greater versions (a second step, not in this proposal).
 
 **Why.** Gear finally holds a decision (which five of my spells do I build around), and it is
@@ -140,11 +145,29 @@ the "play X to get Y" the game lacks. The socket opening at Fine puts it in the 
 **Power.** Each inscription about as strong as one spell level. Bot check: a bot that inscribes
 the five spells it favours and plays to them gains at most a few wins in 40 on chapters 2–5.
 
+*Bot check as built* (`playChapter` with each chapter's gear bonus, 40 seeds, wins plain →
+inscribed). The bot adds `INSCRIBED_WANT` = 3 to an inscribed card's score (`engine/bot/bot.ts`):
+a tiebreak toward the inscribed spell, never above a new spell.
+
+| Set | Style | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
+|---|---|---|---|---|---|
+| Palm, Knives, Wrath, Bomb, Cymbals | casual | 13 → 15 | 16 → 23 | 17 → 20 | 17 → 21 |
+| | skilled | 20 → 22 | 25 → 30 | 25 → 20 | 23 → 28 |
+| Incense, Bolt, Karma, Bell, Talisman | casual | 13 → 14 | 16 → 17 | 17 → 20 | 17 → 19 |
+| | skilled | 20 → 21 | 25 → 25 | 25 → 26 | 23 → 26 |
+
+What moved it: with the draft's numbers and a want of 15 the first set gained 14–21 wins, and
+still 12–15 with these numbers at want 15 and push 30. The modifiers alone (want 0) give +3 to +5 and steering alone (no
+modifiers, want 8) +0 to +5, but the two compound. Wrath alone gained more from steering into the
+Wrath passive than from its push (casual: push 0 +3 to +4, the same as steering alone; push 30
++5 to +8). Spread is about ±3 wins at 40 seeds (chapter 4 skilled's −5 is noise).
+
 **Engine.** `RunConfig.inscriptions?: InscriptionId[]` (at most 5), applied at run start as
 modifiers on the spell and passive rows (the data-driven modifier stack). One engine version.
 
 **Art.** 10 small inscription icons in the seal-and-talisman motif of `docs/art-direction.md`:
-shown for approval before the rest is built.
+shown for approval before the rest is built. Drawn: `art/monk/icons/inscriptions/`, shipped in
+the sheet `client/public/art/icons/seals.png`.
 
 **Size.** Medium to large: 10 modifiers with tests, sockets in the gear tab, the chapter-card
 and results teasers, the bot's picks.

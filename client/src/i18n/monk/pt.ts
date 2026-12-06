@@ -305,4 +305,21 @@ export const monkPt: Table<typeof monkEn> = {
   share: {
     title: 'Um monge, uma bola, uma tela cheia de demônios. Quantas ondas você aguenta?',
   },
+  inscribe: {
+    title: 'Inscrições',
+    unlocked: 'Nova inscrição: {name}',
+    held: 'Inscrições aqui: {list}',
+    goal: 'Capítulo {n}',
+    goalStars: 'Capítulo {n}, {stars} {stars|one:estrela|other:estrelas}',
+    cymbal: 'Ricocheteia mais {n} {n|one:vez|other:vezes}',
+    incense: 'Queima {n}% mais largo',
+    bolt: 'Salta por mais {n} {n|one:inimigo|other:inimigos}',
+    karma: 'Cada nível puxa as gemas próximas',
+    bell: 'Recarrega {n}% mais rápido',
+    palm: 'Golpeia de novo {s}s depois com {n}% de dano',
+    talisman: '+{n} por lançamento',
+    knives: '+{n} {n|one:lâmina|other:lâminas}',
+    bomb: 'Explosões deixam fogo por {s}s',
+    wrath: 'Críticos empurram os inimigos',
+  },
 };

@@ -305,4 +305,21 @@ export const monkEs: Table<typeof monkEn> = {
   share: {
     title: 'Un monje, un balón, una pantalla llena de demonios. ¿Cuántas oleadas aguantarás?',
   },
+  inscribe: {
+    title: 'Inscripciones',
+    unlocked: 'Nueva inscripción: {name}',
+    held: 'Inscripciones aquí: {list}',
+    goal: 'Capítulo {n}',
+    goalStars: 'Capítulo {n}, {stars} {stars|one:estrella|other:estrellas}',
+    cymbal: 'Rebota {n} {n|one:vez|other:veces} más',
+    incense: 'Arde un {n} % más amplio',
+    bolt: 'Salta entre {n} {n|one:enemigo|other:enemigos} más',
+    karma: 'Cada subida de nivel atrae las gemas cercanas',
+    bell: 'Se recarga un {n} % antes',
+    palm: 'Golpea otra vez {s} s después con {n} % de daño',
+    talisman: '+{n} por lanzamiento',
+    knives: '+{n} {n|one:hoja|other:hojas}',
+    bomb: 'Las explosiones dejan fuego {s} s',
+    wrath: 'Los críticos empujan a los enemigos',
+  },
 };

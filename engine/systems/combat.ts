@@ -1,5 +1,6 @@
 import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
 import { EVOLVE } from '../content';
+import { inscribed, INSCRIPTION } from '../inscriptions';
 import type { SimEvent } from '../events';
 import { fillCharge } from '../kick';
 import { dist, dist2 } from '../math/fixed';
@@ -183,7 +184,15 @@ export function damage(
     const m = s.mobs[i];
     m.hp -= value;
     if (m.hp <= 0) downMob(s, events, i, by, true);
+    else if (crit && inscribed(by, 'wrath')) wrathPush(m, by);
   }
+}
+
+/** Wrath's inscription: a crit's mob that stands is pushed away from the hero. */
+function wrathPush(m: Mob, by: Player): void {
+  const d = dist(m.x - by.x, m.y - by.y) || 1;
+  m.x += Math.trunc(((m.x - by.x) * INSCRIPTION.wrathPush) / d);
+  m.y += Math.trunc(((m.y - by.y) * INSCRIPTION.wrathPush) / d);
 }
 
 /**

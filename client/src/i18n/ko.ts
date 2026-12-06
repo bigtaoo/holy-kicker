@@ -446,4 +446,10 @@ export const ko: Table<typeof en> = {
     decline: '괜찮아요',
     link: '개인정보',
   },
+  inscription: {
+    none: '비워 두기',
+    here: '이 슬롯',
+    on: '장착: {item}',
+    shut: '이 슬롯에 {tier} 장비를 착용하면 열림',
+  },
 };

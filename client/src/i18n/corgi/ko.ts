@@ -305,4 +305,21 @@ export const corgiKo: Table<typeof corgiEn> = {
   share: {
     title: '코기 한 마리, 블래스터 하나, 행성 가득한 벌레. 몇 웨이브나 버틸 수 있을까?',
   },
+  inscribe: {
+    title: '모드',
+    unlocked: '새 모드: {name}',
+    held: '이 행성의 모드: {list}',
+    goal: '행성 {n}',
+    goalStars: '행성 {n} 별 {stars}개',
+    cymbal: '튕김 +{n}회',
+    incense: '범위 {n}% 확대',
+    bolt: '도약 +{n}마리',
+    karma: '레벨 업마다 주변 간식을 끌어당김',
+    bell: '충전 {n}% 단축',
+    palm: '{s}초 후 {n}% 피해로 한 번 더',
+    talisman: '시전당 +{n}',
+    knives: '칼날 +{n}개',
+    bomb: '폭발 자리에 {s}초간 불',
+    wrath: '치명타가 벌레를 밀쳐냄',
+  },
 };

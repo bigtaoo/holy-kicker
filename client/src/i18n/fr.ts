@@ -449,4 +449,10 @@ export const fr: Table<typeof en> = {
     decline: 'Non merci',
     link: 'Confidentialité',
   },
+  inscription: {
+    none: 'Laisser vide',
+    here: 'Dans cet emplacement',
+    on: 'Sur : {item}',
+    shut: 'S’ouvre avec un équipement {tier} à cet emplacement',
+  },
 };

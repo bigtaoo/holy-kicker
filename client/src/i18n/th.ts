@@ -447,4 +447,10 @@ export const th: Table<typeof en> = {
     decline: 'ไม่เป็นไร',
     link: 'ความเป็นส่วนตัว',
   },
+  inscription: {
+    none: 'ปล่อยว่าง',
+    here: 'ในช่องนี้',
+    on: 'อยู่ที่: {item}',
+    shut: 'เปิดเมื่อช่องนี้ใส่อุปกรณ์{tier}',
+  },
 };

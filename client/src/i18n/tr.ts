@@ -448,4 +448,10 @@ export const tr: Table<typeof en> = {
     decline: 'Hayır, sağ ol',
     link: 'Gizlilik',
   },
+  inscription: {
+    none: 'Boş bırak',
+    here: 'Bu yuvada',
+    on: 'Takılı: {item}',
+    shut: 'Bu yuvada {tier} ekipmanla açılır',
+  },
 };

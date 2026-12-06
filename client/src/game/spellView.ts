@@ -33,9 +33,11 @@ const FIELD_R = 128;
 /** The bell's blast, the Cymbal Wheel's track and the fields' motes. */
 const NOVA = CORGI ? CORGI_FX.cyanPale : 0xfff0b8;
 const TRACK = CORGI ? CORGI_FX.orange : 0xffd860;
-const MOTES: Record<'field' | 'heal', readonly [number, number]> = CORGI
-  ? { field: [CORGI_FX.plasmaPale, CORGI_FX.plasma], heal: [CORGI_FX.mendPale, CORGI_FX.mend] }
-  : { field: [0xffc860, 0xfff0a8], heal: [0xffc860, 0xfff0a8] };
+const MOTES: Record<'field' | 'heal' | 'fire', readonly [number, number]> = CORGI
+  ? { field: [CORGI_FX.plasmaPale, CORGI_FX.plasma], heal: [CORGI_FX.mendPale, CORGI_FX.mend], fire: [0xff6a30, 0xffc850] }
+  : { field: [0xffc860, 0xfff0a8], heal: [0xffc860, 0xfff0a8], fire: [0xff6a30, 0xffc850] };
+/** The inscribed Thunder Fire's burning ground: the field's disc tinted toward ember red. */
+const FIRE_TINT = 0xff8050;
 
 function bake(renderer: Renderer, g: Graphics, size: number): Texture {
   const tex = bakeTexture(renderer, { target: g, frame: new Rectangle(0, 0, size, size), resolution: 1, antialias: true });
@@ -251,6 +253,7 @@ export class SpellView {
         const sprite = this.discs.take();
         sprite.texture = texture;
         sprite.rotation = 0;
+        sprite.tint = f.fire ? FIRE_TINT : 0xffffff;
         sprite.scale.set((r * 2) / this.fieldTex.width, (r * 0.9) / this.fieldTex.height);
         sprite.position.set(f.x / FP, f.y / FP);
         sprite.zIndex = SHADOW_Z + 1;
@@ -260,7 +263,7 @@ export class SpellView {
       s.seen = true;
       const age = (f.age + alpha) / TICK_RATE;
       s.sprite.alpha = Math.max(0, Math.min(1, (life - age) / 0.3, age / 0.15));
-      if (!f.pin) fieldMotes(this.pool, this.rand, f.x / FP, f.y / FP, r, Math.round(dt * 60), MOTES[f.heal > 0 ? 'heal' : 'field']);
+      if (!f.pin) fieldMotes(this.pool, this.rand, f.x / FP, f.y / FP, r, Math.round(dt * 60), MOTES[f.fire ? 'fire' : f.heal > 0 ? 'heal' : 'field']);
     }
     for (const [id, s] of this.sprites) {
       if (s.seen) continue;

@@ -448,4 +448,10 @@ export const es: Table<typeof en> = {
     decline: 'No, gracias',
     link: 'Privacidad',
   },
+  inscription: {
+    none: 'Dejar vacío',
+    here: 'En esta ranura',
+    on: 'En: {item}',
+    shut: 'Se abre con equipo {tier} en esta ranura',
+  },
 };

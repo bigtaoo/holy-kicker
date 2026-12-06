@@ -1,4 +1,4 @@
-import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type MonkId, type MutatorId, type RelicId, type RunConfig, type StatBonus, type SutraId } from '@hk/engine';
+import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type InscriptionId, type MonkId, type MutatorId, type RelicId, type RunConfig, type StatBonus, type SutraId } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { SceneOptions } from './scene';
 
@@ -25,6 +25,8 @@ export interface RunSetup {
   wide?: boolean;
   /** Played in the walled arena (the engine's RunConfig.arena, meta/arena.ts). */
   arena?: boolean;
+  /** The inscriptions set in the gear (meta/inscriptions.ts socketed); none on a weekly. */
+  inscriptions?: readonly InscriptionId[];
 }
 
 /** The run's engine seed: the setup's (a challenge's), the dev switch's, the fixed first-run one (BALANCE.firstRun), or a random one. */
@@ -44,6 +46,8 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     // left off a portrait run, so its config stays as it was
     ...(setup.wide ? { wide: true } : {}),
     ...(setup.arena ? { arena: true } : {}),
+    // left off a run without any, so its config stays as it was
+    ...(setup.inscriptions?.length ? { inscriptions: [...setup.inscriptions] } : {}),
     // dev: the Holy Kick prototype (?kick); left off otherwise, so every other config stays as it was
     ...(scene.kick ? { kick: true } : {}),
   };
@@ -51,5 +55,5 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
 
 /** The setup a run's config was made from (a resumed run's, meta/resume.ts). */
 export function setupOf(c: RunConfig): RunSetup {
-  return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard, monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena };
+  return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard, monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, inscriptions: c.inscriptions };
 }

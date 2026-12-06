@@ -448,4 +448,10 @@ export const pl: Table<typeof en> = {
     decline: 'Nie, dzięki',
     link: 'Prywatność',
   },
+  inscription: {
+    none: 'Zostaw puste',
+    here: 'W tym miejscu',
+    on: 'Na: {item}',
+    shut: 'Otwiera się, gdy nosisz tu {tier:lower} ekwipunek',
+  },
 };

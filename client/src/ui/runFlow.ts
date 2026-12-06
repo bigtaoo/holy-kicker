@@ -129,7 +129,7 @@ export class RunFlow {
     h.setScreen(null);
     // no run draws the lobby
     h.freeLobbyArt();
-    const { bonus, freeRevives } = loadout(save, chapter, this.hard);
+    const { bonus, freeRevives, inscriptions } = loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena ? 0 : freeRevives;
     const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : {
@@ -139,6 +139,7 @@ export class RunFlow {
       relic: h.scene.relic ?? save.relic,
       sutras: h.scene.sutras ? SUTRA_IDS : earnedSutras(save),
       bonus: h.scene.bare ? {} : bonus,
+      inscriptions: h.scene.bare ? [] : inscriptions,
       hard: this.hard,
       // the engine's first run (its packs, magnet, dealt cards and hand pick) is the short one only,
       // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
@@ -202,7 +203,7 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }) });
+    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}) });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
