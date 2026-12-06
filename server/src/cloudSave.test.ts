@@ -78,10 +78,16 @@ describe('cloud slots', () => {
     expect((await route(post('/v1/cloud/new', { game: 'monk' }), deps({ allow: (r) => r !== 'cloudNew' }))).status).toBe(429);
     expect((await route(post('/v1/cloud/read', { game: 'monk', code }), deps({ allow: (r) => r !== 'cloud' }))).status).toBe(429);
     expect((await route(post('/v1/cloud/new', { game: 'monk' }), deps({ cloud: undefined }))).status).toBe(404);
-    const headless = { ...post('/v1/cloud/new', { game: 'monk' }), headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/158.0.0.0 Safari/537.36' } };
-    const bare = deps();
-    expect((await route(headless, bare)).status).toBe(403);
-    expect(bare.cloud.vault.slots.size).toBe(0);
+  });
+
+  it('make no slot for a headless browser, and only for it', async () => {
+    const d = deps();
+    const as = (ua: string): Req => ({ ...post('/v1/cloud/new', { game: 'monk' }), headers: { 'user-agent': ua } });
+    expect((await route(as('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36'), d)).status).toBe(403);
+    expect(d.cloud.vault.slots.size).toBe(0);
+    // a user agent the event filter drops but that names no headless browser still gets its slot
+    expect((await route(as('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 XyzBot/2.0'), d)).status).toBe(200);
+    expect(d.cloud.vault.slots.size).toBe(1);
   });
 });
 

@@ -70,7 +70,15 @@ function appOf(hint: unknown, ua: string, browser: string): string {
  * a deploy, 57 of the web's 67 "players" in Nov–Dec 2026) and the crawlers that run scripts.
  */
 export function automated(ua: string | undefined): boolean {
-  return !!ua && (/HeadlessChrome|Lighthouse|crawler|spider/i.test(ua) || /\b\w*bot\/\d/i.test(ua));
+  return headless(ua) || (!!ua && (/crawler|spider/i.test(ua) || /\b\w*bot\/\d/i.test(ua)));
+}
+
+/**
+ * Only the headless browsers, which name themselves outright: narrow enough to refuse a cloud slot
+ * on, where a player wrongly taken for a bot would lose the backup of their progress.
+ */
+export function headless(ua: string | undefined): boolean {
+  return !!ua && /HeadlessChrome|Lighthouse/i.test(ua);
 }
 
 /** The audience of a batch from its request headers (lower-case names) and its events. */

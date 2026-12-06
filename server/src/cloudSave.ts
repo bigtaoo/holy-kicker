@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import type { CloudVault } from './cloudVault';
-import { automated } from './audience';
+import { headless } from './audience';
 import { verifiedPlayer, type KeyOf } from './gameCenter';
 import { CLOUD_LIMITS, CODE_ALPHABET, checkCloudGc, checkCloudNew, checkCloudRead, checkCloudWrite, saveVersion, type CloudCopy, type CloudSlot, type Game } from './protocol';
 import type { Deps, Reply, Req } from './routes';
@@ -43,8 +43,9 @@ export async function cloudRoute(req: Req, d: Deps): Promise<Reply> {
     const c = checkCloudNew(req.body);
     if (!c.ok) return bad(c.reason);
     // a scanner's silent first pass would leave a slot behind every deploy; the client takes a
-    // refusal as a failed pass and plays on
-    if (automated(req.headers['user-agent'])) return { status: 403 };
+    // refusal as a failed pass and plays on. Headless only: a crawler keeps no save, and a looser
+    // match could cost a player their backup
+    if (headless(req.headers['user-agent'])) return { status: 403 };
     const slot = await makeSlot(vault, d.now(), c.value.game, null);
     return slot ? { status: 200, body: slot } : { status: 503 };
   }

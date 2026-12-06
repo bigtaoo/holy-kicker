@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { audienceOf, automated } from './audience';
+import { audienceOf, automated, headless } from './audience';
 import type { ClientEvent } from './protocol';
 
 const UA = {
@@ -68,5 +68,8 @@ describe('audience', () => {
     // a phone whose model ends in "bot" is still a player
     expect(automated('Mozilla/5.0 (Linux; Android 12; CUBOT X30 Build/SP1A) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36')).toBe(false);
     expect(automated(undefined)).toBe(false);
+    expect(headless('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36')).toBe(true);
+    expect(headless('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).toBe(false);
+    expect(headless(undefined)).toBe(false);
   });
 });

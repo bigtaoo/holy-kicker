@@ -159,7 +159,7 @@ format in `cloudWire.ts` (shared as `@hk/protocol`):
 
 | Call | Body | Answer |
 | --- | --- | --- |
-| `POST /v1/cloud/new` | `{ game }` | `{ code, rev: 0 }` |
+| `POST /v1/cloud/new` | `{ game }` | `{ code, rev: 0 }`; 403 for a headless browser (`headless()`, audience.ts), so a scanner leaves no slot |
 | `POST /v1/cloud/gc` | `{ game, identity, create }` | `{ code, rev }`; 404 with `create: false` and no slot; 403 when the signature fails |
 | `POST /v1/cloud/read` | `{ game, code }` | `{ rev, save }` (`save` null while empty); 404 for no slot |
 | `POST /v1/cloud/write` | `{ game, code, base, save }` | `{ rev }`; 409 `{ rev, save }` when `base` is not the slot's revision or the save's version is below the slot's |
