@@ -422,6 +422,11 @@ chapter is meant to carry the next one; chapters 3–5 are to be tuned against t
   and the novice (fast, fragile, dodges on the run), the last two bought with jade
   (docs/content.md "Monks").
 
+### C. Meta that changes how a run plays
+
+Techniques, relic forms and inscriptions, so out-of-run rewards add choices and named reasons to
+replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06, being built).
+
 ### Engine boundary
 
 All meta effects are packed once at run start into the engine's initial state:
