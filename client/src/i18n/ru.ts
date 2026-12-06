@@ -10,6 +10,7 @@ export const ru: Table<typeof en> = {
   common: {
     continue: 'Продолжить',
     back: 'Назад',
+    listSep: ', ',
     locked: 'Закрыто',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -460,5 +461,11 @@ export const ru: Table<typeof en> = {
     mastered: 'Мастерство! Пройдено волн: {waves}',
     goal: 'Ранг {n}: {goal} волн с «{relic}»',
     how: 'Считается каждая пройденная волна, кроме испытания недели и арены',
+  },
+  inscription: {
+    none: 'Оставить пустым',
+    here: 'В этой ячейке',
+    on: 'На: {item}',
+    shut: 'Откроется, когда здесь будет снаряжение: {tier}',
   },
 };

@@ -12,7 +12,9 @@ import { LIMITS, type PickWire, type ReplayWire, type RunEntry } from './protoco
 export type Verdict = { ok: true; picks: PickWire[] } | { ok: false; why: string };
 
 /** What a re-simulation takes from an engine: an older version's module has the same names (engines.ts). */
-export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE' | 'hashState' | 'replayEngine'>;
+export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE' | 'hashState' | 'replayEngine'>
+  // engines before 58 have no inscriptions, so a config carrying them is no run of theirs
+  & Partial<Pick<typeof CURRENT, 'validInscriptions'>>;
 
 /** This server's own engine. */
 export const CURRENT_ENGINE: EngineModule = CURRENT;
@@ -46,6 +48,9 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
   // the spell the hero started with (docs/mastery.md "Techniques"); the engine itself refuses one on a first run
   if (c.technique !== undefined && !oneOf(c.technique, E.SPELL_IDS)) return null;
   if (c.form !== undefined && c.form !== 1 && c.form !== 2) return null;
+  // engine E's own check (unique known ids, at most its MAX_INSCRIPTIONS); one without any has none
+  const ins = c.inscriptions === undefined ? [] : E.validInscriptions?.(c.inscriptions);
+  if (!ins) return null;
   return {
     seed: c.seed, players: 1, mobs: d.mobs, sep: d.sep, queue: d.queue, heroEase: c.heroEase, elite: true, boss: true, threats: false,
     spells: [], spellRate: d.spellRate, drops: 0, waves: c.waves, relic: c.relic, monk: c.monk, sutras, chapter: c.chapter,
@@ -55,6 +60,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
     ...(c.technique !== undefined ? { technique: c.technique as RunConfig['technique'] } : {}),
     // a form run's; kept off a base relic's, as the client leaves it
     ...(c.form === 1 || c.form === 2 ? { form: c.form } : {}),
+    // the inscriptions set in the gear; kept off a run without any, as the client leaves them
+    ...(ins.length > 0 ? { inscriptions: ins } : {}),
   };
 }
 

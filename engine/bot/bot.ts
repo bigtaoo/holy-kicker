@@ -1,4 +1,5 @@
 import type { Card, RelicId } from '../content';
+import { inscriptionOf, type InscriptionId } from '../inscriptions';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, toFp } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
@@ -125,7 +126,7 @@ export class Bot {
     const p = s.players.find((q) => q.owner === this.owner)!;
     const cmd: PlayerCommand = { owner: this.owner, tick: s.tick + 1, moveBrad: 0, moveMag: 0 };
     if (p.offer.length > 0) {
-      cmd.pick = this.choose(p);
+      cmd.pick = this.choose(p, s.config.inscriptions ?? []);
       return cmd;
     }
     if (p.dead || this.style === 'still') return cmd;
@@ -206,11 +207,11 @@ export class Bot {
   }
 
   /** Spells first while slots are open, then levels on what it has, with a little chance. */
-  private choose(p: Player): number {
+  private choose(p: Player, ins: readonly InscriptionId[]): number {
     let best = 0;
     let bestScore = -1;
     p.offer.forEach((c, i) => {
-      const score = cardScore(p, c) + this.rng.int(25);
+      const score = cardScore(p, c, ins) + this.rng.int(25);
       if (score > bestScore) {
         bestScore = score;
         best = i;
@@ -220,14 +221,26 @@ export class Bot {
   }
 }
 
-/** How much the bot wants card `c`: evolutions, then spells (new ones first), relic levels, passives. */
-export function cardScore(p: Player, c: Card): number {
+/**
+ * What an inscription the run carries adds to the want of its spell or passive: a light lean, mostly
+ * hidden by choose's random 0-24, on purpose (docs/mastery.md Part 3): a want of 15 steered the bot into
+ * its inscribed spells so reliably that the set gained 14-21 wins in 40, more than the power target.
+ */
+export const INSCRIBED_WANT = 3;
+
+/**
+ * How much the bot wants card `c`: evolutions, then spells (new ones first), relic levels,
+ * passives; a spell or passive the run's inscriptions `ins` name a little more.
+ */
+export function cardScore(p: Player, c: Card, ins: readonly InscriptionId[] = []): number {
   // at a shrine: heal when hurt, else the free pick (the bot never bets)
   if (c.kind === 'shrine') return c.id === 'heal' ? (p.hp * 100 < p.maxHp * 60 ? 100 : 0) : c.id === 'insight' ? 60 : -100;
   if (c.kind === 'evolve') return 120;
   if (c.kind === 'relic') return 70;
-  if (c.kind === 'spell') return p.spells.some((sp) => sp.id === c.id) ? 80 : 90;
-  return p.passives.some((ps) => ps.id === c.id) ? 50 : 40;
+  const named = c.kind === 'spell' || c.kind === 'passive' ? inscriptionOf(c.id as Parameters<typeof inscriptionOf>[0]) : null;
+  const want = named !== null && ins.includes(named) ? INSCRIBED_WANT : 0;
+  if (c.kind === 'spell') return want + (p.spells.some((sp) => sp.id === c.id) ? 80 : 90);
+  return want + (p.passives.some((ps) => ps.id === c.id) ? 50 : 40);
 }
 
 /** The level `p` has of what card `c` raises (0 for something new). */
@@ -256,8 +269,8 @@ export function steerScore(p: Player, c: Card): number {
  * chance (a new player's, `steer`, by steerScore), the lower level winning a tie (so a build
  * grows evenly), the first one after that.
  */
-export function suggestCard(p: Player, steer = false): number {
-  const score = steer ? steerScore : cardScore;
+export function suggestCard(p: Player, steer = false, ins: readonly InscriptionId[] = []): number {
+  const score = steer ? steerScore : (q: Player, c: Card) => cardScore(q, c, ins);
   let best = 0;
   p.offer.forEach((c, i) => {
     const d = score(p, c) - score(p, p.offer[best]);

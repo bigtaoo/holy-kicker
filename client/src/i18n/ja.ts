@@ -10,6 +10,7 @@ export const ja: Table<typeof en> = {
   common: {
     continue: '続ける',
     back: '戻る',
+    listSep: '、',
     locked: '未解放',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -459,5 +460,11 @@ export const ja: Table<typeof en> = {
     mastered: '極めた：これで{waves}ウェーブクリア',
     goal: 'ランク{n}：{relic}で{goal}ウェーブ',
     how: 'ウィークリーチャレンジとアリーナ以外でクリアしたウェーブが対象',
+  },
+  inscription: {
+    none: '空にする',
+    here: 'このスロット',
+    on: '装着先：{item}',
+    shut: 'このスロットに{tier}の装備で開放',
   },
 };

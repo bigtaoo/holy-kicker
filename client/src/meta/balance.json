@@ -29,6 +29,21 @@
     "relics": [0, 1, 3, 7, 15],
     "monks": { "kicker": 0, "novice": 5, "fat": 10 }
   },
+  "inscriptions": {
+    "socketTier": 1,
+    "goals": {
+      "cymbal": { "chapter": 1, "stars": 0 },
+      "incense": { "chapter": 1, "stars": 3 },
+      "bolt": { "chapter": 2, "stars": 0 },
+      "karma": { "chapter": 2, "stars": 3 },
+      "bell": { "chapter": 3, "stars": 0 },
+      "palm": { "chapter": 3, "stars": 3 },
+      "talisman": { "chapter": 4, "stars": 0 },
+      "knives": { "chapter": 4, "stars": 3 },
+      "bomb": { "chapter": 5, "stars": 0 },
+      "wrath": { "chapter": 5, "stars": 3 }
+    }
+  },
   "blessings": [
     { "stars": 10, "stat": "attack", "n": 2 },
     { "stars": 20, "stat": "maxHp", "n": 3 },

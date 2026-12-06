@@ -75,6 +75,8 @@ export function misfit(c: Challenge, run: RunEntry, replay: ReplayWire): string 
     if (bonus.some((n) => n !== 0)) return 'loadout';
     // a weekly is the same for everyone: no technique
     if (cfg.technique !== undefined) return 'loadout';
+    // a weekly's loadout is the same for everyone: no inscriptions
+    if (Array.isArray(cfg.inscriptions) && cfg.inscriptions.length > 0) return 'loadout';
   }
   return null;
 }

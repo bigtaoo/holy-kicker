@@ -8,6 +8,7 @@ export const en = {
   common: {
     continue: 'Continue',
     back: 'Back',
+    listSep: ', ',
     locked: 'Locked',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -463,5 +464,11 @@ export const en = {
     mastered: 'Mastered: {waves} waves cleared with it',
     goal: 'Rank {n}: {goal} waves with the {relic}',
     how: 'Every wave cleared counts, except in the weekly challenge and the arena',
+  },
+  inscription: {
+    none: 'Leave empty',
+    here: 'In this slot',
+    on: 'On: {item}',
+    shut: 'Opens with {tier} gear in this slot',
   },
 };

@@ -10,6 +10,7 @@ export const pl: Table<typeof en> = {
   common: {
     continue: 'Dalej',
     back: 'Wróć',
+    listSep: ', ',
     locked: 'Zablokowane',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -461,5 +462,11 @@ export const pl: Table<typeof en> = {
     mastered: 'Mistrzostwo! Pokonane fale: {waves}',
     goal: 'Ranga {n}: {goal} fal z: {relic}',
     how: 'Liczy się każda przetrwana fala, poza wyzwaniem tygodnia i areną',
+  },
+  inscription: {
+    none: 'Zostaw puste',
+    here: 'W tym miejscu',
+    on: 'Na: {item}',
+    shut: 'Otwiera się, gdy nosisz tu {tier:lower} ekwipunek',
   },
 };

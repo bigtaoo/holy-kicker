@@ -266,15 +266,16 @@ export class RunWatch {
         if (!p.hand) hud.say(t('card.gained', { name: cardText(p.offer[i], p).name }));
       } else {
         const title = p.offer[0].kind === 'shrine' ? t('card.shrine') : t('card.levelUp');
-        const texts = p.offer.map((c) => cardText(c, p));
-        // the evolution badge, explained on the first card that wears one and has a line to spare
-        const paired = d.pairHint?.due() ? texts.find((c) => c.pairs.length > 0 && c.lines.length < 3) : undefined;
+        const ins = this.game.engine.state.config.inscriptions ?? [];
+        const texts = p.offer.map((c) => cardText(c, p, ins));
+        // the evolution badge, explained on the first card that wears one and has a line to spare (and no inscription note)
+        const paired = d.pairHint?.due() ? texts.find((c) => c.pairs.length > 0 && c.lines.length < 3 && !c.note) : undefined;
         if (paired) {
           paired.note = pairsLine(paired);
           d.pairHint!.done();
         }
         // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
-        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer), !!this.d.novice, p.hand);
+        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer, ins), !!this.d.novice, p.hand);
       }
     } else if (p.offer.length === 0 && this.shownOffer) {
       this.shownOffer = null;

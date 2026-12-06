@@ -10,6 +10,7 @@ export const es: Table<typeof en> = {
   common: {
     continue: 'Continuar',
     back: 'Volver',
+    listSep: ', ',
     locked: 'Bloqueado',
     keyEnter: 'Intro',
     keyEsc: 'Esc',
@@ -461,5 +462,11 @@ export const es: Table<typeof en> = {
     mastered: 'Maestría completa: {waves} oleadas superadas',
     goal: 'Rango {n}: {goal} oleadas con: {relic}',
     how: 'Cuenta cada oleada superada, salvo en el desafío semanal y la arena',
+  },
+  inscription: {
+    none: 'Dejar vacío',
+    here: 'En esta ranura',
+    on: 'En: {item}',
+    shut: 'Se abre con equipo {tier} en esta ranura',
   },
 };

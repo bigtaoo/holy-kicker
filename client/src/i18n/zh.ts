@@ -10,6 +10,7 @@ export const zh: Table<typeof en> = {
   common: {
     continue: '继续',
     back: '返回',
+    listSep: '、',
     locked: '未解锁',
     keyEnter: '回车',
     keyEsc: 'Esc',
@@ -459,5 +460,11 @@ export const zh: Table<typeof en> = {
     mastered: '已精通：用它打过 {waves} 波',
     goal: '{n} 阶：用{relic}打过 {goal} 波',
     how: '除每周挑战和竞技场外，打过的波次都算',
+  },
+  inscription: {
+    none: '留空',
+    here: '在此槽位',
+    on: '镶在：{item}',
+    shut: '此槽位穿上{tier}装备后开启',
   },
 };

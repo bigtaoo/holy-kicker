@@ -3,7 +3,7 @@ import { ENGINE_VERSION, MUTATOR_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { challengeFor, DAILY_WAVES, dailyOf, dailySeed, misfit, weeklyOf, ymdOf, DAY_MS, LATE_MS } from './challenge';
 import { RESIM_TOP, challengeBoardId, topPercent, type ChallengeBoardReply, type ChallengeList, type ChallengeRunReply, type ReplayWire, type RunEntry } from './protocol';
-import { rankedConfig, resimulate } from './resim';
+import { CURRENT_ENGINE, rankedConfig, resimulate } from './resim';
 import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
 import { checkChallengeRun } from './rules';
@@ -112,6 +112,14 @@ describe('re-simulation', () => {
     expect(rankedConfig({ ...c, mutator: undefined })?.mutator).toBeNull();
     expect(rankedConfig(c)?.mutator).toBe(DAILY.mutator);
     expect(rankedConfig({ ...c, bonus: { attack: 40, maxHp: 120 }, sutras: ['halo'], relic: 'bowl', monk: 'fat' })).not.toBeNull();
+    // inscriptions: known, unique, at most five; none leaves the config without the field
+    expect(rankedConfig({ ...c, inscriptions: ['palm', 'wrath'] })?.inscriptions).toEqual(['palm', 'wrath']);
+    expect(rankedConfig({ ...c, inscriptions: [] })).not.toHaveProperty('inscriptions');
+    expect(rankedConfig({ ...c, inscriptions: ['sword'] })).toBeNull();
+    expect(rankedConfig({ ...c, inscriptions: ['palm', 'palm'] })).toBeNull();
+    expect(rankedConfig({ ...c, inscriptions: ['palm', 'wrath', 'bomb', 'bell', 'bolt', 'karma'] })).toBeNull();
+    expect(rankedConfig({ ...c, inscriptions: 'palm' })).toBeNull();
+    expect(rankedConfig({ ...c, inscriptions: ['palm'] }, undefined, { ...CURRENT_ENGINE, validInscriptions: undefined })).toBeNull();
   });
 
   it('takes a technique (a spell the hero starts with) on a daily, and passes it to the engine', () => {

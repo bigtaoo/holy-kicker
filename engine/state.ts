@@ -180,6 +180,8 @@ export interface Field {
   pin: boolean;
   /** Healing Incense: per mille of the owner's max health healed per field tick inside. */
   heal: number;
+  /** Thunder Fire's inscription: the fire its blast leaves. Missing on every other field. */
+  fire?: true;
 }
 
 /** A palm on its way down: it lands on (x, y) when `t` runs out. */

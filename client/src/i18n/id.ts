@@ -10,6 +10,7 @@ export const id: Table<typeof en> = {
   common: {
     continue: 'Lanjut',
     back: 'Kembali',
+    listSep: ', ',
     locked: 'Terkunci',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -461,5 +462,11 @@ export const id: Table<typeof en> = {
     mastered: 'Dikuasai: {waves} gelombang dilewati dengannya',
     goal: 'Tingkat {n}: {goal} gelombang dengan {relic}',
     how: 'Setiap gelombang yang lewat dihitung, kecuali di Tantangan Mingguan dan arena',
+  },
+  inscription: {
+    none: 'Biarkan kosong',
+    here: 'Di slot ini',
+    on: 'Di: {item}',
+    shut: 'Terbuka dengan perlengkapan {tier} di slot ini',
   },
 };

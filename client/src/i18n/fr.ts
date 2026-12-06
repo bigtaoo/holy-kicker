@@ -10,6 +10,7 @@ export const fr: Table<typeof en> = {
   common: {
     continue: 'Continuer',
     back: 'Retour',
+    listSep: ', ',
     locked: 'Verrouillé',
     keyEnter: 'Entrée',
     keyEsc: 'Échap',
@@ -462,5 +463,11 @@ export const fr: Table<typeof en> = {
     mastered: 'Maîtrise complète : {waves} vagues terminées',
     goal: 'Rang {n} : {goal} vagues avec : {relic}',
     how: 'Chaque vague passée compte, sauf dans le défi de la semaine et l’arène',
+  },
+  inscription: {
+    none: 'Laisser vide',
+    here: 'Dans cet emplacement',
+    on: 'Sur : {item}',
+    shut: 'S’ouvre avec un équipement {tier} à cet emplacement',
   },
 };

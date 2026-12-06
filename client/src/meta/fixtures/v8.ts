@@ -7,6 +7,7 @@ export const V8 = {
   level: 14,
   xp: 37,
   copper: 12345,
+  inscriptions: [null, null, null, null, null],
   jade: 321,
   chapter: 3,
   cleared: 7,

@@ -352,6 +352,14 @@ one); the slot is even, the tier comes from the chapter's weights (chapter 1 all
 5 mostly Refined, 2 % Sacred). Gear and training reach the engine only as `RunConfig.bonus`
 (engine stats, including the gear-only `attack`) summed in `meta/loadout.ts`.
 
+**Inscriptions** (docs/mastery.md Part 3, `client/src/meta/inscriptions.ts`, engine
+`inscriptions.ts`): each non-relic slot worn at Fine or better opens a socket (save
+`inscriptions`, five entries in slot order pendant, bracers, robe, sash, sandals). An inscription
+changes one spell or passive in a run that takes it and reaches the engine as
+`RunConfig.inscriptions`. The ten are unlocks, not items: each act-1 chapter opens one on its first
+clear and one on 3 stars (`balance.json` "inscriptions"). Seals sit on the paper doll's badges and
+open the picker; the daily and the arena carry them, the weekly never.
+
 **One upgrade operation — gear and copper only, no other materials:**
 
 **Merge:** 5 items of the same name and tier + copper → 1 item of the next tier.

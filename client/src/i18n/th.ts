@@ -10,6 +10,7 @@ export const th: Table<typeof en> = {
   common: {
     continue: 'ไปต่อ',
     back: 'กลับ',
+    listSep: ', ',
     locked: 'ล็อกอยู่',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -460,5 +461,11 @@ export const th: Table<typeof en> = {
     mastered: 'ชำนาญเต็มขั้น: ผ่านแล้ว {waves} เวฟ',
     goal: 'ระดับ {n}: ผ่าน {goal} เวฟด้วย {relic}',
     how: 'นับทุกเวฟที่ผ่าน ยกเว้นชาเลนจ์รายสัปดาห์และอารีน่า',
+  },
+  inscription: {
+    none: 'ปล่อยว่าง',
+    here: 'ในช่องนี้',
+    on: 'อยู่ที่: {item}',
+    shut: 'เปิดเมื่อช่องนี้ใส่อุปกรณ์{tier}',
   },
 };

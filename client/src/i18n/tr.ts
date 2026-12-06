@@ -10,6 +10,7 @@ export const tr: Table<typeof en> = {
   common: {
     continue: 'Devam',
     back: 'Geri',
+    listSep: ', ',
     locked: 'Kilitli',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -461,5 +462,11 @@ export const tr: Table<typeof en> = {
     mastered: 'Ustalaştın: bununla {waves} dalga geçildi',
     goal: 'Seviye {n}: {relic} ile {goal} dalga',
     how: 'Haftalık Meydan Okuma ve arena dışında geçilen her dalga sayılır',
+  },
+  inscription: {
+    none: 'Boş bırak',
+    here: 'Bu yuvada',
+    on: 'Takılı: {item}',
+    shut: 'Bu yuvada {tier} ekipmanla açılır',
   },
 };

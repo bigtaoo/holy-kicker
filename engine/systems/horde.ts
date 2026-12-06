@@ -229,6 +229,11 @@ function stunned(s: SimState): void {
   }
 }
 
+/** Whether mob `m` holds its ground this tick (underground, planted, staring, frozen...): the horde step leaves it where it is, and so do pushes like Wrath's. */
+export function mobStill(m: Mob): boolean {
+  return underground(m) || templeStill(m) || bogStill(m) || frozen(m) || marketStill(m) || peakStill(m);
+}
+
 /**
  * The horde step (each kind at its own speed, shooters, casters and night crows stopping at
  * their range, those under the ground staying put, tomb beasts and eye pillars shoving through), the
@@ -239,7 +244,7 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   const c = s.config;
   const speedOf = (i: number) => mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator);
   const stopOf = (i: number) => stopDist(s.mobs[i]);
-  const still = (i: number) => underground(s.mobs[i]) || templeStill(s.mobs[i]) || bogStill(s.mobs[i]) || frozen(s.mobs[i]) || marketStill(s.mobs[i]) || peakStill(s.mobs[i]);
+  const still = (i: number) => mobStill(s.mobs[i]);
   const heavy = (i: number) => s.mobs[i].kind === 'beast' || s.mobs[i].kind === 'eyepillar';
   stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell, queue: c.queue }, grid);
   templeSystem(s, events);

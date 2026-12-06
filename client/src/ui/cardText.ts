@@ -1,12 +1,13 @@
 import {
   BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS, type FormId,
   BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE, FISH, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, PASSIVES, RELIC_IDS, RELIC_LEVELS, SHRINE, SPELL_CAST, SPELL_EVOLVED, SPELL_LEVELS, STAFF_AWAKENED, STAFF_LEVELS, TICK_RATE,
-  type Card, type CardKind, type PassiveId, type Stat, type Player, type RelicId, type SpellId, type SutraId,
+  type Card, type CardKind, type InscriptionId, type PassiveId, type Stat, type Player, type RelicId, type SpellId, type SutraId,
 } from '@hk/engine';
 import { t } from '../i18n';
 import { BALANCE } from '../meta/balance';
 import { sutraGoal } from '../meta/unlocks';
 import { pairsOf, type IconId } from './buildSlots';
+import { inscriptionLine } from './inscriptionText';
 
 // What a level-up card says (docs/content.md "International players"): the name, "New!" or
 // the level step, and one short line per change with numbers, read from the engine's tables
@@ -203,13 +204,18 @@ function evolveText(id: SpellId | RelicId, form: FormId | undefined): CardText {
   return { kind: 'evolve', name: t(`evolve.${id}.name`), tag, fresh: true, lines, icon: id, pairs: [] };
 }
 
-/** The text of `card` for player `p` (whose build says whether it is new or a level step). */
-export function cardText(card: Card, p: Player): CardText {
+/**
+ * The text of `card` for player `p` (whose build says whether it is new or a level step); a new spell or
+ * passive the run carries an inscription for (`ins`, RunConfig.inscriptions) says so in its note.
+ */
+export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = []): CardText {
   if (card.kind === 'shrine') return shrineText(card.id);
   // a relic's awakening reads its form; a spell's evolution has none
   if (card.kind === 'evolve') return evolveText(card.id as SpellId | RelicId, isRelic(card.id) ? p.form : undefined);
   const levelTag = (level: number) => t('card.level', { a: level, b: level + 1 });
   const item = { icon: card.id as IconId, pairs: pairsOf(p, card.id as IconId) };
+  const inscribed = (id: string) =>
+    ins.includes(id as InscriptionId) ? { note: t('inscribe.card', { line: inscriptionLine(id as InscriptionId) }) } : {};
   if (card.kind === 'relic') {
     const id = card.id as RelicId;
     return { kind: 'relic', name: t(`relic.${id}.name`), tag: levelTag(p.relic), fresh: false, lines: relicLines(id, p.relic, p.form), ...item };
@@ -218,7 +224,7 @@ export function cardText(card: Card, p: Player): CardText {
     const id = card.id as SpellId;
     const slot = p.spells.find((s) => s.id === id);
     const name = t(`spell.${id}.name`);
-    if (!slot) return { kind: 'spell', name, tag: t('card.new'), fresh: true, lines: [spellDesc(id)], ...item };
+    if (!slot) return { kind: 'spell', name, tag: t('card.new'), fresh: true, lines: [spellDesc(id)], ...item, ...inscribed(id) };
     return { kind: 'spell', name, tag: levelTag(slot.level), fresh: false, lines: spellLines(id, slot.level), ...item };
   }
   const id = card.id as PassiveId;
@@ -227,6 +233,7 @@ export function cardText(card: Card, p: Player): CardText {
     kind: 'passive', name: t(`passive.${id}.name`), tag: slot ? levelTag(slot.level) : t('card.new'), fresh: !slot,
     // a new passive says in words what it is for before its number, which alone means little to a new player
     lines: slot ? passiveLines(id, slot.level) : [t(`passive.${id}.blurb`), passiveDesc(id)], ...item,
+    ...(slot ? {} : inscribed(id)),
   };
 }
 

@@ -1,6 +1,7 @@
-import { STATS, type Stat, type StatBonus } from '@hk/engine';
+import { STATS, type InscriptionId, type Stat, type StatBonus } from '@hk/engine';
 import { BALANCE } from './balance';
 import { gearStats } from './gear';
+import { socketed } from './inscriptions';
 import { atFrontier } from './progress';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
@@ -9,11 +10,12 @@ import { blessingBonus } from './unlocks';
 // What the meta progression sends into a run (docs/design.md "Engine boundary"): the engine
 // stats of the worn gear, the training line, the star blessings and, on the first uncleared chapter, the grit of
 // the lost tries there and a new player's head start summed into RunConfig.bonus, and training's free revives, which the
-// shell offers before the rewarded-ad one.
+// shell offers before the rewarded-ad one, and the inscriptions set in the gear's open sockets.
 
 export interface Loadout {
   bonus: StatBonus;
   freeRevives: number;
+  inscriptions: InscriptionId[];
 }
 
 /** A run of chapter `chapter` (the lobby's by default) on the given track. */
@@ -28,7 +30,7 @@ export function loadout(save: SaveData, chapter = save.chapter, hard = save.hard
     const n = (gear[stat] ?? 0) + (trained[stat] ?? 0) + (grit[stat] ?? 0) + (novice[stat] ?? 0) + (blessed[stat] ?? 0);
     if (n) bonus[stat] = n;
   }
-  return { bonus, freeRevives: trained.revive ?? 0 };
+  return { bonus, freeRevives: trained.revive ?? 0, inscriptions: socketed(save) };
 }
 
 /** What the grit adds to a run of chapter `chapter`: only the first uncleared one of the climb has it. */

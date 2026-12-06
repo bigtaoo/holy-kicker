@@ -14,6 +14,8 @@ import { chestsWaitingIn } from '../meta/progressChests';
 import { reachedWave } from './runSummary';
 import { clearUnlocks, nextBlessing, starTotal } from '../meta/unlocks';
 import { sutraName } from './cardText';
+import { heldInscriptions } from '../meta/inscriptions';
+import { inscriptionName } from './inscriptionText';
 import { CARD, CARD_STROKE } from './playCard';
 import { statLines } from './statText';
 import { starRow } from './stars';
@@ -23,7 +25,8 @@ import { badge, COLORS, button, fit, label, panel } from './widgets';
 // stars or how far it went, its five chests, and the normal / hard / arena switch over it once a
 // chapter is cleared (the arena's own card: arenaCard.ts) (a chapter's hard mode opens with its three stars). Under the stars, a line
 // or two: the grit on the first uncleared chapter, what clearing it unlocks, and on a cleared
-// chapter still short of three stars the next star blessing (docs/unlocks.md). Chests waiting
+// chapter still short of three stars the next star blessing (docs/unlocks.md), and the
+// inscriptions it still holds (docs/mastery.md Part 3). Chests waiting
 // elsewhere badge the way to them: an arrow with the count on its side, the other track's button
 // with that track's, so the badges add up to the results screen's count (meta/waiting.ts).
 
@@ -153,10 +156,14 @@ function cardLines(save: SaveData, n: number, open: boolean): [string, number][]
   if (n > save.cleared) {
     const names = clearUnlocks(n).flatMap((u) =>
       u.kind === 'relic' ? [t(`relic.${u.id}.name`)] : u.kind === 'sutra' ? [sutraName(u.id)] : u.kind === 'monk' ? [t(`monk.${u.id}.name`)] : []);
-    if (names.length > 0) out.push([t('lobby.clearFor', { list: names.join(', ') }), CARD.accent]);
+    if (names.length > 0) out.push([t('lobby.clearFor', { list: names.join(t('common.listSep')) }), CARD.accent]);
   } else if ((save.stars[n - 1] ?? 0) < 3) {
     const b = nextBlessing(save);
     if (b) out.push([t('lobby.nextBlessing', { have: starTotal(save), need: b.stars, stats: statLines({ [b.stat]: b.n }).join('') }), CARD.accent]);
   }
+  // the inscriptions its clear and its three stars still hold, from the first clear on (a first
+  // lobby has enough to read)
+  const held = save.cleared > 0 ? heldInscriptions(save, n) : [];
+  if (held.length > 0) out.push([t('inscribe.held', { list: held.map(inscriptionName).join(t('common.listSep')) }), CARD.quiet]);
   return out;
 }

@@ -5,6 +5,7 @@ import { challengeBonus } from './challenge';
 import { earnedSutras } from './progress';
 import { countRun } from './codex';
 import { formOf } from './mastery';
+import { socketed } from './inscriptions';
 import type { SaveData } from './save';
 import { runTechnique } from './techniques';
 
@@ -38,6 +39,7 @@ export function arenaSetup(save: SaveData): RunSetup {
     chapter: ARENA.chapter, waves: ARENA.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
     bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, arena: true, ...formOf(save),
     technique: runTechnique(save),
+    inscriptions: socketed(save),
   };
 }
 

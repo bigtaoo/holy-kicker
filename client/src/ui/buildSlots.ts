@@ -5,8 +5,8 @@ import {
 // The build strip on the HUD (docs/content.md "Portrait readability": 9 icons at most): the
 // relic, then the spell slots, then the passive slots, empty ones included so the player sees
 // what is still open. A maxed item that waits for its paired passive names it, so the player
-// knows which card completes the evolution. Spell badges also show their recharge. Pure, so it
-// is tested without Pixi.
+// knows which card completes the evolution; an item taken under one of the run's inscriptions
+// wears its seal. Spell badges also show their recharge. Pure, so it is tested without Pixi.
 
 export type IconId = RelicId | SpellId | PassiveId;
 
@@ -20,6 +20,8 @@ export interface BuildSlot {
   state: SlotState;
   /** The passive this maxed item still needs to evolve. */
   needs: PassiveId | null;
+  /** Taken under one of the run's inscriptions (docs/mastery.md Part 3), so it plays differently. */
+  ins?: true;
 }
 
 function has(p: Player, id: PassiveId): boolean {
@@ -38,13 +40,17 @@ export function buildSlots(p: Player): BuildSlot[] {
   const slots: BuildSlot[] = [{ kind: 'relic', icon: p.relicId, level: p.relic, ...evolving(p, p.relicId, p.relic, p.awakened) }];
   for (let i = 0; i < MAX_SPELLS; i++) {
     const sp = p.spells[i];
-    slots.push(sp ? { kind: 'spell', icon: sp.id, level: sp.level, ...evolving(p, sp.id, sp.level, sp.evolved) } : empty('spell'));
+    slots.push(sp ? { kind: 'spell', icon: sp.id, level: sp.level, ...evolving(p, sp.id, sp.level, sp.evolved), ...inscribed(sp) } : empty('spell'));
   }
   for (let i = 0; i < MAX_PASSIVES; i++) {
     const ps = p.passives[i];
-    slots.push(ps ? { kind: 'passive', icon: ps.id, level: ps.level, state: 'normal', needs: null } : empty('passive'));
+    slots.push(ps ? { kind: 'passive', icon: ps.id, level: ps.level, state: 'normal', needs: null, ...inscribed(ps) } : empty('passive'));
   }
   return slots;
+}
+
+function inscribed(s: { ins?: true }): Pick<BuildSlot, 'ins'> {
+  return s.ins ? { ins: true } : {};
 }
 
 /**
@@ -79,7 +85,7 @@ function put(seen: unknown[], i: number, v: unknown): boolean {
 
 /** A key that changes whenever the strip would look different, so it is redrawn only then. */
 export function buildKey(slots: readonly BuildSlot[]): string {
-  return slots.map((s) => `${s.icon ?? '-'}${s.level}${s.state[0]}${s.needs ?? ''}`).join('|');
+  return slots.map((s) => `${s.icon ?? '-'}${s.level}${s.state[0]}${s.needs ?? ''}${s.ins ? '*' : ''}`).join('|');
 }
 
 /** The items a card's item pairs with for an evolution: a spell's passive, or a passive's owned partners. */

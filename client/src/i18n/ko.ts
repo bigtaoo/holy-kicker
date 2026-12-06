@@ -10,6 +10,7 @@ export const ko: Table<typeof en> = {
   common: {
     continue: '계속',
     back: '뒤로',
+    listSep: ', ',
     locked: '잠김',
     keyEnter: '엔터',
     keyEsc: 'Esc',
@@ -459,5 +460,11 @@ export const ko: Table<typeof en> = {
     mastered: '숙련 완료: {waves} 웨이브 클리어',
     goal: '{n}단계: {relic}(으)로 {goal} 웨이브',
     how: '주간 도전과 아레나를 제외하고 깬 웨이브가 모두 집계됨',
+  },
+  inscription: {
+    none: '비워 두기',
+    here: '이 슬롯',
+    on: '장착: {item}',
+    shut: '이 슬롯에 {tier} 장비를 착용하면 열림',
   },
 };

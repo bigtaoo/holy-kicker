@@ -86,11 +86,15 @@ export interface SpellSlot {
   /** Ticks to the next cast. */
   cd: number;
   evolved: boolean;
+  /** Taken with its inscription (inscriptions.ts); missing otherwise. */
+  ins?: true;
 }
 
 export interface PassiveSlot {
   id: PassiveId;
   level: number;
+  /** Taken with its inscription (inscriptions.ts); missing otherwise. */
+  ins?: true;
 }
 
 export function newPlayer(owner: number, x: number, y: number, hp = HERO.hp, revives = 0, relicId: RelicId = 'ball', bonus: StatBonus = {}, monk: MonkId = 'kicker'): Player {

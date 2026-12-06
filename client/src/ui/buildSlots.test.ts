@@ -26,6 +26,21 @@ describe('build slots', () => {
     expect(buildKey(buildSlots(p))).not.toBe(buildKey(ready));
   });
 
+  it('marks the spells and passives taken under an inscription, and redraws when one is', () => {
+    const p = newPlayer(0, 0, 0);
+    p.spells.push({ id: 'bolt', level: 1, cd: 0, evolved: false });
+    p.passives.push({ id: 'iron', level: 1 });
+    const plain = buildSlots(p);
+    expect(plain.some((s) => s.ins)).toBe(false);
+    p.spells[0].ins = true;
+    p.passives.push({ id: 'karma', level: 1, ins: true });
+    const marked = buildSlots(p);
+    expect(marked[1].ins).toBe(true);
+    expect(marked[5].ins).toBeUndefined();
+    expect(marked[6]).toMatchObject({ icon: 'karma', ins: true });
+    expect(buildKey(marked.slice(0, 2))).not.toBe(buildKey(plain.slice(0, 2)));
+  });
+
   it('awakens the relic like a spell', () => {
     const p = newPlayer(0, 0, 0);
     p.relic = MAX_LEVEL;

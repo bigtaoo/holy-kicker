@@ -10,6 +10,7 @@ export const de: Table<typeof en> = {
   common: {
     continue: 'Weiter',
     back: 'Zurück',
+    listSep: ', ',
     locked: 'Gesperrt',
     keyEnter: 'Eingabe',
     keyEsc: 'Esc',
@@ -461,5 +462,11 @@ export const de: Table<typeof en> = {
     mastered: 'Gemeistert: {waves} Wellen damit geschafft',
     goal: 'Rang {n}: {goal} Wellen mit: {relic}',
     how: 'Jede geschaffte Welle zählt, außer in der Wochenherausforderung und der Arena',
+  },
+  inscription: {
+    none: 'Leer lassen',
+    here: 'In diesem Platz',
+    on: 'Auf: {item}',
+    shut: 'Öffnet sich mit {tier}-Ausrüstung in diesem Platz',
   },
 };

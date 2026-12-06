@@ -77,6 +77,8 @@
   "art/icons/monks.json": "art/reskin/corgi/game/art/icons/monks.json",
   "art/icons/monks.png": "art/reskin/corgi/game/art/icons/monks.png",
   "art/icons/monks.webp": "art/reskin/corgi/game/art/icons/monks.webp",
+  "art/icons/seals.json": "client/public/art/icons/seals.json",
+  "art/icons/seals.png": "client/public/art/icons/seals.png",
   "art/lion.png": "art/reskin/corgi/game/art/lion.png",
   "art/mobs/fox.json": "art/reskin/corgi/game/art/mobs/fox.json",
   "art/mobs/fox.png": "art/reskin/corgi/game/art/mobs/fox.png",

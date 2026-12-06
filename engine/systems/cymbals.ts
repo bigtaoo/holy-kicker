@@ -5,6 +5,7 @@ import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Cymbal, Player, SimState } from '../state';
 import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
+import { inscribed, INSCRIPTION } from '../inscriptions';
 
 // Flying Cymbals: `count` cymbals thrown one after another (SPELL_CAST.cymbalStagger), each at
 // one of the nearest enemies. Each flies straight and hits everything it passes once, the
@@ -29,10 +30,11 @@ function aimAt(s: SimState, c: Cymbal, i: number): void {
 export function throwCymbals(s: SimState, p: Player, count: number, radius: number, life: number, damagePct: number, x = p.x, y = p.y): boolean {
   const aims = nearestTargets(s, x, y, SPELL_CAST.cymbalReach, count);
   if (aims.length === 0) return false;
+  const bounces = SPELL_CAST.cymbalBounces + (inscribed(p, 'cymbal') ? INSCRIPTION.cymbalBounces : 0);
   for (let k = 0; k < count; k++) {
     const c: Cymbal = {
       id: s.nextId++, owner: p.owner, x, y, px: x, py: y, vx: 0, vy: 0,
-      radius, damage: damagePct, age: -k * SPELL_CAST.cymbalStagger, life, hit: [], orbit: 0, angle: 0, aim: -1, bounces: SPELL_CAST.cymbalBounces,
+      radius, damage: damagePct, age: -k * SPELL_CAST.cymbalStagger, life, hit: [], orbit: 0, angle: 0, aim: -1, bounces,
     };
     aimAt(s, c, aims[k % aims.length]);
     s.cymbals.push(c);

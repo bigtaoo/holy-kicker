@@ -6,7 +6,7 @@ import { earnedSutras, playableChapters, tabLock, type Lock, type Tab } from '..
 import type { SaveData } from '../meta/save';
 import type { Store } from '../platform/types';
 import type { EvolveId } from '../meta/codex';
-import { merge, mergeAll, type GearSlot, type ItemId, type Tier } from '../meta/gear';
+import { merge, mergeAll, type ItemId, type Tier } from '../meta/gear';
 import { train } from '../meta/training';
 import type { IconSheet } from './buildBar';
 import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
@@ -14,7 +14,8 @@ import { arenaCard, showsArena } from './arenaCard';
 import { codexTab } from './codexTab';
 import { EconomyUi, type LobbyTrack } from './lobbyEconomy';
 import type { PatrolLook } from './economyPanels';
-import { gearDetail, gearTab, type GearActions } from './gearTab';
+import { gearOverlay, gearTab, type GearActions, type GearOpen } from './gearTab';
+import { inscribe } from '../meta/inscriptions';
 import { MergeView } from './MergeView';
 import { hintArrow, menuBackdrop, scenery, tabBar, topBar } from './lobbyBars';
 import { LobbyMotion } from './lobbyMotion';
@@ -93,7 +94,7 @@ export class LobbyScreen implements Screen {
   /** The Codex entry shown in detail. */
   private codexPick: EvolveId | null = null;
   /** The gear slot open in detail, the training node shown, the merge effect playing. */
-  private gearOpen: GearSlot | null = null;
+  private gearOpen: GearOpen | null = null;
   private trainPick: number | null = null;
   /** When the last node was bought: a double tap's second tap lands on the next node's button, its price unseen. */
   private trainedAt = -Infinity;
@@ -214,7 +215,7 @@ export class LobbyScreen implements Screen {
     const reminders = this.actions.settings.reminders && redrawn(this.actions.settings.reminders, () => this.relayout());
     if (privacy?.asking()) this.view.addChild(consentCard(f.w, f.h - TAB_H - 200, privacy));
     else if (reminders?.offering()) this.view.addChild(reminderCard(f.w, f.h - TAB_H - 200, reminders));
-    if (this.tab === 'gear' && this.gearOpen) this.view.addChild(this.motion.panel('gear', gearDetail(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
+    if (this.tab === 'gear' && this.gearOpen) this.view.addChild(this.motion.panel('gear', gearOverlay(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
     const overlay = this.econ.overlay(f.w, f.h);
     if (overlay) this.view.addChild(this.motion.panel(this.econ.panelKey, overlay, overlay.children[0]));
     const daily = this.tab === 'play' ? this.challenge.overlay(f.w, f.h) : null;
@@ -328,6 +329,7 @@ export class LobbyScreen implements Screen {
         this.gearOpen = null;
         this.relayout();
       },
+      inscribe: (i, id) => this.change(inscribe(this.save, i, id)),
       merge: (item: ItemId, tier: Tier) => {
         this.change(merge(this.save, item, tier));
         this.playMerge({ item, tier: (tier + 1) as Tier });

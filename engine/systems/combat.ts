@@ -1,5 +1,6 @@
 import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
 import { EVOLVE } from '../content';
+import { inscribed, INSCRIPTION } from '../inscriptions';
 import type { SimEvent } from '../events';
 import { fillCharge } from '../kick';
 import { dist, dist2 } from '../math/fixed';
@@ -14,7 +15,7 @@ import { superArmor } from './elite';
 import { frozen } from './frost';
 import { gonged } from './demon';
 import { shielded, tear } from './ghost';
-import { comeBack, inView } from './horde';
+import { comeBack, inView, mobStill } from './horde';
 import { resetMob } from './marsh';
 import { split } from './snow';
 import { jarBreaks } from './temple';
@@ -183,6 +184,7 @@ export function damage(
     const m = s.mobs[i];
     m.hp -= value;
     if (m.hp <= 0) downMob(s, events, i, by, true);
+    else if (crit && inscribed(by, 'wrath')) wrathPush(m, by);
   }
 }
 
@@ -205,6 +207,18 @@ export function shoveHit(
   const d = dist(t.x - ox, t.y - oy) || 1;
   t.x += Math.trunc(((t.x - ox) * push) / d);
   t.y += Math.trunc(((t.y - oy) * push) / d);
+}
+
+/**
+ * Wrath's inscription: a crit's mob that stands is pushed away from the hero, unless it holds its
+ * ground (a planted pillar, a staring hook: mobStill); in an arena the tick's arenaSystem puts it
+ * back inside the walls, as it does after every other knockback.
+ */
+function wrathPush(m: Mob, by: Player): void {
+  if (mobStill(m)) return;
+  const d = dist(m.x - by.x, m.y - by.y) || 1;
+  m.x += Math.trunc(((m.x - by.x) * INSCRIPTION.wrathPush) / d);
+  m.y += Math.trunc(((m.y - by.y) * INSCRIPTION.wrathPush) / d);
 }
 
 /**

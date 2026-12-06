@@ -11,6 +11,7 @@ import { keepUnlocks } from './unlocks';
 import { lessonOf, openTechniques, techniqueOf } from './techniques';
 import type { ArenaScore } from './arena';
 import { newForms, newMastery, parseForms, parseMastery, type Forms, type Mastery } from './mastery';
+import { emptySockets, parseSockets, type Sockets } from './inscriptions';
 
 // The player's progress (docs/design.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
@@ -118,6 +119,8 @@ export interface SaveData {
   forms: Forms;
   /** The player marked this device as a tester (settings): its events stay out of the dashboard's numbers. */
   tester: boolean;
+  /** What each gear socket holds (inscriptions.ts), one entry per SOCKET_SLOTS, null for empty. */
+  inscriptions: Sockets;
 }
 
 export function newSave(): SaveData {
@@ -128,7 +131,7 @@ export function newSave(): SaveData {
     gear: grantRelics(emptyInventory(), ['ball']), sutras: 0, trained: 0, patrol: 0, daily: newDaily(), weekly: newWeekly(), merit: newMerit(), seen: 0, grit: 0,
     hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
     kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
-    arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false,
+    arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false, inscriptions: emptySockets(),
   };
 }
 
@@ -330,6 +333,7 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     mastery: parseMastery(raw.mastery),
     forms: parseForms(raw.forms),
     tester: raw.tester === true,
+    inscriptions: parseSockets(raw.inscriptions),
   };
   const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);
   return { ...kept, technique: techniqueOf(raw.technique, openTechniques(kept)) };

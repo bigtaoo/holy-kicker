@@ -10,6 +10,7 @@ export const vi: Table<typeof en> = {
   common: {
     continue: 'Tiếp tục',
     back: 'Quay lại',
+    listSep: ', ',
     locked: 'Đã khóa',
     keyEnter: 'Enter',
     keyEsc: 'Esc',
@@ -461,5 +462,11 @@ export const vi: Table<typeof en> = {
     mastered: 'Đã thành thạo: qua {waves} đợt với nó',
     goal: 'Bậc {n}: qua {goal} đợt với {relic}',
     how: 'Mọi đợt đã qua đều được tính, trừ Thử thách hằng tuần và đấu trường',
+  },
+  inscription: {
+    none: 'Để trống',
+    here: 'Ở ô này',
+    on: 'Trên: {item}',
+    shut: 'Mở khi ô này có trang bị {tier}',
   },
 };

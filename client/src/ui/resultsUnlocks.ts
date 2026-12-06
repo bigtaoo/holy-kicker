@@ -8,6 +8,7 @@ import { sutraName } from './cardText';
 import { rankUpLine } from './formText';
 import { tierName, TIER_COLORS } from './gearText';
 import { MASTERED_RIM, rimmed } from './masteryRim';
+import { inscriptionLine, inscriptionName } from './inscriptionText';
 import { statArgs } from './monkPanel';
 import type { Part } from './resultsParts';
 import { starRow } from './stars';
@@ -39,6 +40,8 @@ function content(u: Unlock, icons: IconSheet): { icon: Container; title: string;
         color: top ? MASTERED_RIM : COLORS.gold, line: rankUpLine(u.relic, u.rank),
       };
     }
+    case 'inscription':
+      return { icon: iconOr(icons, `ins_${u.id}`), title: t('inscribe.unlocked', { name: inscriptionName(u.id) }), color: COLORS.gold, line: inscriptionLine(u.id) };
     case 'tier': {
       const color = TIER_COLORS[u.tier];
       const gem = new Graphics()
@@ -62,7 +65,7 @@ function iconOr(icons: IconSheet, id: string, k = 1): Container {
 }
 
 /** What a newcomer's card names, most telling first: a sutra's spell needs no card, its level-up card says New. */
-const FIRST: readonly Unlock['kind'][] = ['relic', 'monk', 'rank', 'tier', 'blessing'];
+const FIRST: readonly Unlock['kind'][] = ['relic', 'monk', 'rank', 'inscription', 'tier', 'blessing'];
 
 /** The unlocks a newcomer's card shows: the most telling one, or none. */
 export function newcomerUnlocks(unlocks: readonly Unlock[]): Unlock[] {

@@ -43,7 +43,8 @@ export type Device = (typeof DEVICES)[number];
  * `wave`. `run_end` also has the final build and how the run was moved through (RUN_BUILD).
  * A daily challenge run's `run_start` and `run_end` also have `challenge`, the
  * challenge's id (`d20261019`). A run started with a technique (docs/mastery.md) has `technique`
- * on its `run_start`, the spell's id; one with a relic form (docs/mastery.md Part 2) has `form`, 1 or 2. `iap` has `what` (`buy` or
+ * on its `run_start`, the spell's id; one with a relic form (docs/mastery.md Part 2) has `form`, 1 or 2;
+ * one with inscriptions set in the gear has `inscriptions`, their ids joined by commas (`palm,wrath`). `iap` has `what` (`buy` or
  * `restore`), `item` (`adfree`) and `outcome` (`owned`, `cancelled`, `pending` or `failed`, and
  * `none` for a restore that found nothing).
  *
