@@ -1,5 +1,5 @@
 import { Graphics, Sprite, type Container, type Texture } from 'pixi.js';
-import { CASTER, EMERGE, FP, FROST, SHOOTER, TEMPLE, frozen, rising, rolled, underground, type Mob, type MobKind } from '@hk/engine';
+import { CASTER, EMERGE, FP, FROST, HERO, SHOOTER, TEMPLE, frozen, rising, rolled, underground, type Mob, type MobKind } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { marketPeakLines } from './marketPeakFx';
@@ -54,8 +54,8 @@ const CAST_SWELL = 0.15;
 /** A hungry ghost grows this much for each point of experience it ate, up to GORGED. */
 const GULP_SWELL = 0.03;
 const GORGED = 0.45;
-/** A night crow's dive lane: this far to each side of its line, world units. */
-const DIVE_HALF = 38;
+/** A night crow's dive lane: this far to each side of its line, world units (as near as a mob's touch hurts, engine HERO.hurtDist). */
+const DIVE_HALF = HERO.hurtDist / FP;
 /** A drum's beat ring runs out over this many seconds. */
 const BEAT_LIFE = 0.45;
 /** How much a fully rolled snowball has grown. */

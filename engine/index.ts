@@ -14,6 +14,7 @@ export { KICK, type Flyer } from './kick';
 export { checkReplay, packCommands, replayEngine, takeReplay, unpackCommands, type Replay } from './replay';
 export { restoreState, resumeEngine, takeSnapshot, type Snapshot } from './snapshot';
 export { FP, TICK_RATE, fromFp } from './math/fixed';
+export { TRIG_ONE } from './math/trig';
 export { beadsRings, bowlLevel, cardPool, evolutions, inZen, magnetOf, maxHpOf, slotStats, stat } from './systems/build';
 export { kickTarget, targetAt } from './systems/combat';
 export { tierOf } from './systems/drops';

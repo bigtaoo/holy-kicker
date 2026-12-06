@@ -6,7 +6,8 @@ import type { PlayerCommand } from '../input';
 import { dist } from '../math/fixed';
 import { newMob, underground, type Mob } from '../state';
 import { downMob } from './combat';
-import { chainOf, marketStill, nearLine, pairUp, pairWave, peddlerComes, peddlerWave, raging } from './market';
+import { inView } from './horde';
+import { cameBack, chainOf, marketStill, nearLine, pairUp, pairWave, peddlerComes, peddlerWave, raging } from './market';
 
 // Chapter 4's ghost-market mobs (docs/content.md "Enemies"): Wuchang pairs, paper umbrellas and the ghost peddler.
 
@@ -52,8 +53,8 @@ describe('Wuchang pair', () => {
     pairUp(s, p, events);
     expect(events.map((ev) => ev.type)).toEqual(['pair']);
     expect(s.mobs.map((m) => m.kind)).toEqual(['wuchang', 'wuchang']);
-    expect(chainOf(s, 0)).toBe(1);
-    expect(chainOf(s, 1)).toBe(0);
+    expect(chainOf(s.mobs, 0)).toBe(1);
+    expect(chainOf(s.mobs, 1)).toBe(0);
     expect(s.mobs.map((m) => m.vy)).toEqual([0, 1]);
     // the pair across the hero: the chain runs through him
     s.mobs[0].x = p.x - 250_000;
@@ -69,7 +70,7 @@ describe('Wuchang pair', () => {
     const types = steps(e, 1).map((ev) => ev.type);
     expect(types).toContain('rage');
     expect(raging(s.mobs[1])).toBe(true);
-    expect(chainOf(s, 1)).toBe(-1);
+    expect(chainOf(s.mobs, 1)).toBe(-1);
     expect(s.mobs[1].haste).toBeGreaterThan(0);
   });
 
@@ -94,8 +95,26 @@ describe('Wuchang pair', () => {
     pairUp(s, p, null);
     // the old black one now rages; the fallen white one rose in the new pair
     expect(raging(s.mobs[1])).toBe(true);
-    expect(chainOf(s, 0)).toBe(2);
-    expect(chainOf(s, 2)).toBe(0);
+    expect(chainOf(s.mobs, 0)).toBe(2);
+    expect(chainOf(s.mobs, 2)).toBe(0);
+  });
+
+  it("coming back, one brings its partner along just beyond it, off a wide screen too", () => {
+    const e = new Engine({ ...MARKET_RUN, wide: true });
+    const s = e.state;
+    s.mobs = [];
+    const p = s.players[0];
+    pairUp(s, p, null);
+    const [a, b] = s.mobs;
+    // a came back just off the screen's side, where the old fixed offset put b on screen
+    for (const [x, y] of [[-1_000_000, 0], [0, 600_000], [-950_000, -560_000]]) {
+      a.x = a.px = p.x + x;
+      a.y = a.py = p.y + y;
+      cameBack(s, p, a);
+      expect(dist(b.x - a.x, b.y - a.y)).toBeLessThanOrEqual(MARKET.pair.gap + 1);
+      expect(dist(b.x - p.x, b.y - p.y)).toBeGreaterThan(dist(a.x - p.x, a.y - p.y));
+      expect(inView(s, p, b.x, b.y)).toBe(false);
+    }
   });
 
   it('no more than MARKET.pair.maxStanding stand at once', () => {
@@ -161,5 +180,21 @@ describe('ghost peddler', () => {
     expect(s.mobs[0].hp).toBe(0);
     // its pile on top of a mob's own gem
     expect(s.gems.reduce((n, g) => n + g.value, 0)).toBeGreaterThanOrEqual(MARKET.peddler.gems * MARKET.peddler.value);
+  });
+
+  it('stunned, it stands but its time still runs out', () => {
+    const e = alone();
+    const s = e.state;
+    const p = s.players[0];
+    peddlerComes(s, p, null);
+    const m = s.mobs[0];
+    m.stun = 2 * MARKET.peddler.escape;
+    const x = m.x;
+    const y = m.y;
+    steps(e, 10);
+    expect([m.x, m.y]).toEqual([x, y]);
+    const types = steps(e, MARKET.peddler.escape).map((ev) => ev.type);
+    expect(types).toContain('escape');
+    expect(underground(m)).toBe(true);
   });
 });

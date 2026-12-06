@@ -125,4 +125,25 @@ describe('soul hook', () => {
     expect(types).not.toContain('hooked');
     expect(p.hp).toBe(hp);
   });
+
+  it('does not stare from off the screen, in range or not', () => {
+    // in its range but past a phone screen's side
+    const m = newMob(530_000, 0, 50, 'hook');
+    const e = alone(m);
+    m.t = PEAK.hook.warn + 1;
+    expect(steps(e, 5).map((ev) => ev.type)).not.toContain('hookWarn');
+    expect(hookLine(m)).toBeNull();
+  });
+
+  it('is not held back by a hook that fell while pulling', () => {
+    const dead = newMob(-200_000, 340_000, 50, 'hook');
+    const m = newMob(0, 340_000, 50, 'hook');
+    const e = alone(dead, m);
+    // as a boss fight leaves a fallen mob: health 0, its state as it was
+    dead.hp = 0;
+    dead.t = -3;
+    m.t = PEAK.hook.warn + 1;
+    const types = steps(e, PEAK.hook.warn + 1).map((ev) => ev.type);
+    expect(types).toContain('hooked');
+  });
 });

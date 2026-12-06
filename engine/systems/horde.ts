@@ -260,7 +260,7 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
     const t = nearestPlayer(s.players, m.x, m.y);
     if (dist2(m.x - t.x, m.y - t.y) > far) {
       comeBack(s, t, m);
-      cameBack(s, m);
+      cameBack(s, t, m);
       m.lag = 0;
     } else if (lagging && outrun(s, m, t, back)) back = false;
   }
@@ -294,7 +294,7 @@ function outrun(s: SimState, m: Mob, t: Player, back: boolean): boolean {
   }
   if (!back) return false;
   comeBack(s, t, m);
-  cameBack(s, m);
+  cameBack(s, t, m);
   m.lag = 0;
   return true;
 }

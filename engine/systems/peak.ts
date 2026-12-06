@@ -4,7 +4,7 @@ import { dist, dist2 } from '../math/fixed';
 import { BRAD_FULL, BRAD_HALF, atan2B, cosB, sinB, TRIG_ONE } from '../math/trig';
 import { arenaRun, keepIn } from '../arena';
 import { underground, type Mob, type SimState } from '../state';
-import { nearestPlayer } from './horde';
+import { inView, nearestPlayer } from './horde';
 import { hurtPlayer, mobHurt } from './players';
 
 // Chapter 5's Demon Peak mobs (docs/content.md "Enemies"; tuning in PEAK). The drum demon beats
@@ -89,7 +89,7 @@ function stepPillar(s: SimState, m: Mob, events: SimEvent[]): void {
   }
 }
 
-/** Counts down with a hero in range; with `warn` left it fixes its line on him, then throws (and pulls a hero it caught). */
+/** Counts down with a hero in range and on screen; with `warn` left it fixes its line on him, then throws (and pulls a hero it caught). */
 function stepHook(s: SimState, m: Mob, events: SimEvent[]): void {
   const k = PEAK.hook;
   const p = nearestPlayer(s.players, m.x, m.y);
@@ -109,7 +109,8 @@ function stepHook(s: SimState, m: Mob, events: SimEvent[]): void {
   if (m.stun > 0) return;
   if (m.t > k.warn) {
     const d = dist(p.x - m.x, p.y - m.y);
-    if (p.dead || d > k.range || --m.t > k.warn) return;
+    // it starts staring only once it stands on his screen, so he sees the line coming
+    if (p.dead || d > k.range || !inView(s, p, m.x, m.y) || --m.t > k.warn) return;
     m.vx = Math.trunc(((p.x - m.x) * TRIG_ONE) / (d || 1));
     m.vy = Math.trunc(((p.y - m.y) * TRIG_ONE) / (d || 1));
     events.push({ type: 'hookWarn', x: m.x, y: m.y });
@@ -122,7 +123,7 @@ function stepHook(s: SimState, m: Mob, events: SimEvent[]): void {
   const along = Math.trunc((rx * m.vx + ry * m.vy) / TRIG_ONE);
   const off = Math.abs(rx * m.vy - ry * m.vx);
   // one hook pulls at a time, and only a hero open to a blow
-  if (p.dead || p.hurtCd > 0 || along < 0 || along > k.range || off > k.width * TRIG_ONE || s.mobs.some((o) => o.kind === 'hook' && o.t < 0)) return;
+  if (p.dead || p.hurtCd > 0 || along < 0 || along > k.range || off > k.width * TRIG_ONE || s.mobs.some((o) => o.kind === 'hook' && o.hp > 0 && o.t < 0)) return;
   hurtPlayer(s, events, p.owner, mobHurt(s), 'mob', m.x, m.y);
   m.t = -k.pullTicks;
   events.push({ type: 'hooked', x: p.x, y: p.y });

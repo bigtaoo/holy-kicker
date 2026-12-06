@@ -1,5 +1,5 @@
 import type { Graphics } from 'pixi.js';
-import { FP, MARKET, PEAK, type Mob } from '@hk/engine';
+import { FP, MARKET, PEAK, TRIG_ONE, beamOf, chainOf, hookLine, type Mob } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { eyeBeam, lane, soulChain } from './telegraph';
@@ -29,30 +29,38 @@ const EYE = 70;
 
 /**
  * Draws the lines of the mobs `mobs` on `g`, with the hero at (hx, hy) world units; true when it drew any.
- * A Wuchang's chain goes to its partner (its `vx`, the lower index draws it); a beam from a planted,
- * unstunned pillar along its angle; a hook's line toward the hero while it stares, its chain to him while it pulls.
+ * What shows is the engine's to say: a Wuchang's chain while both stand (chainOf; the lower index
+ * draws it), a pillar's beam while it sweeps (beamOf), a hook's line toward the hero while it stares
+ * and its chain to him while it pulls (hookLine).
  */
 export function marketPeakLines(g: Graphics, mobs: readonly Mob[], alpha: number, hx: number, hy: number): boolean {
   let drew = false;
   for (let i = 0; i < mobs.length; i++) {
     const m = mobs[i];
-    if (m.hp <= 0) continue;
     if (m.kind === 'wuchang') {
-      const o = m.vx > i ? mobs[m.vx] : undefined;
-      if (!o || o.kind !== 'wuchang' || o.hp <= 0) continue;
+      const j = chainOf(mobs, i);
+      if (j <= i) continue;
+      const o = mobs[j];
       chain(g, lerpX(m, alpha), lerpY(m, alpha) - HELD, lerpX(o, alpha), lerpY(o, alpha) - HELD, (MARKET.pair.width * 2) / FP);
       drew = true;
-    } else if (m.kind === 'eyepillar' && m.t === 1 && m.stun === 0) {
-      beam(g, lerpX(m, alpha), lerpY(m, alpha), (m.vx - m.vy * BEAM_STEP * (1 - alpha)) * BRAD, m.vy);
+    } else if (m.kind === 'eyepillar') {
+      const a = beamOf(m);
+      if (a === null) continue;
+      beam(g, lerpX(m, alpha), lerpY(m, alpha), (a - m.vy * BEAM_STEP * (1 - alpha)) * BRAD, m.vy);
       drew = true;
-    } else if (m.kind === 'hook' && m.stun === 0 && (m.t < 0 || (m.t > 0 && m.t <= PEAK.hook.warn))) {
+    } else if (m.kind === 'hook') {
+      const line = hookLine(m);
+      if (!line) continue;
       const x = lerpX(m, alpha), y = lerpY(m, alpha);
-      if (m.t < 0) {
+      if (line.pulling) {
         // the hook bites at the hero's shoulder on its side, clear of his figure
         const d = Math.hypot(hx - x, hy - y) || 1;
         soulChain(g, x, y - HELD, hx - ((hx - x) / d) * BITE, hy - HELD - ((hy - y) / d) * BITE, true);
+      } else {
+        // a stunned hook holds its stare where it was
+        const k = 1 - (m.t - (m.stun > 0 ? 0 : alpha)) / PEAK.hook.warn;
+        lane(g, x, y, line.dx / TRIG_ONE, line.dy / TRIG_ONE, PEAK.hook.range / FP, PEAK.hook.width / FP, k, 'hook');
       }
-      else lane(g, x, y, m.vx / 1000, m.vy / 1000, PEAK.hook.range / FP, PEAK.hook.width / FP, 1 - (m.t - alpha) / PEAK.hook.warn, 'hook');
       drew = true;
     }
   }

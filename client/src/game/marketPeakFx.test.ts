@@ -47,6 +47,9 @@ describe('market and peak lines', () => {
     expect(pulling.drew).toBe(true);
     expect(pulling.width).toBeGreaterThanOrEqual(300);
     expect(lines([mob('hook', 0, 0, { t: PEAK.hook.warn + 5 })]).drew).toBe(false);
+    // stunned, it holds its stare (the throw still comes); fallen, it shows nothing
+    expect(lines([{ ...staring, stun: 5 }]).drew).toBe(true);
+    expect(lines([{ ...staring, hp: 0 }]).drew).toBe(false);
   });
 
   it('draws nothing for other mobs', () => {

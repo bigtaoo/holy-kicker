@@ -26,10 +26,10 @@ export function marketStill(m: Mob): boolean {
 }
 
 /** The index of Wuchang i's living partner, while both stand (the chain between them shows), else -1. */
-export function chainOf(s: SimState, i: number): number {
-  const m = s.mobs[i];
+export function chainOf(mobs: readonly Mob[], i: number): number {
+  const m = mobs[i];
   if (m.kind !== 'wuchang' || m.hp <= 0 || m.vx < 0) return -1;
-  const o = s.mobs[m.vx];
+  const o = mobs[m.vx];
   return o && o.kind === 'wuchang' && o.hp > 0 ? m.vx : -1;
 }
 
@@ -60,7 +60,7 @@ export function pairUp(s: SimState, p: Player, events: SimEvent[] | null): void 
   // a survivor stops pointing at its fallen partner before that one rises in a new pair
   for (let i = 0; i < s.mobs.length; i++) {
     const m = s.mobs[i];
-    if (m.kind === 'wuchang' && m.hp > 0 && m.vx >= 0 && chainOf(s, i) < 0) unlink(m, events);
+    if (m.kind === 'wuchang' && m.hp > 0 && m.vx >= 0 && chainOf(s.mobs, i) < 0) unlink(m, events);
   }
   if (standing(s, 'wuchang') + 2 > k.maxStanding) return;
   const a = s.ai.int(BRAD_FULL);
@@ -98,22 +98,31 @@ export function spill(s: SimState, x: number, y: number): void {
   }
 }
 
-/** Mob `m` came back around its hero (horde.ts): a Wuchang's partner comes along, an eye pillar walks in again. */
-export function cameBack(s: SimState, m: Mob): void {
+/**
+ * Mob `m` came back around hero `p` (horde.ts): an eye pillar walks in again, and a Wuchang's
+ * partner comes along, just beyond it on the way out from him (so off his screen too).
+ */
+export function cameBack(s: SimState, p: Player, m: Mob): void {
   if (m.kind === 'eyepillar') m.t = 0;
-  const j = m.kind === 'wuchang' ? chainOf(s, s.mobs.indexOf(m)) : -1;
-  if (j >= 0) teleport(s.mobs[j], m.x + MARKET.pair.gap, m.y);
+  const j = m.kind === 'wuchang' ? chainOf(s.mobs, s.mobs.indexOf(m)) : -1;
+  if (j < 0) return;
+  const dx = m.x - p.x;
+  const dy = m.y - p.y;
+  const d = dist(dx, dy);
+  const gap = MARKET.pair.gap;
+  if (d === 0) teleport(s.mobs[j], m.x + gap, m.y);
+  else teleport(s.mobs[j], m.x + Math.trunc((dx * gap) / d), m.y + Math.trunc((dy * gap) / d));
 }
 
-/** The ghost-market mobs' own steps, after the horde's (a stunned one waits; the chain still hurts). */
+/** The ghost-market mobs' own steps, after the horde's (a stunned one stands; the chain still hurts, the peddler's time still runs). */
 export function marketSystem(s: SimState, events: SimEvent[]): void {
   for (let i = 0; i < s.mobs.length; i++) {
     const m = s.mobs[i];
     if (m.hp <= 0) continue;
     if (m.kind === 'wuchang') stepWuchang(s, m, i, events);
+    else if (m.kind === 'peddler') flee(s, m, events);
     else if (m.stun > 0) continue;
     else if (m.kind === 'umbrella') fly(s, m);
-    else if (m.kind === 'peddler') flee(s, m, events);
   }
 }
 
@@ -124,7 +133,7 @@ function unlink(m: Mob, events: SimEvent[] | null): void {
 
 /** Rage once the partner fell; else the chain pulls the two together when stretched, and the first of them hurts a hero on it. */
 function stepWuchang(s: SimState, m: Mob, i: number, events: SimEvent[]): void {
-  if (m.vx >= 0 && chainOf(s, i) < 0) unlink(m, events);
+  if (m.vx >= 0 && chainOf(s.mobs, i) < 0) unlink(m, events);
   if (m.vx < 0) {
     m.haste = Math.max(m.haste, 2);
     return;
@@ -174,7 +183,7 @@ function fly(s: SimState, m: Mob): void {
   if ((dy > box.halfH && m.vy > 0) || (dy < -box.halfH && m.vy < 0)) m.vy = -m.vy;
 }
 
-/** Straight away from the nearest hero; gone once its time runs out. */
+/** Straight away from the nearest hero (not while stunned); gone once its time runs out, stunned or not. */
 function flee(s: SimState, m: Mob, events: SimEvent[]): void {
   if (--m.t <= 0) {
     m.hp = 0;
@@ -182,6 +191,7 @@ function flee(s: SimState, m: Mob, events: SimEvent[]): void {
     events.push({ type: 'escape', x: m.x, y: m.y });
     return;
   }
+  if (m.stun > 0) return;
   const p = nearestPlayer(s.players, m.x, m.y);
   const dx = m.x - p.x;
   const dy = m.y - p.y;

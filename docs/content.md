@@ -409,13 +409,13 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   straight on at 240, aimed within 30° of the hero when it starts, past him, and turns back at the
   edge of his screen. The **ghost peddler** (wave 5, then every 6th wave) turns up 380 from the hero
   with its sack and flees him at 260, slower than he walks, so a chase catches it; felled within 10 s it spills 8 gems worth
-  2 each, else it vanishes in smoke. The peak: the **drum demon** (wave 6, every 10th, 140%) beats
+  2 each, else it vanishes in smoke (a stun stops it running, not its time). The peak: the **drum demon** (wave 6, every 10th, 140%) beats
   every 4–5.5 s with a hero within 700, and the mobs within 320 run hasted for 1.5 s; the **eye
   pillar** (wave 12, every 41st, 400%) walks in until the hero is within 480, then stands for good
   and sweeps a beam 600 long and 80 wide once round every 10 s, starting turned away from him (it
   hurts for 150% of a blow; a stunned pillar holds its beam and shows none); the **soul hook** (wave
-  9, every 13th, 90%) stops 360 off, and every 5–7 s with the hero within 560 fixes its line on him
-  for 0.8 s (a red line that fills in, like the crow's dive), then throws: a hero still on the line
+  9, every 13th, 90%) stops 360 off, and every 5–7 s with the hero within 560 and itself on his screen fixes its line on him
+  for 0.8 s (a red line that fills in, like the crow's dive; a stunned one holds it), then throws: a hero still on the line
   is hurt and pulled 260 toward it (never nearer than 110; one hook pulls at a time). Chapters 9 and
   10 play them again. Art: baked sheets in `client/public/art/ch4/mobs/` and `ch5/mobs/` (sources in
   `art/monk/mobs/ghost/` and `demon/`, concepts in `art/review/ghost_demon_mobs_concepts.png`); the
