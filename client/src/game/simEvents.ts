@@ -135,7 +135,8 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         rageFx(v.fx.pool, e.x / FP, e.y / FP);
         break;
       case 'drum':
-        drumFx(v.fx.pool, e.x / FP, e.y / FP, e.radius / FP);
+        drumFx(v.fx.pool, e.x / FP, e.y / FP);
+        v.horde.beat(e.x / FP, e.y / FP, e.radius / FP);
         break;
       case 'hooked':
         hookedFx(v.fx.pool, e.x / FP, e.y / FP);

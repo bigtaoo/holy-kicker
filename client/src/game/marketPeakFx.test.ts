@@ -41,7 +41,8 @@ describe('market and peak lines', () => {
     const staring = mob('hook', 0, 0, { t: Math.trunc(PEAK.hook.warn / 2), vx: 0, vy: 1000 });
     const line = lines([staring]);
     expect(line.drew).toBe(true);
-    expect(line.height).toBeGreaterThanOrEqual(PEAK.hook.range / FP);
+    // the lane starts a little off the hook and runs to the end of its throw
+    expect(line.height).toBeGreaterThanOrEqual((PEAK.hook.range - PEAK.hook.width) / FP);
     const pulling = lines([mob('hook', 0, 0, { t: -3 })], 300, 0);
     expect(pulling.drew).toBe(true);
     expect(pulling.width).toBeGreaterThanOrEqual(300);
@@ -57,14 +58,11 @@ describe('market and peak effects', () => {
   it('each emits from the pool around where it happened', () => {
     const shots: { x: number; y: number; size1: number }[] = [];
     const fx = { emit: (p: { x: number; y: number; size1: number }) => shots.push(p) } as unknown as FxPool;
-    for (const f of [pairFx, peddlerFx, escapeFx, rageFx, hookedFx]) {
+    for (const f of [pairFx, peddlerFx, escapeFx, rageFx, drumFx, hookedFx]) {
       shots.length = 0;
       f(fx, 500, 800);
       expect(shots.length).toBeGreaterThan(0);
       for (const s of shots) expect(Math.hypot(s.x - 500, s.y - 800)).toBeLessThan(100);
     }
-    shots.length = 0;
-    drumFx(fx, 0, 0, 320);
-    expect(Math.max(...shots.map((s) => s.size1))).toBe(640);
   });
 });

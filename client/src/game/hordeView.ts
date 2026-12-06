@@ -3,6 +3,7 @@ import { CASTER, EMERGE, FP, FROST, SHOOTER, TEMPLE, frozen, rising, rolled, und
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { marketPeakLines } from './marketPeakFx';
+import { beatRing, lane } from './telegraph';
 import { depthShade, settleWalk, swaysOnFeet } from './mobAnim';
 import { MobView, type MobLook } from './mobView';
 import { rimOffsets } from './outline';
@@ -53,8 +54,10 @@ const CAST_SWELL = 0.15;
 /** A hungry ghost grows this much for each point of experience it ate, up to GORGED. */
 const GULP_SWELL = 0.03;
 const GORGED = 0.45;
-/** A night crow's dive line: as wide as this, world units. */
-const DIVE_WIDE = 16;
+/** A night crow's dive lane: this far to each side of its line, world units. */
+const DIVE_HALF = 38;
+/** A drum's beat ring runs out over this many seconds. */
+const BEAT_LIFE = 0.45;
 /** How much a fully rolled snowball has grown. */
 const ROLL_SWELL = 0.45;
 /** The frost child's breath on the ground, and an ice tomb's tremble: this many ticks before it breaks, this far at most. */
@@ -90,6 +93,8 @@ export class HordeView {
   /** The red rims' stamps; the first `rimsUsed` are shown this frame. */
   private readonly rims: Sprite[] = [];
   private rimsUsed = 0;
+  /** Drumbeats' rings still running out, oldest first. */
+  private readonly beats: { x: number; y: number; r: number; age: number }[] = [];
   /** Where the hero was last drawn, to find the mobs touching him. */
   private hx = NaN;
   private hy = NaN;
@@ -219,8 +224,23 @@ export class HordeView {
       if (v.sprite.visible && v.rim > 0) this.rimOf(v.sprite, v.frameTexture(true), v.rim);
     }
     if (marketPeakLines(g, mobs, alpha, hx, hy)) this.marked = true;
+    this.drawBeats(g, dt);
     this.shadows.end();
     this.hideRims();
+  }
+
+  /** A drum demon beat at (x, y), world units: a ring runs out to `r`, how far its haste reaches. */
+  beat(x: number, y: number, r: number): void {
+    this.beats.push({ x, y, r, age: 0 });
+  }
+
+  private drawBeats(g: Graphics, dt: number): void {
+    while (this.beats.length > 0 && this.beats[0].age >= BEAT_LIFE) this.beats.shift();
+    for (const b of this.beats) {
+      beatRing(g, b.x, b.y, b.r, b.age / BEAT_LIFE);
+      b.age += dt;
+      this.marked = true;
+    }
   }
 
   /** Stamps the red rim round a threat's sprite, drawing `white`, its frame's flash copy. */
@@ -267,20 +287,13 @@ export class HordeView {
     });
   }
 
-  /** A night crow's dive line from (x, y) along (vx, vy), its speed a tick, `k` (0..1) of the way to the dive. */
+  /** A night crow's dive lane from (x, y) along (vx, vy), its speed a tick, `k` (0..1) of the way to the dive. */
   private diveLine(g: Graphics, x: number, y: number, vx: number, vy: number, k: number): void {
-    const len = (TEMPLE.crow.diveTicks * Math.hypot(vx, vy)) / FP;
+    const d = Math.hypot(vx, vy);
+    const len = (TEMPLE.crow.diveTicks * d) / FP;
     if (len <= 0) return;
     this.marked = true;
-    k = Math.max(0, Math.min(1, k));
-    const d = Math.hypot(vx, vy);
-    const ex = x + (vx / d) * len, ey = y + (vy / d) * len;
-    // the line fills in from the crow to its end as the dive nears
-    const fx = x + (ex - x) * k, fy = y + (ey - y) * k;
-    g.moveTo(x, y).lineTo(ex, ey).stroke({ color: OUTLINE, width: DIVE_WIDE + 6, alpha: 0.35, cap: 'round' });
-    g.moveTo(x, y).lineTo(ex, ey).stroke({ color: RIM, width: DIVE_WIDE, alpha: 0.18, cap: 'round' });
-    g.moveTo(x, y).lineTo(fx, fy).stroke({ color: RIM, width: DIVE_WIDE * 0.5, alpha: 0.85, cap: 'round' });
-    g.circle(ex, ey, DIVE_WIDE).stroke({ color: RIM, width: 4, alpha: 0.4 + 0.5 * k });
+    lane(g, x, y, vx / d, vy / d, len, DIVE_HALF, k, false);
   }
 
   /** A frost child's breath at (x, y): a pale ring on the ground as wide as its slowing reach. */

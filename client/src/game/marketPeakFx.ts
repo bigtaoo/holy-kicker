@@ -2,6 +2,7 @@ import type { Graphics } from 'pixi.js';
 import { FP, MARKET, PEAK, type Mob } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
+import { eyeBeam, lane, soulChain } from './telegraph';
 
 // The ghost market's and Demon Peak's newer mobs (engine market.ts, peak.ts): the chain between a
 // Wuchang pair, an eye pillar's sweeping beam, a soul hook's line as it stares and its chain as it
@@ -10,7 +11,6 @@ import { lerpX, lerpY } from './fixedStep';
 // biting. Cold colours, with the red of a threat (threat.ts) on what hurts.
 
 const OUTLINE = 0x140c18;
-const RIM = 0xff2a2a;
 const IRON = 0x5a6478;
 const SOUL = 0xc8a8ff;
 const VIOLET = 0xb04cff;
@@ -22,6 +22,10 @@ const BRAD = (Math.PI * 2) / 65536;
 const BEAM_STEP = Math.trunc(65536 / PEAK.eyepillar.turn);
 /** Feet to chest: a chain or a line is held this high off the ground. */
 const HELD = 50;
+/** A hook's head bites this far short of the hero's middle, so it shows beside him. */
+const BITE = 46;
+/** An eye pillar's eye stands this high over its feet. */
+const EYE = 70;
 
 /**
  * Draws the lines of the mobs `mobs` on `g`, with the hero at (hx, hy) world units; true when it drew any.
@@ -39,12 +43,16 @@ export function marketPeakLines(g: Graphics, mobs: readonly Mob[], alpha: number
       chain(g, lerpX(m, alpha), lerpY(m, alpha) - HELD, lerpX(o, alpha), lerpY(o, alpha) - HELD, (MARKET.pair.width * 2) / FP);
       drew = true;
     } else if (m.kind === 'eyepillar' && m.t === 1 && m.stun === 0) {
-      beam(g, lerpX(m, alpha), lerpY(m, alpha), (m.vx - m.vy * BEAM_STEP * (1 - alpha)) * BRAD);
+      beam(g, lerpX(m, alpha), lerpY(m, alpha), (m.vx - m.vy * BEAM_STEP * (1 - alpha)) * BRAD, m.vy);
       drew = true;
     } else if (m.kind === 'hook' && m.stun === 0 && (m.t < 0 || (m.t > 0 && m.t <= PEAK.hook.warn))) {
       const x = lerpX(m, alpha), y = lerpY(m, alpha);
-      if (m.t < 0) chain(g, x, y - HELD, hx, hy - HELD, 16);
-      else hookLine(g, x, y, m.vx / 1000, m.vy / 1000, 1 - (m.t - alpha) / PEAK.hook.warn);
+      if (m.t < 0) {
+        // the hook bites at the hero's shoulder on its side, clear of his figure
+        const d = Math.hypot(hx - x, hy - y) || 1;
+        soulChain(g, x, y - HELD, hx - ((hx - x) / d) * BITE, hy - HELD - ((hy - y) / d) * BITE, true);
+      }
+      else lane(g, x, y, m.vx / 1000, m.vy / 1000, PEAK.hook.range / FP, PEAK.hook.width / FP, 1 - (m.t - alpha) / PEAK.hook.warn, true);
       drew = true;
     }
   }
@@ -67,29 +75,11 @@ function chain(g: Graphics, x0: number, y0: number, x1: number, y1: number, wide
   }
 }
 
-/** An eye pillar's beam from its foot at (x, y), at `a` radians: as long and wide as it hurts. */
-function beam(g: Graphics, x: number, y: number, a: number): void {
+/** An eye pillar's beam from its eye, standing on (x, y), at `a` radians and turning `turn` (1 or -1): as long and wide as it hurts. */
+function beam(g: Graphics, x: number, y: number, a: number, turn: number): void {
   const len = PEAK.eyepillar.length / FP;
-  const half = PEAK.eyepillar.width / FP;
   const c = Math.cos(a), s = Math.sin(a);
-  const ex = x + c * len, ey = y + s * len;
-  g.moveTo(x, y).lineTo(ex, ey).stroke({ color: OUTLINE, width: half * 2 + 8, alpha: 0.35, cap: 'round' });
-  g.moveTo(x, y).lineTo(ex, ey).stroke({ color: RIM, width: half * 2, alpha: 0.35, cap: 'round' });
-  g.moveTo(x, y).lineTo(ex, ey).stroke({ color: 0xffe4ec, width: half * 0.6, alpha: 0.9, cap: 'round' });
-  g.circle(ex, ey, half * 0.8).fill({ color: RIM, alpha: 0.4 });
-}
-
-/** A soul hook's line from (x, y) along the unit (ux, uy), `k` (0..1) of the way to its throw. */
-function hookLine(g: Graphics, x: number, y: number, ux: number, uy: number, k: number): void {
-  const len = PEAK.hook.range / FP;
-  const wide = (PEAK.hook.width * 2) / FP;
-  k = Math.max(0, Math.min(1, k));
-  const ex = x + ux * len, ey = y + uy * len;
-  g.moveTo(x, y).lineTo(ex, ey).stroke({ color: OUTLINE, width: wide + 6, alpha: 0.3, cap: 'round' });
-  g.moveTo(x, y).lineTo(ex, ey).stroke({ color: RIM, width: wide, alpha: 0.15, cap: 'round' });
-  // the line fills in from the hook to its end as the throw nears
-  g.moveTo(x, y).lineTo(x + (ex - x) * k, y + (ey - y) * k).stroke({ color: RIM, width: wide * 0.3, alpha: 0.85, cap: 'round' });
-  g.circle(ex, ey, wide * 0.5).stroke({ color: RIM, width: 4, alpha: 0.4 + 0.5 * k });
+  eyeBeam(g, x, y - EYE, x + c * len, y + s * len, PEAK.eyepillar.width / FP, x, y, a, turn, 0.92 + Math.random() * 0.16);
 }
 
 /** A Wuchang pair came in around (x, y): a cold smoke ring. */
@@ -127,14 +117,9 @@ export function rageFx(fx: FxPool, x: number, y: number): void {
   fx.emit({ shape: 'ring', x, y: y - 20, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 200, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.8, aspect: 0.5 });
 }
 
-/** A drum demon beat at (x, y): a ring out to `r`, how far its haste reaches. */
-export function drumFx(fx: FxPool, x: number, y: number, r: number): void {
-  for (let k = 0; k < 2; k++) {
-    fx.emit({
-      shape: 'ring', x, y, vx: 0, vy: 0, life: 0.35 + k * 0.12, size0: 40, size1: r * 2 * (1 - k * 0.15),
-      rotation: 0, spin: 0, drag: 1, color: k ? SOUL : VIOLET, alpha: 0.75 - k * 0.25, aspect: 0.45,
-    });
-  }
+/** A drum demon beat at (x, y): a violet flash off its drum (its ring is the horde's, HordeView.beat). */
+export function drumFx(fx: FxPool, x: number, y: number): void {
+  fx.emit({ shape: 'glow', x, y: y - 60, vx: 0, vy: 0, life: 0.2, size0: 150, size1: 60, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.75 });
 }
 
 /** A soul hook bit the hero at (x, y): a violet snap. */
