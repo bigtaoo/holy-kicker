@@ -64,6 +64,15 @@ function appOf(hint: unknown, ua: string, browser: string): string {
   return browser === 'WebView' || browser === 'WeChat' ? 'webview' : 'browser';
 }
 
+/**
+ * Whether a request comes from an automated browser rather than a player: headless Chrome (a
+ * scanner renders h.gamestao.com within minutes of every deploy and plays a few seconds, 3 installs
+ * a deploy, 57 of the web's 67 "players" in Nov–Dec 2026) and the crawlers that run scripts.
+ */
+export function automated(ua: string | undefined): boolean {
+  return !!ua && (/HeadlessChrome|Lighthouse|crawler|spider/i.test(ua) || /\b\w*bot\/\d/i.test(ua));
+}
+
 /** The audience of a batch from its request headers (lower-case names) and its events. */
 export function audienceOf(headers: Record<string, string | undefined>, events: readonly ClientEvent[]): Audience {
   const ua = headers['user-agent'] ?? '';

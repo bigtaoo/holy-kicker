@@ -50,6 +50,11 @@ The table is `client/src/meta/experiments.json`, one entry per experiment:
 - **Testers**: tapping the version line at the bottom of the settings 7 times marks the install
   (the line then says so). The dashboard leaves testers out unless "testers" is ticked. Mark your
   own devices before playing a build under test.
+- **Bots**: the server drops event batches and load beacons from automated browsers
+  (`automated()` in `server/src/audience.ts`: headless Chrome, crawlers). A headless scanner played
+  h.gamestao.com for a few seconds 3 times after every deploy, 258 web installs by 2026-12-06;
+  those were marked `tester: true, bot: true` by hand. Its signature, should another slip
+  through: desktop Linux Chrome in the US, no `session` event (`d0.sessions` 0), under a minute.
 
 ### Funnel events
 

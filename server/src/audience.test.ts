@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { audienceOf } from './audience';
+import { audienceOf, automated } from './audience';
 import type { ClientEvent } from './protocol';
 
 const UA = {
@@ -58,5 +58,15 @@ describe('audience', () => {
   it('keeps only real country codes', () => {
     expect(of(UA.winChrome, 'ar').country).toBe('AR');
     for (const cc of ['XX', 'T1', '', 'EGY']) expect(of(UA.winChrome, cc).country).toBe('unknown');
+  });
+
+  it('tells automated browsers from players', () => {
+    expect(automated('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36')).toBe(true);
+    expect(automated('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).toBe(true);
+    expect(automated('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Reflectionbot/1.0; +https://reflection.ai/bot) Chrome/151.0.0.0 Safari/537.36')).toBe(true);
+    for (const ua of Object.values(UA)) expect(automated(ua)).toBe(false);
+    // a phone whose model ends in "bot" is still a player
+    expect(automated('Mozilla/5.0 (Linux; Android 12; CUBOT X30 Build/SP1A) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36')).toBe(false);
+    expect(automated(undefined)).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { audienceOf } from './audience';
+import { audienceOf, automated } from './audience';
 import { cloudRoute, type CloudDeps } from './cloudSave';
 import { challengeFor, misfit, openChallenges } from './challenge';
 import { marked } from './marks';
@@ -122,6 +122,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   if (method === 'POST' && path === '/v1/events') {
     const c = checkBatch(req.body, d.now());
     if (!c.ok) return bad(c.reason);
+    // a scanner or crawler is no player: taken and dropped, so it does not try again
+    if (automated(req.headers['user-agent'])) return { status: 204 };
     await d.store.addEvents(c.value, d.now(), audienceOf(req.headers, c.value.events));
     return { status: 204 };
   }
@@ -137,6 +139,7 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     // the game, from any but the first (game.ts)
     const game = req.query.get('g');
     if (game !== null && !isGame(game)) return bad('bad game');
+    if (automated(req.headers['user-agent'])) return { status: 204 };
     await d.store.beacon(host as Host, step as Beacon, build, d.now(), ms === null ? null : loadBucket(Number(ms)), keptGame(game ?? undefined));
     return { status: 204 };
   }

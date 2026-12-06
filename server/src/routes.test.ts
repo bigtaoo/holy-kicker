@@ -124,6 +124,14 @@ describe('routes', () => {
     expect(d.store.players.get(INSTALL)!.aud).toEqual({ device: 'mobile', browser: 'Chrome', os: 'Android', country: 'EG', app: 'browser' });
   });
 
+  it('drops what a headless browser sends', async () => {
+    const d = deps();
+    const ua = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36';
+    expect((await route(req('POST', '/v1/events', batch(), { 'user-agent': ua }), d)).status).toBe(204);
+    expect(d.store.events).toHaveLength(0);
+    expect(d.store.players.has(INSTALL)).toBe(false);
+  });
+
   it('keeps each install\'s best run per board and ranks it', async () => {
     const d = deps();
     const first = await route(req('POST', '/v1/runs', post()), d);
