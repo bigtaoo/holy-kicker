@@ -20,8 +20,9 @@ currencies, which feed the same stat line. They ask players to come back; they d
 something they want to try.
 
 **What the numbers say first** (`/v1/stats`, 30 days to 2026-12-06): iOS 27 opened, 7 started a
-run, 3 finished one, 1 finished 3+ runs, 0 came back the next day. Web: 67 opened, 25 started, 1
-finished a run (to be checked: this looks like dev traffic or a missing `run_end`). On CrazyGames
+run, 3 finished one, 1 finished 3+ runs, 0 came back the next day. Web: of 67 opened, 57 were a
+headless scanner and the other 10 our own devices (docs/experiments.md "Bots"): the web build has
+no players of its own. On CrazyGames
 D1 was 3.1 %, and about 29 % of players leave at each results screen. Most players are lost
 before the meta can matter. So the first part below is aimed at the **first results screen**,
 and the deeper parts are for players who reach chapter 3 and beyond, few today.
