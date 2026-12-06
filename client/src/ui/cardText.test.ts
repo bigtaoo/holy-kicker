@@ -111,6 +111,23 @@ describe('card text', () => {
     expect(cardText({ kind: 'passive', id: 'karma' }, p).lines).toEqual(['Level up faster', 'XP +12%, pickup range +20%']);
   });
 
+  it("reads a relic form's own table on its level and awakening cards", () => {
+    const heavy = newPlayer(0, 0, 0, 100, 0, 'ball');
+    heavy.form = 2;
+    // the Heavy Kick never bounces, so its level 1 step names no bounce
+    expect(cardText({ kind: 'relic', id: 'ball' }, heavy).lines).toEqual([]);
+    heavy.relic = 3;
+    expect(cardText({ kind: 'relic', id: 'ball' }, heavy).lines).toEqual(['Cooldown 0.7s → 0.6s']);
+    const twin = newPlayer(0, 0, 0, 100, 0, 'bowl');
+    twin.form = 1;
+    expect(cardText({ kind: 'relic', id: 'bowl' }, twin).lines).toEqual(['Enemies dragged 1 → 2', 'Reach +8%']);
+    expect(cardText({ kind: 'evolve', id: 'bowl' }, twin).lines[0]).toBe('Swallows 4 enemies a throw, XP at once');
+    const wide = newPlayer(0, 0, 0, 100, 0, 'beads');
+    wide.form = 1;
+    expect(cardText({ kind: 'relic', id: 'beads' }, wide).lines).toEqual(['Beads 2 → 3']);
+    expect(cardText({ kind: 'evolve', id: 'beads' }, wide).lines[1]).toBe('Beads 5 → 10');
+  });
+
   it('describes the sutra spells, their evolutions, Focus and the sutras', () => {
     const p = newPlayer(0, 0, 0);
     expect(cardText({ kind: 'spell', id: 'lotus' }, p).lines).toEqual(['Walking sows lotus seeds that burst into petals under enemies']);

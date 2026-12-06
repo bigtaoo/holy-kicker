@@ -15,8 +15,8 @@ import { clamShut } from './bog';
 // instead: they go down without a gem and their experience goes straight to the thrower.
 // One bowl per hero is in the air; the next throw waits for the catch. Its forms (forms.ts):
 // Twin Bowls throws two weaker ones at two targets (the next throw waits for both), the
-// Spinning Bowl stops on its target (or at its far end) and spins there, hitting all around it
-// and drawing the mobs nearby in, dragging none.
+// Spinning Bowl stops on its target (at least FORM.spinNear % of its reach out, at most its far
+// end) and spins there, hitting all around it and drawing the mobs nearby in, dragging none.
 
 export function bowlInAir(s: SimState, p: Player): boolean {
   return s.bowls.some((b) => b.owner === p.owner);
@@ -44,8 +44,9 @@ export function throwBowl(s: SimState, p: Player): void {
 function launch(s: SimState, p: Player, dx: number, dy: number, flag: FormFlag | null, aimed = false): void {
   const lv = bowlLevel(p);
   const d = dist(dx, dy) || 1;
-  // the Spinning Bowl stops on its target, not past it
-  const travel = flag === 'spin' && aimed ? Math.min(lv.reach, Math.max(BOWL.speed, d)) : lv.reach;
+  // the Spinning Bowl stops on its target, not past it, but never close in: there it would draw the crowd onto the hero
+  const near = Math.trunc((lv.reach * FORM.spinNear) / 100);
+  const travel = flag === 'spin' && aimed ? Math.min(lv.reach, Math.max(BOWL.speed, near, d)) : lv.reach;
   s.bowls.push({
     id: s.nextId++, owner: p.owner, x: p.x, y: p.y, px: p.x, py: p.y,
     vx: Math.trunc((dx * BOWL.speed) / d), vy: Math.trunc((dy * BOWL.speed) / d),

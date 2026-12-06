@@ -1,4 +1,5 @@
 import {
+  BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS, type FormId,
   BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE, FISH, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, PASSIVES, RELIC_IDS, RELIC_LEVELS, SHRINE, SPELL_CAST, SPELL_EVOLVED, SPELL_LEVELS, STAFF_AWAKENED, STAFF_LEVELS, TICK_RATE,
   type Card, type CardKind, type PassiveId, type Stat, type Player, type RelicId, type SpellId, type SutraId,
 } from '@hk/engine';
@@ -57,9 +58,9 @@ function reachLines(rows: readonly { reach: number; damage: number; cooldown: nu
 }
 
 /** The prayer beads' steps: beads, damage, spin (a shorter turn). */
-function beadsLines(level: number): string[] {
-  const a = BEADS_LEVELS[level - 1];
-  const b = BEADS_LEVELS[level];
+function beadsLines(rows: readonly { count: number; damage: number; turn: number }[], level: number): string[] {
+  const a = rows[level - 1];
+  const b = rows[level];
   const lines: string[] = [];
   if (b.count !== a.count) lines.push(t('card.beads', { a: a.count, b: b.count }));
   if (b.damage !== a.damage) lines.push(t('card.damage', { n: gain(a.damage, b.damage) }));
@@ -67,17 +68,21 @@ function beadsLines(level: number): string[] {
   return lines;
 }
 
-function relicLines(id: RelicId, level: number): string[] {
-  if (id === 'staff') return reachLines(STAFF_LEVELS, level);
-  if (id === 'fish') return reachLines(FISH_LEVELS, level);
-  if (id === 'beads') return beadsLines(level);
+/** A relic's level steps, read from its form's table when it plays one (engine forms.ts). */
+function relicLines(id: RelicId, level: number, form: FormId | undefined): string[] {
+  const f = form ? form - 1 : -1;
+  if (id === 'staff') return reachLines(f < 0 ? STAFF_LEVELS : STAFF_FORMS[f].levels, level);
+  if (id === 'fish') return reachLines(f < 0 ? FISH_LEVELS : FISH_FORMS[f].levels, level);
+  if (id === 'beads') return beadsLines(f < 0 ? BEADS_LEVELS : BEADS_FORMS[f].levels.map((r) => r[0]), level);
   if (id === 'bowl') {
-    const a = BOWL_LEVELS[level - 1].carry;
-    const b = BOWL_LEVELS[level].carry;
-    return (b !== a ? [t('card.carry', { a, b })] : []).concat(reachLines(BOWL_LEVELS, level));
+    const rows = f < 0 ? BOWL_LEVELS : BOWL_FORMS[f].levels;
+    const a = rows[level - 1].carry;
+    const b = rows[level].carry;
+    return (b !== a ? [t('card.carry', { a, b })] : []).concat(reachLines(rows, level));
   }
-  const a = RELIC_LEVELS[level - 1];
-  const b = RELIC_LEVELS[level];
+  const rows = f < 0 ? RELIC_LEVELS : BALL_FORMS[f].levels;
+  const a = rows[level - 1];
+  const b = rows[level];
   const lines: string[] = [];
   if (b.hits !== a.hits) lines.push(t('card.bounces', { a: a.hits, b: b.hits }));
   if (b.damage !== a.damage) lines.push(t('card.damage', { n: gain(a.damage, b.damage) }));
@@ -145,13 +150,13 @@ function isRelic(id: string): id is RelicId {
   return RELIC_IDS.includes(id as RelicId);
 }
 
-/** What an evolution or awakening adds, in one line (also the Codex detail). */
-export function evolveDesc(id: SpellId | RelicId): string {
+/** What an evolution or awakening adds, in one line (also the Codex detail); `form` is the relic's (engine forms.ts). */
+export function evolveDesc(id: SpellId | RelicId, form?: FormId): string {
   if (id === 'ball') return t('evolve.ball.desc', { n: EVOLVE.splinters + 1 });
   if (id === 'staff') return t('evolve.staff.desc');
   if (id === 'fish') return t('evolve.fish.desc', { n: FISH.stunEvery, s: seconds(FISH.stun) });
   if (id === 'beads') return t('evolve.beads.desc');
-  if (id === 'bowl') return t('evolve.bowl.desc', { n: BOWL_AWAKENED.carry });
+  if (id === 'bowl') return t('evolve.bowl.desc', { n: (form ? BOWL_FORMS[form - 1].awakened : BOWL_AWAKENED).carry });
   if (id === 'palm') return t('evolve.palm.desc', { s: seconds(SPELL_EVOLVED.palm.life) });
   if (id === 'incense') {
     // per mille of max health per field tick, as percent per second
@@ -178,13 +183,14 @@ export function sutraGoalText(id: SutraId): string {
 }
 
 /** An evolution card: what changes, then the area or damage gained over level 5. */
-function evolveText(id: SpellId | RelicId): CardText {
-  const lines = [evolveDesc(id)];
+function evolveText(id: SpellId | RelicId, form: FormId | undefined): CardText {
+  const lines = [evolveDesc(id, form)];
   if (id === 'staff') lines.push(t('card.reach', { n: gain(STAFF_LEVELS[MAX_LEVEL - 1].reach, STAFF_AWAKENED.reach) }));
   else if (id === 'fish') lines.push(t('card.reach', { n: gain(FISH_LEVELS[MAX_LEVEL - 1].reach, FISH_AWAKENED.reach) }));
   else if (id === 'beads') {
-    const total = BEADS_AWAKENED.reduce((n, r) => n + r.count, 0);
-    lines.push(t('card.beads', { a: BEADS_LEVELS[MAX_LEVEL - 1].count, b: total }));
+    const rows = form ? BEADS_FORMS[form - 1] : { levels: BEADS_LEVELS.map((r) => [r]), awakened: BEADS_AWAKENED };
+    const total = rows.awakened.reduce((n, r) => n + r.count, 0);
+    lines.push(t('card.beads', { a: rows.levels[MAX_LEVEL - 1][0].count, b: total }));
   }
   else if (id === 'bowl') lines.push(t('card.reach', { n: gain(BOWL_LEVELS[MAX_LEVEL - 1].reach, BOWL_AWAKENED.reach) }));
   else if (!isRelic(id) && id !== 'cymbal') {
@@ -200,12 +206,13 @@ function evolveText(id: SpellId | RelicId): CardText {
 /** The text of `card` for player `p` (whose build says whether it is new or a level step). */
 export function cardText(card: Card, p: Player): CardText {
   if (card.kind === 'shrine') return shrineText(card.id);
-  if (card.kind === 'evolve') return evolveText(card.id as SpellId | RelicId);
+  // a relic's awakening reads its form; a spell's evolution has none
+  if (card.kind === 'evolve') return evolveText(card.id as SpellId | RelicId, isRelic(card.id) ? p.form : undefined);
   const levelTag = (level: number) => t('card.level', { a: level, b: level + 1 });
   const item = { icon: card.id as IconId, pairs: pairsOf(p, card.id as IconId) };
   if (card.kind === 'relic') {
     const id = card.id as RelicId;
-    return { kind: 'relic', name: t(`relic.${id}.name`), tag: levelTag(p.relic), fresh: false, lines: relicLines(id, p.relic), ...item };
+    return { kind: 'relic', name: t(`relic.${id}.name`), tag: levelTag(p.relic), fresh: false, lines: relicLines(id, p.relic, p.form), ...item };
   }
   if (card.kind === 'spell') {
     const id = card.id as SpellId;

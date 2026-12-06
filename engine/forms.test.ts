@@ -227,7 +227,7 @@ describe('relic forms', () => {
     const p = s.players[0];
     const reach = BOWL_LEVELS[0].reach;
     // the aim, and one past it, near the far end the base bowl would reach
-    s.mobs.push(newMob(p.x + 250_000, p.y, 1e9), newMob(p.x + reach - 20_000, p.y, 1e9));
+    s.mobs.push(newMob(p.x + 400_000, p.y, 1e9), newMob(p.x + reach - 20_000, p.y, 1e9));
     let still = 0;
     let dragged = 0;
     let stopX = 0;
@@ -242,11 +242,26 @@ describe('relic forms', () => {
       if (b) dragged = Math.max(dragged, b.carried.length);
     }
     expect(still).toBeGreaterThanOrEqual(FORM.spinTicks - 1);
-    // on the aim, which walked in while the first throw waited: well short of the reach
+    // on the aim, which walked in while the first throw waited: short of the reach
     expect(stopX).toBeGreaterThan(0);
-    expect(stopX).toBeLessThan(250_000 + BOWL.speed);
+    expect(stopX).toBeLessThan(400_000 + BOWL.speed);
     expect(dragged).toBe(0);
-    expect(hits(events).filter((i) => i === 0).length).toBeGreaterThanOrEqual(4);
+    expect(hits(events).filter((i) => i === 0).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('Spinning Bowl: a foe close in is not where it stops, so the pull does not bring the crowd onto the hero', () => {
+    const e = quiet('bowl', 2);
+    const s = e.state;
+    const p = s.players[0];
+    const near = Math.trunc((BOWL_LEVELS[0].reach * FORM.spinNear) / 100);
+    s.mobs.push(newMob(p.x + 120_000, p.y, 1e9));
+    let stopX = 0;
+    for (let i = 0; i < 60 && !stopX; i++) {
+      steps(e, 1);
+      const b = s.bowls[0];
+      if (b && b.x === b.px && b.y === b.py) stopX = b.x - p.x;
+    }
+    expect(stopX).toBeGreaterThanOrEqual(near - BOWL.speed);
   });
 
   it('Spinning Bowl: its pulses draw the mobs nearby in', () => {
@@ -257,7 +272,7 @@ describe('relic forms', () => {
       const e = quiet('bowl', 2);
       const s = e.state;
       const p = s.players[0];
-      s.mobs.push(newMob(p.x + 250_000, p.y, 1e9), newMob(p.x + 250_000, p.y + 260_000, 1e9));
+      s.mobs.push(newMob(p.x + 400_000, p.y, 1e9), newMob(p.x + 400_000, p.y + 220_000, 1e9));
       let far = 0;
       for (let i = 0; i < 120; i++) {
         steps(e, 1);

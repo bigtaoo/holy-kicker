@@ -14,7 +14,7 @@ import { evolvedIn } from '../meta/codex';
 import { bestTime, noteTime } from '../meta/clearTimes';
 import { noteFall, runPast } from '../meta/falls';
 import { loadout } from '../meta/loadout';
-import { formOf, noteMastery } from '../meta/mastery';
+import { formOf, noteMastery, rankUps } from '../meta/mastery';
 import { doubleCopper, earnedSutras, isCleared, runWaves, settleRun, type Reward, type Tab } from '../meta/progress';
 import { dropRun, keepRun, loadRun, type SavedRun } from '../meta/resume';
 import type { SaveData } from '../meta/save';
@@ -338,11 +338,12 @@ export class RunFlow {
     // a weekly run goes on the host's own weekly board too (Playgama's)
     if (done.weekly && ranked && h.net.boardsOn) h.platform.boards?.weekly(done.weekly.id, run);
     // a daily's waves count towards the relic's mastery, a weekly's (its own loadout) not
-    const save = afterRun(done.weekly ? done.save : noteMastery(done.save, s.players[0].relicId, waves), Date.now(), this.tally(s, waves, 0)).save;
+    const mastered = done.weekly ? done.save : noteMastery(done.save, s.players[0].relicId, waves);
+    const save = afterRun(mastered, Date.now(), this.tally(s, waves, 0)).save;
     h.commit(save);
     if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
     const tomorrow = !done.weekly && done.reward.counted ? this.tomorrow(save) : null;
-    h.setScreen(new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow }, {
+    h.setScreen(new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
       double: async () => {
         const paid = await h.rewarded('challenge_double');
         if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });

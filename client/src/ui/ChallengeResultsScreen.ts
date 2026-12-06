@@ -12,6 +12,7 @@ import { clockTenths } from './clearTime';
 import { menuCover } from './lobbyBars';
 import { blockTop } from './ResultsScreen';
 import { panelKey } from './panelKeys';
+import { unlocksPart } from './resultsUnlocks';
 import { reachedWave } from './runSummary';
 import type { Screen, UiFrame } from './uiLayout';
 import { COLORS, button, buttonLabel, fit, keyCap, label, panel, playTap } from './widgets';
@@ -71,6 +72,8 @@ export class ChallengeResultsScreen implements Screen {
   private readonly local: { before: number } | undefined;
   /** A run that cleared every wave: its time in tenths of a simulated second, as the boards count it. */
   private readonly time: number | null;
+  /** The mastery ranks the daily's waves reached, shown as the chapter results show them. */
+  private readonly ranks: NonNullable<ChallengeSettled['ranks']>;
 
   constructor(
     run: ChallengeSettled,
@@ -84,6 +87,7 @@ export class ChallengeResultsScreen implements Screen {
     ({ reward: this.reward, chapter: this.chapter, waves: this.waves, last: this.last, hours: this.hours, weekly: this.weekly, local: this.local } = run);
     this.time = run.time ?? null;
     this.tomorrow = run.tomorrow ?? null;
+    this.ranks = run.ranks ?? [];
     const reward = this.reward;
     void run.reply.then((r) => {
       if (r && !this.view.destroyed) {
@@ -177,6 +181,7 @@ export class ChallengeResultsScreen implements Screen {
         add(t('challenge.streak', { n: r.streak }), 48, COLORS.gold, y);
       }
     } else add(t('challenge.practiceNote'), 48, COLORS.dim, y);
+    y = this.rankStrips(c, y);
     y += 100;
     const rep = this.reply;
     const local = this.local;
@@ -203,6 +208,16 @@ export class ChallengeResultsScreen implements Screen {
     // what else tomorrow holds, wrapped about its centre as the notes above
     if (this.tomorrow) add(tomorrowText(this.tomorrow), 48, COLORS.jade, y + 84);
     return c;
+  }
+
+  /** The rank-up strips under the line centred at `y`, as on the chapter results; the y of their last line. */
+  private rankStrips(c: Container, y: number): number {
+    const part = unlocksPart(this.ranks.map((r) => ({ kind: 'rank' as const, ...r })), this.icons, INNER_W);
+    if (!part) return y;
+    const [strips, h] = part;
+    strips.y = y + 50;
+    c.addChild(strips);
+    return strips.y + h - 20;
   }
 
   /** A weekly run's lines under its waves: a new best or the best that stands, the week's rank, when rewards come. */

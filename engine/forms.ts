@@ -44,9 +44,11 @@ export const FORM = {
   /** Twin Bowls: the second bowl's turn off the first when there is no second target (brads, 40 degrees). */
   twinTurn: Math.trunc((65536 * 40) / 360),
   /** Spinning Bowl: ticks it spins at the far end, ticks between two pulses, the pulses' reach. */
-  spinTicks: ticks(1),
+  spinTicks: ticks(0.6),
   spinEvery: ticks(0.2),
   spinRadius: toFp(160),
+  /** Spinning Bowl: the nearest it stops, percent of its reach, so a close foe is drawn away from the hero, not onto him. */
+  spinNear: 60,
   /** Spinning Bowl: a pulse's damage, percent of the bowl's. */
   spinDamage: 130,
   /** Spinning Bowl: each pulse draws the mobs within spinPull this much towards it. */

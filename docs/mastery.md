@@ -95,7 +95,7 @@ Merged saves keep the larger count per relic.
 | Staff | **Whirl**: the full circle from level 1 at 85 % reach | **Thrust**: a 90° jab at 170 % reach and 170 % damage |
 | Wooden fish | **Quick Taps**: rings 0.6 × as far apart, at 75 % reach | **Great Bell**: rings half as often at 120 % reach, each pushing mobs back 60 |
 | Prayer beads | **Wide Ring**: the ring at 230 (from 150), one bead fewer, each 120 % | **Flung Bead**: the base ring, and every 1.5 s a bead flies at the nearest foe within 600 and back |
-| Alms bowl | **Twin Bowls**: two bowls at two targets, each 50 % damage, 70 % reach, half the drag, thrown 1.6 × as far apart | **Spinning Bowl**: stops on its target (or at its far end) and spins 1 s, every 0.2 s hitting all within 160 at 130 % and drawing the mobs within 320 in by 45; drags none |
+| Alms bowl | **Twin Bowls**: two bowls at two targets, each 50 % damage, 70 % reach, half the drag, thrown 1.6 × as far apart | **Spinning Bowl**: stops on its target (at least 60 % of its reach out, at most its far end) and spins 0.6 s, every 0.2 s hitting all within 160 at 130 % and drawing the mobs within 320 in by 45; drags none |
 
 Each form is the relic's level table with a few numbers changed plus at most one behaviour flag
 (`engine/forms.ts`: the tables live there, not in `engine/content.ts`, which is at 471 of its 500
@@ -124,17 +124,22 @@ chapters 2–5, wins of 40 per cell (base / A / B):
 | | skilled | 21 / 24 / 26 | 31 / 28 / 28 | 19 / 22 / 23 | 18 / 18 / 22 | |
 | Beads | casual | 8 / 8 / 10 | 13 / 14 / 15 | 11 / 9 / 11 | 7 / 8 / 11 | 110 / 108 / 119 |
 | | skilled | 17 / 20 / 22 | 24 / 21 / 23 | 15 / 13 / 13 | 15 / 15 / 14 | |
-| Bowl | casual | 6 / 9 / 7 | 11 / 10 / 10 | 9 / 10 / 10 | 7 / 9 / 9 | 102 / 95 / 94 |
-| | skilled | 15 / 13 / 10 | 17 / 14 / 17 | 23 / 15 / 17 | 14 / 15 / 14 | |
+| Bowl | casual | 6 / 9 / 9 | 11 / 10 / 12 | 9 / 10 / 11 | 7 / 9 / 7 | 102 / 95 / 110 |
+| | skilled | 15 / 13 / 18 | 17 / 14 / 18 | 23 / 15 / 17 | 14 / 15 / 18 | |
 
 The goal was every cell within ±3 of 40 of its base. At 40 runs a cell's own noise is about ±3
 (one standard deviation near 2.7), so 17 of the 80 form cells land outside it in no pattern
 (the bowl's skilled chapter 4 base of 23 is high against its own neighbours); the forms were
-tuned on the 8-cell sums instead, all within about one win per cell of the base (the Flung
-Bead and the Great Bell a little above, the Twin and Spinning Bowls a little below). The bots
-chase the elite and the boss with the staff, fish and beads in every form (the chase reads the
-relic, not the form). Tuning on the way: the Spinning Bowl first ran past its target and
-dragged (−38), then stopped on it (−20), then drew mobs in (−8); the Heavy Kick went from 250 %
+tuned on the 8-cell sums instead, all within about one win per cell of the base (the Flung Bead
+and the Great Bell a little above, the Twin Bowls a little below). Because the bowl's sums sat
+furthest from base, it was checked again on 80 fresh seeds (41–120, 640 runs a form): base 241,
+Twin Bowls 244, Spinning Bowl 231, all within noise (one standard deviation of a 640-run
+difference is about 17). The bots chase the elite and the boss with the staff, fish and beads
+in every form (the chase reads the relic, not the form). Tuning on the way: the Spinning Bowl
+first ran past its target and dragged (−38), then stopped on it (−20), then drew mobs in (−8).
+Its spin then stood 1 s, and with one bowl in the air a long spin is fewer throws; a close aim
+also pulled the crowd onto the hero. Spinning 0.6 s and stopping at least 60 % of the reach out
+brought it to +8 here (a stronger pulse, 170 %, had not helped). The Heavy Kick went from 250 %
 to 320 % and back to 300 %.
 
 ## Part 3 — Inscriptions: gear that names a build, chapters that drop them
