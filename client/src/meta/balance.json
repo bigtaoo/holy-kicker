@@ -135,7 +135,10 @@
       { "kind": "reach", "n": 25, "cleared": 1 },
       { "kind": "relic", "n": 1 },
       { "kind": "monk", "n": 1 },
-      { "kind": "hard", "n": 1 }
+      { "kind": "hard", "n": 1 },
+      { "kind": "mastery", "n": 30, "cleared": 1 },
+      { "kind": "technique", "n": 1, "cleared": 1 },
+      { "kind": "inscription", "n": 1, "cleared": 1 }
     ],
     "firstDay": [
       { "kind": "runs", "n": 2 },
@@ -171,7 +174,10 @@
       { "kind": "reach", "n": 40, "cleared": 2 },
       { "kind": "relic", "n": 3 },
       { "kind": "monk", "n": 3 },
-      { "kind": "hard", "n": 2 }
+      { "kind": "hard", "n": 2 },
+      { "kind": "mastery", "n": 150, "cleared": 1 },
+      { "kind": "technique", "n": 3, "cleared": 1 },
+      { "kind": "inscription", "n": 3, "cleared": 1 }
     ],
     "copper": 400,
     "jade": 20,
@@ -246,7 +252,13 @@
     { "kind": "hard", "n": 10, "jade": 100 },
     { "kind": "streak", "n": 3, "jade": 15 },
     { "kind": "streak", "n": 7, "jade": 30 },
-    { "kind": "streak", "n": 14, "jade": 60 }
+    { "kind": "streak", "n": 14, "jade": 60 },
+    { "kind": "mastered", "n": 1, "jade": 30 },
+    { "kind": "mastered", "n": 5, "jade": 80 },
+    { "kind": "inscriptions", "n": 5, "jade": 30 },
+    { "kind": "inscriptions", "n": 10, "jade": 60 },
+    { "kind": "techniques", "n": 5, "jade": 30 },
+    { "kind": "techniques", "n": 11, "jade": 60 }
   ],
   "monks": { "kicker": 0, "fat": 500, "novice": 300 },
   "firstRun": {

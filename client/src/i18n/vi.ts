@@ -346,6 +346,8 @@ export const vi: Table<typeof en> = {
     stars: 'Nhận {n} sao',
     reach: 'Đạt đợt {n} trong một trận',
     relic: 'Hoàn thành {n} trận với {name}',
+    mastery: 'Qua {n} đợt với {name}',
+    inscription: 'Hoàn thành {n} trận ở {name}',
     monk: 'Hoàn thành {n} trận bằng {name}',
     hard: 'Hoàn thành {n} trận ở chế độ Khó',
     claim: 'Nhận',

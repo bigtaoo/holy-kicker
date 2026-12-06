@@ -212,3 +212,26 @@ describe('inscriptions', () => {
     expect(m.x).toBeLessThanOrEqual(lim);
   });
 });
+
+describe('inscriptions with a technique and a form', () => {
+  const ALL: RunConfig = { ...CHAPTER, relic: 'beads', form: 1, technique: 'bolt', inscriptions: ['bolt', 'wrath'] };
+
+  it("inscribes the technique's spell from the start", () => {
+    const p = new Engine(ALL).state.players[0];
+    expect(p.form).toBe(1);
+    expect(p.spells).toHaveLength(1);
+    expect(inscribed(p, 'bolt')).toBe(true);
+    expect(slotStats(p.spells[0]).count).toBe(slotStats({ ...p.spells[0], ins: undefined }).count + INSCRIPTION.boltJumps);
+    expect(inscribed(new Engine({ ...ALL, inscriptions: ['wrath'] }).state.players[0], 'bolt')).toBe(false);
+  });
+
+  it('plays the same run twice over, and another than without the inscriptions', () => {
+    const run = (c: RunConfig) => {
+      const e = new Engine(c);
+      steps(e, 600);
+      return hashState(e.state);
+    };
+    expect(run(ALL)).toBe(run(ALL));
+    expect(run(ALL)).not.toBe(run({ ...ALL, inscriptions: [] }));
+  });
+});

@@ -1,8 +1,9 @@
+import { INSCRIPTION_IDS, RELIC_IDS, SPELL_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { achievementOrder, achievementProgress, achievementState, achievementsClaimed, achievementsReady, claimAchievement, claimAllAchievements, readyJade } from './achievements';
 import { BALANCE } from './balance';
 import { settleRun } from './progress';
-import { newSave, parseSave } from './save';
+import { newSave, parseSave, type SaveData } from './save';
 
 const GOALS = BALANCE.achievements;
 const at = (kind: string, n: number) => GOALS.findIndex((g) => g.kind === kind && g.n === n);
@@ -59,7 +60,9 @@ describe('achievements', () => {
 
   it('keep claims past the thirtieth goal and read a version 6 number as the first word', () => {
     expect(BALANCE.achievements.length).toBeGreaterThan(30);
-    const last = BALANCE.achievements.length - 1;
+    // the last streak goal sits past the thirtieth, the one before it is a streak goal too
+    const last = BALANCE.achievements.map((g) => g.kind).lastIndexOf('streak');
+    expect(last).toBeGreaterThan(30);
     const s = { ...newSave(), bestStreak: 99 };
     const paid = claimAchievement(s, last);
     expect(achievementState(paid, last)).toBe('claimed');
@@ -78,5 +81,30 @@ describe('achievements', () => {
     const at3 = at('streak', 3);
     expect(achievementState({ ...newSave(), bestStreak: 2, streak: 2 }, at3)).toBe('open');
     expect(achievementState({ ...newSave(), bestStreak: 3, streak: 0 }, at3)).toBe('ready');
+  });
+});
+
+describe('achievements for the meta tracks', () => {
+  it('count mastered relics, opened inscriptions and learnt techniques', () => {
+    const s = {
+      ...newSave(),
+      mastery: { ...newSave().mastery, staff: 400, fish: 399 },
+      cleared: 2,
+      stars: newSave().stars.map((_, i) => (i === 0 ? 3 : i === 1 ? 1 : 0)),
+      lesson: 'bolt' as const,
+      codex: ['incense', 'cymbal'] as SaveData['codex'],
+    };
+    expect(achievementProgress(s, 'mastered')).toBe(1);
+    expect(achievementState(s, at('mastered', 1))).toBe('ready');
+    expect(achievementProgress(s, 'inscriptions')).toBe(3);
+    expect(achievementState(s, at('inscriptions', 5))).toBe('open');
+    expect(achievementProgress(s, 'techniques')).toBe(3);
+  });
+
+  it('ask for every technique: one per spell', () => {
+    const top = Math.max(...GOALS.filter((g) => g.kind === 'techniques').map((g) => g.n));
+    expect(top).toBe(SPELL_IDS.length);
+    expect(Math.max(...GOALS.filter((g) => g.kind === 'mastered').map((g) => g.n))).toBe(RELIC_IDS.length);
+    expect(Math.max(...GOALS.filter((g) => g.kind === 'inscriptions').map((g) => g.n))).toBe(INSCRIPTION_IDS.length);
   });
 });

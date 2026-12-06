@@ -1,21 +1,28 @@
 import { MONK_IDS, type MonkId } from '@hk/engine';
+import { heldInscriptions } from './inscriptions';
+import { mastered } from './mastery';
 import { hardOpenAt } from './progress';
 import type { SaveData } from './save';
+import { runTechnique } from './techniques';
 import { unlockedRelics } from './unlocks';
 
 // The task boards (docs/design.md "Daily tasks"): each day, and each week, draws its tasks from a
 // pool in balance.json. The draw is seeded by the date key, so a reload or a second device shows
 // the same tasks; only what the save has unlocked is offered (a relic or monk task names one the
-// player can take, a hard-mode task waits for hard mode). Pure: no clock, no Math.random.
+// player can take, a hard-mode task waits for hard mode). Three kinds point at the meta tracks
+// (docs/mastery.md Part 4): waves with a relic not yet mastered, a run that evolves the technique,
+// a run on a cleared chapter that still holds an inscription. Pure: no clock, no Math.random.
 
 export type TaskKind =
   | 'runs' | 'waves' | 'kills' | 'chests' | 'patrol' | 'elites' | 'boss' | 'evolve' | 'stars' | 'reach' | 'relic' | 'monk' | 'hard'
   /** Weekly only: days whose daily bonus was claimed. */
-  | 'daily';
+  | 'daily'
+  /** Waves towards a relic's mastery (id: the relic), a run with the technique evolved, a run on a chapter holding an inscription (id: the chapter). */
+  | 'mastery' | 'technique' | 'inscription';
 
-export const TASK_KINDS: readonly TaskKind[] = ['runs', 'waves', 'kills', 'chests', 'patrol', 'elites', 'boss', 'evolve', 'stars', 'reach', 'relic', 'monk', 'hard', 'daily'];
+export const TASK_KINDS: readonly TaskKind[] = ['runs', 'waves', 'kills', 'chests', 'patrol', 'elites', 'boss', 'evolve', 'stars', 'reach', 'relic', 'monk', 'hard', 'daily', 'mastery', 'technique', 'inscription'];
 
-/** One drawn task: its kind, the count it asks for and, for a relic or monk task, which one ('' otherwise). */
+/** One drawn task: its kind, the count it asks for and, for a relic, monk, mastery or inscription task, which one ('' otherwise). */
 export interface Task {
   kind: TaskKind;
   n: number;
@@ -52,11 +59,17 @@ export interface RunTally {
   relic: string;
   monk: string;
   hard: boolean;
+  /** The waves that counted towards the relic's mastery (a chapter run's or a daily's; none for the arena and a weekly). */
+  mastery: number;
+  /** Whether the run evolved the spell it started with as its technique. */
+  technique: boolean;
+  /** The chapter a chapter run played, 0 for any other run. */
+  chapter: number;
 }
 
 /** A run's tally with whatever is not given at none. */
 export function runTally(part: Partial<RunTally>): RunTally {
-  return { waves: 0, kills: 0, elites: 0, bosses: 0, evolved: 0, stars: 0, relic: '', monk: '', hard: false, ...part };
+  return { waves: 0, kills: 0, elites: 0, bosses: 0, evolved: 0, stars: 0, relic: '', monk: '', hard: false, mastery: 0, technique: false, chapter: 0, ...part };
 }
 
 export const MAX_TASKS = 8;
@@ -77,8 +90,23 @@ function ownedMonks(save: SaveData): MonkId[] {
   return MONK_IDS.filter((_, i) => i === 0 || (save.monks & (1 << i)) !== 0);
 }
 
-/** The ids a relic or monk task may name: those the player can take, the one in use last; none when there is no choice. */
+/** The relics a mastery task may name: the worn one while it is not mastered, else the others not mastered. */
+function masteryTargets(save: SaveData): string[] {
+  const open = unlockedRelics(save).filter((r) => !mastered(save, r));
+  return open.includes(save.relic) ? [save.relic] : open;
+}
+
+/** The chapters an inscription task may name: cleared normal chapters that still hold one (its stars not yet earned). */
+function inscriptionTargets(save: SaveData): string[] {
+  const out: string[] = [];
+  for (let c = 1; c <= save.cleared; c++) if (heldInscriptions(save, c).length) out.push(String(c));
+  return out;
+}
+
+/** The ids a task of `kind` may name, none when it names nothing. A relic or monk task names one the player can take besides the one in use (none when there is no choice). */
 function targets(save: SaveData, kind: TaskKind): string[] {
+  if (kind === 'mastery') return masteryTargets(save);
+  if (kind === 'inscription') return inscriptionTargets(save);
   const all: string[] = kind === 'relic' ? unlockedRelics(save) : kind === 'monk' ? ownedMonks(save) : [];
   const used = kind === 'relic' ? save.relic : save.monk;
   return all.length < 2 ? [] : all.filter((x) => x !== used);
@@ -87,8 +115,9 @@ function targets(save: SaveData, kind: TaskKind): string[] {
 /** Whether `e` can be offered to this save. */
 export function eligible(save: SaveData, e: PoolEntry): boolean {
   if (save.cleared < (e.cleared ?? 0)) return false;
-  if (e.kind === 'relic' || e.kind === 'monk') return targets(save, e.kind).length > 0;
+  if (e.kind === 'relic' || e.kind === 'monk' || e.kind === 'mastery' || e.kind === 'inscription') return targets(save, e.kind).length > 0;
   if (e.kind === 'hard') return save.stars.some((_, i) => hardOpenAt(save, i + 1));
+  if (e.kind === 'technique') return runTechnique(save) !== null;
   return true;
 }
 
@@ -157,6 +186,9 @@ function runStep(t: Task, p: number, r: RunTally): number {
     case 'relic': return p + (r.relic === t.id ? 1 : 0);
     case 'monk': return p + (r.monk === t.id ? 1 : 0);
     case 'hard': return p + (r.hard ? 1 : 0);
+    case 'mastery': return p + (r.relic === t.id ? r.mastery : 0);
+    case 'technique': return p + (r.technique ? 1 : 0);
+    case 'inscription': return p + (!r.hard && String(r.chapter) === t.id ? 1 : 0);
     default: return p;
   }
 }

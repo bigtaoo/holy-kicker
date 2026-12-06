@@ -344,6 +344,8 @@ export const zh: Table<typeof en> = {
     stars: '获得 {n} 颗星',
     reach: '单局到达第 {n} 波',
     relic: '用{name}完成 {n} 局',
+    mastery: '用{name}累计通过 {n} 波',
+    inscription: '在{name}完成 {n} 局',
     monk: '以{name}完成 {n} 局',
     hard: '完成 {n} 局困难模式',
     claim: '领取',

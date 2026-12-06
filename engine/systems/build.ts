@@ -106,10 +106,10 @@ export function slotStats(slot: SpellSlot): SpellLevel {
   return slot.ins ? inscribedRow(slot.id, l) : l;
 }
 
-/** Whether the run's config carries the inscription of spell or passive `id`. */
-function takesInscription(s: SimState, id: SpellId | PassiveId): boolean {
+/** Whether run config `c` carries the inscription of spell or passive `id`. */
+function takesInscription(c: RunConfig, id: SpellId | PassiveId): boolean {
   const ins = inscriptionOf(id);
-  return ins !== null && (s.config.inscriptions ?? []).includes(ins);
+  return ins !== null && (c.inscriptions ?? []).includes(ins);
 }
 
 function hasPassive(p: Player, id: PassiveId): boolean {
@@ -146,7 +146,7 @@ export function techniqueOf(c: RunConfig): SpellId | null {
 export function startTechnique(p: Player, c: RunConfig): void {
   const id = techniqueOf(c);
   if (!id) return;
-  p.spells.push({ id, level: 1, cd: SPELL_CAST.first, evolved: false });
+  p.spells.push({ id, level: 1, cd: SPELL_CAST.first, evolved: false, ...(takesInscription(c, id) ? { ins: true as const } : {}) });
   p.level = 2;
 }
 
@@ -231,14 +231,14 @@ export function pickCard(s: SimState, events: SimEvent[], p: Player, index: numb
     if (slot) slot.level++;
     else {
       p.spells.push({ id: card.id as SpellId, level: 1, cd: SPELL_CAST.first, evolved: false });
-      if (takesInscription(s, card.id as SpellId)) p.spells[p.spells.length - 1].ins = true;
+      if (takesInscription(s.config, card.id as SpellId)) p.spells[p.spells.length - 1].ins = true;
     }
   } else {
     const slot = p.passives.find((ps) => ps.id === card.id);
     if (slot) slot.level++;
     else {
       p.passives.push({ id: card.id as PassiveId, level: 1 });
-      if (takesInscription(s, card.id as PassiveId)) p.passives[p.passives.length - 1].ins = true;
+      if (takesInscription(s.config, card.id as PassiveId)) p.passives[p.passives.length - 1].ins = true;
     }
     // more max health comes filled
     const max = maxHpOf(p);

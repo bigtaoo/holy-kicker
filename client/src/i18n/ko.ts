@@ -344,6 +344,8 @@ export const ko: Table<typeof en> = {
     stars: '별 {n}개 획득',
     reach: '한 판에서 웨이브 {n} 도달',
     relic: '{name}(으)로 {n}판 완주',
+    mastery: '{name}(으)로 웨이브 {n}개 클리어',
+    inscription: '{name}에서 {n}판 완주',
     monk: '{name}(으)로 {n}판 완주',
     hard: '어려움 모드로 {n}판 완주',
     claim: '받기',

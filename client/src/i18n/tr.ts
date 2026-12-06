@@ -346,6 +346,8 @@ export const tr: Table<typeof en> = {
     stars: '{n} yıldız kazan',
     reach: 'Tek turda {n}. dalgaya ulaş',
     relic: '{name} ile {n} tur bitir',
+    mastery: '{name} ile {n} dalga geç',
+    inscription: '{name} bölümünde {n} tur bitir',
     monk: '{name} olarak {n} tur bitir',
     hard: 'Zor modda {n} tur bitir',
     claim: 'Al',

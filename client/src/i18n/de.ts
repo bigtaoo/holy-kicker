@@ -346,6 +346,8 @@ export const de: Table<typeof en> = {
     stars: 'Verdiene {n} {n|one:Stern|other:Sterne}',
     reach: 'Erreiche Welle {n} in einem Lauf',
     relic: 'Beende {n} {n|one:Lauf|other:Läufe} mit: {name}',
+    mastery: 'Schaffe {n} {n|one:Welle|other:Wellen} mit: {name}',
+    inscription: 'Beende {n} {n|one:Lauf|other:Läufe} in: {name}',
     monk: 'Beende {n} {n|one:Lauf|other:Läufe} als {name}',
     hard: 'Beende {n} {n|one:Lauf|other:Läufe} auf Schwer',
     claim: 'Abholen',

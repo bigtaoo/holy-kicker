@@ -1,4 +1,4 @@
-import { MONK_IDS } from '@hk/engine';
+import { MONK_IDS, RELIC_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { newSave, type SaveData } from './save';
@@ -134,5 +134,52 @@ describe('a board', () => {
     expect(mergeBoards(a, b)).toEqual({ tasks, progress: [2, 30, 1, 0, 0, 1, 0, 0], claimed: 3, bonus: true });
     const other = board(tasks.slice(1));
     expect(mergeBoards(a, other)).toBe(a);
+  });
+});
+
+describe('meta-track tasks (docs/mastery.md Part 4)', () => {
+  const allMastered = () => Object.fromEntries(RELIC_IDS.map((r) => [r, 400])) as SaveData['mastery'];
+
+  it('names the worn relic for mastery until it is mastered, then another not yet mastered', () => {
+    const s = { ...veteran(), relic: 'staff' as const };
+    const pool: PoolEntry[] = [{ kind: 'mastery', n: 30 }];
+    for (let day = 20261001; day < 20261011; day++) expect(drawTasks(pool, 1, s, day)[0].id).toBe('staff');
+    const done = { ...s, mastery: { ...s.mastery, staff: 400 } };
+    for (let day = 20261001; day < 20261011; day++) {
+      const id = drawTasks(pool, 1, done, day)[0].id;
+      expect(id).not.toBe('staff');
+      expect(RELIC_IDS).toContain(id);
+    }
+    expect(eligible({ ...s, mastery: allMastered() }, pool[0])).toBe(false);
+  });
+
+  it('names a cleared chapter that still holds an inscription', () => {
+    expect(eligible(player(), { kind: 'inscription', n: 1 })).toBe(false);
+    // chapter 1 at three stars holds none; chapter 2 at one star still holds Karma's
+    const s = player({ cleared: 2, stars: newSave().stars.map((_, i) => (i === 0 ? 3 : i === 1 ? 1 : 0)) });
+    const pool: PoolEntry[] = [{ kind: 'inscription', n: 1 }];
+    for (let day = 20261001; day < 20261011; day++) expect(drawTasks(pool, 1, s, day)[0].id).toBe('2');
+    expect(eligible({ ...s, stars: s.stars.map((x, i) => (i < 2 ? 3 : x)) }, pool[0])).toBe(false);
+  });
+
+  it('offers the technique task only while a technique is set', () => {
+    const e: PoolEntry = { kind: 'technique', n: 1 };
+    expect(eligible(player(), e)).toBe(false);
+    expect(eligible(player({ lesson: 'bolt', technique: 'bolt' }), e)).toBe(true);
+    expect(eligible(player({ lesson: 'bolt', technique: null }), e)).toBe(false);
+  });
+
+  it('counts mastery waves with the named relic, an evolved technique, and normal runs on the named chapter', () => {
+    const b = board([{ kind: 'mastery', n: 30, id: 'fish' }, { kind: 'technique', n: 2, id: '' }, { kind: 'inscription', n: 2, id: '3' }]);
+    let r = runBoard(b, runTally({ relic: 'fish', waves: 12, mastery: 12, technique: true, chapter: 3 }));
+    expect(r.progress).toEqual([12, 1, 1]);
+    // a weekly counts no mastery, another relic none, a hard run on the chapter no inscription progress
+    r = runBoard(r, runTally({ relic: 'fish', waves: 9, mastery: 0, chapter: 0 }));
+    r = runBoard(r, runTally({ relic: 'staff', waves: 20, mastery: 20, chapter: 3, hard: true }));
+    expect(r.progress).toEqual([12, 1, 1]);
+    r = runBoard(r, runTally({ relic: 'fish', waves: 20, mastery: 20, chapter: 3 }));
+    expect(r.progress).toEqual([32, 1, 2]);
+    expect(boardState(r, 0)).toBe('ready');
+    expect(parseTasks(r.tasks)).toEqual(r.tasks);
   });
 });

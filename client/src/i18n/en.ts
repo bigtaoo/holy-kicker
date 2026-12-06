@@ -344,6 +344,8 @@ export const en = {
     stars: 'Earn {n} {n|one:star|other:stars}',
     reach: 'Reach wave {n} in one run',
     relic: 'Finish {n} {n|one:run|other:runs} with the {name}',
+    mastery: 'Clear {n} {n|one:wave|other:waves} with the {name}',
+    inscription: 'Finish {n} {n|one:run|other:runs} in {name}',
     monk: 'Finish {n} {n|one:run|other:runs} as {name}',
     hard: 'Finish {n} {n|one:run|other:runs} in hard mode',
     claim: 'Claim',

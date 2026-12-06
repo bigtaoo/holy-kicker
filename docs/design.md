@@ -433,7 +433,8 @@ chapter is meant to carry the next one; chapters 3–5 are to be tuned against t
 ### C. Meta that changes how a run plays
 
 Techniques, relic forms and inscriptions, so out-of-run rewards add choices and named reasons to
-replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06, being built).
+replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06; Parts 1–4 built and
+merged, not yet shipped).
 Techniques (Part 1) are built: the first run's results offer the two spells it raised highest as
 the next run's opening spell, every evolved spell in the Codex opens as one, and the lobby's badge
 beside the monk picks it (docs/content.md "Build in a run").
@@ -483,9 +484,14 @@ Two currencies only:
   five. "Finish 3 runs" is on every day; the rest are a seeded pick of waves, kills, chests, the
   patrol, elites and a boss defeated (counted from the engine's `eliteDown`/`bossDown`), a spell
   evolved, a star earned, a wave reached in one run, a run with a named relic, as a named monk or
-  in hard mode. Only what the save has opened is offered: a relic or monk task names one the
-  player owns other than the one in use, hard mode waits for its first three-star chapter, and
-  elites and up wait for the first clear. A new player's first day keeps the easy fixed five; a
+  in hard mode, and three that point at the meta tracks (docs/mastery.md Part 4): waves towards a
+  named relic's mastery (chapter runs and dailies count, as for the mastery itself), a run with the
+  technique evolved, and a normal run on a named chapter that still holds an inscription. Only what
+  the save has opened is offered: a relic or monk task names one the player owns other than the one
+  in use, a mastery task the worn relic while it is not mastered (else another not mastered), an
+  inscription task a cleared chapter whose stars still hold one, the technique task waits for a
+  technique, hard mode waits for its first three-star chapter, and elites and up (the three
+  meta-track kinds too) wait for the first clear. A new player's first day keeps the easy fixed five; a
   day stored by a version 7 save keeps its old fixed five. Each pays 100 copper and 10 jade, all
   five 20 jade more.
 - **Weekly goals** (`meta/goals.ts`, `balance.json` `goals`): the tasks panel's Weekly page, six
@@ -504,9 +510,11 @@ Two currencies only:
   two saves keeps the more points of one season and every claim, so nothing pays twice.
 - One free chest per day, and three copper chests (see "Economy").
 - Achievements (also the sutra source). Implemented as the last page of the tasks panel
-  (`client/src/meta/achievements.ts`, goals in `balance.json` `achievements`): 33 long-term
+  (`client/src/meta/achievements.ts`, goals in `balance.json` `achievements`): 39 long-term
   goals (runs, lifetime kills, chapter and hard-mode clears, Codex entries, level, training,
-  gear tier, monks, daily-challenge streaks), each paying jade once, about 1200 in all. Progress is read from the save,
+  gear tier, monks, daily-challenge streaks, and since docs/mastery.md Part 4 relics mastered,
+  inscriptions opened and techniques learnt, 1 and 5 / 5 and 10 / 5 and 11), each paying jade once,
+  about 1500 in all. New goals go at the end of the list: claims are stored by index. Progress is read from the save,
   so goals reached earlier wait to be claimed; ready ones list first, with a Claim all.
 - Daily and weekly challenges (both built, with mutators): see "Challenges" below.
 - **Welcome week** (`meta/welcome.ts`, `ui/giftPanel.ts`, `balance.json` `welcome`): seven gifts,

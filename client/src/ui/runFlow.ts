@@ -328,7 +328,7 @@ export class RunFlow {
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
     const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
-    const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars));
+    const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars, waves, this.chapter));
     const { gift } = after;
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
     const cards = s.config.firstRun ? lessonCards(p.spells) : null;
@@ -348,7 +348,7 @@ export class RunFlow {
     if (done.weekly && ranked && h.net.boardsOn) h.platform.boards?.weekly(done.weekly.id, run);
     // a daily's waves count towards the relic's mastery, a weekly's (its own loadout) not
     const mastered = done.weekly ? done.save : noteMastery(done.save, s.players[0].relicId, waves);
-    const save = afterRun(mastered, Date.now(), this.tally(s, waves, 0)).save;
+    const save = afterRun(mastered, Date.now(), this.tally(s, waves, 0, done.weekly ? 0 : waves)).save;
     h.commit(save);
     if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
     const tomorrow = !done.weekly && done.reward.counted ? this.tomorrow(save) : null;
@@ -400,10 +400,12 @@ export class RunFlow {
     };
   }
 
-  /** What the run that ended in `s` adds to the task boards (meta/taskPool.ts). */
-  private tally(s: SimState, waves: number, stars: number): RunTally {
+  /** What the run that ended in `s` adds to the task boards (meta/taskPool.ts): `mastery` the waves its relic's mastery counted, `chapter` a chapter run's. */
+  private tally(s: SimState, waves: number, stars: number, mastery = 0, chapter = 0): RunTally {
     const { relic, monk, hard } = s.config;
-    return runTally({ waves, kills: this.kills, ...this.downs, evolved: evolvedIn(s.players[0]).length, stars, relic, monk, hard });
+    const evolved = evolvedIn(s.players[0]);
+    const technique = techniqueOf(s.config);
+    return runTally({ waves, kills: this.kills, ...this.downs, evolved: evolved.length, stars, relic, monk, hard, mastery, technique: technique !== null && evolved.includes(technique), chapter });
   }
 
   /** Reports an offer to analytics. */

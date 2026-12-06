@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
 import { t } from '../i18n';
+import { chapterName } from '../i18n/chapterName';
 import { boardBonusReady, boardState, type Board, type Task } from '../meta/taskPool';
 import { rowSpot, rowsEnd, type TasksBox } from './achievePanel';
 import { COLORS, button, fit, label, meter } from './widgets';
@@ -9,8 +10,15 @@ import { COLORS, button, fit, label, meter } from './widgets';
 
 /** What a task asks for, in words. */
 export function taskText(task: Task): string {
-  const name = task.kind === 'relic' ? t(`relic.${task.id as 'staff'}.name`) : task.kind === 'monk' ? t(`monk.${task.id as 'novice'}.name`) : '';
-  return t(`tasks.${task.kind}`, { n: task.n, name });
+  return t(`tasks.${task.kind}`, { n: task.n, name: taskName(task) });
+}
+
+/** The relic, monk or chapter a task names, '' for none. */
+function taskName(task: Task): string {
+  if (task.kind === 'relic' || task.kind === 'mastery') return t(`relic.${task.id as 'staff'}.name`);
+  if (task.kind === 'monk') return t(`monk.${task.id as 'novice'}.name`);
+  if (task.kind === 'inscription') return chapterName(Number(task.id));
+  return '';
 }
 
 /** What a board shows besides its tasks: the pay line, the bonus button's text and the reset line. */

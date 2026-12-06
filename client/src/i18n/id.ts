@@ -346,6 +346,8 @@ export const id: Table<typeof en> = {
     stars: 'Dapatkan {n} bintang',
     reach: 'Capai gelombang {n} dalam satu permainan',
     relic: 'Selesaikan {n} permainan dengan {name}',
+    mastery: 'Lewati {n} gelombang dengan {name}',
+    inscription: 'Selesaikan {n} permainan di {name}',
     monk: 'Selesaikan {n} permainan sebagai {name}',
     hard: 'Selesaikan {n} permainan di mode Sulit',
     claim: 'Ambil',

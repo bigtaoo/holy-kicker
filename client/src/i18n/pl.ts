@@ -346,6 +346,8 @@ export const pl: Table<typeof en> = {
     stars: 'Zdobądź gwiazdki: {n}',
     reach: 'Dotrzyj do fali {n} w jednej rozgrywce',
     relic: 'Ukończ rozgrywki z: {name} ({n})',
+    mastery: 'Pokonaj fale z: {name} ({n})',
+    inscription: 'Ukończ rozgrywki w: {name} ({n})',
     monk: 'Ukończ rozgrywki jako {name} ({n})',
     hard: 'Ukończ rozgrywki na poziomie Trudny ({n})',
     claim: 'Odbierz',

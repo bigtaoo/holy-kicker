@@ -345,6 +345,8 @@ export const th: Table<typeof en> = {
     stars: 'รับดาว {n} ดวง',
     reach: 'ไปถึงเวฟ {n} ในรอบเดียว',
     relic: 'เล่นจบ {n} รอบด้วย {name}',
+    mastery: 'ผ่าน {n} เวฟด้วย {name}',
+    inscription: 'เล่นจบ {n} รอบใน {name}',
     monk: 'เล่นจบ {n} รอบเป็น {name}',
     hard: 'เล่นจบ {n} รอบในโหมดยาก',
     claim: 'รับ',

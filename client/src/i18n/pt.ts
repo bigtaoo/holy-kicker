@@ -346,6 +346,8 @@ export const pt: Table<typeof en> = {
     stars: 'Ganhe {n} {n|one:estrela|other:estrelas}',
     reach: 'Chegue à onda {n} em uma partida',
     relic: 'Termine {n} {n|one:partida|other:partidas} com: {name}',
+    mastery: 'Vença {n} {n|one:onda|other:ondas} com: {name}',
+    inscription: 'Termine {n} {n|one:partida|other:partidas} em: {name}',
     monk: 'Termine {n} {n|one:partida|other:partidas} como {name}',
     hard: 'Termine {n} {n|one:partida|other:partidas} no Difícil',
     claim: 'Resgatar',

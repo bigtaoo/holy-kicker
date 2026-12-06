@@ -1,7 +1,7 @@
 # Meta that changes how a run plays
 
-Status: **approved (2026-12-06)**, Parts 1–3 being built on separate branches (see Decisions).
-Part 1 (techniques) is built on `claude/meta-techniques-b934c2` (engine 58; see "Part 1 as built").
+Status: **approved (2026-12-06)**. Parts 1–3 were built on separate branches and merged into
+`main` as engine 58 (see Decisions); Part 4 is built on top (see "Part 4 as built"). Not shipped yet.
 
 ## The problem
 
@@ -253,6 +253,20 @@ No layer is added or removed (removing one cannot be measured at our traffic). I
 
 **Size.** Small, after Parts 2–3.
 
+### Part 4 as built (2026-12-06)
+
+- Task kinds `mastery`, `technique` and `inscription` (`client/src/meta/taskPool.ts`, pools in
+  `balance.json` `daily` and `goals`: 30 / 150 waves, 1 / 3 runs, 1 / 3 runs), all after the first
+  clear. A mastery task names the worn relic while it is not mastered, else one of the other
+  unlocked relics not mastered; it counts the waves that count towards mastery (a chapter run's or
+  a daily's, not the weekly's or the arena's). The technique task counts a run whose technique
+  spell evolved. An inscription task names a cleared chapter whose stars still hold an inscription
+  and counts any normal (not hard) run on it, won or lost.
+- Achievements `mastered` (1, 5: 30 / 80 jade), `inscriptions` (5, 10: 30 / 60) and `techniques`
+  (5, 11: 30 / 60), appended after the streaks since claims are stored by index.
+- Merging fixed one gap between Parts 1 and 3: a technique's starting spell now carries its
+  inscription when the run has it (`engine/systems/build.ts` `takesInscription`).
+
 ## Engine, challenges and replays
 
 - All three fields are optional, so every stored config and replay plays as before. Each part
@@ -299,7 +313,7 @@ With 10–30 new players a version, no A/B test (docs/experiments.md, the data-c
    the shared files are `RunConfig`, the engine and save versions, `protocol.ts`, the relic picker
    and the string tables, settled at the merge).
 2. Merged into one engine version, tested together, shipped on a Monday.
-3. Part 4 on top of the merge.
+3. Part 4 on top of the merge (built, see "Part 4 as built").
 
 ## Decisions (2026-12-06)
 

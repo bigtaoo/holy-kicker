@@ -128,6 +128,12 @@ describe('re-simulation', () => {
     expect(rankedConfig({ ...c, technique: 'staff' })).toBeNull();
     expect(rankedConfig(c)).not.toHaveProperty('technique');
   });
+
+  it('takes a technique, a relic form and inscriptions together', () => {
+    const c = PLAYED.replay.config;
+    const r = rankedConfig({ ...c, relic: 'beads', technique: 'bolt', form: 1, inscriptions: ['bolt', 'wrath'] });
+    expect(r).toMatchObject({ relic: 'beads', technique: 'bolt', form: 1, inscriptions: ['bolt', 'wrath'] });
+  });
 });
 
 function setup(now = NOW) {

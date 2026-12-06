@@ -344,6 +344,8 @@ export const ja: Table<typeof en> = {
     stars: '星を{n}個獲得',
     reach: '1回のプレイでウェーブ{n}に到達',
     relic: '{name}でプレイを{n}回完了',
+    mastery: '{name}でウェーブを{n}回クリア',
+    inscription: '{name}でプレイを{n}回完了',
     monk: '{name}でプレイを{n}回完了',
     hard: 'ハードでプレイを{n}回完了',
     claim: '受け取る',

@@ -1,19 +1,25 @@
+import { RELIC_IDS } from '@hk/engine';
 import { BALANCE } from './balance';
 import { ITEM_IDS, TIERS } from './gear';
+import { openInscriptions } from './inscriptions';
+import { mastered } from './mastery';
 import { hardClears } from './progress';
 import { ACHIEVED_BITS, type SaveData } from './save';
+import { openTechniques } from './techniques';
 
 // Achievements (docs/design.md "Retention"): long-term goals that each pay jade once, claimed
 // in the tasks panel. Progress is read from what the save already keeps (plus the lifetime
 // kills), so a goal reached before the achievements existed simply waits to be claimed. Pure:
-// functions take a save and return a new one.
+// functions take a save and return a new one. New goals go at the end of the list: a claim is
+// the goal's index in `save.achieved`.
 
-export type AchievementKind = 'runs' | 'kills' | 'clear' | 'hard' | 'codex' | 'level' | 'trained' | 'tier' | 'monks' | 'streak';
+export type AchievementKind = 'runs' | 'kills' | 'clear' | 'hard' | 'codex' | 'level' | 'trained' | 'tier' | 'monks' | 'streak' | 'mastered' | 'inscriptions' | 'techniques';
 
 /**
  * Finish `n` runs, defeat `n` enemies, clear chapter `n` (or hard chapter `n`), record `n` Codex
  * entries, reach level `n`, buy `n` training nodes, own an item of tier `n` (gear.ts Tier) or
- * own `n` monks, or play the daily challenge `n` days in a row; it pays `jade` once.
+ * own `n` monks, play the daily challenge `n` days in a row, master `n` relics, open `n`
+ * inscriptions or `n` techniques (docs/mastery.md Part 4); it pays `jade` once.
  */
 export interface AchievementGoal {
   kind: AchievementKind;
@@ -73,6 +79,12 @@ export function achievementProgress(save: SaveData, kind: AchievementKind): numb
       return bits(save.monks);
     case 'streak':
       return save.bestStreak;
+    case 'mastered':
+      return RELIC_IDS.filter((r) => mastered(save, r)).length;
+    case 'inscriptions':
+      return openInscriptions(save).length;
+    case 'techniques':
+      return openTechniques(save).length;
   }
 }
 

@@ -345,6 +345,8 @@ export const ru: Table<typeof en> = {
     stars: 'Получи звёзд: {n}',
     reach: 'Дойди до волны {n} за один забег',
     relic: 'Заверши забегов с «{name}»: {n}',
+    mastery: 'Пройди волн с «{name}»: {n}',
+    inscription: 'Заверши забегов в «{name}»: {n}',
     monk: 'Заверши забегов за «{name}»: {n}',
     hard: 'Заверши забегов на «Сложном»: {n}',
     claim: 'Забрать',

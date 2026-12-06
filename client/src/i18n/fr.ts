@@ -347,6 +347,8 @@ export const fr: Table<typeof en> = {
     stars: 'Gagne {n} {n|one:étoile|other:étoiles}',
     reach: 'Atteins la vague {n} en une partie',
     relic: 'Termine {n} {n|one:partie|other:parties} avec : {name}',
+    mastery: 'Termine {n} {n|one:vague|other:vagues} avec : {name}',
+    inscription: 'Termine {n} {n|one:partie|other:parties} dans : {name}',
     monk: 'Termine {n} {n|one:partie|other:parties} en tant que {name}',
     hard: 'Termine {n} {n|one:partie|other:parties} en Difficile',
     claim: 'Récupérer',
