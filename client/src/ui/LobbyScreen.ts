@@ -28,6 +28,7 @@ import { stageTint } from './lobbyAmbient';
 import { THEME } from '../theme';
 import { playButton, type PlayButton } from './lobbyPlay';
 import { relicRow } from './playCard';
+import { TechniqueUi } from './techniqueRow';
 import { monkPanel } from './monkPanel';
 import type { PlayerName } from './playerName';
 import { settingsPanel, type SettingsActions } from './settingsPanel';
@@ -105,6 +106,7 @@ export class LobbyScreen implements Screen {
   private readonly econ: EconomyUi;
   private readonly boards: BoardUi;
   private readonly challenge: ChallengeUi;
+  private readonly techniques = new TechniqueUi({ save: () => this.save, change: (s) => this.change(s), relayout: () => this.relayout(), icons: () => this.icons });
   private hint: Container | null = null;
   /** No panel, card or first-steps arrow is up: a prompt from outside may show (ui/updatePrompt.ts). */
   idle = false;
@@ -218,6 +220,8 @@ export class LobbyScreen implements Screen {
     if (overlay) this.view.addChild(this.motion.panel(this.econ.panelKey, overlay, overlay.children[0]));
     const daily = this.tab === 'play' ? this.challenge.overlay(f.w, f.h) : null;
     if (daily) this.view.addChild(this.motion.panel('daily', daily));
+    const technique = this.tab === 'play' ? this.techniques.overlay(f.w, f.h) : null;
+    if (technique) this.view.addChild(this.motion.panel('technique', technique));
     const board = this.boards.overlay(f.w, f.h);
     if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
@@ -272,7 +276,7 @@ export class LobbyScreen implements Screen {
     this.flight.attach(this.view, bar, f);
     this.toasts.restore(this.view, f);
     this.idle = !nextStep(this.save, Date.now()) && !privacy?.asking() && !reminders?.offering() && !(this.tab === 'gear' && this.gearOpen)
-      && !overlay && !daily && !board && !this.settingsOpen && !this.monksOpen && !this.merging;
+      && !overlay && !daily && !technique && !board && !this.settingsOpen && !this.monksOpen && !this.merging;
   }
 
   /** The monk panel over the lobby: buying a monk plays him at once. */
@@ -457,7 +461,7 @@ export class LobbyScreen implements Screen {
     this.figure.view.position.set(at.feet.x, at.feet.y);
     const relics = relicRow(this.save, this.icons, (id) => this.actions.selectRelic(id), at.relicW);
     relics.position.set(at.feet.x, at.feet.y + 5);
-    this.view.addChild(this.figure.view, relics);
+    this.view.addChild(this.figure.view, relics, ...this.techniques.badge(at.feet));
     if (open || arena) {
       this.play = playButton(t('lobby.play'), PLAY_W, PLAY_H, () => (arena ? this.actions.playArena() : this.actions.play(n)));
       this.play.view.position.set(at.play.x, at.play.y);
@@ -477,7 +481,7 @@ export class LobbyScreen implements Screen {
     const tab = codexTab(this.save.codex, earnedSutras(this.save), this.icons, this.codexPick, (id) => {
       this.codexPick = id;
       this.relayout();
-    }, h - TAB_H - top - 20, isWide(w, h));
+    }, h - TAB_H - top - 20, isWide(w, h), this.techniques.codexStart());
     tab.position.set(w / 2, top);
     this.view.addChild(tab);
   }

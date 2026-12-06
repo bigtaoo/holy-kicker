@@ -13,6 +13,7 @@ import { ceremonyPlan, cuesBetween, type CeremonyPlan } from './resultsCeremony'
 import { ResultsCeremonyView } from './resultsCeremonyView';
 import { motionInstant } from './motion/policy';
 import { uiSound } from './uiSound';
+import { lessonPart, type LessonChoice } from './resultsTechnique';
 import { newcomerUnlocks, unlocksPart } from './resultsUnlocks';
 import { REVEAL, REVEALED, partIn } from './resultsReveal';
 import { fitScale, rowCentres, WIDE_PAD, widePlan } from './resultsLayout';
@@ -60,6 +61,8 @@ export interface ResultsActions {
   daily?: { minutes: number; go: () => void } | null;
   /** After a first clear, the chapter it opened, once its art is in (null when it fails). */
   preview?: Promise<ChapterLook | null>;
+  /** After the first run, its two technique cards (resultsTechnique.ts) in the unlocks' place. */
+  lesson?: LessonChoice | null;
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -150,6 +153,8 @@ export class ResultsScreen implements Screen {
     const total = this.offer === 'paid' ? 2 * r.copper : r.copper;
     const rewards = rewardsPart(r, total, this.icons, INNER_W);
     const haul: Part[] = [rewards];
+    const lesson = this.actions.lesson;
+    if (lesson) haul.push(lessonPart({ ...lesson, pick: (id) => (lesson.pick(id), this.relayout()) }, this.icons, INNER_W));
     const unlocks = unlocksPart(r.newcomer ? newcomerUnlocks(r.unlocks) : r.unlocks, this.icons, INNER_W);
     if (unlocks) haul.push(unlocks);
     const news = newsPart(r, this.offer === 'paid', this.icons, INNER_W);

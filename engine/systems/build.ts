@@ -1,4 +1,4 @@
-import { DROPS, HERO, SHRINE, ZEN } from '../config';
+import { DROPS, HERO, SHRINE, ZEN, type RunConfig } from '../config';
 import {
   BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE, OPENING_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS,
   xpToNext, type BeadsRing, type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId,
@@ -113,6 +113,19 @@ export function evolutions(p: Player): Card[] {
 /** Spells and passives behind a sutra stay out of the pool until the run has it. */
 function offered(id: string, sutras: readonly SutraId[]): boolean {
   return !SUTRA_IDS.includes(id as SutraId) || sutras.includes(id as SutraId);
+}
+
+/**
+ * Seeds a hero's technique (RunConfig.technique, docs/mastery.md "Techniques"): its spell in a
+ * slot at level 1 from the start. Never on a first run, nor a sutra's spell without its sutra.
+ * The technique is the first level-up's card, so the hero starts at level 2 and that level-up
+ * is skipped: the bots won clearly more often with a free pick on top (docs/mastery.md "Part 1 as built").
+ */
+export function startTechnique(p: Player, c: RunConfig): void {
+  const id = c.technique;
+  if (!id || c.firstRun || !SPELL_IDS.includes(id) || !offered(id, c.sutras)) return;
+  p.spells.push({ id, level: 1, cd: SPELL_CAST.first, evolved: false });
+  p.level = 2;
 }
 
 /** The cards that can still be picked, in a fixed order (the deal draws from it). */

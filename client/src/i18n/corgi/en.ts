@@ -196,6 +196,14 @@ export const corgiEn: Table<typeof monkEn> = {
       bossAfter: 'All of them switched off, and you too. Time to fly home for treats.',
     },
   },
+  technique: {
+    label: 'Starter',
+    choose: 'Choose a gadget to start with',
+    line: 'Every run starts with it at level 1',
+    none: 'None',
+    startWith: 'Start with it',
+    starting: 'Starting with it',
+  },
   codex: {
     sutra: 'Blueprint: {goal}',
   },

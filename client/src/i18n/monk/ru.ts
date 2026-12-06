@@ -192,6 +192,14 @@ export const monkRu: Table<typeof monkEn> = {
       bossAfter: 'Все они упокоились, и ты тоже. Теперь наконец можно подмести храм.',
     },
   },
+  technique: {
+    label: 'Техника',
+    choose: 'Выбери стартовую технику',
+    line: 'Каждый забег начинается с ней на уровне 1',
+    none: 'Нет',
+    startWith: 'Начинать с ней',
+    starting: 'Стартовая',
+  },
   codex: {
     sutra: 'Как открыть: {goal}',
   },

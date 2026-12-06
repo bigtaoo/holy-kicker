@@ -193,6 +193,14 @@ export const corgiJa: Table<typeof corgiEn> = {
       bossAfter: 'みんな停止した、お前もな。さあ、おやつを食べに帰ろう。',
     },
   },
+  technique: {
+    label: '初期ガジェット',
+    choose: '初期ガジェットを選ぼう',
+    line: '毎回レベル1で最初から使える',
+    none: 'なし',
+    startWith: 'これで始める',
+    starting: '初期に設定中',
+  },
   codex: {
     sutra: '設計図：{goal}',
   },

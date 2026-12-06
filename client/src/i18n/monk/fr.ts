@@ -192,6 +192,14 @@ export const monkFr: Table<typeof monkEn> = {
       bossAfter: 'Tous en paix, et toi aussi. Je vais enfin pouvoir balayer le temple.',
     },
   },
+  technique: {
+    label: 'Technique',
+    choose: 'Choisis une technique de départ',
+    line: 'Chaque partie commence avec, au niveau 1',
+    none: 'Aucune',
+    startWith: 'Commencer avec',
+    starting: 'Au départ',
+  },
   codex: {
     sutra: 'Déblocage : {goal}',
   },

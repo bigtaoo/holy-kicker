@@ -191,6 +191,14 @@ export const monkEn = {
       bossAfter: 'All of them at rest, and you too. Now I can finally sweep the temple.',
     },
   },
+  technique: {
+    label: 'Technique',
+    choose: 'Choose a technique to start with',
+    line: 'Every run starts with it at level 1',
+    none: 'None',
+    startWith: 'Start with it',
+    starting: 'Starting with it',
+  },
   codex: {
     sutra: 'Unlock: {goal}',
   },

@@ -192,6 +192,14 @@ export const monkZh: Table<typeof monkEn> = {
       bossAfter: '他们都安息了，你也是。这回终于能回去扫地了。',
     },
   },
+  technique: {
+    label: '起手功法',
+    choose: '选一门起手功法',
+    line: '每局开局即有，等级 1',
+    none: '不带',
+    startWith: '以此起手',
+    starting: '已作起手',
+  },
   codex: {
     sutra: '解锁条件：{goal}',
   },

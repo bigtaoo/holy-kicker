@@ -193,6 +193,14 @@ export const corgiId: Table<typeof corgiEn> = {
       bossAfter: 'Semuanya mati, kau juga. Saatnya terbang pulang untuk camilan.',
     },
   },
+  technique: {
+    label: 'Gawai awal',
+    choose: 'Pilih gawai awal',
+    line: 'Setiap ronde dimulai dengannya di level 1',
+    none: 'Tidak ada',
+    startWith: 'Mulai dengan ini',
+    starting: 'Gawai awal',
+  },
   codex: {
     sutra: 'Cetak biru: {goal}',
   },

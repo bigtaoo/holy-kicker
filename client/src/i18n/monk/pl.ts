@@ -192,6 +192,14 @@ export const monkPl: Table<typeof monkEn> = {
       bossAfter: 'Wszyscy odpoczywają, ty też. Teraz w końcu mogę pozamiatać świątynię.',
     },
   },
+  technique: {
+    label: 'Technika',
+    choose: 'Wybierz technikę na start',
+    line: 'Każda runda zaczyna się z nią na poziomie 1',
+    none: 'Brak',
+    startWith: 'Zacznij z nią',
+    starting: 'Na start',
+  },
   codex: {
     sutra: 'Odblokowanie: {goal}',
   },

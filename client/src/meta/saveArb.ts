@@ -1,4 +1,4 @@
-import { MONK_IDS, RELIC_IDS } from '@hk/engine';
+import { MONK_IDS, RELIC_IDS, SPELL_IDS } from '@hk/engine';
 import { BALANCE } from './balance';
 import { EVOLVE_IDS } from './codex';
 import { newDaily } from './daily';
@@ -7,6 +7,7 @@ import type { Task } from './taskPool';
 import { canMerge, ITEM_IDS, merge, TIERS, type Tier } from './gear';
 import { ACHIEVED_BITS, readSave, SAVE_VERSION, type SaveData } from './save';
 import { unlockedRelics } from './unlocks';
+import { openTechniques } from './techniques';
 
 // Random saves for the property tests (saveProps.test.ts); nothing in the game imports it. Every
 // generator takes a seeded Rand, so a failing case is replayed from its seed.
@@ -73,6 +74,7 @@ export function randomSave(r: Rand): SaveData {
     streak: r.int(8), streakDay, bestStreak: r.int(10), dailyBest: r.chance(0.5) ? { id: `d${day}`, waves: r.int(BALANCE.waves) } : { id: '', waves: 0 },
     arena: r.chance(0.2), arenaBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
     arms: r.chance(0.3) ? { first20: r.pick(['short', 'control', '']) } : {}, tester: r.chance(0.1),
+    lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null, technique: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
   });
 }
 
@@ -133,6 +135,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.relic = r.pick(unlockedRelics(s));
         s.chapter = 1 + r.int(Math.min(BALANCE.chapters, s.cleared + 1));
         s.hard = r.chance(0.3);
+        s.technique = r.chance(0.3) ? null : r.pick([null, ...openTechniques(s)]);
         break;
       case 7: // today's tasks, the week's goals and the season's merit
         s.daily = { ...s.daily, progress: s.daily.progress.map((p) => p + r.int(2)), claimed: s.daily.claimed | (s.daily.tasks.length ? 1 << r.int(s.daily.tasks.length) : 0) };

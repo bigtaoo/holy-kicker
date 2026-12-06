@@ -192,6 +192,14 @@ export const monkKo: Table<typeof monkEn> = {
       bossAfter: '모두 잠들었어, 너도. 이제야 절 마당을 쓸 수 있겠다.',
     },
   },
+  technique: {
+    label: '시작 기술',
+    choose: '시작 기술을 고르세요',
+    line: '매 판 레벨 1로 시작합니다',
+    none: '없음',
+    startWith: '이걸로 시작',
+    starting: '시작 기술',
+  },
   codex: {
     sutra: '해금 조건: {goal}',
   },

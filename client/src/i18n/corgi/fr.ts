@@ -192,6 +192,14 @@ export const corgiFr: Table<typeof corgiEn> = {
       bossAfter: 'Tous éteints, et toi aussi. Retour à la maison, des friandises m’attendent.',
     },
   },
+  technique: {
+    label: 'Gadget de départ',
+    choose: 'Choisis un gadget de départ',
+    line: 'Chaque partie commence avec, au niveau 1',
+    none: 'Aucun',
+    startWith: 'Commencer avec',
+    starting: 'Au départ',
+  },
   codex: {
     sutra: 'Plan : {goal}',
   },

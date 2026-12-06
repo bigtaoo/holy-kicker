@@ -192,6 +192,14 @@ export const monkId: Table<typeof monkEn> = {
       bossAfter: 'Semuanya sudah beristirahat, kau juga. Akhirnya aku bisa menyapu kuil.',
     },
   },
+  technique: {
+    label: 'Teknik',
+    choose: 'Pilih teknik awal',
+    line: 'Setiap ronde dimulai dengannya di level 1',
+    none: 'Tidak ada',
+    startWith: 'Mulai dengan ini',
+    starting: 'Teknik awal',
+  },
   codex: {
     sutra: 'Syarat buka: {goal}',
   },

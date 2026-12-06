@@ -66,6 +66,9 @@ export function mergeSaves(mine: SaveData, other: SaveData): SaveData {
     kills: Math.max(lead.kills, trail.kills),
     trained: Math.max(lead.trained, trail.trained),
     codex: mergeCodex(lead.codex, trail.codex),
+    // the technique is a selection (as the relic, from the save that played more); the first run's lesson is kept from either
+    technique: lead.technique,
+    lesson: lead.lesson ?? trail.lesson,
     // stored sutras are ones earned under goals since moved (unlocks.ts OLD_SUTRAS): never lost
     sutras: lead.sutras | trail.sutras,
     seen: lead.seen | trail.seen,

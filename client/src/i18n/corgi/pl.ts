@@ -193,6 +193,14 @@ export const corgiPl: Table<typeof corgiEn> = {
       bossAfter: 'Wszyscy wyłączeni, ty też. Czas lecieć do domu po smakołyki.',
     },
   },
+  technique: {
+    label: 'Gadżet startowy',
+    choose: 'Wybierz gadżet na start',
+    line: 'Każda runda zaczyna się z nim na poziomie 1',
+    none: 'Brak',
+    startWith: 'Zacznij z nim',
+    starting: 'Na start',
+  },
   codex: {
     sutra: 'Schemat: {goal}',
   },

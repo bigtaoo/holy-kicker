@@ -193,6 +193,14 @@ export const corgiVi: Table<typeof corgiEn> = {
       bossAfter: 'Tất cả đã tắt, cả ngươi nữa. Đến giờ bay về nhà ăn vặt thôi.',
     },
   },
+  technique: {
+    label: 'Thiết bị khởi đầu',
+    choose: 'Chọn thiết bị khởi đầu',
+    line: 'Mỗi lượt bắt đầu với nó ở cấp 1',
+    none: 'Không',
+    startWith: 'Bắt đầu với nó',
+    starting: 'Đang khởi đầu',
+  },
   codex: {
     sutra: 'Bản thiết kế: {goal}',
   },

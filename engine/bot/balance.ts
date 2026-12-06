@@ -1,5 +1,5 @@
 import { DEFAULT_RUN, type RunConfig } from '../config';
-import type { MonkId, RelicId, StatBonus, SutraId } from '../content';
+import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from '../content';
 import { Engine } from '../Engine';
 import { TICK_RATE } from '../math/fixed';
 import { isMidBoss } from '../systems/waves';
@@ -30,20 +30,24 @@ export interface RunStats {
   build: string;
   /** The hero's lowest health over the run, percent (a clear's stars). */
   lowest: number;
+  /** The spell raised highest, the earlier one on a tie (the technique the bot favours), or null. */
+  favourite: SpellId | null;
 }
 
 /** Plays one chapter with a bot; stops at the first death or after `maxMinutes`. */
 export function playChapter(
   seed: number, style: BotStyle, waves = 50, maxMinutes = 30, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false,
+  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, technique: SpellId | null = null,
 ): RunStats {
-  const config: RunConfig = { ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}) };
+  const config: RunConfig = {
+    ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(technique ? { technique } : {}),
+  };
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);
   const stats: RunStats = {
     seed, style, outcome: 'timeout', wave: 1, seconds: 0, level: 1, hpAt: [100], hurt: 0, blocked: 0, kills: 0, dps: 0,
-    elites: [], bosses: [], build: '', lowest: 100,
+    elites: [], bosses: [], build: '', lowest: 100, favourite: null,
   };
   // the mid-boss twins count as one mid-boss: from the wave's start until the second falls
   let eliteFrom = -1;
@@ -83,6 +87,7 @@ export function playChapter(
   stats.dps = Math.trunc(stats.dps / Math.max(1, stats.seconds));
   stats.level = p.level;
   stats.lowest = p.lowest;
+  stats.favourite = p.spells.reduce<{ id: SpellId; level: number } | null>((best, sp) => (best && best.level >= sp.level ? best : sp), null)?.id ?? null;
   stats.build = [
     `${p.relicId}${p.relic}${p.awakened ? '*' : ''}`,
     ...p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '*' : ''}`),
@@ -101,18 +106,28 @@ function median(xs: number[]): number {
   return v[v.length >> 1];
 }
 
-/** Runs `runs` seeds per style and returns the report as text lines. */
+/**
+ * Runs `runs` seeds per style and returns the report as text lines. `technique` starts every run
+ * with that spell (RunConfig.technique); 'fav' with the bot's favourite, the spell it raised highest
+ * playing the same seed without one.
+ */
 export function balanceReport(
   runs: number, styles: readonly BotStyle[] = ['skilled', 'casual', 'still'], waves = 50, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false,
+  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, technique: SpellId | 'fav' | null = null,
 ): string[] {
   const out: string[] = [];
   for (const style of styles) {
     const all: RunStats[] = [];
+    // with 'fav', each seed's run without a technique too, for the line comparing them
+    const plain: RunStats[] = [];
     const extra = Object.entries(bonus).map(([k, v]) => `${k} +${v}`).join(' ');
-    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}) ==`);
+    const tech = technique ? `, technique ${technique}` : '';
+    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}${tech}) ==`);
     for (let seed = 1; seed <= runs; seed++) {
-      const r = playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide);
+      const play = (t: SpellId | null) => playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t);
+      const before = technique === 'fav' ? play(null) : null;
+      if (before) plain.push(before);
+      const r = play(before ? before.favourite : (technique as SpellId | null));
       all.push(r);
       const t = (xs: (number | null)[]) => xs.map((x) => (x === null ? '-' : `${x}s`)).join('/');
       out.push(
@@ -126,6 +141,9 @@ export function balanceReport(
       `-- won ${won}/${all.length}, median wave ${median(all.map((r) => r.wave))}, ` +
         `median level ${median(all.map((r) => r.level))}, median dps ${median(all.map((r) => r.dps))}, median time ${median(all.map((r) => r.seconds))}s`,
     );
+    if (plain.length) {
+      out.push(`-- without: won ${plain.filter((r) => r.outcome === 'won').length}/${plain.length}, median wave ${median(plain.map((r) => r.wave))}, median time ${median(plain.map((r) => r.seconds))}s`);
+    }
   }
   return out;
 }
