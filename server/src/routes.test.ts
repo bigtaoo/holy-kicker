@@ -130,6 +130,8 @@ describe('routes', () => {
     expect((await route(req('POST', '/v1/events', batch(), { 'user-agent': ua }), d)).status).toBe(204);
     expect(d.store.events).toHaveLength(0);
     expect(d.store.players.has(INSTALL)).toBe(false);
+    expect((await route(req('GET', '/v1/beacon?h=web&s=open_touch&b=abc1234', undefined, { 'user-agent': ua }), d)).status).toBe(204);
+    expect((await d.store.stats(1, NOW, 'web')).beacons).toEqual([]);
   });
 
   it('keeps each install\'s best run per board and ranks it', async () => {

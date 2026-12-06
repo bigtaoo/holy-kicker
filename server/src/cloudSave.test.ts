@@ -78,6 +78,10 @@ describe('cloud slots', () => {
     expect((await route(post('/v1/cloud/new', { game: 'monk' }), deps({ allow: (r) => r !== 'cloudNew' }))).status).toBe(429);
     expect((await route(post('/v1/cloud/read', { game: 'monk', code }), deps({ allow: (r) => r !== 'cloud' }))).status).toBe(429);
     expect((await route(post('/v1/cloud/new', { game: 'monk' }), deps({ cloud: undefined }))).status).toBe(404);
+    const headless = { ...post('/v1/cloud/new', { game: 'monk' }), headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/158.0.0.0 Safari/537.36' } };
+    const bare = deps();
+    expect((await route(headless, bare)).status).toBe(403);
+    expect(bare.cloud.vault.slots.size).toBe(0);
   });
 });
 
