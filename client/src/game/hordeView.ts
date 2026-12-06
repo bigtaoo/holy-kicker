@@ -293,7 +293,7 @@ export class HordeView {
     const len = (TEMPLE.crow.diveTicks * d) / FP;
     if (len <= 0) return;
     this.marked = true;
-    lane(g, x, y, vx / d, vy / d, len, DIVE_HALF, k, false);
+    lane(g, x, y, vx / d, vy / d, len, DIVE_HALF, k, 'arrow');
   }
 
   /** A frost child's breath at (x, y): a pale ring on the ground as wide as its slowing reach. */

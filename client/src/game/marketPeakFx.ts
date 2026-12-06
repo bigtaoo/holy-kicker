@@ -52,7 +52,7 @@ export function marketPeakLines(g: Graphics, mobs: readonly Mob[], alpha: number
         const d = Math.hypot(hx - x, hy - y) || 1;
         soulChain(g, x, y - HELD, hx - ((hx - x) / d) * BITE, hy - HELD - ((hy - y) / d) * BITE, true);
       }
-      else lane(g, x, y, m.vx / 1000, m.vy / 1000, PEAK.hook.range / FP, PEAK.hook.width / FP, 1 - (m.t - alpha) / PEAK.hook.warn, true);
+      else lane(g, x, y, m.vx / 1000, m.vy / 1000, PEAK.hook.range / FP, PEAK.hook.width / FP, 1 - (m.t - alpha) / PEAK.hook.warn, 'hook');
       drew = true;
     }
   }

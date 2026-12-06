@@ -10,10 +10,10 @@ function bounds(draw: (g: Graphics) => void): { x: number; y: number; width: num
 }
 
 describe('telegraphs', () => {
-  it('lays a lane along its line, as wide as it reaches either side, whichever way its chevrons point', () => {
-    for (const toward of [true, false]) {
+  it('lays a lane along its line, as wide as it reaches either side, with either icon', () => {
+    for (const icon of ['hook', 'arrow'] as const) {
       for (const k of [0, 0.5, 1]) {
-        const b = bounds((g) => lane(g, 0, 0, 1, 0, 500, 40, k, toward));
+        const b = bounds((g) => lane(g, 0, 0, 1, 0, 500, 40, k, icon));
         expect(b.width).toBeGreaterThan(450);
         expect(b.width).toBeLessThan(560);
         expect(b.height).toBeGreaterThanOrEqual(80);
@@ -30,11 +30,11 @@ describe('telegraphs', () => {
     expect(bounds((g) => soulChain(g, 5, 5, 5, 5, true)).width).toBe(0);
   });
 
-  it("runs a beam from the eye to the ground with its sweep ahead, either way it turns", () => {
+  it("runs a beam from the eye to the ground with the fan it sweeps into, either way it turns", () => {
     for (const turn of [1, -1]) {
       const b = bounds((g) => eyeBeam(g, 0, -70, 600, 0, 40, 0, 0, 0, turn, 1));
       expect(b.x + b.width).toBeGreaterThanOrEqual(600);
-      // the sweep's arc lies on the side it turns to
+      // the fan lies on the side it turns to
       if (turn > 0) expect(b.y + b.height).toBeGreaterThan(200);
       else expect(b.y).toBeLessThan(-200);
     }

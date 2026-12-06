@@ -43,11 +43,13 @@ only in names.**
 
 - **Danger red is not lacquer red.** Telegraphs, enemy eyes, damage and alerts keep the bright
   `danger` (`#E0303A`); lacquer is deep and dark and never means "watch out".
-- **Telegraphs are stickers too** (`client/src/game/telegraph.ts`). A line about to be crossed is a
-  dashed danger-red lane with outlined chevrons, which point the way it moves you and light up as the
-  strike nears. A pull is a violet chain with a red glow and a hook head. A beam has a dark outline,
-  a red body, a white-hot core and a cold violet glow, with a scorch where it lands and a dashed arc
-  showing which way it sweeps. A pulse is a hard ring. None of them is a soft translucent stroke.
+- **Telegraphs: a decal for what is coming, a glow for what hurts now** (`client/src/game/telegraph.ts`).
+  A line about to be crossed is printed flat on the floor: a see-through danger-red capsule with one
+  crisp rim, a stronger fill growing from the mob like a timer, and an icon at the far end (a hook for
+  a pull, an arrow for a charge). An eye pillar's beam is a neon ray (cold violet glow, red body,
+  white-hot core) with a flare at the eye and a splash where it lands, the way it sweeps a faint red
+  fan on the floor. An enemy's own magic (a drum's beat) is a violet ring flat on the floor. No dashes,
+  no chevron rows, no dark outlines on decals: one shape, one rim, readable on a phone at a glance.
 - **Locked is unlit, not grey.** A locked tab or chest is the same warm thing, darker and
   desaturated, like a lantern not yet lit. No slate grey anywhere in the UI.
 
