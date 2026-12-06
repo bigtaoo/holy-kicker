@@ -1,6 +1,7 @@
 # Meta that changes how a run plays
 
 Status: **approved (2026-12-06)**, Parts 1–3 being built on separate branches (see Decisions).
+Part 1 (techniques) is built on `claude/meta-techniques-b934c2` (engine 58; see "Part 1 as built").
 
 ## The problem
 
@@ -71,6 +72,39 @@ One engine version.
 
 **Size.** Small: one config field, the lobby row, the results card, the Codex button, bot and
 tests. No new art (spell icons exist).
+
+### Part 1 as built (2026-12-06, engine 58)
+
+- **Engine**: `RunConfig.technique` puts the spell in the first slot at level 1 and the hero at
+  level 2 (`startTechnique` in `engine/systems/build.ts`): the technique *is* the first level-up's
+  card, so that level-up (the cheap 5-experience one) is skipped. Never on a first run, nor a
+  sutra's spell without its sutra. A run without one hashes exactly as before.
+- **Client**: `client/src/meta/techniques.ts` (which are open, the lesson cards, picking);
+  the first run's results card (`ui/resultsTechnique.ts`, in the empty unlock slot; the spell
+  raised highest is taken until the other is tapped); the lobby's technique as its talisman slip
+  beside the monk (named over and under it in landscape; the slip alone in portrait, where the
+  words would meet the rails) with a picker (`ui/techniqueRow.ts`, apart from the relic row so Part 2's form chips do not
+  collide; portrait 3 columns, landscape 4); "Start with it" in a found spell's Codex detail. The
+  save keeps `lesson` and `technique` (defaults null, no version bump). The weekly never has one;
+  the daily and the arena use the player's; `run_start` carries `technique`; the server accepts
+  and replays it.
+- **Bots** (`npm run balance -- 40 <style> ch=N tech=fav`: each seed played bare, then with the
+  spell the bare run raised highest; chapters 2–5 with attack +100 and health +120, as bare bots
+  win none there). Wins of 40, without → with a technique:
+
+  | Chapter | Casual, free pick | Skilled, free pick | Casual, as built | Skilled, as built |
+  |---|---|---|---|---|
+  | 1 | 9 → 12 | 22 → 24 | 9 → 12 | 22 → 26 |
+  | 2 | 22 → 26 | 32 → 35 | 22 → 18 | 32 → 34 |
+  | 3 | 11 → 14 | 20 → 23 | 11 → 12 | 20 → 23 |
+  | 4 | 6 → 6 | 13 → 17 | 6 → 4 | 13 → 7 |
+  | 5 | 2 → 7 | 6 → 14 | 2 → 3 | 6 → 5 |
+
+  As first built (the technique on top of every level-up) the bots won clearly more: 142 against
+  112 in chapters 2–5, chapter 5 more than double. The rule's fallback, read literally (the first
+  level-up does not deal the technique's card), was already true, since the opening deals only
+  spells not owned; so the first level-up itself became the technique's, moving no number. As
+  built, 144 wins against 143 over all 400 runs, each line within the noise of 40 seeds (about ±3).
 
 ## Part 2 — Relic forms: mastery that unlocks a way to play
 

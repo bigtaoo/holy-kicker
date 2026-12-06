@@ -1,10 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../i18n';
-import type { SutraId } from '@hk/engine';
+import type { SpellId, SutraId } from '@hk/engine';
 import { codexEntries, type CodexEntry, type EvolveId } from '../meta/codex';
 import { evolvedIcon, iconSprite, lockedLook, type IconSheet } from './buildBar';
 import { evolveDesc, sutraGoalText } from './cardText';
-import { COLORS, fit, label, panel } from './widgets';
+import { COLORS, button, fit, label, panel } from './widgets';
 
 // The lobby's Codex tab: one cell per evolution and awakening, the item's icon with its paired
 // passive on the corner. Recorded ones show their evolved name; the rest "???". Tapping a cell
@@ -24,6 +24,15 @@ const GAP = 16;
 const ICON_R = 52;
 const DETAIL_H = 320;
 const HEAD_H = 110;
+const START_W = 320;
+const START_H = 96;
+
+/** The techniques (meta/techniques.ts) a found spell's detail can be started with: the open ones, the chosen one and how to pick. */
+export interface CodexStart {
+  open: readonly SpellId[];
+  chosen: SpellId | null;
+  pick(id: SpellId): void;
+}
 
 function itemName(e: CodexEntry): string {
   return e.relic ? t(`relic.${e.id as 'ball'}.name`) : t(`spell.${e.id as 'palm'}.name`);
@@ -58,7 +67,7 @@ export function codexWidth(wide = false): number {
  */
 export function codexTab(
   found: readonly EvolveId[], sutras: readonly SutraId[], icons: IconSheet, selected: EvolveId | null, select: (id: EvolveId) => void,
-  room = Infinity, wide = false,
+  room = Infinity, wide = false, start: CodexStart | null = null,
 ): Container {
   const c = new Container();
   const entries = codexEntries(found, sutras);
@@ -82,7 +91,7 @@ export function codexTab(
     c.addChild(cell);
   });
   const shown = entries.find((e) => e.id === selected) ?? null;
-  const detail = wide ? detailPanel(shown, DETAIL_W, gridH) : detailPanel(shown, codexWidth(), DETAIL_H);
+  const detail = wide ? detailPanel(shown, DETAIL_W, gridH, start) : detailPanel(shown, codexWidth(), DETAIL_H, start);
   if (wide) detail.position.set(codexWidth(true) / 2 - DETAIL_W / 2, HEAD_H + gridH / 2);
   else detail.y = codexHeight(entries.length, cellH) - DETAIL_H / 2;
   c.addChild(detail);
@@ -120,8 +129,21 @@ function entryCell(e: CodexEntry, icons: IconSheet, selected: boolean, h: number
   return cell;
 }
 
-/** The picked entry in a panel `w` x `h`: a wide one (portrait) keeps the recipe on one line, a tall one wraps it. */
-function detailPanel(e: CodexEntry | null, w: number, h: number): Container {
+/** "Start with it" on a found spell that is an open technique, or "Starting with it" while it is the chosen one. */
+function startButton(e: CodexEntry, start: CodexStart | null): Container | null {
+  const id = e.id as SpellId;
+  if (!start || e.relic || !e.found || !start.open.includes(id)) return null;
+  const on = start.chosen === id;
+  return button(t(on ? 'technique.starting' : 'technique.startWith'), START_W, START_H, () => {
+    if (!on) start.pick(id);
+  }, { size: 48, ...(on ? { fill: COLORS.panelLocked, textFill: GOLD } : {}) });
+}
+
+/**
+ * The picked entry in a panel `w` x `h`: a wide one (portrait) keeps the recipe on one line, a tall
+ * one wraps it. A technique's button sits right of the name in a wide one, at the foot of a tall one.
+ */
+function detailPanel(e: CodexEntry | null, w: number, h: number, start: CodexStart | null = null): Container {
   const c = new Container();
   c.addChild(panel(w, h));
   const tall = h > DETAIL_H;
@@ -131,16 +153,23 @@ function detailPanel(e: CodexEntry | null, w: number, h: number): Container {
     c.addChild(fit(label(t('codex.pick'), 48, COLORS.dim), max));
     return c;
   }
-  const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 56, e.found ? GOLD : COLORS.dim), max);
-  name.y = -h / 2 + 56;
+  const go = startButton(e, start);
+  const side = go && !tall ? START_W + 20 : 0;
+  const foot = go && tall ? START_H + 30 : 0;
+  const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 56, e.found ? GOLD : COLORS.dim), max - side);
+  name.position.set(-side / 2, -h / 2 + 56);
+  if (go) {
+    go.position.set(tall ? 0 : w / 2 - 30 - START_W / 2, tall ? h / 2 - 40 - START_H / 2 : name.y);
+    c.addChild(go);
+  }
   const wrap = { wordWrap: true, wordWrapWidth: max, breakWords: true, lineHeight: 56 };
   const recipeText = t('codex.recipe', { item: itemName(e), pair: t(`passive.${e.pair}.name`) });
   const recipe = tall ? label(recipeText, 48, COLORS.dim, wrap) : fit(label(recipeText, 48, COLORS.dim), max);
-  recipe.y = h / 2 - (tall ? 50 : 22) - recipe.height / 2;
+  recipe.y = h / 2 - (tall ? 50 : 22) - foot - recipe.height / 2;
   // what it does fills the space between: two lines in portrait, more beside the grid; a longer text shrinks to fit
   const hint = e.sutra ? t('codex.sutra', { goal: sutraGoalText(e.sutra) }) : t('codex.hint');
   const what = label(e.found ? evolveDesc(e.id) : hint, 48, e.sutra ? GOLD : undefined, wrap);
-  const room = tall ? h - 140 - recipe.height - 60 : 118;
+  const room = tall ? h - 140 - recipe.height - 60 - foot : 118;
   if (what.height > room) what.scale.set(room / what.height);
   what.y = tall ? (name.y + 40 + recipe.y - recipe.height / 2) / 2 : 4;
   c.addChild(name, what, recipe);

@@ -8,7 +8,7 @@ import { cosB, sinB, TRIG_ONE } from './math/trig';
 import { createState, newElite, newMob, newPlayer, type SimState } from './state';
 import { affixSystem } from './systems/affixes';
 import { bossSystem, newBoss } from './systems/boss';
-import { buildSystem, choosing, maxHpOf } from './systems/build';
+import { buildSystem, choosing, maxHpOf, startTechnique } from './systems/build';
 import { ballSystem } from './systems/combat';
 import { flyerSystem } from './systems/holyKick';
 import { ringSystem } from './systems/fish';
@@ -30,7 +30,7 @@ import { mutatorBonus } from './mutators';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 57;
+export const ENGINE_VERSION = 58;
 
 export const STEP_ORDER = [
   'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
@@ -117,6 +117,7 @@ function setup(s: SimState): void {
     const p = newPlayer(i, i * toFp(120), 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);
     if (c.kick) p.charge = p.chain = p.kickDealt = 0;
+    startTechnique(p, c);
     s.players.push(p);
   }
   if (c.waves > 0) return beginWave(s, 1);

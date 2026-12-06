@@ -193,6 +193,14 @@ export const corgiZh: Table<typeof corgiEn> = {
       bossAfter: '他们都关机了，你也是。好了，回家吃零食去。',
     },
   },
+  technique: {
+    label: '起手装置',
+    choose: '选一个起手装置',
+    line: '每局开局即有，等级 1',
+    none: '不带',
+    startWith: '以此起手',
+    starting: '已作起手',
+  },
   codex: {
     sutra: '蓝图：{goal}',
   },

@@ -426,6 +426,9 @@ chapter is meant to carry the next one; chapters 3–5 are to be tuned against t
 
 Techniques, relic forms and inscriptions, so out-of-run rewards add choices and named reasons to
 replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06, being built).
+Techniques (Part 1) are built: the first run's results offer the two spells it raised highest as
+the next run's opening spell, every evolved spell in the Codex opens as one, and the lobby's badge
+beside the monk picks it (docs/content.md "Build in a run").
 
 ### Engine boundary
 

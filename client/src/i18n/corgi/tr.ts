@@ -193,6 +193,14 @@ export const corgiTr: Table<typeof corgiEn> = {
       bossAfter: 'Hepsi kapandı, sen de. Eve ikram yemeye dönme vakti.',
     },
   },
+  technique: {
+    label: 'Başlangıç aleti',
+    choose: 'Başlangıç aletini seç',
+    line: 'Her oyun onunla 1. seviyede başlar',
+    none: 'Yok',
+    startWith: 'Bununla başla',
+    starting: 'Başlangıçta',
+  },
   codex: {
     sutra: 'Şema: {goal}',
   },

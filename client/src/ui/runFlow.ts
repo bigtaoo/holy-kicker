@@ -1,5 +1,5 @@
 import type { Application } from 'pixi.js';
-import { ARENA, SUTRA_IDS, TICK_RATE, WAVES, type SimState } from '@hk/engine';
+import { ARENA, SUTRA_IDS, TICK_RATE, WAVES, techniqueOf, type SimState, type SpellId } from '@hk/engine';
 import { FAST_SPEED, Game, type Art } from '../game/Game';
 import type { DragStick } from '../game/dragStick';
 import type { LevelSettings } from '../game/quality';
@@ -17,6 +17,7 @@ import { loadout } from '../meta/loadout';
 import { doubleCopper, earnedSutras, isCleared, runWaves, settleRun, type Reward, type Tab } from '../meta/progress';
 import { dropRun, keepRun, loadRun, type SavedRun } from '../meta/resume';
 import type { SaveData } from '../meta/save';
+import { lessonCards, runTechnique, takeLesson } from '../meta/techniques';
 import { trainNode } from '../meta/training';
 import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../meta/waiting';
 import { tomorrowOf, type Tomorrow } from '../meta/tomorrow';
@@ -143,6 +144,7 @@ export class RunFlow {
       // the engine's first run (its packs, magnet, dealt cards and hand pick) is the short one only,
       // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
       monk: h.scene.monk ?? save.monk, firstRun: !save.firstRunDone && waves > 0 && waves < BALANCE.waves,
+      technique: runTechnique(save),
     }, left?.state));
     h.replays.begin(game, rankedRun(h.scene) && !h.scene.record);
     this.kills = left?.kills ?? 0;
@@ -202,7 +204,9 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }) });
+    // the technique the hero did start with: none on a first run, nor a sutra's spell without its sutra
+    const technique = techniqueOf(s.config);
+    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(technique && { technique }) });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
@@ -322,12 +326,16 @@ export class RunFlow {
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
     const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest });
-    const { save, gift } = afterRun(played, Date.now(), this.tally(s, waves, reward.stars));
+    const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars));
+    const { gift } = after;
+    // the first run's lesson: its two technique cards, the first one taken until the player taps the other
+    const cards = s.config.firstRun ? lessonCards(p.spells) : null;
+    const save = cards ? takeLesson(after.save, cards[0]) : after.save;
     // paid before the results show, so closing the tab now keeps the reward
     h.commit(save);
     if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
     if (reward.firstClear || reward.intro) h.portal.celebrate();
-    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null);
+    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards);
   }
 
   /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */
@@ -411,7 +419,7 @@ export class RunFlow {
     return { minutes, go: () => leave(() => h.play(d.chapter, undefined, null, d.challenge), null) };
   }
 
-  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null): void {
+  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null, cards: [SpellId, SpellId] | null = null): void {
     const h = this.host;
     let leaving = false;
     // the interstitial sits on the break after the results (adPacing.ts: at most one every few minutes of play), never
@@ -443,6 +451,7 @@ export class RunFlow {
       daily: fall ? this.dailyOffer(leave) : null,
       // the opened chapter's art, loaded now for its preview and the run Next chapter starts
       preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
+      lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
     }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 }

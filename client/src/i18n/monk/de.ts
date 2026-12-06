@@ -192,6 +192,14 @@ export const monkDe: Table<typeof monkEn> = {
       bossAfter: 'Alle ruhen sie, und du auch. Jetzt kann ich endlich den Tempel fegen.',
     },
   },
+  technique: {
+    label: 'Technik',
+    choose: 'Wähle eine Technik für den Start',
+    line: 'Jeder Lauf beginnt mit ihr auf Stufe 1',
+    none: 'Keine',
+    startWith: 'Damit starten',
+    starting: 'Startet damit',
+  },
   codex: {
     sutra: 'Freischalten: {goal}',
   },

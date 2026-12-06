@@ -84,8 +84,9 @@ function fibreRandom(seed: number): () => number {
  * the top edge at `ribbonX` to a notched tail. An evolution is lit paper. A `small` card keeps one
  * border and smaller keys, so four nested lines never crowd a phone's card. Its hit area is the slip
  * (a Graphics fill); its drop shadow is `cardShadow`, apart, so a tap just below never picks it.
+ * The ribbon's tail is at `tail` (y from the card's middle), by default just above the bottom border.
  */
-export function paperFace(kind: CardKind, w: number, h: number, radius: number, ribbonX: number, small = false): Graphics {
+export function paperFace(kind: CardKind, w: number, h: number, radius: number, ribbonX: number, small = false, tail = h / 2 - INK_IN - 18): Graphics {
   const g = new Graphics().roundRect(-w / 2, -h / 2, w, h, radius).fill(paperFill(kind === 'evolve'));
   // handled paper: darker towards the corners, in a few quiet steps
   for (const [d, r, alpha] of CORNER_SHADE) {
@@ -103,7 +104,6 @@ export function paperFace(kind: CardKind, w: number, h: number, radius: number, 
   const rl = ribbonX - RIBBON_W / 2;
   const rr = ribbonX + RIBBON_W / 2;
   const top = -h / 2;
-  const tail = h / 2 - INK_IN - 18;
   const notch = 26;
   const ribbon = [rl, top, rr, top, rr, tail, ribbonX, tail - notch, rl, tail];
   // the ribbon's hard shadow on the paper, under the border so the ink red reads one colour all round,

@@ -192,6 +192,14 @@ export const monkTr: Table<typeof monkEn> = {
       bossAfter: 'Hepsi huzura erdi, sen de. Artık nihayet tapınağı süpürebilirim.',
     },
   },
+  technique: {
+    label: 'Teknik',
+    choose: 'Başlangıç tekniğini seç',
+    line: 'Her oyun onunla 1. seviyede başlar',
+    none: 'Yok',
+    startWith: 'Bununla başla',
+    starting: 'Başlangıçta',
+  },
   codex: {
     sutra: 'Açmak için: {goal}',
   },

@@ -5,6 +5,7 @@ import { challengeBonus } from './challenge';
 import { earnedSutras } from './progress';
 import { countRun } from './codex';
 import type { SaveData } from './save';
+import { runTechnique } from './techniques';
 
 // The arena (docs/design.md "Arena"): a lobby mode of its own, open once chapter 1 is cleared. One
 // endless run inside walls (the engine's arena.ts), the horde coming in through gates; it lasts until
@@ -35,6 +36,7 @@ export function arenaSetup(save: SaveData): RunSetup {
   return {
     chapter: ARENA.chapter, waves: ARENA.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
     bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, arena: true,
+    technique: runTechnique(save),
   };
 }
 

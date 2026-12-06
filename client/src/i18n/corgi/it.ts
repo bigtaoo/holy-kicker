@@ -192,6 +192,14 @@ export const corgiIt: Table<typeof corgiEn> = {
       bossAfter: 'Tutti spenti, e anche tu. Ora a casa, a prendere i bocconcini.',
     },
   },
+  technique: {
+    label: 'Gadget iniziale',
+    choose: 'Scegli un gadget iniziale',
+    line: 'Ogni partita inizia con esso al livello 1',
+    none: 'Nessuno',
+    startWith: 'Inizia con questo',
+    starting: 'Iniziale',
+  },
   codex: {
     sutra: 'Progetto: {goal}',
   },

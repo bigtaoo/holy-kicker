@@ -192,6 +192,14 @@ export const monkIt: Table<typeof monkEn> = {
       bossAfter: 'Tutti in pace, e anche tu. Finalmente posso spazzare il tempio.',
     },
   },
+  technique: {
+    label: 'Tecnica',
+    choose: 'Scegli una tecnica iniziale',
+    line: 'Ogni partita inizia con essa al livello 1',
+    none: 'Nessuna',
+    startWith: 'Inizia con questa',
+    starting: 'Iniziale',
+  },
   codex: {
     sutra: 'Sblocco: {goal}',
   },

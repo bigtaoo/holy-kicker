@@ -192,6 +192,14 @@ export const monkJa: Table<typeof monkEn> = {
       bossAfter: 'みんな眠った。お前もね。これでやっと寺の掃除ができる。',
     },
   },
+  technique: {
+    label: '初手の技',
+    choose: '初手の技を選ぼう',
+    line: '毎回レベル1で最初から使える',
+    none: 'なし',
+    startWith: 'これで始める',
+    starting: '初手に設定中',
+  },
   codex: {
     sutra: '解放条件：{goal}',
   },

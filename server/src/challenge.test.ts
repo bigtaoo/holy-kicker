@@ -113,6 +113,13 @@ describe('re-simulation', () => {
     expect(rankedConfig(c)?.mutator).toBe(DAILY.mutator);
     expect(rankedConfig({ ...c, bonus: { attack: 40, maxHp: 120 }, sutras: ['halo'], relic: 'bowl', monk: 'fat' })).not.toBeNull();
   });
+
+  it('takes a technique (a spell the hero starts with) on a daily, and passes it to the engine', () => {
+    const c = PLAYED.replay.config;
+    expect(rankedConfig({ ...c, technique: 'bomb' })?.technique).toBe('bomb');
+    expect(rankedConfig({ ...c, technique: 'staff' })).toBeNull();
+    expect(rankedConfig(c)).not.toHaveProperty('technique');
+  });
 });
 
 function setup(now = NOW) {

@@ -9,6 +9,7 @@ import { trainingStats } from './training';
 import type { RunSetup } from '../game/runSetup';
 import { weeklySetup, type WeeklyBalance } from './weekly';
 import { blessingBonus } from './unlocks';
+import { runTechnique } from './techniques';
 
 // The daily challenge (docs/design.md "Challenges"): one shared run a UTC day, built from the
 // server's record (net/backend.ts challenges) with the player's own loadout. The first finished
@@ -51,12 +52,13 @@ export function challengeChapter(save: SaveData, c: Challenge): number {
   return c.chapter === 'furthest' ? playableChapters(save) : c.chapter;
 }
 
-/** What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and mutator, no revives, the player's relic, monk, sutras, gear and training (no grit or head start: they are not the same for everyone at a level). */
+/** What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and mutator, no revives, the player's relic, monk, sutras, technique, gear and training (no grit or head start: they are not the same for everyone at a level). */
 export function challengeSetup(save: SaveData, c: Challenge): RunSetup {
   if (c.loadout) return weeklySetup(c);
   return {
     chapter: challengeChapter(save, c), waves: c.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
     bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, seed: c.seed, mutator: mutatorOf(c.mutator),
+    technique: runTechnique(save),
   };
 }
 

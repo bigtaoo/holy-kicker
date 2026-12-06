@@ -59,6 +59,7 @@ const PANELS = {
   'challenge.daily': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'`,
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
   'gear.detail': `s.openTab('gear'); s.gearOpen = 'robe'`,
+  technique: `s.openTab('play'); s.techniques.open = true`,
 };
 /** The runs judged: chapter 6's wave 6, played by the bot on a fixed seed so its level-ups offer the same cards each sweep. */
 const RUN_QUERY = 'direct&autoplay&wave=11&seed=7&ads=fake';
@@ -83,6 +84,8 @@ if (update && opt('now')) throw new Error('--now sweeps another day: its finding
 const SAVE_PATCH = {
   firstRunDone: true, dice: 1 + 14 + 16 * 0 + 256 * (48 - 10), level: 18, xp: 0, copper: 12000, jade: 450, chapter: 6, cleared: 5,
   stars: [3, 3, 3, 2, 2], runs: 46, seen: 31, kills: 25000,
+  // the first run's lesson, so the lobby's technique badge stands beside the monk
+  lesson: 'bomb', technique: 'bomb',
 };
 
 /**

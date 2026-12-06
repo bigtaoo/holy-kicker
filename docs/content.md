@@ -113,6 +113,16 @@ Names are working names; every name ships through the string table (en / zh-CN s
   settled (also on giving up), and the results name the new entries. The lobby's Codex tab
   (open after chapter 2) shows all of them (13 with the alms bowl), the found ones by name and the rest as "???";
   tapping one shows what it does and its recipe, which is never hidden.
+- **Techniques** (engine 58, `RunConfig.technique`, `engine/systems/build.ts` `startTechnique`;
+  `client/src/meta/techniques.ts`, `ui/techniqueRow.ts`; docs/mastery.md "Part 1"): a spell the hero
+  starts the run with at level 1, in his first spell slot (and at level 2: it is his first
+  level-up's card, so that level-up is skipped), chosen in the lobby beside the relic (a
+  badge by the monk; a tap opens the open techniques and None). A spell opens once the Codex has its
+  evolution (a sutra's spell with that sutra earned too), and the first run's results open one more:
+  the pick between the two spells that run raised highest (gaps from incense, then cymbals), which
+  the next run starts with. A found spell's Codex detail has "Start with it". The weekly never has
+  one; the daily and the arena use the player's. Bots: `npm run balance -- 40 casual ch=N tech=fav`
+  plays each seed bare and then with the spell the bare run raised highest.
 - **Build strip on the HUD** (`client/src/ui/buildSlots.ts`, `buildBar.ts`): under the
   experience bar, the relic, 4 spell and 4 passive slots (empty ones as dim discs), each with its
   level as 5 pips. Evolved items get a gold rim and gold pips; an item whose evolution comes on the

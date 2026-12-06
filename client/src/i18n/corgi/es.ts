@@ -192,6 +192,14 @@ export const corgiEs: Table<typeof corgiEn> = {
       bossAfter: 'Todos apagados, y tú también. Hora de volver a casa a por golosinas.',
     },
   },
+  technique: {
+    label: 'Artilugio inicial',
+    choose: 'Elige un artilugio inicial',
+    line: 'Cada partida empieza con él a nivel 1',
+    none: 'Ninguno',
+    startWith: 'Empezar con él',
+    starting: 'Inicial',
+  },
   codex: {
     sutra: 'Plano: {goal}',
   },

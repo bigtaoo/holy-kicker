@@ -53,4 +53,6 @@ export const V8 = {
   arenaBest: {waves: 0, tenths: 0},
   arms: {first20: 'short'},
   tester: false,
+  technique: 'bomb',
+  lesson: 'bomb',
 };

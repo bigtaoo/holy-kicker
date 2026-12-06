@@ -193,6 +193,14 @@ export const corgiKo: Table<typeof corgiEn> = {
       bossAfter: '모두 꺼졌어, 너도. 이제 간식 먹으러 집에 가자.',
     },
   },
+  technique: {
+    label: '시작 장치',
+    choose: '시작 장치를 고르세요',
+    line: '매 판 레벨 1로 시작합니다',
+    none: '없음',
+    startWith: '이걸로 시작',
+    starting: '시작 장치',
+  },
   codex: {
     sutra: '설계도: {goal}',
   },

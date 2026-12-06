@@ -192,6 +192,14 @@ export const corgiDe: Table<typeof corgiEn> = {
       bossAfter: 'Alle abgeschaltet, und du auch. Zeit, heimzufliegen und Leckerli zu holen.',
     },
   },
+  technique: {
+    label: 'Start-Gadget',
+    choose: 'Wähle ein Gadget für den Start',
+    line: 'Jeder Lauf beginnt mit ihm auf Stufe 1',
+    none: 'Keins',
+    startWith: 'Damit starten',
+    starting: 'Startet damit',
+  },
   codex: {
     sutra: 'Bauplan: {goal}',
   },

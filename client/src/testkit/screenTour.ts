@@ -4,6 +4,7 @@
  * account panel, both challenges and their results, and the unfinished-run question. The i18n
  * tests run it per locale and theme and look for keys left on screen.
  */
+import { SPELL_IDS } from '@hk/engine';
 import { t } from '../i18n';
 import { clearedChapterOne, deviceWith, endRun, findTap, rawKeys, rigShell, tap, tapNamed, tapWhenUp, type ShellRig } from './testShell';
 
@@ -28,7 +29,9 @@ async function firstDay(tour: Tour): Promise<void> {
   await rig.until(() => rig.shell.place() === 'results');
   await rig.tick(30);
   tour.results = rig.texts();
-  const back = rig.texts().find((s) => s !== t('results.nextChapter') && findTap(rig.app.stage, s) && s !== t('results.double'));
+  // the lobby button: not the next chapter, the double, nor a technique card (a spell's name)
+  const spells = SPELL_IDS.map((id) => t(`spell.${id}.name` as never));
+  const back = rig.texts().find((s) => s !== t('results.nextChapter') && s !== t('results.double') && !spells.includes(s) && findTap(rig.app.stage, s));
   tap(findTap(rig.app.stage, back!)!);
   await rig.until(() => rig.shell.place() === 'lobby');
   await waitFor(rig, 'tab.play');

@@ -193,6 +193,14 @@ export const corgiRu: Table<typeof corgiEn> = {
       bossAfter: 'Все выключены, и ты тоже. Пора домой за лакомствами.',
     },
   },
+  technique: {
+    label: 'Стартовый гаджет',
+    choose: 'Выбери стартовый гаджет',
+    line: 'Каждый забег начинается с ним на уровне 1',
+    none: 'Нет',
+    startWith: 'Начинать с ним',
+    starting: 'Стартовый',
+  },
   codex: {
     sutra: 'Чертёж: {goal}',
   },

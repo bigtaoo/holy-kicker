@@ -192,6 +192,14 @@ export const monkEs: Table<typeof monkEn> = {
       bossAfter: 'Todos descansan, y tú también. Por fin puedo barrer el templo.',
     },
   },
+  technique: {
+    label: 'Técnica',
+    choose: 'Elige una técnica inicial',
+    line: 'Cada partida empieza con ella a nivel 1',
+    none: 'Ninguna',
+    startWith: 'Empezar con ella',
+    starting: 'Inicial',
+  },
   codex: {
     sutra: 'Desbloqueo: {goal}',
   },

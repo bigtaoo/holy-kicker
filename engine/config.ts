@@ -1,6 +1,6 @@
 import { FP, perTick, TICK_RATE, ticks, toFp } from './math/fixed';
 import { degToBrad } from './math/trig';
-import type { MonkId, RelicId, StatBonus, SutraId } from './content';
+import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from './content';
 import type { MutatorId } from './mutators';
 
 // Run configuration (what a match is set up with, part of a replay) and the tuning numbers,
@@ -62,6 +62,12 @@ export interface RunConfig {
   arena?: boolean;
   /** The Holy Kick prototype (kick.ts) is on. Missing on every other run. */
   kick?: boolean;
+  /**
+   * The technique (docs/mastery.md "Techniques"): a spell every hero starts the run with at
+   * level 1, raised by later level-ups as usual. Never on a first run; a sutra's spell only with
+   * its sutra. Missing on runs without one.
+   */
+  technique?: SpellId;
 }
 
 export const DEFAULT_RUN: RunConfig = {

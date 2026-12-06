@@ -71,6 +71,7 @@ describe('the weekly', () => {
     expect(misfit(WEEKLY, run, { ...replay, config: { ...cfg, sutras: (cfg.sutras as string[]).slice(1) } })).toBe('loadout');
     expect(misfit(WEEKLY, run, { ...replay, config: { ...cfg, bonus: { attack: 5 } } })).toBe('loadout');
     expect(misfit(WEEKLY, run, { ...replay, config: { ...cfg, bonus: { attack: 0 } } })).toBeNull();
+    expect(misfit(WEEKLY, run, { ...replay, config: { ...cfg, technique: 'bomb' } })).toBe('loadout');
     const other = WEEKLY.chapter === 1 ? 2 : 1;
     expect(misfit(WEEKLY, { ...run, chapter: other }, { ...replay, config: { ...cfg, chapter: other } })).toBe('chapter');
   });

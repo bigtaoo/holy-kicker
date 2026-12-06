@@ -192,6 +192,14 @@ export const monkVi: Table<typeof monkEn> = {
       bossAfter: 'Tất cả đã yên nghỉ, ngươi cũng vậy. Cuối cùng cũng được về quét chùa.',
     },
   },
+  technique: {
+    label: 'Chiêu khởi đầu',
+    choose: 'Chọn chiêu khởi đầu',
+    line: 'Mỗi lượt bắt đầu với chiêu này ở cấp 1',
+    none: 'Không',
+    startWith: 'Bắt đầu với chiêu này',
+    starting: 'Đang khởi đầu',
+  },
   codex: {
     sutra: 'Mở khóa: {goal}',
   },

@@ -193,6 +193,14 @@ export const corgiPt: Table<typeof corgiEn> = {
       bossAfter: 'Todos desligados, e você também. Hora de voltar para casa e ganhar petiscos.',
     },
   },
+  technique: {
+    label: 'Dispositivo inicial',
+    choose: 'Escolha um dispositivo inicial',
+    line: 'Toda partida começa com ele no nível 1',
+    none: 'Nenhum',
+    startWith: 'Começar com ele',
+    starting: 'Inicial',
+  },
   codex: {
     sutra: 'Projeto: {goal}',
   },

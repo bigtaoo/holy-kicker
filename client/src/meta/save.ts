@@ -1,4 +1,4 @@
-import { MONK_IDS, SUTRA_IDS, type MonkId, type RelicId } from '@hk/engine';
+import { MONK_IDS, SUTRA_IDS, type MonkId, type RelicId, type SpellId } from '@hk/engine';
 import { CHALLENGE_ID, EXP_NAME, isDice } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { mergeCodex, type EvolveId } from './codex';
@@ -8,6 +8,7 @@ import { newMerit, parseMerit, type Merit } from './merit';
 import { parseWeeks, type WeekEntry } from './weekly';
 import { emptyInventory, grantRelics, ITEM_IDS, TIERS, type Inventory } from './gear';
 import { keepUnlocks } from './unlocks';
+import { lessonOf, openTechniques, techniqueOf } from './techniques';
 import type { ArenaScore } from './arena';
 
 // The player's progress (docs/design.md "Save contents"). Plain JSON, versioned; parseSave
@@ -46,6 +47,10 @@ export interface SaveData {
   relic: RelicId;
   /** Evolutions and awakenings done at least once, in Codex order (codex.ts). */
   codex: EvolveId[];
+  /** The technique chosen for the next run (techniques.ts), null for none; one of the open ones. */
+  technique: SpellId | null;
+  /** The technique the first run's results opened (techniques.ts lessonCards), null before or when none was picked. */
+  lesson: SpellId | null;
   /** Owned gear, counts per item and tier (gear.ts); unlocked relics have at least one copy. */
   gear: Inventory;
   /** Sutras earned, bit i for SUTRA_IDS[i] (unlocks.ts earnedSutras), kept so a moved goal takes none away. */
@@ -115,7 +120,7 @@ export function newSave(): SaveData {
   const zeros = () => new Array<number>(BALANCE.chapters).fill(0);
   return {
     version: SAVE_VERSION, firstRunDone: false, level: 1, xp: 0, copper: 0, jade: 0,
-    chapter: 1, cleared: 0, best: zeros(), stars: zeros(), chests: zeros(), opened: zeros(), runs: 0, relic: 'ball', codex: [],
+    chapter: 1, cleared: 0, best: zeros(), stars: zeros(), chests: zeros(), opened: zeros(), runs: 0, relic: 'ball', codex: [], technique: null, lesson: null,
     gear: grantRelics(emptyInventory(), ['ball']), sutras: 0, trained: 0, patrol: 0, daily: newDaily(), weekly: newWeekly(), merit: newMerit(), seen: 0, grit: 0,
     hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
     kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
@@ -278,6 +283,9 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     // the worn relic and the relics' copies: keepUnlocks below
     relic: 'ball',
     codex: Array.isArray(raw.codex) ? mergeCodex(raw.codex) : [],
+    // the technique once the sutras are in: keepUnlocks below
+    technique: null,
+    lesson: lessonOf(raw.lesson),
     gear: inventory(raw.gear),
     sutras: bits(raw.sutras, SUTRA_IDS.length, 0),
     trained: int(raw.trained, 0, BALANCE.training.nodes, 0),
@@ -316,5 +324,6 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     arms: armsOf(raw.arms),
     tester: raw.tester === true,
   };
-  return keepUnlocks(save, raw.relic, raw.sutras === undefined);
+  const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);
+  return { ...kept, technique: techniqueOf(raw.technique, openTechniques(kept)) };
 }

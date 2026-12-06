@@ -12,7 +12,7 @@ import { LIMITS, type PickWire, type ReplayWire, type RunEntry } from './protoco
 export type Verdict = { ok: true; picks: PickWire[] } | { ok: false; why: string };
 
 /** What a re-simulation takes from an engine: an older version's module has the same names (engines.ts). */
-export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE' | 'hashState' | 'replayEngine'>;
+export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE' | 'hashState' | 'replayEngine'>;
 
 /** This server's own engine. */
 export const CURRENT_ENGINE: EngineModule = CURRENT;
@@ -26,7 +26,7 @@ type Common = Omit<RunConfig, 'revives' | 'hard' | 'firstRun' | 'mutator'>;
 /**
  * The parts every ranked run shares, or null: one hero, the chapter's waves at most, no
  * stress-test switches, and the player's own relic, monk, sutras and stats from gear and training
- * (whole numbers on known stats; the client is trusted on their size), and a landscape screen's view.
+ * (whole numbers on known stats; the client is trusted on their size), their technique, and a landscape screen's view.
  */
 function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: number = LIMITS.waves): Common | null {
   const d = E.DEFAULT_RUN;
@@ -42,12 +42,15 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
   if (typeof bonus !== 'object' || bonus === null || Array.isArray(bonus)) return null;
   for (const [k, v] of Object.entries(bonus)) if (!oneOf(k, STATS) || !isInt(v, -1000, 10_000)) return null;
   if (c.wide !== undefined && typeof c.wide !== 'boolean') return null;
+  // the spell the hero started with (docs/mastery.md "Techniques"); the engine itself refuses one on a first run
+  if (c.technique !== undefined && !oneOf(c.technique, E.SPELL_IDS)) return null;
   return {
     seed: c.seed, players: 1, mobs: d.mobs, sep: d.sep, queue: d.queue, heroEase: c.heroEase, elite: true, boss: true, threats: false,
     spells: [], spellRate: d.spellRate, drops: 0, waves: c.waves, relic: c.relic, monk: c.monk, sutras, chapter: c.chapter,
     bonus: bonus as RunConfig['bonus'],
     // a landscape screen's run; kept off a portrait one, as the client leaves it
     ...(c.wide === true ? { wide: true } : {}),
+    ...(c.technique !== undefined ? { technique: c.technique as RunConfig['technique'] } : {}),
   };
 }
 
