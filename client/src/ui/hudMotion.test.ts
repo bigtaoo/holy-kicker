@@ -60,6 +60,7 @@ describe('slotChange', () => {
     expect(slotChange(lit, { ...lit, state: 'evolved' })).toBe('evolve');
     expect(slotChange(lit, { ...lit, icon: 'fish' as BuildSlot['icon'] })).toBe('redraw');
     expect(slotChange(lit, { ...lit, needs: 'fish' as BuildSlot['needs'] })).toBe('redraw');
+    expect(slotChange(lit, { ...lit, ins: true })).toBe('redraw');
   });
 });
 

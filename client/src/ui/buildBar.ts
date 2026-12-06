@@ -12,7 +12,7 @@ import { COLORS, label } from './widgets';
 // The build strip under the experience bar: one round badge per slot with the item icon and
 // its level as pips. An evolved item gets a gold rim and gold pips; a ready one pulses gold
 // (its evolution comes on the next level-up); a maxed one still missing its passive shows that
-// passive small on its corner. A spell recharging is darkened by a clock sweep that opens from
+// passive small on its corner; an inscribed one wears its seal on the other. A spell recharging is darkened by a clock sweep that opens from
 // twelve o'clock, with the seconds left on the bell and the incense.
 // Each slot is redrawn on its own when it changes: a new item pops in, a level's new pips light
 // one after another, an evolution turns the rim gold with a burst. While a picked card's icon is
@@ -92,6 +92,18 @@ function sweepShape(step: number): GraphicsContext {
     if (step > 0) g.moveTo(0, 0).arc(0, 0, R - 6, -Math.PI / 2 + (1 - share) * Math.PI * 2, Math.PI * 1.5).closePath().fill({ color: COLORS.outline, alpha: 0.62 });
   }
   return g;
+}
+
+/** An inscribed item's seal (art/icons/seals) on its badge's lower left, across from the `needs` hint. */
+function sealMark(icons: IconSheet, id: string): Container {
+  const r = R * 0.5;
+  const mark = new Container();
+  mark.position.set(-R * 0.7, R * 0.5);
+  mark.addChild(new Graphics().circle(0, 0, r).fill(COLORS.panel).stroke({ color: COLORS.outline, width: 5 })
+    .circle(0, 0, r - 3).stroke({ color: GOLD, width: 3 }));
+  const seal = iconSprite(icons, `ins_${id}`, r * 1.7);
+  if (seal) mark.addChild(seal);
+  return mark;
 }
 
 /** Seconds a slot's change waits at most for the picked card's icon to land. */
@@ -176,9 +188,11 @@ export class BuildBar {
   land(): void {
     const a = this.awaiting;
     const index = a ? (a.held?.index ?? this.slots.findIndex((s) => s.slot.icon === a.icon)) : -1;
-    this.flush();
+    const change = this.flush();
     uiSound('pick');
-    if (index >= 0) bump(this.slots[index].view);
+    // a new item pops in already: a bump on top took the pop's starting scale as its own and, when
+    // both ended on one slow frame (the 0.1 s step cap), left the badge at that starting size
+    if (index >= 0 && change !== 'new') bump(this.slots[index].view);
   }
 
   update(dt: number): void {
@@ -203,18 +217,18 @@ export class BuildBar {
     }
   }
 
-  /** Lets a held change go. */
-  private flush(): void {
+  /** Lets a held change go; how the slot changed, or null for no held change. */
+  private flush(): SlotChange | null {
     const held = this.awaiting?.held;
     this.awaiting = null;
-    if (held) this.swap(held.index, held.next);
+    return held ? this.swap(held.index, held.next) : null;
   }
 
   /** Redraws slot `i` as `next` in its place, animating how it changed. */
-  private swap(i: number, next: BuildSlot): void {
+  private swap(i: number, next: BuildSlot): SlotChange {
     const old = this.slots[i];
     const change: SlotChange = slotChange(old.slot, next);
-    if (change === 'none') return;
+    if (change === 'none') return change;
     const fresh = this.badge(next, change === 'level' ? old.slot.level : next.level);
     fresh.view.x = old.view.x;
     this.view.addChildAt(fresh.view, this.view.getChildIndex(old.view));
@@ -225,6 +239,7 @@ export class BuildBar {
       goldBurst(this.view, fresh.view.x, 0, R);
       bump(fresh.view, 0.3, 0.32);
     }
+    return change;
   }
 
   /** A slot's badge; its pips from `lit` up light one after another. */
@@ -281,6 +296,7 @@ export class BuildBar {
       }
       c.addChild(hint);
     }
+    if (slot.ins && slot.icon) c.addChild(sealMark(this.icons, slot.icon));
     if (sweep) c.addChild(sweep.secs);
     return sv;
   }

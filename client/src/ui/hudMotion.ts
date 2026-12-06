@@ -57,7 +57,7 @@ export type SlotChange = 'none' | 'new' | 'level' | 'evolve' | 'redraw';
 
 /** What happened to a build slot between two looks of it, to pick its animation. */
 export function slotChange(prev: BuildSlot, next: BuildSlot): SlotChange {
-  if (prev.icon === next.icon && prev.level === next.level && prev.state === next.state && prev.needs === next.needs) return 'none';
+  if (prev.icon === next.icon && prev.level === next.level && prev.state === next.state && prev.needs === next.needs && prev.ins === next.ins) return 'none';
   if (prev.icon !== next.icon) return prev.state === 'empty' && next.state !== 'empty' ? 'new' : 'redraw';
   if (next.state === 'evolved' && prev.state !== 'evolved') return 'evolve';
   if (next.level > prev.level) return 'level';

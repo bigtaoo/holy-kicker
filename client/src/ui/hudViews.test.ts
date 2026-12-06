@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Container, Graphics, Texture, type Text } from 'pixi.js';
 import { t } from '../i18n';
 import { BuildBar } from './buildBar';
@@ -204,6 +204,29 @@ describe('BuildBar', () => {
     expect(bar.target(null, 'bell')).toBeNull();
     bar.land();
     expect(bar.target(null, 'bell')).toEqual(to);
+  });
+
+  it('pops a landed new item in to its full size, even when its frames come slow', () => {
+    setMotionInstant(false);
+    let ms = 0;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => ms);
+    try {
+      const bar = new BuildBar(icons);
+      bar.draw(empty);
+      bar.expect('bell');
+      bar.draw(at(1, 'normal'));
+      bar.land();
+      const badge = bar.view.children[1];
+      expect(badge.scale.x).toBeLessThan(1);
+      // 0.1 s frames, the step cap: the pop and a bump on top would both end on the third
+      for (let i = 0; i < 5; i++) {
+        ms += 100;
+        badge.onRender?.(null as never);
+      }
+      expect(badge.scale.x).toBeCloseTo(1);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('lets a held change go if the icon never lands, and levels, readies and evolves a slot', () => {
