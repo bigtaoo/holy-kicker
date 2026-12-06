@@ -1,17 +1,22 @@
-import { Container, Graphics, Rectangle } from 'pixi.js';
+import { Container } from 'pixi.js';
 import type { SpellId } from '@hk/engine';
 import { t } from '../i18n';
-import { iconSprite, type IconSheet } from './buildBar';
+import type { IconSheet } from './buildBar';
 import type { Part } from './resultsParts';
+import { TECHNIQUE_CARD_H, techniqueCard } from './techniqueCard';
 import { COLORS, fit, label } from './widgets';
 
 // The first run's lesson on its results (docs/mastery.md "Techniques"): "Choose a technique to
-// start with" over two cards, the two spells that run raised highest. The chosen one glows in
-// saffron; a tap on the other takes it. The next run starts with the chosen spell at level 1.
+// start with" over two cards (techniqueCard.ts), the two spells that run raised highest. The chosen
+// one wears a seal; a tap on the other stamps it instead. The next run starts with the chosen spell
+// at level 1.
 
-const CARD_H = 230;
 const CARD_GAP = 30;
-const TOP = 80;
+/** The cards' top edge below the part's, clear of the title and of the chosen card's halo. */
+const TOP = 90;
+
+/** The card just tapped, so the results built again for it stamp its seal down rather than lay it there. */
+let stamped: SpellId | null = null;
 
 /** What the results know about the lesson: its two cards, the one chosen now, and how to take the other. */
 export interface LessonChoice {
@@ -28,32 +33,21 @@ export function lessonPart(lesson: LessonChoice, icons: IconSheet, width: number
   c.addChild(title);
   const cardW = (width - CARD_GAP) / 2;
   const chosen = lesson.chosen();
+  const stamp = stamped;
+  stamped = null;
   lesson.cards.forEach((id, i) => {
     const on = id === chosen;
-    const card = new Container();
-    card.position.set(-width / 2 + i * (cardW + CARD_GAP), TOP);
-    card.addChild(new Graphics().roundRect(0, 0, cardW, CARD_H, 28)
-      .fill({ color: on ? COLORS.saffron : COLORS.outline, alpha: on ? 0.3 : 0.35 })
-      .stroke({ color: on ? COLORS.gold : COLORS.dim, width: on ? 8 : 4 }));
-    const icon = iconSprite(icons, id, 120);
-    if (icon) {
-      icon.position.set(cardW / 2, 85);
-      card.addChild(icon);
-    }
-    const name = fit(label(t(`spell.${id}.name`), 48, on ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 6 } }), cardW - 40);
-    name.position.set(cardW / 2, 185);
-    card.addChild(name);
-    card.eventMode = 'static';
-    card.cursor = 'pointer';
-    card.hitArea = new Rectangle(0, 0, cardW, CARD_H);
-    card.on('pointertap', () => {
-      if (!on) lesson.pick(id);
-    });
+    const card = techniqueCard(icons, id, cardW, { chosen: on, stamp: on && id === stamp, onTap: () => {
+      if (on) return;
+      stamped = id;
+      lesson.pick(id);
+    } });
+    card.position.set(-width / 2 + cardW / 2 + i * (cardW + CARD_GAP), TOP + TECHNIQUE_CARD_H / 2);
     c.addChild(card);
   });
   const line = fit(label(t('technique.line'), 48, COLORS.dim), width);
   line.anchor.set(0.5, 0);
-  line.y = TOP + CARD_H + 20;
+  line.y = TOP + TECHNIQUE_CARD_H + 30;
   c.addChild(line);
   return [c, line.y + line.height];
 }

@@ -80,8 +80,9 @@ tests. No new art (spell icons exist).
   sutra's spell without its sutra. A run without one hashes exactly as before.
 - **Client**: `client/src/meta/techniques.ts` (which are open, the lesson cards, picking);
   the first run's results card (`ui/resultsTechnique.ts`, in the empty unlock slot; the spell
-  raised highest is taken until the other is tapped); the lobby's technique as a badge beside the
-  monk with a picker (`ui/techniqueRow.ts`, apart from the relic row so Part 2's form chips do not
+  raised highest is taken until the other is tapped); the lobby's technique as its talisman slip
+  beside the monk (named over and under it in landscape; the slip alone in portrait, where the
+  words would meet the rails) with a picker (`ui/techniqueRow.ts`, apart from the relic row so Part 2's form chips do not
   collide; portrait 3 columns, landscape 4); "Start with it" in a found spell's Codex detail. The
   save keeps `lesson` and `technique` (defaults null, no version bump). The weekly never has one;
   the daily and the arena use the player's; `run_start` carries `technique`; the server accepts

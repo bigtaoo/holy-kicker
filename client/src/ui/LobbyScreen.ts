@@ -461,7 +461,7 @@ export class LobbyScreen implements Screen {
     this.figure.view.position.set(at.feet.x, at.feet.y);
     const relics = relicRow(this.save, this.icons, (id) => this.actions.selectRelic(id), at.relicW);
     relics.position.set(at.feet.x, at.feet.y + 5);
-    this.view.addChild(this.figure.view, relics, ...this.techniques.badge(at.feet));
+    this.view.addChild(this.figure.view, relics, ...this.techniques.badge(at.feet, isWide(w, h)));
     if (open || arena) {
       this.play = playButton(t('lobby.play'), PLAY_W, PLAY_H, () => (arena ? this.actions.playArena() : this.actions.play(n)));
       this.play.view.position.set(at.play.x, at.play.y);
