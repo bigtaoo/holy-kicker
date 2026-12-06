@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { t } from '../i18n';
 import { BALANCE } from '../meta/balance';
 import { lobbyRig, openTab, press } from '../testkit/lobbyRig';
@@ -28,10 +28,12 @@ describe('techniques', { timeout: 30000 }, () => {
     expect(rig.store.load()).toMatchObject({ lesson: 'knives', technique: 'knives' });
     expect(rawKeys(rig.texts())).toEqual([]);
 
+    const track = vi.spyOn(rig.net, 'track');
     await tapWhenUp(rig, 'results.introGo', { n: 1 });
     await rig.until(() => rig.shell.place() === 'run');
     const run = rig.shell.run!.engine.state;
     expect(run.config.technique).toBe('knives');
+    expect(track.mock.calls.find(([name]) => name === 'run_start')?.[1]).toMatchObject({ technique: 'knives' });
     expect(run.players[0].spells.map((s) => s.id)).toEqual(['knives']);
     expect(rig.faults).toEqual([]);
   });

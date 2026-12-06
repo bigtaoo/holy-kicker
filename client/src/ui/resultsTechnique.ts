@@ -51,7 +51,7 @@ export function lessonPart(lesson: LessonChoice, icons: IconSheet, width: number
     });
     c.addChild(card);
   });
-  const line = fit(label(t('technique.line'), 44, COLORS.dim), width);
+  const line = fit(label(t('technique.line'), 48, COLORS.dim), width);
   line.anchor.set(0.5, 0);
   line.y = TOP + CARD_H + 20;
   c.addChild(line);

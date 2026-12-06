@@ -4,7 +4,8 @@ import { MAX_LEVEL, OPENING_DEAL, SPELL_CAST, xpToNext, type SpellId } from '../
 import { Engine } from '../Engine';
 import { hashState } from '../hash';
 import type { PlayerCommand } from '../input';
-import { cardPool } from './build';
+import { balanceReport } from '../bot/balance';
+import { cardPool, techniqueOf } from './build';
 
 // The technique (RunConfig.technique, docs/mastery.md "Techniques"): a spell the hero starts the run with.
 
@@ -59,6 +60,19 @@ describe('technique', () => {
     expect(engine({ technique: 'lotus' }).state.players[0].spells).toEqual([]);
     expect(engine({ technique: 'lotus', sutras: ['lotus'] }).state.players[0].spells.map((s) => s.id)).toEqual(['lotus']);
     expect(engine({ technique: 'nope' as SpellId }).state.players[0].spells).toEqual([]);
+  });
+
+  it('names the technique a run does start with, as telemetry reports it', () => {
+    expect(techniqueOf({ ...CHAPTER, technique: 'bomb' })).toBe('bomb');
+    expect(techniqueOf({ ...CHAPTER, technique: 'bomb', firstRun: true })).toBeNull();
+    expect(techniqueOf({ ...CHAPTER, technique: 'lotus' })).toBeNull();
+    expect(techniqueOf({ ...CHAPTER, technique: 'lotus', sutras: ['lotus'] })).toBe('lotus');
+    expect(techniqueOf(CHAPTER)).toBeNull();
+  });
+
+  it("refuses a balance report's technique the runs would not start with", () => {
+    expect(() => balanceReport(1, ['still'], 1, 'ball', [], 1, {}, 'kicker', false, 'knife' as SpellId)).toThrow(/knife/);
+    expect(() => balanceReport(1, ['still'], 1, 'ball', [], 1, {}, 'kicker', false, 'lotus')).toThrow(/lotus/);
   });
 
   it('casts from the start', () => {

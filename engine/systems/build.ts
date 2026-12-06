@@ -115,6 +115,12 @@ function offered(id: string, sutras: readonly SutraId[]): boolean {
   return !SUTRA_IDS.includes(id as SutraId) || sutras.includes(id as SutraId);
 }
 
+/** The technique a run with config `c` actually starts with, or null when the engine ignores it. */
+export function techniqueOf(c: RunConfig): SpellId | null {
+  const id = c.technique;
+  return id && !c.firstRun && SPELL_IDS.includes(id) && offered(id, c.sutras) ? id : null;
+}
+
 /**
  * Seeds a hero's technique (RunConfig.technique, docs/mastery.md "Techniques"): its spell in a
  * slot at level 1 from the start. Never on a first run, nor a sutra's spell without its sutra.
@@ -122,8 +128,8 @@ function offered(id: string, sutras: readonly SutraId[]): boolean {
  * is skipped: the bots won clearly more often with a free pick on top (docs/mastery.md "Part 1 as built").
  */
 export function startTechnique(p: Player, c: RunConfig): void {
-  const id = c.technique;
-  if (!id || c.firstRun || !SPELL_IDS.includes(id) || !offered(id, c.sutras)) return;
+  const id = techniqueOf(c);
+  if (!id) return;
   p.spells.push({ id, level: 1, cd: SPELL_CAST.first, evolved: false });
   p.level = 2;
 }

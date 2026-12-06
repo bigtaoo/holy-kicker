@@ -2,6 +2,7 @@ import { DEFAULT_RUN, type RunConfig } from '../config';
 import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from '../content';
 import { Engine } from '../Engine';
 import { TICK_RATE } from '../math/fixed';
+import { techniqueOf } from '../systems/build';
 import { isMidBoss } from '../systems/waves';
 import { Bot, type BotStyle } from './bot';
 
@@ -115,6 +116,8 @@ export function balanceReport(
   runs: number, styles: readonly BotStyle[] = ['skilled', 'casual', 'still'], waves = 50, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
   bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, technique: SpellId | 'fav' | null = null,
 ): string[] {
+  // a misspelt spell, or a sutra's without its sutra, would play every run bare under a header naming it
+  if (technique && technique !== 'fav' && !techniqueOf({ ...DEFAULT_RUN, sutras, technique })) throw new Error(`no technique ${technique} here (a spell id, its sutra with it, or fav)`);
   const out: string[] = [];
   for (const style of styles) {
     const all: RunStats[] = [];

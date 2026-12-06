@@ -1,5 +1,5 @@
 import type { Application } from 'pixi.js';
-import { ARENA, SUTRA_IDS, TICK_RATE, WAVES, type SimState, type SpellId } from '@hk/engine';
+import { ARENA, SUTRA_IDS, TICK_RATE, WAVES, techniqueOf, type SimState, type SpellId } from '@hk/engine';
 import { FAST_SPEED, Game, type Art } from '../game/Game';
 import type { DragStick } from '../game/dragStick';
 import type { LevelSettings } from '../game/quality';
@@ -204,7 +204,9 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(s.config.technique && { technique: s.config.technique }) });
+    // the technique the hero did start with: none on a first run, nor a sutra's spell without its sutra
+    const technique = techniqueOf(s.config);
+    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(technique && { technique }) });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
