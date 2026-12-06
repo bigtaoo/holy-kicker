@@ -226,6 +226,9 @@ export const ko: Table<typeof en> = {
     runs: '{n}판 완주',
   },
   results: {
+    rank: '{relic}: 숙련 {n}단계!',
+    rankForm: '새 형태: {name}. 로비에서 선택',
+    mastered: '숙련 완료! 금빛 테두리와 +{price}',
     newMonk: '{name} 합류 가능!',
     sutraCards: '이제 레벨업 카드에 나와요',
     newTier: '이제 {tier} 장비가 나와요!',
@@ -445,5 +448,16 @@ export const ko: Table<typeof en> = {
     allow: '허용',
     decline: '괜찮아요',
     link: '개인정보',
+  },
+  mastery: {
+    title: '{relic}: 형태',
+    base: '기본',
+    use: '사용',
+    using: '사용 중',
+    rank: '숙련 {n}/3단계',
+    progress: '이것으로 {waves}/{goal} 웨이브 클리어',
+    mastered: '숙련 완료: {waves} 웨이브 클리어',
+    goal: '{n}단계: {relic}(으)로 {goal} 웨이브',
+    how: '주간 도전과 아레나를 제외하고 깬 웨이브가 모두 집계됨',
   },
 };

@@ -1,5 +1,5 @@
 import { LIMITS, challengeBoardId, dailyChallenge, weekIdOf, weekStart, WEEK_MS, type Challenge, type ChallengeList, type ChallengeRunReply, type ReplayWire, type TopRun } from '@hk/protocol';
-import { ENGINE_VERSION, MUTATOR_IDS, takeReplay, type LocalInputSource, type Replay, type SimState } from '@hk/engine';
+import { ENGINE_VERSION, MUTATOR_IDS, takeReplay, type LocalInputSource, type RelicId, type Replay, type SimState } from '@hk/engine';
 import type { Game } from '../game/Game';
 import { evolvedIn } from '../meta/codex';
 import { challengeChapter, challengeDay, challengeState, dailyBestOf, hoursLeft, settleChallenge, streakJade, streakOn, type ChallengeReward, type ChallengeState } from '../meta/challenge';
@@ -83,6 +83,8 @@ export interface ChallengeSettled {
   time?: number | null;
   /** What tomorrow holds, for a counted daily (tomorrow.ts; runFlow fills it in). */
   tomorrow?: Tomorrow | null;
+  /** The mastery ranks a daily's waves reached (meta/mastery.ts rankUps; runFlow fills it in). */
+  ranks?: readonly { relic: RelicId; rank: number }[];
 }
 
 export class ChallengeFlow {

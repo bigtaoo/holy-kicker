@@ -227,6 +227,9 @@ export const th: Table<typeof en> = {
     runs: 'เล่นจบ {n} รอบ',
   },
   results: {
+    rank: '{relic}: ความชำนาญระดับ {n}!',
+    rankForm: 'รูปแบบใหม่: {name} เลือกได้ที่ล็อบบี้',
+    mastered: 'ชำนาญเต็มขั้น! ขอบทองและ +{price}',
     newMonk: '{name} เข้าร่วมได้แล้ว!',
     sutraCards: 'ตอนนี้จะออกในการ์ดเลเวลอัป',
     newTier: 'อุปกรณ์{tier}เริ่มดรอปแล้ว!',
@@ -446,5 +449,16 @@ export const th: Table<typeof en> = {
     allow: 'อนุญาต',
     decline: 'ไม่เป็นไร',
     link: 'ความเป็นส่วนตัว',
+  },
+  mastery: {
+    title: '{relic}: รูปแบบ',
+    base: 'พื้นฐาน',
+    use: 'ใช้',
+    using: 'กำลังใช้',
+    rank: 'ความชำนาญระดับ {n}/3',
+    progress: 'ผ่านแล้ว {waves}/{goal} เวฟ',
+    mastered: 'ชำนาญเต็มขั้น: ผ่านแล้ว {waves} เวฟ',
+    goal: 'ระดับ {n}: ผ่าน {goal} เวฟด้วย {relic}',
+    how: 'นับทุกเวฟที่ผ่าน ยกเว้นชาเลนจ์รายสัปดาห์และอารีน่า',
   },
 };

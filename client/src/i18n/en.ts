@@ -226,6 +226,9 @@ export const en = {
     runs: 'Finish {n} {n|one:run|other:runs}',
   },
   results: {
+    rank: '{relic}: mastery rank {n}!',
+    rankForm: 'New form: {name}. Pick it in the lobby',
+    mastered: 'Mastered! A gold rim and +{price}',
     newMonk: '{name} can join you now!',
     sutraCards: 'Now comes up in your level-up cards',
     newTier: '{tier} gear now drops!',
@@ -449,5 +452,16 @@ export const en = {
     allow: 'Allow',
     decline: 'No thanks',
     link: 'Privacy',
+  },
+  mastery: {
+    title: '{relic}: forms',
+    base: 'Base',
+    use: 'Use',
+    using: 'In use',
+    rank: 'Mastery rank {n}/3',
+    progress: '{waves}/{goal} waves cleared with it',
+    mastered: 'Mastered: {waves} waves cleared with it',
+    goal: 'Rank {n}: {goal} waves with the {relic}',
+    how: 'Every wave cleared counts, except in the weekly challenge and the arena',
   },
 };

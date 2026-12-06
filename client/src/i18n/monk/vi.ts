@@ -312,4 +312,11 @@ export const monkVi: Table<typeof monkEn> = {
   share: {
     title: 'Một nhà sư, một quả bóng, cả màn hình yêu ma. Bạn trụ được bao nhiêu đợt?',
   },
+  forms: {
+    ball: { a: { name: 'Cú Đá Lướt', desc: 'Nảy thêm ba lần, mỗi lần nhẹ hơn' }, b: { name: 'Cú Đá Nặng', desc: 'Một đòn mạnh đánh bật kẻ địch' } },
+    staff: { a: { name: 'Xoáy Trượng', desc: 'Quét trọn một vòng, hơi ngắn hơn' }, b: { name: 'Đâm Thẳng', desc: 'Một cú đâm hẹp vươn rất xa' } },
+    fish: { a: { name: 'Gõ Nhanh', desc: 'Gõ nhanh hơn, vòng sóng ngắn hơn' }, b: { name: 'Đại Hồng Chung', desc: 'Chậm hơn, vòng sóng rộng đẩy lùi kẻ địch' } },
+    beads: { a: { name: 'Vòng Rộng', desc: 'Vòng rộng hơn, bớt một hạt' }, b: { name: 'Hạt Bay', desc: 'Thỉnh thoảng một hạt bay vào kẻ địch rồi về' } },
+    bowl: { a: { name: 'Song Bát', desc: 'Hai bát đánh hai kẻ địch, mỗi bát nhẹ hơn' }, b: { name: 'Bát Xoay', desc: 'Dừng trên kẻ địch rồi xoay, hút mọi thứ gần' } },
+  },
 };

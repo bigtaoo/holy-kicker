@@ -312,4 +312,11 @@ export const corgiFr: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, une planète pleine de bestioles. Combien de vagues tiendras-tu ?',
   },
+  forms: {
+    ball: { a: { name: 'Tir dispersé', desc: 'Trois rebonds de plus, chacun plus doux' }, b: { name: 'Balle lourde', desc: 'Un coup puissant qui repousse la bestiole' } },
+    staff: { a: { name: 'Coupe circulaire', desc: 'Balaie tout autour, un peu plus court' }, b: { name: 'Fente', desc: 'Un coup étroit qui porte loin' } },
+    fish: { a: { name: 'Pulsation rapide', desc: 'Pulse plus vite, les anneaux portent moins' }, b: { name: 'Onde de choc', desc: 'Anneaux lents et larges, repousse les bestioles' } },
+    beads: { a: { name: 'Orbite large', desc: 'Une orbite plus large, un drone de moins' }, b: { name: 'Drone d’assaut', desc: 'Un drone file parfois sur une cible et revient' } },
+    bowl: { a: { name: 'Disques jumeaux', desc: 'Deux disques sur deux bestioles, plus doux' }, b: { name: 'Scie circulaire', desc: 'S’arrête sur l’ennemi et tournoie, attire tout' } },
+  },
 };

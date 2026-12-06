@@ -228,6 +228,9 @@ export const vi: Table<typeof en> = {
     runs: 'Hoàn thành {n} trận',
   },
   results: {
+    rank: '{relic}: bậc thành thạo {n}!',
+    rankForm: 'Hình thái mới: {name}. Chọn ở sảnh',
+    mastered: 'Đã thành thạo! Viền vàng và +{price}',
     newMonk: '{name} đã có thể gia nhập!',
     sutraCards: 'Giờ xuất hiện trong thẻ lên cấp',
     newTier: 'Trang bị {tier} bắt đầu rơi!',
@@ -447,5 +450,16 @@ export const vi: Table<typeof en> = {
     allow: 'Cho phép',
     decline: 'Không, cảm ơn',
     link: 'Bảo mật',
+  },
+  mastery: {
+    title: '{relic}: hình thái',
+    base: 'Cơ bản',
+    use: 'Dùng',
+    using: 'Đang dùng',
+    rank: 'Bậc thành thạo {n}/3',
+    progress: 'Đã qua {waves}/{goal} đợt với nó',
+    mastered: 'Đã thành thạo: qua {waves} đợt với nó',
+    goal: 'Bậc {n}: qua {goal} đợt với {relic}',
+    how: 'Mọi đợt đã qua đều được tính, trừ Thử thách hằng tuần và đấu trường',
   },
 };

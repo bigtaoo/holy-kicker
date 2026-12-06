@@ -188,6 +188,12 @@ first clear already changes how the game plays.
 - Balance (`npm run balance -- 10 skilled casual bowl`): kept at the ball's distance (no chase), a
   chapter takes 807 s skilled and 830 s casual (ball 814 / 823), every skilled run won; one casual
   run without the Golden Bell fell at the last boss.
+- **Forms** (`engine/forms.ts`, docs/mastery.md Part 2, engine 58): each relic has two forms opened
+  by its mastery (50 and 150 waves cleared with it), sidegrades picked in the lobby and sent as
+  `RunConfig.form`: ball Skimming Kick / Heavy Kick, staff Whirl / Thrust, wooden fish Quick
+  Taps / Great Bell, beads Wide Ring / Flung Bead, bowl Twin Bowls / Spinning Bowl. A form is the
+  relic's level table with a few numbers changed plus at most one behaviour flag; the awakening
+  applies on top.
 
 ## Monks (3)
 

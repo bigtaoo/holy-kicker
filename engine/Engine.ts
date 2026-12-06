@@ -25,6 +25,7 @@ import { casterSystem, spawnSystem } from './systems/snow';
 import { beginWave, waveSystem } from './systems/waves';
 import { monkBonus } from './systems/monks';
 import { mutatorBonus } from './mutators';
+import { FORM, formFlag } from './forms';
 
 // The simulation: fixed 30 Hz steps over plain integer state, fed only by player commands.
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
@@ -118,6 +119,8 @@ function setup(s: SimState): void {
     p.hp = p.maxHp = maxHpOf(p);
     if (c.kick) p.charge = p.chain = p.kickDealt = 0;
     startTechnique(p, c);
+    if (c.form) p.form = c.form;
+    if (formFlag(c.relic, c.form) === 'fling') p.fling = FORM.flingEvery;
     s.players.push(p);
   }
   if (c.waves > 0) return beginWave(s, 1);

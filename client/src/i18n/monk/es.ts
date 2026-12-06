@@ -313,4 +313,11 @@ export const monkEs: Table<typeof monkEn> = {
   share: {
     title: 'Un monje, un balón, una pantalla llena de demonios. ¿Cuántas oleadas aguantarás?',
   },
+  forms: {
+    ball: { a: { name: 'Patada rasante', desc: 'Tres rebotes más, cada uno más suave' }, b: { name: 'Patada pesada', desc: 'Un golpe fuerte que empuja al enemigo' } },
+    staff: { a: { name: 'Remolino', desc: 'Barre en círculo completo, algo más corto' }, b: { name: 'Estocada', desc: 'Un golpe estrecho que llega lejos' } },
+    fish: { a: { name: 'Golpes rápidos', desc: 'Golpea más rápido, los anillos llegan menos' }, b: { name: 'Gran campana', desc: 'Anillos lentos y amplios que empujan enemigos' } },
+    beads: { a: { name: 'Anillo amplio', desc: 'Un anillo más amplio con una cuenta menos' }, b: { name: 'Cuenta lanzada', desc: 'A veces una cuenta vuela a un enemigo y vuelve' } },
+    bowl: { a: { name: 'Cuencos gemelos', desc: 'Dos cuencos a dos enemigos, más suaves' }, b: { name: 'Cuenco giratorio', desc: 'Se para en el enemigo y gira, atrayendo todo' } },
+  },
 };

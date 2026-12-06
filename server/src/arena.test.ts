@@ -54,6 +54,8 @@ describe('an arena run', () => {
     expect(wireOk('run_start', { waves: LIMITS.arenaWaves })).toBe(true);
     expect(wireOk('run_end', { waves: LIMITS.arenaWaves, arena: true })).toBe(true);
     expect(wireOk('run_end', { waves: LIMITS.waves + 1 })).toBe(false);
+    expect(wireOk('run_start', { waves: 50, form: 2 })).toBe(true);
+    expect(wireOk('run_start', { waves: 50, form: 3 })).toBe(false);
     const replay = { ...ARENA.replay, wave: 60 } as ReplayWire;
     const post = checkRunPost({ ...ARENA.run, wave: 60, tenths: 60 * 60 * 10, replay });
     expect(post.ok && post.value.replay?.wave).toBe(60);

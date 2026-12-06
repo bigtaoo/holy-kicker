@@ -14,6 +14,7 @@ import { evolvedIn } from '../meta/codex';
 import { bestTime, noteTime } from '../meta/clearTimes';
 import { noteFall, runPast } from '../meta/falls';
 import { loadout } from '../meta/loadout';
+import { formOf, noteMastery, rankUps } from '../meta/mastery';
 import { doubleCopper, earnedSutras, isCleared, runWaves, settleRun, type Reward, type Tab } from '../meta/progress';
 import { dropRun, keepRun, loadRun, type SavedRun } from '../meta/resume';
 import type { SaveData } from '../meta/save';
@@ -137,7 +138,7 @@ export class RunFlow {
       chapter,
       waves,
       revives: BALANCE.revives + freeRevives,
-      relic: h.scene.relic ?? save.relic,
+      relic: h.scene.relic ?? save.relic, ...(h.scene.form ? { form: h.scene.form } : formOf(save, h.scene.relic ?? save.relic)),
       sutras: h.scene.sutras ? SUTRA_IDS : earnedSutras(save),
       bonus: h.scene.bare ? {} : bonus,
       hard: this.hard,
@@ -206,7 +207,7 @@ export class RunFlow {
     const s = game.engine.state;
     // the technique the hero did start with: none on a first run, nor a sutra's spell without its sutra
     const technique = techniqueOf(s.config);
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(technique && { technique }) });
+    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(s.config.form && { form: s.config.form }), ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(technique && { technique }) });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
@@ -325,7 +326,7 @@ export class RunFlow {
     const won = s.outcome === 'won';
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
-    const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest });
+    const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
     const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars));
     const { gift } = after;
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
@@ -344,11 +345,13 @@ export class RunFlow {
     const done = h.challenge.settle(h.save(), s, run, waves, this.kills, ranked);
     // a weekly run goes on the host's own weekly board too (Playgama's)
     if (done.weekly && ranked && h.net.boardsOn) h.platform.boards?.weekly(done.weekly.id, run);
-    const save = afterRun(done.save, Date.now(), this.tally(s, waves, 0)).save;
+    // a daily's waves count towards the relic's mastery, a weekly's (its own loadout) not
+    const mastered = done.weekly ? done.save : noteMastery(done.save, s.players[0].relicId, waves);
+    const save = afterRun(mastered, Date.now(), this.tally(s, waves, 0)).save;
     h.commit(save);
     if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
     const tomorrow = !done.weekly && done.reward.counted ? this.tomorrow(save) : null;
-    h.setScreen(new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow }, {
+    h.setScreen(new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
       double: async () => {
         const paid = await h.rewarded('challenge_double');
         if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });

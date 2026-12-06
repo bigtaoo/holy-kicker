@@ -26,7 +26,8 @@ type Common = Omit<RunConfig, 'revives' | 'hard' | 'firstRun' | 'mutator'>;
 /**
  * The parts every ranked run shares, or null: one hero, the chapter's waves at most, no
  * stress-test switches, and the player's own relic, monk, sutras and stats from gear and training
- * (whole numbers on known stats; the client is trusted on their size), their technique, and a landscape screen's view.
+ * (whole numbers on known stats; the client is trusted on their size), their technique, a landscape screen's view and
+ * the relic's form (docs/mastery.md Part 2; the client is trusted on its rank).
  */
 function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: number = LIMITS.waves): Common | null {
   const d = E.DEFAULT_RUN;
@@ -44,6 +45,7 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
   if (c.wide !== undefined && typeof c.wide !== 'boolean') return null;
   // the spell the hero started with (docs/mastery.md "Techniques"); the engine itself refuses one on a first run
   if (c.technique !== undefined && !oneOf(c.technique, E.SPELL_IDS)) return null;
+  if (c.form !== undefined && c.form !== 1 && c.form !== 2) return null;
   return {
     seed: c.seed, players: 1, mobs: d.mobs, sep: d.sep, queue: d.queue, heroEase: c.heroEase, elite: true, boss: true, threats: false,
     spells: [], spellRate: d.spellRate, drops: 0, waves: c.waves, relic: c.relic, monk: c.monk, sutras, chapter: c.chapter,
@@ -51,6 +53,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
     // a landscape screen's run; kept off a portrait one, as the client leaves it
     ...(c.wide === true ? { wide: true } : {}),
     ...(c.technique !== undefined ? { technique: c.technique as RunConfig['technique'] } : {}),
+    // a form run's; kept off a base relic's, as the client leaves it
+    ...(c.form === 1 || c.form === 2 ? { form: c.form } : {}),
   };
 }
 

@@ -317,4 +317,11 @@ export const corgiEn: Table<typeof monkEn> = {
   share: {
     title: 'One corgi, one blaster, a planet full of bugs. How many waves can you last?',
   },
+  forms: {
+    ball: { a: { name: 'Scatter Rounds', desc: 'Three more bounces, each one softer' }, b: { name: 'Slug Round', desc: 'One hard hit that knocks the bug back' } },
+    staff: { a: { name: 'Spin Slash', desc: 'Sweeps all the way round, a little shorter' }, b: { name: 'Lunge', desc: 'A narrow stab that reaches far' } },
+    fish: { a: { name: 'Rapid Pulse', desc: 'Pulses faster, the rings reach less far' }, b: { name: 'Shockwave', desc: 'Slower, wider rings that push bugs back' } },
+    beads: { a: { name: 'Wide Orbit', desc: 'A wider orbit with one drone fewer' }, b: { name: 'Strike Drone', desc: 'Now and then a drone dives at a bug and back' } },
+    bowl: { a: { name: 'Twin Discs', desc: 'Two discs at two bugs, each softer' }, b: { name: 'Buzzsaw', desc: 'Stops on its foe and spins, pulling in all near' } },
+  },
 };

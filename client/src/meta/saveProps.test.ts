@@ -67,10 +67,11 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   expect(Object.keys(m.arms)).toEqual(expect.arrayContaining(Object.keys(x.arms)));
   if (x.tester) expect(m.tester).toBe(true);
   if (x.dice) expect(m.dice).toBeGreaterThan(0);
+  for (const [id, n] of Object.entries(x.mastery)) expect(m.mastery[id as never], `mastery ${id}`).toBeGreaterThanOrEqual(n);
 }
 
 /** The fields the leader decides (docs/cloud-save.md): the wallet, the gear, the selections. */
-const LED = ['copper', 'jade', 'relic', 'chapter', 'monk', 'hard', 'patrol', 'grit', 'challenge', 'weeks'] as const;
+const LED = ['copper', 'jade', 'relic', 'chapter', 'monk', 'hard', 'patrol', 'grit', 'challenge', 'weeks', 'forms'] as const;
 
 describe('mergeSaves, over random pairs', () => {
   it('never loses progress, an unlock or a purchase from either side', () => {

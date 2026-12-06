@@ -1,6 +1,8 @@
+import type { RelicId } from '@hk/engine';
 import { BALANCE, type Chest } from './balance';
 import { mergeCodex, type EvolveId } from './codex';
 import { addDrops, grantRelics, rollDrops, type Drop } from './gear';
+import { noteMastery } from './mastery';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
 import { earnedSutras, newUnlocks, sutraBits, unlockedRelics, type Unlock } from './unlocks';
@@ -30,6 +32,8 @@ export interface RunResult {
   revived?: boolean;
   /** The hero's lowest health over the run, percent (the engine's Player.lowest). */
   lowest?: number;
+  /** The relic the run was played with: its waves count towards its mastery (mastery.ts). */
+  relic?: RelicId;
 }
 
 export interface ChestReward extends Chest {
@@ -242,6 +246,7 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
     grit,
   };
   next.sutras = sutraBits(earnedSutras(next));
+  if (run.relic) ({ mastery: next.mastery, jade: next.jade } = noteMastery(next, run.relic, waves));
   const reward = {
     copper, offering, chests, xp: waves * BALANCE.xpPerWave, levelsGained: level - save.level,
     firstClear, intro, stars, bestStars, hardUnlocked, hard, unlocks: newUnlocks(save, next),

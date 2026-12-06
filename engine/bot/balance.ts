@@ -1,6 +1,7 @@
 import { DEFAULT_RUN, type RunConfig } from '../config';
 import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from '../content';
 import { Engine } from '../Engine';
+import type { FormId } from '../forms';
 import { TICK_RATE } from '../math/fixed';
 import { techniqueOf } from '../systems/build';
 import { isMidBoss } from '../systems/waves';
@@ -38,10 +39,10 @@ export interface RunStats {
 /** Plays one chapter with a bot; stops at the first death or after `maxMinutes`. */
 export function playChapter(
   seed: number, style: BotStyle, waves = 50, maxMinutes = 30, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, technique: SpellId | null = null,
+  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, technique: SpellId | null = null, form?: FormId,
 ): RunStats {
   const config: RunConfig = {
-    ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(technique ? { technique } : {}),
+    ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(technique ? { technique } : {}), ...(form ? { form } : {}),
   };
   const e = new Engine(config);
   const s = e.state;
@@ -114,7 +115,7 @@ function median(xs: number[]): number {
  */
 export function balanceReport(
   runs: number, styles: readonly BotStyle[] = ['skilled', 'casual', 'still'], waves = 50, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, technique: SpellId | 'fav' | null = null,
+  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, technique: SpellId | 'fav' | null = null, form?: FormId,
 ): string[] {
   // a misspelt spell, or a sutra's without its sutra, would play every run bare under a header naming it
   if (technique && technique !== 'fav' && !techniqueOf({ ...DEFAULT_RUN, sutras, technique })) throw new Error(`no technique ${technique} here (a spell id, its sutra with it, or fav)`);
@@ -125,9 +126,9 @@ export function balanceReport(
     const plain: RunStats[] = [];
     const extra = Object.entries(bonus).map(([k, v]) => `${k} +${v}`).join(' ');
     const tech = technique ? `, technique ${technique}` : '';
-    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}${tech}) ==`);
+    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}${tech}${form ? `, form ${form}` : ''}) ==`);
     for (let seed = 1; seed <= runs; seed++) {
-      const play = (t: SpellId | null) => playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t);
+      const play = (t: SpellId | null) => playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t, form);
       const before = technique === 'fav' ? play(null) : null;
       if (before) plain.push(before);
       const r = play(before ? before.favourite : (technique as SpellId | null));

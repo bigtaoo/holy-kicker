@@ -134,6 +134,8 @@ export interface Ball extends Body {
    * it: -1 the boss, an elite's id, 0 none (then it hits whatever it meets).
    */
   mark: number;
+  /** Heavy Kick (forms.ts): how far the hit knocks its target back; only set for that form. */
+  heavy?: number;
 }
 
 export interface Bullet extends Body {
@@ -293,6 +295,8 @@ export interface Ring {
   stun: number;
   /** Targets it already hit (combat.ts numbering). */
   hit: number[];
+  /** Great Bell (forms.ts): how far it pushes the mobs it hits; only set for that form. */
+  push?: number;
 }
 
 /** A prayer bead: circles its owner on ring `ring` and hits what it touches once per pass. */
@@ -304,6 +308,10 @@ export interface Bead extends Body {
   angle: number;
   /** Targets it touches now (combat.ts numbering): hit when they come in, again only after they left. */
   touching: number[];
+  /** Flung Bead (forms.ts): 1 flying out at (fx, fy), 2 flying back to its place, 0 on the ring; only set once thrown. */
+  fly?: number;
+  fx?: number;
+  fy?: number;
 }
 
 /** A Lotus Steps seed: waits on the ground and blooms when an enemy steps on it. */
@@ -340,6 +348,8 @@ export interface Bowl extends Body {
   hit: number[];
   /** Mobs dragged along on the way out. */
   carried: number[];
+  /** Spinning Bowl (forms.ts): ticks left to spin at the far end; only set for that form. */
+  spin?: number;
 }
 
 /** A mob to join the horde at the end of the tick (a summoned skeleton, a shard). */

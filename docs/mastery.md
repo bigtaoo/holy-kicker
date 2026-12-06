@@ -108,42 +108,74 @@ tests. No new art (spell icons exist).
 
 ## Part 2 — Relic forms: mastery that unlocks a way to play
 
-**What it is.** Each relic earns **mastery** from the waves cleared with it (chapter runs and
-the daily; not the weekly, whose relic is fixed). Two ranks per relic each open a **form**: a
-sidegrade that changes how the relic attacks. The player picks the form in the relic picker
-(chips: Base / A / B; a locked one says "Rank 2: 150 waves with the staff"). The awakening
-applies on top of any form.
+**Built** (engine 58). Each relic earns **mastery** from the waves cleared with it (chapter runs
+and the daily; not the weekly, whose relic is fixed, nor the arena). Two ranks per relic each
+open a **form**: a sidegrade that changes how the relic attacks. Tapping the chosen relic in the
+lobby opens its form panel (Base / A / B; a locked one names its goal, "Rank 2: 150 waves"); the
+pick is kept per relic and played while it is open (the daily and the arena play it too, the
+weekly plays its fixed loadout without one). The awakening applies on top of any form.
 
-| Rank | Waves with the relic *(tune)* | Opens |
+| Rank | Waves with the relic (`balance.json` `mastery`) | Opens |
 |---|---|---|
 | 1 | 50 (about one full clear) | Form A |
 | 2 | 150 | Form B |
-| 3 | 400 | Mastered: a gold rim on the relic's icon in the lobby, results and boards (the Sacred tier's shine, no new art) and 50 jade |
+| 3 | 400 | Mastered: a gold rim on the relic's icon (the lobby's relic row, the form panel, the rank card) and 50 jade once |
+
+A rank reached shows as a card among the results' unlocks ("Staff rank 2", what it opened).
+Merged saves keep the larger count per relic.
 
 | Relic | Form A | Form B |
 |---|---|---|
-| Cuju ball | **Skimming Kick**: bounces between 6 targets at 60 % (crowds) | **Heavy Kick**: no bounce, 250 %, knocks the target back 120 (elites and bosses) |
-| Staff | **Whirl**: the full circle from level 1 at 80 % reach | **Thrust**: a 60° jab at 1.7 × the reach that pierces the whole line |
-| Wooden fish | **Quick Taps**: rings 0.6 × as far apart in time, at 70 % reach | **Great Bell**: rings 0.6 × as often, 130 % reach, push mobs back 120 |
-| Prayer beads | **Wide Ring**: the ring at 230 (reaching 315), one bead fewer | **Flung Bead**: every 1.5 s the lead bead flies at the nearest foe within 600 and returns, hitting on the way |
-| Alms bowl | **Twin Bowls**: two bowls at 60 %, thrown at different targets | **Spinning Bowl**: stops at the far end and spins 0.8 s, hitting everything within 120 every 0.2 s; drags none |
+| Cuju ball | **Skimming Kick**: three more bounces, each at 65 % | **Heavy Kick**: one hit at 300 %, kicked 15 % sooner, knocks the target back 120 (mobs and elites; the boss stands) |
+| Staff | **Whirl**: the full circle from level 1 at 85 % reach | **Thrust**: a 90° jab at 170 % reach and 170 % damage |
+| Wooden fish | **Quick Taps**: rings 0.6 × as far apart, at 75 % reach | **Great Bell**: rings half as often at 120 % reach, each pushing mobs back 60 |
+| Prayer beads | **Wide Ring**: the ring at 230 (from 150), one bead fewer, each 120 % | **Flung Bead**: the base ring, and every 1.5 s a bead flies at the nearest foe within 600 and back |
+| Alms bowl | **Twin Bowls**: two bowls at two targets, each 50 % damage, 70 % reach, half the drag, thrown 1.6 × as far apart | **Spinning Bowl**: stops on its target (at least 60 % of its reach out, at most its far end) and spins 0.6 s, every 0.2 s hitting all within 160 at 130 % and drawing the mobs within 320 in by 45; drags none |
 
-All numbers *(tune)*. Each form is the relic's level table with a few numbers changed plus at most
-one behaviour flag, so most need no new art; the staff's Thrust (a jab arc) and the bowl's spin
-may need an effect drawn, shown for approval first.
+Each form is the relic's level table with a few numbers changed plus at most one behaviour flag
+(`engine/forms.ts`: the tables live there, not in `engine/content.ts`, which is at 471 of its 500
+lines). `RunConfig.form?: 1 | 2`; a run without one is the base relic, bit for bit. In the view,
+the Thrust draws a pale wedge with an edge arc and a centre streak (`staffView.ts`), the
+Spinning Bowl a gold ring while it stands and a pulse ring on each hit (`bowlView.ts`,
+`bowlSpin.ts`). `?form=1` (or `2`) plays the dev run's relic in that form.
+The lobby's form panel (`formPanel.ts`) keeps every line at 48 units, wrapping rather than
+shrinking, and widens up to 1800 on a landscape frame; the layout sweep's save holds the ball
+at mastery 60 (rank 1, Heavy Kick still locked), so its won run opens no rank card.
 
 **Why.** A cleared chapter gets a second reason to replay ("40 more waves for the staff's
 Thrust"), the four later relics become worth switching to, and the daily task "a run with a named
 relic" points at something.
 
-**Power.** A form is a sidegrade: on chapters 2–5, each form's win rate within ±3 of 40 of its
-relic's base form, casual and skilled (`npm run balance`, a new `form=` argument).
+**Power.** Each form is a sidegrade. `npm run balance -- 40 casual skilled <relic> form=N`,
+chapters 2–5, wins of 40 per cell (base / A / B):
 
-**Engine.** `RunConfig.form?: 1 | 2` (missing = base); each relic system reads its levels from
-a form table in `engine/content.ts`. One engine version.
+| Relic | Bot | Ch 2 | Ch 3 | Ch 4 | Ch 5 | Sum of 8 cells |
+|---|---|---|---|---|---|---|
+| Ball | casual | 12 / 10 / 11 | 13 / 12 / 12 | 10 / 9 / 14 | 5 / 8 / 7 | 106 / 110 / 114 |
+| | skilled | 20 / 18 / 26 | 16 / 19 / 16 | 13 / 16 / 14 | 17 / 18 / 14 | |
+| Staff | casual | 22 / 26 / 27 | 22 / 17 / 22 | 30 / 25 / 24 | 24 / 21 / 19 | 225 / 220 / 223 |
+| | skilled | 31 / 35 / 35 | 32 / 29 / 36 | 34 / 37 / 34 | 30 / 30 / 26 | |
+| Fish | casual | 13 / 15 / 13 | 17 / 14 / 15 | 14 / 10 / 15 | 15 / 14 / 14 | 148 / 145 / 156 |
+| | skilled | 21 / 24 / 26 | 31 / 28 / 28 | 19 / 22 / 23 | 18 / 18 / 22 | |
+| Beads | casual | 8 / 8 / 10 | 13 / 14 / 15 | 11 / 9 / 11 | 7 / 8 / 11 | 110 / 108 / 119 |
+| | skilled | 17 / 20 / 22 | 24 / 21 / 23 | 15 / 13 / 13 | 15 / 15 / 14 | |
+| Bowl | casual | 6 / 9 / 9 | 11 / 10 / 12 | 9 / 10 / 11 | 7 / 9 / 7 | 102 / 95 / 110 |
+| | skilled | 15 / 13 / 18 | 17 / 14 / 18 | 23 / 15 / 17 | 14 / 15 / 18 | |
 
-**Size.** Medium: 10 forms in the engine with tests and bot runs, mastery in the save, the relic
-picker's chips, the rank-up moment on the results.
+The goal was every cell within ±3 of 40 of its base. At 40 runs a cell's own noise is about ±3
+(one standard deviation near 2.7), so 17 of the 80 form cells land outside it in no pattern
+(the bowl's skilled chapter 4 base of 23 is high against its own neighbours); the forms were
+tuned on the 8-cell sums instead, all within about one win per cell of the base (the Flung Bead
+and the Great Bell a little above, the Twin Bowls a little below). Because the bowl's sums sat
+furthest from base, it was checked again on 80 fresh seeds (41–120, 640 runs a form): base 241,
+Twin Bowls 244, Spinning Bowl 231, all within noise (one standard deviation of a 640-run
+difference is about 17). The bots chase the elite and the boss with the staff, fish and beads
+in every form (the chase reads the relic, not the form). Tuning on the way: the Spinning Bowl
+first ran past its target and dragged (−38), then stopped on it (−20), then drew mobs in (−8).
+Its spin then stood 1 s, and with one bowl in the air a long spin is fewer throws; a close aim
+also pulled the crowd onto the hero. Spinning 0.6 s and stopping at least 60 % of the reach out
+brought it to +8 here (a stronger pulse, 170 %, had not helped). The Heavy Kick went from 250 %
+to 320 % and back to 300 %.
 
 ## Part 3 — Inscriptions: gear that names a build, chapters that drop them
 

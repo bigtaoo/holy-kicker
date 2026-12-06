@@ -313,4 +313,11 @@ export const monkFr: Table<typeof monkEn> = {
   share: {
     title: 'Un moine, une balle, un écran de démons. Combien de vagues tiendras-tu ?',
   },
+  forms: {
+    ball: { a: { name: 'Tir rasant', desc: 'Trois rebonds de plus, chacun plus doux' }, b: { name: 'Tir lourd', desc: 'Un coup puissant qui repousse l’ennemi' } },
+    staff: { a: { name: 'Tourbillon', desc: 'Balaie tout autour, un peu plus court' }, b: { name: 'Estoc', desc: 'Un coup étroit qui porte loin' } },
+    fish: { a: { name: 'Coups rapides', desc: 'Frappe plus vite, les anneaux portent moins' }, b: { name: 'Grande cloche', desc: 'Anneaux lents et larges, repousse les ennemis' } },
+    beads: { a: { name: 'Large cercle', desc: 'Un cercle plus large, une perle de moins' }, b: { name: 'Perle lancée', desc: 'Parfois une perle file vers un ennemi et revient' } },
+    bowl: { a: { name: 'Bols jumeaux', desc: 'Deux bols sur deux ennemis, chacun plus doux' }, b: { name: 'Bol tournoyant', desc: 'S’arrête sur l’ennemi et tournoie, attire tout' } },
+  },
 };

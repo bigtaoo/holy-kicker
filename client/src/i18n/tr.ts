@@ -228,6 +228,9 @@ export const tr: Table<typeof en> = {
     runs: '{n} tur bitir',
   },
   results: {
+    rank: '{relic}: ustalık seviyesi {n}!',
+    rankForm: 'Yeni biçim: {name}. Lobide seç',
+    mastered: 'Ustalaştın! Altın çerçeve ve +{price}',
     newMonk: '{name} artık katılabilir!',
     sutraCards: 'Artık seviye kartlarında çıkıyor',
     newTier: 'Artık {tier} ekipman düşüyor!',
@@ -447,5 +450,16 @@ export const tr: Table<typeof en> = {
     allow: 'İzin ver',
     decline: 'Hayır, sağ ol',
     link: 'Gizlilik',
+  },
+  mastery: {
+    title: '{relic}: biçimler',
+    base: 'Temel',
+    use: 'Kullan',
+    using: 'Kullanımda',
+    rank: 'Ustalık seviyesi {n}/3',
+    progress: 'Bununla {waves}/{goal} dalga geçildi',
+    mastered: 'Ustalaştın: bununla {waves} dalga geçildi',
+    goal: 'Seviye {n}: {relic} ile {goal} dalga',
+    how: 'Haftalık Meydan Okuma ve arena dışında geçilen her dalga sayılır',
   },
 };

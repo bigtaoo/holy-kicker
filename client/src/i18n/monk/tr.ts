@@ -312,4 +312,11 @@ export const monkTr: Table<typeof monkEn> = {
   share: {
     title: 'Bir keşiş, bir top, ekran dolusu şeytan. Kaç dalga dayanabilirsin?',
   },
+  forms: {
+    ball: { a: { name: 'Sekme Vuruşu', desc: 'Üç sekme daha, her biri daha zayıf' }, b: { name: 'Ağır Vuruş', desc: 'Düşmanı geri iten tek sert vuruş' } },
+    staff: { a: { name: 'Kasırga', desc: 'Tam tur süpürür, biraz daha kısa' }, b: { name: 'Dürtme', desc: 'Uzağa uzanan dar bir dürtüş' } },
+    fish: { a: { name: 'Hızlı Vuruş', desc: 'Daha hızlı vurur, halkalar daha kısa' }, b: { name: 'Büyük Çan', desc: 'Daha yavaş, geniş halkalar düşmanı iter' } },
+    beads: { a: { name: 'Geniş Halka', desc: 'Daha geniş halka, bir boncuk eksik' }, b: { name: 'Fırlayan Boncuk', desc: 'Arada bir boncuk düşmana uçup döner' } },
+    bowl: { a: { name: 'İkiz Kâse', desc: 'İki düşmana iki kâse, ikisi de daha zayıf' }, b: { name: 'Dönen Kâse', desc: 'Düşmanda durup döner, yakındakileri çeker' } },
+  },
 };

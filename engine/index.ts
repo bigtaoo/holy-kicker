@@ -11,6 +11,7 @@ export { hashState } from './hash';
 export { MUTATOR_IDS, MUTATORS, mutatorOf, type MutatorId } from './mutators';
 export { ARENA, ARENA_GATES, arenaRun } from './arena';
 export { KICK, type Flyer } from './kick';
+export { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, FORM, FORM_FLAGS, formFlag, STAFF_FORMS, type FormFlag, type FormId } from './forms';
 export { checkReplay, packCommands, replayEngine, takeReplay, unpackCommands, type Replay } from './replay';
 export { restoreState, resumeEngine, takeSnapshot, type Snapshot } from './snapshot';
 export { FP, TICK_RATE, fromFp } from './math/fixed';

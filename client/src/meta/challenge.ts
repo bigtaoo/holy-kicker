@@ -3,6 +3,7 @@ import type { Challenge } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { countRun } from './codex';
 import { gearStats } from './gear';
+import { formOf } from './mastery';
 import { chapterMul, earnedSutras, playableChapters } from './progress';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
@@ -59,6 +60,7 @@ export function challengeSetup(save: SaveData, c: Challenge): RunSetup {
     chapter: challengeChapter(save, c), waves: c.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
     bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, seed: c.seed, mutator: mutatorOf(c.mutator),
     technique: runTechnique(save),
+    ...formOf(save),
   };
 }
 

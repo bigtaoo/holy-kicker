@@ -7,6 +7,7 @@ import type { ChallengeBalance } from './challenge';
 import type { DailyBalance } from './daily';
 import type { GoalsBalance } from './goals';
 import type { MeritBalance } from './merit';
+import type { MasteryBalance } from './mastery';
 import type { LowHealthBalance } from '../game/lowHealth';
 import type { GearBalance } from './gear';
 import type { PatrolBalance } from './patrol';
@@ -69,6 +70,8 @@ export interface Balance {
   goals: GoalsBalance;
   /** The merit path's seasons, points and track (merit.ts). */
   merit: MeritBalance;
+  /** Relic mastery's ranks and jade (mastery.ts, docs/mastery.md Part 2). */
+  mastery: MasteryBalance;
   /** A new player's welcome gifts (welcome.ts), one a day from the first run's day. */
   welcome: WelcomeGift[];
   /** The long-term goals and the jade each pays once (achievements.ts), one bit of `achieved` each; new ones go last. */

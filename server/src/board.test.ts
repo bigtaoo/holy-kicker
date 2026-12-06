@@ -55,6 +55,11 @@ describe('a chapter run\'s replay', () => {
     expect(chapterConfig({ ...c, wide: true }, run)?.wide).toBe(true);
     expect(chapterConfig(c, run)).not.toHaveProperty('wide');
     expect(chapterConfig({ ...c, wide: 1 }, run)).toBeNull();
+    // a relic form (docs/mastery.md Part 2): 1 or 2, kept off a base relic's config
+    expect(chapterConfig({ ...c, form: 2 }, run)?.form).toBe(2);
+    expect(chapterConfig(c, run)).not.toHaveProperty('form');
+    expect(chapterConfig({ ...c, form: 3 }, run)).toBeNull();
+    expect(chapterConfig({ ...c, form: '1' }, run)).toBeNull();
     expect(chapterConfig({ ...c, revives: 4 }, run)).toBeNull();
     expect(chapterConfig({ ...c, waves: 20 }, run)).toBeNull();
     expect(chapterConfig({ ...c, chapter: 2 }, run)).toBeNull();

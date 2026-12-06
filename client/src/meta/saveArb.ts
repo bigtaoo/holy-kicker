@@ -75,6 +75,8 @@ export function randomSave(r: Rand): SaveData {
     arena: r.chance(0.2), arenaBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
     arms: r.chance(0.3) ? { first20: r.pick(['short', 'control', '']) } : {}, tester: r.chance(0.1),
     lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null, technique: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
+    mastery: Object.fromEntries(RELIC_IDS.map((id) => [id, r.chance(0.5) ? r.int(500) : 0])),
+    forms: Object.fromEntries(RELIC_IDS.map((id) => [id, r.int(3)])),
   });
 }
 
@@ -89,6 +91,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.kills += r.int(3000);
         s.copper += r.int(2000);
         s.xp += r.int(200);
+        s.mastery[s.relic] += r.int(BALANCE.waves + 1);
         if (c < BALANCE.chapters && r.chance(0.4)) {
           s.cleared = c + 1;
           s.best[c] = BALANCE.waves;
@@ -136,6 +139,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.chapter = 1 + r.int(Math.min(BALANCE.chapters, s.cleared + 1));
         s.hard = r.chance(0.3);
         s.technique = r.chance(0.3) ? null : r.pick([null, ...openTechniques(s)]);
+        s.forms[s.relic] = r.pick([0, 1, 2] as const);
         break;
       case 7: // today's tasks, the week's goals and the season's merit
         s.daily = { ...s.daily, progress: s.daily.progress.map((p) => p + r.int(2)), claimed: s.daily.claimed | (s.daily.tasks.length ? 1 << r.int(s.daily.tasks.length) : 0) };

@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { challengeBoardId } from '@hk/protocol';
 import { weeklyOf } from '../../../server/src/challenge';
 import { t } from '../i18n';
+import { BALANCE } from '../meta/balance';
+import { rankUpLine } from './formText';
 import { API, boardServer } from '../testkit/boardServer';
 import { lobbyRig } from '../testkit/lobbyRig';
 import { endRun, tapWhenUp, type ShellRig } from '../testkit/testShell';
@@ -86,6 +88,17 @@ describe('challenge results', { timeout: 30000 }, () => {
     expect(texts).toContain(t('challenge.title'));
     expect(texts.some((s) => s.startsWith(t('challenge.next', { h: 99 }).split('99')[0]))).toBe(true);
     expect(texts).not.toContain(t('challenge.practiceNote'));
+  });
+
+  it("a daily whose waves reach the relic's next mastery rank shows the rank card, as a chapter run does", async () => {
+    boardServer();
+    const near = BALANCE.mastery.ranks[0] - 2;
+    const rig = await lobbyRig({ relic: 'ball', mastery: { ball: near, staff: 0, fish: 0, beads: 0, bowl: 0 } }, { api: API });
+    const texts = await fallAt(rig, 'daily', 6, (x) => x.includes(t('challenge.title')));
+    expect(texts).toContain(t('results.rank', { relic: t('relic.ball.name'), n: 1 }));
+    expect(texts).toContain(rankUpLine('ball', 1));
+    expect(rig.store.load().mastery.ball).toBe(near + 5);
+    expect(rig.faults).toEqual([]);
   });
 
   it('with the leaderboards off in Settings, a weekly run says why it has no rank, and nothing is sent', async () => {

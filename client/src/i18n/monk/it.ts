@@ -313,4 +313,11 @@ export const monkIt: Table<typeof monkEn> = {
   share: {
     title: 'Un monaco, una palla, uno schermo di demoni. Quante ondate resisti?',
   },
+  forms: {
+    ball: { a: { name: 'Calcio radente', desc: 'Tre rimbalzi in più, ognuno più debole' }, b: { name: 'Calcio pesante', desc: 'Un colpo duro che respinge il nemico' } },
+    staff: { a: { name: 'Mulinello', desc: 'Spazza tutto intorno, un po’ più corto' }, b: { name: 'Affondo', desc: 'Un colpo stretto che arriva lontano' } },
+    fish: { a: { name: 'Colpi rapidi', desc: 'Colpisce più in fretta, onde più corte' }, b: { name: 'Grande campana', desc: 'Più lento, onde ampie che respingono i nemici' } },
+    beads: { a: { name: 'Cerchio ampio', desc: 'Un cerchio più ampio con un grano in meno' }, b: { name: 'Grano lanciato', desc: 'Ogni tanto un grano vola a un nemico e torna' } },
+    bowl: { a: { name: 'Ciotole gemelle', desc: 'Due ciotole su due nemici, più deboli' }, b: { name: 'Ciotola rotante', desc: 'Si ferma sul nemico e gira, attirando tutto' } },
+  },
 };

@@ -1,4 +1,4 @@
-import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type MonkId, type MutatorId, type RelicId, type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
+import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type FormId, type MonkId, type MutatorId, type RelicId, type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { SceneOptions } from './scene';
 
@@ -27,6 +27,8 @@ export interface RunSetup {
   arena?: boolean;
   /** The spell the hero starts with (the engine's RunConfig.technique, meta/techniques.ts). */
   technique?: SpellId | null;
+  /** The relic's form (the engine's RunConfig.form, meta/mastery.ts), none for the base relic. */
+  form?: FormId;
 }
 
 /** The run's engine seed: the setup's (a challenge's), the dev switch's, the fixed first-run one (BALANCE.firstRun), or a random one. */
@@ -47,6 +49,7 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     ...(setup.wide ? { wide: true } : {}),
     ...(setup.arena ? { arena: true } : {}),
     ...(setup.technique ? { technique: setup.technique } : {}),
+    ...(setup.form ? { form: setup.form } : {}),
     // dev: the Holy Kick prototype (?kick); left off otherwise, so every other config stays as it was
     ...(scene.kick ? { kick: true } : {}),
   };
@@ -54,5 +57,5 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
 
 /** The setup a run's config was made from (a resumed run's, meta/resume.ts). */
 export function setupOf(c: RunConfig): RunSetup {
-  return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard, monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, technique: c.technique };
+  return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard, monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, technique: c.technique, form: c.form };
 }

@@ -21,10 +21,10 @@ export type TargetKind = 'mob' | 'elite' | 'boss';
 export type SimEvent =
   /** A player started a kick toward `dir` (-1 left, 1 right). */
   | { type: 'kick'; owner: number; dir: number }
-  /** A player's staff landed: centred on (x, y), a half circle around `brad` (all round if `full`). */
-  | { type: 'sweep'; owner: number; x: number; y: number; brad: number; reach: number; full: boolean }
-  /** A player tapped the wooden fish: a ring grows from (x, y) to `reach`; `stun` for the Stunning Bell's fourth. */
-  | { type: 'ring'; owner: number; x: number; y: number; reach: number; stun: boolean }
+  /** A player's staff landed: centred on (x, y), a half circle around `brad` (all round if `full`; a jab `half` brads either side for the Thrust form). */
+  | { type: 'sweep'; owner: number; x: number; y: number; brad: number; reach: number; full: boolean; half?: number }
+  /** A player tapped the wooden fish: a ring grows from (x, y) to `reach`; `stun` for the Stunning Bell's fourth, `push` for the Great Bell form. */
+  | { type: 'ring'; owner: number; x: number; y: number; reach: number; stun: boolean; push?: boolean }
   /** A player took `value` damage (0 in the sandbox, where heroes cannot die) from `src` at (x, y). */
   | { type: 'hurt'; owner: number; value: number; src: HurtSource; x: number; y: number }
   | { type: 'heroDown'; owner: number }

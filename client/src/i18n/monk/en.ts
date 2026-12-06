@@ -311,4 +311,11 @@ export const monkEn = {
   share: {
     title: 'One monk, one ball, a screen of demons. How many waves can you last?',
   },
+  forms: {
+    ball: { a: { name: 'Skimming Kick', desc: 'Three more bounces, each one softer' }, b: { name: 'Heavy Kick', desc: 'One hard hit that knocks the enemy back' } },
+    staff: { a: { name: 'Whirl', desc: 'Sweeps all the way round, a little shorter' }, b: { name: 'Thrust', desc: 'A narrow jab that reaches far' } },
+    fish: { a: { name: 'Quick Taps', desc: 'Taps faster, the rings reach less far' }, b: { name: 'Great Bell', desc: 'Slower, wider rings that push enemies back' } },
+    beads: { a: { name: 'Wide Ring', desc: 'A wider ring with one bead fewer' }, b: { name: 'Flung Bead', desc: 'Now and then a bead flies at an enemy and back' } },
+    bowl: { a: { name: 'Twin Bowls', desc: 'Two bowls at two enemies, each softer' }, b: { name: 'Spinning Bowl', desc: 'Stops on its foe and spins, pulling in all near' } },
+  },
 };

@@ -312,4 +312,11 @@ export const monkId: Table<typeof monkEn> = {
   share: {
     title: 'Satu biksu, satu bola, selayar penuh iblis. Berapa gelombang kamu bisa bertahan?',
   },
+  forms: {
+    ball: { a: { name: 'Tendangan Pantul', desc: 'Tiga pantulan lagi, tiap kali lebih lemah' }, b: { name: 'Tendangan Berat', desc: 'Satu hantaman keras yang mendorong musuh' } },
+    staff: { a: { name: 'Pusaran', desc: 'Menyapu memutar penuh, sedikit lebih pendek' }, b: { name: 'Tusukan', desc: 'Tusukan sempit yang menjangkau jauh' } },
+    fish: { a: { name: 'Ketukan Cepat', desc: 'Mengetuk lebih cepat, gelombang lebih dekat' }, b: { name: 'Lonceng Agung', desc: 'Lebih lambat, gelombang lebar mendorong musuh' } },
+    beads: { a: { name: 'Lingkar Lebar', desc: 'Lingkar lebih lebar, kurang satu manik' }, b: { name: 'Manik Lempar', desc: 'Sesekali manik melesat ke musuh lalu kembali' } },
+    bowl: { a: { name: 'Mangkuk Kembar', desc: 'Dua mangkuk ke dua musuh, tiap lebih lemah' }, b: { name: 'Mangkuk Putar', desc: 'Berhenti di musuh, berputar, menarik sekitar' } },
+  },
 };

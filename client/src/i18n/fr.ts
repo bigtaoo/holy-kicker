@@ -229,6 +229,9 @@ export const fr: Table<typeof en> = {
     runs: 'Termine {n} {n|one:partie|other:parties}',
   },
   results: {
+    rank: '{relic} : rang de maîtrise {n} !',
+    rankForm: 'Nouvelle forme : {name}. À choisir au lobby',
+    mastered: 'Maîtrise complète ! Bord doré et +{price}',
     newMonk: '{name} peut te rejoindre !',
     sutraCards: 'Apparaît désormais dans tes cartes de niveau',
     newTier: 'L’équipement {tier} tombe désormais !',
@@ -448,5 +451,16 @@ export const fr: Table<typeof en> = {
     allow: 'Accepter',
     decline: 'Non merci',
     link: 'Confidentialité',
+  },
+  mastery: {
+    title: '{relic} : formes',
+    base: 'De base',
+    use: 'Utiliser',
+    using: 'Active',
+    rank: 'Rang de maîtrise {n}/3',
+    progress: '{waves}/{goal} vagues terminées',
+    mastered: 'Maîtrise complète : {waves} vagues terminées',
+    goal: 'Rang {n} : {goal} vagues avec : {relic}',
+    how: 'Chaque vague passée compte, sauf dans le défi de la semaine et l’arène',
   },
 };

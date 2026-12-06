@@ -313,4 +313,11 @@ export const corgiPt: Table<typeof corgiEn> = {
   share: {
     title: 'Um corgi, um blaster, um planeta cheio de insetos. Quantas ondas você aguenta?',
   },
+  forms: {
+    ball: { a: { name: 'Tiro disperso', desc: 'Três quiques a mais, cada um mais fraco' }, b: { name: 'Tiro pesado', desc: 'Um golpe forte que empurra o inseto' } },
+    staff: { a: { name: 'Corte giratório', desc: 'Varre tudo ao redor, um pouco mais curto' }, b: { name: 'Investida', desc: 'Um golpe estreito que alcança longe' } },
+    fish: { a: { name: 'Pulso rápido', desc: 'Pulsa mais rápido, os anéis alcançam menos' }, b: { name: 'Onda de choque', desc: 'Mais lento, anéis largos que empurram insetos' } },
+    beads: { a: { name: 'Órbita larga', desc: 'Uma órbita mais larga com um drone a menos' }, b: { name: 'Drone de ataque', desc: 'Às vezes um drone mergulha num inseto e volta' } },
+    bowl: { a: { name: 'Discos gêmeos', desc: 'Dois discos em dois insetos, mais fracos' }, b: { name: 'Serra giratória', desc: 'Para no inimigo e gira, puxando tudo por perto' } },
+  },
 };

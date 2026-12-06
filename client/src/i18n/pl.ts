@@ -228,6 +228,9 @@ export const pl: Table<typeof en> = {
     runs: 'Ukończ {n} {n|one:rozgrywkę|few:rozgrywki|many:rozgrywek|other:rozgrywki}',
   },
   results: {
+    rank: '{relic}: ranga mistrzostwa {n}!',
+    rankForm: 'Nowa forma: {name}. Wybierz ją w lobby',
+    mastered: 'Mistrzostwo! Złota ramka i +{price}',
     newMonk: '{name} może teraz dołączyć!',
     sutraCards: 'Teraz pojawia się na kartach awansu',
     newTier: 'Teraz wypada {tier:lower} ekwipunek!',
@@ -447,5 +450,16 @@ export const pl: Table<typeof en> = {
     allow: 'Zezwól',
     decline: 'Nie, dzięki',
     link: 'Prywatność',
+  },
+  mastery: {
+    title: '{relic}: formy',
+    base: 'Podstawowa',
+    use: 'Użyj',
+    using: 'W użyciu',
+    rank: 'Ranga mistrzostwa {n}/3',
+    progress: 'Pokonane fale: {waves}/{goal}',
+    mastered: 'Mistrzostwo! Pokonane fale: {waves}',
+    goal: 'Ranga {n}: {goal} fal z: {relic}',
+    how: 'Liczy się każda przetrwana fala, poza wyzwaniem tygodnia i areną',
   },
 };

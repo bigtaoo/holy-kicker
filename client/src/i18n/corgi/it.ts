@@ -312,4 +312,11 @@ export const corgiIt: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, un pianeta pieno di insetti. Quante ondate resisti?',
   },
+  forms: {
+    ball: { a: { name: 'Colpi a rosa', desc: 'Tre rimbalzi in più, ognuno più debole' }, b: { name: 'Colpo pesante', desc: 'Un colpo duro che respinge l’insetto' } },
+    staff: { a: { name: 'Fendente rotante', desc: 'Spazza tutto intorno, un po’ più corto' }, b: { name: 'Affondo', desc: 'Un colpo stretto che arriva lontano' } },
+    fish: { a: { name: 'Impulso rapido', desc: 'Pulsa più in fretta, anelli più corti' }, b: { name: 'Onda d’urto', desc: 'Più lento, anelli ampi che respingono gli insetti' } },
+    beads: { a: { name: 'Orbita ampia', desc: 'Un’orbita più ampia con un drone in meno' }, b: { name: 'Drone d’assalto', desc: 'Ogni tanto un drone piomba su un insetto e torna' } },
+    bowl: { a: { name: 'Dischi gemelli', desc: 'Due dischi su due insetti, più deboli' }, b: { name: 'Sega rotante', desc: 'Si ferma sul nemico e gira, attirando tutto' } },
+  },
 };

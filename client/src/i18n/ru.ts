@@ -227,6 +227,9 @@ export const ru: Table<typeof en> = {
     runs: 'Заверши забегов: {n}',
   },
   results: {
+    rank: '{relic}: ранг мастерства {n}!',
+    rankForm: 'Новая форма: {name}. Выбери её в лобби',
+    mastered: 'Мастерство! Золотая рамка и +{price}',
     newMonk: '{name} теперь может присоединиться!',
     sutraCards: 'Теперь выпадает в картах уровня',
     newTier: 'Теперь выпадает снаряжение: {tier}!',
@@ -446,5 +449,16 @@ export const ru: Table<typeof en> = {
     allow: 'Разрешить',
     decline: 'Нет, спасибо',
     link: 'Конфиденциальность',
+  },
+  mastery: {
+    title: '{relic}: формы',
+    base: 'Базовая',
+    use: 'Выбрать',
+    using: 'Выбрана',
+    rank: 'Ранг мастерства {n}/3',
+    progress: 'Пройдено волн: {waves}/{goal}',
+    mastered: 'Мастерство! Пройдено волн: {waves}',
+    goal: 'Ранг {n}: {goal} волн с «{relic}»',
+    how: 'Считается каждая пройденная волна, кроме испытания недели и арены',
   },
 };
