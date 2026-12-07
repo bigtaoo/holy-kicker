@@ -28,6 +28,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   '.webp': 'image/webp', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
 /** How long the context stays lost: frames keep being asked for meanwhile. */
 const LOST_MS = 1500;
+/** Frames the game must draw after the restore. */
+const FRAMES = 10;
 
 // Before the game's scripts: the renderer from Pixi's hook; every texture it generates (the bakes
 // go through generateTexture) and every render into a texture, counted from the restore on.
@@ -80,10 +82,10 @@ function serve() {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-async function until(page, test, ms, what) {
+async function until(page, test, ms, what, arg) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    if (await page.evaluate(test)) return;
+    if (await page.evaluate(test, arg)) return;
     await page.waitForTimeout(250);
   }
   throw new Error(`no ${what} within ${ms / 1000} s`);
@@ -111,7 +113,7 @@ async function lose(kind) {
   try {
     await page.goto(`${origin}/`, { waitUntil: 'load', timeout: 30_000 });
     // a new player's first run starts at once
-    await until(page, () => document.documentElement.dataset.hkScreen === 'run' && window.__loss.renderer, 40_000, 'fight');
+    await until(page, () => document.documentElement.dataset.hkScreen === 'run' && !!window.__loss.renderer, 40_000, 'fight');
     await page.waitForTimeout(3000);
     const before = await page.evaluate(readBakes);
     if (!before.length) throw new Error('the run baked no textures');
@@ -128,7 +130,9 @@ async function lose(kind) {
     if (!lostState.lost) throw new Error('the context was not lost');
     await page.evaluate(() => window.__loss.ext.restoreContext());
     await until(page, () => window.__loss.restored && !window.__loss.renderer.gl.isContextLost(), 10_000, 'restored context');
-    await page.waitForTimeout(2000);
+    // frames on a runner's software GL can take a second each (WebKit on Linux), so the wait is for
+    // frames, not for a fixed time
+    await until(page, ([from, n]) => window.__loss.frames - from >= n, 30_000, `${FRAMES} frames after the restore`, [lostState.frames, FRAMES]).catch((e) => problems.push(e.message));
     const after = await page.evaluate(() => ({ rebakes: window.__loss.rebakes, frames: window.__loss.frames, screen: document.documentElement.dataset.hkScreen }));
     const now = new Map((await page.evaluate(readBakes)).map((b) => [b.id, b]));
     const kept = before.filter((b) => now.has(b.id));
@@ -137,12 +141,14 @@ async function lose(kind) {
     if (after.rebakes < kept.length) problems.push(`${after.rebakes} textures were drawn again after the restore, ${kept.length} bakes live`);
     if (blank.length) problems.push(`${blank.length}/${kept.length} bakes are blank after the restore: ${blank.slice(0, 5).map((b) => b.size).join(', ')}`);
     if (changed.length) problems.push(`${changed.length}/${kept.length} bakes read back differently after the restore: ${changed.slice(0, 5).map((b) => b.size).join(', ')}`);
-    if (after.frames - lostState.frames < 10) problems.push(`only ${after.frames - lostState.frames} frames in the 2 s after the restore`);
     if (after.screen !== 'run') problems.push(`the screen is ${after.screen} after the restore, not the run`);
     const a = await page.locator('canvas').first().screenshot();
-    await page.waitForTimeout(500);
-    const b = await page.locator('canvas').first().screenshot();
-    if (a.equals(b)) problems.push('the canvas stopped moving after the restore');
+    let still = true;
+    for (let i = 0; i < 8 && still; i++) {
+      await page.waitForTimeout(500);
+      still = a.equals(await page.locator('canvas').first().screenshot());
+    }
+    if (still) problems.push('the canvas stopped moving after the restore');
     if (a.length < shotBefore.length / 3) problems.push(`the canvas looks blank after the restore (${a.length} bytes of PNG, ${shotBefore.length} before)`);
     return { kind, problems, line: `${before.length} bakes, ${kept.length} still live redrawn ${after.rebakes} times, ${after.frames - lostState.frames} frames after the restore`, ms: Date.now() - t0 };
   } catch (err) {

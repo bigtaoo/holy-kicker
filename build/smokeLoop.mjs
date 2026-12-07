@@ -35,17 +35,30 @@ export async function tap(page, name, ms = 10_000) {
   await page.mouse.click(s.spots[name][0], s.spots[name][1]);
 }
 
+/** How long a tap may take to show before tapping again. */
+const RETAP_MS = 8000;
+
 /**
  * Taps the button `name` until `test` holds for the page's look (a tap can land while the screen
- * is still coming in); throws after `ms`.
+ * is still coming in); throws after `ms`. After a tap it waits for the look to change before
+ * tapping again: on a runner's software GL (WebKit on Linux) a screen change can take seconds of
+ * frames, and a second tap at the same place would land on whatever comes next (the lobby's play
+ * button under the results' lobby button).
  */
 export async function tapUntil(page, name, test, ms, what) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     const l = await look(page);
     if (test(l)) return l;
-    if (l.spots[name]) await page.mouse.click(l.spots[name][0], l.spots[name][1]);
-    await page.waitForTimeout(1000);
+    if (!l.spots[name]) {
+      await page.waitForTimeout(250);
+      continue;
+    }
+    await page.mouse.click(l.spots[name][0], l.spots[name][1]);
+    const was = JSON.stringify(l);
+    // a tap that changed nothing in RETAP_MS was lost (the screen was still coming in): tap again
+    const retap = Math.min(end, Date.now() + RETAP_MS);
+    while (Date.now() < retap && JSON.stringify(await look(page)) === was) await page.waitForTimeout(250);
   }
   return waitFor(page, test, 1, what);
 }
