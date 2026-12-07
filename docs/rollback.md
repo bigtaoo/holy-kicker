@@ -1,0 +1,203 @@
+# Rollback runbook
+
+What to do when a release is bad: which lever reaches which players, how fast, and the exact
+commands. Shipping is [release.md](release.md).
+
+**未演练 (not rehearsed)** marks a step nobody has run for real yet. It is written from the code
+and the docs, not from a run. The first time one is used, fix this page with what really happened.
+
+## Which lever when
+
+| Situation | First lever (minutes) | Then |
+| --- | --- | --- |
+| Web build broken for everyone (blank screen, crash at boot) | Cloudflare rollback of `holy-kicker-web` | revert on `main` so the next push does not bring it back; `gate reload` for tabs still on it |
+| Web build breaks some devices, or corrupts saves | kill switch `stop --build=` (that build, host `web`) | fix forward; `remove` the rule once the fix is live |
+| Server broken (`/health` down, 5xx) | server rollback to `holykicker-api:previous` | fix forward through CI |
+| Server wrote bad data | server rollback, then a Mongo restore of last night's archive | — |
+| Playgama **sandbox** (the monk) broken | re-upload the previous build's zip and make it live | the kill switch cannot reach it |
+| Playgama **catalog** (the corgi, frozen) broken | kill switch `stop --host=playgama --game=corgi` | the owner rolls back in the console, or a fixed catalog update |
+| iOS hot update broken | `ota-ios` with `stop`, plus `revoke` of the bad version | publish a fixed commit with the bad version in `revoke` |
+| iOS shell broken | none quick: expedited review of a fixed build | a hot update if the fault is in the web layer |
+| An engine change splits or breaks the weekly board | fix forward on the next Monday | rolling back the web moves web players to the old engine's board, which is still there |
+
+Things to keep in mind for every lever:
+
+- **Saves survive going back.** An older build reads a newer save read-only and never writes
+  over it (docs/cloud-save.md "Older builds"). It stays that way only while every save-meaning
+  change raised `SAVE_VERSION`.
+- **Boards are per engine version.** A rollback across an engine bump sends players back to the
+  old version's board, which still exists (docs/design.md "Challenge records and engine
+  versions").
+- **The server must keep serving older clients.** Playgama and iOS lag the web anyway, so a
+  client rollback needs no server change. A server rollback must not drop a route that the live
+  clients call.
+
+## Kill switch (web and the Playgama catalog)
+
+Before its first screen, every web and Playgama build asks
+`GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>` (`client/src/net/gate.ts`) and gets back
+`play`, `reload` or `stop` (docs/design.md "Kill switch"):
+
+- **`stop`** covers the loading screen with a "come back later" page, and no run starts. The device
+  remembers it (`hk.gate`) and stays stopped offline until the server says otherwise.
+- **`reload`** is for the web only. It offers a button that loads the current deploy. If the reload
+  brings back the same build, it turns into a stop.
+
+It **fails open**: offline, slow (over 3 s) or failing means play. It is asked once per launch;
+a player already in a run is not stopped until their next launch.
+
+It does **not** reach:
+
+- the Playgama sandbox (`backendBlocked`, the monk's only Playgama home);
+- iOS (use the hot update's stop and revoke);
+- GameDistribution (offline);
+- CrazyGames and WeChat (not asked).
+
+Commands (`build/gate.mjs`; the server takes a change at once and caches rules for 15 s).
+`HK_ADMIN_KEY` must be in the environment, read through sops in `D:\secrets` (never paste or
+print it):
+
+```powershell
+$env:HK_ADMIN_KEY = (sops -d --extract '["HK_ADMIN_KEY"]' secrets/holykicker/prod.yaml)
+```
+
+```powershell
+node build/gate.mjs
+```
+
+```powershell
+node build/gate.mjs stop --build=0.0.1+e552959 --host=web --note="blank screen on iOS 17"
+```
+
+```powershell
+node build/gate.mjs reload --build=0.0.1+e552959
+```
+
+```powershell
+node build/gate.mjs stop --engine-below=58 --host=playgama
+```
+
+```powershell
+node build/gate.mjs remove 2
+```
+
+```powershell
+node build/gate.mjs clear
+```
+
+- `--dry` prints what would be sent; `--api=http://localhost:8080` targets a local server.
+- `--all` (every build) must be given on purpose; narrow it with `--host` (`web`, `playgama`) and
+  `--game` (`monk`, `corgi`).
+- The build id is the dashboard's build column, `version+sha`.
+- Try a rule on a dev build first: `?gate=stop` (or `reload`) shows the page without the server.
+
+Status: the client and server halves have tests (`client/src/net/gate.test.ts`,
+`server/src/gate.test.ts`), and the script was tried end to end against a local in-memory server;
+there is no record of a rule ever set on the live server (**未演练**). The first time, use `--dry`,
+then a rule narrowed to a build nobody plays, check the page, and `remove` it.
+
+## Web (h.gamestao.com)
+
+### Cloudflare rollback (fastest) — 未演练
+
+Workers keep earlier versions of `holy-kicker-web` (`wrangler/web.jsonc`). With a Cloudflare
+token that can deploy (CI's `CLOUDFLARE_API_TOKEN`, or `wrangler login` as the owner):
+
+```powershell
+npx -y wrangler@4.118.0 versions list -c wrangler/web.jsonc
+```
+
+```powershell
+npx -y wrangler@4.118.0 rollback -c wrangler/web.jsonc
+```
+
+`rollback` with no id goes back one version; give a version id from the list to go further. It
+may ask to confirm and for a message. Whether a version from before a big asset change still
+serves all its assets after the rollback is part of what is not rehearsed.
+The dashboard (Workers & Pages → `holy-kicker-web` → Deployments) does the same by hand.
+
+Afterwards:
+
+1. **Revert on `main` at once.** The next green push redeploys `main`'s HEAD and would bring the
+   bad build back. Use `git revert <sha>` and push, and CI ships the revert.
+2. Tabs still on the bad page: when they ask for a chunk that is gone, they get a 404 and reload
+   once onto the restored build. For tabs that never ask, add
+   `node build/gate.mjs reload --build=<bad id>`. Remove the rule a day later.
+3. The server is not touched. If the bad release changed the server too, see "Server" below.
+
+### Revert and let CI redeploy
+
+`git revert <sha>`, then push to `main`. This is the normal deploy path, which runs on every
+push, but it waits for `check` and `smoke` first. Use it when the bad build is not urgent, or
+after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
+
+## Server (hk.gamestao.com)
+
+- **Automatic**: a CI deploy whose new `hk-api` is not healthy within 90 s restores the previous
+  image and files and fails the job (`server/deploy/ci-deploy.sh`). Nothing to do but read the
+  job log. This has not been seen to fire (**未演练**).
+- **By hand**, after a deploy that was healthy but wrong, or after `npm run deploy:server` (which
+  never rolls back) — **未演练**:
+
+  ```powershell
+  ssh blightbloom 'cd /home/deploy/holykicker && cp previous/* . && docker tag holykicker-api:previous holykicker-api && docker compose up -d --no-build --force-recreate'
+  ```
+
+  `previous` holds only the one deploy before the current one. Then check
+  `https://hk.gamestao.com/health`. Revert on `main` too, or the next green push redeploys it.
+- **Bad data**: `hk-backup` dumps the database nightly at 03:00 UTC, keeping 14 days. Restore one
+  archive with the `mongorestore` command in server/README.md "Backups". Try it on another
+  database first (`--nsFrom='holykicker.*' --nsTo='restore.*'`); `--drop` overwrites the
+  collections it holds. **未演练.**
+
+## Playgama
+
+- **Sandbox (the monk)**: no remote lever reaches it. Build the last good commit and upload it as
+  a new archive (release.md "Playgama"). Do this from a clean worktree at that commit, not the
+  shared checkout: `git worktree add <dir> <good sha>`, then `npm ci`, `npm run build:playgama`,
+  zip, upload, and make it live. Uploading is routine; uploading an older build to go back is
+  **未演练**.
+- **Catalog (the corgi, frozen)**: first `node build/gate.mjs stop --host=playgama --game=corgi
+  --build=<bad id>` (the catalog reaches the server; whether its CSP lets the gate through is
+  untested, **未演练**). Then rolling back to the latest release is something **only a person in
+  the Playgama console** can do; no tool does it. A fixed `send_playgama_catalog_update` is the
+  other way, and it needs the owner's yes.
+
+## iOS
+
+### Hot update: stop and revoke
+
+Actions → `ota-ios` → Run workflow:
+
+- **Stop**: `action: stop` (the theme of the app). It publishes a manifest with nothing to
+  download (`stop: true`, no url, `minNativeVersion: "999"`) under the live version. No device
+  downloads anything until the next publish. It does not take back an update a device already
+  switched to. **未演练.**
+- **Revoke**: put the bad version(s) in `revoke`, space-separated, with `stop` or with a publish
+  of a fixed commit. The list only grows. A device running a revoked version goes back to its
+  shell's own bundle at the next launch; a shell's own bundle is never revoked. **未演练.**
+- **Roll forward**: publish a fixed commit with the bad version in `revoke`. Devices download it
+  and switch at the next launch. This is the only way back for bundles built for shells up to
+  1.0 (29), which ignore `revoke` (docs/ios.md "Hot updates").
+- The workflow refuses to publish on a commit without a green CI run; a stop needs no new build.
+- Check: the run's "Verify from the outside" step shows the manifest with `stop`. Over the next
+  days, `ota_fail` and `boot_fail` anomalies on the dashboard tell whether devices went back.
+
+### Shell
+
+A build in the App Store cannot be taken back. The ways out:
+
+- If the fault is in the web layer, ship a hot update (above).
+- If it is native, ship a fixed build and ask for an expedited review in App Store Connect.
+- While a version is still rolling out with phased release, pause it in App Store Connect.
+- Removing the app from sale stops new downloads only.
+
+All of these are **未演练**.
+
+## After a rollback
+
+- Write down what happened, when (UTC), which builds it hit, and what was used, in the session
+  notes and memory. Data readings are split at that time.
+- Remove kill-switch rules that are no longer needed (`node build/gate.mjs`, then `remove N`).
+  A remembered stop clears on the device only when the server answers without it.
+- Fix this page wherever a 未演练 step behaved differently from what it says.
