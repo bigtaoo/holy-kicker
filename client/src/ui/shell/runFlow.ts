@@ -55,6 +55,7 @@ import { keepable, reachedWave } from './runSummary';
 import { runEnd } from './runEnd';
 import type { Screen } from '../layout/uiLayout';
 import { reducedMotion } from '../layout/media';
+import { mergeFoes, noteFoes, type FoeId } from '../../meta/foes';
 
 // A run's life (docs/design.md "Flow"), the shell's other half: the run started from the lobby, a
 // resumed one or a challenge's, its HUD and RunWatch, the pause, the revives, its end, the payout
@@ -103,6 +104,8 @@ export class RunFlow {
   game: Game | null = null;
   private hud: RunHud | null = null;
   watch: RunWatch | null = null;
+  /** The enemies the ended run's watch saw, for the Codex (settle adds those still on the field). */
+  private met: FoeId[] = [];
   chapter = 1;
   private hard = false; // the run in play is hard mode
   /** Free revives (training) left in this run; they come before the rewarded-ad one. */
@@ -296,6 +299,7 @@ export class RunFlow {
     // the death panel already told the portal
     if (!this.watch?.downShown) this.host.portal.gameplayStop();
     const fall = this.watch?.fall ?? null;
+    this.met = [...(this.watch?.foes ?? [])];
     this.watch = null;
     this.settle(s, fall, replay);
   }
@@ -314,6 +318,10 @@ export class RunFlow {
     const cause = fall?.cause;
     dropRun(h.platform.storage);
     const p = s.players[0];
+    const seen = new Set(this.met);
+    noteFoes(s, seen);
+    const foes = [...seen];
+    this.met = [];
     const end = runEnd({
       s, chapter: this.chapter, hard: this.hard, kills: this.kills, ranked: rankedRun(h.scene), challenge: h.challenge.run,
       name: h.names.board(h.save()), named: h.names.ranked(), online: h.net.online, cause, build: runBuild(s, this.kills),
@@ -323,12 +331,12 @@ export class RunFlow {
     h.net.track('run_end', end.track);
     const rank: Promise<RankNote> = end.board ? h.net.submitRun(end.board, replay) : Promise.resolve(end.note);
     void h.net.flush();
-    if (end.challenge) return this.settleChallenge(s, end.challenge.run, waves, end.challenge.ranked);
-    if (s.config.arena) return this.settleArena(s, run, waves, rank);
+    if (end.challenge) return this.settleChallenge(s, end.challenge.run, waves, end.challenge.ranked, foes);
+    if (s.config.arena) return this.settleArena(s, run, waves, rank, foes);
     const won = s.outcome === 'won';
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
-    const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
+    const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), foes, kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
     const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars, waves, this.chapter));
     const { gift } = after;
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
@@ -342,9 +350,11 @@ export class RunFlow {
   }
 
   /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */
-  private settleChallenge(s: SimState, run: RunResult, waves: number, ranked: boolean): void {
+  private settleChallenge(s: SimState, run: RunResult, waves: number, ranked: boolean, foes: FoeId[]): void {
     const h = this.host;
-    const done = h.challenge.settle(h.save(), s, run, waves, this.kills, ranked);
+    const settled = h.challenge.settle(h.save(), s, run, waves, this.kills, ranked);
+    // the Codex keeps the enemies a challenge run met too
+    const done = { ...settled, save: { ...settled.save, foes: mergeFoes(settled.save.foes, foes) } };
     // a weekly run goes on the host's own weekly board too (Playgama's)
     if (done.weekly && ranked && h.net.boardsOn) h.platform.boards?.weekly(done.weekly.id, run);
     // a daily's waves count towards the relic's mastery, a weekly's (its own loadout) not
@@ -371,9 +381,9 @@ export class RunFlow {
   }
 
   /** An arena run's end: copper for the minutes survived, the best kept, and its own results. */
-  private settleArena(s: SimState, run: RunResult, waves: number, rank: Promise<RankNote>): void {
+  private settleArena(s: SimState, run: RunResult, waves: number, rank: Promise<RankNote>, foes: FoeId[]): void {
     const h = this.host;
-    const { save, reward } = settleArena(h.save(), { waves: run.wave, tenths: run.tenths, kills: this.kills, evolved: evolvedIn(s.players[0]) });
+    const { save, reward } = settleArena(h.save(), { waves: run.wave, tenths: run.tenths, kills: this.kills, evolved: evolvedIn(s.players[0]), foes });
     h.commit(afterRun(save, Date.now(), this.tally(s, waves, 0)).save);
     h.setScreen(new ArenaResultsScreen({ wave: run.wave, tenths: run.tenths, reward }, {
       double: async () => {

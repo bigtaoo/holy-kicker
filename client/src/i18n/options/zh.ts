@@ -69,8 +69,6 @@ export const optionsZh: Table<typeof optionsEn> = {
     page: '{n}/{total}',
   },
   foes: {
-    evolutions: '进化',
-    enemies: '敌人',
     title: '敌人 {n}/{total}',
     map: '出没：{map}',
     elite: '精英',

@@ -70,8 +70,6 @@ export const optionsEn = {
     page: '{n}/{total}',
   },
   foes: {
-    evolutions: 'Evolutions',
-    enemies: 'Enemies',
     title: 'Enemies {n}/{total}',
     map: 'Found in: {map}',
     elite: 'Elite',

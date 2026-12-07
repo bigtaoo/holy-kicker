@@ -1,4 +1,4 @@
-import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MAPS, WAVES, mapOf, type BossKind, type EliteKind, type MobKind } from '@hk/engine';
+import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MAPS, WAVES, mapOf, underground, type BossKind, type EliteKind, type MobKind, type SimState } from '@hk/engine';
 
 // The Codex's enemies (docs/design.md "Monster codex"): every horde mob, elite and boss the player
 // has met at least once, each on the map it first walks (its home). The save keeps their ids in
@@ -30,6 +30,13 @@ const isFoe = (v: unknown): v is FoeId => typeof v === 'string' && Object.protot
 export function mergeFoes(...lists: readonly (readonly unknown[] | undefined)[]): FoeId[] {
   const all = new Set(lists.flatMap((l) => (l ?? []).filter(isFoe)));
   return FOE_IDS.filter((id) => all.has(id));
+}
+
+/** Adds the enemies standing on the field of `s` to `seen` (an emerger still under the ground is not seen yet). */
+export function noteFoes(s: Pick<SimState, 'mobs' | 'elites' | 'boss'>, seen: Set<FoeId>): void {
+  for (const m of s.mobs) if (isFoe(m.kind) && !underground(m)) seen.add(m.kind);
+  for (const e of s.elites) if (isFoe(e.kind)) seen.add(e.kind);
+  if (s.boss && isFoe(s.boss.kind)) seen.add(s.boss.kind);
 }
 
 export interface FoeEntry {

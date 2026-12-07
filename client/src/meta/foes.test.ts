@@ -1,6 +1,6 @@
 import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MOB_KINDS, WAVES } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
-import { FOE_HOME, FOE_IDS, foeEntries, foeRank, mergeFoes, metBefore } from './foes';
+import { FOE_HOME, FOE_IDS, foeEntries, foeRank, mergeFoes, metBefore, noteFoes, type FoeId } from './foes';
 
 describe('FOE_HOME', () => {
   it('names every mob, elite and boss of the engine, each once', () => {
@@ -70,5 +70,16 @@ describe('metBefore', () => {
     expect(m).toContain('monk');
     expect(m).not.toContain('demon');
     expect(m.filter((id) => FOE_HOME[id] === 5)).not.toContain('doorGod');
+  });
+});
+
+describe('noteFoes', () => {
+  const mob = (kind: string, more: object = {}) => ({ kind, t: 0, hp: 10, ...more }) as never;
+  it('adds the horde, elites and boss on the field, not an emerger still under the ground or a fallen mob', () => {
+    const seen = new Set<FoeId>(['chaser']);
+    noteFoes({ mobs: [mob('chaser'), mob('jar'), mob('emerger', { t: 5 }), mob('rat', { hp: 0 })], elites: [{ kind: 'charger' } as never], boss: { kind: 'abbot' } as never }, seen);
+    expect([...seen].sort()).toEqual(['abbot', 'charger', 'chaser', 'jar']);
+    noteFoes({ mobs: [mob('emerger')], elites: [], boss: null }, seen);
+    expect(seen.has('emerger')).toBe(true);
   });
 });
