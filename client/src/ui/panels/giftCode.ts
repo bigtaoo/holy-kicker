@@ -28,7 +28,7 @@ export function codesOffered(platform: Pick<Platform, 'host'>, net: Pick<Backend
 export async function redeemCode(platform: Pick<Platform, 'askText'>, net: Pick<Backend, 'redeem'>, save: () => SaveData): Promise<CodeOutcome> {
   const typed = await platform.askText({
     title: t('codes.title'), prompt: t('codes.prompt'), placeholder: t('codes.placeholder'),
-    send: t('codes.send'), cancel: t('report.cancel'), max: CODE_LIMITS.max * 2,
+    send: t('codes.send'), cancel: t('report.cancel'), max: CODE_LIMITS.max * 2, line: true,
   });
   if (typed === null || !typed.trim()) return null;
   const code = readGiftCode(typed);

@@ -578,7 +578,7 @@ return gift and the shipped events.
   Events are not the merit path's season (short, tied to holidays, about taking part rather than
   waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
 - **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in
-  Settings → Account & data (a "Gift code" row, `ui/panels/giftCode.ts`, the host's text box; a
+  Settings → Account & data (a "Gift code" row, `ui/panels/giftCode.ts`, the host's text box, one line that Enter sends; a
   refusal is a toast, a payment closes Settings and shows the haul), 6–16 letters and digits, case, spaces and dashes ignored. A public code
   is shared by many players up to a count and a last day; a batch makes one-use codes (for
   streamers or one player's amends), printed once. Each pays copper, jade and drops, capped by

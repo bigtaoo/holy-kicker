@@ -137,6 +137,8 @@ export interface TextAsk {
   send: string;
   cancel: string;
   max: number;
+  /** One short line that Enter sends (a gift code); a tall box where Enter breaks the line otherwise. */
+  line?: boolean;
 }
 
 /** Whether the player could reach the game and tried to (Platform.attention). */
