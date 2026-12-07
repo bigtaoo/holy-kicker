@@ -208,7 +208,7 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
 ## 11. The world
 
 - The night must show and the hero must carry the warmth: the ground stays cold and low in
-  contrast (the cyan mobs must read, docs/content.md "Chapters"), and the only warm things in the
+  contrast (the cyan mobs must read, docs/content.md "Maps"), and the only warm things in the
   field are the hero, his attacks, the pickups and the temple's own remains.
 - **Each map tells its place by its props, not its grass.** The Ruined Temple today reads as grass
   and stumps; it needs broken roof tiles, toppled stone lanterns, steps and a fallen bell. The

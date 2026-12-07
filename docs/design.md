@@ -1,7 +1,8 @@
 # Holy Kicker — game design
 
-Status: agreed outline (2026-10-01). Numbers marked *(tune)* are starting values for balancing,
-not commitments.
+The game as it is designed and built now. Numbers marked *(tune)* are starting values for
+balancing, not commitments. Bot runs, playtests and data readings are in
+[playtests.md](playtests.md); how things got this way, in [history.md](history.md).
 
 ## Pillars
 
@@ -12,9 +13,9 @@ not commitments.
   boss (from chapter 3 a wave may wait for kills, up to 22.5 s); one thumb, portrait on phones.
 - Meta progression is a **mix**: a shallow stat line decides *how far* you get, a content line
   decides *how you play*. A skilled player can beat a chapter or two above their gear.
-- **CrazyGames first**, then WeChat. Poki is exclusive, so it is the fallback only if
-  CrazyGames does not work out. **No IAP** on the web and WeChat: ads only. iOS has AdMob ads
-  plus one purchase, the ad-free card (`docs/ios.md`). **No stamina** anywhere. No gacha.
+- **Ships on the web** (h.gamestao.com), **Playgama** and **iOS** ("Platforms, saves and
+  server"). **No IAP** on the web: ads only. iOS has AdMob ads plus one purchase, the ad-free
+  card (`docs/ios.md`). **No stamina** anywhere. No gacha.
 - **Localized from day one** (see Localization).
 - First version is single-player only.
 
@@ -25,10 +26,11 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
                                   [afterwards]  lobby → play → run → results → lobby
 ```
 
-- **Sign-in has no screen.** CrazyGames: SDK account and data module (guests save locally and
-  carry over on sign-in). WeChat: offline for now, a local save (no server and no `wx.login` id
-  until the backend has an ICP-filed domain, docs/cloud-save.md); `wx.login` openid and its cloud
-  save are planned.
+- **Sign-in has no screen.** The web build and iOS keep a silent cloud save on our server
+  (docs/cloud-save.md); Playgama saves through Bridge storage. The kept CrazyGames build uses the
+  SDK account and data module (guests save locally and carry over on sign-in). WeChat (shelved):
+  a local save, offline (no server and no `wx.login` id until the backend has an ICP-filed
+  domain, docs/cloud-save.md); `wx.login` openid and its cloud save are planned.
 - **First launch skips the lobby.** The tutorial lives in chapter 1's first waves (only the
   move joystick is prompted; everything else is automatic). The lobby appears after the first
   run ends. In any run, a hero who stands still four seconds with a whole level's gems lying
@@ -48,9 +50,8 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
   the mouse drag win; after them hover waits for the mouse to move again, so a keyboard player
   who lets go stands still. Mouse pointers only, off in the iOS app; it only feeds the move
   command, the engine never knows (`client/src/game/hoverSteer.ts`). Desktop players who never
-  moved the hero were most of the first-minute leavers (Playgama 10-25: 345 reached the move
-  step, 150 got past it). The desktop move hint shows the arrow keys with "or just move the
-  mouse" under them.
+  moved the hero were most of the first-minute leavers (playtests.md "Data readings"). The
+  desktop move hint shows the arrow keys with "or just move the mouse" under them.
 - **Lobby features unlock gradually:**
 
 | Unlocks at | Feature |
@@ -121,8 +122,8 @@ is recorded.
 - Clearing a chapter unlocks the next. Three stars on a chapter open its hard mode ("Stars").
 - **Twenty chapters over the five maps** (engine `chapters.ts`): chapter c plays map
   ((c−1) % 5) + 1, five chapters to an act, so a new act costs no new art. The climb from one
-  chapter to the next is flatter than the old five-chapter one (`twenty-chapters` experiment,
-  2026-10-21: with the acts a casual player clears chapter 20 around day 60, most chapters in 2–16 tries).
+  chapter to the next is flatter than the old five-chapter one (`LADDER`; the journey bot's
+  numbers: playtests.md "Twenty chapters").
 
 ### Acts
 
@@ -183,31 +184,22 @@ is about surviving, and a running clock there would read as an exam.
 
 ### Difficulty
 
-Measured with the balance bots (`npm run balance`, engine/README.md), without revives and
-without meta upgrades. Chapter 1 targets and the result of the first tuning pass (20 seeds,
-2026-10-01; "with shrines" is after the shrines came in, the bot healing below 60 % health and
-otherwise taking Insight):
+Chapter 1's targets, checked with the balance bots (`npm run balance`, engine/README.md),
+without revives and without meta upgrades (the runs: playtests.md "Difficulty"):
 
-| Player | Target | Measured | With shrines |
-|---|---|---|---|
-| Skilled (dodges at once) | wins almost always, real danger only at the boss | 18/20 won | 19/20 |
-| Casual (reacts in 0.4 s) | about half win; deaths spread over waves 25–50 | 10/20 won, deaths at 25–50 | 14/20; deaths at 25, 28, 38, 50 ×3 |
-| Standing still | falls at the mid-boss | median wave 25, never wins | the same |
-| Elites / mid-boss / boss | 15–40 s / 30–60 s / 40–80 s | about the same | the same |
-| Level at the end | about 30 | 30 | 30 |
+| Player | Target |
+|---|---|
+| Skilled (dodges at once) | wins almost always, real danger only at the boss |
+| Casual (reacts in 0.4 s) | about half win; deaths spread over waves 25–50 |
+| Standing still | falls at the mid-boss |
+| Elites / mid-boss / boss | 15–40 s / 30–60 s / 40–80 s |
+| Level at the end | about 30 |
 
-- **With evolutions** (2026-10-02, same 20 seeds): skilled 20/20, casual 18/20 (deaths at 29
-  and 43), about two evolutions per run. No single evolution carries it (turning any one off
-  moves at most one win), and keeping the evolved damage at the level-5 numbers did not
-  change the result. Left as it is for now, like the shrines; if it stays too easy once real
-  players have tried it, raise the late mob health or contact damage rather than weaken the
+- If a run is too easy, raise the late mob health or contact damage rather than weaken the
   evolutions, which are the run's power spike.
 - Mob health grows with the wave, faster late (a chaser's: 10 on wave 1, 66 on wave 25, 228 on
   wave 50, times the chapter's `LADDER` percent; `HORDE` in engine/mobs.ts), so a
-  finished build still meets a threat; contact damage grows 1 per 10 waves.
-- Shrines lift casual players over the target; left as it is until real players have tried
-  it, since meta upgrades will make it easier still. Mob health (`HORDE.hpSquare`) barely
-  moves the result; the Insight picks are what help.
+  finished build still meets a threat; contact damage grows 3 per 10 waves (`HURT.mobPerTenWaves`).
 - The relic aims at the boss, then the elite, before any mob: the elite is the relic's job.
 - The first ~10 waves rarely hurt: they are the tutorial. Later chapters scale from here, and
   meta upgrades and revives make the target easier, so a first clear of chapter 1 is a few
@@ -216,11 +208,10 @@ otherwise taking Insight):
 
 ### Pace from chapter 3
 
-A recorded chapter 5 run (2026-10-20) showed the late chapters going flat: the hero circled the
-horde, the pile followed about 750 behind with nothing ahead of him, and as mob health outgrew
-his damage his kills fell to single digits a wave, so his levels and spells stopped while the
-waves ran on by the clock. Two rules, from chapter 3 on only (chapters 1 and 2 are the
-tutorial and keep the plain clock):
+A hero who circles the horde keeps his path clear, and once mob health outgrows his damage
+his kills, levels and spells stall while the waves run on by the clock (history.md "Pace from
+chapter 3"). Two rules, from chapter 3 on only (chapters 1 and 2 are the tutorial and keep the
+plain clock):
 
 - **Kill-gated waves** (normal mode only; hard mode keeps the fixed 15 s): a wave lasts until
   half its horde has been felled (`PACE.gatePercent`; the swarm kinds and the summoned do not
@@ -229,31 +220,12 @@ tutorial and keep the plain clock):
 - **Outrun mobs come back ahead** (`PACE.lag*`, also in hard mode): a mob kept off every
   hero's screen for 3 s that got no nearer in that time comes back on the ring ahead of the
   hero, like one left too far behind, at most one a second. Circling the pile no longer keeps
-  the path clear. Moving them all at once walled every play style in: the casual bot died
-  around wave 30 in chapters 3–5, whatever the mob health or contact damage.
-- **Hurt by chapter** went from 125/180/180 % to 115/150/150 % for chapters 3–5, so the
-  mobs coming back ahead do not make the chapters harder for a player who fights.
+  the path clear. One at a time on purpose: moving them all at once walled every play style in
+  (playtests.md "Pace from chapter 3").
+- **Hurt by chapter** (`LADDER.hurt`) is set so the mobs coming back ahead do not make the
+  chapters harder for a player who fights.
 
-Balance bots (24 seeds each, no revives, journey bonuses for each chapter, `circle` kites the
-whole horde round one loop; won and median wave, before → after):
-
-| Chapter | Casual | Skilled | Circle |
-|---|---|---|---|
-| 3 | 4/24, 40 → 4/24, 40 | 9/24, 47 → 11/24, 50 | 0/24, 18 → 0/24, 19 |
-| 4 | 4/24, 43 → 5/24, 41 | 6/24, 50 → 14/24, 50 | 0/24, 18 → 0/24, 22 |
-| 5 | 1/24, 34 → 3/24, 37 | 11/24, 50 → 9/24, 50 | 4/24, 50 → 1/24, 33 |
-
-Before, circling was the best way through chapter 5 (more wins than the casual bot, its median
-run reached the boss); now it is the worst. The price is time: waves in chapters 4–5 mostly run
-to the 22.5 s cap, so a skilled chapter 5 run takes about 26 minutes of game time instead of 20
-(its waves at most 18½ minutes instead of 12¼, the rest the mid-bosses and the boss) and gains
-about one level. Chapter 4 hurt was first 160 %: the casual bot with the weaker bonuses of its
-first days there fell from median wave 37 to 33 and the journey took three days longer; at 150
-% it wins as often as before or more (first days 2/24 → 4/24, median wave 37 → 35; clearing
-bonuses 4/24 → 5/24), the skilled bot clearly more. Hard mode (fixed waves, its own hurt) with
-the chapter 5 bonuses: chapter 3 casual stays at median wave 29, circle falls from 35 to 20;
-chapter 1 is unchanged.
-
+The bots' before and after, and the time it costs: playtests.md "Pace from chapter 3".
 ### Hard mode
 
 Advanced play beside the climb: each chapter has a hard mode of its own, open once the normal
@@ -424,10 +396,9 @@ player level n (`unlocks.trainLevel` 1) and costs 100 + 40 (n − 1) copper, exc
 XP +2 %, copper +3 %, pickup range +5 %; nodes 12 and 30 give a free revive instead, offered on
 the death panel before the rewarded-ad one.
 
-**Balance check** (balance bots, 40 runs, chapter 2 casual, no revives): 24/40 bare; 36/40 with
-every slot Common and 10 training nodes; 40/40 with about all-Fine gear and 25 nodes. Farming a
-chapter is meant to carry the next one; the 20 chapters' `LADDER` (engine `chapters.ts`) is tuned
-against that gear with the journey bot (a casual player clears chapter 20 around day 60).
+Farming a chapter is meant to carry the next one; the 20 chapters' `LADDER` (engine
+`chapters.ts`) is tuned against that gear with the journey bot (a casual player clears chapter 20
+around day 60; the bots' gear check: playtests.md "Gear and training").
 
 ### B. Content line (the replay motivation)
 
@@ -454,8 +425,8 @@ against that gear with the journey bot (a casual player clears chapter 20 around
 ### C. Meta that changes how a run plays
 
 Techniques, relic forms and inscriptions, so out-of-run rewards add choices and named reasons to
-replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06; Parts 1–4 built and
-merged, not yet shipped).
+replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06; Parts 1–4 built as
+engine 58, live on the web, the Playgama sandbox and the monk's iOS app since 2026-12-07).
 Techniques (Part 1) are built: the first run's results offer the two spells it raised highest as
 the next run's opening spell, every evolved spell in the Codex opens as one (a sutra's spell once
 its sutra is earned), and the lobby's badge
@@ -493,9 +464,8 @@ Two currencies only:
   chapter pays. Training is gated by level (node n needs level n), not by copper, so in the
   first ~10 days copper piled up with nothing to buy (5–14k idle at the end of each journey
   day); the chests turn it into merge stock. Later, merges want all the copper and the chests
-  compete with them, the player's call. Measured (2026-10-26, casual journey, seed 1): chapter 20
-  falls on day 65 (66 without the chests) and the copper on hand at the end drops from ~11.6k
-  to ~3.4k; single chapters move a few days either way, within the bot's noise.
+  compete with them, the player's call (the journey bot with and without them: playtests.md
+  "Copper chests").
 
 ## Retention
 
@@ -560,8 +530,8 @@ Two currencies only:
 
 Two shared runs on top of the chapters, built on what the deterministic engine already gives:
 the same config and commands replay tick for tick, so a run can be checked by the server and
-watched by other players. Why: on CrazyGames 75 % of new installs start only one run
-(docs/retention.md), and the meta systems above do not reach them; the daily challenge is the
+watched by other players. Why: most new installs start only one run (75 % on CrazyGames,
+docs/retention.md), and the meta systems above do not reach them; the daily challenge is the
 one long-term feature that is also a day-0 reason to come back tomorrow. The weekly one gives
 veterans something past hard mode that costs no new art.
 
@@ -581,8 +551,8 @@ veterans something past hard mode that costs no new art.
 - **UTC days and weeks** (Monday 00:00 UTC), unlike daily tasks, which follow the device's
   local date: a shared board needs one clock. The server's time decides; the client shows the
   time left from the server's answer.
-- **No revives** in either: a rewarded-ad revive would buy rank, and the ad-free card and
-  CrazyGames' Basic Launch pay it out free. Training's free revives are off too.
+- **No revives** in either: a rewarded-ad revive would buy rank, and the ad-free card pays it
+  out free. Training's free revives are off too.
 - **Mutators** are one per challenge, from a small list the engine knows (`RunConfig.mutator`,
   `engine/mutators.ts`, numbers in `MUTATORS`): `elites` (one more of the first elite on every
   elite wave), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
@@ -636,8 +606,8 @@ that number moves often. So:
 - **Engine changes ship on Mondays** by convention, with the new weekly challenge, so a week
   normally has one board. An urgent mid-week engine fix starts a second board for the rest of
   the week; both pay out, each by its own ranks.
-- Hosts that lag (CrazyGames uploads by hand, WeChat review) play on the board of the version
-  they have. A client whose version has no board this week shows the challenge as "update to
+- Hosts that lag (Playgama uploads and iOS hot updates go out by hand; WeChat review, once it
+  ships) play on the board of the version they have. A client whose version has no board this week shows the challenge as "update to
   play" rather than a broken run.
 - Published replays are listed only to clients of the same version. Last week's top 3 stay
   watchable while the engine is unchanged.
@@ -709,9 +679,9 @@ Bridge then reports `in_game`. A Playgama board never empties, so the week goes 
 above the run, then a clear, the waves and fewer seconds (`platform/playgama/bridgeBoards.ts`). A
 later week ranks above every earlier one, and only a score better than the session's best is sent. Our own server's boards stay the ones the game shows.
 
-### Order of work
+### As built
 
-1. **Server** (built, but for the cross-runtime check): challenge records (`GET /v1/challenge`,
+- **Server** (all but the cross-runtime check): challenge records (`GET /v1/challenge`,
    the daily from the UTC date, the weekly from `server/src/weeklies.ts` with a rotation as the
    fallback), boards keyed by challenge, engine version and chapter, run plus replay intake (a
    weekly keeps each install's best: `lower` for a run no better), the re-simulation queue with
@@ -720,26 +690,25 @@ later week ranks above every earlier one, and only a score better than the sessi
    every board's rows (`server/src/marks.ts`). There is no settlement job: once a week is closed
    and its runs re-simulated, its board is final and a client asks for its own row. Still to
    do: the golden hash in Safari (JavaScriptCore) and WeChat on iOS (engine/README.md).
-2. **Daily, client** (built): the challenge tile beside PLAY from player level 2
+- **Daily, client**: the challenge tile beside PLAY from player level 2
    (`ui/challengePanel.ts`), the run from the record with the player's loadout and no revives
    (`meta/challenge.ts`), the counted run sent with its replay (`ui/challengeFlow.ts`), milestones
    on its results with "next challenge in Xh" (`ui/ChallengeResultsScreen.ts`), the board as
    "top N %". The milestones count the waves cleared (5/10/15/20). A challenge run is never kept for the next
    launch, so closing the game mid-run leaves the day open; `run_start` and `run_end` carry
    `challenge` (the id). `?challenge` shows a daily made up on the device when offline.
-3. **Engine** (built, `ENGINE_VERSION` 39): a run whose last wave is a mid-boss wave (the
+- **Engine** (since `ENGINE_VERSION` 39): a run whose last wave is a mid-boss wave (the
    daily's 20) ends as a win once that mid-boss falls (`isMidBoss(wave, last)` in
    `engine/systems/waves.ts`; the story's last line is the mid-boss's), and the mutators above.
-   The HUD counts the run's own waves ("Wave 3/20"). Ship it on a Monday: a version bump starts
-   new boards, so pushing it mid-week splits that week's.
-4. **Weekly, client** (built): a Weekly tab in the challenge panel (the tile
+   The HUD counts the run's own waves ("Wave 3/20").
+- **Weekly, client**: a Weekly tab in the challenge panel (the tile
    shows the weekly when there is no daily) once chapter 1 is cleared (`ui/weeklyPage.ts`): the
    week's relic, monk and sutras, owned or not, no gear, training or revives
    (`meta/weekly.ts` `weeklySetup`), unlimited attempts with the week's best kept in the save
    (per board: after an update mid-week the new engine's board starts the week over, since the
    old board's best is not seen there). Every run is sent and the server keeps the install's
-   best: the save's best is no gate, since it may be one the server never got (a build before
-   57e428b noted the old board's clear as the new board's best). Its results show a new best or the best that stands,
+   best: the save's best is no gate, since it may be one the server never got (history.md
+   "Challenges"). Its results show a new best or the best that stands,
    and the rank. The board shows 12 rows; the top 3 have Watch and a tap shows their pick
    timeline under it, a tap on a pick watches from there (`ui/weeklyBoard.ts`). The replay
    screen (`ui/replayWatch.ts`) plays the run view in a watch mode: play and pause, 1x/2x/4x,
@@ -751,8 +720,8 @@ later week ranks above every earlier one, and only a score better than the sessi
    A full 50-wave replay is about 110 KB of JSON, about 30 KB gzipped. `?challenge` also makes
    up a weekly offline; `?challenge=settle` treats the saved weeks as closed (offline: rank 2
    of 10) to see the claim.
-5. **Measure** (docs/retention.md): `challenge_start` / `challenge_end` events, and D1 / D7 of
-   installs that played a challenge on day 0 against those that did not.
+- **Measured** (docs/retention.md) by the `challenge_start` / `challenge_end` events, and D1 / D7
+   of installs that played a challenge on day 0 against those that did not.
 
 ## Ads and monetization
 
@@ -762,7 +731,7 @@ later week ranks above every earlier one, and only a score better than the sessi
 | Double results | Results | Main revenue |
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
-| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (CrazyGames `requestAd('midgame')`) |
+| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
 | Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
 
 - No reroll ad on the in-run pick: it breaks the pace.
@@ -772,16 +741,28 @@ later week ranks above every earlier one, and only a score better than the sessi
   (`docs/ios.md`). Jade packs and a paid battle pass are not built: jade has few sinks, so packs
   would sell poorly, and it buys the jade chest's next-chapter gear, which would be pay-to-win
   (`docs/ios.md`; the free merit path is built: "Retention"); IAP on WeChat needs a licence check first.
-- CrazyGames' Basic Launch serves no ads: there the rewarded offers pay out without one, like
-  the ad-free card, until Full Launch turns the ads on (`docs/store.md`).
+- The kept CrazyGames build still knows Basic Launch, which serves no ads: there the rewarded
+  offers pay out without one, like the ad-free card, until Full Launch turns the ads on
+  (`docs/store.md`).
 
 ## Platforms, saves and server
 
-First release targets **CrazyGames** (SDK v3). The plumbing exists in `D:\daydayup`
-(`client/src/platform/crazygames/`, `design/20-game-portals.md`, which lists the platform
-rules and four live SDK findings); adapt it rather than rewrite it.
+**Where the game ships** (2026-12; one entry per host in `client/src/main.*.ts`, all through
+`boot.ts`; how to build and upload each: CLAUDE.md "Layout", docs/store.md):
 
-**CrazyGames rules that shape the design:**
+| Host | State |
+|---|---|
+| Web, h.gamestao.com (Cloudflare) | Live; CI deploys it on every green push to `main` |
+| Playgama (Bridge v2) | Live: the monk in the sandbox, the corgi in the catalog (frozen since 2026-12-03) |
+| iOS (Capacitor, AdMob, the ad-free card; docs/ios.md) | Live: the monk's app on the App Store, its web layer updated by hot updates; the corgi's app (Corgi Commando) built, not submitted |
+| CrazyGames (SDK v3) | Kept, not in use: neither game is on CrazyGames. The monk was turned down after its Basic Launch numbers missed the benchmarks, the corgi twice (2026-10-27, 2026-11-03) |
+| GameDistribution (GD's SDK, offline) | Kept, not in use: the corgi's draft was turned down (2026-11-03) |
+| WeChat mini-game | Shelved: no mainland account to publish it from yet; the build is kept and checked, not released (its ads: docs/wechat-ads.md) |
+
+The game first targeted CrazyGames, from the plumbing in `D:\daydayup`
+(`client/src/platform/crazygames/`, `design/20-game-portals.md`, which lists the platform
+rules and four live SDK findings). Its rules still shape the design, since they suit every web
+portal:
 
 | Rule | Consequence here |
 |---|---|
@@ -794,19 +775,18 @@ rules and four live SDK findings); adapt it rather than rewrite it.
 | Signed-in users are signed in automatically and see their username; guest progress carries over on sign-in | Use the SDK account + data module; no login screen |
 | IAP only for invited games, through the platform | No IAP anyway |
 
-Open: whether a rewarded revive on the death screen counts as interrupting gameplay. Gameplay
-is stopped at death and the player opts in, so it should be fine; confirm during review.
-
 **Saves, clock, data and our server:**
 
 - **Our server** (`server/`, server/README.md, hk.gamestao.com): analytics, leaderboards and the
   challenges with submitted runs re-simulated on the deterministic engine, problem reports with a
   replay, collected run replays, and the cloud save. WeChat (for now) and GameDistribution play
   offline without it.
-- **Saves** sit behind one `SaveStore` interface. On CrazyGames it is the SDK data module
-  (cloud for signed-in players, local for guests, carried over on sign-in), which also covers
-  browsers that block third-party `localStorage`. The SDK initialises asynchronously, so boot
-  waits for it (bounded at 3 s, as in daydayup) **before** reading the save. The save carries a
+- **Saves** sit behind one `SaveStore` interface: the browser's `localStorage` on the web,
+  Bridge storage on Playgama, the shell's mirror on iOS (`platform/ios/mirrorStore.ts`), and on
+  the kept CrazyGames build the SDK data module (cloud for signed-in players, local for guests,
+  carried over on sign-in), which also covers browsers that block third-party `localStorage`. A
+  portal's SDK initialises asynchronously, so boot waits for it (bounded at 3 s, as in
+  daydayup) **before** reading the save. The save carries a
   format version for migrations; settings (quality, volume, language) are local only.
   No build writes over a save it cannot fully read, and a player without a portal account (the
   web build, iOS) keeps a silent cloud save on our server, with no code or button (docs/cloud-save.md).
@@ -814,9 +794,10 @@ is stopped at death and the player opts in, so it should be fine; confirm during
   themselves; a clock that moved backwards simply pays nothing.
 - **Balance data** (merge costs, copper rates, drop tables, ad caps) lives in data files, never
   in code, so it can move to remote config later without a rewrite.
-- **Analytics:** the CrazyGames developer dashboard first. Our own events (death wave per
-  chapter, runs per day, time between merges, ad view rate) go to our server (server/), and the
-  lobby's settings panel says so in a short data notice whenever the game is online.
+- **Analytics:** our own events (death wave per chapter, runs per day, time between merges, ad
+  view rate) go to our server (server/; the dashboard and how to read it: docs/retention.md), and
+  the lobby's settings panel says so in a short data notice whenever the game is online.
+  Playgama's console has its own telemetry beside it.
 
 **WeChat share:** the capsule menu forwards to a chat (a 5:4 card cut from the store cover,
 `client/wechat/share/<lang>.jpg`, and a one-line pitch) and to Moments (the pitch over the icon).
@@ -835,8 +816,8 @@ game id of each theme's GD draft is `GD_GAME_IDS` in `sdk.ts`; without one the S
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.
 
-**Poki later:** Poki wants exclusivity, so moving there would mean taking the game off
-CrazyGames; the `SaveStore` and ad interfaces must not assume CrazyGames.
+**Poki:** not built. Poki wants exclusivity; the `SaveStore` and ad interfaces assume no one
+portal, so a host can be added without touching the game.
 
 **Save contents** (well under 50 KB): player level and XP, copper, jade, gear counts per item
 and tier (the best is worn), training nodes bought, per-chapter best wave, claimed chests and last fall (the wave of the latest lost run, cleared by a win), unlocked relics / sutras / codex
@@ -849,7 +830,7 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
 - Languages: **English** (default), **Simplified Chinese**, and since 2026-10-06 German,
   French, Spanish, Italian, Portuguese (BR), Polish, Russian, Japanese and Korean; since
   2026-10-12 Vietnamese, Turkish, Thai and Indonesian, the untranslated countries that brought
-  a quarter of CrazyGames' first installs (`client/src/i18n/more.ts`; the WeChat build ships en and zh only, for its 4 MB main
+  a quarter of the first installs on CrazyGames (`client/src/i18n/more.ts`; the WeChat build ships en and zh only, for its 4 MB main
   package). Picked in the lobby's settings or on the pause panel (`ui/languagePanel.ts`); the
   tables and layouts must not assume a language count.
 - Language order: saved setting → platform / browser language → English.
@@ -1107,72 +1088,19 @@ invisible hit area *after* the frame (`frames.test.ts` keeps the slices opaque).
   60 (`npm run journey -- casual days=70`). Hard mode runs beside the climb, a chapter's opening
   with its three stars.
 
-**Measured** (2026-10-05, ENGINE_VERSION 30, `npm run journey`: the casual bot from a new
-save, merging, training, using the shop, patrol and daily tasks between runs and always
-pushing the highest open chapter; no revives; 6 seeds). Days to clear, median (range):
-
-| Player | Ch 1 | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
-|---|---|---|---|---|---|
-| 2 sessions × 2 runs a day, every ad | 1 (1–2) | 2 (2–4) | 4.5 (4–6) | 7.5 (6–9) | 12 (8–15) |
-| 2 sessions × 1 run a day, no ads | 2 (1–3) | 5 (4–7) | 9 (7–11) | 16 (12–19) | 26.5 (15–30) |
-
-**Measured again** (2026-10-06, ENGINE_VERSION 31: spawns ahead of a running hero, crowd
-blows, an elite every 5th wave and mid-bosses on 20 and 35, `hpSquare` 85; content.md
-"Pressure"), same setup and seeds:
-
-| Player | Ch 1 | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
-|---|---|---|---|---|---|
-| 2 sessions × 2 runs a day, every ad | 1 (1–2) | 3.5 (2–4) | 7 (5–10) | 10.5 (8–15) | 15 (12–20) |
-| 2 sessions × 1 run a day, no ads | 1 (1–2) | 4 (2–5) | 8.5 (6–12) | 11 (9–17) | 15.5 (12–26) |
-
-**Measured again** (2026-10-07, ENGINE_VERSION 34, same setup and seeds):
-
-| Player | Ch 1 | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
-|---|---|---|---|---|---|
-| 2 sessions × 2 runs a day, every ad | 1 | 3.5 | 8.5 | 13.5 | 18 (13–24) |
-| 2 sessions × 1 run a day, no ads | 2 | 7.5 | 17.5 | 26.5 | 44 (36–54) |
-
-The no-ads row of the 2026-10-06 table does not reproduce: the ENGINE_VERSION 31 commit run again
-the same way clears chapter 5 on days 26–42 (median 36, 1 of 6 not by day 45), so most of the gap
-was already there. Of the later changes, elites that only become targets once on screen
-(13a30ac) cut a chapter 4 try's damage by about 14%. The walls are the last chapters' bosses: the
-Judge ends chapter 4's lost tries on wave 49, and chapter 5's on the wave 20 mid-boss or the
-Inner Demon. Both players are slower than the targets above; this is kept for launch on purpose,
-and the last two chapters get tuned from the players' numbers (docs/retention.md) rather than
-the bots'.
-
-ENGINE_VERSION 30 made the curve harder: at 26–29 the casual bot won chapter 1 on its first
-try and took next to no damage, and the clears came on days 1/1/2/4/8 with ads and 1/2/4/8/16.5
-without (docs/content.md "A harder curve").
-
-Before ENGINE_VERSION 26 the no-ads player had cleared chapter 5 in 2 of 6 journeys by day 45:
-the chapter 4 and 5 bosses were all but unkillable through their horde, and a try died on the
-first elite or the mid-boss or else won, so luck set the pace. The levers now:
+The levers (the journey bot's days to clear over the engine versions: playtests.md "Journeys"):
 
 - In the run: mob health, every hurt and elite and boss health by chapter (`LADDER.hp`, `hurt`,
   `foe` in engine `chapters.ts`),
   ramped in over the run (`CHAPTER_RAMP`: a later chapter starts near chapter 1 and is at its
   hardest by the last boss), so a try's reach grows with the hero's strength rather than
-  falling to a coin toss at one wave. Lost tries on chapter 5 now end anywhere from wave 17 to
-  the Inner Demon on 49.
+  falling to a coin toss at one wave.
 - Grit (`BALANCE.grit`, loadout.ts): every lost try of at least 5 waves on the first uncleared
   chapter adds +3 % attack and +4 % health there, up to 20 times; clearing it starts over. It
   turns a long run of bad luck into a few more tries and is the main pacing lever for the last
-  chapters (at +4/+6 the ads player cleared chapter 5 on days 5–7).
+  chapters.
 - The lobby's gear: one patrol item per 6 h, 1 item per ad chest, 1 per copper chest (3 a day),
   the jade chest 80 jade for 3.
-
-**Hard mode measured** (2026-10-05, ENGINE_VERSION 30, the same journeys run on through hard
-mode, 60 days; 6 seeds). Day the hard chapter is cleared, median (range):
-
-| Player | Hard 1 | Hard 2 | Hard 3 | Hard 4 | Hard 5 |
-|---|---|---|---|---|---|
-| 2 sessions × 2 runs a day, every ad | 16.5 (12–28) | 20 (15–38) | 31 (22–43) | 44 (27–51) | 49 (42–59; 1 of 6 not by day 60) |
-
-The no-ads player was last measured at ENGINE_VERSION 27 (hard 5 on day 54.5, 52–66) and has
-not been run again since the harder curve.
-
-Lost hard tries end anywhere from wave 10 to 48. A first pass with elites and bosses at 5–10×
-their health made the last boss the wall (most lost tries died on wave 49), so elites and bosses
-now take only 130 % (`HARD.foe`) and the walls are in the horde (`HARD.hp` 250 %, `HARD.hurt`
-122 %, engine `chapters.ts`, times the chapter's `LADDER`) and grit; those three are the levers.
+- Hard mode: elites and bosses take only 130 % (`HARD.foe`) and the walls are in the horde
+  (`HARD.hp` 250 %, `HARD.hurt` 122 %, engine `chapters.ts`, times the chapter's `LADDER`) and
+  grit; those three are hard mode's levers.
