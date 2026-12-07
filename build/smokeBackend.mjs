@@ -90,7 +90,9 @@ export async function backend() {
     } catch {
       body = undefined;
     }
+    // the server turns headless browsers away (server/src/audience.ts); the smoke plays as a player's Chrome
     const headers = await req.allHeaders();
+    if (headers['user-agent']) headers['user-agent'] = headers['user-agent'].replace('HeadlessChrome', 'Chrome');
     const reply = await m.route({ method: req.method(), path: url.pathname, query: url.searchParams, headers, body, ip: '127.0.0.1' }, deps);
     if (req.method() === 'POST') {
       const check = checker(m, url.pathname)?.(body);
