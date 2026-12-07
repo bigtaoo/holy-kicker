@@ -1,56 +1,14 @@
 import { clamp01, inOutSine, outBack, outCubic } from '../motion/ease';
-import { BOARD_COLS, BOARD_ROW, BOARD_STEP, boardPos } from './trainBoard';
 
-// The Train board's road as a winding path (trainRoad.ts draws it): every row sways once up and
-// once down as it crosses the board (all rows alike, so they stay a row apart), and the road
-// swings round each row's end in a U-turn bulging out past the end node. Also the moment a node
-// is trained, as a function of the seconds since: the node lights in a burst, a light runs along
-// the road to the next node, which pops into its ring; and the spark that walks the lit road to
-// the next node now and then while the tab is open. Pure maths, no Pixi.
+// The Train board's road (trainRoad.ts draws it along trainStair.ts's stairway): cutting a
+// polyline by length, the moment a node is trained, as a function of the seconds since (the node
+// lights in a burst, a light runs along the road to the next node, which pops into its ring), and
+// the spark that walks the lit road to the next node now and then while the tab is open. Pure
+// maths, no Pixi.
 
 export interface Pt {
   x: number;
   y: number;
-}
-
-/** How far a row sways up and down, a share of the row spacing. */
-export const WAVE = 0.14;
-/** How far a U-turn bulges out past the end node's centre. */
-export const TURN_X = 44;
-
-/** The wave's offset down at column `col` (0..BOARD_COLS-1, fractional between nodes): none at the row's ends. */
-function sway(col: number, row: number): number {
-  return -WAVE * row * Math.sin((2 * Math.PI * col) / (BOARD_COLS - 1));
-}
-
-const colOf = (x: number): number => x / BOARD_STEP + (BOARD_COLS - 1) / 2;
-
-/** Node place n's centre (1-based, counted on its page), on the swaying row. */
-export function pathPos(n: number, row = BOARD_ROW): Pt {
-  const p = boardPos(n, row);
-  return { x: p.x, y: p.y + sway(colOf(p.x), row) };
-}
-
-/** The road from place n to n + 1 as points from one centre to the other: along the wave, or round the U-turn at a row's end. */
-export function linkPoints(n: number, row = BOARD_ROW): Pt[] {
-  const a = boardPos(n, row);
-  const b = boardPos(n + 1, row);
-  const pts: Pt[] = [];
-  if (n % BOARD_COLS === 0) {
-    // half an ellipse from the end node down to the next row's first, out past the board's side
-    const out = Math.sign(a.x) * TURN_X;
-    const mid = (a.y + b.y) / 2;
-    for (let i = 0; i <= 10; i++) {
-      const th = -Math.PI / 2 + (i / 10) * Math.PI;
-      pts.push({ x: a.x + out * Math.cos(th), y: mid + ((b.y - a.y) / 2) * Math.sin(th) });
-    }
-    return pts;
-  }
-  for (let i = 0; i <= 6; i++) {
-    const x = a.x + ((b.x - a.x) * i) / 6;
-    pts.push({ x, y: a.y + sway(colOf(x), row) });
-  }
-  return pts;
 }
 
 /** The polyline's length up to each of its points. */

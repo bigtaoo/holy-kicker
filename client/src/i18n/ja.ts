@@ -460,6 +460,7 @@ export const ja: Table<typeof en> = {
     gameCenter: 'Game Center',
     adPrivacy: '広告のプライバシー',
     dataNotice: 'プレイ統計とリプレイはゲームの調整のためサーバーに送られます。ランキングがオンの間、あなたの記録はランキングに送られます。',
+    offlineNotice: 'オフラインです。進行状況はこの端末に保存され、オンラインに戻ると自動で同期されます。',
     playId: 'あなたのプレイID：{id}',
     version: 'バージョン {v}',
     versionTester: 'バージョン {v} · テスター',

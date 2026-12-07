@@ -192,5 +192,9 @@ jobs:
           if [ "$GOT" != "$V$([ "$ACTION" = stop ] && echo ' stop')" ]; then echo "the manifest says ${GOT:-nothing}, not $V ($ACTION)"; exit 1; fi
           curl -fsSI -H 'Origin: capacitor://localhost' "$OTA_HOST/manifest.json" | grep -qi '^access-control-allow-origin:'
           if [ "$ACTION" = "stop" ]; then exit 0; fi
-          curl -fsS --max-time 60 -o /tmp/got.zip "$OTA_HOST/$V.zip"
+          # the zip can trail the manifest at the edge by seconds (a 404 on 2026-12-07 that was gone a minute later): retry like the manifest
+          for i in $(seq 1 12); do
+            curl -fsS --max-time 60 -o /tmp/got.zip "$OTA_HOST/$V.zip?v=check$i" && break
+            sleep 10
+          done
           [ "$(sha256sum /tmp/got.zip | cut -d' ' -f1)" = "$(jq -r .checksum client/dist-ota/manifest.json)" ]

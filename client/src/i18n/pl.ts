@@ -462,6 +462,7 @@ export const pl: Table<typeof en> = {
     gameCenter: 'Game Center',
     adPrivacy: 'Prywatność reklam',
     dataNotice: 'Statystyki gry i powtórki trafiają na nasz serwer, by wyważyć grę. Twoje rozgrywki trafiają do rankingów, dopóki są włączone.',
+    offlineNotice: 'Jesteś offline. Twoje postępy są zapisane na tym urządzeniu i zsynchronizują się same, gdy wrócisz do sieci.',
     playId: 'Twój identyfikator gry: {id}',
     version: 'Wersja {v}',
     versionTester: 'Wersja {v} · tester',

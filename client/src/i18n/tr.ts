@@ -462,6 +462,7 @@ export const tr: Table<typeof en> = {
     gameCenter: 'Game Center',
     adPrivacy: 'Reklam gizliliği',
     dataNotice: 'Oyun istatistikleri ve tekrarlar oyunu dengelemek için sunucumuza gider. Sıralamalar açıkken oyunların sıralamalara gönderilir.',
+    offlineNotice: 'Çevrimdışısın. İlerlemen bu cihazda kayıtlı ve tekrar çevrimiçi olduğunda kendiliğinden eşitlenir.',
     playId: 'Oyun kimliğin: {id}',
     version: 'Sürüm {v}',
     versionTester: 'Sürüm {v} · testçi',

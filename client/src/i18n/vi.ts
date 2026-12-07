@@ -462,6 +462,7 @@ export const vi: Table<typeof en> = {
     gameCenter: 'Game Center',
     adPrivacy: 'Quyền riêng tư QC',
     dataNotice: 'Thống kê và bản phát lại được gửi đến máy chủ để cân bằng trò chơi. Lượt chơi của bạn lên bảng xếp hạng khi tính năng này bật.',
+    offlineNotice: 'Bạn đang ngoại tuyến. Tiến trình được lưu trên thiết bị này và tự đồng bộ khi bạn trực tuyến trở lại.',
     playId: 'ID của bạn: {id}',
     version: 'Phiên bản {v}',
     versionTester: 'Phiên bản {v} · người thử',
