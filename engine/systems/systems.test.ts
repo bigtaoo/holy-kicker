@@ -6,7 +6,8 @@ import { body, createState, newMob, newElite, newPlayer, type SimState } from '.
 import { contactSystem } from './players';
 import { bossSystem, newBoss } from './boss';
 import { ballSystem, bigTarget, damage, kickTarget, launchBall, nearestTarget } from './combat';
-import { attractAll, dropGem, dropSystem, sweepGems, tierOf } from './drops';
+import { attractAll, dropGem, sweepGems, tierOf } from './drops';
+import { dropSystem } from './pickup';
 import { stepHorde } from './horde';
 import { bulletSystem, threatSystem, zoneSystem } from './threats';
 import { mobHp } from './waves';

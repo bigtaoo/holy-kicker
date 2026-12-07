@@ -1,7 +1,10 @@
 # Store listing
 
-Text and image plan for the CrazyGames submission (and later WeChat). English is the source;
-the Chinese column is for the WeChat listing and the CrazyGames zh page.
+Text and image plan first written for the CrazyGames submission (and later WeChat). CrazyGames
+turned both games down (the monk after its Basic Launch, the corgi on 2026-10-27 and 11-03) and WeChat is
+shelved, so the CrazyGames sections below are a record; the texts live on in the App Store and
+Playgama listings. English is the source; the Chinese column was for the WeChat listing and the
+CrazyGames zh page.
 
 ## CrazyGames fields
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BOSS, DEFAULT_RUN, ELITE, HARD, HURT, LADDER, WAVES, type RunConfig } from '../config';
 import { Engine } from '../Engine';
 import { chapterHurt } from './players';
-import { beginWave, chapterHp, eliteKinds, foeHp, mobHp, twinHp, waveFoeHp } from './waves';
+import { chapterHp, eliteKinds, foeHp, mobHp, twinHp, waveFoeHp } from './waves';
+import { beginWave } from './waveStep';
 
 // Hard mode (docs/design.md "Hard mode"): a chapter again for a stronger hero, with HARD's
 // percents more mob health and hurt, tougher elites and bosses and one
