@@ -56,8 +56,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 
 - `engine/` — the simulation (`@hk/engine`, consumed as source; see `engine/README.md`).
 - `client/` — the game's view and hosts (Vite). Entries `src/main.ts` (web dev),
-  `src/main.crazygames.ts` (`npm run build:crazygames` → `client/dist-crazygames/`, the zip to
-  upload), `src/main.playgama.ts` (`npm run build:playgama` → `client/dist-playgama/`, zipped with
+  `src/main.crazygames.ts` (`npm run build:crazygames` → `client/dist-crazygames/`; kept and
+  checked, not in use since CrazyGames turned both games down), `src/main.playgama.ts` (`npm run build:playgama` → `client/dist-playgama/`, zipped with
   `index.html` at the root for the Playgama console by Python's zipfile, files only (a `Compress-Archive` zip fails its Bridge check); saves, ads and pause through Bridge v2),
   `src/main.gamedistribution.ts` (`npm run build:gamedistribution:new` → `client/dist-gamedistribution-new/`, GD's own SDK,
   offline: no backend, no links; docs/design.md "Platforms, saves and server"),

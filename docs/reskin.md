@@ -1,7 +1,8 @@
 # Reskin: corgi space marines vs the bug swarm
 
-A second game on the same engine and the same rules, aimed at CrazyGames' broad audience. The
-monk theme reads as niche on the Horde Survival shelf; the bright hits there are cute shooters. The
+A second game on the same engine and the same rules, first aimed at CrazyGames' broad audience
+(which turned it down; frozen since 2026-12-03, see "Frozen" below). The monk theme reads as
+niche on the Horde Survival shelf; the bright hits there are cute shooters. The
 gameplay, balance and every behaviour stay the same; only names, art, sounds and story change.
 
 Concept art: `art/reskin/r1/` (cover candidates, the corgi was picked), `art/reskin/r2/`
