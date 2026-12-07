@@ -8,6 +8,8 @@ export interface Vec2 {
 
 /** A tap is a touch lifted within this many ms. */
 export const TAP_MS = 180;
+/** The stick's reach from where the drag began, in logical units (Game.ts draws it this big). */
+export const STICK_RADIUS = 70;
 
 export class DragStick {
   private id: number | null = null;

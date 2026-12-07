@@ -9,10 +9,11 @@
 // type-only imports as well and --lazy dynamic ones, to see the full picture.
 //
 // Usage: node build/checkCycles.mjs [--types] [--lazy] [--verbose] [--strict-all]
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { isMain } from './isMain.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STRICT = ['engine'];
@@ -123,10 +124,7 @@ function sampleLoop(graph, comp) {
   return [start, start];
 }
 
-// Node resolves links in its own module URL but not in argv[1]; compare the real paths, so a
-// checkout reached through a junction or symlink still runs the check instead of passing silently.
-const real = (p) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
-if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
+if (isMain(import.meta.url)) {
   let failed = false;
   for (const dir of [...STRICT, ...REPORT]) {
     const strict = strictAll || STRICT.includes(dir);

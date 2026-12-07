@@ -81,6 +81,7 @@ const GAP = 30;
 const ROW_GAP = 30;
 
 export class ResultsScreen implements Screen {
+  readonly results = true;
   readonly view = new Container();
   private frame: UiFrame | null = null;
   private offer: Offer = 'hidden';

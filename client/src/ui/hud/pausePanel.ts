@@ -11,7 +11,7 @@ import { button, keyCap } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { spot } from '../layout/spots';
 
-// The in-run pause panel (RunHud.ts): resume, the sound switches (music, effects, screen shake and,
+// The in-run pause panel (hudPause.ts): resume, the sound switches (music, effects, screen shake and,
 // where the phone can buzz, vibration), the language, report a problem, and give up, which asks
 // for a second tap within GIVE_UP_WAIT before it ends the run.
 

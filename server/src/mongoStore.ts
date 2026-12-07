@@ -1,4 +1,4 @@
-import { MongoBulkWriteError, MongoClient, type Collection, type Db, type ObjectId } from 'mongodb';
+import { MongoBulkWriteError, MongoClient, MongoServerError, type Collection, type Db, type ObjectId } from 'mongodb';
 import type { Audience } from './audience';
 import { counted, dayAfter, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { challengeUpdate, freshDoc, settleDoc, standing, topRuns, waiting } from './challengeDocs';
@@ -397,8 +397,29 @@ export class MongoStore implements Store {
     return (await this.meta.findOne({ _id: 'gate' }))?.rules ?? [];
   }
 
-  async setGateRules(rules: GateRule[], now: number): Promise<void> {
-    await this.meta.replaceOne({ _id: 'gate' }, { at: new Date(now), rules }, { upsert: true });
+  // each change is one atomic update of the one document, so two operators' changes never undo each other
+  async addGateRule(rule: GateRule, max: number): Promise<GateRule[] | null> {
+    try {
+      // only while the list is short of `max`; on a full list the upsert's insert hits the existing _id
+      const doc = await this.meta.findOneAndUpdate(
+        { _id: 'gate', [`rules.${max - 1}`]: { $exists: false } },
+        { $push: { rules: rule }, $set: { at: new Date(rule.at ?? 0) } },
+        { upsert: true, returnDocument: 'after' },
+      );
+      return doc?.rules ?? [rule];
+    } catch (err) {
+      if (err instanceof MongoServerError && err.code === 11000) return null;
+      throw err;
+    }
+  }
+
+  async removeGateRule(id: string): Promise<GateRule[] | null> {
+    const doc = await this.meta.findOneAndUpdate({ _id: 'gate', 'rules.id': id }, { $pull: { rules: { id } } }, { returnDocument: 'after' });
+    return doc ? doc.rules ?? [] : null;
+  }
+
+  async clearGateRules(now: number): Promise<void> {
+    await this.meta.updateOne({ _id: 'gate' }, { $set: { at: new Date(now), rules: [] } }, { upsert: true });
   }
 
   async ping(): Promise<void> {

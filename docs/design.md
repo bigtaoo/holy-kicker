@@ -825,10 +825,14 @@ answers otherwise, so a build that ruins saves stays stopped. iOS has its hot up
 revoke instead, GameDistribution is offline, WeChat and CrazyGames are not asked. The server
 (`server/src/gate.ts`, wire `gateWire.ts`) keeps the operator's rules in Mongo: each names a build,
 every engine below a version, or says `all`, narrowed by host and game; a stop beats a reload and
-no rule that fits means play. It reads them at most every 15 s and keeps the last known while
-Mongo fails. `node build/gate.mjs` lists, adds (`stop`, `reload`), removes and clears them with the
-admin key (its header lists the flags). Still to come: a second ask on the way back to the lobby.
-Dev: `?gate=stop` (or `reload`) shows the page.
+no rule that fits means play. A launch is answered from the rules read last (at most 15 s old, a
+fresh read behind a stale answer; a failed read keeps the last known and leaves Mongo alone 5 s),
+and a read that began before an operator's change never puts the old rules back. `node build/gate.mjs`
+lists the rules with their ids and makes one change at a time: adds one (`stop`, `reload`), removes
+one by id, or clears them, so two operators never undo each other; a server that cannot reach Mongo
+answers 503 and the tool changes nothing. The game asks again on its way back to the lobby, at most
+every 10 minutes and never in a run, so a page left open for hours still hears a stop. A stopped
+build never starts the cloud save's pass either. Dev: `?gate=stop` (or `reload`) shows the page.
 
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.
