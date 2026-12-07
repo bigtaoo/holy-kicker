@@ -175,6 +175,70 @@ chapter 1 is unchanged.
 
 (These are five-chapter runs; the hurt by chapter has since become the 20 chapters' `LADDER.hurt`.)
 
+## Late mobs and map mechanics
+
+Engine 60 (content.md "Late mobs", "Map mechanics"; design.md "Running is not a plan"). Balance
+bots on 16 seeds per chapter, with each chapter's journey bonuses, no revives, and the engine 59
+build as "before". Four more styles join casual and skilled:
+- `kite` keeps away from the horde, running about 92 % of the run.
+- `kitewide` and `circle` keep running round one big loop.
+- `straight` runs one way.
+
+Each cell is wins and median wave before → after. The two running styles show their median run
+time in game minutes, where 30 min is the time limit:
+
+| Chapter | Casual | Skilled | Kite | Kite wide | Straight |
+|---|---|---|---|---|---|
+| 6 | 6, 48 → 5, 43 | 7, 50 → 6, 48 | 0, 27 → 0, 27 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
+| 7 | 4, 40 → 3, 38 | 4, 43 → 4, 41 | 0, 30 → 0, 28 | 2, 24 min → 2, 26 min | 0, 30 min → 0, 30 min |
+| 8 | 7, 49 → 7, 47 | 8, 50 → 9, 50 | 1, 34 → 1, 33 | 1, 11 min → 0, 12 min | 0, 9 min → 0, 9 min |
+| 9 | 5, 42 → 3, 41 | 6, 43 → 6, 47 | 1, 29 → 0, 30 | 0, 27 min → 0, 29 min | 0, 30 min → 0, 30 min |
+| 10 | 2, 39 → 2, 38 | 4, 41 → 3, 40 | 0, 24 → 0, 26 | 0, 19 min → 0, 16 min | 0, 30 min → 0, 30 min |
+| 11 | 9, 50 → 8, 50 | 10, 50 → 10, 50 | 1, 31 → 1, 29 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
+| 12 | 3, 37 → 0, 41 | 4, 43 → 3, 41 | 0, 29 → 0, 29 | 1, 30 min → 2, 25 min | 0, 30 min → 0, 30 min |
+| 13 | 3, 43 → 4, 42 | 8, 50 → 7, 48 | 1, 31 → 0, 31 | 1, 14 min → 0, 9 min | 0, 9 min → 0, 7 min |
+| 14 | 7, 48 → 6, 49 | 4, 49 → 8, 50 | 1, 30 → 3, 30 | 0, 30 min → 1, 16 min | 0, 30 min → 0, 8 min |
+| 15 | 4, 40 → 5, 43 | 8, 50 → 7, 50 | 1, 28 → 0, 27 | 0, 30 min → 0, 26 min | 0, 30 min → 0, 30 min |
+| 16 | 7, 47 → 5, 41 | 8, 50 → 7, 48 | 2, 30 → 1, 24 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 4 min |
+| 17 | 1, 32 → 1, 32 | 1, 41 → 2, 40 | 0, 30 → 0, 27 | 0, 30 min → 1, 10 min | 0, 30 min → 0, 6 min |
+| 18 | 2, 44 → 4, 42 | 8, 50 → 9, 50 | 4, 32 → 1, 30 | 1, 30 min → 1, 10 min | 0, 9 min → 0, 7 min |
+| 19 | 1, 37 → 2, 41 | 2, 41 → 2, 43 | 1, 30 → 0, 26 | 0, 30 min → 1, 16 min | 0, 30 min → 0, 5 min |
+| 20 | 3, 41 → 3, 42 | 5, 50 → 7, 50 | 3, 31 → 0, 27 | 0, 30 min → 0, 24 min | 0, 30 min → 0, 30 min |
+
+Chapters 1–5 play the same as before, run for run: the late ground is off there, so their states
+and hashes are unchanged, as the tests check. Chapters 6–10 have the map mechanics only.
+
+- **Chapters 11–20:**
+  - casual 40 → 38 wins and skilled 58 → 62, within seed noise. Neither runs (1–3 % of a run).
+  - kite 14 → 6.
+  - kitewide 3 → 6, but its runs end: the median falls from the 30-minute limit to 10–25
+    minutes in seven of the ten chapters.
+  - straight dies in 4–8 minutes from chapter 13 on, wherever the serpents or fuse ghosts
+    come, where it used to stall at wave 20 to the time limit.
+  - circle stays at 0.
+- **What stays:**
+  - In chapters 11, 12, 15 and 20 the running styles still stall to the time limit at wave
+    20, never winning. Chapters 11–12 have only the mask dancer; in 15 and 20 a bot heals
+    faster than the late mobs hurt it.
+  - The kiting bot's late damage stays near the casual bot's: it loses through the map and
+    the horde more than through the late mobs.
+- **Chase:** the first pass had no chase (a fixed cap). It cut kite to 10, but kitewide and
+  straight ran to the time limit in most chapters, so the caps now rise with each 20 s of
+  running. The gas bubble's warning went from 0.2 s to 0.5 s in the same pass.
+
+The casual journey (`npm run journey -- casual days=70`, seeds 1–7) reaches the 20th clear on
+days 50, 54, 43, 62, 43, 58, 47 (median 50), against 59, 60, 48, 58, 51, 52, 62 (median 58) on
+engine 59. Chapters 1–6 match day for day. From chapter 7 the seeds part, and two journeys of
+one seed can differ by ten days either way, so the gap is seen but not proven. The base already
+missed the 54–64 target on three seeds of seven, the new engine on four.
+- **Tries to clear:** the most for chapter 18 is 26 (base 27). Single chapters still spike to
+  19–29 tries on some seeds, as the base does (28 for chapter 7 on seed 4).
+- **Altar copper:** the journey does not count it (nor offerings), so a real player's copper
+  in chapters 6, 11 and 16 runs up to 60 % ahead of the journey's (ten altars at most, each
+  three waves' copper).
+- **If the second act plays too easy:** lower the ghost soldiers' `mobPercent` first, then
+  `altarWaves`.
+
 ## Twenty chapters
 
 The `twenty-chapters` experiment (2026-10-21, design.md "Chapters (the run)"): with the acts a casual

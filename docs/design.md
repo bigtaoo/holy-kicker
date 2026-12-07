@@ -141,7 +141,9 @@ the same rules.
   comes out as light as the target's in the same act (each theme's ground light:
   `python tools/ground_light.py`). Without that the street under the act 4 night was near black.
   The corgi's map 1 was lightened later (81 → 133) for a brighter first look; its target stays 81. The next map's newcomers join the horde `ACTS.mixDelay` waves after their own start, and the
-  map's elite comes as a pair, each at full health (the ladder carries the cost).
+  map's elite comes as a pair, each at full health (the ladder carries the cost). Each map
+  also gets a mechanic of its own (content.md "Map mechanics"): the incense altar, marsh gas,
+  ice pillars, the ghost soldiers' march, ghost-fire vents.
 - **Act 3 (11–15), affixes** (`AFFIX`, `systems/affixes.ts`): elites carry one, bosses and
   mid-bosses two, drawn as they arrive: **shield** (blocks whole hits, 3, one back every 2 s),
   **haste** (cooldowns 1.5× and a wolf-leader howl every 5 s), **split** (bone crawlers at every
@@ -230,6 +232,21 @@ plain clock):
   chapters harder for a player who fights.
 
 The bots' before and after, and the time it costs: playtests.md "Pace from chapter 3".
+
+### Running is not a plan
+
+From act 3 the late mobs (content.md "Late mobs") answer the long circle: the mask dancer
+strikes where a running hero will be, the trail serpent crosses his way and leaves a trail, the
+fuse ghost lights behind him and dashes after him. They watch only a hero who keeps running
+(60 % of his top speed, eased over about a second, for 2–3 s), so a hero who fights where he
+stands, steps aside and stops meets them as plain mobs, and the fuse ghost next to him is a bomb
+for the horde. The longer the run goes on, the more of them come (one more of each kind every
+20 s, up to three). Every warning is long enough to step out of; the cost of running is that
+you have to stop running.
+
+- What it must not do: change the chapters for a player who fights (the casual and skilled
+  bots' wins), or chapters 1–5 at all.
+- The bots' before and after: playtests.md "Late mobs and map mechanics".
 ### Hard mode
 
 Advanced play beside the climb: each chapter has a hard mode of its own, open once the normal

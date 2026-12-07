@@ -22,6 +22,7 @@ import { hordeSystem } from './systems/hordeStep';
 import { applyInput, contactSystem, hurtPlayer, kickSystem, movePlayers } from './systems/players';
 import { spellSystem } from './systems/spells';
 import { bulletSystem, threatSystem, zoneSystem } from './systems/threats';
+import { mapSystem, setupGround } from './systems/props';
 import { emergeSystem, shooterSystem } from './systems/marsh';
 import { casterSystem, spawnSystem } from './systems/snow';
 import { beginWave, waveSystem } from './systems/waveStep';
@@ -34,10 +35,10 @@ import { credit, SRC_OTHER } from './tally';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 59;
+export const ENGINE_VERSION = 60;
 
 export const STEP_ORDER = [
-  'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
+  'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
 ] as const;
 
 export class Engine {
@@ -97,6 +98,7 @@ export class Engine {
     spellSystem(s, events);
     if (s.config.threats) threatSystem(s);
     zoneSystem(s, events, hurt);
+    mapSystem(s, events);
     contactSystem(s, events);
     dropSystem(s, events);
     buildSystem(s, events);
@@ -118,6 +120,7 @@ export class Engine {
  */
 function setup(s: SimState): void {
   const c = s.config;
+  setupGround(s);
   for (let i = 0; i < c.players; i++) {
     const p = newPlayer(i, i * toFp(120), 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);

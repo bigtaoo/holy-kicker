@@ -178,6 +178,7 @@ export const ja: Table<typeof en> = {
     evolved: '進化済み',
     passives: 'パッシブ',
     other: 'その他',
+    map: '地形',
   },
   card: {
     act: {

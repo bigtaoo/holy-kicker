@@ -12,6 +12,7 @@ import { makeHero, type HeroView } from './heroes';
 import { DamageLayer } from './damageView';
 import { DropLayer } from './dropView';
 import { ThreatLayer } from './threatView';
+import { GroundView } from './groundView';
 import { FxLayer, GROUND_FX_Z, GROUND_PREWARM } from './fxView';
 import { Corpses } from './mobView';
 import { HealthBar, starMarkAt } from './healthBar';
@@ -117,6 +118,7 @@ export class Game {
   private readonly damage: DamageLayer;
   private readonly drops: DropLayer;
   private readonly threats: ThreatLayer | null;
+  private readonly ground: GroundView | null;
   private readonly balls: Balls;
   private readonly staff: StaffSwing;
   private readonly fish: FishTaps;
@@ -224,6 +226,7 @@ export class Game {
     this.threats = scene.threats || chapter
       ? new ThreatLayer(app.renderer, this.world, scene.bullet, scene.zone, scene.zoneLayer, this.fx.pool)
       : null;
+    this.ground = s.ground ? new GroundView(this.world) : null;
     this.horde = new HordeView(this.world, hordeLooks(app.renderer, art, scene, setup.chapter, shadowTex), scene, this.fx.pool);
     // in a chapter the elite and boss arrive later, so their views wait hidden
     this.elites = s.elites.length > 0 || chapter ? makeElites(app.renderer, this.world, art, scene, chapter, shadowTex, HERO_TOP_Z) : null;
@@ -446,6 +449,7 @@ export class Game {
     this.damage.update(fxDt, hx, hy, this.alarm);
     this.drops.draw(s.gems, alpha);
     this.threats?.draw(s.bullets, s.zones, alpha);
+    if (s.ground) this.ground?.draw(s.ground, s.mobs, alpha);
     this.boss?.draw(s.boss, alpha, dt, hx);
 
     const vp = this.vp; // camera: eases after the hero, on whole pixels; locked on in a paused replay, whose seek passes no view time

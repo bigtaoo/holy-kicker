@@ -50,6 +50,8 @@ export interface Balance {
   chests: Chest[];
   /** Extra copper per shrine offering the run won, percent of the wave copper. */
   offeringPercent: number;
+  /** Each incense altar the run kept burning to its end (act 2's map 1) pays the copper of this many waves. */
+  altarWaves: number;
   xpPerWave: number;
   levelXpBase: number;
   levelXpStep: number;

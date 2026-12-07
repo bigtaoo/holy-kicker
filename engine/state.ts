@@ -1,6 +1,7 @@
 import { ELITE, type BossKind, type EliteKind, type MobKind, type RunConfig } from './config';
 import { Prng } from './math/prng';
 import { SRC_OTHER } from './tally';
+import type { Ground } from './hazard';
 import type { Flyer } from './kick';
 import type { Player } from './player';
 
@@ -395,6 +396,8 @@ export interface SimState {
   lotuses: Lotus[];
   /** Kick runs only (kick.ts): the kicked bodies in the air. */
   flyers?: Flyer[];
+  /** From act 2, outside the arena and the sandbox (hazard.ts): hazards, props, the altar, the heroes' running. */
+  ground?: Ground;
   volleyT: number;
   zoneT: number;
   spellT: number;

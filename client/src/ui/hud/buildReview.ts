@@ -4,14 +4,14 @@ import { SOURCES, spellSource, totalDealt, type MonkId, type PassiveId, type Pla
 // and on the results: each source of the hero's damage with its level, whether it evolved, its
 // share of the damage and the foes it felled, most damage first; the passives under them. The
 // relic and every spell held always have a row, a spell that has dealt nothing yet included; the
-// fat monk's belly, the Holy Kick and the rest only once they have dealt or felled something.
+// fat monk's belly, the Holy Kick, the rest and the map's own hazards and props (act 2) only once they have dealt or felled something.
 // Pure: no Pixi, tested next to it.
 
-export type ReviewKind = 'relic' | 'spell' | 'monk' | 'kick' | 'other';
+export type ReviewKind = 'relic' | 'spell' | 'monk' | 'kick' | 'other' | 'map';
 
 export interface ReviewRow {
   kind: ReviewKind;
-  /** The relic's, spell's or monk's id; null for the kick and the rest. */
+  /** The relic's, spell's or monk's id; null for the kick, the rest and the map. */
   id: RelicId | SpellId | MonkId | null;
   /** The item's level; 0 where there is none (the monk, the kick, the rest). */
   level: number;
@@ -39,7 +39,7 @@ export function buildReview(p: Player): BuildReview {
     ({ kind, id, level, evolved, dealt: p.dealt[src] ?? 0, share: 0, kills: p.kills[src] ?? 0 });
   const rows: ReviewRow[] = [row('relic', p.relicId, p.relic, p.awakened, SRC('relic'))];
   for (const sp of p.spells) rows.push(row('spell', sp.id, sp.level, sp.evolved, spellSource(sp.id)));
-  const extras: [ReviewKind, ReviewRow['id'], number][] = [['monk', p.monk, SRC('monk')], ['kick', null, SRC('kick')], ['other', null, SRC('other')]];
+  const extras: [ReviewKind, ReviewRow['id'], number][] = [['monk', p.monk, SRC('monk')], ['kick', null, SRC('kick')], ['other', null, SRC('other')], ['map', null, SRC('map')]];
   for (const [kind, id, src] of extras) if ((p.dealt[src] ?? 0) > 0 || (p.kills[src] ?? 0) > 0) rows.push(row(kind, id, 0, false, src));
   const total = totalDealt(p);
   shares(rows, total);

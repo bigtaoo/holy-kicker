@@ -24,6 +24,8 @@ export interface RunResult {
   length?: number;
   /** Shrine offerings won in the run. */
   offerings?: number;
+  /** Incense altars the run kept burning to their end (the engine's Ground.altars). */
+  altars?: number;
   /** What the run evolved or awakened (codex.ts evolvedIn). */
   evolved?: EvolveId[];
   /** Enemies the run defeated, for the lifetime count (achievements.ts). */
@@ -41,10 +43,12 @@ export interface ChestReward extends Chest {
 }
 
 export interface Reward {
-  /** Copper for the waves cleared and the offerings, with training's bonus; the part a rewarded ad doubles. */
+  /** Copper for the waves cleared, the offerings and the altars, with training's bonus; the part a rewarded ad doubles. */
   copper: number;
   /** The offerings' share of `copper`. */
   offering: number;
+  /** The incense altars' share of `copper`. */
+  altar: number;
   /** Progress chests this run reached for the first time, waiting in the lobby (progressChests.ts). */
   chests: ChestReward[];
   xp: number;
@@ -198,7 +202,8 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   const base = waves * copperPerWave(at);
   const more = 100 + (trainingStats(save).copper ?? 0);
   const offering = Math.round((base * BALANCE.offeringPercent * (run.offerings ?? 0) * more) / 10000);
-  const copper = Math.round((base * more) / 100) + offering;
+  const altar = Math.round(((run.altars ?? 0) * BALANCE.altarWaves * copperPerWave(at) * more) / 100);
+  const copper = Math.round((base * more) / 100) + offering + altar;
 
   let level = save.level;
   let xp = save.xp + waves * BALANCE.xpPerWave;
@@ -248,7 +253,7 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   next.sutras = sutraBits(earnedSutras(next));
   if (run.relic) ({ mastery: next.mastery, jade: next.jade } = noteMastery(next, run.relic, waves));
   const reward = {
-    copper, offering, chests, xp: waves * BALANCE.xpPerWave, levelsGained: level - save.level,
+    copper, offering, altar, chests, xp: waves * BALANCE.xpPerWave, levelsGained: level - save.level,
     firstClear, intro, stars, bestStars, hardUnlocked, hard, unlocks: newUnlocks(save, next),
     newCodex: tabLock(next, 'codex') ? [] : next.codex.filter((id) => !save.codex.includes(id)),
     newcomer: save.cleared === 0,

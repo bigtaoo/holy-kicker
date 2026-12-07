@@ -43,6 +43,12 @@ function causeOf(src: HurtSource | null): Exclude<DeathCause, 'level'> {
     case 'bullet':
     case 'zone':
       return src;
+    // the late mobs' strikes and the map's hazards all land as marked ground
+    case 'mask':
+    case 'serpent':
+    case 'fuse':
+    case 'map':
+      return 'zone';
     default:
       return 'crowd';
   }

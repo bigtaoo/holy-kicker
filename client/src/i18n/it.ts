@@ -180,6 +180,7 @@ export const it: Table<typeof en> = {
     evolved: 'Evoluto',
     passives: 'Passive',
     other: 'Altro',
+    map: 'Terreno',
   },
   card: {
     act: {
