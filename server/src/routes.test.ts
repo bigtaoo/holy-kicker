@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DICE, LIMITS, checkName, packDice, rollDice, runScore, unpackDice, type RunEntry } from './protocol';
-import { HEALTH_TIMEOUT_MS, Limiter, rateOf, route, tagOf, type Deps, type Req } from './routes';
+import { HEALTH_TIMEOUT_MS, INSTALL_LIMITED, Limiter, RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
 import { checkBatch, checkReport, checkRun } from './rules';
 import { MemoryStore, type ResimRef } from './store';
 
@@ -211,6 +211,24 @@ describe('routes', () => {
     expect((await route(req('GET', '/v1/stats', undefined, { authorization: 'Bearer key' }), deps({ adminKey: '' }))).status).toBe(401);
     expect((await route(req('POST', '/v1/runs', post()), deps({ allow: () => false }))).status).toBe(429);
     expect((await route(req('GET', '/nope'), deps())).status).toBe(404);
+  });
+
+  it('limits the runs of one install, from however many addresses, with its own error', async () => {
+    let t = NOW;
+    const limiter = new Limiter(RATES, () => t);
+    const d = deps({ allow: limiter.allow.bind(limiter), now: () => t });
+    // each from a new address: the address buckets never fill, the install's does
+    const send = (n: number, install = INSTALL) => route({ ...req('POST', '/v1/runs', post({ install, wave: 20 + (n % 10) })), ip: `10.0.0.${n}` }, d);
+    for (let n = 0; n < RATES.install.burst; n++) expect((await send(n)).status).toBe(200);
+    expect(await send(99)).toEqual(INSTALL_LIMITED);
+    expect(INSTALL_LIMITED).toEqual({ status: 429, body: { error: 'install rate' } });
+    // the challenge's runs draw on the same bucket
+    expect(await route(req('POST', '/v1/challenge/runs', { challenge: 'd20261005', run: run(), replay }), d)).toEqual(INSTALL_LIMITED);
+    // another install is not held back, and the first one's bucket refills
+    expect((await send(100, 'otherinst123')).status).toBe(200);
+    t += 60_000 / RATES.install.perMinute;
+    expect((await send(101)).status).toBe(200);
+    expect(await send(102)).toEqual(INSTALL_LIMITED);
   });
 
   it('counts anonymous load checkpoints by day, host and build, and refuses unknown ones', async () => {

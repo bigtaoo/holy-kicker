@@ -47,7 +47,12 @@ export interface ReplayShelf {
   get(name: string): Promise<StoredReplay | null>;
   /** Drops what is older than KEEP_DAYS; how many went. */
   prune(now: number): Promise<number>;
+  /** Drops every replay of the install with board tag `tag`; how many went. */
+  forget(tag: string): Promise<number>;
 }
+
+/** Whether the replay stored as `name` is one of tag `tag`'s. */
+const ofTag = (name: string, tag: string): boolean => name.startsWith(`${tag}-`);
 
 /** Whether `install` is asked for its replays at `now`: a fixed share of installs, by a hash of the id. */
 export function wantsReplays(install: string, now: number, plan: CollectPlan = COLLECT): boolean {
@@ -77,6 +82,12 @@ export class MemoryShelf implements ReplayShelf {
   async prune(now: number): Promise<number> {
     let n = 0;
     for (const [name, d] of this.docs) if (d.at < now - KEEP_MS) this.docs.delete(name), n++;
+    return n;
+  }
+
+  async forget(tag: string): Promise<number> {
+    let n = 0;
+    for (const name of this.docs.keys()) if (ofTag(name, tag)) this.docs.delete(name), n++;
     return n;
   }
 }
@@ -153,5 +164,11 @@ export class DiskShelf implements ReplayShelf {
       n++;
     }
     return n;
+  }
+
+  async forget(tag: string): Promise<number> {
+    const gone = [...this.files.keys()].filter((name) => ofTag(name, tag));
+    for (const name of gone) await this.drop(name);
+    return gone.length;
   }
 }

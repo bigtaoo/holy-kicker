@@ -290,6 +290,30 @@ export function storeContract(name: string, open: Open<Store>): void {
       expect(s.days.reduce((n, d) => n + d.runs, 0)).toBe(1);
     });
 
+    it('forget one install: its events, records, board and challenge rows, name and reports', async () => {
+      const daily = challengeBoardId('d20261022', 50, 1);
+      for (const [install, tag] of [['install00001', 'a'], ['install00002', 'b']]) {
+        await store().addEvents(batch([{ e: 'session', t: NOW, n: 1 }, { e: 'run_start', t: NOW, n: 2 }], { install, session: `s-${tag}` }), NOW);
+        const t = await store().submitRun(run({ install }), tag, REPLAY, NOW);
+        await store().settleBoardRun(t.board, tag, NOW, true);
+        await store().challengeRun({ board: daily, tag, challenge: 'd20261022', run: run({ install }), replay: REPLAY }, NOW);
+        await store().settleChallengeRun(daily, tag, NOW, PICKS);
+        await store().setName(tag, { name: `name ${tag}` }, NOW);
+        await store().addReport({ ...report(tag), install }, NOW);
+      }
+      const gone = await store().addReport(report('second of a'), NOW + 1);
+      expect(await store().forget('install00001', 'a')).toEqual({ events: 2, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 2 });
+      // the other install keeps everything
+      expect((await store().board('c1', 10, 'a')).rows.map((r) => [r.tag, r.name])).toEqual([['b', 'name b']]);
+      expect((await store().challengeBoard(daily, 10, 'a')).rows.map((r) => r.tag)).toEqual(['b']);
+      expect((await store().challengeBoard(daily, 10, 'a')).mine).toBeNull();
+      expect((await store().reports(10)).map((r) => r.install)).toEqual(['install00002']);
+      expect(await store().report(gone)).toBeNull();
+      expect((await store().stats(1, NOW, null)).days).toEqual([{ day: '2026-10-22', active: 1, fresh: 1, runs: 1, ended: 0 }]);
+      // nothing left the second time
+      expect(await store().forget('install00001', 'a')).toEqual({ events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0 });
+    });
+
     it('answer a ping', async () => {
       await expect(store().ping()).resolves.toBeUndefined();
     });
@@ -324,6 +348,18 @@ export function vaultContract(name: string, open: Open<CloudVault>): void {
       expect(await vault().write('code1', 1, 3, 'v3b', NOW)).toBe('ok');
       expect(await vault().read('code1')).toEqual({ game: 'corgi', rev: 2, version: 3, save: 'v3b' });
       expect(await vault().write('nobody', 0, 1, 'x', NOW)).toBe('none');
+    });
+
+    it('forget a slot, its Game Center key with it', async () => {
+      await vault().create('code1', 'monk', 'gc1', NOW);
+      await vault().create('code2', 'monk', null, NOW);
+      expect(await vault().forget('code1')).toBe(true);
+      expect(await vault().forget('code1')).toBe(false);
+      expect(await vault().read('code1')).toBeNull();
+      expect(await vault().byGc('gc1')).toBeNull();
+      // the player can make a new one with the same Game Center key
+      expect(await vault().create('code3', 'monk', 'gc1', NOW)).toBe(true);
+      expect(await vault().read('code2')).toEqual({ game: 'monk', rev: 0, version: 0, save: null });
     });
   });
 }

@@ -56,6 +56,12 @@ export interface Store {
   resimJob(ref: ResimRef): Promise<ResimLoad | null>;
   /** The top `limit` rows of a challenge board, and the row of `tag` (pending or entered). */
   challengeBoard(board: string, limit: number, tag: string | null): Promise<ChallengeBoardReply>;
+  /**
+   * Deletes what is kept of one install (a player's request to erase their data): its events,
+   * its install and active-day records, its board and challenge rows (by `tag`, its tagOf), its
+   * name and its problem reports. Returns how many of each went; the anonymous beacons stay.
+   */
+  forget(install: string, tag: string): Promise<Forgotten>;
   /** The replay of `tag`'s run on a weekly board, while it is verified and in the top WATCH_TOP; else null. */
   challengeReplay(board: string, tag: string): Promise<ReplayWire | null>;
   /** Every board of the weekly `week` (one per engine version), as its tags in rank order. */
@@ -97,6 +103,17 @@ export interface RunTaken {
 }
 
 /** A run waiting for its re-simulation, named but not held (its replay stays in the store until its turn). */
+/** How many records of each kind Store.forget deleted (events counted one by one). */
+export interface Forgotten {
+  events: number;
+  installs: number;
+  active: number;
+  boards: number;
+  challenges: number;
+  names: number;
+  reports: number;
+}
+
 export interface ResimRef {
   kind: 'challenge' | 'board';
   board: string;
@@ -349,6 +366,28 @@ export class MemoryStore implements Store {
   async weekRanks(week: string): Promise<string[][]> {
     const boards = new Set([...this.challenges.values()].map((d) => d.board).filter((b) => b.startsWith(`${week}-`)));
     return [...boards].map((b) => this.entered(b).map((d) => d.tag));
+  }
+
+  async forget(install: string, tag: string): Promise<Forgotten> {
+    const n: Forgotten = { events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0 };
+    const drop = <T>(list: T[], gone: (x: T) => boolean): number => {
+      const before = list.length;
+      list.splice(0, list.length, ...list.filter((x) => !gone(x)));
+      return before - list.length;
+    };
+    for (const b of this.events.filter((b) => b.install === install)) {
+      n.events += b.events.length;
+      // as Mongo forgets the numbered events' ids with them
+      for (const e of b.events) if (e.n !== undefined) this.seen.delete(`${b.session}/${e.n}`);
+    }
+    drop(this.events, (b) => b.install === install);
+    n.installs = this.players.delete(install) ? 1 : 0;
+    for (const key of this.active) if (key.endsWith(`/${install}`)) this.active.delete(key), n.active++;
+    for (const [key, d] of this.best) if (d.tag === tag) this.best.delete(key), n.boards++;
+    for (const [key, d] of this.challenges) if (d.tag === tag) this.challenges.delete(key), n.challenges++;
+    n.names = this.names.delete(tag) ? 1 : 0;
+    n.reports = drop(this.reportList, (r) => r.install === install);
+    return n;
   }
 
   async prune(now: number): Promise<number | null> {

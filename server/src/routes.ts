@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { audienceOf, automated } from './audience';
 import { cloudRoute, type CloudDeps } from './cloudSave';
+import { forget } from './forget';
 import { challengeFor, misfit, openChallenges } from './challenge';
 import { marked } from './marks';
 import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Game, type Host, type ReplayWire, type RunEntry } from './protocol';
@@ -69,6 +70,12 @@ function keyMatches(given: string | undefined, key: string): boolean {
 }
 
 const bad = (reason: string): Reply => ({ status: 400, body: { error: reason } });
+
+/**
+ * An install sending runs faster than RATES.install allows, whatever its address: 429, which a
+ * client takes for "try again later" and keeps the run for, with a code saying which limit it hit.
+ */
+export const INSTALL_LIMITED: Reply = { status: 429, body: { error: 'install rate' } };
 
 /** The asking install's tag, from its `x-hk-install` header (a board shows its own row). */
 function installTag(req: Req, d: Deps): string | null {
@@ -148,6 +155,7 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const c = checkRunPost(req.body);
     if (!c.ok) return bad(c.reason);
     const { run, replay } = c.value;
+    if (!d.allow('install', run.install)) return INSTALL_LIMITED;
     const tag = tagOf(run.install, d.tagSalt);
     const { at, ...r } = await d.store.submitRun(run, tag, (d.boardReplay ?? boardReplay)(run, replay), d.now());
     if (r.status === 'pending') d.resim.push({ kind: 'board', board: r.board, tag, at });
@@ -175,6 +183,7 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const c = checkChallengeRun(req.body);
     if (!c.ok) return bad(c.reason);
     const { run, replay } = c.value;
+    if (!d.allow('install', run.install)) return INSTALL_LIMITED;
     const challenge = challengeFor(c.value.challenge, d.now());
     if (!challenge) return bad('closed');
     const why = misfit(challenge, run, replay);
@@ -204,6 +213,12 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const c = checkReport(req.body);
     if (!c.ok) return bad(c.reason);
     return { status: 200, body: { id: await d.store.addReport(c.value, d.now()) } };
+  }
+
+  // the operator's: a player's data deleted on their request (forget.ts)
+  if (method === 'POST' && path === '/v1/admin/forget') {
+    if (!keyMatches(req.headers.authorization, d.adminKey)) return { status: 401 };
+    return forget(req.body, d, (install) => tagOf(install, d.tagSalt));
   }
 
   // the operator's: the newest reports, and one whole (replay included)
@@ -315,6 +330,8 @@ export const RATES = {
   replays: { burst: 4, perMinute: 3 },
   cloud: { burst: 10, perMinute: 6 },
   cloudNew: { burst: 3, perMinute: 1 },
+  /** Runs (board and challenge, each a re-simulation at most) per install id, however many addresses send them. */
+  install: { burst: 8, perMinute: 3 },
 };
 
 /** A real calendar day written YYYY-MM-DD. */
