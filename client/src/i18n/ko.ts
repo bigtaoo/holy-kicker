@@ -7,6 +7,11 @@ export const ko: Table<typeof en> = {
   boot: {
     healthAdvice: '유해 게임과 불법 복제 게임을 거부하세요.\n자신을 보호하고 사기에 주의하세요.\n적당한 게임은 뇌에 좋고, 지나치면 몸을 해쳐요.\n시간을 잘 나누어 건강한 생활을 즐기세요.',
   },
+  gate: {
+    stop: '이 버전의 게임에 문제가 있어요.\n잠시 후에 다시 와 주세요.',
+    reload: '게임의 새 버전이 나왔어요.',
+    reloadNow: '새로고침',
+  },
   common: {
     continue: '계속',
     back: '뒤로',

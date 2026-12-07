@@ -1,5 +1,6 @@
 // first, so that errors thrown while the rest loads are caught too (net/earlyErrors.ts)
 import { takeEarlyErrors } from './net/earlyErrors';
+import { ENGINE_VERSION } from '@hk/engine';
 import { Assets } from 'pixi.js';
 import { loadArt, useWebp, webpDecodes } from './art';
 import { warmTextures } from './gpuWarm';
@@ -9,6 +10,7 @@ import { AnomalyStash } from './net/anomalyStash';
 import { apiBase, Backend } from './net/backend';
 import { BoardOutbox } from './net/boardOutbox';
 import { CloudSync } from './net/cloudSync';
+import { Gate, showGate } from './net/gate';
 import { hitchContext, liveMobs, memProbe, PerfReport, sessionDevice } from './net/perfReport';
 import { deviceTimeZone, PrivacyChoice } from './net/privacyChoice';
 import { patchGraphicsDestroy } from './game/graphicsDestroy';
@@ -104,6 +106,9 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   // set before the shell's first event: in the EEA nothing goes out until the player says yes
   const privacy = api ? new PrivacyChoice(net, platform, api, deviceTimeZone()) : null;
   const store = new SaveStore(platform.storage);
+  // the kill switch (net/gate.ts): asked behind the art, its answer awaited before the first screen
+  const gate = new Gate({ base, host: platform.host, game: THEME, build: __HK_BUILD__, engine: ENGINE_VERSION }, platform.storage);
+  const gated = gate.check(import.meta.env.DEV ? query.get('gate') : null);
   let shell: Shell | null = null;
   // the cloud save where the host keeps none of its own (docs/cloud-save.md "The cloud save")
   const cloud = base && (platform.host === 'web' || platform.host === 'ios') ? new CloudSync({
@@ -126,6 +131,17 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   warmTextures(app.renderer, art);
   void lateArt().then(() => warmTextures(app.renderer, art));
   const artMs = since();
+  const verdict = await gated;
+  if (verdict !== 'play') {
+    // the page over the loading screen; a portal's own loading cover lifts so the player sees it
+    stage('gate', verdict);
+    platform.portal.loaded();
+    showGate(verdict, () => {
+      gate.leaving();
+      location.reload();
+    });
+    return new Promise<never>(() => undefined);
+  }
   stage('shell');
   await merged;
   shell = new Shell(app, platform, art, scene, store, net, device.tablet ? 'tablet' : device.mobile ? 'mobile' : 'desktop', privacy, sessionDevice(device));
@@ -166,7 +182,7 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   if (privacy?.noticeDue()) {
     privacyToast(app, () => platform.safeInsets(), () => shell.toastWaits, () => privacy.noticeShown());
   }
-  return { app, shell, quality, device, cloud };
+  return { app, shell, quality, device, cloud, gate };
 }
 
 /**

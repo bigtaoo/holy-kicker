@@ -347,7 +347,15 @@ at least 30 battle seconds with their device details. Worrying numbers:
   rising heap: the game runs out of memory on those devices, and the next step after a warning
   is often the host killing it.
 - **errors**: the top messages are bugs to fix; a new message right after a deploy is that build.
-  The anomalies' by-build table shows which build brought it.
+  The anomalies' by-build table shows which build brought it. Its `src` is a place in the
+  minified chunk (`index-B6PZQGUz.js:928:212062`); `node build/symbolicate.mjs --live` (with
+  `HK_ADMIN_KEY`) prints each top error at its source line, from the hidden source maps every
+  release build archives in `release/sourcemaps/<sha>-e<engine>/<target>/` of the main checkout
+  (`build/sourceMaps.mjs`; the newest 40 builds stay). A build this machine never made is fetched
+  from CI, whose smoke uploads its builds' maps as the artifact `sourcemaps-<sha>` (90 days; the
+  iOS workflows upload theirs too). A chunk's name is the hash of its contents, so the file name
+  alone finds the map; WeChat's one `game.js` needs `--build=0.0.1+<sha>`. A pasted stack works
+  too: `node build/symbolicate.mjs < stack.txt`.
 
 A run that crashes or is killed never sends its `end` snapshot. If `leave` snapshots outnumber
 `end` on a device class far more than elsewhere, runs there are dying silently; compare with the

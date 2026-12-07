@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { engineAlias } from '../build/hkAlias.mjs';
 import { buildDefine } from '../build/buildId.mjs';
+import { sourceMaps } from '../build/sourceMaps.mjs';
 import { themeAssets } from '../build/theme.mjs';
 import { preloadRenderer } from '../build/preloadRenderer.mjs';
 
@@ -76,7 +77,7 @@ export function playgamaConfig(theme) {
     base: './',
     resolve: { alias: engineAlias },
     define: buildDefine(theme),
-    plugins: [playgama(theme), themeAssets(theme), preloadRenderer()],
+    plugins: [playgama(theme), themeAssets(theme), preloadRenderer(), sourceMaps('playgama', theme)],
     server: { port: monk ? 5176 : 5186, host: true },
     build: { target: 'es2020', outDir: monk ? 'dist-playgama' : 'dist-playgama-new', emptyOutDir: true },
   });

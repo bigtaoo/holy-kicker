@@ -78,6 +78,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
   and a weekly challenge made up on the device when offline (online the server's record wins);
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.
+  `?gate=stop` (or `reload`) shows the kill switch's page instead of the game (docs/design.md "Kill switch"; `node build/gate.mjs` sets its rules on the server).
   `?arm=<id>:<arm>` puts the save in that arm of an experiment in the table whatever the save says (`docs/experiments.md`).
   `?autoplay` lets the balance bot play (`&from=N` rushes it to wave N first); `?record=SECONDS` records the run to a
   video (`&shape=landscape|portrait|phone|iphone`, `src/dev/recorder.ts`); store videos: `tools/record_video.mjs` → `tools/store_video.py` (`docs/store.md`).
@@ -102,12 +103,17 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   check:theme and smoke skip it, its web deploy is off; new public files need no corgi entry, but
   new world words still go into both themes' tables.
 - `art/` — source art and style exploration; `tools/` — art scripts.
-- `build/` — check scripts. `npm run sweep:layout` (not in check) judges every screen's labels at phone,
+- `build/` — check scripts. Release builds write hidden source maps, moved out of the package into
+  `release/sourcemaps/` (`build/sourceMaps.mjs`); `node build/symbolicate.mjs` maps a player's error
+  back to the source (docs/retention.md "errors"); `node build/firstLoad.mjs` weighs what the first
+  screen downloads. `npm run sweep:layout` (not in check) judges every screen's labels at phone,
   tablet and desktop sizes against `build/layout-baseline.json`; layout work may only shrink it (`docs/layout-sweep.md`).
 - `.github/workflows/ci.yml` — `npm run check` on every push and PR; a green push to `main` ships
   the backend to hk.gamestao.com (`SERVER_DEPLOY_ENABLED`), then publishes the web build to
   h.gamestao.com (Cloudflare, `wrangler/web.jsonc`, `WEB_DEPLOY_ENABLED`) and the corgi build to
   h.gamestao.com/new/ (`wrangler/new.jsonc`, `NEW_WEB_DEPLOY_ENABLED`).
+- `.github/dependabot.yml` — weekly grouped update PRs: npm (pixi, Capacitor, server, tooling;
+  the OTA plugin pinned) and the Actions.
 - `.github/workflows/release-ios.yml` — the iOS app, built only on the macOS runner (no Mac here):
   an unsigned compile on pushes that touch the shell; a tag `ios-v*` or a manual run signs it and
   uploads to TestFlight (`docs/ios.md`). It calls the reusable `ios-app.yml`, as does

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { engineAlias } from '../build/hkAlias.mjs';
 import { buildDefine } from '../build/buildId.mjs';
+import { sourceMaps } from '../build/sourceMaps.mjs';
 import { themeAssets, themeOf } from '../build/theme.mjs';
 import { preloadRenderer } from '../build/preloadRenderer.mjs';
 
@@ -77,7 +78,7 @@ export function crazygamesConfig(theme) {
     base: './',
     resolve: { alias: engineAlias },
     define: buildDefine(theme),
-    plugins: [portalHtml(theme), themeAssets(theme), preloadRenderer()],
+    plugins: [portalHtml(theme), themeAssets(theme), preloadRenderer(), sourceMaps('crazygames', theme)],
     server: { port: monk ? 5175 : 5185, host: true },
     build: { target: 'es2020', outDir: monk ? 'dist-crazygames' : 'dist-crazygames-new', emptyOutDir: true },
   });

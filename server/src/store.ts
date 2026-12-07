@@ -3,7 +3,7 @@ import type { Audience } from './audience';
 import { counted, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { ahead, challengeUpdate, freshDoc, jobOf, settleDoc, standing, topRuns, waiting, type Best, type ChallengeDoc, type ChallengeEntry } from './challengeDocs';
 import { boardJob, boardStanding, boardUpdate, boardWaiting, holdsPlace, newBest, ownState, provisionalRank, settleBoardDoc, shown, type BoardDoc } from './boardDocs';
-import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type BoardRow, type ChallengeBoardReply, type ChallengeRunReply, type EventBatch, type Game, type Host, type PickWire, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
+import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type BoardRow, type ChallengeBoardReply, type ChallengeRunReply, type EventBatch, type Game, type GateRule, type Host, type PickWire, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
 import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
@@ -72,6 +72,10 @@ export interface Store {
    * Returns how many went, or null when it was not due. No other event or collection is touched.
    */
   prune(now: number): Promise<number | null>;
+  /** The kill switch's rules (gate.ts), none until the operator sets some. */
+  gateRules(): Promise<GateRule[]>;
+  /** The kill switch's rules, set at `now`, in place of the old. */
+  setGateRules(rules: GateRule[], now: number): Promise<void>;
   /** Resolves once the database answers a round trip (`/health`); rejects or hangs when it does not. */
   ping(): Promise<void>;
   close(): Promise<void>;
@@ -186,6 +190,8 @@ export class MemoryStore implements Store {
   private readonly seen = new Set<string>();
   /** Challenge runs by `board/tag`. */
   readonly challenges = new Map<string, ChallengeDoc>();
+  /** The kill switch's rules. */
+  private gate: GateRule[] = [];
 
   async beacon(host: Host, step: Beacon, build: string, now: number, bucket: string | null, game?: Game): Promise<void> {
     const key = `${dayOf(now)}/${host}/${build}/${step}/${keptGame(game) ?? ''}`;
@@ -403,6 +409,14 @@ export class MemoryStore implements Store {
     }
     this.lastPrune = now;
     return n;
+  }
+
+  async gateRules(): Promise<GateRule[]> {
+    return this.gate.map((r) => ({ ...r }));
+  }
+
+  async setGateRules(rules: GateRule[], _now?: number): Promise<void> {
+    this.gate = rules.map((r) => ({ ...r }));
   }
 
   async ping(): Promise<void> {}

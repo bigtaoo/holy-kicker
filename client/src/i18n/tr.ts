@@ -7,6 +7,11 @@ export const tr: Table<typeof en> = {
   boot: {
     healthAdvice: 'Zararlı ve korsan oyunlara hayır de.\nKendini koru ve dolandırıcılığa dikkat et.\nÖlçülü oyna; fazla oyun sağlığa zararlıdır.\nZamanını iyi planla ve sağlıklı bir hayatın tadını çıkar.',
   },
+  gate: {
+    stop: 'Oyunun bu sürümünde bir sorun var.\nBiraz sonra tekrar gel.',
+    reload: 'Oyunun yeni bir sürümü çıktı.',
+    reloadNow: 'Yeniden yükle',
+  },
   common: {
     continue: 'Devam',
     back: 'Geri',

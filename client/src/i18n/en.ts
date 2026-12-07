@@ -5,6 +5,11 @@ export const en = {
   boot: {
     healthAdvice: 'Say no to harmful and pirated games.\nProtect yourself and beware of scams.\nPlay in moderation; too much gaming harms your health.\nPlan your time well and enjoy a healthy life.',
   },
+  gate: {
+    stop: 'This version of the game has a problem.\nPlease come back a little later.',
+    reload: 'A new version of the game is out.',
+    reloadNow: 'Reload',
+  },
   common: {
     continue: 'Continue',
     back: 'Back',
