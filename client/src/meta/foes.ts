@@ -1,0 +1,71 @@
+import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MAPS, WAVES, mapOf, type BossKind, type EliteKind, type MobKind } from '@hk/engine';
+
+// The Codex's enemies (docs/design.md "Monster codex"): every horde mob, elite and boss the player
+// has met at least once, each on the map it first walks (its home). The save keeps their ids in
+// this order; a run samples who is on the field (runWatch) and the new ones are recorded when it
+// is settled. Pure, so it is tested without Pixi.
+
+export type FoeId = MobKind | EliteKind | BossKind;
+
+/** Each enemy's home map, in Codex order: map by map, the horde, then its elite, then its boss. */
+export const FOE_HOME: Readonly<Record<FoeId, number>> = {
+  chaser: 1, runner: 1, jar: 1, swarm: 1, rat: 1, hungry: 1, crow: 1, beast: 1, charger: 1, abbot: 1,
+  clam: 2, leech: 2, mosquito: 2, shooter: 2, emerger: 2, toadKing: 2, carp: 2,
+  wolf: 3, caster: 3, frostchild: 3, snowball: 3, icetomb: 3, skeleton: 3, shard: 3, wolfLeader: 3, witch: 3,
+  effigy: 4, scrap: 4, umbrella: 4, wuchang: 4, peddler: 4, doorGod: 4, judge: 4,
+  monk: 5, drum: 5, eyepillar: 5, hook: 5, demon: 5,
+};
+
+export const FOE_IDS = Object.keys(FOE_HOME) as FoeId[];
+
+export type FoeRank = 'mob' | 'elite' | 'boss';
+
+export function foeRank(id: FoeId): FoeRank {
+  return (CHAPTER_BOSSES as readonly string[]).includes(id) ? 'boss' : (CHAPTER_ELITES as readonly string[]).includes(id) ? 'elite' : 'mob';
+}
+
+const isFoe = (v: unknown): v is FoeId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(FOE_HOME, v);
+
+/** Every list's enemies together, unknown ids dropped, in Codex order. */
+export function mergeFoes(...lists: readonly (readonly unknown[] | undefined)[]): FoeId[] {
+  const all = new Set(lists.flatMap((l) => (l ?? []).filter(isFoe)));
+  return FOE_IDS.filter((id) => all.has(id));
+}
+
+export interface FoeEntry {
+  id: FoeId;
+  seen: boolean;
+  map: number;
+  rank: FoeRank;
+}
+
+/** Every entry, with whether the player has met it. */
+export function foeEntries(seen: readonly FoeId[]): FoeEntry[] {
+  return FOE_IDS.map((id) => ({ id, seen: seen.includes(id), map: FOE_HOME[id], rank: foeRank(id) }));
+}
+
+/**
+ * The enemies a save from before the codex (version 8 or older) has surely met: on a map it has
+ * cleared a chapter of, every one at home there; on a map it only reached, the horde mobs and
+ * packs that join by its best wave there, and the elite once the first elite wave was reached.
+ */
+export function metBefore(cleared: number, best: readonly number[]): FoeId[] {
+  const reach = new Array<number>(MAPS).fill(0);
+  const done = new Array<boolean>(MAPS).fill(false);
+  best.forEach((b, i) => {
+    const m = mapOf(i + 1) - 1;
+    if (i < cleared) done[m] = true;
+    reach[m] = Math.max(reach[m], b);
+  });
+  const out: FoeId[] = [];
+  for (let m = 0; m < MAPS; m++) {
+    if (done[m]) out.push(...FOE_IDS.filter((id) => FOE_HOME[id] === m + 1));
+    else if (reach[m] > 0) {
+      for (const k of CHAPTER_MOBS[m]) if (k.from <= reach[m]) out.push(k.kind);
+      if (CHAPTER_PACKS[m].from <= reach[m]) out.push(CHAPTER_PACKS[m].kind);
+      if (reach[m] >= WAVES.eliteEvery && m < CHAPTER_ELITES.length - 1) out.push(CHAPTER_ELITES[m]);
+      out.push('chaser');
+    }
+  }
+  return mergeFoes(out);
+}

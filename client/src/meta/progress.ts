@@ -1,6 +1,7 @@
 import type { RelicId } from '@hk/engine';
 import { BALANCE, type Chest } from './balance';
-import { mergeCodex, type EvolveId } from './codex';
+import { codexOf, type EvolveId } from './codex';
+import type { FoeId } from './foes';
 import { addDrops, grantRelics, rollDrops, type Drop } from './gear';
 import { noteMastery } from './mastery';
 import type { SaveData } from './save';
@@ -26,6 +27,8 @@ export interface RunResult {
   offerings?: number;
   /** What the run evolved or awakened (codex.ts evolvedIn). */
   evolved?: EvolveId[];
+  /** The enemies the run met (runWatch), for the Codex. */
+  foes?: FoeId[];
   /** Enemies the run defeated, for the lifetime count (achievements.ts). */
   kills?: number;
   /** The hero went down and was revived. */
@@ -241,7 +244,7 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
     hardStars: hard ? starsAll : save.hardStars,
     runs: save.runs + 1,
     kills: save.kills + Math.max(0, Math.floor(run.kills ?? 0)),
-    codex: mergeCodex(save.codex, run.evolved),
+    ...codexOf(save, run),
     gear: grantRelics(addDrops(save.gear, drops), relics),
     grit,
   };

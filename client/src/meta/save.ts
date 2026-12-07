@@ -12,12 +12,15 @@ import { lessonOf, openTechniques, techniqueOf } from './techniques';
 import type { ArenaScore } from './arena';
 import { newForms, newMastery, parseForms, parseMastery, type Forms, type Mastery } from './mastery';
 import { emptySockets, parseSockets, type Sockets } from './inscriptions';
+import { mergeFoes, metBefore, type FoeId } from './foes';
+import { newPrefs, parsePrefs, type Prefs } from './prefs';
 
 // The player's progress (docs/design.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
-// Settings such as the language are not part of it: they stay on the device (settings.ts).
+// Settings such as the language are not part of it: they stay on the device (settings.ts); the
+// accessibility and control choices are (prefs.ts), so they follow the player.
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 /** Bits per word of `achieved`: 30 keeps every word a small positive integer. */
 export const ACHIEVED_BITS = 30;
 /** Chapters a save before version 6 had; clearing them all opened hard mode on every one. */
@@ -121,6 +124,10 @@ export interface SaveData {
   tester: boolean;
   /** What each gear socket holds (inscriptions.ts), one entry per SOCKET_SLOTS, null for empty. */
   inscriptions: Sockets;
+  /** The enemies met at least once, in Codex order (foes.ts). */
+  foes: FoeId[];
+  /** The accessibility and control choices (prefs.ts). */
+  prefs: Prefs;
 }
 
 export function newSave(): SaveData {
@@ -132,6 +139,7 @@ export function newSave(): SaveData {
     hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
     kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
     arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false, inscriptions: emptySockets(),
+    foes: [], prefs: newPrefs(),
   };
 }
 
@@ -216,6 +224,8 @@ function owned(monks: number, id: unknown): boolean {
  * Version 6 kept the claimed achievements in one number: it becomes the first word, no streak yet.
  * Version 7 had the same five daily tasks every day: a day it stored keeps them (daily.ts parseDaily),
  * and no weekly goals or merit path: the week and the season start afresh.
+ * Version 8 had no enemy codex or prefs: the enemies its clears and best waves surely met are
+ * filled in (foes.ts metBefore), the prefs start at their defaults.
  * A save without the last falls reads as none fallen yet, one without clear times as none timed.
  * A save without stored sutras is from before the re-paced unlocks (docs/unlocks.md): it keeps
  * the relics and sutras the old gates gave (unlocks.ts keepUnlocks).
@@ -259,7 +269,8 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
   if (!raw) return newSave();
   const max = Number.MAX_SAFE_INTEGER;
   const cleared = int(raw.cleared, 0, BALANCE.chapters, 0);
-  const old = int(raw.version, 0, SAVE_VERSION, 0) < 6;
+  const version = int(raw.version, 0, SAVE_VERSION, 0);
+  const old = version < 6;
   const best = ints(raw.best, 0, BALANCE.waves);
   const hardBest = ints(raw.hardBest, 0, BALANCE.waves);
   // a cleared chapter has at least its one star, an uncleared one none
@@ -334,6 +345,8 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     forms: parseForms(raw.forms),
     tester: raw.tester === true,
     inscriptions: parseSockets(raw.inscriptions),
+    foes: mergeFoes(Array.isArray(raw.foes) ? raw.foes : [], version < 9 ? metBefore(cleared, best) : []),
+    prefs: parsePrefs(raw.prefs),
   };
   const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);
   return { ...kept, technique: techniqueOf(raw.technique, openTechniques(kept)) };
