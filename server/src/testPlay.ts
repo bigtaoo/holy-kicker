@@ -29,7 +29,8 @@ export function playArena(ticks = 2400, install = INSTALL, seed = 77): { run: Ru
   return { ...played, run: { ...played.run, arena: true } };
 }
 
-function play(config: RunConfig, ticks: number, install: string): { run: RunEntry; replay: ReplayWire } {
+/** A real run of `config` as a client sends it; the bot gives up after `ticks` (or falls first). */
+export function play(config: RunConfig, ticks = 2400, install = INSTALL): { run: RunEntry; replay: ReplayWire } {
   const engine = new Engine(config);
   const s = engine.state;
   const bot = new Bot(0, 'casual', config.seed);

@@ -1,6 +1,7 @@
 import * as CURRENT from '@hk/engine';
 import type { Engine, RunConfig } from '@hk/engine';
 import { LIMITS, type PickWire, type ReplayWire, type RunEntry } from './protocol';
+import { CHALLENGE_CAPS, chapterCaps, withinCap, type StatCaps } from './statCaps';
 
 // Re-simulating a challenge or chapter-board run (docs/design.md "Submitting and verifying a run"): the replay
 // is stepped to its last tick on the engine it was recorded with (this server's, or one of the
@@ -28,10 +29,10 @@ type Common = Omit<RunConfig, 'revives' | 'hard' | 'firstRun' | 'mutator'>;
 /**
  * The parts every ranked run shares, or null: one hero, the chapter's waves at most, no
  * stress-test switches, and the player's own relic, monk, sutras and stats from gear and training
- * (whole numbers on known stats; the client is trusted on their size), their technique, a landscape screen's view and
- * the relic's form (docs/mastery.md Part 2; the client is trusted on its rank).
+ * (whole numbers on known stats, none above what `caps` says a save can reach, statCaps.ts), their technique,
+ * a landscape screen's view and the relic's form (docs/mastery.md Part 2; the client is trusted on its rank).
  */
-function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: number = LIMITS.waves): Common | null {
+function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCaps, maxWaves: number = LIMITS.waves): Common | null {
   const d = E.DEFAULT_RUN;
   const { MONK_IDS, RELIC_IDS, STATS, SUTRA_IDS } = E;
   if (!isInt(c.seed, 1, 0x7fffffff) || c.players !== 1 || !isInt(c.waves, 1, maxWaves)) return null;
@@ -43,7 +44,7 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
   if (!Array.isArray(sutras) || !sutras.every((s) => oneOf(s, SUTRA_IDS)) || new Set(sutras).size !== sutras.length) return null;
   const bonus = c.bonus;
   if (typeof bonus !== 'object' || bonus === null || Array.isArray(bonus)) return null;
-  for (const [k, v] of Object.entries(bonus)) if (!oneOf(k, STATS) || !isInt(v, -1000, 10_000)) return null;
+  for (const [k, v] of Object.entries(bonus)) if (!oneOf(k, STATS) || !withinCap(caps, k, v)) return null;
   if (c.wide !== undefined && typeof c.wide !== 'boolean') return null;
   // the spell the hero started with (docs/mastery.md "Techniques"); the engine itself refuses one on a first run
   if (c.technique !== undefined && !oneOf(c.technique, E.SPELL_IDS)) return null;
@@ -67,7 +68,7 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, maxWaves: num
 
 /** The replay's config as a RunConfig a challenge run could have had, or null: no revives, normal mode, a known mutator or none. */
 export function rankedConfig(c: Record<string, unknown>, _run?: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
-  const base = commonConfig(c, E);
+  const base = commonConfig(c, E, CHALLENGE_CAPS);
   if (!base || !isInt(c.revives, 0, 0) || c.hard !== false || (c.firstRun !== undefined && c.firstRun !== false)) return null;
   const mutator = c.mutator ?? null;
   if (mutator !== null && !oneOf(mutator, E.MUTATOR_IDS)) return null;
@@ -84,7 +85,8 @@ export const CHAPTER_REVIVES = 3;
  */
 export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
   if (run.arena || c.arena === true) return run.arena ? arenaConfig(c, run, E) : null;
-  const base = commonConfig(c, E);
+  // the caps of the run's own chapter and mode (a run claiming another chapter fails below anyway)
+  const base = commonConfig(c, E, chapterCaps(run.chapter, run.hard === true));
   if (!base || base.waves !== LIMITS.waves || base.chapter !== run.chapter || base.relic !== run.relic || base.monk !== run.monk) return null;
   if (!isInt(c.revives, 0, CHAPTER_REVIVES) || c.hard !== run.hard || (c.mutator ?? null) !== null) return null;
   if (c.firstRun !== undefined && typeof c.firstRun !== 'boolean') return null;
@@ -96,7 +98,7 @@ export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: Engi
  * endless waves on chapter 1, normal mode, no revive, no mutator, the run's relic and monk.
  */
 export function arenaConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
-  const base = commonConfig(c, E, LIMITS.arenaWaves);
+  const base = commonConfig(c, E, CHALLENGE_CAPS, LIMITS.arenaWaves);
   if (!base || c.arena !== true || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic || base.monk !== run.monk) return null;
   if (c.revives !== 0 || c.hard !== false || (c.mutator ?? null) !== null || (c.firstRun !== undefined && c.firstRun !== false)) return null;
   return { ...base, revives: 0, hard: false, firstRun: false, mutator: null, arena: true };

@@ -41,6 +41,7 @@ before names) goes by a dice name made from its tag.
 | `GET /v1/replays/wanted` | `{ want }`: whether the install in `X-HK-Install` is asked for its run replays (`COLLECT` in src/replayShelf.ts) |
 | `POST /v1/replays` | a `RunReplay`: a run's id, how it ended (`won`, `lost`, `quit`, or `hidden` for the run so far when the game went to the background) and its replay; 403 from an install not asked; a full shelf drops its oldest replays to make room (507 only for one bigger than the whole shelf) |
 | `GET /v1/replays?limit=100` | the newest collected replays, `{ name, at, bytes }`; `GET /v1/replays/<name>` one whole (admin key) |
+| `POST /v1/admin/forget` | deletes a player's data on their request (privacy page "Your rights"; src/forget.ts), admin key: body `{ install, code }`, either or both. `install` (the play ID they email) drops its events, `installs` and `active` records, board and challenge rows, name, problem reports and collected replays; `code` (a restore code, as typed) drops that cloud slot, which no install links to → `{ install: { events, installs, active, boards, challenges, names, reports, replays }, cloud }`, how many of each went. Anonymous load beacons stay. The `events` delete scans the collection (no index by install) |
 | `GET /v1/stats?days=14&host=crazygames&to=2026-10-09` | operator numbers (src/stats.ts): daily actives, new installs, runs, boards (with the waves lost runs ended on), the first clears of each board (days and runs it took the window's new installs), retention cohorts (D1/3/7/14/30, null until the day is over), the new-player funnel, new installs by device, browser or app, browser, system and country (src/audience.ts: the user agent, the session's `device` and `app` (CrazyGames' `applicationType`, which tells its Android and iOS apps from browsers; else a web view guessed from the user agent) and Cloudflare's `CF-IPCountry`, kept once per install), D1 by what day 0 looked like, battle frame rates by device, system and build with the worst snapshots (`perf` events, src/perf.ts; GPU class, memory and cores from the launch's `session` event) with the textures, texture MB and display objects held, device anomalies by day, by build and kind, with the top errors by message and source (`anomaly`), and a `diagnosis`: findings over both (src/diagnose.ts: leaks within and across runs, memory, lost contexts, stalls, errors, slow devices, a frame-rate drop after a deploy) with the numbers and where in the client to look; `host` optional; `exp` (`first20` or `first20:short`) keeps the per-install numbers to one experiment's or arm's installs and `testers=1` keeps installs marked as testers in (docs/experiments.md); `to` (UTC day) ends the window early, for a past week or one finished day (`days=1`), while returns still count up to today; `Authorization: Bearer $HK_ADMIN_KEY` |
 | `GET /privacy` | the game's privacy policy (src/privacy.en.html; `?lang=zh` or a Chinese browser gets src/privacy.zh.html), linked from the game's settings and its consent card |
 | `GET /dash` | the operator's dashboard over `/v1/stats` (src/dash.html; asks for the admin key, keeps it in the browser). How to read it and what to change: docs/retention.md |
@@ -49,7 +50,10 @@ A run ranks by: a win over any loss, then more waves, then less time (`runScore`
 is checked whole (`src/rules.ts`) and refused on anything unexpected; a run that could not have
 happened (a win short of the last wave, under 4 s per wave) is refused too. Each caller IP has a
 token bucket per route (`RATES` in `src/routes.ts`, the route's bucket named by `rateOf`), charged
-from the headers before the body is read (429 and the connection closed), and the buckets that
+from the headers before the body is read (429 and the connection closed). Runs are also limited per
+install, whatever the address (`RATES.install`: a burst of 8, then 3 a minute, shared by `/v1/runs` and
+`/v1/challenge/runs`): past it 429 `{ error: 'install rate' }` (`INSTALL_LIMITED`), which a client takes
+as "try again later" and keeps the run for. The buckets that
 have filled up again are swept once a minute (`Limiter.SWEEP_MS`). At most `BIG_READS` (32) bodies
 over 32 KB (`MAX_BODY`) are read at once (`BodyGate` in `src/http.ts`); past that a big POST gets 503 with
 `retry-after: 5`. Clients before 10-22 drop a run or a report on a 503 rather than retry, and every run
@@ -58,7 +62,12 @@ cut off with 408, so a slow upload cannot hold a place.
 
 **Chapter-board runs** are re-simulated by the same queue as challenge runs (below), with the
 chapter's config rules (`chapterConfig`: all 50 waves, the run's chapter, mode, relic and monk, up
-to 3 revives, no mutator). A first best waits as a hidden `pending` row with its replay; a better
+to 3 revives, no mutator). Its stat bonus may not exceed what a save can reach (src/statCaps.ts, from
+`client/src/meta/balance.json`: every gear slot at its best tier with all affixes, the whole training
+line, every star blessing, the most grit, and on chapter 1 in normal mode the novice's head start; a
+challenge or arena run gets no grit or novice part). The cap is the same for every chapter (a player
+with everything can replay any of them); a stat over it, or one no source gives, refuses the run as
+`config`. A first best waits as a hidden `pending` row with its replay; a better
 one waits as `next` beside the shown best, so a refused run never costs the install the best it
 had. Verified, the run shows and its replay is dropped; refused, it goes and its replay is kept as
 a problem report. Rows kept before the boards were checked have no `state` and stay shown. A run
@@ -74,9 +83,20 @@ older engine that throws on it, is never deleted or reported: it is kept aside a
 `state`, or `stale` beside the shown best), on no board, and the install's next run takes its
 place. The deploy job checks out the whole history and fails when a version is missing
 (`HK_OLD_ENGINES_STRICT`); a shallow `npm run check` only warns and bundles fewer.
+The tests play real old engines: `fixtures/engines/` holds a frozen copy of each version the bundle
+carries (`e<v>.mjs`, from git) and runs the bot recorded on it (`e<v>.runs.json`), and
+src/oldEngines.test.ts checks every one verifies on its own engine and a one-byte change is refused.
+After an `ENGINE_VERSION` bump run `node server/fixtures/engines/freeze.mjs` (it freezes the new old
+version and skips the ones already frozen) and commit what it writes; the test fails until then.
+Versions that drop out of `OLD_ENGINE_COUNT` may be deleted.
 
 **Challenge runs** (docs/design.md "Challenges") are re-simulated off the request path
-(src/resimQueue.ts): one pending run at a time, a slice of ticks per turn of the event loop. The
+(src/resimQueue.ts), in worker threads (src/resimPool.ts: `HK_RESIM_WORKERS`, default 1, each about
+35 MB, a 64 MB heap cap; the worker is the server's own bundle started by src/index.ts as one), as
+many runs at once as there are workers, so the API thread never replays a run itself. A worker that
+dies or takes over 2 minutes (`VERIFY_TIMEOUT_MS`) is replaced, and its run stays pending for the
+next start. `HK_RESIM_WORKERS=0` (and the tests) step one run at a time on the API thread instead, a
+slice of ticks per turn of the event loop (src/verifier.ts). The
 replay must land on the `hashState`, outcome, wave, level and time the run claims
 (src/resim.ts); then the run enters the board with its pick timeline (each level-up and shrine:
 tick, wave, cards offered, card taken). A mismatch drops the run and is kept as a problem report

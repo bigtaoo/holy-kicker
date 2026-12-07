@@ -8,6 +8,7 @@ import { WeekMarks } from './marks';
 import { MongoStore } from './mongoStore';
 import { pageGame, privacyPage } from './privacyPage';
 import { DiskShelf, MemoryShelf, type ReplayShelf } from './replayShelf';
+import { ResimPool } from './resimPool';
 import { ResimQueue } from './resimQueue';
 import { Limiter, RATES, rateOf, route } from './routes';
 import { MemoryStore, type Store } from './store';
@@ -37,20 +38,36 @@ export interface Pages {
 export interface App {
   store: Store;
   replays: ReplayShelf;
+  /** The re-simulation queue (its workers stop with close()). */
+  resim: ResimQueue;
   /** 'mongo' or 'memory', for the start line. */
   kind: 'mongo' | 'memory';
   /** The server's request listener: a request that throws answers 500. */
   listener(req: IncomingMessage, res: ServerResponse): void;
 }
 
-export async function openApp(env: NodeJS.ProcessEnv, pages: Pages, log: (line: string) => void = (line) => console.log(line)): Promise<App> {
+/** Worker threads re-simulating runs when HK_RESIM_WORKERS does not say: one, on the small box. */
+export const RESIM_WORKERS = 1;
+
+/**
+ * `workerScript`: the module a re-simulation worker runs (index.ts passes the server's own bundle);
+ * without it, or with HK_RESIM_WORKERS=0, runs are re-simulated on this thread in slices.
+ */
+export async function openApp(
+  env: NodeJS.ProcessEnv,
+  pages: Pages,
+  log: (line: string) => void = (line) => console.log(line),
+  workerScript?: string | URL,
+): Promise<App> {
   const uri = env.HK_MONGO_URI ?? '';
   if (uri && !env.HK_TAG_SALT) throw new Error('HK_TAG_SALT is required with HK_MONGO_URI');
   const dbName = env.HK_MONGO_DB || 'holykicker';
   const store: Store = uri ? await MongoStore.open(uri, dbName) : new MemoryStore();
   const limiter = new Limiter(RATES, Date.now);
-  // challenge runs are re-simulated here, one at a time, off the request path
-  const resim = new ResimQueue(store, engineFor, Date.now, log);
+  // challenge runs and board bests are re-simulated off the request path, in worker threads
+  const workers = env.HK_RESIM_WORKERS ? Math.max(0, Math.floor(Number(env.HK_RESIM_WORKERS)) || 0) : RESIM_WORKERS;
+  const verifier = workerScript && workers > 0 ? new ResimPool(workerScript, workers, log) : engineFor;
+  const resim = new ResimQueue(store, verifier, Date.now, log);
   await resim.start();
   const marks = new WeekMarks(store, Date.now);
   const replays = env.HK_REPLAY_DIR ? await DiskShelf.open(env.HK_REPLAY_DIR) : new MemoryShelf();
@@ -122,5 +139,5 @@ export async function openApp(env: NodeJS.ProcessEnv, pages: Pages, log: (line: 
     });
   }
 
-  return { store, replays, kind: uri ? 'mongo' : 'memory', listener };
+  return { store, replays, resim, kind: uri ? 'mongo' : 'memory', listener };
 }
