@@ -832,6 +832,20 @@ when `preloadAd('rewarded')` finds one. Interstitials keep the shared placement 
 game id of each theme's GD draft is `GD_GAME_IDS` in `sdk.ts`; without one the SDK is not loaded
 (the corgi has one, the monk none yet). Listing and upload: docs/store.md "GameDistribution".
 
+**Kill switch** (`client/src/net/gate.ts`): a web or Playgama build that turns out broken can be
+stopped without a new deploy. Before the first screen (asked behind the art, at most 3 s) the
+game asks `GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>` and gets `play`, `reload` or
+`stop`. `stop` covers the loading screen with a plain page (the problem, come back later) and no
+run starts; `reload` (web only: a portal serves the build it was given) offers a button that loads
+the current deploy, and a reload that brings the same build back turns into a stop instead of a
+loop. The gate fails open: offline, slow, failing or unknown answers play, except that a stop
+this build once got is remembered on the device (`hk.gate`) and holds offline until the server
+answers otherwise, so a build that ruins saves stays stopped. iOS has its hot update's stop and
+revoke instead, GameDistribution is offline, WeChat and CrazyGames are not asked. Still to come:
+the server's rules (by host, build, or every engine below a version, in Mongo, set with
+`node build/gate.mjs`) and a second ask on the way back to the lobby; until the endpoint exists
+every build plays. Dev: `?gate=stop` (or `reload`) shows the page.
+
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.
 

@@ -7,6 +7,11 @@ export const zh: Table<typeof en> = {
   boot: {
     healthAdvice: '抵制不良游戏，拒绝盗版游戏。\n注意自我保护，谨防受骗上当。\n适度游戏益脑，沉迷游戏伤身。\n合理安排时间，享受健康生活。',
   },
+  gate: {
+    stop: '这个版本的游戏出了问题。\n请稍后再来。',
+    reload: '游戏有新版本了。',
+    reloadNow: '刷新',
+  },
   common: {
     continue: '继续',
     back: '返回',
