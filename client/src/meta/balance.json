@@ -284,5 +284,45 @@
   },
   "mastery": { "ranks": [50, 150, 400], "jade": 50 },
   "arena": { "unlockCleared": 1, "copperPerMinute": 40, "copperCap": 1200 },
-  "codes": { "max": { "copper": 5000, "jade": 300, "drops": 3 } }
+  "codes": { "max": { "copper": 5000, "jade": 300, "drops": 3 } },
+  "events": {
+    "graceDays": 3,
+    "bountyMax": 200,
+    "templates": {
+      "lanterns": {
+        "perWave": 1, "hardPercent": 150, "clearBonus": 10, "dayCap": 120,
+        "steps": [
+          { "at": 50, "copper": 300 },
+          { "at": 120, "jade": 10 },
+          { "at": 200, "drops": 1 },
+          { "at": 300, "copper": 400 },
+          { "at": 400, "jade": 15 },
+          { "at": 520, "drops": 1 },
+          { "at": 650, "copper": 500 },
+          { "at": 800, "jade": 20 },
+          { "at": 900, "drops": 2 },
+          { "at": 1000, "jade": 60 }
+        ]
+      },
+      "bounty": { "what": "copper", "percent": 150 }
+    },
+    "schedule": [{ "id": "lantern2026", "template": "lanterns", "from": 20261221, "to": 20270104 }]
+  },
+  "back": {
+    "awayDays": 4,
+    "longDays": 14,
+    "cooldownDays": 14,
+    "noInterstitialDay": true,
+    "remindDay": 4,
+    "short": [
+      { "copper": 400, "jade": 20 },
+      { "copper": 300, "drops": 1 },
+      { "jade": 30, "drops": 1 }
+    ],
+    "long": [
+      { "copper": 800, "jade": 40, "drops": 1 },
+      { "copper": 500, "drops": 1 },
+      { "jade": 60, "drops": 2 }
+    ]
+  }
 }
