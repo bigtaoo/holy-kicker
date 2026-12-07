@@ -48,8 +48,8 @@ built, a talisman slip beside the monk, apart from the relic row: see "Part 1 as
 
 **Where techniques come from.**
 
-- **After the first run** (the 20-wave trial, won or lost), the results' unlock slot (empty on
-  that run today, `Reward.intro`) shows "Choose a technique to start with": two cards, the two
+- **After the first run** (the 20-wave trial, won or lost), the results show "Choose a
+  technique to start with" in a part of their own above the unlocks: two cards, the two
   spells the player raised highest in that run (a tie goes to the spell in the earlier slot;
   gaps are filled from incense, then cymbals).
   The pick is kept and the second button ("Clear chapter 1" / "Play again") starts the run with
@@ -81,7 +81,7 @@ tests. No new art (spell icons exist).
   card, so that level-up (the cheap 5-experience one) is skipped. Never on a first run, nor a
   sutra's spell without its sutra. A run without one hashes exactly as before.
 - **Client**: `client/src/meta/techniques.ts` (which are open, the lesson cards, picking);
-  the first run's results card (`ui/resultsTechnique.ts`, in the empty unlock slot; the spell
+  the first run's results card (`ui/resultsTechnique.ts`, its own part before the unlocks; the spell
   raised highest is taken until the other is tapped); the lobby's technique as its talisman slip
   beside the monk (named over and under it in landscape; the slip alone in portrait, where the
   words would meet the rails) with a picker (`ui/techniqueRow.ts`, apart from the relic row so Part 2's form chips do not
@@ -142,7 +142,8 @@ the Thrust draws a flat gold wedge with an edge arc and a centre streak (`staffV
 Spinning Bowl a gold ring while it stands and a pulse ring on each hit (`bowlView.ts`,
 `bowlSpin.ts`). `?form=1` (or `2`) plays the dev run's relic in that form.
 The lobby's form panel (`formPanel.ts`) keeps each form's description and goal at 48 units,
-wrapping rather than shrinking (the name, rank and waves lines may shrink to 0.75 to fit, and a
+wrapping rather than shrinking (the name, rank and waves lines shrink to 0.75, then wrap, and
+only past that shrink further; a
 box taller than the screen scales down whole), and widens up to 1800 on a landscape frame; the layout sweep's save holds the ball
 at mastery 60 (rank 1, Heavy Kick still locked), so its won run opens no rank card.
 
@@ -195,7 +196,7 @@ items**: no drops to stack, no currency, no rolls.
 
 **Where they come from: named chapters.** Each act-1 chapter opens two, one on its first clear
 and one on its 3 stars; the gear tab lists the locked ones with their chapter ("Chapter 4,
-3 stars"), and the chapter card names what it still holds. That gives every star replay a
+3 stars"), and from the first clear on the chapter card names what it still holds. That gives every star replay a
 named prize, beside the blessings.
 
 | Chapter (map) | First clear | 3 stars |
@@ -240,8 +241,9 @@ re-simulation checks `validInscriptions`; the engine applies whatever list it ge
 spell or passive taken in a run whose list names it is marked inscribed in its slot
 (`engine/systems/build.ts`, a technique's starting spell too). Five inscriptions rewrite the
 spell's row when it is read (`inscribedRow` in `engine/inscriptions.ts`: bolt, incense, talisman,
-knives, bell); the other five act where the spell does (cymbals, palm, bomb, karma, Wrath's push
-in `combat.ts`). One engine version.
+knives, bell); the other five act where the spell does: cymbals in `systems/cymbals.ts`, palm in
+`systems/spells.ts`, bomb in `systems/bombs.ts` (the main blast only), karma in `levelUp`
+(`systems/build.ts`) and Wrath's push in `systems/combat.ts`. One engine version.
 
 **Art.** 10 small inscription icons in the seal-and-talisman motif of `docs/art-direction.md`:
 shown for approval before the rest is built. Drawn: `art/monk/icons/inscriptions/`, shipped in
@@ -309,7 +311,8 @@ so `SAVE_VERSION` stays 8.
   so old saves get them at once.
 - Merging two saves: the larger mastery per relic. The picks (technique, forms and sockets)
   follow the save that played more, like the relic and the monk (`client/src/meta/saveMerge.ts`):
-  a fresh device then takes the played one's picks, not empty ones.
+  a fresh device then takes the played one's picks, not empty ones; `lesson` is kept from
+  either save (the lead's, else the other's).
 
 ## How we will know
 

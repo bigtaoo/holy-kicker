@@ -90,9 +90,9 @@ is recorded.
 | Wave | Content |
 |---|---|
 | 1–9 | Regular hordes, ramping up |
-| Every 5th (5, 15, 25, …) | **Shrine**: pick one — heal, or an extra skill |
-| 10 / 20 / 30 / 40 | **Elite wave**: 1–3 elites that force movement |
-| 25 | Mid-boss (may reuse the previous chapter's boss, empowered) |
+| 5, then every 10th (15, 25, …) | **Shrine**: pick one — heal, or an extra skill |
+| Every 5th but the boss waves (5 / 10 / 15 / 25 / 30 / 40 / 45) | **Elite wave**: 1–3 elites that force movement |
+| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered) |
 | 50 | **Chapter boss** (chapter 1: the fallen abbot) |
 
 - In-run levelling: XP orbs, pick 1 of 3 on level-up (relic upgrade / spell / passive).
@@ -253,7 +253,7 @@ chapter is cleared with three stars.
   a hard mode still locked shows a lock and says how to open it.
 - **The same chapters, tougher** (engine `HARD`, `RunConfig.hard`): mob health and every
   hurt take hard mode's own percents by chapter (ramped in over the run like the normal ones),
-  elites and bosses have 3.5–4.5× their health, and every elite wave brings one elite more.
+  elites and bosses have 1.3× their chapter's health; in all, the chapter's `LADDER` percents times `HARD` (mob health 250 %, hurt 122 %, elites and bosses 130 %), and every elite wave brings one elite more.
 - **Its own progress**: best waves, stars and progress chests are kept apart from the normal
   chapters (`hardBest`, `hardStars`, `hardChests` in the save; a best of 50 waves is a clear).
 - **Better pay**: hard chapter n counts as stage n + `BALANCE.hardStage` (6, progress.ts
@@ -444,7 +444,7 @@ beside the monk picks it (docs/content.md "Build in a run").
 ### Engine boundary
 
 All meta effects are packed once at run start into the engine's initial state:
-`{ stats, startingRelic, skillPool, seed }`. The run never reads meta data, so determinism is
+`RunConfig` (`client/src/ui/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
 untouched.
 
 ## Economy
@@ -964,9 +964,7 @@ The battlefield should never look frozen, even on an empty screen:
 Every tap answers, every screen and panel comes and goes with a move, and the reward moments
 get a small ceremony. The rules:
 
-- **Durations.** A tap answers in 80–120 ms; panels and screens open in 180–240 ms and close
-  faster; a ceremony (stars stamping, a chest opening, cards dealt) is at most 1.2 s and a tap
-  skips to its end. Input is never blocked for more than 250 ms.
+- **Durations.** A tap answers in 80–120 ms; a panel opens in about 0.3 s (`motion/tokens.ts`) and closes faster (0.14 s); a ceremony (stars stamping, a chest opening, cards dealt) stays under about 1.2 s, a chest with many rows up to about 2 s, and a tap skips to its end. Input is never blocked for more than 250 ms, except the level-up cards' 0.6 s guard against a stray tap (`CARD_LOCK`, below).
 - **One loud thing per screen.** A single element at a time pops, flashes or shakes; the rest
   slide or fade. A breathing call to action (Play, Revive) stays soft.
 - **In a run, motion stays on the HUD and the edges.** Nothing moves over the middle of the
@@ -993,8 +991,7 @@ lobby rebuilds its view on every relayout, so its moves (`lobbyMotion.ts`, times
 `lobbyMotionTiming.ts`) are keyed on the entrance clock and put back on the fresh nodes: a tab
 switch springs the highlight across, hops the icon and slides the content 60 px in from the side
 of travel while the tab left slides off the other way and is gone in 100 ms, its courtyard
-crossfading to the new one over 260 ms; a panel's backdrop fades while its box pops from 0.92
-(outBack, 220 ms) and it fades out in 120 ms on closing (`panelMotion.ts`; a panel that is not
+crossfading to the new one over 260 ms; a panel's backdrop fades while its box pops from 0.94 (the shared panel timings below) and it fades out in 0.14 s on closing (`panelMotion.ts`; a panel that is not
 rebuilt, the language picker, uses `popIn` and `fadeAway`); when one panel gives way to another
 (settings and its account page, each a panel of its own) the lobby stays dimmed and only the box
 pops; rows of any node labelled `list` deal 40 ms apart; red dots and Play

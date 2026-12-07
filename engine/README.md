@@ -19,7 +19,8 @@ sibling project daydayup (`engine/`, `design/06-netcode-determinism.md`, `design
 
 - `Engine` steps the systems in `STEP_ORDER`: input, player movement, horde, emerge (mobs
   climbing out of the ground), elite, boss, affixes (the elites' and bosses' extra rules), shots,
-  kicks, balls, rings, beads, bowls, spells, threats, contact, drops, build, waves, spawns. The
+  kicks, balls, flyers, rings, beads, bowls, spells, threats, contact, drops, build, waves, spawns,
+  arena. The
   order is part of the contract (`stepOrder` in `Engine.test.ts`).
 - `RunConfig.waves` > 0 runs a chapter (`systems/waves.ts`): the horde grows each wave, elites
   and bosses arrive on their waves, the hero has health and can go down, and `state.outcome`
@@ -40,7 +41,7 @@ sibling project daydayup (`engine/`, `design/06-netcode-determinism.md`, `design
   the field to the nearest standing hero, so a long run's field never fills with them.
 - `SimState` is plain data in ordered arrays. Every moving body keeps the position it had at
   the start of the last tick (`px`, `py`), so the view interpolates between ticks.
-- `PlayerCommand` is `{ owner, tick, moveBrad, moveMag, revive?, pick? }`: the stick as an integer angle
+- `PlayerCommand` is `{ owner, tick, moveBrad, moveMag, revive?, pick?, kick? }`: the stick as an integer angle
   (65536 per turn) and a 0..255 magnitude. A player who sends nothing holds the last command.
 - `InputSource.take(tick)` hands the engine a tick's commands; returning `null` means "not
   known yet" (a network stall), and the engine waits.
@@ -71,7 +72,8 @@ Tuning numbers sit in `config.ts` (the build's in `content.ts`), converted once 
 `bot/` holds bots that play whole chapters through ordinary commands: `skilled` steps to the
 open side at once, `casual` 0.4 s late, `still` never moves, `straight` outruns the horde in one
 direction and `circle` kites it round one loop (bot/bot.ts).
-`npm run balance [-- runs [style ...] [relic] [sutras | sutras=roar,focus]]` (from the repo root)
+`npm run balance [-- runs [style ...] [relic] [sutras | sutras=roar,focus] [ch=N] [bonus=…] [monk=…] [wide] [tech=…] [form=1|2] [ins=…]]`
+(from the repo root; each option is explained at the top of `build/balance.mjs`)
 plays seeds 1..runs per style and prints, per run, the wave reached, level, health at every tenth wave, how long each elite
 and boss lived and the final build. Run it after any tuning change; the targets are in
 `docs/design.md` ("Difficulty").

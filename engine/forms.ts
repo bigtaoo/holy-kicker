@@ -16,7 +16,8 @@ export type FormId = 1 | 2;
  * What a form does besides its numbers: heavy (the ball does not bounce and knocks its target
  * back), whirl (the staff sweeps the full circle), thrust (the staff jabs a narrow line), push
  * (the fish's ring pushes mobs back), fling (a bead flies out at a foe and back), twin (two
- * bowls at two targets), spin (the bowl stops at its far end and spins).
+ * bowls at two targets), spin (the bowl stops on its target, at least spinNear percent of its
+ * reach out and at most its far end, and spins).
  */
 export type FormFlag = 'heavy' | 'whirl' | 'thrust' | 'push' | 'fling' | 'twin' | 'spin';
 
@@ -43,7 +44,7 @@ export const FORM = {
   flingSpeed: perTick(1800),
   /** Twin Bowls: the second bowl's turn off the first when there is no second target (brads, 40 degrees). */
   twinTurn: Math.trunc((65536 * 40) / 360),
-  /** Spinning Bowl: ticks it spins at the far end, ticks between two pulses, the pulses' reach. */
+  /** Spinning Bowl: ticks it spins where it stops, ticks between two pulses, the pulses' reach. */
   spinTicks: ticks(0.6),
   spinEvery: ticks(0.2),
   spinRadius: toFp(160),
@@ -97,7 +98,7 @@ export const BEADS_FORMS: readonly [FormTable<readonly BeadsRing[]>, FormTable<r
   { levels: BEADS_LEVELS.map((r) => [r]), awakened: BEADS_AWAKENED },
 ];
 
-/** Twin Bowls: two bowls at 50 % and 70 % reach, each dragging half as many, thrown 1.6 x as far apart; Spinning Bowl: the base bowl, spinning at its far end. */
+/** Twin Bowls: two bowls at 50 % and 70 % reach, each dragging half as many, thrown 1.6 x as far apart; Spinning Bowl: the base bowl, stopping on its target to spin. */
 export const BOWL_FORMS: readonly [FormTable<BowlLevel>, FormTable<BowlLevel>] = [
   table(BOWL_LEVELS, BOWL_AWAKENED, (r) => ({ ...r, damage: pc(r.damage, 50), reach: pc(r.reach, 70), cooldown: pc(r.cooldown, 160), carry: Math.max(1, Math.trunc(r.carry / 2)) })),
   table(BOWL_LEVELS, BOWL_AWAKENED, (r) => r),

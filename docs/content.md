@@ -28,8 +28,8 @@ Names are working names; every name ships through the string table (en / zh-CN s
 - Level-up: pick 1 of 3. Cards for full slots and maxed items stop appearing.
 - **The opening** (ENGINE_VERSION 35, 2026-10-11, from the CrazyGames numbers: two thirds of new
   players left during their first run, most on waves 1–2). The first two level-ups deal only
-  attack spells (`OPENING_DEAL`: cymbals, bolt, palm, incense), so the first picks show on
-  screen. The first level costs 5 experience, the next ones at least 12 (`LEVELING.least`),
+  attack spells (`OPENING_DEAL`: cymbals, bolt, palm, incense; talisman, bomb and knives since 2026-10-21), so the first picks show on
+  screen. The first level costs 5 experience, the next ones at least 12 (`LEVELING.least`, 10 now),
   about one card every 8 s in the first minute instead of every 5. Chapter 1 opens with a horde
   of at least 50 (`WAVES.openingHorde`, the usual size from wave 14 on; 30 before 2026-10-20, 40 in engine 40), the first wave's mobs
   starting 560–1200 from the hero, partly in view; while the opening horde is bigger than the
@@ -45,7 +45,7 @@ Names are working names; every name ships through the string table (en / zh-CN s
   1020 up or down, plus up to 200) rather than on the far ring 900–1400 out. First minute,
   20 seeds, a casual bot: mobs in the phone view by 10 s span 29 26 23 21 19 17 with the far
   ring, 30 33 31 30 28 24 with it; 20 % more kills, level 6.8 → 7.2 at 60 s, health lost
-  4.3 → 4.7 %. Fox runners now join from wave 15. Whole chapter 1, 30 runs: casual 4/30, skilled
+  4.3 → 4.7 %. Fox runners now join from wave 15 (since ENGINE_VERSION 54 the opening's crowd is recast as it falls, so foxes show from wave 3 again). Whole chapter 1, 30 runs: casual 4/30, skilled
   13/30 (3/30 and 14/30 at 30 mobs), health at wave 11 84 % (84).
 - **A first run steers to the healing pool** (ENGINE_VERSION 50, 2026-10-24). A new player who
   follows the suggested card (the hand, or the desktop highlight) reached no evolution in chapter
@@ -105,7 +105,7 @@ Names are working names; every name ships through the string table (en / zh-CN s
   The three spells added on 2026-10-21 (paired talisman–calm, bomb–eye, knives–wrath): the
   Heavenly Seal bursts where each talisman strikes, hitting everything else within 150 at 60 %
   (the monk's talisman stays stamped big in the air for 0.3 s); Thunder Rain throws 3 bombs at a
-  time at different enemies (each blast 280 wide at 170 %, every 1.1 s); the Thousand Blades fly back
+  time at different enemies (each blast 280 in radius at 170 %, every 1.1 s); the Thousand Blades fly back
   to the hero after their pierce, cutting again on the way, rejoin the circle and volley again
   once all 10 are home.
 - **Codex implemented** (`client/src/meta/codex.ts`, `client/src/ui/codexTab.ts`): the save keeps
@@ -133,23 +133,22 @@ Names are working names; every name ships through the string table (en / zh-CN s
 
 ## Relics (5)
 
-Unlocked one per chapter clear (the cuju ball is the starter).
+Unlocked by clearing chapters 1, 3, 7 and 15 (`BALANCE.relics`; the cuju ball is the starter).
 
 | Relic | en / zh-CN | Attack | Awakens with | Awakened |
 |---|---|---|---|---|
-| Cuju ball | Cuju Ball / 蹴鞠 | Kicked, bounces between 3 targets (implemented) | Arhat Legs | **Meteor Ball** / 流星鞠: splits into 3 on every bounce |
+| Cuju ball | Cuju Ball / 蹴鞠 | Kicked, bounces between 3 targets (implemented) | Arhat Legs | **Meteor Ball** / 流星鞠: every bounce sends 2 splinters at other targets |
 | Staff | Staff / 禅杖 | Close 180° sweep with knockback (implemented) | Iron Head | **Ruyi Staff** / 如意禅杖: sweep grows to a full circle and longer reach (implemented) |
 | Wooden fish | Wooden Fish / 木鱼 | Each tap sends a sound ring around the hero (implemented) | Alms Rice | **Stunning Bell** / 晨钟: every 4th ring stuns for 1 s (implemented) |
 | Prayer beads | Prayer Beads / 念珠 | Beads orbit the hero, hit on contact (implemented) | Calm Mind | **108 Beads** / 百八念珠: two rings, opposite directions (implemented) |
 | Alms bowl | Alms Bowl / 钵盂 | Thrown, returns, drags small mobs along (implemented) | Karma | **Bottomless Bowl** / 无底钵: swallows small mobs, drops their XP at once (implemented) |
 
-Unlock order: ball (start), staff (ch1), wooden fish (ch2), beads (ch3), bowl (ch4), so the
-first clear already changes how the game plays.
+Unlock order: ball (start), staff (chapter 1), wooden fish (chapter 3), beads (chapter 7), bowl (chapter 15), so the first clear already changes how the game plays.
 
 - **Staff implemented** (`STAFF_LEVELS`, `STAFF_AWAKENED` in `engine/content.ts`,
   `engine/systems/staff.ts`): the swing starts when a target is within 115 % of the reach and
   lands at the kick's strike time over the half circle toward it, hitting everything inside the
-  reach (270 → 340, awakened 440) at 220 → 400 % and knocking the horde back 90 → 150; the elite
+  reach (270 → 340, awakened 440) at 220 → 400 % and knocking the horde back 90 → 130 (awakened 150); the elite
   and the boss are not knocked back, so the staff keeps hitting them. The relic is chosen in the
   lobby under the chapter card (`save.relic`, unlocked by clearing chapters 1 / 3 / 7 / 15 (`docs/unlocks.md`), announced on
   the results); `RunConfig.relic` sets it for the run, `?relic=staff` forces it in dev.
@@ -219,9 +218,9 @@ jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `un
   the hero's bones so they play his clips; the novice is drawn at 88 % of the hero's height.
   Their rigs are the `monks` art pack (a WeChat subpackage), fetched before the first run as him.
 
-## Spells (8) and evolutions
+## Spells (11) and evolutions
 
-Five spells are in the pool from the start; three are unlocked by sutras (achievements).
+Eight spells are in the pool from the start; three are unlocked by sutras (achievements).
 The engine already has four of these shapes (`nova`, `meteor`, `field`, `chain`).
 
 | Spell | en / zh-CN | Shape | Pairs with | Evolution |
@@ -230,7 +229,10 @@ The engine already has four of these shapes (`nova`, `meteor`, `field`, `chain`)
 | Vajra Bolt | Vajra Bolt / 金刚雷 | Lightning chains through 5 mobs (`chain`) | Wrath | **Endless Chain** / 雷音: the chain does not weaken and forks |
 | Incense Ring | Incense Ring / 香火阵 | Burning zone at the hero's feet (`field`) | Alms Rice | **Healing Incense** / 万家香火: standing in it heals |
 | Golden Bell | Golden Bell / 金钟罩 | Blocks one hit every 8 s; breaking it blasts (`nova`) | Iron Head | **Golden Body** / 金身: 2 s of immunity after it breaks, larger blast |
-| Flying Cymbals | Flying Cymbals / 飞钹 | Two cymbals fly straight across the screen, pierce | Arhat Legs | **Cymbal Wheel** / 钹轮: cymbals circle the hero permanently |
+| Flying Cymbals | Flying Cymbals / 飞钹 | 2–4 cymbals thrown at the nearest enemies ricochet between them | Arhat Legs | **Cymbal Wheel** / 钹轮: cymbals circle the hero permanently |
+| Binding Talismans | Binding Talismans / 降魔符 | 3–8 talismans home in on different enemies | Calm Mind | **Heavenly Seal** / 天罡符阵: every talisman that strikes bursts in a seal |
+| Thunder Fire | Thunder Fire / 霹雳火 | A lobbed bomb blasts, pushes back and bursts into bomblets | Wisdom Eye | **Thunder Rain** / 霹雳雷雨: several bombs at once, at different enemies |
+| Blade Circle | Blade Circle / 戒刀阵 | Knives gather circling the hero, then fly out | Wrath | **Thousand Blades** / 万刃归宗: the knives fly back, cutting both ways |
 | Lotus Steps *(sutra)* | Lotus Steps / 莲步 | Walking drops lotus seeds that burst when stepped on | Karma | **Lotus Path** / 步步生莲: every step blooms, and blooms pull XP |
 | Halo Beam *(sutra)* | Halo Beam / 佛光 | A beam rotates around the hero | Focus | **Boundless Light** / 普照: three beams |
 | Lion's Roar *(sutra)* | Lion's Roar / 狮子吼 | Cone shout at the nearest enemy, pushes back | Focus | **Thunder Roar** / 狮王吼: full circle, shatters bullets |
@@ -359,7 +361,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
 
 - **Chapter 1's kinds implemented** (`MOB_KINDS`, `MIX`, `ELITE` in `engine/config.ts`,
   `engine/systems/elite.ts`, ENGINE_VERSION 14). Every mob has a kind it keeps for the run
-  (respawns included). From wave 3 every 4th newcomer is a fox runner (since the opening, ENGINE_VERSION 35, the first only joins on wave 8); from wave 6, every 4th
+  (respawns included). From wave 3 every 4th newcomer is a fox runner (ENGINE_VERSION 35 to 53 the first only joined on wave 8; since 54 fallen mobs of the opening crowd come back as foxes from wave 3, `recast`); from wave 6, every 4th
   wave (not a boss wave) brings a bunched pack of 10 ghost wisps on top of the horde, up to 40.
   Wisps have 1 health, hurt for 3 and only a quarter of them leave a gem: without that cut the
   packs lifted the casual bot from level 30 to 38 at the end. The elite is now the big
@@ -379,7 +381,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   and eats it, dropping what it ate and half as much again when it falls; the **night crow** (wave 11,
   every 11th, 50%) hovers 420 from the hero and every 4–6 s stares along a line at him (0.6 s) and
   dives down it; the **tomb beast** (wave 13, every 24th, triple health) is slow, shoves through the
-  crowd, hits half again as hard and drops 3 gems. On the temple map a horde mob coming back takes
+  crowd, hits half again as hard and drops 3 gems. On the first three maps (the temple's, and since ENGINE_VERSION 55 the marsh's and the snow's) a horde mob coming back takes
   the kind of the wave's newcomer of its place (`recast`), so the crowd standing since the opening
   takes in the new kinds as it is felled. Map 5's chapters (10, 15, 20) take them in through the
   mix rule from act 2. Art: baked sheets in `client/public/art/ch1/mobs/` (the `ch1` WeChat
@@ -400,13 +402,12 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   (it keeps hurting as a mob in contact; at most 2 on him; a knock past 200 lets go); **mosquito
   rings** (wave 8, then every 5th wave but the boss waves) put 10 mosquitoes in a circle 520 out
   that hover 1.2 s, then close in fast, falling to any hit (pooled like the rats, at most 36). The
-  snow: the **frost child** (wave 5, every 7th, 90%) breathes a ring of frost 230 wide that slows
+  snow: the **frost child** (wave 5, every 7th, 90%) breathes a ring of frost 230 in radius that slows
   the hero by 20% inside it; the **snowball** (wave 8, every 9th, 110%) rolls faster and bigger
   for 5 s, up to twice its speed, bursts on the hero for up to 1.5 times a mob's blow (not while he is still untouchable from the last one) and rolls in
   again from the ring; the **ice tomb** (wave 12, every 14th, 160%) stands frozen, where it neither
   takes nor deals a hit, up to 14 s, and bursts out when the hero comes within 340,
-  running hasted for 1.5 s (it trembles in its last 1.5 s). Map 5's chapters take them in through
-  the mix rule from act 2, as chapter 6 does the marsh's and chapter 11 the snow's. Art: baked
+  running hasted for 1.5 s (it trembles in its last 1.5 s). From act 2 the map before takes them in through the mix rule: the temple's chapters (6, 11, 16) the marsh's, the marsh's chapters (7, 12, 17) the snow's. Art: baked
   sheets in `client/public/art/ch2/mobs/` and `ch3/mobs/` (the clam and the ice tomb each with a
   second sheet, open and freed, `MobView.useAlt`; sources in `art/monk/mobs/marsh/` and `snow/`,
   concepts in `art/review/snow_marsh_mobs_concepts.png`). The corgi, frozen, draws them as its jiangshi.
@@ -433,8 +434,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   hurts for 150% of a blow; a stunned pillar holds its beam and shows none); the **soul hook** (wave
   9, every 13th, 90%) stops 360 off, and every 5–7 s with the hero within 560 and itself on his screen fixes its line on him
   for 0.8 s (a red line that fills in, like the crow's dive; a stunned one holds it), then throws: a hero still on the line
-  is hurt and pulled 260 toward it (never nearer than 110; one hook pulls at a time). Chapters 9 and
-  10 play them again. Art: baked sheets in `client/public/art/ch4/mobs/` and `ch5/mobs/` (sources in
+  is hurt and pulled 260 toward it (never nearer than 110; one hook pulls at a time). Chapters 9 and 10 (and 14/15, 19/20) play them again; from act 2 the umbrella also joins the snow's chapters (8, 13, 18) and the peak's three the market's (9, 14, 19) through the mix rule, while the Wuchang pairs and the peddler stay on map 4. Art: baked sheets in `client/public/art/ch4/mobs/` and `ch5/mobs/` (sources in
   `art/monk/mobs/ghost/` and `demon/`, concepts in `art/review/ghost_demon_mobs_concepts.png`); the
   chain, the beam and the hook's line are drawn on the horde's ground marks
   (`client/src/game/marketPeakFx.ts`). Balance (30 seeds, attack +100 and health +120, skilled /
@@ -442,7 +442,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   chapter 5 5 and 2 against 4 and 3. If the hook plays badly, shorten `PEAK.hook.pullTicks` first,
   or take it out of `CHAPTER_MOBS`.
 - **The mid-boss twins** (`WAVES.twinHp`, `WAVES.twinDelay`, ENGINE_VERSION 15). The state
-  holds a list of elites (targets number mobs, then the elites, then the boss). Wave 25
+  holds a list of elites (targets number mobs, then the elites, then the boss). Wave 25 (waves 20 and 35 since chapters have 50 waves)
   brings two big jiangshi from opposite sides of the hero, 650 health each (the stand-in
   abbot had 1200), the second's first charge 1.5 s later; they take turns, one aims only
   while the other is not charging, so two lanes never cross the hero at once. The wave
@@ -467,7 +467,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   bullets and rising 8–10) had the casual bot win 7/40 and die around wave 21.
 - **The toad king** (`CHAPTER_ELITES`, `TOAD_KING` in `engine/config.ts`, `stepToadKing` in
   `engine/systems/marsh.ts`, ENGINE_VERSION 17). Elites have a kind; each chapter has its
-  own, and the last elite wave (40) brings the previous chapter's along (the big jiangshi on
+  own, and the last elite wave (40; now the last before each boss wave, 15, 30 and 45, on maps 2–4) brings the previous chapter's along (the big jiangshi on
   the marsh). The toad king (400 health) walks at 120/s to 380 from the hero and, with him
   within 800 and its 2 s cooldown done, swells for 0.8 s, then in turn spits a 5-bullet fan
   at him or marks 3 poison pools (radius 140: one on him, two within 140–300 of him) that go
@@ -480,7 +480,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   (level 31), skilled 26/40; staff 13, fish 13, beads 12, bowl 8 out of 20; chapter 1
   unchanged (35/40).
 - **The empowered abbot** (`EMPOWERED` in `engine/config.ts`, ENGINE_VERSION 18). From
-  chapter 2 on, wave 25 brings the Fallen Abbot instead of the twins, and the wave lasts
+  chapter 2 on, wave 25 (now 20 and 35) brings the Fallen Abbot instead of the twins, and the wave lasts
   until it falls: 1500 health (the chapter boss 3000), 2.2 s between slams (2.5 s), and every
   slam also sends a ring of 8 bullets out from the rim of its circle (turned by the tick,
   so rings differ), to slip through between them. On screen it is tinted dusky violet, stands
@@ -553,7 +553,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   systems/demon.ts): a shielder mob whose gong faces its nearest hero and takes 3 relic hits from
   within 60° of him (spells always land, hits from behind land), then cracks until it falls.
   Wolf packs every 3rd wave from wave 4. Elite waves bring two earlier elites at once
-  (`ELITE_PAIRS`: the big jiangshi alone on wave 10, then wolf leader + toad king, door god +
+  (`ELITE_PAIRS`: the big jiangshi alone on wave 5, then wolf leader + toad king, door god +
   big jiangshi, door god + wolf leader). The mid-boss is the empowered Judge (`EMPOWERED_JUDGE`: 3000 health,
   rests 2.1 s, 1.7 s enraged). The last boss is the Inner Demon (`DEMON`, 5200 health), the
   hero's own rig recoloured cold (`tools/recolor_cold.py`): it circles him at 330 and every
@@ -573,8 +573,7 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
 - **Hard mode** (ENGINE_VERSION 27, docs/design.md "Hard mode"): with `RunConfig.hard` a
   chapter takes `HARD.hp` (16000/21000/26000/32000/40000 %) and `HARD.hurt`
   (300/320/340/360/380 %; 8000–20000 % and 240–300 % since ENGINE_VERSION 30) in place of its own, ramped in the same way; elites, the twins and
-  bosses get `HARD.foeHp` (350–450 %) of their health, and every elite wave brings one more of
-  its first elite.
+  bosses get `HARD.foeHp` (350–450 %) of their health, and every elite wave brings one more of its first elite. (Now `HARD` multiplies the chapter's `LADDER` row: mob health 250 %, hurt 122 %, elites and bosses 130 %.)
 - **Boss arena, homing relic and the chapter ramp** (ENGINE_VERSION 26). The journeys showed
   the chapter 4 and 5 bosses all but unkillable (the relic spent its hits on the horde in
   front of them) and runs that either died early or snowballed. Now:
@@ -682,8 +681,7 @@ mobs (lesson from the readability test: grass works best).
 
 - The Inner Demon reuses the hero rig with a cold recolour, which saves a full boss rig and
   is the story beat: the last enemy is yourself.
-- Elite waves (every 5th that is not a boss wave: 5/10/15/25/30/40/45) use the chapter's
-  elites; wave 45 adds one from the previous chapter (implemented).
+- Elite waves (every 5th that is not a boss wave: 5/10/15/25/30/40/45) use the chapter's elites; on maps 2–4 the last before each boss wave (15, 30, 45) adds the previous map's, and map 5 brings two earlier ones at once (`ELITE_PAIRS`) (implemented).
 - Art budget at launch: about 12 new mob images, 5 elites, 4 new boss rigs.
 
 ## Story (light)
