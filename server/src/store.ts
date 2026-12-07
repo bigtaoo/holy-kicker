@@ -370,10 +370,13 @@ export class MemoryStore implements Store {
 
   async forget(install: string, tag: string): Promise<Forgotten> {
     const n: Forgotten = { events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0 };
+    // in place: a spread of a long list into splice's arguments overflows the stack
     const drop = <T>(list: T[], gone: (x: T) => boolean): number => {
-      const before = list.length;
-      list.splice(0, list.length, ...list.filter((x) => !gone(x)));
-      return before - list.length;
+      let kept = 0;
+      for (const x of list) if (!gone(x)) list[kept++] = x;
+      const n = list.length - kept;
+      list.length = kept;
+      return n;
     };
     for (const b of this.events.filter((b) => b.install === install)) {
       n.events += b.events.length;
