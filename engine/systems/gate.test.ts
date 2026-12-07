@@ -3,7 +3,8 @@ import { DEFAULT_RUN, HORDE, PACE, WAVES, type RunConfig } from '../config';
 import { Engine } from '../Engine';
 import type { PlayerCommand } from '../input';
 import { MAG_FULL } from '../input';
-import { hordeSize, holds, startAt } from './waves';
+import { hordeSize, startAt } from './waves';
+import { holds } from './waveStep';
 
 function run(chapter: number, hard = false): Engine {
   const e = new Engine({ ...DEFAULT_RUN, waves: 50, chapter, hard } satisfies RunConfig);

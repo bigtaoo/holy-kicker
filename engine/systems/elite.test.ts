@@ -5,7 +5,8 @@ import type { PlayerCommand } from '../input';
 import { dist } from '../math/fixed';
 import { newElite } from '../state';
 import { DASH_TICKS, laneDistance } from './elite';
-import { beginWave, hordeSize, isPackWave, mobHp } from './waves';
+import { hordeSize, isPackWave, mobHp } from './waves';
+import { beginWave } from './waveStep';
 
 const MIX = CHAPTER_PACKS[0];
 

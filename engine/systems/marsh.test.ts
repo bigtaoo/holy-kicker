@@ -7,7 +7,8 @@ import { newElite, newMob, underground, type Mob } from '../state';
 import { bossIndex, downMob, targetAt } from './combat';
 import { laneDistance } from './elite';
 import { newBoss } from './boss';
-import { beginWave, chapterBoss, eliteKinds, foeHp, newcomer, waveFoeHp } from './waves';
+import { chapterBoss, eliteKinds, foeHp, newcomer, waveFoeHp } from './waves';
+import { beginWave } from './waveStep';
 
 // Chapter 2's mobs (docs/content.md "Maps"): water ghosts that rise from a mark next to
 // the hero, and toads that stop at range and spit bullet fans.

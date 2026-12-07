@@ -7,7 +7,8 @@ import { dist } from '../math/fixed';
 import { newMob, underground, type Mob } from '../state';
 import { downMob } from './combat';
 import { inView } from './horde';
-import { cameBack, chainOf, marketStill, nearLine, pairUp, pairWave, peddlerComes, peddlerWave, raging } from './market';
+import { cameBack, chainOf, marketStill, pairUp, pairWave, peddlerComes, peddlerWave, raging } from './market';
+import { nearLine } from './marketStep';
 
 // Chapter 4's ghost-market mobs (docs/content.md "Enemies"): Wuchang pairs, paper umbrellas and the ghost peddler.
 
