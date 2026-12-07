@@ -163,7 +163,7 @@ async function audit(page) {
     const shell = globalThis.__shell;
     const uiScale = shell.screen?.view?.scale?.x ?? 1;
     const cssPerPx = app.canvas.getBoundingClientRect().width / app.screen.width;
-    return auditLayout(shell.ui, app.screen.width, app.screen.height, { ...AUDIT_DEFAULTS, uiScale, cssPerPx });
+    return auditLayout(shell.screens.ui, app.screen.width, app.screen.height, { ...AUDIT_DEFAULTS, uiScale, cssPerPx });
   });
 }
 
