@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RIBBON, TEMPLE, mixColor } from './palette';
-import { COLORS } from './colors';
+import { COLORS, contrast as wcag, readableOn } from './colors';
 
 /** WCAG relative luminance of a 0xRRGGBB colour. */
 function luminance(c: number): number {
@@ -77,5 +77,37 @@ describe('temple palette', () => {
     // out of range clamps to the ends, never spilling into a neighbouring channel
     expect(mixColor(0x000000, 0xffffff, 1.2)).toBe(0xffffff);
     expect(mixColor(0x102030, 0x405060, -0.5)).toBe(0x102030);
+  });
+
+  it("puts the shell on the bible's surfaces and keeps its text readable on them (WCAG 4.5)", () => {
+    expect(COLORS.bg).toBe(TEMPLE.night);
+    expect(COLORS.panel).toBe(TEMPLE.lacquer);
+    expect(COLORS.trim).toBe(TEMPLE.goldLeaf);
+    const pairs: [string, number, number][] = [
+      ['text on a panel', COLORS.text, COLORS.panel],
+      ['muted text on a panel', COLORS.dim, COLORS.panel],
+      ['muted text on a locked panel', COLORS.dim, COLORS.panelLocked],
+      ['muted text on the night', COLORS.dim, COLORS.bg],
+      ['gold-leaf trim on deep lacquer', COLORS.trim, TEMPLE.lacquerDeep],
+      ["the open tab's gold name on lit lacquer", COLORS.gold, TEMPLE.lacquerLit],
+    ];
+    for (const [name, fg, bg] of pairs) expect(wcag(fg, bg), name).toBeGreaterThanOrEqual(4.5);
+    // locked is unlit lacquer, never grey: red over green and blue
+    const ch = (s: number) => (COLORS.panelLocked >> s) & 0xff;
+    expect(ch(16)).toBeGreaterThan(ch(8) * 2);
+  });
+
+  it('turns a light label on a light button face to ink, and leaves readable ones alone', () => {
+    expect(wcag(0xffffff, 0x000000)).toBeCloseTo(21);
+    expect(readableOn(COLORS.saffron, COLORS.text)).toBe(COLORS.outline);
+    expect(readableOn(COLORS.jade, COLORS.text)).toBe(COLORS.outline);
+    expect(readableOn(COLORS.copper, COLORS.text)).toBe(COLORS.outline);
+    expect(readableOn(COLORS.panel, COLORS.text)).toBe(COLORS.text);
+    expect(readableOn(COLORS.panelLocked, COLORS.dim)).toBe(COLORS.dim);
+    // on the danger red white reads a little better than the ink
+    expect(readableOn(COLORS.danger, COLORS.text)).toBe(0xffffff);
+    for (const fill of [COLORS.saffron, COLORS.jade, COLORS.copper, COLORS.gold, COLORS.danger, COLORS.panel]) {
+      expect(wcag(readableOn(fill, COLORS.text), fill)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

@@ -62,9 +62,10 @@ export const KIND_COLOR: Record<CardKind, number> = PAPER_CARDS ? RIBBON : {
 };
 /** An evolution is a gold card: a warm panel with a bright rim. */
 const GOLD_PANEL = 0x5a4216;
-/** Each kind's lacquer frame (frames.ts), its colour on the rim; a shrine keeps the plain panel. */
+/** Each kind's lacquer frame (frames.ts): only an evolution has one (the monk's cards are paper,
+ *  the corgi loads no frames); the others keep the plain panel. */
 const KIND_FRAME: Record<CardKind, FrameName | undefined> = {
-  relic: 'card_relic', spell: 'card_spell', passive: 'card_passive', shrine: undefined, evolve: 'card_evolve',
+  relic: undefined, spell: undefined, passive: undefined, shrine: undefined, evolve: 'card_evolve',
 };
 const GOLD_RIM = COLORS.gold;
 
