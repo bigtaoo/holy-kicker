@@ -39,8 +39,8 @@ export class HudOffer {
   constructor(
     private readonly layers: OfferLayers,
     private readonly icons: IconSheet,
-    /** A desktop: the keys move a focus over the cards. */
-    private readonly keys: boolean,
+    /** A desktop, or a pad or keys used on this device: the keys move a focus over the cards. */
+    private readonly keys: () => boolean,
     private readonly build: () => BuildBar | null,
     private readonly onPick: (index: number) => void,
   ) {}
@@ -69,7 +69,7 @@ export class HudOffer {
   draw(f: UiFrame, overlay: Container): void {
     this.panel = null;
     if (this.cards && !this.picked) {
-      this.panel = cardPanel(f, this.title, this.cards, this.icons, (i) => this.pick(i), this.keys ? this.focus : null, this.nudge);
+      this.panel = cardPanel(f, this.title, this.cards, this.icons, (i) => this.pick(i), this.keys() ? this.focus : null, this.nudge);
       this.panel.update(this.age);
       overlay.addChild(this.panel.view);
     }

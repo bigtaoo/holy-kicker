@@ -181,7 +181,8 @@ export class RunFlow {
       setLanguage: (locale) => keepLanguage(h.platform.storage, locale),
       switches: runSwitches(h.platform.storage, h.sound, game.shake, !!h.platform.vibrate),
       report: canReport(h.net, import.meta.env.DEV) ? () => reportProblem(h.platform, h.net, () => this.game, h.scene) : null,
-    }, h.art.icons, h.device === 'desktop', () => h.platform.keysReach?.() ?? true));
+    }, h.art.icons, h.device === 'desktop', () => h.platform.keysReach?.() ?? true,
+      () => !!h.platform.input && (h.platform.input.padUsed || h.platform.input.keyUsed)));
     // the run adds itself to the stage; keep the UI above it
     h.raiseUi();
     h.setScreen(hud);

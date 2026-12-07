@@ -3,7 +3,8 @@ import { bakeTexture } from './bake';
 import { periodStart, type Vec } from './camera';
 import type { DecoSheet, DecoStyle } from './decoView';
 import type { MistLayer } from './mistView';
-import type { DragStick } from './dragStick';
+import { fixedStickAt, type DragStick } from './dragStick';
+import { handed, stickMode } from '../ui/layout/hands';
 import { SHADOW_Z } from './shadow';
 import { multiplyTint, nightTint } from './actLook';
 
@@ -138,12 +139,22 @@ function bake(renderer: Renderer, g: Graphics, w: number, h: number, resolution:
   return tex;
 }
 
-/** Shows the stick's base where the drag began and its knob where it is now, or hides both. */
-export function drawStick(stick: DragStick, base: Sprite, knob: Sprite, radius: number): void {
-  const o = stick.origin();
-  base.visible = knob.visible = !!o;
-  if (!o) return;
+/** How faint a fixed stick's base waits while no thumb is on it. */
+const FIXED_IDLE = 0.45;
+
+/**
+ * Shows the stick's base where the drag began and its knob where it is now, or hides both. A fixed
+ * stick (hands.ts) is placed on the `w`×`h` screen first, and its base always shows, faint until held.
+ */
+export function drawStick(stick: DragStick, base: Sprite, knob: Sprite, radius: number, w: number, h: number): void {
+  stick.fixed = stickMode() === 'fixed' ? fixedStickAt(w, h, handed(), radius) : null;
+  const b = stick.base();
+  const held = stick.origin() !== null;
+  base.visible = !!b;
+  knob.visible = !!b && (held || !!stick.fixed);
+  if (!b) return;
   const v = stick.read();
-  base.position.set(o.x, o.y);
-  knob.position.set(o.x + v.x * radius, o.y + v.y * radius);
+  base.alpha = knob.alpha = held ? 1 : FIXED_IDLE;
+  base.position.set(b.x, b.y);
+  knob.position.set(b.x + v.x * radius, b.y + v.y * radius);
 }

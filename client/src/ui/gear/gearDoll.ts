@@ -7,6 +7,7 @@ import { gearIcon } from './gearIcons';
 import { SOCKET_SLOTS, type SocketSlot } from '../../meta/inscriptions';
 import { showsSockets, socketSeal } from './inscriptionSeal';
 import { itemName, mergeReady, TIER_COLORS, tierName } from './gearText';
+import { dangerShapes, vision } from '../layout/vision';
 import { BADGE } from '../lobby/playCard';
 import { COLORS, shade } from '../widgets/colors';
 import { label } from '../widgets/text';
@@ -78,6 +79,16 @@ export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], op
   return c;
 }
 
+/** A colour-blind palette's second cue: one pip per tier along the badge's foot, common one to supreme eight. */
+function tierPips(g: Graphics, tier: number): void {
+  const n = tier + 1;
+  const step = 0.26;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI / 2 + (i - (n - 1) / 2) * step;
+    g.circle(Math.cos(a) * (SLOT_R - 9), Math.sin(a) * (SLOT_R - 9), 8).fill(COLORS.text).stroke({ color: COLORS.outline, width: 3 });
+  }
+}
+
 function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boolean, textW: number, onTap: () => void): Container {
   const view = new Container();
   const found = tier >= 0;
@@ -89,6 +100,7 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   // the tier's colour is the rim: a ring between two outlines, so pale tiers still read on the light face
   const face = new Graphics().circle(0, 0, SLOT_R).fill(fill).stroke({ color: COLORS.outline, width: 7 });
   if (found) face.circle(0, 0, SLOT_R - 9).stroke({ color: TIER_COLORS[tier], width: 10 }).circle(0, 0, SLOT_R - 15).stroke({ color: COLORS.outline, width: 3 });
+  if (found && dangerShapes(vision())) tierPips(face, tier);
   else face.circle(0, 0, SLOT_R - 14).stroke({ color: shade(fill, -0.12), width: 3 });
   top.addChild(face);
   const icon = gearIcon(icons, item, SLOT_R * 1.4);

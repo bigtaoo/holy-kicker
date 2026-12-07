@@ -4,6 +4,7 @@ import { FP, THREATS, TICK_RATE, type Bullet, type Zone } from '@hk/engine';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { SHADOW_Z } from './shadow';
+import { dangerColor, vision } from '../ui/layout/vision';
 
 // Draws the sim's enemy attacks in one of the looks compared for readability: bullets are
 // baked into one texture and drawn by a ParticleContainer; zones are a few sprites each (a
@@ -22,6 +23,14 @@ const BULLET: Record<BulletLook, { body: number; rim: number; core: number }> = 
   ink: { body: 0x1c1024, rim: 0xff2b3d, core: 0xff6070 },
 };
 const OUTLINE = 0x140c18;
+const RED = 0xff2b3d;
+/** A look's colours under the palette: a red–green one turns their red to its danger colour (vision.ts). */
+function seen(c: { body: number; rim: number; core: number }): { body: number; rim: number; core: number } {
+  const danger = dangerColor(vision());
+  if (danger === dangerColor('normal')) return c;
+  const swap = (x: number) => (x === RED ? danger : x);
+  return { body: swap(c.body), rim: swap(c.rim), core: c.core };
+}
 /** Bullet diameter in world units (a mob is 80 tall): smaller than the hit circle (THREATS.hitRadius),
  * so a bullet that seems to graze the hero does hit; at 40 the volleys outshouted the horde. */
 const BULLET_SIZE = 32;
@@ -41,7 +50,7 @@ function bake(renderer: Renderer, g: Graphics, size: number, resolution: number)
 
 /** A round bullet: soft halo, dark outline, flat body, bright core. */
 function bulletTexture(renderer: Renderer, look: BulletLook): Texture {
-  const c = BULLET[look];
+  const c = seen(BULLET[look]);
   const s = BULLET_SIZE * 1.6;
   const h = s / 2;
   const r = BULLET_SIZE / 2;
@@ -74,7 +83,7 @@ export class ThreatLayer {
   private readonly color: number;
 
   constructor(renderer: Renderer, world: Container, look: BulletLook, zoneLook: ZoneLook, layer: ZoneLayer, private readonly fx: FxPool) {
-    this.color = BULLET[look].rim;
+    this.color = seen(BULLET[look]).rim;
     this.bulletTex = bulletTexture(renderer, look);
     this.bullets.texture = this.bulletTex;
     this.bullets.zIndex = BULLET_Z;

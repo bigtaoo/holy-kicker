@@ -259,6 +259,7 @@ export class Game {
    *  textures stay loaded for the next run. */
   destroy(): void {
     this.app.ticker.remove(this.onTick);
+    this.stick.fixed = null;
     this.offKey?.();
     this.kick?.destroy();
     for (const c of [this.sides, this.playMask, this.root, this.lowHp.view, this.stickBase, this.stickKnob]) c.destroy({ children: true });
@@ -445,7 +446,7 @@ export class Game {
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
 
-    drawStick(this.stick, this.stickBase, this.stickKnob, STICK_RADIUS);
+    drawStick(this.stick, this.stickBase, this.stickKnob, STICK_RADIUS, this.app.screen.width, this.app.screen.height);
     if (this.watchEnd) this.stickBase.visible = this.stickKnob.visible = this.label.visible = false;
     this.fpsTimer -= dt;
     if (this.fpsTimer <= 0) {

@@ -13,7 +13,8 @@ import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
 import type { Prefs } from '../../meta/prefs';
-import { setMotionChoice } from '../layout/media';
+import { setMotionChoice, touchOnly } from '../layout/media';
+import { setTouchChoice } from '../layout/hands';
 import { setVision } from '../layout/vision';
 import type { SaveStore } from '../../meta/saveStore';
 import { loadSettings } from '../../meta/settings';
@@ -221,6 +222,9 @@ export class Shell {
     this.platform.input?.bind(p.keys, p.pad);
     setVision(p.vision);
     setMotionChoice(p.motion);
+    // the stick and the hand are a touch screen's (the page shows them there alone)
+    if (touchOnly()) setTouchChoice(p.stick, p.hand);
+    else setTouchChoice('float', 'right');
   }
 
   /** Redraws the lobby on the tab the player is on, a buy or restore's toast kept (the ad-free card's price or ownership changed). */

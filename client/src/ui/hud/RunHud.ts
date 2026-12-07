@@ -7,7 +7,8 @@ import { downPanel, type Down } from './downPanel';
 import { spin } from '../widgets/spinner';
 import { HudBanner, type WaveWarning } from './hudBanner';
 import { HudColumn } from './hudColumn';
-import { hudRows } from './hudLayout';
+import { LEFT_HAND_SHIFT, hudRows, sideX } from './hudLayout';
+import { handed } from '../layout/hands';
 import { HudOffer } from './hudOffer';
 import { HudPause } from './hudPause';
 import { HudXp } from './hudXp';
@@ -78,6 +79,8 @@ export class RunHud implements Screen {
     private readonly keys = false,
     /** Whether the keys reach the game now: the move hint asks for a click first when they do not. */
     private readonly keysReach: () => boolean = () => true,
+    /** A pad or the keys were used on this device (a touch screen too): the cards take them. */
+    inputUsed: () => boolean = () => false,
   ) {
     this.column = new HudColumn(total, hard);
     this.pause = new HudPause(actions, keys, {
@@ -85,7 +88,7 @@ export class RunHud implements Screen {
       rebuild: () => this.frame && !this.view.destroyed && this.layout(this.frame),
       alive: () => !this.view.destroyed,
     });
-    this.offer = new HudOffer({ fx: this.fx, top: this.top }, icons, keys, () => this.build, (i) => actions.pick(i));
+    this.offer = new HudOffer({ fx: this.fx, top: this.top }, icons, () => keys || inputUsed(), () => this.build, (i) => actions.pick(i));
     this.view.addChild(this.base, this.fx, this.overlay, this.top);
   }
 
@@ -94,7 +97,12 @@ export class RunHud implements Screen {
     this.base.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
-    this.column.layout(this.base, hudRows(f).waveY); // over the boss bar, its corner by the frame's shape
+    // over the boss bar, its corner by the frame's shape; for a left hand (hands.ts) the run buttons
+    // take the corner and the column moves over beside them
+    const column = new Container();
+    column.x = handed() === 'left' ? LEFT_HAND_SHIFT : 0;
+    this.base.addChild(column);
+    this.column.layout(column, hudRows(f).waveY);
     this.base.addChild(this.xp.build(f.w));
     this.banners.relayout();
     const build = (this.build = new BuildBar(this.icons));
@@ -103,7 +111,7 @@ export class RunHud implements Screen {
     this.base.addChild(build.view);
     this.setWave(this.wave);
     const pause = button('II', 120, 120, () => this.setPaused(true), { fill: COLORS.panel, size: 52, plain: true });
-    pause.position.set(f.w - 90, hudRows(f).buttonsY);
+    pause.position.set(sideX(f, f.w - 90), hudRows(f).buttonsY);
     this.buttons = { pause, fast: this.fastButton(f) };
     this.base.addChild(pause, this.buttons.fast);
     this.drawOverlay(f);
@@ -298,7 +306,7 @@ export class RunHud implements Screen {
     const arrows = new Graphics();
     for (const x of [-26, 4]) arrows.poly([x, -24, x + 30, 0, x, 24]).fill(ink);
     b.addChild(arrows);
-    b.position.set(f.w - 230, hudRows(f).buttonsY);
+    b.position.set(sideX(f, f.w - 230), hudRows(f).buttonsY);
     b.label = 'fast';
     return b;
   }
