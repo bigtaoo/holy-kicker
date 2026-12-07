@@ -20,14 +20,17 @@
 //   node build/smoke.mjs web ios         just those
 //   SMOKE_QUICK=1 node build/smoke.mjs   only the first run's fight, for SMOKE_SECONDS (30)
 //   SMOKE_CPU=8 node build/smoke.mjs     the page's CPU slowed 8x, frames as slow as on a CI runner
+//   SMOKE_BROWSER=webkit node build/smoke.mjs web ios   in Playwright's WebKit, Safari's engine (CI job
+//                                        `webkit`; `npx playwright-core install webkit` first)
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import { switchReads } from './releaseSwitches.mjs';
 import { backend } from './smokeBackend.mjs';
+import { proxy } from './smokeProxy.mjs';
 import { FIGHT_MS, moving, pauseFor, tap, waitFor, walkLoop } from './smokeLoop.mjs';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
@@ -36,6 +39,8 @@ const SECONDS = Number(process.env.SMOKE_SECONDS) || 30;
 const QUICK = process.env.SMOKE_QUICK === '1';
 /** SMOKE_CPU=N: Chrome slows the page's CPU N times (a CI runner's frames take seconds; this box's don't). */
 const CPU = Number(process.env.SMOKE_CPU) || 1;
+/** SMOKE_BROWSER=webkit: Playwright's WebKit (JavaScriptCore, Safari's WebGL) instead of Chrome. */
+const WEBKIT = process.env.SMOKE_BROWSER === 'webkit';
 /** The backend every release build calls (build/theme.mjs), answered by the server's own router. */
 const API = 'https://hk.gamestao.com/';
 /** Every dev switch at once (CLAUDE.md "Dev URL switches"); a release reads none of them. */
@@ -226,13 +231,8 @@ async function smoke(browser, name, { root, page: path }) {
   const api = await backend();
   const origin = `http://127.0.0.1:${server.address().port}`;
   // a phone in portrait, as most players see it, in a time zone where stats go out without asking
-  const context = await browser.newContext({ viewport: { width: 405, height: 720 }, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/New_York' });
-  await context.addInitScript(LEVEL_UP);
-  await context.addInitScript(FAKE_AD_WATCH);
-  const page = await context.newPage();
-  if (CPU > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const outside = new Set();
-  await context.route('**/*', (route) => {
+  const answer = (route) => {
     const url = route.request().url();
     if (url.startsWith(origin)) return route.continue();
     if (url.startsWith(API)) return api.handle(route);
@@ -241,7 +241,19 @@ async function smoke(browser, name, { root, page: path }) {
     outside.add(new URL(url).host);
     if (new URL(url).hostname === EVIL && !problems.some((p) => p.includes(EVIL))) problems.push(`a request went to the ?api= of the query: ${url}`);
     return route.fulfill({ status: 204, body: '' });
+  };
+  // WebKit: a browser of its own behind the smoke's proxy, as routes would leave Pixi's texture
+  // worker hanging (smokeProxy.mjs); its proxy is the browser's, so one browser per smoke
+  const tunnel = WEBKIT ? await proxy(answer) : null;
+  if (tunnel) browser = await webkit.launch({ headless: true, proxy: { server: tunnel.server, bypass: '<-loopback>' } });
+  const context = await browser.newContext({
+    viewport: { width: 405, height: 720 }, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/New_York', ignoreHTTPSErrors: !!tunnel,
   });
+  await context.addInitScript(LEVEL_UP);
+  await context.addInitScript(FAKE_AD_WATCH);
+  const page = await context.newPage();
+  if (CPU > 1 && !WEBKIT) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  if (!tunnel) await context.route('**/*', answer);
   // from the stale deploy on, the old names' 404s and what they break are the point, not problems
   let stale = false;
   const problem = (p) => !stale && problems.push(p);
@@ -290,6 +302,7 @@ async function smoke(browser, name, { root, page: path }) {
   if (!QUICK) problems.push(...(await api.problems()));
   // the page stays open: closing Chrome's contexts can take longer than the test (main exits instead)
   server.closeAllConnections();
+  tunnel?.close();
   return { name, problems, outside: [...outside], fought, steps, posts: api.posts.length, ms: Date.now() - start };
 }
 
@@ -299,8 +312,10 @@ async function main() {
   if (unknown.length) throw new Error(`unknown build ${unknown.join(', ')}; one of ${Object.keys(TARGETS).join(', ')}`);
   const names = asked.length ? asked : Object.keys(TARGETS).filter((n) => !TARGETS[n].frozen);
   const t0 = Date.now();
-  // Chrome itself: the runner's (and a desktop's) installed Chrome, no download
-  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  // Chrome itself: the runner's (and a desktop's) installed Chrome, no download; WebKit: one per smoke
+  const browser = WEBKIT
+    ? null
+    : await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const results = await Promise.all(names.map((n) => smoke(browser, n, TARGETS[n])));
   let failed = 0;
   for (const r of results) {
@@ -310,7 +325,7 @@ async function main() {
     for (const p of r.problems.slice(0, 10)) console.log(`       ${p}`);
     if (r.problems.length) failed++;
   }
-  console.log(`smoke: ${names.length - failed}/${names.length} builds fought cleanly in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`smoke${WEBKIT ? ' (WebKit)' : ''}: ${names.length - failed}/${names.length} builds fought cleanly in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   process.exit(failed ? 1 : 0);
 }
 
