@@ -14,7 +14,7 @@ a host with accounts (CrazyGames where the page offers them) stays off the board
 neither shows them nor enters its runs. Everyone else (the web, WeChat, hosts without accounts)
 goes by a dice name, an adjective, a noun and a number from the string tables' lists
 (`board.adjs` / `board.nouns`), rolled on the first launch and rolled again with the die next
-to the name in the lobby (`client/src/ui/playerName.ts`). The server keeps the dice name as one
+to the name in the lobby (`client/src/ui/challenge/playerName.ts`). The server keeps the dice name as one
 integer (`packDice` in `src/protocol.ts`), so each viewer reads it in their own language. It
 takes a text name from `crazygames` and `ios` only, checked by `checkName` (length, letters, a blocklist)
 as a guard against a client that sends something else as one. A row without either (runs from
@@ -84,7 +84,7 @@ with the replay (it may be a determinism bug, not a cheat); a run with no engine
 kept aside `stale` instead, as for the boards. After a restart the queue picks up
 the store's pending runs again.
 
-**Problem reports** come from the pause panel's "Report a problem" (`client/src/ui/problemReport.ts`):
+**Problem reports** come from the pause panel's "Report a problem" (`client/src/ui/panels/problemReport.ts`):
 the host's text box (a DOM dialog on the web, `wx.showModal` on WeChat), then the note with an
 `engine/replay.ts` Replay: the RunConfig, the start wave, the commands that changed something
 (5 numbers each) and the tick and `hashState` at the moment of the report. `checkReplay` plays it
@@ -111,7 +111,7 @@ oldest go first when full); without `HK_REPLAY_DIR` in memory. `npm run replays 
 reads them; `--host=crazygames` or `--build=<build>` keeps only that host's or build's.
 
 The client side is `client/src/net/` (`Backend`: queue, flush every 20 s and on hide, best
-effort) and `client/src/ui/boardPanel.ts` (the Ranks button on the lobby's chapter card). A run
+effort) and `client/src/ui/challenge/boardPanel.ts` (the Ranks button on the lobby's chapter card). A run
 goes on a board only when no dev URL switch bends the rules (`rankedRun` in `game/scene.ts`).
 Development builds stay offline unless `?api=http://localhost:8080`; a release reads no `?api=`
 (`apiBase` in `client/src/net/backend.ts`), so no link can point a player's install id elsewhere. WeChat stays offline

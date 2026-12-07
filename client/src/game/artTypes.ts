@@ -3,7 +3,7 @@ import type { MobSheet } from './mobView';
 import type { StageArt } from './stageArt';
 import type { MonkId } from '@hk/engine';
 import type { TaoAsset } from './tao/TaoActor';
-import type { PatrolArt } from '../ui/patrolScene';
+import type { PatrolArt } from '../ui/economy/patrolScene';
 
 // The art a run is drawn with (loaded by art.ts): what every chapter shares, and the chapters'
 // own, chapters 3 to 5 from their art packs once a run of theirs has loaded them.

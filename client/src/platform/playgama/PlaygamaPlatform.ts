@@ -4,7 +4,7 @@ import { RUN_KEY } from '../../meta/resume';
 import { BACKUP_KEY, BROKEN_KEY, SAVE_KEY, SafeStore, type KeyValueStore } from '../../meta/saveStore';
 import { SETTINGS_KEY } from '../../meta/settings';
 import { INSTALL_KEY } from '../../net/backend';
-import { SENT_KEY } from '../../ui/playerName';
+import { SENT_KEY } from '../../ui/challenge/playerName';
 import { NO_BANNER, NO_PORTAL, type Ads, type AudioHost, type Banner, type HostBoards, type HostAnalytics, type Portal } from '../types';
 import { WebPlatform, browserStorage } from '../web/WebPlatform';
 import { webAudioHost } from '../web/webAudio';

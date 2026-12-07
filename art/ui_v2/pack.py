@@ -1,5 +1,5 @@
 """Packs the chosen lacquer parts into the game's frame atlas:
-client/public/art/ui/frames.png and client/src/ui/frames.json, and the grain tile laid inside them,
+client/public/art/ui/frames.png and client/src/ui/widgets/frames.json, and the grain tile laid inside them,
 client/public/art/ui/grain.png.
 
     python art/ui_v2/pack.py
@@ -20,7 +20,7 @@ from uikit import ROOT
 HERE = pathlib.Path(__file__).parent
 PARTS = HERE / "lacquer" / "parts"
 OUT_PNG = ROOT / "client" / "public" / "art" / "ui" / "frames.png"
-OUT_JSON = ROOT / "client" / "src" / "ui" / "frames.json"
+OUT_JSON = ROOT / "client" / "src" / "ui" / "widgets" / "frames.json"
 OUT_GRAIN = ROOT / "client" / "public" / "art" / "ui" / "grain.png"
 GRAIN_SRC = HERE / "lacquer" / "r1" / "grain_b.jpg"
 GRAIN_SIDE = 768     # the square of the sheet the tile is made of, and the overlap faded over its seams
@@ -36,7 +36,7 @@ CORNER = dict(panel=56, header=37, card=40, btn=26, tabbar=28, tab_active=28, na
 MID = 6      # stored length of each edge and of the centre, in atlas px
 PAD = 8      # extruded border around every frame: keeps the mip levels the game samples (to 1/8) clean
 WIDTH = 512  # atlas width
-# the parts the game draws (client/src/ui/widgets.ts, cardPanel.ts); the rest (header, nameplate,
+# the parts the game draws (client/src/ui/widgets/widgets.ts, cardPanel.ts); the rest (header, nameplate,
 # pill, tabbar, tab_active, bar_*) wait in parts/ until a screen draws them, so no texel ships unused
 SHIP = {"panel", "card_spell", "card_relic", "card_passive", "card_evolve",
         "btn_saffron", "btn_jade", "btn_copper", "btn_grey"}

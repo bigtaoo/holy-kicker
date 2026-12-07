@@ -34,11 +34,11 @@ style: a thick dark outline, flat colours, one hard cel shadow and a plain flat 
 | Cut | `python parts.py` | Cuts the picks into `<dir>/parts/*.png` and writes the 9-slice insets to `insets.json`. The picks are in `PICKS`, and each part's flat centre is painted one colour. |
 | Mockups | `python mockup.py` | Lays the parts over the real `layout-report/` screenshots and lifts the real text, icons and badges back on top, writing `<dir>/mockup_{shop,cards,results,landscape}.png`. |
 | Sheet | `python sheet.py` | Builds the sheet and prints each part's atlas size. |
-| Atlas | `python pack.py` | Packs the lacquer parts into `client/public/art/ui/frames.png` (256 colours, ~60 KB) and `client/src/ui/frames.json`: corners at 1.5 atlas px per logical unit, edges made uniform, the AI sheets' light-grey baked shadow turned into translucent black (`dark_shadow`), each frame extruded 8 px so the game's mipmaps never sample a neighbour. It also records each panel and card frame's flat middle and colour (`inner`, `fill`) and cuts `client/public/art/ui/grain.png`, the seamless wood grain laid inside them, from `lacquer/r1/grain_b.jpg` (prompt in `lacquer/grain.txt`). |
+| Atlas | `python pack.py` | Packs the lacquer parts into `client/public/art/ui/frames.png` (256 colours, ~60 KB) and `client/src/ui/widgets/frames.json`: corners at 1.5 atlas px per logical unit, edges made uniform, the AI sheets' light-grey baked shadow turned into translucent black (`dark_shadow`), each frame extruded 8 px so the game's mipmaps never sample a neighbour. It also records each panel and card frame's flat middle and colour (`inner`, `fill`) and cuts `client/public/art/ui/grain.png`, the seamless wood grain laid inside them, from `lacquer/r1/grain_b.jpg` (prompt in `lacquer/grain.txt`). |
 
 ## In the game
 
-`client/src/ui/frames.ts` loads the atlas with the first screen's art and draws a frame as 9-slices
+`client/src/ui/widgets/frames.ts` loads the atlas with the first screen's art and draws a frame as 9-slices
 into a plain Graphics (`frameSlices.ts` holds the tested math). `widgets.ts` picks it by fill colour:
 - `panel()`: the slate and locked panels, and the gold card and chosen-monk fills, get the `panel` / `card_evolve`
   frame when their radius is at least 24; smaller inner boxes keep the drawn look.

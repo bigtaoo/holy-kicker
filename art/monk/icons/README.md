@@ -44,7 +44,7 @@ are drawn in code (`client/src/game/sutraView.ts`).
 
 The gear slot items (2026-10-04): `pendant.jpg`, `bracers.jpg`, `robe.jpg`, `sash.jpg` and
 `sandals.jpg`, packed after `focus.jpg`; they replace the code-drawn placeholders in
-`client/src/ui/gearIcons.ts`. The first pendant (`r1/pendant_ball.jpg`) had no hole and read as
+`client/src/ui/gear/gearIcons.ts`. The first pendant (`r1/pendant_ball.jpg`) had no hole and read as
 a glass bauble; the prompt now asks for a ring with the background showing through. The sash
 is a brown belt, since Karma is already a red knot. The pendant's hole and the belt's loop are
 closed shapes, so `tools/pack_icons.py` seeds them as background (`HOLES`).
@@ -56,7 +56,7 @@ The shop's chests (2026-10-05): `chest_free.jpg`, `chest_ad.png` and `chest_jade
 The training stats (2026-10-06): `train_attack.jpg` (a dumbbell), `train_hp.jpg` (a longevity
 peach), `train_xp.jpg` (a scroll), `train_copper.jpg` (a cash coin), `train_magnet.jpg` and
 `train_revive.jpg` (a lotus lamp), packed after `chest_jade.jpg`, for the lobby's Train tab
-(`client/src/ui/trainTab.ts`). The first attack, "a stone lock" (`r1/train_attack_v1.jpg`), came
+(`client/src/ui/train/trainTab.ts`). The first attack, "a stone lock" (`r1/train_attack_v1.jpg`), came
 out as a padlock; the first coin had no hole and the first magnet was a ring, so their prompts
 spell the shape out. The coin's square hole is seeded as background (`HOLES`).
 The second magnet (`r1/train_magnet_v2.jpg`) had no visible silver tips; the third asks for

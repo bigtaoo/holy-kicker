@@ -1,7 +1,7 @@
 import { FP, type SimState } from '@hk/engine';
 import type { PropValue } from '@hk/protocol';
 import type { Attention } from '../platform/types';
-import type { TutorialStep } from '../ui/tutorial';
+import type { TutorialStep } from '../ui/hud/tutorial';
 
 // What a `leave` in a run carries beyond the place (server/src/protocol.ts): how far into the
 // run the player got, so a quit in the first minute says whether it came after a few card

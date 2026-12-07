@@ -40,7 +40,7 @@ describe('diagnose', () => {
     const f = diagnose([...first, ...later], []);
     expect(f).toMatchObject([{ level: 'bad', rule: 'leak_across_runs', where: 'build 5', n: 6 }]);
     expect(f[0].detail).toContain('textures 100 → 130');
-    expect(f[0].hint).toContain('client/src/ui/Shell.ts');
+    expect(f[0].hint).toContain('client/src/ui/shell/Shell.ts');
     expect(rules([...first, ...times(3, () => snap({}, { nth: 3, tex: 110 }))])).toEqual([]);
     expect(rules([...first, ...later.slice(1)])).toEqual([]);
   });

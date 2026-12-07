@@ -4,7 +4,7 @@ import type { SaveData } from './save';
 
 // The iOS app's local reminders (docs/ios.md "Reminders"): the patrol is full, and today's daily
 // challenge is waiting. Pure: from the save, the time and the phone's UTC offset (minutes, as
-// Date.getTimezoneOffset gives it) to the reminders to book; ui/reminders.ts books them through
+// Date.getTimezoneOffset gives it) to the reminders to book; ui/shell/reminders.ts books them through
 // the host. A reminder never rings in the night (quietFrom..quietTo, local time): a patrol that
 // fills then waits for the morning, the daily rings at dailyHour. Offered once, after a few runs,
 // never on the first launch.

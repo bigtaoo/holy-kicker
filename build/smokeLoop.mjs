@@ -1,7 +1,7 @@
 // The smoke's walk through the game's loop (build/smoke.mjs), by input only, as a player would:
 // the first run given up from the pause panel, its results, the lobby, a second run, the daily
 // challenge from the lobby played until it ends, and back to the lobby. The canvas has nothing to
-// find a button by, so the game writes where its main buttons are (client/src/ui/spots.ts): the
+// find a button by, so the game writes where its main buttons are (client/src/ui/layout/spots.ts): the
 // screen's place in `data-hk-screen` and the shown buttons' centres in `data-hk-spots` on <html>.
 
 /**

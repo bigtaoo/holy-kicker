@@ -97,7 +97,7 @@ export class QualityRuntime {
       this.fit(calm);
       frameWork.sim = frameWork.run = 0;
       const start = performance.now();
-      // a throw in any of the frame's listeners or the render goes to the shell, which recovers (ui/faultGuard.ts)
+      // a throw in any of the frame's listeners or the render goes to the shell, which recovers (ui/shell/faultGuard.ts)
       try {
         app.ticker.update(this.clock.tick(now, this.gate.vsync));
       } catch (err) {

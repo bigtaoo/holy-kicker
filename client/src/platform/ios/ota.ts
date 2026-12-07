@@ -10,7 +10,7 @@ import type { AppUpdates } from '../types';
 //
 // Once the game is up, `readyOta` tells the plugin this bundle booted (else, after
 // appReadyTimeout, it rolls back to the one before). In the lobby, `findOta` reads the manifest
-// and names a newer bundle this shell can run; the player is asked (ui/updatePrompt.ts), and on a
+// and names a newer bundle this shell can run; the player is asked (ui/panels/updatePrompt.ts), and on a
 // yes `installOta` downloads it with its progress and switches to it with set(), which reloads
 // the page into it. It never arms one with next(): the plugin swaps an armed bundle in whenever
 // the app goes to the background, which would throw away a run the player only switched away

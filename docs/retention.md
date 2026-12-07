@@ -152,7 +152,7 @@ look for a step change, a share halving or a count going from 0 to many, not for
 | What the dashboard shows | Likely cause | Levers in this game |
 |---|---|---|
 | opened → started a run under ~85% | Load time, a blank or broken first screen on some devices, a first screen that does not say "play" | Problem reports by device; smaller first download; the first run starts straight away for new players (it does: `firstRunDone`) |
-| started → finished the tutorial low | Hints that block or confuse | Fewer, shorter hints (`ui/tutorial.ts`); hints shown only when the action is needed |
+| started → finished the tutorial low | Hints that block or confuse | Fewer, shorter hints (`ui/hud/tutorial.ts`); hints shown only when the action is needed |
 | first runs pile up on one wave | A difficulty wall | That wave's spawns, the first elite (wave 5) and the first boss; the hero's first level-ups; `balance.json` |
 | left mid-run, early waves, and not back | Boredom or frustration before the build comes together | A strong card in the first two level-ups; faster early waves (the 1.5x fast-forward, `FAST_SPEED`, helps players who know it is there) |
 | one run finished on day 0, D1 low | Nothing pulled them into a second run | A result screen that shows progress (new card unlocked, training now affordable, "next time: wave 20"), a short and obvious "again" button |

@@ -36,10 +36,10 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
   the most of them shown as the move hint shows moving (that way's arrow key or two pressed
   again and again on a desktop, a finger dragging that way on a touch screen), until he moves
   at all; then it keeps quiet 25 seconds, at most three times a run
-  (`client/src/ui/gatherNudge.ts`). A player who leaves the level-up cards untouched five
+  (`client/src/ui/hud/gatherNudge.ts`). A player who leaves the level-up cards untouched five
   seconds sees a hand tapping the card the bot would pick (its scores without the dice, the
   lower level on a tie), and on a desktop the focus moves there; any tap, pointer move or key
-  hides it for that offer. It never picks for them and has no text (`client/src/ui/cardNudge.ts`,
+  hides it for that offer. It never picks for them and has no text (`client/src/ui/cards/cardNudge.ts`,
   `engine/bot/bot.ts` `suggestCard`).
 - **Moving needs no discovery on a desktop.** Touch screens drag anywhere (a floating stick).
   On a desktop the hero also follows a hovering mouse, no button held: he walks toward the
@@ -77,7 +77,7 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
   next-star hint, the time and the best and leaderboard badges, the Codex, grit, hard-mode, chest
   and gift lines (the chests wait on the lobby's chapter card; tomorrow's gift is on the Play tab's
   gift button, its calendar, and the hint arrow when it is ready). Afterwards the results tell all.
-- **The way back in** (2026-11-18, `ui/ResultsScreen.ts`, `ui/resultsNext.ts`). A chapter run
+- **The way back in** (2026-11-18, `ui/results/ResultsScreen.ts`, `ui/results/resultsNext.ts`). A chapter run
   that was not a first clear, with copper for a training node or a merge (`meta/waiting.ts`
   `lossStep`), leads with "Power up & play again": one tap trains every node it can afford (or
   merges all), sends the `buy` events with `from: 'results'` and starts the same chapter
@@ -87,7 +87,7 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
   about N min", Play it) that starts it from the results. Once today's daily is played, the results (a chapter's
   and the daily's own) close with one line on tomorrow: the streak day it makes, the welcome
   gift waiting then, the patrol full (`meta/tomorrow.ts`). A run left mid-way is offered on the
-  next launch (`meta/resume.ts`, `ui/ResumeScreen.ts`); that predates this.
+  next launch (`meta/resume.ts`, `ui/results/ResumeScreen.ts`); that predates this.
 
 ## Chapters (the run)
 
@@ -110,7 +110,7 @@ is recorded.
   (`game/bossFall.ts`, 1.3 s, on the view clock; mid-bosses fall the same way), and whatever
   is still standing drops as corpses with it, so the win never looks like a frozen screen.
 - Death: one rewarded-ad revive per run; otherwise results are paid by the wave reached.
-  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/runWatch.ts`),
+  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/runWatch.ts`),
   showing a spinner on the revive button meanwhile; no answer in time goes straight to the results.
 - **Progress chests** at waves 10/20/30/40/50 of each chapter, claimable once each, so a
   failed push still pays. The short first run (20 waves, `firstRun.waves`) pays the first one on
@@ -174,10 +174,10 @@ Chapter boards rank clears by simulated time to a tenth (pauses, ads and level-u
 count; fast-forward does not change it: the HUD's toggle plays the run at 1.5x and every run,
 resumed ones too, starts at normal speed), and from chapter 3 a wave waits for its kills, so the
 time measures the build. A won run's results show it as m:ss.t against the chapter's best in
-that mode: a gold "new best, X s faster" or the best that stands (`ui/clearTime.ts`). The save
+that mode: a gold "new best, X s faster" or the best that stands (`ui/hud/clearTime.ts`). The save
 keeps the best per chapter and mode (`times`, `hardTimes`, `meta/clearTimes.ts`; a merge keeps
 the faster), recorded only by a run that counts for the board (all waves, no dev switches).
-In the run, a dim clock ("1:49 / best 3:58") sits under the wave counter (`ui/hudColumn.ts`),
+In the run, a dim clock ("1:49 / best 3:58") sits under the wave counter (`ui/hud/hudColumn.ts`),
 only on a chapter already cleared in this mode and in challenges (time alone): a first attempt
 is about surviving, and a running clock there would read as an exam.
 
@@ -312,7 +312,7 @@ A lobby mode of its own, the ground for co-op later. It opens with the first cle
 (`balance.json` `arena.unlockCleared`): the switch over the Play tab's card gains a third
 button, Arena, beside Normal and Hard, and while it is lit the card shows the arena (its best
 wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts an arena run
-(`client/src/meta/arena.ts`, `ui/arenaCard.ts`).
+(`client/src/meta/arena.ts`, `ui/lobby/arenaCard.ts`).
 
 - **The field.** A walled square 3200 units across (about two phone screens either way),
   hero in the middle; nobody walks out (`engine/arena.ts` pulls every body back inside each
@@ -332,7 +332,7 @@ wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts 
   (`server/src/protocol.ts` `runScore`), re-simulated like chapter runs (`resim.ts`
   `arenaConfig`). Server stats keep arena runs off chapter 1's numbers (`waves` over
   `LIMITS.waves`).
-- **Results.** `ui/ArenaResultsScreen.ts`: the wave reached, the time survived, a new best or
+- **Results.** `ui/results/ArenaResultsScreen.ts`: the wave reached, the time survived, a new best or
   the best that stands, the board's place, the copper with the double offer, Play again (the
   arena again) and Continue (the lobby).
 
@@ -407,10 +407,10 @@ If playtests feel flat, add star sub-steps inside a tier rather than going back 
 6. Tap skips to the result. "Merge all" runs every possible merge with a short version of the
    effect (steps 2–3 sped up), then shows one summary card.
 
-Tier colours (UI only, `TIER_COLORS` in `ui/gearText.ts`): Common grey, Fine green, Refined blue,
+Tier colours (UI only, `TIER_COLORS` in `ui/gear/gearText.ts`): Common grey, Fine green, Refined blue,
 Treasured purple, Sacred gold, Celestial orange, Divine rose, Supreme cyan.
 On the results and in a chest haul a Refined or finer tile stands on a halo of its colour,
-with rays from Sacred on (`tileHalo` in `ui/rewardFx.ts`). The effect reuses the
+with rays from Sacred on (`tileHalo` in `ui/motion/rewardFx.ts`). The effect reuses the
 in-game particle pool (`fx.ts`) and shares no drawing with the world.
 
 **Training (talents):** each player level unlocks one node on a single fixed line, bought with
@@ -464,7 +464,7 @@ beside the monk picks it (docs/content.md "Build in a run").
 ### Engine boundary
 
 All meta effects are packed once at run start into the engine's initial state:
-`RunConfig` (`client/src/ui/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
+`RunConfig` (`client/src/ui/shell/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
 untouched.
 
 ## Economy
@@ -522,7 +522,7 @@ Two currencies only:
   are on every week; the rest are the daily pool's kinds at about a week's worth. Each pays 400
   copper and 20 jade; claiming all six opens a chest of 3 items rolled one chapter past the
   highest cleared, as the shop's jade chest. Runs count on both boards at once.
-- **Merit path** (`meta/merit.ts`, `ui/meritPanel.ts`, `balance.json` `merit`): the monk's Merit
+- **Merit path** (`meta/merit.ts`, `ui/economy/meritPanel.ts`, `balance.json` `merit`): the monk's Merit
   Book, the corgi's Medal Path, the tasks panel's third page. A free season track, no paid tier:
   claiming a daily task earns 10 points, the daily bonus 20, a weekly goal 40 and the week's chest
   100, about 800 a week for a player who claims everything. Twenty steps from 50 to 2600 points
@@ -539,7 +539,7 @@ Two currencies only:
   about 1500 in all. New goals go at the end of the list: claims are stored by index. Progress is read from the save,
   so goals reached earlier wait to be claimed; ready ones list first, with a Claim all.
 - Daily and weekly challenges (both built, with mutators): see "Challenges" below.
-- **Welcome week** (`meta/welcome.ts`, `ui/giftPanel.ts`, `balance.json` `welcome`): seven gifts,
+- **Welcome week** (`meta/welcome.ts`, `ui/economy/giftPanel.ts`, `balance.json` `welcome`): seven gifts,
   one per calendar day the game is opened (a missed day only moves the next gift to the next
   visit), shown as a calendar from the lobby's gift badge. Days 1–3 are the old starter gifts
   (robe t1, pendant t2 + 30 jade, bracers t2 + 300 copper); days 4–7 carry the player past the
@@ -553,7 +553,7 @@ Two currencies only:
   milestones, and streaks of 3 / 7 / 14 days are achievements (15 / 30 / 60 jade). Small on
   purpose: the reason to come back is the run, the jade only marks the habit. A missed day
   starts again at 1.
-- **iOS reminders** (`meta/reminders.ts`, `ui/reminders.ts`, docs/ios.md "Reminders"): the patrol
+- **iOS reminders** (`meta/reminders.ts`, `ui/shell/reminders.ts`, docs/ios.md "Reminders"): the patrol
   full and today's daily ready, as local notifications, only after the player said yes.
 
 ## Challenges (daily and weekly built)
@@ -694,7 +694,7 @@ Numbers are *tune* values and live in `balance.json` under `challenge`, like eve
 
 The weekly needs the server and is hidden where the game plays offline (Playgama's sandbox,
 development without `?api`) and while the backend does not answer. The daily does not: offline
-the device makes the day's daily up itself (`ui/challengeFlow.ts` `localDaily`), with the seed
+the device makes the day's daily up itself (`ui/challenge/challengeFlow.ts` `localDaily`), with the seed
 the server would use (`dailySeed` of the UTC date, `@hk/protocol`), so the run is the same one.
 It keeps a personal best instead of a board, pays its milestones and the streak once per day like
 the online one, and the results say the board needs a connection. When the server answers, its
@@ -721,9 +721,9 @@ later week ranks above every earlier one, and only a score better than the sessi
    and its runs re-simulated, its board is final and a client asks for its own row. Still to
    do: the golden hash in Safari (JavaScriptCore) and WeChat on iOS (engine/README.md).
 2. **Daily, client** (built): the challenge tile beside PLAY from player level 2
-   (`ui/challengePanel.ts`), the run from the record with the player's loadout and no revives
-   (`meta/challenge.ts`), the counted run sent with its replay (`ui/challengeFlow.ts`), milestones
-   on its results with "next challenge in Xh" (`ui/ChallengeResultsScreen.ts`), the board as
+   (`ui/challenge/challengePanel.ts`), the run from the record with the player's loadout and no revives
+   (`meta/challenge.ts`), the counted run sent with its replay (`ui/challenge/challengeFlow.ts`), milestones
+   on its results with "next challenge in Xh" (`ui/results/ChallengeResultsScreen.ts`), the board as
    "top N %". The milestones count the waves cleared (5/10/15/20). A challenge run is never kept for the next
    launch, so closing the game mid-run leaves the day open; `run_start` and `run_end` carry
    `challenge` (the id). `?challenge` shows a daily made up on the device when offline.
@@ -733,7 +733,7 @@ later week ranks above every earlier one, and only a score better than the sessi
    The HUD counts the run's own waves ("Wave 3/20"). Ship it on a Monday: a version bump starts
    new boards, so pushing it mid-week splits that week's.
 4. **Weekly, client** (built): a Weekly tab in the challenge panel (the tile
-   shows the weekly when there is no daily) once chapter 1 is cleared (`ui/weeklyPage.ts`): the
+   shows the weekly when there is no daily) once chapter 1 is cleared (`ui/challenge/weeklyPage.ts`): the
    week's relic, monk and sutras, owned or not, no gear, training or revives
    (`meta/weekly.ts` `weeklySetup`), unlimited attempts with the week's best kept in the save
    (per board: after an update mid-week the new engine's board starts the week over, since the
@@ -741,9 +741,9 @@ later week ranks above every earlier one, and only a score better than the sessi
    best: the save's best is no gate, since it may be one the server never got (a build before
    57e428b noted the old board's clear as the new board's best). Its results show a new best or the best that stands,
    and the rank. The board shows 12 rows; the top 3 have Watch and a tap shows their pick
-   timeline under it, a tap on a pick watches from there (`ui/weeklyBoard.ts`). The replay
-   screen (`ui/replayWatch.ts`) plays the run view in a watch mode: play and pause, 1x/2x/4x,
-   a wave back or on, and the pick timeline, where a tap seeks (`ui/replaySeek.ts`: a bare
+   timeline under it, a tap on a pick watches from there (`ui/challenge/weeklyBoard.ts`). The replay
+   screen (`ui/challenge/replayWatch.ts`) plays the run view in a watch mode: play and pause, 1x/2x/4x,
+   a wave back or on, and the pick timeline, where a tap seeks (`ui/challenge/replaySeek.ts`: a bare
    engine stepped a slice a frame). Only clients of the record's engine version play or watch;
    others see "update". A closed week is claimed at the next launch (a card over the lobby):
    participation 10 jade, then +10 / +30 / +80 for the top 50 % / 10 % / 3 (`balance.json`
@@ -762,7 +762,7 @@ later week ranks above every earlier one, and only a score better than the sessi
 | Double results | Results | Main revenue |
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
-| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (CrazyGames `requestAd('midgame')`) |
+| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (CrazyGames `requestAd('midgame')`) |
 | Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
 
 - No reroll ad on the in-run pick: it breaks the pace.
@@ -850,7 +850,7 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
   French, Spanish, Italian, Portuguese (BR), Polish, Russian, Japanese and Korean; since
   2026-10-12 Vietnamese, Turkish, Thai and Indonesian, the untranslated countries that brought
   a quarter of CrazyGames' first installs (`client/src/i18n/more.ts`; the WeChat build ships en and zh only, for its 4 MB main
-  package). Picked in the lobby's settings or on the pause panel (`ui/languagePanel.ts`); the
+  package). Picked in the lobby's settings or on the pause panel (`ui/panels/languagePanel.ts`); the
   tables and layouts must not assume a language count.
 - Language order: saved setting → platform / browser language → English.
 - The tables in `client/src/i18n/<lang>.ts` are shared by both games; the strings that name a
@@ -870,7 +870,7 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
   `gear.drop` ('{tier} {item}' in English, '{item} {tier}' in the Romance languages), and the
   tier picks the form that agrees with the item from its '|' forms by `gear.form` (gender and
   number in es/fr/it/pt, gender in de/ru/pl; the first form is the tier standing alone).
-- Glyphs: body text in system fonts (Japanese, Korean and Thai put their own fonts first, `ui/fonts.ts`). Titles, buttons, labels from 52 up and the damage digits use the display font, Lilita One (`client/public/art/fonts/`, OFL, `art/fonts/README.md`), loaded at boot through `Platform.loadFont` (`FontFace` on the web, `wx.loadFont` on WeChat); only in en, de, fr, es, it, pt and id, since it lacks letters of the other languages and a word mixing two fonts looks worse. If it fails to load within 4 s everything stays on the system fonts. Check CJK coverage and size on the WeChat build.
+- Glyphs: body text in system fonts (Japanese, Korean and Thai put their own fonts first, `ui/widgets/fonts.ts`). Titles, buttons, labels from 52 up and the damage digits use the display font, Lilita One (`client/public/art/fonts/`, OFL, `art/fonts/README.md`), loaded at boot through `Platform.loadFont` (`FontFace` on the web, `wx.loadFont` on WeChat); only in en, de, fr, es, it, pt and id, since it lacks letters of the other languages and a word mixing two fonts looks worse. If it fails to load within 4 s everything stays on the system fonts. Check CJK coverage and size on the WeChat build.
 - Wrapping breaks only at spaces (else between characters), so the Thai table leaves a space
   between phrases where Thai writing allows one.
 
@@ -896,22 +896,22 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
 One loud thing per screen: PLAY is the only full-width button, at the thumb, and the active tab
 the only other saffron surface. The hero wears flat saffron, so PLAY is glossy instead (gold
 running to deep orange, its word outlined, a glint sweeping across it every few seconds,
-`ui/lobbyPlay.ts`). Everything else on the Play tab is quiet:
+`ui/lobby/lobbyPlay.ts`). Everything else on the Play tab is quiet:
 
 - The side things (Patrol and Tasks left, the daily or weekly challenge and the welcome gift
-  right) are one family of round dark badges, `ui/lobbyRail.ts`: the picture, its name under it
+  right) are one family of round dark badges, `ui/lobby/lobbyRail.ts`: the picture, its name under it
   and a short line under that (hours stored, time left). A saffron ring means "this wants you
   now" (a challenge open, a gift ready); greyed means locked or done for today.
 - A red dot means something can be claimed; the open tab never shows one, since its own screen
-  shows what is waiting. While a new player's arrow points at a tab (`ui/lobbyHint.ts`), the other
+  shows what is waiting. While a new player's arrow points at a tab (`ui/lobby/lobbyHint.ts`), the other
   tabs' dots wait, so a fresh save has one next step instead of four. A patrol that has only just
   set out says so instead of "0h 0m".
 - The chapter arrows come in a pair, the one that cannot move faded, so the card stays centred.
 - The hero takes the height between the card and the relic row, so he stays the picture's subject,
-  on a faint pool of light (`ui/lobbyStage.ts`).
+  on a faint pool of light (`ui/lobby/lobbyStage.ts`).
 - Three value layers, each with one job: the dark bars frame the screen, the backdrop is a stage
-  set (drawn 40% greyer and flatter than painted, `STAGE_TONE` in `ui/lobbyBars.ts`), and the
-  light things on it (the chapter card, the relic and rail badges, `BADGE` in `ui/playCard.ts`)
+  set (drawn 40% greyer and flatter than painted, `STAGE_TONE` in `ui/lobby/lobbyBars.ts`), and the
+  light things on it (the chapter card, the relic and rail badges, `BADGE` in `ui/lobby/playCard.ts`)
   are what the player reads. No dark disc on the bright courtyard: it was the strongest contrast
   on screen and pulled the eye off the hero. Inside the card, only the title wears an outline.
 - Icons are all painted objects in the sticker style, one per meaning: no spell or stat icon is
@@ -921,7 +921,7 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
 - Icons share one optical size: the sheet packer shrinks a solid picture (a book, a chest) inside
   its cell until it weighs about what a thin one does (`FILL` in `tools/pack_icons.py`), so
   every caller can size icons by their cell alone.
-- Out of reach is a grey silhouette, not a faded picture (`lockedLook` in `ui/buildBar.ts`):
+- Out of reach is a grey silhouette, not a faded picture (`lockedLook` in `ui/hud/buildBar.ts`):
   locked relics, tabs and rails, gear not owned, codex entries not found. A collected chest
   stays faded, since "already taken" is another meaning.
 - Red dots wear a white ring inside their outline, so they still read on a red picture.
@@ -943,7 +943,7 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
   player who has used them up wants to know.
 - A lobby toast (a locked tab's reason, a copied id) is a dark pill over the tab bar, so it reads
   as a passing message and not as a loose line of the tab under it.
-- The Train tab's board (`ui/trainTab.ts`, `ui/trainBoard.ts`) is a dark panel of its own, its
+- The Train tab's board (`ui/train/trainTab.ts`, `ui/train/trainBoard.ts`) is a dark panel of its own, its
   title on it, so the backdrop never shows between nodes. A screen tall enough (a phone from about
   390x844, banner ad included, or a 4:3 frame beside the card) shows all 100 nodes on one board of
   ten rows, squeezed as far as 90 units apart; the room it keeps for the totals is a fully trained
@@ -962,10 +962,10 @@ veil so the lobby reads bright and warm. On the Play tab the chosen monk stands 
 between the chapter card and the relic row, breathing in his idle clip; a tap makes him kick
 (the corgi fires, left and right in turn) with a little hop. Specks drift over every tab, one
 kind per act of the next chapter to play (`actDrift`): maple leaves, fireflies, snow, gold petals
-(the corgi: motes of light, spores, ice, sparks). The maths is `ui/lobbyAmbient.ts`, the views
-`ui/lobbyStage.ts` and `ui/playCard.ts`.
+(the corgi: motes of light, spores, ice, sparks). The maths is `ui/lobby/lobbyAmbient.ts`, the views
+`ui/lobby/lobbyStage.ts` and `ui/lobby/playCard.ts`.
 
-The Gear tab is a paper doll (`ui/gearDoll.ts`, `ui/gearTab.ts`): the same figure stands in the
+The Gear tab is a paper doll (`ui/gear/gearDoll.ts`, `ui/gear/gearTab.ts`): the same figure stands in the
 middle, his six slots three a side as light round badges of the rail family (weapon, wrists and
 waist left; neck, body and feet right), the tier's colour as the badge's rim, a jade dot when five
 alike wait to merge. Under each badge the item's name, one size (48) for all, wrapping to a second
@@ -984,7 +984,7 @@ The battlefield should never look frozen, even on an empty screen:
 - Nothing drifts over the battlefield: no snow, leaves, fireflies or ash across the whole
   screen, which reads as noise over the horde and the hero. A chapter's feel comes from its
   ground, props and (chapter 2) the low mist under the figures. Decorative motion belongs where
-  the player is not fighting: the lobby's drifting specks, one kind per act (`ui/lobbyAmbient.ts`).
+  the player is not fighting: the lobby's drifting specks, one kind per act (`ui/lobby/lobbyAmbient.ts`).
 - All of it is view-side and runs on the real clock; the engine never knows.
 
 ## UI motion
@@ -1075,7 +1075,7 @@ Panels, cards and buttons wear dark lacquer with gold trim (direction A of the
 `art/ui_v2/` studies, 2026-12-03). docs/art-direction.md (2026-12-04) moves this towards red
 lacquer frames, paper cards and an indigo night; the level-up cards are already paper (above), the
 rest still ships this: one small atlas, `client/public/art/ui/frames.png` with
-`client/src/ui/frames.json`, packed by `art/ui_v2/pack.py` from `art/ui_v2/lacquer/parts` (512×443,
+`client/src/ui/widgets/frames.json`, packed by `art/ui_v2/pack.py` from `art/ui_v2/lacquer/parts` (512×443,
 about 45 KB, PNG only: too small to need a WebP twin). `frames.ts` draws a frame as 9-slices into the caller's Graphics
 (`drawFrame(g, name, x, y, w, h, { corner, tint })`, the slice maths in `frameSlices.ts`), so a
 framed panel is still the plain Graphics its callers draw on. Until the atlas loads, and in the

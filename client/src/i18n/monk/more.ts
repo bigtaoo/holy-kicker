@@ -1,5 +1,5 @@
 import type { Locale, Table } from '../index';
-import type { monkEn } from '../monk/en';
+import type { monkEn } from './en';
 
 // Holy Kicker's words past English and Chinese, each fetched with the shared table of its language
 // (i18n/more.ts), which the WeChat build swaps the same way for an empty one.

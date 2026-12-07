@@ -19,10 +19,10 @@ import { enrollsNew } from './meta/experiments';
 import { SafeStore, SaveStore, type KeyValueStore } from './meta/saveStore';
 import { loadSettings, pickLocale } from './meta/settings';
 import type { Platform } from './platform/types';
-import { healthAdvice } from './ui/healthAdvice';
-import { privacyToast } from './ui/privacyUi';
-import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/fonts';
-import { Shell } from './ui/Shell';
+import { healthAdvice } from './ui/panels/healthAdvice';
+import { privacyToast } from './ui/panels/privacyUi';
+import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/widgets/fonts';
+import { Shell } from './ui/shell/Shell';
 import { setStill } from './ui/motion/policy';
 import { lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
@@ -115,7 +115,7 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   // the display font, before the first text is measured; system fonts if it fails or is slow
   const font = capped(platform.loadFont(DISPLAY_FILE, DISPLAY_FAMILY).catch(() => null), FONT_WAIT_MS);
   await lang;
-  // a game in China opens on the health advice for games (WeChat; ui/healthAdvice.ts)
+  // a game in China opens on the health advice for games (WeChat; ui/panels/healthAdvice.ts)
   const advice = platform.host === 'wechat' ? healthAdvice(app, () => platform.safeInsets()) : null;
   useWebp(await webp);
   // WeChat ships its art in the package and the iOS app on the device: only the web waits on a network

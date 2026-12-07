@@ -1,6 +1,6 @@
 # Patrol scene (2026-10-08)
 
-The patrol panel's window on the road (`client/src/ui/patrolScene.ts`): the chosen monk walks
+The patrol panel's window on the road (`client/src/ui/economy/patrolScene.ts`): the chosen monk walks
 right while the patrol piles up, the far hills scroll at 15 % of the road's pace, props pass on
 the grass verge, a coin he finds every 2.2 s and each gear drop fly into the sack (the Shop's
 pouch icon), which grows with the hours. Once the patrol is full he stops and a "Full" bubble

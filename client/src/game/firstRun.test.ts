@@ -3,7 +3,7 @@ import { Engine, TICK_RATE } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import { loadout } from '../meta/loadout';
 import { newSave } from '../meta/save';
-import { autoPick } from '../ui/runWatch';
+import { autoPick } from '../ui/shell/runWatch';
 import { runConfig, runSeed, type RunSetup } from './runSetup';
 import { DEFAULT_SCENE } from './scene';
 

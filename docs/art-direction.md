@@ -1,11 +1,11 @@
 # Holy Kicker — art direction (the theme bible)
 
 Status: draft, 2026-12-04, for the monk (the corgi is frozen, docs/reskin.md "Frozen"). Built: the
-palette tokens (`TEMPLE`, `RIBBON` in `ui/palette.ts`) and the monk's paper cards with their kind
-ribbons and seal stamp (`ui/cardDress.ts` `PAPER_CARDS`, `ui/sealStamp.ts`): the level-up cards,
+palette tokens (`TEMPLE`, `RIBBON` in `ui/widgets/palette.ts`) and the monk's paper cards with their kind
+ribbons and seal stamp (`ui/cards/cardDress.ts` `PAPER_CARDS`, `ui/widgets/sealStamp.ts`): the level-up cards,
 the pick timeline and the technique slips. Not yet built: every other screen still wears the brown
-lacquer frames (`ui/frames.json`, the panel's `fill`) and the green-grey `SURFACES`
-(`ui/widgets.ts`) this page replaces, and section 15's steps 4 and 6–8. One decision is open:
+lacquer frames (`ui/widgets/frames.json`, the panel's `fill`) and the green-grey `SURFACES`
+(`ui/widgets/widgets.ts`) this page replaces, and section 15's steps 4 and 6–8. One decision is open:
 whether the Holy Kick stays (section 12). When a choice of colour,
 material, icon, sound or motion is unclear, this page answers it; a change to it is a decision,
 recorded here first.
@@ -87,7 +87,7 @@ lacquer 7.1. Lacquer on night is only 1.3, so a frame against the night always c
 and dark outline.
 
 Card kinds are told by a ribbon colour on a paper card, not by the card's colour (`RIBBON` in
-`ui/palette.ts`; `palette.test.ts` keeps every pair of ribbons, and each ribbon against the ink red
+`ui/widgets/palette.ts`; `palette.test.ts` keeps every pair of ribbons, and each ribbon against the ink red
 border, clearly apart):
 
 | Kind | Ribbon | The corgi's disc (frozen) |
@@ -98,7 +98,7 @@ border, clearly apart):
 | Shrine | bronze `#9A6A2E` | `#B04A42` |
 | Evolution | gold, with the sheen | gold |
 
-A paper card (`ui/cardDress.ts`): paper shaded from a lit top to aged paper at the foot with its
+A paper card (`ui/cards/cardDress.ts`): paper shaded from a lit top to aged paper at the foot with its
 corners a little darker, an ink red border, the ribbon (90 units wide) hanging behind the icon, and
 the icon on a disc of aged paper in a gold-leaf bezel (an evolution's is lit paper with a second gold
 ring), so every icon, red ones too, reads on it. The ribbon, the disc and the pair badge each cast the
@@ -171,7 +171,7 @@ in the house style: bronze and cream on lacquer. Things and places get the theme
 ## 8. Type
 
 - **Display:** Lilita One stays for titles, buttons and big numbers in the Latin languages
-  (`ui/fonts.ts`). The theme comes from what a title sits on (the brush swash, the eave), not from
+  (`ui/widgets/fonts.ts`). The theme comes from what a title sits on (the brush swash, the eave), not from
   the letters.
 - **Body:** system fonts today; a rounded body font for the Latin languages is a separate
   decision, still open.
@@ -264,8 +264,8 @@ played by hand).
 2. Studies of five screens (lobby, level-up, results, HUD, shop), portrait and landscape.
 3. The sample room: palette tokens and paper cards in code (built 2026-12-04).
 4. The palette through `COLORS` and the frames:
-   - The monk's `SURFACES` in `ui/widgets.ts`, today a green-grey lacquer, become these tokens.
-   - The `fill` of the frames in `ui/frames.json` (the panel's brown, the cards' dark kind tints)
+   - The monk's `SURFACES` in `ui/widgets/widgets.ts`, today a green-grey lacquer, become these tokens.
+   - The `fill` of the frames in `ui/widgets/frames.json` (the panel's brown, the cards' dark kind tints)
      becomes lacquer for panels and paper for cards.
    - The corgi's values stay as they are.
 5. Paper cards and seals; the kind ribbons (built for the level-up cards, the pick timeline and the
