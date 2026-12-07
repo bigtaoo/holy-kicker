@@ -616,6 +616,52 @@ code in `systems/late.ts`).
   sprites tinted cold violet (`cast.ts LATE_TINT`) and the marks as plain Graphics
   (`game/groundView.ts`); the corgi theme uses the same stand-ins (frozen).
 
+### Night bosses (mid-boss waves of chapters 6–20, ENGINE_VERSION 61)
+
+Acts 2–4 replayed the old bosses, empowered, on their mid-boss waves, so from chapter 6 on there was
+no new face to meet. Four bosses of the night now take most of those waves (tuning in
+`engine/night.ts`; code in `systems/bell.ts`, `turtle.ts`, `ogre.ts`, `puppeteer.ts`, with shared parts
+in `nightBoss.ts` and `bossHurt.ts`). Each has **one attack to read** and **a moment after it when it is
+open**: its bar pulses while blows count more and goes grey with a padlock while none get through.
+Every attack draws a warning on the ground first (`client/src/game/nightDecals.ts`).
+
+| Boss | Home | Health | Its turn (in turn, every 2.4–2.8 s) | The opening |
+|---|---|---|---|---|
+| Soul-Eating Bell (噬魂钟) | 1 | 2600 | **Toll** (1 s warning): a ring from 200 to 1100 around it hurts (16), the horde in it too; safe right under the bell or far out. **Drop** (0.8 s): lifts and falls on where the hero stood, a circle of 220 (22) | Stuck 1.5 s after a drop: 150 % damage |
+| Old Softshell (老鳖精) | 2 | 2100 | **Spin**: withdraws (0.8 s, untouchable from then on) and rolls 2 legs along lanes aimed at the hero (0.4 s aim each, 1300/s, radius 120, 20), throwing the horde aside. **Breath**: a fan of 5 slow bubbles | Lies flipped 2 s after a spin: 200 % damage |
+| Snow Ogre (雪魈) | 3 | 2800 | **Ice**: 3 pillars come up 260–380 around the hero (0.5 s mark, then solid; 8 if one comes up under him; at most 6, each 18 s). **Gale** (1.4 s): a band 900 wide and 1600 long down its way to the hero hurts (18) everyone in it but those in a standing pillar's lee, and pushes the horde | Winded 1.5 s after a gale: 150 % damage |
+| Shadow Puppeteer (影戏师) | 4 | 1900 | **Play** (1 s): up to 3 puppets of himself stand up around him and all shuffle for 1 s, then each throws a fan (his 5 bullets, theirs 3 weaker ones, 4). **Leash** (0.6 s): for 4 s the hero cannot get further than 600 from him; 3 hits on him cut it | While a puppet stands the relic does not lock onto him (the player has to find him); the puppets tear when he falls |
+
+- **Which wave brings which** (`NIGHT_SLOTS`, [wave 20, wave 35]): every act from 2 meets all four;
+  the old empowered boss keeps the other slot in acts 2 and 4. Map 5 has no night boss of its own,
+  so its chapters bring one of the others.
+
+| Chapters | Wave 20 | Wave 35 |
+|---|---|---|
+| 6–10 (act 2) | old | bell, softshell, ogre, puppeteer, bell |
+| 11–15 (act 3) | softshell, bell, softshell, ogre, puppeteer | bell, softshell, ogre, puppeteer, softshell |
+| 16–20 (act 4) | bell, softshell, ogre, puppeteer, ogre | old |
+
+- **Health** grows with the wave and the chapter like every mid-boss's (`waveFoeHp`, `LADDER`), and
+  act 3's two affixes ride on them too. The horde's 40 % hold while a boss stands applies.
+- **Hurt** goes through `hurtPlayer` (scaled by the chapter, the guard after a hit applies). Its
+  sources are `toll`, `drop`, `shell`, `gale` and `puppet` in the tally; the death card calls a toll
+  or a gale a zone, a drop a slam, the shell a charge and a puppet's fan a bullet.
+- **Story**: each speaks one line on wave 35 (`story.night.*`); on wave 20 it speaks the act's
+  mid-boss line (story.ts), even on the temple map, whose old mid-boss is mute.
+- **Codex**: each is filed as a boss on its home map, after that map's boss (`meta/foes.ts`); the
+  puppets are the puppeteer, not foes of their own. An old save's back-fill (`metBefore`) never
+  counts a night boss as met.
+- **Art** is a placeholder until their rigs land: each is drawn from a sheet already on its map
+  (the bell from the ghost jar, the softshell from the clam, the ogre from the wolf leader, the
+  puppeteer and his puppets from the bone witch), tinted its own cold colour (`game/nightView.ts`,
+  `cast.ts`). The corgi theme uses the same stand-ins (frozen).
+- **Bot**: the balance bot reads each attack (`bot/nightSense.ts`): it walks under the bell or out
+  of its ring, steps off the drop's circle and the shell's lane and gets into a pillar's lee before
+  a gale; the puppeteer's bullets and puppets it takes as any bullets and mobs.
+  `npm run balance -- 16 casual skilled ch=14 from=35` plays each run up to that wave's boss and
+  then fights it (`bot/duel.ts`). Bot runs: playtests.md "Night bosses".
+
 ## Maps (5)
 
 Twenty chapters play these five maps in turn: chapter c plays map ((c − 1) mod 5) + 1 (`mapOf` in
@@ -677,7 +723,9 @@ funny outside, serious threat (as agreed for the art).
   foes at night (the night tint); in act 3 its fragments corrupt them (the affixes); in act 4 it
   calls them all back one by one (the boss rush, whose leader speaks first). Chapter 20's boss
   lines are their own (`story.finale`): the demon leads every old foe into the final battle. The
-  corgi tells the same arc with Mecha-Biscuit's signal and chips.
+  corgi tells the same arc with Mecha-Biscuit's signal and chips. A night boss (engine 61, "Night
+  bosses" above) speaks the act's mid-boss line on wave 20 and a line of its own on wave 35
+  (`story.night.*`).
 
 ## International players
 

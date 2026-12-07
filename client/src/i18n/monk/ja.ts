@@ -134,6 +134,10 @@ export const monkJa: Table<typeof monkEn> = {
     judgeEmpowered: '冥府の判官・狂化',
     demon: '心魔',
     twins: '双子キョンシー',
+    bell: '魂喰らいの鐘',
+    turtle: '老いたスッポン',
+    ogre: '雪鬼',
+    puppeteer: '影の人形師',
   },
   story: {
     monk: '小坊主',
@@ -187,6 +191,12 @@ export const monkJa: Table<typeof monkEn> = {
       midAfter: 'もう一度おやすみ。よく頑張ったね。',
       bossBefore: 'みんなお前のために戻ってきた。ひとり、またひとり。',
       bossAfter: 'ひとりずつ、何度でも戻ってくる。あいつは近いぞ。',
+    },
+    night: {
+      bell: '三百年、朝の勤行の鐘を鳴らしてきた。今宵はおまえのために鳴る。',
+      turtle: 'この沼が川だった頃から、わしは年寄りじゃ。甲羅を叩いてみるがいい、小坊主。',
+      ogre: '峠は閉ざされた。風がそう言っている。',
+      puppeteer: 'この鬼市では誰もがわしの糸で踊る。見つけられるものなら見つけてみよ。',
     },
     finale: {
       bossBefore: 'お前が蹴ってきた敵がみな、ここに揃った。率いるのはわたしだ。',

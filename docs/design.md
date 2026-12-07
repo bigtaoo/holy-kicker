@@ -101,7 +101,7 @@ is recorded.
 | 1–9 | Regular hordes, ramping up |
 | 5, then every 10th (15, 25, …) | **Shrine**: pick one — heal, an extra skill, or an Offering (more copper if he lives to the next shrine or the end) |
 | Every 5th but the boss waves (5 / 10 / 15 / 25 / 30 / 40 / 45) | **Elite wave**: 1–3 elites that force movement |
-| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered) |
+| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered; from chapter 6 mostly a night boss, docs/content.md "Night bosses") |
 | 50 | **Chapter boss** (chapter 1: the fallen abbot) |
 
 - In-run levelling: XP orbs, pick 1 of 3 on level-up (relic upgrade / spell / passive).
@@ -152,6 +152,9 @@ the same rules.
 - **Act 4 (16–20), boss rush**: the last wave brings the next map's boss at half health (the
   abbot instead of the Inner Demon), then the map's own, each 1.5 s after the one before falls;
   chapter 20 brings all five, the Inner Demon last.
+- **Night bosses** (engine 61, docs/content.md "Night bosses"): four bosses of their own (the bell,
+  the softshell, the snow ogre, the puppeteer) take most of acts 2–4's mid-boss waves, so every act
+  from 2 meets new faces. Each has one attack to read and an opening after it.
 - **The story moves with them**: an opening line per act and the act's own mid-boss and boss
   lines (`story.a{act}.*`, docs/content.md "Story").
 

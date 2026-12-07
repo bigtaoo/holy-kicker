@@ -7,7 +7,7 @@ import { booked, credit, felled, SRC_RELIC } from '../tally';
 import { dist, dist2 } from '../math/fixed';
 import { submerged, underground, type Ball, type Body, type Elite, type Mob, type Player, type SimState } from '../state';
 import { foeHurt, guards } from './affixes';
-import { hurtBoss } from './boss';
+import { hurtBoss, nightImmune, nightStruck, nightTakes, puppetsUp } from './bossHurt';
 import { stat } from './build';
 import { dropGem } from './drops';
 import { clamShut } from './bog';
@@ -84,7 +84,8 @@ function nearest(s: SimState, x: number, y: number, maxDist: number, skip: numbe
 /** The boss, else the nearest elite, within `range` of p and on p's screen (inView); -1 if none. */
 export function bigTarget(s: SimState, p: Player, range: number): number {
   const boss = targetAt(s, bossIndex(s));
-  if (boss && dist2(boss.x - p.x, boss.y - p.y) <= range * range && inView(s, p, boss.x, boss.y)) return bossIndex(s);
+  // not the puppeteer while his puppets stand (night.ts): the relic cannot tell him from them
+  if (boss && !puppetsUp(s) && dist2(boss.x - p.x, boss.y - p.y) <= range * range && inView(s, p, boss.x, boss.y)) return bossIndex(s);
   let best = -1;
   let bestD = range * range;
   for (let i = eliteIndex(s); i < bossIndex(s); i++) {
@@ -143,17 +144,18 @@ export function damage(
     events.push({ type: 'block', index: i, x: t.x, y: t.y });
     return;
   }
-  // an affix shield takes any hit whole (systems/affixes.ts)
+  // an affix shield takes any hit whole (systems/affixes.ts), and so does the turtle's shell (night.ts)
   const foe = i < s.mobs.length ? null : (eliteAt(s, i) ?? s.boss);
-  if (foe && guards(foe)) {
+  if (foe && (guards(foe) || (foe === s.boss && nightImmune(s.boss)))) {
     events.push({ type: 'block', index: i, x: t.x, y: t.y });
     return;
   }
   const crit = s.combat.chance(DAMAGE.critPercent + stat(by, 'crit'), 100);
   const roll = s.combat.range(DAMAGE.min, DAMAGE.max) * (crit ? DAMAGE.critMul : 1);
-  const value = Math.max(1, Math.trunc((roll * pct * (100 + stat(by, 'attack'))) / 10000));
   const elite = eliteAt(s, i);
   const kind = i < s.mobs.length ? 'mob' : elite ? 'elite' : 'boss';
+  const dealt = Math.max(1, Math.trunc((roll * pct * (100 + stat(by, 'attack'))) / 10000));
+  const value = kind === 'boss' ? nightTakes(s.boss!, dealt) : dealt;
   events.push({ type: 'hit', kind, index: i, x: t.x, y: t.y, value, crit, ball: !!ball, bx: ball?.x ?? 0, by: ball?.y ?? 0 });
   if (kind === 'boss') {
     const before = s.boss!.hp;
@@ -165,7 +167,7 @@ export function damage(
       s.boss!.phase = 'down';
       s.boss!.t = 0;
       events.push({ type: 'bossDown' });
-    }
+    } else nightStruck(s.boss!, events);
   } else if (elite) {
     // the sandbox keeps its elite for the readability tests; in a chapter it can fall
     const e = elite;

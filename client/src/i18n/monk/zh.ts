@@ -134,6 +134,10 @@ export const monkZh: Table<typeof monkEn> = {
     judgeEmpowered: '狂化判官',
     demon: '心魔',
     twins: '双煞僵尸',
+    bell: '噬魂钟',
+    turtle: '老鳖精',
+    ogre: '雪魈',
+    puppeteer: '影戏师',
   },
   story: {
     monk: '小和尚',
@@ -187,6 +191,12 @@ export const monkZh: Table<typeof monkEn> = {
       midAfter: '睡吧，你该歇歇了。',
       bossBefore: '我们都为你回来了，一个接一个。',
       bossAfter: '一个接一个地回来。他就在不远处了。',
+    },
+    night: {
+      bell: '我为早课敲了三百年。今夜，为你而鸣。',
+      turtle: '这片沼泽还是条河时我就老了。敲敲我的壳试试，小和尚。',
+      ogre: '山口封了。风说的。',
+      puppeteer: '鬼市里人人都在我线上跳舞。找得到我，算你本事。',
     },
     finale: {
       bossBefore: '你踢过的每一个对手都在这里，由我带领。',

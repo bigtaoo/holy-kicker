@@ -3,6 +3,7 @@ import { degToBrad } from './math/trig';
 import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from './content';
 import type { InscriptionId } from './inscriptions';
 import type { MutatorId } from './mutators';
+import type { NightKind } from './night';
 
 // Run configuration (what a match is set up with, part of a replay) and the tuning numbers,
 // all converted once at load into FP units per tick and whole ticks.
@@ -197,9 +198,9 @@ export const CHAPTER_ELITES: readonly EliteKind[] = ['charger', 'toadKing', 'wol
 /**
  * The boss kinds: the Fallen Abbot slams, the Black Carp King dives and surfaces, the Bone
  * Witch summons skeletons and throws bone fans, the Underworld Judge writes lines of zones, the
- * Inner Demon turns the hero's own relic against him.
+ * Inner Demon turns the hero's own relic against him; the night bosses are night.ts's.
  */
-export type BossKind = 'abbot' | 'carp' | 'witch' | 'judge' | 'demon';
+export type BossKind = 'abbot' | 'carp' | 'witch' | 'judge' | 'demon' | NightKind;
 
 /**
  * Each map's boss (the last wave). From chapter 2 on, the mid-boss is the previous chapter's
@@ -425,3 +426,4 @@ export * from './acts';
 export * from './foes';
 export * from './pace';
 export * from './maps';
+export * from './night';

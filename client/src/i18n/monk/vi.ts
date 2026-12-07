@@ -134,6 +134,10 @@ export const monkVi: Table<typeof monkEn> = {
     judgeEmpowered: 'Phán Quan Âm Phủ, Cuồng Hóa',
     demon: 'Tâm Ma',
     twins: 'Cương Thi Song Sinh',
+    bell: 'Chuông Nuốt Hồn',
+    turtle: 'Ba Ba Già',
+    ogre: 'Quỷ Tuyết',
+    puppeteer: 'Bậc Thầy Rối Bóng',
   },
   story: {
     monk: 'Chú tiểu',
@@ -187,6 +191,12 @@ export const monkVi: Table<typeof monkEn> = {
       midAfter: 'Ngủ tiếp đi. Cứ nghỉ cho khỏe.',
       bossBefore: 'Tất cả chúng ta đều quay lại vì ngươi. Hết kẻ này đến kẻ khác.',
       bossAfter: 'Cứ lần lượt quay lại từng kẻ một. Hắn ở gần đây thôi.',
+    },
+    night: {
+      bell: 'Ta đã gióng kinh sớm suốt ba trăm năm. Đêm nay, ta gióng cho ngươi.',
+      turtle: 'Ta đã già từ khi đầm lầy này còn là dòng sông. Gõ thử mai ta xem, chú tiểu.',
+      ogre: 'Đèo đã đóng. Gió bảo thế.',
+      puppeteer: 'Ở chợ này ai cũng nhảy múa trên dây của ta. Tìm được ta thì tìm đi.',
     },
     finale: {
       bossBefore: 'Mọi kẻ thù ngươi từng đá, đều ở đây cùng lúc. Và ta dẫn đầu.',

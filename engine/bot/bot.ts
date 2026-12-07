@@ -10,6 +10,7 @@ import { laneDistance } from '../systems/elite';
 import { cardHabit } from './cardHabit';
 import { groundDanger, groundGoal } from './groundSense';
 import { wantsKick, type KickHabit } from './kickAim';
+import { nightDanger } from './nightSense';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
 // demo or a stand-in teammate. It reads the sim state like a player reads the screen and
@@ -112,7 +113,11 @@ function danger(s: SimState, x: number, y: number, close: CloseIn | null, seek =
   if (boss && boss.phase === 'rise') add(boss.zoneX, boss.zoneY, toFp(460), 40);
   else if (boss && boss.phase !== 'dive') {
     add(boss.x, boss.y, close ? close.near : NEAR_BOSS, 6);
-    if (boss.phase === 'windup') add(boss.zoneX, boss.zoneY, toFp(480), 40);
+    if (boss.night) {
+      // a night boss's attack (bot/nightSense.ts); a close-in relic goes in while it walks or lies open
+      sum += nightDanger(s, boss, x, y);
+      if (boss.phase === 'walk' || boss.phase === 'recover') chase(boss.x, boss.y);
+    } else if (boss.phase === 'windup') add(boss.zoneX, boss.zoneY, toFp(480), 40);
     else chase(boss.x, boss.y);
   }
   return sum;

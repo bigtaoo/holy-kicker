@@ -11,6 +11,8 @@ describe('deathCause', () => {
     expect(deathCause('elite', 20, 20)).toBe('touch');
     expect(deathCause('boss', 20, 20)).toBe('touch');
     for (const src of ['charge', 'slam', 'emerge', 'bullet', 'zone'] as const) expect(deathCause(src, 20, 20)).toBe(src);
+    // the night bosses' blows read as the marks that warned of them
+    expect([deathCause('toll', 20, 20), deathCause('gale', 20, 20), deathCause('drop', 20, 20), deathCause('shell', 20, 20), deathCause('puppet', 20, 20)]).toEqual(['zone', 'zone', 'slam', 'charge', 'bullet']);
     expect(deathCause(null, 20, 20)).toBe('crowd');
   });
 

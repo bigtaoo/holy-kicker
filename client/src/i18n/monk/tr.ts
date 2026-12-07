@@ -134,6 +134,10 @@ export const monkTr: Table<typeof monkEn> = {
     judgeEmpowered: 'Yeraltı Yargıcı, Güçlenmiş',
     demon: 'İç Şeytan',
     twins: 'İkiz Jiangshiler',
+    bell: 'Ruh Yiyen Çan',
+    turtle: 'Yaşlı Yumuşak Kabuk',
+    ogre: 'Kar Ogresi',
+    puppeteer: 'Gölge Kuklacı',
   },
   story: {
     monk: 'Küçük keşiş',
@@ -187,6 +191,12 @@ export const monkTr: Table<typeof monkEn> = {
       midAfter: 'Uykuna dön. Bunu hak ettin.',
       bossBefore: 'Hepimiz senin için döndük. Birbiri ardına.',
       bossAfter: 'Birer birer dönmeye devam ediyorlar. Yakında olmalı.',
+    },
+    night: {
+      bell: 'Üç yüz yıl sabah duaları için çaldım. Bu gece senin için çalıyorum.',
+      turtle: 'Bu bataklık bir nehirken ben zaten yaşlıydım. Kabuğumu çal bakalım, küçük keşiş.',
+      ogre: 'Geçit kapandı. Rüzgâr öyle diyor.',
+      puppeteer: 'Bu pazarda herkes benim iplerimde dans eder. Bulabilirsen bul beni.',
     },
     finale: {
       bossBefore: 'Tekmelediğin her düşman, hepsi bir arada. Ve onlara ben önderlik ediyorum.',

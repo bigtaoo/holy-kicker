@@ -134,6 +134,10 @@ export const corgiFr: Table<typeof corgiEn> = {
     judgeEmpowered: 'Cerveau suprême, renforcé',
     demon: 'Méca-Biscuit',
     twins: 'Scarabées bélier jumeaux',
+    bell: 'Tour-sirène',
+    turtle: 'Vieux Dos-blindé',
+    ogre: 'Yéti du givre',
+    puppeteer: 'Holo-filou',
   },
   story: {
     monk: 'Commando',
@@ -187,6 +191,12 @@ export const corgiFr: Table<typeof corgiEn> = {
       midAfter: 'Extinction. Tu l’as bien mérité.',
       bossBefore: 'Nous sommes tous revenus pour toi. L’un après l’autre.',
       bossAfter: 'Ils reviennent encore, un par un. Il ne doit pas être loin.',
+    },
+    night: {
+      bell: 'J\'ai sonné l\'alarme de la base pendant trois cents ans. Ce soir, je la sonne pour toi.',
+      turtle: 'J\'étais déjà vieux quand ce marais était une rivière. Frappe donc à ma carapace, chiot.',
+      ogre: 'Le col est fermé. Le vent l\'a dit.',
+      puppeteer: 'Ici, chaque insecte danse sur mon signal. Trouve-moi, si tu peux.',
     },
     finale: {
       bossBefore: 'Toutes les bestioles que tu as dégommées, réunies ici. Et c’est moi qui les mène.',

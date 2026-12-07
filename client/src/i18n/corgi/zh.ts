@@ -135,6 +135,10 @@ export const corgiZh: Table<typeof corgiEn> = {
     judgeEmpowered: '狂暴主脑',
     demon: '机械饼干',
     twins: '撞角甲虫兄弟',
+    bell: '警报塔',
+    turtle: '老硬背',
+    ogre: '冰霜雪人',
+    puppeteer: '全息骗子',
   },
   story: {
     monk: '突击队员',
@@ -188,6 +192,12 @@ export const corgiZh: Table<typeof corgiEn> = {
       midAfter: '关机吧，你该歇歇了。',
       bossBefore: '我们都为你回来了，一个接一个。',
       bossAfter: '一个接一个地回来。他就在不远处了。',
+    },
+    night: {
+      bell: '我为基地拉了三百年警报。今夜，为你而鸣。',
+      turtle: '这片沼泽还是条河时我就老了。敲敲我的壳试试，小狗。',
+      ogre: '山口封了。风说的。',
+      puppeteer: '这里每只虫子都跟着我的信号跳舞。找得到我，算你本事。',
     },
     finale: {
       bossBefore: '你打过的每一只虫子都在这里，由我带领。',

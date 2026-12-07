@@ -134,6 +134,10 @@ export const monkDe: Table<typeof monkEn> = {
     judgeEmpowered: 'Richter der Unterwelt, gestärkt',
     demon: 'Innerer Dämon',
     twins: 'Jiangshi-Zwillinge',
+    bell: 'Seelenfressende Glocke',
+    turtle: 'Alter Weichpanzer',
+    ogre: 'Schnee-Oger',
+    puppeteer: 'Schattenspieler',
   },
   story: {
     monk: 'Kleiner Mönch',
@@ -187,6 +191,12 @@ export const monkDe: Table<typeof monkEn> = {
       midAfter: 'Schlaf weiter. Das hast du dir verdient.',
       bossBefore: 'Wir sind alle für dich zurückgekommen. Einer nach dem anderen.',
       bossAfter: 'Sie kommen immer wieder, einer nach dem anderen. Er muss nah sein.',
+    },
+    night: {
+      bell: 'Dreihundert Jahre läutete ich zum Morgengebet. Heute Nacht läute ich für dich.',
+      turtle: 'Ich war schon alt, als dieser Sumpf ein Fluss war. Klopf ruhig an meinen Panzer, kleiner Mönch.',
+      ogre: 'Der Pass ist geschlossen. Der Wind sagt es.',
+      puppeteer: 'Auf diesem Markt tanzt jeder an meinen Fäden. Finde mich, wenn du kannst.',
     },
     finale: {
       bossBefore: 'Jeder Feind, den du je getreten hast, hier auf einmal. Und ich führe sie an.',

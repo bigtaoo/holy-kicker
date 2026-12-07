@@ -1,13 +1,18 @@
-import { BOSS, CARP, DEMON, EMPOWERED, HURT, JUDGE, WITCH, type BossKind } from '../config';
+import { BOSS, CARP, DEMON, EMPOWERED, HURT, isNight, JUDGE, WITCH, type BossKind } from '../config';
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { body, teleport, type Boss, type SimState } from '../state';
+import { stepBell } from './bell';
 import { stepCarp } from './carp';
 import { stepDemon } from './demon';
 import { nearestPlayer } from './horde';
+import { newNight, nightCooldown, nightDown } from './nightBoss';
+import { stepOgre } from './ogre';
+import { stepPuppeteer } from './puppeteer';
 import { ring } from './threats';
 import { stepJudge } from './judge';
+import { stepTurtle } from './turtle';
 import { stepWitch } from './witch';
 
 // The boss lumbers after the nearest player and, once close, winds up a two-fisted slam on a
@@ -18,18 +23,15 @@ import { stepWitch } from './witch';
 // ring out from the rim of its circle, to slip through between the bullets. The Black Carp
 // King (chapter 2's boss), the Bone Witch (chapter 3's), the Underworld Judge (chapter 4's) and
 // the Inner Demon (chapter 5's) share the fall and the return, and move and attack their own
-// ways (systems/carp.ts, systems/witch.ts, systems/judge.ts, systems/demon.ts).
+// ways (systems/carp.ts, systems/witch.ts, systems/judge.ts, systems/demon.ts), as do the night
+// bosses of the later mid-boss waves (night.ts; systems/bell.ts, turtle.ts, ogre.ts, puppeteer.ts).
 
 export function newBoss(x: number, y: number, hp = BOSS.hp, empowered = false, kind: BossKind = 'abbot'): Boss {
+  if (isNight(kind)) {
+    return { ...body(x, y), kind, phase: 'walk', t: 0, cooldown: nightCooldown(kind), zoneX: x, zoneY: y, hp, maxHp: hp, empowered, shots: 0, affixes: 0, guard: 0, guardT: 0, night: newNight() };
+  }
   const cooldown = kind === 'carp' ? CARP.cooldown : kind === 'witch' ? WITCH.cooldown : kind === 'judge' ? JUDGE.cooldown : kind === 'demon' ? DEMON.cooldown : BOSS.cooldown;
   return { ...body(x, y), kind, phase: 'walk', t: 0, cooldown, zoneX: x, zoneY: y, hp, maxHp: hp, empowered, shots: 0, affixes: 0, guard: 0, guardT: 0 };
-}
-
-/** Takes damage; true when this blow brings it down. */
-export function hurtBoss(b: Boss, value: number): boolean {
-  const was = b.hp;
-  b.hp = Math.max(0, b.hp - value);
-  return was > 0 && b.hp === 0;
 }
 
 /** Steps the boss; calls `hurt` for every player the slam lands on. */
@@ -41,6 +43,7 @@ export function bossSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void 
   b.t++;
   const target = nearestPlayer(s.players, b.x, b.y);
   if (b.phase === 'down') {
+    if (b.night && b.t === 1) nightDown(s, b);
     if (b.t < BOSS.respawnAfter) return;
     if (s.config.waves > 0) {
       s.boss = null;
@@ -63,6 +66,10 @@ export function bossSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void 
   if (b.kind === 'witch') return stepWitch(s, b, target, events);
   if (b.kind === 'judge') return stepJudge(s, b, target, events);
   if (b.kind === 'demon') return stepDemon(s, b, target, events);
+  if (b.kind === 'bell') return stepBell(s, b, target, events, hurt);
+  if (b.kind === 'turtle') return stepTurtle(s, b, target, events, hurt);
+  if (b.kind === 'ogre') return stepOgre(s, b, target, events, hurt);
+  if (b.kind === 'puppeteer') return stepPuppeteer(s, b, target, events);
   const dx = target.x - b.x;
   const dy = target.y - b.y;
   const d = dist(dx, dy);

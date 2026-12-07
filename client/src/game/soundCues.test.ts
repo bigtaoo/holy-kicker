@@ -72,4 +72,10 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'mapEvent', kind: 'soldiers', x: 0, y: 0 }, 0)).toBe('howl');
     expect(eventCue({ type: 'mapEvent', kind: 'altar', x: 0, y: 0 }, 0)).toBe('woodfish');
   });
+  it("sounds the night bosses' blows, the bell's drop as its slam", () => {
+    expect(eventCue({ type: 'night', move: 'toll', x: 0, y: 0 }, 0)).toBe('bell');
+    expect(eventCue({ type: 'night', move: 'drop', x: 0, y: 0 }, 0)).toBeNull();
+    expect(eventCue({ type: 'night', move: 'gale', x: 0, y: 0 }, 0)).toBe('howl');
+    expect(eventCue({ type: 'night', move: 'leash', x: 0, y: 0 }, 0)).toBe('clang');
+  });
 });

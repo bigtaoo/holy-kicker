@@ -48,6 +48,10 @@ export const corgiFoesEn: Table<typeof monkFoesEn> = {
     eyepillar: { name: 'Eye Tower', line: 'Sweeps a beam across the ground.' },
     hook: { name: 'Grappler', line: 'Throws a hook that drags you in.' },
     demon: { line: 'A machine made in your image.' },
+    bell: { line: 'The base alarm, gone rogue. Under it or far out, never in its ring.' },
+    turtle: { line: 'Older than the bog. Its shell turns every shot until it rolls over.' },
+    ogre: { line: 'Calls the gale down the pass. Hide behind the ice.' },
+    puppeteer: { line: 'Every figure is a hologram but one.' },
   },
 };
 
@@ -95,6 +99,10 @@ export const corgiFoesZh: Table<typeof monkFoesEn> = {
     eyepillar: { name: '眼塔', line: '光束扫过地面。' },
     hook: { name: '抓钩者', line: '甩出钩子把你拖过去。' },
     demon: { line: '照你的样子造出的机器。' },
+    bell: { line: '失控的基地警报。塔下或远处，别站在它的环里。' },
+    turtle: { line: '比沼泽还老。壳挡下一切射击，直到它翻了身。' },
+    ogre: { line: '把狂风唤下山口。躲在冰柱后面。' },
+    puppeteer: { line: '那些身影都是全息投影，只有一个是真的。' },
   },
 };
 

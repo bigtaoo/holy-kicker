@@ -1,4 +1,4 @@
-import type { BossKind, SpellKind } from './config';
+import type { BossKind, NightMove, SpellKind } from './config';
 import type { CardKind } from './content';
 import type { HazardKind, PropKind } from './hazard';
 
@@ -9,9 +9,12 @@ import type { HazardKind, PropKind } from './hazard';
 /**
  * What hurt a player: a mob's blow ('crowd' when other mobs pressed in on him too), an elite or
  * the boss touching him, an elite's charge, a boss's slam (or the carp surfacing), an emerger
- * rising under him, a bullet, or a ground zone going off.
+ * rising under him, a bullet, or a ground zone going off; the night bosses' toll, drop, shell
+ * spin, gale and a puppet's bullet (night.ts).
  */
-export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' | 'fuse' | 'map';
+export type HurtSource =
+  | 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' | 'fuse' | 'map'
+  | 'toll' | 'drop' | 'shell' | 'gale' | 'puppet';
 
 /** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;
@@ -87,6 +90,8 @@ export type SimEvent =
   | { type: 'bossBack' }
   /** The next boss of a boss rush (systems/waves.ts rushNext) came in. */
   | { type: 'bossNext'; kind: BossKind }
+  /** A night boss's attack struck (or, for 'ice', a pillar rose; 'leash' its leash broke) at (x, y). */
+  | { type: 'night'; move: NightMove; x: number; y: number }
   | { type: 'blast'; x: number; y: number; radius: number }
   /** Gems reached a player this tick; `tier` is the biggest of them. */
   | { type: 'pickup'; owner: number; tier: number }

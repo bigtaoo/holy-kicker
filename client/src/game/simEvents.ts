@@ -148,6 +148,7 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       case 'bossDown':
       case 'bossBack':
       case 'bossNext': // the rush's next boss enters as a boss coming back
+      case 'night': // a night boss's attack struck (nightView.ts)
         if (e.type === 'bossDown') {
           v.shake.blow();
           v.hero.cheer?.('proud');

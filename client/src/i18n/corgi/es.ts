@@ -134,6 +134,10 @@ export const corgiEs: Table<typeof corgiEn> = {
     judgeEmpowered: 'Supermente, potenciada',
     demon: 'Mecha-Biscuit',
     twins: 'Escarabajos ariete gemelos',
+    bell: 'Torre sirena',
+    turtle: 'Viejo Lomo Blindado',
+    ogre: 'Yeti de escarcha',
+    puppeteer: 'Holoembaucador',
   },
   story: {
     monk: 'Comando',
@@ -187,6 +191,12 @@ export const corgiEs: Table<typeof corgiEn> = {
       midAfter: 'Apágate. Te lo has ganado.',
       bossBefore: 'Todos hemos vuelto por ti. Uno tras otro.',
       bossAfter: 'Siguen volviendo, uno a uno. Debe de estar cerca.',
+    },
+    night: {
+      bell: 'Hice sonar la alarma de la base durante trescientos años. Esta noche suena por ti.',
+      turtle: 'Ya era viejo cuando este pantano era un río. Llama a mi caparazón, cachorro.',
+      ogre: 'El paso está cerrado. Lo dice el viento.',
+      puppeteer: 'Aquí cada bicho baila al ritmo de mi señal. Encuéntrame, si puedes.',
     },
     finale: {
       bossBefore: 'Todos los bichos que reventaste, aquí a la vez. Y yo los dirijo.',

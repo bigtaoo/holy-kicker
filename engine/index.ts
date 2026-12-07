@@ -30,4 +30,5 @@ export { actionable, actionsLeft, bannable, cardRules } from './systems/cardActi
 export { SOURCES, spellSource, totalDealt, type Source } from './tally';
 export { DASH_TICKS } from './systems/elite';
 export { haloLength, haloSpin } from './systems/sutras';
-export { chapterBoss, chapterElite, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isShrineWave, twinHp, waveFoeHp, chapterPack, isPackWave, mobHp, startAt, rushOf } from './systems/waves';
+export { nightImmune, leashed } from './systems/bossHurt';
+export { chapterBoss, midBossOf, chapterElite, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isShrineWave, twinHp, waveFoeHp, chapterPack, isPackWave, mobHp, startAt, rushOf } from './systems/waves';

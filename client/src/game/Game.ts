@@ -451,7 +451,7 @@ export class Game {
     this.drops.draw(s.gems, alpha);
     this.threats?.draw(s.bullets, s.zones, alpha);
     if (s.ground) this.ground?.draw(s.ground, s.mobs, alpha);
-    this.boss?.draw(s.boss, alpha, dt, hx);
+    this.boss?.draw(s.boss, alpha, dt, hx, hy, s.ground?.props);
 
     const vp = this.vp; // camera: eases after the hero, on whole pixels; locked on in a paused replay, whose seek passes no view time
     ease(this.camPos, hx, hy, dt, (this.scene.cam === 'lock' || (this.watchEnd > 0 && this.paused) ? LOCKED_CAMERA : SMOOTH_CAMERA).camEase);

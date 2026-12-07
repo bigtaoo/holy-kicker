@@ -134,6 +134,10 @@ export const monkEs: Table<typeof monkEn> = {
     judgeEmpowered: 'Juez del Inframundo, potenciado',
     demon: 'Demonio interior',
     twins: 'Jiangshi gemelos',
+    bell: 'Campana devoraalmas',
+    turtle: 'Vieja Caparazón Blando',
+    ogre: 'Ogro de las nieves',
+    puppeteer: 'Titiritero de sombras',
   },
   story: {
     monk: 'Pequeño monje',
@@ -187,6 +191,12 @@ export const monkEs: Table<typeof monkEn> = {
       midAfter: 'Vuelve a dormir. Te lo has ganado.',
       bossBefore: 'Todos volvimos por ti. Uno tras otro.',
       bossAfter: 'Siguen volviendo, uno a uno. Debe de estar cerca.',
+    },
+    night: {
+      bell: 'Toqué las oraciones del alba durante trescientos años. Esta noche toco por ti.',
+      turtle: 'Ya era vieja cuando este pantano era un río. Llama a mi caparazón, monjecito.',
+      ogre: 'El paso está cerrado. Lo dice el viento.',
+      puppeteer: 'En este mercado todos bailan colgados de mis hilos. Encuéntrame, si puedes.',
     },
     finale: {
       bossBefore: 'Todos los enemigos que pateaste, aquí a la vez. Y yo los guío.',

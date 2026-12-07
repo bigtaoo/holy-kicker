@@ -48,7 +48,16 @@ function causeOf(src: HurtSource | null): Exclude<DeathCause, 'level'> {
     case 'serpent':
     case 'fuse':
     case 'map':
+    // the night bosses' blows (engine night.ts), as the marks that warned of them
+    case 'toll':
+    case 'gale':
       return 'zone';
+    case 'drop':
+      return 'slam';
+    case 'shell':
+      return 'charge';
+    case 'puppet':
+      return 'bullet';
     default:
       return 'crowd';
   }

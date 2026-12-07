@@ -32,6 +32,17 @@ describe('story', () => {
     expect(clearLine(20, 50, 50)).toEqual({ who: 'story.monk', say: 'story.finale.bossAfter' });
   });
 
+  it('lets a night boss speak the act line on wave 20 and its own line on wave 35', () => {
+    expect(waveLine(11, 20, 50)).toEqual({ who: 'boss.turtle', say: 'story.a3.midBefore' });
+    // also on the temple map, whose old mid-boss (the Inner Demon) is mute
+    expect(waveLine(16, 20, 50)).toEqual({ who: 'boss.bell', say: 'story.a4.midBefore' });
+    expect(waveLine(6, 35, 50)).toEqual({ who: 'boss.bell', say: 'story.night.bell' });
+    expect(waveLine(14, 35, 50)).toEqual({ who: 'boss.puppeteer', say: 'story.night.puppeteer' });
+    // the old empowered mid-boss on wave 35 keeps quiet, as before
+    expect(waveLine(16, 35, 50)).toBeNull();
+    expect(waveLine(5, 35, 50)).toBeNull();
+  });
+
   it('gives a run that ends on the mid-boss its mid-boss lines, not the chapter boss lines', () => {
     expect(waveLine(2, 20, 20)).toEqual({ who: 'boss.empowered', say: 'story.c2.midBefore' });
     expect(waveLine(2, 35, 35)).toBeNull();

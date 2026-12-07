@@ -134,6 +134,10 @@ export const monkIt: Table<typeof monkEn> = {
     judgeEmpowered: 'Giudice degli Inferi, Potenziato',
     demon: 'Demone Interiore',
     twins: 'Jiangshi Gemelli',
+    bell: 'Campana mangianime',
+    turtle: 'Vecchia Guscio Molle',
+    ogre: 'Orco delle nevi',
+    puppeteer: 'Burattinaio d\'ombra',
   },
   story: {
     monk: 'Piccolo monaco',
@@ -187,6 +191,12 @@ export const monkIt: Table<typeof monkEn> = {
       midAfter: 'Torna a dormire. Te lo sei meritato.',
       bossBefore: "Siamo tornati tutti per te. Uno dopo l’altro.",
       bossAfter: "Continuano a tornare, uno a uno. Dev’essere vicino.",
+    },
+    night: {
+      bell: 'Ho suonato le preghiere dell\'alba per trecento anni. Stanotte suono per te.',
+      turtle: 'Ero già vecchia quando questa palude era un fiume. Bussa pure al mio guscio, monaco.',
+      ogre: 'Il passo è chiuso. Lo dice il vento.',
+      puppeteer: 'In questo mercato tutti ballano appesi ai miei fili. Trovami, se ci riesci.',
     },
     finale: {
       bossBefore: 'Ogni nemico che hai preso a calci, qui tutti insieme. E li guido io.',

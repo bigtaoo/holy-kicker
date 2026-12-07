@@ -15,7 +15,7 @@ import { comeBack, packPoint, ringPoint, spawnPoint } from './horde';
 import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 import { resetMob } from './marsh';
 import { ratTide, ratWave } from './temple';
-import { bossOf, chapterBoss, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, mobHp, newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
+import { bossOf, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf, mobHp, newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
 
 /** A rush boss of kind `kind` comes in on the ring around the hero, `lead` with ACTS.rushLeadPercent of its health. */
 function rushBoss(s: SimState, kind: BossKind, lead: boolean): void {
@@ -91,7 +91,7 @@ export function beginWave(s: SimState, wave: number): void {
   if (isMidBoss(wave, last) && s.config.chapter >= 2) {
     // the previous chapter's boss, empowered (the demon, on the temple map from chapter 6, as it is)
     spawnPoint(s, p.x, p.y, at);
-    const kind = chapterBoss(s.config.chapter - 1);
+    const kind = midBossOf(s.config.chapter, wave);
     s.boss = newBoss(at.x, at.y, waveFoeHp(bossOf(kind, true).hp, s.config.chapter, wave, s.config.hard), true, kind);
     arm(s, s.boss, true);
   } else if (isMidBoss(wave, last)) {

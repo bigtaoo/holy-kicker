@@ -1,4 +1,4 @@
-import { ACTS, actRule, chapterBoss, mapOf, rushOf } from '@hk/engine';
+import { ACTS, actRule, chapterBoss, isNight, mapOf, midBossOf, rushOf, WAVES, type NightKind } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { SheetBoss } from './artTypes';
 
@@ -11,7 +11,8 @@ import type { SheetBoss } from './artTypes';
 // horde, from act 3 split affixes send out the snow map's bone crawlers, and from act 4 the last
 // wave is a rush of bosses (engine acts.ts). Map 1's art is in from the start and always stays,
 // but for its own mobs (the temple piece, a pack of its own so the main package stays small), which
-// only map 1's horde, and from act 2 map 5's, brings.
+// only map 1's horde, and from act 2 map 5's, brings. A night boss (engine night.ts, mid-boss of acts 2
+// to 4) wears its map's placeholder sheet until its own art lands (NIGHT_PIECE, cast.ts makeBosses).
 
 export type ChapterPiece = 'temple' | 'marsh' | 'snow' | 'ghost' | 'peak' | SheetBoss;
 
@@ -22,6 +23,9 @@ export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'marsh', 'carp
 const HORDE_FROM: Partial<Record<ChapterPiece, number>> = { marsh: 2, snow: 3, ghost: 4, peak: 5 };
 
 const SHEET_BOSSES: readonly ChapterPiece[] = ['carp', 'witch', 'judge'];
+
+/** The piece each night boss's placeholder sheet comes from. */
+export const NIGHT_PIECE: Record<NightKind, ChapterPiece> = { bell: 'temple', turtle: 'marsh', ogre: 'snow', puppeteer: 'witch' };
 
 /** What a run of chapter `chapter` (0 for the sandbox) draws. */
 export function piecesFor(chapter: number): Set<ChapterPiece> {
@@ -37,6 +41,10 @@ export function piecesFor(chapter: number): Set<ChapterPiece> {
   for (const boss of [...rushOf(chapter), chapter >= 2 ? chapterBoss(chapter - 1) : null]) {
     if (boss && SHEET_BOSSES.includes(boss as ChapterPiece)) out.add(boss as ChapterPiece);
     if (boss === 'demon') out.add('peak');
+  }
+  for (const w of WAVES.midBosses) {
+    const mid = midBossOf(chapter, w);
+    if (isNight(mid)) out.add(NIGHT_PIECE[mid]);
   }
   return out;
 }

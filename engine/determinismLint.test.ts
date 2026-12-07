@@ -31,6 +31,7 @@ const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
   { file: 'hash.ts', pattern: /Object\.keys\(v\)\.sort\(\)/, why: 'the state hash orders the keys itself (string keys, code-unit order)' },
   { file: 'mutators.ts', pattern: /Object\.entries\(MUTATORS\.glass\.bonus\)/, why: 'a constant table, summed: the order cannot change the result' },
   { file: 'bot/balance.ts', pattern: /Object\.entries\(bonus\)|\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/, why: 'the balance report (a label, numbers sorted for a median), not the sim' },
+  { file: 'bot/duel.ts', pattern: /\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/, why: 'the boss duel report (numbers sorted for a median), not the sim' },
 ];
 
 /** Names a file declares as a Map or Set (`x = new Map`, `x: Map<…>`). */

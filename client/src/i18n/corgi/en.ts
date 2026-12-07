@@ -138,6 +138,10 @@ export const corgiEn: Table<typeof monkEn> = {
     judgeEmpowered: 'Overmind, Empowered',
     demon: 'Mecha-Biscuit',
     twins: 'Twin Ram Beetles',
+    bell: 'Siren Tower',
+    turtle: 'Old Shellback',
+    ogre: 'Frost Yeti',
+    puppeteer: 'Holo Trickster',
   },
   story: {
     monk: 'Commando',
@@ -191,6 +195,12 @@ export const corgiEn: Table<typeof monkEn> = {
       midAfter: 'Power down. You have earned it.',
       bossBefore: 'We all came back for you. One after another.',
       bossAfter: 'They keep coming back, one by one. He must be close.',
+    },
+    night: {
+      bell: 'I sounded the base alarm for three hundred years. Tonight I sound it for you.',
+      turtle: 'I was old when this bog was a river. Knock on my shell, puppy.',
+      ogre: 'The pass is closed. The wind says so.',
+      puppeteer: 'Every bug here dances to my signal. Find me, if you can.',
     },
     finale: {
       bossBefore: 'Every bug you ever blasted, here at once. And I lead them.',

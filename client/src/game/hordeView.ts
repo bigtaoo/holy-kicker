@@ -39,6 +39,8 @@ export const MOB_HEIGHT: Record<MobKind, number> = {
   clam: 84, leech: 80, mosquito: 46, snowball: 84, frostchild: 72, icetomb: 96,
   wuchang: 104, umbrella: 84, peddler: 84, drum: 100, eyepillar: 130, hook: 92,
   mask: 92, serpent: 70, fuse: 80,
+  // the puppeteer's puppets stand as tall as he does (cast.ts NIGHT_SCALE)
+  puppet: 330,
 };
 const FOX_TINT = 0xc8a8ff;
 const VIOLET = 0xb04cff;

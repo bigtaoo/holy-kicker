@@ -27,7 +27,8 @@ export type MobKind =
   | 'jar' | 'rat' | 'hungry' | 'crow' | 'beast'
   | 'clam' | 'leech' | 'mosquito' | 'snowball' | 'frostchild' | 'icetomb'
   | 'wuchang' | 'umbrella' | 'peddler' | 'drum' | 'eyepillar' | 'hook'
-  | 'mask' | 'serpent' | 'fuse';
+  | 'mask' | 'serpent' | 'fuse'
+  | 'puppet';
 
 /**
  * Kinds of horde mob (docs/content.md "Enemies"): how fast each walks and its share of the
@@ -66,13 +67,16 @@ export const MOB_KINDS: Record<MobKind, { speed: number; hpPercent: number }> = 
   mask: { speed: HORDE.speed, hpPercent: 150 },
   serpent: { speed: perTick(230), hpPercent: 50 },
   fuse: { speed: perTick(150), hpPercent: 80 },
+  /** The Shadow Puppeteer's decoys (systems/puppeteer.ts): he moves them, a hit or two tears them. */
+  puppet: { speed: perTick(170), hpPercent: 40 },
 };
 
 /**
  * Mobs that come and go outside the horde's count: swarm and wolf packs (they still come back
  * on the ring when they fall), and the Bone Witch's skeletons and their shards and the paper
  * effigies' scraps, which do not: fallen, they lie under the ground (health 0) until called
- * up again, like rats, mosquitoes, the Wuchang pairs, the ghost peddler and the late mobs (systems/late.ts).
+ * up again, like rats, mosquitoes, the Wuchang pairs, the ghost peddler, the late mobs (systems/late.ts)
+ * and the puppeteer's puppets.
  */
 export function extraKind(kind: MobKind): boolean {
   return kind === 'swarm' || kind === 'wolf' || tempKind(kind);
@@ -80,7 +84,7 @@ export function extraKind(kind: MobKind): boolean {
 
 /** Mobs that fall for good (lying under the ground until called up again), see extraKind. */
 export function tempKind(kind: MobKind): boolean {
-  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito' || kind === 'wuchang' || kind === 'peddler' || lateKind(kind);
+  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito' || kind === 'wuchang' || kind === 'peddler' || kind === 'puppet' || lateKind(kind);
 }
 
 /** The late mobs that come for a hero who keeps running (LATE, systems/late.ts). */

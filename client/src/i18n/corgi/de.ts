@@ -134,6 +134,10 @@ export const corgiDe: Table<typeof corgiEn> = {
     judgeEmpowered: 'Overmind, gestärkt',
     demon: 'Mecha-Biscuit',
     twins: 'Rammkäfer-Zwillinge',
+    bell: 'Sirenenturm',
+    turtle: 'Alter Panzerrücken',
+    ogre: 'Frost-Yeti',
+    puppeteer: 'Holo-Trickser',
   },
   story: {
     monk: 'Kommando',
@@ -187,6 +191,12 @@ export const corgiDe: Table<typeof corgiEn> = {
       midAfter: 'Runterfahren. Du hast es dir verdient.',
       bossBefore: 'Wir sind alle für dich zurückgekommen. Einer nach dem anderen.',
       bossAfter: 'Sie kommen immer wieder, einer nach dem anderen. Er muss nah sein.',
+    },
+    night: {
+      bell: 'Dreihundert Jahre gab ich Basisalarm. Heute Nacht gebe ich ihn für dich.',
+      turtle: 'Ich war schon alt, als dieser Sumpf ein Fluss war. Klopf ruhig an meinen Panzer, Welpe.',
+      ogre: 'Der Pass ist geschlossen. Der Wind sagt es.',
+      puppeteer: 'Jeder Käfer hier tanzt nach meinem Signal. Finde mich, wenn du kannst.',
     },
     finale: {
       bossBefore: 'Jeder Käfer, den du je weggepustet hast, alle auf einmal. Und ich führe sie an.',
