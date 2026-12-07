@@ -1,7 +1,7 @@
 import { Application, BlurFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
 import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
-import type { DragStick } from './dragStick';
+import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
 import { Balls } from './ballView';
 import { StaffSwing } from './staffView';
@@ -69,7 +69,6 @@ export type { Art, GhostArt, PeakArt } from './artTypes';
 const HERO_HEIGHT = 120;
 /** Each monk's height, percent of HERO_HEIGHT: the novice is a small boy. */
 const MONK_HEIGHT: Record<MonkId, number> = { kicker: 100, fat: 100, novice: 88 };
-export const STICK_RADIUS = 70;
 /** The HUD's fast-forward: sim time per real time while it is on. */
 export const FAST_SPEED = 1.5;
 /** Seconds the hero's red hurt flash takes to fade. */
