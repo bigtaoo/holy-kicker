@@ -12,7 +12,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 - **English everywhere** in code, comments, docs and commit messages.
 - **Source files stay at or under 500 lines** (`npm run check:filelength`). Split by
   responsibility instead of raising the limit.
-- **`npm run check` must pass before every commit**: typecheck, file length, WebP twins, theme list,
+- **`npm run check` must pass before every commit**: typecheck, file length, no import cycles (`check:cycles`), WebP twins, theme list,
   tests, the server build, WeChat, CrazyGames, Playgama, GameDistribution and iOS web builds, the 4 MB main-package gate and a scan that no release bundle
   reads a dev URL switch (`check:releaseswitches`).
 - **Coverage only ratchets up**: check runs the tests as `npm run coverage` (about 10 s more), which fails when a
@@ -56,8 +56,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 
 - `engine/` — the simulation (`@hk/engine`, consumed as source; see `engine/README.md`).
 - `client/` — the game's view and hosts (Vite). Entries `src/main.ts` (web dev),
-  `src/main.crazygames.ts` (`npm run build:crazygames` → `client/dist-crazygames/`, the zip to
-  upload), `src/main.playgama.ts` (`npm run build:playgama` → `client/dist-playgama/`, zipped with
+  `src/main.crazygames.ts` (`npm run build:crazygames` → `client/dist-crazygames/`; kept and
+  checked, not in use since CrazyGames turned both games down), `src/main.playgama.ts` (`npm run build:playgama` → `client/dist-playgama/`, zipped with
   `index.html` at the root for the Playgama console by Python's zipfile, files only (a `Compress-Archive` zip fails its Bridge check); saves, ads and pause through Bridge v2),
   `src/main.gamedistribution.ts` (`npm run build:gamedistribution:new` → `client/dist-gamedistribution-new/`, GD's own SDK,
   offline: no backend, no links; docs/design.md "Platforms, saves and server"),

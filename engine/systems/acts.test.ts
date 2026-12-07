@@ -4,7 +4,8 @@ import { Engine } from '../Engine';
 import type { SimEvent } from '../events';
 import { newElite } from '../state';
 import { arm, foeHurt, guards } from './affixes';
-import { beginWave, bossUp, eliteKinds, foeHp, newcomer, rushOf, waveSystem } from './waves';
+import { bossUp, eliteKinds, foeHp, newcomer, rushOf } from './waves';
+import { beginWave, waveSystem } from './waveStep';
 
 // The acts' rules (acts.ts, docs/design.md "Acts"): the next map's newcomers and paired elites
 // from act 2, affixes from act 3, the boss rush from act 4.

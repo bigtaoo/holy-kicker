@@ -9,7 +9,8 @@ import { dropGem } from './drops';
 import { standing } from './ghost';
 import { contactSystem } from './players';
 import { jarBreaks, ratTide, ratWave } from './temple';
-import { beginWave, openingShare } from './waves';
+import { openingShare } from './waves';
+import { beginWave } from './waveStep';
 
 // Chapter 1's temple mobs (docs/content.md "Enemies"): ghost jars, rat tides, hungry ghosts,
 // night crows and tomb beasts, and the temple map's horde taking in the wave's newcomers.

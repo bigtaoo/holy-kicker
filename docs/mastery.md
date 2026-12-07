@@ -1,8 +1,8 @@
 # Meta that changes how a run plays
 
 Status: **approved (2026-12-06)**. Parts 1–3 were built on separate branches and merged into
-`main` as engine 58 (see Decisions); Part 4 is built on top (see "Part 4 as built"). Live on the web since 2026-12-07 and in the
-Playgama sandbox (e552959); not yet in an iOS hot update.
+`main` as engine 58 (see Decisions); Part 4 is built on top (see "Part 4 as built"). Live since 2026-12-07 on the web, in the
+Playgama sandbox (e552959) and in the monk's iOS app (hot update 1.0.43.2).
 
 ## The problem
 

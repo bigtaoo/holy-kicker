@@ -1,0 +1,256 @@
+# Holy Kicker — playtests and measurements
+
+The bot runs, playtests and data readings behind the choices in [design.md](design.md) and
+[content.md](content.md), each under the title of the section it belongs to. The bots are
+`npm run balance` (one chapter, many seeds) and `npm run journey` (a player's days from a new
+save); engine/README.md says how to run them. Every number was true of the engine version or
+date it names and is not re-run when the engine changes: read it as the reason for a choice,
+not as the game's state today. How the rules themselves changed: [history.md](history.md).
+
+## Data readings
+
+- **Hover steering** (design.md "Flow"): desktop players who never moved the hero were most
+  of the first-minute leavers (Playgama 10-25: 345 reached the move step, 150 got past it).
+- **The opening** (content.md "Build in a run"): on CrazyGames (2026-10-11) two thirds of new
+  players left during their first run, most on waves 1–2.
+- What the server's dashboard shows and how to read it: docs/retention.md.
+
+## Difficulty
+
+Chapter 1 targets (design.md "Difficulty") and the result of the first tuning pass (balance
+bots, without revives and without meta upgrades, 20 seeds, 2026-10-01; "with shrines" is after
+the shrines came in, the bot healing below 60 % health and otherwise taking Insight):
+
+| Player | Target | Measured | With shrines |
+|---|---|---|---|
+| Skilled (dodges at once) | wins almost always, real danger only at the boss | 18/20 won | 19/20 |
+| Casual (reacts in 0.4 s) | about half win; deaths spread over waves 25–50 | 10/20 won, deaths at 25–50 | 14/20; deaths at 25, 28, 38, 50 ×3 |
+| Standing still | falls at the mid-boss | median wave 25, never wins | the same |
+| Elites / mid-boss / boss | 15–40 s / 30–60 s / 40–80 s | about the same | the same |
+| Level at the end | about 30 | 30 | 30 |
+
+- **With evolutions** (2026-10-02, same 20 seeds): skilled 20/20, casual 18/20 (deaths at 29
+  and 43), about two evolutions per run. No single evolution carries it (turning any one off
+  moves at most one win), and keeping the evolved damage at the level-5 numbers did not
+  change the result. Left as it is for now, like the shrines; if it stays too easy once real
+  players have tried it, raise the late mob health or contact damage rather than weaken the
+  evolutions, which are the run's power spike.
+- Shrines lift casual players over the target; left as it is until real players have tried
+  it, since meta upgrades will make it easier still. Mob health (`HORDE.hpSquare`) barely
+  moves the result; the Insight picks are what help.
+
+## First run
+
+A first run steers to the healing pool (content.md "Build in a run"). The fixed seed is 146
+(`BALANCE.firstRun.seed`, was 92). Search over seeds 61–160: the casual bot that takes the
+suggestion wins on 86 of them. On 6 of them a hero standing still also gets the pool (wave 15)
+and lives past wave 20 (where all the rest fall). On seed 146 the still hero reaches wave 49,
+and the casual bot evolves on wave 6 and never drops below 59 % health. First run, chapter 1,
+no revive, seeds 1–60:
+
+| Bot, picks | Wins before → after | Evolved (median wave) before → after |
+|---|---|---|
+| casual, takes the suggestion | 10 → 45 | 11 (26) → 60 (8) |
+| casual, own picks | 11 → 13 | 12 (25) → 17 (15) |
+| standing still, takes the suggestion | 0 → 0 (falls on wave 20) | 0 → 2 (17) |
+| skilled, takes the suggestion | 28 → 57 | 26 (34) → 60 (8) |
+
+This replaces "a first run should be lost in 5–10 minutes" (history.md "A harder curve"):
+decided 2026-10-25, a new player who follows the hint should feel safe and usually clears
+chapter 1 on the first run; the challenge starts from chapter 2. A player who ignores the hint
+still mostly loses (casual, own picks: 13 of 60). The first run is 20 waves since 2026-11-18,
+so the seed only has to carry it to the first mid-boss; these numbers are for 50 waves.
+
+## Relics
+
+- **Staff** (`npm run balance -- 10 skilled casual staff`): the staff only works when the player
+  goes to the big ones, so the bots chase the elite and the boss with it (and still run from a
+  slam). Then a chapter takes about as long as with the ball (790 s against 800–830 s), elites
+  and bosses fall a little faster, and the hero takes about a third less damage (the knockback).
+- **Wooden fish** (`npm run balance -- 10 skilled casual fish`): like the staff, the fish only
+  reaches the big ones if the bots close in (to 220–330, inside the reach); then a chapter takes
+  805 s, level with the ball, and the hero takes less damage than with it. Kept away (the ball's
+  distance) the rings never reach the boss and a chapter took 960–1020 s.
+  Without the chase the boss took 3–10 times as long.
+- **Beads** (`npm run balance -- 10 skilled casual beads`): with the bots closing in like for the
+  staff, a chapter takes 804–808 s (ball 803–829, fish 803–805); bosses fall in 25–60 s.
+- **Bowl** (`npm run balance -- 10 skilled casual bowl`): kept at the ball's distance (no chase), a
+  chapter takes 807 s skilled and 830 s casual (ball 814 / 823), every skilled run won; one casual
+  run without the Golden Bell fell at the last boss.
+
+## Monks
+
+`npm run balance -- 24 casual ch=3 bonus=attack:100,maxHp:120 monk=fat`: wins of 24, ball /
+staff: kicker 8 / 10, fat (health +60 then) 9 / 13, novice 10 / 12; chapter 2 with light gear
+(`bonus=attack:20,maxHp:20`): kicker 15, fat 19, novice 16. A side step, a little ahead of the
+free kicker; the fat monk's health was cut to +50 % after this run.
+
+## Spells
+
+- **The 2026-10-22 reworks** (cymbals, Halo Beam, lotus; history.md "Spells and passives"). Total
+  damage of the three reworks (60 s at wave 25 of chapter 3, standing / walking): cymbals lv5
+  510/346 → 578/560, evolved 448/750 → 662/893; halo lv5 853/649 → 945/730, evolved
+  1884/1541 → 1777/1439; lotus lv5 1172 → 1303 walking, evolved 1392 → 1506.
+- **Sutras** (40 casual runs per row): 37/40 won without sutras, 37 with only Lion's Roar, 35 with
+  Halo Beam, 30-31 with Lotus Steps or Focus alone (Focus alone shows that most of that is a
+  thinner pool for the bot, not a weak spell), 34 with all four; skilled 20/20 with all four.
+
+## Enemies
+
+Each under the content.md "Enemies" bullet it belongs to.
+
+- **Chapter 1's kinds implemented** (40 runs, casual): 36/40 won at level 33, against 37/40 at
+  level 30 before; skilled 39/40; every relic 17–20/20 out of 20.
+- **Chapter 1's temple mobs** (60 runs each, chapter 1 against ENGINE_VERSION 53): the 20-wave
+  first run is unchanged for every style; skilled and casual unchanged (casual 14/60 against
+  15/60); the bot that stands still wins 9/60 against 16/60, dying on waves 10–14, which is
+  meant: the crow's dive and the beast punish standing still.
+- **The marsh's and the snow's newer mobs** (`build/balance.mjs`, 30 seeds, attack +100 and
+  health +120, skilled / casual bots): the first cut, a clam shut 65% of the time and the harder
+  leech, ring, breath and snowball above it, won chapter 2 17/30 and 15/30 against 22 and 18
+  before, chapter 3 12 and 8 against 16 and 12. Taking each marsh mob out in turn showed the
+  clam's block cost the most damage; with it open more than shut and the rest softened to the
+  numbers above, chapter 2 wins 22 and 18 again and chapter 3 14 and 11.
+- **The ghost market's and Demon Peak's newer mobs** (30 seeds, attack +100 and health +120,
+  skilled / casual): chapter 4 wins 9/30 and 6/30 against 5 and 4 before (the peddler's gems
+  make it easier), chapter 5 5 and 2 against 4 and 3.
+- **The mid-boss twins** (40 runs, casual): 35/40 won, level 34; the twins fall in 27–118 s,
+  median about 50 s; skilled 39/40.
+- **Chapter 2's kinds implemented** (40 runs): chapter 2 casual 21/40 won (level 31), skilled
+  24/40; staff 13, beads 12, fish 10, bowl 8 out of 20; chapter 1 is unchanged (casual 35/40).
+  The first tuning (toads every 6th firing every 3 s, ghosts every 4th rising 140–320 away,
+  bullets and rising 8–10) had the casual bot win 7/40 and die around wave 21.
+- **The toad king**: hits push it only 30 (the big jiangshi 160): with the full push it was
+  knocked out of the ball's kick range and lived 60–500 s (the big jiangshi on the marsh:
+  10–170 s, median about 35 s); now 3–270 s, median about 45 s. Balance (40 runs): chapter 2
+  casual 22/40 (level 31), skilled 26/40; staff 13, fish 13, beads 12, bowl 8 out of 20;
+  chapter 1 unchanged (35/40).
+- **The empowered abbot** (40 runs, chapter 2 casual): 21/40 (22 before), skilled 25/40 (26); it
+  falls in a median 76 s (the twins 72 s), and 4 runs end on waves 25–29 against 7 with the
+  twins.
+- **The Black Carp King**: it comes to the hero, so it is kicked far more than the abbot the bot
+  keeps away from (the abbot on wave 50 lived a median 181 s; the carp with 2400 health 52 s,
+  less than the mid-boss), so it has 4000: a median 88 s casual, 78 s skilled. Balance (40 runs,
+  chapter 2): casual 17/40 (21 with the abbot), 5 runs lost on wave 50 (1); skilled 24/40 (25),
+  3 lost on wave 50.
+- **Chapter 3, the Snow Pass** (mob health then 140 % of the earlier chapters', history.md
+  "Mob health by chapter"; 40 runs each): with the gear a player holds after chapter 2 (all
+  common, about 10 training nodes) casual 29/40, skilled 37/40; bare 7/40 (median wave 22); with
+  tier-1 gear 39/40. The empowered carp falls in a median 98 s and the witch in about 80 s; at
+  the abbot's pace (100) the bot outran her and fights ran to 13 min.
+- **Chapter 4, the Ghost Market** (40 runs each) with the gear expected after chapter 3: casual
+  37/40, skilled 36/40; bare (20 runs) casual 1/20 (median wave 24), skilled 6/20. The door god
+  falls in a median 50 s, the empowered witch in 75 s and the Judge in about 105 s.
+- **Chapter 5, Demon Peak** (40 runs, the ball) with the gear expected after chapter 4: casual
+  37/40, skilled 40/40; with chapter 4's gear casual 30/40. The empowered Judge falls in a median
+  64 s, the Inner Demon in 88 s.
+- **Guard after a pick** (bots, 12 seeds, before → after): chapter 1 skilled 5 → 6, casual 3 → 2,
+  still 0 → 0; chapter 3 all 0 → 0, same median waves.
+
+## Pace from chapter 3
+
+The two rules of design.md "Pace from chapter 3". Moving the mobs left behind all at once
+walled every play style in: the casual bot died around wave 30 in chapters 3–5, whatever the mob
+health or contact damage.
+
+Balance bots (24 seeds each, no revives, journey bonuses for each chapter, `circle` kites the
+whole horde round one loop; won and median wave, before → after):
+
+| Chapter | Casual | Skilled | Circle |
+|---|---|---|---|
+| 3 | 4/24, 40 → 4/24, 40 | 9/24, 47 → 11/24, 50 | 0/24, 18 → 0/24, 19 |
+| 4 | 4/24, 43 → 5/24, 41 | 6/24, 50 → 14/24, 50 | 0/24, 18 → 0/24, 22 |
+| 5 | 1/24, 34 → 3/24, 37 | 11/24, 50 → 9/24, 50 | 4/24, 50 → 1/24, 33 |
+
+Before, circling was the best way through chapter 5 (more wins than the casual bot, its median
+run reached the boss); now it is the worst. The price is time: waves in chapters 4–5 mostly run
+to the 22.5 s cap, so a skilled chapter 5 run takes about 26 minutes of game time instead of 20
+(its waves at most 18½ minutes instead of 12¼, the rest the mid-bosses and the boss) and gains
+about one level. Chapter 4 hurt was first 160 %: the casual bot with the weaker bonuses of its
+first days there fell from median wave 37 to 33 and the journey took three days longer; at 150
+% it wins as often as before or more (first days 2/24 → 4/24, median wave 37 → 35; clearing
+bonuses 4/24 → 5/24), the skilled bot clearly more. Hard mode (fixed waves, its own hurt) with
+the chapter 5 bonuses: chapter 3 casual stays at median wave 29, circle falls from 35 to 20;
+chapter 1 is unchanged.
+
+(These are five-chapter runs; the hurt by chapter has since become the 20 chapters' `LADDER.hurt`.)
+
+## Twenty chapters
+
+The `twenty-chapters` experiment (2026-10-21, design.md "Chapters (the run)"): with the acts a casual
+player clears chapter 20 around day 60 (`npm run journey -- casual days=70`), most chapters in
+2–16 tries.
+
+## Gear and training
+
+Balance check (balance bots, 40 runs, chapter 2 casual, no revives): 24/40 bare; 36/40 with
+every slot Common and 10 training nodes; 40/40 with about all-Fine gear and 25 nodes.
+
+## Copper chests
+
+Measured (2026-10-26, casual journey, seed 1): chapter 20 falls on day 65 (66 without the
+chests) and the copper on hand at the end drops from ~11.6k to ~3.4k; single chapters move a few
+days either way, within the bot's noise.
+
+## Journeys
+
+The five-chapter ladder's journeys (design.md "Pacing targets"; the 20 chapters: "Twenty
+chapters" above).
+
+**Measured** (2026-10-05, ENGINE_VERSION 30, `npm run journey`: the casual bot from a new
+save, merging, training, using the shop, patrol and daily tasks between runs and always
+pushing the highest open chapter; no revives; 6 seeds). Days to clear, median (range):
+
+| Player | Ch 1 | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
+|---|---|---|---|---|---|
+| 2 sessions × 2 runs a day, every ad | 1 (1–2) | 2 (2–4) | 4.5 (4–6) | 7.5 (6–9) | 12 (8–15) |
+| 2 sessions × 1 run a day, no ads | 2 (1–3) | 5 (4–7) | 9 (7–11) | 16 (12–19) | 26.5 (15–30) |
+
+**Measured again** (2026-10-06, ENGINE_VERSION 31: spawns ahead of a running hero, crowd
+blows, an elite every 5th wave and mid-bosses on 20 and 35, `hpSquare` 85; history.md
+"Pressure"), same setup and seeds:
+
+| Player | Ch 1 | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
+|---|---|---|---|---|---|
+| 2 sessions × 2 runs a day, every ad | 1 (1–2) | 3.5 (2–4) | 7 (5–10) | 10.5 (8–15) | 15 (12–20) |
+| 2 sessions × 1 run a day, no ads | 1 (1–2) | 4 (2–5) | 8.5 (6–12) | 11 (9–17) | 15.5 (12–26) |
+
+**Measured again** (2026-10-07, ENGINE_VERSION 34, same setup and seeds):
+
+| Player | Ch 1 | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
+|---|---|---|---|---|---|
+| 2 sessions × 2 runs a day, every ad | 1 | 3.5 | 8.5 | 13.5 | 18 (13–24) |
+| 2 sessions × 1 run a day, no ads | 2 | 7.5 | 17.5 | 26.5 | 44 (36–54) |
+
+The no-ads row of the 2026-10-06 table does not reproduce: the ENGINE_VERSION 31 commit run again
+the same way clears chapter 5 on days 26–42 (median 36, 1 of 6 not by day 45), so most of the gap
+was already there. Of the later changes, elites that only become targets once on screen
+(13a30ac) cut a chapter 4 try's damage by about 14%. The walls are the last chapters' bosses: the
+Judge ends chapter 4's lost tries on wave 49, and chapter 5's on the wave 20 mid-boss or the
+Inner Demon. Both players are slower than the targets (design.md "Pacing targets"); this is kept
+for launch on purpose, and the last two chapters get tuned from the players' numbers
+(docs/retention.md) rather than the bots'.
+
+ENGINE_VERSION 30 made the curve harder: at 26–29 the casual bot won chapter 1 on its first
+try and took next to no damage, and the clears came on days 1/1/2/4/8 with ads and 1/2/4/8/16.5
+without (history.md "A harder curve").
+
+Before ENGINE_VERSION 26 the no-ads player had cleared chapter 5 in 2 of 6 journeys by day 45:
+the chapter 4 and 5 bosses were all but unkillable through their horde, and a try died on the
+first elite or the mid-boss or else won, so luck set the pace. With the chapter ramp lost tries
+on chapter 5 end anywhere from wave 17 to the Inner Demon on 49. With grit at +4/+6 the ads
+player cleared chapter 5 on days 5–7.
+
+**Hard mode measured** (2026-10-05, ENGINE_VERSION 30, the same journeys run on through hard
+mode, 60 days; 6 seeds). Day the hard chapter is cleared, median (range):
+
+| Player | Hard 1 | Hard 2 | Hard 3 | Hard 4 | Hard 5 |
+|---|---|---|---|---|---|
+| 2 sessions × 2 runs a day, every ad | 16.5 (12–28) | 20 (15–38) | 31 (22–43) | 44 (27–51) | 49 (42–59; 1 of 6 not by day 60) |
+
+The no-ads player was last measured at ENGINE_VERSION 27 (hard 5 on day 54.5, 52–66) and has
+not been run again since the harder curve.
+
+Lost hard tries end anywhere from wave 10 to 48. A first pass with elites and bosses at 5–10×
+their health made the last boss the wall (most lost tries died on wave 49), so elites and bosses
+now take only 130 % (`HARD.foe`) and the walls are in the horde and grit.

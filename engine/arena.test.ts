@@ -5,7 +5,7 @@ import { DEFAULT_RUN, VIEW, WAVES, type RunConfig } from './config';
 import { Engine } from './Engine';
 import { TICK_RATE, toFp } from './math/fixed';
 import { body, type Body } from './state';
-import { beginWave } from './systems/waves';
+import { beginWave } from './systems/waveStep';
 
 // The arena: an endless run inside walls, the horde coming in through gates (arena.ts).
 

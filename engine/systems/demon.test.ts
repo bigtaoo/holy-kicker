@@ -10,7 +10,8 @@ import { newBoss } from './boss';
 import { damage } from './combat';
 import { demonRage } from './demon';
 import { resetMob } from './marsh';
-import { beginWave, eliteKinds, foeHp, hordeSize, waveFoeHp } from './waves';
+import { eliteKinds, foeHp, hordeSize, waveFoeHp } from './waves';
+import { beginWave } from './waveStep';
 
 // Chapter 5, Demon Peak (docs/content.md "Maps"): fallen monks behind gongs (shielders),
 // shadows (runners) and every earlier kind, wolf packs, two elites at once, the empowered

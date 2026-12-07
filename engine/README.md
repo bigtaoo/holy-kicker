@@ -37,7 +37,7 @@ sibling project daydayup (`engine/`, `design/06-netcode-determinism.md`, `design
   Shrine waves (`SHRINE`) put the three shrine cards (heal, insight, offering) into the same
   offer; `player.offerings` counts the offerings won.
 - Experience gems (`systems/drops.ts`): a kill drops one, merged per cell and capped; resting
-  gems in a hero's magnet radius fly to him, and every wave's end sweeps all the gems left on
+  gems in a hero's magnet radius fly to him (`systems/pickup.ts`), and every wave's end sweeps all the gems left on
   the field to the nearest standing hero, so a long run's field never fills with them.
 - `SimState` is plain data in ordered arrays. Every moving body keeps the position it had at
   the start of the last tick (`px`, `py`), so the view interpolates between ticks.
@@ -47,6 +47,29 @@ sibling project daydayup (`engine/`, `design/06-netcode-determinism.md`, `design
   known yet" (a network stall), and the engine waits.
 - `SimEvent`s are the only channel to the view: kicks, hits, deaths, slams, pickups, casts,
   waves, the hero going down and coming back, the chapter cleared.
+
+## Module structure
+
+The engine's modules import each other one way only: `npm run check:cycles`
+(`build/checkCycles.mjs`, part of `npm run check`) fails on any loop of run-time imports among
+them. Type-only imports are erased by the compiler and left out (`-- --types` shows them too;
+`config.ts` and `foes.ts` share types that way). Roughly, from the leaves up:
+
+- Data and helpers: `math/`, `config.ts`, `content.ts`, `state.ts`, `events.ts`, `mutators.ts`.
+- Rules modules the systems read: `systems/horde.ts` (the shared walk, spawn points, the
+  nearest hero), `systems/waves.ts` (the wave tables and health curves), `systems/drops.ts`
+  (dropping and resting gems), each map's mob module (`temple.ts`, `bog.ts`, `frost.ts`,
+  `market.ts`, `peak.ts`, …) and `systems/still.ts`, which asks every map whether a mob holds
+  its ground.
+- Steps that only `Engine.ts` (or another step) calls, kept apart so they may reach everything
+  below them: `hordeStep.ts` (the horde's tick, calling each map's own step), `marketStep.ts`
+  and `peakStep.ts` (those maps' steps, which hurt heroes through `players.ts`), `pickup.ts`
+  (gems flying to the hero, which reads the build that itself pulls gems) and `waveStep.ts`
+  (a wave's start and tick, which spawns every map's mobs and the bosses).
+- `Engine.ts` on top; `index.ts` is the public face.
+
+When a new import would close a loop, move the function that needs it up into a step module
+(or the shared table down into a leaf) rather than reaching back.
 
 ## Rules (enforced by `determinismLint.test.ts` and `Engine.test.ts`)
 
