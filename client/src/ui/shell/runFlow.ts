@@ -24,8 +24,6 @@ import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../../meta/waiti
 import { tomorrowOf, type Tomorrow } from '../../meta/tomorrow';
 import { runTally, type RunTally } from '../../meta/taskPool';
 import { afterRun } from '../../meta/welcome';
-import { inviteCode, inviteOf } from '../../meta/invite';
-import { t } from '../../i18n';
 import { loadSettings, updateSettings } from '../../meta/settings';
 import type { Platform, Portal } from '../../platform/types';
 import type { PacedAds } from '../../platform/adPacing';
@@ -39,7 +37,7 @@ import type { RunReplays } from '../../net/runReplays';
 import type { Challenge, Device, InterPlace, OfferPlace, PropValue, ReplayWire } from '@hk/protocol';
 import { timerShown } from '../hud/clearTime';
 import { menuBackdrop } from '../lobby/lobbyBars';
-import type { ChallengeFlow, ChallengeSettled } from '../challenge/challengeFlow';
+import type { ChallengeFlow } from '../challenge/challengeFlow';
 import { ArenaResultsScreen } from '../results/ArenaResultsScreen';
 import { ChallengeResultsScreen } from '../results/ChallengeResultsScreen';
 import { ResultsScreen, type ResultsActions } from '../results/ResultsScreen';
@@ -53,6 +51,9 @@ import type { DownInfo } from '../hud/deathInfo';
 import { DOWN_AD_WAIT_MS, RunWatch } from './runWatch';
 import { keepable, reachedWave } from './runSummary';
 import { runEnd } from './runEnd';
+import { runShare, weeklyInvite, weeklyLink, type WeeklyLink } from './runShare';
+import type { CardKind } from '../share/shareCard';
+import type { ShareOffer } from '../share/shareOffer';
 import type { Screen } from '../layout/uiLayout';
 import { reducedMotion } from '../layout/media';
 import { mergeFoes, noteFoes, type FoeId } from '../../meta/foes';
@@ -351,7 +352,8 @@ export class RunFlow {
     h.commit(save);
     if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
     if (reward.firstClear || reward.intro) h.portal.celebrate();
-    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p));
+    const share = this.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
+    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p), share);
   }
 
   /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */
@@ -368,6 +370,7 @@ export class RunFlow {
     h.commit(save);
     if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
     const tomorrow = !done.weekly && done.reward.counted ? this.tomorrow(save) : null;
+    const dare = weeklyLink(h.platform, done, run.won, run.tenths);
     h.setScreen(new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
       double: async () => {
         const paid = await h.rewarded('challenge_double');
@@ -375,7 +378,8 @@ export class RunFlow {
         return paid;
       },
       next: () => void h.ads.midgame(this.inter('challenge_next')).then(() => h.showLobby()),
-      invite: this.invite(done, run),
+      invite: weeklyInvite(h, dare),
+      share: this.share(s, run, done.weekly ? 'weekly' : 'daily', reachedWave(done.waves, done.last), 0, dare),
     }, offered(this.track, 'challenge_double', h.ads.rewardedAvailable(), done.reward.copper > 0), h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 
@@ -398,22 +402,14 @@ export class RunFlow {
       },
       next: () => void h.ads.midgame(this.inter('results_lobby')).then(() => h.showLobby()),
       again: () => h.play(ARENA.chapter, undefined, 'again', 'arena'),
+      share: this.share(s, run, 'arena', run.wave),
     }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 
-  /** Copies a link daring a friend to beat the week's best, for a weekly run where the host makes links. */
-  private invite(done: ChallengeSettled, run: RunResult): (() => Promise<boolean>) | undefined {
-    const h = this.host;
-    const w = done.weekly;
-    const best = Math.max(w?.before ?? 0, done.waves);
-    const url = w && h.platform.inviteLink?.(inviteCode(inviteOf(w.id, best, run.won && done.waves >= best ? run.tenths : null)));
-    if (!url || !h.platform.copyText) return undefined;
-    const copy = h.platform.copyText.bind(h.platform);
-    return async () => {
-      const ok = await copy(t('weekly.shareText', { wave: reachedWave(best, done.last), url }));
-      h.net.track('share', { to: 'link', from: 'weekly', ok });
-      return ok;
-    };
+  /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached and `stars` won, with `invite` the weekly dare. */
+  private share(s: SimState, run: RunResult, kind: CardKind, wave: number, stars = 0, invite: WeeklyLink | null = null): ShareOffer | null {
+    const review = buildReview(s.players[0]);
+    return runShare(this.host, s, { kind, chapter: this.chapter, hard: this.hard && kind === 'chapter', wave, tenths: run.tenths, kills: this.kills, stars, review }, invite);
   }
 
   /** What the run that ended in `s` adds to the task boards (meta/taskPool.ts): `mastery` the waves its relic's mastery counted, `chapter` a chapter run's. */
@@ -441,7 +437,7 @@ export class RunFlow {
     return { minutes, go: () => leave(() => h.play(d.chapter, undefined, null, d.challenge), null) };
   }
 
-  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null, cards: [SpellId, SpellId] | null = null, review: BuildReview | null = null): void {
+  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null, cards: [SpellId, SpellId] | null = null, review: BuildReview | null = null, share: ShareOffer | null = null): void {
     const h = this.host;
     let leaving = false;
     // the interstitial sits on the break after the results (adPacing.ts: at most one every few minutes of play), never
@@ -475,6 +471,7 @@ export class RunFlow {
       preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
       lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
       review,
+      share,
     }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 }

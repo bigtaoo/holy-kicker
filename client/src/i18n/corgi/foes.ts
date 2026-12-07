@@ -46,6 +46,10 @@ export const corgiFoesEn: Table<typeof monkFoesEn> = {
     hook: { name: 'Grappler', line: 'Throws a hook that drags you in.' },
     demon: { line: 'A machine made in your image.' },
   },
+  shareCard: {
+    game: 'Corgi Commando',
+    text: 'I reached wave {wave} in Corgi Commando. Can you beat it?',
+  },
 };
 
 export const corgiFoesZh: Table<typeof monkFoesEn> = {
@@ -89,6 +93,10 @@ export const corgiFoesZh: Table<typeof monkFoesEn> = {
     eyepillar: { name: '眼塔', line: '光束扫过地面。' },
     hook: { name: '抓钩者', line: '甩出钩子把你拖过去。' },
     demon: { line: '照你的样子造出的机器。' },
+  },
+  shareCard: {
+    game: '柯基突击队',
+    text: '我在柯基突击队撑到了第 {wave} 波，你能超过我吗？',
   },
 };
 

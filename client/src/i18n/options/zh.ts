@@ -76,4 +76,18 @@ export const optionsZh: Table<typeof optionsEn> = {
     pick: '点一个敌人查看',
     unseen: '尚未遇到',
   },
+  shareCard: {
+    button: '分享',
+    heading: '分享这一局',
+    send: '分享',
+    save: '保存图片',
+    copy: '复制链接',
+    copied: '链接已复制！',
+    saved: '图片已保存',
+    failed: '分享失败',
+    time: '用时',
+    kills: '击杀',
+    top: '伤害最高',
+    won: '撑过了全部波次！',
+  },
 };

@@ -7,6 +7,8 @@ import { menuCover } from '../lobby/lobbyBars';
 import { blockTop } from './ResultsScreen';
 import { MISS, pill, rankPill, type RankNote } from './resultsParts';
 import { panelKey } from '../widgets/panelKeys';
+import { ShareSpot } from '../share/sharePanel';
+import type { ShareOffer } from '../share/shareOffer';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { COLORS } from '../widgets/colors';
 import { button, buttonLabel, keyCap, playTap } from '../widgets/button';
@@ -26,6 +28,8 @@ export interface ArenaResultsActions {
   /** Back to the lobby. */
   next(): void;
   again(): void;
+  /** The run's share card (ui/share/), behind a button on the card's top right corner. */
+  share?: ShareOffer | null;
 }
 
 /** What the run reached and what it paid. */
@@ -45,6 +49,7 @@ const BTN_H = 140;
 export class ArenaResultsScreen implements Screen {
   readonly results = true;
   readonly view = new Container();
+  private readonly share: ShareSpot;
   private frame: UiFrame | null = null;
   private offer: Offer = 'hidden';
   private rank: RankNote = null;
@@ -64,6 +69,7 @@ export class ArenaResultsScreen implements Screen {
     /** The lobby's baked menu courtyard (menuBackdrop) to sit on; null for the flat background. */
     private readonly backdrop: Texture | null = null,
   ) {
+    this.share = new ShareSpot(actions.share, () => this.relayout());
     void rank.then((r) => {
       if (r && !this.view.destroyed) {
         this.rank = r;
@@ -99,6 +105,8 @@ export class ArenaResultsScreen implements Screen {
     body.y = -cardH / 2 + 50;
     card.addChild(body);
     this.view.addChild(card);
+    const badge = this.share.badge(f.w / 2 + (k * CARD_W) / 2, card.y - (k * cardH) / 2, k);
+    if (badge) this.view.addChild(badge);
     const before = this.view.children.length;
     this.buttons(f.w / 2, card.y + (k * cardH) / 2 + 130);
     // the card's lines in order, then the buttons; a new best's waves stamp down as they come in
@@ -110,6 +118,7 @@ export class ArenaResultsScreen implements Screen {
     });
     this.view.children.slice(before).forEach((b, j) => r.rise(b, body.children.length + j));
     r.show();
+    this.share.addTo(this.view, f);
   }
 
   update(dt: number): void {
@@ -210,6 +219,7 @@ export class ArenaResultsScreen implements Screen {
 
   /** Enter or Escape continues. */
   key(code: string, repeat: boolean): void {
+    if (this.share.key(code, repeat)) return;
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
     // the first key shows the card whole; only a key on a card already shown acts

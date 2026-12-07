@@ -26,6 +26,8 @@ export interface FakeHost {
   sideways?: boolean;
   /** A host that makes weekly invite links (https://game.test/?w=<code>) and copies: each copy is recorded in `calls` as `copy <text>`. */
   links?: boolean;
+  /** A browser that shares and saves pictures (the share card): each is recorded in `calls` as `share <file> <text>` or `save <file>`; with `links`, the card's link is https://game.test/?from=card. */
+  share?: boolean;
   /** The invite code the game was opened with. */
   invitedWith?: string;
 }
@@ -82,6 +84,11 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
       inviteLink: (code: string) => `https://game.test/?w=${code}`,
       copyText: async (text: string) => (calls.push(`copy ${text}`), true),
     }),
+    ...(host.share && {
+      shareImage: async (png: Blob, name: string, text: string) => (calls.push(`share ${name} ${text}`), png.size > 0),
+      downloadImage: async (png: Blob, name: string) => (calls.push(`save ${name}`), png.size > 0),
+    }),
+    ...(host.links && host.share && { cardLink: () => 'https://game.test/?from=card' }),
     ...(host.invitedWith && { invitedWith: () => host.invitedWith! }),
     ...(host.vibrate && { vibrate: (strong: boolean) => void calls.push(strong ? 'vibrate strong' : 'vibrate') }),
   };

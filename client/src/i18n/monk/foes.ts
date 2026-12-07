@@ -45,6 +45,10 @@ export const monkFoesEn = {
     hook: { name: 'Soul Hook', line: 'Throws a hook that drags you in.' },
     demon: { line: 'Your own shadow, waiting at the peak.' },
   },
+  shareCard: {
+    game: 'Holy Kicker',
+    text: 'I reached wave {wave} in Holy Kicker. Can you beat it?',
+  },
 };
 
 export const monkFoesZh: Table<typeof monkFoesEn> = {
@@ -88,6 +92,10 @@ export const monkFoesZh: Table<typeof monkFoesEn> = {
     eyepillar: { name: '眼柱', line: '光束扫过地面。' },
     hook: { name: '勾魂钩', line: '甩出钩子把你拖过去。' },
     demon: { line: '你自己的影子，在山巅等你。' },
+  },
+  shareCard: {
+    game: 'Holy Kicker',
+    text: '我在 Holy Kicker 撑到了第 {wave} 波，你能超过我吗？',
   },
 };
 

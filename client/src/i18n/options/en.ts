@@ -77,4 +77,18 @@ export const optionsEn = {
     pick: 'Tap an enemy to read about it',
     unseen: 'Not met yet',
   },
+  shareCard: {
+    button: 'Share',
+    heading: 'Share this run',
+    send: 'Share',
+    save: 'Save picture',
+    copy: 'Copy link',
+    copied: 'Link copied!',
+    saved: 'Picture saved',
+    failed: "Couldn't share it",
+    time: 'Time',
+    kills: 'Kills',
+    top: 'Most damage',
+    won: 'All waves survived!',
+  },
 };
