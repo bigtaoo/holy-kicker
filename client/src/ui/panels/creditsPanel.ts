@@ -16,9 +16,10 @@ const ROW_W = 760;
 const GAP = 100;
 /** Lines a column holds: one column a page in portrait, two side by side in the shorter landscape frame. */
 const PER_COLUMN = 8;
-const PER_COLUMN_WIDE = 6;
+const PER_COLUMN_WIDE = 5;
 const HEAD_STEP = 80;
 const CREDIT_STEP = 130;
+const LINE_GAP = 4;
 
 function lineView(line: CreditLine, width: number): { view: Container; step: number } {
   if (line.credit === null) {
@@ -28,10 +29,21 @@ function lineView(line: CreditLine, width: number): { view: Container; step: num
   const view = new Container();
   const who = fit(label(c.who, 48), width);
   const what = fit(label(c.licence ? `${c.what} · ${c.licence}` : c.what, 48, COLORS.dim), width);
-  who.y = -30;
-  what.y = 30;
+  // the name over its line, which fit() may have wrapped onto two: the band grows to hold both
+  const tall = who.height + LINE_GAP + what.height;
+  who.y = -tall / 2 + who.height / 2;
+  what.y = tall / 2 - what.height / 2;
   view.addChild(who, what);
-  return { view, step: CREDIT_STEP };
+  return { view, step: Math.max(CREDIT_STEP, tall + 26) };
+}
+
+/** A page's height, its credits' bands as they come out. */
+function linesHeight(lines: readonly CreditLine[], width: number): number {
+  return lines.reduce((sum, l) => {
+    const { view, step } = lineView(l, width);
+    view.destroy({ children: true });
+    return sum + step;
+  }, 0);
 }
 
 /** The page's lines as one column, its rows stacked from the top. */
@@ -66,7 +78,7 @@ export function creditsPanel(w: number, h: number, back: () => void): Container 
       height = Math.max(height, col.height);
     });
     // every page as tall as the tallest, so the arrows stay put as the pages turn
-    const full = Math.max(...columns.map((lines) => lines.reduce((sum, l) => sum + (l.credit === null ? HEAD_STEP : CREDIT_STEP), 0)));
+    const full = Math.max(...columns.map((lines) => linesHeight(lines, ROW_W)));
     rows.add(body, 0);
     rows.gap(Math.max(height, full) + 20);
     const nav = new Container();

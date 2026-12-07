@@ -22,6 +22,8 @@ export interface AccessActions {
 }
 
 const ROW_W = 760;
+/** A portrait page's rows: wider than a landscape column, so the three vision names stay full size. */
+const PORTRAIT_W = 860;
 const GAP = 100;
 const MOTION_KEY: Record<Motion, 'access.system' | 'access.on' | 'access.off'> = { system: 'access.system', reduce: 'access.on', full: 'access.off' };
 
@@ -57,7 +59,7 @@ export function visionSample(v: Vision, width: number): Container {
 
 export function accessPanel(w: number, h: number, a: AccessActions): Container {
   const wide = w > h;
-  const width = wide ? 2 * ROW_W + GAP + 100 : ROW_W + 100;
+  const width = wide ? 2 * ROW_W + GAP + 100 : PORTRAIT_W + 100;
   return redrawing((again) => {
     const p = a.prefs.get();
     const set = (patch: Partial<Prefs>) => {
@@ -66,7 +68,9 @@ export function accessPanel(w: number, h: number, a: AccessActions): Container {
     };
     const vision = (rows: PageRows, rowW: number) => {
       rows.add(heading(t('access.vision'), rowW), 90);
-      rows.add(choices(VISIONS, (v) => t(`access.${v}`), p.vision, (v) => set({ vision: v }), rowW), 140);
+      // each button as wide as its name asks (red–green and blue–yellow are long in English)
+      const weights = VISIONS.map((v) => t(`access.${v}`).length + 4);
+      rows.add(choices(VISIONS, (v) => t(`access.${v}`), p.vision, (v) => set({ vision: v }), rowW, 110, weights), 140);
       rows.add(fit(label(t('access.sample'), 48, COLORS.dim), rowW), 60);
       rows.add(visionSample(p.vision, rowW), 130);
     };
@@ -75,15 +79,15 @@ export function accessPanel(w: number, h: number, a: AccessActions): Container {
       rows.add(choices(MOTIONS, (m) => t(MOTION_KEY[m]), p.motion, (m) => set({ motion: m }), rowW), 140);
       rows.add(fit(label(t(a.systemReduced() ? 'access.deviceOn' : 'access.deviceOff'), 48, COLORS.dim), rowW), 70);
     };
-    const touchPair = (): [Container, Container][] => [
-      [heading(t('access.stick'), ROW_W), choices(STICKS, (s) => t(`access.${s}`), p.stick, (s) => set({ stick: s }), ROW_W)],
-      [heading(t('access.hand'), ROW_W), choices(HANDS, (s) => t(`access.${s}`), p.hand, (s) => set({ hand: s }), ROW_W)],
+    const touchPair = (rowW: number): [Container, Container][] => [
+      [heading(t('access.stick'), rowW), choices(STICKS, (s) => t(`access.${s}`), p.stick, (s) => set({ stick: s }), rowW)],
+      [heading(t('access.hand'), rowW), choices(HANDS, (s) => t(`access.${s}`), p.hand, (s) => set({ hand: s }), rowW)],
     ];
     return settingsPage(w, h, width, t('access.title'), (rows) => {
       if (!wide) {
-        vision(rows, ROW_W);
-        motion(rows, ROW_W);
-        if (a.touch) for (const [head, row] of touchPair()) {
+        vision(rows, PORTRAIT_W);
+        motion(rows, PORTRAIT_W);
+        if (a.touch) for (const [head, row] of touchPair(PORTRAIT_W)) {
           rows.add(head, 90);
           rows.add(row, 140);
         }
@@ -100,7 +104,7 @@ export function accessPanel(w: number, h: number, a: AccessActions): Container {
       motion(column(left), ROW_W);
       if (a.touch) {
         const col = column(right);
-        for (const [head, row] of touchPair()) {
+        for (const [head, row] of touchPair(ROW_W)) {
           col.add(head, 90);
           col.add(row, 140);
         }

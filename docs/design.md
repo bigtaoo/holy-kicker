@@ -999,7 +999,7 @@ get a small ceremony. The rules:
   slide or fade. A breathing call to action (Play, Revive) stays soft.
 - **In a run, motion stays on the HUD and the edges.** Nothing moves over the middle of the
   battlefield and nothing pauses the engine for show (see "Ambient life" and "Combat feedback").
-- **Still when asked.** Under the system's reduced motion, the dev switch `?still` and in every
+- **Still when asked.** Under reduced motion (the system's, or On under Settings › Accessibility), the dev switch `?still` and in every
   test, all of it shows its end state at once (`motionInstant()`), so layout checks read final
   geometry.
 - **Sound.** UI moments have procedural cues (`uiOpen`, `uiClose`, `uiTab`, `deal`, `pick`,
@@ -1095,6 +1095,85 @@ goes through a texture fill (`{ texture, matrix, color }`): Pixi 8 forces a `Fil
 white. If the tile fails to load, the frames draw without it. Two Pixi traps: a Graphics `texture()`
 takes the alpha of the last fill, and texture-only shapes take no taps, so a widget draws its
 invisible hit area *after* the frame (`frames.test.ts` keeps the slices opaque).
+
+## Controls
+
+The keyboard and a gamepad feed one input hub (`client/src/game/input/inputHub.ts`), free of
+browser APIs so the headless tests drive it the way the hosts do. The web hosts (web, Playgama,
+CrazyGames, GameDistribution) send it their key events and poll `navigator.getGamepads()` each
+frame (`WebPlatform.ts`); iOS and WeChat have no pad.
+
+- **The run.** WASD and the arrows move the hero; so does a pad's left stick (dead zone 0.2,
+  scaled to full beyond it) or its D-pad, added to the keys and capped at unit length. Start
+  (or Select) and P pause, B and Escape resume; on a Holy Kick run (`?kick`) X and Space kick.
+  On the cards, left and right walk the focus and A or Enter takes the card; once a pad or key
+  was used, the cards show their key caps even on a touch screen.
+- **Menus.** The first D-pad, stick or arrow press shows a gold ring on the screen's first control
+  (`ui/shell/focusNav.ts`, the geometry in `ui/layout/focusGeom.ts`): the directions walk it to the
+  nearest control that way, A or Enter taps it, B or Escape taps the open panel's Back (or the
+  screen's). An open panel keeps the ring inside it; closing it puts the ring back where it stood.
+  A touch or a click puts the ring away. Held directions repeat. Every screen, panel and the
+  results are reachable this way; the run itself leaves the ring off.
+- **Bindings.** Settings › Controls lists the actions (up, down, left, right, confirm, back, pause,
+  and kick on a kick run) with two keys and two pad buttons each, on a Keyboard and a Gamepad tab
+  (the Gamepad tab first once a pad was used; PlayStation pads show their shapes). Tapping a slot
+  waits for the next key or button; one already bound elsewhere swaps, Escape or B gives up,
+  Reset restores the defaults. The hub turns a bound key into the canonical code the screens
+  already read (`bindings.ts`), so no screen knows about bindings. Only the changed actions are
+  saved (`prefs.keys`, `prefs.pad`).
+
+Tested with simulated pads only (`testkit/pad.ts`: menus in `shellFocus.test.ts`, a whole run
+from the lobby to the results and back in `shellPadRun.test.ts`, bindings in
+`shellOptions.test.ts`); no real pad has been tried yet.
+
+## Accessibility
+
+Settings › Accessibility (`ui/panels/accessPanel.ts`) holds the choices that follow the player
+to another device, so they live in the save (`prefs`, save v9; `meta/prefs.ts`). Two saves merge
+to the later choices (`prefs.at`). The volume, quality, language, shake and haptics stay on the
+device as before.
+
+- **Colour vision: Normal | Red–green | Blue–yellow** (`ui/layout/vision.ts`). The colours that
+  carry meaning are danger (the enemies' eyes, the damaging-enemy rim, the ground decals, enemy
+  bullets) and gear rarity. Both colour-blind palettes add a second outline to the threat rim and
+  stripe the ground decals, so shape carries danger too, and move apart the rarity tiers their
+  viewers confuse; red–green also turns danger from red to a cold magenta (blue–yellow keeps red). Each palette is checked by a
+  simulation of the colour blindness it is for (Machado et al. 2009) in `vision.test.ts`: every
+  pair of tiers and danger against the cold enemy colours stay apart. The eyes are painted into the
+  mob sheets, so a red–green run bakes a copy of each sheet a mob of that kind first needs, through
+  a shader that turns only strongly red pixels (`game/eyeSheet.ts`). The page shows a sample strip
+  in the chosen palette. A palette picked mid-run reaches the eyes, bullets and decals from the
+  next run; the menus and the gear take it at once.
+- **Reduced motion: System | On | Off** (`ui/layout/media.ts`). System follows
+  `prefers-reduced-motion` (the page says what the device asks for); On and Off override it.
+  On shows every UI motion at its end ("Still when asked" under UI motion).
+- **Touch only: joystick Floating | Fixed, hand Right | Left** (`ui/layout/hands.ts`). A fixed stick
+  sits in a corner (under the right thumb in portrait, the left in landscape, the other side for a
+  left hand) and takes drags that start in its zone; a tap elsewhere is still a tap. A left hand
+  also mirrors the fixed stick and moves the HUD's pause and speed buttons to the other side.
+
+## Credits
+
+Settings › Credits (`ui/panels/creditsPanel.ts`) turns pages of who made what and under which
+licence: the game, each sound source, the music, fonts and libraries, from `meta/credits.json`.
+A theme-tagged entry shows only in its theme's build. `credits.test.ts` checks that every recorded
+sound in `art/audio/picks.json` comes from a credited source, so a new pick without a credit fails
+`npm run check`.
+
+## Monster codex
+
+The lobby's Codex tab has two views, switched in its title row: Evolutions (as before) and
+Enemies n/total (`ui/lobby/foesTab.ts`). Enemies shows only those met: one page per map with a met
+enemy, turned with ‹ and › (no scrolling, so a pad reaches every cell), a cell per enemy with its
+name (elites in saffron, bosses in gold), and the tapped one's name, rank, one line and map below
+the grid (beside it in landscape). The names and lines are world words, in both themes' tables
+(`i18n/monk/foes.ts`, `i18n/corgi/foes.ts`).
+
+A run notes who it meets once a second (`ui/shell/runWatch.ts`, `meta/foes.ts noteFoes`): field
+mobs above ground, elites and the boss. The list goes into the save's `foes` when the run is
+settled, for chapter, arena and challenge runs alike. Save v9's migration fills `foes` from the
+progress an old save already shows (`metBefore`: every enemy of a cleared map, and those of the
+next map up to the wave reached), so a returning player does not start from an empty codex.
 
 ## Pacing targets
 

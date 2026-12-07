@@ -9,19 +9,23 @@ import { fit, label } from '../widgets/text';
 // pages): a row of choice buttons, a dim heading, and the page frame, a panel as tall as its rows
 // over a backdrop, centred and shrunk on a frame too short for it, with Back at the bottom.
 
-/** A row of equal choice buttons `width` wide in all, the current one saffron. */
-export function choices<T>(items: readonly T[], name: (item: T) => string, current: T, pick: (item: T) => void, width: number, h = 110): Container {
+/** A row of choice buttons `width` wide in all (equal, or shared out by `weights`), the current one saffron. */
+export function choices<T>(items: readonly T[], name: (item: T) => string, current: T, pick: (item: T) => void, width: number, h = 110, weights?: readonly number[]): Container {
   const row = new Container();
   const gap = 24;
-  const w = (width - gap * (items.length - 1)) / items.length;
+  const room = width - gap * (items.length - 1);
+  const total = weights ? weights.reduce((a, b) => a + b, 0) : items.length;
+  let x = -width / 2;
   items.forEach((item, i) => {
     const on = item === current;
+    const w = (room * (weights ? weights[i] : 1)) / total;
     const b = button(name(item), w, h, () => pick(item), {
       fill: on ? COLORS.saffron : COLORS.panelLocked,
       textFill: on ? COLORS.outline : COLORS.text,
       size: 48,
     });
-    b.x = -width / 2 + w / 2 + i * (w + gap);
+    b.x = x + w / 2;
+    x += w + gap;
     row.addChild(b);
   });
   return row;

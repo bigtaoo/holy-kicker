@@ -153,6 +153,10 @@ const ROW = 600;
 /** A landscape panel's width, for the two volume rows side by side, and the gap between them. */
 const PAIR_GAP = 100;
 const W_WIDE = 2 * (ROW + 160) + PAIR_GAP + 100;
+/** A heading's step, a row of buttons or switches' step and a row of page buttons' step. */
+const HEAD = 80;
+const STEP = 130;
+const PAGE_STEP = 124;
 const HINT: Record<QualityMode, Key> = { auto: 'settings.autoHint', high: 'settings.highHint', saver: 'settings.saverHint' };
 
 /** Minus, the volume steps as bars (each tappable), plus; with the focus ring on minus or plus, left and right step it. */
@@ -221,8 +225,8 @@ function switchRows(a: SettingsActions, add: (c: Container, step: number) => voi
     sw.x = x;
     row.addChild(sw);
   });
-  add(heads, 90);
-  if (row.children.length) add(row, 140);
+  add(heads, HEAD);
+  if (row.children.length) add(row, STEP);
 }
 
 /** The language (a button to the picker) and, beside it, the screen shake as a switch, each
@@ -281,7 +285,7 @@ function bottomRows(a: SettingsActions, wide: boolean, add: (c: Container, step:
       if (line.length < per) b.x = (j - (line.length - 1) / 2) * (bw + 24);
       row.addChild(b);
     });
-    add(row, 134);
+    add(row, PAGE_STEP);
   }
   const row = new Container();
   const back = button(t('common.back'), 400, 110, () => a.close(), { fill: COLORS.panelLocked });
@@ -329,13 +333,13 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
     box.addChild(c);
     y += step;
   };
-  const heading = (text: string) => add(fit(label(text, 48, COLORS.dim), W - 80), 90);
+  const heading = (text: string) => add(fit(label(text, 48, COLORS.dim), W - 80), HEAD);
 
-  y += 30;
-  add(label(t('settings.title'), 64), 110);
+  y += 20;
+  add(label(t('settings.title'), 64), 100);
   const top = topRow(view, w, h, a);
-  add(top.heads, 90);
-  add(top.row, 150);
+  add(top.heads, HEAD);
+  add(top.row, STEP);
 
   const volume = a.volume();
   const music = a.music();
@@ -354,24 +358,24 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
       heads.addChild(head);
       row.addChild(slider);
     });
-    add(heads, 90);
-    add(row, 150);
+    add(heads, HEAD);
+    add(row, STEP);
   } else {
     for (const [text, slider] of sliders) {
       heading(text);
-      add(slider, 150);
+      add(slider, STEP);
     }
   }
 
   const mode = a.quality();
   heading(t('settings.quality'));
-  add(choices(QUALITY_MODES, (m) => t(`settings.${m}`), mode, (m) => a.setQuality(m), ROW + 160), 140);
+  add(choices(QUALITY_MODES, (m) => t(`settings.${m}`), mode, (m) => a.setQuality(m), ROW + 160), STEP);
   const hint = label(t(HINT[mode]), 48, COLORS.dim, { wordWrap: true, wordWrapWidth: W - 60, breakWords: true });
-  add(hint, hint.height + 30);
+  add(hint, hint.height + 20);
 
   switchRows(a, add);
 
-  y += 40;
+  y += 10;
   bottomRows(a, wide, add);
   add(versionLine(a), 70);
   // the box is as tall as its rows, centred, and shrinks on a frame too short for it

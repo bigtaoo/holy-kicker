@@ -60,6 +60,7 @@ const PANELS = {
   controls: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'controls'`,
   access: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'access'`,
   credits: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'credits'`,
+  'codex.enemies': `s.codexView = 'enemies'; s.foesView = { page: 0, pick: 'charger' }; s.openTab('codex')`,
   'challenge.daily': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'`,
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
   'gear.detail': `s.openTab('gear'); s.gearOpen = 'robe'`,
@@ -92,6 +93,8 @@ const SAVE_PATCH = {
   lesson: 'bomb', technique: 'bomb',
   // the Cuju Ball at mastery rank 1 (form B still locked), short of rank 2 after the won run
   mastery: { ball: 60, staff: 0, fish: 0, beads: 0, bowl: 0 },
+  // the enemy codex: every enemy of the first map met (its fullest page), and two of the second's
+  foes: ['chaser', 'runner', 'jar', 'swarm', 'rat', 'hungry', 'crow', 'beast', 'charger', 'abbot', 'clam', 'leech'],
 };
 
 /**
