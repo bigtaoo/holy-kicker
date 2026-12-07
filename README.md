@@ -36,7 +36,7 @@ release builds read none of them.
 
 ## Checking
 
-`npm run check` runs the typecheck, the 500-line file limit, the WebP twins, the theme list, the
+`npm run check` runs the typecheck, the 500-line file limit, the import-cycle scan, the WebP twins, the theme list, the
 tests with the coverage ratchet (`npm run coverage -- --update` after adding tests), the server
 build, the WeChat, CrazyGames, Playgama, GameDistribution and iOS web builds, the WeChat 4 MB
 main-package gate and the scan for dev switches in release bundles. Not in check:

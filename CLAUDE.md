@@ -12,7 +12,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 - **English everywhere** in code, comments, docs and commit messages.
 - **Source files stay at or under 500 lines** (`npm run check:filelength`). Split by
   responsibility instead of raising the limit.
-- **`npm run check` must pass before every commit**: typecheck, file length, WebP twins, theme list,
+- **`npm run check` must pass before every commit**: typecheck, file length, no import cycles (`check:cycles`), WebP twins, theme list,
   tests, the server build, WeChat, CrazyGames, Playgama, GameDistribution and iOS web builds, the 4 MB main-package gate and a scan that no release bundle
   reads a dev URL switch (`check:releaseswitches`).
 - **Coverage only ratchets up**: check runs the tests as `npm run coverage` (about 10 s more), which fails when a
