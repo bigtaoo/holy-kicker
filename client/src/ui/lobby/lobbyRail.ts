@@ -2,7 +2,10 @@ import { Container, Graphics, type Text } from 'pixi.js';
 import { lockedLook } from '../hud/buildBar';
 import { RAIL_R, RAIL_TEXT_W } from './lobbyLayout';
 import { BADGE } from './playCard';
-import { badge, COLORS, dot, fit, label, playTap, shade } from '../widgets/widgets';
+import { badge, dot } from '../widgets/badges';
+import { COLORS, shade } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
+import { playTap } from '../widgets/button';
 
 // The round buttons down the Play tab's two sides (docs/design.md "Lobby layout"): Patrol and
 // Tasks on the left, the daily challenge and the welcome gift on the right. Every one is the same

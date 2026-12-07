@@ -6,7 +6,7 @@ import {
   type CeremonyPlan,
 } from './resultsCeremony';
 import { Burst, tileBack, tileHalo } from '../motion/rewardFx';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // Draws the results ceremony (resultsCeremony.ts) on the parts the screen already built: the
 // stars stamp in over their hollows with rays and a spray of gold sparks, the record ribbon unfurls, coins arc into

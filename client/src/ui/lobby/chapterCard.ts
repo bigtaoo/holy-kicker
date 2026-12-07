@@ -19,7 +19,11 @@ import { inscriptionName } from '../gear/inscriptionText';
 import { CARD, CARD_STROKE } from './playCard';
 import { statLines } from '../gear/statText';
 import { starRow } from '../widgets/stars';
-import { badge, COLORS, button, fit, label, panel } from '../widgets/widgets';
+import { badge } from '../widgets/badges';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The Play tab's chapter card (LobbyScreen.playTab): its name between the chapter arrows, its
 // stars or how far it went, its five chests, and the normal / hard / arena switch over it once a

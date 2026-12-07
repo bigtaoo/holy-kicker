@@ -2,7 +2,7 @@ import { Container, Graphics, Rectangle } from 'pixi.js';
 import { TaoActor, type TaoAsset } from '../../game/tao/TaoActor';
 import { THEME } from '../../theme';
 import { actDrift, breath, hop, speckAt, type DriftStyle } from './lobbyAmbient';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // What moves in the lobby's courtyard (docs/design.md "Lobby layout"): the chosen monk standing
 // in the middle of it, breathing in his idle clip and kicking (the corgi: firing) when tapped,

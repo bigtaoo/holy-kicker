@@ -5,7 +5,7 @@ palette tokens (`TEMPLE`, `RIBBON` in `ui/widgets/palette.ts`) and the monk's pa
 ribbons and seal stamp (`ui/cards/cardDress.ts` `PAPER_CARDS`, `ui/widgets/sealStamp.ts`): the level-up cards,
 the pick timeline and the technique slips. Not yet built: every other screen still wears the brown
 lacquer frames (`ui/widgets/frames.json`, the panel's `fill`) and the green-grey `SURFACES`
-(`ui/widgets/widgets.ts`) this page replaces, and section 15's steps 4 and 6–8. One decision is open:
+(`ui/widgets/colors.ts`) this page replaces, and section 15's steps 4 and 6–8. One decision is open:
 whether the Holy Kick stays (section 12). When a choice of colour,
 material, icon, sound or motion is unclear, this page answers it; a change to it is a decision,
 recorded here first.
@@ -264,7 +264,7 @@ played by hand).
 2. Studies of five screens (lobby, level-up, results, HUD, shop), portrait and landscape.
 3. The sample room: palette tokens and paper cards in code (built 2026-12-04).
 4. The palette through `COLORS` and the frames:
-   - The monk's `SURFACES` in `ui/widgets/widgets.ts`, today a green-grey lacquer, become these tokens.
+   - The monk's `SURFACES` in `ui/widgets/colors.ts`, today a green-grey lacquer, become these tokens.
    - The `fill` of the frames in `ui/widgets/frames.json` (the panel's brown, the cards' dark kind tints)
      becomes lacquer for panels and paper for cards.
    - The corgi's values stay as they are.

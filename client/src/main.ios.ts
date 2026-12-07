@@ -5,7 +5,7 @@ import { AnomalyStash } from './net/anomalyStash';
 import { BootTrail } from './platform/ios/bootTrail';
 import { IosPlatform } from './platform/ios/IosPlatform';
 import { applyDownloaded, failedOta, readyOta } from './platform/ios/ota';
-import { showVideoBadges } from './ui/widgets/widgets';
+import { showVideoBadges } from './ui/widgets/button';
 
 // iOS entry (vite.ios.config.js swaps it in): the build the Capacitor shell packages (docs/ios.md).
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RIBBON, TEMPLE, mixColor } from './palette';
-import { COLORS } from './widgets';
+import { COLORS } from './colors';
 
 /** WCAG relative luminance of a 0xRRGGBB colour. */
 function luminance(c: number): number {

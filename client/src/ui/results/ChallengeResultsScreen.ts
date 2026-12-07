@@ -15,7 +15,10 @@ import { panelKey } from '../widgets/panelKeys';
 import { unlocksPart } from './resultsUnlocks';
 import { reachedWave } from '../shell/runSummary';
 import type { Screen, UiFrame } from '../layout/uiLayout';
-import { COLORS, button, buttonLabel, fit, keyCap, label, panel, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button, buttonLabel, keyCap, playTap } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 import { spot } from '../layout/spots';
 import { StepReveal } from './stepReveal';
 

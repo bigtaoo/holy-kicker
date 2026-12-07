@@ -7,7 +7,9 @@ import type { Tomorrow } from '../../meta/tomorrow';
 import type { NextStep } from '../../meta/waiting';
 import type { Part } from './resultsParts';
 import { statLines } from '../gear/statText';
-import { COLORS, button, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The results' pointers onward (ResultsScreen.ts): after a loss, the one thing in the lobby that
 // makes the next run go further, with a button that opens its tab, and today's daily challenge as

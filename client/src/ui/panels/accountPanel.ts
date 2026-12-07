@@ -2,7 +2,10 @@ import { Container } from 'pixi.js';
 import { t } from '../../i18n';
 import type { PrivacyUi } from '../../net/privacyChoice';
 import type { AdPrivacy } from '../../platform/types';
-import { COLORS, backdrop, button, label, panel, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button, playTap } from '../widgets/button';
+import { label } from '../widgets/text';
 
 // Settings' second panel, "Account & data", opened from the main one (settingsPanel.ts): play
 // data sharing on or off beside the privacy policy (and the ad network's privacy options where

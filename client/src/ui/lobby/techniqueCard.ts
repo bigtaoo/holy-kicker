@@ -6,7 +6,8 @@ import { PAPER_CARDS, cardShadow, iconDisc, paperFace } from '../cards/cardDress
 import { BADGE } from './playCard';
 import { RIBBON } from '../widgets/palette';
 import { playSeal, sealStamp } from '../widgets/sealStamp';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // A technique as a card, on the first run's results (resultsTechnique.ts) and in the lobby's picker
 // (techniqueRow.ts): a slip with the spell's icon, its name under it on the panel (in ink on the

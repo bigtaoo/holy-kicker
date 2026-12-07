@@ -3,7 +3,7 @@ import { inkBand, WIPE_HALF, wipeDone, wipeEdges } from './inkWipe';
 import { drive } from './nodeTween';
 import { motionInstant } from './policy';
 import type { Screen } from '../layout/uiLayout';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // The ink-brush wipe between screens (docs/design.md "UI motion"): its own node on top of the UI
 // layer, in screen pixels; the screens' views are never moved or scaled by it. A screen that only

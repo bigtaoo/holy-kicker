@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { tapPose } from './cardNudge';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // The hand of the card nudge (cardNudge.ts): the sticker hand (art/ui/hand.png, from
 // art/ui/hand), its fingertip at the origin, the palm below and to the right so it covers little

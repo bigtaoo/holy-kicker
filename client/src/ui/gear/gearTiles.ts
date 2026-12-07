@@ -3,7 +3,8 @@ import { t } from '../../i18n';
 import type { Drop } from '../../meta/gear';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { dropName, TIER_COLORS } from './gearText';
-import { COLORS, fit, label, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 /** A tile's width and height, and the step between tiles in a row. */
 export const GEAR_TILE = 124;

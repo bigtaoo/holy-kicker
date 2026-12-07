@@ -9,7 +9,10 @@ import { iconSprite, lockedLook, type IconSheet } from '../hud/buildBar';
 import { gearIcon } from './gearIcons';
 import { itemName, tierName } from './gearText';
 import { inscriptionGoalText, inscriptionLine, inscriptionName } from './inscriptionText';
-import { COLORS, backdrop, button, fit, label, panel, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button, playTap } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The inscription picker (docs/mastery.md Part 3): opened from a gear slot's seal, it lists
 // "Leave empty" and the ten inscriptions, each with its seal, name and what it changes; one not

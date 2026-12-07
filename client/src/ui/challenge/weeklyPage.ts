@@ -7,7 +7,10 @@ import { t } from '../../i18n';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import type { WeeklyView } from './challengeFlow';
 import { markMedal } from './weeklyBoard';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The weekly challenge's page in the challenge panel (docs/design.md "Challenges"): the week's
 // fixed loadout (relic, monk and sutras, owned or not), its mutator if any, its rules, what each tier pays when the

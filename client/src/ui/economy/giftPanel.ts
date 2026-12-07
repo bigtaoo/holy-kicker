@@ -8,7 +8,11 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { jiggle, rays, spin } from '../motion/rewardFx';
 import { gearTiles } from '../gear/gearTiles';
 import { isWideFrame } from '../hud/hudLayout';
-import { COLORS, backdrop, button, dot, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { dot } from '../widgets/badges';
+import { fit, label } from '../widgets/text';
 
 // The welcome calendar (meta/welcome.ts): a week of gifts in seven cells, the last one (a monk)
 // twice as wide. Claimed ones carry a tick, today's is lit, the rest wait; a missed day only

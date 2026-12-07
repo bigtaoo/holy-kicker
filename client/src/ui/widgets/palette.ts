@@ -2,7 +2,7 @@ import type { CardKind } from '@hk/engine';
 
 // The monk's temple palette (docs/art-direction.md section 4): the warm temple the UI is made of
 // (red lacquer frames, talisman paper, gold leaf) against the cold night of the world. Only the
-// monk wears it; the corgi keeps its own SURFACES (widgets.ts). Rules of use: ink on paper, cream
+// monk wears it; the corgi keeps its own SURFACES (widgets/colors.ts). Rules of use: ink on paper, cream
 // on lacquer and night, gold for the one bright highlight, danger red never as decoration.
 
 export const TEMPLE = {

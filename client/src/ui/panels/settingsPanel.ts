@@ -10,7 +10,10 @@ import { accountOffered, accountPanel } from './accountPanel';
 import { languagePanel } from './languagePanel';
 import { fadeAway, popIn } from '../motion/panelMotion';
 import type { ReminderUi } from '../shell/reminders';
-import { COLORS, backdrop, button, fit, label, panel, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button, playTap } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 import { toggle } from '../widgets/toggle';
 
 // The settings panel, opened from the lobby's gear: language (a button to the picker,

@@ -14,7 +14,8 @@ import { ribbon } from './resultsNews';
 import { goalShare } from './resultsReveal';
 import { reachedWave } from '../shell/runSummary';
 import { starRow } from '../widgets/stars';
-import { COLORS, fit, label, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The parts of the results screen (ResultsScreen.ts), each a view centred on x 0 with its top at
 // y 0 and the height it takes: the header (the title, the wave reached as one big number and a

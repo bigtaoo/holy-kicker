@@ -11,7 +11,10 @@ import { statLines, statText } from '../gear/statText';
 import { boardPage, boardRows, BOARD_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
 import { pathPos } from './trainPath';
 import { roadLights, roadView, trainTapped } from './trainRoad';
-import { COLORS, button, fit, label, panel, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The lobby's Train tab (docs/design.md "Training", "Lobby layout"): the whole line on its own
 // dark board as a path of nodes in three plain states (trained: full colour on a lit badge;

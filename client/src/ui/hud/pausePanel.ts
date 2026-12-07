@@ -5,7 +5,10 @@ import { loadSettings, updateSettings } from '../../meta/settings';
 import type { KeyValueStore } from '../../meta/saveStore';
 import { enterPanel } from '../motion/nodeTween';
 import { toggle } from '../widgets/toggle';
-import { COLORS, backdrop, button, fit, keyCap, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button, keyCap } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 import { spot } from '../layout/spots';
 
 // The in-run pause panel (RunHud.ts): resume, the sound switches (music, effects, screen shake and,

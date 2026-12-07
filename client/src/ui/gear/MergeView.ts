@@ -9,7 +9,9 @@ import { gearIcon } from './gearIcons';
 import { dropName, TIER_COLORS } from './gearText';
 import { COPIES, mergeFrame, mergeTiming, skipTo, type MergeTiming } from './mergeTimeline';
 import { statText } from './statText';
-import { COLORS, backdrop, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { fit, label } from '../widgets/text';
 import { reducedMotion } from '../layout/media';
 
 // The merge effect over the lobby (docs/design.md "Merge screen and effect"), timed by

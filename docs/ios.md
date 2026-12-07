@@ -263,7 +263,7 @@ Built (step 4) in `App/Store.swift`, `platform/ios/storeKit.ts`, `adFree.ts` and
   `rewardedAvailable` → true, `rewarded` → resolves true at once with no ad, `midgame` → no-op.
   The daily caps (3 ad chests, 2 quick patrols, …) stay as they are. `Ads` gains
   `adFree(): boolean` (false on every other host); the offer buttons drop their video badge
-  (`showVideoBadges` in `ui/widgets/widgets.ts`, set by `main.ios.ts`).
+  (`showVideoBadges` in `ui/widgets/button.ts`, set by `main.ios.ts`).
 - Ownership is StoreKit's, not ours: the shell reads `Transaction.currentEntitlements`
   (verified and not revoked) at every launch, and the page keeps the last answer (`hk.adFree` in
   the key store) so the first frame is right offline. `Transaction.updates`, listened to from

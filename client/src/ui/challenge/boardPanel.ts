@@ -8,7 +8,10 @@ import type { IconSheet } from '../hud/buildBar';
 import { clockTenths } from '../hud/clearTime';
 import { isWideFrame } from '../hud/hudLayout';
 import { chosenTimeline, markMedal, topRows, watchButton, type WatchTop, type WeeklyBoardState } from './weeklyBoard';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The leaderboard (server/README.md): a button on the lobby's chapter card opens the board of
 // that chapter and mode, fetched from the backend each time. Each row carries a tag the server

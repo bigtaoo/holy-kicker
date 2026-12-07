@@ -3,7 +3,8 @@ import { t } from '../../i18n';
 import { computeViewport } from '../../game/viewport';
 import type { Insets } from '../../platform/types';
 import { uiFrame } from '../layout/uiLayout';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // The health advice for games (健康游戏忠告) that a game published in China shows on its launch
 // screen: WeChat only, over the screen while the art loads and for at least ADVICE_MIN.

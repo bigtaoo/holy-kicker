@@ -5,7 +5,7 @@ import { BADGE } from '../lobby/playCard';
 import { Burst } from '../motion/rewardFx';
 import { along, linkPoints, LIGHT, partOf, trainLight, walkAt, type Pt } from './trainPath';
 import { uiSound } from '../widgets/uiSound';
-import { COLORS, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
 
 // The Train board's road and its lights (the shapes in trainPath.ts): a dark stone road winding
 // through the nodes, lit gold as far as the training has come, a soft halo under every trained

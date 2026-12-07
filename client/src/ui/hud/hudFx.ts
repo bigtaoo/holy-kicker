@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { tween } from '../motion/nodeTween';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // Small one-shot HUD effects (docs/design.md "UI motion"): a bump that answers an arrival, and a
 // gold ring with rays for an evolution. Each runs on its own node's tween and cleans up after

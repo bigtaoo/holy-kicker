@@ -5,7 +5,10 @@ import { menuCover } from '../lobby/lobbyBars';
 import { panelKey } from '../widgets/panelKeys';
 import { CARD_STROKE } from '../lobby/playCard';
 import type { Screen, UiFrame } from '../layout/uiLayout';
-import { COLORS, button, fit, keyCap, label, panel, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button, keyCap, playTap } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 import { StepReveal } from './stepReveal';
 
 // On launch, when the last chapter run was left unfinished (meta/resume.ts): which run it was,

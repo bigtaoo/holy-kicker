@@ -2,7 +2,8 @@ import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { Dir8 } from './gatherNudge';
 import type { TutorialStep } from './tutorial';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The first run's hint, drawn low on the screen under the fight (tutorial.ts says which step).
 // The move step shows how to move on this device: on a touch screen a finger tracing a sideways

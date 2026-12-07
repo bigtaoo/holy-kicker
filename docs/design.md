@@ -1009,7 +1009,7 @@ The parts, in `client/src/ui/motion/`: `ease.ts` (curves, a frame-rate-free spri
 panel rebuilt on relayout does not replay its entrance), `nodeTween.ts` (`tween`, `popIn`,
 `fadeIn`, `slideIn`, `rollNumber`, `breathe`, `shake`, run from the node's own `onRender` and
 gone with it) and `pressSpring.ts` (the raised button: it sinks when pressed, springs back past
-rest and lifts under a mouse). `meter()` in `widgets.ts` springs to its value, leaves a pale
+rest and lifts under a mouse). `meter()` in `widgets/meter.ts` springs to its value, leaves a pale
 trail behind a drop that catches up after 0.4 s, and with `{ wrap: n }` runs to full once per
 level gained, flashes and goes on from empty (the XP bar's level up).
 

@@ -8,7 +8,8 @@ import { tomorrowText } from './resultsNext';
 import { flowRows } from './resultsRows';
 import { starRow } from '../widgets/stars';
 import { statLines } from '../gear/statText';
-import { COLORS, label, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // The results screen's quieter pieces (ResultsScreen.ts): the record ribbon in the header, and
 // the rarer news (chests waiting, a Codex entry, the welcome gift, tomorrow's) as a row of small

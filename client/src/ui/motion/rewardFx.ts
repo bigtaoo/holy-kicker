@@ -4,7 +4,7 @@ import { jiggleAt } from '../economy/haulCeremony';
 import { drive } from './nodeTween';
 import { motionInstant } from './policy';
 import { GLOW_TIER } from '../results/resultsCeremony';
-import { COLORS, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
 
 // The reward moments' drawn effects (results stars, chests, training), all plain Graphics: no
 // filters and no textures, so they cost nothing to load and draw the same on WeChat. A glow is a

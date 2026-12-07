@@ -6,7 +6,9 @@ import { SPARK_LIFE, sparkPose } from './hudMotion';
 import { tween } from '../motion/nodeTween';
 import { motionInstant } from '../motion/policy';
 import { uiSound } from '../widgets/uiSound';
-import { COLORS, label, meter } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
+import { meter } from '../widgets/meter';
 
 // The experience bar along the HUD's top and the level at its right end (docs/design.md "UI
 // motion"). A level gained runs the bar through full (the meter's wrap), flashes it gold and pops

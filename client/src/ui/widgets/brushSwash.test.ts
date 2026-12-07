@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Graphics } from 'pixi.js';
 import { installHeadless } from '../../testkit/headless';
 import { brushSwash, swashUnder } from './brushSwash';
-import { label } from './widgets';
+import { label } from './text';
 
 installHeadless();
 

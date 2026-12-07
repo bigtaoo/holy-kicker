@@ -7,7 +7,11 @@ import { iconSprite, lockIcon, lockedLook, type IconSheet } from '../hud/buildBa
 import { lobbyWaiting, tabWaiting } from '../../meta/waiting';
 import { isWide, TAB_H, tabCells, TOP_H } from './lobbyLayout';
 import type { UiFrame } from '../layout/uiLayout';
-import { badge, COLORS, button, dot, fit, label, panel, shade } from '../widgets/widgets';
+import { badge, dot } from '../widgets/badges';
+import { COLORS, shade } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The lobby's frame around its tabs: the painted courtyard behind everything, the top bar (the
 // monk's portrait, name and level, the currencies, settings) and the bottom tab bar.

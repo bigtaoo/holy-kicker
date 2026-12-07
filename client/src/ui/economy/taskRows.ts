@@ -3,7 +3,10 @@ import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
 import { boardBonusReady, boardState, type Board, type Task } from '../../meta/taskPool';
 import { rowSpot, rowsEnd, type TasksBox } from './achievePanel';
-import { COLORS, button, fit, label, meter } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { meter } from '../widgets/meter';
 
 // The rows of a task board (the day's tasks, the week's goals): each task with its progress and
 // Claim, the bonus for claiming them all and when the board resets.

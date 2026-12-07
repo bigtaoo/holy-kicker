@@ -48,7 +48,7 @@ import { uiFrame, type Screen } from '../layout/uiLayout';
 import { uprightCover } from '../layout/uprightCover';
 import { UpdatePrompt } from '../panels/updatePrompt';
 import { touchOnly } from '../layout/media';
-import { onButtonTap } from '../widgets/widgets';
+import { onButtonTap } from '../widgets/button';
 import { noted, type NotedBoard } from '../challenge/boardPanel';
 import { onUiSound } from '../widgets/uiSound';
 import { ScreenWipe } from '../motion/screenWipe';

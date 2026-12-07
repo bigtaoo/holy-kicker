@@ -1,7 +1,7 @@
 import type { Cue } from '../../audio/cues';
 
 // The screens' sound cues, played from anywhere in the UI without carrying the Sound around:
-// the shell sets the player once, as it does the button click (widgets.ts onButtonTap).
+// the shell sets the player once, as it does the button click (widgets/button.ts onButtonTap).
 
 export type UiCue = Extract<Cue, 'uiOpen' | 'uiClose' | 'uiTab' | 'deal' | 'pick' | 'stamp' | 'coin' | 'chest' | 'levelUp'>;
 

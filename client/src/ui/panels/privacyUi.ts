@@ -4,7 +4,10 @@ import { computeViewport } from '../../game/viewport';
 import type { PrivacyUi } from '../../net/privacyChoice';
 import type { Insets } from '../../platform/types';
 import { uiFrame } from '../layout/uiLayout';
-import { COLORS, button, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // What the player sees of the privacy rules (meta/privacy.ts), with as few taps as the law allows:
 // outside the EEA a toast that needs none, shown once over the first run; inside it a card at the

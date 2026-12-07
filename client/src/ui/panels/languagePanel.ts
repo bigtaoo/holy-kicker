@@ -1,7 +1,10 @@
 import { Container } from 'pixi.js';
 import { LOCALES, getLocale, localeName, t, type Locale } from '../../i18n';
 import { spot } from '../layout/spots';
-import { COLORS, backdrop, button, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { label } from '../widgets/text';
 
 // The language picker, from the lobby's settings and the pause panel: every language by its
 // own name in two columns, the current one saffron. Picking one closes it (the caller redraws

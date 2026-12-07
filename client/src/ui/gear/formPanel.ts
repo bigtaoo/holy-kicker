@@ -6,7 +6,10 @@ import type { SaveData } from '../../meta/save';
 import { iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
 import { formDesc, formGoal, formName, masteryLine } from './formText';
 import { rimmed } from './masteryRim';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The form panel, opened by tapping the chosen relic on the Play tab (docs/mastery.md Part 2):
 // the relic's mastery rank and waves, then one row per form (the base relic, form A, form B)

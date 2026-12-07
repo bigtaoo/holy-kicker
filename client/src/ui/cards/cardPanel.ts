@@ -20,7 +20,9 @@ import type { CardText } from './cardText';
 import type { FrameName } from '../widgets/frames';
 import type { UiFrame } from '../layout/uiLayout';
 import { RIBBON, TEMPLE } from '../widgets/palette';
-import { COLORS, backdrop, fit, isFramed, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, isFramed, panel } from '../widgets/panel';
+import { fit, label } from '../widgets/text';
 
 // The level-up or shrine choice: three large cards stacked down the middle of the portrait screen, one
 // thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's icon on a disc (aged paper on the monk's, its kind's colour on the corgi's; with what it

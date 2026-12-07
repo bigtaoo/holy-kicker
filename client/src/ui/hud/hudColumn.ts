@@ -5,7 +5,8 @@ import { PAPER_CARDS } from '../cards/cardDress';
 import { countdownPulses } from './hudMotion';
 import { stopTweens, tween } from '../motion/nodeTween';
 import { motionInstant } from '../motion/policy';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 const STROKE = { stroke: { color: COLORS.outline, width: 8 } };
 /** The first dim line under the wave counter, and the step between the lines stacked under it. */

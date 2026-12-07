@@ -7,7 +7,10 @@ import { monkChapter, monkOpen } from '../../meta/unlocks';
 import { iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
 import { isWideFrame } from '../hud/hudLayout';
 import { breakAtPause } from '../challenge/weeklyPage';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The monk panel, opened from the lobby's avatar (docs/content.md "Monks"): one row per monk
 // with his portrait (art/icons/monks), his passive and stats, and a button to play as him or

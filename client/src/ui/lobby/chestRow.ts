@@ -4,7 +4,9 @@ import { track } from '../../meta/progress';
 import { chestsWaiting } from '../../meta/progressChests';
 import type { SaveData } from '../../meta/save';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
-import { badge, COLORS, label } from '../widgets/widgets';
+import { badge } from '../widgets/badges';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 /**
  * The five progress chests of a chapter over their waves, on the lobby's chapter card: one a run

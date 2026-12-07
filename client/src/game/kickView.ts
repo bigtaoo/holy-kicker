@@ -1,7 +1,8 @@
 import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import { FP, KICK, type Flyer, type MobKind, type Player, type SimEvent } from '@hk/engine';
 import { t } from '../i18n';
-import { COLORS, label } from '../ui/widgets/widgets';
+import { COLORS } from '../ui/widgets/colors';
+import { label } from '../ui/widgets/text';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import type { MobLook } from './mobView';

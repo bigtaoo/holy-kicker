@@ -3,7 +3,10 @@ import { formatAmount, t } from '../../i18n';
 import type { AppUpdates } from '../../platform/types';
 import type { UiFrame } from '../layout/uiLayout';
 import { UpdateFlow, type UpdateStep } from './updateFlow';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The hot-update panel over the lobby (updateFlow.ts decides when): an update is ready, Update or
 // Later; then the download's bar, and at its end the game restarts by itself; or the failure,

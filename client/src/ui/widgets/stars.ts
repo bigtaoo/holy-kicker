@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { COLORS } from './widgets';
+import { COLORS } from './colors';
 
 // A chapter's stars (progress.ts runStars), drawn as three sticker stars: the won ones in the
 // highlight gold, the rest dark hollows, so the row always shows how many there are to get.

@@ -1,7 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { UiFrame } from './uiLayout';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // The cover over everything while a touch-only phone is held sideways (viewport.ts
 // wantsUpright): the shell's background, a phone standing up with a turning arrow, and the ask.

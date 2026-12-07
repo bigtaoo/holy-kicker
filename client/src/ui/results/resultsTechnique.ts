@@ -4,7 +4,8 @@ import { t } from '../../i18n';
 import type { IconSheet } from '../hud/buildBar';
 import type { Part } from './resultsParts';
 import { TECHNIQUE_CARD_H, techniqueCard } from '../lobby/techniqueCard';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The first run's lesson on its results (docs/mastery.md "Techniques"): "Choose a technique to
 // start with" over two cards (techniqueCard.ts), the two spells that run raised highest. The chosen

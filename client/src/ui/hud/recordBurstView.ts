@@ -1,5 +1,5 @@
 import { Container, Graphics, type Text } from 'pixi.js';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 import { RECORD_BURST, popScale, rayAlpha, sparkAt, sparks, type Spark } from './recordBurst';
 
 // Draws the new-record cheer (recordBurst.ts) around the banner's cheer line: turning gold rays

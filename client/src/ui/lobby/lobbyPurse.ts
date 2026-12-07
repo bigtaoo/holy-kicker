@@ -4,7 +4,8 @@ import { entrances } from '../motion/clock';
 import { outCubic } from '../motion/ease';
 import { drive } from '../motion/nodeTween';
 import { badgeHop, GAIN_BUMP, ROLL, SPEND, spendFloat } from './lobbyMotionTiming';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // The top bar's purse in motion: when the copper or jade changes outside a reward flight (which
 // counts its own landing, rewardFlightView.ts), the number rolls to the new amount; a spend floats

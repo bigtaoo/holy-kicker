@@ -19,7 +19,9 @@ import { REVEAL, REVEALED, partIn } from './resultsReveal';
 import { fitScale, rowCentres, WIDE_PAD, widePlan } from './resultsLayout';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { panelKey } from '../widgets/panelKeys';
-import { COLORS, button, buttonLabel, keyCap, panel, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button, buttonLabel, keyCap, playTap } from '../widgets/button';
+import { panel } from '../widgets/panel';
 import { spot } from '../layout/spots';
 
 // Results after a run, in three zones on one card: the header (the title, the wave reached as

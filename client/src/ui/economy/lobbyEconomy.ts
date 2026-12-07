@@ -24,7 +24,8 @@ import { hoursText, patrolPanel, tasksPanel, type Live, type PatrolLook, type Ti
 import { haulChest } from './haulCeremony';
 import { haulPanel } from './haulPanel';
 import { railButton, setRailSub } from '../lobby/lobbyRail';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The lobby's economy (docs/design.md "Retention", "Ads and monetization"): the Shop tab's
 // chests (and on iOS the ad-free card, adFreeCard.ts), the patrol and daily-task buttons on

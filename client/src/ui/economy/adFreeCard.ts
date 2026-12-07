@@ -1,7 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { Store } from '../../platform/types';
-import { COLORS, button, fit, label, panel, videoBadge } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button, videoBadge } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The Shop tab's ad-free card (docs/ios.md "The ad-free card"), iOS only: the price as the App
 // Store writes it and Buy, with Restore under it; once owned, a thank-you instead. The purchase

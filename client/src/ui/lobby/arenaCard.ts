@@ -5,7 +5,9 @@ import type { ChapterCardDeps } from './chapterCard';
 import { iconSprite } from '../hud/buildBar';
 import { clockTenths } from '../hud/clearTime';
 import { CARD, CARD_STROKE } from './playCard';
-import { COLORS, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The Play tab's card while the switch over it shows the arena (meta/arena.ts): its name, its best
 // (wave and time) or that it is new, its Ranks, what it is in a line or two, and the copper a minute

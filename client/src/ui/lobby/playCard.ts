@@ -8,7 +8,8 @@ import { THEME } from '../../theme';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { formName } from '../gear/formText';
 import { masteryRim } from '../gear/masteryRim';
-import { COLORS, fit, label, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The Play tab's pieces around the chapter card (LobbyScreen.playTab, chapterCard.ts): its
 // colours and the relic row at the monk's feet.

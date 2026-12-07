@@ -24,7 +24,8 @@ import type { Dir8 } from './gatherNudge';
 import { tutorialHint, type HintStep, type TutorialHint } from './tutorialHint';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { uiSound } from '../widgets/uiSound';
-import { COLORS, button, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button, playTap } from '../widgets/button';
 
 // The in-run overlay: the experience bar and level, the build strip with the spells' recharge, the wave counter,
 // the fast-forward toggle, a pause button and the pause panel (pausePanel.ts), a banner when a wave starts, the level-up cards, and the death panel (downPanel.ts).

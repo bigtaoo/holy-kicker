@@ -3,7 +3,8 @@ import { t } from '../../i18n';
 import { TaoActor, type TaoAsset } from '../../game/tao/TaoActor';
 import type { IconSheet } from '../hud/buildBar';
 import { FAR_SHARE, FLY_TIME, WALK_SPEED, arc, coinStep, dropFlies, patrolPose, propX, roadProps, sackScale, settle, stepPace, wrap, type PatrolPose } from './patrolMotion';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The patrol panel's window on the road (art in art/monk/ui/patrol): the chosen monk walks
 // a mountain road while the patrol piles up, finds coins on the way and drops what he finds

@@ -8,7 +8,11 @@ import { meritClaimable } from '../../meta/merit';
 import type { Tier } from '../../meta/gear';
 import type { SaveData } from '../../meta/save';
 import { tierName } from '../gear/gearText';
-import { COLORS, button, dot, fit, label, meter } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { dot } from '../widgets/badges';
+import { fit, label } from '../widgets/text';
+import { meter } from '../widgets/meter';
 
 // The achievements page of the tasks panel (meta/achievements.ts), and the Daily / Weekly /
 // Merit / Achievements switch the pages share at the top. Builders only, like economyPanels.ts.

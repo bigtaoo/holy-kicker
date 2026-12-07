@@ -38,7 +38,8 @@ import { BoardUi, type FetchBoard } from '../challenge/boardPanel';
 import { ChallengeUi, type ChallengeLobby } from '../challenge/challengePanel';
 import { consentCard, watched } from '../panels/privacyUi';
 import { redrawn, reminderCard } from '../shell/reminders';
-import { COLORS, oneDot } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { oneDot } from '../widgets/badges';
 import { spot } from '../layout/spots';
 
 // The lobby (docs/design.md "Lobby layout"): top bar, the chapter card with its progress

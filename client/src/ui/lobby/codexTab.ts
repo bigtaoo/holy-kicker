@@ -4,7 +4,10 @@ import type { SpellId, SutraId } from '@hk/engine';
 import { codexEntries, type CodexEntry, type EvolveId } from '../../meta/codex';
 import { evolvedIcon, iconSprite, lockedLook, type IconSheet } from '../hud/buildBar';
 import { evolveDesc, sutraGoalText } from '../cards/cardText';
-import { COLORS, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The lobby's Codex tab: one cell per evolution and awakening, the item's icon with its paired
 // passive on the corner. Recorded ones show their evolved name; the rest "???". Tapping a cell

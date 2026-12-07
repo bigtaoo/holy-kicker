@@ -5,7 +5,8 @@ import { spring, springRest, type Spring } from '../motion/ease';
 import { drive, driving } from '../motion/nodeTween';
 import { motionInstant } from '../motion/policy';
 import { TEMPLE } from '../widgets/palette';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // The marks a level-up card (cardPanel.ts) wears for the keys and the nudge: its number key, the
 // edge of the card Enter would take, and the "Top pick" tag. On the monk's paper cards they are

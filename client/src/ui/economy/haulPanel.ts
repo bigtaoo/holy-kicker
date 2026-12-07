@@ -10,7 +10,10 @@ import { flipAt, glowAt } from '../results/resultsCeremony';
 import { REVEALED } from '../results/resultsReveal';
 import { Burst, glow, tileBack, tileHalo } from '../motion/rewardFx';
 import { uiSound } from '../widgets/uiSound';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // What a chest, the gift or a patrol just paid, over everything until OK: the coins in lines and
 // each piece of gear as a row, its tile and its name in its rarity's colour ("Rare Gauntlets"),

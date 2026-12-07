@@ -13,7 +13,8 @@ import { statArgs } from '../panels/monkPanel';
 import type { Part } from './resultsParts';
 import { starRow } from '../widgets/stars';
 import { statLines } from '../gear/statText';
-import { COLORS, fit, label, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The results screen's unlock moment (docs/unlocks.md): one strip per thing the run unlocked,
 // its picture on the left, what it is in gold and one line on what it means under it; a newcomer's

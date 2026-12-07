@@ -12,7 +12,11 @@ import type { IconSheet } from '../hud/buildBar';
 import { PatrolScene, type PatrolArt } from './patrolScene';
 import { meritRows } from './meritPanel';
 import { boardRows } from './taskRows';
-import { COLORS, backdrop, button, fit, label, meter, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { meter } from '../widgets/meter';
 
 // The lobby's modal panels for the patrol, the daily tasks (achievements: achievePanel.ts, the
 // merit path: meritPanel.ts) and

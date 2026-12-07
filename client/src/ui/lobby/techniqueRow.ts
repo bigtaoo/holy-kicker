@@ -7,7 +7,10 @@ import type { IconSheet } from '../hud/buildBar';
 import type { CodexStart } from './codexTab';
 import { isWideFrame } from '../hud/hudLayout';
 import { TECHNIQUE_CARD_H, TECHNIQUE_SLIP_H, techniqueCard, techniqueSlip } from './techniqueCard';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The technique on the Play tab (docs/mastery.md "Techniques"): its talisman slip beside the monk,
 // shown once a technique is open. In landscape "Technique" stands over it and the spell's name under

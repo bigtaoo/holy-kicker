@@ -10,7 +10,7 @@ import { bump, goldBurst } from './hudFx';
 import { SHEEN_SWEEP } from './hudMotion';
 import { HudXp } from './hudXp';
 import { setMotionInstant } from '../motion/policy';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 import type { StoryLine } from './story';
 import type { UiFrame } from '../layout/uiLayout';
 import { installHeadless } from '../../testkit/headless';

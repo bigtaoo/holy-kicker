@@ -1,7 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
 import { THEME } from '../../theme';
 import { sheenAt } from './playSheen';
-import { LIP, button, buttonLabel, shade } from '../widgets/widgets';
+import { LIP, button, buttonLabel } from '../widgets/button';
+import { shade } from '../widgets/colors';
 
 // The Play tab's PLAY button (docs/design.md "Lobby layout"): the one loud thing on the lobby.
 // The hero wears flat saffron, so PLAY is glossy instead: gold at the top running to deep orange,

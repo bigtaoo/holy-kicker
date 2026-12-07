@@ -6,7 +6,10 @@ import { fallFigures, fallIcon } from './fallIcons';
 import { breathe, enterPanel } from '../motion/nodeTween';
 import { spinner } from '../widgets/spinner';
 import type { UiFrame } from '../layout/uiLayout';
-import { COLORS, backdrop, button, fit, keyCap, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button, keyCap } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // The death panel, shown only when a revive is on offer: "You fell", what did it with a picture
 // and one tip for next time, the nearest goal the run fell short of, then the revive (free from

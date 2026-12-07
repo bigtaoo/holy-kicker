@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { TIER_COLORS } from './gearText';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // A mastered relic's gold rim (docs/mastery.md Part 2): the Sacred tier's colour as a ring
 // between two outlines, the same rim a Sacred item wears on the gear page (gearDoll.ts).

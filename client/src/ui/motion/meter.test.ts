@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
-import { meter } from '../widgets/widgets';
+import { meter } from '../widgets/meter';
 import { stopTweens } from './nodeTween';
 import { pressSpring } from './pressSpring';
 import { setMotionInstant } from './policy';

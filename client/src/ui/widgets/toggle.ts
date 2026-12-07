@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
-import { COLORS, playTap } from './widgets';
+import { COLORS } from './colors';
+import { playTap } from './button';
 
 /** An on/off switch, `w` wide: a pill with its knob at the right and saffron when on. */
 export function toggle(on: boolean, w: number, set: (on: boolean) => void): Container {

@@ -4,7 +4,8 @@ import { bannerPose } from './hudMotion';
 import { motionInstant } from '../motion/policy';
 import { RecordBurstView } from './recordBurstView';
 import type { StoryLine } from './story';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 // The banner across the middle of a run (RunHud.announce): its lines top down, the first (the
 // wave) white and big, the rest saffron, and under them a story line with who says it. It slams

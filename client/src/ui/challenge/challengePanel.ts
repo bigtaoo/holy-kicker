@@ -13,7 +13,10 @@ import type { DailyView, WeeklyView } from './challengeFlow';
 import { isWideFrame } from '../hud/hudLayout';
 import { railButton } from '../lobby/lobbyRail';
 import { breakAtPause, claimCard, mutatorLine, ruleLines, weeklyPage, weeklyRules, type Rules } from './weeklyPage';
-import { COLORS, backdrop, button, fit, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { backdrop, panel } from '../widgets/panel';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 import { spot } from '../layout/spots';
 
 // The challenges in the lobby (docs/design.md "Challenges"): a round button on the Play tab's right rail with the daily's

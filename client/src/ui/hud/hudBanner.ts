@@ -10,7 +10,8 @@ import type { StoryLine } from './story';
 import type { UiFrame } from '../layout/uiLayout';
 import { uiSound } from '../widgets/uiSound';
 import { BOSS_WARN, waveBanner, type WaveBanner } from './waveBanner';
-import { COLORS, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { fit, label } from '../widgets/text';
 
 /** Which warning a wave's banner carries. */
 export type WaveWarning = 'boss' | 'elite' | null;

@@ -1,7 +1,9 @@
 import { Container, Graphics, type Text } from 'pixi.js';
 import { getLocale, t, type Key } from '../i18n';
 import { motionInstant } from '../ui/motion/policy';
-import { COLORS, fit, label, meter } from '../ui/widgets/widgets';
+import { COLORS } from '../ui/widgets/colors';
+import { fit, label } from '../ui/widgets/text';
+import { meter } from '../ui/widgets/meter';
 
 // A boss's health bar across the top of the play area, under the build strip, the wave
 // counter, the last-fall and next-chest lines and the run buttons (RunHud, which end at about 460):

@@ -36,7 +36,7 @@ CORNER = dict(panel=56, header=37, card=40, btn=26, tabbar=28, tab_active=28, na
 MID = 6      # stored length of each edge and of the centre, in atlas px
 PAD = 8      # extruded border around every frame: keeps the mip levels the game samples (to 1/8) clean
 WIDTH = 512  # atlas width
-# the parts the game draws (client/src/ui/widgets/widgets.ts, cardPanel.ts); the rest (header, nameplate,
+# the parts the game draws (client/src/ui/widgets/panel.ts and button.ts, cardPanel.ts); the rest (header, nameplate,
 # pill, tabbar, tab_active, bar_*) wait in parts/ until a screen draws them, so no texel ships unused
 SHIP = {"panel", "card_spell", "card_relic", "card_passive", "card_evolve",
         "btn_saffron", "btn_jade", "btn_copper", "btn_grey"}

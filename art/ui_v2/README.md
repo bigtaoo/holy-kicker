@@ -39,7 +39,7 @@ style: a thick dark outline, flat colours, one hard cel shadow and a plain flat 
 ## In the game
 
 `client/src/ui/widgets/frames.ts` loads the atlas with the first screen's art and draws a frame as 9-slices
-into a plain Graphics (`frameSlices.ts` holds the tested math). `widgets.ts` picks it by fill colour:
+into a plain Graphics (`frameSlices.ts` holds the tested math). `widgets/panel.ts` and `widgets/button.ts` pick it by fill colour:
 - `panel()`: the slate and locked panels, and the gold card and chosen-monk fills, get the `panel` / `card_evolve`
   frame when their radius is at least 24; smaller inner boxes keep the drawn look.
 - `button()`: saffron, jade and copper get their own buttons; slate and locked get `btn_grey` tinted darker.

@@ -7,7 +7,9 @@ import type { IconSheet } from '../hud/buildBar';
 import { pickTimeline } from './pickTimeline';
 import { behind, pickAt, stepToward, type SeekTarget } from './replaySeek';
 import type { Screen, UiFrame } from '../layout/uiLayout';
-import { COLORS, button, fit, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
 
 // Watching one of a weekly's top runs (docs/design.md "Challenges"): the replay played through
 // the run view itself (game/Game.ts in its watch mode, fed by the replay's input source), with

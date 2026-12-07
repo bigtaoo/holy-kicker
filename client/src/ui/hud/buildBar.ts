@@ -7,7 +7,8 @@ import { popIn } from '../motion/nodeTween';
 import { uiSound } from '../widgets/uiSound';
 import { THEME } from '../../theme';
 import { RIBBON } from '../widgets/palette';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // The build strip under the experience bar: one round badge per slot with the item icon and
 // its level as pips. An evolved item gets a gold rim and gold pips; a ready one pulses gold

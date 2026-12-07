@@ -1,7 +1,8 @@
 import { Graphics, Texture } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { drawFrame, FRAMES_PNG, framesReady, GRAIN_PNG, grainColor, loadFrames, unloadFrames } from './frames';
-import { COLORS, isFramed, panel } from './widgets';
+import { COLORS } from './colors';
+import { isFramed, panel } from './panel';
 
 afterEach(() => unloadFrames());
 

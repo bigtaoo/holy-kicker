@@ -5,7 +5,11 @@ import type { SaveData } from '../../meta/save';
 import { chestBlock, chestContents, chestsLeft, copperChestPrice, type ChestKind } from '../../meta/shop';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { jiggle } from '../motion/rewardFx';
-import { badge, COLORS, button, label, panel } from '../widgets/widgets';
+import { badge } from '../widgets/badges';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The Shop tab's chest cards (lobbyEconomy.ts holds the tab and what a tap does). Portrait stacks
 // them down the middle, a wide card each, chest left, lines in the middle, button right; a

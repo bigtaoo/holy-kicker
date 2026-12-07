@@ -6,7 +6,7 @@ import { TAB_H, tabCells } from './lobbyLayout';
 import { bumpAt, flightLength, gainOf, landingsBetween, piecesOf, poseAt, ROLL, shownAt, type Gain, type Piece, type Wallet } from './rewardFlight';
 import { uiSound } from '../widgets/uiSound';
 import type { UiFrame } from '../layout/uiLayout';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // Draws a lobby claim's reward flight (rewardFlight.ts): the pieces over everything, the top bar's
 // counters held at the old amounts and ticking up as they land. The lobby rebuilds its views on

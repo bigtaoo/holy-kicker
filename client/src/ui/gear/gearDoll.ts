@@ -8,7 +8,9 @@ import { SOCKET_SLOTS, type SocketSlot } from '../../meta/inscriptions';
 import { showsSockets, socketSeal } from './inscriptionSeal';
 import { itemName, mergeReady, TIER_COLORS, tierName } from './gearText';
 import { BADGE } from '../lobby/playCard';
-import { COLORS, label, playTap, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
+import { label } from '../widgets/text';
+import { playTap } from '../widgets/button';
 
 // The Gear tab's paper doll (docs/design.md "Lobby layout"): the chosen monk in the middle and
 // his six slots around him, three a side, each a round light badge (the Play tab's rail family)

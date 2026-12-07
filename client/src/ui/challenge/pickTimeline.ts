@@ -7,7 +7,8 @@ import { KIND_COLOR } from '../cards/cardPanel';
 import { SHRINE_ICON } from '../cards/cardText';
 import { TEMPLE } from '../widgets/palette';
 import { timelineLayout } from './replaySeek';
-import { COLORS, label } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { label } from '../widgets/text';
 
 // A weekly top run's picks in order (docs/design.md "Challenges"): each card taken as a disc in
 // its kind's colour (on paper the card's aged paper disc ringed in it) with the item's icon (an evolution with a gold rim, a shrine blessing with its

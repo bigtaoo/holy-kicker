@@ -3,7 +3,7 @@ import type { CardKind } from '@hk/engine';
 import { THEME } from '../../theme';
 import { sheenPoly } from '../hud/hudMotion';
 import { RIBBON, TEMPLE, mixColor } from '../widgets/palette';
-import { COLORS } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
 
 // What a level-up card wears beyond its text (cardPanel.ts). The monk's card is a talisman slip
 // (docs/art-direction.md): shaded paper with a faint fibre, an ink red double border with key corners,

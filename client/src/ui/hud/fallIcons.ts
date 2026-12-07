@@ -3,7 +3,7 @@ import type { MonkId } from '@hk/engine';
 import type { IconSheet } from './buildBar';
 import type { DeathCause } from './deathInfo';
 import { gemColor } from '../../game/dropView';
-import { COLORS, shade } from '../widgets/widgets';
+import { COLORS, shade } from '../widgets/colors';
 
 // The death panel's picture of what went wrong and what to do instead, staged with the game's
 // own figures: the monk who fell and the jiangshi (the elite a bigger, steel-blue one, as in the

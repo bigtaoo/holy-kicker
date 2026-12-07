@@ -2,7 +2,8 @@ import { Container, Graphics } from 'pixi.js';
 import { anySocketOpen, openInscriptions, socketOpen } from '../../meta/inscriptions';
 import type { SaveData } from '../../meta/save';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
-import { COLORS, playTap } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { playTap } from '../widgets/button';
 
 // A gear slot's socket as a small round seal (docs/mastery.md Part 3), on the paper doll's
 // badges and beside an item panel's picture; no words, so the slot's labels keep their room.

@@ -5,7 +5,10 @@ import type { SaveData } from '../../meta/save';
 import type { KeyValueStore } from '../../meta/saveStore';
 import { loadSettings, updateSettings } from '../../meta/settings';
 import type { Notifier } from '../../platform/types';
-import { COLORS, button, label, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { label } from '../widgets/text';
+import { panel } from '../widgets/panel';
 
 // The iOS app's reminders (meta/reminders.ts) between the lobby and the host's notifications:
 // booked again whenever the lobby opens and whenever the game goes to the background, offered

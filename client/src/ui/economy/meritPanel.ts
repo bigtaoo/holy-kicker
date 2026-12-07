@@ -5,7 +5,11 @@ import { meritWaiting, stepCopper, thisSeason, untilNextSeason } from '../../met
 import type { SaveData } from '../../meta/save';
 import type { TasksBox } from './achievePanel';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
-import { COLORS, button, fit, label, meter, panel } from '../widgets/widgets';
+import { COLORS } from '../widgets/colors';
+import { button } from '../widgets/button';
+import { fit, label } from '../widgets/text';
+import { meter } from '../widgets/meter';
+import { panel } from '../widgets/panel';
 
 // The merit page of the tasks panel (meta/merit.ts): the season's points and how long it has
 // left, the track as a grid of tiles (what each step pays, at how many points), and one Claim for
