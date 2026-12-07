@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DragStick, TAP_MS } from './dragStick';
+import { DragStick, TAP_MS, fixedStickAt } from './dragStick';
 
 describe('DragStick', () => {
   it('is idle until a finger goes down', () => {
@@ -56,5 +56,53 @@ describe('DragStick', () => {
     now += 20;
     s.up(1);
     expect(s.taps).toBe(1);
+  });
+
+  describe('fixed', () => {
+    const clock = () => {
+      const c = { t: 0, now: () => c.t };
+      return c;
+    };
+
+    it('sits under the right thumb in portrait, the left in landscape, mirrored for a left hand', () => {
+      expect(fixedStickAt(400, 800, 'right', 70).x).toBeGreaterThan(200);
+      expect(fixedStickAt(400, 800, 'left', 70).x).toBeLessThan(200);
+      expect(fixedStickAt(1000, 600, 'right', 70).x).toBeLessThan(500);
+      expect(fixedStickAt(1000, 600, 'left', 70).x).toBeGreaterThan(500);
+      const f = fixedStickAt(400, 800, 'right', 70);
+      expect(f.y).toBeGreaterThan(600);
+      expect(f.y + 70).toBeLessThan(800);
+    });
+
+    it('measures from its own centre, leaning the way the thumb landed', () => {
+      const s = new DragStick(100);
+      s.fixed = { x: 300, y: 700, zone: 200 };
+      expect(s.base()).toEqual({ x: 300, y: 700 });
+      expect(s.origin()).toBeNull();
+      s.down(1, 350, 700);
+      expect(s.origin()).toEqual({ x: 300, y: 700 });
+      expect(s.read()).toEqual({ x: 0.5, y: 0 });
+      s.up(1);
+      expect(s.read()).toEqual({ x: 0, y: 0 });
+    });
+
+    it('takes a quick touch outside its zone as a tap, also while the stick is held', () => {
+      const c = clock();
+      const s = new DragStick(100, 0.12, c.now);
+      s.fixed = { x: 300, y: 700, zone: 200 };
+      s.down(1, 320, 690);
+      s.move(1, 400, 700);
+      s.down(2, 50, 100);
+      expect(s.presses).toBe(1);
+      c.t = TAP_MS - 1;
+      s.up(2);
+      expect(s.taps).toBe(1);
+      expect(s.read().x).toBeCloseTo(1);
+      // a long press outside is no tap
+      s.down(3, 50, 100);
+      c.t += TAP_MS + 1;
+      s.up(3);
+      expect(s.taps).toBe(1);
+    });
   });
 });

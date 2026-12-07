@@ -1,11 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CORGI } from './corgi';
+import { CORGI_FOES } from './corgi/foes';
 import { MORE as CORGI_MORE } from './corgi/more';
 import { en } from './en';
 import { MONK } from './monk';
+import { MONK_FOES } from './monk/foes';
 import { monkEn } from './monk/en';
 import { MORE as MONK_MORE } from './monk/more';
 import { MORE } from './more';
+import { OPTIONS } from './options';
 import { overlay } from './overlay';
 import { zh } from './zh';
 
@@ -86,5 +89,19 @@ describe('theme words', () => {
     expect(naming(zh, MONK_ZH)).toEqual([]);
     expect(naming(CORGI.en, MONK_EN)).toEqual([]);
     expect(naming(CORGI.zh, MONK_ZH)).toEqual([]);
+  });
+
+  it('name every enemy and the options pages in English and Chinese, key for key, for both themes', () => {
+    const keys = leaves(MONK_FOES.en).sort();
+    for (const [name, table] of [['monk zh', MONK_FOES.zh], ['corgi en', CORGI_FOES.en], ['corgi zh', CORGI_FOES.zh]] as const) {
+      expect(leaves(table).sort(), name).toEqual(keys);
+      for (const k of keys) expect(at(table, k), `${name} ${k}`).not.toBe('');
+    }
+    expect(leaves(OPTIONS.zh).sort()).toEqual(leaves(OPTIONS.en).sort());
+    for (const k of leaves(OPTIONS.en)) expect(`${k} ${holes(at(OPTIONS.zh, k))}`).toBe(`${k} ${holes(at(OPTIONS.en, k))}`);
+    const shared = new Set([...leaves(en), ...leaves(monkEn)]);
+    expect([...leaves(OPTIONS.en), ...leaves(MONK_FOES.en)].filter((k) => shared.has(k))).toEqual([]);
+    expect(naming(OPTIONS.en, MONK_EN)).toEqual([]);
+    expect(naming(OPTIONS.zh, MONK_ZH)).toEqual([]);
   });
 });

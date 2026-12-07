@@ -3,6 +3,7 @@ import type { EventName, Host, PropValue, RunEntry } from '@hk/protocol';
 import type { MusicDeck } from '../audio/music';
 import type { DragStick, Vec2 } from '../game/dragStick';
 import type { HoverPointer } from '../game/hoverSteer';
+import type { InputHub } from '../game/input/inputHub';
 import type { Battery, DeviceInfo } from '../game/quality';
 import type { KeyValueStore } from '../meta/saveStore';
 
@@ -23,7 +24,8 @@ export interface Platform {
   readonly hover?: HoverPointer;
   /** Extra movement source such as the keyboard; a zero vector when idle. */
   readKeys(): Vec2;
-  /** Every key that goes down, `code` as KeyboardEvent.code names it; unset where there is no keyboard. */
+  /** The keyboard and the gamepad with the player's bindings, which readKeys and onKey read from; unset where there are neither (WeChat). */
+  readonly input?: InputHub;
   /** Calls `cb` on every key that goes down, until the returned function is called. */
   onKey?(cb: (code: string, repeat: boolean) => void): () => void;
   /** Whether key presses reach the game now (a portal's iframe keeps them until a click in it); unset where they always do. */

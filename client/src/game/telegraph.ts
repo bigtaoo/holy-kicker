@@ -1,14 +1,22 @@
 import type { Graphics } from 'pixi.js';
+import { dangerColor, dangerShapes, onVision, vision } from '../ui/layout/vision';
 
 // The warning marks the newer mobs lay on the ground (docs/art-direction.md "Telegraphs"): what is
 // about to hurt is a decal printed flat on the floor, a see-through danger red with one crisp rim
 // (a soul hook's throw, a night crow's dive, the way an eye pillar's beam sweeps); what hurts now
 // glows (the beam itself, a neon ray); the enemies' own magic is their cold violet (a drum's beat).
 // A hook pulling is a ghostly chain with a hook head. Each draws on the Graphics it is given; the
-// callers clear it every frame.
+// callers clear it every frame. Under a colour-blind palette (docs/design.md "Accessibility") the
+// red turns to that palette's danger colour and the decals carry stripes as well.
 
 export const OUTLINE = 0x140c18;
-export const DANGER = 0xff2a2a;
+/** The danger colour in force: red, or the colour vision's own (it follows the settings). */
+export let DANGER = dangerColor(vision());
+let shapes = dangerShapes(vision());
+onVision((v) => {
+  DANGER = dangerColor(v);
+  shapes = dangerShapes(v);
+});
 const VIOLET = 0xb04cff;
 const SOUL = 0xc8a8ff;
 const HOT = 0xfff2f4;
@@ -53,6 +61,7 @@ export function lane(g: Graphics, x: number, y: number, ux: number, uy: number, 
     const fx = p0x + ux * reach * k, fy = p0y + uy * reach * k;
     g.poly(capsule(p0x, p0y, fx, fy, r)).fill({ color: DANGER, alpha: 0.12 + 0.2 * k });
   }
+  if (shapes) hatch(g, p0x, p0y, ux, uy, reach, r);
   // the rim firms up as the strike nears
   g.poly(shape).stroke({ color: DANGER, width: 5 + 2 * k, alpha: 0.75 + 0.25 * k, join: 'round' });
   const ix = p1x - ux * r * 0.1, iy = p1y - uy * r * 0.1;
@@ -67,6 +76,17 @@ export function lane(g: Graphics, x: number, y: number, ux: number, uy: number, 
     g.moveTo(bx - uy * arm, by + ux * arm).lineTo(tx, ty).lineTo(bx + uy * arm, by - ux * arm);
     g.stroke({ color: DANGER, width: Math.max(7, r * 0.3), alpha: 0.6 + 0.4 * k, cap: 'round', join: 'round' });
   }
+}
+
+/** Slanted stripes across a lane from (x, y) along the unit (ux, uy) for `len`, `r` to each side: the shape cue that does not lean on colour. */
+function hatch(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, r: number): void {
+  const pitch = Math.max(26, r * 0.55);
+  const w = r * 0.7, lean = r * 0.35;
+  for (let d = -r * 0.5; d <= len + r * 0.5; d += pitch) {
+    const cx = x + ux * d, cy = y + uy * d;
+    g.moveTo(cx - uy * w - ux * lean, cy + ux * w - uy * lean).lineTo(cx + uy * w + ux * lean, cy - ux * w + uy * lean);
+  }
+  g.stroke({ color: DANGER, width: 5, alpha: 0.55, cap: 'round' });
 }
 
 /** A ring of `n` points round (cx, cy), `rx` along the angle `a` and `ry` across it. */
@@ -167,6 +187,14 @@ export function eyeBeam(
     fan.push(fx + Math.cos(b) * reach, fy + Math.sin(b) * reach);
   }
   g.poly(fan).fill({ color: DANGER, alpha: 0.1 });
+  if (shapes) {
+    // stripes fanning out across it
+    for (let i = 1; i < 8; i += 2) {
+      const b = a + turn * 0.4 * (i / 8);
+      g.moveTo(fx + Math.cos(b) * reach * 0.2, fy + Math.sin(b) * reach * 0.2).lineTo(fx + Math.cos(b) * reach, fy + Math.sin(b) * reach);
+    }
+    g.stroke({ color: DANGER, width: 5, alpha: 0.5, cap: 'round' });
+  }
   const ray = (width: number, color: number, alpha: number): void => {
     g.moveTo(ex, ey).lineTo(gx, gy).stroke({ color, width, alpha, cap: 'round' });
   };

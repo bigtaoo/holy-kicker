@@ -62,6 +62,11 @@ it('writes the fixture', async () => {
     const tasks = [['runs', 15, ''], ['daily', 5, ''], ['kills', 8000, ''], ['boss', 4, ''], ['monk', 3, 'kicker']].map(([kind, n, id]) => ({ kind, n, id }));
     over.weekly = { week: 20261012, tasks, progress: [15, 5, 4200, 1, 0], claimed: 3, bonus: false };
   }
+  if (has('foes')) {
+    // version 9's enemy codex (the first map's and two of the second's) and prefs: red–green vision, a fixed stick, two bindings
+    over.foes = ['chaser', 'runner', 'jar', 'swarm', 'hungry', 'crow', 'beast', 'charger', 'abbot', 'clam', 'leech'];
+    over.prefs = { vision: 'redGreen', motion: 'reduce', stick: 'fixed', hand: 'left', keys: { pause: ['KeyQ'], kick: ['KeyK', 'Space'] }, pad: { pause: [9] }, at: 1796634000000 };
+  }
   if (has('merit')) {
     // the season's merit path: past four steps, the first and third paid
     over.merit = { season: 0, points: 420, claimed: 0b101 };

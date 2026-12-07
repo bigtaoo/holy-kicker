@@ -124,6 +124,7 @@ export interface ChallengeResult {
   waves: number;
   kills: number;
   evolved?: readonly string[];
+  foes?: readonly string[];
 }
 
 /**

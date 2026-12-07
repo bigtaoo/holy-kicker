@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { cardSpots, cardWidth, cardsInRow, hudRows } from './hudLayout';
+import { LEFT_HAND_SHIFT, cardSpots, cardWidth, cardsInRow, hudRows, sideX } from './hudLayout';
 import { uiFrame } from '../layout/uiLayout';
 
 describe('hud layout', () => {
@@ -47,5 +47,13 @@ describe('hud layout', () => {
     // the column fits its 1920 units of height, so it keeps its size
     expect(cardWidth(f, 3, 960, 44, 1738)).toBe(960);
     expect(cardWidth(uiFrame(computeViewport(1080, 1920)), 3, 960, 44, 1738)).toBe(960);
+  });
+
+  it('swaps the run buttons corner for a left hand, the column clear of them', () => {
+    const f = { w: 1080 };
+    expect(sideX(f, 990, 'right')).toBe(990);
+    expect(sideX(f, 990, 'left')).toBe(90);
+    // the fast button's left edge (its centre 230, 120 wide) stays left of the moved column
+    expect(sideX(f, 1080 - 230, 'left') + 60).toBeLessThan(40 + LEFT_HAND_SHIFT);
   });
 });

@@ -166,6 +166,11 @@ export class ReplayScreen implements Screen {
     return `${s.wave}|${pickAt(this.w.picks, s.tick)}|${this.game.paused}|${!!this.seek}|${s.tick >= this.end}`;
   }
 
+  /** The replay takes the keys itself (ui/shell/focusNav.ts). */
+  nav(): 'own' {
+    return 'own';
+  }
+
   /** Space plays or pauses, the arrows go a wave back or on, Escape goes back. */
   key(code: string, repeat: boolean): void {
     if (repeat) return;

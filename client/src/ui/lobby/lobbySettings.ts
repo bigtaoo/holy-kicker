@@ -1,6 +1,6 @@
 import type { Container } from 'pixi.js';
 import { t } from '../../i18n';
-import { settingsPanel, type SettingsActions } from '../panels/settingsPanel';
+import { settingsPanel, type SettingsActions, type SettingsPage } from '../panels/settingsPanel';
 
 // The lobby's settings panel (settingsPanel.ts): every switch that changes how the lobby looks
 // redraws it, and a copied id says so in a toast under the panel.
@@ -9,6 +9,9 @@ export interface LobbySettingsHost {
   /** The account page is open instead of the main one. */
   accountOpen: boolean;
   openAccount(open: boolean): void;
+  /** The controls, accessibility or credits page open instead of the main one. */
+  page: SettingsPage | null;
+  openPage(page: SettingsPage | null): void;
   close(): void;
   relayout(): void;
   toast(text: string): void;
@@ -56,6 +59,9 @@ export function lobbySettings(
     },
     accountOpen: host.accountOpen,
     openAccount: (open) => host.openAccount(open),
+    page: host.page,
+    openPage: (page) => host.openPage(page),
+    toast: (text) => host.toast(text),
     close: () => host.close(),
   });
 }

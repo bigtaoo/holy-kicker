@@ -14,6 +14,7 @@ import type { ChallengeFlow } from '../challenge/challengeFlow';
 import type { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
 import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
+import { systemReducedMotion, touchOnly } from '../layout/media';
 import type { ReminderBook } from './reminders';
 import type { RunPick } from './runFlow';
 
@@ -39,6 +40,8 @@ export interface ShellLobbyHost {
   setQuality(mode: QualityMode): void;
   watchReplay(v: ReplayView): void;
   rewarded(at: OfferPlace): Promise<boolean>;
+  /** The run has the Holy Kick prototype (?kick), so the controls page lists its key. */
+  kick: boolean;
 }
 
 export function lobbyActions(h: ShellLobbyHost): LobbyActions {
@@ -57,6 +60,12 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
       account: platform.portal, adPrivacy: platform.adPrivacy, reminders: h.reminders ?? undefined,
       canVibrate: !!platform.vibrate,
       version: __HK_BUILD__, tester: () => h.save().tester, markTester: () => h.commit({ ...h.save(), tester: true }),
+      // the control and accessibility choices go to the save, which follows the player (meta/prefs.ts)
+      prefs: {
+        get: () => h.save().prefs,
+        set: (patch) => h.commit({ ...h.save(), prefs: { ...h.save().prefs, ...patch, at: Date.now() } }),
+      },
+      input: platform.input, kick: h.kick, touch: touchOnly(), systemReduced: systemReducedMotion,
     }),
     commit: (save) => h.commit(save),
     adAvailable: () => h.ads.rewardedAvailable(),

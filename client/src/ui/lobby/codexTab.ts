@@ -66,11 +66,12 @@ export function codexWidth(wide = false): number {
 
 /**
  * The tab centred on x = 0 from y = 0 down, at most `room` tall; `selected` is the entry shown
- * in detail, `sutras` the earned ones (a spell still behind its sutra shows how to earn it).
+ * in detail, `sutras` the earned ones (a spell still behind its sutra shows how to earn it),
+ * `head` what the title row shows instead of the count.
  */
 export function codexTab(
   found: readonly EvolveId[], sutras: readonly SutraId[], icons: IconSheet, selected: EvolveId | null, select: (id: EvolveId) => void,
-  room = Infinity, wide = false, start: CodexStart | null = null,
+  room = Infinity, wide = false, start: CodexStart | null = null, head: Container | null = null,
 ): Container {
   const c = new Container();
   const entries = codexEntries(found, sutras);
@@ -80,9 +81,10 @@ export function codexTab(
   const gridH = rows * cellH + (rows - 1) * GAP;
   // landscape: the grid on the left, the detail on its right, both centred together on x = 0
   const gridX = wide ? -codexWidth(true) / 2 + (cols * (CELL_W + GAP) - GAP) / 2 : 0;
-  const head = label(t('codex.title', { n: found.length, total: entries.length }), 64);
-  head.y = HEAD_H / 2 - 10;
-  c.addChild(head);
+  // the title row: the switch to the Enemies view (foesTab.ts) where the lobby gives one
+  const title = head ?? label(t('codex.title', { n: found.length, total: entries.length }), 64);
+  title.y = HEAD_H / 2 - 10;
+  c.addChild(title);
   entries.forEach((e, i) => {
     const cell = entryCell(e, icons, e.id === selected, cellH);
     const col = i % cols;

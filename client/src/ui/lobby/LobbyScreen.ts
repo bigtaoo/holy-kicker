@@ -7,7 +7,9 @@ import type { EvolveId } from '../../meta/codex';
 import { merge, mergeAll, type ItemId, type Tier } from '../../meta/gear';
 import { train } from '../../meta/training';
 import type { IconSheet } from '../hud/buildBar';
-import { codexTab } from './codexTab';
+import { codexTab, codexWidth } from './codexTab';
+import { codexSwitch, foesTab, type CodexView, type FoesView } from './foesTab';
+import { codexEntries } from '../../meta/codex';
 import { EconomyUi } from '../economy/lobbyEconomy';
 import type { PatrolLook } from '../economy/economyPanels';
 import { gearOverlay, gearTab, type GearActions, type GearOpen } from '../gear/gearTab';
@@ -24,6 +26,7 @@ import { LobbyDrift, LobbyFigure } from './lobbyStage';
 import type { PlayButton } from './lobbyPlay';
 import { playTab } from './lobbyPlayTab';
 import { lobbySettings } from './lobbySettings';
+import type { SettingsPage } from '../panels/settingsPanel';
 import { TechniqueUi } from './techniqueRow';
 import { lobbySheet, type Sheet } from './lobbySheets';
 import type { PlayerName } from '../challenge/playerName';
@@ -62,9 +65,13 @@ export class LobbyScreen implements Screen {
   private tab: Tab = 'play';
   private settingsOpen = false;
   private accountOpen = false; // settings' second panel
+  private settingsPage: SettingsPage | null = null; // or its controls, accessibility or credits page
   private sheet: Sheet | null = null; // the monk or the form panel
   /** The Codex entry shown in detail. */
   private codexPick: EvolveId | null = null;
+  /** The Codex's view, and the Enemies view's page and pick (foesTab.ts). */
+  private codexView: CodexView = 'evolutions';
+  private foesView: FoesView = { page: 0, pick: null };
   /** The gear slot open in detail, the training node shown, the merge effect playing. */
   private gearOpen: GearOpen | null = null;
   private trainPick: number | null = null;
@@ -197,14 +204,20 @@ export class LobbyScreen implements Screen {
     if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
       // its account page is a panel of its own, so going there and back pops like opening one
-      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : 'settings', lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
+      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : this.settingsPage ?? 'settings', lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
         accountOpen: this.accountOpen,
         openAccount: (open) => {
           this.accountOpen = open;
           this.relayout();
         },
+        page: this.settingsPage,
+        openPage: (page) => {
+          this.settingsPage = page;
+          this.relayout();
+        },
         close: () => {
           this.settingsOpen = this.accountOpen = false;
+          this.settingsPage = null;
           this.relayout();
         },
         relayout: () => this.relayout(),
@@ -364,10 +377,21 @@ export class LobbyScreen implements Screen {
   }
 
   private codexTab(w: number, h: number, top: number): void {
-    const tab = codexTab(this.save.codex, earnedSutras(this.save), this.icons, this.codexPick, (id) => {
-      this.codexPick = id;
+    const [room, wide, sutras] = [h - TAB_H - top - 20, isWide(w, h), earnedSutras(this.save)];
+    const evolved = { n: this.save.codex.length, total: codexEntries(this.save.codex, sutras).length };
+    const head = codexSwitch(this.codexView, evolved, this.save.foes.length, codexWidth(wide), (v) => {
+      this.codexView = v;
       this.relayout();
-    }, h - TAB_H - top - 20, isWide(w, h), this.techniques.codexStart());
+    });
+    const tab = this.codexView === 'enemies'
+      ? foesTab(this.save.foes, head, this.foesView, (v) => {
+        this.foesView = v;
+        this.relayout();
+      }, room, wide)
+      : codexTab(this.save.codex, sutras, this.icons, this.codexPick, (id) => {
+        this.codexPick = id;
+        this.relayout();
+      }, room, wide, this.techniques.codexStart(), head);
     tab.position.set(w / 2, top);
     this.view.addChild(tab);
   }

@@ -32,7 +32,7 @@ describe('settings', () => {
     expect(rig.texts()).toContain(t('settings.shakeOff'));
 
     const music = loadSettings(kv).music;
-    await press(rig, '−'); // the music row's, the lower of the two
+    await press(rig, 'music:minus');
     expect(loadSettings(kv).music).toBe(music - 1);
 
     await press(rig, t('settings.saver'));

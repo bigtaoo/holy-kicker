@@ -3,6 +3,7 @@
  * art), no ads, portal or banner unless asked for, and every host call a test may care about
  * recorded in `calls`.
  */
+import { InputHub } from '../game/input/inputHub';
 import { MemoryStore } from '../meta/saveStore';
 import { fakeApp, readPublicText } from './headless';
 import { NO_AD_PRIVACY, NO_ADS, NO_BANNER, NO_PORTAL, type Ads, type AppUpdates, type Banner, type Notifier, type Platform, type Portal, type Store } from '../platform/types';
@@ -29,25 +30,28 @@ export interface FakeHost {
   invitedWith?: string;
 }
 
-export type FakePlatform = Platform & { calls: string[]; hide(): void; press(code: string, repeat?: boolean): void };
+export type FakePlatform = Platform & { input: InputHub; calls: string[]; hide(): void; press(code: string, repeat?: boolean): void };
 
 export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): FakePlatform {
   const calls: string[] = [];
   const hides: (() => void)[] = [];
-  const keys: ((code: string, repeat: boolean) => void)[] = [];
+  // the keys and a pad go through the web hosts' hub; press() is a key going down and up again
+  // (a test holds a key with input.keyDown and drives a pad with input.padFrame)
+  const input = new InputHub();
   return {
     calls,
     hide: () => hides.forEach((cb) => cb()),
-    press: (code, repeat = false) => keys.forEach((cb) => cb(code, repeat)),
-    onKey: (cb) => {
-      keys.push(cb);
-      return () => void keys.splice(keys.indexOf(cb) >>> 0, 1);
+    press: (code, repeat = false) => {
+      input.keyDown(code, repeat);
+      input.keyUp(code);
     },
+    input,
+    onKey: (cb) => input.onKey(cb),
     host: 'web',
     probe: async () => ({ mobile: true, tablet: false, memory: 4, cores: 4, gpu: 'headless' }) as never,
     createApp: async () => fakeApp(),
     bindStick() {},
-    readKeys: () => ({ x: 0, y: 0 }),
+    readKeys: () => input.move(),
     ...(host.keysReach && { keysReach: host.keysReach }),
     ...(host.sideways && { sideways: true }),
     readText: async (path) => readPublicText(path),

@@ -51,6 +51,12 @@ export interface Screen {
   update?(dt: number): void;
   /** A key went down (the web's keyboard), `code` as KeyboardEvent.code names it. */
   key?(code: string, repeat: boolean): void;
+  /**
+   * What the menu focus does here (ui/shell/focusNav.ts): 'menu' (the default) walks the screen's
+   * controls with the arrows, 'own' leaves every key to `key` (the level-up cards, a replay), 'off'
+   * too while the keys play the run.
+   */
+  nav?(): 'menu' | 'own' | 'off';
   /** A run's results (`leave` and `anomaly` say `results`; the screen wipe plays into it). */
   readonly results?: true;
   /** A screen showing a run (a replay): whether that run plays in the wide frame. */
