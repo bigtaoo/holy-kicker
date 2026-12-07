@@ -4,11 +4,12 @@
 // client/src and server/src are only reported (pass --strict-all to fail on them too).
 //
 // Type-only imports (`import type`, `export type … from`, or a named list whose every name is
-// `type`) are erased by the compiler and cannot cause a load-order bug, so they are left out by
-// default; --types counts them as well, to see the full picture.
+// `type`) are erased by the compiler, and a dynamic `import()` runs only after every module has
+// loaded, so neither can cause a load-order bug: both are left out by default. --types counts
+// type-only imports as well and --lazy dynamic ones, to see the full picture.
 //
-// Usage: node build/checkCycles.mjs [--types] [--verbose] [--strict-all]
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+// Usage: node build/checkCycles.mjs [--types] [--lazy] [--verbose] [--strict-all]
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -18,20 +19,25 @@ const STRICT = ['engine'];
 const REPORT = ['client/src', 'server/src'];
 const args = process.argv.slice(2);
 const withTypes = args.includes('--types');
+const withLazy = args.includes('--lazy');
 const verbose = args.includes('--verbose');
 const strictAll = args.includes('--strict-all');
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name.startsWith('dist')) continue;
+    // Build output (client/dist, client/dist-ios, …), not a source named like distance.ts.
+    if (name === 'node_modules' || name === 'dist' || name.startsWith('dist-')) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) yield* walk(p);
     else if (/\.(ts|mts)$/.test(name) && !/\.d\.m?ts$/.test(name) && !/\.test\.ts$/.test(name)) yield p;
   }
 }
 
-/** The relative module specifiers a file loads at run time (or also by type, with --types). */
-export function importsOf(text, fileName, types = false) {
+/**
+ * The relative module specifiers a file loads while the modules load; with `types` also those it
+ * imports for types only, with `lazy` also those it loads later through `import()`.
+ */
+export function importsOf(text, fileName, { types = false, lazy = false } = {}) {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, false);
   const out = [];
   const visit = (node) => {
@@ -47,7 +53,7 @@ export function importsOf(text, fileName, types = false) {
       if (types || !typeOnly) out.push(node.moduleSpecifier.text);
     } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
       && node.arguments.length && ts.isStringLiteral(node.arguments[0])) {
-      out.push(node.arguments[0].text);
+      if (lazy) out.push(node.arguments[0].text);
     }
     ts.forEachChild(node, visit);
   };
@@ -89,7 +95,7 @@ export function cycles(graph) {
 function graphOf(dir) {
   const graph = new Map();
   for (const file of walk(join(ROOT, dir))) {
-    const deps = importsOf(readFileSync(file, 'utf8'), file, withTypes)
+    const deps = importsOf(readFileSync(file, 'utf8'), file, { types: withTypes, lazy: withLazy })
       .map((s) => resolveSpec(file, s)).filter(Boolean);
     graph.set(file, [...new Set(deps)]);
   }
@@ -117,7 +123,10 @@ function sampleLoop(graph, comp) {
   return [start, start];
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node resolves links in its own module URL but not in argv[1]; compare the real paths, so a
+// checkout reached through a junction or symlink still runs the check instead of passing silently.
+const real = (p) => { try { return realpathSync.native(p); } catch { return resolve(p); } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   let failed = false;
   for (const dir of [...STRICT, ...REPORT]) {
     const strict = strictAll || STRICT.includes(dir);

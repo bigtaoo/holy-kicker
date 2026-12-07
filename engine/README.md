@@ -52,8 +52,9 @@ sibling project daydayup (`engine/`, `design/06-netcode-determinism.md`, `design
 
 The engine's modules import each other one way only: `npm run check:cycles`
 (`build/checkCycles.mjs`, part of `npm run check`) fails on any loop of run-time imports among
-them. Type-only imports are erased by the compiler and left out (`-- --types` shows them too;
-`config.ts` and `foes.ts` share types that way). Roughly, from the leaves up:
+them. Type-only imports are erased by the compiler and a dynamic `import()` runs after loading, so
+both are left out (`-- --types` and `-- --lazy` show them too; `config.ts` and `foes.ts` share
+types that way). Roughly, from the leaves up:
 
 - Data and helpers: `math/`, `config.ts`, `content.ts`, `state.ts`, `events.ts`, `mutators.ts`.
 - Rules modules the systems read: `systems/horde.ts` (the shared walk, spawn points, the
