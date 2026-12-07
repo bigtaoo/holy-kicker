@@ -42,7 +42,7 @@ export interface MoveParams {
 /** Whether the run is played on a landscape screen (RunConfig.wide). */
 export const wideRun = (s: SimState): boolean => s.config.wide === true;
 
-/** Whether (x, y) is on p's screen (VIEW, or VIEW_WIDE on a landscape run). */
+/** Whether (x, y) is on p's screen (VIEW, or VIEW_WIDE on a landscape run). Shared with the step modules. */
 export function inView(s: SimState, p: Player, x: number, y: number): boolean {
   const v = wideRun(s) ? VIEW_WIDE : VIEW;
   return Math.abs(x - p.x) <= v.halfW && Math.abs(y - p.y) <= v.halfH;
@@ -198,11 +198,10 @@ function boxEdge(c: number, sn: number, w: number, h: number): number {
   return Math.min(side, end);
 }
 
-
-
-
-
-/** How near mob `m` walks to its hero: shooters, casters, night crows and soul hooks stop at their range. */
+/**
+ * How near mob `m` walks to its hero: shooters, casters, night crows and soul hooks stop at their
+ * range. Exported for `hordeStep.ts`.
+ */
 export function stopDist(m: Mob): number {
   if (m.kind === 'crow') return TEMPLE.crow.stopDist;
   if (m.kind === 'hook') return PEAK.hook.stopDist;

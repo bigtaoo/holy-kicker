@@ -131,7 +131,7 @@ export function isPackWave(chapter: number, wave: number, last: number): boolean
   return wave >= k.from && (wave - k.from) % k.every === 0 && !isBossWave(wave, last);
 }
 
-/** The boss of kind `kind` with its health, empowered for a mid-boss. */
+/** The boss of kind `kind` with its health, empowered for a mid-boss. Exported for `waveStep.ts`. */
 export function bossOf(kind: BossKind, empowered: boolean): { hp: number } {
   if (kind === 'carp') return empowered ? EMPOWERED_CARP : CARP;
   if (kind === 'witch') return empowered ? EMPOWERED_WITCH : WITCH;
@@ -140,6 +140,7 @@ export function bossOf(kind: BossKind, empowered: boolean): { hp: number } {
   return empowered ? EMPOWERED : BOSS;
 }
 
+/** A fresh elite of kind `kind` for this run. Exported for `waveStep.ts` (the import-cycle split). */
 export function newEliteOf(s: SimState, kind: EliteKind) {
   const hp = (n: number) => waveFoeHp(n, s.config.chapter, s.wave, s.config.hard);
   if (kind === 'toadKing') return newElite(0, 0, s.nextId++, hp(TOAD_KING.hp), TOAD_KING.cooldown, kind);
@@ -173,8 +174,6 @@ export function rushOf(chapter: number): BossKind[] {
   return [next === 'demon' ? CHAPTER_BOSSES[0] : next, own];
 }
 
-
-
 /** The mid-boss (the twins or the empowered boss) or the chapter boss is standing. */
 export function bossUp(s: SimState): boolean {
   const last = s.config.waves;
@@ -198,9 +197,6 @@ export function isShrineWave(wave: number, last: number): boolean {
 export function isEliteWave(wave: number, last: number): boolean {
   return wave % WAVES.eliteEvery === 0 && !isBossWave(wave, last);
 }
-
-
-
 
 /** Sets a run up so its next tick begins wave `wave` (a replay or a dev start from there). */
 export function startAt(s: SimState, wave: number): void {
