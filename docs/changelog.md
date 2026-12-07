@@ -1,0 +1,452 @@
+# Holy Kicker — changelog
+
+Built from the git history, newest first, one section per engine version. Dates are commit dates
+(when a version became the newest in the repository), not the day each host received it; web
+builds follow a green push to `main`, while Playgama uploads and iOS hot updates go out by hand
+and are only named here when a commit records them. `docs/history.md` keeps the reasoning and
+the balance numbers behind many of these changes.
+
+**What an engine version is.** `ENGINE_VERSION` (`engine/Engine.ts`) numbers the rules of the
+deterministic 30 Hz simulation. Replays and problem reports are a seed, a config and a command
+list, and a replay only plays back on the version it was recorded with (`engine/replay.ts`); a
+rules change changes the golden hash in `Engine.test.ts`, so the version is bumped on purpose
+(`engine/README.md`). It is therefore the compatibility boundary for replays and leaderboards:
+challenge boards are keyed by challenge and engine version, published replays are listed only to
+clients of the same version, and the server carries the last three older engines to re-simulate
+runs from clients that have not updated yet (`server/README.md` "Older engines").
+**Engine changes ship on Mondays** by convention, with the new weekly challenge, so a week
+normally has one board; an urgent mid-week engine fix starts a second board for the rest of the
+week (`docs/design.md` "Challenge records and engine versions"). The rule matters since the
+challenges (engine 39); before that the number moved several times a day during development.
+Version 33 was never used (`13a30ac` went from 32 to 34).
+
+## Engine 58 — 2026-12-06 to 2026-12-07 (current)
+
+Bumped on three parallel branches (`8770de0`, `ffb47c6`, `aa98810`) merged the same day:
+the "meta that changes how a run plays" of `docs/mastery.md`.
+
+- **Meta/economy**
+  - Techniques: start a run with a mastered spell in place of the first level-up, shown as a
+    talisman slip in the lobby beside the monk and "Start with it" in the Codex (`8770de0`, `78d9a3a`).
+  - Inscriptions: each gear slot besides the relic gets a socket (from Fine); chapters 1-5 open two
+    inscriptions each, and an inscribed spell gains a twist (an extra bounce, blade or talisman, a
+    wider ring, a palm echo, bomb fire ...). The HUD build strip marks inscribed slots (`ffb47c6`, `fd22653`).
+  - Relic forms and mastery: waves cleared with a relic raise its rank and unlock two forms per
+    relic (A at 50 waves, B at 150, a gold rim and 50 jade at 400) (`aa98810`); Spinning Bowl
+    retuned and a daily rank card (`9251ec9`).
+  - Daily and weekly tasks and three achievements for the new tracks (`bd5a275`).
+- **Backend**
+  - Board trust: stat caps from the balance table, replay re-simulation in worker threads, a
+    per-install run limit, frozen old engines under test, data deletion (`fffd865`; review fixes `1bf00d3`).
+  - Remote kill switch: `/v1/gate` rules in Mongo set by `build/gate.mjs`; web and Playgama ask
+    it before the first screen (`0031c1a`, `f97f20d`).
+  - Headless browsers and crawlers get no cloud save slot (`6f57e3b`).
+- **Tooling**
+  - Hidden source maps for every release build, an offline symbolicator, Dependabot (`3dc2641`).
+  - Import-cycle check in `npm run check`; the engine's cycles broken (`daf938b`, `09fd3bc`).
+  - `client/src/ui` sorted into role folders; RunHud, LobbyScreen and Shell split under 400 lines (no behaviour change).
+  - CI smoke plays as a headed Chrome against the in-memory backend (`1408b04`, `45daad4`).
+  - Docs brought in line with the code; playtests and history split out of design.md (`41b7bee`, `e552959`).
+- **Platforms/releases**
+  - Per `docs/history.md` (`41b7bee`): shipped 2026-12-07 to the web, the Playgama sandbox
+    (`e552959`) and the monk's iOS app as hot update 1.0.43.2.
+
+## Engine 57 — 2026-12-05 to 2026-12-06
+
+- **Content**
+  - Ghost Market (map 4): Wuchang pairs chained together, paper umbrellas that fly past and turn
+    back, and a ghost peddler that spills gems if caught within 10 s. Demon Peak (map 5): drum
+    demons that haste nearby mobs, eye pillars that sweep a beam, and soul hooks that pull the
+    hero along a red line. Chapters 9 and 10 play them again (`c3b24ac`).
+- **UI**
+  - Telegraphs drawn as floor decals in the sticker style (hook, eye pillar, drum, crow) and a
+    neon beam; review fixes for the new mobs (`4d8f4a0`, `e918969`).
+- **Backend**
+  - Events and beacons from headless browsers and crawlers are dropped (`f844e35`); the mastery
+    proposal notes that the web funnel had been inflated by a scanner (`84be177`).
+
+## Engine 56 — 2026-12-05
+
+- **Gameplay**: review fixes for the marsh and snow mobs: aimed attacks pass over a shut clam, the
+  Bottomless Bowl and the kick no longer fell one, a snowball bursts only on a hittable hero,
+  mosquito rings cut short still close all round (`bb534df`).
+
+## Engine 55 — 2026-12-05
+
+- **Content**: Misty Marsh (map 2) gets the clam, the leech and mosquito rings; Snow Pass (map 3)
+  the frost child, the snowball and the ice tomb. Act 2 mixes take them in; the frozen corgi
+  theme draws them as its jiangshi (`ff4d109`).
+
+## Engine 54 — 2026-12-04
+
+- **Content**: chapter 1's temple gets five small mobs beside the fox: ghost jar, rat tide,
+  hungry ghost, night crow and tomb beast; a horde mob coming back on the temple map is recast as
+  the wave's newcomer, so the opening crowd mixes in the new kinds (`2db5f22`).
+- **UI**
+  - The fox gallops, one bound per loop, and a jammed fox stands still (`d7b4e14`).
+  - The first run's elite kill is a hit-stop instead of a slow-down that read as lag (`dbe6576`).
+  - Chest haul popup: the lid stays on the chest, which opens behind the panel (`33169b8`).
+
+## Engine 53 — 2026-12-03 to 2026-12-04
+
+- **Gameplay**
+  - The first three minutes of the first run: the first hand-picked card (level 7) deals two cards
+    and fires a slow-motion blast, a goal line counts down to the wave-5 elite and its chest (a
+    first run now pays a chest on wave 5), the opening horde comes in four packs and the camera
+    starts closer (`1899f15`, `38350dc`, `2fb1f60`). Balance bots: casual 57 -> 60 wins of 60.
+- **UI** (the premium pass, `docs/art-direction.md`)
+  - Motion foundation: springy buttons, meters, tweens and UI sounds; lobby ink wipes and springing
+    tabs; dealt and flipped level-up cards; a results ceremony with stamped stars and flying coins;
+    chests that shake and burst open; a lit training road (`d4c2fb0`, `9942828`, `5906b16`, `d34a2be`, `fdaf2e1`, `936ce47`).
+  - Lacquer 9-slice frames for panels, cards and buttons, then a quiet wood grain and one entrance
+    for every modal (`db59ef4`, `52bd427`).
+  - The theme sample room and paper level-up cards: ink-red borders, aged icon discs, one cel
+    shadow, a brush-swash heading, and the taken card sealed like a talisman (`1261240`, `c236bda`, `c8c3b37`, `88522ac`).
+  - Ad-free card lines no longer overlap when one wraps (`30eba96`).
+- **Tooling**: layout sweep baseline 450 -> 440 after the motion merges (`da965f1`).
+
+## Engine 52 — 2026-11-06 to 2026-12-03
+
+- **Gameplay**
+  - At every wave's end resting experience gems fly to the hero, so a long run's field no longer
+    fills with gems (`5505cef`).
+  - A new player's first run is 20 waves, ending on the wave-20 mid-boss; it is not a clear and
+    points to the full chapter (`716ccef`).
+  - Arena: an endless run in a walled 3200-unit square with eight gates, opened by the first clear,
+    copper per minute and its own `arena` board; added without an engine bump (`a28be5d`, `8b99ad8`).
+  - Holy Kick prototype behind `?kick` (kick a mob through the horde), also without a bump (`c58a80c`).
+- **UI**
+  - Supply cards get icons; lobby claims fly to their counters; landscape Shop and Camp; one
+    centred landscape results screen with one primary action (`f97677f`, `83488dd`).
+  - Results: "power up & play again", the daily challenge offered after a loss, a line on tomorrow (`877f27d`).
+- **Content/art**
+  - Lighter chapter grounds so the horde reads; sticker-style effects and a gilded Rulai Palm hand
+    (`7078000`, `1d02264`, `8f13522`, `d75c1eb`).
+  - Every monk mob and elite moved to cut-out rigs with a sticker outline, a squash-and-fade death,
+    and redraws of the cave floor, the Underworld Judge, the elite jiangshi and the arena wall
+    (`b7298b7`, `c4fd3f3`, `c316ee9`, `a598b4b`, `073fb4b`, `d590c44`, `8443142`).
+  - Lobby specks drawn as soft glows (`d8edb44`).
+- **Platforms/releases**
+  - The corgi theme frozen on 2026-12-03: `check:theme` and smoke skip it and its web deploy is
+    off (`01a9123`). Earlier corgi art (cold grounds, outlined bosses) landed 2026-11-19 (`9bbdea3`).
+
+## Engine 51 — 2026-10-25 to 2026-11-06
+
+- **Gameplay**
+  - Charging elites have super armour from aim to dash end (`49b3a9f`).
+  - Desktop runs play in landscape: a 16:10 to 16:9 view 1200 units tall, the HUD in the corners
+    and level-up cards in a row; lobby, results and other screens laid out for landscape, UI at
+    least 2560x1440 units (`33f3213`, `de0d576`, `9d8abe9`, `69e55b6`, `8b1bd05`).
+  - On a desktop the hero follows a hovering mouse (`ce01cbd`).
+  - Fast-forward plays at 1.5x and every run starts at normal speed (`7440919`).
+  - Mobs biting the monk wear a red rim instead of flashing white (`fc6662a`).
+  - The night is weakened on maps darker than map 1 (`9481321`).
+- **Meta/economy**
+  - The shop sells three copper chests a day (`99e7561`).
+  - Tasks rotate: five daily tasks from a pool, six weekly goals with a jade chest, and a free
+    28-day merit path; save v8 (`a9b17a8`, `26c059d`, `e280b79`).
+  - Weekly "Challenge a friend" links (`cdefd5b`).
+- **UI**
+  - A quality step mid-battle resizes the canvas at the next calm frame (`fc98cdb`); a wave banner
+    no longer rebuilds the whole HUD (`aabe22e`).
+  - The game's sound mixes with the player's own music (`8bcd2f1`).
+  - Codex in four landscape columns; phone move hint traces a figure eight; consent card puts
+    Allow on the right; one wave count across the lobby (`18796f2`, `41c7766`, `595a4c5`, `6bc9743`).
+- **Platforms/releases**
+  - Playgama: corgi build and covers; run ends carry stutter counts; events say focus and input;
+    weekly runs on the corgi catalog's own board (`bee17d6`, `c5277ab`, `dd79b04`, `7b8d8f8`).
+  - GameDistribution host on GD's own SDK, offline, corgi first (`6080533`); its denial recorded (`a3fdbc5`).
+  - iOS asks to track (ATT) after Google's consent form, after App Review rejected 1.0 (22)
+    under 5.1.2(i); new screenshots and App Preview for the resubmission (`05c104b`, `e9befae`, `25253c7`).
+  - Corgi sticker redraws of the hero and squad (`11d3c27`, `ae0f1d1`, `ca8b1a1`).
+- **Tooling**
+  - Layout sweep: every screen's labels judged at phone, tablet and desktop sizes against a baseline
+    that may only shrink, and a layout guard in check (`2eddfc6`, `5e49ac5`).
+  - Client tests run on a pinned day and seeded dice with 60 s, fixing flaky CI (`f91fc2e`).
+  - cloudflared 2026.10.3 (compromised eMudhra intermediates) (`998e93c`).
+
+## Engine 50 — 2026-10-24 to 2026-10-25
+
+- **Gameplay**: the first run steers to the healing incense: its first eleven level-ups deal one
+  fixed card first and the hand suggests the evolved incense, on seed 146 (`8f775d6`); the first
+  run is meant to feel safe and usually be won (`3bb20b1`).
+- **UI**: corgi faces and high-tech plasma field and knives (`29ccbfb`, `8c0d11f`).
+- **Tooling**: release builds are pinned to read no dev URL switch (`f2c275e`); a fourth round of
+  Shell tests (revive and double-copper ads, faults in a won run, sideways pause) with fixes (`dd4c921`, `9112194`).
+
+## Engine 49 — 2026-10-22 to 2026-10-24
+
+- **Gameplay**
+  - Fairer evolution pairs (every passive evolves two things); `run_end` carries the build and a kiting signal (`d8b9efc`).
+  - Bomb blasts drawn under the mobs and gems; spell light under the horde (`5c5dcfa`, `c27e234`).
+- **Meta/economy**
+  - Unlocks spread over the twenty chapters, with star blessings (`747f67f`).
+  - Return hooks: paced interstitials, an offline daily, a welcome week, a daily streak, iOS
+    reminders (`7dd87db`).
+  - Cloud save: first with a restore code and Game Center, then synced silently with an account
+    panel in settings (`762f8c9`, `3228021`).
+  - Player UX: chest goal, pause switches, two-tap give up, a calmer first lobby, haptics (`86bc676`).
+  - Newcomer results keep to the essentials; the lobby always shows all five tabs (`28e7055`).
+  - Clear times on the results (`a2d0aee`).
+- **UI**
+  - All text at least 48 units, plural forms in `t()`, every translation reviewed (`ba996ca`, `7733a56`, `31005da`).
+  - Death panel waits at most 2 s for a rewarded ad, with a spinner (`ef58b57`, `8312331`).
+  - Tablets play sideways; the loading screen never looks stuck; a page from an earlier deploy
+    reloads instead of staying black (`3f8d109`, `3d71274`).
+  - Frame clock steps by whole refreshes and holds a 30 Hz display at its level (`7f259c8`).
+- **Backend**
+  - Challenge runs reach their boards again (dailies sent, weekly best per board, every weekly run
+    sent) (`b26f88b`, `57e428b`, `24fc27a`).
+  - Leaderboards apart from the stats consent; unsent runs kept and resent; the reason a run is
+    not ranked shown (`545207d`).
+  - Experiment arms, funnel events and a tester mark (`e7c824d`); rate limits before the body, old
+    engines, stale runs (`837ec4b`).
+  - Cloud saves kept 30 days and disclosed in the privacy policy (`10ebb96`).
+- **Platforms/releases**
+  - iOS asks before a hot update (offer, progress bar, restart) (`6141856`); launches that never
+    finish and rolled-back hot updates are reported (`21e6895`); privacy manifest (`3220cd0`).
+  - Playgama events carry the device (`c96a021`).
+- **Tooling**: coverage ratchet (`5503817`) and three rounds of Shell, store and save-corpus tests
+  that fixed several bugs (three cloud-merge losses among them, `d04bbaa`); Mongo contract tests;
+  smoke walks the whole loop (`05d6fd7`).
+
+## Engine 48 — 2026-10-22
+
+- **Gameplay**: livelier spells: thrown cymbals ricochet, halo beams shoot needles, lotus blooms
+  scatter petals (`02a6be4`).
+- **UI**: level-up blurbs, a Top pick tag and a hand for new players; results lead to the lobby
+  when something waits there; Gear stats on top; first training nodes cost 50/70/90 (`2bd96c9`, `779910e`, `cd2356d`).
+- **Performance**: graphics contexts freed on destroy, pooled filter textures freed at run start
+  (~30 MB), world and props drawn as render groups, a lighter first web visit with WebP twins
+  (`6c87faa`, `64ac1bc`, `d9e140a`, `c5f28a1`, `5dc27ed`).
+- **Backend/platforms**: an older build never destroys a newer save (`2032dc2`); verified chapter
+  boards, a real `/health`, backups (`c1aa88b`); WeChat chapter 2 pack and ads (`70fa84e`, `6245df6`);
+  iOS hot updates gated on the bridge contract with a stop switch and revoke (`6a0a77b`).
+- **Tooling**: CI smoke plays every built dist for 30 s in headless Chrome before any deploy (`a2a1339`).
+
+## Engine 47 — 2026-10-21
+
+- **Gameplay**: the acts' rules: next-map newcomers and paired elites from act 2, elite and boss
+  affixes (shield, haste, split, explode) from act 3, a boss rush on chapters 16-20 (`ba3e970`).
+- **Content**: night tint from act 2, affix badges, story lines for the later acts and the final
+  battle on chapter 20 (`bc94d57`, `510f9b2`); the casual journey clears chapter 20 around day 60 (`89c9d88`).
+- **UI**
+  - Display font Lilita One for titles, buttons, big numbers and damage digits (`35ce3e1`).
+  - UI palette and a lobby-wide text-at-48 sweep (results, codex, gear, shop, settings).
+  - No drifting air over the battlefield; decorative motion stays in the lobby (`506e3d2`).
+  - Gather nudge points a still hero to the gems; card nudge taps the bot's pick after 5 s (`7f7287d`, `827b4ed`).
+- **Platforms**: the web release reads no URL switches (`5958f85`).
+
+## Engine 46 — 2026-10-21
+
+- **Gameplay**: a 20-chapter ladder over the five maps, one act per five chapters, mob health x33
+  across it (`cc62d39`); stars per clear and hard mode per chapter in the meta (`c96f01f`).
+- **UI**: health bar with a three-star tick, training board in pages of 50, results and resume on
+  the blurred courtyard (`e19d5d7`, `db5f23a`, `54c509e`).
+- **Backend**: stats tell CrazyGames' apps from browsers (`00b3a0f`).
+
+## Engine 45 — 2026-10-21
+
+- **Content**: talismans, a cluster bomb and a Blade Circle join the spell pool, with icons,
+  evolutions and sounds; the first run deals them first, then the incense (`bd991a1`, `cbf5be9`, `8ab378f`, `5d959e2`).
+- **UI**: a bright lobby with the monk on stage and one full-width glossy PLAY; Gear as a paper doll,
+  a readable Train board, icons at one optical size (`5a090b2`, `89c8ec1`, `529f829`, `f891e40`, `d53e878`).
+- **Performance**: a device that cannot hold saver plays at a steady 30 fps, then lower resolution;
+  less garbage per frame and art uploaded behind the loading screen (`3e775e3`, `bc6878e`).
+
+## Engine 44 — 2026-10-20 to 2026-10-21
+
+- **Gameplay**: half a second untouchable after a pick, shown as a soft pulse (`296310e`); the last
+  boss falls with the horde instead of a frozen screen (`808aeb6`).
+- **Backend**: every run's replay collected for the early days, kept 15 days, read with
+  `npm run replays` (`36dcc52`, `001a5d6`).
+- **Platforms**: Corgi Commando's App Store listing filled, not submitted (`4573c1e`).
+
+## Engine 43 — 2026-10-20
+
+- **Gameplay**: chapter 4 hurts 150 %; it needed its own number because 42 (160 %) was already
+  pushed (`c449860`).
+- **Performance**: iOS refresh rate read through callback jitter, no longer counted as hitches (`5d8db2f`).
+
+## Engine 42 — 2026-10-20
+
+- **Gameplay**: from chapter 3 a wave lasts until half its horde has fallen, and mobs left behind
+  come back ahead of the hero, so circling is no longer the best way through (`9ef0e79`).
+- **Platforms**: Corgi Commando gets its own AdMob app and units (`a3fe951`).
+
+## Engine 41 — 2026-10-20
+
+- **Gameplay**: a fuller opening of 50 frail mobs that come back just off screen (`937b839`);
+  effects and relic blows scale with the battle's heat (`64c5d20`, `d6917c2`).
+- **Content**: gear names read naturally in every language; each theme's words in tables of its
+  own (`38770bc`, `fd3d75b`).
+- **Platforms**: Corgi Commando as its own iOS app, `com.gamestao.corgi`, with its own icon,
+  privacy page and listing (`77b487f`, `712f031`); corgi squad faces and elbows.
+
+## Engine 40 — 2026-10-20
+
+- **Gameplay**: gems snap in like a magnet (`eec905d`).
+- **Performance**: frames at the display rate on every quality level, with pacing data (`0d74fbe`);
+  flatter grounds for chapters 4 and 5 (`99b3a01`).
+
+## Engine 39 — 2026-10-18 to 2026-10-20
+
+- **Gameplay**: challenges step 3: a 20-wave daily that ends on the mid-boss, and mutators (elites,
+  swift, glass) (`e28c3f7`). The daily and weekly challenges themselves (server records,
+  replay-verified boards, top-3 weekly replays) landed just before on engine 38 (`0b6989b`, `bbc080d`).
+- **Content**: the corgi reskin: a second art set built from its own asset list, its words, hero,
+  squad, bugs, bosses, planets, audio and effects (`9c10f82`, `084c215`, `449d88e`).
+- **Backend**: one backend for both games, a game tag keeping data and boards apart (`a3c3eba`).
+- **Platforms**: the Newgrounds build dropped (`29eb60a`); a tutorial event per hint step (`f50b767`).
+
+## Engine 38 — 2026-10-14 to 2026-10-18
+
+- **Gameplay**
+  - The first run plays a fixed seed and takes its first five cards by itself; it waits for the
+    player; Play again; no novice head start on the first run (`f730661`, `c40c5b8`, `ee39cb0`).
+  - Deaths you can read: a slow-motion kill cam, a low-health heartbeat, a death panel naming the
+    cause with a tip and the nearest goal (`2bc4a16`, `8b2bc4f`, `508f6eb`).
+  - Daily and weekly challenges (`0b6989b`, `bbc080d`).
+- **UI**: results in three zones; level-up cards and panels take the keyboard; a new loading screen;
+  screen shake that follows the kill rate with an off switch; mipmapped sheets stop sparkling
+  (`0a76f1a`, `fdb483a`, `def2fc2`, `f91894a`, `718a65c`).
+- **Performance**: faster first load (HTML loading screen, WebP with PNG fallback, languages on
+  demand) and less memory (`5b89a09`, `32b530e`, `d071ec4`).
+- **Platforms/releases**
+  - Playgama build on Bridge v2 with its telemetry (`6f612aa`, `5c8c4f3`).
+  - iOS hot updates of the web layer from hk-ota.gamestao.com (`97057ff`).
+  - iOS 1.0 (22) and the ad-free card submitted to App Review (`c3ae0e1`).
+  - A Newgrounds build (`81b1aee`).
+- **Backend**: in-run perf telemetry (`0dfa366`); each event numbered and kept once (`c63aa50`);
+  `tools/launch_check.mjs` compares an upload's first hours (`0af6559`).
+
+## Engine 37 — 2026-10-13 to 2026-10-14
+
+- **Meta**: welcome gifts, patrol after the first run, level-1 training and a lobby hint (`aa47fd5`).
+
+## Engine 36 — 2026-10-12 to 2026-10-13
+
+- **Gameplay**: the opening crowd as weak as the wave's own horde; the rim only on elites (`21e72cd`).
+
+## Engine 35 — 2026-10-12
+
+- **Gameplay**: a livelier opening: a denser first wave, visible first picks, mob rims and a kill
+  punch (`4dbce3f`).
+- **Content**: Vietnamese, Turkish, Thai and Indonesian (`2b8beb3`).
+
+## Engine 34 — 2026-10-06 to 2026-10-12
+
+- **Gameplay**: gems past the cap follow the fight; elites walk into view before the relic can lock
+  on (`13a30ac`); fast-forward at double speed (`61b33eb`); an unfinished run can be resumed (`42c2c64`);
+  card lock on level-up and shrine choices (`ab7b0db`).
+- **UI**: portal or rolled dice names, painted lobby art; the hero swings the staff, knocks the fish,
+  throws the bowl; calm screens at 30 fps and saver on low battery (`4fc20db`, `a0434d8`, `e9cdea9`).
+- **Backend**: retention dashboard at `/dash` (`0073ba8`); stats by device, browser and country (`dafd617`).
+- **Platforms/releases**
+  - iOS steps 1-5: the Capacitor shell and release workflow, Game Center nickname, AdMob with
+    Google's consent form, the ad-free card (StoreKit 2), live ad units and the listing (`8e0bbc7`,
+    `41f65f5`, `f57a960`, `0973971`, `7419e5b`, `3bed01b`); first build 1.0 (4) on App Store Connect (`c90e8e0`).
+  - CrazyGames Basic Launch rules: no ad offers or banners, rewarded offers pay without an ad (`da78e10`, `76fc707`).
+  - Privacy: ask in the EEA, tell everyone else once, a policy page (`96e8fe1`).
+
+## Engine 32 — 2026-10-06
+
+- **UI**: the Rulai Palm falls from the sky; Halo Beam drawn as cones, then back to beams (`fa21a18`, `1067852`).
+- **Tooling**: CI deploys the backend before the web build (`ed1ef84`).
+
+## Engine 31 — 2026-10-06
+
+- **Gameplay**: pacing: spawns ahead of a running hero, an elite every 5th wave, mid-bosses on waves
+  20 and 35 (`3ad93a5`).
+- **Content**: German, French, Spanish, Italian, Portuguese, Polish, Russian, Japanese and Korean;
+  problem reports with a replay from the pause panel (`3ad93a5`).
+
+## Engine 30 — 2026-10-05
+
+- **Gameplay**: a harder curve, so a first chapter 1 run is lost in 5-10 minutes (`56e51a1`).
+
+## Engine 29 — 2026-10-05
+
+- **Gameplay**: stillness: standing still 0.5 s enters Zen, relic attacks started in it hit harder (`86d9e15`).
+- **Backend**: analytics and leaderboards (`server/`), a Ranks panel, results show the run's place,
+  a Cloudflare tunnel (`abb732c`, `239ac64`, `3667f29`).
+- **Platforms**: CI runs `npm run check` on every push and builds the web to h.gamestao.com (`7f8d858`);
+  lobby banner ad; WeChat share (`1ce92d0`, `cc298c4`).
+
+## Engine 28 — 2026-10-05
+
+- **Content**: the fat monk and the little novice, bought with jade (`4d69dfc`); story lines around
+  bosses; boss music; 27 achievements (`90beb98`, `02dc25a`, `5f5581c`).
+
+## Engine 27 — 2026-10-05
+
+- **Gameplay**: hard mode: the five chapters again after chapter 5, with their own progress and better pay (`9253d28`).
+
+## Engine 26 — 2026-10-05
+
+- **Gameplay**: boss arena, homing relic, chapter ramp and grit (`cc923a5`).
+
+## Engine 25 — 2026-10-04 to 2026-10-05
+
+- **Gameplay**: chapter difficulty retuned against whole player journeys (`34d943c`).
+- **UI/content**: first-run move hint, settings with volume and graphics quality, recorded sound
+  effects and music, the logo, store covers (`635d69a`, `4bd5549`, `5e5797a`, `663579b`).
+- **Tooling**: `?autoplay` and `?record` for store videos (`26df55b`).
+
+## Engine 24 — 2026-10-04
+
+- **Content**: chapter 5, Demon Peak: fallen monks behind gongs, shadows, elite pairs, the empowered
+  Judge and the Inner Demon (`3e1ad4d`).
+- **Meta/economy**: shop chests, patrol idle income, daily tasks (`5dc075f`); a sound cue per sim event (`aafe774`).
+
+## Engine 23 — 2026-10-04
+
+- **Content**: chapter 4, the Ghost Market: paper effigies, lantern ghosts, long-tongue ghosts, the
+  shielded door god, the empowered Bone Witch and the Underworld Judge (`b5526dd`).
+
+## Engine 22 — 2026-10-04
+
+- **Content**: chapter 3, the Snow Pass: ice wraiths, wolf packs, the howling wolf leader, the
+  empowered carp and the Bone Witch (`20af30e`).
+
+## Engine 21 — 2026-10-04
+
+- **Meta/economy**: gear and training: drops, merging, the Gear and Train tabs; their stats enter a
+  run with a new attack stat (`b268141`, `e89002a`).
+
+## Engine 20 — 2026-10-04
+
+- **Gameplay**: chapter 2 eased (toads rarer, the empowered abbot rests longer) (`73f5a8a`).
+
+## Engine 19 — 2026-10-03 to 2026-10-04
+
+- **Content**: chapter 2's boss, the Black Carp King (`79233ce`); the misty marsh ground, mist and
+  final mob art (`53cf1f9`, `0318e4d`).
+
+## Engines 14-18 — 2026-10-03
+
+- 18: chapter 2's mid-boss, the empowered Fallen Abbot (`84cbf74`).
+- 17: chapter 2's elite, the toad king (`af8eba7`).
+- 16: chapter 2's mobs: water ghosts and toads (`d78eccb`).
+- 15: the twin big jiangshi mid-boss (`8633400`).
+- 14: chapter 1 enemy kinds: fox runners, wisp swarms, the charging big jiangshi elite (`34bb975`).
+
+## Engines 9-13 — 2026-10-02 to 2026-10-03
+
+- 13: the sutras: Lotus Steps, Halo Beam, Lion's Roar and Focus (`2ecb6aa`).
+- 12: karma, and the alms bowl relic with its Bottomless Bowl awakening (`22b92fd`).
+- 11: the prayer beads relic and its 108 Beads awakening (`27c58f3`).
+- 10: the wooden fish relic and its Stunning Bell awakening (`4d8103a`).
+- 9: the staff relic, its Ruyi Staff awakening and the lobby relic choice; the Codex tab (`1d9584f`, `34d6b90`).
+
+## Engines 1-8 — 2026-10-01 to 2026-10-02
+
+- 8: evolutions and the cuju awakening; HUD build strip and item icons (`6dd89b0`, `49a5cf8`).
+- 7: shrines on waves 5, 15, 25, 35, 45: heal, insight, offering (`1709fd5`).
+- 6: balance pass: mob health by wave, balance bots (`af2f74e`).
+- 5: spells Golden Bell and Flying Cymbals (`40edcaa`).
+- 4: in-run levelling: experience, pick 1 of 3, first spells and passives (`0d9ca5f`).
+- 3: chapter waves, hero health, death and revive (`2e6d928`).
+- 2: fixed point at 1000 per world unit; the framework: lobby, results, run HUD, string tables,
+  versioned save, CrazyGames host (`1646148`, `d7c9708`).
+- 1: logic split from drawing: the deterministic 30 Hz engine package, which the client draws (`e5b97a2`).
