@@ -218,7 +218,7 @@ export const OPENING_DEAL = { deals: 2, spells: ['cymbal', 'bolt', 'palm', 'ince
  * The bomb opens and the knives follow, so a hero who hardly moves yet already throws and
  * circles; the incense comes level by level in between with the rice (its evolution's pair), so
  * the evolved incense, which heals the hero standing in it, is offered around wave 8-10 to a
- * player who follows the suggested cards (ui/runWatch.ts). The talismans wait for the first card
+ * player who follows the suggested cards (ui/shell/runWatch.ts). The talismans wait for the first card
  * the player picks by hand (FIRST_RUN_PICK): a new spell that homes in, not a passive's number.
  */
 export const FIRST_RUN_DEALS: readonly Card[] = [
