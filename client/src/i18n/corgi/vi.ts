@@ -236,6 +236,10 @@ export const corgiVi: Table<typeof corgiEn> = {
     copper: 'Thùng ốc vít',
     copperPrice: '{copper} ốc vít',
     noJade: 'Không đủ ngọc',
+    full: 'Trang bị đã tối đa',
+    pickTitle: 'Chọn trang bị',
+    pickNote: 'Mọi món trong rương sẽ là món này',
+    pickInfo: '{n} trang bị tự chọn',
   },
   patrol: {
     title: 'Tuần tra',

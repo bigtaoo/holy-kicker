@@ -236,6 +236,10 @@ export const corgiPt: Table<typeof corgiEn> = {
     copper: 'Caixa de parafusos',
     copperPrice: '{copper} parafusos',
     noJade: 'Gemas insuficientes',
+    full: 'Equipamento no máximo',
+    pickTitle: 'Escolha o equipamento',
+    pickNote: 'Todas as peças do baú serão este item',
+    pickInfo: '{n} equipamentos à escolha',
   },
   patrol: {
     title: 'Patrulha',

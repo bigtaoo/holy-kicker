@@ -235,6 +235,10 @@ export const monkJa: Table<typeof monkEn> = {
     copper: '銅銭の宝箱',
     copperPrice: '銅銭{copper}',
     noJade: '玉が足りません',
+    full: '装備は最大です',
+    pickTitle: '装備を選ぶ',
+    pickNote: '宝箱の中身はすべてこの装備になります',
+    pickInfo: '選べる装備 {n} 個',
   },
   patrol: {
     title: '巡回',

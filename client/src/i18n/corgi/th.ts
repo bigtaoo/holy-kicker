@@ -236,6 +236,10 @@ export const corgiTh: Table<typeof corgiEn> = {
     copper: 'ลังน็อต',
     copperPrice: 'น็อต {copper}',
     noJade: 'อัญมณีไม่พอ',
+    full: 'อุปกรณ์เต็มแล้ว',
+    pickTitle: 'เลือกอุปกรณ์',
+    pickNote: 'ทุกชิ้นในหีบจะเป็นชิ้นนี้',
+    pickInfo: 'อุปกรณ์เลือกเอง {n} ชิ้น',
   },
   patrol: {
     title: 'ลาดตระเวน',

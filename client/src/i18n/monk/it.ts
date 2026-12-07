@@ -235,6 +235,10 @@ export const monkIt: Table<typeof monkEn> = {
     copper: 'Forziere di rame',
     copperPrice: '{copper} rame',
     noJade: 'Giada insufficiente',
+    full: 'Equipaggiamento al massimo',
+    pickTitle: "Scegli l'equipaggiamento",
+    pickNote: 'Ogni pezzo nello scrigno sarà questo oggetto',
+    pickInfo: '{n} pezzi a scelta',
   },
   patrol: {
     title: 'Pattuglia',

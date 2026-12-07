@@ -236,6 +236,10 @@ export const corgiJa: Table<typeof corgiEn> = {
     copper: 'ボルト箱',
     copperPrice: 'ボルト{copper}',
     noJade: 'ジェムが足りません',
+    full: '装備は最大です',
+    pickTitle: '装備を選ぶ',
+    pickNote: '宝箱の中身はすべてこの装備になります',
+    pickInfo: '選べる装備 {n} 個',
   },
   patrol: {
     title: '巡回',

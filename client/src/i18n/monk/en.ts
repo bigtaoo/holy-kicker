@@ -234,6 +234,10 @@ export const monkEn = {
     copper: 'Copper chest',
     copperPrice: '{copper} copper',
     noJade: 'Not enough jade',
+    full: 'All gear maxed',
+    pickTitle: 'Choose the gear',
+    pickNote: 'Every piece in the chest will be this item',
+    pickInfo: '{n} gear of your choice',
   },
   patrol: {
     title: 'Patrol',

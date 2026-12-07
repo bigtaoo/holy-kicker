@@ -470,6 +470,14 @@ Two currencies only:
   day); the chests turn it into merge stock. Later, merges want all the copper and the chests
   compete with them, the player's call (the journey bot with and without them: playtests.md
   "Copper chests").
+- **Targeted jade chest and full gear** (`meta/shop.ts`, `ui/economy/chestPick.ts`): the jade
+  chest's chapter row stops rising at the chapter 20 clear, and so would its worth. From then
+  tapping it opens a picker of the gear still below the top tier (droppable items only, so relics
+  not yet earned stay out), each tile showing the tier owned now; all its pieces come as the
+  one picked, paid on the pick, never before. An item at the top tier no longer merges (its
+  copies were copper sunk for nothing), and once every droppable item is there the jade and copper
+  chests read "All gear maxed" and refuse a tap; the free and ad chests stay open (their copper
+  still counts). Jade then goes to monks and the dyes (M2).
 
 ## Retention
 

@@ -235,6 +235,10 @@ export const monkId: Table<typeof monkEn> = {
     copper: 'Peti tembaga',
     copperPrice: '{copper} tembaga',
     noJade: 'Giok kurang',
+    full: 'Perlengkapan sudah maksimal',
+    pickTitle: 'Pilih perlengkapan',
+    pickNote: 'Semua isi peti akan jadi barang ini',
+    pickInfo: '{n} perlengkapan pilihan',
   },
   patrol: {
     title: 'Patroli',

@@ -236,6 +236,10 @@ export const corgiRu: Table<typeof corgiEn> = {
     copper: 'Ящик болтов',
     copperPrice: 'Болты: {copper}',
     noJade: 'Не хватает самоцветов',
+    full: 'Снаряжение на максимуме',
+    pickTitle: 'Выбери снаряжение',
+    pickNote: 'Всё в сундуке будет этим предметом',
+    pickInfo: '{n} шт. снаряжения на выбор',
   },
   patrol: {
     title: 'Дозор',

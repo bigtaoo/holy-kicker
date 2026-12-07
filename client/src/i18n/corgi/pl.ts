@@ -236,6 +236,10 @@ export const corgiPl: Table<typeof corgiEn> = {
     copper: 'Skrzynia śrubek',
     copperPrice: 'Śrubki: {copper}',
     noJade: 'Za mało klejnotów',
+    full: 'Ekwipunek na maksa',
+    pickTitle: 'Wybierz ekwipunek',
+    pickNote: 'Każdy przedmiot w skrzyni będzie tym',
+    pickInfo: '{n}× ekwipunek do wyboru',
   },
   patrol: {
     title: 'Patrol',

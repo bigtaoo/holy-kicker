@@ -235,6 +235,10 @@ export const monkPl: Table<typeof monkEn> = {
     copper: 'Skrzynia miedziana',
     copperPrice: 'Miedź: {copper}',
     noJade: 'Za mało jadeitu',
+    full: 'Ekwipunek na maksa',
+    pickTitle: 'Wybierz ekwipunek',
+    pickNote: 'Każdy przedmiot w skrzyni będzie tym',
+    pickInfo: '{n}× ekwipunek do wyboru',
   },
   patrol: {
     title: 'Patrol',

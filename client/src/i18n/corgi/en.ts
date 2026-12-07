@@ -239,6 +239,10 @@ export const corgiEn: Table<typeof monkEn> = {
     copper: 'Bolt crate',
     copperPrice: '{copper} bolts',
     noJade: 'Not enough gems',
+    full: 'All gear maxed',
+    pickTitle: 'Choose the gear',
+    pickNote: 'Every piece in the chest will be this item',
+    pickInfo: '{n} gear of your choice',
   },
   // English keeps the patrol as it was; Holy Kicker's Chinese sends the monk round the mountain
   patrol: {

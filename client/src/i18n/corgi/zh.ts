@@ -236,6 +236,10 @@ export const corgiZh: Table<typeof corgiEn> = {
     copper: '螺丝箱',
     copperPrice: '{copper} 螺丝',
     noJade: '宝石不足',
+    full: '装备已满',
+    pickTitle: '选择装备',
+    pickNote: '宝箱里的装备全是这一件',
+    pickInfo: '{n} 件自选装备',
   },
   patrol: {
     title: '巡逻',

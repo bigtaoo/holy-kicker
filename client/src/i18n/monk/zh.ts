@@ -235,6 +235,10 @@ export const monkZh: Table<typeof monkEn> = {
     copper: '铜钱匣',
     copperPrice: '{copper} 铜钱',
     noJade: '玉不足',
+    full: '装备已满',
+    pickTitle: '选择装备',
+    pickNote: '玉匣里的装备全是这一件',
+    pickInfo: '{n} 件自选装备',
   },
   patrol: {
     title: '巡山',

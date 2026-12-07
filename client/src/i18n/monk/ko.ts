@@ -235,6 +235,10 @@ export const monkKo: Table<typeof monkEn> = {
     copper: '동전 상자',
     copperPrice: '동전 {copper}',
     noJade: '옥이 부족해요',
+    full: '장비 최대치',
+    pickTitle: '장비 선택',
+    pickNote: '상자의 장비가 모두 이것이 됩니다',
+    pickInfo: '선택 장비 {n}개',
   },
   patrol: {
     title: '순찰',

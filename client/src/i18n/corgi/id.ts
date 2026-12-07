@@ -236,6 +236,10 @@ export const corgiId: Table<typeof corgiEn> = {
     copper: 'Peti baut',
     copperPrice: '{copper} baut',
     noJade: 'Permata kurang',
+    full: 'Perlengkapan sudah maksimal',
+    pickTitle: 'Pilih perlengkapan',
+    pickNote: 'Semua isi peti akan jadi barang ini',
+    pickInfo: '{n} perlengkapan pilihan',
   },
   patrol: {
     title: 'Patroli',

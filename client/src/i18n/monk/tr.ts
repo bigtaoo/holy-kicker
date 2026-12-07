@@ -235,6 +235,10 @@ export const monkTr: Table<typeof monkEn> = {
     copper: 'Bakır sandık',
     copperPrice: '{copper} bakır',
     noJade: 'Yeşim yetersiz',
+    full: 'Ekipman maksimumda',
+    pickTitle: 'Ekipmanı seç',
+    pickNote: 'Sandıktaki her parça bu eşya olacak',
+    pickInfo: '{n} seçmeli ekipman',
   },
   patrol: {
     title: 'Devriye',

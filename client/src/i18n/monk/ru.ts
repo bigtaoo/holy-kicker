@@ -235,6 +235,10 @@ export const monkRu: Table<typeof monkEn> = {
     copper: 'Медный сундук',
     copperPrice: 'Медь: {copper}',
     noJade: 'Не хватает нефрита',
+    full: 'Снаряжение на максимуме',
+    pickTitle: 'Выбери снаряжение',
+    pickNote: 'Всё в сундуке будет этим предметом',
+    pickInfo: '{n} шт. снаряжения на выбор',
   },
   patrol: {
     title: 'Дозор',

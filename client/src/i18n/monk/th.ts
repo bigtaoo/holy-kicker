@@ -235,6 +235,10 @@ export const monkTh: Table<typeof monkEn> = {
     copper: 'หีบทองแดง',
     copperPrice: 'ทองแดง {copper}',
     noJade: 'หยกไม่พอ',
+    full: 'อุปกรณ์เต็มแล้ว',
+    pickTitle: 'เลือกอุปกรณ์',
+    pickNote: 'ทุกชิ้นในหีบจะเป็นชิ้นนี้',
+    pickInfo: 'อุปกรณ์เลือกเอง {n} ชิ้น',
   },
   patrol: {
     title: 'ลาดตระเวน',

@@ -15,7 +15,9 @@ import { OfferLog } from '../../net/offers';
 import type { Store } from '../../platform/types';
 import { claimGift, giftReady, nextGift } from '../../meta/welcome';
 import { giftPanel } from './giftPanel';
-import { CHEST_KINDS, chestBlock, chestsLeft, openChest, type ChestKind } from '../../meta/shop';
+import { CHEST_KINDS, chestBlock, chestsLeft, jadeTargeted, openChest, type ChestKind } from '../../meta/shop';
+import type { ItemId } from '../../meta/gear';
+import { chestPick } from './chestPick';
 import { CARD_W, chestCard, shopSpots } from './shopCards';
 import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
@@ -56,7 +58,9 @@ export interface EconomyHost {
 /** Reports a lobby purchase, payout or rewarded offer to analytics (Backend.track). */
 export type LobbyTrack = (e: 'buy' | 'claim' | 'iap' | 'offer', p: Record<string, PropValue>) => void;
 
-type Modal = 'patrol' | 'tasks' | 'gift' | null;
+const CHEST_TOASTS = { jade: 'shop.noJade', copper: 'gear.noCopper', used: 'shop.tomorrow', full: 'shop.full' } as const satisfies Record<string, Key>;
+
+type Modal = 'patrol' | 'tasks' | 'gift' | 'pick' | null;
 
 /** What the player is told after an ad-free buy or restore (nothing after a cancel). */
 const AD_FREE_TOASTS: Record<'buy' | 'restore', Record<string, Key>> = {
@@ -275,6 +279,8 @@ export class EconomyUi {
         },
         close: () => this.show(null),
       }));
+    } else if (this.modal === 'pick') {
+      c.addChild(chestPick(save, w, h, this.host.icons, { pick: (item) => this.buyJade(item), close: () => this.show(null) }));
     }
     if (this.haul) {
       const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
@@ -349,8 +355,18 @@ export class EconomyUi {
 
   private async open(kind: ChestKind): Promise<void> {
     const block = chestBlock(this.host.save(), this.now(), kind);
-    if (block) return this.host.toast(block === 'jade' ? t('shop.noJade') : block === 'copper' ? t('gear.noCopper') : t('shop.tomorrow'));
+    if (block) return this.host.toast(t(CHEST_TOASTS[block]));
+    // from the chapter 20 clear the jade chest asks which item first
+    if (kind === 'jade' && jadeTargeted(this.host.save())) return this.show('pick');
     if (kind === 'ad' && !(await this.watch('lobby_chest'))) return;
     this.pay(openChest(this.host.save(), this.now(), kind), 'buy', { item: 'chest', kind });
+  }
+
+  /** A targeted jade chest of `item`: the picker closes, the haul shows. */
+  private buyJade(item: ItemId): void {
+    this.modal = null;
+    const r = openChest(this.host.save(), this.now(), 'jade', Math.random, item);
+    if (!r) return this.host.relayout();
+    this.pay(r, 'buy', { item: 'chest', kind: 'jade', pick: item });
   }
 }

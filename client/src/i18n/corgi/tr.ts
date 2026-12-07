@@ -236,6 +236,10 @@ export const corgiTr: Table<typeof corgiEn> = {
     copper: 'Cıvata sandığı',
     copperPrice: '{copper} cıvata',
     noJade: 'Elmas yetersiz',
+    full: 'Ekipman maksimumda',
+    pickTitle: 'Ekipmanı seç',
+    pickNote: 'Sandıktaki her parça bu eşya olacak',
+    pickInfo: '{n} seçmeli ekipman',
   },
   patrol: {
     title: 'Devriye',

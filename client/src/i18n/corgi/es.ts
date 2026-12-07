@@ -235,6 +235,10 @@ export const corgiEs: Table<typeof corgiEn> = {
     copper: 'Caja de tornillos',
     copperPrice: '{copper} tornillos',
     noJade: 'No tienes suficientes gemas',
+    full: 'Equipo al máximo',
+    pickTitle: 'Elige el equipo',
+    pickNote: 'Todas las piezas del cofre serán este objeto',
+    pickInfo: '{n} objetos a elegir',
   },
   patrol: {
     title: 'Patrulla',

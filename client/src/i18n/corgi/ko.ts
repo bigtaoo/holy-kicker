@@ -236,6 +236,10 @@ export const corgiKo: Table<typeof corgiEn> = {
     copper: '볼트 상자',
     copperPrice: '볼트 {copper}',
     noJade: '보석이 부족해요',
+    full: '장비 최대치',
+    pickTitle: '장비 선택',
+    pickNote: '상자의 장비가 모두 이것이 됩니다',
+    pickInfo: '선택 장비 {n}개',
   },
   patrol: {
     title: '순찰',

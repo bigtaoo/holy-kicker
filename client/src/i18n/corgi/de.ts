@@ -235,6 +235,10 @@ export const corgiDe: Table<typeof corgiEn> = {
     copper: 'Schraubenkiste',
     copperPrice: '{copper} Schrauben',
     noJade: 'Nicht genug Edelsteine',
+    full: 'Ausrüstung komplett',
+    pickTitle: 'Ausrüstung wählen',
+    pickNote: 'Jedes Teil in der Truhe wird dieser Gegenstand',
+    pickInfo: '{n}× Ausrüstung nach Wahl',
   },
   patrol: {
     title: 'Patrouille',

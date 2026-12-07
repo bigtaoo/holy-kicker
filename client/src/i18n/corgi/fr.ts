@@ -235,6 +235,10 @@ export const corgiFr: Table<typeof corgiEn> = {
     copper: 'Caisse de boulons',
     copperPrice: '{copper} boulons',
     noJade: 'Pas assez de gemmes',
+    full: 'Équipement au maximum',
+    pickTitle: "Choisis l'équipement",
+    pickNote: 'Chaque pièce du coffre sera cet objet',
+    pickInfo: '{n} équipements au choix',
   },
   patrol: {
     title: 'Patrouille',
