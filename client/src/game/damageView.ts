@@ -1,5 +1,5 @@
 import { Container, Particle, ParticleContainer, Rectangle, Text, Texture, type Renderer } from 'pixi.js';
-import { digitFont } from '../ui/fonts';
+import { digitFont } from '../ui/widgets/fonts';
 import { bakeTexture, keepForSession } from './bake';
 import { DamagePool, damageAlpha, damageScale, heroClear, type CritLook } from './damage';
 import { alarmFade, type Alarm } from './threat';

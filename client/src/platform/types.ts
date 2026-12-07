@@ -213,7 +213,7 @@ export interface Store {
   restore(): Promise<RestoreOutcome>;
 }
 
-/** Hot updates of the game itself (docs/ios.md "Hot updates"), offered from the lobby (ui/updatePrompt.ts). */
+/** Hot updates of the game itself (docs/ios.md "Hot updates"), offered from the lobby (ui/panels/updatePrompt.ts). */
 export interface AppUpdates {
   /** The update this device wants, or null: none, offline, or the manifest unreadable. Never throws. */
   check(): Promise<UpdateOffer | null>;

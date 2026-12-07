@@ -202,7 +202,7 @@ interface HKNative {
   save asks for (bridge v5, `gameCenterIdentity`), never for the boards.
 - `IosPlatform.portal.userName()` returns the alias (`platform/ios/gameCenter.ts`); `accounts()`
   is **false**, so a player without Game Center goes by a dice name instead of being kept off
-  the boards (`ui/playerName.ts`). An alias that fails `checkName` (length, characters, rude
+  the boards (`ui/challenge/playerName.ts`). An alias that fails `checkName` (length, characters, rude
   words) falls back to the dice name, as on CrazyGames. GameKit answers some time after launch
   and again after a sign-in; each new state redraws the lobby (`main.ios.ts`, as
   `main.crazygames.ts` does), and `PlayerName` sends the new name.
@@ -255,7 +255,7 @@ Built (step 3) in `App/AdMob.swift` and `platform/ios/admob.ts`.
 
 ## The ad-free card (StoreKit 2)
 
-Built (step 4) in `App/Store.swift`, `platform/ios/storeKit.ts`, `adFree.ts` and `ui/adFreeCard.ts`.
+Built (step 4) in `App/Store.swift`, `platform/ios/storeKit.ts`, `adFree.ts` and `ui/economy/adFreeCard.ts`.
 
 - Product: `com.gamestao.holykicker.adfree`, non-consumable, **US$3.99** (Apple's matching
   tier in every storefront), localised name in App Store Connect. The price shown in game is StoreKit's `displayPrice`, never a number in code.
@@ -263,7 +263,7 @@ Built (step 4) in `App/Store.swift`, `platform/ios/storeKit.ts`, `adFree.ts` and
   `rewardedAvailable` → true, `rewarded` → resolves true at once with no ad, `midgame` → no-op.
   The daily caps (3 ad chests, 2 quick patrols, …) stay as they are. `Ads` gains
   `adFree(): boolean` (false on every other host); the offer buttons drop their video badge
-  (`showVideoBadges` in `ui/widgets.ts`, set by `main.ios.ts`).
+  (`showVideoBadges` in `ui/widgets/button.ts`, set by `main.ios.ts`).
 - Ownership is StoreKit's, not ours: the shell reads `Transaction.currentEntitlements`
   (verified and not revoked) at every launch, and the page keeps the last answer (`hk.adFree` in
   the key store) so the first frame is right offline. `Transaction.updates`, listened to from
@@ -324,7 +324,7 @@ cloud (`capacitor.config.ts`: `autoUpdate: false`, `statsUrl: ''`).
 - **When**: once the game is up, `readyOta` calls `notifyAppReady` (a bundle that never gets
   there in `appReadyTimeout`, 30 s, is rolled back and not fetched again). The manifest is read
   only in the lobby with nothing over it (no run, panel or first-run step): once per launch and
-  once per return from the background (`ui/updateFlow.ts`, drawn by `ui/updatePrompt.ts`).
+  once per return from the background (`ui/panels/updateFlow.ts`, drawn by `ui/panels/updatePrompt.ts`).
   `findOta` applies every gate below; a newer bundle the device wants shows "Update available"
   with Update and Later. A failed or offline read shows nothing. Later shows nothing more until
   the next check. Update runs `installOta`: the download with a progress bar (Capgo's `download`

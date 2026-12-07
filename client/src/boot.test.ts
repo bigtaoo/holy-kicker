@@ -12,7 +12,7 @@ import { OUTBOX_KEY } from './net/boardOutbox';
 import { CLOUD_KEY } from './net/cloudSync';
 import { BootTrail } from './platform/ios/bootTrail';
 import type { Platform } from './platform/types';
-import { Shell } from './ui/Shell';
+import { Shell } from './ui/shell/Shell';
 import { bootGlobals, fakeServer, slotWith } from './testkit/bootRig';
 import { fakePlatform } from './testkit/fakePlatform';
 import { settle, textsIn } from './testkit/testShell';

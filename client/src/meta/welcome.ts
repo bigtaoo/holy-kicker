@@ -10,7 +10,7 @@ import type { RunTally } from './taskPool';
 // Welcome gifts (docs/retention.md): a new player gets one when the first run ends, won or
 // lost, and one more on each of the next days they come back, until BALANCE.welcome runs out
 // (a week, ending in a monk). A missed day costs nothing: the next gift waits for the next
-// visit. The results and the lobby's calendar (ui/giftPanel.ts) name the next one, so there is
+// visit. The results and the lobby's calendar (ui/economy/giftPanel.ts) name the next one, so there is
 // something waiting tomorrow, and the results say when the first one is worn in the next run.
 // Pure: functions take a save and `now` (ms) and return a new save.
 

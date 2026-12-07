@@ -88,13 +88,13 @@ Names are working names; every name ships through the string table (en / zh-CN s
   time at different enemies (each blast 280 in radius at 170 %, every 1.1 s); the Thousand Blades fly back
   to the hero after their pierce, cutting again on the way, rejoin the circle and volley again
   once all 10 are home.
-- **Codex implemented** (`client/src/meta/codex.ts`, `client/src/ui/codexTab.ts`): the save keeps
+- **Codex implemented** (`client/src/meta/codex.ts`, `client/src/ui/lobby/codexTab.ts`): the save keeps
   every evolution and awakening done at least once; a run reports what it evolved when it is
   settled (also on giving up), and the results name the new entries. The lobby's Codex tab
   (open after chapter 2) shows all of them (16: 11 spells and 5 relics), the found ones by name and the rest as "???";
   tapping one shows what it does and its recipe, which is never hidden.
 - **Techniques** (engine 58, `RunConfig.technique`, `engine/systems/build.ts` `startTechnique`;
-  `client/src/meta/techniques.ts`, `ui/techniqueRow.ts`; docs/mastery.md "Part 1"): a spell the hero
+  `client/src/meta/techniques.ts`, `ui/lobby/techniqueRow.ts`; docs/mastery.md "Part 1"): a spell the hero
   starts the run with at level 1, in his first spell slot (and at level 2: it is his first
   level-up's card, so that level-up is skipped), chosen in the lobby by its badge beside the monk,
   apart from the relic row (a tap opens the open techniques and None). A spell opens once the Codex has its
@@ -104,7 +104,7 @@ Names are working names; every name ships through the string table (en / zh-CN s
   the next run starts with. A found spell's Codex detail has "Start with it". The weekly never has
   one; the daily and the arena use the player's. Bots: `npm run balance -- 40 casual ch=N tech=fav`
   plays each seed bare and then with the spell the bare run raised highest.
-- **Build strip on the HUD** (`client/src/ui/buildSlots.ts`, `buildBar.ts`): under the
+- **Build strip on the HUD** (`client/src/ui/hud/buildSlots.ts`, `buildBar.ts`): under the
   experience bar, the relic, 4 spell and 4 passive slots (empty ones as dim discs), each with its
   level as 5 pips. Evolved items get a gold rim and gold pips; an item whose evolution comes on the
   next level-up pulses gold; a maxed item still missing its passive shows that passive small on
@@ -166,7 +166,7 @@ Unlock order: ball (start), staff (chapter 1), wooden fish (chapter 3), beads (c
 ## Monks (3)
 
 The monk is who plays the run; the relic is what he fights with, and any monk takes any relic.
-Chosen and bought in the lobby's monk panel (the avatar at the top left, `client/src/ui/monkPanel.ts`).
+Chosen and bought in the lobby's monk panel (the avatar at the top left, `client/src/ui/panels/monkPanel.ts`).
 The kicker is free; the others are bought once with jade (`balance.json` "monks"), which gives
 jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `unlocks.monks`). A red dot on the avatar says one is affordable.
 
@@ -580,7 +580,7 @@ A cheerful, slightly dim monk kicks a cuju ball through a land where the temple'
 fallen to darkness. One line of text before each boss, one after; no cut-scenes. Tone:
 funny outside, serious threat (as agreed for the art).
 
-- **Implemented** (`client/src/ui/story.ts`, lines under `story` in the string tables): the boss
+- **Implemented** (`client/src/ui/hud/story.ts`, lines under `story` in the string tables): the boss
   wave's banner carries the boss's line (on wave 20 of chapter 1 the monk's, facing the mute
   twins; the second mid-boss, on wave 35, has none); the mid-boss's line after rides wave 21's banner, which only starts once it fell; after
   the chapter boss the won run stands still 3.5 s on the monk's line, then the results. The

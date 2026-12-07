@@ -13,7 +13,7 @@ function step(p: Props): Props {
   return { step_id: `chapter_${chapter}${p.hard ? '_hard' : ''}`, step_index: chapter, mode: p.hard ? 'hard' : 'normal' };
 }
 
-/** The first run's hint steps in order (ui/tutorial.ts), `done` once the last one is over. */
+/** The first run's hint steps in order (ui/hud/tutorial.ts), `done` once the last one is over. */
 const TUTORIAL_STEPS = ['move', 'auto', 'gems', 'done'] as const;
 
 /**

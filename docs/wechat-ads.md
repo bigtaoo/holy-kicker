@@ -81,4 +81,4 @@ shows the same errors in the meantime.
 
 The WeChat build opens on the health advice for games (健康游戏忠告, `boot.healthAdvice` in the
 string tables), drawn over the screen from the moment the strings are in until the lobby is up,
-and for at least 2 s (`client/src/ui/healthAdvice.ts`). Other hosts never show it.
+and for at least 2 s (`client/src/ui/panels/healthAdvice.ts`). Other hosts never show it.

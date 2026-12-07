@@ -119,7 +119,7 @@ function leakAcrossRuns(snaps: PerfSnap[]): Finding[] {
     out.push({
       level: 'bad', rule: 'leak_across_runs', where: `build ${build}`, n: first.length + later.length,
       detail: `At the start of a run, first run of a launch (${first.length}) vs third and later (${later.length}): ${[say('heap', heap, ' MB'), say('textures', tex), say('display objects', nodes)].filter(Boolean).join(', ')}.`,
-      hint: `Something survives a run: the run teardown (client/src/ui/Shell.ts, the run scene's destroy) misses it. Suspect ${leakCause(texUp, nodesUp)}.`,
+      hint: `Something survives a run: the run teardown (client/src/ui/shell/Shell.ts, the run scene's destroy) misses it. Suspect ${leakCause(texUp, nodesUp)}.`,
     });
   }
   return out;

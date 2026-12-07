@@ -36,8 +36,8 @@ import { Mist } from './mistView';
 import type { SceneOptions } from './scene';
 import type { LevelSettings } from './quality';
 import { computeViewport, type Viewport, wideScreen } from './viewport';
-import { uiFrame } from '../ui/uiLayout';
-import { hudRows } from '../ui/hudLayout';
+import { uiFrame } from '../ui/layout/uiLayout';
+import { hudRows } from '../ui/hud/hudLayout';
 import { Autoplay, RUSH_SPEED } from './autoplay';
 import { LOCKED_CAMERA, SMOOTH_CAMERA, ease, snapToPixel } from './camera';
 import { Shake } from './shake';
@@ -150,7 +150,7 @@ export class Game {
   private fpsTimer = 0;
   private levelName = '';
   paused = false; // a paused run neither simulates nor animates; it is still drawn
-  /** Watching a replay (ui/replayWatch.ts) up to this tick: offers do not wait, and it stops there; 0 for a run in play. */
+  /** Watching a replay (ui/challenge/replayWatch.ts) up to this tick: offers do not wait, and it stops there; 0 for a run in play. */
   watchEnd = 0;
   /** Whether the last frame stepped the sim: false while paused, on an open offer or once over. */
   stepping = false;

@@ -1,7 +1,9 @@
 import { Container, Graphics, type Text } from 'pixi.js';
 import { getLocale, t, type Key } from '../i18n';
 import { motionInstant } from '../ui/motion/policy';
-import { COLORS, fit, label, meter } from '../ui/widgets';
+import { COLORS } from '../ui/widgets/colors';
+import { fit, label } from '../ui/widgets/text';
+import { meter } from '../ui/widgets/meter';
 
 // A boss's health bar across the top of the play area, under the build strip, the wave
 // counter, the last-fall and next-chest lines and the run buttons (RunHud, which end at about 460):
@@ -13,7 +15,7 @@ import { COLORS, fit, label, meter } from '../ui/widgets';
 const VIOLET = 0xa064f0;
 const BAR_W = 760;
 const BAR_H = 28;
-/** The bar's top edge in HUD units (ui/uiLayout.ts); its name sits above it, clear of the HUD's rows. */
+/** The bar's top edge in HUD units (ui/layout/uiLayout.ts); its name sits above it, clear of the HUD's rows. */
 export const BOSS_BAR_TOP = 550;
 export const BOSS_BAR_H = BAR_H;
 /** A long name ("Black Carp King, Empowered" in some languages) shrinks to this width. */

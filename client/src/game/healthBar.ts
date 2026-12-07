@@ -1,5 +1,5 @@
 import { Container, Sprite, Texture } from 'pixi.js';
-import { COLORS } from '../ui/widgets';
+import { COLORS } from '../ui/widgets/colors';
 import { BAND_RED, bandColor, redPulse } from './healthBand';
 import { starRimAlpha } from './starMark';
 

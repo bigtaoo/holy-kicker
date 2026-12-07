@@ -91,7 +91,7 @@ export interface SaveData {
   kills: number;
   /** Claimed achievements, bit i % 30 of word i / 30 for BALANCE.achievements[i] (achievements.ts). */
   achieved: number[];
-  /** The dice name on the boards (protocol.ts packDice), 0 until the first launch rolls one (ui/playerName.ts). */
+  /** The dice name on the boards (protocol.ts packDice), 0 until the first launch rolls one (ui/challenge/playerName.ts). */
   dice: number;
   /** Welcome gifts claimed (welcome.ts), and the local date (yyyymmdd) of the last one. */
   gifts: number;

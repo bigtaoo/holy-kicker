@@ -11,7 +11,7 @@ import { sliceDeco, TEMPLE_DECO, type DecoFrame, type DecoSheet } from './game/d
 import WEBP_ART from './webpArt.json';
 import { THEME } from './theme';
 import { fill, loadLate, placeholder, toFill } from './lateArt';
-import { loadFrames } from './ui/frames';
+import { loadFrames } from './ui/widgets/frames';
 
 /** Loads of late art (lateArt.ts), started once the first screen's art is in. */
 type Late = (() => Promise<void>)[];
@@ -50,7 +50,7 @@ export async function loadArt(
     tick(loadSheet(platform, 'art/mobs/general', undefined, late)),
     tick(loadSheet(platform, 'art/mobs/lady', undefined, late)),
   ]);
-  // the UI's lacquer frames (ui/frames.ts), before the shell draws its first panel; mipmapped
+  // the UI's lacquer frames (ui/widgets/frames.ts), before the shell draws its first panel; mipmapped
   // since a small button shows its corners at a third of their texels (pack.py pads for it)
   const frames = tick(loadFrames((png) => loadPic(png).then(mipmapped)));
   const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss, icons, seals] = await Promise.all([

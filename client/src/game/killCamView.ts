@@ -8,8 +8,9 @@ import { IDLE_SHOT, KillCam, focusPoint, mixColor, mulColor, type KillCamShot } 
 import { SHADOW_Z } from './shadow';
 import type { Shake } from './shake';
 import { t } from '../i18n';
-import { deathCause } from '../ui/deathInfo';
-import { COLORS, label } from '../ui/widgets';
+import { deathCause } from '../ui/hud/deathInfo';
+import { COLORS } from '../ui/widgets/colors';
+import { label } from '../ui/widgets/text';
 
 // Draws the kill cam (killCam.ts): remembers the last blow on the hero; when he goes down it
 // freezes the view with a white flash, then slows it, eases the camera in toward the blow, darkens

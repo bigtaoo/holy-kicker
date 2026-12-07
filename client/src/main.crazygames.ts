@@ -1,7 +1,7 @@
 import { boot } from './boot';
 import { DEFAULT_SCENE } from './game/scene';
 import { CrazyGamesPlatform } from './platform/crazygames/CrazyGamesPlatform';
-import { showVideoBadges } from './ui/widgets';
+import { showVideoBadges } from './ui/widgets/button';
 
 // CrazyGames entry (vite.crazygames.config.js swaps it in and adds the SDK script). The SDK
 // is awaited (bounded at 3 s) before boot, because the save lives in its data module.

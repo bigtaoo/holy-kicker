@@ -1,0 +1,90 @@
+import type { Container } from 'pixi.js';
+import { t } from '../../i18n';
+import { playableChapters } from '../../meta/progress';
+import type { SaveData } from '../../meta/save';
+import type { IconSheet } from '../hud/buildBar';
+import type { BoardUi } from '../challenge/boardPanel';
+import type { ChallengeUi } from '../challenge/challengePanel';
+import type { EconomyUi } from '../economy/lobbyEconomy';
+import type { PatrolLook } from '../economy/economyPanels';
+import { spot } from '../layout/spots';
+import { arenaCard, showsArena } from './arenaCard';
+import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
+import type { LobbyActions } from './lobbyActions';
+import { isWide, PLAY_H, PLAY_W, playSpots } from './lobbyLayout';
+import { playButton, type PlayButton } from './lobbyPlay';
+import { LobbyFigure } from './lobbyStage';
+import { relicRow } from './playCard';
+import type { TechniqueUi } from './techniqueRow';
+
+// The lobby's Play tab (docs/design.md "Lobby layout"): the chapter (or arena) card, the monk on
+// stage with the relic row at his feet, PLAY under them and the round buttons on the two rails.
+
+export interface PlayTabDeps {
+  save: SaveData;
+  icons: IconSheet;
+  actions: LobbyActions;
+  boards: BoardUi;
+  challenge: ChallengeUi;
+  econ: EconomyUi;
+  techniques: TechniqueUi;
+  patrolLook: () => PatrolLook;
+  toast(text: string): void;
+  /** Opens the relic's form panel. */
+  forms(): void;
+}
+
+/** What the Play tab drew that the lobby updates each frame. */
+export interface PlayTab {
+  figure: LobbyFigure;
+  /** The rig the monk was drawn with: a new one redraws him. */
+  figureRig: unknown;
+  /** How tall the monk stands, which the Gear tab keeps. */
+  figureH: number;
+  play: PlayButton | null;
+}
+
+export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): PlayTab {
+  const n = d.save.chapter, open = n <= playableChapters(d.save);
+  const deps: ChapterCardDeps = {
+    save: d.save, icons: d.icons, boards: d.boards,
+    selectChapter: (c) => d.actions.selectChapter(c),
+    chooseTrack: (on) => d.actions.chooseTrack(on), chooseArena: () => d.actions.chooseArena(),
+    progressChest: (c, hard, i) => d.econ.progressChest(c, hard, i),
+    toast: (text) => d.toast(text),
+  };
+  const switched = hasTrackSwitch(d.save);
+  const arena = showsArena(d.save);
+  const card = arena ? arenaCard(deps) : chapterCard(deps, n, open);
+  const at = playSpots(w, h, card.height, switched);
+  if (switched) {
+    const sw = trackSwitch(deps);
+    sw.position.set(at.trackSwitch.x, at.trackSwitch.y);
+    view.addChild(sw);
+  }
+  card.position.set(at.card.x, at.card.y);
+  view.addChild(card);
+
+  // PLAY, the one loud button, stands over the tab bar; the relic row and the monk above it
+  const look = d.patrolLook();
+  const figure = new LobbyFigure(look.rig, at.figureH);
+  figure.view.position.set(at.feet.x, at.feet.y);
+  const relics = relicRow(d.save, d.icons, (id) => d.actions.selectRelic(id), at.relicW, () => d.forms());
+  relics.position.set(at.feet.x, at.feet.y + 5);
+  view.addChild(figure.view, relics, ...d.techniques.badge(at.feet, isWide(w, h)));
+  let play: PlayButton | null = null;
+  if (open || arena) {
+    play = playButton(t('lobby.play'), PLAY_W, PLAY_H, () => (arena ? d.actions.playArena() : d.actions.play(n)));
+    play.view.position.set(at.play.x, at.play.y);
+    play.view.label = 'play'; // tests tell it from the Play tab, which reads the same in Chinese
+    view.addChild(spot('play', play.view));
+  }
+
+  // the side things on two rails: Patrol and Tasks, then the challenge and the gift
+  const rails = [[d.econ.patrolRail(), d.econ.tasksRail()], [open ? d.challenge.rail() : null, d.econ.giftRail()]];
+  rails.forEach((items, r) => items.filter((c): c is Container => c !== null).forEach((c, i) => {
+    c.position.set(at.rails[r][i].x, at.rails[r][i].y);
+    view.addChild(c);
+  }));
+  return { figure, figureRig: look.rig, figureH: at.figureH, play };
+}

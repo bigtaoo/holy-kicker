@@ -41,7 +41,7 @@ export interface Balance {
   lowHealth: LowHealthBalance;
   grit: GritBalance;
   novice: NoviceBalance;
-  /** Seconds the level-up cards stand open untouched before a hand taps the suggested one; `soon` for the first run's first hand pick (ui/cardNudge.ts). */
+  /** Seconds the level-up cards stand open untouched before a hand taps the suggested one; `soon` for the first run's first hand pick (ui/cards/cardNudge.ts). */
   cardNudge: { after: number; soon: number };
   copperPerWave: number;
   copperChapterStep: number;
@@ -103,7 +103,7 @@ export interface SlowBeat {
 
 /**
  * A new player's first run: the engine seed it always plays (so its card deals are known), and
- * how many level-ups take a card by themselves (ui/runWatch.ts autoPick). Seed 146 was picked
+ * how many level-ups take a card by themselves (ui/shell/runWatch.ts autoPick). Seed 146 was picked
  * (2026-10-24, engine 50, was 92) with the balance bots following the suggested card: on it the
  * standing-still bot gets the healing pool and the casual one evolves by wave 6.
  * client/src/game/firstRun.test.ts locks its first cards, so an engine change that reshuffles
@@ -126,7 +126,7 @@ export interface FirstRunBalance {
 }
 
 /**
- * The death panel's "under-levelled" verdict (ui/deathInfo.ts): `levels[i]` is the level a hero
+ * The death panel's "under-levelled" verdict (ui/hud/deathInfo.ts): `levels[i]` is the level a hero
  * normally has on wave `levelEvery * (i + 1)` (straight between, level 1 on wave 0), and a death
  * at least `levelGap` levels below it blames the level. Measured with the balance bots (casual
  * and skilled, chapter 1, seeds 1-8, no meta upgrades, 2026-10-16): both medians, which agree

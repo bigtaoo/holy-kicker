@@ -8,8 +8,8 @@ import type { LocalInputSource, PlayerCommand, SimState } from '@hk/engine';
 import type { Vec2 } from '../game/dragStick';
 import type { Container } from 'pixi.js';
 import type { Game } from '../game/Game';
-import { CARD_LOCK } from '../ui/cardGate';
-import { cardText } from '../ui/cardText';
+import { CARD_LOCK } from '../ui/cards/cardGate';
+import { cardText } from '../ui/cards/cardText';
 import type { SaveData } from '../meta/save';
 import { clearedChapterOne, deviceWith, findTap, rigShell, settle, tapNamed, type RigOptions, type ShellRig } from './testShell';
 

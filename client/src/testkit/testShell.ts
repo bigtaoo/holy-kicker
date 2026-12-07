@@ -14,7 +14,7 @@ import { BALANCE } from '../meta/balance';
 import { parseScene, type SceneOptions } from '../game/scene';
 import { seeded } from '../game/deco';
 import { getLocale, t } from '../i18n';
-import { Shell } from '../ui/Shell';
+import { Shell } from '../ui/shell/Shell';
 import type { Device } from '@hk/protocol';
 import { fakePlatform, type FakeHost, type FakePlatform } from './fakePlatform';
 import { fakeApp, installHeadless } from './headless';

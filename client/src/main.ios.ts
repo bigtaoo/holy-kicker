@@ -5,7 +5,7 @@ import { AnomalyStash } from './net/anomalyStash';
 import { BootTrail } from './platform/ios/bootTrail';
 import { IosPlatform } from './platform/ios/IosPlatform';
 import { applyDownloaded, failedOta, readyOta } from './platform/ios/ota';
-import { showVideoBadges } from './ui/widgets';
+import { showVideoBadges } from './ui/widgets/button';
 
 // iOS entry (vite.ios.config.js swaps it in): the build the Capacitor shell packages (docs/ios.md).
 
@@ -53,7 +53,7 @@ async function start() {
     // where it stands: a reload would drop the player from the Shop tab and lose the buy's toast
     shell.redrawLobby();
   };
-  // this bundle booted, so the plugin keeps it; the lobby offers a newer one (ui/updatePrompt.ts)
+  // this bundle booted, so the plugin keeps it; the lobby offers a newer one (ui/panels/updatePrompt.ts)
   void readyOta().then(finished);
 }
 

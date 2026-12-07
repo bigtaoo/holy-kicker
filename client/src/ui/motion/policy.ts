@@ -1,4 +1,4 @@
-import { reducedMotion } from '../media';
+import { reducedMotion } from '../layout/media';
 
 // Whether UI motion plays or every tween jumps to its end. It jumps under the system's reduced
 // motion, under the dev switch ?still (to judge a screen's final layout) and in tests, whose

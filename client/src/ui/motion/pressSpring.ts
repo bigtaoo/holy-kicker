@@ -3,7 +3,7 @@ import { spring, springRest, type Spring } from './ease';
 import { drive, driving } from './nodeTween';
 import { motionInstant } from './policy';
 
-// How a raised button moves (widgets.ts button): pressed, its face sinks onto the lip and the
+// How a raised button moves (widgets/button.ts): pressed, its face sinks onto the lip and the
 // button squashes a little; released, it springs back past its rest and settles; under a mouse
 // it lifts a few units. One spring drives it all, so a quick tap still shows the whole press.
 

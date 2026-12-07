@@ -37,9 +37,9 @@ export interface Settings {
   noticeSeen: boolean;
   /** The iOS app's reminders (meta/reminders.ts), while the system allows them. */
   reminders: boolean;
-  /** The lobby's reminder card has been answered (ui/reminders.ts). */
+  /** The lobby's reminder card has been answered (ui/shell/reminders.ts). */
   remindAsked: boolean;
-  /** A level-up card has explained the badge of what an item evolves with (ui/runWatch.ts). */
+  /** A level-up card has explained the badge of what an item evolves with (ui/shell/runWatch.ts). */
   pairsTold: boolean;
 }
 
