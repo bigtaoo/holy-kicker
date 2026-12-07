@@ -6,9 +6,6 @@ import { touchOnly } from '../layout/media';
 import { uiFrame, type Screen } from '../layout/uiLayout';
 import { uprightCover } from '../layout/uprightCover';
 import { ScreenWipe } from '../motion/screenWipe';
-import { ArenaResultsScreen } from '../results/ArenaResultsScreen';
-import { ChallengeResultsScreen } from '../results/ChallengeResultsScreen';
-import { ResultsScreen } from '../results/ResultsScreen';
 import { ResumeScreen } from '../results/ResumeScreen';
 
 // The shell's screen (Shell.ts): the one on show over the run, the ink wipe to the next, its layout
@@ -28,8 +25,7 @@ export class ScreenHost {
   private bannerUp = false; // the lobby's banner is up: its band is kept clear like a safe-area inset
 
   constructor(private readonly app: Application, private readonly platform: Platform) {
-    this.wipe = new ScreenWipe(this.ui, () => this.app.screen, (s) => s instanceof LobbyScreen || s instanceof ResultsScreen
-      || s instanceof ChallengeResultsScreen || s instanceof ArenaResultsScreen || s instanceof ResumeScreen);
+    this.wipe = new ScreenWipe(this.ui, () => this.app.screen, (s) => s instanceof LobbyScreen || s?.results === true || s instanceof ResumeScreen);
   }
 
   /** The screen on show; only set() changes it, with the banner, the layout and the wipe. */

@@ -43,6 +43,7 @@ const BTN_W = 450;
 const BTN_H = 140;
 
 export class ArenaResultsScreen implements Screen {
+  readonly results = true;
   readonly view = new Container();
   private frame: UiFrame | null = null;
   private offer: Offer = 'hidden';

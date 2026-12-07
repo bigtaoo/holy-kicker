@@ -47,6 +47,7 @@ const INNER_W = 840;
 const BADGE_R = 66;
 
 export class ChallengeResultsScreen implements Screen {
+  readonly results = true;
   readonly view = new Container();
   private frame: UiFrame | null = null;
   private offer: Offer = 'hidden';

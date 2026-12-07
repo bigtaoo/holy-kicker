@@ -16,6 +16,8 @@ export interface FakeServer {
   slots: Map<string, { rev: number; save: string | null }>;
   /** Every request hangs, never answered (a backend that is down without refusing). */
   hang: boolean;
+  /** What GET /v1/gate answers (net/gate.ts); a 404 (so play) when unset. */
+  gate?: 'play' | 'reload' | 'stop';
   fetch: typeof fetch;
 }
 
@@ -34,6 +36,7 @@ export function fakeServer(calls: string[] = []): FakeServer {
     const body = typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {};
     if (path === '/v1/events') server.batches.push(body as never);
     if (path === '/v1/runs') return reply(200, { rank: 1 });
+    if (path === '/v1/gate' && server.gate) return reply(200, { action: server.gate });
     if (!path.startsWith('/v1/cloud/')) return reply(path === '/v1/events' ? 200 : 404, path === '/v1/events' ? {} : undefined);
     const op = path.split('/').pop();
     if (op === 'new') {
