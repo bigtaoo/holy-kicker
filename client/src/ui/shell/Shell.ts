@@ -12,6 +12,10 @@ import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
+import type { Prefs } from '../../meta/prefs';
+import { setMotionChoice, touchOnly } from '../layout/media';
+import { setTouchChoice } from '../layout/hands';
+import { setVision } from '../layout/vision';
 import type { SaveStore } from '../../meta/saveStore';
 import { loadSettings } from '../../meta/settings';
 import { pacedAds, type PacedAds } from '../../platform/adPacing';
@@ -44,6 +48,7 @@ import { UpdatePrompt } from '../panels/updatePrompt';
 import { onButtonTap } from '../widgets/button';
 import { onUiSound } from '../widgets/uiSound';
 import { ScreenHost } from './screenHost';
+import { FocusNav } from './focusNav';
 
 // The game's flow (docs/design.md "Flow"): the first launch goes straight into chapter 1, afterwards lobby -> run ->
 // results -> lobby. Owns the save, the current screen, the lobby and its routes (a chapter, a challenge, a replay, the
@@ -59,6 +64,8 @@ export class Shell {
   private readonly stick = new DragStick(STICK_RADIUS);
   /** The screen over the run, its wipe and layout, and the sideways cover (screenHost.ts). */
   private readonly screens: ScreenHost;
+  /** The menus by the keys and the pad: the focus ring (focusNav.ts). */
+  readonly nav: FocusNav;
   private shownMs = 0; // milliseconds on screen since the last `leave` event
   private quality: LevelSettings | null = null;
   /** Switches the render quality mode (boot.ts wires it to the quality runtime). */
@@ -112,6 +119,7 @@ export class Shell {
     this.challenge.invite = parseInvite(platform.invitedWith?.());
     this.save = this.enrolled(this.names.withDice(store.load()));
     store.save(this.save);
+    this.applyPrefs(this.save.prefs);
     const settings = loadSettings(platform.storage);
     this.sound = new Sound(platform, settings.volume, settings.music);
     this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000);
@@ -121,7 +129,10 @@ export class Shell {
     onButtonTap(() => this.sound.play('tap'));
     onUiSound((cue) => this.sound.play(cue));
     platform.bindStick(app, this.stick);
-    platform.onKey?.((code, repeat) => this.screen?.key?.(code, repeat));
+    // the keys and a pad's buttons walk the menus with a focus ring, or reach the screen (focusNav.ts)
+    this.nav = new FocusNav(app.stage, app.stage, () => this.app.screen, () => this.screen);
+    platform.onKey?.((code, repeat) => this.nav.key(code, repeat));
+    app.canvas?.addEventListener?.('pointerdown', () => this.nav.pointer());
     // coming back to a run mid-fight is unfair; it waits on the pause panel instead, and is kept in case the game is closed for good
     platform.onHide(() => {
       this.runs?.hidden();
@@ -202,7 +213,18 @@ export class Shell {
     const loaded = this.names.withDice(this.store.load());
     this.save = this.enrolled(loaded);
     if (this.save.arms !== loaded.arms) this.store.save(this.save);
+    this.applyPrefs(this.save.prefs);
     if (this.screen instanceof LobbyScreen) this.showLobby();
+  }
+
+  /** The save's control and accessibility choices put in force: the bindings, the palette, the motion. */
+  private applyPrefs(p: Prefs): void {
+    this.platform.input?.bind(p.keys, p.pad);
+    setVision(p.vision);
+    setMotionChoice(p.motion);
+    // the stick and the hand are a touch screen's (the page shows them there alone)
+    if (touchOnly()) setTouchChoice(p.stick, p.hand);
+    else setTouchChoice('float', 'right');
   }
 
   /** Redraws the lobby on the tab the player is on, a buy or restore's toast kept (the ad-free card's price or ownership changed). */
@@ -231,6 +253,7 @@ export class Shell {
     if (save.tester !== this.save.tester) this.net.tag(experimentTag(save), save.tester);
     // a monk bought or chosen in the lobby: his rig loads, and the lobby's figure steps in once it is there
     if (save.monk !== this.save.monk) loadMonkArt(this.platform, this.art, save.monk).catch(() => undefined);
+    if (save.prefs !== this.save.prefs) this.applyPrefs(save.prefs);
     this.save = save;
     this.store.save(save);
     // a rolled name reaches the boards from here
@@ -257,7 +280,7 @@ export class Shell {
       privacy: this.privacy, reminders: this.reminders, save: () => this.save, commit: (save) => this.commit(save),
       relobby: (save) => this.relobby(save), play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       settingsAgain: () => this.showLobby('settings'), setQuality: (quality) => this.onQualityMode(quality),
-      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at),
+      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at), kick: !!this.scene.kick,
     }), this.art.icons, this.app.renderer, this.art.lobby, () => ({ rig: monkRig(this.art, this.save.monk), art: this.art.patrol, icons: this.art.icons }));
     if (open === 'settings') lobby.openSettings();
     else if (open) lobby.openTab(open);
@@ -394,6 +417,7 @@ export class Shell {
     if (runs?.playing) this.ads.played(this.app.ticker.deltaMS);
     if (runs?.watch) runs.watch.update(this.app.ticker.deltaMS / 1000);
     else this.screen?.update?.(this.app.ticker.deltaMS / 1000);
+    this.nav.update(this.app.ticker.deltaMS / 1000);
     // the run has the battle music (the boss's on the mid-boss and boss waves, through to the results), every screen around it the lobby's
     const s = runs?.game?.engine.state;
     this.sound.flush(s ? (s.config.waves > 0 && isBossWave(s.wave, s.config.waves) ? 'boss' : 'battle') : 'lobby', this.app.ticker.deltaMS, runs?.game?.downCamBusy() ? 0.25 : 1);

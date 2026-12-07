@@ -16,6 +16,7 @@ import { GATHER, GatherNudge, gatherDir } from '../hud/gatherNudge';
 import { CLEAR_LINE_TIME, clearLine, waveLine } from '../hud/story';
 import type { HintStep } from '../hud/tutorialHint';
 import { newTutorial, stepTutorial, type Tutorial, type TutorialStep } from '../hud/tutorial';
+import { noteFoes, type FoeId } from '../../meta/foes';
 
 // One run as the shell sees it, frame by frame: it watches the engine's state for a new wave (a
 // banner), experience and level-up offers (the card panel), the hero going down (the death panel,
@@ -149,6 +150,9 @@ export class RunWatch {
   private readonly charges: (Charge | null)[] = [];
   /** The run stands still until the keys reach the game (RunWatchDeps.hold). */
   held: boolean;
+  /** The enemies seen on the field this run, for the Codex (foes.ts), looked over once a second. */
+  readonly foes = new Set<FoeId>();
+  private foeWait = 0;
 
   constructor(
     private readonly game: Game,
@@ -197,6 +201,10 @@ export class RunWatch {
     }
     hud.update(dt);
     hud.setTick(s.tick);
+    if ((this.foeWait -= dt) <= 0) {
+      this.foeWait = 1;
+      noteFoes(s, this.foes);
+    }
     if (s.wave !== this.shownWave) {
       // the last run's fall stays marked until this run gets past it, which the banner cheers;
       // clearing more waves than the chapter's best ever did is cheered louder (a new record)

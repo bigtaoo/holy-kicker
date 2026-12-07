@@ -4,11 +4,23 @@ import { EVOLVE_PAIR, RELIC_IDS, SUTRA_IDS, type PassiveId, type Player, type Re
 // pulled off at least once. The save keeps their ids; a run reports what it evolved and the
 // first ones are recorded when it is settled. Pure, so it is tested without Pixi.
 
+import { mergeFoes } from './foes';
 import type { SaveData } from './save';
 
-/** The totals a played run adds to `save` whatever its mode: one more run, its kills, its evolutions in the Codex. */
-export function countRun(save: SaveData, run: { kills: number; evolved?: readonly unknown[] }): Pick<SaveData, 'runs' | 'kills' | 'codex'> {
-  return { runs: save.runs + 1, kills: save.kills + Math.max(0, Math.floor(run.kills)), codex: mergeCodex(save.codex, run.evolved) };
+/** What any played run reports for the Codex: its evolutions and the enemies it met (foes.ts). */
+export interface RunFinds {
+  evolved?: readonly unknown[];
+  foes?: readonly unknown[];
+}
+
+/** The totals a played run adds to `save` whatever its mode: one more run, its kills, its evolutions and enemies in the Codex. */
+export function countRun(save: SaveData, run: { kills: number } & RunFinds): Pick<SaveData, 'runs' | 'kills' | 'codex' | 'foes'> {
+  return { runs: save.runs + 1, kills: save.kills + Math.max(0, Math.floor(run.kills)), ...codexOf(save, run) };
+}
+
+/** The two Codex lists of `save` with what `run` found. */
+export function codexOf(save: SaveData, run: RunFinds): Pick<SaveData, 'codex' | 'foes'> {
+  return { codex: mergeCodex(save.codex, run.evolved), foes: mergeFoes(save.foes, run.foes) };
 }
 
 export type EvolveId = SpellId | RelicId;

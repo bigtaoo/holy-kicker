@@ -8,6 +8,8 @@ import { canMerge, ITEM_IDS, merge, TIERS, type Tier } from './gear';
 import { ACHIEVED_BITS, readSave, SAVE_VERSION, type SaveData } from './save';
 import { unlockedRelics } from './unlocks';
 import { openTechniques } from './techniques';
+import { FOE_IDS } from './foes';
+import { HANDS, MOTIONS, STICKS, VISIONS, type Prefs } from './prefs';
 
 // Random saves for the property tests (saveProps.test.ts); nothing in the game imports it. Every
 // generator takes a seeded Rand, so a failing case is replayed from its seed.
@@ -39,6 +41,15 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const per = (f: (i: number) => number) => Array.from({ length: BALANCE.chapters }, (_, i) => f(i));
 const FULL = 2 ** BALANCE.chests.length - 1;
 const GOALS = BALANCE.achievements.length;
+
+/** Random prefs, changed at some time or never. */
+export function randomPrefs(r: Rand): Prefs {
+  return {
+    vision: r.pick(VISIONS), motion: r.pick(MOTIONS), stick: r.pick(STICKS), hand: r.pick(HANDS),
+    keys: r.chance(0.3) ? { pause: [r.pick(['KeyQ', 'KeyO', 'Tab'])] } : {}, pad: r.chance(0.3) ? { kick: [r.int(4)] } : {},
+    at: r.chance(0.3) ? 0 : 1796000000000 + r.int(1e9),
+  };
+}
 
 /** A valid save of this build: random progress, read back through readSave as a stored one would be. */
 export function randomSave(r: Rand): SaveData {
@@ -77,6 +88,7 @@ export function randomSave(r: Rand): SaveData {
     lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null, technique: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
     mastery: Object.fromEntries(RELIC_IDS.map((id) => [id, r.chance(0.5) ? r.int(500) : 0])),
     forms: Object.fromEntries(RELIC_IDS.map((id) => [id, r.int(3)])),
+    foes: FOE_IDS.filter(() => r.chance(0.4)), prefs: randomPrefs(r),
   });
 }
 
@@ -132,6 +144,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         break;
       case 5: // an evolution found, a tab seen
         s.codex = [...new Set([...s.codex, r.pick(EVOLVE_IDS)])];
+        s.foes = [...new Set([...s.foes, r.pick(FOE_IDS)])];
         s.seen |= 1 << r.int(8);
         break;
       case 6: // the selections
@@ -140,6 +153,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.hard = r.chance(0.3);
         s.technique = r.chance(0.3) ? null : r.pick([null, ...openTechniques(s)]);
         s.forms[s.relic] = r.pick([0, 1, 2] as const);
+        if (r.chance(0.3)) s.prefs = { ...randomPrefs(r), at: s.prefs.at + 1 + r.int(1e6) };
         break;
       case 7: // today's tasks, the week's goals and the season's merit
         s.daily = { ...s.daily, progress: s.daily.progress.map((p) => p + r.int(2)), claimed: s.daily.claimed | (s.daily.tasks.length ? 1 << r.int(s.daily.tasks.length) : 0) };
@@ -160,7 +174,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
   return readSave(clone(s) as unknown as Record<string, unknown>);
 }
 
-/** What a newer build of the same version adds to a stored save: chapters, bits, an item, a tier, an evolution, keys. */
+/** What a newer build of the same version adds to a stored save: chapters, bits, an item, a tier, an evolution, an enemy, keys. */
 export function newerBuild(r: Rand, save: SaveData): Record<string, unknown> {
   const raw = clone(save) as unknown as Record<string, unknown>;
   const more = 1 + r.int(5);
@@ -174,6 +188,8 @@ export function newerBuild(r: Rand, save: SaveData): Record<string, unknown> {
   if (r.chance(0.5)) raw.seen = (raw.seen as number) + 2 ** (8 + r.int(4));
   if (r.chance(0.5)) raw.achieved = [...(raw.achieved as number[]), ...Array(3).fill(0)].slice(0, Math.ceil(GOALS / ACHIEVED_BITS)).concat([1 + r.int(7)]);
   if (r.chance(0.5)) raw.codex = [...(raw.codex as string[]), 'someday-evolution'];
+  if (r.chance(0.5)) raw.foes = [...(raw.foes as string[]), 'someday-foe'];
+  if (r.chance(0.3)) (raw.prefs as Record<string, unknown>).subtitles = r.chance(0.5);
   const gear = raw.gear as Record<string, unknown>;
   if (r.chance(0.5)) gear.hat = [r.int(3), r.int(3)];
   if (r.chance(0.5)) {

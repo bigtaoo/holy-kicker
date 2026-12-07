@@ -7,6 +7,7 @@ import { beatRing, lane } from './telegraph';
 import { depthShade, settleWalk, swaysOnFeet } from './mobAnim';
 import { MobView, type MobLook } from './mobView';
 import { rimOffsets } from './outline';
+import { dangerColor, dangerShapes, vision } from '../ui/layout/vision';
 import { SHADOW_Z, ShadowBatch } from './shadow';
 import { THREAT_REACH } from './threat';
 import type { Viewport } from './viewport';
@@ -44,9 +45,15 @@ const OUTLINE = 0x140c18;
 const SPLASH = 0x9fe0e6;
 /** The rising ghost's ring: a red violet, hotter than the spells' gold and the enemies' violet. */
 const MARK_RING = 0xff3c8c;
-/** The threats' rim: red like their eyes, the danger colour; this wide in world units, stamped this many times round. */
-const RIM = 0xff2a2a;
+/**
+ * The threats' rim: the danger colour, like their eyes, this wide in world units, stamped this many
+ * times round. Where the palette asks for a shape cue (vision.ts) it is doubled: a dark ring, then a
+ * second danger ring outside it, so the rim reads by its shape as well as its hue.
+ */
 const RIM_OFFSETS = rimOffsets(6, 10);
+const RIM_GAP = rimOffsets(11, 12);
+const RIM_OUTER = rimOffsets(16, 14);
+const RIM_DARK = 0x1a1420;
 /** How much a toad swells at the end of its wind-up. */
 const SWELL = 0.22;
 /** An ice wraith's swell at the end of its wind-up. */
@@ -243,22 +250,34 @@ export class HordeView {
     }
   }
 
-  /** Stamps the red rim round a threat's sprite, drawing `white`, its frame's flash copy. */
+  /** Stamps the danger rim round a threat's sprite, drawing `white`, its frame's flash copy. */
   private rimOf(s: Sprite, white: Texture, alpha: number): void {
-    for (const [dx, dy] of RIM_OFFSETS) {
+    const v = vision();
+    const danger = dangerColor(v);
+    if (dangerShapes(v)) {
+      this.stamp(s, white, alpha, RIM_OUTER, danger, 0.03);
+      this.stamp(s, white, alpha, RIM_GAP, RIM_DARK, 0.02);
+    }
+    this.stamp(s, white, alpha, RIM_OFFSETS, danger, 0.01);
+  }
+
+  /** Stamps `white` round `s` at `offsets`, tinted `tint`, `under` below it. */
+  private stamp(s: Sprite, white: Texture, alpha: number, offsets: [number, number][], tint: number, under: number): void {
+    for (const [dx, dy] of offsets) {
       let r = this.rims[this.rimsUsed++];
       if (!r) {
-        r = new Sprite({ tint: RIM });
+        r = new Sprite();
         this.rims.push(r);
         this.world.addChild(r);
       }
       r.visible = true;
+      r.tint = tint;
       r.texture = white;
       r.anchor.copyFrom(s.anchor);
       r.scale.copyFrom(s.scale);
       r.position.set(s.x + dx, s.y + dy);
       r.alpha = alpha;
-      r.zIndex = s.zIndex - 0.01;
+      r.zIndex = s.zIndex - under;
     }
   }
 

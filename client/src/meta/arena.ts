@@ -62,7 +62,7 @@ export interface ArenaReward {
 }
 
 /** Pays an ended arena run that reached `run.waves` waves in `run.tenths`, keeps the best, and counts the run (its kills, its evolutions). */
-export function settleArena(save: SaveData, run: ArenaScore & { kills: number; evolved?: readonly string[] }): { save: SaveData; reward: ArenaReward } {
+export function settleArena(save: SaveData, run: ArenaScore & { kills: number; evolved?: readonly string[]; foes?: readonly string[] }): { save: SaveData; reward: ArenaReward } {
   const copper = arenaCopper(run.tenths);
   const before = save.arenaBest;
   const newBest = arenaBetter(run, before);

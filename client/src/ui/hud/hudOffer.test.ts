@@ -36,7 +36,7 @@ function setup(adReroll: RerollAd | null = null) {
   const pick = vi.fn();
   const overlay = { addChild: vi.fn() } as unknown as Container;
   const layers = { fx: { addChild: vi.fn() } as unknown as Container, top: { addChild: vi.fn() } as unknown as Container };
-  const offer: HudOffer = new HudOffer(layers, {} as never, false, () => null, pick, { act, adReroll, redraw: () => offer.draw(frame, overlay) });
+  const offer: HudOffer = new HudOffer(layers, {} as never, () => false, () => null, pick, { act, adReroll, redraw: () => offer.draw(frame, overlay) });
   const row = () => drawn.rows[drawn.rows.length - 1];
   const panel = () => drawn.panels[drawn.panels.length - 1];
   return { offer, act, pick, overlay, row, panel };

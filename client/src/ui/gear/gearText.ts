@@ -2,12 +2,19 @@ import { formatAmount, t } from '../../i18n';
 import { canMerge, isRelic, TIERS, type Drop, type ItemId, type Tier } from '../../meta/gear';
 import type { Haul } from '../../meta/haul';
 import type { SaveData } from '../../meta/save';
+import { onVision, TIER_PALETTES, vision } from '../layout/vision';
 
 // Names and colours for gear in the UI (docs/design.md "Merge screen and effect": tier
 // colours are UI only, never drawn in the world).
 
-/** Common grey, Fine green, Refined blue, Treasured purple, Sacred gold, Celestial orange, Divine rose, Supreme cyan. */
-export const TIER_COLORS: readonly number[] = [0xa0a8a4, 0x5ccf6a, 0x4f9df0, 0xb06cf0, 0xffd040, 0xff7a3a, 0xff4f8a, 0x6ff2ff];
+const tierColors: number[] = [...TIER_PALETTES[vision()]];
+/**
+ * Common grey, Fine green, Refined blue, Treasured purple, Sacred gold, Celestial orange, Divine
+ * rose, Supreme cyan, in the colour vision's palette (docs/design.md "Accessibility"): the array
+ * is refilled when the player picks another, so every view drawn after reads the new colours.
+ */
+export const TIER_COLORS: readonly number[] = tierColors;
+onVision((v) => tierColors.splice(0, tierColors.length, ...TIER_PALETTES[v]));
 
 /** Whether some tier of the item can merge now (the slot's dot, "Merge all"). */
 export function mergeReady(save: SaveData, item: ItemId): boolean {

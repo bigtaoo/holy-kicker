@@ -12,6 +12,8 @@ import { MOB_HEIGHT } from './hordeView';
 import { fakeMobTypes } from './mobTypes';
 import type { MobLook, MobSheet } from './mobView';
 import { outlineSheet } from './outline';
+import { eyeRecolor, lazyRecolor } from './eyeSheet';
+import { vision } from '../ui/layout/vision';
 import type { EliteColor, SceneOptions } from './scene';
 import { makeRing } from './stageArt';
 import { JUDGE_STYLE, StaffBossView, WITCH_STYLE } from './witchView';
@@ -50,9 +52,17 @@ const LANTERN_HEIGHT = 80;
 
 /** The looks of every mob kind in chapter `chapter` (0 for the sandbox). */
 export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, chapter: number, shadowTex: Texture): Record<MobKind, MobLook[]> {
-  const look = (sheet: MobSheet, kind: MobKind, shadow: [number, number], facesLeft = true, tint?: number, height = MOB_HEIGHT[kind]): MobLook => (
-    { sheet, height, facesLeft, shadow, shadowTex, tint }
-  );
+  // under a red–green palette the red eyes turn to its danger colour, each sheet baked when its kind first comes (eyeSheet.ts)
+  const recolor = eyeRecolor(renderer, vision());
+  const look = (sheet: MobSheet, kind: MobKind, shadow: [number, number], facesLeft = true, tint?: number, height = MOB_HEIGHT[kind]): MobLook => {
+    const l: MobLook = { sheet, height, facesLeft, shadow, shadowTex, tint };
+    return recolor ? lazyRecolor(l, 'sheet', recolor) : l;
+  };
+  /** A look with a second sheet (a clam open, a tomb broken), set on it so a lazy sheet stays lazy. */
+  const withAlt = (l: MobLook, alt: MobSheet | undefined): MobLook => {
+    l.alt = alt;
+    return recolor ? lazyRecolor(l, 'alt', recolor) : l;
+  };
   const jiangshi = fakeMobTypes(renderer, art.jiangshi, scene.types, scene.page, scene.mobRes);
   // the looks go by the chapter's map (chapter 7 is the marsh again)
   const map = chapter > 0 ? mapOf(chapter) : 0;
@@ -96,15 +106,15 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     beast: [look(temple?.beast ?? art.jiangshi, 'beast', [44, 13])],
     // chapter 2's clam (shut, and open over its pearl), leech and mosquitoes; chapter 3's snowball,
     // frost child and ice tomb (frozen, and the jiangshi it frees)
-    clam: [{ ...look(marsh?.clam ?? art.jiangshi, 'clam', [36, 10]), alt: marsh?.clamOpen ?? undefined }],
+    clam: [withAlt(look(marsh?.clam ?? art.jiangshi, 'clam', [36, 10]), marsh?.clamOpen ?? undefined)],
     leech: [look(marsh?.leech ?? art.jiangshi, 'leech', [32, 9])],
     mosquito: [look(marsh?.mosquito ?? art.jiangshi, 'mosquito', [14, 5])],
     snowball: [look(snow?.snowball ?? art.jiangshi, 'snowball', [36, 10])],
     frostchild: [look(snow?.frostchild ?? art.jiangshi, 'frostchild', [26, 8])],
-    icetomb: [{ ...look(snow?.icetomb ?? art.jiangshi, 'icetomb', [34, 10]), alt: snow?.icetombFree ?? undefined }],
+    icetomb: [withAlt(look(snow?.icetomb ?? art.jiangshi, 'icetomb', [34, 10]), snow?.icetombFree ?? undefined)],
     // chapter 4's Wuchang pair (white, and black from the alt sheet), paper umbrella and ghost peddler;
     // chapter 5's drum demon, eye pillar and soul hook
-    wuchang: [{ ...look(market?.wuchang ?? art.jiangshi, 'wuchang', [28, 9]), alt: market?.wuchangBlack ?? undefined }],
+    wuchang: [withAlt(look(market?.wuchang ?? art.jiangshi, 'wuchang', [28, 9]), market?.wuchangBlack ?? undefined)],
     umbrella: [look(market?.umbrella ?? art.jiangshi, 'umbrella', [24, 7])],
     peddler: [look(market?.peddler ?? art.jiangshi, 'peddler', [30, 9])],
     drum: [look(art.peak?.drum ?? art.jiangshi, 'drum', [38, 11])],
@@ -126,15 +136,20 @@ export function makeElites(renderer: Renderer, world: Container, art: Art, scene
   // the elites alone get the sticker rim (outline.ts), baked when one of a kind first comes;
   // on the plain horde it glared
   const rimmed = new Map<EliteKind, MobLook>();
+  const recolor = eyeRecolor(renderer, vision());
+  const eyes = (look: MobLook): MobLook => (recolor ? { ...look, sheet: recolor(look.sheet) } : look);
   // the chapter elites come with it baked in (bake_mob.py), so no plain copy sits beside it
   const rim = (kind: EliteKind) => {
     const look = looks[kind];
-    return look.sheet.meta.outline ? look : rimmed.get(kind) ?? rimmed.set(kind, { ...look, sheet: outlineSheet(renderer, look.sheet) }).get(kind)!;
+    if (rimmed.has(kind)) return rimmed.get(kind)!;
+    const seen = eyes(look);
+    return rimmed.set(kind, seen.sheet.meta.outline ? seen : { ...seen, sheet: outlineSheet(renderer, seen.sheet) }).get(kind)!;
   };
   const ring = () => makeRing(renderer, ELITE_RING[scene.eliteColor], 1.8, scene.eliteColor !== 'red');
   // only the corgi's big jiangshi, its horde's sheet, is tinted; the others are drawn in their own colours
   const tint = (k: number, kind: EliteKind) => (kind === 'charger' && !art.elites ? ELITE_TINTS[k % ELITE_TINTS.length] : 0xffffff);
-  const lookOf = (k: number, kind: EliteKind) => (kind === 'charger' && lady && k % 2 === 1 ? lady : rim(kind));
+  let ladySeen: MobLook | null = null;
+  const lookOf = (k: number, kind: EliteKind) => (kind === 'charger' && lady && k % 2 === 1 ? (ladySeen ??= eyes(lady)) : rim(kind));
   return new EliteCrowd(
     (k, kind) => new EliteView(kind, world, lookOf(k, kind), ring(), tint(k, kind), scene.eliteRing, topZ),
     chapter ? new BossBar('boss.twins') : null,

@@ -62,6 +62,8 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   for (const k of ['chests', 'opened', 'hardChests', 'hardOpened', 'achieved'] as const) expect(wordsCover(m[k], x[k]), k).toBe(true);
   for (const k of ['monks', 'seen'] as const) expect(covers(m[k], x[k]), k).toBe(true);
   expect(m.codex).toEqual(expect.arrayContaining(x.codex));
+  expect(m.foes).toEqual(expect.arrayContaining(x.foes));
+  expect(m.prefs.at, 'prefs').toBeGreaterThanOrEqual(x.prefs.at);
   expect(unlockedRelics(m), 'relics').toEqual(expect.arrayContaining(unlockedRelics(x)));
   expect(earnedSutras(m), 'sutras').toEqual(expect.arrayContaining(earnedSutras(x)));
   expect(Object.keys(m.arms)).toEqual(expect.arrayContaining(Object.keys(x.arms)));
@@ -190,7 +192,7 @@ describe('keep, over saves a newer build wrote', () => {
       const out = writeBack(play(r, seen), seen, raw);
       for (const [k, v] of Object.entries(raw)) {
         expect(out, k).toHaveProperty([k]);
-        if (Array.isArray(v) && typeof v[0] !== 'object' && k !== 'codex' && k !== 'weeks') expect((out[k] as unknown[]).length, k).toBeGreaterThanOrEqual(v.length);
+        if (Array.isArray(v) && typeof v[0] !== 'object' && k !== 'codex' && k !== 'foes' && k !== 'weeks') expect((out[k] as unknown[]).length, k).toBeGreaterThanOrEqual(v.length);
       }
       const width = (k: string, n: number) => (raw[k] as number) - ((raw[k] as number) % 2 ** n);
       expect(covers(out.monks as number, width('monks', MONK_IDS.length)), 'monks').toBe(true);
@@ -201,6 +203,8 @@ describe('keep, over saves a newer build wrote', () => {
         });
       }
       if ((raw.codex as string[]).includes('someday-evolution')) expect(out.codex).toContain('someday-evolution');
+      if ((raw.foes as string[]).includes('someday-foe')) expect(out.foes).toContain('someday-foe');
+      if ('subtitles' in (raw.prefs as object)) expect(out.prefs).toHaveProperty('subtitles');
       const gear = raw.gear as Record<string, number[]>;
       const kept = out.gear as Record<string, number[]>;
       if (gear.hat) expect(kept.hat).toEqual(gear.hat);

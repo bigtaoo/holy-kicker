@@ -1,3 +1,4 @@
+import { handed } from '../layout/hands';
 import type { UiFrame } from '../layout/uiLayout';
 
 // Where the run's HUD rows sit in a frame. A portrait frame stacks them in the top band: the
@@ -54,3 +55,12 @@ export function cardSpots(f: Pick<UiFrame, 'w' | 'h'>, count: number, cardW: num
     ? { x: f.w / 2 + (i - (count - 1) / 2) * (cardW + gap), y: top + cardH / 2 }
     : { x: f.w / 2, y: top + cardH / 2 + i * (cardH + gap) });
 }
+
+/**
+ * For a left hand (hands.ts) the run buttons swap corners: `x`, laid out for the right, mirrored
+ * across the frame; the top-left column moves this far right, clear of them.
+ */
+export function sideX(f: Pick<UiFrame, 'w'>, x: number, hand: 'right' | 'left' = handed()): number {
+  return hand === 'left' ? f.w - x : x;
+}
+export const LEFT_HAND_SHIFT = 280;
