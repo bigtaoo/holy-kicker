@@ -1,8 +1,10 @@
 import type { Host } from '@hk/protocol';
-import { Application } from 'pixi.js';
+import { Application, UPDATE_PRIORITY } from 'pixi.js';
 import { recordSize } from '../../dev/recorder';
 import type { DragStick, Vec2 } from '../../game/dragStick';
 import { HoverPointer } from '../../game/hoverSteer';
+import { InputHub } from '../../game/input/inputHub';
+import { snapOf, type PadSnap } from '../../game/input/pad';
 import { MAX_RESOLUTION, type Battery, type DeviceInfo } from '../../game/quality';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
 import { themedStore } from '../../theme';
@@ -12,17 +14,6 @@ import { inviteParam, inviteUrl } from './inviteUrl';
 import { askTextDom } from './textAsk';
 import { webAudioHost } from './webAudio';
 import { installTextCanvasFix } from './textCanvas';
-
-const KEY_DIRS: Record<string, Vec2> = {
-  KeyW: { x: 0, y: -1 },
-  ArrowUp: { x: 0, y: -1 },
-  KeyS: { x: 0, y: 1 },
-  ArrowDown: { x: 0, y: 1 },
-  KeyA: { x: -1, y: 0 },
-  ArrowLeft: { x: -1, y: 0 },
-  KeyD: { x: 1, y: 0 },
-  ArrowRight: { x: 1, y: 0 },
-};
 
 /**
  * localStorage, or null where touching it throws (some sandboxed iframes); a theme other than the
@@ -43,10 +34,11 @@ export function browserStorage(): KeyValueStore | null {
 export class WebPlatform implements Platform {
   readonly host: Host = 'web';
   readonly sideways: boolean = true;
-  private held = new Set<string>();
+  /** The keyboard and the gamepad, with the player's bindings (game/input/inputHub.ts). */
+  readonly input = new InputHub();
+  private pads = false; // a gamepad was connected: it is read every frame
   /** Fed by mouse pointers only, so a touch screen never steers by it. */
   readonly hover?: HoverPointer = new HoverPointer();
-  private keyListeners: ((code: string, repeat: boolean) => void)[] = [];
   private seen: Attention = { focus: false, input: false };
   readonly storage: KeyValueStore = new SafeStore(browserStorage());
   readonly portal: Portal = NO_PORTAL;
@@ -186,18 +178,23 @@ export class WebPlatform implements Platform {
     app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       this.seen.input = true;
-      for (const cb of this.keyListeners) cb(e.code, e.repeat);
-      if (e.code === 'Space') e.preventDefault();
-      if (!KEY_DIRS[e.code]) return;
-      this.held.add(e.code);
       // arrows (and Space) must not scroll a portal page around the game's iframe
-      e.preventDefault();
+      if (this.input.keyDown(e.code, e.repeat)) e.preventDefault();
     });
-    window.addEventListener('keyup', (e) => this.held.delete(e.code));
+    window.addEventListener('keyup', (e) => this.input.keyUp(e.code));
     window.addEventListener('blur', () => {
-      this.held.clear();
+      this.input.blur();
       this.hover?.leave();
     });
+    // a pad shows itself once a button on it is pressed; from then on it is read before each frame
+    window.addEventListener('gamepadconnected', () => (this.pads = true));
+    this.pads = readPad() !== null;
+    app.ticker.add(() => {
+      if (!this.pads) return;
+      const pad = readPad();
+      if (pad) this.seen.input = true;
+      this.input.padFrame(pad, performance.now());
+    }, undefined, UPDATE_PRIORITY.HIGH);
     return app;
   }
 
@@ -226,8 +223,7 @@ export class WebPlatform implements Platform {
   }
 
   onKey(cb: (code: string, repeat: boolean) => void): () => void {
-    this.keyListeners.push(cb);
-    return () => (this.keyListeners = this.keyListeners.filter((c) => c !== cb));
+    return this.input.onKey(cb);
   }
 
   keysReach(): boolean {
@@ -241,14 +237,7 @@ export class WebPlatform implements Platform {
   }
 
   readKeys(): Vec2 {
-    let x = 0;
-    let y = 0;
-    for (const code of this.held) {
-      x += KEY_DIRS[code].x;
-      y += KEY_DIRS[code].y;
-    }
-    const len = Math.hypot(x, y);
-    return len > 0 ? { x: x / len, y: y / len } : { x: 0, y: 0 };
+    return this.input.move();
   }
 
   async loadPack(_name: string): Promise<void> {}
@@ -291,4 +280,18 @@ function copyByCommand(text: string): boolean {
   } finally {
     box.remove();
   }
+}
+
+/** The first connected gamepad, or null; null too where the page may not read pads (a portal iframe's permissions policy throws). */
+export function readPad(): PadSnap | null {
+  try {
+    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of pads) {
+      const snap = snapOf(p);
+      if (snap) return snap;
+    }
+  } catch {
+    // SecurityError: the iframe's permissions policy keeps the pads from it
+  }
+  return null;
 }
