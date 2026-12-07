@@ -11,6 +11,7 @@ import type { TaoAsset } from '../../game/tao/TaoActor';
 import type { IconSheet } from '../hud/buildBar';
 import { PatrolScene, type PatrolArt } from './patrolScene';
 import { meritRows } from './meritPanel';
+import { trialRows, type TrialActions } from './trialPanel';
 import { boardRows } from './taskRows';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
@@ -153,7 +154,7 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
   return root;
 }
 
-export interface TasksPanelActions extends AchievePanelActions {
+export interface TasksPanelActions extends AchievePanelActions, TrialActions {
   claimTask(i: number): void;
   bonus(): void;
   claimGoal(i: number): void;
@@ -163,7 +164,7 @@ export interface TasksPanelActions extends AchievePanelActions {
   close(): void;
 }
 
-/** The tasks panel: the Daily / Weekly / Merit / Achievements switch over the page it picks. */
+/** The tasks panel: the Daily / Weekly / Merit / Trial / Achievements switch over the page it picks. */
 export function tasksPanel(save: SaveData, now: number, w: number, h: number, view: TasksView, page: number, icons: IconSheet, a: TasksPanelActions): Container {
   const root = new Container();
   root.addChild(backdrop(w, h));
@@ -177,6 +178,7 @@ export function tasksPanel(save: SaveData, now: number, w: number, h: number, vi
   const rows = view === 'daily' ? dailyRows(save, now, b, top, a)
     : view === 'week' ? weekRows(save, now, b, top, a)
     : view === 'merit' ? meritRows(save, now, b, top, icons, a.claimMerit)
+    : view === 'trial' ? trialRows(save, now, b, top, icons, a)
     : achieveRows(save, page, b, top, a);
   box.addChild(pick, rows);
   const back = button(t('common.back'), 400, 110, a.close, { fill: COLORS.panelLocked });

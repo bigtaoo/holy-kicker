@@ -262,6 +262,36 @@
     { "kind": "techniques", "n": 11, "jade": 60 }
   ],
   "monks": { "kicker": 0, "fat": 500, "novice": 300 },
+  "trial": {
+    "mutators": ["swift", "elites", "glass"],
+    "steps": [
+      { "wave": 20, "copper": 2000 },
+      { "wave": 35, "jade": 30 },
+      { "wave": 50, "jade": 60, "dye": true }
+    ]
+  },
+  "dyes": {
+    "opens": 10,
+    "prices": { "cloth": { "copper": 100000 }, "mineral": { "jade": 400 }, "gold": { "jade": 1200 }, "season": { "jade": 1200 } },
+    "returnAfter": 13,
+    "list": [
+      { "id": "ochre", "tier": "cloth" },
+      { "id": "tea", "tier": "cloth" },
+      { "id": "apricot", "tier": "cloth" },
+      { "id": "cinnabar", "tier": "mineral" },
+      { "id": "crimson", "tier": "mineral" },
+      { "id": "ivory", "tier": "mineral" },
+      { "id": "gold", "tier": "gold" },
+      { "id": "brocade", "tier": "gold" },
+      { "id": "coral", "tier": "season", "season": 1 },
+      { "id": "bronze", "tier": "gold", "season": 2 },
+      { "id": "rose", "tier": "season", "season": 2 },
+      { "id": "russet", "tier": "gold", "season": 3 },
+      { "id": "sand", "tier": "season", "season": 3 },
+      { "id": "mahogany", "tier": "gold", "season": 4 },
+      { "id": "peach", "tier": "season", "season": 4 }
+    ]
+  },
   "firstRun": {
     "seed": 146, "autoPicks": 5, "waves": 20, "chestWave": 5,
     "slowMo": {

@@ -6,6 +6,8 @@ import { BALANCE } from '../../meta/balance';
 import { claimBonus, claimTask, tasksOpen, today, untilNextDay } from '../../meta/daily';
 import { claimGoal, claimWeekBonus, thisWeek } from '../../meta/goals';
 import { claimMerit } from '../../meta/merit';
+import { claimTrial } from '../../meta/trial';
+import { dyeName } from '../panels/dyePanel';
 import type { Haul } from '../../meta/haul';
 import { canDouble, collectPatrol, patrolHours, patrolOpen, quickLeft, quickPatrol, type QuickPay } from '../../meta/patrol';
 import { openProgressChest } from '../../meta/progressChests';
@@ -53,6 +55,8 @@ export interface EconomyHost {
   /** The ad-free card's purchase; null on every host but iOS. */
   store: Store | null;
   track: LobbyTrack;
+  /** Starts this season's trial run (meta/trial.ts). */
+  playTrial(): void;
 }
 
 /** Reports a lobby purchase, payout or rewarded offer to analytics (Backend.track). */
@@ -150,11 +154,17 @@ export class EconomyUi {
     const week = w.goals > 0;
     const merit = w.merit > 0;
     const achieve = w.achievements > 0;
+    const trial = w.trial > 0;
     return railButton({ icon: iconSprite(this.host.icons, 'tasks', 100), name: t('tasks.button'), count: tasksWaiting(w) }, () => {
-      this.tasksView = daily ? 'daily' : week ? 'week' : merit ? 'merit' : achieve ? 'achieve' : 'daily';
-      this.achievePage = 0;
-      this.show('tasks');
+      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : 'daily');
     }).view;
+  }
+
+  /** Opens the tasks panel on page `view` (the trial's after a trial run). */
+  openTasks(view: TasksView): void {
+    this.tasksView = view;
+    this.achievePage = 0;
+    this.show('tasks');
   }
 
   /**
@@ -255,6 +265,12 @@ export class EconomyUi {
         claimGoal: (i) => this.claim(claimGoal(this.host.save(), this.now(), i), [{ what: 'goal', goal: i, kind: thisWeek(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
         weekBonus: () => this.pay(claimWeekBonus(this.host.save(), this.now()), 'claim', { what: 'weekBonus' }),
         claimMerit: () => this.pay(claimMerit(this.host.save(), this.now()), 'claim', { what: 'merit' }),
+        claimTrial: () => {
+          const r = claimTrial(this.host.save(), this.now());
+          this.pay(r, 'claim', { what: 'trial' });
+          if (r && r.dye >= 0) this.host.toast(t('dye.got', { name: dyeName(BALANCE.dyes.list[r.dye].id) }));
+        },
+        startTrial: () => this.host.playTrial(),
         claim: (i) => this.claim(claimAchievement(this.host.save(), i), [{ what: 'achievement', goal: i }]),
         claimAll: () => {
           const goals = achievementsReady(this.host.save()).map((i) => ({ what: 'achievement', goal: i, all: true }));

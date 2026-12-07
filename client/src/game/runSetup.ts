@@ -1,5 +1,7 @@
 import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type CardRules, type FormId, type InscriptionId, type MonkId, type MutatorId, type RelicId, type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
+import { wornDye } from '../meta/dyes';
+import type { SaveData } from '../meta/save';
 import type { SceneOptions } from './scene';
 
 // What a run is set up with, and the engine config it becomes.
@@ -31,6 +33,13 @@ export interface RunSetup {
   form?: FormId;
   /** The inscriptions set in the gear (meta/inscriptions.ts socketed); none on a weekly. */
   inscriptions?: readonly InscriptionId[];
+  /** The robe dye the monk wears (meta/dyes.ts), a look only: never in the engine's config. */
+  dye?: string | null;
+}
+
+/** `setup` with the dye its monk wears in `save`. */
+export function withDye(save: SaveData, setup: RunSetup): RunSetup {
+  return { ...setup, dye: wornDye(save, setup.monk ?? 'kicker')?.id ?? null };
 }
 
 /** The run's engine seed: the setup's (a challenge's), the dev switch's, the fixed first-run one (BALANCE.firstRun), or a random one. */

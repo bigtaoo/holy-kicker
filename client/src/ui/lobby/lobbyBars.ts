@@ -2,6 +2,7 @@ import { BlurFilter, Color, ColorMatrixFilter, Container, FillGradient, Graphics
 import { formatAmount, t } from '../../i18n';
 import { seeTab, TABS, tabLock, tabNew, type Lock, type Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
+import { dyeAffordable } from '../../meta/dyes';
 import { monkAffordable } from '../../meta/monks';
 import { iconSprite, lockIcon, lockedLook, type IconSheet } from '../hud/buildBar';
 import { lobbyWaiting, tabWaiting } from '../../meta/waiting';
@@ -230,7 +231,8 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
     face.mask = mask;
     avatar.addChild(face, mask);
   }
-  if (monkAffordable(save)) avatar.addChild(dot(44, -44));
+  // a monk or a robe dye the wallet would buy (no dye shop on the corgi build)
+  if (monkAffordable(save) || (THEME !== 'corgi' && dyeAffordable(save, Date.now()))) avatar.addChild(dot(44, -44));
   avatar.eventMode = 'static';
   avatar.cursor = 'pointer';
   avatar.on('pointertap', a.monks);

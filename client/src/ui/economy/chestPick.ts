@@ -22,9 +22,9 @@ export interface ChestPickActions {
   close(): void;
 }
 
-const TILE_W = 260;
-const TILE_H = 300;
-const GAP = 24;
+const TILE_W = 290;
+const TILE_H = 360;
+const GAP = 20;
 
 /** Columns of tiles: three in portrait, five on a landscape frame. */
 export function pickColumns(wide: boolean, n: number): number {
@@ -39,21 +39,25 @@ export function chestPick(save: SaveData, w: number, h: number, icons: IconSheet
   const per = pickColumns(wide, items.length);
   const rows = Math.ceil(items.length / per);
   const boxW = Math.max(960, per * TILE_W + (per - 1) * GAP + 120);
-  const boxH = 420 + rows * (TILE_H + GAP) + 200;
+  const note = label(`${t('shop.pickNote')} · ${t('shop.price', { jade: BALANCE.shop.jadeChest.jade })}`, 48, COLORS.dim, {
+    align: 'center', wordWrap: true, wordWrapWidth: boxW - 100, breakWords: true,
+  });
+  // title and note, the grid, then the back button: the box is as tall as they are
+  const head = 160 + Math.max(note.height, 110) + 40;
+  const boxH = head + rows * (TILE_H + GAP) - GAP + 220;
   const box = new Container();
   box.position.set(w / 2, h / 2);
+  // a short landscape frame shrinks the whole box rather than cut its title off
+  box.scale.set(Math.min(1, (h - 40) / boxH));
   box.addChild(panel(boxW, boxH));
   const top = -boxH / 2;
   const title = fit(label(t('shop.pickTitle'), 64, COLORS.saffron), boxW - 80);
   title.y = top + 80;
-  const note = label(`${t('shop.pickNote')} · ${t('shop.price', { jade: BALANCE.shop.jadeChest.jade })}`, 48, COLORS.dim, {
-    align: 'center', wordWrap: true, wordWrapWidth: boxW - 100, breakWords: true,
-  });
   note.anchor.set(0.5, 0);
   note.y = top + 140;
   box.addChild(title, note);
   const rowW = per * TILE_W + (per - 1) * GAP;
-  const gridTop = top + 160 + Math.max(note.height, 110) + 40;
+  const gridTop = top + head;
   items.forEach((item, i) => {
     const row = Math.floor(i / per);
     // the last row's tiles sit centred under the others
@@ -64,7 +68,7 @@ export function chestPick(save: SaveData, w: number, h: number, icons: IconSheet
     box.addChild(tile);
   });
   const back = button(t('common.back'), 400, 110, a.close, { fill: COLORS.panelLocked });
-  back.y = top + boxH - 110;
+  back.y = top + boxH - 100;
   box.addChild(back);
   root.addChild(box);
   return root;
@@ -76,18 +80,19 @@ function pickTile(save: SaveData, item: ItemId, icons: IconSheet, onTap: () => v
   const tier = bestTier(save.gear, item);
   const color = tier === -1 ? COLORS.dim : TIER_COLORS[tier]!;
   c.addChild(new Graphics().roundRect(-TILE_W / 2, -TILE_H / 2, TILE_W, TILE_H, 26).fill(shade(color, -0.6)).stroke({ color, width: 7 }));
-  const icon = iconSprite(icons, item, 140);
+  const icon = iconSprite(icons, item, 130);
   if (icon) {
-    icon.y = -50;
+    icon.y = -95;
     c.addChild(icon);
   }
-  const name = fit(label(itemName(item), 40, COLORS.text), TILE_W - 24);
-  name.y = 60;
+  // a long name wraps onto a second line rather than shrinking under the UI's 48
+  const name = fit(label(itemName(item), 48, COLORS.text, { wordWrap: true, wordWrapWidth: TILE_W - 24, lineHeight: 52 }), TILE_W - 24, 108);
+  name.y = 25;
   c.addChild(name);
   // an item not owned yet shows no tier
   if (tier !== -1) {
-    const at = fit(label(tierName(tier), 36, color), TILE_W - 24);
-    at.y = 110;
+    const at = fit(label(tierName(tier), 48, color), TILE_W - 24);
+    at.y = 130;
     c.addChild(at);
   }
   c.eventMode = 'static';

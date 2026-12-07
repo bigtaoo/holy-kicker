@@ -4,7 +4,7 @@ import { FAST_SPEED, Game, type Art } from '../../game/Game';
 import type { DragStick } from '../../game/dragStick';
 import type { LevelSettings } from '../../game/quality';
 import { rankedRun, type SceneOptions } from '../../game/scene';
-import { setupOf } from '../../game/runSetup';
+import { setupOf, withDye } from '../../game/runSetup';
 import { eventCue } from '../../game/soundCues';
 import { chapterLook } from '../../chapterArt';
 import { BALANCE } from '../../meta/balance';
@@ -24,6 +24,9 @@ import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../../meta/waiti
 import { tomorrowOf, type Tomorrow } from '../../meta/tomorrow';
 import { runTally, type RunTally } from '../../meta/taskPool';
 import { afterRun } from '../../meta/welcome';
+import { recordTrial } from '../../meta/trial';
+import { isTrialRun, trialRun } from '../../meta/trialRun';
+import { countRun } from '../../meta/codex';
 import { inviteCode, inviteOf } from '../../meta/invite';
 import { t } from '../../i18n';
 import { loadSettings, updateSettings } from '../../meta/settings';
@@ -82,7 +85,7 @@ export interface RunHost {
   commit(save: SaveData): void;
   setScreen(screen: Screen | null): void;
   /** The lobby, opened on `tab` (the results' next step). */
-  showLobby(tab?: Tab | null): void;
+  showLobby(tab?: Tab | 'trial' | null): void;
   /** A run of `chapter`, once its art is in (`pick`: a challenge's or the arena's). */
   play(chapter: number, left?: SavedRun, from?: 'again' | 'next' | null, pick?: RunPick): void;
   /** Plays the rewarded ad offered at `at`; resolves whether it paid. */
@@ -95,8 +98,8 @@ export interface RunHost {
   raiseUi(): void;
 }
 
-/** What a run that is not a chapter's plays: a daily or weekly challenge, or the arena. */
-export type RunPick = Challenge | 'arena' | null;
+/** What a run that is not a chapter's plays: a daily or weekly challenge, the arena, or the season trial. */
+export type RunPick = Challenge | 'arena' | 'trial' | null;
 
 /** Seconds between two buzzes: a swarm's hits would otherwise rattle the phone without a break. */
 const BUZZ_GAP = 0.4;
@@ -129,16 +132,17 @@ export class RunFlow {
     const h = this.host;
     const save = h.save();
     const arena = !left && pick === 'arena';
-    const c = h.challenge.begin(left || pick === 'arena' ? null : pick);
-    this.chapter = chapter;
-    this.hard = left ? left.state.config.hard : !c && !arena && (h.scene.hard || save.hard);
+    const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
+    const c = h.challenge.begin(left || typeof pick === 'string' ? null : pick);
+    this.chapter = chapter; // a trial's caller passes trialChapter, whose art is loaded
+    this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && (h.scene.hard || save.hard));
     h.setScreen(null);
     // no run draws the lobby
     h.freeLobbyArt();
     const { bonus, freeRevives, inscriptions } = loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
-    this.freeRevives = left ? left.freeRevives : c || arena ? 0 : freeRevives;
-    const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : {
+    this.freeRevives = left ? left.freeRevives : c || arena || trial ? 0 : freeRevives;
+    const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, withDye(save, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : trial ?? {
       chapter,
       waves,
       revives: BALANCE.revives + freeRevives,
@@ -151,7 +155,7 @@ export class RunFlow {
       // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
       monk: h.scene.monk ?? save.monk, firstRun: !save.firstRunDone && waves > 0 && waves < BALANCE.waves,
       technique: runTechnique(save),
-    }, left?.state));
+    }), left?.state));
     h.replays.begin(game, rankedRun(h.scene) && !h.scene.record);
     this.kills = left?.kills ?? 0;
     this.downs = { elites: left?.elites ?? 0, bosses: left?.bosses ?? 0 };
@@ -173,7 +177,7 @@ export class RunFlow {
     };
     game.onHeartbeat = () => h.sound.play('heartbeat');
     // an arena run counts its waves up with no last one
-    const hud = (this.hud = new RunHud(arena ? 0 : game.engine.state.config.waves || BALANCE.waves, this.hard, {
+    const hud = (this.hud = new RunHud(arena ? 0 : game.engine.state.config.waves || BALANCE.waves, isTrialRun(game.engine.state.config) ? 'trial' : this.hard, {
       pause: () => this.setPaused(true),
       resume: () => this.setPaused(false),
       setFast: (fast) => {
@@ -201,7 +205,7 @@ export class RunFlow {
       // the death panel asks the host only when it would offer the ad's revive, and waits on its answer only briefly
       ads: { ...h.ads, rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
       // a challenge earns none of the chapter's chests and leaves its best and its last fall alone
-      past: c || arena ? undefined : runPast(save, chapter, this.hard),
+      past: c || arena || trial ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
       pairHint: { due: () => !loadSettings(h.platform.storage).pairsTold, done: () => updateSettings(h.platform.storage, { pairsTold: true }) },
@@ -211,7 +215,7 @@ export class RunFlow {
     }, !!teach);
     // the clock only where time already matters: a chapter cleared before on this track (against its best), or a challenge
     // the arena's against its best's time
-    hud.setTimer(arena ? save.arenaBest.tenths : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
+    hud.setTimer(arena ? save.arenaBest.tenths : trial ? null : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
@@ -338,6 +342,7 @@ export class RunFlow {
     void h.net.flush();
     if (end.challenge) return this.settleChallenge(s, end.challenge.run, waves, end.challenge.ranked, foes);
     if (s.config.arena) return this.settleArena(s, run, waves, rank, foes);
+    if (isTrialRun(s.config)) return this.settleTrial(s, waves, foes);
     const won = s.outcome === 'won';
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
@@ -377,6 +382,16 @@ export class RunFlow {
       next: () => void h.ads.midgame(this.inter('challenge_next')).then(() => h.showLobby()),
       invite: this.invite(done, run),
     }, offered(this.track, 'challenge_double', h.ads.rewardedAvailable(), done.reward.copper > 0), h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
+  }
+
+  /** A season trial run's end (meta/trial.ts): its best this season kept, and on to the trial's page, where what it reached waits to be claimed. */
+  private settleTrial(s: SimState, waves: number, foes: FoeId[]): void {
+    const h = this.host;
+    const now = Date.now();
+    const save = h.save();
+    const run = { kills: this.kills, evolved: evolvedIn(s.players[0]), foes };
+    h.commit(afterRun(recordTrial({ ...save, ...countRun(save, run) }, now, waves), now, this.tally(s, waves, 0)).save);
+    void h.ads.midgame(this.inter('results_lobby')).then(() => h.showLobby('trial'));
   }
 
   /** What tomorrow holds once today's daily is played, else null. */
