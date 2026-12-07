@@ -17,6 +17,7 @@ import { fishStart, tap } from './fish';
 import { openingShare } from './waves';
 import { staffStart, sweep } from './staff';
 import { holyKick } from './holyKick';
+import { ban, reroll, skip } from './cardActions';
 
 // The hero: moves with the stick (easing into and out of a run), auto-kicks the cuju at the
 // nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the wooden fish (systems/fish.ts) or throws the alms bowl (systems/bowl.ts) (prayer beads circle him: systems/beads.ts), and loses health when something reaches him (at most one
@@ -32,7 +33,10 @@ export function applyInput(s: SimState, events: SimEvent[], cmds: readonly Playe
     p.moveBrad = c.moveBrad & 65535;
     p.moveMag = Math.max(0, Math.min(MAG_FULL, c.moveMag | 0));
     if (c.revive && p.dead && p.revives > 0) revive(s, events, p);
-    if (c.pick !== undefined && p.offer[c.pick | 0]) {
+    if (c.ban !== undefined) ban(s, events, p, c.ban | 0);
+    else if (c.reroll) reroll(s, events, p, !!c.ad);
+    else if (c.skip) skip(s, events, p);
+    else if (c.pick !== undefined && p.offer[c.pick | 0]) {
       const blast = p.hand;
       pickCard(s, events, p, c.pick | 0);
       if (blast) pickBlast(s, events, p);

@@ -162,7 +162,12 @@ export function cardPool(p: Player, sutras: readonly SutraId[] = []): Card[] {
   if (p.passives.length < MAX_PASSIVES) {
     for (const id of PASSIVE_IDS) if (offered(id, sutras) && !p.passives.some((ps) => ps.id === id)) pool.push({ kind: 'passive', id });
   }
-  return pool;
+  return p.banned.length > 0 ? pool.filter((c) => !banned(p, c)) : pool;
+}
+
+/** A spell or passive card the player banned this run (systems/cardActions.ts). */
+function banned(p: Player, c: Card): boolean {
+  return (c.kind === 'spell' || c.kind === 'passive') && p.banned.includes(c.id);
 }
 
 /**
@@ -170,13 +175,12 @@ export function cardPool(p: Player, sutras: readonly SutraId[] = []): Card[] {
  * all (FIRST_RUN_PICK.offer for the first run's hand-picked one, `hand`); the first level-ups
  * deal from the opening spells only (OPENING_DEAL).
  */
-function deal(s: SimState, p: Player, hand = false): Card[] {
+export function deal(s: SimState, p: Player, hand = false): Card[] {
   const size = hand ? FIRST_RUN_PICK.offer : OFFER_SIZE;
   const first = evolutions(p).slice(0, size);
   const fixed = firstRunCard(s, p);
   if (fixed && first.length < size) first.push(fixed);
-  const pool = (p.level <= 1 + OPENING_DEAL.deals ? openingPool(s, p) : cardPool(p, s.config.sutras))
-    .filter((c) => !(fixed && c.kind === fixed.kind && c.id === fixed.id));
+  const pool = dealPool(s, p).filter((c) => !(fixed && c.kind === fixed.kind && c.id === fixed.id));
   const n = Math.min(size - first.length, pool.length);
   for (let i = 0; i < n; i++) {
     const j = i + s.cards.int(pool.length - i);
@@ -185,6 +189,11 @@ function deal(s: SimState, p: Player, hand = false): Card[] {
     pool[j] = t;
   }
   return first.concat(pool.slice(0, n));
+}
+
+/** What this level-up deals from: the opening spells on the first ones, else the whole pool. */
+export function dealPool(s: SimState, p: Player): Card[] {
+  return p.level <= 1 + OPENING_DEAL.deals ? openingPool(s, p) : cardPool(p, s.config.sutras);
 }
 
 /** A first run's first level-up the player picks by hand (FIRST_RUN_PICK); a level is reached once, so it comes once. */
@@ -201,7 +210,7 @@ function firstRunCard(s: SimState, p: Player): Card | null {
 
 /** The opening spells not yet owned; the whole pool if they cannot fill an offer. */
 function openingPool(s: SimState, p: Player): Card[] {
-  const pool: Card[] = OPENING_DEAL.spells.filter((id) => !p.spells.some((sp) => sp.id === id)).map((id) => ({ kind: 'spell', id }));
+  const pool: Card[] = OPENING_DEAL.spells.filter((id) => !p.spells.some((sp) => sp.id === id) && !p.banned.includes(id)).map((id) => ({ kind: 'spell', id }));
   return pool.length >= OFFER_SIZE && p.spells.length < MAX_SPELLS ? pool : cardPool(p, s.config.sutras);
 }
 
@@ -246,6 +255,11 @@ export function pickCard(s: SimState, events: SimEvent[], p: Player, index: numb
     p.maxHp = max;
   }
   events.push({ type: 'pick', owner: p.owner, kind: card.kind, id: card.id });
+  handDone(s, events, p);
+}
+
+/** After a hand is picked or passed: the next level-up if the experience allows, and the pick guard. */
+export function handDone(s: SimState, events: SimEvent[], p: Player): void {
   levelUp(s, events, p);
   // the pick took the thumb off the stick: the horde gets no free blow while it comes back
   if (p.offer.length === 0) p.hurtCd = Math.max(p.hurtCd, HERO.pickGuard);

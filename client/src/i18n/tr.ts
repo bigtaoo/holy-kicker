@@ -172,7 +172,23 @@ export const tr: Table<typeof en> = {
     mouse: 'ya da sadece fareyi oynat',
     click: 'Önce oyuna tıkla, sonra tuşları kullan',
   },
+  build: {
+    tab: 'Yapı',
+    summary: 'Özet',
+    damage: 'Hasar',
+    kills: 'Öldürme',
+    evolved: 'Evrimleşti',
+    passives: 'Pasifler',
+    other: 'Diğer',
+  },
   card: {
+    act: {
+      reroll: 'Yenile',
+      ban: 'Yasakla',
+      cancel: 'Vazgeç',
+      skip: 'Geç +{n}% can',
+      banHint: 'Bu oyunda bir daha gelmemesi için bir büyüye ya da pasife dokun',
+    },
     levelUp: 'Seviye atladın!',
     pickOne: 'Birini seç',
     suggested: 'Öneri',

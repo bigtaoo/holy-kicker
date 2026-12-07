@@ -28,12 +28,13 @@ import { beginWave, waveSystem } from './systems/waveStep';
 import { monkBonus } from './systems/monks';
 import { mutatorBonus } from './mutators';
 import { FORM, formFlag } from './forms';
+import { credit, SRC_OTHER } from './tally';
 
 // The simulation: fixed 30 Hz steps over plain integer state, fed only by player commands.
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 58;
+export const ENGINE_VERSION = 59;
 
 export const STEP_ORDER = [
   'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
@@ -77,6 +78,7 @@ export class Engine {
     // a finished run stands still, and so does a level-up until its card is picked; a revive
     // or a pick (in the input) sets it going again
     if (s.outcome !== 'playing' || choosing(s)) return events;
+    credit(s, SRC_OTHER);
     movePlayers(s, events);
     hordeSystem(s, this.grid, events);
     emergeSystem(s, events, hurt);

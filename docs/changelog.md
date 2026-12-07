@@ -20,7 +20,26 @@ week (`docs/design.md` "Challenge records and engine versions"). The rule matter
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
-## Engine 58 — 2026-12-06 to 2026-12-07 (current)
+## Engine 59 — 2026-12-07 (current; ships on the next Monday)
+
+The in-run feedback and build branch (E2): what a run's picks did, and a little say over the hand.
+
+- **Gameplay**
+  - Card actions on a level-up hand: 2 rerolls, 2 bans (a spell or passive leaves the run's pool)
+    and 3 skips (each heals 10 % of max health) per run, from `balance.json` `cards`; past the
+    free rerolls, 2 more for a rewarded ad (hidden offline and ad-free). None on the first run or
+    a shrine hand. They are player commands, so replays and the server's re-simulation carry them;
+    the balance bot rerolls, bans and skips idle passives (docs/content.md "Card actions").
+  - Build tally: damage and kills per source (the relic, each spell, the monk, the kick, the rest)
+    as integers in the sim state.
+- **UI**
+  - The pause panel's Build tab and the results' Summary / Build tabs show each source's share of
+    the damage and its kills, the evolved name once it evolved, and the passives.
+- **Backend**
+  - `run_end` carries `dealt`, `felled`, `rerolls`, `adRerolls`, `bans` and `skips`; engine 58 is
+    frozen under `server/fixtures/engines/` for re-simulating older clients.
+
+## Engine 58 — 2026-12-06 to 2026-12-07
 
 Bumped on three parallel branches (`8770de0`, `ffb47c6`, `aa98810`) merged the same day:
 the "meta that changes how a run plays" of `docs/mastery.md`.

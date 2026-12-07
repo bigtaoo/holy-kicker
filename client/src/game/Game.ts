@@ -1,5 +1,5 @@
 import { Application, BlurFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
-import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type SimEvent, type SimState } from '@hk/engine';
+import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type PlayerCommand, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -55,6 +55,9 @@ import { lateHold } from '../lateArt';
 import { LOCAL, reactTo, type EventViews } from './simEvents';
 import { ALARM_TIME, alarmLevel, type Alarm } from './threat';
 
+/** A level-up hand's card action the player sends (the engine's systems/cardActions.ts). */
+export type CardAct = Pick<PlayerCommand, 'reroll' | 'ad' | 'ban' | 'skip'>;
+
 // Prototype scene: the hero walks around a field while a horde (jiangshi, foxes and wisps), the
 // charging big jiangshi elite and the boss chase him; he auto-kicks the cuju at the nearest enemy.
 //
@@ -105,6 +108,7 @@ export class Game {
   private readonly healthBar: HealthBar;
   private reviving = false; // a revive to send with the next command (the death screen's ad paid)
   private picking: number | undefined; // a level-up card to send with the next command
+  private acting: CardAct | null = null; // a card action (reroll, ban, skip) to send with the next command
   private readonly slow = new SlowMo();
   private readonly corpses: Corpses;
   private readonly fx: FxLayer;
@@ -309,6 +313,11 @@ export class Game {
     this.picking = index;
   }
 
+  /** Sends a card action on the open level-up hand with the next tick (the engine checks what is left). */
+  act(a: CardAct): void {
+    this.acting = a;
+  }
+
   /**
    * A beat of slow motion (the first run's, game/slowMo.ts). The elite's lands as a blow at
    * (x, y), world units: a burst on the fallen elite and a jolt of the camera.
@@ -325,10 +334,13 @@ export class Game {
     // a finished run (won, or lost until a revive) and an open level-up are drawn but not
     // stepped, until the command that resumes them is ready
     const s = this.engine.state;
-    if (this.autoplay && s.players[0].offer.length > 0 && this.picking === undefined && !this.paused) {
-      this.picking = this.autoplay.pick(s, frameMs);
+    if (this.autoplay && s.players[0].offer.length > 0 && this.picking === undefined && !this.acting && !this.paused) {
+      const c = this.autoplay.pick(s, frameMs);
+      if (c?.pick !== undefined) this.picking = c.pick;
+      else if (c) this.acting = { reroll: c.reroll, ad: c.ad, ban: c.ban, skip: c.skip };
     }
-    const over = this.watchEnd ? s.tick >= this.watchEnd : (s.outcome !== 'playing' && !this.reviving) || (s.players[0].offer.length > 0 && this.picking === undefined);
+    const choosing = s.players[0].offer.length > 0 && this.picking === undefined && !this.acting;
+    const over = this.watchEnd ? s.tick >= this.watchEnd : (s.outcome !== 'playing' && !this.reviving) || choosing;
     this.stepping = !this.paused && !over && !lateHold(s);
     const real = Math.min(frameMs / 1000, 0.05);
     if (!this.stepping) {
@@ -373,14 +385,16 @@ export class Game {
     const m = steer(this.stick.origin() !== null, this.stick.read(), this.platform.readKeys(), this.platform.hover, hover);
     const revive = this.reviving;
     const pick = this.picking;
+    const act = this.acting;
     this.reviving = false;
     this.picking = undefined;
+    this.acting = null;
     const move = this.autoplay ? this.autoplay.move(this.engine.state) : quantizeMove(m.x, m.y);
     // a quick tap (or click) or Space asks for the Holy Kick; the engine ignores it until charged
     const kick = this.kick !== null && (this.kickKey || this.stick.taps !== this.taps);
     this.taps = this.stick.taps;
     this.kickKey = false;
-    return { owner: LOCAL, tick: this.engine.nextTick, ...move, revive, pick, ...(kick ? { kick } : {}) };
+    return { owner: LOCAL, tick: this.engine.nextTick, ...move, revive, pick, ...act, ...(kick ? { kick } : {}) };
   }
 
   /** Draws the sim state `alpha` of the way through its last tick; dt is the frame's view time, real its real time. */

@@ -59,6 +59,7 @@ export const monkIt: Table<typeof monkEn> = {
     gems: 'Raccogli le gemme per salire di livello',
     gather: 'Gemme ovunque! Passaci sopra',
   },
+  build: { kick: 'Calcio sacro' },
   card: {
     beads: 'Grani {a} → {b}',
     shrine: 'Santuario',

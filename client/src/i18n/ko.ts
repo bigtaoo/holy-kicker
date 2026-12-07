@@ -170,7 +170,23 @@ export const ko: Table<typeof en> = {
     mouse: '마우스를 움직이기만 해도 돼요',
     click: '먼저 게임 화면을 클릭하세요',
   },
+  build: {
+    tab: '빌드',
+    summary: '요약',
+    damage: '피해',
+    kills: '처치',
+    evolved: '진화함',
+    passives: '패시브',
+    other: '기타',
+  },
   card: {
+    act: {
+      reroll: '다시 뽑기',
+      ban: '제외',
+      cancel: '취소',
+      skip: '건너뛰기 +{n}% HP',
+      banHint: '주문이나 패시브를 누르면 이번 판에서 제외돼요',
+    },
     levelUp: '레벨 업!',
     pickOne: '하나를 고르세요',
     suggested: '추천',

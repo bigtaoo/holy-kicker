@@ -60,6 +60,7 @@ export const corgiRu: Table<typeof corgiEn> = {
     gems: 'Собирай лакомства, чтобы расти в уровне',
     gather: 'Лакомства копятся! Подойди и собери',
   },
+  build: { kick: 'Суперпрыжок' },
   card: {
     beads: 'Дроны {a} → {b}',
     shrine: 'Припасы',

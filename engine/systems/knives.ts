@@ -6,6 +6,7 @@ import type { Knife, Player, SimState } from '../state';
 import { slotStats } from './build';
 import { bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
+import { credit, spellSource } from '../tally';
 
 // Blade Circle: every cooldown one more knife joins the circle turning around the hero, up to
 // `count`, evenly spaced; a circling knife cuts what it touches, each target again after
@@ -67,6 +68,7 @@ export function castKnives(s: SimState, events: SimEvent[], p: Player, count: nu
 }
 
 export function knifeSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('knives'));
   let w = 0;
   for (const k of s.knives) {
     const by = s.players.find((o) => o.owner === k.owner) ?? s.players[0];

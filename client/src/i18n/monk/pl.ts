@@ -59,6 +59,7 @@ export const monkPl: Table<typeof monkEn> = {
     gems: 'Zbieraj klejnoty, by awansować',
     gather: 'Pełno klejnotów! Podejdź i zbierz',
   },
+  build: { kick: 'Święty kopniak' },
   card: {
     beads: 'Paciorki {a} → {b}',
     shrine: 'Kapliczka',

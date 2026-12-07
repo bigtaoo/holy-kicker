@@ -60,6 +60,7 @@ export const corgiTh: Table<typeof corgiEn> = {
     gems: 'เก็บขนมเพื่อเลเวลอัป',
     gather: 'ขนมกองเต็มเลย! เดินไปเก็บสิ',
   },
+  build: { kick: 'ซูเปอร์กระโจน' },
   card: {
     beads: 'โดรน {a} → {b}',
     shrine: 'เสบียงตก',

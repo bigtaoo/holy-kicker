@@ -4,6 +4,7 @@ import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import type { Player, SimState } from '../state';
 import { bossIndex, damage, targetAt } from './combat';
+import { credit, SRC_MONK } from '../tally';
 
 // The monks (docs/content.md "Monks"): their stats join the gear's at the bottom of the stat
 // stack; the fat monk's belly bounces the enemies around him back whenever a blow lands, and
@@ -32,6 +33,7 @@ export function dodged(events: SimEvent[], p: Player): boolean {
 
 /** Belly Bounce: a blow on the fat monk hits everything within MONK.radius and throws the horde back. */
 export function bellyBounce(s: SimState, events: SimEvent[], p: Player): void {
+  credit(s, SRC_MONK);
   if (p.monk !== 'fat') return;
   const r2 = MONK.radius * MONK.radius;
   const hits: number[] = [];

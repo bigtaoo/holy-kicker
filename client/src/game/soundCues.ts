@@ -134,5 +134,8 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'windup';
     case 'hooked':
       return 'clang';
+    // a level-up hand's actions: a reroll's new hand deals itself with its own sound, a ban stamps, a skip takes as a pick does
+    case 'cards':
+      return e.owner !== local ? null : e.action === 'ban' ? 'stamp' : e.action === 'skip' ? 'pick' : null;
   }
 }

@@ -59,6 +59,7 @@ export const corgiIt: Table<typeof corgiEn> = {
     gems: 'Raccogli i bocconcini per salire di livello',
     gather: 'Bocconcini ovunque! Passaci sopra',
   },
+  build: { kick: 'Superbalzo' },
   card: {
     beads: 'Droni {a} → {b}',
     shrine: 'Rifornimento',

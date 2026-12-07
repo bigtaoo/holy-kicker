@@ -63,6 +63,7 @@ export const corgiEn: Table<typeof monkEn> = {
     gems: 'Grab the treats to level up',
     gather: 'Treats piling up! Walk over them',
   },
+  build: { kick: 'Super Pounce' },
   card: {
     beads: 'Drones {a} → {b}',
     shrine: 'Supply Drop',

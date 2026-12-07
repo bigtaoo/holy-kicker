@@ -63,7 +63,7 @@ The table is `client/src/meta/experiments.json`, one entry per experiment:
 - `offer` (`at`, `outcome`): a rewarded-ad offer. `shown` when its place came up with an ad ready
   (once per screen), `nofill` when no ad was ready, `taken` when the ad paid, `failed` when it was
   tapped and paid nothing. Places: `lobby_chest`, `patrol_double`, `patrol_quick`, `revive`,
-  `double`, `challenge_double` (server/src/runWire.ts). Declined = shown − taken − failed.
+  `double`, `challenge_double`, `reroll` (server/src/runWire.ts). Declined = shown − taken − failed.
 - `ad` with `kind: 'inter'` and `at` (`results_next`, `results_lobby`, `challenge_next`): an
   interstitial that actually played. A rewarded `ad` has no `kind`.
 - `run_start` / `run_end` have `waves`, the run's length. Only a won run of the full 50 waves (or

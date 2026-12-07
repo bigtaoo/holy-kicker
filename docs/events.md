@@ -298,6 +298,9 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `awakened` | boolean | The relic awakened. | always |
 | `moving` | number 0–100 | The share of live ticks the hero moved. | always |
 | `travel` | number | Distance moved per kill, in world units (at most 100000). | `kills` > 0 |
+| `dealt` | string | Each damage source's share of the run's damage in percent, most first, `<source><percent>` comma-joined, at most 64 characters (`tallyLine`, `RUN_BUILD.tally`; docs/content.md "Build tally"). | always (empty before any damage) |
+| `felled` | string | Each source's kills, as `dealt`. | always |
+| `rerolls`, `adRerolls`, `bans`, `skips` | number | The card actions used this run (docs/content.md "Card actions"). | always |
 | `gaveUp` | boolean | The run ended while still playing (given up). | always |
 | `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts:13`). | lost runs, when known |
 | `challenge` | string | The challenge id. | challenge runs |

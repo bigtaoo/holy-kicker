@@ -298,8 +298,14 @@ function stops(url) {
       },
     },
     {
+      // the pause panel's Build tab (hudPause.ts), as a tap on its pill sets it; back to Pause after
+      screen: 'run.pause.build',
+      go: (page) => page.evaluate(() => { __shell.runs.hud.pause.tab = 'build'; __shell.runs.hud.relayout(); }),
+    },
+    {
       screen: 'run.down',
       go: async (page) => {
+        await page.evaluate(() => { __shell.runs.hud.pause.tab = 'pause'; __shell.runs.hud.relayout(); });
         await page.keyboard.press('Escape');
         await until(page, () => !__shell.runs.hud.pauseShown && !__shell.run.paused);
         await downHero(page);
@@ -317,10 +323,29 @@ function stops(url) {
       },
     },
     {
+      // the card's Build tab, as a tap on its pill sets it
+      screen: 'results.build',
+      go: (page) => page.evaluate(() => {
+        const s = __shell.screen;
+        s.tab = 'build';
+        s.skip();
+        s.relayout();
+      }),
+    },
+    {
       screen: 'results.won',
       go: async (page) => {
         await openRun(page, url, RUN_QUERY);
         await page.evaluate(() => {
+          // the drops roll at the run's end on the page's dice; restart them here, so the roll does
+          // not hang on how many draws the run made before (each engine change plays it differently)
+          let a = 0x2545f491;
+          Math.random = () => {
+            a = (a + 0x6d2b79f5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
           const s = __shell.run.engine.state;
           s.wave = s.config.waves;
           s.outcome = 'won';

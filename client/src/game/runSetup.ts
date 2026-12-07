@@ -1,4 +1,4 @@
-import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type FormId, type InscriptionId, type MonkId, type MutatorId, type RelicId, type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
+import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type CardRules, type FormId, type InscriptionId, type MonkId, type MutatorId, type RelicId, type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { SceneOptions } from './scene';
 
@@ -54,9 +54,16 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     ...(setup.form ? { form: setup.form } : {}),
     // left off a run without any, so its config stays as it was
     ...(setup.inscriptions?.length ? { inscriptions: [...setup.inscriptions] } : {}),
+    // the level-up card actions (the engine allows none on a first run)
+    cards: cardRulesOf(BALANCE.cards),
     // dev: the Holy Kick prototype (?kick); left off otherwise, so every other config stays as it was
     ...(scene.kick ? { kick: true } : {}),
   };
+}
+
+/** The engine's card rules from balance.json "cards". */
+export function cardRulesOf(c: typeof BALANCE.cards): CardRules {
+  return { rerolls: c.rerolls, adRerolls: c.adRerolls, bans: c.bans, skips: c.skips, skipHeal: c.skipHealPercent };
 }
 
 /** The setup a run's config was made from (a resumed run's, meta/resume.ts). */

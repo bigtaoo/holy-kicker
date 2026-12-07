@@ -60,6 +60,7 @@ export const corgiTr: Table<typeof corgiEn> = {
     gems: 'Seviye atlamak için ikramları topla',
     gather: 'İkramlar birikti! Üzerinden geç',
   },
+  build: { kick: 'Süper Atılış' },
   card: {
     beads: 'Dron {a} → {b}',
     shrine: 'İkmal',

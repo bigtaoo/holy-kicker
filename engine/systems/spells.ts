@@ -12,6 +12,7 @@ import { castKnives, knifeSystem } from './knives';
 import { dropLotus, haloSystem, lotusSystem, roar } from './sutras';
 import { castTalismans, talismanSystem } from './talismans';
 import { INSCRIPTION } from '../inscriptions';
+import { credit, spellSource, SRC_OTHER } from '../tally';
 
 // Area spells. Each player casts the spells of their build on their own cooldowns (shrunk by
 // the cooldown stat, grown by the area stat); the sandbox can also cast the stress-test spells
@@ -47,6 +48,7 @@ function area(s: SimState, events: SimEvent[], by: Player, x: number, y: number,
 
 /** The blast a first run's first hand-picked card sets off around the hero (FIRST_RUN_PICK). */
 export function pickBlast(s: SimState, events: SimEvent[], p: Player): void {
+  credit(s, SRC_OTHER);
   events.push({ type: 'cast', kind: 'nova', x: p.x, y: p.y, radius: SPELLS.novaRadius });
   area(s, events, p, p.x, p.y, SPELLS.novaRadius, FIRST_RUN_PICK.blastPct);
 }
@@ -146,6 +148,7 @@ function scaled(p: Player, radius: number): number {
 export function breakBell(s: SimState, events: SimEvent[], p: Player): boolean {
   const slot = p.spells.find((sp) => sp.id === 'bell');
   if (!p.bell || !slot) return false;
+  credit(s, spellSource('bell'));
   p.bell = false;
   p.hurtCd = slot.evolved ? EVOLVE.bellGuard : SPELL_CAST.bellGuard;
   const l = slotStats(slot);
@@ -159,6 +162,7 @@ export function breakBell(s: SimState, events: SimEvent[], p: Player): boolean {
 /** Casts the spell in `slot` for p; false when it found nothing to hit. */
 function cast(s: SimState, events: SimEvent[], p: Player, slot: SpellSlot): boolean {
   const id = slot.id;
+  credit(s, spellSource(id));
   const l = slotStats(slot);
   const r = scaled(p, l.radius);
   // the duration stat (Focus) grows what stays: prints, cymbal flights, rings, seeds
@@ -219,6 +223,7 @@ function stressSpells(s: SimState, events: SimEvent[]): void {
   const c = s.config;
   const p = s.players[0];
   if (c.spells.length === 0 || --s.spellT > 0) return;
+  credit(s, SRC_OTHER);
   s.spellT = Math.max(1, Math.round(TICK_RATE / c.spellRate));
   const kind = c.spells[s.spellNext++ % c.spells.length];
   if (kind === 'nova') {
@@ -239,6 +244,7 @@ function stressSpells(s: SimState, events: SimEvent[]): void {
 
 /** Palms land: the blast, then the Mountain Palm's print. */
 function palmSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('palm'));
   let w = 0;
   for (const q of s.palms) {
     if (--q.t > 0) {
@@ -263,6 +269,8 @@ export function spellSystem(s: SimState, events: SimEvent[]): void {
     if (--f.next <= 0) {
       f.next = SPELL_CAST.fieldTick;
       const by = s.players.find((q) => q.owner === f.owner) ?? s.players[0];
+      // a pinning print is the Mountain Palm's; the sandbox's stress fields count as incense
+      credit(s, spellSource(f.pin ? 'palm' : 'incense'));
       area(s, events, by, f.x, f.y, f.radius, f.damage);
       if (f.heal > 0 && !by.dead && dist2(by.x - f.x, by.y - f.y) < f.radius * f.radius) {
         by.hp = Math.min(by.maxHp, by.hp + Math.max(1, Math.trunc((by.maxHp * f.heal) / 1000)));

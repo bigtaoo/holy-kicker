@@ -4,6 +4,7 @@ import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Dart, Player, SimState } from '../state';
 import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
+import { credit, spellSource } from '../tally';
 
 // Darts: the small piercing shots of the sutra spells, the Halo Beam's needles and the Lotus
 // Steps' petals (systems/sutras.ts). A dart flies straight at its speed for its life and hits
@@ -40,6 +41,7 @@ export function dartSystem(s: SimState, events: SimEvent[]): void {
   let w = 0;
   for (const d of s.darts) {
     const by = s.players.find((q) => q.owner === d.owner) ?? s.players[0];
+    credit(s, spellSource(d.kind === 'needle' ? 'halo' : 'lotus'));
     d.px = d.x;
     d.py = d.y;
     d.age++;

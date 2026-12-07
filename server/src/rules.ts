@@ -58,7 +58,9 @@ export function runBuildOk(p: Record<string, PropValue>): boolean {
   return is('spells', (x) => typeof x === 'string' && RUN_BUILD.spells.test(x)) &&
     is('passives', (x) => typeof x === 'string' && RUN_BUILD.passives.test(x)) &&
     is('relicLv', (x) => isInt(x, 1, 5)) && is('awakened', (x) => typeof x === 'boolean') &&
-    is('moving', (x) => isInt(x, 0, 100)) && is('travel', (x) => isInt(x, 0, RUN_BUILD.maxTravel));
+    is('moving', (x) => isInt(x, 0, 100)) && is('travel', (x) => isInt(x, 0, RUN_BUILD.maxTravel)) &&
+    ['dealt', 'felled'].every((k) => is(k, (x) => typeof x === 'string' && RUN_BUILD.tally.test(x))) &&
+    ['rerolls', 'adRerolls', 'bans', 'skips'].every((k) => is(k, (x) => isInt(x, 0, RUN_BUILD.maxActions)));
 }
 
 const oneOf = (list: readonly string[]) => (x: PropValue) => typeof x === 'string' && list.includes(x);

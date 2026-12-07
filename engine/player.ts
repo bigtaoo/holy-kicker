@@ -2,6 +2,7 @@ import { HERO } from './config';
 import type { Card, MonkId, PassiveId, RelicId, SpellId, StatBonus } from './content';
 import type { FormId } from './forms';
 import type { Body } from './state';
+import { emptyTally } from './tally';
 
 // A hero in the simulation state (state.ts): position, the stick, health, the build.
 
@@ -78,6 +79,16 @@ export interface Player extends Body {
   form?: FormId;
   /** Flung Bead only: ticks to the next throw. */
   fling?: number;
+  /** Health taken off foes and foes felled, per damage source (tally.ts SOURCES). */
+  dealt: number[];
+  kills: number[];
+  /** Card actions used this run (RunConfig.cards, systems/cardActions.ts): free rerolls, ad rerolls, bans, skips. */
+  rerolls: number;
+  adRerolls: number;
+  bans: number;
+  skips: number;
+  /** Spell and passive ids banned this run: never dealt again. */
+  banned: string[];
 }
 
 export interface SpellSlot {
@@ -103,6 +114,6 @@ export function newPlayer(owner: number, x: number, y: number, hp = HERO.hp, rev
     action: 'none', actionT: 0, struck: false, kickCd: 0, hurtCd: 0, level: 1, xp: 0, xpPart: 0,
     hp, maxHp: hp, dead: false, revives, lowest: 100, regen: 0, relicId, relic: 1, awakened: false, spells: [], passives: [], bell: false, offer: [], hand: false,
     bet: false, offerings: 0, taps: 0, halo: 0, bonus, monk, dodge: 0,
-    live: 0, moved: 0, travel: 0,
+    live: 0, moved: 0, travel: 0, dealt: emptyTally(), kills: emptyTally(), rerolls: 0, adRerolls: 0, bans: 0, skips: 0, banned: [],
   };
 }

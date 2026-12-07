@@ -105,7 +105,11 @@ is recorded.
 | 50 | **Chapter boss** (chapter 1: the fallen abbot) |
 
 - In-run levelling: XP orbs, pick 1 of 3 on level-up (relic upgrade / spell / passive).
-  Specific spell + passive pairs **evolve**.
+  Specific spell + passive pairs **evolve**. A hand can be rerolled, a card banned for the run or
+  the hand skipped for a little health, a few times a run (engine 59, docs/content.md "Card
+  actions"; not on a first run or a shrine). The pause panel's Build tab and the results show
+  each spell's share of the damage and its kills (docs/content.md "Build tally"), so a player
+  sees which picks carried the run.
 - Winning: the sim stops on the tick the chapter boss goes down, but the view keeps its clock
   for the monk's closing line before the results. The boss shudders, sinks and fades
   (`game/bossFall.ts`, 1.3 s, on the view clock; mid-bosses fall the same way), and whatever
@@ -731,10 +735,14 @@ later week ranks above every earlier one, and only a score better than the sessi
 | Double results | Results | Main revenue |
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
+| Reroll | Run, level-up hand | 2 per run, only once the 2 free rerolls are spent (docs/content.md "Card actions"); hidden offline and on an ad-free host or after the ad-free card (`AdHost.adFree`) |
 | Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
 | Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
 
-- No reroll ad on the in-run pick: it breaks the pace.
+- The reroll ad (engine 59) is opt-in and comes only after the free rerolls, so most hands never
+  show it; the earlier rule "no reroll ad on the in-run pick, it breaks the pace" still holds for
+  the free pick itself. Where ads are off it is hidden, not paid out: the free rerolls are the
+  design's budget, so the ad-free card does not raise it.
 - No purchases on the web and WeChat: ads only. iOS has AdMob's rewarded and interstitial ads
   plus one purchase, the **ad-free card** (US$3.99, once): rewarded offers pay out without an ad
   and interstitials stop, but every daily cap stays, so balance never prices in a paying player

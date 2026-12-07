@@ -170,7 +170,23 @@ export const zh: Table<typeof en> = {
     mouse: '也可以直接移动鼠标',
     click: '先点一下游戏画面，键盘才能用',
   },
+  build: {
+    tab: '构筑',
+    summary: '总结',
+    damage: '伤害',
+    kills: '击杀',
+    evolved: '已进化',
+    passives: '被动',
+    other: '其他',
+  },
   card: {
+    act: {
+      reroll: '重抽',
+      ban: '屏蔽',
+      cancel: '取消',
+      skip: '跳过 +{n}% 生命',
+      banHint: '点一张卡，它本局不再出现',
+    },
     levelUp: '升级！',
     pickOne: '选择一项',
     suggested: '推荐',

@@ -16,6 +16,10 @@ export const RUN_BUILD = {
   spells: /^(?:[a-z]{2,12}[1-5]\+?(?:,[a-z]{2,12}[1-5]\+?){0,3})?$/,
   passives: /^(?:[a-z]{2,12}[1-5](?:,[a-z]{2,12}[1-5]){0,3})?$/,
   maxTravel: 100_000,
+  /** The build tally (client leaveProps.ts tallyLine): `dealt` sources with their damage share in percent, `felled` with their kills, most first. */
+  tally: /^(?:[a-z]{2,12}\d{1,7}(?:,[a-z]{2,12}\d{1,7})*)?$/,
+  /** The most card actions of one kind a run may report (rerolls, ad rerolls, bans, skips). */
+  maxActions: 99,
 } as const;
 
 /**
@@ -26,7 +30,7 @@ export const RUN_BUILD = {
  * The rewarded `ad` event's `at` names the same places; builds before it sent `lobby` for all
  * three lobby offers.
  */
-export const OFFER_PLACES = ['lobby_chest', 'patrol_double', 'patrol_quick', 'revive', 'double', 'challenge_double'] as const;
+export const OFFER_PLACES = ['lobby_chest', 'patrol_double', 'patrol_quick', 'revive', 'double', 'challenge_double', 'reroll'] as const;
 export type OfferPlace = (typeof OFFER_PLACES)[number];
 export const OFFER_OUTCOMES = ['shown', 'nofill', 'taken', 'failed'] as const;
 export type OfferOutcome = (typeof OFFER_OUTCOMES)[number];

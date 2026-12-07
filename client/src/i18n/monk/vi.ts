@@ -59,6 +59,7 @@ export const monkVi: Table<typeof monkEn> = {
     gems: 'Nhặt đá quý để lên cấp',
     gather: 'Đá quý đầy đất! Đi nhặt đi',
   },
+  build: { kick: 'Cú đá thánh' },
   card: {
     beads: 'Hạt {a} → {b}',
     shrine: 'Miếu',

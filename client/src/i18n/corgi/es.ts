@@ -59,6 +59,7 @@ export const corgiEs: Table<typeof corgiEn> = {
     gems: 'Recoge las golosinas para subir de nivel',
     gather: '¡Golosinas por el suelo! Pasa por encima',
   },
+  build: { kick: 'Superasalto' },
   card: {
     beads: 'Drones {a} → {b}',
     shrine: 'Suministros',
