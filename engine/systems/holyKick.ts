@@ -10,12 +10,14 @@ import { choosing } from './build';
 import { clamShut } from './bog';
 import { bossIndex, damage, downMob, eliteAt, targetAt } from './combat';
 import { superArmor } from './elite';
+import { credit, SRC_KICK } from '../tally';
 
 // The Holy Kick's rules (kick.ts holds the numbers): the kick itself, from a player's command,
 // and the kicked bodies' flight, one step after the relic's ball.
 
 /** p kicks the nearest mob in reach if the charge is full; false when nothing happened. */
 export function holyKick(s: SimState, events: SimEvent[], p: Player): boolean {
+  credit(s, SRC_KICK);
   if (!s.flyers || p.charge !== KICK.full || p.dead || s.outcome !== 'playing' || choosing(s)) return false;
   const i = kickable(s, p);
   if (i < 0) return false;
@@ -73,6 +75,7 @@ function launch(s: SimState, events: SimEvent[], p: Player, kind: MobKind, x: nu
 
 /** Moves every kicked body; a kick's last body coming down ends its chain (kickEnd). */
 export function flyerSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, SRC_KICK);
   const list = s.flyers;
   if (!list) return;
   if (list.length > 0) {

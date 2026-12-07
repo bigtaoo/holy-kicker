@@ -58,6 +58,7 @@ export const monkEn = {
     gems: 'Grab the gems to level up',
     gather: 'Gems piling up! Walk over them',
   },
+  build: { kick: 'Holy Kick' },
   card: {
     beads: 'Beads {a} → {b}',
     shrine: 'Shrine',

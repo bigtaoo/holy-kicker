@@ -1,7 +1,7 @@
 import * as CURRENT from '@hk/engine';
 import type { Engine, RunConfig } from '@hk/engine';
 import { LIMITS, type PickWire, type ReplayWire, type RunEntry } from './protocol';
-import { CHALLENGE_CAPS, chapterCaps, withinCap, type StatCaps } from './statCaps';
+import { CARD_RULES, CHALLENGE_CAPS, chapterCaps, withinCap, type StatCaps } from './statCaps';
 
 // Re-simulating a challenge or chapter-board run (docs/design.md "Submitting and verifying a run"): the replay
 // is stepped to its last tick on the engine it was recorded with (this server's, or one of the
@@ -52,6 +52,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
   // engine E's own check (unique known ids, at most its MAX_INSCRIPTIONS); one without any has none
   const ins = c.inscriptions === undefined ? [] : E.validInscriptions?.(c.inscriptions);
   if (!ins) return null;
+  // the level-up card actions (engine 59): this server's balance.json rules or none, never a looser set
+  if (c.cards !== undefined && !sameCards(c.cards)) return null;
   return {
     seed: c.seed, players: 1, mobs: d.mobs, sep: d.sep, queue: d.queue, heroEase: c.heroEase, elite: true, boss: true, threats: false,
     spells: [], spellRate: d.spellRate, drops: 0, waves: c.waves, relic: c.relic, monk: c.monk, sutras, chapter: c.chapter,
@@ -63,7 +65,15 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
     ...(c.form === 1 || c.form === 2 ? { form: c.form } : {}),
     // the inscriptions set in the gear; kept off a run without any, as the client leaves them
     ...(ins.length > 0 ? { inscriptions: ins } : {}),
+    ...(c.cards !== undefined ? { cards: { ...CARD_RULES } } : {}),
   };
+}
+
+function sameCards(v: unknown): boolean {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
+  const o = v as Record<string, unknown>;
+  const keys = Object.keys(CARD_RULES) as (keyof typeof CARD_RULES)[];
+  return Object.keys(o).length === keys.length && keys.every((k) => o[k] === CARD_RULES[k]);
 }
 
 /** The replay's config as a RunConfig a challenge run could have had, or null: no revives, normal mode, a known mutator or none. */

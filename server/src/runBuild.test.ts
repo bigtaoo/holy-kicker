@@ -9,6 +9,9 @@ describe('run_end build (RUN_BUILD)', () => {
     expect(runBuildOk({ spells: 'palm5+,bolt3,knives1,talisman5+', passives: 'eye2,rice1,calm5,focus3', relicLv: 5, awakened: true, moving: 87, travel: 41 })).toBe(true);
     expect(runBuildOk({ spells: '', passives: '', relicLv: 1, awakened: false, moving: 0 })).toBe(true);
     expect(runBuildOk({ chapter: 3, wave: 12 })).toBe(true);
+    // the build tally and the card actions (engine 59)
+    expect(runBuildOk({ dealt: 'relic41,talisman22,other0', felled: 'relic900,palm12', rerolls: 2, adRerolls: 0, bans: 1, skips: 3 })).toBe(true);
+    expect(runBuildOk({ dealt: '', felled: '' })).toBe(true);
     expect(checkBatch(batch({ chapter: 1, spells: 'palm2', moving: 50, travel: 9 }), NOW).ok).toBe(true);
   });
 
@@ -17,6 +20,7 @@ describe('run_end build (RUN_BUILD)', () => {
       { spells: 'palm6' }, { spells: 'palm5,bolt1,bell1,halo1,roar1' }, { spells: 'Palm1' }, { spells: 5 },
       { passives: 'eye1+' }, { relicLv: 0 }, { relicLv: 2.5 }, { awakened: 'yes' },
       { moving: 101 }, { moving: -1 }, { travel: -3 }, { travel: 1e9 },
+      { dealt: 'relic-4' }, { dealt: 'Relic4' }, { felled: 'relic4,' }, { dealt: 7 }, { rerolls: -1 }, { bans: 100 }, { skips: 1.5 },
     ]) {
       expect(runBuildOk(p as unknown as Parameters<typeof runBuildOk>[0]), JSON.stringify(p)).toBe(false);
     }

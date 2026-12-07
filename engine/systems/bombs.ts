@@ -6,6 +6,7 @@ import type { Bomb, Player, SimState } from '../state';
 import { bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { inscribed, INSCRIPTION } from '../inscriptions';
+import { credit, spellSource } from '../tally';
 
 // Thunder Fire, a cluster bomb: lobbed from the hero at the nearest enemy, it lands after
 // BOMB.flight in a blast that hits everything inside and pushes the mobs that survive away
@@ -64,6 +65,7 @@ function explode(s: SimState, events: SimEvent[], b: Bomb, small: boolean): void
 }
 
 export function bombSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('bomb'));
   const landed: Bomb[] = [];
   let w = 0;
   for (const b of s.bombs) {

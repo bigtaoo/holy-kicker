@@ -172,7 +172,23 @@ export const id: Table<typeof en> = {
     mouse: 'atau cukup gerakkan mouse',
     click: 'Klik game dulu, lalu pakai tombolnya',
   },
+  build: {
+    tab: 'Build',
+    summary: 'Ringkasan',
+    damage: 'Kerusakan',
+    kills: 'Dikalahkan',
+    evolved: 'Berevolusi',
+    passives: 'Pasif',
+    other: 'Lainnya',
+  },
   card: {
+    act: {
+      reroll: 'Kocok ulang',
+      ban: 'Larang',
+      cancel: 'Batal',
+      skip: 'Lewati +{n}% HP',
+      banHint: 'Ketuk mantra atau pasif untuk melarangnya di permainan ini',
+    },
     levelUp: 'Naik level!',
     pickOne: 'Pilih satu',
     suggested: 'Saran',

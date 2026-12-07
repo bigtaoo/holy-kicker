@@ -115,6 +115,8 @@ export type SimEvent =
   /** A player reached `level` and has cards to pick (the sim waits for the pick). */
   | { type: 'levelUp'; owner: number; level: number }
   | { type: 'pick'; owner: number; kind: CardKind; id: string }
+  /** A level-up hand rerolled (by a rewarded ad: `ad`), a card banned (`id`) or the hand skipped (systems/cardActions.ts). */
+  | { type: 'cards'; owner: number; action: 'reroll' | 'ban' | 'skip'; ad?: boolean; id?: string }
   /** A wave began (not sent for wave 1, which the run starts on). */
   | { type: 'wave'; wave: number }
   /** Holy Kick (kick.ts): a player's charge filled; they kicked body `id` toward (dx, dy); a body launched

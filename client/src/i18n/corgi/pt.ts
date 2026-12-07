@@ -60,6 +60,7 @@ export const corgiPt: Table<typeof corgiEn> = {
     gems: 'Pegue os petiscos para subir de nível',
     gather: 'Petiscos por toda parte! Vá pegá-los',
   },
+  build: { kick: 'Superbote' },
   card: {
     beads: 'Drones {a} → {b}',
     shrine: 'Suprimentos',

@@ -59,6 +59,7 @@ export const monkZh: Table<typeof monkEn> = {
     gems: '捡起宝石来升级',
     gather: '宝石堆满了，走过去捡！',
   },
+  build: { kick: '圣踢' },
   card: {
     beads: '念珠 {a} → {b} 颗',
     shrine: '神龛',

@@ -59,6 +59,7 @@ export const monkId: Table<typeof monkEn> = {
     gems: 'Ambil permata untuk naik level',
     gather: 'Banyak permata! Jalan ke sana untuk ambil',
   },
+  build: { kick: 'Tendangan Suci' },
   card: {
     beads: 'Manik {a} → {b}',
     shrine: 'Altar',

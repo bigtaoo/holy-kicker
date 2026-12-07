@@ -10,6 +10,7 @@ import { backdrop, panel } from '../widgets/panel';
 import { button, keyCap } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { spot } from '../layout/spots';
+import { pillTabs } from '../widgets/pillTabs';
 
 // The in-run pause panel (hudPause.ts): resume, the sound switches (music, effects, screen shake and,
 // where the phone can buzz, vibration), the language, report a problem, and give up, which asks
@@ -33,6 +34,8 @@ export interface PausePanelState {
   report: { text: string; busy: boolean; note: { text: string; ok: boolean } | null } | null;
   /** The give-up button was tapped once and waits for the second. */
   confirming: boolean;
+  /** Tabs over the panel (Pause, Build) in place of its title. */
+  tabs?: boolean;
 }
 
 export interface PausePanelActions {
@@ -41,6 +44,8 @@ export interface PausePanelActions {
   report(): void;
   /** The first tap on give up (arms it) or the second (gives up). */
   giveUp(): void;
+  /** A tap on tab `i` (1 the Build tab). */
+  tab?(i: number): void;
 }
 
 /** The switches over the stored settings: music and effects come back at the level they had, in this run or a later one. */
@@ -96,7 +101,8 @@ export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseS
   const box = new Container();
   box.position.set(w / 2, h / 2);
   // stacked top down: [view, height it takes]
-  const items: [Container, number][] = [[label(t('run.paused'), 72), 150]];
+  const title = st.tabs ? pillTabs([t('run.paused'), t('build.tab')], 0, (i) => a.tab?.(i), W - 80) : label(t('run.paused'), 72);
+  const items: [Container, number][] = [[title, 150]];
   const resume = button(t('run.resume'), 560, 150, () => a.resume());
   if (st.keys) keyCap(resume, 560, 150, t('common.keyEsc'));
   items.push([resume, 190]);

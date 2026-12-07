@@ -59,6 +59,7 @@ export const monkRu: Table<typeof monkEn> = {
     gems: 'Собирай самоцветы, чтобы расти в уровне',
     gather: 'Самоцветы копятся! Подойди и собери',
   },
+  build: { kick: 'Святой пинок' },
   card: {
     beads: 'Бусины {a} → {b}',
     shrine: 'Алтарь',

@@ -60,6 +60,7 @@ export const corgiKo: Table<typeof corgiEn> = {
     gems: '간식을 주워 레벨 업',
     gather: '간식이 쌓였어요! 걸어가서 주워요',
   },
+  build: { kick: '슈퍼 덮치기' },
   card: {
     beads: '드론 {a} → {b}대',
     shrine: '보급 투하',

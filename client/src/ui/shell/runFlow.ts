@@ -55,6 +55,7 @@ import { keepable, reachedWave } from './runSummary';
 import { runEnd } from './runEnd';
 import type { Screen } from '../layout/uiLayout';
 import { reducedMotion } from '../layout/media';
+import { buildReview, type BuildReview } from '../hud/buildReview';
 
 // A run's life (docs/design.md "Flow"), the shell's other half: the run started from the lobby, a
 // resumed one or a challenge's, its HUD and RunWatch, the pause, the revives, its end, the payout
@@ -178,8 +179,12 @@ export class RunFlow {
       giveUp: () => this.end(),
       revive: () => this.revive(),
       pick: (index) => this.game?.pick(index),
+      cardAct: (a) => this.game?.act(a),
+      // a reroll by ad only online and where ads play (docs/content.md "Card actions")
+      adReroll: h.net.online && !h.ads.adFree() ? { ready: () => offered(this.track, 'reroll', h.ads.rewardedAvailable()), play: () => h.rewarded('reroll') } : null,
       setLanguage: (locale) => keepLanguage(h.platform.storage, locale),
       switches: runSwitches(h.platform.storage, h.sound, game.shake, !!h.platform.vibrate),
+      review: () => (this.game ? buildReview(this.game.engine.state.players[0]) : null),
       report: canReport(h.net, import.meta.env.DEV) ? () => reportProblem(h.platform, h.net, () => this.game, h.scene) : null,
     }, h.art.icons, h.device === 'desktop', () => h.platform.keysReach?.() ?? true));
     // the run adds itself to the stage; keep the UI above it
@@ -337,7 +342,7 @@ export class RunFlow {
     h.commit(save);
     if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
     if (reward.firstClear || reward.intro) h.portal.celebrate();
-    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards);
+    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p));
   }
 
   /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */
@@ -425,7 +430,7 @@ export class RunFlow {
     return { minutes, go: () => leave(() => h.play(d.chapter, undefined, null, d.challenge), null) };
   }
 
-  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null, cards: [SpellId, SpellId] | null = null): void {
+  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null, cards: [SpellId, SpellId] | null = null, review: BuildReview | null = null): void {
     const h = this.host;
     let leaving = false;
     // the interstitial sits on the break after the results (adPacing.ts: at most one every few minutes of play), never
@@ -458,6 +463,7 @@ export class RunFlow {
       // the opened chapter's art, loaded now for its preview and the run Next chapter starts
       preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
       lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
+      review,
     }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 }

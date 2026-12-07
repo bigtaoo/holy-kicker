@@ -170,7 +170,23 @@ export const ja: Table<typeof en> = {
     mouse: 'マウスを動かすだけでもOK',
     click: 'まずゲーム画面をクリックしてください',
   },
+  build: {
+    tab: 'ビルド',
+    summary: 'まとめ',
+    damage: 'ダメージ',
+    kills: '撃破',
+    evolved: '進化済み',
+    passives: 'パッシブ',
+    other: 'その他',
+  },
   card: {
+    act: {
+      reroll: '引き直す',
+      ban: '除外',
+      cancel: 'キャンセル',
+      skip: 'スキップ +{n}% HP',
+      banHint: '呪文かパッシブを押すと、このランでは出なくなる',
+    },
     levelUp: 'レベルアップ！',
     pickOne: '1つ選ぼう',
     suggested: 'おすすめ',

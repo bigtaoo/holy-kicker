@@ -111,6 +111,64 @@ Names are working names; every name ships through the string table (en / zh-CN s
   its corner. Level-up cards show the item icon, with the passive a spell evolves with (or the
   owned items a passive would evolve) small on the corner, so the recipe is learned without text.
 
+### Card actions
+
+Engine 59 (`engine/systems/cardActions.ts`, balance.json `cards`, `RunConfig.cards`). A level-up
+hand offers three actions under its cards (`client/src/ui/hud/cardActs.ts`, `cardActionRow.ts`),
+each counted per run:
+
+| Action | Per run | What it does |
+|---|---|---|
+| Reroll | 2 free (`rerolls`), then 2 more for a rewarded ad each (`adRerolls`) | deals the hand again from the usual draw |
+| Ban | 2 (`bans`) | a mode: the next spell or passive card tapped leaves the run (`Player.banned`, never dealt again) and another from the pool takes its place; the relic, an evolution and a shrine card cannot be banned |
+| Skip | 3 (`skips`) | passes on the hand and heals 10 % of max health (`skipHealPercent`) |
+
+- **None** on a first run (`RunConfig.firstRun`), on a first run's hand-picked card (`Player.hand`)
+  or on a shrine's hand: those steer a new player or are a gift.
+- They are player commands (`PlayerCommand.reroll` / `ban` / `skip`), so they are in every
+  replay and the server's re-simulation (`server/src/resim.ts`) plays them; a rerolled hand draws
+  from the run's card stream, so it stays deterministic.
+- The ad reroll shows only once the free rerolls are spent, while the host says a rewarded ad can
+  play: never offline (no `net.online`) and never on an ad-free host or after the ad-free purchase
+  (`runFlow.ts` passes no ad then). The ad's placement is `reroll`.
+- The event `cards` (`action`, `ad`, `id`) drives the sounds (`soundCues.ts`); run_end reports
+  `rerolls`, `adRerolls`, `bans` and `skips` (`client/src/net/leaveProps.ts`).
+- **The bot** (`engine/bot/cardHabit.ts`) uses them plainly and without chance: it bans a new
+  passive that pairs with nothing it carries, rerolls a hand of passives only, and skips a hand
+  of nothing but such passives once its rerolls are gone; it never watches an ad. Bot runs, 12
+  seeds each, engine 58 against 59 (2026-12-07): chapter 1 skilled 8 → 9 wins, casual 3 → 4;
+  chapters 2–20 none won before or after; median waves reached, skilled / casual: ch 2 30 → 29 /
+  27 → 21, ch 3 28 → 22 / 20 → 18, ch 4 26 → 23 / 18 → 20. The bot's habit wins a little in
+  chapter 1 and sometimes costs waves later (a ban or reroll throws away a hand the plain pick
+  did better with); a player choosing for themself should do no worse. With the actions off,
+  engine 59 plays every seed as 58 did.
+
+### Build tally
+
+Engine 59 (`engine/tally.ts`). Every point of health a hit takes off a mob, an elite or the boss,
+and every foe felled, is credited to one source of the hitter's build: the relic, each of the 11
+spells, the fat monk's belly (`monk`), the Holy Kick (`kick`) and the rest (`other`: shrine
+blasts, thorns and the like), in the fixed order `SOURCES`. A system says whose hits come next
+(`credit`) before it deals them, and `combat.ts` books them in `Player.dealt` and `Player.kills`
+(integers, hashed with the state). Only health actually taken counts: a blow past a mob's last
+point adds nothing, so an evolved spell's overkill does not inflate its share.
+
+- **The build page** (`client/src/ui/hud/buildReview.ts` for the numbers, `buildPage.ts` for the
+  drawing): a row per source, most damage first, with the icon, the name (the evolved name once
+  evolved) over its level or "Evolved", its share of all the damage in whole percent over a bar
+  (the shares add up to 100), and the foes it felled; the passives with their levels under the
+  rows. The relic and every spell held always have a row; the belly, the kick and the rest only
+  once they dealt or felled something.
+- **Pause panel** (`hudPause.ts`, `pauseBuild.ts`): two pill tabs, Pause and Build; the Build
+  tab shows the page as the run stands, with Resume under it. Reopening the panel shows Pause.
+- **Results** (`ResultsScreen.ts`): the card has two tabs, Summary and Build, sitting on its top
+  edge so they add no height and the summary keeps the size it had (a switch skips the reveal).
+  In landscape the Build tab sets the header and the passives beside the damage rows. Not on the
+  intro results, nor on challenge or arena results, which have their own screens.
+- **run_end** carries `dealt` (each source's share in percent) and `felled` (each source's
+  kills) as one short line each, most first, e.g. `palm62,relic30,bolt8` (`tallyLine` in
+  `leaveProps.ts`, at most 64 characters).
+
 ## Relics (5)
 
 Unlocked by clearing chapters 1, 3, 7 and 15 (`BALANCE.relics`; the cuju ball is the starter).

@@ -60,6 +60,7 @@ export const corgiVi: Table<typeof corgiEn> = {
     gems: 'Nhặt đồ ăn vặt để lên cấp',
     gather: 'Đồ ăn vặt đầy đất! Đi nhặt đi',
   },
+  build: { kick: 'Cú vồ siêu cấp' },
   card: {
     beads: 'Drone {a} → {b}',
     shrine: 'Tiếp tế',

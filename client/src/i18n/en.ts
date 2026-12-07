@@ -170,7 +170,23 @@ export const en = {
     mouse: 'or just move the mouse',
     click: 'Click the game first, then use the keys',
   },
+  build: {
+    tab: 'Build',
+    summary: 'Summary',
+    damage: 'Damage',
+    kills: 'Kills',
+    evolved: 'Evolved',
+    passives: 'Passives',
+    other: 'Other',
+  },
   card: {
+    act: {
+      reroll: 'Reroll',
+      ban: 'Ban',
+      cancel: 'Cancel',
+      skip: 'Skip +{n}% HP',
+      banHint: 'Tap a spell or passive to ban it for this run',
+    },
     levelUp: 'Level up!',
     pickOne: 'Pick one',
     suggested: 'Top pick',

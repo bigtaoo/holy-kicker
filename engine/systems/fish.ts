@@ -6,6 +6,7 @@ import { FORM } from '../forms';
 import { fishLevel, flagOf, relicPct } from './build';
 import { bossIndex, damage, eliteAt, shoveHit, targetAt } from './combat';
 import { superArmor } from './elite';
+import { credit, SRC_RELIC } from '../tally';
 
 // The wooden fish relic (docs/content.md "Relics"): every tap sends a sound ring out from the
 // hero; it grows to its reach and hits each enemy it passes once, the elite and the boss at
@@ -32,6 +33,7 @@ export function tap(s: SimState, events: SimEvent[], p: Player): void {
 
 /** Grows every ring one tick and hits what it reached; a ring at its reach is gone. */
 export function ringSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, SRC_RELIC);
   let w = 0;
   for (const r of s.rings) {
     const by = s.players.find((q) => q.owner === r.owner) ?? s.players[0];

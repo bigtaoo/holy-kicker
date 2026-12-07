@@ -25,6 +25,8 @@ export { frozen, rolled } from './systems/frost';
 export { chainOf, raging } from './systems/market';
 export { beamOf, hookLine } from './systems/peak';
 export { spellCooldown } from './systems/spells';
+export { actionable, actionsLeft, bannable, cardRules } from './systems/cardActions';
+export { SOURCES, spellSource, totalDealt, type Source } from './tally';
 export { DASH_TICKS } from './systems/elite';
 export { haloLength, haloSpin } from './systems/sutras';
 export { chapterBoss, chapterElite, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isShrineWave, twinHp, waveFoeHp, chapterPack, isPackWave, mobHp, startAt, rushOf } from './systems/waves';

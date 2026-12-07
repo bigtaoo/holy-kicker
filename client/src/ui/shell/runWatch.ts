@@ -1,4 +1,4 @@
-import { FP, isBossWave, isEliteWave, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
+import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
@@ -275,7 +275,8 @@ export class RunWatch {
           d.pairHint!.done();
         }
         // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
-        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer, ins), !!this.d.novice, p.hand);
+        const hand = actionable(p) ? { ...actionsLeft(s, p), heal: cardRules(s.config).skipHeal } : null;
+        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer, ins), !!this.d.novice, p.hand, hand);
       }
     } else if (p.offer.length === 0 && this.shownOffer) {
       this.shownOffer = null;

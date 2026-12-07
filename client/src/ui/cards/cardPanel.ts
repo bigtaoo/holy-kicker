@@ -242,6 +242,8 @@ export interface CardPanel {
   iconSpot(index: number): { x: number; y: number; size: number } | null;
   /** Card `index`'s own icon goes blank, as a copy of it leaves for the build strip. */
   hideIcon(index: number): void;
+  /** The cards' lower edge at rest, in the panel's view (the hand's actions sit under it, cardActionRow.ts). */
+  bottom: number;
 }
 
 /** Seconds the pick plays out; a banner waits for it (RunHud). */
@@ -267,11 +269,11 @@ export interface CardNudgeState {
 /**
  * The modal choice over the run under `title`; `onPick` gets the card's index. `keys` holds the
  * highlighted card on a desktop (kept by the caller across layouts), null on a touch screen;
- * `nudge` the hand's state (cardNudge.ts), null for no hand.
+ * `nudge` the hand's state (cardNudge.ts), null for no hand; `room` is kept free under the cards.
  */
 export function cardPanel(
   f: UiFrame, title: string, texts: readonly CardText[], icons: IconSheet, onPick: (index: number) => void,
-  keys: { focus: number } | null = null, nudge: CardNudgeState | null = null,
+  keys: { focus: number } | null = null, nudge: CardNudgeState | null = null, room = 0,
 ): CardPanel {
   const view = new Container();
   const shade = backdrop(f.w, f.h, PAPER_CARDS ? 0.78 : 0.7, PAPER_CARDS ? TEMPLE.nightDeep : 0x000000);
@@ -294,7 +296,7 @@ export function cardPanel(
   }
   const want = Math.max(CARD_H, ...blocks.map((b, i) => heads[i].linesTop + b.h + LINES_BOTTOM));
   // a row of paper cards stands taller, centred with the heading (cardStage.ts)
-  const { cardH, top } = cardStage(f.h, row, texts.length, cardW, want, CARD_H, GAP, PAPER_CARDS);
+  const { cardH, top } = cardStage(f.h - room, row, texts.length, cardW, want, CARD_H, GAP, PAPER_CARDS);
   for (const [i, b] of blocks.entries()) {
     const fitsIn = cardH - heads[i].linesTop - LINES_BOTTOM;
     if (b.h > fitsIn) b.block.scale.set(Math.max(40 / 48, fitsIn / b.h));
@@ -440,5 +442,5 @@ export function cardPanel(
     if (cd) cd.art.visible = false;
   };
   update(0);
-  return { view, update, key, pick, iconSpot, hideIcon };
+  return { view, update, key, pick, iconSpot, hideIcon, bottom: Math.max(...spots.map((p) => p.y)) + cardH / 2 };
 }

@@ -172,7 +172,23 @@ export const vi: Table<typeof en> = {
     mouse: 'hoặc chỉ cần di chuột',
     click: 'Bấm vào game trước rồi dùng phím',
   },
+  build: {
+    tab: 'Lối chơi',
+    summary: 'Tóm tắt',
+    damage: 'Sát thương',
+    kills: 'Hạ gục',
+    evolved: 'Đã tiến hóa',
+    passives: 'Bị động',
+    other: 'Khác',
+  },
   card: {
+    act: {
+      reroll: 'Đổi bài',
+      ban: 'Loại',
+      cancel: 'Hủy',
+      skip: 'Bỏ qua +{n}% máu',
+      banHint: 'Chạm một phép hoặc nội tại để loại khỏi lượt này',
+    },
     levelUp: 'Lên cấp!',
     pickOne: 'Chọn một',
     suggested: 'Gợi ý',

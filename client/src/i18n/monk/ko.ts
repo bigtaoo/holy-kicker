@@ -59,6 +59,7 @@ export const monkKo: Table<typeof monkEn> = {
     gems: '보석을 주워 레벨 업',
     gather: '보석이 쌓였어요! 걸어가서 주워요',
   },
+  build: { kick: '성스러운 발차기' },
   card: {
     beads: '염주알 {a} → {b}개',
     shrine: '사당',

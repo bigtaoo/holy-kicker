@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 // `sutras` puts every sutra's spells and passive in the pool, `sutras=roar,focus` only those.
 // `tech=bomb` starts every run with that technique; `tech=fav` with the spell the bot raised highest on the same seed without one.
 // `form=1` plays the relic's first form; `ins=bolt,palm` plays with those inscriptions (RunConfig.inscriptions), the bot playing to them.
+// The level-up card actions (reroll, ban, skip) follow balance.json "cards" as a real run does; `nocards` plays without them.
 const RELICS = ['ball', 'staff', 'fish', 'beads', 'bowl'];
 const [runs = '10', ...rest] = process.argv.slice(2);
 const relic = rest.find((a) => RELICS.includes(a)) ?? 'ball';
@@ -30,7 +31,10 @@ const formArg = rest.find((a) => a.startsWith('form='));
 const form = formArg ? Number(formArg.slice('form='.length)) : undefined;
 const insArg = rest.find((a) => a.startsWith('ins='));
 const inscriptions = insArg ? insArg.slice('ins='.length).split(',') : [];
-const styles = rest.filter((a) => !RELICS.includes(a) && a !== sutraArg && a !== chArg && a !== bonusArg && a !== monkArg && a !== 'wide' && a !== techArg && a !== formArg && a !== insArg);
+const noCards = rest.includes('nocards');
+const rules = JSON.parse(readFileSync('client/src/meta/balance.json', 'utf8')).cards;
+const cards = noCards || !rules ? undefined : { rerolls: rules.rerolls, adRerolls: rules.adRerolls, bans: rules.bans, skips: rules.skips, skipHeal: rules.skipHealPercent };
+const styles = rest.filter((a) => a !== 'nocards' && !RELICS.includes(a) && a !== sutraArg && a !== chArg && a !== bonusArg && a !== monkArg && a !== 'wide' && a !== techArg && a !== formArg && a !== insArg);
 
 const dir = mkdtempSync(join(tmpdir(), 'hk-balance-'));
 const out = join(dir, 'balance.mjs');
@@ -38,7 +42,7 @@ try {
   await build({ entryPoints: ['engine/bot/balance.ts'], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
   const { balanceReport } = await import(pathToFileURL(out).href);
   const started = Date.now();
-  for (const line of balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide, technique, form, inscriptions)) console.log(line);
+  for (const line of balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide, technique, form, inscriptions, cards)) console.log(line);
   console.log(`(${((Date.now() - started) / 1000).toFixed(1)}s)`);
 } finally {
   rmSync(dir, { recursive: true, force: true });

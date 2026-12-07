@@ -172,7 +172,23 @@ export const pt: Table<typeof en> = {
     mouse: 'ou apenas mova o mouse',
     click: 'Clique no jogo primeiro para usar as teclas',
   },
+  build: {
+    tab: 'Build',
+    summary: 'Resumo',
+    damage: 'Dano',
+    kills: 'Abates',
+    evolved: 'Evoluído',
+    passives: 'Passivas',
+    other: 'Outros',
+  },
   card: {
+    act: {
+      reroll: 'Trocar',
+      ban: 'Banir',
+      cancel: 'Cancelar',
+      skip: 'Pular +{n}% vida',
+      banHint: 'Toque num feitiço ou passivo para bani-lo nesta partida',
+    },
     levelUp: 'Subiu de nível!',
     pickOne: 'Escolha um',
     suggested: 'Recomendado',

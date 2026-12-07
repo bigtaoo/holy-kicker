@@ -25,8 +25,12 @@ export function versionCommits() {
   const bumps = git('log', '--format=%H', '-G', 'ENGINE_VERSION = [0-9]+', '--', 'engine/Engine.ts').trim().split('\n').filter(Boolean);
   const versionAt = (c) => Number(/ENGINE_VERSION = (\d+)/.exec(git('show', `${c}:engine/Engine.ts`))[1]);
   commits = new Map();
-  // the newest bump is the working tree's version, or HEAD's when the tree bumps it again
-  bumps.forEach((c, i) => commits.set(versionAt(c), i > 0 ? `${bumps[i - 1]}^` : versionAt(c) === currentVersion() ? null : 'HEAD'));
+  // the newest bump is the working tree's version, or HEAD's when the tree bumps it again; a
+  // version whose line was touched again (a comment on it) keeps its newest commit's end
+  bumps.forEach((c, i) => {
+    const v = versionAt(c);
+    if (!commits.has(v)) commits.set(v, i > 0 ? `${bumps[i - 1]}^` : v === currentVersion() ? null : 'HEAD');
+  });
   return commits;
 }
 

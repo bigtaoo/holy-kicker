@@ -6,6 +6,7 @@ import { atan2B, cosB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
 import { flagOf, relicPct, staffLevel } from './build';
 import { bossIndex, damage, kickTarget, targetAt } from './combat';
+import { credit, SRC_RELIC } from '../tally';
 
 // The staff relic (docs/content.md "Relics"): instead of kicking a ball the hero sweeps the
 // staff over the half circle toward his target and hits everything inside its reach at once,
@@ -21,6 +22,7 @@ export function staffStart(p: Player): number {
 
 /** The staff lands: everything in the arc is hit once, the surviving horde pushed away. */
 export function sweep(s: SimState, events: SimEvent[], p: Player): void {
+  credit(s, SRC_RELIC);
   const lv = staffLevel(p);
   const flag = flagOf(p);
   // Thrust jabs a narrow line even awakened; Whirl goes round from level 1

@@ -59,6 +59,7 @@ export const monkDe: Table<typeof monkEn> = {
     gems: 'Sammle die Edelsteine zum Aufsteigen',
     gather: 'Edelsteine liegen herum! Lauf drüber',
   },
+  build: { kick: 'Heiliger Tritt' },
   card: {
     beads: 'Perlen {a} → {b}',
     shrine: 'Schrein',

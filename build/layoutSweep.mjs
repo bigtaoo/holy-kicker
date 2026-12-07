@@ -298,8 +298,14 @@ function stops(url) {
       },
     },
     {
+      // the pause panel's Build tab (hudPause.ts), as a tap on its pill sets it; back to Pause after
+      screen: 'run.pause.build',
+      go: (page) => page.evaluate(() => { __shell.runs.hud.pause.tab = 'build'; __shell.runs.hud.relayout(); }),
+    },
+    {
       screen: 'run.down',
       go: async (page) => {
+        await page.evaluate(() => { __shell.runs.hud.pause.tab = 'pause'; __shell.runs.hud.relayout(); });
         await page.keyboard.press('Escape');
         await until(page, () => !__shell.runs.hud.pauseShown && !__shell.run.paused);
         await downHero(page);
@@ -315,6 +321,16 @@ function stops(url) {
         await until(page, () => __shell.place() === 'results');
         await settle(page, 2500);
       },
+    },
+    {
+      // the card's Build tab, as a tap on its pill sets it
+      screen: 'results.build',
+      go: (page) => page.evaluate(() => {
+        const s = __shell.screen;
+        s.tab = 'build';
+        s.skip();
+        s.relayout();
+      }),
     },
     {
       screen: 'results.won',

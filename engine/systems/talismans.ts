@@ -5,6 +5,7 @@ import { atan2B, BRAD_FULL, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '..
 import type { Player, SimState, Talisman } from '../state';
 import { clamShut } from './bog';
 import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { credit, spellSource } from '../tally';
 
 // Demon-Binding Talismans: `count` talismans fan out from the hero in an even star, then each
 // turns toward its own enemy (the nearest ones in reach, a different one each while there are
@@ -85,6 +86,7 @@ function burst(s: SimState, events: SimEvent[], by: Player, x: number, y: number
 }
 
 export function talismanSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('talisman'));
   let w = 0;
   for (const q of s.talismans) {
     const by = s.players.find((o) => o.owner === q.owner) ?? s.players[0];

@@ -172,7 +172,23 @@ export const de: Table<typeof en> = {
     mouse: 'oder bewege einfach die Maus',
     click: 'Klicke zuerst ins Spiel, dann gehen die Tasten',
   },
+  build: {
+    tab: 'Build',
+    summary: 'Übersicht',
+    damage: 'Schaden',
+    kills: 'Besiegt',
+    evolved: 'Entwickelt',
+    passives: 'Passive',
+    other: 'Sonstiges',
+  },
   card: {
+    act: {
+      reroll: 'Neu ziehen',
+      ban: 'Sperren',
+      cancel: 'Abbrechen',
+      skip: 'Passen +{n}% LP',
+      banHint: 'Tippe einen Zauber oder ein Passiv an, um ihn für diesen Lauf zu sperren',
+    },
     levelUp: 'Stufenaufstieg!',
     pickOne: 'Wähle eins',
     suggested: 'Tipp',

@@ -59,6 +59,7 @@ export const monkTr: Table<typeof monkEn> = {
     gems: 'Seviye atlamak için mücevherleri topla',
     gather: 'Mücevherler birikti! Üzerinden geç',
   },
+  build: { kick: 'Kutsal Tekme' },
   card: {
     beads: 'Boncuk {a} → {b}',
     shrine: 'Sunak',
