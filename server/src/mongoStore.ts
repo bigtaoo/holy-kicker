@@ -7,7 +7,7 @@ import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, 
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
 import { ALL_INSTALLS, StatsFold, arenaEnd, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
-import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summaryOf, resimLoad, resimRefs, type ChallengeDoc, type ChallengeEntry, type ResimLoad, type ResimRef, type RunTaken, type Store } from './store';
+import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summaryOf, resimLoad, resimRefs, type ChallengeDoc, type ChallengeEntry, type Forgotten, type ResimLoad, type ResimRef, type RunTaken, type Store } from './store';
 
 // The MongoDB Atlas store (the cluster daydayup uses, its own database and user; server/README.md).
 // Collections:
@@ -364,6 +364,23 @@ export class MongoStore implements Store {
     if (!doc) return null;
     const { _id, at, ...r } = doc;
     return { ...r, id: _id, at: at.getTime() };
+  }
+
+  async forget(install: string, tag: string): Promise<Forgotten> {
+    // events has no index by install (it would weigh on every write for a rare request): a scan
+    const [events, installs, active, boards, challenges, names, reports] = await Promise.all([
+      this.events.deleteMany({ install }),
+      this.installs.deleteOne({ _id: install }),
+      this.active.deleteMany({ install }),
+      this.best.deleteMany({ tag }),
+      this.challenges.deleteMany({ tag }),
+      this.names.deleteOne({ _id: tag }),
+      this.reportDocs.deleteMany({ install }),
+    ]);
+    return {
+      events: events.deletedCount, installs: installs.deletedCount, active: active.deletedCount, boards: boards.deletedCount,
+      challenges: challenges.deletedCount, names: names.deletedCount, reports: reports.deletedCount,
+    };
   }
 
   async prune(now: number): Promise<number | null> {

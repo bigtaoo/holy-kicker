@@ -1,34 +1,39 @@
 import type { Engines } from './engines';
-import { Resim, chapterConfig, rankedConfig, type Verdict } from './resim';
+import type { Verdict } from './resim';
 import type { ResimLoad, ResimRef, Store } from './store';
+import { SlicedVerifier, type Verifier } from './verifier';
 
 // The re-simulation queue: challenge runs and chapter-board bests kept pending wait here and are
-// stepped one at a time, a slice of ticks per turn of the event loop, so the server keeps
-// answering while a long run replays. The queue holds only references: a run's replay is read
-// from the store at its turn, so memory stays flat however many wait. A verdict settles the run
-// in the store; a mismatch is also kept as a problem report with the replay, for the operator (it
-// may be a determinism bug, not a cheat). A run with no engine here to check it on (engines.ts) is
-// kept aside `stale` instead, neither deleted nor reported. The queue lives in the process: after
-// a restart, start() queues the store's pending runs again.
+// handed to a verifier (verifier.ts): in the server a pool of worker threads (resimPool.ts), so
+// the API thread keeps answering while a long run replays; in the tests this thread, in slices.
+// The queue holds only references: a run's replay is read from the store at its turn, so memory
+// stays flat however many wait. A verdict settles the run in the store; a mismatch is also kept as
+// a problem report with the replay, for the operator (it may be a determinism bug, not a cheat). A
+// run with no engine here to check it on (engines.ts) is kept aside `stale` instead, neither
+// deleted nor reported; one the verifier failed on (a worker that died) stays pending. The queue
+// lives in the process: after a restart, start() queues the store's pending runs again.
 
-/** Ticks stepped per turn (a few milliseconds of simulation). */
-export const SLICE_TICKS = 300;
+export { SLICE_TICKS } from './verifier';
 
 /** References queued at most; a run past it stays pending in the store until the next start(). */
 export const QUEUE_CAP = 10_000;
 
 export class ResimQueue {
   private readonly jobs: ResimRef[] = [];
-  private running = false;
+  private busy = 0;
   private waiters: (() => void)[] = [];
+  private readonly verifier: Verifier;
 
+  /** `check`: the verifier, or the engines for one on this thread (stepping a slice per `later`). */
   constructor(
     private readonly store: Store,
-    private readonly engines: Engines,
+    check: Engines | Verifier,
     private readonly now: () => number,
     private readonly log: (line: string) => void = () => {},
-    private readonly later: (fn: () => void) => void = setImmediate,
-  ) {}
+    later: (fn: () => void) => void = setImmediate,
+  ) {
+    this.verifier = typeof check === 'function' ? new SlicedVerifier(check, later) : check;
+  }
 
   /** Queues the runs the store still has pending (call once at startup). */
   async start(): Promise<void> {
@@ -38,11 +43,11 @@ export class ResimQueue {
   push(ref: ResimRef): void {
     if (this.jobs.length >= QUEUE_CAP) return this.log(`resim queue full: ${ref.kind} ${ref.board} waits for a restart`);
     this.jobs.push(ref);
-    if (!this.running) this.next();
+    this.fill();
   }
 
   get length(): number {
-    return this.jobs.length + (this.running ? 1 : 0);
+    return this.jobs.length + this.busy;
   }
 
   /** Resolves once the queue is empty (the tests). */
@@ -50,32 +55,34 @@ export class ResimQueue {
     return this.length === 0 ? Promise.resolve() : new Promise((r) => this.waiters.push(r));
   }
 
-  private next(): void {
-    const ref = this.jobs.shift();
-    if (!ref) {
-      this.running = false;
-      for (const w of this.waiters.splice(0)) w();
-      return;
+  /** Starts queued runs while the verifier has room. */
+  private fill(): void {
+    while (this.busy < this.verifier.slots && this.jobs.length > 0) {
+      const ref = this.jobs.shift()!;
+      this.busy++;
+      void this.take(ref).finally(() => {
+        this.busy--;
+        this.fill();
+        if (this.length === 0) for (const w of this.waiters.splice(0)) w();
+      });
     }
-    this.running = true;
-    void this.store.resimJob(ref).then(
-      (job) => (job ? void this.run(ref, job) : this.next()),
-      (err) => {
-        this.log(`resim load failed on ${ref.board}: ${err}`);
-        this.next();
-      },
-    );
   }
 
-  private async run(ref: ResimRef, job: ResimLoad): Promise<void> {
-    const engine = await this.engines(job.replay.engine);
-    const resim = new Resim(job.replay, job.run, engine, ref.kind === 'challenge' ? rankedConfig : chapterConfig);
-    const turn = () => {
-      const v = resim.step(SLICE_TICKS);
-      if (!v) return this.later(turn);
-      void this.settle(ref, job, v).finally(() => this.next());
-    };
-    this.later(turn);
+  private async take(ref: ResimRef): Promise<void> {
+    let job: ResimLoad | null;
+    try {
+      job = await this.store.resimJob(ref);
+    } catch (err) {
+      return this.log(`resim load failed on ${ref.board}: ${err}`);
+    }
+    if (!job) return;
+    let v: Verdict;
+    try {
+      v = await this.verifier.verify(ref.kind, job.replay, job.run);
+    } catch (err) {
+      return this.log(`resim failed on ${ref.board}, the run stays pending: ${err}`);
+    }
+    await this.settle(ref, job, v);
   }
 
   private async settle(ref: ResimRef, job: ResimLoad, v: Verdict): Promise<void> {
@@ -94,5 +101,10 @@ export class ResimQueue {
     } catch (err) {
       this.log(`${ref.kind} settle failed on ${ref.board}: ${err}`);
     }
+  }
+
+  /** Stops the verifier (its workers). */
+  close(): Promise<void> {
+    return this.verifier.close();
   }
 }
