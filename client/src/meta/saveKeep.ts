@@ -10,10 +10,10 @@
 /** Bit fields, and arrays of them: a change keeps the stored bits this build cut off. */
 const BITS = new Set(['monks', 'achieved', 'seen', 'chests', 'opened', 'hardChests', 'hardOpened', 'claimed']);
 /**
- * Lists with no positions: the codexes are sets (unknown evolutions and enemies stay); the weeks
+ * Lists with no positions: the codexes and the codes paid are sets (unknown evolutions, enemies and ids stay); the weeks
  * and the prefs' bindings are this build's (a binding reset to its default must not come back).
  */
-const SETS = new Set(['codex', 'foes']);
+const SETS = new Set(['codex', 'foes', 'codes']);
 const OWN = new Set(['weeks', 'keys', 'pad']);
 /**
  * Counts per item and tier: an item's counts go back together, since a stored count this build

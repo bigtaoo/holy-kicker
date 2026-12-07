@@ -10,7 +10,7 @@ import { button } from '../widgets/button';
 import { label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
-// The iOS app's reminders (meta/reminders.ts) between the lobby and the host's notifications:
+// The iOS app's reminders (meta/reminders.ts: the patrol, the daily, the return gift) between the lobby and the host's notifications:
 // booked again whenever the lobby opens and whenever the game goes to the background, offered
 // once by a card at the foot of the lobby after a run (never on a launch), and switched in settings.
 // The system's sheet comes only from a tap on that card or on the switch.
@@ -81,6 +81,7 @@ export function redrawn(r: ReminderUi, after: () => void): ReminderUi {
 /** A reminder's title and text, in the player's language as it is now. */
 function text(id: ReminderId): [string, string] {
   if (id === 'patrol') return [t('remind.patrolTitle', { patrol: t('patrol.title') }), t('remind.patrolBody')];
+  if (id === 'back') return [t('back.remindTitle', { back: t('back.title') }), t('back.remindBody')];
   return [t('remind.dailyTitle'), t('remind.dailyBody')];
 }
 

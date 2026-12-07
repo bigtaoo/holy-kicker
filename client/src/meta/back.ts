@@ -1,10 +1,12 @@
 import { daysBetween } from '@hk/protocol';
 import { BALANCE } from './balance';
+import { dayKey } from './daily';
 import { rollItems } from './gear';
 import type { Haul } from './haul';
 import { bestChapter } from './progress';
 import type { SaveData } from './save';
 import { unlockedRelics } from './unlocks';
+import { nextGift } from './welcome';
 
 // The return gift (docs/design.md "Return gift"; the monk's "Welcome back"): a player who stays
 // away `awayDays` local days or more, past the first run and every welcome gift, gets a short
@@ -54,7 +56,8 @@ export function newBack(): Back {
   return { day: 0, tier: 0, given: 0, giftDay: 0 };
 }
 
-const ladder = (b: Back): readonly BackGift[] => (b.tier === 1 ? B.long : B.short);
+/** The gifts of `b`'s ladder. */
+export const backLadder = (b: Back): readonly BackGift[] => (b.tier === 1 ? B.long : B.short);
 
 /**
  * The return that opening the lobby on local day `today` starts, after it was last open on
@@ -69,9 +72,20 @@ export function startBack(back: Back, lastDay: number, today: number, ready: boo
   return { day: today, tier: away >= B.longDays ? 1 : 0, given: 0, giftDay: 0 };
 }
 
+/**
+ * The save after the lobby opened at `now`: a return started if the player was away long enough
+ * (startBack), and the day kept as the last one seen. The same save when nothing changed.
+ */
+export function visit(save: SaveData, now: number): SaveData {
+  const today = dayKey(now);
+  if (save.lastDay === today) return save;
+  const back = startBack(save.back, save.lastDay, today, save.firstRunDone && nextGift(save) === null);
+  return { ...save, lastDay: Math.max(save.lastDay, today), ...(back ? { back } : {}) };
+}
+
 /** The gift waiting on local day `today`, its place in the ladder and how many it has; null for none. */
 export function backWaiting(back: Back, today: number): { gift: BackGift; n: number; of: number } | null {
-  const list = ladder(back);
+  const list = backLadder(back);
   if (back.day === 0 || back.given >= list.length || back.giftDay === today) return null;
   return { gift: list[back.given], n: back.given, of: list.length };
 }
@@ -96,7 +110,7 @@ export function backQuiet(back: Back, today: number): boolean {
 
 /** A gift of the return waits on a later day: the ladder is not done. */
 export function backMore(back: Back): boolean {
-  return back.day !== 0 && back.given < ladder(back).length;
+  return back.day !== 0 && back.given < backLadder(back).length;
 }
 
 const count = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0);

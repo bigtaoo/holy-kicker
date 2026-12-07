@@ -49,6 +49,11 @@ export const monkFoesEn = {
     game: 'Holy Kicker',
     text: 'I reached wave {wave} in Holy Kicker. Can you beat it?',
   },
+  event: {
+    lanterns: { name: 'Lantern Fair', points: '{n} {n|one:lantern|other:lanterns}' },
+    bounty: { name: 'Offering Days', line: 'Runs pay +{n}% copper' },
+  },
+  back: { title: 'Welcome Back' },
 };
 
 export const monkFoesZh: Table<typeof monkFoesEn> = {
@@ -97,6 +102,11 @@ export const monkFoesZh: Table<typeof monkFoesEn> = {
     game: 'Holy Kicker',
     text: '我在 Holy Kicker 撑到了第 {wave} 波，你能超过我吗？',
   },
+  event: {
+    lanterns: { name: '岁末灯会', points: '{n} 盏灯笼' },
+    bounty: { name: '香火节', line: '每局铜钱 +{n}%' },
+  },
+  back: { title: '回山礼' },
 };
 
 export const MONK_FOES = { en: monkFoesEn, zh: monkFoesZh };

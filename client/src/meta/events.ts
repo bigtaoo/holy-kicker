@@ -67,6 +67,24 @@ export function scheduleOf(server: readonly LiveEvent[] | null, game: Game): Eve
   return mergeSchedule(E.schedule, server ?? []).filter((e) => e.game === undefined || e.game === game);
 }
 
+/** The schedule this device goes by: the shipped one until boot lays the server's over it (setSchedule). */
+let current: readonly EventDef[] = E.schedule.filter((e) => e.game === undefined);
+
+export function schedule(): readonly EventDef[] {
+  return current;
+}
+
+/** Sets the schedule the lobby, the results and the waiting counts go by (boot.ts, from scheduleOf). */
+export function setSchedule(list: readonly EventDef[]): void {
+  current = [...list];
+}
+
+/** The lantern track shown on the day of `now` and this save's progress in it; null while none is. */
+export function lanternTrack(save: SaveData, now: number, list: readonly EventDef[] = current): { e: EventDef; p: EventProgress } | null {
+  const e = eventNow(list, now, 'lanterns');
+  return e ? { e, p: progressFor(save.event, e.id) } : null;
+}
+
 /** Whether `e` runs on the day of `now`. */
 export function isOn(e: EventDef, now: number): boolean {
   const today = utcDay(now);
@@ -107,6 +125,34 @@ export function earnLanterns(p: EventProgress, e: EventDef, n: number, now: numb
   const today = cur.day === day ? cur.today : 0;
   const gained = Math.max(0, Math.min(n, L.dayCap - today));
   return { progress: { ...cur, points: cur.points + gained, day, today: today + gained }, gained };
+}
+
+/** What a chapter run's end did for the events: the lanterns it added and the bounty's extra copper, in percent. */
+export interface EventRun {
+  save: SaveData;
+  lanterns: number;
+  /** The copper the bounty added to the run's `copper`, and its rate in percent (100 with none). */
+  bonus: number;
+  percent: number;
+}
+
+/**
+ * A chapter run that ended at `now` (`copper` what it paid) put through the running events: a lantern
+ * track's lanterns (to its day's cap) and a copper bounty's extra, both paid into the save.
+ */
+export function eventRun(save: SaveData, now: number, run: { waves: number; hard: boolean; won: boolean; copper: number }, list: readonly EventDef[] = current): EventRun {
+  let next = save;
+  let lanterns = 0;
+  const track = eventNow(list, now, 'lanterns');
+  if (track) {
+    const r = earnLanterns(save.event, track, lanternsOf(run), now);
+    lanterns = r.gained;
+    if (r.gained > 0) next = { ...next, event: r.progress };
+  }
+  const percent = bountyPercent(list, now, 'copper');
+  const bonus = Math.floor((Math.max(0, run.copper) * (percent - 100)) / 100);
+  if (bonus > 0) next = { ...next, copper: next.copper + bonus };
+  return { save: next, lanterns, bonus, percent };
 }
 
 /** Steps reached and not yet paid. */
@@ -155,7 +201,8 @@ export function parseProgress(v: unknown): EventProgress {
 /** Two saves' progress merged (saveMerge.ts): the same event keeps the more lanterns and every claim; another keeps the later one's. */
 export function mergeProgress(lead: EventProgress, other: EventProgress, list: readonly EventDef[]): EventProgress {
   if (lead.id !== other.id) {
-    const from = (p: EventProgress) => (p.id ? (list.find((e) => e.id === p.id)?.from ?? 0) : -1);
+    // an event the list does not hold (the server's, on a device without it) began no later than its last earning day
+    const from = (p: EventProgress) => (p.id ? (list.find((e) => e.id === p.id)?.from ?? p.day) : -1);
     return from(other) > from(lead) ? other : lead;
   }
   const today = lead.day === other.day ? Math.max(lead.today, other.today) : lead.day > other.day ? lead.today : other.today;

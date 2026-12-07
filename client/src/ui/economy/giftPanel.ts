@@ -19,6 +19,8 @@ import { fit, label } from '../widgets/text';
 // moves the next gift to the next visit, which the note under the cells says. Builder only: the
 // claiming lives in lobbyEconomy.ts.
 
+export type GiftState = 'claimed' | 'ready' | 'later';
+
 export interface GiftPanelActions {
   claim(): void;
   close(): void;
@@ -26,7 +28,7 @@ export interface GiftPanelActions {
 
 const BOX_W = 960;
 const CELL_W = 215;
-const CELL_H = 330;
+export const CELL_H = 330;
 const GAP = 14;
 const PER_ROW = 4;
 const BOX_H = 1380;
@@ -56,7 +58,7 @@ export function giftPanel(save: SaveData, now: number, w: number, h: number, ico
     const span = last ? perRow - (i % perRow) : 1;
     const cw = span * CELL_W + (span - 1) * GAP;
     const state = i < save.gifts ? 'claimed' : i === save.gifts && ready ? 'ready' : 'later';
-    const c = cell(i + 1, giftHaul(save, gift), gift.monk, state, cw, icons);
+    const c = giftCell(i + 1, giftHaul(save, gift), gift.monk, state, cw, icons);
     c.position.set(-rowW / 2 + (i % perRow) * (CELL_W + GAP) + cw / 2, top + 170 + Math.floor(i / perRow) * (CELL_H + GAP) + CELL_H / 2);
     box.addChild(c);
   });
@@ -79,8 +81,9 @@ export function giftPanel(save: SaveData, now: number, w: number, h: number, ico
  * One day: its number, what it pays (a monk's portrait, else the gear tile, and the coins), and its state.
  * A monk already owned (bought, or unlocked by a chapter) pays his price in jade: his portrait stays,
  * smaller and tagged Owned, so the jade under it reads as him and the last day is not a blank cell.
+ * `picture` draws in place of the monk or the gear tile (the return gift's, backPanel.ts, whose drops are not rolled yet).
  */
-function cell(day: number, haul: Haul, monk: string | undefined, state: 'claimed' | 'ready' | 'later', cw: number, icons: IconSheet): Container {
+export function giftCell(day: number, haul: Haul, monk: string | undefined, state: GiftState, cw: number, icons: IconSheet, picture?: Container | null): Container {
   const c = new Container();
   const lit = state === 'ready';
   c.addChild(panel(cw, CELL_H, lit ? 0x6a4a14 : state === 'claimed' ? COLORS.panelLocked : COLORS.panel, 22));
@@ -93,7 +96,8 @@ function cell(day: number, haul: Haul, monk: string | undefined, state: 'claimed
     ...(haul.copper > 0 ? [['copper', haul.copper, COLORS.copper] as const] : []),
   ];
   const owned = monk !== undefined && !haul.monk;
-  const art = haul.monk ? iconSprite(icons, `monk_${haul.monk}`, 170)
+  const art = picture !== undefined ? picture
+    : haul.monk ? iconSprite(icons, `monk_${haul.monk}`, 170)
     : owned ? iconSprite(icons, `monk_${monk}`, 130)
     : haul.drops[0] ? gearTiles(haul.drops, icons)[0]! : null;
   if (art) {

@@ -7,6 +7,7 @@ import { trainNode } from './training';
 import { openChest } from './shop';
 import { affordableTraining, lobbyWaiting, lossStep, mergesReady, tabWaiting, takeStep, tasksWaiting, waitingCount } from './waiting';
 import { claimGift } from './welcome';
+import { newProgress } from './events';
 
 const HOUR = 3600 * 1000;
 
@@ -15,10 +16,24 @@ const played = { ...newSave(), firstRunDone: true, level: 5 };
 describe('lobby waiting', () => {
   it('counts only the Shop\'s free chest on a fresh save', () => {
     const w = lobbyWaiting(newSave(), 0);
-    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, train: false, shop: true, gift: false, patrol: false });
+    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, train: false, shop: true, gift: false, event: 0, patrol: false });
     expect(waitingCount(w)).toBe(1);
     const taken = openChest(newSave(), 0, 'free', () => 0.5)!.save;
     expect(waitingCount(lobbyWaiting(taken, 0))).toBe(0);
+  });
+
+  it('counts a return gift waiting and the lantern steps reached on the Play tab', () => {
+    const at = new Date(2026, 11, 22, 12).getTime();
+    const done = { ...played, gifts: BALANCE.welcome.length };
+    expect(lobbyWaiting(done, at).gift).toBe(false);
+    const back = { ...done, back: { day: 20261222, tier: 0, given: 0, giftDay: 0 } };
+    expect(lobbyWaiting(back, at).gift).toBe(true);
+    const fair = BALANCE.events.schedule.find((e) => e.template === 'lanterns' && e.from <= 20261222 && 20261222 <= e.to)!;
+    const lit = { ...done, event: { ...newProgress(fair.id), points: BALANCE.events.templates.lanterns.steps[1].at } };
+    const w = lobbyWaiting(lit, Date.UTC(2026, 11, 22, 12));
+    expect(w.event).toBe(2);
+    expect(tabWaiting(w, 'play')).toBe(tabWaiting(lobbyWaiting(done, Date.UTC(2026, 11, 22, 12)), 'play') + 2);
+    expect(lobbyWaiting({ ...lit, firstRunDone: false }, Date.UTC(2026, 11, 22, 12)).event).toBe(0);
   });
 
   it("counts today's welcome gift until it is claimed", () => {

@@ -10,6 +10,9 @@ import { unlockedRelics } from './unlocks';
 import { openTechniques } from './techniques';
 import { FOE_IDS } from './foes';
 import { HANDS, MOTIONS, STICKS, VISIONS, type Prefs } from './prefs';
+import { newBack } from './back';
+import { keepCodes } from './codes';
+import { newProgress } from './events';
 
 // Random saves for the property tests (saveProps.test.ts); nothing in the game imports it. Every
 // generator takes a seeded Rand, so a failing case is replayed from its seed.
@@ -89,6 +92,10 @@ export function randomSave(r: Rand): SaveData {
     mastery: Object.fromEntries(RELIC_IDS.map((id) => [id, r.chance(0.5) ? r.int(500) : 0])),
     forms: Object.fromEntries(RELIC_IDS.map((id) => [id, r.int(3)])),
     foes: FOE_IDS.filter(() => r.chance(0.4)), prefs: randomPrefs(r),
+    lastDay: r.chance(0.7) ? day + r.int(20) : 0,
+    back: r.chance(0.3) ? { day: day - r.int(30), tier: r.int(2), given: r.int(4), giftDay: r.chance(0.5) ? day : 0 } : newBack(),
+    codes: Array.from({ length: r.int(4) }, () => r.int(2 ** 32).toString(16).padStart(8, '0')),
+    event: r.chance(0.4) ? { id: r.pick(['lantern2026', 'fair2']), points: r.int(1200), claimed: r.int(1024), day: 20261221 + r.int(10), today: r.int(120) } : newProgress(),
   });
 }
 
@@ -97,7 +104,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
   let s = clone(save);
   for (let n = 0; n < steps; n++) {
     const c = s.cleared;
-    switch (r.int(10)) {
+    switch (r.int(11)) {
       case 0: // a run: copper, kills, maybe a clear
         s.runs++;
         s.kills += r.int(3000);
@@ -165,6 +172,12 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.streakDay++;
         s.bestStreak = Math.max(s.bestStreak, s.streak);
         if (s.gifts < BALANCE.welcome.length) s.gifts++;
+        break;
+      case 9: // a gift code, lanterns, a return gift
+        s.codes = keepCodes([...s.codes, r.int(2 ** 32).toString(16).padStart(8, '0')]);
+        s.event = { ...(s.event.id ? s.event : newProgress('lantern2026')), points: s.event.points + r.int(100), claimed: s.event.claimed | (1 << r.int(10)) };
+        s.back = s.back.day ? { ...s.back, given: Math.min(3, s.back.given + 1) } : s.back;
+        s.lastDay = Math.max(s.lastDay, 20261001 + r.int(60));
         break;
       default: // spent
         s.jade = Math.max(0, s.jade - r.int(500));

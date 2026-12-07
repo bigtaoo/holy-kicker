@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '@hk/protocol';
-import { backMore, backQuiet, backWaiting, claimBack, mergeBack, newBack, parseBack, startBack } from './back';
+import { backMore, backQuiet, backWaiting, claimBack, mergeBack, newBack, parseBack, startBack, visit } from './back';
 import { BALANCE } from './balance';
 import { newSave } from './save';
 
@@ -47,6 +47,24 @@ describe('the return gift', () => {
     expect(backMore(back)).toBe(false);
     expect(backWaiting(back, addDays(today, 99))).toBeNull();
     expect(backMore(newBack())).toBe(false);
+  });
+
+  it('keeps the last day seen and starts a return on the first lobby open after the days away', () => {
+    // local noon, so the local day is the one named whatever the machine's zone
+    const noon = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12).getTime();
+    const player = { ...newSave(), firstRunDone: true, gifts: BALANCE.welcome.length, lastDay: DAY };
+    const same = visit(player, noon(2026, 12, 10));
+    expect(same).toBe(player);
+    const next = visit(player, noon(2026, 12, 11));
+    expect([next.lastDay, next.back.day]).toEqual([20261211, 0]);
+    const back = visit(player, noon(2026, 12, 10 + B.awayDays));
+    expect(back.back).toEqual({ day: addDays(DAY, B.awayDays), tier: 0, given: 0, giftDay: 0 });
+    expect(back.lastDay).toBe(addDays(DAY, B.awayDays));
+    // a save that never kept a day only starts keeping one
+    const old = visit({ ...player, lastDay: 0 }, noon(2026, 12, 20));
+    expect([old.lastDay, old.back.day]).toEqual([20261220, 0]);
+    // a clock set back never moves the last day back
+    expect(visit(player, noon(2026, 12, 1)).lastDay).toBe(DAY);
   });
 
   it('reads a save safely and merges two devices', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import { bountyPercent, claimEvent, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternsOf, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
+import { bountyPercent, claimEvent, eventRun, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternsOf, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
 import { newSave } from './save';
 
 const at = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
@@ -88,6 +88,27 @@ describe('the lantern track', () => {
     expect(mergeProgress(a, later, list)).toBe(later);
     expect(mergeProgress(later, a, list)).toBe(later);
     expect(mergeProgress(newProgress(), a, list)).toBe(a);
+  });
+});
+
+describe('the end of a run', () => {
+  it('pays a chapter run its lanterns and a bounty its copper into the save, and leaves it alone otherwise', () => {
+    const bounty: EventDef = { id: 'bounty1', template: 'bounty', from: 20270101, to: 20270103 };
+    const run = { waves: 10, hard: false, won: false, copper: 1000 };
+    const save = newSave();
+    const lit = eventRun(save, at('2026-12-22'), run, [fair]);
+    expect(lit.lanterns).toBe(Math.min(lanternsOf(run), L.dayCap));
+    expect(lit.save.event.points).toBe(lit.lanterns);
+    expect([lit.bonus, lit.percent, lit.save.copper]).toEqual([0, 100, save.copper]);
+    const paid = eventRun(save, at('2027-01-02'), run, [bounty]);
+    const percent = bountyPercent([bounty], at('2027-01-02'), 'copper');
+    expect(paid.lanterns).toBe(0);
+    expect(paid.bonus).toBe(Math.floor((1000 * (percent - 100)) / 100));
+    expect(paid.save.copper).toBe(save.copper + paid.bonus);
+    // no event, or a run that earned nothing: the same save, another event's track untouched
+    expect(eventRun(save, at('2027-03-01'), run, [fair]).save).toBe(save);
+    const kept = { ...save, event: { ...newProgress('old'), points: 50 } };
+    expect(eventRun(kept, at('2026-12-22'), { ...run, waves: 0 }, [fair]).save.event).toBe(kept.event);
   });
 });
 

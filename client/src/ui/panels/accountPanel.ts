@@ -11,7 +11,7 @@ import { label } from '../widgets/text';
 // data sharing on or off beside the privacy policy (and the ad network's privacy options where
 // they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the install's play ID, which copies itself
 // when tapped (players quote it in a problem report). The cloud save has no rows: it syncs by
-// itself (docs/cloud-save.md).
+// itself (docs/cloud-save.md). Online on hosts that take them, a row redeems a gift code (giftCode.ts).
 
 export interface AccountActions {
   /** Where the game talks to its backend, the player's privacy answer; null offline. */
@@ -19,11 +19,13 @@ export interface AccountActions {
   adPrivacy: AdPrivacy;
   /** Copies the play ID when it is tapped; unset where there is no clipboard. */
   copyId?: (id: string) => Promise<boolean>;
+  /** Asks for a gift code and redeems it; unset where codes are not offered (giftCode.ts codesOffered). */
+  redeem?: () => void;
 }
 
 /** Whether the panel has anything to show (the main panel leaves its button out otherwise). */
 export function accountOffered(a: AccountActions): boolean {
-  return !!a.privacy || a.adPrivacy.offered();
+  return !!a.privacy || a.adPrivacy.offered() || !!a.redeem;
 }
 
 const W = 860;
@@ -66,6 +68,8 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
       size: 48,
     }), 140);
   }
+
+  if (a.redeem) add(button(t('codes.button'), ROW, 110, a.redeem, { fill: COLORS.panelLocked, size: 48 }), 140);
 
   const style = { wordWrap: true, wordWrapWidth: W - 100, breakWords: true };
   if (p) {

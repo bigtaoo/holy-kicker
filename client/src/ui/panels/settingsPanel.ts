@@ -51,6 +51,8 @@ export interface SettingsActions {
   adPrivacy: AdPrivacy;
   /** Copies the play ID when it is tapped (false when the host refused); unset where there is no clipboard. */
   copyId?: (id: string) => Promise<boolean>;
+  /** Asks for a gift code and redeems it (giftCode.ts); unset where codes are not offered. */
+  redeem?: () => void;
   /** The iOS app's reminders (ui/shell/reminders.ts); unset where the host has no notifications. */
   reminders?: ReminderUi;
   /** The build shown at the bottom (__HK_BUILD__); tapped TESTER_TAPS times it marks the install a tester. */

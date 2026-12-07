@@ -44,6 +44,20 @@ describe('pacedAds', () => {
     expect(asked.midgame).toBe(1);
   });
 
+  it('shows none on a quiet day, whatever the gap', async () => {
+    const { ads, asked } = host();
+    let quiet = true;
+    const paced = pacedAds(ads, 3 * MIN, () => quiet);
+    paced.played(10 * MIN);
+    expect(paced.due()).toBe(false);
+    await paced.midgame();
+    expect(asked.midgame).toBe(0);
+    quiet = false;
+    expect(paced.due()).toBe(true);
+    await paced.midgame();
+    expect(asked.midgame).toBe(1);
+  });
+
   it('starts the clock over once one is shown', async () => {
     const { ads, asked } = host();
     const paced = pacedAds(ads, 3 * MIN);

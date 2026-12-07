@@ -24,6 +24,7 @@ import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../../meta/waiti
 import { tomorrowOf, type Tomorrow } from '../../meta/tomorrow';
 import { runTally, type RunTally } from '../../meta/taskPool';
 import { afterRun } from '../../meta/welcome';
+import { eventRun } from '../../meta/events';
 import { loadSettings, updateSettings } from '../../meta/settings';
 import type { Platform, Portal } from '../../platform/types';
 import type { PacedAds } from '../../platform/adPacing';
@@ -345,15 +346,18 @@ export class RunFlow {
     const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, evolved: evolvedIn(p), foes, kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
     const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars, waves, this.chapter));
     const { gift } = after;
+    // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid
+    const events = eventRun(after.save, Date.now(), { waves, hard: this.hard, won, copper: reward.copper });
+    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent };
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
     const cards = s.config.firstRun ? lessonCards(p.spells) : null;
-    const save = cards ? takeLesson(after.save, cards[0]) : after.save;
+    const save = cards ? takeLesson(events.save, cards[0]) : events.save;
     // paid before the results show, so closing the tab now keeps the reward
     h.commit(save);
     if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
-    if (reward.firstClear || reward.intro) h.portal.celebrate();
+    if (paid.firstClear || paid.intro) h.portal.celebrate();
     const share = this.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
-    this.showResults({ ...reward, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p), share);
+    this.showResults({ ...paid, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p), share);
   }
 
   /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */

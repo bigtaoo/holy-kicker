@@ -7,7 +7,8 @@ import type { SceneOptions } from '../../game/scene';
 import { computeViewport, wideScreen } from '../../game/viewport';
 import { BALANCE } from '../../meta/balance';
 import { EXPERIMENTS, enroll, experimentTag, forcedArms } from '../../meta/experiments';
-import { rollDay } from '../../meta/daily';
+import { backQuiet, visit } from '../../meta/back';
+import { dayKey, rollDay } from '../../meta/daily';
 import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
@@ -122,7 +123,8 @@ export class Shell {
     this.applyPrefs(this.save.prefs);
     const settings = loadSettings(platform.storage);
     this.sound = new Sound(platform, settings.volume, settings.music);
-    this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000);
+    // none on the first day of a return gift (meta/back.ts)
+    this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000, () => backQuiet(this.save.back, dayKey(Date.now())));
     this.portal = bracketed(platform.portal);
     this.reminders = platform.notify ? new ReminderBook(platform.notify, platform.storage, () => this.save) : null;
     this.updates = platform.updates ? new UpdatePrompt(platform.updates, this.screens.ui) : null;
@@ -266,9 +268,9 @@ export class Shell {
       void this.lobbyArt.ready().then(() => this.showLobby(open));
       return;
     }
-    // a new day's counters, and the patrol once it opens
+    // a new day's counters, the patrol once it opens, and a return gift after days away (meta/back.ts)
     const now = Date.now();
-    const save = startPatrol(fixPatrolClock(rollDay(this.save, now), now), now);
+    const save = visit(startPatrol(fixPatrolClock(rollDay(this.save, now), now), now), now);
     if (save !== this.save) this.commit(save);
     // a renamed or newly signed-in portal account reaches the boards from here
     this.names.sync(this.save);

@@ -9,6 +9,9 @@ import { arenaBetter } from './arena';
 import { mergeMastery } from './mastery';
 import { mergeFoes } from './foes';
 import { mergePrefs } from './prefs';
+import { mergeBack } from './back';
+import { keepCodes } from './codes';
+import { mergeProgress, schedule } from './events';
 
 // Two saves of the same player into one (docs/cloud-save.md "Merging two saves"): the cloud
 // save's copy and this device's. Progress takes the furthest of the two field by field, so a
@@ -98,6 +101,11 @@ export function mergeSaves(mine: SaveData, other: SaveData): SaveData {
     foes: mergeFoes(lead.foes, trail.foes),
     // the choices made last win, whichever save played more
     prefs: mergePrefs(lead.prefs, trail.prefs),
+    lastDay: Math.max(lead.lastDay, trail.lastDay),
+    back: mergeBack(lead.back, trail.back),
+    // a code either save was paid is paid: the lead's in order, then the other's it lacks
+    codes: keepCodes([...lead.codes, ...trail.codes]),
+    event: mergeProgress(lead.event, trail.event, schedule()),
   };
   // the same checks as a stored save: relics the clears unlock are owned, the shown chapter is open
   return readSave(JSON.parse(JSON.stringify(merged)) as Record<string, unknown>);

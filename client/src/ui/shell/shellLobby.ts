@@ -13,6 +13,7 @@ import { noted } from '../challenge/boardPanel';
 import type { ChallengeFlow } from '../challenge/challengeFlow';
 import type { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
+import { codesOffered, redeemCode } from '../panels/giftCode';
 import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
 import { systemReducedMotion, touchOnly } from '../layout/media';
 import type { ReminderBook } from './reminders';
@@ -67,6 +68,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
       },
       input: platform.input, kick: h.kick, touch: touchOnly(), systemReduced: systemReducedMotion,
     }),
+    redeem: codesOffered(platform, net) ? () => redeemCode(platform, net, () => h.save()) : undefined,
     commit: (save) => h.commit(save),
     adAvailable: () => h.ads.rewardedAvailable(),
     rewarded: (at) => h.rewarded(at),
