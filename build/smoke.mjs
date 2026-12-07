@@ -256,7 +256,13 @@ async function smoke(browser, name, { root, page: path }) {
   if (!tunnel) await context.route('**/*', answer);
   // from the stale deploy on, the old names' 404s and what they break are the point, not problems
   let stale = false;
-  const problem = (p) => !stale && problems.push(p);
+  // once this smoke is over its page runs on (beside the other builds' smokes) with its proxy gone
+  let over = false;
+  // while the smoke reloads the page, a call the old page still had out is cut off: WebKit reports
+  // it as a page error ("Fetch API cannot load … due to access control checks"), Chrome says nothing
+  let reloading = false;
+  const cut = (p) => reloading && /Fetch API cannot load|access control checks|cancelled/i.test(p);
+  const problem = (p) => !stale && !over && !cut(p) && problems.push(p);
   page.on('pageerror', (err) => problem(`page error: ${err.stack ?? err.message}`));
   page.on('console', (msg) => {
     if (msg.type() === 'error') problem(`console error: ${msg.text()} ${msg.location().url ?? ''}:${msg.location().lineNumber ?? ''}`);
@@ -285,7 +291,10 @@ async function smoke(browser, name, { root, page: path }) {
     // long enough a fight for the server to rank its give-up
     if (fought) await page.waitForTimeout(Math.max(0, start + fought + FIGHT_MS - Date.now()));
     if (!QUICK && moved) {
-      await walkLoop(page, (s) => steps.push(s));
+      await walkLoop(page, (s) => steps.push(s), async () => {
+        reloading = true;
+        await page.reload({ waitUntil: 'load' }).finally(() => (reloading = false));
+      });
       stale = true;
       await staleDeploy(page, server, dir, path);
       steps.push('reloaded after a deploy');
@@ -301,6 +310,7 @@ async function smoke(browser, name, { root, page: path }) {
   else if (!moved) problems.push('the fight never moved on the canvas');
   if (!QUICK) problems.push(...(await api.problems()));
   // the page stays open: closing Chrome's contexts can take longer than the test (main exits instead)
+  over = true;
   server.closeAllConnections();
   tunnel?.close();
   return { name, problems, outside: [...outside], fought, steps, posts: api.posts.length, ms: Date.now() - start };

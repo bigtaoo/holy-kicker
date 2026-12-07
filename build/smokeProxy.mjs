@@ -89,8 +89,10 @@ export async function proxy(handle) {
     }
   };
   // the tunnels' inner server: a CONNECT's socket, wrapped in TLS, is handed to it as a connection
-  const inner = createServer({ keepAliveTimeout: 1000 }, serve(true));
-  const outer = createServer({ keepAliveTimeout: 1000 }, serve(false));
+  // idle sockets are kept for long: a socket the server drops just as the browser sends a POST on
+  // it fails that POST (WebKit retries no POST), and close() below ends them all anyway
+  const inner = createServer({ keepAliveTimeout: 120_000 }, serve(true));
+  const outer = createServer({ keepAliveTimeout: 120_000 }, serve(false));
   const sockets = new Set();
   const track = (s) => (sockets.add(s), s.on('close', () => sockets.delete(s)));
   outer.on('connection', track);
