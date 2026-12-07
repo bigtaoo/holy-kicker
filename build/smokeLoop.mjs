@@ -85,6 +85,26 @@ async function giveUp(page) {
   await waitFor(page, (l) => l.screen === 'results', 1, 'the results');
 }
 
+/**
+ * Opens the pause panel until its button `name` shows, as giveUp does: a level-up's cards are
+ * taken first, and an Escape is sent again only once the last one's panel never came.
+ */
+export async function pauseFor(page, name) {
+  const end = Date.now() + 60_000;
+  while (Date.now() < end) {
+    const l = await look(page);
+    if (l.spots[name]) return;
+    if (l.spots.card) {
+      await page.mouse.click(l.spots.card[0], l.spots.card[1]);
+      await page.waitForTimeout(500);
+    } else {
+      await page.keyboard.press('Escape');
+      await waitFor(page, (s) => s.spots[name] || s.spots.card, 20_000, 'the pause panel').catch(() => {});
+    }
+  }
+  await waitFor(page, (l) => l.spots[name], 1, `the ${name} button`);
+}
+
 /** From the results to the lobby. */
 const toLobby = (page, button) => tapUntil(page, button, (l) => l.screen === 'lobby' && l.spots.play, 30_000, 'the lobby');
 

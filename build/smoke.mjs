@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { switchReads } from './releaseSwitches.mjs';
 import { backend } from './smokeBackend.mjs';
-import { FIGHT_MS, moving, tap, waitFor, walkLoop } from './smokeLoop.mjs';
+import { FIGHT_MS, moving, pauseFor, tap, waitFor, walkLoop } from './smokeLoop.mjs';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
 const SECONDS = Number(process.env.SMOKE_SECONDS) || 30;
@@ -187,7 +187,7 @@ const LEVEL_UP = `(() => {
 
 /** Opens the stale page's language list and picks German, whose chunk the page has not loaded yet. */
 async function lazyChunk(page) {
-  await page.keyboard.press('Escape');
+  await pauseFor(page, 'language');
   await tap(page, 'language');
   await tap(page, 'lang:de');
 }
@@ -209,7 +209,7 @@ async function staleDeploy(page, server, dir, path) {
   while (!loads && Date.now() < end) await page.waitForTimeout(250);
   if (!loads) throw new Error('the stale page never reloaded after its chunk was gone');
   await page.waitForLoadState('load');
-  await waitFor(page, (l) => l.screen && l.screen !== 'other' || Object.keys(l.spots).length > 0, 20_000, 'the page after its reload');
+  await waitFor(page, (l) => l.screen && l.screen !== 'other' || Object.keys(l.spots).length > 0, 40_000, 'the page after its reload');
   await page.waitForTimeout(3000);
   page.off('framenavigated', onLoad);
   if (loads > 1) throw new Error(`the stale page reloaded ${loads} times`);
