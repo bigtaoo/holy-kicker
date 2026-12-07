@@ -9,6 +9,8 @@ import { isWide, TAB_H, tabCells, TOP_H } from './lobbyLayout';
 import type { UiFrame } from '../layout/uiLayout';
 import { badge, dot } from '../widgets/badges';
 import { COLORS, shade } from '../widgets/colors';
+import { TEMPLE } from '../widgets/palette';
+import { THEME } from '../../theme';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
@@ -26,14 +28,15 @@ const TAB_ICONS: Record<Tab, string> = { shop: 'shop', gear: 'robe', play: 'ball
 /** How far the backdrop steps back: saturation and contrast change, brightness factor. */
 const STAGE_TONE = { saturate: -0.4, contrast: -0.18, brightness: 1.04 };
 /**
- * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and grey, then under
- * a veil of the shell's own background and a darker rim, so it reads as the theme's surface with
- * a hint of the place rather than a muddy photograph, and the dark panels sit on it like the bars.
+ * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and loses its colour,
+ * then lies under a veil of the night and a deeper night rim (docs/art-direction.md section 5: the
+ * blur is tinted towards the night, not grey), so it reads as the cold side with a hint of the
+ * place rather than a muddy photograph, and the lacquer panels sit on it warm.
  */
 const MENU_TONE = { saturate: -0.85, contrast: -0.25, brightness: 0.9, blur: 16 };
-/** How much of the background colour lies over the blurred courtyard, and how dark the rim gets. */
-const MENU_VEIL = 0.45;
-const MENU_RIM = 0.5;
+/** How much of the night lies over the blurred courtyard, and how deep the rim gets. */
+const MENU_VEIL = 0.55;
+const MENU_RIM = 0.6;
 
 function toned(k: typeof STAGE_TONE): ColorMatrixFilter {
   const tone = new ColorMatrixFilter();
@@ -75,7 +78,7 @@ export function menuBackdrop(renderer: Renderer, tex: Texture | null, wide = fal
   pics.filters = [blur, toned(MENU_TONE)];
   const rim = new FillGradient({
     type: 'radial', center: { x: 0.5, y: 0.45 }, innerRadius: 0, outerCenter: { x: 0.5, y: 0.45 }, outerRadius: 0.75,
-    colorStops: [{ offset: 0, color: 'rgba(0,0,0,0)' }, { offset: 0.55, color: 'rgba(0,0,0,0)' }, { offset: 1, color: `rgba(0,0,0,${MENU_RIM})` }],
+    colorStops: [{ offset: 0, color: 'rgba(20,26,51,0)' }, { offset: 0.55, color: 'rgba(20,26,51,0)' }, { offset: 1, color: new Color(TEMPLE.nightDeep).setAlpha(MENU_RIM).toRgbaString() }],
     textureSpace: 'local',
   });
   scene.addChild(pics, new Graphics().rect(0, 0, w, tex.height).fill({ color: COLORS.bg, alpha: MENU_VEIL })
@@ -193,9 +196,13 @@ export function scenery(f: UiFrame, tex: Texture | null, baked = false, tint = 0
   return c;
 }
 
-/** A bar's lacquer from y, h tall: the panel colour, with the outline and a gold trim line inside it at `edge`. */
+/** The bars' colour: the monk's deep lacquer (a full-width beam in the face colour is too loud, and the
+ *  open tab's lit lacquer must stand off it), the corgi's panel steel. */
+const BAR_FILL = THEME === 'corgi' ? COLORS.panel : TEMPLE.lacquerDeep;
+
+/** A bar's lacquer from y, h tall, with the outline and a gold trim line inside it at `edge`. */
 function bar(w: number, y: number, h: number, edge: number, trimBelow: boolean): Graphics {
-  return new Graphics().rect(0, y, w, h).fill(COLORS.panel)
+  return new Graphics().rect(0, y, w, h).fill(BAR_FILL)
     .rect(0, edge - 3, w, 6).fill(COLORS.outline)
     .rect(0, trimBelow ? edge + 3 : edge - 9, w, 6).fill(COLORS.trim);
 }
@@ -282,7 +289,8 @@ export interface TabBarActions {
 
 /**
  * The five tabs along the bottom, always all of them (a locked one greyed with a padlock, saying on
- * a tap when it opens): picture over name, the open one raised in saffron. A tab with things to
+ * a tap when it opens): picture over name, the open one raised in lit lacquer with a gold-leaf rim and a gold name (PLAY
+ * is the lobby's only saffron thing, docs/art-direction.md section 13). A tab with things to
  * collect behind it wears a red badge with their count (meta/waiting.ts), the same count the
  * results screen sends the player here with; a tab with only something new to see has a dot,
  * and while a new player's arrow points somewhere (`hint`), only that tab keeps its dot.
@@ -300,8 +308,9 @@ export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons
     if (active) {
       // the raised highlight is the bar's, under every cell, so it can spring across to the next tab (lobbyMotion.ts)
       const glow = c.addChildAt(new Graphics()
-        .roundRect(-tw / 2 + 8, -TAB_H / 2 + 6, tw - 16, TAB_H - 20, 26).fill(shade(COLORS.saffron, -0.35)).stroke({ color: COLORS.outline, width: 6 })
-        .roundRect(-tw / 2 + 12, -TAB_H / 2 + 10, tw - 24, TAB_H - 40, 22).fill(COLORS.saffron), 1);
+        .roundRect(-tw / 2 + 8, -TAB_H / 2 + 6, tw - 16, TAB_H - 20, 26).fill(TEMPLE.lacquerDeep).stroke({ color: COLORS.outline, width: 6 })
+        .roundRect(-tw / 2 + 12, -TAB_H / 2 + 10, tw - 24, TAB_H - 40, 22).fill(TEMPLE.lacquerLit)
+        .stroke({ color: COLORS.trim, width: 4, alignment: 1 }), 1);
       glow.position.copyFrom(cell.position);
       glow.label = 'tabGlow';
     }
@@ -312,8 +321,8 @@ export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons
       if (lock) lockedLook(pic, true);
       cell.addChild(pic);
     }
-    const name = fit(label(t(`tab.${tab}` as never), 48, active ? COLORS.outline : lock ? COLORS.dim : COLORS.text, {
-      stroke: active ? undefined : { color: COLORS.outline, width: 6 },
+    const name = fit(label(t(`tab.${tab}` as never), 48, active ? COLORS.gold : lock ? COLORS.dim : COLORS.text, {
+      stroke: { color: COLORS.outline, width: 6 },
     }), tw - 24);
     // clear of the window's bottom edge: a browser's rounding or zoom must not clip the names
     name.y = active ? 38 : 44;

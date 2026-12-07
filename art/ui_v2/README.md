@@ -34,19 +34,24 @@ style: a thick dark outline, flat colours, one hard cel shadow and a plain flat 
 | Cut | `python parts.py` | Cuts the picks into `<dir>/parts/*.png` and writes the 9-slice insets to `insets.json`. The picks are in `PICKS`, and each part's flat centre is painted one colour. |
 | Mockups | `python mockup.py` | Lays the parts over the real `layout-report/` screenshots and lifts the real text, icons and badges back on top, writing `<dir>/mockup_{shop,cards,results,landscape}.png`. |
 | Sheet | `python sheet.py` | Builds the sheet and prints each part's atlas size. |
+| Relacquer | `python relacquer.py` | Writes `art/review/theme/relacquer.png`, each shipped part before and after `relacquer()`: pack.py runs it on the panel, the evolve card and the grey button, turning their brown wood (or grey face) into the theme bible's red lacquer by brightness (docs/art-direction.md section 4), gold fittings and outline kept. |
 | Atlas | `python pack.py` | Packs the lacquer parts into `client/public/art/ui/frames.png` (256 colours, ~60 KB) and `client/src/ui/widgets/frames.json`: corners at 1.5 atlas px per logical unit, edges made uniform, the AI sheets' light-grey baked shadow turned into translucent black (`dark_shadow`), each frame extruded 8 px so the game's mipmaps never sample a neighbour. It also records each panel and card frame's flat middle and colour (`inner`, `fill`) and cuts `client/public/art/ui/grain.png`, the seamless wood grain laid inside them, from `lacquer/r1/grain_b.jpg` (prompt in `lacquer/grain.txt`). |
 
 ## In the game
 
 `client/src/ui/widgets/frames.ts` loads the atlas with the first screen's art and draws a frame as 9-slices
 into a plain Graphics (`frameSlices.ts` holds the tested math). `widgets/panel.ts` and `widgets/button.ts` pick it by fill colour:
-- `panel()`: the slate and locked panels, and the gold card and chosen-monk fills, get the `panel` / `card_evolve`
-  frame when their radius is at least 24; smaller inner boxes keep the drawn look.
-- `button()`: saffron, jade and copper get their own buttons; slate and locked get `btn_grey` tinted darker.
+- `panel()`: the lacquer and locked panels, and the gold card and chosen-monk fills, get the `panel` / `card_evolve`
+  frame when their radius is at least 24; smaller inner boxes keep the drawn look. Since 2026-12-07 the
+  panel's field is deep lacquer `#4A120D` and the evolve card's lacquer `#6B1C14`, under a grain of about ±6 %.
+- `button()`: saffron, jade and copper get their own buttons; lacquer and locked get `btn_lacquer` (the
+  relacquered grey button), the locked one tinted darker (unlit, not grey).
 - While the atlas is not in, and in the corgi build, everything keeps the drawn look.
 
-Not used yet: `header`, `tabbar`, `tab_active`, `nameplate`, `pill`, `bar_*` and the other three card
-frames. The nameplate and bar track parts have small artefacts to clean before they are.
+The atlas ships only those six parts (`SHIP` in pack.py). Not used: `header`, `tabbar`, `tab_active`,
+`nameplate`, `pill`, `bar_*` and the relic, spell and passive card frames (the monk's cards are paper,
+docs/art-direction.md section 4). The nameplate and bar track parts have small artefacts to clean
+before they are.
 
 The real level-up offer had three spells. To show the card colours, the mockup draws them as
 spell / passive / evolve; the relic card appears only in the parts column. Text colours are the current

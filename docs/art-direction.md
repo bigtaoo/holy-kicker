@@ -3,9 +3,11 @@
 Status: draft, 2026-12-04, for the monk (the corgi is frozen, docs/reskin.md "Frozen"). Built: the
 palette tokens (`TEMPLE`, `RIBBON` in `ui/widgets/palette.ts`) and the monk's paper cards with their kind
 ribbons and seal stamp (`ui/cards/cardDress.ts` `PAPER_CARDS`, `ui/widgets/sealStamp.ts`): the level-up cards,
-the pick timeline and the technique slips. Not yet built: every other screen still wears the brown
-lacquer frames (`ui/widgets/frames.json`, the panel's `fill`) and the green-grey `SURFACES`
-(`ui/widgets/colors.ts`) this page replaces, and section 15's steps 4 and 6–8. One decision is open:
+the pick timeline and the technique slips; and since 2026-12-07 the palette through `COLORS` and the
+frames (section 15 step 4): the shell's `SURFACES` are the night, lacquer, unlit lacquer, cream and gold
+leaf, the frame atlas is relacquered red, the open tab is lit lacquer with a gold name, and the menu blur
+lies under the night. Not yet built: the paper content slips on the panels (shop offers, task rows,
+reward rows), the eave and cloud frames, and section 15's steps 6–8. One decision is open:
 whether the Holy Kick stays (section 12). When a choice of colour,
 material, icon, sound or motion is unclear, this page answers it; a change to it is a decision,
 recorded here first.
@@ -263,10 +265,19 @@ played by hand).
 1. Settle section 12 (the kick) and lock this page.
 2. Studies of five screens (lobby, level-up, results, HUD, shop), portrait and landscape.
 3. The sample room: palette tokens and paper cards in code (built 2026-12-04).
-4. The palette through `COLORS` and the frames:
-   - The monk's `SURFACES` in `ui/widgets/colors.ts`, today a green-grey lacquer, become these tokens.
-   - The `fill` of the frames in `ui/widgets/frames.json` (the panel's brown, the cards' dark kind tints)
-     becomes lacquer for panels and paper for cards.
+4. The palette through `COLORS` and the frames (built 2026-12-07):
+   - Done: the monk's `SURFACES` in `ui/widgets/colors.ts` are these tokens (night, lacquer, an unlit
+     lacquer `#34110C` for what is locked, outline, cream, muted cream, gold leaf). The frame atlas is
+     relacquered (`art/ui_v2/relacquer.py`, run by `pack.py`): the panel's field is deep lacquer, the
+     evolve card's lacquer, the grey button is `btn_lacquer`, the grain is about ±6 %, and the unused
+     kind card frames are gone (the monk's cards are paper). The top and tab bars are deep lacquer with a
+     gold-leaf trim; the open tab is lit lacquer with a gold-leaf rim and a gold name, so PLAY stays the
+     lobby's only saffron thing. The menu blur lies under the night (55 %) with a deep-night rim.
+     A button's label turns to ink on a light face (`readableOn`, WCAG AA).
+   - Left for later steps: the paper slips for the content on the panels (shop offers, task rows,
+     reward rows; section 5), prices on lacquer buttons with only the free or ad offer saffron
+     (section 13), the eave line on the bars (step 7), and a few hard-coded fills (the gift calendar's
+     lit day, the weekly board's medals).
    - The corgi's values stay as they are.
 5. Paper cards and seals; the kind ribbons (built for the level-up cards, the pick timeline and the
    technique slips).
