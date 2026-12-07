@@ -7,6 +7,11 @@ export const vi: Table<typeof en> = {
   boot: {
     healthAdvice: 'Nói không với trò chơi độc hại và lậu.\nTự bảo vệ mình và cảnh giác lừa đảo.\nChơi điều độ; chơi quá nhiều hại sức khỏe.\nSắp xếp thời gian hợp lý và tận hưởng cuộc sống lành mạnh.',
   },
+  gate: {
+    stop: 'Phiên bản này của trò chơi đang gặp sự cố.\nHãy quay lại sau một lúc nhé.',
+    reload: 'Đã có phiên bản mới của trò chơi.',
+    reloadNow: 'Tải lại',
+  },
   common: {
     continue: 'Tiếp tục',
     back: 'Quay lại',

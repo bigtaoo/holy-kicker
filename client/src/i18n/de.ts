@@ -7,6 +7,11 @@ export const de: Table<typeof en> = {
   boot: {
     healthAdvice: 'Sag Nein zu schädlichen und raubkopierten Spielen.\nSchütze dich und hüte dich vor Betrug.\nSpiel mit Maß; zu viel Spielen schadet der Gesundheit.\nTeil dir deine Zeit gut ein und lebe gesund.',
   },
+  gate: {
+    stop: 'Diese Version des Spiels hat ein Problem.\nBitte komm etwas später wieder.',
+    reload: 'Eine neue Version des Spiels ist da.',
+    reloadNow: 'Neu laden',
+  },
   common: {
     continue: 'Weiter',
     back: 'Zurück',

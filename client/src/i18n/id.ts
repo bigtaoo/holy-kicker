@@ -7,6 +7,11 @@ export const id: Table<typeof en> = {
   boot: {
     healthAdvice: 'Tolak game yang merugikan dan bajakan.\nLindungi dirimu dan waspadai penipuan.\nBermainlah secukupnya; terlalu banyak bermain merusak kesehatan.\nAtur waktumu dan nikmati hidup sehat.',
   },
+  gate: {
+    stop: 'Versi game ini sedang bermasalah.\nSilakan kembali sebentar lagi.',
+    reload: 'Versi baru game sudah tersedia.',
+    reloadNow: 'Muat ulang',
+  },
   common: {
     continue: 'Lanjut',
     back: 'Kembali',

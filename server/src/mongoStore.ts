@@ -3,7 +3,7 @@ import type { Audience } from './audience';
 import { counted, dayAfter, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { challengeUpdate, freshDoc, settleDoc, standing, topRuns, waiting } from './challengeDocs';
 import { boardStanding, boardUpdate, holdsPlace, newBest, ownState, settleBoardDoc, shown, type BoardDoc } from './boardDocs';
-import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch, type Game, type PickWire, type Host, type PropValue, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
+import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch, type Game, type GateRule, type PickWire, type Host, type PropValue, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
 import { ALL_INSTALLS, StatsFold, arenaEnd, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
@@ -27,7 +27,8 @@ import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summa
 // Holy Kicker and its corgi reskin share them (game.ts): a document of the corgi's carries
 // `game: 'corgi'`, Holy Kicker's carry none (as everything from before the corgi), and the corgi's
 // boards have ids of their own (`c3-corgi`).
-//   meta     bookkeeping: `prune`, when perf and anomaly events were last pruned (store.ts prune)
+//   meta     bookkeeping: `prune`, when perf and anomaly events were last pruned (store.ts prune),
+//            and `gate`, the kill switch's rules (gate.ts)
 
 const EVENTS_DAYS = 90;
 const REPORTS_DAYS = 180;
@@ -81,7 +82,7 @@ export class MongoStore implements Store {
     private readonly reportDocs: Collection<ReportDoc>,
     private readonly names: Collection<{ _id: string; name?: string; dice?: number; at: Date }>,
     private readonly beacons: Collection<{ _id: string; day: string; host: string; build: string; step: string; game?: Game; n: number; t?: Record<string, number> }>,
-    private readonly meta: Collection<{ _id: string; at: Date }>,
+    private readonly meta: Collection<{ _id: string; at: Date; rules?: GateRule[] }>,
     private readonly challenges: Collection<ChallengeRow>,
   ) {}
 
@@ -390,6 +391,14 @@ export class MongoStore implements Store {
     const { deletedCount } = await this.events.deleteMany({ e: { $in: [...PRUNED_EVENTS] }, day: { $lt: pruneKeepFrom(now) } });
     await this.meta.replaceOne({ _id: 'prune' }, { at: new Date(now) }, { upsert: true });
     return deletedCount;
+  }
+
+  async gateRules(): Promise<GateRule[]> {
+    return (await this.meta.findOne({ _id: 'gate' }))?.rules ?? [];
+  }
+
+  async setGateRules(rules: GateRule[], now: number): Promise<void> {
+    await this.meta.replaceOne({ _id: 'gate' }, { at: new Date(now), rules }, { upsert: true });
   }
 
   async ping(): Promise<void> {

@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib';
 import { MemoryVault, MongoVault } from './cloudVault';
 import { engineFor } from './engines';
 import { appleKeys } from './gameCenter';
+import { GateBook } from './gate';
 import { BodyGate, ipOf, MAX_BODY, maxBody, pageLang, readBody } from './http';
 import { WeekMarks } from './marks';
 import { MongoStore } from './mongoStore';
@@ -74,7 +75,7 @@ export async function openApp(
   // the cloud save's slots (cloudSave.ts), in Mongo beside the rest
   const cloud = { vault: uri ? await MongoVault.open(uri, dbName) : new MemoryVault(), gcKey: appleKeys() };
   const bigReads = new BodyGate();
-  const deps = { store, tagSalt: env.HK_TAG_SALT || 'dev', adminKey: env.HK_ADMIN_KEY ?? '', now: Date.now, allow: limiter.allow.bind(limiter), resim, marks, replays, cloud };
+  const deps = { store, tagSalt: env.HK_TAG_SALT || 'dev', adminKey: env.HK_ADMIN_KEY ?? '', now: Date.now, allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now) };
 
   async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://local');

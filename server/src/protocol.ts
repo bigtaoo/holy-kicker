@@ -495,3 +495,4 @@ export * from './game';
 export * from './cloudWire';
 export * from './nameCheck';
 export * from './runWire';
+export * from './gateWire';

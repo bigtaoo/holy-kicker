@@ -11,7 +11,8 @@ name: ci
 # Beside `check`, `smoke` builds every web dist (web, CrazyGames, Playgama, iOS) and plays
 # each in headless Chrome through runs, results, lobby, the daily and a stale deploy's reload,
 # against the server's own router (build/smoke.mjs): a page error, a console error, a stuck step
-# or a post the server refuses fails it, and no deploy runs without it.
+# or a post the server refuses fails it, and no deploy runs without it. Its builds' hidden source
+# maps are the artifact sourcemaps-<sha> (build/sourceMaps.mjs, build/symbolicate.mjs).
 # The corgi reskin (docs/reskin.md "Builds") publishes the same way to h.gamestao.com/new/
 # (wrangler/new.jsonc) once NEW_WEB_DEPLOY_ENABLED is set; its build fails while any corgi art
 # is missing, so the switch only goes on with the art complete. It shares hk.gamestao.com (server/src/game.ts).
@@ -82,6 +83,15 @@ jobs:
             npx vite build --config "$c" --logLevel warn > "/tmp/$c.log" 2>&1 & pids="$pids $!"
           done
           for p in $pids; do wait "$p" || { cat /tmp/*.log; exit 1; }; done
+      # their hidden source maps (build/sourceMaps.mjs), kept off the dists: what this commit's web,
+      # CrazyGames, Playgama and iOS builds map back to, byte for byte the deployed and uploaded ones,
+      # for build/symbolicate.mjs to fetch (the repo is public, so the storage is free)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourcemaps-${{ github.sha }}
+          path: release/sourcemaps/
+          retention-days: 90
+          if-no-files-found: error
       # the runner's own Google Chrome (playwright-core downloads none)
       - run: npm run smoke
       # what a failed build's page last showed (build/smoke.mjs writes smoke-<build>.png there)

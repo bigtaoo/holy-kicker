@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { engineAlias } from '../build/hkAlias.mjs';
 import { buildDefine } from '../build/buildId.mjs';
+import { sourceMaps } from '../build/sourceMaps.mjs';
 import { themeAssets } from '../build/theme.mjs';
 import { preloadRenderer } from '../build/preloadRenderer.mjs';
 
@@ -34,6 +35,8 @@ const gamedistribution = () => {
     transformIndexHtml: apply,
     generateBundle(_opts, bundle) {
       for (const [name, file] of Object.entries(bundle)) {
+        // a hidden source map carries the sources whole, names and all, but never ships (build/sourceMaps.mjs)
+        if (name.endsWith('.map')) continue;
         const text = file.type === 'chunk' ? file.code : typeof file.source === 'string' ? file.source : '';
         if (text.includes(BACKEND)) this.error(`vite.gamedistribution.config.js: ${name} names ${BACKEND}`);
       }
@@ -50,7 +53,7 @@ export function gamedistributionConfig(theme) {
     base: './',
     resolve: { alias: engineAlias },
     define: { ...buildDefine(theme), __HK_API__: JSON.stringify('') },
-    plugins: [gamedistribution(), themeAssets(theme), preloadRenderer()],
+    plugins: [gamedistribution(), themeAssets(theme), preloadRenderer(), sourceMaps('gamedistribution', theme)],
     server: { port: monk ? 5177 : 5187, host: true },
     build: { target: 'es2020', outDir: monk ? 'dist-gamedistribution' : 'dist-gamedistribution-new', emptyOutDir: true },
   });

@@ -122,6 +122,13 @@ jobs:
         env:
           HK_BUNDLE_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run "$BUILD_SCRIPT"
+      # the bundle's hidden source maps (build/sourceMaps.mjs), for build/symbolicate.mjs
+      - uses: actions/upload-artifact@v4
+        if: inputs.action == 'publish'
+        with:
+          name: sourcemaps-ota-${{ inputs.theme }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: release/sourcemaps/
+          retention-days: 90
       # the very bundle that ships, played for 30 s in headless Chrome (build/smoke.mjs); ci's own
       # smoke covers Holy Kicker's iOS build of this commit, not the corgi's
       - name: Smoke the bundle

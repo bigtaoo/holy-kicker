@@ -128,6 +128,12 @@ jobs:
         env:
           HK_BUNDLE_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run "$BUILD_SCRIPT"
+      # the bundle's hidden source maps (build/sourceMaps.mjs), for build/symbolicate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourcemaps-ios-${{ inputs.theme }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: release/sourcemaps/
+          retention-days: 90
 
       - name: Sync Capacitor (copies dist-ios, runs pod install)
         working-directory: client
