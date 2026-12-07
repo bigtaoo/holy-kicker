@@ -23,6 +23,8 @@ export interface CloudVault {
   read(code: string): Promise<Slot | null>;
   /** Writes `save` over revision `base`: 'stale' when the slot moved on or holds a higher version. */
   write(code: string, base: number, version: number, save: string, now: number): Promise<WriteOutcome>;
+  /** Deletes the slot of `code`, save and Game Center key with it; false when there was none. */
+  forget(code: string): Promise<boolean>;
 }
 
 export class MemoryVault implements CloudVault {
@@ -50,6 +52,10 @@ export class MemoryVault implements CloudVault {
     if (s.rev !== base || version < s.version) return 'stale';
     Object.assign(s, { rev: s.rev + 1, version, save, at: now });
     return 'ok';
+  }
+
+  async forget(code: string): Promise<boolean> {
+    return this.slots.delete(code);
   }
 }
 
@@ -110,6 +116,10 @@ export class MongoVault implements CloudVault {
     );
     if (r.matchedCount === 1) return 'ok';
     return (await this.slots.countDocuments({ _id: code }, { limit: 1 })) ? 'stale' : 'none';
+  }
+
+  async forget(code: string): Promise<boolean> {
+    return (await this.slots.deleteOne({ _id: code })).deletedCount === 1;
   }
 
   close(): Promise<void> {

@@ -92,6 +92,21 @@ describe('the disk shelf', () => {
     expect(await tiny.put('abcdefghij-run0000004', doc(NOW))).toBe(false);
   });
 
+  it('forgets the replays of one tag, on disk and when reopened', async () => {
+    const own = mkdtempSync(join(tmpdir(), 'hk-shelf-'));
+    const shelf = await DiskShelf.open(own);
+    for (const name of ['abcdefghij-run0000001', 'abcdefghij-run0000002', 'abcdefghik-run0000001']) await shelf.put(name, doc(NOW));
+    expect(await shelf.forget('abcdefghij')).toBe(2);
+    expect(await shelf.forget('abcdefghij')).toBe(0);
+    expect((await (await DiskShelf.open(own)).list(10)).map((e) => e.name)).toEqual(['abcdefghik-run0000001']);
+    const memory = new MemoryShelf();
+    await memory.put('abcdefghij-run0000001', doc(NOW));
+    await memory.put('abcdefghik-run0000001', doc(NOW));
+    expect(await memory.forget('abcdefghij')).toBe(1);
+    expect((await memory.list(10)).map((e) => e.name)).toEqual(['abcdefghik-run0000001']);
+    rmSync(own, { recursive: true, force: true });
+  });
+
   it('makes room when full by dropping the oldest replays', async () => {
     const own = mkdtempSync(join(tmpdir(), 'hk-shelf-'));
     const probe = await DiskShelf.open(own);
