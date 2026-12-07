@@ -13,8 +13,8 @@ import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { isMain } from './isMain.mjs';
 import { archiveRoot } from './sourceMaps.mjs';
 
 const API = 'https://hk.gamestao.com';
@@ -192,7 +192,7 @@ async function live(days, host) {
   return stats.anomalies;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const valueOf = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const build = valueOf('build');

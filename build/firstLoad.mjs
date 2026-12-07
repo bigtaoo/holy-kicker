@@ -7,6 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from './isMain.mjs';
 import { gzipSync } from 'node:zlib';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
@@ -48,7 +49,7 @@ export function firstLoad(dist) {
   return { files, bytes: files.reduce((s, f) => s + f.bytes, 0), gzip: files.reduce((s, f) => s + f.gzip, 0) };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
   const dists = args.filter((a) => !a.startsWith('--'));

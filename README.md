@@ -78,14 +78,22 @@ main-package gate and the scan for dev switches in release bundles. Not in check
   the unlock schedule.
 - [docs/playtests.md](docs/playtests.md) — bot runs, playtests and data readings behind the numbers.
 - [docs/history.md](docs/history.md) — how the rules got this way, and what they replaced.
+- [docs/changelog.md](docs/changelog.md) — what changed, by date and engine version.
+- [docs/roadmap.md](docs/roadmap.md) — planned content, its status and what it waits on.
 - [docs/art-direction.md](docs/art-direction.md) — the theme bible; [docs/audio.md](docs/audio.md) — sound.
 - [docs/retention.md](docs/retention.md) and [docs/experiments.md](docs/experiments.md) — the
   dashboard, retention levers and A/B arms.
+- [docs/events.md](docs/events.md) — every analytics event: fields, when it fires, where the
+  dashboard reads it.
 - [docs/cloud-save.md](docs/cloud-save.md) — saves across builds and devices.
 - [docs/ios.md](docs/ios.md), [docs/store.md](docs/store.md), [docs/wechat-ads.md](docs/wechat-ads.md) —
   platforms and listings.
 - [docs/reskin.md](docs/reskin.md) — the corgi reskin (frozen).
 - [docs/layout-sweep.md](docs/layout-sweep.md) — the layout gate.
+- [docs/release.md](docs/release.md) and [docs/rollback.md](docs/rollback.md) — shipping each
+  channel, and taking a bad release back.
+- [docs/devices.md](docs/devices.md) — the device test matrix: what automation covers, what needs a
+  real device.
 - [docs/coop.md](docs/coop.md) and [docs/kick-prototype.md](docs/kick-prototype.md) — plans not yet
   shipped.
 

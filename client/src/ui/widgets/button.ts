@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { THEME } from '../../theme';
-import { COLORS, shade } from './colors';
+import { COLORS, readableOn, shade } from './colors';
 import { drawFrame, type FrameName } from './frames';
 import { clamp, DROP, hitPath } from './panel';
 import { fit, label } from './text';
@@ -16,8 +16,9 @@ const BUTTON_FRAMES = new Map<number, [FrameName, number]>([
   [COLORS.saffron, ['btn_saffron', 0xffffff]],
   [COLORS.jade, ['btn_jade', 0xffffff]],
   [COLORS.copper, ['btn_copper', 0xffffff]],
-  [COLORS.panel, ['btn_grey', 0xa0a0a0]],
-  [COLORS.panelLocked, ['btn_grey', 0x8c8c8c]],
+  // secondary buttons: lacquer, lit when it can be pressed, unlit when locked
+  [COLORS.panel, ['btn_lacquer', 0xffffff]],
+  [COLORS.panelLocked, ['btn_lacquer', 0x9a9a9a]],
 ]);
 
 /** A raised button face: the lip, the face over it, a highlight; the outline round both. */
@@ -79,13 +80,16 @@ export function showVideoBadges(on: boolean): void {
  */
 export function button(text: string, w: number, h: number, onTap: () => void, o: ButtonOptions = {}): Container {
   const c = new Container();
-  const t = label(text, o.size ?? 56, o.textFill ?? COLORS.text, {}, !o.plain);
+  const fill = o.fill ?? COLORS.saffron;
+  // a light label on a light face (cream on saffron) turns to ink, so it stays readable (WCAG AA)
+  const ink = readableOn(fill, o.textFill ?? COLORS.text);
+  const t = label(text, o.size ?? 56, ink, {}, !o.plain);
   // long translations shrink, then wrap, to fit instead of overflowing (design: leave ~30 % room)
   const video = o.video && videoBadges;
-  const badge = video ? videoBadge(h * 0.42, o.textFill ?? COLORS.text) : o.icon ?? null;
+  const badge = video ? videoBadge(h * 0.42, ink) : o.icon ?? null;
   const gap = badge && text ? badge.width + 20 : 0;
   fit(t, w - 48 - gap, h - LIP - 12);
-  const { base, face } = buttonFace(w, h, o.fill ?? COLORS.saffron);
+  const { base, face } = buttonFace(w, h, fill);
   // the face, the badge and the label ride together LIP above the button's middle
   const top = new Container();
   top.addChild(face, t);

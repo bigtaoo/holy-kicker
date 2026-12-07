@@ -111,11 +111,16 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 - `.github/workflows/ci.yml` — `npm run check` on every push and PR; a green push to `main` ships
   the backend to hk.gamestao.com (`SERVER_DEPLOY_ENABLED`), then publishes the web build to
   h.gamestao.com (Cloudflare, `wrangler/web.jsonc`, `WEB_DEPLOY_ENABLED`) and the corgi build to
-  h.gamestao.com/new/ (`wrangler/new.jsonc`, `NEW_WEB_DEPLOY_ENABLED`).
+  h.gamestao.com/new/ (`wrangler/new.jsonc`, `NEW_WEB_DEPLOY_ENABLED`). Its `webkit` job (own job: a
+  browser download, minutes; not a deploy gate yet) plays the web and iOS builds in Playwright's WebKit,
+  Safari's engine (`SMOKE_BROWSER=webkit node build/smoke.mjs`, through `build/smokeProxy.mjs`), replays
+  the engine's golden runs there against Node's hashes (`build/goldenWebkit.mjs`) and loses and restores
+  the WebGL context mid-run in Chrome and WebKit (`build/contextLoss.mjs`).
 - `.github/dependabot.yml` — weekly grouped update PRs: npm (pixi, Capacitor, server, tooling;
   the OTA plugin pinned) and the Actions.
 - `.github/workflows/release-ios.yml` — the iOS app, built only on the macOS runner (no Mac here):
-  an unsigned compile on pushes that touch the shell; a tag `ios-v*` or a manual run signs it and
+  an unsigned compile on pushes that touch the shell, then the shell's XCTests (`client/ios/Package.swift`,
+  `client/ios/ShellTests`, only ever run there); a tag `ios-v*` or a manual run signs it and
   uploads to TestFlight (`docs/ios.md`). It calls the reusable `ios-app.yml`, as does
   `release-ios-corgi.yml` for the corgi's own app, Corgi Commando (`com.gamestao.corgi`, tags
   `corgi-ios-v*`, `npm run build:ios:new`; `client/src/platform/ios/apps.json` holds each app's
