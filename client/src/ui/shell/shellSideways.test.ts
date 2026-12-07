@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { clearedChapterOne, deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 import { liveRun } from '../../testkit/liveRun';
 
-// The "turn upright" cover (Shell.coverSideways): a touch-only phone held sideways mid-run gets it
+// The "turn upright" cover (ScreenHost.coverSideways, screenHost.ts): a touch-only phone held sideways mid-run gets it
 // over everything, and the fight behind it waits on the pause panel.
 
 /** A phone or tablet with no mouse, as the media queries answer (ui/layout/media.ts touchOnly). */

@@ -1,0 +1,73 @@
+import type { QualityMode } from '../../game/quality';
+import type { SaveData } from '../../meta/save';
+import type { PacedAds } from '../../platform/adPacing';
+import type { Platform } from '../../platform/types';
+import type { Sound } from '../../audio/Sound';
+import type { Backend } from '../../net/backend';
+import type { OfferPlace } from '@hk/protocol';
+import { ARENA } from '@hk/engine';
+import { chooseArena } from '../../meta/arena';
+import { chooseTrack, selectChapter } from '../../meta/progress';
+import type { LobbyActions } from '../lobby/LobbyScreen';
+import { noted } from '../challenge/boardPanel';
+import type { ChallengeFlow } from '../challenge/challengeFlow';
+import type { PlayerName } from '../challenge/playerName';
+import type { ReplayView } from '../challenge/replayWatch';
+import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
+import type { ReminderBook } from './reminders';
+import type { RunPick } from './runFlow';
+
+// The lobby's routes as the shell (Shell.ts) wires them: its runs, its settings, its saves, its ads
+// and boards, and the challenge tile.
+
+export interface ShellLobbyHost {
+  platform: Platform;
+  sound: Sound;
+  names: PlayerName;
+  net: Backend;
+  ads: PacedAds;
+  challenge: ChallengeFlow;
+  privacy: SettingsActions['privacy'];
+  reminders: ReminderBook | null;
+  save(): SaveData;
+  commit(save: SaveData): void;
+  /** Keeps `save` and draws the lobby again with it. */
+  relobby(save: SaveData): void;
+  play(chapter: number, c?: RunPick): void;
+  /** Draws the lobby again on its settings panel (after a language change). */
+  settingsAgain(): void;
+  setQuality(mode: QualityMode): void;
+  watchReplay(v: ReplayView): void;
+  rewarded(at: OfferPlace): Promise<boolean>;
+}
+
+export function lobbyActions(h: ShellLobbyHost): LobbyActions {
+  const { platform, net, names } = h;
+  return {
+    play: (chapter) => h.play(chapter),
+    playArena: () => h.play(ARENA.chapter, 'arena'),
+    chooseArena: () => h.relobby(chooseArena(h.save())),
+    selectChapter: (chapter) => h.relobby(selectChapter(h.save(), chapter)),
+    chooseTrack: (hard) => h.relobby(chooseTrack(h.save(), hard)),
+    selectRelic: (relic) => h.relobby({ ...h.save(), relic }),
+    settings: storedSettings(platform.storage, h.sound, {
+      setLanguage: () => h.settingsAgain(),
+      setQuality: (quality) => h.setQuality(quality),
+      privacy: h.privacy, copyId: platform.copyText?.bind(platform),
+      account: platform.portal, adPrivacy: platform.adPrivacy, reminders: h.reminders ?? undefined,
+      canVibrate: !!platform.vibrate,
+      version: __HK_BUILD__, tester: () => h.save().tester, markTester: () => h.commit({ ...h.save(), tester: true }),
+    }),
+    commit: (save) => h.commit(save),
+    adAvailable: () => h.ads.rewardedAvailable(),
+    rewarded: (at) => h.rewarded(at),
+    // a leaderboard with why the player's latest run is not on it; runs waiting go again first
+    board: net.online && names.ranked() ? async (id) => {
+      void net.resendBoards();
+      const r = await net.board(id);
+      return r && noted(r, h.privacy ? !h.privacy.boards() : false, net.boardQueued(id));
+    } : null, // no guests on account hosts
+    challenge: () => h.challenge.lobby(h.save(), names.ranked(), (c, chapter) => h.play(chapter, c), (v) => h.watchReplay(v), (save) => h.relobby(save)),
+    track: (e, p) => net.track(e, p), store: platform.store,
+  };
+}

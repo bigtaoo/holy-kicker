@@ -61,7 +61,7 @@ interface Lobby {
 }
 
 const lobbyOf = (rig: ShellRig) => (rig.shell as unknown as { screen: Lobby }).screen;
-const uiOf = (rig: ShellRig) => (rig.shell as unknown as { ui: Container }).ui;
+const uiOf = (rig: ShellRig) => (rig.shell as unknown as { screens: { ui: Container } }).screens.ui;
 
 async function rigAt(w: number, h: number, query = '?challenge'): Promise<ShellRig> {
   const wide = w > h;

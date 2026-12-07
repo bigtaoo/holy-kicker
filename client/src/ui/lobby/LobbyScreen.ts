@@ -1,74 +1,48 @@
 import { Container, Graphics, type Renderer, type Texture } from 'pixi.js';
-import type { RelicId } from '@hk/engine';
-import { rollDice, type OfferPlace } from '@hk/protocol';
+import { rollDice } from '@hk/protocol';
 import { t } from '../../i18n';
-import { earnedSutras, playableChapters, tabLock, type Lock, type Tab } from '../../meta/progress';
+import { earnedSutras, tabLock, type Lock, type Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
-import type { Store } from '../../platform/types';
 import type { EvolveId } from '../../meta/codex';
 import { merge, mergeAll, type ItemId, type Tier } from '../../meta/gear';
 import { train } from '../../meta/training';
 import type { IconSheet } from '../hud/buildBar';
-import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
-import { arenaCard, showsArena } from './arenaCard';
 import { codexTab } from './codexTab';
-import { EconomyUi, type LobbyTrack } from '../economy/lobbyEconomy';
+import { EconomyUi } from '../economy/lobbyEconomy';
 import type { PatrolLook } from '../economy/economyPanels';
 import { gearOverlay, gearTab, type GearActions, type GearOpen } from '../gear/gearTab';
 import { inscribe } from '../../meta/inscriptions';
 import { MergeView } from '../gear/MergeView';
-import { hintArrow, menuBackdrop, scenery, tabBar, topBar } from './lobbyBars';
+import { hintArrow, tabBar, topBar } from './lobbyBars';
+import { lobbyScenery } from './lobbyScenery';
 import { LobbyMotion } from './lobbyMotion';
 import { LobbyToast } from './lobbyToast';
 import { RewardFlight } from './rewardFlightView';
 import { hintTab, nextStep } from './lobbyHint';
-import { figureFeet, isWide, PLAY_H, PLAY_W, playSpots, playY, TAB_H, TOP_H } from './lobbyLayout';
+import { figureFeet, isWide, playY, TAB_H, TOP_H } from './lobbyLayout';
 import { LobbyDrift, LobbyFigure } from './lobbyStage';
-import { stageTint } from './lobbyAmbient';
-import { THEME } from '../../theme';
-import { playButton, type PlayButton } from './lobbyPlay';
-import { relicRow } from './playCard';
+import type { PlayButton } from './lobbyPlay';
+import { playTab } from './lobbyPlayTab';
+import { lobbySettings } from './lobbySettings';
 import { TechniqueUi } from './techniqueRow';
 import { lobbySheet, type Sheet } from './lobbySheets';
 import type { PlayerName } from '../challenge/playerName';
-import { settingsPanel, type SettingsActions } from '../panels/settingsPanel';
 import { trainTab } from '../train/trainTab';
 import type { Screen, UiFrame } from '../layout/uiLayout';
-import { BoardUi, type FetchBoard } from '../challenge/boardPanel';
-import { ChallengeUi, type ChallengeLobby } from '../challenge/challengePanel';
+import { BoardUi } from '../challenge/boardPanel';
+import { ChallengeUi } from '../challenge/challengePanel';
 import { consentCard, watched } from '../panels/privacyUi';
 import { redrawn, reminderCard } from '../shell/reminders';
 import { COLORS } from '../widgets/colors';
 import { oneDot } from '../widgets/badges';
-import { spot } from '../layout/spots';
+import type { LobbyActions } from './lobbyActions';
 
 // The lobby (docs/design.md "Lobby layout"): top bar, the chapter card with its progress
 // chests, the monk on stage with the relic to play with at his feet and PLAY under them, round
 // buttons down both sides (patrol, tasks, the challenge, the gift), and five bottom tabs. Gear merges, training and the economy (lobbyEconomy.ts: shop, patrol, tasks)
 // are pure save changes made here and handed to the shell to store.
 
-export interface LobbyActions {
-  play(chapter: number): void;
-  playArena(): void; chooseArena(): void; // the arena (meta/arena.ts): its run; the card shows it
-  selectChapter(chapter: number): void; // a cleared chapter or the first uncleared one, on the card
-  /** Switches the shown chapter between its normal and hard mode (open with its three stars). */
-  chooseTrack(hard: boolean): void;
-  selectRelic(relic: RelicId): void;
-  /** The settings panel's reads and changes (settingsPanel.ts), all but closing it. */
-  settings: Omit<SettingsActions, 'close'>;
-  /** Stores a save the lobby changed (a merge, a training node). */
-  commit(save: SaveData): void;
-  /** Whether a rewarded ad can be offered, and playing one (shop chests, patrol). */
-  adAvailable(): Promise<boolean>;
-  rewarded(at: OfferPlace): Promise<boolean>;
-  /** Fetches a leaderboard; null offline (no Ranks button then). */
-  board: FetchBoard | null;
-  /** The daily challenge for the tile beside PLAY; null while there is none to show (challengeFlow.ts). */
-  challenge: () => ChallengeLobby | null;
-  /** The ad-free card's purchase, for the Shop tab; null on every host but iOS. */
-  store: Store | null;
-  track: LobbyTrack;
-}
+export type { LobbyActions } from './lobbyActions';
 
 /** The gap between the top bar and a menu tab's title. */
 const MENU_TOP = 40;
@@ -82,9 +56,6 @@ function lockText(lock: Lock): string {
   if (lock.kind === 'level') return t('tab.unlockLevel', { level: lock.level });
   return t('tab.unlockChapter', { n: lock.n });
 }
-
-/** How much of the background lies over a landscape menu tab's stage. */
-const MENU_STAGE_VEIL = 0.62;
 
 export class LobbyScreen implements Screen {
   readonly view = new Container();
@@ -111,7 +82,6 @@ export class LobbyScreen implements Screen {
   private hint: Container | null = null;
   /** No panel, card or first-steps arrow is up: a prompt from outside may show (ui/panels/updatePrompt.ts). */
   idle = false;
-  private menuBack: Texture | null = null;
   /** The monk in the courtyard (Play tab) and the specks drifting over it. */
   private figure: LobbyFigure | null = null;
   private play: PlayButton | null = null;
@@ -163,7 +133,7 @@ export class LobbyScreen implements Screen {
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
     this.econ.reset();
-    const scene = this.scenery(f);
+    const scene = lobbyScenery(f, this.tab, this.save.chapter, this.renderer, this.backdrop);
     this.view.addChild(new Graphics().rect(0, -f.h, f.w, 3 * f.h).fill(COLORS.bg), scene);
     this.figure = null;
     this.play = null;
@@ -226,40 +196,8 @@ export class LobbyScreen implements Screen {
     const board = this.boards.overlay(f.w, f.h);
     if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
-      const set = this.actions.settings;
       // its account page is a panel of its own, so going there and back pops like opening one
-      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : 'settings', settingsPanel(f.w, f.h, {
-        ...set,
-        privacy,
-        reminders,
-        // the toast stands below the panel, where the tab bar is
-        copyId: set.copyId && ((id) => set.copyId!(id).then((ok) => {
-          this.showToast(t(ok ? 'settings.idCopied' : 'settings.idCopyFailed'));
-          return ok;
-        })),
-        setVolume: (v) => {
-          set.setVolume(v);
-          this.relayout();
-        },
-        setMusic: (v) => {
-          set.setMusic(v);
-          this.relayout();
-        },
-        setQuality: (m) => {
-          set.setQuality(m);
-          this.relayout();
-        },
-        setShake: (on) => {
-          set.setShake(on);
-          this.relayout();
-        },
-        haptics: set.haptics && {
-          on: set.haptics.on,
-          set: (on) => {
-            set.haptics!.set(on);
-            this.relayout();
-          },
-        },
+      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : 'settings', lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
         accountOpen: this.accountOpen,
         openAccount: (open) => {
           this.accountOpen = open;
@@ -269,6 +207,8 @@ export class LobbyScreen implements Screen {
           this.settingsOpen = this.accountOpen = false;
           this.relayout();
         },
+        relayout: () => this.relayout(),
+        toast: (text) => this.showToast(text),
       })));
     }
     if (this.sheet) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(this.sheet, f)));
@@ -357,22 +297,6 @@ export class LobbyScreen implements Screen {
     this.relayout();
   }
 
-  /**
-   * The courtyard: in daylight where the monk stands on it (Play, and Gear's paper doll), out of
-   * focus and dark behind the panels of Shop, Train and Codex (baked on first use).
-   */
-  private scenery(f: UiFrame): Container {
-    if (!this.backdrop) return scenery(f, null);
-    const day = this.tab === 'play' || this.tab === 'gear';
-    const tint = stageTint(THEME === 'corgi', this.save.chapter);
-    const wide = isWide(f.w, f.h);
-    if (!day) this.menuBack = menuBackdrop(this.renderer, this.backdrop, wide);
-    if (day) return scenery(f, this.backdrop, false, tint);
-    // a landscape frame blurs the painting into a dark void: there the menu panels stand on the
-    // daylight stage under a veil instead, so the place still shows round them
-    return wide ? scenery(f, this.backdrop, false, tint, MENU_STAGE_VEIL) : scenery(f, this.menuBack, true, tint);
-  }
-
   private gearTab(w: number, h: number, top: number): void {
     // the chosen monk stands among his gear: the Play tab's figure, updated and swapped like it
     const look = this.patrolLook();
@@ -428,51 +352,15 @@ export class LobbyScreen implements Screen {
   }
 
   private playTab(w: number, h: number): void {
-    const n = this.save.chapter, open = n <= playableChapters(this.save);
-    const deps: ChapterCardDeps = {
-      save: this.save, icons: this.icons, boards: this.boards,
-      selectChapter: (c) => this.actions.selectChapter(c),
-      chooseTrack: (on) => this.actions.chooseTrack(on), chooseArena: () => this.actions.chooseArena(),
-      progressChest: (c, hard, i) => this.econ.progressChest(c, hard, i),
-      toast: (text) => this.showToast(text),
-    };
-    const switched = hasTrackSwitch(this.save);
-    const arena = showsArena(this.save);
-    const card = arena ? arenaCard(deps) : chapterCard(deps, n, open);
-    const at = playSpots(w, h, card.height, switched);
-    if (switched) {
-      const sw = trackSwitch(deps);
-      sw.position.set(at.trackSwitch.x, at.trackSwitch.y);
-      this.view.addChild(sw);
-    }
-    card.position.set(at.card.x, at.card.y);
-    this.view.addChild(card);
-
-    // PLAY, the one loud button, stands over the tab bar; the relic row and the monk above it
-    const look = this.patrolLook();
-    this.figureRig = look.rig;
-    this.figureH = at.figureH;
-    this.figure = new LobbyFigure(look.rig, this.figureH);
-    this.figure.view.position.set(at.feet.x, at.feet.y);
-    const relics = relicRow(this.save, this.icons, (id) => this.actions.selectRelic(id), at.relicW, () => {
-      this.sheet = 'forms';
-      this.relayout();
+    const tab = playTab(this.view, w, h, {
+      save: this.save, icons: this.icons, actions: this.actions, boards: this.boards, challenge: this.challenge,
+      econ: this.econ, techniques: this.techniques, patrolLook: () => this.patrolLook(), toast: (text) => this.showToast(text),
+      forms: () => {
+        this.sheet = 'forms';
+        this.relayout();
+      },
     });
-    relics.position.set(at.feet.x, at.feet.y + 5);
-    this.view.addChild(this.figure.view, relics, ...this.techniques.badge(at.feet, isWide(w, h)));
-    if (open || arena) {
-      this.play = playButton(t('lobby.play'), PLAY_W, PLAY_H, () => (arena ? this.actions.playArena() : this.actions.play(n)));
-      this.play.view.position.set(at.play.x, at.play.y);
-      this.play.view.label = 'play'; // tests tell it from the Play tab, which reads the same in Chinese
-      this.view.addChild(spot('play', this.play.view));
-    }
-
-    // the side things on two rails: Patrol and Tasks, then the challenge and the gift
-    const rails = [[this.econ.patrolRail(), this.econ.tasksRail()], [open ? this.challenge.rail() : null, this.econ.giftRail()]];
-    rails.forEach((items, r) => items.filter((c): c is Container => c !== null).forEach((c, i) => {
-      c.position.set(at.rails[r][i].x, at.rails[r][i].y);
-      this.view.addChild(c);
-    }));
+    ({ figure: this.figure, figureRig: this.figureRig, figureH: this.figureH, play: this.play } = tab);
   }
 
   private codexTab(w: number, h: number, top: number): void {

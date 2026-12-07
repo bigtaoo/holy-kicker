@@ -11,7 +11,7 @@ export const REPORT_GAP_MS = 30_000;
 export const RECOVER_GAP_MS = 1_000;
 export const STRIKES = 4;
 export const STRIKE_MS = 20_000;
-/** A restart this soon after the last one is not tried again (Shell keeps the time across the reload). */
+/** A restart this soon after the last one is not tried again (shellFaults.ts keeps the time across the reload). */
 export const RESTART_GAP_MS = 10 * 60_000;
 
 export type FaultAction = 'recover' | 'wait' | 'restart';

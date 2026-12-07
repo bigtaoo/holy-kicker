@@ -1,61 +1,32 @@
 import { Container, Graphics } from 'pixi.js';
-import { t, type Locale } from '../../i18n';
-import { BuildBar, evolvedIcon, iconSprite, type IconSheet } from './buildBar';
+import { BuildBar, type IconSheet } from './buildBar';
 import { buildKey, type BuildSlot, type Charge } from './buildSlots';
-import { PAPER_CARDS } from '../cards/cardDress';
-import { dealStart } from '../cards/cardGate';
-import { PICK_TIME, cardPanel, type CardNudgeState, type CardPanel } from '../cards/cardPanel';
 import { panelKey } from '../widgets/panelKeys';
 import type { DownInfo } from './deathInfo';
 import { downPanel, type Down } from './downPanel';
 import { spin } from '../widgets/spinner';
-import { languagePanel } from '../panels/languagePanel';
 import { HudBanner, type WaveWarning } from './hudBanner';
 import { HudColumn } from './hudColumn';
 import { hudRows } from './hudLayout';
-import { FLIGHT, FLIGHT_DELAY, dealsBetween, flightPoint } from './hudMotion';
+import { HudOffer } from './hudOffer';
+import { HudPause } from './hudPause';
 import { HudXp } from './hudXp';
-import { tween } from '../motion/nodeTween';
-import { motionInstant } from '../motion/policy';
-import { GIVE_UP_WAIT, pausePanel, type PauseSwitches } from './pausePanel';
 import type { CardText } from '../cards/cardText';
 import type { StoryLine } from './story';
 import type { Dir8 } from './gatherNudge';
 import { tutorialHint, type HintStep, type TutorialHint } from './tutorialHint';
 import type { Screen, UiFrame } from '../layout/uiLayout';
-import { uiSound } from '../widgets/uiSound';
+import type { ReviveOffer, RunActions } from './runActions';
 import { COLORS } from '../widgets/colors';
 import { button, playTap } from '../widgets/button';
 
 // The in-run overlay: the experience bar and level, the build strip with the spells' recharge, the wave counter,
-// the fast-forward toggle, a pause button and the pause panel (pausePanel.ts), a banner when a wave starts, the level-up cards, and the death panel (downPanel.ts).
+// the fast-forward toggle, a pause button and the pause panel (hudPause.ts), a banner when a wave starts, the level-up
+// cards (hudOffer.ts), and the death panel (downPanel.ts).
 // Under the wave counter, the wave the last run of the chapter fell on, until this run passes it.
-// The banners, the boss plate and the elite stamp are hudBanner.ts, the experience bar hudXp.ts;
-// a picked card's icon flies from the card to its slot on the build strip (docs/design.md "UI motion").
+// The banners, the boss plate and the elite stamp are hudBanner.ts, the experience bar hudXp.ts.
 
-export interface RunActions {
-  pause(): void;
-  resume(): void;
-  /** Runs the sim fast (FAST_SPEED), or back at normal. */
-  setFast(fast: boolean): void;
-  giveUp(): void;
-  /** Revives, free or after the rewarded ad; resolves whether it did. */
-  revive(): Promise<boolean>;
-  /** Takes card `index` of the level-up offer. */
-  pick(index: number): void;
-  /** Switches the language and keeps it (once its table is fetched); the HUD redraws itself in it. */
-  setLanguage(locale: Locale): Promise<void>;
-  /** Asks what went wrong and sends it with the run's replay; null where a report could go nowhere. */
-  report: (() => Promise<ReportOutcome>) | null;
-  /** The pause panel's sound switches (pausePanel.ts); null for none. */
-  switches: PauseSwitches | null;
-}
-
-export type ReportOutcome = 'sent' | 'failed' | 'cancelled';
-/** The pause panel's report button: ready, waiting for the text box or the server, or done. */
-type Reporting = 'idle' | 'busy' | 'sent' | 'failed';
-
-export type ReviveOffer = 'none' | 'free' | 'checking' | 'ad';
+export type { ReportOutcome, ReviveOffer, RunActions } from './runActions';
 
 const BUILD_Y = 150;
 
@@ -75,31 +46,17 @@ export class RunHud implements Screen {
   /** The wave counter and the dim lines under it. */
   private readonly column: HudColumn;
   private wave = 0;
-  private paused = false;
+  /** The pause panel and what it holds. */
+  private readonly pause: HudPause;
   /** The run plays fast; every run starts at normal speed. */
   private fast = false;
-  /** The language picker over the pause panel. */
-  private languages = false;
-  private reporting: Reporting = 'idle';
-  /** Seconds the armed give-up button still waits for its second tap; null when not armed. */
-  private giveUpArmed: number | null = null;
   private down: Down | null = null;
   /** The death panel's waiting ring, turned each frame; null when it shows none. */
   private downSpinner: Graphics | null = null;
   /** What the death panel says about the fall, and the last run's fall (0 for none shown). */
   private downInfo: DownInfo | null = null;
-  /** The open level-up cards, and whether one was tapped (waiting for the engine). */
-  private offer: CardText[] | null = null;
-  private offerTitle = '';
-  /** Seconds since the cards opened (they rise in locked), and their panel in this layout. */
-  private offerAge = 0;
-  private cards: CardPanel | null = null;
-  /** The card the keys would take, on a desktop. */
-  private cardFocus = { focus: 0 };
-  private cardNudge: CardNudgeState = { suggest: 0, touched: false, tagged: false };
-  private picked = false;
-  /** Seconds the picked card still plays out, a banner waiting under it. */
-  private pickHold = 0;
+  /** The open level-up cards. */
+  private readonly offer: HudOffer;
   /** The panel drawn last, so one pops in only as it opens. */
   private panelShown: 'pause' | 'down' | null = null;
   private build: BuildBar | null = null;
@@ -123,6 +80,12 @@ export class RunHud implements Screen {
     private readonly keysReach: () => boolean = () => true,
   ) {
     this.column = new HudColumn(total, hard);
+    this.pause = new HudPause(actions, keys, {
+      redraw: () => this.relayout(),
+      rebuild: () => this.frame && !this.view.destroyed && this.layout(this.frame),
+      alive: () => !this.view.destroyed,
+    });
+    this.offer = new HudOffer({ fx: this.fx, top: this.top }, icons, keys, () => this.build, (i) => actions.pick(i));
     this.view.addChild(this.base, this.fx, this.overlay, this.top);
   }
 
@@ -149,23 +112,20 @@ export class RunHud implements Screen {
   /** The hint, banner and panels over the HUD; the pause and fast buttons hide under a panel. */
   private drawOverlay(f: UiFrame): void {
     this.overlay.removeChildren().forEach((c) => c.destroy({ children: true }));
-    if (this.buttons) this.buttons.pause.visible = this.buttons.fast.visible = !this.down && !this.offer;
+    const paused = this.pause.shown;
+    const offer = this.offer.open;
+    if (this.buttons) this.buttons.pause.visible = this.buttons.fast.visible = !this.down && !offer;
     this.hint = null;
-    this.column.hush(!!this.offer);
-    if (this.tutorial !== 'done' && !this.paused && !this.down && !this.offer) this.drawTutorial(f);
+    this.column.hush(offer);
+    if (this.tutorial !== 'done' && !paused && !this.down && !offer) this.drawTutorial(f);
     // a panel covers the middle, so a banner then waits out its time unseen
-    this.banners.draw(!this.paused && !this.down && !this.offer ? this.overlay : null, f);
-    this.cards = null;
-    if (this.offer && !this.picked) {
-      this.cards = cardPanel(f, this.offerTitle, this.offer, this.icons, (i) => this.pickCard(i), this.keys ? this.cardFocus : null, this.cardNudge);
-      this.cards.update(this.offerAge);
-      this.overlay.addChild(this.cards.view);
-    }
+    this.banners.draw(!paused && !this.down && !offer ? this.overlay : null, f);
+    this.offer.draw(f, this.overlay);
     // a panel pops in when it opens, not on every redraw while it is up
-    const panel = this.down ? 'down' : this.paused ? 'pause' : null;
+    const panel = this.down ? 'down' : paused ? 'pause' : null;
     const enter = panel !== null && panel !== this.panelShown;
     this.panelShown = panel;
-    if (this.paused) this.pausePanel(f, enter);
+    if (paused) this.pause.draw(f, this.overlay, enter);
     this.downSpinner = null;
     if (this.down) {
       const panel = downPanel(f, this.down, this.downInfo, this.wave, { revive: () => void this.playRevive(), giveUp: () => this.actions.giveUp() }, this.icons, this.keys, enter);
@@ -242,18 +202,13 @@ export class RunHud implements Screen {
    * hesitates (sooner if `soon`) and, if `tagged`, a tag on it from the start; they stay until hideOffer.
    */
   showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false): void {
-    this.cardNudge = { suggest, touched: false, tagged, soon };
-    this.offer = cards;
-    this.offerTitle = title;
-    this.offerAge = 0;
-    this.cardFocus.focus = 0;
-    this.picked = false;
-    this.paused = false;
+    this.offer.show(title, cards, suggest, tagged, soon);
+    this.pause.shown = false;
     this.relayout();
   }
 
   hideOffer(): void {
-    this.offer = null;
+    this.offer.cards = null;
     this.relayout();
   }
 
@@ -283,7 +238,7 @@ export class RunHud implements Screen {
   showDown(offer: ReviveOffer, info: DownInfo | null = this.downInfo): void {
     this.downInfo = info;
     this.down = offer === 'free' ? 'free' : offer === 'ad' ? 'offered' : offer === 'checking' ? 'checking' : 'none';
-    this.paused = false;
+    this.pause.shown = false;
     this.relayout();
   }
 
@@ -305,22 +260,12 @@ export class RunHud implements Screen {
     this.xp.update(dt);
     this.clock += dt;
     if (this.downSpinner) spin(this.downSpinner, this.clock);
-    if (this.cards && this.offer) {
-      const was = this.offerAge;
-      this.offerAge += dt;
-      this.cards.update(this.offerAge);
-      // still motion lays the hand down at once: one cue for it, not one per card's would-be beat
-      const starts = motionInstant() ? [0] : this.offer.map((_, i) => dealStart(i));
-      if (dealsBetween(was, this.offerAge, starts) > 0) uiSound('deal');
-    }
+    this.offer.update(dt);
     this.hint?.update(this.clock);
-    if (this.giveUpArmed !== null && (this.giveUpArmed -= dt) <= 0) {
-      this.giveUpArmed = null;
-      this.relayout();
-    }
+    if (this.pause.update(dt)) this.relayout();
     // a banner waits out the card choice and the picked card's exit
-    this.pickHold = Math.max(0, this.pickHold - dt);
-    this.banners.update(dt, !!this.offer || this.pickHold > 0, this.paused || !!this.down || !!this.offer);
+    this.offer.tick(dt);
+    this.banners.update(dt, this.offer.holding, this.pause.shown || !!this.down || this.offer.open);
   }
 
   destroy(): void {
@@ -329,12 +274,12 @@ export class RunHud implements Screen {
 
   /** The pause panel is up. */
   get pauseShown(): boolean {
-    return this.paused;
+    return this.pause.shown;
   }
 
   /** The game went to the background: opens the pause panel unless a panel is already up. */
   pauseForHost(): void {
-    if (!this.paused && !this.down && !this.offer) this.setPaused(true);
+    if (!this.pause.shown && !this.down && !this.offer.open) this.setPaused(true);
   }
 
   private relayout(): void {
@@ -342,12 +287,7 @@ export class RunHud implements Screen {
   }
 
   private setPaused(paused: boolean): void {
-    this.paused = paused;
-    this.languages = false;
-    this.giveUpArmed = null;
-    if (this.reporting !== 'busy') this.reporting = 'idle';
-    if (paused) this.actions.pause();
-    else this.actions.resume();
+    this.pause.set(paused);
     this.relayout();
   }
 
@@ -368,61 +308,21 @@ export class RunHud implements Screen {
    * Escape gives up on the death panel, Escape (or P) pauses and resumes, and Enter resumes.
    */
   key(code: string, repeat: boolean): void {
-    if (this.offer && !this.paused && !this.down) return this.cards?.key(code, repeat);
+    if (this.offer.open && !this.pause.shown && !this.down) return this.offer.key(code, repeat);
     const k = panelKey(code, repeat);
     if (!k || this.down === 'playing') return;
+    const languages = this.down ? null : this.pause.languageKey(k);
+    if (languages === 'ignored') return;
     if (this.down) {
       if (k === 'ok') void this.playRevive();
       else if (k === 'back') this.actions.giveUp();
       else return;
-    } else if (this.languages) {
-      if (k !== 'back') return;
-      this.languages = false;
-      this.relayout();
-    } else if (this.paused) this.setPaused(false);
+    } else if (languages === 'closed') {
+      // the picker closed itself
+    } else if (this.pause.shown) this.setPaused(false);
     else if (k !== 'ok') this.setPaused(true);
     else return;
     playTap();
-  }
-
-  private pickCard(index: number): void {
-    if (this.picked) return;
-    this.picked = true;
-    this.pickHold = motionInstant() ? 0 : PICK_TIME;
-    const cards = this.cards;
-    const text = this.offer?.[index];
-    this.cards = null;
-    if (cards && text) {
-      // the panel plays its pick out in the effects layer, past the overlay's next rebuild
-      this.fx.addChild(cards.view);
-      const spot = cards.iconSpot(index);
-      if (spot && this.flyIcon(text, spot)) cards.hideIcon(index); // the card goes blank only as its icon leaves
-      cards.pick(index);
-    }
-    this.actions.pick(index);
-  }
-
-  /** The picked card's icon arcs from `from` to its slot, which shows its change as it lands; false when nothing flies. */
-  private flyIcon(text: CardText, from: { x: number; y: number; size: number }): boolean {
-    const kind = text.kind === 'spell' || text.kind === 'passive' || text.kind === 'relic' ? text.kind : null;
-    const icon = text.kind === 'shrine' ? null : text.icon;
-    const to = icon ? this.build?.target(kind, icon) : null;
-    const art = icon && to ? (text.kind === 'evolve' ? evolvedIcon : iconSprite)(this.icons, icon, from.size) : null;
-    if (!icon || !to || !art || !this.build) {
-      art?.destroy();
-      if (!PAPER_CARDS) uiSound('pick'); // on paper the seal's thump (cardPick.ts) is the pick's one sound
-      return false;
-    }
-    this.build.expect(icon);
-    const base = art.scale.x;
-    art.position.set(from.x, from.y);
-    this.top.addChild(art);
-    tween(art, (p) => {
-      const at = flightPoint(p, from, to, to.size / from.size);
-      art.position.set(at.x, at.y);
-      art.scale.set(base * at.scale);
-    }, { dur: FLIGHT, delay: FLIGHT_DELAY, ease: (k) => k, onDone: () => (art.destroy(), this.build?.land()) });
-    return true;
   }
 
   /** The hint low on the screen, under the fight (tutorialHint.ts). */
@@ -431,56 +331,6 @@ export class RunHud implements Screen {
     hint.view.position.set(f.w / 2, f.h * (this.tutorial === 'move' || this.tutorial === 'gather' ? 0.78 : 0.88));
     hint.update(this.clock);
     this.overlay.addChild(hint.view);
-  }
-
-  private pausePanel(f: UiFrame, enter: boolean): void {
-    const r = this.reporting;
-    const report = this.actions.report ? {
-      text: r === 'busy' ? t('report.sending') : t('run.report'),
-      busy: r === 'busy',
-      note: r === 'sent' || r === 'failed' ? { text: t(r === 'sent' ? 'report.sent' : 'report.failed'), ok: r === 'sent' } : null,
-    } : null;
-    this.overlay.addChild(pausePanel(f.w, f.h, { keys: this.keys, report, confirming: this.giveUpArmed !== null }, this.actions.switches, {
-      resume: () => this.setPaused(false),
-      languages: () => {
-        this.languages = true;
-        this.relayout();
-      },
-      report: () => void this.sendReport(),
-      giveUp: () => this.tapGiveUp(),
-    }, () => this.relayout(), enter));
-    if (this.languages) {
-      this.overlay.addChild(languagePanel(f.w, f.h, (l) => {
-        this.languages = false;
-        void this.actions.setLanguage(l).then(() => this.frame && !this.view.destroyed && this.layout(this.frame));
-        this.relayout();
-      }, () => {
-        this.languages = false;
-        this.relayout();
-      }));
-    }
-  }
-
-  /** Give up on the pause panel: the first tap arms it for GIVE_UP_WAIT seconds, the second ends the run. */
-  private tapGiveUp(): void {
-    if (this.giveUpArmed !== null) {
-      this.giveUpArmed = null;
-      this.actions.giveUp();
-      return;
-    }
-    this.giveUpArmed = GIVE_UP_WAIT;
-    this.relayout();
-  }
-
-  /** The text box, then the send; the panel says how it went. */
-  private async sendReport(): Promise<void> {
-    if (!this.actions.report || this.reporting === 'busy') return;
-    this.reporting = 'busy';
-    this.relayout();
-    const outcome = await this.actions.report();
-    if (this.view.destroyed) return;
-    this.reporting = outcome === 'cancelled' ? 'idle' : outcome;
-    this.relayout();
   }
 
   private async playRevive(): Promise<void> {
