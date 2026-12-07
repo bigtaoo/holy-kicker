@@ -59,6 +59,7 @@ export const corgiFr: Table<typeof corgiEn> = {
     gems: 'Ramasse les friandises pour monter de niveau',
     gather: 'Des friandises partout ! Va les ramasser',
   },
+  build: { kick: 'Super bond' },
   card: {
     beads: 'Drones {a} → {b}',
     shrine: 'Largage',

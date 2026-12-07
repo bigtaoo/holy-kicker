@@ -23,13 +23,17 @@ export function oldVersions() {
   return Array.from({ length: count }, (_, i) => now - 1 - i).filter((v) => v > 0);
 }
 
-/** The runs recorded on each engine: chapter runs with a revive and some gear (2 to 4 changed in 55 to 57), and an arena run. */
+/**
+ * The runs recorded on each engine: chapter runs with a revive and some gear (2 to 4 changed in 55 to 57),
+ * an arena run, and one with a technique, a relic form and inscriptions (58).
+ */
 const chapter = (chapter, seed) => ({ seed, waves: 50, revives: 1, firstRun: false, mutator: null, chapter, bonus: { attack: 20, maxHp: 30, area: 10 } });
 const RUNS = [
   { name: 'chapter1', ticks: 2400, config: chapter(1, 99) },
   { name: 'chapter2', ticks: 3600, config: chapter(2, 37) },
   { name: 'chapter3', ticks: 3600, config: chapter(3, 41) },
   { name: 'chapter4', ticks: 3600, config: chapter(4, 43) },
+  { name: 'mastery', ticks: 2400, config: { ...chapter(1, 61), technique: 'talisman', form: 1, inscriptions: ['cymbal', 'incense', 'bolt'] } },
   { name: 'arena', ticks: 1800, config: { seed: 77, waves: 999, revives: 0, firstRun: false, mutator: null, chapter: 1, arena: true } },
 ];
 

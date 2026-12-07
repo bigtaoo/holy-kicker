@@ -3,6 +3,7 @@ import { EVOLVE } from '../content';
 import { inscribed, INSCRIPTION } from '../inscriptions';
 import type { SimEvent } from '../events';
 import { fillCharge } from '../kick';
+import { booked, credit, felled, SRC_RELIC } from '../tally';
 import { dist, dist2 } from '../math/fixed';
 import { submerged, underground, type Ball, type Body, type Elite, type Mob, type Player, type SimState } from '../state';
 import { foeHurt, guards } from './affixes';
@@ -157,8 +158,10 @@ export function damage(
   if (kind === 'boss') {
     const before = s.boss!.hp;
     const down = hurtBoss(s.boss!, value);
+    booked(s, by, before - s.boss!.hp);
     foeHurt(s, s.boss!, before);
     if (down) {
+      felled(s, by);
       s.boss!.phase = 'down';
       s.boss!.t = 0;
       events.push({ type: 'bossDown' });
@@ -169,8 +172,10 @@ export function damage(
     const at = i - s.mobs.length;
     const before = e.hp;
     if (s.config.waves > 0) e.hp = Math.max(0, e.hp - value);
+    booked(s, by, before - e.hp);
     foeHurt(s, e, before);
     if (e.hp === 0) {
+      felled(s, by);
       events.push({ type: 'eliteDown', id: e.id, x: e.x, y: e.y });
       dropGem(s, e.x, e.y, ELITE.gem);
       s.elites.splice(at, 1);
@@ -183,6 +188,7 @@ export function damage(
     t.y += Math.trunc(((t.y - by.y) * push) / d);
   } else {
     const m = s.mobs[i];
+    booked(s, by, Math.min(value, m.hp));
     m.hp -= value;
     if (m.hp <= 0) downMob(s, events, i, by, true);
     else if (crit && inscribed(by, 'wrath')) wrathPush(m, by);
@@ -233,6 +239,7 @@ function wrathPush(m: Mob, by: Player): void {
  */
 export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, gem: boolean): void {
   const m = s.mobs[i];
+  felled(s, by);
   fillCharge(events, by);
   events.push({ type: 'mobDown', index: i, x: m.x, y: m.y, dx: m.x - by.x, dy: m.y - by.y });
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
@@ -329,6 +336,7 @@ function reached(s: SimState, b: Ball, mark: number): number {
 }
 
 export function ballSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, SRC_RELIC);
   const balls = s.balls;
   for (let i = 0; i < balls.length; i++) {
     const b = balls[i];

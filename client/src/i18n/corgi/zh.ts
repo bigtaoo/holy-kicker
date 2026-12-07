@@ -60,6 +60,7 @@ export const corgiZh: Table<typeof corgiEn> = {
     gems: '捡起零食来升级',
     gather: '零食堆满了，走过去捡！',
   },
+  build: { kick: '超级飞扑' },
   card: {
     beads: '无人机 {a} → {b} 架',
     shrine: '补给舱',

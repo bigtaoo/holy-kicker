@@ -7,6 +7,7 @@ import { lasting, slotStats, stat } from './build';
 import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
 import { shootDart } from './darts';
 import { pullGems } from './drops';
+import { credit, spellSource } from '../tally';
 
 // The spells a sutra adds to the pool (docs/content.md "Spells"). Lotus Steps: while the hero
 // walks he leaves lotus seeds that arm after a moment and bloom when an enemy steps on one, so
@@ -70,6 +71,7 @@ function petalOn(s: SimState, l: Lotus): boolean {
  * with an enemy in its bloom, or one at its time with an enemy near.
  */
 export function lotusSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('lotus'));
   let w = 0;
   for (const l of s.lotuses) {
     l.age++;
@@ -108,6 +110,7 @@ function needles(s: SimState, p: Player, count: number, len: number, damagePct: 
 
 /** Turns every hero's halo one tick; each beam hits what it swept over and now and then shoots a needle. */
 export function haloSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('halo'));
   for (const p of s.players) {
     const slot = p.spells.find((sp) => sp.id === 'halo');
     if (!slot) continue;

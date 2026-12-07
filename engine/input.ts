@@ -23,6 +23,13 @@ export interface PlayerCommand {
   pick?: number;
   /** Spends the player's full Holy Kick charge on the nearest mob (kick.ts; ignored until full). */
   kick?: boolean;
+  /** Deals the open level-up hand again (systems/cardActions.ts); `ad` spends an ad reroll. */
+  reroll?: boolean;
+  ad?: boolean;
+  /** Bans card `ban` (0-based) of the open hand for the run and deals another in its place. */
+  ban?: number;
+  /** Passes on the open level-up hand for a little health. */
+  skip?: boolean;
 }
 
 export const MAG_FULL = 255;

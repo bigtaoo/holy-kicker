@@ -3,11 +3,14 @@ import { t } from '../../i18n';
 import { languagePanel } from '../panels/languagePanel';
 import type { UiFrame } from '../layout/uiLayout';
 import type { PanelKey } from '../widgets/panelKeys';
+import type { IconSheet } from './buildBar';
+import { pauseBuild } from './pauseBuild';
 import { GIVE_UP_WAIT, pausePanel } from './pausePanel';
 import type { RunActions } from './runActions';
 
 // The in-run overlay's pause panel (pausePanel.ts) and what it holds: the language picker over it,
-// the problem report's state and the give-up that waits for a second tap.
+// the problem report's state, the give-up that waits for a second tap, and the Build tab
+// (pauseBuild.ts) where the run gives its build review.
 
 /** The pause panel's report button: ready, waiting for the text box or the server, or done. */
 type Reporting = 'idle' | 'busy' | 'sent' | 'failed';
@@ -29,11 +32,14 @@ export class HudPause {
   private reporting: Reporting = 'idle';
   /** Seconds the armed give-up button still waits for its second tap; null when not armed. */
   private giveUpArmed: number | null = null;
+  /** The tab shown: the panel's switches or the build page. */
+  private tab: 'pause' | 'build' = 'pause';
 
   constructor(
     private readonly actions: RunActions,
     private readonly keys: boolean,
     private readonly host: PauseHost,
+    private readonly icons: IconSheet = new Map(),
   ) {}
 
   /** Opens or closes the panel and tells the run; the caller redraws. */
@@ -41,6 +47,7 @@ export class HudPause {
     this.shown = paused;
     this.languages = false;
     this.giveUpArmed = null;
+    this.tab = 'pause';
     if (this.reporting !== 'busy') this.reporting = 'idle';
     if (paused) this.actions.pause();
     else this.actions.resume();
@@ -65,17 +72,29 @@ export class HudPause {
   }
 
   draw(f: UiFrame, overlay: Container, enter: boolean): void {
+    const review = this.actions.review?.() ?? null;
+    const resume = () => {
+      this.set(false);
+      this.host.redraw();
+    };
+    const tab = (i: number) => {
+      this.tab = i === 1 ? 'build' : 'pause';
+      this.giveUpArmed = null;
+      this.host.redraw();
+    };
+    if (this.tab === 'build' && review) {
+      overlay.addChild(pauseBuild(f.w, f.h, review, this.icons, this.keys, { resume, tab }, enter));
+      return;
+    }
     const r = this.reporting;
     const report = this.actions.report ? {
       text: r === 'busy' ? t('report.sending') : t('run.report'),
       busy: r === 'busy',
       note: r === 'sent' || r === 'failed' ? { text: t(r === 'sent' ? 'report.sent' : 'report.failed'), ok: r === 'sent' } : null,
     } : null;
-    overlay.addChild(pausePanel(f.w, f.h, { keys: this.keys, report, confirming: this.giveUpArmed !== null }, this.actions.switches, {
-      resume: () => {
-        this.set(false);
-        this.host.redraw();
-      },
+    overlay.addChild(pausePanel(f.w, f.h, { keys: this.keys, report, confirming: this.giveUpArmed !== null, tabs: !!review }, this.actions.switches, {
+      resume,
+      tab,
       languages: () => {
         this.languages = true;
         this.host.redraw();

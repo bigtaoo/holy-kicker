@@ -59,6 +59,7 @@ export const corgiDe: Table<typeof corgiEn> = {
     gems: 'Sammle die Leckerli zum Aufsteigen',
     gather: 'Leckerli liegen herum! Lauf drüber',
   },
+  build: { kick: 'Supersprung' },
   card: {
     beads: 'Drohnen {a} → {b}',
     shrine: 'Nachschub',

@@ -35,17 +35,35 @@ export async function tap(page, name, ms = 10_000) {
   await page.mouse.click(s.spots[name][0], s.spots[name][1]);
 }
 
+/** How long a tap may take to show before tapping again. */
+const RETAP_MS = 8000;
+
 /**
  * Taps the button `name` until `test` holds for the page's look (a tap can land while the screen
- * is still coming in); throws after `ms`.
+ * is still coming in); throws after `ms`. On a runner's software GL (WebKit on Linux) a screen
+ * change takes seconds of frames, and a second tap at the same place lands on whatever comes next
+ * (the lobby's play button sits under the results' buttons, and the results stay drawn, their
+ * buttons at rest, while the lobby fades in over them). So a tap is sent again only while the
+ * screen it was sent on is still the page's place RETAP_MS later, in a look the game wrote after
+ * the tap (the place is wiped on each tap); once the place moves on, it waits for `test`. A pressed
+ * button's own squash moves its spot a pixel or two, so a changed look is no sign the tap was taken.
  */
 export async function tapUntil(page, name, test, ms, what) {
   const end = Date.now() + ms;
+  let tapped = null;
   while (Date.now() < end) {
     const l = await look(page);
     if (test(l)) return l;
-    if (l.spots[name]) await page.mouse.click(l.spots[name][0], l.spots[name][1]);
-    await page.waitForTimeout(1000);
+    const again = !tapped || (l.screen === tapped.screen && Date.now() - tapped.at >= RETAP_MS);
+    if (l.spots[name] && again) {
+      await page.mouse.click(l.spots[name][0], l.spots[name][1]);
+      await page.evaluate(() => { document.documentElement.dataset.hkScreen = 'tapped'; });
+      tapped = { screen: l.screen, at: Date.now() };
+    } else if (tapped && l.screen !== 'tapped' && l.screen !== tapped.screen) {
+      // the place moved on: a later tap is sent from that place's own look, never this one's
+      tapped = { screen: 'moved', at: Date.now() };
+    }
+    await page.waitForTimeout(250);
   }
   return waitFor(page, test, 1, what);
 }
@@ -116,10 +134,11 @@ async function fighting(page, what) {
 }
 
 /**
- * The loop after the first run is seen fighting; `step(name)` is told each stage as it is reached.
+ * The loop after the first run is seen fighting; `step(name)` is told each stage as it is reached,
+ * `reload()` reloads the page (the smoke's own reload, so it knows what the old page drops).
  * Throws at the first stage that does not come.
  */
-export async function walkLoop(page, step) {
+export async function walkLoop(page, step, reload) {
   await giveUp(page);
   step('results');
   await toLobby(page, 'lobby');
@@ -131,7 +150,7 @@ export async function walkLoop(page, step) {
   await toLobby(page, 'lobby');
   // the daily wants account level 2: the save is raised on a reload (smoke.mjs LEVEL_UP)
   await page.evaluate(() => sessionStorage.setItem('smoke:level', '1'));
-  await page.reload({ waitUntil: 'load' });
+  await reload();
   await waitFor(page, (l) => l.screen === 'lobby' && l.spots.daily, 30_000, 'the lobby at level 2');
   await tapUntil(page, 'daily', (l) => l.spots.challengePlay, 15_000, 'the daily challenge');
   await tapUntil(page, 'challengePlay', (l) => l.screen === 'run', 20_000, 'the daily run');

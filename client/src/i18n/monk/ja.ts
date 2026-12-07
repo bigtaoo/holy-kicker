@@ -59,6 +59,7 @@ export const monkJa: Table<typeof monkEn> = {
     gems: 'ジェムを拾ってレベルアップ',
     gather: 'ジェムがたまってる！歩いて拾おう',
   },
+  build: { kick: '聖なる蹴り' },
   card: {
     beads: '数珠玉 {a} → {b}個',
     shrine: '祠',

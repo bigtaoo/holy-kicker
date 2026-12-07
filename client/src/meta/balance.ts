@@ -43,6 +43,8 @@ export interface Balance {
   novice: NoviceBalance;
   /** Seconds the level-up cards stand open untouched before a hand taps the suggested one; `soon` for the first run's first hand pick (ui/cards/cardNudge.ts). */
   cardNudge: { after: number; soon: number };
+  /** A run's level-up card actions (the engine's RunConfig.cards): free rerolls, rerolls a rewarded ad buys after them, bans, skips, and the health a skip heals, percent of max. */
+  cards: { rerolls: number; adRerolls: number; bans: number; skips: number; skipHealPercent: number };
   copperPerWave: number;
   copperChapterStep: number;
   chests: Chest[];

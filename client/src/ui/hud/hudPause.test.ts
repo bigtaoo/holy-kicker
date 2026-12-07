@@ -14,6 +14,13 @@ vi.mock('./pausePanel', () => ({
     return { kind: 'pause' };
   },
 }));
+const builds = vi.hoisted(() => [] as any[]);
+vi.mock('./pauseBuild', () => ({
+  pauseBuild: (...args: any[]) => {
+    builds.push(args);
+    return { kind: 'build' };
+  },
+}));
 vi.mock('../panels/languagePanel', () => ({
   languagePanel: (...args: any[]) => {
     panels.language.push(args);
@@ -23,10 +30,10 @@ vi.mock('../panels/languagePanel', () => ({
 
 const frame = { w: 1080, h: 1920 } as UiFrame;
 
-function setup(report: RunActions['report'] = null) {
+function setup(report: RunActions['report'] = null, review?: RunActions['review']) {
   const actions = {
-    pause: vi.fn(), resume: vi.fn(), setFast: vi.fn(), giveUp: vi.fn(), revive: vi.fn(), pick: vi.fn(),
-    setLanguage: vi.fn(() => Promise.resolve()), report, switches: null,
+    pause: vi.fn(), resume: vi.fn(), setFast: vi.fn(), giveUp: vi.fn(), revive: vi.fn(), pick: vi.fn(), cardAct: vi.fn(), adReroll: null,
+    setLanguage: vi.fn(() => Promise.resolve()), report, switches: null, review,
   } satisfies RunActions;
   let alive = true;
   const host = { redraw: vi.fn(), rebuild: vi.fn(), alive: () => alive } satisfies PauseHost;
@@ -43,6 +50,7 @@ function setup(report: RunActions['report'] = null) {
 beforeEach(() => {
   panels.pause.length = 0;
   panels.language.length = 0;
+  builds.length = 0;
 });
 
 describe('HudPause', () => {
@@ -52,7 +60,7 @@ describe('HudPause', () => {
     expect(pause.shown).toBe(true);
     expect(actions.pause).toHaveBeenCalledOnce();
     const [, , opts, , on] = draw();
-    expect(opts).toEqual({ keys: true, report: null, confirming: false });
+    expect(opts).toEqual({ keys: true, report: null, confirming: false, tabs: false });
     on.resume();
     expect(pause.shown).toBe(false);
     expect(actions.resume).toHaveBeenCalledOnce();
@@ -159,5 +167,30 @@ describe('HudPause', () => {
     await Promise.resolve();
     expect(host.redraw).not.toHaveBeenCalled();
     expect(draw()[2].report.busy).toBe(true);
+  });
+
+  it('shows the Build tab only with a review, back to Pause on reopening', () => {
+    const review = { rows: [], passives: [], total: 0, kills: 0 };
+    const { pause, draw, overlay, host } = setup(null, () => review);
+    pause.set(true);
+    const [, , opts, , on] = draw();
+    expect(opts.tabs).toBe(true);
+    on.tab(1);
+    expect(host.redraw).toHaveBeenCalled();
+    const before = panels.pause.length;
+    pause.draw(frame, overlay as unknown as Container, false);
+    expect(panels.pause.length).toBe(before);
+    expect(builds.at(-1)![2]).toBe(review);
+    builds.at(-1)![5].tab(0);
+    expect(draw()[2].tabs).toBe(true);
+    on.tab(1);
+    pause.set(false);
+    pause.set(true);
+    expect(draw()[2].tabs).toBe(true);
+    // the Build tab's resume closes the panel
+    on.tab(1);
+    pause.draw(frame, overlay as unknown as Container, false);
+    builds.at(-1)![5].resume();
+    expect(pause.shown).toBe(false);
   });
 });

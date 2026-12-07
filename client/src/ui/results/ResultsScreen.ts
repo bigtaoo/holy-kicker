@@ -5,6 +5,9 @@ import type { Reward, Tab } from '../../meta/progress';
 import type { NextStep } from '../../meta/waiting';
 import type { IconSheet } from '../hud/buildBar';
 import type { DownInfo } from '../hud/deathInfo';
+import { buildPage } from '../hud/buildPage';
+import type { BuildReview } from '../hud/buildReview';
+import { pillTabs } from '../widgets/pillTabs';
 import { menuCover } from '../lobby/lobbyBars';
 import { dailyPart, nextStepPart, previewPart } from './resultsNext';
 import { fallPart, headerPart, rewardsPart, STAR, type Part, type RankNote } from './resultsParts';
@@ -44,7 +47,9 @@ import { spot } from '../layout/spots';
 // On a desktop Enter takes the first button and Escape goes to the lobby; the buttons wear their
 // keys. The rewarded ad has no key: it plays only on a click. A landscape frame has one wide
 // panel in the middle instead (resultsLayout.ts): the run on the left, what it brought on the
-// right, the buttons in one row along its foot with the leading one at the right end.
+// right, the buttons in one row along its foot with the leading one at the right end. A chapter
+// run past the short first one also gives its build review (hud/buildPage.ts) on a second tab of
+// the card (Summary, Build), the tabs sitting on the card's top edge so the summary keeps its size.
 
 export interface ResultsActions {
   /** Plays the rewarded ad and pays the bonus; resolves whether it was paid. */
@@ -65,6 +70,8 @@ export interface ResultsActions {
   preview?: Promise<ChapterLook | null>;
   /** After the first run, its two technique cards (resultsTechnique.ts) in the unlocks' place. */
   lesson?: LessonChoice | null;
+  /** The hero's build at the run's end (the Build tab); none hides the tabs. */
+  review?: BuildReview | null;
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -93,6 +100,8 @@ export class ResultsScreen implements Screen {
   private ceremony: ResultsCeremonyView | null = null;
   private plan: CeremonyPlan | null = null;
   private look: ChapterLook | null = null;
+  /** The card's tab: the summary or the build review. */
+  private tab: 'summary' | 'build' = 'summary';
   /** What Enter does: the first button's action. */
   private primary: () => void = () => this.actions.next();
 
@@ -163,11 +172,20 @@ export class ResultsScreen implements Screen {
     const news = newsPart(r, this.offer === 'paid', this.icons, INNER_W);
     if (news) haul.push(news);
     if (this.look && this.actions.again) haul.push(previewPart(this.look, INNER_W));
+    // the short first run keeps its card bare
+    const review = r.intro ? null : this.actions.review ?? null;
     const zones = [...run, ...haul];
     this.parts = [];
-    // a landscape frame (at least 2560 x 1440) has room for one wide panel: the run beside what it brought, the buttons along its foot
-    if (f.w > f.h) this.wide(f, run, haul);
-    else this.tall(f, zones);
+    const build = review && this.tab === 'build';
+    // a landscape frame (at least 2560 x 1440) has room for one wide panel: the run beside what it brought
+    // (on the Build tab the header and the passives beside the damage rows), the buttons along its foot
+    if (f.w > f.h) {
+      if (!build) this.wide(f, run, haul, !!review);
+      else {
+        const passives = review.passives.length > 0 ? [buildPart(review, this.icons, 'passives')] : [];
+        this.wide(f, [header, ...passives], [buildPart(review, this.icons, 'rows')], true);
+      }
+    } else this.tall(f, build ? [header, buildPart(review, this.icons)] : zones, !!review);
     // the ceremony's timing is fixed by the run (the doubled copper only changes the total it steps to)
     this.plan ??= ceremonyPlan({
       stars: header.stars ? r.stars : 0,
@@ -181,7 +199,7 @@ export class ResultsScreen implements Screen {
   }
 
   /** Portrait: the zones down one card, the buttons under it. */
-  private tall(f: UiFrame, zones: Part[]): void {
+  private tall(f: UiFrame, zones: Part[], tabs: boolean): void {
     const cardH = zones.reduce((n, [, h]) => n + h + GAP, 0) + 60;
     const card = new Container();
     const rows = this.actions.again ? 185 : 0;
@@ -202,17 +220,35 @@ export class ResultsScreen implements Screen {
       y += h + GAP;
     }
     this.view.addChild(card);
+    if (tabs) this.view.addChild(this.tabs(f.w / 2, card.y - (k * cardH) / 2, k));
     const buttons = new Container();
     this.buttons(buttons, f.w / 2, card.y + (k * cardH) / 2 + 130, false);
     this.view.addChild(buttons);
     this.parts.push([buttons, 0]);
   }
 
-  /** Landscape: one panel in the middle, the run on the left, what it brought on the right, the buttons in a row under both. */
-  private wide(f: UiFrame, run: Part[], haul: Part[]): void {
+  /**
+   * The card's tabs on its top edge at `x`, `edge`, half over the padding above the first part, so they
+   * add no height (nor shrink the summary); a switch shows the parts at once (the ceremony played on
+   * the summary). Drawn over the card, not in it: a card shrunk by `k` keeps the pills' text full size.
+   */
+  private tabs(x: number, edge: number, k: number): Container {
+    const tabs = pillTabs([t('build.summary'), t('build.tab')], this.tab === 'build' ? 1 : 0, (i) => {
+      this.tab = i === 1 ? 'build' : 'summary';
+      this.skip();
+      this.relayout();
+    }, INNER_W * k);
+    // a touch low, so a card that starts 40 from the frame's top keeps the pills on screen
+    tabs.position.set(x, edge + 2);
+    return tabs;
+  }
+
+  /** Landscape: one panel in the middle, the run on the left, what it brought on the right, the buttons in a row under them. */
+  private wide(f: UiFrame, run: Part[], haul: Part[], tabs: boolean): void {
     const plan = widePlan(INNER_W, run.map(([, h]) => h), haul.map(([, h]) => h));
     const card = new Container();
-    card.scale.set(fitScale(plan.w, plan.h, f.w, f.h, 40));
+    const k = fitScale(plan.w, plan.h, f.w, f.h, 40);
+    card.scale.set(k);
     card.position.set(f.w / 2, f.h / 2);
     const rule = { color: COLORS.outline, alpha: 0.45, width: 4 };
     card.addChild(
@@ -233,6 +269,7 @@ export class ResultsScreen implements Screen {
     card.addChild(buttons);
     this.parts.push([buttons, 0]);
     this.view.addChild(card);
+    if (tabs) this.view.addChild(this.tabs(f.w / 2, f.h / 2 - (k * plan.h) / 2, k));
   }
 
   /**
@@ -351,4 +388,10 @@ export class ResultsScreen implements Screen {
     this.offer = paid ? 'paid' : 'offered';
     this.relayout();
   }
+}
+
+/** The build review as a part (`only` its damage rows or its passives, for a landscape column). */
+function buildPart(review: BuildReview, icons: IconSheet, only?: 'rows' | 'passives'): Part {
+  const page = buildPage(review, icons, INNER_W, only);
+  return [page.view, page.height];
 }

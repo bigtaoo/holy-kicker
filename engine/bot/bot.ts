@@ -7,6 +7,7 @@ import { Prng } from '../math/prng';
 import { EMERGE } from '../config';
 import { rising, underground, type Elite, type Player, type SimState } from '../state';
 import { laneDistance } from '../systems/elite';
+import { cardHabit } from './cardHabit';
 import { wantsKick, type KickHabit } from './kickAim';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -126,6 +127,8 @@ export class Bot {
     const p = s.players.find((q) => q.owner === this.owner)!;
     const cmd: PlayerCommand = { owner: this.owner, tick: s.tick + 1, moveBrad: 0, moveMag: 0 };
     if (p.offer.length > 0) {
+      const act = cardHabit(s, p);
+      if (act) return { ...cmd, ...act };
       cmd.pick = this.choose(p, s.config.inscriptions ?? []);
       return cmd;
     }

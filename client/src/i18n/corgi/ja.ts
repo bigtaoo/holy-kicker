@@ -60,6 +60,7 @@ export const corgiJa: Table<typeof corgiEn> = {
     gems: 'おやつを拾ってレベルアップ',
     gather: 'おやつがたまってる！歩いて拾おう',
   },
+  build: { kick: 'スーパーダイブ' },
   card: {
     beads: 'ドローン {a} → {b}機',
     shrine: '補給ドロップ',

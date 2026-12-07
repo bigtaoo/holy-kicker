@@ -60,6 +60,7 @@ export const corgiId: Table<typeof corgiEn> = {
     gems: 'Ambil camilan untuk naik level',
     gather: 'Banyak camilan! Jalan ke sana untuk ambil',
   },
+  build: { kick: 'Terkaman Super' },
   card: {
     beads: 'Drone {a} → {b}',
     shrine: 'Kiriman Suplai',

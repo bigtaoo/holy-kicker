@@ -10,6 +10,13 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'zen', owner: 1 }, 0)).toBeNull();
   });
 
+  it('stamps a ban, takes a skip as a pick and leaves a reroll to its new hand', () => {
+    expect(eventCue({ type: 'cards', owner: 0, action: 'ban', id: 'palm' }, 0)).toBe('stamp');
+    expect(eventCue({ type: 'cards', owner: 0, action: 'skip' }, 0)).toBe('pick');
+    expect(eventCue({ type: 'cards', owner: 0, action: 'reroll' }, 0)).toBeNull();
+    expect(eventCue({ type: 'cards', owner: 1, action: 'ban' }, 0)).toBeNull();
+  });
+
   it('keeps the sandbox\'s harmless hurts quiet', () => {
     expect(eventCue({ type: 'hurt', owner: 0, value: 0, src: 'mob', x: 0, y: 0 }, 0)).toBeNull();
     expect(eventCue({ type: 'hurt', owner: 0, value: 5, src: 'mob', x: 0, y: 0 }, 0)).toBe('hurt');

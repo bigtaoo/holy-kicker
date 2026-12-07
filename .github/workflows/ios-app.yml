@@ -9,7 +9,8 @@ name: ios-app
 # release-ios.yml (design/game/IOS_RELEASE.md there).
 #
 #   compile  an unsigned simulator build, no secrets, to catch a Swift or project error the
-#            Windows machine cannot see.
+#            Windows machine cannot see; then the shell's XCTests (client/ios/Package.swift,
+#            client/ios/ShellTests) in a simulator.
 #   release  archive, sign, export, upload to App Store Connect (TestFlight). destination 'none'
 #            stops after the IPA, spending no build number. The build number is the caller's run
 #            number.
@@ -89,6 +90,17 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             build \
             CODE_SIGNING_ALLOWED=NO
+      # client/ios/Package.swift: the bridge's pure Swift (key store, the states the page reads)
+      # tested in a simulator; the only place these XCTests run
+      - name: Shell tests (XCTest, simulator)
+        working-directory: client/ios
+        run: |
+          set -eu
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
+          if [ -z "$UDID" ]; then echo "no iPhone simulator on this runner"; xcrun simctl list devices available; exit 1; fi
+          SCHEME=$(xcodebuild -list -json | jq -r '(.workspace // .project).schemes as $s | ([$s[] | select(endswith("-Package"))] + $s)[0]')
+          echo "testing scheme $SCHEME on simulator $UDID"
+          xcodebuild test -scheme "$SCHEME" -destination "platform=iOS Simulator,id=$UDID" CODE_SIGNING_ALLOWED=NO
 
   release:
     if: inputs.job == 'release'

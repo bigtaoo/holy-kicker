@@ -171,7 +171,23 @@ export const th: Table<typeof en> = {
     mouse: 'หรือแค่ขยับเมาส์',
     click: 'คลิกที่เกมก่อน แล้วค่อยกดปุ่ม',
   },
+  build: {
+    tab: 'บิลด์',
+    summary: 'สรุป',
+    damage: 'ความเสียหาย',
+    kills: 'กำจัด',
+    evolved: 'วิวัฒน์แล้ว',
+    passives: 'พาสซีฟ',
+    other: 'อื่น ๆ',
+  },
   card: {
+    act: {
+      reroll: 'สุ่มใหม่',
+      ban: 'ตัดทิ้ง',
+      cancel: 'ยกเลิก',
+      skip: 'ข้าม +{n}% HP',
+      banHint: 'แตะเวทหรือพาสซีฟเพื่อตัดออกจากรอบนี้',
+    },
     levelUp: 'เลเวลอัป!',
     pickOne: 'เลือก 1 อย่าง',
     suggested: 'แนะนำ',

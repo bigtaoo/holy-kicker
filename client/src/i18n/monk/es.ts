@@ -59,6 +59,7 @@ export const monkEs: Table<typeof monkEn> = {
     gems: 'Recoge las gemas para subir de nivel',
     gather: '¡Gemas por el suelo! Pasa por encima',
   },
+  build: { kick: 'Patada sagrada' },
   card: {
     beads: 'Cuentas {a} → {b}',
     shrine: 'Santuario',

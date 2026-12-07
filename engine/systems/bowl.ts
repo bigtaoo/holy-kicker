@@ -7,6 +7,7 @@ import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { bowlLevel, flagOf, gainXp, relicPct } from './build';
 import { aimTarget, bossIndex, damage, downMob, kickTarget, MOB_GEM, targetAt } from './combat';
 import { clamShut } from './bog';
+import { credit, SRC_RELIC } from '../tally';
 
 // The alms bowl relic (docs/content.md "Relics"): thrown at a target in reach, it flies its
 // reach and comes back to the hero, hitting each enemy it passes once each way, the elite and
@@ -57,6 +58,7 @@ function launch(s: SimState, p: Player, dx: number, dy: number, flag: FormFlag |
 
 /** Flies every bowl one tick, drags its catch and hits what it reached; a caught bowl is gone. */
 export function bowlSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, SRC_RELIC);
   let w = 0;
   for (const b of s.bowls) {
     const by = s.players.find((q) => q.owner === b.owner) ?? s.players[0];

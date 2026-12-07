@@ -172,7 +172,23 @@ export const pl: Table<typeof en> = {
     mouse: 'albo po prostu ruszaj myszą',
     click: 'Najpierw kliknij grę, potem działają klawisze',
   },
+  build: {
+    tab: 'Zestaw',
+    summary: 'Podsumowanie',
+    damage: 'Obrażenia',
+    kills: 'Pokonani',
+    evolved: 'Ewoluowane',
+    passives: 'Pasywne',
+    other: 'Inne',
+  },
   card: {
+    act: {
+      reroll: 'Losuj',
+      ban: 'Zablokuj',
+      cancel: 'Anuluj',
+      skip: 'Pomiń +{n}% HP',
+      banHint: 'Dotknij czaru lub pasywki, by zablokować ją w tej rozgrywce',
+    },
     levelUp: 'Awans!',
     pickOne: 'Wybierz jedno',
     suggested: 'Polecane',

@@ -13,6 +13,10 @@ name: ci
 # against the server's own router (build/smoke.mjs): a page error, a console error, a stuck step
 # or a post the server refuses fails it, and no deploy runs without it. Its builds' hidden source
 # maps are the artifact sourcemaps-<sha> (build/sourceMaps.mjs, build/symbolicate.mjs).
+# `webkit` plays the web and iOS builds in Playwright's WebKit (Safari's engine): the smoke, the
+# engine's golden hashes against Node's (build/goldenWebkit.mjs) and a WebGL context lost and
+# restored mid-run, in Chrome too (build/contextLoss.mjs). Its own job, slow (a browser download)
+# and not yet a deploy gate.
 # The corgi reskin (docs/reskin.md "Builds") publishes the same way to h.gamestao.com/new/
 # (wrangler/new.jsonc) once NEW_WEB_DEPLOY_ENABLED is set; its build fails while any corgi art
 # is missing, so the switch only goes on with the art complete. It shares hk.gamestao.com (server/src/game.ts).
@@ -99,6 +103,49 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-shots
+          path: /tmp/smoke-*.png
+          if-no-files-found: ignore
+
+  # Safari's engine, which the iOS app (WKWebView) and every iPhone browser run: Playwright's WebKit
+  # build. Its own job, not in `check` or `smoke`: it downloads a browser (and its system libraries)
+  # and takes minutes, and it fails on its own so a Safari-only break reads as one. Not a deploy gate
+  # yet (no deploy job needs it): it gates once it has stayed green on main for a while.
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: install WebKit
+        run: npx playwright-core install --with-deps webkit
+      - name: build the web and iOS dists
+        working-directory: client
+        run: |
+          set -eu
+          npx vite build --config vite.config.js --logLevel warn > /tmp/web.log 2>&1 & a=$!
+          npx vite build --config vite.ios.config.js --logLevel warn > /tmp/ios.log 2>&1 & b=$!
+          wait $a || { cat /tmp/web.log; exit 1; }
+          wait $b || { cat /tmp/ios.log; exit 1; }
+      # the smoke's runs, results, lobby, daily and reload in WebKit, through its proxy (build/smokeProxy.mjs);
+      # its user agent says Safari, not Headless, so the server's headless check takes its posts
+      - name: smoke in WebKit
+        run: node build/smoke.mjs web ios
+        env:
+          SMOKE_BROWSER: webkit
+      # the engine's golden runs replayed on JavaScriptCore against Node's hashes
+      - name: golden hashes in WebKit
+        run: node build/goldenWebkit.mjs
+      # a lost and restored WebGL context mid-run: bakes redrawn, the run goes on (Chrome and WebKit)
+      - name: WebGL context loss
+        run: node build/contextLoss.mjs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit-smoke-shots
           path: /tmp/smoke-*.png
           if-no-files-found: ignore
 

@@ -76,6 +76,21 @@ export interface RunConfig {
    * once, changing their spell or passive once the run takes it. Missing or empty for none.
    */
   inscriptions?: readonly InscriptionId[];
+  /**
+   * What a level-up hand allows (systems/cardActions.ts, balance.json "cards"): free rerolls, the
+   * rerolls a rewarded ad buys once those are spent, bans, skips, and the share of max health a
+   * skip heals (percent). Never on a first run; missing allows none of them.
+   */
+  cards?: CardRules;
+}
+
+/** RunConfig.cards. */
+export interface CardRules {
+  rerolls: number;
+  adRerolls: number;
+  bans: number;
+  skips: number;
+  skipHeal: number;
 }
 
 export const DEFAULT_RUN: RunConfig = {

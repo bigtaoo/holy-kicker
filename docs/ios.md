@@ -186,6 +186,17 @@ interface HKNative {
   over `Locale.preferredLanguages` as well.
 - **Debugging without a Mac**: TestFlight builds plus the in-game problem reports (they carry
   a replay). Debug builds set `webView.isInspectable = true` for the day a Mac is at hand.
+- **Shell tests**: the bridge's pure Swift (the `UserDefaults` key store, the state each service
+  hands the page and its field names, the product id's shape) is a Swift package of its own,
+  `client/ios/Package.swift` (sources taken from `App/App`, no Capacitor or Google SDK), tested by
+  the XCTests in `client/ios/ShellTests`. Only CI runs them: `ios-app.yml`'s compile job runs
+  `xcodebuild test` in an iPhone simulator after the app's build. Capacitor never sees the package
+  (it only looks for `App/CapApp-SPM`).
+- **Safari on Windows**: Playwright's WebKit is Safari's engine (the app's WKWebView), so CI's
+  `webkit` job (ci.yml) plays the web and iOS builds there: the smoke, the engine's golden hashes
+  against Node's (`build/goldenWebkit.mjs`) and a WebGL context lost and restored mid-run
+  (`build/contextLoss.mjs`); ci.yml's header says how. On this machine:
+  `npx playwright-core install webkit`, then `SMOKE_BROWSER=webkit node build/smoke.mjs ios`.
 
 ## Game Center: the player's name
 

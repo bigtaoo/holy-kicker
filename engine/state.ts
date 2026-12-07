@@ -1,5 +1,6 @@
 import { ELITE, type BossKind, type EliteKind, type MobKind, type RunConfig } from './config';
 import { Prng } from './math/prng';
+import { SRC_OTHER } from './tally';
 import type { Flyer } from './kick';
 import type { Player } from './player';
 
@@ -405,6 +406,8 @@ export interface SimState {
   /** Horde mobs felled this wave (PACE.gatePercent): not the swarm kinds nor the summoned. */
   waveKills: number;
   outcome: Outcome;
+  /** The damage source the hits dealt now are booked to (tally.ts). */
+  credit: number;
   readonly ai: Prng;
   readonly combat: Prng;
   readonly drop: Prng;
@@ -428,7 +431,7 @@ export function createState(config: RunConfig): SimState {
   return {
     config, tick: 0, nextId: 1, players: [], mobs: [], elites: [], boss: null, rush: [], balls: [], bullets: [], zones: [], spawns: [],
     gems: [], gemCells: new Map(), resting: 0, fields: [], palms: [], cymbals: [], darts: [], talismans: [], bombs: [], knives: [], rings: [], beads: [], bowls: [], lotuses: [],
-    volleyT: 0, zoneT: 0, spellT: 0, spellNext: 0, wave: 0, waveT: 0, waveKills: 0, outcome: 'playing',
+    volleyT: 0, zoneT: 0, spellT: 0, spellNext: 0, wave: 0, waveT: 0, waveKills: 0, outcome: 'playing', credit: SRC_OTHER,
     ai: new Prng(s ^ 0x1a2b3c4d), combat: new Prng(s ^ 0x5e6f7081), drop: new Prng(s ^ 0x92a3b4c5), spell: new Prng(s ^ 0xd6e7f809),
     cards: new Prng(s ^ 0x3c5a7e91),
     ...(config.kick ? { flyers: [] } : {}),

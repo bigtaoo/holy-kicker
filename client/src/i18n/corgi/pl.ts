@@ -60,6 +60,7 @@ export const corgiPl: Table<typeof corgiEn> = {
     gems: 'Zbieraj smakołyki, by awansować',
     gather: 'Pełno smakołyków! Podejdź i zbierz',
   },
+  build: { kick: 'Superskok' },
   card: {
     beads: 'Drony {a} → {b}',
     shrine: 'Zrzut',

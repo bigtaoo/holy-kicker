@@ -6,6 +6,7 @@ import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Bead, Player, SimState } from '../state';
 import { beadsRings, relicPct } from './build';
 import { aimTarget, bossIndex, damage, targetAt } from './combat';
+import { credit, SRC_RELIC } from '../tally';
 
 // The prayer beads relic (docs/content.md "Relics"): the beads circle the hero for good and
 // hit each enemy they touch once per pass, the elite and the boss at full relic damage, with
@@ -74,6 +75,7 @@ function flyBead(b: Bead, ox: number, oy: number): void {
 
 /** Turns every bead one tick around its owner and hits the targets it newly touches. */
 export function beadSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, SRC_RELIC);
   for (const p of s.players) {
     if (p.relicId !== 'beads') continue;
     lay(s, p, beadsRings(p));

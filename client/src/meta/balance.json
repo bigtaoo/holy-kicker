@@ -10,6 +10,7 @@
   "grit": {"max": 20, "minWaves": 5, "bonus": {"attack": 3, "maxHp": 4}},
   "novice": {"runs": 3, "bonus": {"attack": 25, "maxHp": 40}},
   "cardNudge": { "after": 3, "soon": 1 },
+  "cards": { "rerolls": 2, "adRerolls": 2, "bans": 2, "skips": 3, "skipHealPercent": 10 },
   "copperPerWave": 10,
   "copperChapterStep": 0.5,
   "chests": [

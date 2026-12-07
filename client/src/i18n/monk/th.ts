@@ -59,6 +59,7 @@ export const monkTh: Table<typeof monkEn> = {
     gems: 'เก็บอัญมณีเพื่อเลเวลอัป',
     gather: 'อัญมณีกองเต็มเลย! เดินไปเก็บสิ',
   },
+  build: { kick: 'ลูกเตะศักดิ์สิทธิ์' },
   card: {
     beads: 'ลูกประคำ {a} → {b}',
     shrine: 'ศาลเจ้า',

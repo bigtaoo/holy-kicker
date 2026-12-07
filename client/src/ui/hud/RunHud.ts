@@ -10,6 +10,7 @@ import { HudColumn } from './hudColumn';
 import { LEFT_HAND_SHIFT, hudRows, sideX } from './hudLayout';
 import { handed } from '../layout/hands';
 import { HudOffer } from './hudOffer';
+import type { HandActs } from './cardActs';
 import { HudPause } from './hudPause';
 import { HudXp } from './hudXp';
 import type { CardText } from '../cards/cardText';
@@ -87,8 +88,12 @@ export class RunHud implements Screen {
       redraw: () => this.relayout(),
       rebuild: () => this.frame && !this.view.destroyed && this.layout(this.frame),
       alive: () => !this.view.destroyed,
+    }, icons);
+    this.offer = new HudOffer({ fx: this.fx, top: this.top }, icons, () => keys || inputUsed(), () => this.build, (i) => actions.pick(i), {
+      act: (a) => actions.cardAct(a),
+      adReroll: actions.adReroll,
+      redraw: () => this.relayout(),
     });
-    this.offer = new HudOffer({ fx: this.fx, top: this.top }, icons, () => keys || inputUsed(), () => this.build, (i) => actions.pick(i));
     this.view.addChild(this.base, this.fx, this.overlay, this.top);
   }
 
@@ -207,10 +212,11 @@ export class RunHud implements Screen {
 
   /**
    * The level-up or shrine cards under `title`, a hand tapping card `suggest` for a player who
-   * hesitates (sooner if `soon`) and, if `tagged`, a tag on it from the start; they stay until hideOffer.
+   * hesitates (sooner if `soon`) and, if `tagged`, a tag on it from the start, and under them the
+   * actions `hand` allows; they stay until hideOffer.
    */
-  showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false): void {
-    this.offer.show(title, cards, suggest, tagged, soon);
+  showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false, hand: HandActs | null = null): void {
+    this.offer.show(title, cards, suggest, tagged, soon, hand);
     this.pause.shown = false;
     this.relayout();
   }

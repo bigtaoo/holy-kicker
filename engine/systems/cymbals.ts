@@ -6,6 +6,7 @@ import type { Cymbal, Player, SimState } from '../state';
 import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { inscribed, INSCRIPTION } from '../inscriptions';
+import { credit, spellSource } from '../tally';
 
 // Flying Cymbals: `count` cymbals thrown one after another (SPELL_CAST.cymbalStagger), each at
 // one of the nearest enemies. Each flies straight and hits everything it passes once, the
@@ -91,6 +92,7 @@ function ricochet(s: SimState, events: SimEvent[], c: Cymbal): boolean {
 
 /** Flies every cymbal one tick and hits what it touches. */
 export function cymbalSystem(s: SimState, events: SimEvent[]): void {
+  credit(s, spellSource('cymbal'));
   let w = 0;
   for (const c of s.cymbals) {
     const by = s.players.find((q) => q.owner === c.owner) ?? s.players[0];

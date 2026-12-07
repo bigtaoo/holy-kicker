@@ -180,7 +180,7 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     expect((floor - low) / (floor - top), 'the empty band above the tab bar').toBeLessThan(most);
   });
 
-  it('keeps the run, its pause panel and its results inside the frame', { timeout: 30_000 }, async () => {
+  it('keeps the run, its pause panel and its results (each with its build page) inside the frame', { timeout: 30_000 }, async () => {
     const rig = await rigAt(w, h);
     await rig.shell.start();
     await rig.until(() => rig.shell.place() === 'lobby');
@@ -192,11 +192,18 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     await tapNamed(rig, 'II');
     await rig.tick(3);
     found.push(...judged(rig, scale()).map((f) => `run.pause: ${f}`));
+    await tapWhenUp(rig, 'build.tab');
+    await rig.tick(3);
+    found.push(...judged(rig, scale()).map((f) => `run.pause.build: ${f}`));
+    await tapWhenUp(rig, 'run.paused');
     await tapWhenUp(rig, 'run.giveUp');
     await tapWhenUp(rig, 'run.giveUpConfirm');
     await rig.until(() => rig.shell.place() === 'results');
     await rig.tick(30);
     found.push(...judged(rig, scale()).map((f) => `results: ${f}`));
+    await tapWhenUp(rig, 'build.tab');
+    await rig.tick(3);
+    found.push(...judged(rig, scale()).map((f) => `results.build: ${f}`));
     expect(found).toEqual([]);
     expect(rig.faults).toEqual([]);
   });

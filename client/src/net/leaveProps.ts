@@ -1,4 +1,4 @@
-import { FP, type SimState } from '@hk/engine';
+import { FP, SOURCES, type SimState } from '@hk/engine';
 import type { PropValue } from '@hk/protocol';
 import type { Attention } from '../platform/types';
 import type { TutorialStep } from '../ui/hud/tutorial';
@@ -28,5 +28,30 @@ export function runBuild(s: SimState, kills: number): Record<string, PropValue> 
     relicLv: p.relic, awakened: p.awakened,
     moving: p.live > 0 ? Math.round((100 * p.moved) / p.live) : 0,
     ...(kills > 0 && { travel: Math.round(p.travel / FP / kills) }),
+    // the build tally (docs/content.md "Build tally"): damage share and kills per source, and the card actions used
+    dealt: tallyLine(p.dealt, true), felled: tallyLine(p.kills, false),
+    rerolls: p.rerolls, adRerolls: p.adRerolls, bans: p.bans, skips: p.skips,
   };
 }
+
+/**
+ * A tally as RUN_BUILD's `dealt` and `felled` write it: the sources with any, most first, each
+ * with its share in percent (`share`) or its count, as many as fit the protocol's 64 characters.
+ */
+export function tallyLine(tally: readonly number[], share: boolean): string {
+  const total = tally.reduce((a, b) => a + b, 0);
+  const parts = SOURCES.map((src, i) => ({ src, v: tally[i] ?? 0 }))
+    .filter((x) => x.v > 0)
+    .sort((a, b) => b.v - a.v)
+    .map((x) => `${x.src}${share ? Math.round((100 * x.v) / total) : x.v}`);
+  let line = '';
+  for (const part of parts) {
+    const next = line ? `${line},${part}` : part;
+    if (next.length > TALLY_MAX) break;
+    line = next;
+  }
+  return line;
+}
+
+/** The longest a tally line may be (the protocol's LIMITS.propString). */
+const TALLY_MAX = 64;

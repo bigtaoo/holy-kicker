@@ -192,7 +192,8 @@ function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container;
     c.addChild(iconSprite(icons, d.item, 100) ?? fit(label(dropName(d), 24, color), 110));
     let count: Text | null = null;
     if (n > 1) {
-      const k = label(t('gear.count', { n }), 48, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } });
+      // 57, not 48: a won card shrinks to 0.85 on a short phone, and the count must still read at 48
+      const k = label(t('gear.count', { n }), 57, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } });
       k.anchor.set(1, 1);
       k.position.set(72, 76);
       c.addChild(k);
