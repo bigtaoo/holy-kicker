@@ -241,7 +241,8 @@ fuse ghost lights behind him and dashes after him. They watch only a hero who ke
 (60 % of his top speed, eased over about a second, for 2–3 s), so a hero who fights where he
 stands, steps aside and stops meets them as plain mobs, and the fuse ghost next to him is a bomb
 for the horde. The longer the run goes on, the more of them come (one more of each kind every
-20 s, up to three). Every warning is long enough to step out of; the cost of running is that
+20 s, up to three) and the harder they hit (a quarter more every 20 s, without end), so a run
+that never stops ends. Every warning is long enough to step out of; the cost of running is that
 you have to stop running.
 
 - What it must not do: change the chapters for a player who fights (the casual and skilled

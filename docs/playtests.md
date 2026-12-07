@@ -194,45 +194,54 @@ time in game minutes, where 30 min is the time limit:
 | 8 | 7, 49 → 7, 47 | 8, 50 → 9, 50 | 1, 34 → 1, 33 | 1, 11 min → 0, 12 min | 0, 9 min → 0, 9 min |
 | 9 | 5, 42 → 3, 41 | 6, 43 → 6, 47 | 1, 29 → 0, 30 | 0, 27 min → 0, 29 min | 0, 30 min → 0, 30 min |
 | 10 | 2, 39 → 2, 38 | 4, 41 → 3, 40 | 0, 24 → 0, 26 | 0, 19 min → 0, 16 min | 0, 30 min → 0, 30 min |
-| 11 | 9, 50 → 8, 50 | 10, 50 → 10, 50 | 1, 31 → 1, 29 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
-| 12 | 3, 37 → 0, 41 | 4, 43 → 3, 41 | 0, 29 → 0, 29 | 1, 30 min → 2, 25 min | 0, 30 min → 0, 30 min |
-| 13 | 3, 43 → 4, 42 | 8, 50 → 7, 48 | 1, 31 → 0, 31 | 1, 14 min → 0, 9 min | 0, 9 min → 0, 7 min |
-| 14 | 7, 48 → 6, 49 | 4, 49 → 8, 50 | 1, 30 → 3, 30 | 0, 30 min → 1, 16 min | 0, 30 min → 0, 8 min |
-| 15 | 4, 40 → 5, 43 | 8, 50 → 7, 50 | 1, 28 → 0, 27 | 0, 30 min → 0, 26 min | 0, 30 min → 0, 30 min |
-| 16 | 7, 47 → 5, 41 | 8, 50 → 7, 48 | 2, 30 → 1, 24 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 4 min |
-| 17 | 1, 32 → 1, 32 | 1, 41 → 2, 40 | 0, 30 → 0, 27 | 0, 30 min → 1, 10 min | 0, 30 min → 0, 6 min |
-| 18 | 2, 44 → 4, 42 | 8, 50 → 9, 50 | 4, 32 → 1, 30 | 1, 30 min → 1, 10 min | 0, 9 min → 0, 7 min |
-| 19 | 1, 37 → 2, 41 | 2, 41 → 2, 43 | 1, 30 → 0, 26 | 0, 30 min → 1, 16 min | 0, 30 min → 0, 5 min |
-| 20 | 3, 41 → 3, 42 | 5, 50 → 7, 50 | 3, 31 → 0, 27 | 0, 30 min → 0, 24 min | 0, 30 min → 0, 30 min |
+| 11 | 9, 50 → 8, 50 | 10, 50 → 9, 50 | 1, 31 → 1, 30 | 0, 30 min → 0, 13 min | 0, 30 min → 0, 12 min |
+| 12 | 3, 37 → 2, 40 | 4, 43 → 4, 42 | 0, 29 → 0, 29 | 1, 30 min → 1, 9 min | 0, 30 min → 0, 14 min |
+| 13 | 3, 43 → 3, 44 | 8, 50 → 8, 50 | 1, 31 → 0, 30 | 1, 14 min → 0, 8 min | 0, 9 min → 0, 2 min |
+| 14 | 7, 48 → 4, 43 | 4, 49 → 7, 50 | 1, 30 → 2, 29 | 0, 30 min → 0, 12 min | 0, 30 min → 0, 2 min |
+| 15 | 4, 40 → 5, 40 | 8, 50 → 7, 50 | 1, 28 → 0, 28 | 0, 30 min → 0, 10 min | 0, 30 min → 0, 3 min |
+| 16 | 7, 47 → 5, 33 | 8, 50 → 8, 50 | 2, 30 → 0, 24 | 0, 30 min → 0, 10 min | 0, 30 min → 0, 2 min |
+| 17 | 1, 32 → 1, 31 | 1, 41 → 3, 34 | 0, 30 → 0, 26 | 0, 30 min → 0, 8 min | 0, 30 min → 0, 3 min |
+| 18 | 2, 44 → 6, 41 | 8, 50 → 8, 50 | 4, 32 → 0, 30 | 1, 30 min → 1, 8 min | 0, 9 min → 0, 3 min |
+| 19 | 1, 37 → 1, 42 | 2, 41 → 2, 42 | 1, 30 → 0, 27 | 0, 30 min → 0, 9 min | 0, 30 min → 0, 3 min |
+| 20 | 3, 41 → 3, 41 | 5, 50 → 4, 44 | 3, 31 → 0, 27 | 0, 30 min → 0, 9 min | 0, 30 min → 0, 4 min |
 
 Chapters 1–5 play the same as before, run for run: the late ground is off there, so their states
 and hashes are unchanged, as the tests check. Chapters 6–10 have the map mechanics only.
 
 - **Chapters 11–20:**
-  - casual 40 → 38 wins and skilled 58 → 62, within seed noise. Neither runs (1–3 % of a run).
-  - kite 14 → 6.
-  - kitewide 3 → 6, but its runs end: the median falls from the 30-minute limit to 10–25
-    minutes in seven of the ten chapters.
-  - straight dies in 4–8 minutes from chapter 13 on, wherever the serpents or fuse ghosts
-    come, where it used to stall at wave 20 to the time limit.
-  - circle stays at 0.
-- **What stays:**
-  - In chapters 11, 12, 15 and 20 the running styles still stall to the time limit at wave
-    20, never winning. Chapters 11–12 have only the mask dancer; in 15 and 20 a bot heals
-    faster than the late mobs hurt it.
-  - The kiting bot's late damage stays near the casual bot's: it loses through the map and
-    the horde more than through the late mobs.
-- **Chase:** the first pass had no chase (a fixed cap). It cut kite to 10, but kitewide and
-  straight ran to the time limit in most chapters, so the caps now rise with each 20 s of
-  running. The gas bubble's warning went from 0.2 s to 0.5 s in the same pass.
+  - casual 40 → 38 wins and skilled 58 → 60, within seed noise. Neither runs (1–3 % of a
+    run), and late mobs deal under 1 % of the damage they take. Single chapters swing by up to
+    four wins either way (casual chapter 14 7 → 4, chapter 18 2 → 6), as 16 seeds do: one
+    sd is about 1.8 wins. Where casual wins half its runs and loses the rest at the wave-30
+    wall, one seed changing sides moves the median wave by 10 or more (chapter 16 47 → 33,
+    wins 7 → 5).
+  - kite 14 → 3, its median wave 1–6 earlier. Late mobs deal it 3.6 times what they deal
+    casual (7973 against 2216 over the ten chapters).
+  - kitewide 3 → 2 and straight 0 → 0, and every run ends. Kitewide's median falls from the
+    30-minute limit to 8–13 minutes, and straight dies in 2–4 minutes from chapter 13 on (12–14
+    in chapters 11–12, where only the mask dancer comes).
+  - circle stays at 0, its median wave within a wave or three of before. Its loop is tight
+    enough that a mask dancer's mark falls behind it.
+- **Tuning, in three passes:**
+  - **No chase (first pass):** the first pass had a fixed cap. It cut kite to 10, but
+    kitewide and straight ran to the time limit in most chapters.
+  - **Caps rise:** the caps then rose by one with each 20 s of running. Running styles still
+    stalled at wave 20 to the time limit in chapters 11, 12, 15 and 20, healing faster than
+    the late mobs hurt them.
+  - **Blows grow (third pass):** late blows on a hero who keeps running now also grow by a
+    quarter each 20 s, without end (`chaseHurt`).
+  - **Sight range:** on a wide loop, chapter 11's mask dancers stayed out of their 900 sight
+    range, so they now see 1200.
+  - **Gas bubble:** its warning went from 0.2 s to 0.5 s in the second pass.
 
-The casual journey (`npm run journey -- casual days=70`, seeds 1–7) reaches the 20th clear on
-days 50, 54, 43, 62, 43, 58, 47 (median 50), against 59, 60, 48, 58, 51, 52, 62 (median 58) on
-engine 59. Chapters 1–6 match day for day. From chapter 7 the seeds part, and two journeys of
-one seed can differ by ten days either way, so the gap is seen but not proven. The base already
-missed the 54–64 target on three seeds of seven, the new engine on four.
-- **Tries to clear:** the most for chapter 18 is 26 (base 27). Single chapters still spike to
-  19–29 tries on some seeds, as the base does (28 for chapter 7 on seed 4).
+The casual journey (`npm run journey -- casual days=70`, seeds 1–14) reaches the 20th clear on
+days 44, 54, 55, 61, 42, 50, 58, 62, 50, 49, 63, 51, 57, 35 (median 52.5). On engine 59 it took
+59, 60, 48, 58, 51, 52, 62, 48, 53, 47, after 70 days, 53, 55, 44 (median 53). Chapters 1–5 match
+day for day on every seed. From chapter 6 the seeds part, and one seed's day can move ten days
+either way, so the two engines play the journey alike. Both mostly miss the 54–64 target, on the
+fast side: 7 seeds of 14 land in it on the new engine, 5 on the base.
+- **Tries to clear:** the per-chapter median is within 2–3 of the base everywhere but chapter
+  18 (13 against 22) and chapter 16 (8 against 4). The most is 28 for chapter 18 (base 38).
 - **Altar copper:** the journey does not count it (nor offerings), so a real player's copper
   in chapters 6, 11 and 16 runs up to 60 % ahead of the journey's (ten altars at most, each
   three waves' copper).

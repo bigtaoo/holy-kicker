@@ -595,14 +595,16 @@ code in `systems/late.ts`).
   It counts a balance bot's normal play about 1–3 % of a run past 2 s, a circling or straight
   bot 92–99 %.
 - **They join on the ring** once a second while fewer than their cap stand, never in the arena
-  or the sandbox. A hero who has kept running 20 s raises every cap by one, up to three more
-  (`LATE.chaseEvery`, `chaseMax`): the long circle draws more of them; the fight never does.
+  or the sandbox. Each 20 s a hero has kept running raises every cap by one, up to three more
+  (`LATE.chaseEvery`, `chaseMax`), and their blows on him by 25 % of their own, without end
+  (`chaseHurt`: twice as hard after 80 s): the long circle draws more of them and ends; the
+  fight never does.
 - While one acts (its clock `t` is not 0 and it is not resting) the horde step leaves it be
   (`still.ts lateStill`); otherwise it walks at the hero like any chaser.
 
 | Kind | From | Cap | Behaviour |
 |---|---|---|---|
-| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 900, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s; rests 4 s |
+| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s; rests 4 s |
 | Trail serpent (血迹蛇) | 13 | 2 | With a hero running 2 s, comes up 700 ahead and 400 off his line and crosses it at 600/s for 1.3 s, a trail circle (60) every 2 ticks behind it: 0.27 s warning, 3 s, 100 % of a blow every 10 ticks; rests 6 s |
 | Fuse ghost (引火鬼) | 16 | 3 | Within 400 behind a hero running 3 s it lights (1 s), then dashes at 250 % of his speed along the line to where he will be, up to 1.5 s, and blows up on him or at the end: a circle of 200, 250 % of a blow, and the mobs inside lose 60 % of a mob's health. Next to a hero who stands (within 260) it marks him 1.2 s and blows up where it stands for half of that: a kill tool for the player who baits it |
 

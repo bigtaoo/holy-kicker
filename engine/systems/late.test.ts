@@ -74,6 +74,21 @@ describe('mask dancer', () => {
     expect(m.t).toBeGreaterThan(0);
   });
 
+  it('strikes a hero who has kept running harder, a quarter more each 20 s', () => {
+    const hurtAfter = (ran: number) => {
+      const m = newMob(300_000, 300_000, BIG, 'mask');
+      const e = alone(11, m);
+      for (let i = 0; i < 200; i++) {
+        e.state.ground!.runs[0].t = Math.max(e.state.ground!.runs[0].t, ran);
+        if (e.step([east(e)]).some((v) => v.type === 'maskMark')) break;
+        only([m])(e);
+      }
+      return e.state.ground!.hazards.find((h) => h.kind === 'mask')!.hurt;
+    };
+    const fresh = hurtAfter(0);
+    expect(hurtAfter(4 * LATE.chaseEvery)).toBe(fresh * 2);
+  });
+
   it('leaves a hero who stands alone', () => {
     const m = newMob(300_000, 300_000, BIG, 'mask');
     const e = alone(11, m);

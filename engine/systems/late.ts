@@ -51,6 +51,11 @@ function runOf(s: SimState, p: Player): { x: number; y: number; t: number } {
   return p.dead ? { x: 0, y: 0, t: 0 } : s.ground!.runs[p.owner];
 }
 
+/** `pct` percent of a mob's blow, LATE.chaseHurt percent more for each LATE.chaseEvery hero p has kept running. */
+function chaseHurt(s: SimState, p: Player, pct: number): number {
+  return blowPct(s, pct + Math.trunc((pct * LATE.chaseHurt * Math.trunc(runOf(s, p).t / LATE.chaseEvery)) / 100));
+}
+
 function mask(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   const k = LATE.mask;
   if (m.t > 0) {
@@ -70,7 +75,7 @@ function mask(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   m.vx = p.x + r.x * k.lead;
   m.vy = p.y + r.y * k.lead;
   m.t = -k.warn;
-  s.ground!.hazards.push(circle('mask', m.vx, m.vy, k.radius, k.warn, k.warn + 1, 1, blowPct(s, k.hurtPercent), 0));
+  s.ground!.hazards.push(circle('mask', m.vx, m.vy, k.radius, k.warn, k.warn + 1, 1, chaseHurt(s, p, k.hurtPercent), 0));
   events.push({ type: 'maskMark', x: m.vx, y: m.vy });
 }
 
@@ -83,7 +88,7 @@ function serpent(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   if (m.t < 0) {
     m.x += m.vx;
     m.y += m.vy;
-    if (m.t % k.drop === 0) s.ground!.hazards.push(circle('trail', m.x, m.y, k.radius, k.warn, k.life, k.every, blowPct(s, k.hurtPercent), 0));
+    if (m.t % k.drop === 0) s.ground!.hazards.push(circle('trail', m.x, m.y, k.radius, k.warn, k.life, k.every, chaseHurt(s, p, k.hurtPercent), 0));
     if (++m.t === 0) {
       m.vx = m.vy = 0;
       m.t = k.cooldown;
@@ -118,7 +123,7 @@ function fuse(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
     if (m.t === -k.dash) aim(s, m, p);
     m.x += m.vx;
     m.y += m.vy;
-    if (m.t === 0 || (!p.dead && dist(p.x - m.x, p.y - m.y) <= k.hit)) blow(s, m, 100);
+    if (m.t === 0 || (!p.dead && dist(p.x - m.x, p.y - m.y) <= k.hit)) blow(s, m, 100, p);
     return;
   }
   if (p.dead) return;
@@ -147,10 +152,10 @@ function aim(s: SimState, m: Mob, p: Player): void {
   m.vy = d === 0 ? 0 : Math.trunc((oy * speed) / d);
 }
 
-/** Fuse ghost m blows up where it is, at `pct` percent: heroes and mobs around are hurt (the next maps step), it is gone without a gem. */
-function blow(s: SimState, m: Mob, pct: number): void {
+/** Fuse ghost m blows up where it is, at `pct` percent (harder the longer hero p, its mark, has kept running): heroes and mobs around are hurt (the next maps step), it is gone without a gem. */
+function blow(s: SimState, m: Mob, pct: number, p?: Player): void {
   const k = LATE.fuse;
-  const hurt = Math.trunc((blowPct(s, k.hurtPercent) * pct) / 100);
+  const hurt = Math.trunc(((p ? chaseHurt(s, p, k.hurtPercent) : blowPct(s, k.hurtPercent)) * pct) / 100);
   const mobHurt = Math.trunc((hpPct(s, k.mobPercent) * pct) / 100);
   s.ground!.hazards.push(circle('fuse', m.x, m.y, k.radius, 0, 1, 1, Math.max(1, hurt), Math.max(1, mobHurt)));
   m.hp = 0;

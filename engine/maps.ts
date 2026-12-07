@@ -13,10 +13,10 @@ export const RUN = { runPercent: 60, ease: 5 };
 
 /**
  * The late mobs (from chapter `from` of each, not in the arena; checked every `joinEvery` ticks,
- * one joining on the ring while fewer than `cap` stand; a hero who has kept running `chaseEvery`
- * ticks raises every cap by one, up to `chaseMax` more). A mask dancer (`cap2` from chapter
- * `cap2From`) seeing a hero run for `run` ticks within `range` marks where he will be in `lead`
- * ticks (a ring of `radius`) and strikes there after `warn`: `hurtPercent` of a mob's blow and a
+ * one joining on the ring while fewer than `cap` stand; each `chaseEvery` ticks a hero has kept
+ * running raises every cap by one, up to `chaseMax` more, and their blows on him `chaseHurt`
+ * percent, without end). A mask dancer (`cap2` from chapter `cap2From`) seeing a hero run for
+ * `run` ticks within `range` marks where he will be in `lead` ticks (a ring of `radius`) and strikes there after `warn`: `hurtPercent` of a mob's blow and a
  * slow of `slowPercent` for `slow` ticks; it rests `cooldown`. A trail serpent, with a hero running
  * `run` ticks, comes up `ahead` of him and `side` off his line and
  * crosses it at `speed` for `cross` ticks, a trail circle every `drop` ticks behind it (`radius`,
@@ -31,7 +31,8 @@ export const LATE = {
   joinEvery: ticks(1),
   chaseEvery: ticks(20),
   chaseMax: 3,
-  mask: { from: 11, cap: 1, cap2From: 14, cap2: 2, run: ticks(2), range: toFp(900), lead: 24, radius: toFp(140), warn: 24, hurtPercent: 150, slow: ticks(0.3), slowPercent: 40, cooldown: ticks(4) },
+  chaseHurt: 25,
+  mask: { from: 11, cap: 1, cap2From: 14, cap2: 2, run: ticks(2), range: toFp(1200), lead: 24, radius: toFp(140), warn: 24, hurtPercent: 150, slow: ticks(0.3), slowPercent: 40, cooldown: ticks(4) },
   serpent: {
     from: 13, cap: 2, run: ticks(2), ahead: toFp(700), side: toFp(400), speed: perTick(600), cross: 40, drop: 2,
     radius: toFp(60), warn: 8, life: ticks(3), every: 10, hurtPercent: 100, cooldown: ticks(6),
