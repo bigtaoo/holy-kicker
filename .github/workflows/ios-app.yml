@@ -68,8 +68,8 @@ jobs:
     if: inputs.job == 'compile'
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -106,8 +106,8 @@ jobs:
     if: inputs.job == 'release'
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -141,7 +141,7 @@ jobs:
           HK_BUNDLE_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run "$BUILD_SCRIPT"
       # the bundle's hidden source maps (build/sourceMaps.mjs), for build/symbolicate.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sourcemaps-ios-${{ inputs.theme }}-${{ github.sha }}-${{ github.run_attempt }}
           path: release/sourcemaps/
@@ -165,7 +165,7 @@ jobs:
         run: agvtool new-version -all ${{ github.run_number }}
 
       - name: Import signing certificate
-        uses: apple-actions/import-codesign-certs@v3
+        uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           p12-password: ${{ secrets.P12_PASSWORD }}
@@ -221,7 +221,7 @@ jobs:
             -exportPath $RUNNER_TEMP/ipa
 
       # Only a 'none' run keeps its IPA (the upload below is the copy otherwise); Actions storage is small.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.destination == 'none'
         with:
           name: ${{ inputs.theme }}-App.ipa
