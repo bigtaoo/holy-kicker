@@ -53,7 +53,7 @@ describe('frames', () => {
 
   it('lets a framed panel take a tap anywhere in its box, though its frame is only textures', async () => {
     await loadFrames(async () => Texture.WHITE);
-    const g = panel(400, 300, COLORS.panel, 28, 'card_spell');
+    const g = panel(400, 300, COLORS.panel, 28, 'card_evolve');
     expect(isFramed(g)).toBe(true);
     for (const [x, y] of [[0, 0], [-190, 0], [0, 140], [150, -120]]) expect(g.containsPoint({ x, y })).toBe(true);
     expect(g.containsPoint({ x: 0, y: 200 })).toBe(false);
@@ -67,13 +67,13 @@ describe('frames', () => {
     await loadFrames(async () => Texture.WHITE);
     const fills = (g: Graphics) => g.context.instructions.filter((i) => i.action === 'fill');
     const card = new Graphics();
-    drawFrame(card, 'card_spell', -200, -100, 400, 200);
+    drawFrame(card, 'card_evolve', -200, -100, 400, 200);
     const [grain] = fills(card);
     expect(grain).toBeDefined();
     const style = grain.data.style as { color: number; texture: Texture };
     expect(style.texture).toBe(Texture.WHITE);
     // the grain's mean brings the card back to its painted colour
-    expect(style.color).toBe(grainColor(0x2b3654, 0xffffff, 0.899));
+    expect(style.color).toBe(grainColor(0x6b1c14, 0xffffff, 0.939));
     const button = new Graphics();
     drawFrame(button, 'btn_saffron', -100, -40, 200, 80);
     expect(fills(button)).toHaveLength(0);

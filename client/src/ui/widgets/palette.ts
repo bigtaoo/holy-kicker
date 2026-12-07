@@ -13,6 +13,8 @@ export const TEMPLE = {
   lacquer: 0x6b1c14,
   lacquerDeep: 0x4a120d,
   lacquerLit: 0x8a2a1c,
+  /** What is locked or set into a panel: lacquer not yet lit, darker than the field, never grey. */
+  lacquerUnlit: 0x34110c,
   /** Trim lines and headings on lacquer. */
   goldLeaf: 0xe8b84a,
   /** Content slips: cards, rows, tooltips. */

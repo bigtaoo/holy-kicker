@@ -15,6 +15,7 @@ import pathlib
 import numpy as np
 from PIL import Image
 
+from relacquer import LACQUER, LACQUER_DEEP, relacquer
 from uikit import ROOT
 
 HERE = pathlib.Path(__file__).parent
@@ -26,7 +27,7 @@ GRAIN_SRC = HERE / "lacquer" / "r1" / "grain_b.jpg"
 GRAIN_SIDE = 768     # the square of the sheet the tile is made of, and the overlap faded over its seams
 GRAIN_FADE = 128
 GRAIN_PX = 256       # the tile's side: a power of two, so it repeats on WebGL 1 too
-GRAIN_LO = 0.80      # the tile's darkest and lightest share of the tint: a low-contrast grain
+GRAIN_LO = 0.88      # the tile's darkest and lightest share of the tint: the bible's quiet grain, about +-6 %
 GRAIN_HI = 1.00
 
 # atlas texels per logical unit: 1.5 keeps the corners sharp on a large phone or a tablet
@@ -36,15 +37,18 @@ CORNER = dict(panel=56, header=37, card=40, btn=26, tabbar=28, tab_active=28, na
 MID = 6      # stored length of each edge and of the centre, in atlas px
 PAD = 8      # extruded border around every frame: keeps the mip levels the game samples (to 1/8) clean
 WIDTH = 512  # atlas width
-# the parts the game draws (client/src/ui/widgets/panel.ts and button.ts, cardPanel.ts); the rest (header, nameplate,
-# pill, tabbar, tab_active, bar_*) wait in parts/ until a screen draws them, so no texel ships unused
-SHIP = {"panel", "card_spell", "card_relic", "card_passive", "card_evolve",
-        "btn_saffron", "btn_jade", "btn_copper", "btn_grey"}
+# the parts the game draws (client/src/ui/widgets/panel.ts and button.ts); the rest (header, nameplate,
+# pill, tabbar, tab_active, bar_*, and the kind cards the paper cards replaced) wait in parts/ until a
+# screen draws them, so no texel ships unused. The grey button ships as the lacquer one.
+SHIP = {"panel", "card_evolve", "btn_saffron", "btn_jade", "btn_copper", "btn_grey"}
+RENAME = {"btn_grey": "btn_lacquer"}
+# the parts drawn over in the bible's lacquer (relacquer.py): the brown wood, and the grey face
+RELACQUER = {"panel": False, "card_evolve": False, "btn_grey": True}
 
 
-# a card kind's deep lacquer inside its rim (the rest keep their art's centre): dark enough for the
-# cream text, apart enough to tell a spell from a passive at a glance
-INNER_FILL = dict(card_spell=0x2b3654, card_passive=0x24432f, card_relic=0x5a2c14, card_evolve=0x5e3c12)
+# the flat centre inside a board's rim (the rest keep their art's centre): the panel's field is deep
+# lacquer (docs/art-direction.md section 5), a chosen card's the lacquer face inside its gold rim
+INNER_FILL = dict(panel=LACQUER_DEEP, card_evolve=LACQUER)
 FLAT = 10  # how far (any channel) a pixel may be from the centre's colour and still be the flat centre
 
 
@@ -203,7 +207,11 @@ def main():
     tiles, insets, inners = {}, {}, {}
     for name in (n for n in meta if n in SHIP):
         im, ins = scaled(name, meta)
-        tiles[name] = extrude(dark_shadow(im), PAD)
+        shaded = dark_shadow(im)
+        if name in RELACQUER:
+            shaded = relacquer(shaded, RELACQUER[name])
+        name = RENAME.get(name, name)
+        tiles[name] = extrude(shaded, PAD)
         insets[name] = ins
         if not name.startswith("btn"):  # a button's face stays flat: the grain is for the boards
             inner, fill = inner_of(im)
