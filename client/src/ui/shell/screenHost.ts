@@ -18,7 +18,7 @@ import { ResumeScreen } from '../results/ResumeScreen';
 export class ScreenHost {
   /** Screens draw over the run. */
   readonly ui = new Container();
-  screen: Screen | null = null;
+  private shown: Screen | null = null;
   private key = '';
   /** The ink wipe between screens; a screen that draws only its own nodes may stay up under its first half. */
   private readonly wipe: ScreenWipe;
@@ -32,6 +32,11 @@ export class ScreenHost {
       || s instanceof ChallengeResultsScreen || s instanceof ArenaResultsScreen || s instanceof ResumeScreen);
   }
 
+  /** The screen on show; only set() changes it, with the banner, the layout and the wipe. */
+  get screen(): Screen | null {
+    return this.shown;
+  }
+
   /** The screen lays out again on the next frame. */
   relayout(): void {
     this.key = '';
@@ -43,14 +48,14 @@ export class ScreenHost {
     if (!lobby) {
       this.platform.banner.hide();
       this.bannerUp = false;
-    } else if (!(this.screen instanceof LobbyScreen)) {
+    } else if (!(this.shown instanceof LobbyScreen)) {
       void this.platform.banner.show().then((up) => {
-        this.bannerUp = up && this.screen instanceof LobbyScreen;
+        this.bannerUp = up && this.shown instanceof LobbyScreen;
         this.key = '';
       });
     }
-    const prev = this.screen;
-    this.screen = screen;
+    const prev = this.shown;
+    this.shown = screen;
     if (screen) {
       this.ui.addChild(screen.view);
       this.key = '';
@@ -60,11 +65,11 @@ export class ScreenHost {
 
   /** Lays the screen out once the canvas is `key` (its `width`x`height`) in a frame `wide()` or not. */
   layout(width: number, height: number, key: string, wide: () => boolean): void {
-    if (!this.screen || key === this.key) return;
+    if (!this.shown || key === this.key) return;
     this.key = key;
     const insets = this.platform.safeInsets();
     if (this.bannerUp) insets.bottom += this.platform.banner.height;
-    this.screen.layout(uiFrame(computeViewport(width, height, wide()), insets));
+    this.shown.layout(uiFrame(computeViewport(width, height, wide()), insets));
   }
 
   /** Covers the game while the phone is on its side; `covered` runs as the cover goes up (a fight behind it waits on the pause panel). */

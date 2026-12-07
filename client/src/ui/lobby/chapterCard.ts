@@ -25,7 +25,7 @@ import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
-// The Play tab's chapter card (LobbyScreen.playTab): its name between the chapter arrows, its
+// The Play tab's chapter card (lobbyPlayTab.ts): its name between the chapter arrows, its
 // stars or how far it went, its five chests, and the normal / hard / arena switch over it once a
 // chapter is cleared (the arena's own card: arenaCard.ts) (a chapter's hard mode opens with its three stars). Under the stars, a line
 // or two: the grit on the first uncleared chapter, what clearing it unlocks, and on a cleared
