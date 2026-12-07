@@ -116,10 +116,11 @@ Names are working names; every name ships through the string table (en / zh-CN s
 - **Techniques** (engine 58, `RunConfig.technique`, `engine/systems/build.ts` `startTechnique`;
   `client/src/meta/techniques.ts`, `ui/techniqueRow.ts`; docs/mastery.md "Part 1"): a spell the hero
   starts the run with at level 1, in his first spell slot (and at level 2: it is his first
-  level-up's card, so that level-up is skipped), chosen in the lobby beside the relic (a
-  badge by the monk; a tap opens the open techniques and None). A spell opens once the Codex has its
+  level-up's card, so that level-up is skipped), chosen in the lobby by its badge beside the monk,
+  apart from the relic row (a tap opens the open techniques and None). A spell opens once the Codex has its
   evolution (a sutra's spell with that sutra earned too), and the first run's results open one more:
-  the pick between the two spells that run raised highest (gaps from incense, then cymbals), which
+  the pick between the two spells that run raised highest (a tie to the earlier slot; gaps from
+  incense, then cymbals), which
   the next run starts with. A found spell's Codex detail has "Start with it". The weekly never has
   one; the daily and the arena use the player's. Bots: `npm run balance -- 40 casual ch=N tech=fav`
   plays each seed bare and then with the spell the bare run raised highest.
@@ -193,7 +194,7 @@ first clear already changes how the game plays.
   `RunConfig.form`: ball Skimming Kick / Heavy Kick, staff Whirl / Thrust, wooden fish Quick
   Taps / Great Bell, beads Wide Ring / Flung Bead, bowl Twin Bowls / Spinning Bowl. A form is the
   relic's level table with a few numbers changed plus at most one behaviour flag; the awakening
-  applies on top.
+  applies on top, and where they clash the form wins (an awakened Thrust still jabs).
 
 ## Monks (3)
 

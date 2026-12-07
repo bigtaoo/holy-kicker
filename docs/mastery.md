@@ -43,14 +43,15 @@ currency, no random rolls, no paid power.
 ## Part 1 — Techniques: the first run's lesson becomes the next run's opening
 
 **What it is.** A *technique* is a spell the hero starts the run with, at level 1, in one of his
-four spell slots. The player picks one technique in the lobby, next to the relic (one row:
-relic | technique), free to change at any time.
+four spell slots. The player picks one technique in the lobby, free to change at any time (as
+built, a talisman slip beside the monk, apart from the relic row: see "Part 1 as built").
 
 **Where techniques come from.**
 
 - **After the first run** (the 20-wave trial, won or lost), the results' unlock slot (empty on
   that run today, `Reward.intro`) shows "Choose a technique to start with": two cards, the two
-  spells the player raised highest in that run (ties and gaps filled from incense and cymbals).
+  spells the player raised highest in that run (a tie goes to the spell in the earlier slot;
+  gaps are filled from incense, then cymbals).
   The pick is kept and the second button ("Clear chapter 1" / "Play again") starts the run with
   it: the spell is already firing within a second of the next run, so the first thing the meta
   ever asked of the player shows at once.
@@ -113,7 +114,9 @@ and the daily; not the weekly, whose relic is fixed, nor the arena). Two ranks p
 open a **form**: a sidegrade that changes how the relic attacks. Tapping the chosen relic in the
 lobby opens its form panel (Base / A / B; a locked one names its goal, "Rank 2: 150 waves"); the
 pick is kept per relic and played while it is open (the daily and the arena play it too, the
-weekly plays its fixed loadout without one). The awakening applies on top of any form.
+weekly plays its fixed loadout without one). The awakening applies on top of any form, and where
+the two clash the form wins: an awakened Thrust still jabs a narrow line, an awakened Whirl is the
+awakened sweep at 85 % reach.
 
 | Rank | Waves with the relic (`balance.json` `mastery`) | Opens |
 |---|---|---|
@@ -126,7 +129,7 @@ Merged saves keep the larger count per relic.
 
 | Relic | Form A | Form B |
 |---|---|---|
-| Cuju ball | **Skimming Kick**: three more bounces, each at 65 % | **Heavy Kick**: one hit at 300 %, kicked 15 % sooner, knocks the target back 120 (mobs and elites; the boss stands) |
+| Cuju ball | **Skimming Kick**: three more bounces, each at 65 % | **Heavy Kick**: one hit at 300 %, kicked 15 % sooner, knocks the target back 120 (mobs and elites, but not a charger or wolf leader while it aims or dashes; the boss stands) |
 | Staff | **Whirl**: the full circle from level 1 at 85 % reach | **Thrust**: a 90° jab at 170 % reach and 170 % damage |
 | Wooden fish | **Quick Taps**: rings 0.6 × as far apart, at 75 % reach | **Great Bell**: rings half as often at 120 % reach, each pushing mobs back 60 |
 | Prayer beads | **Wide Ring**: the ring at 230 (from 150), one bead fewer, each 120 % | **Flung Bead**: the base ring, and every 1.5 s a bead flies at the nearest foe within 600 and back |
@@ -135,11 +138,12 @@ Merged saves keep the larger count per relic.
 Each form is the relic's level table with a few numbers changed plus at most one behaviour flag
 (`engine/forms.ts`: the tables live there, not in `engine/content.ts`, which is at 471 of its 500
 lines). `RunConfig.form?: 1 | 2`; a run without one is the base relic, bit for bit. In the view,
-the Thrust draws a pale wedge with an edge arc and a centre streak (`staffView.ts`), the
+the Thrust draws a flat gold wedge with an edge arc and a centre streak (`staffView.ts`), the
 Spinning Bowl a gold ring while it stands and a pulse ring on each hit (`bowlView.ts`,
 `bowlSpin.ts`). `?form=1` (or `2`) plays the dev run's relic in that form.
-The lobby's form panel (`formPanel.ts`) keeps every line at 48 units, wrapping rather than
-shrinking, and widens up to 1800 on a landscape frame; the layout sweep's save holds the ball
+The lobby's form panel (`formPanel.ts`) keeps each form's description and goal at 48 units,
+wrapping rather than shrinking (the name, rank and waves lines may shrink to 0.75 to fit, and a
+box taller than the screen scales down whole), and widens up to 1800 on a landscape frame; the layout sweep's save holds the ball
 at mastery 60 (rank 1, Heavy Kick still locked), so its won run opens no rank card.
 
 **Why.** A cleared chapter gets a second reason to replay ("40 more waves for the staff's
@@ -200,7 +204,7 @@ named prize, beside the blessings.
 | 2 Marsh | Vajra Bolt: +1 jump | Karma: each level-up pulls the gems within 600 |
 | 3 Snow Ridge | Golden Bell: recharges 15 % sooner | Buddha Palm: slams again 0.5 s later at 30 % |
 | 4 Ghost Market | Talisman: +1 per cast | Knives: +1 blade |
-| 5 Demon Peak | Bomb: blasts leave fire for 1 s (20 % a tick) | Wrath: crits push mobs back 10 |
+| 5 Demon Peak | Bomb: the main blast (not the bomblets) leaves fire for 1 s (20 % a tick) | Wrath: crits push mobs back 10 |
 
 Values as built (`engine/inscriptions.ts` `INSCRIPTION`, cut from the first draft's +2 jumps,
 30 % wider, 25 % sooner, 50 % echo, +2 blades and push 60 by the bot check below). Acts 2–4 replay the same maps (every 5 chapters), so if this works their chapters
@@ -230,8 +234,14 @@ modifiers, want 8) +0 to +5, but the two compound. Wrath alone gained more from 
 Wrath passive than from its push (casual: push 0 +3 to +4, the same as steering alone; push 30
 +5 to +8). Spread is about ±3 wins at 40 seeds (chapter 4 skilled's −5 is noise).
 
-**Engine.** `RunConfig.inscriptions?: InscriptionId[]` (at most 5), applied at run start as
-modifiers on the spell and passive rows (the data-driven modifier stack). One engine version.
+**Engine.** `RunConfig.inscriptions?: InscriptionId[]` (at most 5: the client keeps five
+without repeats, `socketed()` in `client/src/meta/inscriptions.ts`, and the server's
+re-simulation checks `validInscriptions`; the engine applies whatever list it gets). As built, a
+spell or passive taken in a run whose list names it is marked inscribed in its slot
+(`engine/systems/build.ts`, a technique's starting spell too). Five inscriptions rewrite the
+spell's row when it is read (`inscribedRow` in `engine/inscriptions.ts`: bolt, incense, talisman,
+knives, bell); the other five act where the spell does (cymbals, palm, bomb, karma, Wrath's push
+in `combat.ts`). One engine version.
 
 **Art.** 10 small inscription icons in the seal-and-talisman motif of `docs/art-direction.md`:
 shown for approval before the rest is built. Drawn: `art/monk/icons/inscriptions/`, shipped in
@@ -269,33 +279,37 @@ No layer is added or removed (removing one cannot be measured at our traffic). I
 
 ## Engine, challenges and replays
 
-- All three fields are optional, so every stored config and replay plays as before. Each part
-  bumps the engine version, which splits the week's challenge boards: ship each on a Monday
-  (docs/design.md "Challenge records and engine versions").
+- All three fields are optional, so every stored config and replay plays as before. Parts 1–3
+  share one engine version (58), and a version bump splits the week's challenge boards: ship it
+  on a Monday (docs/design.md "Challenge records and engine versions").
 - **Daily challenge**: the player's own loadout counts, as gear does today, so technique, form
   and inscriptions apply.
-- **Weekly challenge**: fixed for everyone, as `bonus` is: none of the three unless the week names
-  them ("this week: staff, Thrust"), which doubles as a preview of a locked form.
+- **Weekly challenge**: fixed for everyone, as `bonus` is, and plain: none of the three (see
+  Decisions). The week's loadout has no field for them (`client/src/meta/weekly.ts`) and the
+  server refuses a weekly run that carries one (`server/src/challenge.ts`). A week naming a form
+  ("this week: staff, Thrust", a preview of a locked form) was proposed, not built.
 - **Arena**: the player's own loadout, as with gear.
 - The server re-simulates submitted runs from their config: `src/protocol.ts` and the validation
   learn the three fields; a config naming a technique, form or inscription the save cannot have
   is not checked (the server does not hold saves), as with gear today.
-- The balance bot learns to choose them (`cardScore` favours inscribed spells), and the journey
-  bot reports chapter 20's day before and after each part.
+- The balance bot learns to choose them (`cardScore` favours inscribed spells). The journey bot
+  (`build/journey.mjs`) was not taught them: it plays without technique, form or inscriptions and
+  the new daily tasks never advance in it, so chapter 20's day before and after is not measured.
 
 ## Save and migration
 
-One save version for all parts that ship together, or one per part:
+As built, no save version: every field below is new with a default (`client/src/meta/save.ts`),
+so `SAVE_VERSION` stays 8.
 
-- `technique: SpellId | null`; the techniques open are derived from the Codex, so old saves
-  get theirs at once.
-- `mastery: { [relic]: waves }` and `form: { [relic]: 0 | 1 | 2 }`. Old saves start at 0; no
+- `technique: SpellId | null` and `lesson: SpellId | null`; the techniques open are derived from
+  the Codex, so old saves get theirs at once.
+- `mastery: { [relic]: waves }` and `forms: { [relic]: 0 | 1 | 2 }`. Old saves start at 0; no
   per-relic history exists to seed them from.
 - `inscriptions: (InscriptionId | null)[5]`; which are open is derived from `cleared` and stars,
   so old saves get them at once.
-- Merging two saves: the larger mastery per relic, the device's own picks. Sockets as built
-  (Part 3) follow the save that played more instead, like the relic and the monk
-  (`client/src/meta/saveMerge.ts`): a fresh device then takes the played one's sockets, not five empty ones.
+- Merging two saves: the larger mastery per relic. The picks (technique, forms and sockets)
+  follow the save that played more, like the relic and the monk (`client/src/meta/saveMerge.ts`):
+  a fresh device then takes the played one's picks, not empty ones.
 
 ## How we will know
 

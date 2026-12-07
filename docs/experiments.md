@@ -51,8 +51,8 @@ The table is `client/src/meta/experiments.json`, one entry per experiment:
   (the line then says so). The dashboard leaves testers out unless "testers" is ticked. Mark your
   own devices before playing a build under test.
 - **Bots**: the server drops event batches and load beacons from automated browsers
-  (`automated()` in `server/src/audience.ts`: headless Chrome, crawlers), and makes them no cloud
-  slot. A headless scanner played h.gamestao.com for a few seconds 3 times after every deploy, 258
+  (`automated()` in `server/src/audience.ts`: headless Chrome, crawlers), and makes no cloud slot
+  for headless browsers (the narrower `headless()`, so a player taken for a crawler keeps a backup). A headless scanner played h.gamestao.com for a few seconds 3 times after every deploy, 258
   web installs by 2026-12-06; those were marked `tester: true, bot: true` by hand, which takes them
   out of the per-install numbers only: daily actives and load beacons from before the filter shipped
   still count them (about 3 web actives each deploy day). Its signature, should another slip

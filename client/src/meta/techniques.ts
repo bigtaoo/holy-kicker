@@ -3,11 +3,11 @@ import type { SaveData } from './save';
 import { earnedSutras } from './unlocks';
 
 // Techniques (docs/mastery.md "Part 1"): a spell the hero starts a run with at level 1, picked in
-// the lobby beside the relic. A spell opens as a technique once the Codex has its evolution (a
+// the lobby by its badge beside the monk. A spell opens as a technique once the Codex has its evolution (a
 // sutra's spell only with that sutra earned too), and the first run's results open one more: the
 // pick between the two spells that run raised highest. Pure, so it is tested without Pixi.
 
-/** Spells that fill the first run's two cards when it raised fewer than two (or tied). */
+/** Spells that fill the first run's two cards when it raised fewer than two (a tie goes to the earlier slot). */
 export const LESSON_FILL: readonly SpellId[] = ['incense', 'cymbal'];
 
 const isSpell = (v: unknown): v is SpellId => SPELL_IDS.includes(v as SpellId);

@@ -349,8 +349,9 @@ item, so a main relic can be merged up. Items stack as counts per tier and the b
 worn: there is nothing to equip by hand. Affixes are fixed per slot and tier (no random rolls).
 A run drops one item per 10 waves cleared and a chance at one for the rest (the first run always
 one); the slot is even, the tier comes from the chapter's weights (chapter 1 all Common, chapter
-5 mostly Refined, 2 % Sacred). Gear and training reach the engine only as `RunConfig.bonus`
-(engine stats, including the gear-only `attack`) summed in `meta/loadout.ts`.
+5 mostly Refined, 2 % Sacred). Gear's and training's stats reach the engine only as `RunConfig.bonus`
+(engine stats, including the gear-only `attack`) summed in `meta/loadout.ts`; gear's inscription
+sockets (below) reach it apart, as `RunConfig.inscriptions`.
 
 **Inscriptions** (docs/mastery.md Part 3, `client/src/meta/inscriptions.ts`, engine
 `inscriptions.ts`): each non-relic slot worn at Fine or better opens a socket (save
@@ -436,7 +437,8 @@ Techniques, relic forms and inscriptions, so out-of-run rewards add choices and 
 replay rather than only numbers: `docs/mastery.md` (approved 2026-12-06; Parts 1–4 built and
 merged, not yet shipped).
 Techniques (Part 1) are built: the first run's results offer the two spells it raised highest as
-the next run's opening spell, every evolved spell in the Codex opens as one, and the lobby's badge
+the next run's opening spell, every evolved spell in the Codex opens as one (a sutra's spell once
+its sutra is earned), and the lobby's badge
 beside the monk picks it (docs/content.md "Build in a run").
 
 ### Engine boundary
