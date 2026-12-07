@@ -88,7 +88,9 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
   about N min", Play it) that starts it from the results. Once today's daily is played, the results (a chapter's
   and the daily's own) close with one line on tomorrow: the streak day it makes, the welcome
   gift waiting then, the patrol full (`meta/tomorrow.ts`). A run left mid-way is offered on the
-  next launch (`meta/resume.ts`, `ui/results/ResumeScreen.ts`); that predates this.
+  next launch (`meta/resume.ts`, `ui/results/ResumeScreen.ts`); that predates this. In landscape
+  (U4, 2026-12-07) the chapter opened, the next boss in its moon gate, stands at the foot of the
+  run's column under the stars, so the two columns weigh about the same; it still comes in last.
 
 ## Chapters (the run)
 
@@ -953,22 +955,30 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
   player who has used them up wants to know.
 - A lobby toast (a locked tab's reason, a copied id) is a dark pill over the tab bar, so it reads
   as a passing message and not as a loose line of the tab under it.
-- The Train tab's board (`ui/train/trainTab.ts`, `ui/train/trainBoard.ts`) is a dark panel of its own, its
-  title on it, so the backdrop never shows between nodes. A screen tall enough (a phone from about
-  390x844, banner ad included, or a 4:3 frame beside the card) shows all 100 nodes on one board of
-  ten rows, squeezed as far as 90 units apart; the room it keeps for the totals is a fully trained
-  line's, so the board does not change as the player trains. A shorter one shows pages of 50
-  (`valueStep`), picked by tabs on the title band; the page shown is the next node's. The board
-  snakes in rows of ten along one road, lit as far as the training has come. The second page's tab
-  (on one board, its first node) and each of its nodes' cards wear a gold ×2, so the doubled values read before anything is bought. Three states, told apart at a glance: trained is
+- The Train tab's board (`ui/train/trainTab.ts`, `ui/train/trainBoard.ts`) is a night mountain in a frame of
+  its own (U4, 2026-12-07, docs/art-direction.md section 13): a stone stairway of ten flights
+  (`trainStair.ts`) zig-zags up an indigo mountain with pines on its flanks under a paper moon
+  (`trainMountain.ts`), each node a step, narrowing towards the top as the flights recede, and a
+  small temple with the Train tab's emblem beside it stands on the crown where the stair ends; its title sits on a
+  lacquer plaque. A screen tall enough (a phone from about 390x844, banner ad included, or a 4:3
+  frame beside the card) shows all 100 nodes on one board of ten flights, squeezed as far as 90 units
+  apart, the summit band giving way first (down to 20 units, the temple a little smaller); the room it
+  keeps for the totals is a fully trained line's, so the board does not change as the player trains.
+  A shorter one shows pages of 50 (`valueStep`), picked by tabs on the title band; the page shown is
+  the next node's; the foot page's mountain runs on up past its top, the summit page carries the
+  temple. The steps are lit gold as far as the training has come. The landing where the doubled half
+  begins (the second page's first node) holds a lacquer shrine gate with a gold ×2 over it, and the second page's
+  tab and each of its nodes' cards wear one too, so the doubled values read before anything is bought. Three states, told apart at a glance: trained is
   the stat's icon in full colour on a lit badge ringed in its stat's colour; the next one is a
   bigger lit badge in a saffron ring that slowly breathes; the rest are grey silhouettes
   (`lockedLook`) on dark discs. A picked node wears a white ring, and its card with the Train
   button sits just above the tab bar (beside the board in landscape), "Stats from training" between
   them; the totals only appear once something is trained.
 
-The backdrop is a daylight courtyard (the corgi: a sunset desert base), drawn without a dark
-veil so the lobby reads bright and warm. On the Play tab the chosen monk stands centre stage
+The backdrop is the temple courtyard at dusk (U4, 2026-12-07: `art/monk/ui/u4/bg_lobby_dusk_a2.png`,
+sticker style, an indigo sky with the lanterns lit; the corgi: a sunset desert base), drawn without a
+dark veil on the Play tab and only a little stepped back behind the menu tabs, so the warm lantern
+light stays. On the Play tab the chosen monk stands centre stage
 between the chapter card and the relic row, breathing in his idle clip; a tap makes him kick
 (the corgi fires, left and right in turn) with a little hop. Specks drift over every tab, one
 kind per act of the next chapter to play (`actDrift`): maple leaves, fireflies, snow, gold petals
@@ -1075,8 +1085,8 @@ relayout redraws the same moment and a tap jumps to the end) stamps the stars in
 gold sparks and rays, unfurls a new best's ribbon, flies coins into the copper total as it steps
 up, and turns the gear found over from its back, the rarer pieces glowing. The rarer news is a
 row of quiet chips (`resultsNews.ts`): an icon and a few white words on a dark pill whose rim
-carries the colour, instead of coloured sentences. The Train board is a winding road
-(`trainPath.ts`, drawn by `trainRoad.ts`) lit gold as far as the training goes; training a node
+carries the colour, instead of coloured sentences. The Train board is a stone stairway
+(`trainPath.ts` and `trainStair.ts`, drawn by `trainRoad.ts`) lit gold as far as the training goes; training a node
 bursts it, runs a light to the next one and pops that into its ring.
 
 ### UI material: lacquer frames

@@ -8,13 +8,15 @@ import type { NextStep } from '../../meta/waiting';
 import type { Part } from './resultsParts';
 import { statLines } from '../gear/statText';
 import { COLORS } from '../widgets/colors';
+import { TEMPLE } from '../widgets/palette';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
 // The results' pointers onward (ResultsScreen.ts): after a loss, the one thing in the lobby that
 // makes the next run go further, with a button that opens its tab, and today's daily challenge as
 // a shorter run to play instead; after a first clear, the
-// chapter it opened as a strip of its ground with its signature enemy's head.
+// chapter it opened as a strip of its ground with its signature enemy's head framed in a round
+// moon gate (docs/art-direction.md section 13).
 
 const STEP_BTN_W = 260;
 
@@ -57,6 +59,9 @@ function pointerPart(text: string, act: string, width: number, go: () => void): 
 
 const STRIP_H = 220;
 const HEAD_R = 82;
+/** The moon gate's lacquer ring round the head, and the thin moonlight rim round it (inside the strip). */
+const GATE_W = 16;
+const GATE_GLOW = 8;
 
 /** "Up next" over a strip of the next chapter's ground, its enemy's head in a disc and its name. */
 export function previewPart(look: ChapterLook, width: number): Part {
@@ -79,11 +84,16 @@ export function previewPart(look: ChapterLook, width: number): Part {
   // a dark veil on the left keeps the name readable on any ground
   strip.addChild(shape().fill({ color: COLORS.outline, alpha: 0.35 }), shape().stroke({ color: COLORS.outline, width: 6 }));
   const disc = new Container();
-  disc.position.set(-width / 2 + 30 + HEAD_R, STRIP_H / 2);
-  disc.addChild(new Graphics().circle(0, 0, HEAD_R).fill(COLORS.panelLocked));
+  disc.position.set(-width / 2 + 24 + HEAD_R + GATE_W, STRIP_H / 2);
+  // a moon gate: moonlight round a lacquer ring with a gold-leaf lip, the night inside it
+  disc.addChild(
+    new Graphics().circle(0, 0, HEAD_R + GATE_W + GATE_GLOW).fill({ color: TEMPLE.paperLit, alpha: 0.22 }),
+    new Graphics().circle(0, 0, HEAD_R + GATE_W).fill(TEMPLE.lacquer).stroke({ color: TEMPLE.outline, width: 6 }),
+    new Graphics().circle(0, 0, HEAD_R).fill(TEMPLE.night),
+  );
   if (look.foe) disc.addChild(head(look.foe, look.chapter));
-  disc.addChild(new Graphics().circle(0, 0, HEAD_R).stroke({ color: COLORS.outline, width: 8 }).circle(0, 0, HEAD_R - 5).stroke({ color: COLORS.trim, width: 4 }));
-  const nameX = -width / 2 + 60 + 2 * HEAD_R;
+  disc.addChild(new Graphics().circle(0, 0, HEAD_R).stroke({ color: TEMPLE.outline, width: 6 }).circle(0, 0, HEAD_R + 5).stroke({ color: TEMPLE.goldLeaf, width: 4 }));
+  const nameX = -width / 2 + 60 + 2 * (HEAD_R + GATE_W);
   const name = fit(label(t('lobby.chapterTitle', { n: look.chapter, name: chapterName(look.chapter) }), 56, COLORS.text), width / 2 - nameX - 24);
   name.anchor.set(0, 0.5);
   name.position.set(nameX, STRIP_H / 2);

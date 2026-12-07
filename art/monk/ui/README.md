@@ -58,3 +58,9 @@ Round 2 (2026-10-21, `r2/`): the night picture read dark and muddy behind the ta
 courtyard was repainted in daylight (`r2/bg_lobby_day.png`, now `bg_lobby.png`) and at dusk
 (`r2/bg_lobby_gold.png`, not used); the old one is kept as `r2/bg_lobby_night.png`. The prompts
 are beside them. The lobby no longer lays a dark veil over the picture.
+
+Round 3 (2026-12-07, `u4/`): docs/art-direction.md asks for a dusk indigo sky with warm lantern
+light, in the sticker style (thick outlines, flat colours, one hard cel shadow). Four candidates
+were painted from the daylight one (`u4/bg_lobby_dusk_a.png`, `a2`, `b`, `c`, each with its prompt
+beside it); `a2` was chosen and saved as `client/public/art/ui/lobby.jpg`. The menu tabs blur it and
+step it back only a little (`ui/lobby/lobbyBars.ts`), since the dusk is quiet already.
