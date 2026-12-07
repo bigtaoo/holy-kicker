@@ -260,6 +260,18 @@ describe('the experiment arm and the cloud save', () => {
     expect(r.ordered().indexOf('POST /v1/cloud/read')).toBeGreaterThan(r.ordered().indexOf('shell started'));
   });
 
+  it('a stopped build never reaches the cloud, not even for a new player about to be enrolled', async () => {
+    experimentOn();
+    const r = rig();
+    r.server.gate = 'stop';
+    let started = false;
+    void r.go().then(() => (started = true));
+    for (let i = 0; i < 20; i++) await settle();
+    expect(r.log).toContain('GET /v1/gate');
+    expect(r.log.some((l) => l.includes('/v1/cloud/'))).toBe(false);
+    expect(started).toBe(false);
+  });
+
   it('starts within the 4 s cap when the backend never answers and the font never comes', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     experimentOn();

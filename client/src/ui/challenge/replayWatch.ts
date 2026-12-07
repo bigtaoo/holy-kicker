@@ -52,6 +52,10 @@ export class ReplayScreen implements Screen {
   }
 
   /** The replayed run plays in landscape. */
+  get runWide(): boolean {
+    return this.wide;
+  }
+
   get wide(): boolean {
     return this.game.engine.state.config.wide === true;
   }

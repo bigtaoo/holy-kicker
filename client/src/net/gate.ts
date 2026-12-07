@@ -111,6 +111,50 @@ export class Gate {
   }
 }
 
+/** How long the lobby goes before it asks the gate again (ms). */
+export const GATE_RECHECK_MS = 10 * 60_000;
+
+/**
+ * Asks the gate again on the way into the lobby, at most every GATE_RECHECK_MS, so a build left open
+ * for hours still hears a stop or a reload. Never in a run: an answer that comes back after a run has
+ * begun waits, and the next way into the lobby asks again at once.
+ */
+export class GateRecheck {
+  private asked: number;
+  private asking = false;
+  private done = false;
+
+  constructor(
+    private readonly gate: Pick<Gate, 'check'>,
+    private readonly now: () => number,
+    /** Puts the gate's page up (showGate). */
+    private readonly show: (action: Exclude<GateAction, 'play'>) => void,
+    private readonly inRun: () => boolean,
+  ) {
+    // the boot asked just now
+    this.asked = now();
+  }
+
+  /** The lobby is on screen. */
+  lobby(): void {
+    if (this.done || this.asking || this.now() - this.asked < GATE_RECHECK_MS) return;
+    this.asking = true;
+    this.asked = this.now();
+    void this.gate.check().then((action) => {
+      this.asking = false;
+      if (action === 'play') return;
+      if (this.inRun()) {
+        this.asked = -Infinity;
+        return;
+      }
+      this.done = true;
+      this.show(action);
+    }, () => {
+      this.asking = false;
+    });
+  }
+}
+
 /**
  * The gate's page over everything (the loading screen, or the lobby's canvas): what is wrong and,
  * for a reload, the button. Plain DOM in the loading screen's colours, so it needs no art.

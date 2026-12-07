@@ -318,13 +318,21 @@ export function storeContract(name: string, open: Open<Store>): void {
       await expect(store().ping()).resolves.toBeUndefined();
     });
 
-    it('keep the kill switch rules, the last set in place of the old', async () => {
+    it('keep the kill switch rules: added in order up to the limit, removed by id, cleared', async () => {
       expect(await store().gateRules()).toEqual([]);
-      const rules = [{ action: 'stop' as const, host: 'web' as const, build: '1.0+abc', note: 'blank screen', at: NOW }, { action: 'reload' as const, engineBelow: 50, at: NOW }];
-      await store().setGateRules(rules, NOW);
-      expect(await store().gateRules()).toEqual(rules);
-      await store().setGateRules([], NOW + 1);
+      const stop = { action: 'stop' as const, host: 'web' as const, build: '1.0+abc', note: 'blank screen', id: 'aaaa0001', at: NOW };
+      const reload = { action: 'reload' as const, engineBelow: 50, id: 'aaaa0002', at: NOW + 1 };
+      expect(await store().addGateRule(stop, 2)).toEqual([stop]);
+      expect(await store().addGateRule(reload, 2)).toEqual([stop, reload]);
+      expect(await store().addGateRule({ ...reload, id: 'aaaa0003' }, 2)).toBeNull();
+      expect(await store().gateRules()).toEqual([stop, reload]);
+      expect(await store().removeGateRule('aaaa0009')).toBeNull();
+      expect(await store().removeGateRule(stop.id)).toEqual([reload]);
+      expect(await store().gateRules()).toEqual([reload]);
+      await store().clearGateRules(NOW + 2);
       expect(await store().gateRules()).toEqual([]);
+      expect(await store().removeGateRule(reload.id)).toBeNull();
+      expect(await store().addGateRule(stop, 2)).toEqual([stop]);
     });
   });
 }

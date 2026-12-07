@@ -5,8 +5,10 @@ import { isGame, type Game } from './game';
 // a build asks before its first screen and the answer. Pure, shared by the client and the server.
 //   GET  /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>   → GateAnswer (anyone)
 //   GET  /v1/admin/gate                                   → { rules: GateRule[] } (the admin key)
-//   POST /v1/admin/gate  { rules: GateRule[] }            → the rules kept, in place of the old (the admin key)
-// build/gate.mjs reads and writes the rules.
+//   POST /v1/admin/gate  GateChange                       → { rules: GateRule[], id? } (the admin key)
+// Each change is one step on the stored list (add one rule, remove one by its id, clear), so two
+// operators' changes never undo each other; a store that cannot be read or written answers 503.
+// build/gate.mjs reads and changes the rules.
 
 export const GATE_ACTIONS = ['play', 'reload', 'stop'] as const;
 export type GateAction = (typeof GATE_ACTIONS)[number];
@@ -29,9 +31,14 @@ export interface GateRule {
   all?: true;
   /** Why, for the operator. */
   note?: string;
+  /** The rule's id, given by the server when it is added: what a removal names. */
+  id?: string;
   /** When the rule was set (ms), filled in by the server. */
   at?: number;
 }
+
+/** One change the operator sends: add a rule (without id and time), remove the rule with an id, or clear them all. */
+export type GateChange = { add: GateRule } | { remove: string } | { clear: true };
 
 export interface GateAnswer {
   action: GateAction;
@@ -47,6 +54,10 @@ export interface GateAsk {
 
 export const GATE_LIMITS = { rules: 50, note: 200 } as const;
 const BUILD = /^[\w.+-]{1,32}$/;
+/** A rule's id as the server gives it (gate.ts). */
+export const GATE_ID = /^[0-9a-f]{8}$/;
+/** The fields an operator's new rule may carry: `id` and `at` are the server's. */
+const RULE_FIELDS: ReadonlySet<string> = new Set(['action', 'host', 'game', 'build', 'engineBelow', 'all', 'note']);
 
 /** The action in a reply, or null for anything else. */
 export function gateAction(reply: unknown): GateAction | null {
@@ -77,29 +88,36 @@ export function gateAsk(query: URLSearchParams): GateAsk | null {
 
 type Checked<T> = { ok: true; value: T } | { ok: false; reason: string };
 
-/** The operator's rules as sent, checked field by field; a rule without `at` is new (the server stamps it). */
-export function checkGateRules(body: unknown): Checked<GateRule[]> {
-  const list = (body as { rules?: unknown } | null)?.rules;
-  if (!Array.isArray(list) || list.length > GATE_LIMITS.rules) return { ok: false, reason: 'bad rules' };
-  const rules: GateRule[] = [];
-  for (const raw of list) {
-    const r = raw as Record<string, unknown> | null;
-    if (!r || typeof r !== 'object') return { ok: false, reason: 'bad rule' };
-    const known = ['action', 'host', 'game', 'build', 'engineBelow', 'all', 'note', 'at'];
-    if (Object.keys(r).some((k) => !known.includes(k))) return { ok: false, reason: 'unknown field' };
-    if (r.action !== 'stop' && r.action !== 'reload') return { ok: false, reason: 'bad action' };
-    if (r.host !== undefined && !GATE_HOSTS.includes(r.host as Host)) return { ok: false, reason: 'bad host' };
-    if (r.game !== undefined && !isGame(r.game)) return { ok: false, reason: 'bad game' };
-    if (r.build !== undefined && (typeof r.build !== 'string' || !BUILD.test(r.build))) return { ok: false, reason: 'bad build' };
-    if (r.engineBelow !== undefined && !(Number.isInteger(r.engineBelow) && (r.engineBelow as number) > 0)) return { ok: false, reason: 'bad engine' };
-    if (r.all !== undefined && r.all !== true) return { ok: false, reason: 'bad all' };
-    if (r.note !== undefined && (typeof r.note !== 'string' || r.note.length > GATE_LIMITS.note)) return { ok: false, reason: 'bad note' };
-    if (r.at !== undefined && !(Number.isSafeInteger(r.at) && (r.at as number) > 0)) return { ok: false, reason: 'bad at' };
-    // a rule over every build must say so: a slip of the flags cannot stop the whole game
-    if (r.build === undefined && r.engineBelow === undefined && r.all !== true) return { ok: false, reason: 'rule too wide' };
-    const rule: GateRule = { action: r.action };
-    for (const k of ['host', 'game', 'build', 'engineBelow', 'all', 'note', 'at'] as const) if (r[k] !== undefined) Object.assign(rule, { [k]: r[k] });
-    rules.push(rule);
+/** A new rule as the operator sends it, checked field by field (the server gives it its id and time). */
+export function checkGateRule(raw: unknown): Checked<GateRule> {
+  const r = raw as Record<string, unknown> | null;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return { ok: false, reason: 'bad rule' };
+  if (Object.keys(r).some((k) => !RULE_FIELDS.has(k))) return { ok: false, reason: 'unknown field' };
+  if (r.action !== 'stop' && r.action !== 'reload') return { ok: false, reason: 'bad action' };
+  if (r.host !== undefined && !GATE_HOSTS.includes(r.host as Host)) return { ok: false, reason: 'bad host' };
+  if (r.game !== undefined && !isGame(r.game)) return { ok: false, reason: 'bad game' };
+  if (r.build !== undefined && (typeof r.build !== 'string' || !BUILD.test(r.build))) return { ok: false, reason: 'bad build' };
+  if (r.engineBelow !== undefined && !(Number.isInteger(r.engineBelow) && (r.engineBelow as number) > 0)) return { ok: false, reason: 'bad engine' };
+  if (r.all !== undefined && r.all !== true) return { ok: false, reason: 'bad all' };
+  if (r.note !== undefined && (typeof r.note !== 'string' || r.note.length > GATE_LIMITS.note)) return { ok: false, reason: 'bad note' };
+  // a rule over every build must say so: a slip of the flags cannot stop the whole game
+  if (r.build === undefined && r.engineBelow === undefined && r.all !== true) return { ok: false, reason: 'rule too wide' };
+  const rule: GateRule = { action: r.action };
+  for (const k of ['host', 'game', 'build', 'engineBelow', 'all', 'note'] as const) if (r[k] !== undefined) Object.assign(rule, { [k]: r[k] });
+  return { ok: true, value: rule };
+}
+
+/** The operator's change, read from a POST body: exactly one of add, remove or clear. */
+export function checkGateChange(body: unknown): Checked<GateChange> {
+  const b = body as Record<string, unknown> | null;
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { ok: false, reason: 'bad change' };
+  const keys = Object.keys(b);
+  if (keys.length !== 1) return { ok: false, reason: 'bad change' };
+  if ('add' in b) {
+    const c = checkGateRule(b.add);
+    return c.ok ? { ok: true, value: { add: c.value } } : c;
   }
-  return { ok: true, value: rules };
+  if ('remove' in b) return typeof b.remove === 'string' && GATE_ID.test(b.remove) ? { ok: true, value: { remove: b.remove } } : { ok: false, reason: 'bad id' };
+  if ('clear' in b) return b.clear === true ? { ok: true, value: { clear: true } } : { ok: false, reason: 'bad change' };
+  return { ok: false, reason: 'bad change' };
 }

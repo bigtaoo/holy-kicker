@@ -1,16 +1,18 @@
 // The kill switch's rules on hk.gamestao.com (docs/design.md "Kill switch", server/src/gateWire.ts):
-// every web and Playgama build asks GET /v1/gate before its first screen, and a rule here can stop
-// it (a page asking the player to come back later) or send a web player to the current deploy.
-// The server takes a change at once and its cache of the rules lasts 15 s; builds remember a stop.
-//   node build/gate.mjs                                    list the rules
+// every web and Playgama build asks GET /v1/gate before its first screen and on its way back to the
+// lobby, and a rule here can stop it (a page asking the player to come back later) or send a web
+// player to the current deploy. The server takes a change at once; builds remember a stop.
+//   node build/gate.mjs                                    list the rules, each with its id
 //   node build/gate.mjs stop --build=0.0.1+e552959 --note="blank screen on iOS 17"
 //   node build/gate.mjs stop --engine-below=58 --host=playgama
 //   node build/gate.mjs reload --build=0.0.1+e552959      a web player on that build loads the current deploy
 //   node build/gate.mjs stop --all --game=corgi           every build of a game (or host): `--all` says so on purpose
-//   node build/gate.mjs remove 2                           take rule 2 (as listed) away
+//   node build/gate.mjs remove 3f2a9c01                    take the rule with that id away
 //   node build/gate.mjs clear                              no rules: every build plays
 // A rule names a build (`version+sha`, the dashboard's build column), an engine below which it
-// applies, or `--all`; --host (web, playgama) and --game (monk, corgi) narrow it. Add --dry to
+// applies, or `--all`; --host (web, playgama) and --game (monk, corgi) narrow it. Each command is one
+// change on the server (add one rule, remove one by id, clear), so two operators never undo each
+// other, and a server that cannot reach its database changes nothing and says so. Add --dry to
 // print what would be sent, --api=http://localhost:8080 for a local server. HK_ADMIN_KEY in the
 // environment (never printed): $env:HK_ADMIN_KEY = (sops -d --extract '["HK_ADMIN_KEY"]' ...).
 
@@ -24,10 +26,18 @@ const [command = 'list', ...rest] = words;
 const API = String(flag('api') ?? 'https://hk.gamestao.com').replace(/\/$/, '');
 const dry = flag('dry') === true;
 
+class Refused extends Error {}
+
+/** Stops the command with this message (thrown, not process.exit: an open fetch socket on Windows trips libuv). */
 function fail(message) {
-  console.error(message);
-  process.exit(1);
+  throw new Refused(message);
 }
+
+const REFUSED = {
+  401: 'the admin key was refused',
+  409: 'the list is full: remove a rule first',
+  503: 'the server could not reach its database; nothing changed, try again',
+};
 
 async function admin(method, body) {
   const key = process.env.HK_ADMIN_KEY;
@@ -38,12 +48,13 @@ async function admin(method, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const reply = await res.json().catch(() => ({}));
-  if (!res.ok) fail(`${method} /v1/admin/gate: ${res.status} ${reply.error ?? ''}`.trim());
-  return reply.rules;
+  if (!res.ok) fail(`${method} /v1/admin/gate: ${res.status} ${REFUSED[res.status] ?? reply.error ?? ''}`.trim());
+  if (!Array.isArray(reply.rules)) fail(`${method} /v1/admin/gate: no rules in the reply`);
+  return reply;
 }
 
-/** One line per rule: what it does to which builds. */
-function describe(rule, i) {
+/** One line per rule: its id, and what it does to which builds. */
+function describe(rule) {
   const who = [
     rule.game ?? 'both games',
     rule.host ?? 'web and playgama',
@@ -51,53 +62,62 @@ function describe(rule, i) {
   ];
   if (rule.build && rule.engineBelow) who.push(`engine < ${rule.engineBelow}`);
   const at = rule.at ? new Date(rule.at).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'new';
-  return `${String(i + 1).padStart(2)}. ${rule.action.toUpperCase().padEnd(6)} ${who.join(', ')}  (${at})${rule.note ? `  ${rule.note}` : ''}`;
+  return `${rule.id ?? '(no id)'}  ${rule.action.toUpperCase().padEnd(6)} ${who.join(', ')}  (${at})${rule.note ? `  ${rule.note}` : ''}`;
 }
 
 function show(rules) {
   if (!rules.length) console.log('no rules: every build plays');
-  else rules.forEach((r, i) => console.log(describe(r, i)));
+  else rules.forEach((r) => console.log(describe(r)));
 }
 
 /** The rule the flags describe (the server checks it again). */
 function ruleOf(action) {
   const rule = { action };
-  for (const [k, name] of [['host', 'host'], ['game', 'game'], ['build', 'build'], ['note', 'note']]) {
+  for (const name of ['host', 'game', 'build', 'note']) {
     const v = flag(name);
-    if (v === true) fail(`--${name} needs a value`);
-    if (v !== undefined) rule[k] = v;
+    if (v === true || v === '') fail(`--${name} needs a value, as --${name}=...`);
+    if (v !== undefined) rule[name] = v;
   }
   const below = flag('engine-below');
   if (below !== undefined) {
-    if (!/^\d+$/.test(String(below))) fail('--engine-below needs a number');
+    if (!/^\d+$/.test(String(below)) || Number(below) < 1) fail('--engine-below needs a whole number from 1 up');
     rule.engineBelow = Number(below);
   }
   if (flag('all') === true) rule.all = true;
-  if (!rule.build && !rule.engineBelow && !rule.all) fail('name a --build, an --engine-below, or say --all on purpose');
+  if (rule.build === undefined && rule.engineBelow === undefined && !rule.all) fail('name a --build, an --engine-below, or say --all on purpose');
   return rule;
 }
 
-async function send(rules) {
+async function change(body) {
   if (dry) {
     console.log('would send:');
-    console.log(JSON.stringify({ rules }, null, 2));
+    console.log(JSON.stringify(body, null, 2));
     return;
   }
-  show(await admin('POST', { rules }));
+  const reply = await admin('POST', body);
+  if (reply.id) console.log(`added ${reply.id}`);
+  show(reply.rules);
 }
 
 async function main() {
-  const rules = await admin('GET');
-  if (command === 'list') return show(rules);
-  if (command === 'stop' || command === 'reload') return send([...rules, ruleOf(command)]);
+  if (command === 'list') return show((await admin('GET')).rules);
+  if (command === 'stop' || command === 'reload') return change({ add: ruleOf(command) });
   if (command === 'remove') {
-    const n = Number(rest[0]);
-    if (!Number.isInteger(n) || n < 1 || n > rules.length) fail(`remove needs a rule number, 1 to ${rules.length}`);
-    console.log(`removing ${describe(rules[n - 1], n - 1).trim()}`);
-    return send(rules.filter((_, i) => i !== n - 1));
+    const id = rest[0] ?? '';
+    if (!/^[0-9a-f]{8}$/.test(id)) fail('remove needs a rule id, as `list` shows it (8 hex digits)');
+    if (!dry) {
+      const rule = (await admin('GET')).rules.find((r) => r.id === id);
+      if (!rule) fail(`no rule ${id}`);
+      console.log(`removing ${describe(rule)}`);
+    }
+    return change({ remove: id });
   }
-  if (command === 'clear') return send([]);
-  fail(`unknown command ${command}: list, stop, reload, remove <n> or clear`);
+  if (command === 'clear') return change({ clear: true });
+  fail(`unknown command ${command}: list, stop, reload, remove <id> or clear`);
 }
 
-await main();
+await main().catch((e) => {
+  if (!(e instanceof Refused)) throw e;
+  console.error(e.message);
+  process.exitCode = 1;
+});

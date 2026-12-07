@@ -74,8 +74,12 @@ export interface Store {
   prune(now: number): Promise<number | null>;
   /** The kill switch's rules (gate.ts), none until the operator sets some. */
   gateRules(): Promise<GateRule[]>;
-  /** The kill switch's rules, set at `now`, in place of the old. */
-  setGateRules(rules: GateRule[], now: number): Promise<void>;
+  /** Adds a kill switch rule (id and time filled in) after the others: the rules after, or null when `max` are there already. */
+  addGateRule(rule: GateRule, max: number): Promise<GateRule[] | null>;
+  /** Takes away the kill switch rule with this id: the rules after, or null when none has it. */
+  removeGateRule(id: string): Promise<GateRule[] | null>;
+  /** No kill switch rules. */
+  clearGateRules(now: number): Promise<void>;
   /** Resolves once the database answers a round trip (`/health`); rejects or hangs when it does not. */
   ping(): Promise<void>;
   close(): Promise<void>;
@@ -415,8 +419,21 @@ export class MemoryStore implements Store {
     return this.gate.map((r) => ({ ...r }));
   }
 
-  async setGateRules(rules: GateRule[], _now?: number): Promise<void> {
-    this.gate = rules.map((r) => ({ ...r }));
+  async addGateRule(rule: GateRule, max: number): Promise<GateRule[] | null> {
+    if (this.gate.length >= max) return null;
+    this.gate.push({ ...rule });
+    return this.gateRules();
+  }
+
+  async removeGateRule(id: string): Promise<GateRule[] | null> {
+    const i = this.gate.findIndex((r) => r.id === id);
+    if (i < 0) return null;
+    this.gate.splice(i, 1);
+    return this.gateRules();
+  }
+
+  async clearGateRules(_now?: number): Promise<void> {
+    this.gate = [];
   }
 
   async ping(): Promise<void> {}

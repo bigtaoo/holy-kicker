@@ -10,7 +10,7 @@ import { AnomalyStash } from './net/anomalyStash';
 import { apiBase, Backend } from './net/backend';
 import { BoardOutbox } from './net/boardOutbox';
 import { CloudSync } from './net/cloudSync';
-import { Gate, showGate } from './net/gate';
+import { Gate, GateRecheck, showGate } from './net/gate';
 import { hitchContext, liveMobs, memProbe, PerfReport, sessionDevice } from './net/perfReport';
 import { deviceTimeZone, PrivacyChoice } from './net/privacyChoice';
 import { patchGraphicsDestroy } from './game/graphicsDestroy';
@@ -109,14 +109,21 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   // the kill switch (net/gate.ts): asked behind the art, its answer awaited before the first screen
   const gate = new Gate({ base, host: platform.host, game: THEME, build: __HK_BUILD__, engine: ENGINE_VERSION }, platform.storage);
   const gated = gate.check(import.meta.env.DEV ? query.get('gate') : null);
+  const reloadPage = () => {
+    gate.leaving();
+    location.reload();
+  };
   let shell: Shell | null = null;
   // the cloud save where the host keeps none of its own (docs/cloud-save.md "The cloud save")
   const cloud = base && (platform.host === 'web' || platform.host === 'ios') ? new CloudSync({
     base, game: THEME, kv: platform.storage, store, reload: () => shell?.reloadSave(), playing: () => shell?.place() === 'run',
   }) : null;
   // a save about to be put in an experiment's arm is merged with the cloud first, so the arm is the
-  // merged save's (docs/experiments.md): the pass runs behind the art, the shell waits on it at most CLOUD_WAIT_MS
-  const merged = cloud && enrollsNew(() => store.current(), platform.host) ? capped(cloud.auto(), CLOUD_WAIT_MS) : null;
+  // merged save's (docs/experiments.md): the pass runs behind the art once the gate says play (a
+  // stopped build never touches the cloud), the shell waits on both at most CLOUD_WAIT_MS
+  const merged = cloud && enrollsNew(() => store.current(), platform.host)
+    ? capped(gated.then((v) => (v === 'play' ? cloud.auto() : null)), CLOUD_WAIT_MS)
+    : null;
   // the display font, before the first text is measured; system fonts if it fails or is slow
   const font = capped(platform.loadFont(DISPLAY_FILE, DISPLAY_FAMILY).catch(() => null), FONT_WAIT_MS);
   await lang;
@@ -136,10 +143,7 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
     // the page over the loading screen; a portal's own loading cover lifts so the player sees it
     stage('gate', verdict);
     platform.portal.loaded();
-    showGate(verdict, () => {
-      gate.leaving();
-      location.reload();
-    });
+    showGate(verdict, reloadPage);
     return new Promise<never>(() => undefined);
   }
   stage('shell');
@@ -155,6 +159,9 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
     return place === 'run' && s ? { place, wave: Math.max(1, s.wave) } : { place };
   }, takeEarlyErrors());
   shell.onFault = (err) => anomalies.error(err);
+  // a build left open hears a stop or a reload on its way back to the lobby, never in a run
+  const recheck = new GateRecheck(gate, Date.now, (v) => showGate(v, reloadPage), () => shell.place() === 'run');
+  shell.onLobby = () => recheck.lobby();
   quality.onFault = (err) => shell.fault(err);
   quality.onBattleFrame = (f) => {
     const s = shell.run?.engine.state;
