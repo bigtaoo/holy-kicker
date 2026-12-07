@@ -3,6 +3,9 @@ import { MongoClient } from 'mongodb';
 import { describe, expect, it } from 'vitest';
 import { MemoryVault, MongoVault } from './cloudVault';
 import { CLOUD_LIMITS } from './cloudWire';
+import { MemoryLiveVault } from './liveVault';
+import { liveVaultContract } from './liveVaultContract';
+import { MongoLiveVault } from './mongoLiveVault';
 import { MongoStore } from './mongoStore';
 import type { ClientEvent, EventBatch } from './protocol';
 import { MemoryStore, type Store } from './store';
@@ -15,6 +18,7 @@ const MONGO = process.env.HK_TEST_MONGO_URL;
 
 storeContract('MemoryStore', async () => ({ it: new MemoryStore() }));
 vaultContract('MemoryVault', async () => ({ it: new MemoryVault() }));
+liveVaultContract('MemoryLiveVault', async () => ({ it: new MemoryLiveVault() }));
 
 /** A throwaway database per test, dropped after it. */
 function inMongo<T extends { close(): Promise<void> }>(open: (uri: string, db: string) => Promise<T>): Open<T> {
@@ -36,6 +40,7 @@ function inMongo<T extends { close(): Promise<void> }>(open: (uri: string, db: s
 if (MONGO) {
   storeContract('MongoStore', inMongo((uri, db) => MongoStore.open(uri, db)));
   vaultContract('MongoVault', inMongo((uri, db) => MongoVault.open(uri, db)));
+  liveVaultContract('MongoLiveVault', inMongo((uri, db) => MongoLiveVault.open(uri, db)));
 } else {
   describe('MongoStore', () => {
     it.skip('needs HK_TEST_MONGO_URL (a reachable Mongo) to run the store contract against Mongo', () => {});

@@ -3,6 +3,8 @@ import { audienceOf, automated } from './audience';
 import { cloudRoute, type CloudDeps } from './cloudSave';
 import { forget } from './forget';
 import { bookOf, gateRoute, type GateBook } from './gate';
+import type { CodeDeps } from './codes';
+import { LIVEOPS_PATHS, liveopsRoute } from './liveops';
 import { challengeFor, misfit, openChallenges } from './challenge';
 import { marked } from './marks';
 import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Game, type Host, type ReplayWire, type RunEntry } from './protocol';
@@ -54,6 +56,8 @@ export interface Deps {
   cloud?: CloudDeps;
   /** The kill switch's rules, read through a short cache (gate.ts); the store's own book without. */
   gate?: GateBook;
+  /** Gift codes and the operator's event schedule (liveops.ts); none answers 404. */
+  live?: CodeDeps;
 }
 
 export const BOARD_ROWS = 50;
@@ -116,12 +120,14 @@ export function rateOf(method: string, path: string): keyof typeof RATES | null 
   if (method !== 'GET') return null;
   if (path === '/v1/beacon') return 'beacons';
   if (path === '/v1/gate') return 'gate';
+  if (path === '/v1/live') return 'live';
   if (path === '/v1/challenge' || path === '/v1/replays/wanted' || path.startsWith('/v1/boards/') || path.startsWith('/v1/challenge/boards/')) return 'boards';
   return null;
 }
 
 const POST_RATES: Record<string, keyof typeof RATES | undefined> = {
   '/v1/events': 'events', '/v1/runs': 'runs', '/v1/name': 'names', '/v1/challenge/runs': 'challenge', '/v1/reports': 'reports', '/v1/replays': 'replays',
+  '/v1/codes/redeem': 'codes',
 };
 
 export async function route(req: Req, d: Deps): Promise<Reply> {
@@ -132,6 +138,10 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   if (path.startsWith('/v1/cloud/')) return cloudRoute(req, d);
   // the kill switch: asked by every web and Playgama launch, its rules set by the operator (gate.ts)
   if (path === '/v1/gate' || path === '/v1/admin/gate') return gateRoute(req, d.gate ?? bookOf(d.store, d.now), keyMatches(req.headers.authorization, d.adminKey));
+  if (LIVEOPS_PATHS.has(path)) {
+    const admin = keyMatches(req.headers.authorization, d.adminKey);
+    return liveopsRoute(req, { live: d.live, salt: d.tagSalt, now: d.now, allow: d.allow, tagOf: (i) => tagOf(i, d.tagSalt), admin });
+  }
 
   if (method === 'POST' && path === '/v1/events') {
     const c = checkBatch(req.body, d.now());
@@ -331,6 +341,11 @@ export const RATES = {
   beacons: { burst: 10, perMinute: 20 },
   /** Launches asking the kill switch: many players behind one address start at once; a refused one plays. */
   gate: { burst: 30, perMinute: 60 },
+  /** Lobbies asking for the event schedule: like the gate, many behind one address; a refused one keeps the shipped schedule. */
+  live: { burst: 30, perMinute: 60 },
+  /** Gift code tries per address, and per install however many addresses it uses (codes.ts). */
+  codes: { burst: 5, perMinute: 3 },
+  codeInstall: { burst: 5, perMinute: 10 / 60 },
   runs: { burst: 5, perMinute: 6 },
   boards: { burst: 20, perMinute: 30 },
   names: { burst: 5, perMinute: 4 },
