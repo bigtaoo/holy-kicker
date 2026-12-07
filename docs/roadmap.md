@@ -1,208 +1,217 @@
 # Content roadmap
 
-What content is planned next, how far each piece has got, and what it waits on. This page links
-the detailed plans; it does not repeat them. When an item ships, move it to
-[changelog.md](changelog.md) and fix its status here.
+What is planned next, how far each piece has got, and what it waits on. The work is split into
+**lines** (engine, UI and art, meta and live-ops, server and tools, docs and release). Inside a
+line, work runs one session at a time. Each piece is named the way the sessions name it (E3,
+U3, M2 …). This page links to the detailed plans and does not repeat them. When a piece ships,
+move it to [changelog.md](changelog.md) and fix its status here.
 
-Status words: **built** (in `main`), **proposed** (written down, not built), **open** (named as a
-goal, with no plan in the repo yet). "Not recorded" means the repo has no plan for that part. Read
-it as a gap to fill, not as a decision.
+Status words: **built** (in `main`), **proposed** (written down in a doc, not built), **planned**
+(a goal and a done-when exist, but no design yet), **running** (a session is on it).
+"Not recorded" means no plan in the repo says that part yet; read it as a gap, not a decision.
 
 State on 2026-12-07: `ENGINE_VERSION` 58 (`engine/Engine.ts`). Five maps play in turn over twenty
 chapters (docs/content.md "Maps"). The corgi theme is frozen (docs/reskin.md "Frozen"), so new
-art is drawn for the monk only. New world words still go into both themes' string tables.
+art is drawn for the monk only, but new world words still go into both themes' string tables.
 
-## The decision that blocks the most: the Holy Kick
+## Rules for every line
 
-The kick is built as a dev-only prototype (`?kick`, docs/kick-prototype.md). It has not been
-played by hand yet (step 3 there). Its bot numbers are recorded: about 14 % of the damage and
-about 6 more arena waves. Whether it stays decides:
+- **Engine versions change only on Mondays** ([release.md](release.md)). Engine sessions run one
+  after another, and each one bumps `ENGINE_VERSION`.
+- Starting with E2, every engine session leaves a recorded replay for the engine it replaces. The
+  server's old-engine tests use it (`server/src/engines.test.ts`, `OLD_ENGINES`;
+  server/README.md "Older engines").
+- A meta session may raise `SAVE_VERSION` (`client/src/meta/save.ts`; docs/cloud-save.md "Older
+  builds").
+- An iOS hot update waits until its commit's CI is green.
+- E3 and E4 are the biggest pieces and may each split into two sessions: design plus engine, then
+  art plus presentation. So each one starts with a design that the owner approves.
 
-| What | If the kick stays | If it goes | Where |
+## The decision that comes first: the Holy Kick
+
+The kick is built as a dev-only prototype (`?kick`, docs/kick-prototype.md). Nobody has played it
+by hand yet. Its bot numbers in the arena: the kick deals about 14 % of the damage and the bot
+lasts about 6 more waves. The owner plays it (`?direct&kick` in a chapter, `?direct&arena&kick`
+in the arena) and decides whether it stays.
+
+| What it decides | If the kick stays | If it goes | Where |
 | --- | --- | --- | --- |
-| Logo and title screen | the ball in mid-kick; PLAY carries the ball | the name needs a look of its own | docs/art-direction.md §12 |
-| The HUD's one action | the kick's charge as a ring of beads with a lantern | no action button | art-direction §12, §13 "HUD" |
-| Monk-exclusive mechanics | built on the kick (one kick for all, or one per monk) | something else, not recorded | kick-prototype "Open questions" |
-| Cover and store video | open on a kick chain | unchanged | art-direction §12; docs/store.md |
-| Locking the theme bible | step 1 of its order of work | the same | art-direction §15 |
+| U3: logo, title screen, PLAY button | the ball in mid-kick; PLAY carries the ball | the name needs a look of its own | docs/art-direction.md §12 |
+| U3: the HUD's one action | the kick's charge as a ring of beads with a lantern | no charge ring | art-direction §12, §13 "HUD" |
+| E5: the design space for monk mechanics | built around the kick (one kick for all, or one per monk) | not recorded | kick-prototype "Open questions" |
 
-Next step: play ten arena runs with `?direct&arena&kick`, then keep, rework or drop it
-(kick-prototype "Steps" 3–4). Dropping it costs nothing, because only `?kick` runs have it. Keeping
-it for chapters means an `ENGINE_VERSION` bump (on a Monday, [release.md](release.md)), a bot check
-on chapters 1, 3 and 5, and the arena curve giving back the waves the kick adds.
+Nothing else waits on it. If the kick stays in chapters too, that takes an engine bump, a bot
+check on chapters 1, 3 and 5, and an arena curve that gives back the waves the kick adds
+(kick-prototype "Bot numbers").
 
-## The items
+## The nine content items
 
-| # | Item | Status | Depends on | Plan |
+| Item | Session | Status | Waits on | Detail |
 | --- | --- | --- | --- | --- |
-| 1 | Late-game mobs against kiting | proposed | an engine bump on a Monday; monk art only while the corgi is frozen | docs/content.md "Proposal: three late-chapter kinds" |
-| 2 | Map mechanics | open (props: proposed) | the art direction's world section; nothing in the engine yet | art-direction §11; not recorded beyond props |
-| 3 | Four new bosses | open | boss rigs (cutout skeletal); the chapter→boss table | not recorded |
-| 4 | Monk-exclusive mechanics | open | **the Holy Kick decision** | kick-prototype "Open questions"; docs/content.md monk table |
-| 5 | Icons and motifs | proposed | the palette tokens through `COLORS` (art-direction §15 step 4) | art-direction §6, §7 |
-| 6 | Screen-by-screen redo | partly built | the kick decision (title, HUD); the screen studies | art-direction §13, §15 |
-| 7 | In-run visuals | partly built | the icons for the HUD; the rule of no full-screen effects | art-direction §11, §13 "HUD" |
-| 8 | Economy and long-term goals | partly built | jade sinks before jade packs | docs/mastery.md; docs/design.md "Ads and purchases" |
-| 9 | Live-ops features | partly built | the server (challenges, boards, kill switch, experiments) | not recorded beyond what is built |
+| Late-game mobs against kiting | E3 | proposed | E2 merged; a Monday | docs/content.md "Proposal: three late-chapter kinds" |
+| Map mechanics | E3 | planned; design first | the owner picking one per map | below |
+| Four new bosses | E4 | planned | E3 | below |
+| Monk-exclusive mechanics | E5 | planned | **the Holy Kick decision**; E4 | kick-prototype "Open questions" |
+| Icons and motifs (with title screen and logo) | U3 | proposed | **the Holy Kick decision**; U2 | art-direction §6, §7, §15 steps 6–7 |
+| Screen-by-screen redo | U4 | proposed | U3 | art-direction §13 |
+| In-run visuals | U5 | proposed | U4 | art-direction §11, §15 step 8 |
+| Economy and long-term goals | M2 | planned; table first | M1 | below |
+| Live-ops | M3 | planned | M2; a server endpoint for gift codes | below |
 
-### 1. Late-game mobs against kiting — proposed
+### E3 — late mobs and map mechanics
 
-From chapter 6 the chapters replay the five maps with the same mobs, only tougher. Circling the
-horde still clears everything. The proposal adds three kinds, one at a time from chapters 11, 13
-and 16:
+- **Late mobs**: the three kinds of the content.md proposal, joining one at a time from chapters
+  11, 13 and 16, against kiting:
+  - the trail serpent leaves a hurting trail, against circling;
+  - the fuse ghost bursts, hurting mobs too, against standing in a crowd;
+  - the mask dancer blinks ahead of the hero, against running one way.
 
-- the trail serpent, against circling;
-- the fuse ghost, against standing in a crowd (the first zone that also hurts mobs);
-- the mask dancer, against running one way.
+  They need new `MobKind`s and `CHAPTER_MOBS` entries, plus baked frame loops
+  (`tools/bake_mob.py`).
+- **Map mechanics**: one per map. It can be a trap, destructible objects or a mid-run event. The
+  design comes first, and the owner picks. Not recorded: which mechanic goes on which map.
+  Today the maps differ only in ground, props, mist and their mobs. The walled arena is the only
+  mode with a space of its own (docs/design.md "Arena").
+- Scope: `engine/`, `client/src/game`, mob art.
+- Done when:
+  - bot win rates from chapter 11 on are in the target range (`npm run balance`);
+  - each map's mechanic has a screenshot.
 
-- Depends on: new `MobKind`s and `CHAPTER_MOBS` entries plus an `ENGINE_VERSION` bump, shipped on
-  a Monday. Baked frame loops (`tools/bake_mob.py`) for the monk. The proposal also asks for corgi
-  versions, which wait while the corgi is frozen.
-- Done when: `npm run balance` on chapters 11–20 shows the moving bots losing no more than a few
-  runs while the circling and `straight` bots lose more, and `npm run journey` still clears around
-  day 60.
+  The proposal adds two more checks:
+  - moving bots lose no more than a few runs, while circling and `straight` bots lose more;
+  - `npm run journey` keeps the clear near day 60.
 - Lesson already learned: on 10-21, a horde that spread out to flank cost the moving bot 20–30 %
-  of its kills, and was dropped.
-- Open: codex entries for the three (likely yes); whether hard mode brings them earlier.
+  of its kills, and was dropped (docs/content.md, same section).
 
-### 2. Map mechanics — open
+### E4 — new bosses
 
-What the repo has is about looks. Each map should tell its place by its props: broken roof tiles
-and a fallen bell in the Ruined Temple, a stilt shrine in the marsh, a mountain gate on the snow
-pass, effigy stalls in the ghost market, a broken pagoda in purple fire on Demon Peak
-(art-direction §11). Today the maps differ in ground, props, mist and their mobs. No map has a
-rule of its own, such as terrain that slows, hazards or shrines that act. The walled arena is
-the only mode with a different space (docs/design.md "Arena").
+- Four bosses with distinct mechanics, so acts 2–4 each get new faces and some reuse goes away.
+  Today chapters 6–20 replay the five built bosses on their map's turn: Fallen Abbot, Black Carp
+  King, Bone Witch, Underworld Judge and Inner Demon (`CHAPTER_BOSSES` in `engine/config.ts`,
+  `mapOf` in `engine/chapters.ts`). Content.md's "4 new boss rigs" in its art budget were four of
+  those five; they are built.
+- Not recorded: who the four are, which chapters they take over, and their attacks.
+- Scope: `engine/`, boss rigs and art (cutout skeletal animation, CLAUDE.md "Fixed decisions"),
+  the boss lines in `client/src/ui/hud/story.ts`.
+- Done when each boss has three things:
+  - a warning decal;
+  - a health bar;
+  - a story line.
 
-- Depends on: the props are step 8 of art-direction §15. A mechanic that changes play needs an
-  engine bump and a bot check.
-- Not recorded: which mechanic goes on which map, and whether it applies to chapters 1–5 or only
-  to the replays from chapter 6.
+  And there is bot data on clear rates.
 
-### 3. Four new bosses — open
+### E5 — monk mechanics
 
-All five bosses are built: Fallen Abbot, Black Carp King, Bone Witch, Underworld Judge and Inner
-Demon (`BossKind` in `engine/config.ts`). Chapters 6–20 replay them on the map's turn
-(`CHAPTER_BOSSES`, `mapOf`). The "4 new boss rigs" in content.md's launch art budget are four of
-these five; the Inner Demon reuses the hero rig.
+- One mechanic per monk that changes how a run plays, designed after the Holy Kick decision.
+  Today the three monks differ in stats and one passive each, for example the Fat Monk's Belly
+  Bounce (docs/content.md, the monk table). The kick prototype's open question (one kick for all,
+  or a belly bump and a staff sweep) is one starting point.
+- Scope: `engine/`, the monk picker panel.
+- Done when the bot's build distributions for the three monks clearly differ.
 
-- Not recorded: who the four new bosses are, which chapters they take over, and their attacks.
-- Depends on: a cutout skeletal rig each (CLAUDE.md "Fixed decisions"; the animator editor lives in `D:\daydayup\tools\animator`, docs/reskin.md); an
-  engine bump; and possibly item 1, since a late boss could use the same mechanics.
+### U3 — icons and motifs
 
-### 4. Monk-exclusive mechanics — open, blocked by the kick
+- Art-direction §15 steps 6–7:
+  - the icon swaps of §7: the trophy, gift box, red bag, blue book, Western chests and the
+    water-drop jade give way to a temple bell, a lacquer box, a paper lantern, a scroll, lacquer
+    boxes with brass locks and a jade bi disc;
+  - the motifs of §6: cloud corners and the eave line;
+  - an XP bar made of prayer beads;
+  - a title screen and a logo.
+- Scope: UI icons in `client/public/art`, `art/`.
+- Done when:
+  - every row of the §7 table is done;
+  - a new save sees the title screen first.
+- Waits on: the kick decision (logo, title, PLAY, charge ring).
 
-Today the three monks differ in stats and one passive each. For example, the Fat Monk's Belly
-Bounce hits everything near him whenever he is struck (docs/content.md, the monk table). A move
-that only Holy Kicker has is what the kick prototype tests. Its open question asks whether the
-fat monk and the novice get the same kick with a different look, or one each: a belly bump that
-rolls, a staff sweep that bats.
+### U4 — screen-by-screen redo
 
-- Depends on: the Holy Kick decision above. If the kick goes, nothing else is recorded.
+- The Train page becomes a mountain stone stair.
+- Results in landscape: the left half, on grey.
+- The lobby background is redrawn in sticker style.
+- The account panel gets a blank state for when it is offline.
+- Done when screenshots have been compared with art-direction §13, screen by screen, in both
+  layouts. The layout sweep may only shrink (docs/layout-sweep.md).
 
-### 5. Icons and motifs — proposed
+### U5 — in-run visuals
 
-- Motifs (art-direction §6): cloud curls, the eave line, the moon gate, the seal stamp, the ink
-  swash, prayer beads, the paper lantern.
-- Icon swaps (§7): the shop as a lantern, training as a wooden dummy, plus scrolls, bells, bamboo
-  slips, lacquer boxes, a bi disc and a cash coin in place of today's generic icons.
-- Depends on: step 4 of §15 (the monk's `SURFACES` in `ui/widgets/colors.ts` and the frames in
-  `ui/widgets/frames.json` turned into the palette tokens). This is §15 steps 6 (icons) and 7
-  (cloud and eave frame atlas, beads, the Train stair).
+- Art-direction §15 step 8 (§11 "The world"):
+  - chapter 1's ground goes colder and lower in contrast, and gets broken tiles, stone lanterns,
+    steps and a fallen bell;
+  - each of the other four maps gets landmark props.
+- Damage numbers stop covering the HUD.
+- The water-drop ghost's screen spam is toned down.
+- Two checks while there: the hand that shows in the pause panel, and the 404 during loading.
+- Scope: ground and prop art, the render layer in `client/src/game`.
+- Done when there is one busy screenshot per chapter, with warm colours only on the monk, the
+  spells and the drops. No full-screen effects in a run (docs/design.md "Ambient life").
 
-### 6. Screen-by-screen redo — partly built
+### M2 — economy and long-term goals
 
-Built so far:
+- Built today:
+  - training, gear and the jade chest (docs/unlocks.md);
+  - daily tasks, weekly goals and the free 28-day merit path (docs/design.md "Retention");
+  - the mastery tracks (engine 58, docs/mastery.md);
+  - the iOS ad-free card.
+- Planned:
+  - a late-game sink for jade, cosmetic only (robe colours or skins);
+  - a rebirth or season goal after all 20 chapters are cleared.
 
-- the motion basics, lacquer 9-slice frames, wood grain and one entrance motion (12-03, 12-04);
-- the sample room: palette tokens and paper cards in code (art-direction §15 step 3, 2026-12-04);
-- paper cards and seals with kind ribbons, for the level-up cards, the pick timeline and the
-  technique slips (step 5).
+  A table of jade's sources and sinks goes to the owner first.
+- Still not built, on purpose: jade packs and a paid battle pass (docs/design.md "Ads and
+  monetization", docs/ios.md). Jade buys next-chapter gear from the jade chest, so packs would be
+  pay-to-win.
+- Scope: `client/src/meta`, `client/src/meta/balance.json`, the shop.
+- Done when jade no longer piles up after the journey bot (`npm run journey`) plays 60 days.
 
-Still open:
+### M3 — live-ops
 
-- step 1, locking the page, which waits on the kick;
-- step 2, studies of five screens (lobby, level-up, results, HUD, shop), each in portrait and
-  landscape;
-- step 4, the palette through `COLORS` and the frames;
-- the per-screen list in §13: lobby beams and dusk sky, results on a lacquer frame, shop slips,
-  the Train stair, settings, pause and revive panels.
+- Built today:
+  - the daily and weekly challenges and their boards per engine version;
+  - the merit path's seasons;
+  - the kill switch (`build/gate.mjs`);
+  - experiments (docs/experiments.md);
+  - iOS reminders and hot updates;
+  - the dashboard (docs/retention.md).
+- Planned:
+  - return rewards;
+  - a shareable card of a run's result;
+  - gift codes (a new server endpoint);
+  - a framework for timed events, and the first event.
+- Scope: `client/src/meta`, `server/src`, the lobby.
+- Done when each item has screenshots both offline and online. The Playgama sandbox cannot reach
+  the server (`backendBlocked`), so it gets only what works offline.
 
-- Depends on: the kick (title screen, HUD). Every screen needs both layouts (CLAUDE.md). The
-  layout sweep may only shrink (docs/layout-sweep.md). The swap and squint tests (art-direction
-  §14) decide when a screen is done.
-- In flight elsewhere: session M1 has a plan, not yet approved, for settings pages (controls,
-  accessibility, credits) and a foe codex. It touches the settings and codex screens.
+## Other lines
 
-### 7. In-run visuals — partly built
+- **S4, lint**: typescript-eslint (`no-floating-promises`, a cap on line length) plus a
+  formatter. It reports only at first, then the code is fixed directory by directory. It runs
+  last, after every other line is merged. Done when `npm run check` runs lint and no line is too
+  long.
+- **D3, release and real devices** (needs the owner's hands; runs before each release):
+  - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
+    listing");
+  - reminders and the Game Center merge are verified on a real device ([devices.md](devices.md));
+  - nine synthesized sounds are replaced with recordings. The procedural voices are in
+    `client/src/audio/synth.ts`; recordings go through `art/audio/picks.json` and
+    `tools/audio_build.py` (CLAUDE.md "Layout"). Which nine is not recorded;
+  - decide whether replay collection, which ends on 2026-12-31 (`COLLECT` in
+    `server/src/replayShelf.ts`), is extended.
 
-Built so far:
+## Batches and releases
 
-- stickers with a single outline for the hero, mobs and bosses, and a death animation for the
-  mobs (memory: mob cutout rigs, 11-19);
-- the ground-decal telegraphs (engine 57);
-- effects scaled by heat, so late waves keep only the big numbers.
+| Batch | Sessions | Notes |
+| --- | --- | --- |
+| 1 | E1 cycles, U1 UI folders, S1 board trust, S2 build and observability, D1 docs | merged or nearly merged |
+| 2 | E2 (rerolls, banish, in-run feedback; engine 59), U2, S3, M1 (settings and accessibility), D2 (these docs) | running |
+| 3 | E3, U3, M2 | U3 waits for the Holy Kick decision |
+| 4 | E4, U4, M3 | — |
+| 5 | E5, U5, S4, D3 | S4 waits for everything else to merge |
 
-Still open:
+| Release | After | Contents | What to read afterwards |
+| --- | --- | --- | --- |
+| A | batch 2 | in-run feedback, reroll and banish, the new palette | survival from 60 to 150 s; how often the first run is replayed |
+| B | batch 4 | icons, the screen redo, late mobs, map mechanics, new bosses, economy | retention and run counts from chapter 3 on |
+| C | batch 5 | monk mechanics, in-run visuals, live-ops | then retest the monk on Playgama |
 
-- the world props per map (item 2);
-- the HUD as art-direction §13 draws it: the XP bar as a string of beads, the wave banner on an
-  ink swash, a lacquer boss bar.
-
-- Depends on: the kick for the HUD ring. The rule stays: no full-screen effects in a run
-  (docs/design.md "Ambient life"). Frame pacing is checked on a low-end phone (docs/devices.md).
-
-### 8. Economy and long-term goals — partly built
-
-Built so far:
-
-- training, gear and the jade chest (docs/unlocks.md);
-- daily tasks, weekly goals and the 28-day merit path, a free season track with no paid tier
-  (docs/design.md "Retention");
-- the mastery tracks Parts 1–4 (techniques, relic forms, inscriptions, task and achievement hooks;
-  engine 58, docs/mastery.md);
-- the iOS ad-free card.
-
-Not built:
-
-- jade packs and a paid battle pass. Jade has few sinks, so packs would sell poorly, and jade buys
-  the jade chest's next-chapter gear, which would be pay-to-win (docs/design.md "Ads and purchases",
-  docs/ios.md);
-- a preview of a locked relic form on the weekly goal (docs/mastery.md, "proposed, not built").
-
-- In flight elsewhere: session E2 plans rerolls, bans and skips on the level-up cards, plus damage
-  stats, at engine 59.
-- Depends on: more jade sinks before any jade pack. A store change on iOS needs a new shell
-  version. On WeChat, IAP needs a licence check first.
-- Not recorded: long-term goals after a player clears chapter 20 (the journey model puts the clear
-  at about day 60), beyond hard mode, stars and the arena board.
-
-### 9. Live-ops features — partly built
-
-Built so far:
-
-- a daily and a weekly challenge, with the server's record winning online;
-- weekly boards per engine version;
-- the merit path's 28-day seasons;
-- the kill switch (`build/gate.mjs`);
-- experiments with arms (docs/experiments.md);
-- iOS reminders and hot updates (docs/ios.md);
-- the operator's dashboard (docs/retention.md).
-
-- Not recorded: timed events, themed weeks, an events calendar, or any content that rotates
-  without a release.
-- Depends on: the Monday cadence for anything that changes the engine ([release.md](release.md)).
-  The Playgama sandbox cannot reach the server, so live-ops there need the catalog or a
-  re-upload.
-
-## Order
-
-The repo fixes only part of the order:
-
-1. The Holy Kick decision (play it by hand). It unblocks items 4 and 6, and the HUD part of 7.
-2. Art-direction §15 in its own order: lock the page, screen studies, the palette through
-   `COLORS`, icons, frame atlas, world props (items 5, 6, 7, and the looks of 2).
-3. Engine content goes in on Mondays, one bump at a time: E2's cards (engine 59), then item 1. Items
-   2 and 3 come after they are specified.
-
-Not recorded: the order between the engine items and the art items, and any dates.
+Not recorded: dates for any batch or release.
