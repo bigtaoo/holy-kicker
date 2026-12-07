@@ -1,7 +1,8 @@
 # iOS release plan
 
-Status, 2026-10-18: version 1.0 (22) and the ad-free card are in App Review (submitted
-2026-10-18). Steps 1–4 work on a phone from TestFlight, the ad-free card bought on an earlier build.
+Status, 2026-12-07: version 1.0 (43) and the ad-free card are live on the App Store since
+2026-11-15, after App Review rejected 1.0 (22) on 2026-10-30 under 5.1.2(i), which ATT fixed
+("Ads: AdMob"). The web layer moves by hot updates (1.0.43.1, d8edb44, 2026-11-19; "Hot updates").
 
 The iOS app is the web build inside a Capacitor shell (WKWebView), like the other hosts it is
 one more `Platform` (`client/src/platform/types.ts`). Most of the native plumbing already
@@ -22,7 +23,8 @@ says what we take from funny, what we build new, and in which order.
 
 Why only the ad-free card: an active player earns about 100 jade a day and jade has few sinks
 (the jade chest, quick patrols, two monks), so jade packs would sell poorly; jade in a local
-save is lost on reinstall, so selling it needs a server account and cloud save first; and
+save is lost on reinstall, so selling it needs the cloud save (built, `docs/cloud-save.md`) proven
+to carry a Game Center player's jade to a second install ("Later"); and
 jade buys the jade chest's next-chapter gear, which is pay-to-win. The card only removes
 waiting; every daily cap stays, so balance never has to price in a paying player.
 
@@ -180,7 +182,7 @@ interface HKNative {
   than localStorage, so only a wiped localStorage reaches it. Needs the `UserDefaults` reason
   (`CA92.1`) in `PrivacyInfo.xcprivacy`.
 - **Languages**: WKWebView's `navigator.language` follows the app's declared localisations, so
-  `Info.plist` lists the eleven the game ships (`CFBundleLocalizations`) and the bridge hands
+  `Info.plist` lists the fifteen the game ships (`CFBundleLocalizations`) and the bridge hands
   over `Locale.preferredLanguages` as well.
 - **Debugging without a Mac**: TestFlight builds plus the in-game problem reports (they carry
   a replay). Debug builds set `webView.isInspectable = true` for the day a Mac is at hand.
@@ -218,7 +220,7 @@ Built (step 3) in `App/AdMob.swift` and `platform/ios/admob.ts`.
 - **Ids.** `GADApplicationIdentifier` in `Info.plist` is HolyKicker's own app id
   (`ca-app-pub-5437693117291100~7644915595`, the publisher funny uses too). Its two units
   (rewarded `…/1896010873`, interstitial `…/7607502555`) sit in `AdMob.swift` behind `live`, on
-  since the listing (step 5, build 1.0 (13)); builds before it asked for Google's demo units,
+  since the listing (step 5, build 1.0 (14)); builds before it asked for Google's demo units,
   which serve test ads under any app id, while real units have no fill before the app is live
   (funny's first device test had none). Don't tap ads on your own phone in a live build. `Google-Mobile-Ads-SDK ~> 13.9` and
   `GoogleUserMessagingPlatform ~> 3.1` are pinned to the majors funny shipped; the
@@ -557,8 +559,8 @@ Kicker's at build time.
   - its own leaderboards, ad-free product, AdMob app and hot-update host.
 
   What stays shared is the developer account, the support site and the server behind the scenes.
-  The owner submits it **a few weeks after Holy Kicker's review is through**, not alongside it.
-  If 4.3 rejects it anyway, answer by pointing at the separate art, setting and audience.
+  Not submitted, and not while the corgi is frozen (docs/reskin.md "Frozen"). If 4.3 rejects it
+  once submitted, answer by pointing at the separate art, setting and audience.
 
 Owner setup, the same steps as Holy Kicker's above:
 

@@ -13,7 +13,7 @@ import { enraged } from './judge';
 import { chapterHurt } from './players';
 import { beginWave, chapterBoss, eliteKinds, foeHp, hordeSize, waveFoeHp } from './waves';
 
-// Chapter 4, the Ghost Market (docs/content.md "Chapters"): lantern ghosts (shooters),
+// Chapter 4, the Ghost Market (docs/content.md "Maps"): lantern ghosts (shooters),
 // long-tongue ghosts (emergers) and paper effigies that tear into scraps, wisp packs, the
 // shielded door god, the empowered Bone Witch as mid-boss and the Underworld Judge.
 

@@ -1,7 +1,8 @@
 # Meta that changes how a run plays
 
 Status: **approved (2026-12-06)**. Parts 1–3 were built on separate branches and merged into
-`main` as engine 58 (see Decisions); Part 4 is built on top (see "Part 4 as built"). Not shipped yet.
+`main` as engine 58 (see Decisions); Part 4 is built on top (see "Part 4 as built"). Live on the web since 2026-12-07 and in the
+Playgama sandbox (e552959); not yet in an iOS hot update.
 
 ## The problem
 
@@ -42,8 +43,8 @@ currency, no random rolls, no paid power.
 
 ## Part 1 — Techniques: the first run's lesson becomes the next run's opening
 
-**What it is.** A *technique* is a spell the hero starts the run with, at level 1, in one of his
-four spell slots. The player picks one technique in the lobby, free to change at any time (as
+**What it is.** A *technique* is a spell the hero starts the run with, at level 1, in the first of
+his four spell slots (as built the hero starts at level 2: see "Part 1 as built"). The player picks one technique in the lobby, free to change at any time (as
 built, a talisman slip beside the monk, apart from the relic row: see "Part 1 as built").
 
 **Where techniques come from.**
@@ -129,11 +130,11 @@ Merged saves keep the larger count per relic.
 
 | Relic | Form A | Form B |
 |---|---|---|
-| Cuju ball | **Skimming Kick**: three more bounces, each at 65 % | **Heavy Kick**: one hit at 300 %, kicked 15 % sooner, knocks the target back 120 (mobs and elites, but not a charger or wolf leader while it aims or dashes; the boss stands) |
+| Cuju Ball | **Skimming Kick**: three more bounces, each at 65 % | **Heavy Kick**: one hit at 300 %, kicked 15 % sooner, knocks the target back 120 (mobs and elites, but not a charger or wolf leader while it aims or dashes; the boss stands) |
 | Staff | **Whirl**: the full circle from level 1 at 85 % reach | **Thrust**: a 90° jab at 170 % reach and 170 % damage |
-| Wooden fish | **Quick Taps**: rings 0.6 × as far apart, at 75 % reach | **Great Bell**: rings half as often at 120 % reach, each pushing mobs back 60 |
-| Prayer beads | **Wide Ring**: the ring at 230 (from 150), one bead fewer, each 120 % | **Flung Bead**: the base ring, and every 1.5 s a bead flies at the nearest foe within 600 and back |
-| Alms bowl | **Twin Bowls**: two bowls at two targets, each 50 % damage, 70 % reach, half the drag, thrown 1.6 × as far apart | **Spinning Bowl**: stops on its target (at least 60 % of its reach out, at most its far end) and spins 0.6 s, every 0.2 s hitting all within 160 at 130 % and drawing the mobs within 320 in by 45; drags none |
+| Wooden Fish | **Quick Taps**: rings 0.6 × as far apart, at 75 % reach | **Great Bell**: rings half as often at 120 % reach, each pushing mobs back 60 |
+| Prayer Beads | **Wide Ring**: the ring at 230 (from 150), one bead fewer, each 120 % | **Flung Bead**: the base ring, and every 1.5 s a bead flies at the nearest foe within 600 and back |
+| Alms Bowl | **Twin Bowls**: two bowls at two targets, each 50 % damage, 70 % reach, half the drag, thrown 1.6 × as far apart | **Spinning Bowl**: stops on its target (at least 60 % of its reach out, at most its far end) and spins 0.6 s, every 0.2 s hitting all within 160 at 130 % and drawing the mobs within 320 in by 45; drags none |
 
 Each form is the relic's level table with a few numbers changed plus at most one behaviour flag
 (`engine/forms.ts`: the tables live there, not in `engine/content.ts`, which is at 471 of its 500
@@ -201,11 +202,11 @@ named prize, beside the blessings.
 
 | Chapter (map) | First clear | 3 stars |
 |---|---|---|
-| 1 Temple | Cymbals: +1 ricochet | Incense Ring: 15 % wider |
-| 2 Marsh | Vajra Bolt: +1 jump | Karma: each level-up pulls the gems within 600 |
-| 3 Snow Ridge | Golden Bell: recharges 15 % sooner | Buddha Palm: slams again 0.5 s later at 30 % |
-| 4 Ghost Market | Talisman: +1 per cast | Knives: +1 blade |
-| 5 Demon Peak | Bomb: the main blast (not the bomblets) leaves fire for 1 s (20 % a tick) | Wrath: crits push mobs back 10 |
+| 1 Ruined Temple | Flying Cymbals: +1 ricochet | Incense Ring: 15 % wider |
+| 2 Misty Marsh | Vajra Bolt: +1 jump | Karma: each level-up pulls the gems within 600 |
+| 3 Snow Pass | Golden Bell: recharges 15 % sooner | Buddha Palm: slams again 0.5 s later at 30 % |
+| 4 Ghost Market | Binding Talismans: +1 per cast | Blade Circle: +1 blade |
+| 5 Demon Peak | Thunder Fire: the main blast (not the bomblets) leaves fire for 1 s (20 % a tick) | Wrath: crits push mobs back 10 |
 
 Values as built (`engine/inscriptions.ts` `INSCRIPTION`, cut from the first draft's +2 jumps,
 30 % wider, 25 % sooner, 50 % echo, +2 blades and push 60 by the bot check below). Acts 2–4 replay the same maps (every 5 chapters), so if this works their chapters
@@ -224,9 +225,9 @@ bot's random 0–24 per card: the check measures the inscriptions themselves mor
 
 | Set | Style | Ch 2 | Ch 3 | Ch 4 | Ch 5 |
 |---|---|---|---|---|---|
-| Palm, Knives, Wrath, Bomb, Cymbals | casual | 13 → 15 | 16 → 23 | 17 → 20 | 17 → 21 |
+| Buddha Palm, Blade Circle, Wrath, Thunder Fire, Flying Cymbals | casual | 13 → 15 | 16 → 23 | 17 → 20 | 17 → 21 |
 | | skilled | 20 → 22 | 25 → 30 | 25 → 20 | 23 → 28 |
-| Incense, Bolt, Karma, Bell, Talisman | casual | 13 → 14 | 16 → 17 | 17 → 20 | 17 → 19 |
+| Incense Ring, Vajra Bolt, Karma, Golden Bell, Binding Talismans | casual | 13 → 14 | 16 → 17 | 17 → 20 | 17 → 19 |
 | | skilled | 20 → 21 | 25 → 25 | 25 → 26 | 23 → 26 |
 
 What moved it: with the draft's numbers and a want of 15 the first set gained 14–21 wins, and

@@ -80,7 +80,7 @@ export function tempKind(kind: MobKind): boolean {
 }
 
 /**
- * Who joins the horde on each map (docs/content.md "Chapters"; chapter c plays map mapOf(c)): from wave `from`, newcomer n
+ * Who joins the horde on each map (docs/content.md "Maps"; chapter c plays map mapOf(c)): from wave `from`, newcomer n
  * with n % every === every - 1 is of `kind` (the first rule that matches wins), the rest are
  * chasers. Chapter 1 has fox runners, then ghost jars, hungry ghosts, night crows and tomb beasts
  * (TEMPLE, with its rat tides); chapter 2 water ghosts that rise next to the hero and

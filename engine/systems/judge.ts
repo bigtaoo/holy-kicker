@@ -5,7 +5,7 @@ import { TRIG_ONE } from '../math/trig';
 import type { Boss, Player, SimState } from '../state';
 import { fan, ring } from './threats';
 
-// The Underworld Judge, chapter 4's boss (docs/content.md "Chapters"): he keeps his distance
+// The Underworld Judge, chapter 4's boss (docs/content.md "Maps"): he keeps his distance
 // and, every few seconds, raises his brush; then in turn he writes a line of zones from
 // himself through the hero, going off one after another like a brush stroke, or flicks a fan
 // of ink bullets at him. Brought below half his health he changes his verdicts: a cross of

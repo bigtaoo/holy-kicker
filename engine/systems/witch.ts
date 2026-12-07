@@ -6,7 +6,7 @@ import type { Boss, Player, SimState } from '../state';
 import { standing } from './ghost';
 import { fan } from './threats';
 
-// The Bone Witch, chapter 3's boss (docs/content.md "Chapters"): she keeps her distance from
+// The Bone Witch, chapter 3's boss (docs/content.md "Maps"): she keeps her distance from
 // the hero and, every few seconds, raises her staff; then in turn she calls skeletons up out of
 // the ground around her (they split into bone crawlers when they fall, systems/snow.ts) or
 // throws a wide fan of bone bullets at him. A full guard of skeletons and she throws instead.

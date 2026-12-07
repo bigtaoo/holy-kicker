@@ -4,7 +4,7 @@ import { dist, dist2 } from '../math/fixed';
 import type { Boss, Player, SimState } from '../state';
 import { ring } from './threats';
 
-// The Black Carp King, chapter 2's boss (docs/content.md "Chapters"): it swims after the hero
+// The Black Carp King, chapter 2's boss (docs/content.md "Maps"): it swims after the hero
 // and, every few seconds, dives. Under water it is out of reach and swims after him fast; then
 // it locks a circle where he stands and rises under it, the circle filling as it comes. It
 // surfaces with a shockwave that hurts him inside and a ring of bullets out from the rim, and

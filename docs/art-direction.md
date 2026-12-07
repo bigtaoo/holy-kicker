@@ -1,8 +1,12 @@
 # Holy Kicker — art direction (the theme bible)
 
-Status: draft, 2026-12-04, for the monk (the corgi is frozen, docs/reskin.md "Frozen"). Not yet
-built: today's screens still wear the brown lacquer, the navy cards and the slate grey this page
-replaces. One decision is open: whether the Holy Kick stays (section 12). When a choice of colour,
+Status: draft, 2026-12-04, for the monk (the corgi is frozen, docs/reskin.md "Frozen"). Built: the
+palette tokens (`TEMPLE`, `RIBBON` in `ui/palette.ts`) and the monk's paper cards with their kind
+ribbons and seal stamp (`ui/cardDress.ts` `PAPER_CARDS`, `ui/sealStamp.ts`): the level-up cards,
+the pick timeline and the technique slips. Not yet built: every other screen still wears the brown
+lacquer frames (`ui/frames.json`, the panel's `fill`) and the green-grey `SURFACES`
+(`ui/widgets.ts`) this page replaces, and section 15's steps 4 and 6–8. One decision is open:
+whether the Holy Kick stays (section 12). When a choice of colour,
 material, icon, sound or motion is unclear, this page answers it; a change to it is a decision,
 recorded here first.
 
@@ -156,7 +160,7 @@ in the house style: bronze and cream on lacquer. Things and places get the theme
 | Codex: blue book | A rolled scroll |
 | Daily challenge: trophy | A bronze temple bell |
 | Tasks: clipboard | Bamboo slips |
-| Achievements | A sutra scroll (achievements are the sutras) |
+| Achievements | A sutra scroll (the motif only: the 39 jade achievements and the four sutras' goals, `balance.json` `sutras`, are separate) |
 | Welcome gift: gift box | A lacquer box tied with red cord |
 | Patrol: bundle on a stick | Keep |
 | Chests (copper, bonus, jade): Western chests | Lacquer boxes with brass locks; the jade one inlaid with jade |
@@ -258,13 +262,14 @@ played by hand).
 
 1. Settle section 12 (the kick) and lock this page.
 2. Studies of five screens (lobby, level-up, results, HUD, shop), portrait and landscape.
-3. The sample room: palette tokens and paper cards in code.
+3. The sample room: palette tokens and paper cards in code (built 2026-12-04).
 4. The palette through `COLORS` and the frames:
    - The monk's `SURFACES` in `ui/widgets.ts`, today a green-grey lacquer, become these tokens.
    - The `fill` of the frames in `ui/frames.json` (the panel's brown, the cards' dark kind tints)
      becomes lacquer for panels and paper for cards.
    - The corgi's values stay as they are.
-5. Paper cards and seals; the kind ribbons.
+5. Paper cards and seals; the kind ribbons (built for the level-up cards, the pick timeline and the
+   technique slips).
 6. The icons (section 7).
 7. The cloud and eave frame atlas, beads, the Train stair.
 8. The world's props (section 11).

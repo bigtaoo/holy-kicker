@@ -17,6 +17,10 @@
 		<string>ru</string>
 		<string>ja</string>
 		<string>ko</string>
+		<string>id</string>
+		<string>th</string>
+		<string>tr</string>
+		<string>vi</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Holy Kicker</string>

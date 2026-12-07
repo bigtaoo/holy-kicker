@@ -34,8 +34,8 @@ The table is `client/src/meta/experiments.json`, one entry per experiment:
   or once the experiment is gone from the table. Keep arm checks in one function (like
   `runWaves`), not spread through the UI.
 - **Balance numbers** an arm changes go in `client/src/meta/balance.json` like any other.
-- **Dev**: `?arm=first20:short` (development builds only) forces an arm, whatever the table and the
-  save say; several as `?arm=a:x,b:y`.
+- **Dev**: `?arm=<id>:<arm>` (development builds only) forces an arm of an experiment in the table,
+  whatever its hosts and the save say; several as `?arm=a:x,b:y`.
 
 ## What is sent
 

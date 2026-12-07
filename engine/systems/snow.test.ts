@@ -9,7 +9,7 @@ import { newBoss } from './boss';
 import { chapterHurt } from './players';
 import { beginWave, chapterBoss, eliteKinds, foeHp, hordeSize, isPackWave, waveFoeHp } from './waves';
 
-// Chapter 3, the Snow Pass (docs/content.md "Chapters"): ice wraiths that mark frost circles,
+// Chapter 3, the Snow Pass (docs/content.md "Maps"): ice wraiths that mark frost circles,
 // wolf packs, the howling wolf leader, the empowered carp as mid-boss and the Bone Witch, whose
 // skeletons split into shards when they fall.
 

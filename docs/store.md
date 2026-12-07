@@ -13,7 +13,7 @@ the Chinese column is for the WeChat listing and the CrazyGames zh page.
 | Orientation | Portrait on phones; desktop and tablets held sideways play in landscape, 16:10 to 16:9 (only a phone on its side is asked to turn) |
 | Devices | Desktop and mobile |
 | Multiplayer | No |
-| Languages | English, Simplified Chinese |
+| Languages | English, Simplified Chinese, German, French, Spanish, Italian, Portuguese, Polish, Russian, Japanese, Korean, Indonesian, Thai, Turkish, Vietnamese (15; the WeChat build only en and zh) |
 
 ### Short description (one line)
 
@@ -169,13 +169,13 @@ gameplay, ads, quality and SDK game-module pages). It was served from a sub-path
 | New users land in gameplay | The first launch goes straight into chapter 1, with the move hint |
 | loadingStart / loadingStop / gameplayStart / gameplayStop | All sent; pause, death, revive and results bracket play, and each change is sent once (`platform/brackets.ts`) |
 | happytime used sparingly | Only on a first chapter clear (a boss kill) |
-| Midgame ads only at breaks, never after the first run | Only results → lobby, from the second run on |
+| Midgame ads only at breaks, never after the first run | Only when leaving results for the lobby or the next chapter (`results_lobby`, `results_next`) and when leaving a challenge's results (`challenge_next`); never on Play again, never after the first run, at most one per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`) |
 | Mute during an ad, from when it starts until it ends; pause the game | Muted on `adStarted`; ads only play outside a run |
 | Rewarded: video icon, skip option the same size and colour, reward confirmed, none on `adError` | Double copper and revive both follow this; the copper line shows the doubled total |
 | Adblock: no penalty, no inert buttons | Rewarded offers are hidden when `hasAdblock` is true |
 | Basic Launch (the first submission) allows no ads | `prefetchAd` throws `adsDisabledBasicLaunch` there, so the lobby banner and break ads are left out and rewarded offers pay at once with no ad (the iOS ad-free card's wrapper, tracked as `free`), so Basic Launch players get the game as designed; the same bundle plays the ads once the game moves to Full Launch |
 | Portal `muteAudio` takes priority | Holds every sound while set (`?muteAudio=true` checked) |
-| English, SDK locale first | en and zh; the SDK locale is read before the browser's |
+| English, SDK locale first | All 15 languages, English the source; the SDK locale is read before the browser's |
 | Legible from 800×450 to 1920×1080; desktop landscape | Landscape play area, HUD in the corners, lobby spread across the width; the layout sweep checks 722×406 to 1920×1080 |
 | No custom fullscreen button, no Escape, AZERTY-safe keys | None; movement reads physical key codes, so ZQSD works on AZERTY |
 | No page scroll or selection, safe areas | Arrow keys are cancelled; `user-select` and `touch-action` are set in `index.html`; safe-area insets are respected |
@@ -359,8 +359,9 @@ App Store Connect re-encodes it anyway. The cuts are not committed (`.gitignore`
 
 ## App Store: Corgi Commando
 
-The corgi reskin's own iPhone app (`docs/ios.md` "Second app: Corgi Commando"), to be entered a
-few weeks after Holy Kicker's review is through. Against guideline 4.3 nothing here repeats Holy
+The corgi reskin's own iPhone app (`docs/ios.md` "Second app: Corgi Commando"). Entered in App
+Store Connect 2026-10-20 with the whole 1.0 listing; not submitted, and not while the corgi is
+frozen (docs/reskin.md "Frozen"). Against guideline 4.3 nothing here repeats Holy
 Kicker's listing: its own name, icon, text, screenshots and privacy page. en-US is the primary
 language and zh-Hans the second, as for Holy Kicker.
 

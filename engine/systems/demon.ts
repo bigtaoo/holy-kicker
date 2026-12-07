@@ -7,7 +7,7 @@ import type { Boss, Mob, Player, SimState } from '../state';
 import { nearestPlayer } from './horde';
 import { fan, ring } from './threats';
 
-// Chapter 5's mechanics (docs/content.md "Chapters", Demon Peak): the fallen monk, a shielder
+// Chapter 5's mechanics (docs/content.md "Maps", Demon Peak): the fallen monk, a shielder
 // mob, holds a gong toward its nearest hero that takes his relic's hits (spells still land)
 // until it cracks; and the Inner Demon, the last boss, a cold copy of the hero that circles
 // him and in turn turns his own relic against him (as bullets and a leap, so it reads like the

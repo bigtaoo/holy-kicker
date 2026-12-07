@@ -154,11 +154,11 @@ look for a step change, a share halving or a count going from 0 to many, not for
 | opened → started a run under ~85% | Load time, a blank or broken first screen on some devices, a first screen that does not say "play" | Problem reports by device; smaller first download; the first run starts straight away for new players (it does: `firstRunDone`) |
 | started → finished the tutorial low | Hints that block or confuse | Fewer, shorter hints (`ui/tutorial.ts`); hints shown only when the action is needed |
 | first runs pile up on one wave | A difficulty wall | That wave's spawns, the first elite (wave 5) and the first boss; the hero's first level-ups; `balance.json` |
-| left mid-run, early waves, and not back | Boredom or frustration before the build comes together | A strong card in the first two level-ups; faster early waves (the 2x toggle helps players who know it is there) |
+| left mid-run, early waves, and not back | Boredom or frustration before the build comes together | A strong card in the first two level-ups; faster early waves (the 1.5x fast-forward, `FAST_SPEED`, helps players who know it is there) |
 | one run finished on day 0, D1 low | Nothing pulled them into a second run | A result screen that shows progress (new card unlocked, training now affordable, "next time: wave 20"), a short and obvious "again" button |
 | D1 fine, D3/D7 drops below ~30% of D1 | Nothing to come back for | Daily tasks and their rewards, weekly goals and their chest, the merit path's next step (`balance.json` `merit`: points per claim, step thresholds), patrols that finish overnight, chapter unlocks spaced over days, a training goal just out of reach |
 | a boss wave spikes in a board's lost runs | That boss is a wall | Its health, or grit (`BALANCE.grit`) for the players stuck there; docs/design.md "Pacing targets" |
-| first clears of chapters 4–5 take far longer than the 2 / 3–4 weeks the design aims for | The last chapters are too hard for the gear players have by then | `HORDE.chapterHp`, `HURT.chapterPercent`, grit; compare with the bots' numbers in docs/design.md |
+| first clears of the later chapters fall far behind the journey the design aims for (all 20 around day 60) | The later chapters are too hard for the gear players have by then | `LADDER` (and `HARD` for hard mode) in engine/chapters.ts, grit; compare with the bots' numbers (`npm run journey`, docs/design.md) |
 | chapter 1 clear rate very low | The first win comes too late | Ease chapter 1's last waves, or make the first clear reachable within the first 3–4 runs with training |
 | bought in the lobby: big D1 gap | Meta progress is the hook | Make the first purchase happen on day 0 (start with enough copper for one training node; the first nodes cost 50/70/90 since 2026-10-22, so a wave-9 death buys one) |
 
@@ -217,8 +217,9 @@ ordered by the device's `t`), Newgrounds build 81b1aee (10-18) and Playgama buil
 
 Since 2026-11-18 a new player's first run (chapter 1, normal) is 20 waves, not 50
 (`BALANCE.firstRun.waves`, `runWaves` in client/src/meta/progress.ts): it ends on the first
-mid-boss, a first win in about 8 minutes instead of 20+, so a portal session (Playgama's catalog
-averaged 8.4 minutes) reaches the lobby, its gear, shop and training. Shipped to everyone, not as an
+mid-boss, a first win after about 5 minutes of game time (20 waves of 15 s, `WAVES.ticks`; more
+on the wall clock, since level-up picks pause it) instead of 12.5 (50 waves), so a portal session
+(Playgama's catalog averaged 8.4 minutes) reaches the lobby, its gear, shop and training. Shipped to everyone, not as an
 A/B test (the `first20` experiment is gone): traffic is too thin for arms, so read D1 and day-0
 minutes before and after the change. Its rules:
 

@@ -79,7 +79,8 @@ The network layer exists twice in our sibling projects:
 
 **Who chooses what:**
 - **The host chooses the chapter** from the chapters they have unlocked.
-- Each player brings their own monk, relic, gear, training and sutras (section 5).
+- Each player brings their own monk, relic and its form, technique, inscriptions, gear, training and
+  sutras (section 5).
 
 **Rewards:**
 - Each player gets their own results and rewards, written to their own save as after a solo run. There is no server settlement, because it is a casual friends' mode.
@@ -117,7 +118,8 @@ The network layer exists twice in our sibling projects:
 ## 5. Engine work
 
 **Per-hero loadout.**
-- `RunConfig.relic`, `monk`, `bonus` and `sutras` are one value for every hero today.
+- `RunConfig.relic`, `form`, `monk`, `technique`, `inscriptions`, `bonus` and `sutras` are one value
+  for every hero today.
 - Move them into `heroes: HeroLoadout[]` (one per owner). A solo config keeps its current shape, so old configs, saves and replays still load.
 
 **Single-hero leftovers.** Each of these takes `s.players[0]` or a `?? s.players[0]` fallback:

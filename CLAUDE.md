@@ -1,8 +1,9 @@
 # Holy Kicker — working rules
 
-Portrait-only horde-survivor roguelite in PixiJS v8, shipping to CrazyGames / Poki (web)
-and the WeChat mini-game; an iOS app (Capacitor, Game Center, AdMob, one ad-free purchase) is
-planned in `docs/ios.md`, reusing `D:\funny`'s native shell. The client setup is adapted
+Horde-survivor roguelite in PixiJS v8 (portrait on phones, landscape on desktop and tablet web),
+shipping on the web (h.gamestao.com), Playgama and iOS (Capacitor, Game Center, AdMob, one ad-free
+purchase; `docs/ios.md`, reusing `D:\funny`'s native shell); the WeChat mini-game build is kept
+but shelved. The client setup is adapted
 from the sibling project `D:\daydayup`; look there first before inventing platform plumbing
 (WeChat adapter, CrazyGames SDK, skeletal animation runtime and editor in `tools/animator`).
 
@@ -77,7 +78,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
   and a weekly challenge made up on the device when offline (online the server's record wins);
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.
-  `?arm=first20:short` puts the save in that experiment arm whatever the table says (`docs/experiments.md`).
+  `?arm=<id>:<arm>` puts the save in that arm of an experiment in the table whatever the save says (`docs/experiments.md`).
   `?autoplay` lets the balance bot play (`&from=N` rushes it to wave N first); `?record=SECONDS` records the run to a
   video (`&shape=landscape|portrait|phone|iphone`, `src/dev/recorder.ts`); store videos: `tools/record_video.mjs` → `tools/store_video.py` (`docs/store.md`).
 - `server/` — the backend (`@hk/server`, server/README.md): analytics, leaderboards and problem reports (with a replay), and every run's replay while `COLLECT` in `src/replayShelf.ts` asks (`npm run replays -- --collected`) at

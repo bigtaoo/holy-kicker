@@ -12,7 +12,7 @@ import { demonRage } from './demon';
 import { resetMob } from './marsh';
 import { beginWave, eliteKinds, foeHp, hordeSize, waveFoeHp } from './waves';
 
-// Chapter 5, Demon Peak (docs/content.md "Chapters"): fallen monks behind gongs (shielders),
+// Chapter 5, Demon Peak (docs/content.md "Maps"): fallen monks behind gongs (shielders),
 // shadows (runners) and every earlier kind, wolf packs, two elites at once, the empowered
 // Underworld Judge as mid-boss and the Inner Demon, who turns the hero's relic against him.
 

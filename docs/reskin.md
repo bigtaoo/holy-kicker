@@ -177,9 +177,10 @@ Today (Holy Kicker): the monks are a 20-bone cutout rig (`client/src/game/tao/`)
 hand-keyed clips in `art/monk/rig/hero_tao.json` (idle, run and five attacks), a whole-body mirror
 flip, one aimed arm and face swaps. Mobs are baked loops (`tools/bake_mob.py`, 8–12 frames); the
 monk's regular mobs from small cut-out rigs (`tools/mob_rig.py`, docs/content.md "Enemies"), the rest
-one warped drawing each, plus a white flash and a corpse that tips over, squashes and fades up (docs/content.md "Enemies"). Only the abbot is rigged among the
-bosses. What makes it stiff: no lean, no follow-through, no overlap, an instant turn, no death or
-spawn motion for anything but the hero, and every bug moving the same wobble.
+one warped drawing each, plus a white flash and a corpse that tips over, squashes and fades up (docs/content.md "Enemies"). Among the bosses only the abbot and the
+Inner Demon (on the hero's rig, `art/ch5/demon`) are rigged. What makes it stiff: no lean, no
+follow-through, no overlap, an instant turn, no spawn motion for anything but the hero,
+and every bug moving the same wobble.
 
 The reskin keeps the split (rigged hero and bosses, baked mobs) but adds the layers that make
 motion read as alive. All of it is view-side; the engine is untouched.
@@ -373,23 +374,28 @@ the `monk` theme and ships `client/public` as before. The `corgi` theme ships on
 listed in `client/themes/corgi.json`: each path the game loads (the keys, which are exactly the
 files of `client/public`, the reference for paths, formats and sheet layouts) maps to the corgi's
 file in the repo, or `null` while it is not drawn. A corgi build fails, listing what is left, while
-any entry is null or its file is missing, so `/new` goes live only with the art complete. A list
+a file of `client/public` has no entry, an entry is null or its file is missing. No entry is null,
+but the files added since the freeze ("Frozen"; the new mobs among them) have none, so a corgi build
+fails until they are listed and drawn. A list
 entry may point into `client/public` to reuse a monk file on purpose (a UI sound, say).
 
-- `npm run check:theme` (part of `npm run check`) fails when the list and `client/public` drift
-  apart, a source is missing, or a drawn PNG and its WebP twin differ in size; it counts the nulls.
-  After adding or removing a file of `client/public`, `npm run check:theme -- --sync` adds it as
-  null (or drops it).
+- `npm run check:theme` (part of `npm run check`) skips the corgi while it is frozen ("Frozen").
+  For a theme it checks, it fails when the list and `client/public` drift apart, a source is
+  missing, or a drawn PNG and its WebP twin differ in size, and counts the nulls. After adding or
+  removing a file of `client/public`, `npm run check:theme -- --sync` adds it as null (or drops
+  it), frozen or not.
 - `npm run dev:new` (port 5184): the corgi on the dev server. Entries still null fall back to the
   monk file there, and only there.
 - `npm run build:new` → `client/dist-new/new/`, served at https://h.gamestao.com/new/ by its own
   Worker (`wrangler/new.jsonc`, routes on the hostname ahead of Holy Kicker's custom domain). CI's
   `deploy-new` job ships it on a green push to main once the repository variable
-  `NEW_WEB_DEPLOY_ENABLED` is `true`, with a Cloudflare token of its own, the secret
+  `NEW_WEB_DEPLOY_ENABLED` is `true` (`false` while frozen), with a Cloudflare token of its own,
+  the secret
   `CLOUDFLARE_API_TOKEN_NEW` (`holy-kicker-new-ci`: Workers Scripts → Edit, and Zone → Workers
   Routes → Edit on gamestao.com only), so Holy Kicker's token keeps no zone rights.
 - `npm run build:crazygames:new` → `client/dist-crazygames-new/`, the zip for its own CrazyGames
-  game. WeChat, iOS and Playgama build the monk only.
+  game; `build:ios:new`, `build:playgama:new` and `build:gamedistribution:new` are the corgi's iOS
+  app (docs/ios.md "Second app"), Playgama and GameDistribution builds. WeChat builds the monk only.
 - One backend, kept apart: corgi builds talk to https://hk.gamestao.com like Holy Kicker, and name
   themselves on everything they send (`game: 'corgi'`, the beacon's `&g=corgi`;
   `server/src/game.ts`). The server keeps that tag on the corgi's events, installs, daily actives,
@@ -414,6 +420,3 @@ entry may point into `client/public` to reuse a monk file on purpose (a UI sound
 - The page: `build/themeHtml.mjs` gives the corgi's `index.html` its title, colours and loading
   screen (a corgi head hopping where the cuju ball was); it fails the build if `index.html` loses
   the text it replaces.
-
-Still to do before the corgi build can run as itself: the files still null in `corgi.json`
-(`npm run check:theme` counts them).

@@ -4,7 +4,7 @@ import { atan2B, BRAD_FULL, BRAD_HALF, cosB, sinB, TRIG_ONE } from '../math/trig
 import { underground, type Elite, type SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
 
-// Chapter 4's mechanics (docs/content.md "Chapters", the Ghost Market): the paper effigy, a
+// Chapter 4's mechanics (docs/content.md "Maps", the Ghost Market): the paper effigy, a
 // splitter, tears into paper scraps when it falls (they fall for good, like the witch's
 // shards); the door god, the chapter's elite, a shielder: its shield takes the relic's hits
 // from the front (spells still hit), it turns slowly, so going round it opens it up, and after

@@ -8,12 +8,13 @@ not commitments.
 - **Every session pays, however short.** A 3-minute death still yields copper and a chance at
   gear; a long session yields visibly more. Merge costs stay as below until feedback says
   progress feels too slow, then they come down.
-- One run is one chapter: 50 waves, about 12–13 minutes, portrait, one thumb.
+- One run is one chapter: 50 waves of at least 15 s, so about 13 minutes of game time with the
+  boss (from chapter 3 a wave may wait for kills, up to 22.5 s); one thumb, portrait on phones.
 - Meta progression is a **mix**: a shallow stat line decides *how far* you get, a content line
   decides *how you play*. A skilled player can beat a chapter or two above their gear.
 - **CrazyGames first**, then WeChat. Poki is exclusive, so it is the fallback only if
-  CrazyGames does not work out. Ads only on the web and WeChat: **no IAP** there. iOS adds
-  one purchase, the ad-free card (`docs/ios.md`). **No stamina** anywhere. No gacha.
+  CrazyGames does not work out. **No IAP** on the web and WeChat: ads only. iOS has AdMob ads
+  plus one purchase, the ad-free card (`docs/ios.md`). **No stamina** anywhere. No gacha.
 - **Localized from day one** (see Localization).
 - First version is single-player only.
 
@@ -25,7 +26,9 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
 ```
 
 - **Sign-in has no screen.** CrazyGames: SDK account and data module (guests save locally and
-  carry over on sign-in). WeChat: `wx.login` openid, cloud save.
+  carry over on sign-in). WeChat: offline for now, a local save (no server and no `wx.login` id
+  until the backend has an ICP-filed domain, docs/cloud-save.md); `wx.login` openid and its cloud
+  save are planned.
 - **First launch skips the lobby.** The tutorial lives in chapter 1's first waves (only the
   move joystick is prompted; everything else is automatic). The lobby appears after the first
   run ends. In any run, a hero who stands still four seconds with a whole level's gems lying
@@ -52,10 +55,15 @@ launch → load → silent sign-in → [first launch] straight into chapter 1 �
 
 | Unlocks at | Feature |
 |---|---|
-| End of first run | Play, Gear (first run always drops one item), Shop |
-| Player level 2 | Training (talents), daily challenge *(planned)* |
-| Chapter 1 cleared | Patrol (idle income), second relic, weekly challenge *(planned)* |
-| Chapter 2 cleared | Codex |
+| End of first run | Play, Gear (first run always drops one item), Shop, Training (talents), Patrol (idle income) |
+| Player level 2 | Daily challenge |
+| Chapter 1 cleared | Staff (second relic), weekly challenge, Arena |
+| Chapter 2 cleared | Codex, Lion's Roar sutra |
+| Chapter 3 / 7 / 15 cleared | Wooden fish / prayer beads / alms bowl |
+| Chapter 5 / 10 cleared | The novice / the fat monk can be bought (300 / 500 jade) |
+| Chapter 11 cleared; wave 25 in a chapter; 10 runs | The other sutras (Halo Beam, Lotus Steps, Focus) |
+
+  The whole schedule, star blessings and gear tiers included: `docs/unlocks.md`.
 
   All five tabs are in the bar from the first lobby; a locked one is a grey silhouette with a
   padlock, and a tap says when it opens ("Unlocks after chapter 2", `tabLock`). While the Codex is
@@ -90,7 +98,7 @@ is recorded.
 | Wave | Content |
 |---|---|
 | 1–9 | Regular hordes, ramping up |
-| 5, then every 10th (15, 25, …) | **Shrine**: pick one — heal, or an extra skill |
+| 5, then every 10th (15, 25, …) | **Shrine**: pick one — heal, an extra skill, or an Offering (more copper if he lives to the next shrine or the end) |
 | Every 5th but the boss waves (5 / 10 / 15 / 25 / 30 / 40 / 45) | **Elite wave**: 1–3 elites that force movement |
 | 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered) |
 | 50 | **Chapter boss** (chapter 1: the fallen abbot) |
@@ -105,7 +113,8 @@ is recorded.
   The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/runWatch.ts`),
   showing a spinner on the revive button meanwhile; no answer in time goes straight to the results.
 - **Progress chests** at waves 10/20/30/40/50 of each chapter, claimable once each, so a
-  failed push still pays. A run only unlocks them; the player opens them on the lobby's chapter
+  failed push still pays. The short first run (20 waves, `firstRun.waves`) pays the first one on
+  wave 5 instead (`firstRun.chestWave`, progress.ts `chestWaves`) and the second on wave 20. A run only unlocks them; the player opens them on the lobby's chapter
   card (a lit chest with a dot), which keeps the results short and gives the lobby a first tap.
   A daily or weekly challenge run is not the chapter: it shows no chest goal or chest banner,
   no last-fall mark and no record cheer (`runFlow.ts` gives its `RunWatch` no `past`).
@@ -193,7 +202,8 @@ otherwise taking Insight):
   change the result. Left as it is for now, like the shrines; if it stays too easy once real
   players have tried it, raise the late mob health or contact damage rather than weaken the
   evolutions, which are the run's power spike.
-- Mob health grows with the wave, faster late (10 on wave 1, 34 on wave 25, 96 on wave 50), so a
+- Mob health grows with the wave, faster late (a chaser's: 10 on wave 1, 66 on wave 25, 228 on
+  wave 50, times the chapter's `LADDER` percent; `HORDE` in engine/mobs.ts), so a
   finished build still meets a threat; contact damage grows 1 per 10 waves.
 - Shrines lift casual players over the target; left as it is until real players have tried
   it, since meta upgrades will make it easier still. Mob health (`HORDE.hpSquare`) barely
@@ -235,7 +245,8 @@ whole horde round one loop; won and median wave, before → after):
 
 Before, circling was the best way through chapter 5 (more wins than the casual bot, its median
 run reached the boss); now it is the worst. The price is time: waves in chapters 4–5 mostly run
-to the 22.5 s cap, so a skilled chapter 5 run takes about 26 minutes instead of 20 and gains
+to the 22.5 s cap, so a skilled chapter 5 run takes about 26 minutes of game time instead of 20
+(its waves at most 18½ minutes instead of 12¼, the rest the mid-bosses and the boss) and gains
 about one level. Chapter 4 hurt was first 160 %: the casual bot with the weaker bonuses of its
 first days there fell from median wave 37 to 33 and the journey took three days longer; at 150
 % it wins as often as before or more (first days 2/24 → 4/24, median wave 37 → 35; clearing
@@ -309,7 +320,8 @@ wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts 
   the hero, so two heroes far apart share one field. The walls and gate posts are drawn by
   `client/src/game/arenaWalls.ts` and `arenaView.ts`.
 - **The run.** Chapter 1's horde, elites and mid-bosses, waves without end (`ARENA.waves` 999:
-  the HUD reads "Arena · wave N"), the worn gear, training, relic, sutras and blessings, normal
+  the HUD reads "Arena · wave N"), the player's monk, relic and its form, sutras, technique, worn
+  gear and its inscriptions, training and blessings (`meta/arena.ts`), normal
   mode, no grit or first-run bonus and no revive. It ends when the hero falls. It is never kept
   to resume.
 - **Pay.** Copper only: `copperPerMinute` per minute survived (simulated time), up to
@@ -339,8 +351,8 @@ wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts 
 | Sash | Health / regen |
 | Sandals | Move speed / pickup radius |
 
-**Tiers:** Common, Fine, Refined, Treasured, Sacred. Each tier raises the item's stats and
-adds a passive affix. Gear has no levels.
+**Tiers** (8, `TIERS` in `meta/gear.ts`): Common, Fine, Refined, Treasured, Sacred, Celestial,
+Divine, Supreme. Each tier raises the item's stats and adds a passive affix. Gear has no levels.
 
 **As built** (`client/src/meta/gear.ts`, numbers in `balance.json` "gear"): one item per slot,
 and every relic is an item of the relic slot. The relic chosen in the lobby is the one worn; a
@@ -348,8 +360,9 @@ relic unlocked by a chapter clear comes as one Common copy, and relic copies dro
 item, so a main relic can be merged up. Items stack as counts per tier and the best tier owned is
 worn: there is nothing to equip by hand. Affixes are fixed per slot and tier (no random rolls).
 A run drops one item per 10 waves cleared and a chance at one for the rest (the first run always
-one); the slot is even, the tier comes from the chapter's weights (chapter 1 all Common, chapter
-5 mostly Refined, 2 % Sacred). Gear's and training's stats reach the engine only as `RunConfig.bonus`
+one); the slot is even, the tier comes from the chapter's weights (`dropTiers`, a row per chapter:
+chapter 1 69 % Common and 31 % Fine, chapter 5 mostly Fine; Treasured first drops in chapter 6,
+Sacred in 9, Celestial in 13, Divine in 16, Supreme in 19; chapter 20 47 % Divine, 13 % Supreme). Gear's and training's stats reach the engine only as `RunConfig.bonus`
 (engine stats, including the gear-only `attack`) summed in `meta/loadout.ts`; gear's inscription
 sockets (below) reach it apart, as `RunConfig.inscriptions`.
 
@@ -370,12 +383,15 @@ open the picker; the daily and the arena carry them, the weekly never.
 | Common → Fine | 200 | 5 |
 | Fine → Refined | 1 000 | 25 |
 | Refined → Treasured | 4 000 | 125 |
-| Treasured → Sacred | 15 000 | 625 |
+| Treasured → Sacred | 8 000 | 625 |
+| Sacred → Celestial | 12 000 | 3 125 |
+| Celestial → Divine | 16 000 | 15 625 |
+| Divine → Supreme | 20 000 | 78 125 |
 
 Drops are the supply, copper is the brake. Higher chapters drop higher tiers directly, so
-nobody actually merges 625 commons; the column only shows how steep the curve is.
+nobody actually merges 78 125 commons; the column only shows how steep the curve is.
 
-*Risk:* with only 4 steps per slot, each step is a big jump and the gaps between them are long.
+*Risk:* each of the 7 steps per slot is a big jump and the gaps between them are long.
 If playtests feel flat, add star sub-steps inside a tier rather than going back to levels.
 
 **Merge screen and effect:**
@@ -391,8 +407,10 @@ If playtests feel flat, add star sub-steps inside a tier rather than going back 
 6. Tap skips to the result. "Merge all" runs every possible merge with a short version of the
    effect (steps 2–3 sped up), then shows one summary card.
 
-Tier colours (UI only): Common grey, Fine green, Refined blue, Treasured purple, Sacred gold.
-Sacred gets an extra lingering shine on its icon everywhere in the UI. The effect reuses the
+Tier colours (UI only, `TIER_COLORS` in `ui/gearText.ts`): Common grey, Fine green, Refined blue,
+Treasured purple, Sacred gold, Celestial orange, Divine rose, Supreme cyan.
+On the results and in a chest haul a Refined or finer tile stands on a halo of its colour,
+with rays from Sacred on (`tileHalo` in `ui/rewardFx.ts`). The effect reuses the
 in-game particle pool (`fx.ts`) and shares no drawing with the world.
 
 **Training (talents):** each player level unlocks one node on a single fixed line, bought with
@@ -401,14 +419,15 @@ No random rolls.
 
 **As built** (`client/src/meta/training.ts`, `balance.json` "training"): 100 nodes (from node 51,
 `valueStep`, every node gives twice as much); node n opens at
-player level n + 1 and costs 100 + 40 (n − 1) copper, except the first three
+player level n (`unlocks.trainLevel` 1) and costs 100 + 40 (n − 1) copper, except the first three
 (`introCosts`: 50, 70, 90), so a first run that dies around wave 9 (90 copper) still buys one. The line repeats attack +2 %, health +3 %,
 XP +2 %, copper +3 %, pickup range +5 %; nodes 12 and 30 give a free revive instead, offered on
 the death panel before the rewarded-ad one.
 
 **Balance check** (balance bots, 40 runs, chapter 2 casual, no revives): 24/40 bare; 36/40 with
 every slot Common and 10 training nodes; 40/40 with about all-Fine gear and 25 nodes. Farming a
-chapter is meant to carry the next one; chapters 3–5 are to be tuned against that gear.
+chapter is meant to carry the next one; the 20 chapters' `LADDER` (engine `chapters.ts`) is tuned
+against that gear with the journey bot (a casual player clears chapter 20 around day 60).
 
 ### B. Content line (the replay motivation)
 
@@ -423,7 +442,8 @@ chapter is meant to carry the next one; chapters 3–5 are to be tuned against t
 | Prayer beads | Beads orbiting the hero |
 | Alms bowl | Thrown, returns, drags small mobs along |
 
-- **Sutras:** achievements grant sutras; each adds a spell or passive to the in-run pick pool.
+- **Sutras:** each opens with its own sutra goal (`balance.json` `sutras`, `meta/unlocks.ts`
+  `earnedSutras`; not the achievements) and adds a spell or passive to the in-run pick pool.
   New players see a small, readable pool; veterans get more combinations.
 - **Codex** records discovered evolutions. Portrait shows a 3-column grid with the picked entry's
   detail under it; a landscape lobby shows a 4-column grid with the detail beside it, so every row fits.
@@ -454,7 +474,7 @@ Two currencies only:
 | Currency | Sources | Sinks |
 |---|---|---|
 | **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, patrol (small) | Gear merges, training, copper chests |
-| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, ads | Chests, patrol speed-up |
+| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500) |
 
 **Copper is deliberately scarce, so players replay cleared chapters.**
 
@@ -511,7 +531,7 @@ Two currencies only:
   (2026-10-26), the same on every device; points and unclaimed steps do not carry over. Merging
   two saves keeps the more points of one season and every claim, so nothing pays twice.
 - One free chest per day, and three copper chests (see "Economy").
-- Achievements (also the sutra source). Implemented as the last page of the tasks panel
+- Achievements (the sutras have goals of their own, "Content line"). Implemented as the last page of the tasks panel
   (`client/src/meta/achievements.ts`, goals in `balance.json` `achievements`): 39 long-term
   goals (runs, lifetime kills, chapter and hard-mode clears, Codex entries, level, training,
   gear tier, monks, daily-challenge streaks, and since docs/mastery.md Part 4 relics mastered,
@@ -550,9 +570,9 @@ veterans something past hard mode that costs no new art.
 | | Daily | Weekly |
 |---|---|---|
 | Job | A habit and a reward: "come back tomorrow" | A competition and a lesson: "see how the best play it" |
-| Run | 20 waves of the player's furthest unlocked chapter, ending on the mid-boss (about 5 min) | One full chapter run, 50 waves (about 12 min) |
+| Run | 20 waves of the player's furthest unlocked chapter, ending on the mid-boss (about 5 min of game time) | One full chapter run, 50 waves (about 13 min of game time, more from chapter 3) |
 | Same for everyone | Seed and the day's mutator | Seed, chapter, mutator and the whole loadout (below) |
-| Player's own | Monk, relic, sutras, gear, training | Nothing |
+| Player's own | Monk, relic and its form, sutras, technique, gear and its inscriptions, training, blessings (`meta/challenge.ts`) | Nothing |
 | Attempts | The first finished run of the UTC day counts; later runs are practice and pay nothing | Unlimited; the best run counts |
 | Ranked by | Reward milestones by wave reached; a board per chapter, shown as "top N %" (`runScore`, a win on its wave 20) | `runScore` on one board: every finished run enters, clears first by time, then the furthest wave, then the run's time (to its end) |
 | Pays | Milestones (below) | Participation and a rank tier, settled after the week |
@@ -667,7 +687,8 @@ Numbers are *tune* values and live in `balance.json` under `challenge`, like eve
   leak into a competition built on everyone having none.
 - Rewards are written to the local save like any other. The server only answers the rank;
   someone who forges it cheats only themselves, as with the clock.
-- Achievements can follow later (first daily, a 7-day streak of dailies, a weekly top 10 %).
+- Achievements for a first daily or a weekly top 10 % can follow later (the daily streak ones,
+  3 / 7 / 14 days, are built: "Retention").
 
 ### Platforms
 
@@ -678,8 +699,9 @@ the server would use (`dailySeed` of the UTC date, `@hk/protocol`), so the run i
 It keeps a personal best instead of a board, pays its milestones and the streak once per day like
 the online one, and the results say the board needs a connection. When the server answers, its
 record wins.
-WeChat reaches the server already; its review may lag a version behind, which the version-keyed
-boards absorb.
+WeChat stays offline for now (no ICP-filed domain for its request whitelist, docs/cloud-save.md):
+it plays the device's daily and has no weekly. Once it reaches the server, its review may lag a
+version behind, which the version-keyed boards absorb.
 The corgi's Playgama catalog build also posts each ranked weekly run to its own catalog board,
 `weekly`. The catalog has no boards of its own, so this one runs on Bridge SaaS: the build's
 Bridge config names the board, with the app id as its public token (`client/vite.playgama.config.js`).
@@ -740,14 +762,16 @@ later week ranks above every earlier one, and only a score better than the sessi
 | Double results | Results | Main revenue |
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
-| Interstitial | Results → lobby or the next chapter, never on "again" and not after the first run; at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (CrazyGames `requestAd('midgame')`) |
+| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (CrazyGames `requestAd('midgame')`) |
 | Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
 
 - No reroll ad on the in-run pick: it breaks the pace.
-- Ads only on the web and WeChat. iOS sells one thing, the **ad-free card** (US$3.99, once):
-  rewarded offers pay out without an ad and interstitials stop, but every daily cap stays, so
-  balance never prices in a paying player (`docs/ios.md`). Jade packs and a paid battle pass need a
-  server account and cloud save first (the free merit path is built: "Retention"); IAP on WeChat needs a licence check first.
+- No purchases on the web and WeChat: ads only. iOS has AdMob's rewarded and interstitial ads
+  plus one purchase, the **ad-free card** (US$3.99, once): rewarded offers pay out without an ad
+  and interstitials stop, but every daily cap stays, so balance never prices in a paying player
+  (`docs/ios.md`). Jade packs and a paid battle pass are not built: jade has few sinks, so packs
+  would sell poorly, and it buys the jade chest's next-chapter gear, which would be pay-to-win
+  (`docs/ios.md`; the free merit path is built: "Retention"); IAP on WeChat needs a licence check first.
 - CrazyGames' Basic Launch serves no ads: there the rewarded offers pay out without one, like
   the ad-free card, until Full Launch turns the ads on (`docs/store.md`).
 
@@ -763,7 +787,7 @@ rules and four live SDK findings); adapt it rather than rewrite it.
 |---|---|
 | New users land in gameplay within 1 click; ≤20 s to gameplay | First launch goes straight into chapter 1; afterwards PLAY is the default lobby tab |
 | ≤50 MB initial download (≤20 MB for the mobile homepage) | Boot loads lobby + chapter 1 only; other chapters load in the background |
-| Ads only through the SDK, never interrupting gameplay | Interstitials only on results → lobby; game muted and frozen during any ad |
+| Ads only through the SDK, never interrupting gameplay | Interstitials only after a run's results (to the lobby or the next chapter, "Ads and monetization"); game muted and frozen during any ad |
 | Adblocked players play normally | Rewarded offers are hidden, not shown disabled |
 | Banners only on menus open 5 s or more | At most one banner, on the lobby, in its own band so it covers no UI |
 | English mandatory, detect the user's language | See Localization |
@@ -773,15 +797,19 @@ rules and four live SDK findings); adapt it rather than rewrite it.
 Open: whether a rewarded revive on the death screen counts as interrupting gameplay. Gameplay
 is stopped at death and the player opts in, so it should be fine; confirm during review.
 
-**No own server in the first version:**
+**Saves, clock, data and our server:**
 
+- **Our server** (`server/`, server/README.md, hk.gamestao.com): analytics, leaderboards and the
+  challenges with submitted runs re-simulated on the deterministic engine, problem reports with a
+  replay, collected run replays, and the cloud save. WeChat (for now) and GameDistribution play
+  offline without it.
 - **Saves** sit behind one `SaveStore` interface. On CrazyGames it is the SDK data module
   (cloud for signed-in players, local for guests, carried over on sign-in), which also covers
   browsers that block third-party `localStorage`. The SDK initialises asynchronously, so boot
   waits for it (bounded at 3 s, as in daydayup) **before** reading the save. The save carries a
   format version for migrations; settings (quality, volume, language) are local only.
-  No build writes over a save it cannot fully read, and a player without a portal account
-  can move their save with a restore code (docs/cloud-save.md).
+  No build writes over a save it cannot fully read, and a player without a portal account (the
+  web build, iOS) keeps a silent cloud save on our server, with no code or button (docs/cloud-save.md).
 - **Clock:** patrol and daily resets use the device clock. Cheating only affects the player
   themselves; a clock that moved backwards simply pays nothing.
 - **Balance data** (merge costs, copper rates, drop tables, ad caps) lives in data files, never
@@ -804,9 +832,8 @@ when `preloadAd('rewarded')` finds one. Interstitials keep the shared placement 
 game id of each theme's GD draft is `GD_GAME_IDS` in `sdk.ts`; without one the SDK is not loaded
 (the corgi has one, the monk none yet). Listing and upload: docs/store.md "GameDistribution".
 
-A small server on the existing VPS comes with WeChat: `code2session` login (the app secret
-must not ship), cloud save, server time, remote config, analytics. Leaderboards later can
-re-simulate submitted runs with the deterministic engine to verify them.
+WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
+`code2session` login (the app secret must not ship) and its cloud save are planned.
 
 **Poki later:** Poki wants exclusivity, so moving there would mean taking the game off
 CrazyGames; the `SaveStore` and ad interfaces must not assume CrazyGames.
@@ -831,8 +858,8 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
   `i18n/monk/` and `i18n/corgi/`, and a build carries only its own (docs/reskin.md "Words").
 - **One word per concept, in plain words**, the same in every table: enemies (敌人; not
   monsters, foes or 怪物; a crowd of them is the horde / 敌群), spells (法术) for the skill
-  cards, including the ones a sutra unlocks (the sutra is the achievement, not a word players
-  see), relic (法器), "Lv." for levels. No design jargon on screen: a challenge is "everyone
+  cards, including the ones a sutra unlocks (a sutra is the goal that opens one, not a word
+  players see), relic (法器), "Lv." for levels. No design jargon on screen: a challenge is "everyone
   plays the same run", never a seed. Start buttons say Play (出战); the replay's play is
   only for watching runs.
 - Layouts leave room for about 30 % longer text (German, Russian). Damage numbers are digits
@@ -847,12 +874,12 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
 - Wrapping breaks only at spaces (else between characters), so the Thai table leaves a space
   between phrases where Thai writing allows one.
 
-## Lobby layout (portrait, 5 bottom tabs)
+## Lobby layout (portrait on phones, 5 bottom tabs)
 
 ```
 ┌──────────────────────────────────┐
 │ avatar Lv.12   copper 12.3k  jade 340  ⚙ │
-│      ( Normal | Hard )           │
+│    ( Normal | Hard | Arena )     │
 │   ‹ [Chapter 3: XX Mountain] ›   │
 │      best: wave 37               │
 │      ▢ ▢ ▢ ▢ ▢  progress chests   │
@@ -933,8 +960,9 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
 The backdrop is a daylight courtyard (the corgi: a sunset desert base), drawn without a dark
 veil so the lobby reads bright and warm. On the Play tab the chosen monk stands centre stage
 between the chapter card and the relic row, breathing in his idle clip; a tap makes him kick
-(the corgi fires, left and right in turn) with a little hop. Maple leaves drift down over every
-tab (the corgi: motes of light rising). The maths is `ui/lobbyAmbient.ts`, the views
+(the corgi fires, left and right in turn) with a little hop. Specks drift over every tab, one
+kind per act of the next chapter to play (`actDrift`): maple leaves, fireflies, snow, gold petals
+(the corgi: motes of light, spores, ice, sparks). The maths is `ui/lobbyAmbient.ts`, the views
 `ui/lobbyStage.ts` and `ui/playCard.ts`.
 
 The Gear tab is a paper doll (`ui/gearDoll.ts`, `ui/gearTab.ts`): the same figure stands in the
@@ -956,7 +984,7 @@ The battlefield should never look frozen, even on an empty screen:
 - Nothing drifts over the battlefield: no snow, leaves, fireflies or ash across the whole
   screen, which reads as noise over the horde and the hero. A chapter's feel comes from its
   ground, props and (chapter 2) the low mist under the figures. Decorative motion belongs where
-  the player is not fighting: the lobby's falling leaves and rising motes (`ui/lobbyAmbient.ts`).
+  the player is not fighting: the lobby's drifting specks, one kind per act (`ui/lobbyAmbient.ts`).
 - All of it is view-side and runs on the real clock; the engine never knows.
 
 ## UI motion
@@ -1069,13 +1097,15 @@ invisible hit area *after* the frame (`frames.test.ts` keeps the slices opaque).
 ## Pacing targets
 
 - Chapter 1: the first run is 20 waves (since 2026-11-18, docs/retention.md "A shorter first
-  run"), usually won in about 8 minutes, and sends the player to the lobby; the full chapter is
-  then cleared in 2–5 tries, on the first or second day.
+  run"), usually won in about 8 minutes of play (its 20 waves are at least 5 minutes of game
+  time), and sends the player to the lobby; the full chapter is then cleared in 2–5 tries, on the
+  first or second day.
 - Chapter 2: 5–10 tries.
-- Chapter 3 on: requires farming the previous chapter for gear and copper, a few days per
-  chapter.
-- All 5 chapters: about 2 weeks with ads, 3–4 without; then hard mode, about 3–6 weeks more;
-  then new chapters.
+- Chapter 3 on: requires farming the previous chapter for gear and copper; most chapters take
+  2–16 tries.
+- All 20 chapters (four acts, "Chapters (the run)"): a casual player clears chapter 20 around day
+  60 (`npm run journey -- casual days=70`). Hard mode runs beside the climb, a chapter's opening
+  with its three stars.
 
 **Measured** (2026-10-05, ENGINE_VERSION 30, `npm run journey`: the casual bot from a new
 save, merging, training, using the shop, patrol and daily tasks between runs and always
@@ -1119,7 +1149,8 @@ Before ENGINE_VERSION 26 the no-ads player had cleared chapter 5 in 2 of 6 journ
 the chapter 4 and 5 bosses were all but unkillable through their horde, and a try died on the
 first elite or the mid-boss or else won, so luck set the pace. The levers now:
 
-- In the run: mob health and every hurt by chapter (`HORDE.chapterHp`, `HURT.chapterPercent`),
+- In the run: mob health, every hurt and elite and boss health by chapter (`LADDER.hp`, `hurt`,
+  `foe` in engine `chapters.ts`),
   ramped in over the run (`CHAPTER_RAMP`: a later chapter starts near chapter 1 and is at its
   hardest by the last boss), so a try's reach grows with the hero's strength rather than
   falling to a coin toss at one wave. Lost tries on chapter 5 now end anywhere from wave 17 to
@@ -1142,5 +1173,6 @@ The no-ads player was last measured at ENGINE_VERSION 27 (hard 5 on day 54.5, 52
 not been run again since the harder curve.
 
 Lost hard tries end anywhere from wave 10 to 48. A first pass with elites and bosses at 5–10×
-their health (`HARD.foeHp`) made the last boss the wall (most lost tries died on wave 49), so
-the walls are now in the horde (`HARD.hp`, `HARD.hurt`) and grit; those three are the levers.
+their health made the last boss the wall (most lost tries died on wave 49), so elites and bosses
+now take only 130 % (`HARD.foe`) and the walls are in the horde (`HARD.hp` 250 %, `HARD.hurt`
+122 %, engine `chapters.ts`, times the chapter's `LADDER`) and grit; those three are the levers.

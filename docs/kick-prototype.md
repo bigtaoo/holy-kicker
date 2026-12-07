@@ -1,9 +1,12 @@
 # Holy Kick: prototype plan
 
-Status: prototype built (2026-11-18), dev only: `?kick` (with `?arena` for the walled arena) turns it
-on; no release reads the switch, and runs without it hash and replay as before (`ENGINE_VERSION`
+Status: prototype built (2026-11-18), dev only: `?kick` (`?direct&arena&kick` for the walled arena) turns
+it on; no release reads the switch, and runs without it hash and replay as before (`ENGINE_VERSION`
 unchanged). Not yet played by hand (step 3). The goal is one move no other horde survivor has,
 which the player triggers and gets better at, and which the cover and the video can show.
+
+The sections up to "Steps" are the plan. Where they differ from "As built" (no `ENGINE_VERSION`
+bump, the event names, full at 40, no left click yet, the ring at the hero's feet), "As built" wins.
 
 ## The feel we want
 
@@ -54,7 +57,7 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
   length when it ends, for a "×7" callout and for the run_end telemetry.
 - **Numbers** in `config.ts` as `KICK`, integers and FP like the rest. `ENGINE_VERSION` +1. The
   snapshot and hash take `flyers` and the charge. The prototype runs only where `RunConfig.kick` is
-  on: the arena and `?kick` in chapters. Chapter replays and boards are untouched until it is kept.
+  on, which only the dev switch `?kick` sets, in the arena or a chapter. Chapter replays and boards are untouched until it is kept.
 
 ## View (client)
 
@@ -82,9 +85,9 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
 1. Engine: `KICK`, `kick` input, charge, flyers, chain, wall slam, events, plus tests (determinism,
    bounded chain, arena slam, a replay that round-trips). About a day.
 2. View and input: tap/Space, flyers, hit-stop, counter, ring, sound. About a day.
-3. Play it yourself in the arena (`?arena`). Tune by feel, then the bot numbers.
+3. Play it yourself in the arena (`?direct&arena&kick`). Tune by feel, then the bot numbers.
 4. Decide: keep it (chapters too, a card or two that build on it, the cover and video redone around
-   it), rework it, or drop it. Dropping it costs nothing outside the arena.
+   it), rework it, or drop it. Dropping it costs nothing: only `?kick` runs have it.
 
 ## As built
 
