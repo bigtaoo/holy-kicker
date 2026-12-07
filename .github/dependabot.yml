@@ -1,0 +1,55 @@
+# Weekly dependency updates, grouped so a week brings a handful of pull requests, not dozens.
+# npm: the workspaces (engine, client, server) share the root package-lock.json, so one entry at
+# the root updates them all; the groups split the PRs along the workspaces' lines instead:
+#   client-runtime  pixi.js, what the players' bundle carries
+#   ios-shell       Capacitor: its native half ships inside the App Store build, so a bump needs a
+#                   new shell (docs/ios.md) and must not ride along with the rest; majors held back
+#   server          mongodb, @types/node (on Node 22 like CI and the box, so no major)
+#   tooling         vite, vitest, typescript, playwright-core: the build and the tests
+# @capgo/capacitor-updater stays pinned: the hot-update code (platform/ios/ota.ts) is written
+# against that exact plugin, which every shell in players' hands carries natively.
+# A major outside the groups comes as a PR of its own; `npm run check` in CI gates every one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    ignore:
+      - dependency-name: '@capgo/capacitor-updater'
+      - dependency-name: '@capacitor/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      client-runtime:
+        patterns: ['pixi.js']
+        update-types: [minor, patch]
+      ios-shell:
+        patterns: ['@capacitor/*']
+      server:
+        patterns: ['mongodb', '@types/node']
+        update-types: [minor, patch]
+      tooling:
+        patterns: ['vite', 'vitest', '@vitest/*', 'typescript', 'playwright-core', 'esbuild']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']

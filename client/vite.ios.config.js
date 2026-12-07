@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { engineAlias } from '../build/hkAlias.mjs';
 import { buildDefine } from '../build/buildId.mjs';
+import { sourceMaps } from '../build/sourceMaps.mjs';
 import { themeAssets } from '../build/theme.mjs';
 
 // The iOS build of one art set: `npm run build:ios` (Holy Kicker) or `npm run build:ios:new` (the
@@ -38,7 +39,7 @@ export function iosConfig(theme) {
     base: './',
     resolve: { alias: engineAlias },
     define: buildDefine(theme),
-    plugins: [iosHtml(), themeAssets(theme)],
+    plugins: [iosHtml(), themeAssets(theme), sourceMaps('ios', theme)],
     server: { port: theme === 'monk' ? 5176 : 5186, host: true },
     // Safari 15 is the oldest web view the shell runs in (iOS 15)
     build: { target: ['es2020', 'safari15'], outDir: 'dist-ios', emptyOutDir: true },

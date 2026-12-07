@@ -4,6 +4,7 @@ import { relative, sep } from 'node:path';
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { engineAlias } from '../build/hkAlias.mjs';
 import { buildDefine } from '../build/buildId.mjs';
+import { sourceMaps } from '../build/sourceMaps.mjs';
 
 // WeChat mini-game bundle: one self-contained IIFE at wechat/js/game.js, which
 // wechat/game.js requires. Open client/wechat in WeChat DevTools after building.
@@ -82,7 +83,7 @@ const copyArt = {
 };
 
 export default defineConfig(({ mode }) => ({
-  plugins: [stripWebGPU, onlyEnZh, copyArt],
+  plugins: [stripWebGPU, onlyEnZh, copyArt, sourceMaps('wechat')],
   resolve: { alias: engineAlias },
   define: buildDefine(),
   // public/ is mirrored by copyArt; Vite must not also copy it into wechat/js.
