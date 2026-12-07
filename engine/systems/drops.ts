@@ -20,6 +20,7 @@ export function tierOf(value: number): number {
   return t;
 }
 
+/** The merge cell of a point. Exported for `pickup.ts`; other systems drop gems through `dropGem`. */
 export function cellOf(cx: number, cy: number): number {
   // world coordinates stay well inside +-2^15 cells
   return (cx + 32768) * 65536 + cy + 32768;
@@ -76,6 +77,7 @@ export function nearestGem(s: SimState, x: number, y: number, r: number): Gem | 
   return best;
 }
 
+/** Sets gem `g` flying to hero `p`. Exported for `pickup.ts` (the import-cycle split); others pull gems. */
 export function launch(s: SimState, g: Gem, p: Player): void {
   s.gemCells.delete(g.cell);
   s.resting--;
@@ -114,5 +116,4 @@ export function sweepGems(s: SimState): void {
     if (to) launch(s, g, to);
   }
 }
-
 

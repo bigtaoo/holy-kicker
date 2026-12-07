@@ -111,12 +111,9 @@ export function cameBack(s: SimState, p: Player, m: Mob): void {
   else teleport(s.mobs[j], m.x + Math.trunc((dx * gap) / d), m.y + Math.trunc((dy * gap) / d));
 }
 
-
+/** Leaves Wuchang `m` raging, its partner gone. Exported for `marketStep.ts` (the import-cycle split). */
 export function unlink(m: Mob, events: SimEvent[] | null): void {
   m.vx = -1;
   events?.push({ type: 'rage', x: m.x, y: m.y });
 }
-
-
-
 
