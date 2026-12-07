@@ -1,23 +1,19 @@
 import { t } from '../i18n';
 import type { KeyValueStore } from '../meta/saveStore';
-import type { Host } from '@hk/protocol';
+import { GATE_HOSTS, gateAction, type GateAction, type Host } from '@hk/protocol';
 
-// The remote kill switch (docs/design.md "Kill switch"): before the first screen, and again on the
-// way back to the lobby, the web and Playgama builds ask the backend whether this build may play.
+// The remote kill switch (docs/design.md "Kill switch"): before the first screen the web and
+// Playgama builds ask the backend whether this build may play (the wire: server/src/gateWire.ts).
 //   GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>  →  { action: 'play' | 'reload' | 'stop' }
 // The operator sets the rules with build/gate.mjs. `reload` asks a web player to load the current
 // deploy; `stop` keeps a broken build from starting a run. Offline, slow or failing, the game plays
 // (fail open), except that a stop this build once got is remembered on the device until the server
 // answers otherwise, so a build that ruins saves stays stopped when it starts offline.
 
-export type GateAction = 'play' | 'reload' | 'stop';
-
 /** Where the device remembers a stop, and the build it last reloaded away from. */
 export const GATE_KEY = 'hk.gate';
 /** The longest the gate waits on the backend before it lets the game play (ms). */
 export const GATE_TIMEOUT_MS = 3000;
-/** The hosts the gate guards: iOS has its hot update's stop and revoke, GameDistribution is offline. */
-export const GATE_HOSTS: readonly Host[] = ['web', 'playgama'];
 
 export interface GateBuild {
   /** The backend, or null where the host blocks it (Playgama's sandbox) or in development. */
@@ -40,12 +36,6 @@ type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<{ ok: boole
 export function gateUrl(q: GateBuild): string {
   const p = new URLSearchParams({ h: q.host, g: q.game, b: q.build, e: String(q.engine) });
   return `${q.base}/v1/gate?${p}`;
-}
-
-/** The action in a reply, or null for anything else. */
-export function gateAction(reply: unknown): GateAction | null {
-  const a = (reply as { action?: unknown } | null)?.action;
-  return a === 'play' || a === 'reload' || a === 'stop' ? a : null;
 }
 
 export class Gate {

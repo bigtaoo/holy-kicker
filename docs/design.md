@@ -822,10 +822,13 @@ the current deploy, and a reload that brings the same build back turns into a st
 loop. The gate fails open: offline, slow, failing or unknown answers play, except that a stop
 this build once got is remembered on the device (`hk.gate`) and holds offline until the server
 answers otherwise, so a build that ruins saves stays stopped. iOS has its hot update's stop and
-revoke instead, GameDistribution is offline, WeChat and CrazyGames are not asked. Still to come:
-the server's rules (by host, build, or every engine below a version, in Mongo, set with
-`node build/gate.mjs`) and a second ask on the way back to the lobby; until the endpoint exists
-every build plays. Dev: `?gate=stop` (or `reload`) shows the page.
+revoke instead, GameDistribution is offline, WeChat and CrazyGames are not asked. The server
+(`server/src/gate.ts`, wire `gateWire.ts`) keeps the operator's rules in Mongo: each names a build,
+every engine below a version, or says `all`, narrowed by host and game; a stop beats a reload and
+no rule that fits means play. It reads them at most every 15 s and keeps the last known while
+Mongo fails. `node build/gate.mjs` lists, adds (`stop`, `reload`), removes and clears them with the
+admin key (its header lists the flags). Still to come: a second ask on the way back to the lobby.
+Dev: `?gate=stop` (or `reload`) shows the page.
 
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.

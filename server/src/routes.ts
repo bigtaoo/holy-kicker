@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { audienceOf, automated } from './audience';
 import { cloudRoute, type CloudDeps } from './cloudSave';
 import { forget } from './forget';
+import { bookOf, gateRoute, type GateBook } from './gate';
 import { challengeFor, misfit, openChallenges } from './challenge';
 import { marked } from './marks';
 import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Game, type Host, type ReplayWire, type RunEntry } from './protocol';
@@ -51,6 +52,8 @@ export interface Deps {
   collect?: CollectPlan;
   /** The cloud save's slots and Apple's Game Center keys (cloudSave.ts); none answers 404. */
   cloud?: CloudDeps;
+  /** The kill switch's rules, read through a short cache (gate.ts); the store's own book without. */
+  gate?: GateBook;
 }
 
 export const BOARD_ROWS = 50;
@@ -111,6 +114,7 @@ export function rateOf(method: string, path: string): keyof typeof RATES | null 
   }
   if (method !== 'GET') return null;
   if (path === '/v1/beacon') return 'beacons';
+  if (path === '/v1/gate') return 'gate';
   if (path === '/v1/challenge' || path === '/v1/replays/wanted' || path.startsWith('/v1/boards/') || path.startsWith('/v1/challenge/boards/')) return 'boards';
   return null;
 }
@@ -125,6 +129,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   if (rate && !d.allow(rate, req.ip)) return { status: 429 };
   if (method === 'GET' && path === '/health') return (await reachable(d.store)) ? { status: 200, body: { ok: true } } : { status: 503, body: { ok: false } };
   if (path.startsWith('/v1/cloud/')) return cloudRoute(req, d);
+  // the kill switch: asked by every web and Playgama launch, its rules set by the operator (gate.ts)
+  if (path === '/v1/gate' || path === '/v1/admin/gate') return gateRoute(req, d.gate ?? bookOf(d.store, d.now), keyMatches(req.headers.authorization, d.adminKey));
 
   if (method === 'POST' && path === '/v1/events') {
     const c = checkBatch(req.body, d.now());
@@ -322,6 +328,8 @@ export class Limiter {
 export const RATES = {
   events: { burst: 20, perMinute: 30 },
   beacons: { burst: 10, perMinute: 20 },
+  /** Launches asking the kill switch: many players behind one address start at once; a refused one plays. */
+  gate: { burst: 30, perMinute: 60 },
   runs: { burst: 5, perMinute: 6 },
   boards: { burst: 20, perMinute: 30 },
   names: { burst: 5, perMinute: 4 },

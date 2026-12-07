@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryStore } from '../meta/saveStore';
 import { browserStubs, fakeBrowser, type FakeBrowser } from '../testkit/fakeBrowser';
-import { GATE_KEY, Gate, gateAction, gateUrl, showGate, type GateBuild } from './gate';
+import { gateAction } from '@hk/protocol';
+import { GATE_KEY, Gate, gateUrl, showGate, type GateBuild } from './gate';
 
 const BUILD: GateBuild = { base: 'https://api.test', host: 'web', game: 'monk', build: '0.0.1+abc1234', engine: 58 };
 

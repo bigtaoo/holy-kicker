@@ -317,6 +317,15 @@ export function storeContract(name: string, open: Open<Store>): void {
     it('answer a ping', async () => {
       await expect(store().ping()).resolves.toBeUndefined();
     });
+
+    it('keep the kill switch rules, the last set in place of the old', async () => {
+      expect(await store().gateRules()).toEqual([]);
+      const rules = [{ action: 'stop' as const, host: 'web' as const, build: '1.0+abc', note: 'blank screen', at: NOW }, { action: 'reload' as const, engineBelow: 50, at: NOW }];
+      await store().setGateRules(rules, NOW);
+      expect(await store().gateRules()).toEqual(rules);
+      await store().setGateRules([], NOW + 1);
+      expect(await store().gateRules()).toEqual([]);
+    });
   });
 }
 
