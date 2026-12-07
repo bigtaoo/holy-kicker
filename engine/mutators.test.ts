@@ -3,7 +3,8 @@ import { DEFAULT_RUN, HERO, MOB_KINDS, type RunConfig } from './config';
 import { Engine } from './Engine';
 import { MUTATOR_IDS, MUTATORS, mutatorBonus, mutatorOf, mutatorSpeed } from './mutators';
 import { gainXp } from './systems/build';
-import { beginWave, eliteKinds } from './systems/waves';
+import { eliteKinds } from './systems/waves';
+import { beginWave } from './systems/waveStep';
 
 // The challenge mutators (docs/design.md "Challenges"): one rule bent for everyone in the run.
 
