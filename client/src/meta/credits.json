@@ -1,0 +1,41 @@
+{
+  "game": [
+    { "who": "gamestao", "what": "Design, code and art" }
+  ],
+  "sound": [
+    { "who": "Kenney", "what": "kenney.nl audio packs", "licence": "CC0", "src": ["kenney/"] },
+    { "who": "qubodup", "what": "Hits, impacts, swishes, spells, ghost voices", "licence": "CC0", "theme": "monk",
+      "src": ["oga/lib/37-hitspunches", "oga/lib/5-break-crunch-impacts", "oga/lib/swish-bamboo-stick-weapon-swhoshes", "oga/lib/earth-element-magic-spell", "oga/lib/ghost-monster-voice-moaning-growling"] },
+    { "who": "ezwa", "what": "Water splashes", "licence": "CC0", "theme": "monk", "src": ["oga/lib/6-short-water-splashes"] },
+    { "who": "pauliuw", "what": "Monster and beast sounds", "licence": "CC0", "theme": "monk", "src": ["oga/lib/monster-or-beast-sounds"] },
+    { "who": "ogrebane", "what": "Teleport spell", "licence": "CC0", "theme": "monk", "src": ["oga/lib/teleport-spell"] },
+    { "who": "CaveboyTup", "what": "Wolf monster", "licence": "CC0", "theme": "monk", "src": ["oga/lib2/wolf_monster"] },
+    { "who": "pauliuw", "what": "Dog sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/dog-sounds"] },
+    { "who": "EZduzziteh", "what": "Alarm, squish and pop sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/alarm-ez", "corgi/squish", "corgi/pops-ez"] },
+    { "who": "Technopeasant", "what": "Baby animal sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/baby-animals"] },
+    { "who": "AbNormalHumanBeing", "what": "Enemy sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/enemy-sounds"] },
+    { "who": "qubodup", "what": "Insect scream", "licence": "CC0", "theme": "corgi", "src": ["corgi/insect-scream"] },
+    { "who": "cogitollc", "what": "Pop sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/pops-cogito"] },
+    { "who": "Independent.nu", "what": "Wet squish", "licence": "CC0", "theme": "corgi", "src": ["corgi/wet-squish"] }
+  ],
+  "music": [
+    { "who": "BiteMe Games", "what": "Chinese Game Music", "licence": "CC0", "theme": "monk", "src": ["itch/"] },
+    { "who": "Emma_MA", "what": "Determined Pursuit", "licence": "CC0", "theme": "monk", "src": ["oga/boss/determined_pursuit"] },
+    { "who": "Juhani Junkala", "what": "Chiptune Adventures", "licence": "CC0", "theme": "corgi", "src": ["corgi/music/chiptune-adventures"] },
+    { "who": "TinyWorlds", "what": "Happy Adventure", "licence": "CC0", "theme": "corgi", "src": ["corgi/music/happy-adventure"] },
+    { "who": "HydroGene", "what": "Space Shooter", "licence": "CC0", "theme": "corgi", "src": ["corgi/music/space-shooter"] }
+  ],
+  "fonts": [
+    { "who": "Juan Montoreano", "what": "Lilita One", "licence": "OFL 1.1" },
+    { "who": "Ma Shan Zheng", "what": "Ma Shan Zheng (logo)", "licence": "OFL 1.1", "theme": "monk" },
+    { "who": "Astigmatic", "what": "Luckiest Guy (logo)", "licence": "Apache 2.0", "theme": "corgi" }
+  ],
+  "code": [
+    { "who": "PixiJS", "what": "pixi.js, eventemitter3, gifuct-js, ismobilejs", "licence": "MIT" },
+    { "who": "earcut", "what": "Mapbox", "licence": "ISC" },
+    { "who": "tiny-lru", "what": "Jason Mulligan", "licence": "BSD-3-Clause" },
+    { "who": "Capacitor", "what": "Ionic (iOS)", "licence": "MIT" },
+    { "who": "capacitor-updater", "what": "Capgo (iOS)", "licence": "MPL-2.0" },
+    { "who": "tslib", "what": "Microsoft (iOS)", "licence": "0BSD" }
+  ]
+}

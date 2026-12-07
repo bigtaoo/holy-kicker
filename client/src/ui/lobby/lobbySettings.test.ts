@@ -20,7 +20,7 @@ function setup(extra: Partial<SettingsActions> = {}) {
     version: 'test', tester: () => false, markTester: vi.fn(), ...extra,
   } satisfies Omit<SettingsActions, 'close'>;
   const host = {
-    accountOpen: true, openAccount: vi.fn(), close: vi.fn(), relayout: vi.fn(), toast: vi.fn(),
+    accountOpen: true, openAccount: vi.fn(), page: null, openPage: vi.fn(), close: vi.fn(), relayout: vi.fn(), toast: vi.fn(),
   } satisfies LobbySettingsHost;
   lobbySettings(1080, 1920, set, null, undefined, host);
   return { set, host, a: got.actions as SettingsActions };

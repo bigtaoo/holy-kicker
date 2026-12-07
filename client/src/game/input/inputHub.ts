@@ -42,6 +42,9 @@ export class InputHub {
     return this.pad.used;
   }
 
+  /** Whether a key went down since launch (a touch device with a keyboard gets the controls page). */
+  keyUsed = false;
+
   /** A raw key went down; returns whether the game uses it (the page then keeps it from scrolling). */
   keyDown(raw: string, repeat: boolean): boolean {
     if (this.capturing) {
@@ -51,6 +54,7 @@ export class InputHub {
       cb({ key: raw });
       return true;
     }
+    this.keyUsed = true;
     this.held.add(raw);
     const code = remapKey(this.keys, raw);
     if (code === null) return false;

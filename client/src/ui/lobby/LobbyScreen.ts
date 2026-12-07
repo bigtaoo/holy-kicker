@@ -24,6 +24,7 @@ import { LobbyDrift, LobbyFigure } from './lobbyStage';
 import type { PlayButton } from './lobbyPlay';
 import { playTab } from './lobbyPlayTab';
 import { lobbySettings } from './lobbySettings';
+import type { SettingsPage } from '../panels/settingsPanel';
 import { TechniqueUi } from './techniqueRow';
 import { lobbySheet, type Sheet } from './lobbySheets';
 import type { PlayerName } from '../challenge/playerName';
@@ -62,6 +63,7 @@ export class LobbyScreen implements Screen {
   private tab: Tab = 'play';
   private settingsOpen = false;
   private accountOpen = false; // settings' second panel
+  private settingsPage: SettingsPage | null = null; // or its controls, accessibility or credits page
   private sheet: Sheet | null = null; // the monk or the form panel
   /** The Codex entry shown in detail. */
   private codexPick: EvolveId | null = null;
@@ -197,14 +199,20 @@ export class LobbyScreen implements Screen {
     if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
       // its account page is a panel of its own, so going there and back pops like opening one
-      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : 'settings', lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
+      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : this.settingsPage ?? 'settings', lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
         accountOpen: this.accountOpen,
         openAccount: (open) => {
           this.accountOpen = open;
           this.relayout();
         },
+        page: this.settingsPage,
+        openPage: (page) => {
+          this.settingsPage = page;
+          this.relayout();
+        },
         close: () => {
           this.settingsOpen = this.accountOpen = false;
+          this.settingsPage = null;
           this.relayout();
         },
         relayout: () => this.relayout(),

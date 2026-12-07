@@ -3,9 +3,22 @@
 
 const query = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
 
-/** The player's "reduce motion" wish (prefers-reduced-motion): no screen shake and a softer white flash. */
-export function reducedMotion(): boolean {
+/** The device's "reduce motion" wish (prefers-reduced-motion). */
+export function systemReducedMotion(): boolean {
   return query('(prefers-reduced-motion: reduce)');
+}
+
+let choice: 'system' | 'reduce' | 'full' = 'system';
+
+/** The player's own choice on the accessibility page (meta/prefs.ts Motion), which the shell sets from the save. */
+export function setMotionChoice(c: 'system' | 'reduce' | 'full'): void {
+  choice = c;
+}
+
+/** Whether to reduce motion (no screen shake, a softer white flash, UI motion at its end): the
+ *  player's choice, or the device's wish while they leave it to the system. */
+export function reducedMotion(): boolean {
+  return choice === 'system' ? systemReducedMotion() : choice === 'reduce';
 }
 
 /** A phone or tablet with no mouse: a phone turned on its side gets the "turn upright" cover (viewport.ts wantsUpright). */

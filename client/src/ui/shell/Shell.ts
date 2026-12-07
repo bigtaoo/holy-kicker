@@ -12,6 +12,9 @@ import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
+import type { Prefs } from '../../meta/prefs';
+import { setMotionChoice } from '../layout/media';
+import { setVision } from '../layout/vision';
 import type { SaveStore } from '../../meta/saveStore';
 import { loadSettings } from '../../meta/settings';
 import { pacedAds, type PacedAds } from '../../platform/adPacing';
@@ -115,6 +118,7 @@ export class Shell {
     this.challenge.invite = parseInvite(platform.invitedWith?.());
     this.save = this.enrolled(this.names.withDice(store.load()));
     store.save(this.save);
+    this.applyPrefs(this.save.prefs);
     const settings = loadSettings(platform.storage);
     this.sound = new Sound(platform, settings.volume, settings.music);
     this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000);
@@ -208,7 +212,15 @@ export class Shell {
     const loaded = this.names.withDice(this.store.load());
     this.save = this.enrolled(loaded);
     if (this.save.arms !== loaded.arms) this.store.save(this.save);
+    this.applyPrefs(this.save.prefs);
     if (this.screen instanceof LobbyScreen) this.showLobby();
+  }
+
+  /** The save's control and accessibility choices put in force: the bindings, the palette, the motion. */
+  private applyPrefs(p: Prefs): void {
+    this.platform.input?.bind(p.keys, p.pad);
+    setVision(p.vision);
+    setMotionChoice(p.motion);
   }
 
   /** Redraws the lobby on the tab the player is on, a buy or restore's toast kept (the ad-free card's price or ownership changed). */
@@ -237,6 +249,7 @@ export class Shell {
     if (save.tester !== this.save.tester) this.net.tag(experimentTag(save), save.tester);
     // a monk bought or chosen in the lobby: his rig loads, and the lobby's figure steps in once it is there
     if (save.monk !== this.save.monk) loadMonkArt(this.platform, this.art, save.monk).catch(() => undefined);
+    if (save.prefs !== this.save.prefs) this.applyPrefs(save.prefs);
     this.save = save;
     this.store.save(save);
     // a rolled name reaches the boards from here
@@ -263,7 +276,7 @@ export class Shell {
       privacy: this.privacy, reminders: this.reminders, save: () => this.save, commit: (save) => this.commit(save),
       relobby: (save) => this.relobby(save), play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       settingsAgain: () => this.showLobby('settings'), setQuality: (quality) => this.onQualityMode(quality),
-      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at),
+      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at), kick: !!this.scene.kick,
     }), this.art.icons, this.app.renderer, this.art.lobby, () => ({ rig: monkRig(this.art, this.save.monk), art: this.art.patrol, icons: this.art.icons }));
     if (open === 'settings') lobby.openSettings();
     else if (open) lobby.openTab(open);

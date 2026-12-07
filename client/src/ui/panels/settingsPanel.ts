@@ -7,6 +7,12 @@ import type { PrivacyUi } from '../../net/privacyChoice';
 import type { AdPrivacy, Portal } from '../../platform/types';
 import { loadSettings, updateSettings, VOLUME_STEPS } from '../../meta/settings';
 import { accountOffered, accountPanel } from './accountPanel';
+import { accessPanel } from './accessPanel';
+import { controlsPanel } from './controlsPanel';
+import { creditsPanel } from './creditsPanel';
+import { choices } from './optionRows';
+import type { InputHub } from '../../game/input/inputHub';
+import type { Prefs } from '../../meta/prefs';
 import { languagePanel } from './languagePanel';
 import { fadeAway, popIn } from '../motion/panelMotion';
 import type { ReminderUi } from '../shell/reminders';
@@ -15,6 +21,7 @@ import { backdrop, panel } from '../widgets/panel';
 import { button, playTap } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { toggle } from '../widgets/toggle';
+import { navAdjust } from '../layout/focusGeom';
 
 // The settings panel, opened from the lobby's gear: language (a button to the picker,
 // languagePanel.ts) beside the screen shake on or off, the sound effects' and the music's volume
@@ -53,8 +60,25 @@ export interface SettingsActions {
   /** The second panel is open (the lobby keeps it across redraws). */
   accountOpen?: boolean;
   openAccount?(open: boolean): void;
+  /** The controls, accessibility or credits page open instead of the main one (the lobby keeps it across redraws). */
+  page?: SettingsPage | null;
+  openPage?(page: SettingsPage | null): void;
+  /** The player's control and accessibility choices, kept in the save (meta/prefs.ts); unset where no page edits them. */
+  prefs?: { get(): Prefs; set(patch: Partial<Prefs>): void };
+  /** The keys and pad, for the controls page; unset on hosts without them (WeChat). */
+  input?: Pick<InputHub, 'padUsed' | 'keyUsed' | 'padId' | 'capture'>;
+  /** The Holy Kick prototype's key is listed (?kick). */
+  kick?: boolean;
+  /** A touch screen with no mouse: the joystick and hand rows show, and the controls only once a key or pad was used. */
+  touch?: boolean;
+  /** The device's own reduce-motion wish. */
+  systemReduced?(): boolean;
+  /** A short note under the panel (a swapped binding). */
+  toast?(text: string): void;
   close(): void;
 }
+
+export type SettingsPage = 'controls' | 'access' | 'credits';
 
 /** Taps on the version line that mark the install a tester (the dashboard leaves testers out, docs/experiments.md). */
 export const TESTER_TAPS = 7;
@@ -70,7 +94,8 @@ export async function keepLanguage(kv: KeyValueStore, locale: Locale): Promise<v
 export function storedSettings(
   kv: KeyValueStore,
   sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
-  o: Pick<SettingsActions, 'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'> & { canVibrate: boolean },
+  o: Pick<SettingsActions, 'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
+    | 'prefs' | 'input' | 'kick' | 'touch' | 'systemReduced'> & { canVibrate: boolean },
 ): Omit<SettingsActions, 'close'> {
   return {
     setLanguage: (locale) => void keepLanguage(kv, locale).then(() => o.setLanguage(locale)),
@@ -100,6 +125,11 @@ export function storedSettings(
     version: o.version,
     tester: o.tester,
     markTester: o.markTester,
+    prefs: o.prefs,
+    input: o.input,
+    kick: o.kick,
+    touch: o.touch,
+    systemReduced: o.systemReduced,
   };
 }
 
@@ -125,29 +155,17 @@ const PAIR_GAP = 100;
 const W_WIDE = 2 * (ROW + 160) + PAIR_GAP + 100;
 const HINT: Record<QualityMode, Key> = { auto: 'settings.autoHint', high: 'settings.highHint', saver: 'settings.saverHint' };
 
-/** A row of equal choice buttons, the current one saffron. */
-function choices<T>(items: readonly T[], name: (item: T) => string, current: T, pick: (item: T) => void): Container {
+/** Minus, the volume steps as bars (each tappable), plus; with the focus ring on minus or plus, left and right step it. */
+function volumeRow(name: string, volume: number, set: (v: number) => void): Container {
   const row = new Container();
-  const gap = 24;
-  const w = (ROW + 160 - gap * (items.length - 1)) / items.length;
-  items.forEach((item, i) => {
-    const on = item === current;
-    const b = button(name(item), w, 110, () => pick(item), {
-      fill: on ? COLORS.saffron : COLORS.panelLocked,
-      textFill: on ? COLORS.outline : COLORS.text,
-      size: 48,
-    });
-    b.x = -(ROW + 160) / 2 + w / 2 + i * (w + gap);
-    row.addChild(b);
-  });
-  return row;
-}
-
-/** Minus, the volume steps as bars (each tappable), plus. */
-function volumeRow(volume: number, set: (v: number) => void): Container {
-  const row = new Container();
-  const minus = button('−', 110, 110, () => set(Math.max(0, volume - 1)), { fill: COLORS.panelLocked });
-  const plus = button('+', 110, 110, () => set(Math.min(VOLUME_STEPS, volume + 1)), { fill: COLORS.panelLocked });
+  const step = (d: -1 | 1) => set(Math.max(0, Math.min(VOLUME_STEPS, volume + d)));
+  const minus = button('−', 110, 110, () => step(-1), { fill: COLORS.panelLocked });
+  const plus = button('+', 110, 110, () => step(1), { fill: COLORS.panelLocked });
+  // named apart, so the ring finds the same button again once the panel is drawn anew
+  minus.label = `${name}:minus`;
+  plus.label = `${name}:plus`;
+  navAdjust(minus, step);
+  navAdjust(plus, step);
   minus.x = -(ROW + 160) / 2 + 55;
   plus.x = (ROW + 160) / 2 - 55;
   row.addChild(minus, plus);
@@ -232,30 +250,74 @@ function topRow(view: Container, w: number, h: number, a: SettingsActions): { he
   return { heads, row };
 }
 
-/** "Account & data" beside Back and, while Apple's sign-in waits for a tap, Game Center (rarely
- *  there: Game Center signs most players in by itself). */
-function bottomRow(a: SettingsActions): Container {
-  const row = new Container();
+/** The pages behind the main one that this host offers: the controls once a key or pad has been
+ *  used (always where there is no touch screen), the accessibility where the save keeps it, the
+ *  account where there is one, the credits everywhere. */
+export function settingsPages(a: SettingsActions): [string, () => void][] {
   const items: [string, () => void][] = [];
-  if (a.account.canSignIn()) items.push([t('settings.gameCenter'), () => a.account.signIn()]);
+  const open = (p: SettingsPage) => () => a.openPage?.(p);
+  if (a.openPage && a.input && a.prefs && (!a.touch || a.input.padUsed || a.input.keyUsed)) items.push([t('options.controls'), open('controls')]);
+  if (a.openPage && a.prefs) items.push([t('options.access'), open('access')]);
   if (a.openAccount && accountOffered(a)) items.push([t('settings.account'), () => a.openAccount!(true)]);
-  const backW = items.length ? (items.length > 1 ? 220 : 300) : 400;
-  const bw = items.length ? (ROW + 160 - backW - 24 * items.length) / items.length : 0;
-  let x = -(ROW + 160) / 2;
-  for (const [text, tap] of items) {
-    const b = button(text, bw, 110, tap, { fill: COLORS.panelLocked, size: 48 });
-    b.x = x + bw / 2;
-    x += bw + 24;
-    row.addChild(b);
+  if (a.openPage) items.push([t('options.credits'), open('credits')]);
+  return items;
+}
+
+/** The pages as a grid, two a row in portrait and all in one row in landscape, then Back with,
+ *  while Apple's sign-in waits for a tap, Game Center beside it (rarely there: Game Center signs
+ *  most players in by itself). */
+function bottomRows(a: SettingsActions, wide: boolean, add: (c: Container, step: number) => void): void {
+  const items = settingsPages(a);
+  const width = wide ? W_WIDE - 100 : ROW + 160;
+  const per = wide ? Math.max(1, items.length) : 2;
+  for (let i = 0; i < items.length; i += per) {
+    const line = items.slice(i, i + per);
+    const row = new Container();
+    const bw = (width - 24 * (per - 1)) / per;
+    line.forEach(([text, tap], j) => {
+      const b = button(text, bw, 110, tap, { fill: COLORS.panelLocked, size: 48 });
+      b.x = -width / 2 + bw / 2 + j * (bw + 24);
+      // a lone last button sits in the middle
+      if (line.length < per) b.x = (j - (line.length - 1) / 2) * (bw + 24);
+      row.addChild(b);
+    });
+    add(row, 134);
   }
-  const back = button(t('common.back'), backW, 110, () => a.close(), { fill: COLORS.panelLocked });
-  back.x = items.length ? x + backW / 2 : 0;
+  const row = new Container();
+  const back = button(t('common.back'), 400, 110, () => a.close(), { fill: COLORS.panelLocked });
+  back.label = 'back';
   row.addChild(back);
-  return row;
+  if (a.account.canSignIn()) {
+    const gc = button(t('settings.gameCenter'), 400, 110, () => a.account.signIn(), { fill: COLORS.panelLocked, size: 48 });
+    gc.x = -212;
+    back.x = 212;
+    row.addChildAt(gc, 0);
+  }
+  add(row, 120);
+}
+
+/** The page open instead of the main one, if any. */
+function subPage(w: number, h: number, a: SettingsActions): Container | null {
+  if (a.accountOpen) return accountPanel(w, h, a, () => a.openAccount?.(false));
+  const back = () => a.openPage?.(null);
+  const prefs = a.prefs;
+  switch (a.page) {
+    case 'controls':
+      if (prefs && a.input) return controlsPanel(w, h, { prefs, input: a.input, kick: !!a.kick, toast: (s) => a.toast?.(s), back });
+      return null;
+    case 'access':
+      if (prefs) return accessPanel(w, h, { prefs, systemReduced: () => a.systemReduced?.() ?? false, touch: !!a.touch, back });
+      return null;
+    case 'credits':
+      return creditsPanel(w, h, back);
+    default:
+      return null;
+  }
 }
 
 export function settingsPanel(w: number, h: number, a: SettingsActions): Container {
-  if (a.accountOpen) return accountPanel(w, h, a, () => a.openAccount?.(false));
+  const sub = subPage(w, h, a);
+  if (sub) return sub;
   const view = new Container();
   view.addChild(backdrop(w, h));
   const wide = w > h;
@@ -278,8 +340,8 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
   const volume = a.volume();
   const music = a.music();
   const sliders: [string, Container][] = [
-    [volume === 0 ? t('settings.off') : t('settings.level', { n: Math.round((100 * volume) / VOLUME_STEPS) }), volumeRow(volume, (v) => a.setVolume(v))],
-    [music === 0 ? t('settings.musicOff') : t('settings.musicLevel', { n: Math.round((100 * music) / VOLUME_STEPS) }), volumeRow(music, (v) => a.setMusic(v))],
+    [volume === 0 ? t('settings.off') : t('settings.level', { n: Math.round((100 * volume) / VOLUME_STEPS) }), volumeRow('volume', volume, (v) => a.setVolume(v))],
+    [music === 0 ? t('settings.musicOff') : t('settings.musicLevel', { n: Math.round((100 * music) / VOLUME_STEPS) }), volumeRow('music', music, (v) => a.setMusic(v))],
   ];
   if (wide) {
     // a landscape frame (1440 tall) has the width to set the two side by side, and not the height to stack them
@@ -303,14 +365,14 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
 
   const mode = a.quality();
   heading(t('settings.quality'));
-  add(choices(QUALITY_MODES, (m) => t(`settings.${m}`), mode, (m) => a.setQuality(m)), 140);
+  add(choices(QUALITY_MODES, (m) => t(`settings.${m}`), mode, (m) => a.setQuality(m), ROW + 160), 140);
   const hint = label(t(HINT[mode]), 48, COLORS.dim, { wordWrap: true, wordWrapWidth: W - 60, breakWords: true });
   add(hint, hint.height + 30);
 
   switchRows(a, add);
 
   y += 40;
-  add(bottomRow(a), 110);
+  bottomRows(a, wide, add);
   add(versionLine(a), 70);
   // the box is as tall as its rows, centred, and shrinks on a frame too short for it
   const boxH = y + 50;

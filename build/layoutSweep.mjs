@@ -57,6 +57,9 @@ const PANELS = {
   monks: `s.openTab('play'); s.sheet = 'monks'`,
   forms: `s.openTab('play'); s.sheet = 'forms'`,
   account: `s.openTab('play'); s.settingsOpen = true; s.accountOpen = true`,
+  controls: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'controls'`,
+  access: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'access'`,
+  credits: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'credits'`,
   'challenge.daily': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'`,
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
   'gear.detail': `s.openTab('gear'); s.gearOpen = 'robe'`,
@@ -263,6 +266,7 @@ function stops(url) {
     go: (page) => page.evaluate((code) => {
       const s = __shell.screen;
       s.settingsOpen = s.accountOpen = false;
+      s.settingsPage = null;
       s.sheet = null;
       s.gearOpen = null;
       s.econ.modal = null;
