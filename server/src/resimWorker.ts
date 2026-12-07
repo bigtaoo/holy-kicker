@@ -19,6 +19,11 @@ export interface ResimJob {
 
 export type ResimAnswer = { id: number; verdict: Verdict } | { id: number; error: string };
 
+/** What a worker posts once it is up and listening, before any answer (resimPool.ts tells a start failure by it). */
+export interface ResimReady {
+  ready: true;
+}
+
 /** Whether this thread was started as a re-simulation worker. */
 export function isResimWorker(): boolean {
   return parentPort !== null && (workerData as { role?: unknown } | null)?.role === RESIM_ROLE;
@@ -32,4 +37,5 @@ export function serveResims(port: MessagePort = parentPort as MessagePort, engin
       (err) => port.postMessage({ id: job.id, error: String(err) } satisfies ResimAnswer),
     );
   });
+  port.postMessage({ ready: true } satisfies ResimReady);
 }

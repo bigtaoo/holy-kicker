@@ -12,9 +12,10 @@ import { openApp, type App } from './app';
 import { engineFor } from './engines';
 import { LIMITS, type BoardReply } from './protocol';
 import { resimulate, chapterConfig, CURRENT_ENGINE } from './resim';
-import { ResimPool } from './resimPool';
+import { MAX_START_FAILURES, ResimPool } from './resimPool';
 import { serveResims, type ResimAnswer } from './resimWorker';
 import { play, playChapter } from './testPlay';
+import { SlicedVerifier, type Verifier } from './verifier';
 
 // The re-simulation workers: the server's own bundle (index.ts, built as build.mjs builds it)
 // started as a worker thread verifies runs as this thread would, and the API thread keeps
@@ -38,6 +39,7 @@ afterAll(async () => {
 });
 
 const PLAYED = playChapter();
+const onThread = (): Verifier => new SlicedVerifier(engineFor);
 /** A long run: the most a bot plays of chapter 1 in four minutes of game time, with three revives. */
 const LONG = play({ ...DEFAULT_RUN, seed: 31, waves: LIMITS.waves, revives: 3, firstRun: false, mutator: null, chapter: 1 }, 30 * 240);
 
@@ -61,7 +63,7 @@ describe('a re-simulation worker', () => {
 
 describe('the worker pool, on the server\'s bundle', () => {
   it('verifies a run, refuses a forged one, and runs the jobs it has slots for', async () => {
-    const pool = new ResimPool(BUNDLE, 2);
+    const pool = new ResimPool(BUNDLE, onThread(), 2);
     try {
       const forged = { ...PLAYED.replay, config: { ...PLAYED.replay.config, bonus: { attack: 1_000 } } };
       const [ok, hash, config] = await Promise.all([
@@ -81,14 +83,14 @@ describe('the worker pool, on the server\'s bundle', () => {
 
   it('replaces a worker that runs past its time, and fails only that run', async () => {
     const lines: string[] = [];
-    const pool = new ResimPool(BUNDLE, 1, (l) => lines.push(l), 1);
+    const pool = new ResimPool(BUNDLE, onThread(), 1, (l) => lines.push(l), 1);
     try {
       await expect(pool.verify('board', LONG.replay, LONG.run)).rejects.toThrow('no verdict');
       expect(lines.join('\n')).toContain('resim worker lost');
     } finally {
       await pool.close();
     }
-    const again = new ResimPool(BUNDLE, 1);
+    const again = new ResimPool(BUNDLE, onThread(), 1);
     try {
       expect((await again.verify('board', PLAYED.replay, PLAYED.run)).ok).toBe(true);
     } finally {
@@ -96,13 +98,45 @@ describe('the worker pool, on the server\'s bundle', () => {
     }
   });
 
-  it('replaces a worker that dies, and fails only that run', async () => {
-    const pool = new ResimPool(new URL('data:text/javascript,process.exit(3)'), 1);
+  it('gives a run whose worker died before it was ready to a fresh one, then falls back to this thread', async () => {
+    const lines: string[] = [];
+    let spawned = 0;
+    const fallback = onThread();
+    const pool = new ResimPool(new URL('data:text/javascript,process.exit(3)'), { slots: 1, verify: (...a) => fallback.verify(...a), close: async () => {} }, 1, (l) => {
+      lines.push(l);
+      if (l.includes('before it was ready')) spawned++;
+    });
     try {
-      await expect(pool.verify('board', PLAYED.replay, PLAYED.run)).rejects.toThrow();
+      // the run is not failed to the queue for the workers' deaths: it is verified all the same
+      expect((await pool.verify('board', PLAYED.replay, PLAYED.run)).ok).toBe(true);
+      expect(spawned).toBe(MAX_START_FAILURES);
+      expect(lines.filter((l) => l.includes('failed to start'))).toHaveLength(1);
+      // and later runs go straight to the fallback, starting no worker
+      expect((await pool.verify('board', { ...PLAYED.replay, hash: PLAYED.replay.hash ^ 1 }, PLAYED.run))).toEqual({ ok: false, why: 'hash' });
+      expect(spawned).toBe(MAX_START_FAILURES);
     } finally {
       await pool.close();
     }
+  });
+
+  it('fails the run it is on and the ones waiting when it closes', async () => {
+    const pool = new ResimPool(BUNDLE, onThread(), 1);
+    // closed in the same turn as a verify is asked for, before it reaches its worker
+    const early = new ResimPool(BUNDLE, onThread(), 1);
+    const asked = early.verify('board', PLAYED.replay, PLAYED.run).catch((err: Error) => err.message);
+    await early.close();
+    expect(await asked).toContain('closed');
+    const on = pool.verify('board', LONG.replay, LONG.run);
+    const waiting = pool.verify('board', PLAYED.replay, PLAYED.run);
+    const settled = Promise.allSettled([on, waiting]);
+    // the long run under way in its worker
+    await new Promise((r) => setTimeout(r, 500));
+    const t0 = performance.now();
+    await pool.close();
+    const [a, b] = await settled;
+    expect(a).toMatchObject({ status: 'rejected', reason: expect.objectContaining({ message: expect.stringContaining('closed') }) });
+    expect(b).toMatchObject({ status: 'rejected', reason: expect.objectContaining({ message: expect.stringContaining('closed') }) });
+    expect(performance.now() - t0).toBeLessThan(5_000);
   });
 });
 

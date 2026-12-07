@@ -11,6 +11,7 @@ import { pageGame, privacyPage } from './privacyPage';
 import { DiskShelf, MemoryShelf, type ReplayShelf } from './replayShelf';
 import { ResimPool } from './resimPool';
 import { ResimQueue } from './resimQueue';
+import { SlicedVerifier } from './verifier';
 import { Limiter, RATES, rateOf, route } from './routes';
 import { MemoryStore, type Store } from './store';
 
@@ -50,6 +51,18 @@ export interface App {
 /** Worker threads re-simulating runs when HK_RESIM_WORKERS does not say: one, on the small box. */
 export const RESIM_WORKERS = 1;
 
+/** The most HK_RESIM_WORKERS may ask for (each worker may take WORKER_LIMITS of memory). */
+export const MAX_RESIM_WORKERS = 8;
+
+/** HK_RESIM_WORKERS read strictly: a whole number up to MAX_RESIM_WORKERS, else the default (logged). */
+export function resimWorkers(value: string | undefined, log: (line: string) => void): number {
+  if (value === undefined || value.trim() === '') return RESIM_WORKERS;
+  const n = /^\s*\d+\s*$/.test(value) ? Number(value) : NaN;
+  if (Number.isSafeInteger(n) && n <= MAX_RESIM_WORKERS) return n;
+  log(`HK_RESIM_WORKERS=${JSON.stringify(value)} is not a whole number from 0 to ${MAX_RESIM_WORKERS}: using ${RESIM_WORKERS}`);
+  return RESIM_WORKERS;
+}
+
 /**
  * `workerScript`: the module a re-simulation worker runs (index.ts passes the server's own bundle);
  * without it, or with HK_RESIM_WORKERS=0, runs are re-simulated on this thread in slices.
@@ -66,8 +79,9 @@ export async function openApp(
   const store: Store = uri ? await MongoStore.open(uri, dbName) : new MemoryStore();
   const limiter = new Limiter(RATES, Date.now);
   // challenge runs and board bests are re-simulated off the request path, in worker threads
-  const workers = env.HK_RESIM_WORKERS ? Math.max(0, Math.floor(Number(env.HK_RESIM_WORKERS)) || 0) : RESIM_WORKERS;
-  const verifier = workerScript && workers > 0 ? new ResimPool(workerScript, workers, log) : engineFor;
+  const workers = workerScript ? resimWorkers(env.HK_RESIM_WORKERS, log) : 0;
+  log(workers > 0 ? `re-simulating runs in ${workers} worker thread${workers === 1 ? '' : 's'}` : 're-simulating runs on the API thread');
+  const verifier = workers > 0 ? new ResimPool(workerScript!, new SlicedVerifier(engineFor), workers, log) : engineFor;
   const resim = new ResimQueue(store, verifier, Date.now, log);
   await resim.start();
   const marks = new WeekMarks(store, Date.now);

@@ -93,4 +93,14 @@ describe('the forget route', () => {
     const bare = { ...d, replays: undefined, cloud: undefined };
     expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), bare)).body).toMatchObject({ install: { events: 1, replays: 0 }, cloud: false });
   });
+
+  it('forgets in a memory store holding more batches than a call can take arguments', async () => {
+    const d = deps();
+    await play(d, PLAYER);
+    // past the engine's argument limit, which a spread into splice would hit
+    for (let i = 0; i < 300_000; i++) d.store.events.push({ install: OTHER, session: 's', host: 'web', build: '1.0', locale: 'en', events: [], at: NOW });
+    expect((await route(post({ install: PLAYER }), d)).body).toMatchObject({ install: { events: 1 } });
+    expect(d.store.events.length).toBe(300_000);
+    expect(d.store.events.every((b) => b.install === OTHER)).toBe(true);
+  });
 });

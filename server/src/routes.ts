@@ -75,8 +75,9 @@ function keyMatches(given: string | undefined, key: string): boolean {
 const bad = (reason: string): Reply => ({ status: 400, body: { error: reason } });
 
 /**
- * An install sending runs faster than RATES.install allows, whatever its address: 429, which a
- * client takes for "try again later" and keeps the run for, with a code saying which limit it hit.
+ * An install sending runs faster than RATES.install allows, whatever its address: 429, with a code
+ * saying which limit it hit. A client keeps a chapter-board run refused so and resends it later; a
+ * challenge run refused so is lost (the client does not resend those).
  */
 export const INSTALL_LIMITED: Reply = { status: 429, body: { error: 'install rate' } };
 
