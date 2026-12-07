@@ -238,7 +238,7 @@ describe('chapter run', () => {
 });
 
 describe('a first run', () => {
-  // the client starts it live, input or not (ui/runWatch.ts): a player who never touches the
+  // the client starts it live, input or not (ui/shell/runWatch.ts): a player who never touches the
   // controls must see kills at once and must not go down in the opening minute
   it('kills within a second and keeps an idle hero standing for a minute', () => {
     for (const seed of [1, 2, 3, 4, 5]) {

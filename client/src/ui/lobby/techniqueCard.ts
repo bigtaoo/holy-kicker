@@ -12,7 +12,7 @@ import { fit, label } from '../widgets/text';
 // A technique as a card, on the first run's results (resultsTechnique.ts) and in the lobby's picker
 // (techniqueRow.ts): a slip with the spell's icon, its name under it on the panel (in ink on the
 // slip it would crowd the border's corner keys, and a two-word name would wrap across them). On the
-// monk's the slip is talisman paper (docs/art-direction.md "Cards"): the spell's cinnabar ribbon
+// monk's the slip is talisman paper (docs/art-direction.md "5. Materials"): the spell's cinnabar ribbon
 // hangs from the top edge behind the icon disc and ends just under it. The one chosen wears a
 // vermilion seal on its upper right, a saffron halo and a gold name. "None" and the corgi's slip is a
 // lacquer tile with the icon on a square.

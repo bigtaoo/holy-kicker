@@ -11,7 +11,7 @@ import { masteryRim } from '../gear/masteryRim';
 import { COLORS, shade } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 
-// The Play tab's pieces around the chapter card (LobbyScreen.playTab, chapterCard.ts): its
+// The Play tab's pieces around the chapter card (lobbyPlayTab.ts, chapterCard.ts): its
 // colours and the relic row at the monk's feet.
 
 const RELIC_R = 60;

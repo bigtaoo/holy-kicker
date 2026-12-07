@@ -11,6 +11,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMain } from './isMain.mjs';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
 const SRC = join(CLIENT, 'src');
@@ -47,7 +48,7 @@ export function switchReads(dist, names = switchNames()) {
 
 const CHECKED = ['dist-crazygames', 'dist-playgama', 'dist-gamedistribution', 'dist-ios', 'wechat/js'];
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const names = switchNames();
   // parseScene's own switches must be found, or the source scan has gone blind
   for (const n of ['wave', 'sutras', 'relic', 'api', 'direct', 'ads']) {
