@@ -113,8 +113,8 @@ step and game, with the `ms` bucket (`Store.beacon`, `server/src/store.ts` and
 |---|---|---|
 | `open_desktop`, `open_touch` | `openBeacon`, the inline script in `client/vite.crazygames.config.js`, CrazyGames builds only. It skips localhost. | As the page starts, before the SDK and the game download. No `ms`. |
 | `quit_desktop`, `quit_touch` | the same inline script | The page is hidden or left while still loading (`#boot` still on screen). |
-| `script_desktop`, `script_touch` | `Backend.loaded` (`client/src/net/backend.ts`), called at `client/src/boot.ts:179` | With `loaded_*`. `ms` = when the game's script finished running (`client/src/boot.ts:81`). |
-| `art_desktop`, `art_touch` | `Backend.loaded` | With `loaded_*`. `ms` = when the first screen's art was in (`client/src/boot.ts:133`). |
+| `script_desktop`, `script_touch` | `Backend.loaded` (`client/src/net/backend.ts`), called at `client/src/boot.ts:186` | With `loaded_*`. `ms` = when the game's script finished running (`client/src/boot.ts:81`). |
+| `art_desktop`, `art_touch` | `Backend.loaded` | With `loaded_*`. `ms` = when the first screen's art was in (`client/src/boot.ts:140`). |
 | `loaded_desktop`, `loaded_touch` | `Backend.loaded` | The first screen is up. `ms` = `performance.now()`. |
 
 Notes:
@@ -142,13 +142,13 @@ The server accepts `ms` as a whole number of up to 7 digits.
 
 A launch's first event, sent once the shell is up.
 
-**Fires**: `client/src/ui/shell/Shell.ts:141` (Shell constructor).
+**Fires**: `client/src/ui/shell/Shell.ts:133` (Shell constructor).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `runs` | number | Runs finished in the save. | always |
 | `level` | number | The save's level. | always |
-| `device` | `desktop`, `mobile`, `tablet` | The device kind (`client/src/boot.ts:147`). | always |
+| `device` | `desktop`, `mobile`, `tablet` | The device kind (`client/src/boot.ts:151`). | always |
 | `mem` | number | `navigator.deviceMemory` in GB, 0 when unknown (`sessionDevice`, `client/src/net/perfReport.ts`). | always |
 | `cores` | number | `hardwareConcurrency`, 0 when unknown. | always |
 | `gpu` | `software`, `weak`, `other`, `hidden` | GPU class (`GPU_CLASSES`). | always |
@@ -178,7 +178,7 @@ A launch's first event, sent once the shell is up.
 The game went to the background (tab hidden, app switched). It is the last thing many pages send.
 
 **Fires**: `client/src/net/backend.ts:99`, in the `onHide` handler. The props come from
-`Shell.leaving` (`client/src/ui/shell/Shell.ts:146`).
+`Shell.leaving` (`client/src/ui/shell/Shell.ts:138`).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -326,7 +326,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 
 A run kept from an earlier launch picked up again. It sends no `run_start`.
 
-**Fires**: `client/src/ui/shell/Shell.ts:284` (the resume screen's Resume button).
+**Fires**: `client/src/ui/shell/Shell.ts:280` (the resume screen's Resume button).
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -345,7 +345,7 @@ An ad that played. A rewarded ad is reported only when it paid; an interstitial 
 
 **Fires**:
 
-- Rewarded: `client/src/ui/shell/Shell.ts:329` (`Shell.rewarded`). It is reached from:
+- Rewarded: `client/src/ui/shell/Shell.ts:342` (`Shell.rewarded`). It is reached from:
   - `revive`: `client/src/ui/shell/runFlow.ts:249`;
   - `challenge_double`: `client/src/ui/shell/runFlow.ts:357`;
   - `double`: `client/src/ui/shell/runFlow.ts:379` (arena results) and `:443` (chapter results);
@@ -382,7 +382,7 @@ A rewarded ad offered (drawn with an ad ready or not), and what came of it.
   - run offers through `offered` (`client/src/net/offers.ts:43`), from
     `client/src/ui/shell/runFlow.ts:193` (`revive`), `:363` (`challenge_double`), `:385` and
     `:461` (`double`). A double is reported only when there is copper to double.
-- `taken` or `failed`: `client/src/ui/shell/Shell.ts:330`, after each rewarded ad was tried.
+- `taken` or `failed`: `client/src/ui/shell/Shell.ts:343`, after each rewarded ad was tried.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -463,7 +463,7 @@ A share made or a challenge link copied.
 
 **Fires**:
 
-- `client/src/ui/shell/Shell.ts:197` (`Shell.shared`): WeChat's share menu answered
+- `client/src/ui/shell/Shell.ts:192` (`Shell.shared`): WeChat's share menu answered
   (`installWeChatShare`, `client/src/main.wechat.ts:19`).
 - `client/src/ui/shell/runFlow.ts:398`: a weekly challenge's "challenge a friend" link copied.
 
@@ -573,7 +573,7 @@ Stashing:
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `kind` | `ANOMALY_KINDS` | As above. | always |
-| `place` | `run`, `lobby`, `results`, `other`, `boot` | Where the player was (`Shell.place` through `client/src/boot.ts:151`); `boot` for boot-time errors, `boot_fail` and `ota_fail`. | always |
+| `place` | `run`, `lobby`, `results`, `other`, `boot` | Where the player was (`Shell.place` through `client/src/boot.ts:155`); `boot` for boot-time errors, `boot_fail` and `ota_fail`. | always |
 | `wave` | number | The run's wave. | in a run |
 | `msg` | string | The error message: printable ASCII, cut to 64 chars (`cleanMsg`). For `boot_fail`, the first error caught. For `ota_fail`, `running <bundle>`. | `error`; `boot_fail` with errors; `ota_fail` |
 | `src` | string | Where it was thrown, `file.js:line:col`. | `error`, when known |

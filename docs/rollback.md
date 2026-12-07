@@ -43,8 +43,9 @@ Before its first screen, every web and Playgama build asks
 - **`reload`** is for the web only. It offers a button that loads the current deploy. If the reload
   brings back the same build, it turns into a stop.
 
-It **fails open**: offline, slow (over 3 s) or failing means play. It is asked once per launch;
-a player already in a run is not stopped until their next launch.
+It **fails open**: offline, slow (over 3 s) or failing means play. It is asked at launch and again
+on the way back to the lobby (at most every 10 minutes, never in a run), so a player already in a
+run is not stopped before that run ends.
 
 It does **not** reach:
 
@@ -53,7 +54,10 @@ It does **not** reach:
 - GameDistribution (offline);
 - CrazyGames and WeChat (not asked).
 
-Commands (`build/gate.mjs`; the server takes a change at once and caches rules for 15 s).
+Commands (`build/gate.mjs`). The server takes a change at once; a launch may be answered from
+rules read up to 15 s earlier. Each command is one change (add one rule, remove one by id, clear),
+so two operators never undo each other. If the server cannot reach Mongo it answers 503 and
+nothing changes; run the command again.
 `HK_ADMIN_KEY` must be in the environment, read through sops in `D:\secrets` (never paste or
 print it):
 
@@ -78,13 +82,14 @@ node build/gate.mjs stop --engine-below=58 --host=playgama
 ```
 
 ```powershell
-node build/gate.mjs remove 2
+node build/gate.mjs remove 3f2a9c01
 ```
 
 ```powershell
 node build/gate.mjs clear
 ```
 
+- `list` (or no command) shows each rule with its id, 8 hex digits; `remove` takes that id.
 - `--dry` prints what would be sent; `--api=http://localhost:8080` targets a local server.
 - `--all` (every build) must be given on purpose; narrow it with `--host` (`web`, `playgama`) and
   `--game` (`monk`, `corgi`).
@@ -198,6 +203,6 @@ All of these are **未演练**.
 
 - Write down what happened, when (UTC), which builds it hit, and what was used, in the session
   notes and memory. Data readings are split at that time.
-- Remove kill-switch rules that are no longer needed (`node build/gate.mjs`, then `remove N`).
+- Remove kill-switch rules that are no longer needed (`node build/gate.mjs`, then `remove <id>`).
   A remembered stop clears on the device only when the server answers without it.
 - Fix this page wherever a 未演练 step behaved differently from what it says.
