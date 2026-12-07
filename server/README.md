@@ -54,8 +54,10 @@ happened (a win short of the last wave, under 4 s per wave) is refused too. Each
 token bucket per route (`RATES` in `src/routes.ts`, the route's bucket named by `rateOf`), charged
 from the headers before the body is read (429 and the connection closed). Runs are also limited per
 install, whatever the address (`RATES.install`: a burst of 8, then 3 a minute, shared by `/v1/runs` and
-`/v1/challenge/runs`): past it 429 `{ error: 'install rate' }` (`INSTALL_LIMITED`), which a client takes
-as "try again later" and keeps the run for. The buckets that
+`/v1/challenge/runs`): past it 429 `{ error: 'install rate' }` (`INSTALL_LIMITED`). A client keeps a
+chapter-board run refused so and sends it again later (its board outbox); a challenge run past the
+limit is lost (the client does not resend those), which the burst of 8 leaves only to an install
+sending far faster than anyone plays. The buckets that
 have filled up again are swept once a minute (`Limiter.SWEEP_MS`). At most `BIG_READS` (32) bodies
 over 32 KB (`MAX_BODY`) are read at once (`BodyGate` in `src/http.ts`); past that a big POST gets 503 with
 `retry-after: 5`. Clients before 10-22 drop a run or a report on a 503 rather than retry, and every run
@@ -96,8 +98,13 @@ Versions that drop out of `OLD_ENGINE_COUNT` may be deleted.
 (src/resimQueue.ts), in worker threads (src/resimPool.ts: `HK_RESIM_WORKERS`, default 1, each about
 35 MB, a 64 MB heap cap; the worker is the server's own bundle started by src/index.ts as one), as
 many runs at once as there are workers, so the API thread never replays a run itself. A worker that
-dies or takes over 2 minutes (`VERIFY_TIMEOUT_MS`) is replaced, and its run stays pending for the
-next start. `HK_RESIM_WORKERS=0` (and the tests) step one run at a time on the API thread instead, a
+dies or takes over 2 minutes (`VERIFY_TIMEOUT_MS`) is replaced and its run queued again; a run that
+fails so 3 times (`MAX_TRIES`) is refused and reported like a mismatch (`resim`), so one replay
+cannot take a worker down at every start. A worker that dies before it is ready never ran its run:
+the pool gives the run to a fresh one, and after 3 such deaths in a row (`MAX_START_FAILURES`) logs
+it and re-simulates on the API thread until a restart. `HK_RESIM_WORKERS` takes a whole number from
+0 to 8 (anything else logs and keeps the default); the start log says which way runs are checked.
+`HK_RESIM_WORKERS=0` (and the tests) step one run at a time on the API thread instead, a
 slice of ticks per turn of the event loop (src/verifier.ts). The
 replay must land on the `hashState`, outcome, wave, level and time the run claims
 (src/resim.ts); then the run enters the board with its pick timeline (each level-up and shrine:
