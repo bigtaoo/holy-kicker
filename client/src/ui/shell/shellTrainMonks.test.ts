@@ -5,7 +5,7 @@ import type { Art } from '../../game/artTypes';
 import { monkPrice } from '../../meta/monks';
 import { nextNode, trainNode } from '../../meta/training';
 import { monkChapter } from '../../meta/unlocks';
-import { buttonNear, doubleTap, lobbyRig, openTab, reload, tapAt, settledWallet, words } from '../../testkit/lobbyRig';
+import { buttonNear, doubleTap, lobbyRig, openMonks, openTab, reload, tapAt, settledWallet, words } from '../../testkit/lobbyRig';
 import type { ShellRig } from '../../testkit/testShell';
 
 /** The Train button of the node on show, priced as it reads. */
@@ -55,26 +55,6 @@ describe('training, tapped through', { timeout: 30_000 }, () => {
     expect(rig.faults).toEqual([]);
   });
 });
-
-/** Opens the monk panel from the portrait in the top bar's corner. */
-async function openMonks(rig: ShellRig): Promise<void> {
-  const top = rig.app.screen.height * 0.08;
-  const portrait = tappablesIn(rig.app.stage).find((c) => {
-    const b = c.getBounds();
-    return b.y < top && b.x < 200 && b.width < 200;
-  });
-  if (!portrait) throw new Error('no portrait in the top bar');
-  tapAt(rig.app.stage, portrait);
-  await rig.tick(2);
-  expect(words(rig)).toContain(t('monk.title'));
-}
-
-function tappablesIn(c: Container, out: Container[] = []): Container[] {
-  if (!c.visible || c.destroyed) return out;
-  if (c.eventMode === 'static') out.push(c);
-  for (const child of c.children) tappablesIn(child, out);
-  return out;
-}
 
 const price = (id: 'fat' | 'novice') => t('shop.price', { jade: monkPrice(id) });
 const name = (id: string) => t(`monk.${id}.name` as never);

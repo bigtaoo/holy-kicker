@@ -2,7 +2,7 @@ import { Container, type Text } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import type { SaveData } from '../../meta/save';
-import { chestBlock, chestContents, chestsLeft, copperChestPrice, type ChestKind } from '../../meta/shop';
+import { chestBlock, chestContents, chestsLeft, copperChestPrice, jadeTargeted, type ChestKind } from '../../meta/shop';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { jiggle } from '../motion/rewardFx';
 import { badge } from '../widgets/badges';
@@ -96,10 +96,13 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
   const info = kind === 'free' ? t('shop.freeInfo', { copper: formatAmount(c.copper), n: c.drops })
     : kind === 'ad' ? t('shop.adInfo', { jade: c.jade, n: c.drops })
     // the copper chest's gear too; a newcomer on planet 1 reads "the next planet", not a number he has not met
+    : kind === 'jade' && jadeTargeted(save) ? t('shop.pickInfo', { n: c.drops })
     : c.chapter === save.cleared + 2 ? t('shop.jadeAhead', { n: c.drops }) : t('shop.jadeInfo', { n: c.drops, chapter: c.chapter });
   // a wrapped line keeps a number with its word ("1 gear", "chapter 20")
   const keep = (text: string) => text.replace(/(\d) /g, '$1 ').replace(/ (\d)/g, ' $1');
-  const status = left === null ? '' : left > 0 ? t('shop.left', { n: left }) : t('shop.tomorrow');
+  const block = chestBlock(save, now, kind);
+  // once every item is at the top tier the copper and jade chests say so instead of their count
+  const status = block === 'full' ? t('shop.full') : left === null ? '' : left > 0 ? t('shop.left', { n: left }) : t('shop.tomorrow');
   // "come back tomorrow" in red, outlined like the other red words on a dark card
   const out = left === 0;
   // the name, what is inside (up to two lines) and today's count, stacked down the middle of the card
@@ -123,7 +126,6 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
     y += l.height + gap;
     card.addChild(l);
   }
-  const block = chestBlock(save, now, kind);
   const playing = kind === 'ad' && d.playing;
   const text = playing ? '…' : kind === 'jade' ? t('shop.price', { jade: BALANCE.shop.jadeChest.jade })
     : kind === 'copper' ? t('shop.copperPrice', { copper: formatAmount(copperChestPrice(save)) }) : t('shop.open');

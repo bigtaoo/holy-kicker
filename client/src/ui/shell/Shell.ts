@@ -7,7 +7,8 @@ import type { SceneOptions } from '../../game/scene';
 import { computeViewport, wideScreen } from '../../game/viewport';
 import { BALANCE } from '../../meta/balance';
 import { EXPERIMENTS, enroll, experimentTag, forcedArms } from '../../meta/experiments';
-import { rollDay } from '../../meta/daily';
+import { backQuiet, visit } from '../../meta/back';
+import { dayKey, rollDay } from '../../meta/daily';
 import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
@@ -29,7 +30,8 @@ import { RunReplays } from '../../net/runReplays';
 import type { Device, OfferPlace, PropValue } from '@hk/protocol';
 import { loadMonkArt, loadPic } from '../../art';
 import { loadRunArt, lateArt, loadChapterArt } from '../../chapterArt';
-import { monkRig } from '../../game/artTypes';
+import { wornRig } from '../../game/dyedRig';
+import { wornDye } from '../../meta/dyes';
 import { LobbyScreen } from '../lobby/LobbyScreen';
 import { LobbyArtLoad } from './lobbyArtLoad';
 import { parseInvite } from '../../meta/invite';
@@ -125,7 +127,8 @@ export class Shell {
     this.applyPrefs(this.save.prefs);
     const settings = loadSettings(platform.storage);
     this.sound = new Sound(platform, settings.volume, settings.music);
-    this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000);
+    // none on the first day of a return gift (meta/back.ts)
+    this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000, () => backQuiet(this.save.back, dayKey(Date.now())));
     this.portal = bracketed(platform.portal);
     this.reminders = platform.notify ? new ReminderBook(platform.notify, platform.storage, () => this.save) : null;
     this.updates = platform.updates ? new UpdatePrompt(platform.updates, this.screens.ui) : null;
@@ -266,15 +269,15 @@ export class Shell {
     this.names.sync(save);
   }
 
-  /** `open` opens the lobby on its settings panel (after a language change) or on a tab (the results' next step). */
-  private showLobby(open: 'settings' | Tab | null = null): void {
+  /** `open` opens the lobby on its settings panel (after a language change), on a tab (the results' next step) or on the trial's page (after a trial run). */
+  private showLobby(open: 'settings' | 'trial' | Tab | null = null): void {
     if (!this.lobbyArt.in) {
       void this.lobbyArt.ready().then(() => this.showLobby(open));
       return;
     }
-    // a new day's counters, and the patrol once it opens
+    // a new day's counters, the patrol once it opens, and a return gift after days away (meta/back.ts)
     const now = Date.now();
-    const save = startPatrol(fixPatrolClock(rollDay(this.save, now), now), now);
+    const save = visit(startPatrol(fixPatrolClock(rollDay(this.save, now), now), now), now);
     if (save !== this.save) this.commit(save);
     // a renamed or newly signed-in portal account reaches the boards from here
     this.names.sync(this.save);
@@ -282,13 +285,14 @@ export class Shell {
     this.challenge.refresh();
     this.reminders?.sync(now);
     const lobby = new LobbyScreen(this.save, this.names, lobbyActions({
-      platform: this.platform, sound: this.sound, names: this.names, net: this.net, ads: this.ads, challenge: this.challenge,
+      platform: this.platform, art: this.art, sound: this.sound, names: this.names, net: this.net, ads: this.ads, challenge: this.challenge,
       privacy: this.privacy, reminders: this.reminders, save: () => this.save, commit: (save) => this.commit(save),
       relobby: (save) => this.relobby(save), play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       settingsAgain: () => this.showLobby('settings'), setQuality: (quality) => this.onQualityMode(quality),
       watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at), kick: !!this.scene.kick,
-    }), this.art.icons, this.app.renderer, this.art.lobby, () => ({ rig: monkRig(this.art, this.save.monk), art: this.art.patrol, icons: this.art.icons }));
+    }), this.art.icons, this.app.renderer, this.art.lobby, () => ({ rig: wornRig(this.art, this.save.monk, wornDye(this.save, this.save.monk)?.id ?? null), art: this.art.patrol, icons: this.art.icons }));
     if (open === 'settings') lobby.openSettings();
+    else if (open === 'trial') lobby.openTrial();
     else if (open) lobby.openTab(open);
     this.setScreen(lobby);
     this.onLobby();
@@ -321,7 +325,7 @@ export class Shell {
   private play(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, c: RunPick = null): Promise<void> {
     // the tap starts the perf event's ready time
     this.perf?.tapped();
-    return this.withArt(chapter, left?.state.config.monk ?? (c === 'arena' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ?? this.save.monk, () => {
+    return this.withArt(chapter, left?.state.config.monk ?? (typeof c === 'string' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ?? this.save.monk, () => {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);

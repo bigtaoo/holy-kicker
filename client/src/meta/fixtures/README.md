@@ -14,7 +14,8 @@ several tiers, hard mode, a day of tasks, whatever that version had); none is a 
 | `v6.ts` | 6 | 3030b19 | 7dd87db |
 | `v7.ts` | 7 | f1295ab | the rotating daily tasks |
 | `v8.ts` | 8 | claude/retention-quests-d7d1d5 | a9b17a8 |
-| `v9.ts` | 9 | claude/m1-settings-a11y-5f6a84 (from `v8.ts`) | (current) |
+| `v9.ts` | 9 | claude/m1-settings-a11y-5f6a84 (from `v8.ts`) | |
+| `v10.ts` | 10 | claude/m2-economy-8445c4 (from `v9.ts`) | (current) |
 
 ## How they were made
 

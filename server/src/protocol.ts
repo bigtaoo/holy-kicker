@@ -23,11 +23,11 @@ export type Device = (typeof DEVICES)[number];
  * computer) still shows how far it got; `run_resume` a run kept from an earlier launch picked up
  * again (meta/resume.ts), which sends no `run_start`, so its `run_end` has a start in this session.
  *
- * `session` has `runs`, `level`, `device` (DEVICES), `langs` (the host's language list), `navLangs` (the browser's), `mem`, `cores` and `gpu` (SessionDeviceProps) and on CrazyGames `sdk` (the SDK's environment and how init ended: `crazygames/ok`, `disabled/timeout`, `disabled/noscript`), `sdkMs` (init's milliseconds), `basic` (ads held for Basic Launch) and `app` (the SDK's applicationType: `web`, `google_play_store` and `apple_store` for CrazyGames' own apps, `pwa`). `buy` has `item` (`chest` with `kind`, `patrol` with `pay`, `monk` with `monk`, `train` with
- * `node`, `merge` with `n` merges) and `spent` (copper for training and merges, jade otherwise), and `from: 'results'`
+ * `session` has `runs`, `level`, `device` (DEVICES), `langs` (the host's language list), `navLangs` (the browser's), `mem`, `cores` and `gpu` (SessionDeviceProps) and on CrazyGames `sdk` (the SDK's environment and how init ended: `crazygames/ok`, `disabled/timeout`, `disabled/noscript`), `sdkMs` (init's milliseconds), `basic` (ads held for Basic Launch) and `app` (the SDK's applicationType: `web`, `google_play_store` and `apple_store` for CrazyGames' own apps, `pwa`). `buy` has `item` (`chest` with `kind`, `patrol` with `pay`, `monk` with `monk`, `dye` with `monk`
+ * and `dye`, `train` with `node`, `merge` with `n` merges) and `spent` (copper for training, merges and cloth dyes, jade otherwise), and `from: 'results'`
  * when the results' "Power up and play again" bought it. `ad` has `at` (`lobby`, `revive` or
  * `double`) and `free` when the ad-free card paid the reward with no ad. `claim` has `what` (`task`
- * with `task` and its `kind`, `bonus`, `goal` (a weekly goal) with `goal` and its `kind`, `weekBonus` (the week's chest), `merit` (every merit path step reached), `achievement` with `goal` and `all` from Claim all, `patrol` with `hours`
+ * with `task` and its `kind`, `bonus`, `goal` (a weekly goal) with `goal` and its `kind`, `weekBonus` (the week's chest), `merit` (every merit path step reached), `achievement` with `goal` and `all` from Claim all, `patrol` with `hours`, `back` (a return gift) with `n` and `tier`, `event` (lantern steps) with `event` and `steps`, `code` (a gift code) with `code`, its id
  * and `double`). Chests and patrols also carry their haul: `copper`, `jade` and `drops`. `share`
  * has `to` (`chat` or `moments`; `link` a weekly's "challenge a friend" link copied, with `ok`) and
  * `from` (`lobby`, `run` or `results`, where the player was; `weekly` for a link). `session` has
@@ -496,4 +496,4 @@ export * from './game';
 export * from './cloudWire';
 export * from './nameCheck';
 export * from './runWire';
-export * from './gateWire';
+export * from './opsWire';

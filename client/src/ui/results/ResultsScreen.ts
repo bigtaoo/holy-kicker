@@ -26,6 +26,8 @@ import { COLORS } from '../widgets/colors';
 import { button, buttonLabel, keyCap, playTap } from '../widgets/button';
 import { panel } from '../widgets/panel';
 import { spot } from '../layout/spots';
+import { ShareSpot } from '../share/sharePanel';
+import type { ShareOffer } from '../share/shareOffer';
 
 // Results after a run, in three zones on one card: the header (the title, the wave reached as
 // one big number, a badge for the best and the leaderboard place once the server answers), after
@@ -72,6 +74,8 @@ export interface ResultsActions {
   lesson?: LessonChoice | null;
   /** The hero's build at the run's end (the Build tab); none hides the tabs. */
   review?: BuildReview | null;
+  /** The run's share card (ui/share/), behind a button on the card's top right corner; none hides it. */
+  share?: ShareOffer | null;
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -104,6 +108,7 @@ export class ResultsScreen implements Screen {
   private tab: 'summary' | 'build' = 'summary';
   /** What Enter does: the first button's action. */
   private primary: () => void = () => this.actions.next();
+  private readonly share: ShareSpot;
 
   constructor(
     private readonly reward: Reward,
@@ -119,6 +124,7 @@ export class ResultsScreen implements Screen {
     /** The lobby's baked menu courtyard (menuBackdrop) to sit on; null for the flat background. */
     private readonly backdrop: Texture | null = null,
   ) {
+    this.share = new ShareSpot(actions.share, () => this.relayout());
     // the leaderboard badge, or why the run has none, comes in when the server answers; offline or unranked runs have none
     void rank.then((r) => {
       if (r && !this.view.destroyed) {
@@ -171,7 +177,8 @@ export class ResultsScreen implements Screen {
     if (unlocks) haul.push(unlocks);
     const news = newsPart(r, this.offer === 'paid', this.icons, INNER_W);
     if (news) haul.push(news);
-    if (this.look && this.actions.again) haul.push(previewPart(this.look, INNER_W));
+    const preview = this.look && this.actions.again ? previewPart(this.look, INNER_W) : null;
+    if (preview) haul.push(preview);
     // the short first run keeps its card bare
     const review = r.intro ? null : this.actions.review ?? null;
     const zones = [...run, ...haul];
@@ -180,7 +187,8 @@ export class ResultsScreen implements Screen {
     // a landscape frame (at least 2560 x 1440) has room for one wide panel: the run beside what it brought
     // (on the Build tab the header and the passives beside the damage rows), the buttons along its foot
     if (f.w > f.h) {
-      if (!build) this.wide(f, run, haul, !!review);
+      // the chapter opened stands at the foot of the run's column, under the stars it was won with
+      if (!build) this.wide(f, preview ? [...run, preview] : run, haul.filter((p) => p !== preview), !!review, preview ? 1 : 0);
       else {
         const passives = review.passives.length > 0 ? [buildPart(review, this.icons, 'passives')] : [];
         this.wide(f, [header, ...passives], [buildPart(review, this.icons, 'rows')], true);
@@ -195,6 +203,7 @@ export class ResultsScreen implements Screen {
       gear: rewards.tiles.length,
     });
     this.ceremony = new ResultsCeremonyView(this.plan, { ...rewards, part: rewards[0], stars: header.stars, starSize: STAR, ribbon: header.ribbon, total }, this.icons);
+    this.share.addTo(this.view, f);
     this.update(0);
   }
 
@@ -221,6 +230,7 @@ export class ResultsScreen implements Screen {
     }
     this.view.addChild(card);
     if (tabs) this.view.addChild(this.tabs(f.w / 2, card.y - (k * cardH) / 2, k));
+    this.addShare(f.w / 2 + (k * CARD_W) / 2, card.y - (k * cardH) / 2, k);
     const buttons = new Container();
     this.buttons(buttons, f.w / 2, card.y + (k * cardH) / 2 + 130, false);
     this.view.addChild(buttons);
@@ -243,8 +253,12 @@ export class ResultsScreen implements Screen {
     return tabs;
   }
 
-  /** Landscape: one panel in the middle, the run on the left, what it brought on the right, the buttons in a row under them. */
-  private wide(f: UiFrame, run: Part[], haul: Part[], tabs: boolean): void {
+  /**
+   * Landscape: one panel in the middle, the run on the left, what it brought on the right, the
+   * buttons in a row under them. The last `late` parts of the left column come in after the right
+   * one, in the order the parts stood in one stack (the ceremony's timing counts on it).
+   */
+  private wide(f: UiFrame, run: Part[], haul: Part[], tabs: boolean, late = 0): void {
     const plan = widePlan(INNER_W, run.map(([, h]) => h), haul.map(([, h]) => h));
     const card = new Container();
     const k = fitScale(plan.w, plan.h, f.w, f.h, 40);
@@ -262,14 +276,23 @@ export class ResultsScreen implements Screen {
       card.addChild(view);
       this.parts.push([view, tops[i]]);
     });
-    place(run, plan.leftX, plan.left);
+    const early = run.length - late;
+    place(run.slice(0, early), plan.leftX, plan.left.slice(0, early));
     place(haul, plan.rightX, plan.right);
+    place(run.slice(early), plan.leftX, plan.left.slice(early));
     const buttons = new Container();
     this.buttons(buttons, 0, plan.rowY, true);
     card.addChild(buttons);
     this.parts.push([buttons, 0]);
     this.view.addChild(card);
     if (tabs) this.view.addChild(this.tabs(f.w / 2, f.h / 2 - (k * plan.h) / 2, k));
+    this.addShare(f.w / 2 + (k * plan.w) / 2, f.h / 2 - (k * plan.h) / 2, k);
+  }
+
+  /** The Share button in the card's top right corner at `x`, `y`. */
+  private addShare(x: number, y: number, k: number): void {
+    const b = this.share.badge(x, y, k);
+    if (b) this.view.addChild(b);
   }
 
   /**
@@ -359,6 +382,7 @@ export class ResultsScreen implements Screen {
 
   /** Enter: the first key press while the parts or the ceremony come in shows them all, the next takes the first button; Escape goes to the lobby. */
   key(code: string, repeat: boolean): void {
+    if (this.share.key(code, repeat)) return;
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
     if (k === 'ok' && this.age < REVEALED && (partIn(this.age, this.parts.length - 1) < 1 || this.age < (this.plan?.end ?? 0))) return this.skip();

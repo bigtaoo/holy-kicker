@@ -192,6 +192,32 @@ Measured (2026-10-26, casual journey, seed 1): chapter 20 falls on day 65 (66 wi
 chests) and the copper on hand at the end drops from ~11.6k to ~3.4k; single chapters move a few
 days either way, within the bot's noise.
 
+## Dyes and the trial
+
+Measured (2026-12-07, ENGINE_VERSION 59, `npm run journey -- casual ads days=100 seed=N`, seeds
+1–3; the bot plays the season trial as each day's first run once chapter 20 falls, without its
+mutator, farms chapter 20 with the other runs, opens no jade chest once gear is full and buys
+dyes, copper ones first, then jade ones cheapest first; it never buys the other two monks, so it
+has one monk's dyes to buy, the fewest sinks a player can have and the strictest case for the jade
+check):
+
+| Seed | Ch 20 | Gear full | Highest jade (day) | Week's income then | Jade chests with gear full | Dyes on day 100 |
+|---|---|---|---|---|---|---|
+| 1 | day 59 | day 63 | 1 140 (91) | 510 | 0 | 13 |
+| 2 | day 60 | day 66 | 1 180 (94) | 540 | 0 | 13 |
+| 3 | day 48 | day 60 | 1 160 (89) | 520 | 0 | 13 |
+
+The jade held never passes the dearest dye (1 200) plus a week's income: it climbs to a dye and
+drops. The bot clears the trial in both seasons it meets (a season dye for each of the three monks
+each time), so its 13 dyes on day 100 are six trial dyes and seven of the kicker's own eight: the
+three cloth ones, the three mineral ones and one gold one; at about 70 jade a day with ads
+(without the challenges) the second gold dye and the season ones are still ahead on day 100, and
+a player with all three monks has three times the jade dyes to buy. Copper is another matter: the
+kicker's three cloth dyes (300 000) are bought by about day 70, and from then copper piles up
+again (1.3 to 1.7 million on day 100, some 48 000 a day with nothing to buy). A player with all
+three monks has 600 000 more of cloth dyes, about two weeks' copper. A copper sink for the late
+game, a season's dye in copper for example, is open.
+
 ## Journeys
 
 The five-chapter ladder's journeys (design.md "Pacing targets"; the 20 chapters: "Twenty

@@ -75,8 +75,8 @@ export class RunHud implements Screen {
 
   constructor(
     total: number,
-    /** Hard mode: the wave counter says so. */
-    hard: boolean,
+    /** Hard mode, or a season trial: the wave counter says so. */
+    hard: boolean | 'trial',
     private readonly actions: RunActions,
     private readonly icons: IconSheet,
     /** A desktop: the move hint shows the arrow keys. */

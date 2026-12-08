@@ -6,6 +6,7 @@ import { boardStanding, boardUpdate, holdsPlace, newBest, ownState, settleBoardD
 import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch, type Game, type GateRule, type PickWire, type Host, type PropValue, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
+import { LIVE_PROPS, tallyLive, type LiveTally } from './liveStats';
 import { ALL_INSTALLS, StatsFold, arenaEnd, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
 import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summaryOf, resimLoad, resimRefs, type ChallengeDoc, type ChallengeEntry, type Forgotten, type ResimLoad, type ResimRef, type RunTaken, type Store } from './store';
 
@@ -309,7 +310,8 @@ export class MongoStore implements Store {
     type Count = { _id: string; n: number };
     type Outcome = { _id: { chapter: unknown; hard: unknown; won: unknown; gaveUp: unknown; wave: unknown; waves: unknown }; n: number };
     type Trouble = { _id: { day: string; build: string; kind: unknown; msg: unknown; src: unknown; level: unknown }; n: number };
-    const [active, runs, [ends], beacons, perfDocs, trouble] = await Promise.all([
+    type LiveRow = { _id: { e: string } & Record<string, PropValue>; n: number };
+    const [active, runs, [ends], beacons, perfDocs, trouble, liveRows] = await Promise.all([
       this.active.aggregate<Count>([{ $match: { day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }]).toArray(),
       this.events.aggregate<Count>([{ $match: { e: 'run_start', day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }]).toArray(),
       this.events.aggregate<{ days: Count[]; outcomes: Outcome[] }>([
@@ -326,6 +328,11 @@ export class MongoStore implements Store {
       this.events.aggregate<Trouble>([
         { $match: { e: 'anomaly', day: window, ...mine } },
         { $group: { _id: { day: '$day', build: '$build', kind: '$p.kind', msg: '$p.msg', src: '$p.src', level: '$p.level' }, n: { $sum: 1 } } },
+      ]).toArray(),
+      // the live-ops events, grouped on every prop liveStats.ts liveKeys reads
+      this.events.aggregate<LiveRow>([
+        { $match: { day: window, ...mine, $or: [{ e: 'share' }, { e: 'claim', 'p.what': 'event' }, { e: 'session', 'p.via': 'card' }] } },
+        { $group: { _id: { e: '$e', ...Object.fromEntries(LIVE_PROPS.map((k) => [k, `$p.${k}`])) }, n: { $sum: 1 } } },
       ]).toArray(),
     ]);
     const map = (rows: Count[]) => new Map(rows.map((r) => [r._id, r.n]));
@@ -346,7 +353,9 @@ export class MongoStore implements Store {
       day: d.day, host: d.host, build: d.build, device: auds.get(d.install)?.device ?? 'unknown', os: auds.get(d.install)?.os ?? 'unknown', ...(devices.get(d.session) ?? sessionDevice(undefined)), p: d.p ?? {},
     }));
     const anomalies: AnomalyCount[] = trouble.map(({ _id: { day, build, ...p }, n }) => ({ ...anomalyKey(day, build ?? 'unknown', p as Record<string, PropValue>), n }));
-    return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies);
+    const live: LiveTally = new Map();
+    for (const { _id: { e, ...p }, n } of liveRows) tallyLive(live, e, p, n);
+    return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies, live);
   }
 
   async addReport(report: Report, now: number): Promise<string> {

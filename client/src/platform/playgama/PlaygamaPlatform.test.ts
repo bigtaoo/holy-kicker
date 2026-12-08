@@ -206,4 +206,15 @@ describe('PlaygamaPlatform invite links', () => {
     expect(written).toEqual(['link']);
     expect(p.inviteLink('w2026-45.7')).toBeNull(); // the monk, as tests build, has no catalog page
   });
+
+  it("takes a share card's launch as no invite but counts it, and sends the card by its link only", async () => {
+    const { host, p } = await platform();
+    host.sdk.platform!.payload = 'card';
+    expect(p.invitedWith()).toBeNull();
+    expect(p.sessionProps()).toMatchObject({ via: 'card' });
+    // Playgama's iframe neither downloads nor shares a file
+    expect([p.shareImage, p.downloadImage]).toEqual([undefined, undefined]);
+    expect(p.cardLink()).toBeNull(); // the monk, as tests build, has no catalog page
+    expect(catalogInvite('corgi', 'playgama', 'card')).toBe('https://playgama.com/game/corgi-commando?payload=card');
+  });
 });

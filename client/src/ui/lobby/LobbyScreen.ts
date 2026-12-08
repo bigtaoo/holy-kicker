@@ -11,6 +11,7 @@ import { codexTab, codexWidth } from './codexTab';
 import { codexSwitch, foesTab, type CodexView, type FoesView } from './foesTab';
 import { codexEntries } from '../../meta/codex';
 import { EconomyUi } from '../economy/lobbyEconomy';
+import type { CodeOutcome } from '../panels/giftCode';
 import type { PatrolLook } from '../economy/economyPanels';
 import { gearOverlay, gearTab, type GearActions, type GearOpen } from '../gear/gearTab';
 import { inscribe } from '../../meta/inscriptions';
@@ -29,6 +30,7 @@ import { lobbySettings } from './lobbySettings';
 import type { SettingsPage } from '../panels/settingsPanel';
 import { TechniqueUi } from './techniqueRow';
 import { lobbySheet, type Sheet } from './lobbySheets';
+import { DyeSheet } from './dyeSheet';
 import type { PlayerName } from '../challenge/playerName';
 import { trainTab } from '../train/trainTab';
 import type { Screen, UiFrame } from '../layout/uiLayout';
@@ -66,7 +68,9 @@ export class LobbyScreen implements Screen {
   private settingsOpen = false;
   private accountOpen = false; // settings' second panel
   private settingsPage: SettingsPage | null = null; // or its controls, accessibility or credits page
-  private sheet: Sheet | null = null; // the monk or the form panel
+  private sheet: Sheet | null = null; // the monk panel, a dye shop or the form panel
+  /** The dye shop's monk, pick and preview rig (dyeSheet.ts); null without one (the corgi build). */
+  private readonly dyes: DyeSheet | null;
   /** The Codex entry shown in detail. */
   private codexPick: EvolveId | null = null;
   /** The Codex's view, and the Enemies view's page and pick (foesTab.ts). */
@@ -126,8 +130,10 @@ export class LobbyScreen implements Screen {
       patrolLook,
       store: actions.store,
       track: actions.track,
+      playTrial: () => actions.playTrial(),
     }, ads);
     this.boards = new BoardUi(actions.board, () => this.relayout(), icons);
+    this.dyes = actions.dyeLook && new DyeSheet(actions.dyeLook, () => this.relayout());
     this.challenge = new ChallengeUi(actions.challenge, this.boards, icons, () => this.relayout());
   }
 
@@ -222,6 +228,7 @@ export class LobbyScreen implements Screen {
         },
         relayout: () => this.relayout(),
         toast: (text) => this.showToast(text),
+        redeem: this.actions.redeem && (() => void this.actions.redeem!().then((out) => this.redeemed(out))),
       })));
     }
     if (this.sheet) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(this.sheet, f)));
@@ -240,9 +247,14 @@ export class LobbyScreen implements Screen {
       this.relayout();
     };
     return lobbySheet(sheet, f, {
-      save: this.save, icons: this.icons, change: redraw, toast: (text) => this.showToast(text), track: this.actions.track,
+      save: this.save, icons: this.icons, change: redraw, toast: (text) => this.showToast(text), track: this.actions.track, dyes: this.dyes,
+      open: (next) => {
+        this.sheet = next;
+        this.relayout();
+      },
       close: () => {
         this.sheet = null;
+        this.dyes?.close();
         this.relayout();
       },
     });
@@ -258,6 +270,7 @@ export class LobbyScreen implements Screen {
     this.drift?.update(dt);
     this.figure?.update(dt);
     this.play?.update(dt);
+    if (this.sheet === 'dyes') this.dyes?.update(dt);
     // the chosen monk's rig loads after the first lobby is up: he steps in once it is there
     if (this.figure && this.patrolLook().rig !== this.figureRig) this.relayout();
   }
@@ -265,6 +278,7 @@ export class LobbyScreen implements Screen {
   destroy(): void {
     this.toasts.destroy();
     this.merging?.destroy();
+    this.dyes?.close();
     this.view.destroy({ children: true });
   }
 
@@ -354,6 +368,11 @@ export class LobbyScreen implements Screen {
   get shownTab(): Tab { return this.tab; }
 
   /** Opens on `tab` (the results' next step), unless it is still locked. */
+  /** Opens the tasks panel on the season trial's page (after a trial run). */
+  openTrial(): void {
+    this.econ.openTasks('trial');
+  }
+
   openTab(tab: Tab): void {
     if (!tabLock(this.save, tab)) this.tab = tab;
   }
@@ -400,6 +419,14 @@ export class LobbyScreen implements Screen {
     const tab = this.econ.shopTab(h - TAB_H - top - 30, w, isWide(w, h));
     tab.position.set(w / 2, top);
     this.view.addChild(tab);
+  }
+
+  /** A gift code's answer: a refusal in a toast; a payment closes settings and shows its haul. */
+  private redeemed(out: CodeOutcome): void {
+    if (out === null) return;
+    if (typeof out === 'string') return this.showToast(out);
+    this.settingsOpen = this.accountOpen = false;
+    this.econ.paidCode(out);
   }
 
   private showToast(text: string, ms = 1800): void {

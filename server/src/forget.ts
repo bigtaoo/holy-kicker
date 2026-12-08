@@ -7,7 +7,7 @@ import type { Forgotten } from './store';
 // from Settings → Account & data), carried out by the operator: POST /v1/admin/forget with the
 // admin key and that install id, a cloud save's restore code, or both (a slot is not linked to
 // the install). The install's events, install and active-day records, board and
-// challenge rows, name, problem reports and collected replays go, and the code's cloud slot.
+// challenge rows, name, problem reports, collected replays and gift code redemptions go, and the code's cloud slot.
 // What stays is anonymous: the load beacons, and the weekly marks worked out from closed weeks
 // (by tag, for at most an hour, marks.ts).
 
@@ -18,7 +18,7 @@ export interface ForgetRequest {
 
 export interface ForgetReply {
   /** What went of the install's, by kind; absent when no install was named. */
-  install?: Forgotten & { replays: number };
+  install?: Forgotten & { replays: number; codes: number };
   /** Whether the code's cloud slot was there and went; absent when no code was named. */
   cloud?: boolean;
 }
@@ -42,8 +42,8 @@ export async function forget(body: unknown, d: Deps, tagOf: (install: string) =>
   const reply: ForgetReply = {};
   if (install !== null) {
     const tag = tagOf(install);
-    const [store, replays] = await Promise.all([d.store.forget(install, tag), d.replays?.forget(tag) ?? 0]);
-    reply.install = { ...store, replays };
+    const [store, replays, codes] = await Promise.all([d.store.forget(install, tag), d.replays?.forget(tag) ?? 0, d.live?.vault.forgetTag(tag) ?? 0]);
+    reply.install = { ...store, replays, codes };
   }
   if (code !== null) reply.cloud = d.cloud ? await d.cloud.vault.forget(code) : false;
   return { status: 200, body: reply };

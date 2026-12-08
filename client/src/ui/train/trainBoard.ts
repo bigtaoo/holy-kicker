@@ -1,12 +1,11 @@
-// The Train tab's board as a path (docs/design.md "Lobby layout"): the line's nodes in rows of
-// ten that snake left to right, then right to left, so each node touches the one before it and
-// the line reads as one road. The line comes in pages of `size` nodes (the training's valueStep,
-// so a page starts where the values grow), or on one page where the screen is tall enough; a
-// node's place is counted from its page's first.
+// The Train board's pages and spacing (docs/design.md "Lobby layout"; trainStair.ts lays the
+// nodes out as a stairway): the line's nodes in flights of ten, a flight a row. The line comes in
+// pages of `size` nodes (the training's valueStep, so a page starts where the values grow), or on
+// one page where the screen is tall enough; a node's place is counted from its page's first.
 // Pure maths, no Pixi.
 
 export const BOARD_COLS = 10;
-/** Centre to centre, across and down. */
+/** Centre to centre along a flight at the foot (trainStair.ts narrows it upward), and down. */
 export const BOARD_STEP = 98;
 export const BOARD_ROW = 112;
 
@@ -20,14 +19,6 @@ export const MIN_ROW = 90;
 export function rowFit(room: number, rows: number): number | null {
   const row = Math.min(BOARD_ROW, room / rows);
   return row >= MIN_ROW ? row : null;
-}
-
-/** Node n's centre (1-based), x centred on 0 and y from the board's first row top, rows `row` apart. */
-export function boardPos(n: number, row = BOARD_ROW): { x: number; y: number } {
-  const r = Math.floor((n - 1) / BOARD_COLS);
-  const i = (n - 1) % BOARD_COLS;
-  const col = r % 2 === 0 ? i : BOARD_COLS - 1 - i;
-  return { x: (col - (BOARD_COLS - 1) / 2) * BOARD_STEP, y: r * row + row / 2 };
 }
 
 /** The page (0-based) node n (1-based) is on, with `size` nodes a page. */

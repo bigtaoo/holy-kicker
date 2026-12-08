@@ -2,6 +2,7 @@ import { BlurFilter, Color, ColorMatrixFilter, Container, FillGradient, Graphics
 import { formatAmount, t } from '../../i18n';
 import { seeTab, TABS, tabLock, tabNew, type Lock, type Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
+import { dyeAffordable } from '../../meta/dyes';
 import { monkAffordable } from '../../meta/monks';
 import { iconSprite, lockIcon, lockedLook, type IconSheet } from '../hud/buildBar';
 import { lobbyWaiting, tabWaiting } from '../../meta/waiting';
@@ -26,15 +27,18 @@ const BLEED = 800;
 /** The picture on each tab (ids in the icon sheet). */
 const TAB_ICONS: Record<Tab, string> = { shop: 'shop', gear: 'robe', play: 'ball', train: 'tab_train', codex: 'codex' };
 
-/** How far the backdrop steps back: saturation and contrast change, brightness factor. */
-const STAGE_TONE = { saturate: -0.4, contrast: -0.18, brightness: 1.04 };
 /**
- * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and loses its colour,
- * then lies under a veil of the night and a deeper night rim (docs/art-direction.md section 5: the
+ * How far the backdrop steps back: saturation and contrast change, brightness factor. The dusk
+ * painting is quiet already, so it only steps back a little and its lantern light stays warm.
+ */
+const STAGE_TONE = { saturate: -0.08, contrast: -0.04, brightness: 1.0 };
+/**
+ * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and loses most of its
+ * colour (the dusk indigo and a hint of lantern warmth stay), then lies under a veil of the night and a deeper night rim (docs/art-direction.md section 5: the
  * blur is tinted towards the night, not grey), so it reads as the cold side with a hint of the
  * place rather than a muddy photograph, and the lacquer panels sit on it warm.
  */
-const MENU_TONE = { saturate: -0.85, contrast: -0.25, brightness: 0.9, blur: 16 };
+const MENU_TONE = { saturate: -0.3, contrast: -0.2, brightness: 0.85, blur: 16 };
 /** How much of the night lies over the blurred courtyard, and how deep the rim gets. */
 const MENU_VEIL = 0.55;
 const MENU_RIM = 0.6;
@@ -243,7 +247,8 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
     face.mask = mask;
     avatar.addChild(face, mask);
   }
-  if (monkAffordable(save)) avatar.addChild(dot(44, -44));
+  // a monk or a robe dye the wallet would buy (no dye shop on the corgi build)
+  if (monkAffordable(save) || (THEME !== 'corgi' && dyeAffordable(save, Date.now()))) avatar.addChild(dot(44, -44));
   avatar.eventMode = 'static';
   avatar.cursor = 'pointer';
   avatar.on('pointertap', a.monks);

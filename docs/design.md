@@ -88,7 +88,9 @@ launch → load → silent sign-in → [first launch] title → PLAY → chapter
   about N min", Play it) that starts it from the results. Once today's daily is played, the results (a chapter's
   and the daily's own) close with one line on tomorrow: the streak day it makes, the welcome
   gift waiting then, the patrol full (`meta/tomorrow.ts`). A run left mid-way is offered on the
-  next launch (`meta/resume.ts`, `ui/results/ResumeScreen.ts`); that predates this.
+  next launch (`meta/resume.ts`, `ui/results/ResumeScreen.ts`); that predates this. In landscape
+  (U4, 2026-12-07) the chapter opened, the next boss in its moon gate, stands at the foot of the
+  run's column under the stars, so the two columns weigh about the same; it still comes in last.
 
 ## Chapters (the run)
 
@@ -448,8 +450,8 @@ Two currencies only:
 
 | Currency | Sources | Sinks |
 |---|---|---|
-| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, patrol (small) | Gear merges, training, copper chests |
-| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500) |
+| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, the season trial, patrol (small) | Gear merges, training, copper chests, cloth dyes |
+| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, the season trial, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500), mineral and gold dyes |
 
 **Copper is deliberately scarce, so players replay cleared chapters.**
 
@@ -470,6 +472,79 @@ Two currencies only:
   day); the chests turn it into merge stock. Later, merges want all the copper and the chests
   compete with them, the player's call (the journey bot with and without them: playtests.md
   "Copper chests").
+- **Targeted jade chest and full gear** (`meta/shop.ts`, `ui/economy/chestPick.ts`): the jade
+  chest's chapter row stops rising at the chapter 20 clear, and so would its worth. From then
+  tapping it opens a picker of the gear still below the top tier (droppable items only, so relics
+  not yet earned stay out), each tile showing the tier owned now; all its pieces come as the
+  one picked, paid on the pick, never before. An item at the top tier no longer merges (its
+  copies were copper sunk for nothing), and once every droppable item is there the jade and copper
+  chests read "All gear maxed" and refuse a tap; the free and ad chests stay open (their copper
+  still counts). Jade then goes to monks and the robe dyes.
+- **Where the late game's currency goes**: past chapter 20 the bot's income is about 80 jade a
+  day with ads (55 without), about 110 with the challenges it does not play, and copper well past
+  100 000 a day once training is full. Before the dyes, both piled up with nothing to buy once
+  gear was full (the journey bot burnt about 90 000 copper a day merging copies of top-tier items).
+  The dye shop takes it: a cloth dye is about a day's late copper, a mineral one about five days'
+  jade, a gold one about two weeks', so a player who buys everything always has the next one in
+  sight, and every season adds a gold dye (and, 13 seasons on, a trial dye) to the shop.
+  Checked by the journey bot (`npm run journey -- casual ads days=60 seed=N`, its last lines): over
+  60 days the jade held never exceeds the dearest dye (1200) plus the last seven days' income,
+  and no jade chest is opened once gear is full (docs/playtests.md "Dyes and the trial").
+
+### Robe dyes
+
+`meta/dyes.ts`, `ui/panels/dyePanel.ts`, `game/robeDye.ts`, `game/robes.json`, `balance.json` `dyes`.
+A cosmetic sink: a dye recolours a monk's robe and nothing else (no stats, in the run or the lobby).
+
+- **Owned per monk**: eight dyes for each of the three monks to start. The shop opens from each
+  monk's row in the monk panel (a Dye button) once chapter 10 is cleared; before that the button
+  says what opens it. The corgi build has no dyes: its monk panel shows no button.
+- **Tiers and prices**: cloth 100 000 copper (ochre, tea, apricot), mineral 400 jade (cinnabar,
+  crimson, ivory), gold 1 200 jade (gold, brocade). Every 28-day season (the merit path's
+  seasons) one new gold dye joins the shop (`season` on its entry) and the season trial's own dye
+  is its prize; a trial dye returns to the shop for 1 200 jade 13 seasons later (`returnAfter`), so
+  it stays a mark of having been there for a year. An event dye (tier `event`, no price) is never
+  sold: a limited-time event gives it to every monk, as the Lantern Fair's last step gives Lantern.
+- **The shop** shows the monk live in the chosen dye: tapping a swatch tries it on, the price
+  button buys and wears it, Wear switches between dyes owned, Original colours takes it off. A
+  dye owned and this season's trial prize show too (the prize to try, not to buy). The lobby marks
+  the monk portrait while a dye on sale is affordable.
+- **Drawing**: the robe is not a second atlas. At run time `robeDye.ts` maps every robe pixel's
+  luminance onto the dye's lit and shadow colours (`robes.json`: per monk, which atlas parts are
+  cloth and the pixel window that is robe; per dye, its two colours), so the outline and the cel
+  shadow stay as drawn, in the run and in the lobby.
+- **Save** (v10): `dyes.owned` (a bit set per monk), `dyes.worn` (per monk, 0 for his own
+  colours) and `dyes.at`, the time of the last change: merging two saves takes the union of what
+  is owned and the worn set of the later `at`.
+- **Adding a dye**: a line in `robes.json`'s `dyes` (`"id": [lit, shadow]`), an entry at the end of
+  `balance.json`'s `dyes.list` (`tier`, and `season` for a season's new one; never reorder: the save
+  stores the list's index), its name under `dye.name` in every monk and corgi table
+  (`i18n/monk/*.ts`, `i18n/corgi/*.ts`, en first, the 15 languages key for key), then
+  `python tools/robes.py --preview out.png` to look at it on every monk's robe. A new monk needs
+  his parts in `robes.json`'s `monks` and `python tools/robes.py` to measure his two levels.
+
+### Season trial
+
+`meta/trial.ts`, `meta/trialRun.ts`, `ui/economy/trialPanel.ts`, `balance.json` `trial`. A run
+for the player who has cleared everything: one hard chapter a season with a twist, no revives,
+in place of a rebirth.
+
+- **Opens** with the chapter 20 clear. The tasks panel's fourth page, Trial, says so before.
+- **The run**: the player's own loadout (gear, training, blessings, inscriptions, relic form and
+  technique, as a daily challenge has it; no grit, no head start) on the hard chapter one past the
+  furthest hard clear (within the hard chapters open, at least 1), with the season's mutator
+  (swift, elites, glass in turn, `trial.mutators`; the challenges' mutators, so the engine has no
+  new rules) and no revives. Started from the page's Start trial; the HUD says Trial and the wave.
+- **Milestones**, the season's best wave: wave 20 pays 2 000 copper (times the chapter
+  multiplier, like the patrol), wave 35 30 jade, the clear (wave 50) 60 jade and the season's dye
+  for every monk. All reached ones are paid by one Claim on the page; a season's marks (seasons
+  cleared) show under it.
+- **Apart from everything else**: a trial run is on no board, in no challenge record and gives no
+  hard-mode stars, best or grit; it has no results screen and ends back on the Trial page. It
+  counts as a run for the daily tasks and weekly goals. Its `run_end` is tagged `trial`.
+- **Season** 28 UTC days from the merit epoch; a new season keeps the marks and starts the best
+  and claims again. Merging two saves keeps the better best of one season and every claim.
+- The chapter card on the hard track names this season's trial once it is open.
 
 ## Retention
 
@@ -529,6 +604,75 @@ Two currencies only:
   starts again at 1.
 - **iOS reminders** (`meta/reminders.ts`, `ui/shell/reminders.ts`, docs/ios.md "Reminders"): the patrol
   full and today's daily ready, as local notifications, only after the player said yes.
+
+### Live ops (docs/roadmap.md M3)
+
+Four hooks on top of the ones above, all outside the run: they pay copper, jade and gear drops
+(the chests' pool) and nothing a run reads, so the boards' stat caps (S1) stay as they are, and the
+engine never sees them. What a build can do alone it ships in `balance.json`; the server only moves
+dates and makes codes, so offline hosts (GameDistribution, the Playgama sandbox, WeChat) keep the
+return gift and the shipped events.
+
+- **Return gift** (`meta/back.ts`, `balance.json` `back`; the monk's "Welcome back"): a player who
+  has not opened the lobby for 4 local days or more, past the first run and every welcome gift,
+  gets a three-gift ladder, one on each local day they open the game (missed days cost nothing, as
+  the welcome week): after 4–13 days 400 copper + 20 jade, 300 copper + a drop, 30 jade + a drop;
+  after 14 days or more 800 copper + 40 jade + a drop, 500 copper + a drop, 60 jade + 2 drops,
+  about one to two days of tasks, so staying never looks like the worse deal. Another return
+  starts no sooner than 14 days after the last began. Its panel (`ui/economy/backPanel.ts`) lays the
+  welcome week's cells in one row (a day that pays gear shows the jade chest and how many, as the
+  gear is rolled only when claimed) and it shares the welcome gift's rail button and badge (the two
+  never overlap: an unfinished welcome week starts no return). The first day back shows no
+  interstitials (`platform/adPacing.ts` `quiet`), and no gift is doubled by an ad. A save from before returns were kept
+  (`lastDay` 0) starts none on its first open, so an update pays nobody by accident. iOS adds a
+  `back` reminder on the fourth day away at the daily hour, only after the player said yes; it is
+  booked again whenever the lobby opens or the app goes to the background, so it rings only for
+  someone who stays away, and never inside a return's cooldown (`meta/reminders.ts` `backAt`).
+- **Events** (`meta/events.ts`, `net/live.ts`, server `src/live.ts`, `balance.json` `events`): a
+  template the game knows times a schedule of UTC days, the same moment everywhere as the merit
+  path. The schedule ships in `events.schedule`; the server's (`GET /v1/live`, kept on the device as
+  `hk.live` for offline starts) is laid over it by id, so the operator can move or end a shipped
+  event or run a template again without a release (`node build/live.mjs`). Two templates:
+  - `lanterns`, a collection track: a chapter run's results earn lanterns (challenges and the
+    arena have rewards and boards of their own),
+    one per wave cleared, ×1.5 in hard mode, 10 more for a clear, at most 120 a UTC day, so coming
+    back daily beats one long night. Ten steps to 1000 lanterns pay 1200 copper, 45 jade and
+    4 drops, then the Lantern robe dye for every monk on the last (`dye` on the step; its 60 jade
+    instead on the corgi build, which has no dyes, or once every monk owns it from an earlier fair); at most 120 a day it takes nine days, about two weeks at two or three
+    runs a day. Steps reached can be claimed for 3 days after the event ends, when no more lanterns
+    are earned. The first is the Lantern Fair (`lantern2026`, 2026-12-21 to 2027-01-04).
+  - `bounty`, a multiplier: while it runs, one lobby income (the results' copper or the patrol)
+    pays a percentage, at most 200.
+  The Play tab shows the running event in a card under the chapter card (`ui/economy/eventCard.ts`,
+  `lobbyLayout.ts` `event`): a lantern track's count and days left, lit with a badge while steps
+  wait, opening its panel (`eventPanel.ts`: the steps, the day's lanterns, Claim); a bounty's
+  percentage, its days in a toast on a tap. The results add a chip for the lanterns earned and
+  one for a bounty's copper (`resultsNews.ts`). A save keeps one track: while an ended event's steps
+  wait in its grace days, its card and panel come before a new event's (`lanternTrack`), and should
+  a run earn the new event's first lanterns before they are claimed, they are paid into the save
+  then (`eventRun` `carried`) rather than lost.
+  Events are not the merit path's season (short, tied to holidays, about taking part rather than
+  waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
+- **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in
+  Settings → Account & data (a "Gift code" row, `ui/panels/giftCode.ts`, the host's text box, one line that Enter sends; a
+  refusal is a toast, a payment closes Settings and shows the haul), 6–16 letters and digits, case, spaces and dashes ignored. A public code
+  is shared by many players up to a count and a last day; a batch makes one-use codes (for
+  streamers or one player's amends), printed once. Each pays copper, jade and drops, capped by
+  `balance.json` `codes.max` (5000, 300, 3), so a slip of the operator's cannot pay more. An install
+  redeems a code once; asking again answers `again`, which never pays (the server's count decides:
+  the save keeps only its newest `codes.kept` ids, so an old code typed again would otherwise pay
+  twice; a reply lost on the way stays unpaid), and the save's list of redeemed ids is a second guard. The server keeps codes as HMACs and limits
+  tries per address. Only hosts that reach the server offer it: the web and Playgama's catalog
+  build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
+- **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
+  screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
+  1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
+  and the site. Each host offers what it can: the share sheet on phones, a download on desktops,
+  the game's link (`?from=card`, counted as the session's `via: card`) or a weekly's dare link;
+  Playgama copies the link, GameDistribution saves the picture without a site, WeChat offers none.
+  Sharing pays nothing: the counts (`share`, `from: card`) should show only what players wanted.
+
+All four are read on /dash's Live ops section (src/liveStats.ts; docs/retention.md "Live ops").
 
 ## Challenges (daily and weekly built)
 
@@ -953,22 +1097,30 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
   player who has used them up wants to know.
 - A lobby toast (a locked tab's reason, a copied id) is a dark pill over the tab bar, so it reads
   as a passing message and not as a loose line of the tab under it.
-- The Train tab's board (`ui/train/trainTab.ts`, `ui/train/trainBoard.ts`) is a dark panel of its own, its
-  title on it, so the backdrop never shows between nodes. A screen tall enough (a phone from about
-  390x844, banner ad included, or a 4:3 frame beside the card) shows all 100 nodes on one board of
-  ten rows, squeezed as far as 90 units apart; the room it keeps for the totals is a fully trained
-  line's, so the board does not change as the player trains. A shorter one shows pages of 50
-  (`valueStep`), picked by tabs on the title band; the page shown is the next node's. The board
-  snakes in rows of ten along one road, lit as far as the training has come. The second page's tab
-  (on one board, its first node) and each of its nodes' cards wear a gold ×2, so the doubled values read before anything is bought. Three states, told apart at a glance: trained is
+- The Train tab's board (`ui/train/trainTab.ts`, `ui/train/trainBoard.ts`) is a night mountain in a frame of
+  its own (U4, 2026-12-07, docs/art-direction.md section 13): a stone stairway of ten flights
+  (`trainStair.ts`) zig-zags up an indigo mountain with pines on its flanks under a paper moon
+  (`trainMountain.ts`), each node a step, narrowing towards the top as the flights recede, and a
+  small temple with the Train tab's emblem beside it stands on the crown where the stair ends; its title sits on a
+  lacquer plaque. A screen tall enough (a phone from about 390x844, banner ad included, or a 4:3
+  frame beside the card) shows all 100 nodes on one board of ten flights, squeezed as far as 90 units
+  apart, the summit band giving way first (down to 20 units, the temple a little smaller); the room it
+  keeps for the totals is a fully trained line's, so the board does not change as the player trains.
+  A shorter one shows pages of 50 (`valueStep`), picked by tabs on the title band; the page shown is
+  the next node's; the foot page's mountain runs on up past its top, the summit page carries the
+  temple. The steps are lit gold as far as the training has come. The landing where the doubled half
+  begins (the second page's first node) holds a lacquer shrine gate with a gold ×2 over it, and the second page's
+  tab and each of its nodes' cards wear one too, so the doubled values read before anything is bought. Three states, told apart at a glance: trained is
   the stat's icon in full colour on a lit badge ringed in its stat's colour; the next one is a
   bigger lit badge in a saffron ring that slowly breathes; the rest are grey silhouettes
   (`lockedLook`) on dark discs. A picked node wears a white ring, and its card with the Train
   button sits just above the tab bar (beside the board in landscape), "Stats from training" between
   them; the totals only appear once something is trained.
 
-The backdrop is a daylight courtyard (the corgi: a sunset desert base), drawn without a dark
-veil so the lobby reads bright and warm. On the Play tab the chosen monk stands centre stage
+The backdrop is the temple courtyard at dusk (U4, 2026-12-07: `art/monk/ui/u4/bg_lobby_dusk_a2.png`,
+sticker style, an indigo sky with the lanterns lit; the corgi: a sunset desert base), drawn without a
+dark veil on the Play tab and only a little stepped back behind the menu tabs, so the warm lantern
+light stays. On the Play tab the chosen monk stands centre stage
 between the chapter card and the relic row, breathing in his idle clip; a tap makes him kick
 (the corgi fires, left and right in turn) with a little hop. Specks drift over every tab, one
 kind per act of the next chapter to play (`actDrift`): maple leaves, fireflies, snow, gold petals
@@ -1075,8 +1227,8 @@ relayout redraws the same moment and a tap jumps to the end) stamps the stars in
 gold sparks and rays, unfurls a new best's ribbon, flies coins into the copper total as it steps
 up, and turns the gear found over from its back, the rarer pieces glowing. The rarer news is a
 row of quiet chips (`resultsNews.ts`): an icon and a few white words on a dark pill whose rim
-carries the colour, instead of coloured sentences. The Train board is a winding road
-(`trainPath.ts`, drawn by `trainRoad.ts`) lit gold as far as the training goes; training a node
+carries the colour, instead of coloured sentences. The Train board is a stone stairway
+(`trainPath.ts` and `trainStair.ts`, drawn by `trainRoad.ts`) lit gold as far as the training goes; training a node
 bursts it, runs a light to the next one and pops that into its ring.
 
 ### UI material: lacquer frames

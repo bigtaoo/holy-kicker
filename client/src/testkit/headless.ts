@@ -136,6 +136,13 @@ export function fakeRenderer(): Renderer {
       return RenderTexture.create({ width: Math.max(1, Math.ceil(f.width)), height: Math.max(1, Math.ceil(f.height)) });
     },
     render() {},
+    // a picture of the frame asked for: a PNG of nothing, its size kept for the test to read
+    extract: {
+      canvas(o: { frame?: Rectangle }) {
+        const f = o.frame ?? new Rectangle(0, 0, 1, 1);
+        return { width: f.width, height: f.height, convertToBlob: async () => new Blob([`png ${f.width}x${f.height}`], { type: 'image/png' }) };
+      },
+    },
     resize() {},
     destroy() {},
   };

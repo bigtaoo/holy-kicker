@@ -46,7 +46,8 @@ import { releaseBaked } from './bake';
 import { KillCamView } from './killCamView';
 import { LowHealthView } from './lowHealthView';
 import { runConfig, runSeed, type RunSetup } from './runSetup';
-import { monkRig, type Art } from './artTypes';
+import type { Art } from './artTypes';
+import { wornRig } from './dyedRig';
 import { frameWork } from './frameWork';
 import { openingZoom, SlowMo, type BeatKind } from './slowMo';
 import { drawStick, heroBacking, hurtTint, makeRing, nightTint, sideGround, stageGround, stickSprites } from './stageArt';
@@ -201,7 +202,7 @@ export class Game {
     if (this.mist) this.world.addChild(this.mist.view);
     const shadowTex = shadowTexture(app.renderer);
     const monk = setup.monk ?? 'kicker';
-    this.hero = makeHero(monkRig(art, monk), Math.round((HERO_HEIGHT * MONK_HEIGHT[monk]) / 100));
+    this.hero = makeHero(wornRig(art, monk, setup.dye ?? null), Math.round((HERO_HEIGHT * MONK_HEIGHT[monk]) / 100));
     this.healthBar = new HealthBar(starMarkAt(setup));
     this.world.addChild(makeShadow(shadowTex, 34, 11), this.hero.view, this.healthBar.view);
     this.healthBar.view.visible = chapter;

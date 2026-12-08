@@ -199,3 +199,23 @@ export async function openTab(rig: ShellRig, tab: string): Promise<void> {
 export function words(rig: ShellRig): string[] {
   return rig.texts().map((s) => s.replace(/ /g, ' '));
 }
+
+/** Opens the monk panel from the portrait in the top bar's corner. */
+export async function openMonks(rig: ShellRig): Promise<void> {
+  const top = rig.app.screen.height * 0.08;
+  const portrait = tappablesIn(rig.app.stage).find((c) => {
+    const b = c.getBounds();
+    return b.y < top && b.x < 200 && b.width < 200;
+  });
+  if (!portrait) throw new Error('no portrait in the top bar');
+  tapAt(rig.app.stage, portrait);
+  await rig.tick(2);
+  if (!words(rig).includes(t('monk.title'))) throw new Error('the monk panel did not open');
+}
+
+function tappablesIn(c: Container, out: Container[] = []): Container[] {
+  if (!c.visible || c.destroyed) return out;
+  if (c.eventMode === 'static') out.push(c);
+  for (const child of c.children) tappablesIn(child, out);
+  return out;
+}

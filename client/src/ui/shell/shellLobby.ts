@@ -1,4 +1,8 @@
+import { loadMonkArt } from '../../art';
+import type { Art } from '../../game/artTypes';
+import { freeRig, previewRig } from '../../game/dyedRig';
 import type { QualityMode } from '../../game/quality';
+import { THEME } from '../../theme';
 import type { SaveData } from '../../meta/save';
 import type { PacedAds } from '../../platform/adPacing';
 import type { Platform } from '../../platform/types';
@@ -7,12 +11,14 @@ import type { Backend } from '../../net/backend';
 import type { OfferPlace } from '@hk/protocol';
 import { ARENA } from '@hk/engine';
 import { chooseArena } from '../../meta/arena';
+import { trialChapter } from '../../meta/trial';
 import { chooseTrack, selectChapter } from '../../meta/progress';
 import type { LobbyActions } from '../lobby/LobbyScreen';
 import { noted } from '../challenge/boardPanel';
 import type { ChallengeFlow } from '../challenge/challengeFlow';
 import type { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
+import { codesOffered, redeemCode } from '../panels/giftCode';
 import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
 import { systemReducedMotion, touchOnly } from '../layout/media';
 import type { ReminderBook } from './reminders';
@@ -23,6 +29,7 @@ import type { RunPick } from './runFlow';
 
 export interface ShellLobbyHost {
   platform: Platform;
+  art: Art;
   sound: Sound;
   names: PlayerName;
   net: Backend;
@@ -49,6 +56,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
   return {
     play: (chapter) => h.play(chapter),
     playArena: () => h.play(ARENA.chapter, 'arena'),
+    playTrial: () => h.play(trialChapter(h.save()), 'trial'),
     chooseArena: () => h.relobby(chooseArena(h.save())),
     selectChapter: (chapter) => h.relobby(selectChapter(h.save(), chapter)),
     chooseTrack: (hard) => h.relobby(chooseTrack(h.save(), hard)),
@@ -67,6 +75,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
       },
       input: platform.input, kick: h.kick, touch: touchOnly(), systemReduced: systemReducedMotion,
     }),
+    redeem: codesOffered(platform, net) ? () => redeemCode(platform, net, () => h.save()) : undefined,
     commit: (save) => h.commit(save),
     adAvailable: () => h.ads.rewardedAvailable(),
     rewarded: (at) => h.rewarded(at),
@@ -78,5 +87,13 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
     } : null, // no guests on account hosts
     challenge: () => h.challenge.lobby(h.save(), names.ranked(), (c, chapter) => h.play(chapter, c), (v) => h.watchReplay(v), (save) => h.relobby(save)),
     track: (e, p) => net.track(e, p), store: platform.store,
+    // the dye shop's preview: the monk's art loaded (he may not be the one played), then dyed
+    dyeLook: THEME === 'corgi' ? null : {
+      rig: async (monk, dye) => {
+        await loadMonkArt(platform, h.art, monk);
+        return previewRig(h.art, monk, dye);
+      },
+      free: (monk, rig) => freeRig(h.art, monk, rig),
+    },
   };
 }

@@ -1,8 +1,9 @@
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import type { PrivacyUi } from '../../net/privacyChoice';
 import type { AdPrivacy } from '../../platform/types';
 import { COLORS } from '../widgets/colors';
+import { TEMPLE } from '../widgets/palette';
 import { backdrop, panel } from '../widgets/panel';
 import { button, playTap } from '../widgets/button';
 import { label } from '../widgets/text';
@@ -11,7 +12,9 @@ import { label } from '../widgets/text';
 // data sharing on or off beside the privacy policy (and the ad network's privacy options where
 // they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the install's play ID, which copies itself
 // when tapped (players quote it in a problem report). The cloud save has no rows: it syncs by
-// itself (docs/cloud-save.md).
+// itself (docs/cloud-save.md). Offline (no backend) the panel says so on a paper slip instead of
+// standing empty: the progress stays on the device and syncs once the game is back online.
+// Online on hosts that take them, a row redeems a gift code (giftCode.ts).
 
 export interface AccountActions {
   /** Where the game talks to its backend, the player's privacy answer; null offline. */
@@ -19,11 +22,13 @@ export interface AccountActions {
   adPrivacy: AdPrivacy;
   /** Copies the play ID when it is tapped; unset where there is no clipboard. */
   copyId?: (id: string) => Promise<boolean>;
+  /** Asks for a gift code and redeems it; unset where codes are not offered (giftCode.ts codesOffered). */
+  redeem?: () => void;
 }
 
 /** Whether the panel has anything to show (the main panel leaves its button out otherwise). */
 export function accountOffered(a: AccountActions): boolean {
-  return !!a.privacy || a.adPrivacy.offered();
+  return !!a.privacy || a.adPrivacy.offered() || !!a.redeem;
 }
 
 const W = 860;
@@ -57,7 +62,11 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   }
   if (a.adPrivacy.offered()) row.addChild(button(t('settings.adPrivacy'), bw, 110, () => a.adPrivacy.open(), { fill: COLORS.panelLocked, size: 48 }));
   row.children.forEach((b, i) => (b.x = (i - (n - 1) / 2) * (bw + 24)));
-  add(row, 140);
+  if (n > 0) add(row, 140);
+  if (!p) {
+    const slip = offlineSlip(ROW);
+    add(slip, slip.height + 30);
+  }
   if (p) {
     const on = p.boards();
     add(button(on ? t('settings.boardsOn') : t('settings.boardsOff'), ROW, 110, () => p.setBoards(!on), {
@@ -66,6 +75,8 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
       size: 48,
     }), 140);
   }
+
+  if (a.redeem) add(button(t('codes.button'), ROW, 110, a.redeem, { fill: COLORS.panelLocked, size: 48 }), 140);
 
   const style = { wordWrap: true, wordWrapWidth: W - 100, breakWords: true };
   if (p) {
@@ -95,4 +106,25 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   box.scale.set(Math.min(1, (h - 40) / boxH));
   view.addChild(box);
   return view;
+}
+
+/** A paper slip with a quiet cloud and the offline line, centred on its own origin. */
+function offlineSlip(w: number): Container {
+  const c = new Container();
+  const pad = 36;
+  const cloud = 96;
+  const text = label(t('settings.offlineNotice'), 48, TEMPLE.ink, { wordWrap: true, wordWrapWidth: w - cloud - pad * 3, breakWords: true, align: 'left' });
+  const h = Math.max(text.height, cloud) + pad * 2;
+  c.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, 22).fill(TEMPLE.paper).stroke({ width: 6, color: TEMPLE.outline }));
+  // a cloud of three puffs, drawn muted: nothing is wrong, the sync only waits
+  const g = new Graphics();
+  const cx = -w / 2 + pad + cloud / 2;
+  for (const [x, y, r] of [[-22, 8, 22], [4, -6, 28], [28, 10, 20]] as const) g.circle(cx + x, y, r);
+  g.rect(cx - 22, 8, 50, 22);
+  g.fill(TEMPLE.inkMuted);
+  c.addChild(g);
+  text.anchor.set(0, 0.5);
+  text.x = -w / 2 + pad * 2 + cloud;
+  c.addChild(text);
+  return c;
 }

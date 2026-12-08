@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,6 +20,7 @@ const plan = {
   stars: num('stars', 1),
 };
 
+const BALANCE_PRICES = () => JSON.parse(readFileSync(new URL('../client/src/meta/balance.json', import.meta.url), 'utf8')).dyes.prices;
 const engine = fileURLToPath(new URL('../engine', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'hk-journey-'));
 const out = join(dir, 'journey.mjs');
@@ -30,7 +31,20 @@ try {
   });
   const { journey } = await import(pathToFileURL(out).href);
   console.log(JSON.stringify(plan));
-  const { clears, threeStars } = journey(plan, (line) => console.log(line));
+  const { clears, threeStars, days } = journey(plan, (line) => console.log(line));
+  // the economy's check (docs/design.md "Economy"): jade never piles up past the dearest dye and a
+  // week's income, and no jade chest is opened once gear is full
+  const dearest = Math.max(...Object.values(BALANCE_PRICES()).map((p) => p.jade ?? 0));
+  let worst = { day: 0, over: -Infinity, jade: 0, week: 0 };
+  for (const d of days) {
+    const week = days.filter((e) => e.day > d.day - 7 && e.day <= d.day).reduce((n, e) => n + e.jadeIn, 0);
+    const over = d.jade - (dearest + week);
+    if (over > worst.over) worst = { day: d.day, over, jade: d.jade, week };
+  }
+  const fullChests = days.reduce((n, d) => n + d.fullJadeChests, 0);
+  const full = days.find((d) => d.gearFull)?.day ?? '-';
+  console.log(`jade check: highest stock against ${dearest} + a week's income on day ${worst.day} (jade ${worst.jade}, week +${worst.week}): ${worst.over <= 0 ? 'ok' : `over by ${worst.over}`}`);
+  console.log(`gear full from day ${full}; jade chests opened with gear full: ${fullChests}; dyes owned at the end: ${days.at(-1)?.dyes ?? 0}`);
   for (const c of clears) {
     console.log(`== ch${c.chapter}: day ${c.day}, run ${c.runs}, ${c.stars} stars, trained ${c.trained}\n   ${c.bonus}\n   ${c.gear}`);
   }

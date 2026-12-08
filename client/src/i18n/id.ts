@@ -462,6 +462,7 @@ export const id: Table<typeof en> = {
     gameCenter: 'Game Center',
     adPrivacy: 'Privasi iklan',
     dataNotice: 'Statistik dan replay permainan dikirim ke server kami untuk menyeimbangkan game. Permainanmu masuk papan peringkat selama fitur ini aktif.',
+    offlineNotice: 'Kamu sedang offline. Progresmu tersimpan di perangkat ini dan tersinkron sendiri saat kamu online lagi.',
     playId: 'ID main kamu: {id}',
     version: 'Versi {v}',
     versionTester: 'Versi {v} · penguji',

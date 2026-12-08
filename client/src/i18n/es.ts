@@ -462,6 +462,7 @@ export const es: Table<typeof en> = {
     gameCenter: 'Game Center',
     adPrivacy: 'Privacidad de anuncios',
     dataNotice: 'Las estadísticas de juego y las repeticiones van a nuestro servidor para equilibrar el juego. Tus partidas van a las clasificaciones mientras estén activadas.',
+    offlineNotice: 'Estás sin conexión. Tu progreso se guarda en este dispositivo y se sincroniza solo cuando vuelvas a estar en línea.',
     playId: 'Tu ID de juego: {id}',
     version: 'Versión {v}',
     versionTester: 'Versión {v} · tester',

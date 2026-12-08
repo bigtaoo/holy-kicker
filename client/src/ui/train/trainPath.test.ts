@@ -1,39 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_COLS, BOARD_ROW, boardPos } from './trainBoard';
-import { along, LIGHT, linkPoints, partOf, pathPos, trainLight, TURN_X, walkAt } from './trainPath';
+import { along, LIGHT, partOf, trainLight, walkAt } from './trainPath';
 
-describe('the winding road', () => {
-  it('keeps every column of rows a row apart and the row ends on the plain board', () => {
-    for (let n = 1; n <= BOARD_COLS; n++) {
-      const a = pathPos(n);
-      const b = pathPos(n + BOARD_COLS * 2);
-      expect(b.x).toBeCloseTo(a.x);
-      expect(b.y - a.y).toBeCloseTo(2 * BOARD_ROW);
-    }
-    for (const n of [1, BOARD_COLS, BOARD_COLS + 1]) expect(pathPos(n).y).toBeCloseTo(boardPos(n).y);
-  });
-
-  it('runs every link from one node centre to the next', () => {
-    for (let n = 1; n < 40; n++) {
-      const pts = linkPoints(n);
-      const [a, b] = [pathPos(n), pathPos(n + 1)];
-      expect(pts[0]!.x).toBeCloseTo(a.x);
-      expect(pts[0]!.y).toBeCloseTo(a.y);
-      expect(pts.at(-1)!.x).toBeCloseTo(b.x);
-      expect(pts.at(-1)!.y).toBeCloseTo(b.y);
-    }
-  });
-
-  it('bulges each U-turn outward, past the end node by TURN_X', () => {
-    for (const n of [BOARD_COLS, BOARD_COLS * 2]) {
-      const end = pathPos(n);
-      const xs = linkPoints(n).map((p) => p.x);
-      const out = Math.sign(end.x);
-      const far = out > 0 ? Math.max(...xs) : Math.min(...xs);
-      expect(Math.abs(far - end.x)).toBeCloseTo(TURN_X);
-    }
-  });
-
+describe('the road', () => {
   it('cuts a polyline by length', () => {
     const line = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 30 }];
     expect(along(line, 0)).toEqual({ x: 0, y: 0 });

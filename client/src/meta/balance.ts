@@ -4,7 +4,10 @@ import type { Stat } from '@hk/engine';
 import data from './balance.json';
 import type { ArenaBalance } from './arena';
 import type { ChallengeBalance } from './challenge';
+import type { BackBalance } from './back';
 import type { DailyBalance } from './daily';
+import type { DyeBalance } from './dyes';
+import type { EventsBalance } from './events';
 import type { GoalsBalance } from './goals';
 import type { MeritBalance } from './merit';
 import type { MasteryBalance } from './mastery';
@@ -15,6 +18,7 @@ import type { PatrolBalance } from './patrol';
 import type { ReminderBalance } from './reminders';
 import type { ShopBalance } from './shop';
 import type { TrainingBalance } from './training';
+import type { TrialBalance } from './trial';
 import type { WelcomeGift } from './welcome';
 
 // Balance numbers live in balance.json, never in code, so they can move to remote config
@@ -83,12 +87,22 @@ export interface Balance {
   achievements: AchievementGoal[];
   /** Jade price of each monk (monks.ts); the kicker is free. */
   monks: Record<MonkId, number>;
+  /** The robe dyes (dyes.ts): where the shop opens, prices by tier, the list in save order. */
+  dyes: DyeBalance;
+  /** The season trial (trial.ts): the mutators by season and the milestones. */
+  trial: TrialBalance;
   fall: FallBalance;
   firstRun: FirstRunBalance;
   /** The daily challenge (challenge.ts): the player level it opens at and its milestones. */
   challenge: ChallengeBalance;
   /** The arena (arena.ts): the clears it opens after and its copper per minute survived. */
   arena: ArenaBalance;
+  /** The most a gift code may pay (the server's caps, server/src/codes.ts), and how many redeemed ids a save keeps. */
+  codes: { max: { copper: number; jade: number; drops: number }; kept: number };
+  /** Limited-time events (events.ts): their templates' rules and rewards and the shipped schedule. */
+  events: EventsBalance;
+  /** The return gift (back.ts) for a player who stayed away. */
+  back: BackBalance;
 }
 
 /**
