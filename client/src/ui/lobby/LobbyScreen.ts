@@ -11,6 +11,7 @@ import { codexTab, codexWidth } from './codexTab';
 import { codexSwitch, foesTab, type CodexView, type FoesView } from './foesTab';
 import { codexEntries } from '../../meta/codex';
 import { EconomyUi } from '../economy/lobbyEconomy';
+import type { CodeOutcome } from '../panels/giftCode';
 import type { PatrolLook } from '../economy/economyPanels';
 import { gearOverlay, gearTab, type GearActions, type GearOpen } from '../gear/gearTab';
 import { inscribe } from '../../meta/inscriptions';
@@ -227,6 +228,7 @@ export class LobbyScreen implements Screen {
         },
         relayout: () => this.relayout(),
         toast: (text) => this.showToast(text),
+        redeem: this.actions.redeem && (() => void this.actions.redeem!().then((out) => this.redeemed(out))),
       })));
     }
     if (this.sheet) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(this.sheet, f)));
@@ -417,6 +419,14 @@ export class LobbyScreen implements Screen {
     const tab = this.econ.shopTab(h - TAB_H - top - 30, w, isWide(w, h));
     tab.position.set(w / 2, top);
     this.view.addChild(tab);
+  }
+
+  /** A gift code's answer: a refusal in a toast; a payment closes settings and shows its haul. */
+  private redeemed(out: CodeOutcome): void {
+    if (out === null) return;
+    if (typeof out === 'string') return this.showToast(out);
+    this.settingsOpen = this.accountOpen = false;
+    this.econ.paidCode(out);
   }
 
   private showToast(text: string, ms = 1800): void {

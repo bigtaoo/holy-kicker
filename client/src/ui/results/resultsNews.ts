@@ -9,6 +9,7 @@ import { flowRows } from './resultsRows';
 import { starRow } from '../widgets/stars';
 import { statLines } from '../gear/statText';
 import { COLORS, shade } from '../widgets/colors';
+import { lanternGlyph } from '../economy/eventPanel';
 import { label } from '../widgets/text';
 
 // The results screen's quieter pieces (ResultsScreen.ts): the record ribbon in the header, and
@@ -81,6 +82,9 @@ export function newsChips(r: Reward, doubled: boolean, icons: IconSheet): Chip[]
   const icon = (id: string) => iconSprite(icons, id, 64);
   const chips: Chip[] = [];
   if (doubled) chips.push({ icon: icon('copper'), text: t('results.doubled'), rim: COLORS.copper });
+  // a running event's share of the run (meta/events.ts), a newcomer's too: the lobby's card counts them
+  if (r.lanterns) chips.push({ icon: lanternGlyph(60), text: `+${t('event.lanterns.points', { n: r.lanterns })}`, rim: COLORS.saffron });
+  if (r.bounty && r.bounty > 100) chips.push({ icon: icon('copper'), text: t('event.bounty.line', { n: r.bounty - 100 }), rim: COLORS.copper });
   if (r.newcomer) return chips;
   if (r.hardUnlocked) {
     const stars = starRow(3, 24);

@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { BALANCE } from './balance';
+import { bountyPercent, claimEvent, eventRun, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternsOf, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
+import { newSave } from './save';
+
+const at = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
+const E = BALANCE.events;
+const L = E.templates.lanterns;
+const fair: EventDef = { id: 'fair', template: 'lanterns', from: 20261221, to: 20270104 };
+
+describe('the schedule', () => {
+  it('ships the lantern fair, and the server moves, adds or keeps one from a game', () => {
+    const shipped = scheduleOf(null, 'monk');
+    expect(shipped.map((e) => e.template)).toContain('lanterns');
+    const first = shipped[0];
+    const moved = scheduleOf([{ ...first, from: 20270201, to: 20270215 }, { id: 'bounty1', template: 'bounty', from: 20270101, to: 20270103 }], 'monk');
+    expect(moved.find((e) => e.id === first.id)).toMatchObject({ from: 20270201, to: 20270215 });
+    // sorted by start
+    expect(moved.map((e) => e.from)).toEqual([...moved.map((e) => e.from)].sort((a, b) => a - b));
+    // the server's corgi-only copy of a shipped event takes it off the monk's schedule
+    expect(scheduleOf([{ ...first, game: 'corgi' }], 'monk').some((e) => e.id === first.id)).toBe(false);
+    expect(scheduleOf([{ ...first, game: 'corgi' }], 'corgi').some((e) => e.id === first.id)).toBe(true);
+  });
+
+  it('runs on UTC days, shows a lantern track through its grace days, picks the one running', () => {
+    expect(isOn(fair, at('2026-12-20'))).toBe(false);
+    expect(isOn(fair, Date.parse('2026-12-21T00:00:00Z'))).toBe(true);
+    expect(isOn(fair, Date.parse('2027-01-04T23:59:59Z'))).toBe(true);
+    expect(daysLeft(fair, at('2026-12-21'))).toBe(14);
+    expect(daysLeft(fair, at('2027-01-04'))).toBe(0);
+    expect(daysLeft(fair, at('2027-01-05'))).toBe(E.graceDays - 1);
+    const next: EventDef = { id: 'fair2', template: 'lanterns', from: 20270105, to: 20270110 };
+    expect(eventNow([fair], at('2027-01-06'), 'lanterns')).toBe(fair);
+    expect(eventNow([fair, next], at('2027-01-06'), 'lanterns')).toBe(next);
+    expect(eventNow([fair], at(`2027-01-0${4 + E.graceDays + 1}`), 'lanterns')).toBeNull();
+    expect(eventNow([fair], at('2026-12-25'), 'bounty')).toBeNull();
+  });
+});
+
+describe('the lantern track', () => {
+  it('earns by waves cleared, more in hard mode and for a clear', () => {
+    expect(lanternsOf({ waves: 0, hard: false, won: false })).toBe(0);
+    expect(lanternsOf({ waves: 12, hard: false, won: false })).toBe(12 * L.perWave);
+    expect(lanternsOf({ waves: 12, hard: true, won: false })).toBe(Math.floor((12 * L.perWave * L.hardPercent) / 100));
+    expect(lanternsOf({ waves: 30, hard: false, won: true })).toBe(30 * L.perWave + L.clearBonus);
+  });
+
+  it('caps a UTC day, earns nothing outside the days, starts afresh for another event', () => {
+    let p = newProgress();
+    ({ progress: p } = earnLanterns(p, fair, 50, at('2026-12-20')));
+    expect(p).toEqual(newProgress('fair'));
+    let gained: number;
+    ({ progress: p, gained } = earnLanterns(p, fair, L.dayCap - 10, at('2026-12-22')));
+    expect(gained).toBe(L.dayCap - 10);
+    ({ progress: p, gained } = earnLanterns(p, fair, 50, at('2026-12-22')));
+    expect(gained).toBe(10);
+    ({ progress: p, gained } = earnLanterns(p, fair, 50, at('2026-12-22')));
+    expect(gained).toBe(0);
+    ({ progress: p, gained } = earnLanterns(p, fair, 50, at('2026-12-23')));
+    expect([gained, p.points, p.today, p.day]).toEqual([50, L.dayCap + 50, 50, 20261223]);
+    // in the grace days nothing more is earned
+    expect(earnLanterns(p, fair, 50, at('2027-01-05')).gained).toBe(0);
+    expect(progressFor(p, 'other')).toEqual(newProgress('other'));
+  });
+
+  it('pays every step reached once, in one haul', () => {
+    const save = newSave();
+    const p = { ...newProgress('fair'), points: L.steps[2].at };
+    expect(eventWaiting(p)).toEqual([0, 1, 2]);
+    const paid = claimEvent(save, p, () => 0.5)!;
+    const want = L.steps.slice(0, 3) as { copper?: number; jade?: number; drops?: number }[];
+    expect(paid.haul.jade).toBe(want.reduce((n, s) => n + (s.jade ?? 0), 0));
+    expect(paid.haul.drops.length).toBe(want.reduce((n, s) => n + (s.drops ?? 0), 0));
+    expect(paid.haul.copper).toBeGreaterThanOrEqual(want.reduce((n, s) => n + (s.copper ?? 0), 0));
+    expect(eventWaiting(paid.progress)).toEqual([]);
+    expect(claimEvent(save, paid.progress)).toBeNull();
+  });
+
+  it('reads a save safely and merges two devices', () => {
+    expect(parseProgress(null)).toEqual(newProgress());
+    expect(parseProgress({ id: 'Bad id', points: 5 })).toEqual(newProgress());
+    expect(parseProgress({ id: 'fair', points: -3, claimed: 2 ** 30, day: 20261222, today: 9999 })).toEqual({ id: 'fair', points: 0, claimed: 2 ** L.steps.length - 1, day: 20261222, today: L.dayCap });
+    const a = { id: 'fair', points: 300, claimed: 0b101, day: 20261222, today: 40 };
+    const b = { id: 'fair', points: 250, claimed: 0b011, day: 20261223, today: 10 };
+    expect(mergeProgress(a, b, [fair])).toEqual({ id: 'fair', points: 300, claimed: 0b111, day: 20261223, today: 10 });
+    const later = { ...newProgress('fair2'), points: 5 };
+    const list = [fair, { ...fair, id: 'fair2', from: 20270201, to: 20270215 }];
+    expect(mergeProgress(a, later, list)).toBe(later);
+    expect(mergeProgress(later, a, list)).toBe(later);
+    expect(mergeProgress(newProgress(), a, list)).toBe(a);
+  });
+});
+
+describe('the end of a run', () => {
+  it('pays a chapter run its lanterns and a bounty its copper into the save, and leaves it alone otherwise', () => {
+    const bounty: EventDef = { id: 'bounty1', template: 'bounty', from: 20270101, to: 20270103 };
+    const run = { waves: 10, hard: false, won: false, copper: 1000 };
+    const save = newSave();
+    const lit = eventRun(save, at('2026-12-22'), run, [fair]);
+    expect(lit.lanterns).toBe(Math.min(lanternsOf(run), L.dayCap));
+    expect(lit.save.event.points).toBe(lit.lanterns);
+    expect([lit.bonus, lit.percent, lit.save.copper]).toEqual([0, 100, save.copper]);
+    const paid = eventRun(save, at('2027-01-02'), run, [bounty]);
+    const percent = bountyPercent([bounty], at('2027-01-02'), 'copper');
+    expect(paid.lanterns).toBe(0);
+    expect(paid.bonus).toBe(Math.floor((1000 * (percent - 100)) / 100));
+    expect(paid.save.copper).toBe(save.copper + paid.bonus);
+    // no event, or a run that earned nothing: the same save, another event's track untouched
+    expect(eventRun(save, at('2027-03-01'), run, [fair]).save).toBe(save);
+    const kept = { ...save, event: { ...newProgress('old'), points: 50 } };
+    expect(eventRun(kept, at('2026-12-22'), { ...run, waves: 0 }, [fair]).save.event).toBe(kept.event);
+  });
+});
+
+describe('a bounty', () => {
+  it('raises one lobby income while it runs, never past the cap', () => {
+    const bounty: EventDef = { id: 'bounty1', template: 'bounty', from: 20270101, to: 20270103 };
+    const B = E.templates.bounty;
+    const other = B.what === 'copper' ? 'patrol' : 'copper';
+    expect(bountyPercent([bounty], at('2027-01-02'), B.what as 'copper' | 'patrol')).toBe(Math.min(B.percent, E.bountyMax));
+    expect(bountyPercent([bounty], at('2027-01-02'), other)).toBe(100);
+    expect(bountyPercent([bounty], at('2027-01-04'), B.what as 'copper' | 'patrol')).toBe(100);
+  });
+});

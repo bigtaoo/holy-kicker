@@ -276,6 +276,46 @@ method, first runs of new players who touched the screen):
   120 s before → 0-1 after.
 - First runs of 30 s or more must not drop (the packs and the zoom touch the first seconds).
 
+## Live ops
+
+The return gift, events, gift codes and the share card (docs/design.md "Live ops") have one
+section on the dash, **Live ops** (`/v1/stats` `live`, server `src/liveStats.ts`). It counts only
+event names that already exist, told apart by their props:
+
+- **Shares**: `share` with `from: card`, by where the run was (`kind`: chapter, challenge, arena)
+  and which way it went (`to`: the share sheet, a download, the link); `ok` when the sheet sent
+  it, the picture saved or the link copied. **Card opens** are launches with `via: card`, from a
+  card's `?from=card` link: what the card brings, not what it costs. Shares are never rewarded,
+  so these are honest; a few a week is normal at this traffic.
+- **Event claims**: `claim` with `what: event`, how many claimed each step of each event in the
+  window. A track whose late steps nobody reaches is too long: lower the steps in `balance.json`
+  `events.templates` (the next build) rather than raise the day's cap, which is what makes
+  coming back daily pay.
+- **Gift codes**: every code group's uses so far (all time, from the server's own table, never a
+  code's text), and **the schedule** with what runs today. Change them with the admin scripts,
+  which read the key from the environment (`HK_ADMIN_KEY`, decrypted with sops as for the dash):
+
+```powershell
+node build/codes.mjs list
+```
+```powershell
+node build/codes.mjs add HOLYKICK2027 --copper=500 --jade=50 --uses=1000 --to=2027-01-04 --note=discord
+```
+```powershell
+node build/live.mjs list
+```
+```powershell
+node build/live.mjs end lantern2026
+```
+
+`build/codes.mjs batch` prints one-use codes once (the server keeps only their HMAC), so keep the
+output where the streamer or player gets it. A schedule change reaches a player at their next
+launch online; offline hosts keep the dates their build shipped.
+
+**Reading a return gift**: it should show as a second day: of the installs that start a return
+(4+ days away), how many open the game again the next day. Compare D1 of returning players before
+and after it shipped rather than the gift's claims, which count only those already back.
+
 ## Performance
 
 A device that stutters loses players before any design lever matters, so the dash also shows how

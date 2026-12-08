@@ -604,6 +604,71 @@ in place of a rebirth.
 - **iOS reminders** (`meta/reminders.ts`, `ui/shell/reminders.ts`, docs/ios.md "Reminders"): the patrol
   full and today's daily ready, as local notifications, only after the player said yes.
 
+### Live ops (docs/roadmap.md M3)
+
+Four hooks on top of the ones above, all outside the run: they pay copper, jade and gear drops
+(the chests' pool) and nothing a run reads, so the boards' stat caps (S1) stay as they are, and the
+engine never sees them. What a build can do alone it ships in `balance.json`; the server only moves
+dates and makes codes, so offline hosts (GameDistribution, the Playgama sandbox, WeChat) keep the
+return gift and the shipped events.
+
+- **Return gift** (`meta/back.ts`, `balance.json` `back`; the monk's "Welcome back"): a player who
+  has not opened the lobby for 4 local days or more, past the first run and every welcome gift,
+  gets a three-gift ladder, one on each local day they open the game (missed days cost nothing, as
+  the welcome week): after 4–13 days 400 copper + 20 jade, 300 copper + a drop, 30 jade + a drop;
+  after 14 days or more 800 copper + 40 jade + a drop, 500 copper + a drop, 60 jade + 2 drops,
+  about one to two days of tasks, so staying never looks like the worse deal. Another return
+  starts no sooner than 14 days after the last began. Its panel (`ui/economy/backPanel.ts`) lays the
+  welcome week's cells in one row (a day that pays gear shows the jade chest and how many, as the
+  gear is rolled only when claimed) and it shares the welcome gift's rail button and badge (the two
+  never overlap: an unfinished welcome week starts no return). The first day back shows no
+  interstitials (`platform/adPacing.ts` `quiet`), and no gift is doubled by an ad. A save from before returns were kept
+  (`lastDay` 0) starts none on its first open, so an update pays nobody by accident. iOS adds a
+  `back` reminder on the fourth day away at the daily hour, only after the player said yes; it is
+  booked again whenever the lobby opens or the app goes to the background, so it rings only for
+  someone who stays away, and never inside a return's cooldown (`meta/reminders.ts` `backAt`).
+- **Events** (`meta/events.ts`, `net/live.ts`, server `src/live.ts`, `balance.json` `events`): a
+  template the game knows times a schedule of UTC days, the same moment everywhere as the merit
+  path. The schedule ships in `events.schedule`; the server's (`GET /v1/live`, kept on the device as
+  `hk.live` for offline starts) is laid over it by id, so the operator can move or end a shipped
+  event or run a template again without a release (`node build/live.mjs`). Two templates:
+  - `lanterns`, a collection track: a chapter run's results earn lanterns (challenges and the
+    arena have rewards and boards of their own),
+    one per wave cleared, ×1.5 in hard mode, 10 more for a clear, at most 120 a UTC day, so coming
+    back daily beats one long night. Ten steps to 1000 lanterns pay 1200 copper, 45 jade and
+    4 drops, then 60 jade on the last; at most 120 a day it takes nine days, about two weeks at two or three
+    runs a day. Steps reached can be claimed for 3 days after the event ends, when no more lanterns
+    are earned. The first is the Lantern Fair (`lantern2026`, 2026-12-21 to 2027-01-04).
+  - `bounty`, a multiplier: while it runs, one lobby income (the results' copper or the patrol)
+    pays a percentage, at most 200.
+  The Play tab shows the running event in a card under the chapter card (`ui/economy/eventCard.ts`,
+  `lobbyLayout.ts` `event`): a lantern track's count and days left, lit with a badge while steps
+  wait, opening its panel (`eventPanel.ts`: the steps, the day's lanterns, Claim); a bounty's
+  percentage, its days in a toast on a tap. The results add a chip for the lanterns earned and
+  one for a bounty's copper (`resultsNews.ts`). Since a save keeps one track, a new lantern event
+  replaces an old one's unclaimed steps; events never overlap, and the grace days end first.
+  Events are not the merit path's season (short, tied to holidays, about taking part rather than
+  waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
+- **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in
+  Settings → Account & data (a "Gift code" row, `ui/panels/giftCode.ts`, the host's text box, one line that Enter sends; a
+  refusal is a toast, a payment closes Settings and shows the haul), 6–16 letters and digits, case, spaces and dashes ignored. A public code
+  is shared by many players up to a count and a last day; a batch makes one-use codes (for
+  streamers or one player's amends), printed once. Each pays copper, jade and drops, capped by
+  `balance.json` `codes.max` (5000, 300, 3), so a slip of the operator's cannot pay more. An install
+  redeems a code once; asking again answers `again`, so a reply lost on the way can still be paid,
+  and the save's list of redeemed ids pays it only once. The server keeps codes as HMACs and limits
+  tries per address. Only hosts that reach the server offer it: the web and Playgama's catalog
+  build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
+- **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
+  screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
+  1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
+  and the site. Each host offers what it can: the share sheet on phones, a download on desktops,
+  the game's link (`?from=card`, counted as the session's `via: card`) or a weekly's dare link;
+  Playgama copies the link, GameDistribution saves the picture without a site, WeChat offers none.
+  Sharing pays nothing: the counts (`share`, `from: card`) should show only what players wanted.
+
+All four are read on /dash's Live ops section (src/liveStats.ts; docs/retention.md "Live ops").
+
 ## Challenges (daily and weekly built)
 
 Two shared runs on top of the chapters, built on what the deterministic engine already gives:

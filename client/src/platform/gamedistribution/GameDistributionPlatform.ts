@@ -13,6 +13,8 @@ export class GameDistributionPlatform extends WebPlatform {
   override readonly ads: Ads;
   override readonly audio: AudioHost | null;
   readonly backendBlocked = true;
+  /** No sharing out of GameDistribution's page: a share card is only saved. */
+  override readonly shareImage = undefined;
 
   private constructor(private readonly sdk: GdSdk) {
     super();

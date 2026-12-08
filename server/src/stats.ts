@@ -1,5 +1,6 @@
 import { AUDIENCE_KEYS, type Audience } from './audience';
 import { diagnose, type Finding } from './diagnose';
+import { liveOf, type LiveStats, type LiveTally } from './liveStats';
 import { anomaliesOf, perfOf, type AnomalyCount, type AnomalyStats, type PerfSnap, type PerfStats } from './perf';
 import { LIMITS, boardId, type Game, type Host } from './protocol';
 import { RETURN_DAYS, counted, dayAfter, emptyDayZero, type DayZero, type Player, type Progress } from './players';
@@ -58,6 +59,8 @@ export interface Stats {
   anomalies: AnomalyStats;
   /** What the perf snapshots and anomalies say is wrong, problems first (src/diagnose.ts). */
   diagnosis: Finding[];
+  /** Share cards, event claims and (from the live vault) gift codes and the schedule (src/liveStats.ts). */
+  live: LiveStats;
 }
 
 /** Which installs the per-install numbers count (GET /v1/stats `exp=`, `testers=1`). */
@@ -244,7 +247,7 @@ export class StatsFold {
     if (z.ends > 0) bump(this.firstRun, z.firstWave, d1);
   }
 
-  result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [], snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = []): Stats {
+  result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [], snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map()): Stats {
     const at = (m: Map<string, number>, day: string) => m.get(day) ?? 0;
     return {
       today: this.today,
@@ -270,6 +273,7 @@ export class StatsFold {
       perf: perfOf(snaps),
       anomalies: anomaliesOf(anomalies),
       diagnosis: diagnose(snaps, anomalies),
+      live: liveOf(live),
     };
   }
 }

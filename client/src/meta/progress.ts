@@ -87,6 +87,9 @@ export interface Reward {
   gift?: FirstGift | null;
   /** What tomorrow holds, once today's daily is played (tomorrow.ts), set after settling. */
   tomorrow?: Tomorrow | null;
+  /** Lanterns the run added to a running lantern track, and a copper bounty's rate in percent, set after settling (events.ts eventRun). */
+  lanterns?: number;
+  bounty?: number;
 }
 
 /** Copper multiplier of a stage (`stage`): 1, 1.5, 2, ... */

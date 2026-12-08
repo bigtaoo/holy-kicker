@@ -88,6 +88,12 @@ export interface Platform {
   copyText?(text: string): Promise<boolean>;
   /** The address that opens this game with a friend's weekly invite code (meta/invite.ts) handed in; null where the host has none (a portal's own page we cannot name, the iOS app). */
   inviteLink?(code: string): string | null;
+  /** Hands a run's share card (ui/share/) to the system's share sheet with `text`; unset where the host has none that takes a picture. Resolves false when the player closed it. */
+  shareImage?(png: Blob, name: string, text: string): Promise<boolean>;
+  /** Saves a run's share card as a file; unset where the host cannot (an app, a mini-game). */
+  downloadImage?(png: Blob, name: string): Promise<boolean>;
+  /** The address a share card names and its link copies (the game's page, marked as from a card); null where the host has none. */
+  cardLink?(): string | null;
   /** The invite code this launch was opened with, if any. */
   invitedWith?(): string | null;
   /** What the host itself says about this launch, added to the `session` event (CrazyGames: how its SDK started). */
@@ -131,6 +137,8 @@ export interface TextAsk {
   send: string;
   cancel: string;
   max: number;
+  /** One short line that Enter sends (a gift code); a tall box where Enter breaks the line otherwise. */
+  line?: boolean;
 }
 
 /** Whether the player could reach the game and tried to (Platform.attention). */

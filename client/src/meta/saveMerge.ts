@@ -11,6 +11,9 @@ import { mergeFoes } from './foes';
 import { mergePrefs } from './prefs';
 import { mergeDyes } from './dyes';
 import { mergeTrial } from './trial';
+import { mergeBack } from './back';
+import { keepCodes } from './codes';
+import { mergeProgress, schedule } from './events';
 
 // Two saves of the same player into one (docs/cloud-save.md "Merging two saves"): the cloud
 // save's copy and this device's. Progress takes the furthest of the two field by field, so a
@@ -103,6 +106,11 @@ export function mergeSaves(mine: SaveData, other: SaveData): SaveData {
     // every dye either save owns; the worn ones, like the prefs, from the later change
     dyes: mergeDyes(lead.dyes, trail.dyes),
     trial: mergeTrial(lead.trial, trail.trial),
+    lastDay: Math.max(lead.lastDay, trail.lastDay),
+    back: mergeBack(lead.back, trail.back),
+    // a code either save was paid is paid: the lead's in order, then the other's it lacks
+    codes: keepCodes([...lead.codes, ...trail.codes]),
+    event: mergeProgress(lead.event, trail.event, schedule()),
   };
   // the same checks as a stored save: relics the clears unlock are owned, the shown chapter is open
   return readSave(JSON.parse(JSON.stringify(merged)) as Record<string, unknown>);

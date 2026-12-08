@@ -6,6 +6,7 @@ import type { Store } from '../../platform/types';
 import type { FetchBoard } from '../challenge/boardPanel';
 import type { ChallengeLobby } from '../challenge/challengePanel';
 import type { LobbyTrack } from '../economy/lobbyEconomy';
+import type { CodeOutcome } from '../panels/giftCode';
 import type { SettingsActions } from '../panels/settingsPanel';
 
 // What the lobby (LobbyScreen.ts) asks of the shell.
@@ -21,6 +22,8 @@ export interface LobbyActions {
   selectRelic(relic: RelicId): void;
   /** The settings panel's reads and changes (settingsPanel.ts), all but closing it. */
   settings: Omit<SettingsActions, 'close'>;
+  /** Asks for a gift code and redeems it (giftCode.ts); unset where codes are not offered. */
+  redeem?: () => Promise<CodeOutcome>;
   /** Stores a save the lobby changed (a merge, a training node). */
   commit(save: SaveData): void;
   /** Whether a rewarded ad can be offered, and playing one (shop chests, patrol). */

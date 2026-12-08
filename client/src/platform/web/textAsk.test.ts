@@ -3,7 +3,7 @@ import { browserStubs, fakeBrowser, type FakeBrowser, type FakeElement } from '.
 import type { TextAsk } from '../types';
 import { askTextDom } from './textAsk';
 
-// The browser's text box (the player's name, a problem report) over the canvas.
+// The browser's text box (the player's name, a problem report, a gift code) over the canvas.
 
 const ASK: TextAsk = { title: 'Your name', prompt: 'Shown on the boards', placeholder: 'Monk', send: 'Save', cancel: 'Cancel', max: 12 };
 
@@ -38,6 +38,17 @@ describe('askTextDom', () => {
     area().dispatch('keydown', { key: 'Escape' });
     expect(await escaped).toBeNull();
     expect(dialog()).toBeUndefined();
+  });
+
+  it('sends a one-line ask on Enter, where a tall box takes Enter as a new line', async () => {
+    const code = askTextDom({ ...ASK, line: true });
+    expect([area().className, (area() as unknown as { rows: number }).rows]).toEqual(['line', 1]);
+    area().value = ' templegift ';
+    area().dispatch('keydown', { key: 'Enter' });
+    expect(await code).toBe('templegift');
+    void askTextDom(ASK);
+    area().dispatch('keydown', { key: 'Enter' });
+    expect(dialog()).toBeDefined();
   });
 
   it('keeps typed keys and taps from reaching the game behind it', async () => {

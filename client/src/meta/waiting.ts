@@ -1,5 +1,7 @@
 import { achievementsReady } from './achievements';
-import { claimable, tasksOpen } from './daily';
+import { backWaiting } from './back';
+import { claimable, dayKey, tasksOpen } from './daily';
+import { eventWaiting, lanternTrack, newProgress } from './events';
 import { mergeAll } from './gear';
 import { goalsClaimable } from './goals';
 import { BALANCE } from './balance';
@@ -14,7 +16,7 @@ import { nextNode, train, trainBlock, type TrainStat } from './training';
 import { giftReady, nextGift } from './welcome';
 
 // What waits in the lobby for the player to claim or buy: the source of the lobby's red badges
-// (the Play tab's chests, Patrol, Tasks and the gift, the Shop's free chest, the Train tab) and
+// (the Play tab's chests, Patrol, Tasks, the gift and the event card, the Shop's free chest, the Train tab) and
 // of the results screen's count on "Collect in the lobby", so the two always agree: every thing
 // counted here has a badge on its tab and on its button. Pure, so it is tested without Pixi.
 
@@ -35,8 +37,10 @@ export interface Waiting {
   train: boolean;
   /** The Shop's free chest of the day is still there (and the Shop is open). */
   shop: boolean;
-  /** Today's welcome gift waits (the right rail's Gift button). */
+  /** Today's welcome gift, or return gift, waits (the right rail's Gift button). */
   gift: boolean;
+  /** Steps of the lantern track shown now reached and not yet paid (the event card). */
+  event: number;
   /** The patrol is full: it earns nothing more until collected. */
   patrol: boolean;
 }
@@ -52,7 +56,8 @@ export function lobbyWaiting(save: SaveData, now: number): Waiting {
     trial: tasks ? trialClaimable(save, now) : 0,
     train: canTrain(save),
     shop: !tabLock(save, 'shop') && chestsLeft(save, now, 'free') === 1,
-    gift: save.firstRunDone && nextGift(save) !== null && giftReady(save, now),
+    gift: save.firstRunDone && (nextGift(save) !== null ? giftReady(save, now) : backWaiting(save.back, dayKey(now)) !== null),
+    event: save.firstRunDone ? eventWaiting(lanternTrack(save, now)?.p ?? newProgress()).length : 0,
     patrol: patrolOpen(save) && patrolHours(save, now) >= BALANCE.patrol.capHours,
   };
 }
@@ -66,7 +71,7 @@ export function tasksWaiting(w: Waiting): number {
 export function tabWaiting(w: Waiting, tab: 'play' | 'shop' | 'train'): number {
   if (tab === 'shop') return w.shop ? 1 : 0;
   if (tab === 'train') return w.train ? 1 : 0;
-  return w.chests + tasksWaiting(w) + (w.gift ? 1 : 0) + (w.patrol ? 1 : 0);
+  return w.chests + tasksWaiting(w) + (w.gift ? 1 : 0) + w.event + (w.patrol ? 1 : 0);
 }
 
 /** The things waiting, each training node buyable counting once (the Train tab has one badge). */

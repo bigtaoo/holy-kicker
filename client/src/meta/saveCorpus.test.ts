@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { SAVES } from './fixtures';
 import { ITEM_IDS, TIERS } from './gear';
+import { newBack } from './back';
+import { newProgress } from './events';
 import { newSave, parseSave, SAVE_VERSION, type SaveData } from './save';
 import { leaderOf, mergeSaves } from './saveMerge';
 import { MemoryStore, SAVE_KEY, SaveStore } from './saveStore';
@@ -128,6 +130,7 @@ describe.each(VERSIONS)('a version %i save', (v) => {
 describe('the current version save', () => {
   it('reads exactly as stored', () => {
     const raw = SAVES[SAVE_VERSION];
-    expect(parseSave(JSON.stringify(raw))).toEqual(raw);
+    // fields added without a version (save.ts parseSave) read as their defaults when the save has none
+    expect(parseSave(JSON.stringify(raw))).toEqual({ lastDay: 0, back: newBack(), codes: [], event: newProgress(), ...raw });
   });
 });

@@ -27,6 +27,8 @@ export class IosPlatform extends WebPlatform {
   override readonly sideways: boolean = false;
   /** A phone or tablet app: steered by touch only, never by a hovering pointer. */
   override readonly hover = undefined;
+  /** A web view saves no download; the share card goes through the share sheet only (hidden without one). */
+  override readonly downloadImage = undefined;
   override readonly storage: KeyValueStore;
   override readonly portal: Portal;
   override readonly ads: Ads;

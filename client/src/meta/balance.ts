@@ -4,8 +4,10 @@ import type { Stat } from '@hk/engine';
 import data from './balance.json';
 import type { ArenaBalance } from './arena';
 import type { ChallengeBalance } from './challenge';
+import type { BackBalance } from './back';
 import type { DailyBalance } from './daily';
 import type { DyeBalance } from './dyes';
+import type { EventsBalance } from './events';
 import type { GoalsBalance } from './goals';
 import type { MeritBalance } from './merit';
 import type { MasteryBalance } from './mastery';
@@ -95,6 +97,12 @@ export interface Balance {
   challenge: ChallengeBalance;
   /** The arena (arena.ts): the clears it opens after and its copper per minute survived. */
   arena: ArenaBalance;
+  /** The most a gift code may pay (the server's caps, server/src/codes.ts). */
+  codes: { max: { copper: number; jade: number; drops: number } };
+  /** Limited-time events (events.ts): their templates' rules and rewards and the shipped schedule. */
+  events: EventsBalance;
+  /** The return gift (back.ts) for a player who stayed away. */
+  back: BackBalance;
 }
 
 /**

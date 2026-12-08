@@ -16,6 +16,13 @@ import { lobbyWaiting, tasksWaiting } from '../../meta/waiting';
 import { OfferLog } from '../../net/offers';
 import type { Store } from '../../platform/types';
 import { claimGift, giftReady, nextGift } from '../../meta/welcome';
+import { backMore, backWaiting, claimBack } from '../../meta/back';
+import { dayKey } from '../../meta/daily';
+import { claimEvent, eventWaiting, lanternTrack, schedule } from '../../meta/events';
+import { payHaul } from '../../meta/haul';
+import { backPanel } from './backPanel';
+import { eventCard } from './eventCard';
+import { eventPanel } from './eventPanel';
 import { giftPanel } from './giftPanel';
 import { CHEST_KINDS, chestBlock, chestsLeft, jadeTargeted, openChest, type ChestKind } from '../../meta/shop';
 import type { ItemId } from '../../meta/gear';
@@ -64,7 +71,7 @@ export type LobbyTrack = (e: 'buy' | 'claim' | 'iap' | 'offer', p: Record<string
 
 const CHEST_TOASTS = { jade: 'shop.noJade', copper: 'gear.noCopper', used: 'shop.tomorrow', full: 'shop.full' } as const satisfies Record<string, Key>;
 
-type Modal = 'patrol' | 'tasks' | 'gift' | 'pick' | null;
+type Modal = 'patrol' | 'tasks' | 'gift' | 'pick' | 'back' | 'event' | null;
 
 /** What the player is told after an ad-free buy or restore (nothing after a cancel). */
 const AD_FREE_TOASTS: Record<'buy' | 'restore', Record<string, Key>> = {
@@ -175,7 +182,8 @@ export class EconomyUi {
   giftRail(): Container | null {
     const save = this.host.save();
     const gift = nextGift(save);
-    if (!save.firstRunDone || !gift) return null;
+    if (!save.firstRunDone) return null;
+    if (!gift) return this.backRail();
     const ready = giftReady(save, this.now());
     return railButton({
       icon: iconSprite(this.host.icons, 'chest_free', 104),
@@ -186,6 +194,32 @@ export class EconomyUi {
       dim: !ready,
       count: ready ? 1 : 0,
     }, () => this.show('gift')).view;
+  }
+
+  /**
+   * The return gift (meta/back.ts) in the welcome gift's place once that is done: lit with a badge
+   * on a day one waits, dim with "tomorrow" between them; null outside a return. Opens backPanel.ts.
+   */
+  private backRail(): Container | null {
+    const back = this.host.save().back;
+    if (!backMore(back)) return null;
+    const ready = backWaiting(back, dayKey(this.now())) !== null;
+    return railButton({
+      icon: iconSprite(this.host.icons, 'chest_free', 104),
+      name: t('gift.button'),
+      sub: ready ? '' : t('gift.later'),
+      lit: ready,
+      dim: !ready,
+      count: ready ? 1 : 0,
+    }, () => this.show('back')).view;
+  }
+
+  /** The event card under the chapter card (eventCard.ts), `w` wide; null while no event shows. */
+  eventCard(w: number): Container | null {
+    return eventCard(this.host.save(), schedule(), this.now(), w, this.host.icons, {
+      open: () => this.show('event'),
+      toast: (text) => this.host.toast(text),
+    });
   }
 
   /** Opens a progress chest the runs reached (progressChests.ts) and shows what it paid. */
@@ -297,6 +331,29 @@ export class EconomyUi {
       }));
     } else if (this.modal === 'pick') {
       c.addChild(chestPick(save, w, h, this.host.icons, { pick: (item) => this.buyJade(item), close: () => this.show(null) }));
+    } else if (this.modal === 'back') {
+      c.addChild(backPanel(save.back, dayKey(this.now()), w, h, this.host.icons, {
+        claim: () => {
+          const s = this.host.save();
+          const r = claimBack(s, s.back, dayKey(this.now()));
+          if (r) this.pay({ save: { ...payHaul(s, r.haul), back: r.back }, haul: r.haul }, 'claim', { what: 'back', n: s.back.given, tier: s.back.tier });
+        },
+        close: () => this.show(null),
+      }));
+    } else if (this.modal === 'event') {
+      const track = lanternTrack(save, this.now());
+      if (track) {
+        c.addChild(eventPanel(save, track.e, track.p, this.now(), w, h, this.host.icons, {
+          claim: () => {
+            const s = this.host.save();
+            const cur = lanternTrack(s, this.now());
+            const steps = cur ? eventWaiting(cur.p) : [];
+            const r = cur && claimEvent(s, cur.p);
+            if (r) this.pay({ save: { ...payHaul(s, r.haul), event: r.progress }, haul: r.haul }, 'claim', { what: 'event', event: cur.e.id, steps: steps.join(',') });
+          },
+          close: () => this.show(null),
+        }));
+      }
     }
     if (this.haul) {
       const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
@@ -320,6 +377,11 @@ export class EconomyUi {
     if (next === this.host.save()) return;
     this.host.change(next);
     for (const p of events) this.host.track('claim', p);
+  }
+
+  /** A gift code paid (giftCode.ts): its haul shown as any claim's. */
+  paidCode(r: { save: SaveData; haul: Haul; id: string }): void {
+    this.pay(r, 'claim', { what: 'code', code: r.id });
   }
 
   private pay(r: { save: SaveData; haul: Haul } | null, e: 'buy' | 'claim', p: Record<string, PropValue>): void {

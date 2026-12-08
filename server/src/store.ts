@@ -6,6 +6,7 @@ import { boardJob, boardStanding, boardUpdate, boardWaiting, holdsPlace, newBest
 import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type BoardRow, type ChallengeBoardReply, type ChallengeRunReply, type EventBatch, type Game, type GateRule, type Host, type PickWire, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
+import { tallyLive, type LiveTally } from './liveStats';
 import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
 
 // Where the backend keeps things. The routes only see this interface: mongoStore.ts is the real
@@ -295,6 +296,7 @@ export class MemoryStore implements Store {
     // the launch's device fields ride on its `session` event, whatever day it came
     const launches = new Map(this.events.flatMap((b) => b.events.filter((e) => e.e === 'session').map((e) => [b.session, e.p] as const)));
     const anomalies: AnomalyCount[] = [];
+    const live: LiveTally = new Map();
     for (const b of this.events) {
       const day = dayOf(b.at);
       if (!mine(b.host, b.game) || day < list[0] || day > last) continue;
@@ -302,6 +304,7 @@ export class MemoryStore implements Store {
       for (const e of b.events) {
         if (e.e === 'perf') snaps.push({ day, host: b.host, build: b.build, device: aud?.device ?? 'unknown', os: aud?.os ?? 'unknown', ...sessionDevice(launches.get(b.session)), p: e.p ?? {} });
         if (e.e === 'anomaly') anomalies.push({ ...anomalyKey(day, b.build, e.p ?? {}), n: 1 });
+        tallyLive(live, e.e, e.p);
         if (e.e === 'run_start') inc(counts.runs, day);
         if (e.e !== 'run_end') continue;
         inc(counts.ended, day);
@@ -314,7 +317,7 @@ export class MemoryStore implements Store {
       const [day, h, build, step, of] = key.split('/');
       if (day >= list[0] && day <= last && mine(h as Host, (of || undefined) as Game | undefined)) beacons.push({ day, build, step, n, ...(Object.keys(t).length ? { t: { ...t } } : {}) });
     }
-    return fold.result(host, game, cohort, counts, ends, beacons, snaps, anomalies);
+    return fold.result(host, game, cohort, counts, ends, beacons, snaps, anomalies, live);
   }
 
   async addReport(report: Report, now: number): Promise<string> {

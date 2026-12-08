@@ -69,6 +69,10 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   if (m.trial.season === x.trial.season) expect(m.trial.best, 'trial').toBeGreaterThanOrEqual(x.trial.best);
   expect(m.trial.season, 'trial').toBeGreaterThanOrEqual(x.trial.season);
   expect(m.prefs.at, 'prefs').toBeGreaterThanOrEqual(x.prefs.at);
+  // a code either save was paid stays paid (the newest CODES_KEPT), the same event's lanterns never drop
+  for (const id of x.codes.slice(-8)) expect(m.codes, 'codes').toContain(id);
+  if (m.event.id === x.event.id) expect(m.event.points, 'lanterns').toBeGreaterThanOrEqual(x.event.points);
+  expect(m.lastDay).toBeGreaterThanOrEqual(x.lastDay);
   expect(unlockedRelics(m), 'relics').toEqual(expect.arrayContaining(unlockedRelics(x)));
   expect(earnedSutras(m), 'sutras').toEqual(expect.arrayContaining(earnedSutras(x)));
   expect(Object.keys(m.arms)).toEqual(expect.arrayContaining(Object.keys(x.arms)));
