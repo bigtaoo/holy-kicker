@@ -25,7 +25,7 @@ export interface CodeDoc {
 }
 
 export interface LiveVault {
-  /** Keeps all of `docs`, or none when a hash is taken already. */
+  /** Keeps all of `docs`, or none when an id or a hash is taken already (an older code then stays as it was). */
   addCodes(docs: CodeDoc[]): Promise<boolean>;
   codeByHash(hash: string): Promise<CodeDoc | null>;
   codes(): Promise<CodeDoc[]>;
@@ -53,7 +53,8 @@ export class MemoryLiveVault implements LiveVault {
 
   async addCodes(docs: CodeDoc[]): Promise<boolean> {
     const hashes = new Set([...this.docs.values()].map((d) => d.hash));
-    if (docs.some((d) => hashes.has(d.hash)) || new Set(docs.map((d) => d.hash)).size !== docs.length) return false;
+    if (docs.some((d) => hashes.has(d.hash) || this.docs.has(d.id))) return false;
+    if (new Set(docs.map((d) => d.hash)).size !== docs.length || new Set(docs.map((d) => d.id)).size !== docs.length) return false;
     for (const d of docs) this.docs.set(d.id, { ...d });
     return true;
   }

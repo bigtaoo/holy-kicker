@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import { bountyPercent, claimEvent, eventRun, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternsOf, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
+import { bountyPercent, claimEvent, eventRun, eventStepDye, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternTrack, lanternsOf, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
+import { MONK_IDS } from '@hk/engine';
+import { dyeIndex, grantDye, ownsDye } from './dyes';
+import { payHaul } from './haul';
 import { newSave } from './save';
 
 const at = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
@@ -76,6 +79,26 @@ describe('the lantern track', () => {
     expect(claimEvent(save, paid.progress)).toBeNull();
   });
 
+  it("gives the last step's dye to every monk, and its jade where there is no dye to give", () => {
+    const last = L.steps.length - 1;
+    const lantern = dyeIndex(L.steps[last].dye!);
+    expect(lantern).toBeGreaterThanOrEqual(0);
+    const p = { ...newProgress('fair'), points: L.steps[last].at, claimed: 2 ** last - 1 };
+    const save = newSave();
+    const paid = claimEvent(save, p, () => 0.5, true)!;
+    expect(paid.haul).toMatchObject({ jade: 0, dye: lantern });
+    const after = payHaul(save, paid.haul);
+    for (const monk of MONK_IDS) expect(ownsDye(after, monk, lantern), monk).toBe(true);
+    // a second fair, every monk owning it: the jade
+    expect(eventStepDye(after, last, true)).toBe(-1);
+    expect(claimEvent(after, p, () => 0.5, true)!.haul).toEqual({ copper: 0, jade: L.steps[last].jade, drops: [] });
+    // one monk without it still gets it
+    const most = MONK_IDS.slice(1).reduce((s, monk) => grantDye(s, monk, lantern), save);
+    expect(claimEvent(most, p, () => 0.5, true)!.haul.dye).toBe(lantern);
+    // the corgi build has no dye shop: the jade
+    expect(claimEvent(save, p, () => 0.5, false)!.haul).toEqual({ copper: 0, jade: L.steps[last].jade, drops: [] });
+  });
+
   it('reads a save safely and merges two devices', () => {
     expect(parseProgress(null)).toEqual(newProgress());
     expect(parseProgress({ id: 'Bad id', points: 5 })).toEqual(newProgress());
@@ -109,6 +132,27 @@ describe('the end of a run', () => {
     expect(eventRun(save, at('2027-03-01'), run, [fair]).save).toBe(save);
     const kept = { ...save, event: { ...newProgress('old'), points: 50 } };
     expect(eventRun(kept, at('2026-12-22'), { ...run, waves: 0 }, [fair]).save.event).toBe(kept.event);
+    expect(lit.carried).toBeNull();
+  });
+
+  it("keeps an ended track's waiting steps through a new event in its grace days", () => {
+    // the next fair starts the day after this one ends, inside its grace days
+    const next: EventDef = { id: 'fair2', template: 'lanterns', from: 20270105, to: 20270120 };
+    const list = [fair, next];
+    const held = { ...newSave(), event: { ...newProgress('fair'), points: L.steps[1].at, claimed: 1 } };
+    const graceDay = at('2027-01-06');
+    // the lobby shows the old track first while its step waits, the new one once nothing does
+    expect(lanternTrack(held, graceDay, list)?.e.id).toBe('fair');
+    expect(lanternTrack({ ...held, event: { ...held.event, claimed: 3 } }, graceDay, list)?.e.id).toBe('fair2');
+    // and after the grace days the new one, the old steps gone as before
+    expect(lanternTrack(held, at('2027-01-10'), list)?.e.id).toBe('fair2');
+    // a run's first lanterns for the new event pay the old step first instead of wiping it
+    const run = eventRun(held, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list, () => 0.5);
+    expect(run.save.event.id).toBe('fair2');
+    expect(run.carried?.jade).toBe(L.steps[1].jade ?? 0);
+    expect(run.save.jade).toBe(held.jade + (L.steps[1].jade ?? 0));
+    // nothing waiting, nothing carried
+    expect(eventRun({ ...held, event: { ...held.event, claimed: 3 } }, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list).carried).toBeNull();
   });
 });
 

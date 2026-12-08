@@ -373,6 +373,7 @@ export const monkVi: Table<typeof monkEn> = {
       sand: 'Màu cát',
       mahogany: 'Gỗ gụ',
       peach: 'Màu đào',
+      lantern: 'Đỏ đèn lồng',
     },
   },
   trial: {

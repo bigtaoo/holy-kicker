@@ -378,6 +378,7 @@ export const corgiEn: Table<typeof monkEn> = {
       sand: 'Sand',
       mahogany: 'Mahogany',
       peach: 'Peach',
+      lantern: 'Lantern',
     },
   },
   trial: {

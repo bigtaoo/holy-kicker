@@ -374,6 +374,7 @@ export const corgiTh: Table<typeof corgiEn> = {
       sand: 'สีทราย',
       mahogany: 'สีมะฮอกกานี',
       peach: 'สีพีช',
+      lantern: 'แดงโคม',
     },
   },
   trial: {

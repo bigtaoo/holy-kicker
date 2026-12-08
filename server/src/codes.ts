@@ -92,6 +92,11 @@ export function rowsOf(docs: readonly CodeDoc[]): CodeRow[] {
   return [...rows.values()].sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1));
 }
 
+/** Groups still redeemable on `today`: not stopped, not past their last day. The cap counts only these. */
+export function liveGroups(docs: readonly CodeDoc[], today: number): number {
+  return rowsOf(docs).filter((r) => !r.stopped && (r.to === undefined || today <= r.to)).length;
+}
+
 const terms = (t: CodeTerms): Omit<CodeDoc, 'id' | 'hash' | 'group' | 'hint' | 'uses' | 'used' | 'at'> => ({
   reward: t.reward,
   ...(t.from !== undefined && { from: t.from }), ...(t.to !== undefined && { to: t.to }),
@@ -111,27 +116,44 @@ export async function adminCodes(req: Req, c: Omit<CodeCtx, 'allow' | 'tagOf'>):
       if (!(await vault.stopGroup(change.stop))) return { status: 404, body: { error: 'no such code' } };
       return { status: 200, body: { codes: rowsOf(await vault.codes()) } };
     }
-    if (rowsOf(await vault.codes()).length >= CODE_LIMITS.groups) return { status: 409, body: { error: 'too many codes' } };
+    const known = await vault.codes();
     const at = c.now();
+    if (liveGroups(known, utcDay(at)) >= CODE_LIMITS.groups) return { status: 409, body: { error: 'too many codes' } };
+    // ids are random: one a code or a group has already is drawn again, so two batches never
+    // share a group (stopping one would stop both) and a single code's id never clashes
+    const taken = new Set(known.flatMap((d) => [d.id, d.group]));
+    const fresh = (): string | null => {
+      for (let tries = 0; tries < 16; tries++) {
+        const id = newId();
+        if (!taken.has(id)) return taken.add(id), id;
+      }
+      return null;
+    };
+    const clash: Reply = { status: 503, body: { error: 'codes clash' } };
     if ('add' in change) {
       const { code, uses = 1 } = change.add;
-      const id = newId();
+      const id = fresh();
+      if (id === null) return clash;
       const doc: CodeDoc = { id, hash: codeHash(code, c.salt), group: id, hint: code.slice(0, 3), uses, used: 0, at, ...terms(change.add) };
       if (!(await vault.addCodes([doc]))) return { status: 409, body: { error: 'code taken' } };
       return { status: 200, body: { codes: rowsOf(await vault.codes()), id } };
     }
     const { n, prefix = '' } = change.batch;
-    const group = newId();
+    const group = fresh();
+    if (group === null) return clash;
     // made codes are 31^8 apart: a clash is near impossible, and one more try makes it moot
     for (let tries = 0; tries < 2; tries++) {
       const made = new Set<string>();
       while (made.size < n) made.add(newCode(prefix));
-      const docs = [...made].map((code): CodeDoc => ({
-        id: newId(), hash: codeHash(code, c.salt), group, hint: prefix, uses: 1, used: 0, at, ...terms(change.batch),
-      }));
+      const docs: CodeDoc[] = [];
+      for (const code of made) {
+        const id = fresh();
+        if (id === null) return clash;
+        docs.push({ id, hash: codeHash(code, c.salt), group, hint: prefix, uses: 1, used: 0, at, ...terms(change.batch) });
+      }
       if (await vault.addCodes(docs)) return { status: 200, body: { codes: rowsOf(await vault.codes()), id: group, made: [...made] } };
     }
-    return { status: 503, body: { error: 'codes clash' } };
+    return clash;
   } catch {
     return { status: 503, body: { error: 'store' } };
   }
