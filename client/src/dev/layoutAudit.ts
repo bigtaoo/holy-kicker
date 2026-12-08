@@ -33,7 +33,10 @@ export interface AuditFinding {
   b: string;
   rectA: AuditRect;
   rectB: AuditRect;
-  /** `overlap`, `covered`: the share of the smaller ink box hit; `overflow`: escape / width; `tiny`: design units; `small`: CSS px; `cutoff`: the share of the frame off the canvas. */
+  /**
+   * `overlap`, `covered`: the share of the smaller ink box hit; `overflow`: escape / width; `tiny`: design
+   * units; `small`: CSS px; `cutoff`: the share of the frame off the canvas.
+   */
   frac: number;
 }
 
@@ -229,7 +232,8 @@ export function auditLayout(stage: AuditNode, screenW: number, screenH: number, 
         break;
       }
       if (!f.solid || cx < f.rect.x || cx > f.rect.x + f.rect.w || cy < f.rect.y || cy > f.rect.y + f.rect.h) continue;
-      // a panel scrolled under a bar is not what the bar's labels sit on; a bar bleeding far past the canvas is big enough to count as a backdrop
+      // a panel scrolled under a bar is not what the bar's labels sit on; a bar bleeding far past the canvas
+      // is big enough to count as a backdrop
       if (covers.some((c) => c.order > f.order && c.order < l.order && contains(c.rect, box))) continue;
       const inside = intersect(box, f.rect);
       if (inside.w * inside.h <= held) continue;
