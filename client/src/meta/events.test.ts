@@ -149,7 +149,9 @@ describe('the end of a run', () => {
     // a run's first lanterns for the new event pay the old step first instead of wiping it
     const run = eventRun(held, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list, () => 0.5);
     expect(run.save.event.id).toBe('fair2');
-    expect(run.carried).toMatchObject({ event: 'fair', steps: [1], haul: { jade: L.steps[1].jade ?? 0 } });
+    expect(run.carried?.haul.jade).toBe(L.steps[1].jade ?? 0);
+    // told to the dashboard as the lobby's claim of that step would be
+    expect(run.carried?.track).toEqual({ what: 'event', event: 'fair', steps: '1' });
     expect(run.save.jade).toBe(held.jade + (L.steps[1].jade ?? 0));
     // nothing waiting, nothing carried
     expect(eventRun({ ...held, event: { ...held.event, claimed: 3 } }, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list).carried).toBeNull();

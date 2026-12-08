@@ -322,6 +322,9 @@ export const corgiVi: Table<typeof corgiEn> = {
   share: {
     title: 'Một chú corgi, một khẩu blaster, cả hành tinh đầy bọ. Bạn trụ được bao nhiêu đợt?',
   },
+  title: {
+    tagline: 'Một chú corgi. Một khẩu blaster. Cả hành tinh đầy bọ.',
+  },
   forms: {
     ball: { a: { name: 'Đạn Chùm', desc: 'Nảy thêm ba lần, mỗi lần nhẹ hơn' }, b: { name: 'Đạn Nặng', desc: 'Một đòn mạnh đánh bật con bọ' } },
     staff: { a: { name: 'Chém Xoay', desc: 'Quét trọn một vòng, hơi ngắn hơn' }, b: { name: 'Đâm Lao', desc: 'Một cú đâm hẹp vươn rất xa' } },

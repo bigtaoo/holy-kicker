@@ -13,6 +13,7 @@ import { COLORS, shade } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
 import { THEME } from '../../theme';
 import { button } from '../widgets/button';
+import { drawEave } from '../widgets/eave';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
@@ -27,17 +28,18 @@ const BLEED = 800;
 const TAB_ICONS: Record<Tab, string> = { shop: 'shop', gear: 'robe', play: 'ball', train: 'tab_train', codex: 'codex' };
 
 /**
- * How far the backdrop steps back: saturation and contrast change, brightness factor. The dusk
- * painting is quiet already, so it only steps back a little and its lantern light stays warm.
+ * How far the backdrop steps back: saturation and contrast change, brightness factor. The monk's
+ * dusk painting is quiet already, so it only steps back a little and its lantern light stays warm;
+ * the frozen corgi's daylight courtyard keeps its old, stronger step back.
  */
-const STAGE_TONE = { saturate: -0.08, contrast: -0.04, brightness: 1.0 };
+const STAGE_TONE = THEME === 'corgi' ? { saturate: -0.4, contrast: -0.18, brightness: 1.04 } : { saturate: -0.08, contrast: -0.04, brightness: 1.0 };
 /**
  * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and loses most of its
  * colour (the dusk indigo and a hint of lantern warmth stay), then lies under a veil of the night and a deeper night rim (docs/art-direction.md section 5: the
  * blur is tinted towards the night, not grey), so it reads as the cold side with a hint of the
- * place rather than a muddy photograph, and the lacquer panels sit on it warm.
+ * place rather than a muddy photograph, and the lacquer panels sit on it warm. The corgi keeps its old, greyer tones.
  */
-const MENU_TONE = { saturate: -0.3, contrast: -0.2, brightness: 0.85, blur: 16 };
+const MENU_TONE = THEME === 'corgi' ? { saturate: -0.85, contrast: -0.25, brightness: 0.9, blur: 16 } : { saturate: -0.3, contrast: -0.2, brightness: 0.85, blur: 16 };
 /** How much of the night lies over the blurred courtyard, and how deep the rim gets. */
 const MENU_VEIL = 0.55;
 const MENU_RIM = 0.6;
@@ -204,11 +206,23 @@ export function scenery(f: UiFrame, tex: Texture | null, baked = false, tint = 0
  *  open tab's lit lacquer must stand off it), the corgi's panel steel. */
 const BAR_FILL = THEME === 'corgi' ? COLORS.panel : TEMPLE.lacquerDeep;
 
-/** A bar's lacquer from y, h tall, with the outline and a gold trim line inside it at `edge`. */
+/** The eave along a monk bar's inner edge: how thick its beam is and how far its tips curl. */
+const BAR_EAVE = { depth: 26, curl: 34 };
+
+/**
+ * A bar's lacquer from y, h tall, with the outline and a gold trim line inside it at `edge`. The
+ * monk's edge is an eave instead (docs/art-direction.md section 6): the tab bar's top edge a roof's,
+ * its tips curling up into the courtyard's corners; the top bar's lower edge hanging, its tips down.
+ */
 function bar(w: number, y: number, h: number, edge: number, trimBelow: boolean): Graphics {
-  return new Graphics().rect(0, y, w, h).fill(BAR_FILL)
-    .rect(0, edge - 3, w, 6).fill(COLORS.outline)
-    .rect(0, trimBelow ? edge + 3 : edge - 9, w, 6).fill(COLORS.trim);
+  const g = new Graphics().rect(0, y, w, h).fill(BAR_FILL);
+  if (THEME === 'corgi') {
+    return g.rect(0, edge - 3, w, 6).fill(COLORS.outline)
+      .rect(0, trimBelow ? edge + 3 : edge - 9, w, 6).fill(COLORS.trim);
+  }
+  // the beam's flat face lies over the edge, the outline on the courtyard's side of it
+  const { depth, curl } = BAR_EAVE;
+  return drawEave(g, 0, trimBelow ? edge - 3 : edge + 3, w, depth, curl, { up: trimBelow, fill: BAR_FILL, trim: COLORS.trim });
 }
 
 export interface TopBarActions {

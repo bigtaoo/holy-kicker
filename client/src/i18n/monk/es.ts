@@ -322,6 +322,9 @@ export const monkEs: Table<typeof monkEn> = {
   share: {
     title: 'Un monje, un balón, una pantalla llena de demonios. ¿Cuántas oleadas aguantarás?',
   },
+  title: {
+    tagline: 'Un monje. Un balón. Una noche llena de fantasmas.',
+  },
   forms: {
     ball: { a: { name: 'Patada rasante', desc: 'Tres rebotes más, cada uno más suave' }, b: { name: 'Patada pesada', desc: 'Un golpe fuerte que empuja al enemigo' } },
     staff: { a: { name: 'Remolino', desc: 'Barre en círculo completo, algo más corto' }, b: { name: 'Estocada', desc: 'Un golpe estrecho que llega lejos' } },

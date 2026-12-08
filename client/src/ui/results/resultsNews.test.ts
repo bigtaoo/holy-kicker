@@ -1,30 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { t } from '../../i18n';
+import { setLocale, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { dyeIndex } from '../../meta/dyes';
 import { settleRun } from '../../meta/progress';
 import { newSave } from '../../meta/save';
-import { installHeadless } from '../../testkit/headless';
-import { haulName } from '../gear/gearText';
 import { dyeName } from '../panels/dyePanel';
-import { newsChips } from './resultsNews';
+import { carriedName, newsChips } from './resultsNews';
 
-installHeadless();
+// The results' news chips (resultsNews.ts): an ended lantern fair's steps that a run's first
+// lanterns for the next fair paid are told there, not paid silently.
 
-// The results screen's news chips for the live events (meta/events.ts eventRun).
+const { reward } = settleRun({ ...newSave(), cleared: 3, chapter: 4 }, { chapter: 3, hard: false, waves: 12, length: 50, offerings: 0, evolved: [], foes: [], kills: 100, revived: false, lowest: 1, relic: 'ball' });
+const texts = (r: typeof reward) => newsChips(r, false, new Map()).map((c) => c.text);
 
-describe('the news of an event', () => {
-  const { reward } = settleRun(newSave(), { chapter: 1, waves: 20 });
+describe('the news chips', () => {
+  setLocale('en');
 
-  it("tells what an ended fair's waiting steps paid as the run moved on to a new fair", () => {
-    const carried = { copper: 0, jade: 40, drops: [] };
-    const texts = newsChips({ ...reward, lanterns: 30, carried }, false, new Map()).map((c) => c.text);
-    expect(texts).toContain(t('event.lanterns.carried', { what: t('haul.jade', { n: '40' }) }));
-    expect(newsChips({ ...reward, lanterns: 30, carried: null }, false, new Map()).map((c) => c.text).some((s) => s.startsWith(t('event.lanterns.carried', { what: '' })))).toBe(false);
-  });
-
-  it('names a dye a haul gave', () => {
-    const id = BALANCE.events.templates.lanterns.steps.at(-1)!.dye!;
-    expect(haulName({ copper: 0, jade: 0, drops: [], dye: dyeIndex(id) })).toBe(t('dye.got', { name: dyeName(id) }));
+  it('tell the late prize of an ended fair, by its dye when it gave one', () => {
+    const jade = { copper: 0, jade: 30, drops: [] };
+    expect(texts(reward)).not.toContain(t('event.lanterns.carried', { gift: carriedName(jade) }));
+    expect(texts({ ...reward, carried: jade })).toContain(t('event.lanterns.carried', { gift: carriedName(jade) }));
+    const d = BALANCE.dyes.list.findIndex((e) => e.tier === 'event');
+    expect(carriedName({ copper: 0, jade: 0, drops: [], dye: d })).toBe(dyeName(BALANCE.dyes.list[d].id));
   });
 });

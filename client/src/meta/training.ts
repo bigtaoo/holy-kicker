@@ -35,9 +35,14 @@ export interface TrainNode {
 
 const TRAIN = BALANCE.training;
 
+/** How many times its cycle value node n adds: 1 up to valueStep, 2 after it, and so on (a revive node gives one revive whatever). */
+export function valueTimes(n: number): number {
+  return 1 + Math.floor((n - 1) / TRAIN.valueStep);
+}
+
 export function trainNode(n: number): TrainNode {
   const [stat, base]: [TrainStat, number] = TRAIN.reviveNodes.includes(n) ? ['revive', 1] : TRAIN.cycle[(n - 1) % TRAIN.cycle.length];
-  const value = stat === 'revive' ? base : base * (1 + Math.floor((n - 1) / TRAIN.valueStep));
+  const value = stat === 'revive' ? base : base * valueTimes(n);
   return { n, stat, value, cost: TRAIN.introCosts[n - 1] ?? TRAIN.costBase + TRAIN.costStep * (n - 1), level: n + BALANCE.unlocks.trainLevel - 1 };
 }
 

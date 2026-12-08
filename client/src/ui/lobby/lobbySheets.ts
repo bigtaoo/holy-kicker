@@ -2,7 +2,7 @@ import type { Container } from 'pixi.js';
 import { MONK_IDS } from '@hk/engine';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { buyDye, dyePrice, dyeShopOpen, wearDye } from '../../meta/dyes';
+import { buyDye, dyeBlock, dyePrice, dyeShopOpen, wearDye } from '../../meta/dyes';
 import { chooseForm } from '../../meta/mastery';
 import { buyMonk, chooseMonk, monkPrice } from '../../meta/monks';
 import type { SaveData } from '../../meta/save';
@@ -66,19 +66,26 @@ function dyeSheet(f: UiFrame, d: SheetDeps, dyes: DyeSheet): Container {
     d.open('monks');
   };
   const { view, figure } = dyePanel(f.w, f.h, s, now, monk, dyes.pick, dyes.rig(), d.icons, {
+    // trying a dye on changes no save: only the sheet redraws
     pick: (worn) => {
       dyes.pick = worn;
-      d.change(s);
+      d.open('dyes');
     },
-    // a dye bought is worn at once (meta/dyes.ts buyDye)
+    // a dye bought is worn at once (meta/dyes.ts buyDye), at the tap's time: the shop may have turned a season since it was drawn
     buy: (i) => {
-      const next = buyDye(s, now, monk, i);
+      const at = Date.now();
+      const block = dyeBlock(s, at, monk, i);
+      const next = buyDye(s, at, monk, i);
       const price = dyePrice(i);
-      if (!next) return d.toast(t(price.jade !== undefined ? 'shop.noJade' : 'gear.noCopper'));
+      // short of jade or copper says so; one gone off sale or already owned just redraws
+      if (!next) return block === 'jade' ? d.toast(t('shop.noJade')) : block === 'copper' ? d.toast(t('gear.noCopper')) : d.open('dyes');
       d.change(next);
       d.track('buy', { item: 'dye', monk, dye: BALANCE.dyes.list[i].id, spent: price.jade ?? price.copper ?? 0 });
     },
-    wear: (worn) => d.change(wearDye(s, now, monk, worn)),
+    wear: (worn) => {
+      const next = wearDye(s, Date.now(), monk, worn);
+      if (next !== s) d.change(next);
+    },
     back,
   });
   dyes.figure = figure;

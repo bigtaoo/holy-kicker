@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
 import type { Ads, Banner, Portal } from '../../platform/types';
 import { NO_PORTAL } from '../../platform/types';
-import { clearedChapterOne, deviceWith, endRun, rigShell, tapLabel, tapNamed } from '../../testkit/testShell';
+import { clearedChapterOne, deviceWith, endRun, pastTitle, rigShell, tapLabel, tapNamed } from '../../testkit/testShell';
 
 // The host hooks as the whole shell drives them: the lobby banner up and down with the lobby, the
 // portal told the game loaded before the first gameplay bracket, and the sound held while an ad
@@ -64,7 +64,7 @@ describe('the shell and the host hooks', () => {
     const h = hooks();
     const rig = await rigShell({ portal: h.portal, banner: h.banner });
     await rig.shell.start();
-    await rig.tick(3);
+    await pastTitle(rig);
     expect(rig.shell.place()).toBe('run');
     expect(h.calls).toEqual(['loaded', 'gameplayStart']);
     expect(rig.faults).toEqual([]);

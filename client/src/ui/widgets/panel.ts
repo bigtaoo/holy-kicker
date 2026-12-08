@@ -1,10 +1,12 @@
 import { Graphics } from 'pixi.js';
 import { THEME } from '../../theme';
 import { COLORS, shade } from './colors';
+import { cloudCurl } from './cloudCurl';
 import { drawFrame, type FrameName } from './frames';
 
-// Panels sit on a dark drop shadow with a thin light rim inside and gold corner brackets, or in
-// their lacquer frame once the atlas is in; and the dark layer behind a modal panel.
+// Panels sit on a dark drop shadow with a thin light rim inside and gold cloud curls in the corners
+// (the corgi's: brackets), or in their lacquer frame once the atlas is in, whose painted corners are
+// cloud curls too; and the dark layer behind a modal panel.
 
 /** How far a panel's and a button's hard shadow drops. */
 export const DROP = 12;
@@ -67,7 +69,7 @@ export function panel(w: number, h: number, fill = COLORS.panel, radius = 28, fr
   const inset = 14;
   g.roundRect(-w / 2 + inset, -h / 2 + inset, w - 2 * inset, h - 2 * inset, Math.max(4, radius - inset / 2))
     .stroke({ color: shade(fill, 0.14), width: 3 });
-  if (w >= 300 && h >= 200) corners(g, w, h, inset + 10);
+  if (w >= 300 && h >= 200) (THEME === 'corgi' ? corners : clouds)(g, w, h, inset + 10);
   return g;
 }
 
@@ -84,6 +86,22 @@ function corners(g: Graphics, w: number, h: number, inset: number): void {
   g.stroke({ color: COLORS.trim, width: 6, cap: 'round', join: 'round' });
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.circle(sx * (w / 2 - inset - 14), sy * (h / 2 - inset - 14), 4);
   g.fill(COLORS.trim);
+}
+
+/** Gold cloud curls (cloudCurl.ts) in the four corners of a w x h box, `inset` in. */
+function clouds(g: Graphics, w: number, h: number, inset: number): void {
+  const paths = cloudCurl(Math.min(56, w * 0.12, h * 0.16));
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const x0 = sx * (w / 2 - inset);
+      const y0 = sy * (h / 2 - inset);
+      for (const p of paths) {
+        g.moveTo(x0 - sx * p[0]!, y0 - sy * p[1]!);
+        for (let i = 2; i < p.length; i += 2) g.lineTo(x0 - sx * p[i]!, y0 - sy * p[i + 1]!);
+      }
+    }
+  }
+  g.stroke({ color: COLORS.trim, width: 5, cap: 'round', join: 'round' });
 }
 
 /** A dark full-screen layer that swallows taps, for modal panels. */

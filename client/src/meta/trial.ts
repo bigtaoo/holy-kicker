@@ -76,14 +76,23 @@ export function trialOpen(save: SaveData): boolean {
   return save.cleared >= BALANCE.chapters;
 }
 
-/** This season's trial: the stored one, or a fresh one (keeping the marks) once the season has turned. */
+/**
+ * This season's trial: the stored one, or a fresh one (keeping the marks) once the season has
+ * turned. A device clock behind the saved season never takes it back to an earlier one, which
+ * would wipe the season's progress on the next save.
+ */
 export function thisTrial(save: SaveData, now: number): Trial {
   const season = seasonOf(now);
-  return save.trial.season === season ? save.trial : { ...newTrial(season), cleared: save.trial.cleared };
+  return save.trial.season >= season ? save.trial : { ...newTrial(season), cleared: save.trial.cleared };
 }
 
-export function trialMutator(now: number): MutatorId {
-  return T.mutators[seasonOf(now) % T.mutators.length];
+/** The mutator this season's trial (thisTrial's) plays with. */
+export function trialMutator(save: SaveData, now: number): MutatorId {
+  return seasonMutator(thisTrial(save, now).season);
+}
+
+export function seasonMutator(season: number): MutatorId {
+  return T.mutators[season % T.mutators.length];
 }
 
 /** The hard chapter the trial plays: one past the furthest hard clear, within the hard chapters open, at least 1. */
@@ -99,7 +108,7 @@ export function trialChapter(save: SaveData): number {
 
 /** What a trial run is set up with on top of the player's own loadout: no revives. */
 export function trialSetup(save: SaveData, now: number): { chapter: number; hard: true; mutator: MutatorId; revives: 0; waves: number } {
-  return { chapter: trialChapter(save), hard: true, mutator: trialMutator(now), revives: 0, waves: BALANCE.waves };
+  return { chapter: trialChapter(save), hard: true, mutator: trialMutator(save, now), revives: 0, waves: BALANCE.waves };
 }
 
 /** The save after a trial run that reached `waves`. */

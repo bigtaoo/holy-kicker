@@ -2,14 +2,14 @@ import { Container, Graphics } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import type { SaveData } from '../../meta/save';
-import { nextNode, trainBlock, trainingStats, trainNode, type TrainStat } from '../../meta/training';
+import { nextNode, trainBlock, trainingStats, trainNode, valueTimes, type TrainStat } from '../../meta/training';
 import { iconSprite, lockedLook, type IconSheet } from '../hud/buildBar';
 import { statsPanel } from '../gear/gearTab';
 import { glow } from '../motion/rewardFx';
 import { statLines, statText } from '../gear/statText';
 import { boardPage, boardRows, BOARD_COLS, BOARD_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
-import { gateAt, mountainBack, mountainSteps, type MountainSpec } from './trainMountain';
-import { nodeScale, stairLink, stairPos, type StairSpec } from './trainStair';
+import { gateAt, mountainBack, mountainSteps, templeBox, type MountainSpec } from './trainMountain';
+import { gateRows, nodeScale, stairLink, stairPos, type StairSpec } from './trainStair';
 import { TEMPLE } from '../widgets/palette';
 import { roadLights, roadView, trainTapped } from './trainRoad';
 import { COLORS, shade } from '../widgets/colors';
@@ -48,6 +48,8 @@ const NEXT_R = 48;
 const GAP = 30;
 const CARD_H = 380;
 const LINE_H = 62;
+/** The title plaque's height. */
+const PLAQUE_H = 80;
 /** The page tabs' rim and fill; a node ahead's dark stone disc. */
 const ROAD = shade(COLORS.panel, 0.12);
 const SLOT = shade(COLORS.bg, -0.04);
@@ -76,10 +78,10 @@ function boardH(size: number, row = BOARD_ROW, summit = SUMMIT): number {
   return HEAD + summit + boardRows(Math.min(size, NODES)) * row + BOARD_PAD;
 }
 
-/** A gold chip saying page `page`'s values are that many times the first page's (×2 on the second). */
-function timesChip(page: number, size: number): Container {
+/** A gold chip saying a node adds `times` its first value (×2, ×3, ...). */
+function timesChip(times: number, size: number): Container {
   const c = new Container();
-  const l = label(t('train.times', { n: page + 1 }), size, COLORS.outline);
+  const l = label(t('train.times', { n: times }), size, COLORS.outline);
   l.anchor.set(0.5);
   const w = l.width + 24;
   const h = size + 14;
@@ -197,11 +199,11 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
   c.addChild(panel(W, h));
   const stair: StairSpec = { rows: boardRows(last - first + 1), row, flight0: (first - 1) / BOARD_COLS, flights: boardRows(NODES) };
   const top = -h / 2 + HEAD + summit;
-  // the landing after node PAGE, when it is on this page
-  const gateRow = PAGE / BOARD_COLS - 1 - stair.flight0;
+  // a gate at the landing where each stretch of bigger values starts, when it is on this page
+  const gates = gateRows(PAGE, NODES, stair);
   const m: MountainSpec = {
     w: W, h, top, stair, lit: Math.max(0, Math.min(save.trained, last) - first + 1),
-    summit: last === NODES, whole: pages === 1, gate: PAGE < NODES && gateRow >= 0 && gateRow < stair.rows ? gateRow : null,
+    summit: last === NODES, whole: pages === 1, gates: gates.map((g) => g.row),
   };
   c.addChild(mountainBack(icons, m));
   const head = label(t('train.progress', { n: save.trained, total: NODES }), 56, COLORS.saffron);
@@ -217,13 +219,19 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
     head.x = -W / 2 + 70;
     c.addChild(tabs);
   }
+  if (pages === 1) {
+    // one page: the plaque on the right, as wide as the band beside the summit temple (and its
+    // drum) where the squeezed temple rises into the title band, else the whole band
+    const temple = templeBox(m);
+    const left = temple && temple.top < head.y + PLAQUE_H / 2 + 8 ? Math.max(-W / 2 + 40, temple.right + 16) : -W / 2 + 40;
+    fit(head, W / 2 - 40 - left - 64, PLAQUE_H - 10);
+    head.x = W / 2 - 40 - (head.width + 64) / 2;
+  }
   // a lacquer plaque under the title, over the night sky
   const pw = head.width + 64;
-  // one page: the plaque on the right, the summit temple rising beside it on the left where the stair ends
-  if (pages === 1) head.x = W / 2 - 40 - pw / 2;
   const px = pages > 1 ? head.x - 32 : head.x - pw / 2;
-  plaque.roundRect(px, head.y - 40, pw, 80, 16).fill(TEMPLE.lacquerDeep).stroke({ color: TEMPLE.outline, width: 5 })
-    .roundRect(px + 7, head.y - 33, pw - 14, 66, 11).stroke({ color: TEMPLE.goldLeaf, width: 3 });
+  plaque.roundRect(px, head.y - PLAQUE_H / 2, pw, PLAQUE_H, 16).fill(TEMPLE.lacquerDeep).stroke({ color: TEMPLE.outline, width: 5 })
+    .roundRect(px + 7, head.y - PLAQUE_H / 2 + 7, pw - 14, PLAQUE_H - 14, 11).stroke({ color: TEMPLE.goldLeaf, width: 3 });
   c.addChild(mountainSteps(m));
   const place = (n: number) => n - first + 1;
   const at = (n: number) => {
@@ -232,14 +240,16 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
   };
   const link = (n: number) => stairLink(place(n), stair).map((p) => ({ x: p.x, y: top + p.y }));
   const next = nextNode(save)?.n ?? null;
-  const road = { first, last, trained: save.trained, at, link, r: NODE_R, color: (n: number) => STAT_COLOR[trainNode(n).stat] ?? COLORS.dim };
+  // smaller toward the peak: the nodes, their halos and their pops
+  const scale = (n: number) => nodeScale(stair.flight0 + Math.floor((place(n) - 1) / BOARD_COLS), stair.flights);
+  const road = { first, last, trained: save.trained, at, link, r: NODE_R, scale, color: (n: number) => STAT_COLOR[trainNode(n).stat] ?? COLORS.dim };
   // the road along the steps under the nodes: gold leaf as far as the training has come, a groove beyond
   const under = c.addChild(roadView(road));
   const views = new Map<number, Container>();
   for (let n = first; n <= last; n++) {
     const node = nodeView(icons, trainNode(n).stat, n <= save.trained ? 'trained' : n === next ? 'next' : 'future', n === shown && n !== next);
     // smaller toward the peak, on the inner container: roadLights pops the outer one
-    node.children[0]!.scale.set(nodeScale(stair.flight0 + Math.floor((place(n) - 1) / BOARD_COLS), stair.flights));
+    node.children[0]!.scale.set(scale(n));
     node.position.copyFrom(at(n));
     node.eventMode = 'static';
     node.cursor = 'pointer';
@@ -248,10 +258,10 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
   }
   // the walking spark and a just-trained node's moment, over the nodes
   c.addChild(roadLights(road, next, views, under));
-  // the gate's ×2 over the nodes, so the next one's ring does not hide it
-  const g = gateAt(m);
-  if (g) {
-    const chip = timesChip(1, 48);
+  // each gate's ×2 (×3, ...) over the nodes, so the next one's ring does not hide it
+  for (const { row, after } of gates) {
+    const g = gateAt(m, row);
+    const chip = timesChip(valueTimes(after + 1), 48);
     chip.position.set(g.x, g.y - 88);
     c.addChild(chip);
   }
@@ -271,8 +281,8 @@ function pageTabs(save: SaveData, page: number, pages: number, actions: TrainAct
     const w = l.width + 56;
     const tab = new Container();
     tab.addChild(new Graphics().roundRect(-w / 2, -42, w, 84, 42).fill(on ? COLORS.saffron : SLOT).stroke({ color: on ? COLORS.outline : ROAD, width: 5 }), l);
-    if (p > 0) {
-      const chip = timesChip(p, 30);
+    if (valueTimes(first) > 1) {
+      const chip = timesChip(valueTimes(first), 30);
       chip.position.set(w / 2 - 10, -42);
       tab.addChild(chip);
     }
@@ -346,10 +356,10 @@ function nodeCard(save: SaveData, icons: IconSheet, n: number | null, actions: T
   const sub = label(`#${n} · ${t('lobby.level', { level: node.level })}`, 48, COLORS.dim);
   sub.y = -30;
   c.addChild(what, sub);
-  // past the first page a node adds that many times more: its ×2 by the stat
-  const page = boardPage(n, PAGE);
-  if (page > 0 && node.stat !== 'revive') {
-    const chip = timesChip(page, 40);
+  // past the first stretch a node adds that many times more: its ×2 by the stat
+  const times = valueTimes(n);
+  if (times > 1 && node.stat !== 'revive') {
+    const chip = timesChip(times, 40);
     chip.position.set(what.x + what.width / 2 + 24 + chip.width / 2, -110);
     c.addChild(chip);
   }

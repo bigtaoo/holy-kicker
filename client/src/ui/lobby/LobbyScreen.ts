@@ -367,12 +367,12 @@ export class LobbyScreen implements Screen {
 
   get shownTab(): Tab { return this.tab; }
 
-  /** Opens on `tab` (the results' next step), unless it is still locked. */
   /** Opens the tasks panel on the season trial's page (after a trial run). */
   openTrial(): void {
     this.econ.openTasks('trial');
   }
 
+  /** Opens on `tab` (the results' next step), unless it is still locked. */
   openTab(tab: Tab): void {
     if (!tabLock(this.save, tab)) this.tab = tab;
   }

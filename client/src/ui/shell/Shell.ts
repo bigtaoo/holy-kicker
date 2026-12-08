@@ -28,15 +28,18 @@ import { runLeave } from '../../net/leaveProps';
 import type { PerfReport } from '../../net/perfReport';
 import { RunReplays } from '../../net/runReplays';
 import type { Device, OfferPlace, PropValue } from '@hk/protocol';
-import { loadMonkArt } from '../../art';
+import { loadMonkArt, loadPic } from '../../art';
 import { loadRunArt, lateArt, loadChapterArt } from '../../chapterArt';
 import { wornRig } from '../../game/dyedRig';
+import { isTrialRun } from '../../meta/trialRun';
 import { wornDye } from '../../meta/dyes';
 import { LobbyScreen } from '../lobby/LobbyScreen';
 import { LobbyArtLoad } from './lobbyArtLoad';
 import { parseInvite } from '../../meta/invite';
 import { ChallengeFlow } from '../challenge/challengeFlow';
 import { ResumeScreen } from '../results/ResumeScreen';
+import { TitleScreen } from '../title/TitleScreen';
+import { THEME } from '../../theme';
 import { settleFault, shellFaultGuard } from './shellFaults';
 import { lobbyActions } from './shellLobby';
 import { ReminderBook } from './reminders';
@@ -75,6 +78,7 @@ export class Shell {
   /** The `perf` sender (boot.ts feeds it the battle frames); a meter per real run. */
   perf: PerfReport | null = null;
   private loading = false; // a chapter's art pack is being fetched; taps on play wait for it
+  private titlePlayed: Promise<void> = Promise.resolve(); // the title screen's PLAY has started the first run
   private readonly lobbyArt: LobbyArtLoad;
   private readonly challenge: ChallengeFlow; // the challenges: their records, the run in play and its replay, the weeks to pay
   private readonly replays: RunReplays; // each real run's replay, while the server collects them
@@ -171,7 +175,8 @@ export class Shell {
     await this.firstScreen(direct);
     // the run's code behind the lobby, so a tap on play waits on the chapter's art alone
     void this.runFlow().catch(() => undefined);
-    void lateArt().then(() => this.lobbyArt.ready()).then(() => loadChapterArt(this.platform, this.scene, this.art, 2)).catch(() => undefined);
+    // the art for later waits while the title screen is up: PLAY's run needs the line to itself
+    void this.titlePlayed.then(() => lateArt()).then(() => this.lobbyArt.ready()).then(() => loadChapterArt(this.platform, this.scene, this.art, 2)).catch(() => undefined);
   }
 
   private async firstScreen(direct: boolean): Promise<void> {
@@ -183,6 +188,8 @@ export class Shell {
       left = null;
     }
     if (left) this.offerResume(left);
+    // a new save opens on the title screen (the monk's; the frozen corgi goes straight in), PLAY starts its first run
+    else if (this.scene.title || (!direct && !this.save.firstRunDone && THEME !== 'corgi')) this.showTitle();
     else if (direct || !this.save.firstRunDone) await this.play(this.scene.chapter || this.save.chapter, undefined, null, direct && this.scene.arena ? 'arena' : null);
     else {
       await this.lobbyArt.ready();
@@ -298,13 +305,21 @@ export class Shell {
     this.showLobby();
   }
 
+  /** The title screen (no event of its own: one left there is a session whose `leave` is from 'other', with no run_start). */
+  private showTitle(): void {
+    const logo = loadPic('art/ui/logo.png').catch(() => null);
+    let played = () => {};
+    this.titlePlayed = new Promise((r) => (played = r));
+    this.setScreen(new TitleScreen({ hero: this.art.hero, cuju: this.art.cuju }, logo, () => void this.play(this.scene.chapter || this.save.chapter).then(played), this.device === 'desktop'));
+  }
+
   /** The last run was left unfinished: go on with it, or give it up (settled like a give-up in the run). */
   private offerResume(left: SavedRun): void {
     const { config: c, outcome, players } = left.state;
     const giveUp = () => void this.runFlow().then((r) => r.giveUp(left), () => this.showLobby());
     // won (kept in the moment before its results), or fallen with no revive left, there is nothing to go on with
     if (outcome === 'won' || (outcome === 'lost' && players[0].revives === 0)) return giveUp();
-    this.setScreen(new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves }, { resume: () => { this.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave) }); void this.play(c.chapter, left); }, giveUp }, this.lobbyArt.ready().then(() => this.lobbyArt.bakeMenu()), this.device === 'desktop'));
+    this.setScreen(new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial: isTrialRun(c) }, { resume: () => { this.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave), ...(isTrialRun(c) && { trial: true }) }); void this.play(c.chapter, left); }, giveUp }, this.lobbyArt.ready().then(() => this.lobbyArt.bakeMenu()), this.device === 'desktop'));
   }
 
   /** Starts a run of `chapter` (or goes on with `left`; `from` the results' Play again or Next chapter) once its art is in (a later chapter's pack or a monk's rig may need fetching). */

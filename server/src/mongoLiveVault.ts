@@ -17,6 +17,16 @@ type LiveRecord = Omit<LiveEvent, 'id'> & { _id: string };
 
 const isDup = (err: unknown) => err instanceof MongoServerError && err.code === 11000;
 
+/**
+ * The codes a refused ordered insert may have kept, to take back so a batch goes in all or none:
+ * the first `insertedCount` when the driver says (a bulk write error), every one otherwise (a
+ * plain duplicate error says nothing of how far it got). Each goes by id and hash, so an older
+ * code that clashed on either stays untouched.
+ */
+export function keptBefore(docs: readonly CodeDoc[], err: unknown): readonly CodeDoc[] {
+  return err instanceof MongoBulkWriteError ? docs.slice(0, err.insertedCount) : docs;
+}
+
 export class MongoLiveVault implements LiveVault {
   private constructor(
     private readonly client: MongoClient,
@@ -47,9 +57,7 @@ export class MongoLiveVault implements LiveVault {
       return true;
     } catch (err) {
       if (!isDup(err)) throw err;
-      // all or none: the ones this call kept before the clash go again (an ordered insert keeps
-      // the first insertedCount), by id and hash, so an older code that clashed stays untouched
-      const kept = docs.slice(0, err instanceof MongoBulkWriteError ? err.insertedCount : 0);
+      const kept = keptBefore(docs, err);
       if (kept.length) await this.codesOf.deleteMany({ $or: kept.map((d) => ({ _id: d.id, hash: d.hash })) });
       return false;
     }

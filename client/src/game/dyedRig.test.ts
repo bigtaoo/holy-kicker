@@ -45,14 +45,43 @@ describe('a monk rig in a robe dye', () => {
     expect(previewRig(unread, 'kicker', 'gold')).toBe(unread.hero);
   });
 
-  it('frees a preview rig but never his own', () => {
+  it('dyes a bought monk only once his own rig is in, never the kicker standing in for him', () => {
+    const a = art(rig());
+    // the fat monk's art pack is still loading: the kicker stands in, undyed, and nothing is kept
+    expect(wornRig(a, 'fat', 'gold')).toBe(a.hero);
+    expect(previewRig(a, 'fat', 'gold')).toBe(a.hero);
+    expect(wornRig(a, 'kicker', 'gold')).not.toBe(a.hero);
+    a.monks.fat = rig();
+    const dyed = wornRig(a, 'fat', 'gold');
+    expect(dyed).not.toBe(a.hero);
+    expect(dyed).not.toBe(wornRig(a, 'kicker', 'gold'));
+    expect(dyed.skeleton).toBe(a.monks.fat.skeleton);
+    expect(wornRig(a, 'fat', 'gold')).toBe(dyed);
+  });
+
+  it('dyes the atlas once it is in, not the placeholder before it', () => {
+    const a = art(rig(1, 1));
+    expect(wornRig(a, 'kicker', 'gold')).toBe(a.hero);
+    a.hero = rig();
+    const dyed = wornRig(a, 'kicker', 'gold');
+    expect(dyed).not.toBe(a.hero);
+    expect(dyed.skeleton).toBe(a.hero.skeleton);
+  });
+
+  it('frees a preview rig but never a loaded one', () => {
     const a = art(rig());
     const preview = previewRig(a, 'kicker', 'crimson');
     expect(preview).not.toBe(a.hero);
     const tex = preview.textures.get('torso')!;
-    freeRig(a, 'kicker', preview);
+    freeRig(a, preview);
     expect(tex.destroyed).toBe(true);
-    freeRig(a, 'kicker', a.hero);
+    freeRig(a, a.hero);
     expect(a.hero.textures.get('torso')!.destroyed).toBe(false);
+    // the kicker handed out for a monk still loading stays, though that monk has come in since
+    a.monks.fat = rig();
+    freeRig(a, a.hero);
+    freeRig(a, a.monks.fat);
+    expect(a.hero.textures.get('torso')!.destroyed).toBe(false);
+    expect(a.monks.fat.textures.get('torso')!.destroyed).toBe(false);
   });
 });

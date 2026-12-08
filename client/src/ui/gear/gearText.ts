@@ -1,5 +1,4 @@
-import { formatAmount, t, type Key } from '../../i18n';
-import { BALANCE } from '../../meta/balance';
+import { formatAmount, t } from '../../i18n';
 import { canMerge, isRelic, TIERS, type Drop, type ItemId, type Tier } from '../../meta/gear';
 import type { Haul } from '../../meta/haul';
 import type { SaveData } from '../../meta/save';
@@ -42,7 +41,6 @@ export function dropName(d: Drop): string {
 /** A welcome gift's name for one line: its monk, else its gear, else its coins. */
 export function haulName(h: Haul): string {
   if (h.monk) return t(`monk.${h.monk}.name`);
-  if (h.dye !== undefined) return t('dye.got', { name: t(`dye.name.${BALANCE.dyes.list[h.dye].id}` as Key) });
   const d = h.drops[0];
   if (d) return dropName(d);
   return h.jade > 0 ? t('haul.jade', { n: formatAmount(h.jade) }) : t('haul.copper', { n: formatAmount(h.copper) });

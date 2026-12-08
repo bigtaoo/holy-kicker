@@ -135,6 +135,8 @@ export class RunFlow {
     const save = h.save();
     const arena = !left && pick === 'arena';
     const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
+    // a trial kept and resumed looks as a fresh one: none of the hard chapter's record, no clock
+    const trialing = left ? isTrialRun(left.state.config) : !!trial;
     const c = h.challenge.begin(left || typeof pick === 'string' ? null : pick);
     this.chapter = chapter; // a trial's caller passes trialChapter, whose art is loaded
     this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && (h.scene.hard || save.hard));
@@ -179,7 +181,7 @@ export class RunFlow {
     };
     game.onHeartbeat = () => h.sound.play('heartbeat');
     // an arena run counts its waves up with no last one
-    const hud = (this.hud = new RunHud(arena ? 0 : game.engine.state.config.waves || BALANCE.waves, isTrialRun(game.engine.state.config) ? 'trial' : this.hard, {
+    const hud = (this.hud = new RunHud(arena ? 0 : game.engine.state.config.waves || BALANCE.waves, trialing ? 'trial' : this.hard, {
       pause: () => this.setPaused(true),
       resume: () => this.setPaused(false),
       setFast: (fast) => {
@@ -207,7 +209,7 @@ export class RunFlow {
       // the death panel asks the host only when it would offer the ad's revive, and waits on its answer only briefly
       ads: { ...h.ads, rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
       // a challenge earns none of the chapter's chests and leaves its best and its last fall alone
-      past: c || arena || trial ? undefined : runPast(save, chapter, this.hard),
+      past: c || arena || trialing ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
       pairHint: { due: () => !loadSettings(h.platform.storage).pairsTold, done: () => updateSettings(h.platform.storage, { pairsTold: true }) },
@@ -217,13 +219,13 @@ export class RunFlow {
     }, !!teach);
     // the clock only where time already matters: a chapter cleared before on this track (against its best), or a challenge
     // the arena's against its best's time
-    hud.setTimer(arena ? save.arenaBest.tenths : trial ? null : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
+    hud.setTimer(arena ? save.arenaBest.tenths : trialing ? null : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
     // the technique the hero did start with: none on a first run, nor a sutra's spell without its sutra
     const technique = techniqueOf(s.config);
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(s.config.form && { form: s.config.form }), ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(technique && { technique }), ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}) });
+    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(s.config.form && { form: s.config.form }), ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(trialing && { trial: true }), ...(technique && { technique }), ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}) });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
@@ -353,15 +355,14 @@ export class RunFlow {
     const { gift } = after;
     // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid
     const events = eventRun(after.save, Date.now(), { waves, hard: this.hard, won, copper: reward.copper });
-    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent, carried: events.carried?.haul ?? null };
+    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent, carried: events.carried?.haul };
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
     const cards = s.config.firstRun ? lessonCards(p.spells) : null;
     const save = cards ? takeLesson(events.save, cards[0]) : events.save;
     // paid before the results show, so closing the tab now keeps the reward
     h.commit(save);
     if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
-    // an ended fair's steps the run paid on its way to the new one count as claimed, as the lobby's Claim does
-    if (events.carried) h.net.track('claim', { what: 'event', event: events.carried.event, steps: events.carried.steps.join(',') });
+    if (events.carried) h.net.track('claim', events.carried.track);
     if (paid.firstClear || paid.intro) h.portal.celebrate();
     const share = this.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
     this.showResults({ ...paid, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p), share);

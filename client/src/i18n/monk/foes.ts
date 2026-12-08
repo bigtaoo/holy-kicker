@@ -50,7 +50,7 @@ export const monkFoesEn = {
     text: 'I reached wave {wave} in Holy Kicker. Can you beat it?',
   },
   event: {
-    lanterns: { name: 'Lantern Fair', points: '{n} {n|one:lantern|other:lanterns}', carried: 'Lantern Fair rewards: {what}' },
+    lanterns: { name: 'Lantern Fair', points: '{n} {n|one:lantern|other:lanterns}', carried: "Last fair's prize: {gift}" },
     bounty: { name: 'Offering Days', line: 'Runs pay +{n}% copper' },
   },
   back: { title: 'Welcome Back' },
@@ -103,7 +103,7 @@ export const monkFoesZh: Table<typeof monkFoesEn> = {
     text: '我在 Holy Kicker 撑到了第 {wave} 波，你能超过我吗？',
   },
   event: {
-    lanterns: { name: '岁末灯会', points: '{n} 盏灯笼', carried: '岁末灯会奖励：{what}' },
+    lanterns: { name: '岁末灯会', points: '{n} 盏灯笼', carried: '上届灯会奖励：{gift}' },
     bounty: { name: '香火节', line: '每局铜钱 +{n}%' },
   },
   back: { title: '回山礼' },

@@ -93,6 +93,21 @@ export function landingAt(r: number, s: StairSpec): Pt {
   return { x: (a.x + b.x) / 2 + Math.sign(a.x) * (TURN_X + LANTERN_OUT), y: (a.y + b.y) / 2 };
 }
 
+/**
+ * The shrine gates on a page: one at the landing that ends the flight holding the last node of
+ * every `step` stretch but the line's last (its values grow from the node after, `after` + 1).
+ * `row` is the page row under the landing; a stretch ending mid-flight gets its flight's landing.
+ */
+export function gateRows(step: number, nodes: number, s: StairSpec): { row: number; after: number }[] {
+  const out: { row: number; after: number }[] = [];
+  for (let after = step; after < nodes; after += step) {
+    const flight = Math.floor((after - 1) / BOARD_COLS);
+    const row = flight - s.flight0;
+    if (row >= 0 && row < s.rows && flight + 1 < s.flights) out.push({ row, after });
+  }
+  return out;
+}
+
 /** How much of page row r's flight is lit (0..1, along it) with `lit` nodes of the page trained. */
 export function flightLit(r: number, lit: number): number {
   const done = lit - r * BOARD_COLS;

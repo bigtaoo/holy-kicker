@@ -326,6 +326,9 @@ export const corgiEn: Table<typeof monkEn> = {
   share: {
     title: 'One corgi, one blaster, a planet full of bugs. How many waves can you last?',
   },
+  title: {
+    tagline: 'One corgi. One blaster. A planet full of bugs.',
+  },
   forms: {
     ball: { a: { name: 'Scatter Rounds', desc: 'Three more bounces, each one softer' }, b: { name: 'Slug Round', desc: 'One hard hit that knocks the bug back' } },
     staff: { a: { name: 'Spin Slash', desc: 'Sweeps all the way round, a little shorter' }, b: { name: 'Lunge', desc: 'A narrow stab that reaches far' } },

@@ -157,8 +157,9 @@ export interface EventRun {
   /** The copper the bounty added to the run's `copper`, and its rate in percent (100 with none). */
   bonus: number;
   percent: number;
-  /** An ended track's steps still waiting in its grace days, paid into the save as the run's lanterns went to the new one (the event, its steps and what they paid); null when none. */
-  carried: { event: string; steps: number[]; haul: Haul } | null;
+  /** An ended track's steps still waiting in its grace days, paid into the save as the run's lanterns
+   *  went to the new one, with the `claim` analytics event the lobby sends for a claim; null when none. */
+  carried: { haul: Haul; track: { what: 'event'; event: string; steps: string } } | null;
 }
 
 /**
@@ -177,7 +178,10 @@ export function eventRun(save: SaveData, now: number, run: { waves: number; hard
     lanterns = r.gained;
     if (r.gained > 0) {
       const old = save.event.id !== track.id && heldInGrace(save.event, list, now) ? claimEvent(save, save.event, rand) : null;
-      if (old) (carried = { event: save.event.id, steps: eventWaiting(save.event), haul: old.haul }), (next = payHaul(next, old.haul));
+      if (old) {
+        carried = { haul: old.haul, track: { what: 'event', event: save.event.id, steps: eventWaiting(save.event).join(',') } };
+        next = payHaul(next, old.haul);
+      }
       const replaced = save.event.id && save.event.id !== track.id;
       next = { ...next, event: replaced ? { ...r.progress, past: { id: save.event.id, claimed: old ? old.progress.claimed : save.event.claimed } } : r.progress };
     }

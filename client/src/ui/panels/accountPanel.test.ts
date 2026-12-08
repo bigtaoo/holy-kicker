@@ -49,4 +49,41 @@ describe('the account panel', () => {
     await Promise.resolve();
     expect(log).toEqual(['redeem', 'share false', 'boards true', 'policy', 'back', 'copy abc123']);
   });
+
+  it('shows the offline slip only when the device lost the network on a build with a backend', () => {
+    const slip = t('settings.offlineNotice');
+    const online = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => false }, () => undefined);
+    expect(textsIn(online)).not.toContain(slip);
+    const lost = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => true }, () => undefined);
+    expect(textsIn(lost)).toContain(slip);
+    // the privacy rows stay: they are the device's own answers
+    expect(findTap(lost, t('settings.shareOn'))).not.toBeNull();
+    // no backend (development, WeChat, GameDistribution): nothing would ever sync, so no promise that it will
+    const adOnly = { offered: () => true, open: () => undefined };
+    const none = accountPanel(1080, 1920, { privacy: null, adPrivacy: adOnly, offline: () => true }, () => undefined);
+    expect(textsIn(none)).not.toContain(slip);
+    expect(findTap(none, t('settings.adPrivacy'))).not.toBeNull();
+  });
+
+  it('brings the slip and takes it away as the network goes and comes back while open, and stops watching once closed', () => {
+    const slip = t('settings.offlineNotice');
+    let lost = false;
+    let changed: (() => void) | null = null;
+    const onNetwork = (f: () => void) => {
+      changed = f;
+      return () => (changed = null);
+    };
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => lost, onNetwork }, () => undefined);
+    expect(textsIn(view)).not.toContain(slip);
+    lost = true;
+    changed!();
+    expect(textsIn(view)).toContain(slip);
+    // the rows drawn afresh still answer taps
+    expect(findTap(view, t('settings.shareOn'))).not.toBeNull();
+    lost = false;
+    changed!();
+    expect(textsIn(view)).not.toContain(slip);
+    view.destroy({ children: true });
+    expect(changed).toBeNull();
+  });
 });

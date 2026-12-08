@@ -74,12 +74,14 @@ export function chestContents(save: SaveData, kind: ChestKind): { copper: number
 
 /**
  * Opens a chest (an ad chest's ad already watched); null when it is blocked. `item` picks a
- * targeted jade chest's item, which must be one of `targetItems`; any other chest ignores it.
+ * targeted jade chest's item, which must be one of `targetItems` (without it the chest stays shut);
+ * any other chest ignores it.
  */
 export function openChest(save: SaveData, now: number, kind: ChestKind, rand: () => number = Math.random, item?: ItemId): { save: SaveData; haul: Haul } | null {
   if (chestBlock(save, now, kind)) return null;
   const only = kind === 'jade' && jadeTargeted(save) ? item : undefined;
-  if (only && !targetItems(save).includes(only)) return null;
+  // a targeted chest opens only on one of the items it can raise: none picked opens nothing
+  if (kind === 'jade' && jadeTargeted(save) && (!only || !targetItems(save).includes(only))) return null;
   const c = chestContents(save, kind);
   const haul: Haul = { copper: c.copper, jade: c.jade, drops: rollItems(c.chapter, c.drops, unlockedRelics(save), rand, only) };
   const d = today(save, now);
