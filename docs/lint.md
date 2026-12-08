@@ -1,0 +1,94 @@
+# Lint and format
+
+Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
+
+- **ESLint** (`eslint.config.mjs`): `@eslint/js` recommended plus typescript-eslint's
+  `recommendedTypeChecked` (type-aware, through the TypeScript project service), with
+  `no-floating-promises`, `no-misused-promises` and a line-width limit (`@stylistic/max-len`, 140
+  columns; long strings, template literals, URLs and regexes are exempt). `no-unused-vars` is off: tsc's
+  `noUnusedLocals` already catches those. The `.mjs` scripts skip the `no-unsafe-*` rules, which only
+  report untyped JavaScript. `build/tsconfig.json` exists only to give ESLint types for `build/*.mjs`
+  and the scripts beside a `.d.mts`.
+- **dprint** (`dprint.json`, TypeScript plugin): the formatter. Settings follow the code as it is:
+  140 columns, 2 spaces, single quotes, semicolons, trailing commas on multi-line lists, `(x) =>`,
+  braces on the same line, imports left in their order, hanging indents.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run lint` | ESLint over the four roots (`--concurrency auto`) |
+| `npm run format:check` | `dprint check`: lists the files the formatter would change, and how |
+| `npm run lint:report` | `build/lintReport.mjs`: both, counted per directory and per rule; `-- --json <file>` saves the counts |
+| `npx dprint fmt <paths>` | formats those files (a fix batch only; see below) |
+
+`npm run check` runs `lint:report` at the same time as the release builds (`build/together.mjs`), so it
+adds little wall time. The report never fails on a finding; it fails only when ESLint cannot parse a
+file or dprint crashes, since the counts would then be wrong.
+
+## Phase 1 (2026-12-08): report only
+
+Nothing is fixed or formatted yet: other branches were changing most of the code. Every rule warns
+(`warnOnly` in `eslint.config.mjs`). The first report, 1,121 files:
+
+| Directory | Files | Lint | Unformatted files | Lines dprint changes |
+| --- | ---: | ---: | ---: | ---: |
+| build | 43 | 14 | 25 | 129 |
+| client/src (root) | 19 | 16 | 8 | 50 |
+| client/src/audio | 11 | 3 | 3 | 15 |
+| client/src/dev | 5 | 8 | 3 | 15 |
+| client/src/game | 173 | 66 | 70 | 313 |
+| client/src/i18n | 60 | 9 | 50 | 463 |
+| client/src/meta | 110 | 120 | 71 | 303 |
+| client/src/net | 30 | 74 | 15 | 40 |
+| client/src/platform | 86 | 121 | 40 | 146 |
+| client/src/testkit | 14 | 34 | 9 | 31 |
+| client/src/ui | 359 | 496 | 179 | 774 |
+| engine | 122 | 65 | 59 | 227 |
+| server/src | 89 | 212 | 63 | 488 |
+| **total** | **1,121** | **1,238** | **595** | **2,994** |
+
+By rule: max-len 547, require-await 211, no-unnecessary-type-assertion 150, no-unsafe-member-access 104,
+unbound-method 66, no-unsafe-assignment 48, no-unsafe-call 35, no-unsafe-argument 14, no-unsafe-return 13,
+no-explicit-any 10, restrict-template-expressions 9, no-floating-promises 9, no-unused-expressions 7,
+no-misused-promises 3, no-base-to-string 3, a handful of single ones.
+
+## Why dprint and 140 columns
+
+Measured on the code before any formatting (1,114 files, 137,810 lines): semicolons and single quotes
+almost everywhere, 2 spaces, multi-line trailing commas 3:1, `(x) =>` 14:1. Line widths: median 35,
+p90 94, p99 145; 1,642 lines over 140, 3,777 over 120, 8,723 over 100. The code is dense: many short
+statements share a line and long calls wrap with a hanging indent.
+
+Lines the first format would rewrite (deletions in the diff; files touched):
+
+| Formatter | 100 | 120 | 130 | 140 |
+| --- | ---: | ---: | ---: | ---: |
+| Prettier | 8,777 (928) | 5,990 (804) | 5,113 (737) | 4,510 (683) |
+| dprint, hanging indents | | 4,661 (766) | | 2,998 (595) |
+| dprint, no hanging | | 4,763 | | 3,134 |
+
+Prettier puts every argument on its own line once a call wraps, so it adds four times the lines
+dprint does (+18,365 against +8,679 at 140). dprint at 140 keeps the diff smallest; 140 is also where
+`max-len` sits, so formatter and linter agree.
+
+## Fixing, one batch at a time
+
+A batch is one directory from the table (a `client/src/<dir>`, `server/src`, `build`, `engine`), done
+in one commit when no open branch is changing it:
+
+1. `npx dprint fmt <dir>` and commit that alone ("Format <dir>"), so blame can skip it
+   (add the commit to `.git-blame-ignore-revs`).
+2. Fix the ESLint findings in `<dir>` (`npx eslint <dir>`), by hand; behaviour stays the same.
+3. `npm run check`, merge.
+
+Order, smallest and least contended first: `build` → `client/src` audio, dev, testkit and the root
+files → `net` → `server/src` → `platform` → `meta` → `i18n` (every feature adds strings: pick a quiet
+hour) → `game` and `ui` (after the in-run visual and monk branches land) → `engine` last, on a Monday,
+since engine changes ship only then.
+
+When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`. At the
+end every rule now on is an error: the promise rules, `max-len` 140, `no-unnecessary-type-assertion`,
+`unbound-method`, `require-await`, the `no-unsafe-*` family, `restrict-template-expressions`,
+`no-base-to-string`, `no-explicit-any` and the recommended correctness rules. Then `check` runs
+`npm run lint` and `npm run format:check` as failing steps instead of the report.

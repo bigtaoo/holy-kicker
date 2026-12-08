@@ -28,7 +28,11 @@
     "journey": "node build/journey.mjs",
     "check:wechatpackage": "node build/checkWeChatPackage.mjs",
     "check:webp": "node build/checkWebp.mjs",
-    "check": "npm run typecheck && npm run check:filelength && npm run check:cycles && npm run check:webp && npm run check:theme && npm run coverage && npm run build -w server && npm run build:wechat && npm run build:crazygames && npm run build:playgama && npm run build:gamedistribution && npm run build:ios && npm run check:wechatpackage && npm run check:releaseswitches",
+    "check": "npm run typecheck && npm run check:filelength && npm run check:cycles && npm run check:webp && npm run check:theme && npm run coverage && node build/together.mjs check:builds lint:report && npm run check:wechatpackage && npm run check:releaseswitches",
+    "check:builds": "npm run build -w server && npm run build:wechat && npm run build:crazygames && npm run build:playgama && npm run build:gamedistribution && npm run build:ios",
+    "lint": "eslint --concurrency auto engine client/src server/src build",
+    "lint:report": "node build/lintReport.mjs",
+    "format:check": "dprint check",
     "check:releaseswitches": "node build/releaseSwitches.mjs",
     "deploy:server": "npm run deploy -w server",
     "build:playgama": "npm run build:playgama -w client",
@@ -44,9 +48,15 @@
     "build:gamedistribution:new": "npm run build:gamedistribution:new -w client"
   },
   "devDependencies": {
+    "@dprint/typescript": "^0.104.1",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@vitest/coverage-v8": "^4.1.11",
+    "dprint": "^0.66.2",
+    "eslint": "^10.16.0",
     "playwright-core": "^1.63.0",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.75.0",
     "vite": "^6.0.7",
     "vitest": "^4.1.10"
   },

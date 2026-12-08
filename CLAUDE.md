@@ -14,7 +14,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   responsibility instead of raising the limit.
 - **`npm run check` must pass before every commit**: typecheck, file length, no import cycles (`check:cycles`), WebP twins, theme list,
   tests, the server build, WeChat, CrazyGames, Playgama, GameDistribution and iOS web builds, the 4 MB main-package gate and a scan that no release bundle
-  reads a dev URL switch (`check:releaseswitches`).
+  reads a dev URL switch (`check:releaseswitches`). It also prints a report-only count of ESLint findings and unformatted lines
+  (`npm run lint`, `npm run format:check`, dprint; `docs/lint.md`): do not mass-format code other branches are changing.
 - **Coverage only ratchets up**: check runs the tests as `npm run coverage` (about 10 s more), which fails when a
   workspace's or a `client/src/<dir>`'s line coverage drops over 0.5 points below `build/coverage-floors.json`;
   after adding tests, `npm run coverage -- --update` raises the floors (never lowers them) — commit it.

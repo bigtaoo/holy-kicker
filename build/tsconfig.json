@@ -1,0 +1,14 @@
+{
+  // Only for ESLint's type-aware rules (eslint.config.mjs): the Node scripts here are plain .mjs,
+  // typed from their imports and the .d.mts files beside them. Nothing typechecks them yet.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true
+  },
+  "include": ["*.mjs", "*.d.mts", "../engine/*.mjs", "../engine/*.d.mts"]
+}
