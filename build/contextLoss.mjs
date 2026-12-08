@@ -19,6 +19,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright-core';
 import { backend } from './smokeBackend.mjs';
+import { tap } from './smokeLoop.mjs';
 import { proxy } from './smokeProxy.mjs';
 
 /** The backend every release build calls, answered by the server's own router (smokeBackend.mjs). */
@@ -112,7 +113,8 @@ async function lose(kind) {
   const t0 = Date.now();
   try {
     await page.goto(`${origin}/`, { waitUntil: 'load', timeout: 30_000 });
-    // a new player's first run starts at once
+    // a new player opens on the title screen; its PLAY starts the first run
+    await tap(page, 'titlePlay', 40_000);
     await until(page, () => document.documentElement.dataset.hkScreen === 'run' && !!window.__loss.renderer, 40_000, 'fight');
     await page.waitForTimeout(3000);
     const before = await page.evaluate(readBakes);
