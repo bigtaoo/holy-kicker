@@ -24,3 +24,39 @@ Findings:
   the figures, drawn in one batch with no depth sorting. Props are not depth sorted against
   mobs, so a mob walks over a stump or gravestone; that is fine for low props, and tall props
   (trees, walls) would need sorting.
+
+## Colder temple ruins (U5, 2026-12-08)
+
+Art direction §11 asks for a cold, low-contrast night ground, so the grass was regraded toward
+a grey moss (the command is in `../grass.txt`; `GROUND_LIGHT` in `client/src/game/actLook.ts`
+follows it), the props' tint and the patches turned cold, and the temple got its ruins: broken
+roof tiles, a toppled stone lantern, steps and a fallen bell (`TEMPLE` in `decoView.ts`).
+
+Each came from its `*.txt` prompt (the original kept as `<name>_raw.png`), was graded cold by
+`tools/cool_prop.py` (warm hues to a muted blue-grey; the art direction keeps warm colours for the
+monk, his spells and pickups) and added to the shipped sheet by `tools/add_deco.py`, which keeps
+the old frames' outline pass (`tools/sticker_sheet.py`) that a repack from the sources would lose:
+
+```
+python tools/cool_prop.py deco/steps_raw.png deco/steps.png --moss --dark 0.85 --keep 200
+python tools/cool_prop.py deco/fallen_bell_raw.png deco/fallen_bell.png --keep 200
+python tools/cool_prop.py deco/stone_lantern_raw.png deco/stone_lantern.png --moss --strict --keep 300
+python tools/cool_prop.py deco/broken_tiles_raw.png deco/broken_tiles.png --keep 300
+python tools/add_deco.py ground/deco art/monk/ground/deco/<name>.png ...
+python tools/webp.py
+```
+
+The old tuft, bush, dirt patch and stump were still yellow-green, sand and brown wood in the sheet
+itself, which a tint can only darken, never turn blue; they were graded in place, keeping their
+outline (`TEMPLE`'s dirt-patch decal tint went neutral grey with it):
+
+```
+python tools/cool_prop.py --sheet ground/deco grass_tuft bush dirt_patch stump --moss
+python tools/webp.py
+```
+
+Findings:
+- Text-to-image would not lay the lantern down, even when the prompt said so; the one kept stands
+  with its broken shaft toppled beside it, which reads as a ruin at 130 units.
+- The pale stone touched the white backdrop, so the usual cutout ate into it; `--strict` cuts
+  only near-white.

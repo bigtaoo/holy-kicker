@@ -9,7 +9,7 @@ import { FishTaps } from './fishView';
 import { BeadsView } from './beadsView';
 import { BowlView } from './bowlView';
 import { makeHero, type HeroView } from './heroes';
-import { DamageLayer } from './damageView';
+import { DamageLayer, type HudView } from './damageView';
 import { DropLayer } from './dropView';
 import { ThreatLayer } from './threatView';
 import { FxLayer, GROUND_FX_Z, GROUND_PREWARM } from './fxView';
@@ -23,7 +23,8 @@ import { HitFeedback } from './hitFeedback';
 import { AuraStack } from './aura';
 import { ZenRing } from './zenView';
 import type { BossStage } from './bossStage';
-import { BOSS_BAR_TOP } from './bossBar';
+import { BOSS_BAR_H, BOSS_BAR_TOP } from './bossBar';
+import { hudBand, type HudBand } from './damage';
 import { ELITE_HEIGHT, hordeLooks, makeBosses, makeElites } from './cast';
 import { SpellView } from './spellView';
 import { ArsenalView } from './arsenalView';
@@ -37,7 +38,8 @@ import type { SceneOptions } from './scene';
 import type { LevelSettings } from './quality';
 import { computeViewport, type Viewport, wideScreen } from './viewport';
 import { uiFrame } from '../ui/layout/uiLayout';
-import { hudRows } from '../ui/hud/hudLayout';
+import { LEFT_HAND_SHIFT, hudRows } from '../ui/hud/hudLayout';
+import { handed } from '../ui/layout/hands';
 import { Autoplay, RUSH_SPEED } from './autoplay';
 import { LOCKED_CAMERA, SMOOTH_CAMERA, ease, snapToPixel } from './camera';
 import { Shake } from './shake';
@@ -55,6 +57,9 @@ import { sortSteadily } from './steadySort';
 import { lateHold } from '../lateArt';
 import { LOCAL, reactTo, type EventViews } from './simEvents';
 import { ALARM_TIME, alarmLevel, type Alarm } from './threat';
+
+/** How far the boss's affix badges hang under its bar, UI units. */
+const BADGES_BELOW_BAR = 90;
 
 /** A level-up hand's card action the player sends (the engine's systems/cardActions.ts). */
 export type CardAct = Pick<PlayerCommand, 'reroll' | 'ad' | 'ban' | 'skip'>;
@@ -95,6 +100,9 @@ export class Game {
   private readonly root = new Container();
   /** The boss and elite bars, laid out in the HUD's units under its rows (and the notch). */
   private readonly bars = new Container();
+  /** The HUD's band without a boss or elite bar and with one (Game.layout), and the world's transform the numbers fade under it by. */
+  private hudBands: [HudBand, HudBand] | null = null;
+  private readonly hudView: HudView = { band: null, x: 0, y: 0, k: 1 };
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
   private readonly playMask = new Graphics();
   private readonly sides: Container;
@@ -296,6 +304,11 @@ export class Game {
     const f = uiFrame(vp, this.platform.safeInsets());
     // a landscape frame lifts the bars to just under the build strip (hudLayout.ts)
     this.bars.y = f.y - vp.playY + (hudRows(f).bossTop - BOSS_BAR_TOP) * f.scale;
+    const rows = hudRows(f);
+    const shift = handed() === 'left' ? LEFT_HAND_SHIFT : 0;
+    const band = (bar: number) => hudBand(f.x - vp.playX, f.y - vp.playY, f.scale, rows.waveY, bar, shift);
+    // with a bar, down past the affix badges under it (bossStage.ts)
+    this.hudBands = [band(0), band(rows.bossTop + BOSS_BAR_H + BADGES_BELOW_BAR)];
     this.boss?.layout(vp.playW, f.scale);
     this.elites?.bar?.layout(vp.playW, f.scale);
   }
@@ -445,7 +458,12 @@ export class Game {
     const fxDt = this.slow.kind === 'elite' ? real : dt;
     this.fx.update(fxDt, this.aura.parts, this.alarm);
     this.groundFx.update(fxDt, [], this.alarm);
-    this.damage.update(fxDt, hx, hy, this.alarm);
+    const hud = this.hudView;
+    hud.band = this.hudBands?.[this.bars.children.some((c) => c.visible) ? 1 : 0] ?? null;
+    hud.x = this.world.x;
+    hud.y = this.world.y;
+    hud.k = this.world.scale.y;
+    this.damage.update(fxDt, hx, hy, this.alarm, hud);
     this.drops.draw(s.gems, alpha);
     this.threats?.draw(s.bullets, s.zones, alpha);
     this.boss?.draw(s.boss, alpha, dt, hx);

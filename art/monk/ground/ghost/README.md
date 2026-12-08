@@ -49,3 +49,19 @@ python tools/make_tile.py raw.png client/public/art/ch4/ground/street.png whole 
 
 The monk's street also scatters more props (`GHOST_DECO.fill` 0.85, and small loose spirit
 papers besides the big piles); the corgi's keeps the shared density.
+
+## The effigy stall (U5, 2026-12-08): still to draw
+
+The ghost market's landmark is a stall of paper effigies (prompt `effigy_stall.txt`). On
+2026-12-08 the image service rate-limited every key for six tries in about three hours, so it is
+not drawn yet. The code is ready: `decoView.ts` lists `effigy_stall` (size 330, `landmark: true`)
+and leaves it out while `ch4/ground/street_deco` has no such frame. To finish it:
+
+```
+MISTRAL_KEY=<key> bash tools/generate_image.sh art/monk/ground/ghost/effigy_stall_raw.png art/monk/ground/ghost/effigy_stall.txt
+python tools/cool_prop.py art/monk/ground/ghost/effigy_stall_raw.png art/monk/ground/ghost/effigy_stall.png --keep 300
+python tools/add_deco.py ch4/ground/street_deco art/monk/ground/ghost/effigy_stall.png@320
+```
+
+The street sheet has no WebP twin. Props are not depth-sorted, so mobs walk over a landmark's
+roof, as on the other maps.

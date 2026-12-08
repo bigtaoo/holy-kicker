@@ -216,3 +216,46 @@ export function heroClear(x: number, y: number, hx: number, hy: number): number 
   if (out <= 0) return HERO_CLEAR_ALPHA;
   return HERO_CLEAR_ALPHA + ((1 - HERO_CLEAR_ALPHA) * out) / margin;
 }
+
+/**
+ * The run HUD's top rows over the play area, in play-area pixels (Game.layout fills it from
+ * hudLayout.ts): numbers rising into them fade out first, so they never cover the HUD.
+ */
+export interface HudBand {
+  /** The bottom of the rows across the whole width: the experience bar, the build strip, the wave row and run buttons, and a boss or elite bar while one shows. */
+  bottom: number;
+  /** The wave column's bottom (its dim lines hang under the wave counter), and its right edge. */
+  column: number;
+  columnRight: number;
+  /** How far under the band a number starts to fade, pixels. */
+  margin: number;
+}
+
+/** A number's alpha by its top edge and left edge on screen: 1 well under the band, 0 once it reaches it. */
+export function hudClear(left: number, top: number, band: HudBand): number {
+  const floor = left < band.columnRight ? Math.max(band.bottom, band.column) : band.bottom;
+  const out = top - floor;
+  if (out >= band.margin) return 1;
+  if (out <= 0) return 0;
+  return out / band.margin;
+}
+
+/** Under the HUD's rows (UI units, hudLayout.ts): the wave row's and buttons' half height, the column's three dim lines, a bar's name and gauge. */
+const BAND_BELOW_WAVE = 70;
+const COLUMN_BELOW_WAVE = 230;
+const COLUMN_W = 680;
+const BAND_MARGIN = 60;
+
+/**
+ * The band for a HUD frame at (`frameX`, `frameY`) in play-area pixels and `scale` pixels a unit:
+ * `waveY` its wave row, `barBottom` the boss or elite bar's bottom edge while one shows (else 0),
+ * `columnShift` how far the column moves over for a left hand.
+ */
+export function hudBand(frameX: number, frameY: number, scale: number, waveY: number, barBottom: number, columnShift: number): HudBand {
+  return {
+    bottom: frameY + Math.max(waveY + BAND_BELOW_WAVE, barBottom) * scale,
+    column: frameY + (waveY + COLUMN_BELOW_WAVE) * scale,
+    columnRight: frameX + (columnShift + COLUMN_W) * scale,
+    margin: BAND_MARGIN * scale,
+  };
+}
