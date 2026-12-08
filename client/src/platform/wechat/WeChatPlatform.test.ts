@@ -95,7 +95,7 @@ describe('WeChatPlatform sound', () => {
   });
 
   it('streams music through two inner audio contexts, set to obey the mute switch', () => {
-    const decks = launch().audio!.musicDecks!({} as AudioContext);
+    const decks = launch().audio!.musicDecks({} as AudioContext);
     expect(decks).toHaveLength(2);
     expect(rt.decks.map((d) => [d.loop, d.obeyMuteSwitch, d.volume])).toEqual([[false, true, 0], [false, true, 0]]);
   });

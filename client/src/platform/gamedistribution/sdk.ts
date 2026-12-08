@@ -72,7 +72,7 @@ export class GdSdk {
   private readonly stray: StrayAd;
 
   constructor(
-    private readonly global: GdGlobal = globalThis as unknown as GdGlobal,
+    private readonly global: GdGlobal = globalThis,
     private readonly gameId: string = GD_GAME_IDS[THEME] ?? '',
     private readonly timer?: AdTimer,
     private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),

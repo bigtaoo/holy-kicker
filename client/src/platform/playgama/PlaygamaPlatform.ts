@@ -31,7 +31,10 @@ const CARD_PAYLOAD = 'card';
 /** Each theme's page in the Playgama catalog, where a friend's weekly link leads; none for a game not in it. */
 const CATALOG: Partial<Record<Theme, string>> = { corgi: 'https://playgama.com/game/corgi-commando' };
 
-/** Theme `theme`'s catalog page with `code` as its payload; none in the sandbox (offline, so no weekly), a local preview or without a catalog page. */
+/**
+ * Theme `theme`'s catalog page with `code` as its payload; none in the sandbox (offline, so no weekly), a
+ * local preview or without a catalog page.
+ */
 export function catalogInvite(theme: Theme, platformId: string | null, code: string): string | null {
   const page = CATALOG[theme];
   return page && platformId === 'playgama' ? `${page}?payload=${encodeURIComponent(code)}` : null;

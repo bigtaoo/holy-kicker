@@ -43,7 +43,7 @@ function hosts(): Host[] {
       disk: cg,
       launch: async () => {
         const sdk = new CrazyGamesSdk(
-          { CrazyGames: { SDK: { init: async () => {}, environment: 'crazygames', data: mapStore(cg) } } } as never,
+          { CrazyGames: { SDK: { init: async () => {}, environment: 'crazygames', data: mapStore(cg) } } },
           () => 0,
           async () => {},
         );

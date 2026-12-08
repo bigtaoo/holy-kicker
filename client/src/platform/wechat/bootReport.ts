@@ -22,6 +22,8 @@ export interface BootReport {
 
 export function watchBoot(): { booted(app: Application, insets: Insets): void; failed(err: unknown): void } {
   const errors: string[] = [];
+  // a report without a message keeps whatever the object prints as
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string
   wx.onError?.((e) => errors.push(String(e.message ?? e).slice(0, 300)));
   const base = () => ({ errors, baseLibrary: wx.getAppBaseInfo?.().SDKVersion, platform: wx.getDeviceInfo?.().platform });
   return {

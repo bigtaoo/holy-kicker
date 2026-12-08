@@ -59,7 +59,7 @@ function fakeBuffers(fail = new Set<string>()) {
   };
   const buffers = new MusicBuffers([decoder], async (path) => {
     reads.push(path);
-    return new TextEncoder().encode(path).buffer as ArrayBuffer;
+    return new TextEncoder().encode(path).buffer;
   });
   return { buffers, reads };
 }
