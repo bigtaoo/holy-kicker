@@ -11,17 +11,27 @@ import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import tseslint from 'typescript-eslint';
 
-/** Rules that already fail `npm run lint`; filled in as the batches clean them up. */
+/** Rules that already fail `npm run lint` and `npm run check`; filled in as the batches clean them up. */
 const ERRORS = [];
+
+/** The linted roots (package.json's lint, build/lintReport.mjs). */
+const ROOTS = ['engine', 'client/src', 'server/src', 'build'];
+
+/** Every file under a root, skipping installed and built folders. */
+function walk(dir) {
+  return readdirSync(join(import.meta.dirname, dir), { withFileTypes: true }).flatMap((e) => {
+    if (e.name === 'node_modules' || e.name.startsWith('dist')) return [];
+    const path = `${dir}/${e.name}`;
+    return e.isDirectory() ? walk(path) : [path];
+  });
+}
 
 /**
  * Scripts with a .d.mts beside them: TypeScript takes the declaration and leaves the .mjs out of
- * build/tsconfig.json, so these get the project service's default project instead.
+ * its project, so these get the project service's default project (build/tsconfig.json) instead.
  */
-const declaredScripts = ['build', 'engine'].flatMap((dir) =>
-  readdirSync(join(import.meta.dirname, dir))
-    .filter((f) => f.endsWith('.mjs') && existsSync(join(import.meta.dirname, dir, f.replace(/\.mjs$/, '.d.mts'))))
-    .map((f) => `${dir}/${f}`));
+const declaredScripts = ROOTS.flatMap(walk)
+  .filter((f) => f.endsWith('.mjs') && existsSync(join(import.meta.dirname, f.replace(/\.mjs$/, '.d.mts'))));
 
 /** Every rule of these configs at warn, except those in ERRORS. */
 function warnOnly(configs) {
@@ -50,7 +60,8 @@ export default tseslint.config(
             // outside every package's tsconfig: the engine's vitest config and the declared scripts
             allowDefaultProject: ['engine/vitest.config.ts', ...declaredScripts],
             defaultProject: 'build/tsconfig.json',
-            maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 16,
+            // the list is exact (no globs), so the cap only has to fit it
+            maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: Math.max(16, declaredScripts.length + 1),
           },
           tsconfigRootDir: import.meta.dirname,
         },

@@ -22,9 +22,13 @@ Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
 | `npm run lint:report` | `build/lintReport.mjs`: both, counted per directory and per rule; `-- --json <file>` saves the counts |
 | `npx dprint fmt <paths>` | formats those files (a fix batch only; see below) |
 
-`npm run check` runs `lint:report` at the same time as the release builds (`build/together.mjs`), so it
-adds little wall time. The report never fails on a finding; it fails only when ESLint cannot parse a
-file or dprint crashes, since the counts would then be wrong.
+`npm run check` runs `lint:report` at the same time as the release builds (`build/together.mjs`, which
+stops the report as soon as a build fails, so a red check is not held up by it). With cores to spare it
+adds no wall time; pinned to 4 busy cores it added about 90 s (builds 175 s alone, 267 s with the
+report). If CI's check job grows by more than about 30 s, give the report its own CI job instead. A warning never fails the report. It fails on a finding of a rule already in `ERRORS` (so a rule
+once made an error stays enforced by `check` too), and when ESLint cannot parse a file or dprint crashes,
+since the counts would then be wrong. An `eslint-disable` comment that no longer silences anything is
+counted as `unused-disable-directive`.
 
 ## Phase 1 (2026-12-08): report only
 
@@ -87,7 +91,8 @@ files → `net` → `server/src` → `platform` → `meta` → `i18n` (every fea
 hour) → `game` and `ui` (after the in-run visual and monk branches land) → `engine` last, on a Monday,
 since engine changes ship only then.
 
-When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`. At the
+When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`; from then
+on a finding of it fails both `npm run lint` and `npm run check`. At the
 end every rule now on is an error: the promise rules, `max-len` 140, `no-unnecessary-type-assertion`,
 `unbound-method`, `require-await`, the `no-unsafe-*` family, `restrict-template-expressions`,
 `no-base-to-string`, `no-explicit-any` and the recommended correctness rules. Then `check` runs

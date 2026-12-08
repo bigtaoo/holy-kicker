@@ -10,5 +10,5 @@
     "checkJs": false,
     "noEmit": true
   },
-  "include": ["*.mjs", "*.d.mts", "../engine/*.mjs", "../engine/*.d.mts"]
+  "include": ["*.mjs", "*.d.mts"]
 }
