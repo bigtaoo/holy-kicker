@@ -604,7 +604,7 @@ code in `systems/late.ts`).
 
 | Kind | From | Cap | Behaviour |
 |---|---|---|---|
-| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s; rests 4 s |
+| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s (a stun does not hold the mark: the dancer still lands with its strike); rests 4 s |
 | Trail serpent (血迹蛇) | 13 | 2 | With a hero running 2 s, comes up 700 ahead and 400 off his line and crosses it at 600/s for 1.3 s, a trail circle (60) every 2 ticks behind it: 0.27 s warning, 3 s, 100 % of a blow every 10 ticks; rests 6 s |
 | Fuse ghost (引火鬼) | 16 | 3 | Within 400 behind a hero running 3 s it lights (1 s), then dashes at 250 % of his speed along the line to where he will be, up to 1.5 s, and blows up on him or at the end: a circle of 200, 250 % of a blow, and the mobs inside lose 60 % of a mob's health. Next to a hero who stands (within 260) it marks him 1.2 s and blows up where it stands for half of that: a kill tool for the player who baits it |
 
@@ -656,7 +656,7 @@ there once 1600 behind.
 | 2 Misty Marsh | **Gas bubbles**: one every 6 s, at most 4; kicked, gas of 220 round after 0.5 s for 3 s, every 10 ticks 30 % of a blow to heroes and 15 % of a mob's health to the horde | Kick it among the horde, then step out |
 | 3 Snow Pass | **Ice pillars**: 5 solid pillars (heroes and mobs walk round them); broken, every mob within 250 freezes 2 s | A wall to fight behind, a freeze to spend |
 | 4 Ghost Market | **Ghost soldiers**: on wave 2 and every 5th after, a column 240 wide and 2600 long marches through the hero's spot one of four ways after a 1.5 s warning: 200 % of a blow every 5 ticks, and the horde inside falls (10× a mob's health) | Step aside, let it mow the horde |
-| 5 Demon Peak | **Ghost-fire vents**: 5 vents round the hero erupt every 4 s, staggered, each a circle of 150 after 1 s: 150 % of a blow, half a mob's health | Read the beat |
+| 5 Demon Peak | **Ghost-fire vents**: 5 vents round the hero erupt every 4 s, staggered, each a circle of 150 after 1 s: 150 % of a blow, half a mob's health; a new vent's first eruption is at least 2 s off (no glow before it), and a vent left behind stays over its eruption until it has died down | Read the beat |
 
 - The balance bot (`bot/groundSense.ts`) reads warning and striking hazards, a lit fuse
   ghost's dash and a crossing serpent's way as danger; a calm seeking bot steps into a lit altar

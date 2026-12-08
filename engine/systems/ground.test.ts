@@ -9,6 +9,7 @@ import { TRIG_ONE } from '../math/trig';
 import { resumeEngine, takeSnapshot } from '../snapshot';
 import { newMob, type Mob } from '../state';
 import { groundOn } from './hazards';
+import { ventBusy } from './props';
 
 // The late ground (docs/content.md "Map mechanics"): hazards, props, the altar, the heroes' running.
 
@@ -222,5 +223,34 @@ describe('map 5, vents', () => {
     expect(events.filter((v) => v.type === 'burst' && v.kind === 'vent').length).toBeGreaterThanOrEqual(MAP_RULES.vent.count);
     expect(events.some((v) => v.type === 'propBreak')).toBe(false);
     expect(g.props).toContain(q);
+  });
+
+  it('start a full wind-up from their first eruption, so none looks due', () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const e = new Engine(run(10, { seed }));
+      e.state.mobs = [];
+      steps(e, 1, still, []);
+      const g = e.state.ground!;
+      // busy (glowing) only over a real eruption, one that went off on its first tick
+      for (const q of g.props) expect(ventBusy(q)).toBe(g.hazards.some((h) => h.kind === 'vent' && h.x === q.x && h.y === q.y));
+    }
+  });
+
+  it('stay over an eruption until it has died down, then come back near the hero', () => {
+    const e = alone(10);
+    const g = e.state.ground!;
+    steps(e, 1, still, []);
+    const q = g.props[0];
+    q.t = 1;
+    steps(e, 1, still, []);
+    expect(g.hazards.some((h) => h.kind === 'vent' && h.x === q.x && h.y === q.y)).toBe(true);
+    // the hero is suddenly far away: the vent waits out its blast and glow where it is
+    const p = e.state.players[0];
+    p.x = q.x + 3 * MAP_RULES.far;
+    const at = { x: q.x, y: q.y };
+    steps(e, 2 * MAP_RULES.vent.warn - 2, still, []);
+    expect({ x: q.x, y: q.y }).toEqual(at);
+    steps(e, 3, still, []);
+    expect(q.x).not.toBe(at.x);
   });
 });
