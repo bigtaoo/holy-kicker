@@ -235,9 +235,7 @@ export const en = {
     wrath: { desc: 'Crit chance +{n}%', blurb: 'Land critical hits more often' },
     karma: { desc: 'XP +{n}%, pickup range +{m}%', blurb: 'Level up faster' },
   },
-  story: {
-    quote: '"{text}"',
-  },
+  story: { quote: '"{text}"' },
   codex: {
     title: 'Codex {n}/{total}',
     unknown: '???',
