@@ -1,6 +1,6 @@
 import { BALANCE } from './balance';
 import { bump, today } from './daily';
-import { rollItems } from './gear';
+import { bestTier, droppable, rollItems, TIERS, type ItemId } from './gear';
 import { payHaul, type Haul } from './haul';
 import { bestChapter, chapterMul, unlockedRelics } from './progress';
 import type { SaveData } from './save';
@@ -8,7 +8,10 @@ import type { SaveData } from './save';
 // The shop (docs/design.md "Retention", "Ads and monetization"): a free chest a day, a few ad
 // chests a day that also pay jade, a jade chest with no limit whose gear comes from one
 // chapter past the highest cleared, and a few copper chests a day, so the copper training
-// cannot take yet buys gear for the merges. Pure: takes a save and `now` (ms), returns a new save.
+// cannot take yet buys gear for the merges. Once chapter 20 is cleared the jade chest is
+// targeted (the player picks the item, every drop is that item), and once every item that can
+// drop is at the top tier the copper and jade chests close ("full"): the currencies go to dyes.
+// Pure: takes a save and `now` (ms), returns a new save.
 
 export type ChestKind = 'free' | 'ad' | 'copper' | 'jade';
 export const CHEST_KINDS: readonly ChestKind[] = ['free', 'ad', 'copper', 'jade'];
@@ -37,9 +40,25 @@ export function copperChestPrice(save: SaveData): number {
   return Math.round(SHOP.copperChest.copper * chapterMul(bestChapter(save)));
 }
 
-/** Why a chest cannot be opened now: none left today, or the jade or copper is short. */
-export function chestBlock(save: SaveData, now: number, kind: ChestKind): 'used' | 'jade' | 'copper' | null {
+/** The items a chest can still raise: those that can drop and are below the top tier. */
+export function targetItems(save: SaveData): ItemId[] {
+  return droppable(unlockedRelics(save)).filter((id) => bestTier(save.gear, id) < TIERS - 1);
+}
+
+/** Every item that can drop is owned at the top tier: gear has nothing left to buy. */
+export function gearFull(save: SaveData): boolean {
+  return targetItems(save).length === 0;
+}
+
+/** The jade chest lets the player pick its item: from the chapter 20 clear (its chapter row stops rising there). */
+export function jadeTargeted(save: SaveData): boolean {
+  return bestChapter(save) >= BALANCE.chapters;
+}
+
+/** Why a chest cannot be opened now: none left today, gear already full, or the jade or copper is short. */
+export function chestBlock(save: SaveData, now: number, kind: ChestKind): 'used' | 'full' | 'jade' | 'copper' | null {
   if (chestsLeft(save, now, kind) === 0) return 'used';
+  if ((kind === 'jade' || kind === 'copper') && gearFull(save)) return 'full';
   if (kind === 'jade' && save.jade < SHOP.jadeChest.jade) return 'jade';
   return kind === 'copper' && save.copper < copperChestPrice(save) ? 'copper' : null;
 }
@@ -53,11 +72,16 @@ export function chestContents(save: SaveData, kind: ChestKind): { copper: number
   return { copper: 0, jade: 0, drops: SHOP.jadeChest.drops, chapter: Math.min(BALANCE.chapters, best + 1) };
 }
 
-/** Opens a chest (an ad chest's ad already watched); null when it is blocked. */
-export function openChest(save: SaveData, now: number, kind: ChestKind, rand: () => number = Math.random): { save: SaveData; haul: Haul } | null {
+/**
+ * Opens a chest (an ad chest's ad already watched); null when it is blocked. `item` picks a
+ * targeted jade chest's item, which must be one of `targetItems`; any other chest ignores it.
+ */
+export function openChest(save: SaveData, now: number, kind: ChestKind, rand: () => number = Math.random, item?: ItemId): { save: SaveData; haul: Haul } | null {
   if (chestBlock(save, now, kind)) return null;
+  const only = kind === 'jade' && jadeTargeted(save) ? item : undefined;
+  if (only && !targetItems(save).includes(only)) return null;
   const c = chestContents(save, kind);
-  const haul: Haul = { copper: c.copper, jade: c.jade, drops: rollItems(c.chapter, c.drops, unlockedRelics(save), rand) };
+  const haul: Haul = { copper: c.copper, jade: c.jade, drops: rollItems(c.chapter, c.drops, unlockedRelics(save), rand, only) };
   const d = today(save, now);
   const daily = kind === 'free' ? { ...d, free: d.free + 1 }
     : kind === 'ad' ? { ...d, adChests: d.adChests + 1 }

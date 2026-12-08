@@ -1,7 +1,9 @@
 import { playChapter, type RunStats } from '@hk/engine/bot/balance';
 import type { BotStyle } from '@hk/engine/bot/bot';
+import { MONK_IDS } from '@hk/engine';
 import { BALANCE } from './balance';
 import { claimBonus, claimTask, noteRun, rollDay } from './daily';
+import { buyDye, dyePrice } from './dyes';
 import { runTally } from './taskPool';
 import { mergeAll } from './gear';
 import { claimGoal, claimWeekBonus, thisWeek } from './goals';
@@ -9,8 +11,9 @@ import { loadout } from './loadout';
 import { collectPatrol, patrolOpen, quickLeft, quickPatrol, startPatrol } from './patrol';
 import { bestChapter, doubleCopper, earnedSutras, frontier, settleRun } from './progress';
 import { newSave, type SaveData } from './save';
-import { chestBlock, chestsLeft, openChest } from './shop';
+import { chestBlock, chestsLeft, gearFull, openChest } from './shop';
 import { train } from './training';
+import { claimTrial, recordTrial, trialOpen, trialSetup } from './trial';
 
 // A dev tool, not shipped: a whole player journey through the meta game (`npm run journey`,
 // build/journey.mjs). A bot plays every run with the stats its save gives it, and between runs
@@ -20,6 +23,11 @@ import { train } from './training';
 // stars: each session gives `stars` runs to the first cleared chapter still short of three (all of
 // them once every chapter is cleared), so it tells when each chapter's hard mode opens. The bot
 // plays without revives, so a clear's stars come from its lowest health alone.
+// Once chapter 20 is cleared it plays the season trial as a day's first run (hard, the trial's
+// chapter; the bot has no mutator, so it plays the hard chapter without it), and with gear full
+// it spends on the dye shop: copper dyes first, then jade dyes cheapest first, for every monk it
+// owns (it never buys a monk, so only the kicker's dyes are for sale to it).
+// Each day's line carries the jade ledger the economy is checked against (docs/design.md "Economy").
 
 export interface JourneyPlan {
   style: BotStyle;
@@ -33,6 +41,10 @@ export interface JourneyPlan {
   lobby: boolean;
   /** Runs a session spends replaying a cleared chapter for its stars, while the frontier is open. */
   stars: number;
+  /** The save to start from (a new one when left out). */
+  from?: SaveData;
+  /** Waves a run plays (BALANCE.waves when left out); a win still counts as a clear. Tests play short runs. */
+  waves?: number;
 }
 
 export interface ChapterClear {
@@ -58,9 +70,45 @@ export interface ThreeStars {
   tries: number[];
 }
 
+/** A day's wallets after its second session, and what came in that day. */
+export interface DayLedger {
+  day: number;
+  copper: number;
+  jade: number;
+  /** Jade and copper that came in this day (runs, tasks, chests, patrol), before spending. */
+  jadeIn: number;
+  copperIn: number;
+  gearFull: boolean;
+  /** Dyes owned over every monk. */
+  dyes: number;
+  /** Jade chests opened this day while gear was already full (the shop closes them: always 0). */
+  fullJadeChests: number;
+}
+
 export interface Journey {
   clears: ChapterClear[];
   threeStars: ThreeStars[];
+  days: DayLedger[];
+}
+
+/** What came in over a day (a step that spends adds nothing). */
+interface Tally { jade: number; copper: number; fullJadeChests: number }
+function gained(t: Tally, before: SaveData, after: SaveData): SaveData {
+  t.jade += Math.max(0, after.jade - before.jade);
+  t.copper += Math.max(0, after.copper - before.copper);
+  return after;
+}
+
+/** The dyes the bot buys in its order: copper ones first, then jade ones cheapest first. */
+const DYE_ORDER = BALANCE.dyes.list.map((_, d) => d).sort((a, b) => {
+  const pa = dyePrice(a);
+  const pb = dyePrice(b);
+  return (pa.copper !== undefined ? 0 : 1) - (pb.copper !== undefined ? 0 : 1) || (pa.jade ?? 0) - (pb.jade ?? 0) || a - b;
+});
+
+function buyDyes(s: SaveData, now: number): SaveData {
+  for (const d of DYE_ORDER) for (const monk of MONK_IDS) s = buyDye(s, now, monk, d) ?? s;
+  return s;
 }
 
 const HOUR = 3600 * 1000;
@@ -81,12 +129,16 @@ function mulberry(seed: number): () => number {
  * Spends what the lobby lets spend: merges first, then training, then the copper left over on
  * the copper chests, then jade on the jade chest.
  */
-function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number): SaveData {
+function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number, t: Tally): SaveData {
   s = mergeAll(s).save;
   for (let next = train(s); next !== s; next = train(s)) s = next;
   while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'copper')) s = openChest(s, now, 'copper', rand)!.save;
-  while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'jade')) s = openChest(s, now, 'jade', rand)!.save;
-  return mergeAll(s).save;
+  while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'jade')) {
+    if (gearFull(s)) t.fullJadeChests++;
+    s = openChest(s, now, 'jade', rand)!.save;
+  }
+  s = mergeAll(s).save;
+  return plan.lobby ? buyDyes(s, now) : s;
 }
 
 /** The lobby between runs at the start of a session: patrol, chests, quick patrols. */
@@ -131,33 +183,42 @@ function nextChapter(s: SaveData, r: number, plan: JourneyPlan): number | null {
 
 export function journey(plan: JourneyPlan, log: (line: string) => void = () => {}): Journey {
   const rand = mulberry(plan.seed);
-  let s = newSave();
+  let s = plan.from ?? newSave();
   let now = new Date(2026, 9, 5, 8).getTime();
   let runs = 0;
   let tries: number[] = [];
   const replays = new Map<number, number[]>();
   const clears: ChapterClear[] = [];
   const threeStars: ThreeStars[] = [];
-  const more = () => nextChapter(s, 0, plan) !== null;
+  const days: DayLedger[] = [];
+  const more = () => nextChapter(s, 0, plan) !== null || trialOpen(s);
   for (let day = 1; day <= plan.days && more(); day++) {
-    for (let session = 0; session < 2 && more(); session++) {
-      s = spend(lobby(s, now, plan, rand), now, plan, rand);
-      for (let r = 0; r < plan.runsPerSession && more(); r++) {
-        const chapter = nextChapter(s, r, plan)!;
+    const t: Tally = { jade: 0, copper: 0, fullJadeChests: 0 };
+    for (let session = 0; session < 2; session++) {
+      s = spend(gained(t, s, lobby(s, now, plan, rand)), now, plan, rand, t);
+      for (let r = 0; r < plan.runsPerSession; r++) {
+        if (session === 0 && r === 0 && trialOpen(s)) {
+          s = spend(gained(t, s, trialDay(s, now, plan, runs++, rand)), now, plan, rand, t);
+          now += 15 * 60 * 1000;
+          continue;
+        }
+        // everything cleared and starred: the last chapter farmed, the intended loop (docs/design.md "Economy")
+        const chapter = nextChapter(s, r, plan) ?? (trialOpen(s) ? bestChapter(s) : null);
+        if (chapter === null) break;
         const hard = false;
         const st: RunStats = playChapter(
-          plan.seed * 1000 + runs, plan.style, BALANCE.waves, 30, s.relic, earnedSutras(s), chapter, loadout(s).bonus, hard,
+          plan.seed * 1000 + runs, plan.style, plan.waves ?? BALANCE.waves, 30, s.relic, earnedSutras(s), chapter, loadout(s).bonus, hard,
         );
         const waves = st.outcome === 'won' ? BALANCE.waves : st.wave - 1;
         runs++;
         const replay = chapter <= s.cleared;
         if (!replay) tries.push(waves);
         const settled = settleRun(s, { chapter, hard, waves, lowest: st.lowest, revived: false }, rand);
-        s = plan.ads ? doubleCopper(settled.save, settled.reward) : settled.save;
+        s = gained(t, s, plan.ads ? doubleCopper(settled.save, settled.reward) : settled.save);
         // the bot's stats have no elite or boss count: an elite every fifth wave, the boss at the end
         const won = st.outcome === 'won';
         s = noteRun(s, now, runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: settled.reward.stars, relic: s.relic, monk: s.monk }));
-        s = spend(plan.lobby ? claimAll(s, now, rand) : s, now, plan, rand);
+        s = spend(gained(t, s, plan.lobby ? claimAll(s, now, rand) : s), now, plan, rand, t);
         const { stars } = settled.reward;
         if (settled.reward.firstClear) {
           clears.push({ chapter, hard, day, runs, tries, stars, trained: s.trained, ...describe(s) });
@@ -175,7 +236,27 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
       now += 12 * HOUR - plan.runsPerSession * 15 * 60 * 1000;
     }
     const d = describe(s);
-    log(`day ${day}: best ch${bestChapter(s)}, ${runs} runs, copper ${s.copper}, jade ${s.jade}, trained ${s.trained} | ${d.bonus}`);
+    const dyes = s.dyes.owned.reduce((n, words) => n + words.reduce((m, w) => m + bitCount(w), 0), 0);
+    days.push({ day, copper: s.copper, jade: s.jade, jadeIn: t.jade, copperIn: t.copper, gearFull: gearFull(s), dyes, fullJadeChests: t.fullJadeChests });
+    const full = gearFull(s) ? ' gear full' : '';
+    log(`day ${day}: best ch${bestChapter(s)}, ${runs} runs, copper ${s.copper} (+${t.copper}), jade ${s.jade} (+${t.jade}), dyes ${dyes}${full}, trained ${s.trained} | ${d.bonus}`);
   }
-  return { clears, threeStars };
+  return { clears, threeStars, days };
+}
+
+function bitCount(w: number): number {
+  let n = 0;
+  for (let v = w >>> 0; v; v &= v - 1) n++;
+  return n;
+}
+
+/** The day's trial run: played, recorded, its milestones claimed and the run's tasks noted. */
+function trialDay(s: SaveData, now: number, plan: JourneyPlan, run: number, rand: () => number): SaveData {
+  const tr = trialSetup(s, now);
+  const st = playChapter(plan.seed * 1000 + run, plan.style, plan.waves ?? BALANCE.waves, 30, s.relic, earnedSutras(s), tr.chapter, loadout(s).bonus, true);
+  const won = st.outcome === 'won';
+  const waves = won ? BALANCE.waves : st.wave - 1;
+  s = recordTrial({ ...s, runs: s.runs + 1 }, now, waves);
+  s = noteRun(s, now, runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: 0, relic: s.relic, monk: s.monk }));
+  return plan.lobby ? claimAll(claimTrial(s, now)?.save ?? s, now, rand) : s;
 }

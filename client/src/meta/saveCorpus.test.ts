@@ -125,7 +125,7 @@ describe.each(VERSIONS)('a version %i save', (v) => {
   });
 });
 
-describe('the version 9 save', () => {
+describe('the current version save', () => {
   it('reads exactly as stored', () => {
     const raw = SAVES[SAVE_VERSION];
     expect(parseSave(JSON.stringify(raw))).toEqual(raw);

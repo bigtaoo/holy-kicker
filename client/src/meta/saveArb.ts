@@ -10,6 +10,7 @@ import { unlockedRelics } from './unlocks';
 import { openTechniques } from './techniques';
 import { FOE_IDS } from './foes';
 import { HANDS, MOTIONS, STICKS, VISIONS, type Prefs } from './prefs';
+import { grantDye, wearDye } from './dyes';
 
 // Random saves for the property tests (saveProps.test.ts); nothing in the game imports it. Every
 // generator takes a seeded Rand, so a failing case is replayed from its seed.
@@ -41,6 +42,7 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const per = (f: (i: number) => number) => Array.from({ length: BALANCE.chapters }, (_, i) => f(i));
 const FULL = 2 ** BALANCE.chests.length - 1;
 const GOALS = BALANCE.achievements.length;
+const DYES = BALANCE.dyes.list.length;
 
 /** Random prefs, changed at some time or never. */
 export function randomPrefs(r: Rand): Prefs {
@@ -89,6 +91,8 @@ export function randomSave(r: Rand): SaveData {
     mastery: Object.fromEntries(RELIC_IDS.map((id) => [id, r.chance(0.5) ? r.int(500) : 0])),
     forms: Object.fromEntries(RELIC_IDS.map((id) => [id, r.int(3)])),
     foes: FOE_IDS.filter(() => r.chance(0.4)), prefs: randomPrefs(r),
+    dyes: { owned: MONK_IDS.map(() => (r.chance(0.4) ? [1 + r.int(2 ** DYES - 1)] : [])), worn: MONK_IDS.map(() => r.int(DYES + 1)), at: r.chance(0.5) ? 1796000000000 + r.int(1e9) : 0 },
+    trial: { season: r.int(4), best: r.int(BALANCE.waves + 1), claimed: r.int(2 ** BALANCE.trial.steps.length), cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [] },
   });
 }
 
@@ -141,6 +145,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
           s.achieved[w] |= 1 << g % ACHIEVED_BITS;
         }
         s.jade += r.int(50);
+        if (r.chance(0.4)) s = grantDye(s, r.pick(MONK_IDS), r.int(DYES));
         break;
       case 5: // an evolution found, a tab seen
         s.codex = [...new Set([...s.codex, r.pick(EVOLVE_IDS)])];
@@ -154,11 +159,13 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.technique = r.chance(0.3) ? null : r.pick([null, ...openTechniques(s)]);
         s.forms[s.relic] = r.pick([0, 1, 2] as const);
         if (r.chance(0.3)) s.prefs = { ...randomPrefs(r), at: s.prefs.at + 1 + r.int(1e6) };
+        if (r.chance(0.3)) s = wearDye(s, s.dyes.at + 1 + r.int(1e6), r.pick(MONK_IDS), r.int(DYES + 1));
         break;
       case 7: // today's tasks, the week's goals and the season's merit
         s.daily = { ...s.daily, progress: s.daily.progress.map((p) => p + r.int(2)), claimed: s.daily.claimed | (s.daily.tasks.length ? 1 << r.int(s.daily.tasks.length) : 0) };
         s.weekly = { ...s.weekly, progress: s.weekly.progress.map((p) => p + r.int(5)), claimed: s.weekly.claimed | (s.weekly.tasks.length ? 1 << r.int(s.weekly.tasks.length) : 0) };
         s.merit = { ...s.merit, points: s.merit.points + r.int(200), claimed: s.merit.claimed | (1 << r.int(BALANCE.merit.steps.length)) };
+        if (r.chance(0.3)) s.trial = { ...s.trial, best: Math.min(BALANCE.waves, s.trial.best + r.int(20)), claimed: s.trial.claimed | (1 << r.int(BALANCE.trial.steps.length)), cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y) };
         break;
       case 8: // a daily challenge and a welcome gift
         s.streak++;
@@ -198,5 +205,8 @@ export function newerBuild(r: Rand, save: SaveData): Record<string, unknown> {
   }
   if (r.chance(0.5)) raw.pets = { cat: r.int(9) };
   if (r.chance(0.3)) (raw.daily as Record<string, unknown>).spins = r.int(3);
+  const dyes = raw.dyes as { owned: number[][] } & Record<string, unknown>;
+  if (r.chance(0.5)) dyes.owned[0] = [(dyes.owned[0][0] ?? 0) + 2 ** (DYES + r.int(5)), ...(r.chance(0.5) ? [1 + r.int(7)] : [])];
+  if (r.chance(0.3)) dyes.shine = r.int(3);
   return raw;
 }

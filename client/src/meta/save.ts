@@ -14,13 +14,15 @@ import { newForms, newMastery, parseForms, parseMastery, type Forms, type Master
 import { emptySockets, parseSockets, type Sockets } from './inscriptions';
 import { mergeFoes, metBefore, type FoeId } from './foes';
 import { newPrefs, parsePrefs, type Prefs } from './prefs';
+import { newDyes, parseDyes, type Dyes } from './dyes';
+import { newTrial, parseTrial, type Trial } from './trial';
 
 // The player's progress (docs/design.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
 // Settings such as the language are not part of it: they stay on the device (settings.ts); the
 // accessibility and control choices are (prefs.ts), so they follow the player.
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 /** Bits per word of `achieved`: 30 keeps every word a small positive integer. */
 export const ACHIEVED_BITS = 30;
 /** Chapters a save before version 6 had; clearing them all opened hard mode on every one. */
@@ -128,6 +130,10 @@ export interface SaveData {
   foes: FoeId[];
   /** The accessibility and control choices (prefs.ts). */
   prefs: Prefs;
+  /** The robe dyes owned and worn per monk (dyes.ts). */
+  dyes: Dyes;
+  /** This season's trial and the seasons cleared (trial.ts). */
+  trial: Trial;
 }
 
 export function newSave(): SaveData {
@@ -139,7 +145,7 @@ export function newSave(): SaveData {
     hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
     kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
     arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false, inscriptions: emptySockets(),
-    foes: [], prefs: newPrefs(),
+    foes: [], prefs: newPrefs(), dyes: newDyes(), trial: newTrial(),
   };
 }
 
@@ -226,6 +232,7 @@ function owned(monks: number, id: unknown): boolean {
  * and no weekly goals or merit path: the week and the season start afresh.
  * Version 8 had no enemy codex or prefs: the enemies its clears and best waves surely met are
  * filled in (foes.ts metBefore), the prefs start at their defaults.
+ * Version 9 had no robe dyes or season trial: none owned, none worn, no trial played.
  * A save without the last falls reads as none fallen yet, one without clear times as none timed.
  * A save without stored sutras is from before the re-paced unlocks (docs/unlocks.md): it keeps
  * the relics and sutras the old gates gave (unlocks.ts keepUnlocks).
@@ -347,6 +354,8 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     inscriptions: parseSockets(raw.inscriptions),
     foes: mergeFoes(Array.isArray(raw.foes) ? raw.foes : [], version < 9 ? metBefore(cleared, best) : []),
     prefs: parsePrefs(raw.prefs),
+    dyes: parseDyes(raw.dyes),
+    trial: parseTrial(raw.trial),
   };
   const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);
   return { ...kept, technique: techniqueOf(raw.technique, openTechniques(kept)) };

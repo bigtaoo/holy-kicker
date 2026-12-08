@@ -5,6 +5,7 @@ import data from './balance.json';
 import type { ArenaBalance } from './arena';
 import type { ChallengeBalance } from './challenge';
 import type { DailyBalance } from './daily';
+import type { DyeBalance } from './dyes';
 import type { GoalsBalance } from './goals';
 import type { MeritBalance } from './merit';
 import type { MasteryBalance } from './mastery';
@@ -15,6 +16,7 @@ import type { PatrolBalance } from './patrol';
 import type { ReminderBalance } from './reminders';
 import type { ShopBalance } from './shop';
 import type { TrainingBalance } from './training';
+import type { TrialBalance } from './trial';
 import type { WelcomeGift } from './welcome';
 
 // Balance numbers live in balance.json, never in code, so they can move to remote config
@@ -83,6 +85,10 @@ export interface Balance {
   achievements: AchievementGoal[];
   /** Jade price of each monk (monks.ts); the kicker is free. */
   monks: Record<MonkId, number>;
+  /** The robe dyes (dyes.ts): where the shop opens, prices by tier, the list in save order. */
+  dyes: DyeBalance;
+  /** The season trial (trial.ts): the mutators by season and the milestones. */
+  trial: TrialBalance;
   fall: FallBalance;
   firstRun: FirstRunBalance;
   /** The daily challenge (challenge.ts): the player level it opens at and its milestones. */

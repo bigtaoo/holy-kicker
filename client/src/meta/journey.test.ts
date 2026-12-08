@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { BALANCE } from './balance';
+import { journey, type JourneyPlan } from './journey';
+import { newSave } from './save';
+
+// short runs: the bot's whole day (lobby, runs, trial, dye shop, ledger) in a few seconds
+const PLAN: JourneyPlan = { style: 'casual', runsPerSession: 1, ads: true, days: 1, seed: 1, lobby: true, stars: 1, waves: 3 };
+
+describe('the journey bot', () => {
+  it('plays the season trial, a run and the dye shop once chapter 20 is cleared, and keeps the ledger', () => {
+    const from = { ...newSave(), cleared: BALANCE.chapters, copper: 1_000_000, jade: 5_000 };
+    const lines: string[] = [];
+    const j = journey({ ...PLAN, from }, (line) => lines.push(line));
+    expect(j.days).toHaveLength(1);
+    const day = j.days[0]!;
+    expect(day).toMatchObject({ day: 1, gearFull: false, fullJadeChests: 0 });
+    // the kicker's three cloth dyes for 300 000 copper, then jade ones cheapest first
+    expect(day.dyes).toBeGreaterThanOrEqual(3);
+    expect(day.copper).toBeLessThan(1_000_000);
+    expect(day.jade).toBeLessThan(5_000);
+    expect(day.copperIn).toBeGreaterThan(0);
+    expect(lines.some((l) => l.startsWith('day 1:') && l.includes('dyes'))).toBe(true);
+  });
+});

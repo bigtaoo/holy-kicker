@@ -450,8 +450,8 @@ Two currencies only:
 
 | Currency | Sources | Sinks |
 |---|---|---|
-| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, patrol (small) | Gear merges, training, copper chests |
-| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500) |
+| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, the season trial, patrol (small) | Gear merges, training, copper chests, cloth dyes |
+| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, the season trial, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500), mineral and gold dyes |
 
 **Copper is deliberately scarce, so players replay cleared chapters.**
 
@@ -472,6 +472,78 @@ Two currencies only:
   day); the chests turn it into merge stock. Later, merges want all the copper and the chests
   compete with them, the player's call (the journey bot with and without them: playtests.md
   "Copper chests").
+- **Targeted jade chest and full gear** (`meta/shop.ts`, `ui/economy/chestPick.ts`): the jade
+  chest's chapter row stops rising at the chapter 20 clear, and so would its worth. From then
+  tapping it opens a picker of the gear still below the top tier (droppable items only, so relics
+  not yet earned stay out), each tile showing the tier owned now; all its pieces come as the
+  one picked, paid on the pick, never before. An item at the top tier no longer merges (its
+  copies were copper sunk for nothing), and once every droppable item is there the jade and copper
+  chests read "All gear maxed" and refuse a tap; the free and ad chests stay open (their copper
+  still counts). Jade then goes to monks and the robe dyes.
+- **Where the late game's currency goes**: past chapter 20 the bot's income is about 80 jade a
+  day with ads (55 without), about 110 with the challenges it does not play, and copper well past
+  100 000 a day once training is full. Before the dyes, both piled up with nothing to buy once
+  gear was full (the journey bot burnt about 90 000 copper a day merging copies of top-tier items).
+  The dye shop takes it: a cloth dye is about a day's late copper, a mineral one about five days'
+  jade, a gold one about two weeks', so a player who buys everything always has the next one in
+  sight, and every season adds a gold dye (and, 13 seasons on, a trial dye) to the shop.
+  Checked by the journey bot (`npm run journey -- casual ads days=60 seed=N`, its last lines): over
+  60 days the jade held never exceeds the dearest dye (1200) plus the last seven days' income,
+  and no jade chest is opened once gear is full (docs/playtests.md "Dyes and the trial").
+
+### Robe dyes
+
+`meta/dyes.ts`, `ui/panels/dyePanel.ts`, `game/robeDye.ts`, `game/robes.json`, `balance.json` `dyes`.
+A cosmetic sink: a dye recolours a monk's robe and nothing else (no stats, in the run or the lobby).
+
+- **Owned per monk**: eight dyes for each of the three monks to start. The shop opens from each
+  monk's row in the monk panel (a Dye button) once chapter 10 is cleared; before that the button
+  says what opens it. The corgi build has no dyes: its monk panel shows no button.
+- **Tiers and prices**: cloth 100 000 copper (ochre, tea, apricot), mineral 400 jade (cinnabar,
+  crimson, ivory), gold 1 200 jade (gold, brocade). Every 28-day season (the merit path's
+  seasons) one new gold dye joins the shop (`season` on its entry) and the season trial's own dye
+  is its prize; a trial dye returns to the shop for 1 200 jade 13 seasons later (`returnAfter`), so
+  it stays a mark of having been there for a year.
+- **The shop** shows the monk live in the chosen dye: tapping a swatch tries it on, the price
+  button buys and wears it, Wear switches between dyes owned, Original colours takes it off. A
+  dye owned and this season's trial prize show too (the prize to try, not to buy). The lobby marks
+  the monk portrait while a dye on sale is affordable.
+- **Drawing**: the robe is not a second atlas. At run time `robeDye.ts` maps every robe pixel's
+  luminance onto the dye's lit and shadow colours (`robes.json`: per monk, which atlas parts are
+  cloth and the pixel window that is robe; per dye, its two colours), so the outline and the cel
+  shadow stay as drawn, in the run and in the lobby.
+- **Save** (v10): `dyes.owned` (a bit set per monk), `dyes.worn` (per monk, 0 for his own
+  colours) and `dyes.at`, the time of the last change: merging two saves takes the union of what
+  is owned and the worn set of the later `at`.
+- **Adding a dye**: a line in `robes.json`'s `dyes` (`"id": [lit, shadow]`), an entry at the end of
+  `balance.json`'s `dyes.list` (`tier`, and `season` for a season's new one; never reorder: the save
+  stores the list's index), its name under `dye.name` in every monk and corgi table
+  (`i18n/monk/*.ts`, `i18n/corgi/*.ts`, en first, the 15 languages key for key), then
+  `python tools/robes.py --preview out.png` to look at it on every monk's robe. A new monk needs
+  his parts in `robes.json`'s `monks` and `python tools/robes.py` to measure his two levels.
+
+### Season trial
+
+`meta/trial.ts`, `meta/trialRun.ts`, `ui/economy/trialPanel.ts`, `balance.json` `trial`. A run
+for the player who has cleared everything: one hard chapter a season with a twist, no revives,
+in place of a rebirth.
+
+- **Opens** with the chapter 20 clear. The tasks panel's fourth page, Trial, says so before.
+- **The run**: the player's own loadout (gear, training, blessings, inscriptions, relic form and
+  technique, as a daily challenge has it; no grit, no head start) on the hard chapter one past the
+  furthest hard clear (within the hard chapters open, at least 1), with the season's mutator
+  (swift, elites, glass in turn, `trial.mutators`; the challenges' mutators, so the engine has no
+  new rules) and no revives. Started from the page's Start trial; the HUD says Trial and the wave.
+- **Milestones**, the season's best wave: wave 20 pays 2 000 copper (times the chapter
+  multiplier, like the patrol), wave 35 30 jade, the clear (wave 50) 60 jade and the season's dye
+  for every monk. All reached ones are paid by one Claim on the page; a season's marks (seasons
+  cleared) show under it.
+- **Apart from everything else**: a trial run is on no board, in no challenge record and gives no
+  hard-mode stars, best or grit; it has no results screen and ends back on the Trial page. It
+  counts as a run for the daily tasks and weekly goals. Its `run_end` is tagged `trial`.
+- **Season** 28 UTC days from the merit epoch; a new season keeps the marks and starts the best
+  and claims again. Merging two saves keeps the better best of one season and every claim.
+- The chapter card on the hard track names this season's trial once it is open.
 
 ## Retention
 

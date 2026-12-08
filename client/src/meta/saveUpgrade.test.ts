@@ -8,6 +8,8 @@ import { newForms, newMastery } from './mastery';
 import { parseSave, SAVE_VERSION } from './save';
 import { metBefore } from './foes';
 import { newPrefs } from './prefs';
+import { newDyes } from './dyes';
+import { newTrial } from './trial';
 
 // A save written by the build live on CrazyGames before progress chests moved to the lobby
 // (baee706): it paid every chest a run reached, so it has `chests` and `hardChests` but no
@@ -35,7 +37,7 @@ describe('a save from the live build before lobby chests', () => {
     const { hardCleared: _, ...kept } = LIVE;
     expect(rest).toEqual({
       ...kept, version: SAVE_VERSION, daily: { ...LIVE.daily, copperChests: 0, tasks: BALANCE.daily.legacy.map((g) => ({ ...g, id: '' })) }, challenge: '', weeks: [], achieved: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 }, arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false, technique: null, lesson: null, inscriptions: [null, null, null, null, null], weekly: newWeekly(), merit: newMerit(),
-      foes: metBefore(LIVE.cleared, pad(LIVE.best)), prefs: newPrefs(),
+      foes: metBefore(LIVE.cleared, pad(LIVE.best)), prefs: newPrefs(), dyes: newDyes(), trial: newTrial(),
       sutras: 1, // Lotus Steps (wave 25) stored by the unlock re-pacing
       best: pad(LIVE.best), chests: pad(LIVE.chests), stars: pad([1]), hardBest: pad([]), hardStars: pad([]), hardChests: pad([]),
       fell: pad([]), hardFell: pad([]), times: pad([]), hardTimes: pad([]),

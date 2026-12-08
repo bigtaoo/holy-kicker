@@ -15,7 +15,7 @@ const played = { ...newSave(), firstRunDone: true, level: 5 };
 describe('lobby waiting', () => {
   it('counts only the Shop\'s free chest on a fresh save', () => {
     const w = lobbyWaiting(newSave(), 0);
-    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, train: false, shop: true, gift: false, patrol: false });
+    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, trial: 0, train: false, shop: true, gift: false, patrol: false });
     expect(waitingCount(w)).toBe(1);
     const taken = openChest(newSave(), 0, 'free', () => 0.5)!.save;
     expect(waitingCount(lobbyWaiting(taken, 0))).toBe(0);

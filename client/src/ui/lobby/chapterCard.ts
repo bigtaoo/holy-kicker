@@ -1,11 +1,12 @@
 import { Container } from 'pixi.js';
-import { t } from '../../i18n';
+import { t, type Key } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
 import { BALANCE } from '../../meta/balance';
 import { arenaOpen, showsArena } from '../../meta/arena';
 import { gritBonus } from '../../meta/loadout';
 import { hardOpenAt, isCleared, playableChapters, track } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
+import { trialChapter, trialMutator, trialOpen } from '../../meta/trial';
 import type { BoardUi } from '../challenge/boardPanel';
 import { lockIcon, type IconSheet } from '../hud/buildBar';
 import { cardLinesLayout, CHESTS_TOP } from './chapterCardLayout';
@@ -29,8 +30,8 @@ import { panel } from '../widgets/panel';
 // stars or how far it went, its five chests, and the normal / hard / arena switch over it once a
 // chapter is cleared (the arena's own card: arenaCard.ts) (a chapter's hard mode opens with its three stars). Under the stars, a line
 // or two: the grit on the first uncleared chapter, what clearing it unlocks, and on a cleared
-// chapter still short of three stars the next star blessing (docs/unlocks.md), and the
-// inscriptions it still holds (docs/mastery.md Part 3). Chests waiting
+// chapter still short of three stars the next star blessing (docs/unlocks.md), on the hard track
+// this season's trial (meta/trial.ts), and the inscriptions it still holds (docs/mastery.md Part 3). Chests waiting
 // elsewhere badge the way to them: an arrow with the count on its side, the other track's button
 // with that track's, so the badges add up to the results screen's count (meta/waiting.ts).
 
@@ -156,7 +157,11 @@ function cardLines(save: SaveData, n: number, open: boolean): [string, number][]
   const out: [string, number][] = [];
   const grit = gritBonus(save, n);
   if (Object.keys(grit).length > 0) out.push([t('lobby.grit', { n: save.grit, attack: grit.attack ?? 0, hp: grit.maxHp ?? 0 }), CARD.accent]);
-  if (save.hard) return out;
+  if (save.hard) {
+    // the season trial plays on the hard track: which chapter and what twist, this season
+    if (trialOpen(save)) out.push([t('trial.card', { n: trialChapter(save), mutator: t(`mutator.${trialMutator(Date.now())}` as Key) }), CARD.quiet]);
+    return out;
+  }
   if (n > save.cleared) {
     const names = clearUnlocks(n).flatMap((u) =>
       u.kind === 'relic' ? [t(`relic.${u.id}.name`)] : u.kind === 'sutra' ? [sutraName(u.id)] : u.kind === 'monk' ? [t(`monk.${u.id}.name`)] : []);

@@ -6,6 +6,8 @@ import { BALANCE } from '../../meta/balance';
 import { claimBonus, claimTask, tasksOpen, today, untilNextDay } from '../../meta/daily';
 import { claimGoal, claimWeekBonus, thisWeek } from '../../meta/goals';
 import { claimMerit } from '../../meta/merit';
+import { claimTrial } from '../../meta/trial';
+import { dyeName } from '../panels/dyePanel';
 import type { Haul } from '../../meta/haul';
 import { canDouble, collectPatrol, patrolHours, patrolOpen, quickLeft, quickPatrol, type QuickPay } from '../../meta/patrol';
 import { openProgressChest } from '../../meta/progressChests';
@@ -15,7 +17,9 @@ import { OfferLog } from '../../net/offers';
 import type { Store } from '../../platform/types';
 import { claimGift, giftReady, nextGift } from '../../meta/welcome';
 import { giftPanel } from './giftPanel';
-import { CHEST_KINDS, chestBlock, chestsLeft, openChest, type ChestKind } from '../../meta/shop';
+import { CHEST_KINDS, chestBlock, chestsLeft, jadeTargeted, openChest, type ChestKind } from '../../meta/shop';
+import type { ItemId } from '../../meta/gear';
+import { chestPick } from './chestPick';
 import { CARD_W, chestCard, shopSpots } from './shopCards';
 import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
@@ -51,12 +55,16 @@ export interface EconomyHost {
   /** The ad-free card's purchase; null on every host but iOS. */
   store: Store | null;
   track: LobbyTrack;
+  /** Starts this season's trial run (meta/trial.ts). */
+  playTrial(): void;
 }
 
 /** Reports a lobby purchase, payout or rewarded offer to analytics (Backend.track). */
 export type LobbyTrack = (e: 'buy' | 'claim' | 'iap' | 'offer', p: Record<string, PropValue>) => void;
 
-type Modal = 'patrol' | 'tasks' | 'gift' | null;
+const CHEST_TOASTS = { jade: 'shop.noJade', copper: 'gear.noCopper', used: 'shop.tomorrow', full: 'shop.full' } as const satisfies Record<string, Key>;
+
+type Modal = 'patrol' | 'tasks' | 'gift' | 'pick' | null;
 
 /** What the player is told after an ad-free buy or restore (nothing after a cancel). */
 const AD_FREE_TOASTS: Record<'buy' | 'restore', Record<string, Key>> = {
@@ -146,11 +154,17 @@ export class EconomyUi {
     const week = w.goals > 0;
     const merit = w.merit > 0;
     const achieve = w.achievements > 0;
+    const trial = w.trial > 0;
     return railButton({ icon: iconSprite(this.host.icons, 'tasks', 100), name: t('tasks.button'), count: tasksWaiting(w) }, () => {
-      this.tasksView = daily ? 'daily' : week ? 'week' : merit ? 'merit' : achieve ? 'achieve' : 'daily';
-      this.achievePage = 0;
-      this.show('tasks');
+      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : 'daily');
     }).view;
+  }
+
+  /** Opens the tasks panel on page `view` (the trial's after a trial run). */
+  openTasks(view: TasksView): void {
+    this.tasksView = view;
+    this.achievePage = 0;
+    this.show('tasks');
   }
 
   /**
@@ -251,6 +265,12 @@ export class EconomyUi {
         claimGoal: (i) => this.claim(claimGoal(this.host.save(), this.now(), i), [{ what: 'goal', goal: i, kind: thisWeek(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
         weekBonus: () => this.pay(claimWeekBonus(this.host.save(), this.now()), 'claim', { what: 'weekBonus' }),
         claimMerit: () => this.pay(claimMerit(this.host.save(), this.now()), 'claim', { what: 'merit' }),
+        claimTrial: () => {
+          const r = claimTrial(this.host.save(), this.now());
+          this.pay(r, 'claim', { what: 'trial' });
+          if (r && r.dye >= 0) this.host.toast(t('dye.got', { name: dyeName(BALANCE.dyes.list[r.dye].id) }));
+        },
+        startTrial: () => this.host.playTrial(),
         claim: (i) => this.claim(claimAchievement(this.host.save(), i), [{ what: 'achievement', goal: i }]),
         claimAll: () => {
           const goals = achievementsReady(this.host.save()).map((i) => ({ what: 'achievement', goal: i, all: true }));
@@ -275,6 +295,8 @@ export class EconomyUi {
         },
         close: () => this.show(null),
       }));
+    } else if (this.modal === 'pick') {
+      c.addChild(chestPick(save, w, h, this.host.icons, { pick: (item) => this.buyJade(item), close: () => this.show(null) }));
     }
     if (this.haul) {
       const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
@@ -349,8 +371,18 @@ export class EconomyUi {
 
   private async open(kind: ChestKind): Promise<void> {
     const block = chestBlock(this.host.save(), this.now(), kind);
-    if (block) return this.host.toast(block === 'jade' ? t('shop.noJade') : block === 'copper' ? t('gear.noCopper') : t('shop.tomorrow'));
+    if (block) return this.host.toast(t(CHEST_TOASTS[block]));
+    // from the chapter 20 clear the jade chest asks which item first
+    if (kind === 'jade' && jadeTargeted(this.host.save())) return this.show('pick');
     if (kind === 'ad' && !(await this.watch('lobby_chest'))) return;
     this.pay(openChest(this.host.save(), this.now(), kind), 'buy', { item: 'chest', kind });
+  }
+
+  /** A targeted jade chest of `item`: the picker closes, the haul shows. */
+  private buyJade(item: ItemId): void {
+    this.modal = null;
+    const r = openChest(this.host.save(), this.now(), 'jade', Math.random, item);
+    if (!r) return this.host.relayout();
+    this.pay(r, 'buy', { item: 'chest', kind: 'jade', pick: item });
   }
 }

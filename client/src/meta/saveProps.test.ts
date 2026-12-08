@@ -63,6 +63,11 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   for (const k of ['monks', 'seen'] as const) expect(covers(m[k], x[k]), k).toBe(true);
   expect(m.codex).toEqual(expect.arrayContaining(x.codex));
   expect(m.foes).toEqual(expect.arrayContaining(x.foes));
+  x.dyes.owned.forEach((words, i) => expect(wordsCover(m.dyes.owned[i], words), `dyes ${i}`).toBe(true));
+  expect(m.dyes.at, 'dyes').toBeGreaterThanOrEqual(x.dyes.at);
+  expect(m.trial.cleared).toEqual(expect.arrayContaining(x.trial.cleared));
+  if (m.trial.season === x.trial.season) expect(m.trial.best, 'trial').toBeGreaterThanOrEqual(x.trial.best);
+  expect(m.trial.season, 'trial').toBeGreaterThanOrEqual(x.trial.season);
   expect(m.prefs.at, 'prefs').toBeGreaterThanOrEqual(x.prefs.at);
   expect(unlockedRelics(m), 'relics').toEqual(expect.arrayContaining(unlockedRelics(x)));
   expect(earnedSutras(m), 'sutras').toEqual(expect.arrayContaining(earnedSutras(x)));
@@ -205,6 +210,11 @@ describe('keep, over saves a newer build wrote', () => {
       if ((raw.codex as string[]).includes('someday-evolution')) expect(out.codex).toContain('someday-evolution');
       if ((raw.foes as string[]).includes('someday-foe')) expect(out.foes).toContain('someday-foe');
       if ('subtitles' in (raw.prefs as object)) expect(out.prefs).toHaveProperty('subtitles');
+      const dyes = raw.dyes as { owned: number[][] } & Record<string, unknown>;
+      const keptDyes = out.dyes as { owned: number[][] } & Record<string, unknown>;
+      for (const bit of bitsOf(dyes.owned[0][0] ?? 0)) if (bit >= 2 ** BALANCE.dyes.list.length) expect(covers(keptDyes.owned[0][0], bit), 'dyes').toBe(true);
+      expect(keptDyes.owned[0].length, 'dyes').toBeGreaterThanOrEqual(dyes.owned[0].length);
+      if ('shine' in dyes) expect(keptDyes).toHaveProperty('shine');
       const gear = raw.gear as Record<string, number[]>;
       const kept = out.gear as Record<string, number[]>;
       if (gear.hat) expect(kept.hat).toEqual(gear.hat);
