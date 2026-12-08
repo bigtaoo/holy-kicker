@@ -19,7 +19,8 @@ type Late = (() => Promise<void>)[];
 // Loads the prototype art. Paths are relative so they resolve both under the web dev
 // server (client/public) and inside the WeChat package (client/wechat/art).
 export async function loadArt(
-  platform: Platform, scene: Pick<SceneOptions, 'ground' | 'deco' | 'softFace' | 'boss'>,
+  platform: Platform,
+  scene: Pick<SceneOptions, 'ground' | 'deco' | 'softFace' | 'boss'>,
   /** Called as each load lands, with the share done (the loading screen's bar). */
   onProgress: (share: number) => void = () => {},
   /** Leaves what a first run's opening never draws for behind its first frame (lateArt.ts): web hosts. */
@@ -53,40 +54,44 @@ export async function loadArt(
   // the UI's lacquer frames (ui/widgets/frames.ts), before the shell draws its first panel; mipmapped
   // since a small button shows its corners at a third of their texels (pack.py pads for it)
   const frames = tick(loadFrames((png) => loadPic(png).then(mipmapped)));
-  const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss, icons, seals] = await Promise.all([
-    tick(loadTao(platform, 'art/hero')),
-    // the monks' portraits for the lobby, 256 px (tools/pack_icons.py --cell 256)
-    tick(loadDeco(platform, 'art/icons/monks')),
-    tick(loadSheet(platform, 'art/mobs/jiangshi', scene.softFace ? 'art/mobs/jiangshi_soft.png' : undefined)),
-    tick(loadSheet(platform, 'art/mobs/fox', undefined, late)),
-    // the relics and spell sprites are drawn at a third to a half of their size
-    tick(loadPic('art/cuju.png').then(mipmapped)),
-    tick(pic('art/staff.png', late)),
-    tick(pic('art/fish.png', late)),
-    // the awakened relics: Meteor Ball, Ruyi Staff, Morning Bell (art/monk/icons/evolved)
-    tick(pic('art/cuju_meteor.png', late)),
-    tick(pic('art/staff_ruyi.png', late)),
-    tick(pic('art/bell_relic.png', late)),
-    // the Thunder Roar's lion head (art/monk/icons/evolved)
-    tick(pic('art/lion.png', late)),
-    // a first run may deal the palm at its first level-up
-    tick(loadPic('art/palm.png').then(mipmapped)),
-    // the Mountain Palm's stone hand (art/monk/fx/mountain.txt)
-    tick(pic('art/mountain.png', late)),
-    tick(ground === 'flat' ? null : loadPic(`art/ground/${ground}.png`)),
-    tick(deco === 'none' ? null : loadDeco(platform, 'art/ground/deco')),
-    tick(scene.boss ? loadTao(platform, 'art/boss_monk', late) : null),
-    // 128 px cells, drawn from about 40 to 100 px
-    tick(loadDeco(platform, 'art/icons/icons')),
-    // the inscriptions' seals (art/monk/icons/inscriptions): the gear tab and a results card
-    tick(loadDeco(platform, 'art/icons/seals')),
-  ]);
+  const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss,
+    icons, seals] = await Promise.all([
+      tick(loadTao(platform, 'art/hero')),
+      // the monks' portraits for the lobby, 256 px (tools/pack_icons.py --cell 256)
+      tick(loadDeco(platform, 'art/icons/monks')),
+      tick(loadSheet(platform, 'art/mobs/jiangshi', scene.softFace ? 'art/mobs/jiangshi_soft.png' : undefined)),
+      tick(loadSheet(platform, 'art/mobs/fox', undefined, late)),
+      // the relics and spell sprites are drawn at a third to a half of their size
+      tick(loadPic('art/cuju.png').then(mipmapped)),
+      tick(pic('art/staff.png', late)),
+      tick(pic('art/fish.png', late)),
+      // the awakened relics: Meteor Ball, Ruyi Staff, Morning Bell (art/monk/icons/evolved)
+      tick(pic('art/cuju_meteor.png', late)),
+      tick(pic('art/staff_ruyi.png', late)),
+      tick(pic('art/bell_relic.png', late)),
+      // the Thunder Roar's lion head (art/monk/icons/evolved)
+      tick(pic('art/lion.png', late)),
+      // a first run may deal the palm at its first level-up
+      tick(loadPic('art/palm.png').then(mipmapped)),
+      // the Mountain Palm's stone hand (art/monk/fx/mountain.txt)
+      tick(pic('art/mountain.png', late)),
+      tick(ground === 'flat' ? null : loadPic(`art/ground/${ground}.png`)),
+      tick(deco === 'none' ? null : loadDeco(platform, 'art/ground/deco')),
+      tick(scene.boss ? loadTao(platform, 'art/boss_monk', late) : null),
+      // 128 px cells, drawn from about 40 to 100 px
+      tick(loadDeco(platform, 'art/icons/icons')),
+      // the inscriptions' seals (art/monk/icons/inscriptions): the gear tab and a results card
+      tick(loadDeco(platform, 'art/icons/seals')),
+    ]);
   await frames;
   const elites = monkElites && await monkElites.then(([general, lady]) => ({ general, lady }));
   if (late) void loadLate(() => Promise.all(late.map((load) => load())).then(() => undefined));
-  return { hero, jiangshi, elites: elites ?? undefined, fox, cuju, staff, fish, awakened: { meteor, ruyi, bell: morningBell, lion }, palm, mountain, stages: [
-    { ground: groundTex, deco: decoSheet, style: TEMPLE_DECO, mist: null },
-  ], monks: {}, boss, lobby: null, patrol: null, icons: new Map([...icons.frames, ...monkIcons.frames, ...seals.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null, marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
+  return { hero, jiangshi, elites: elites ?? undefined, fox, cuju, staff, fish, awakened: { meteor, ruyi, bell: morningBell, lion }, palm,
+    mountain, stages: [
+      { ground: groundTex, deco: decoSheet, style: TEMPLE_DECO, mist: null },
+    ], monks: {}, boss, lobby: null, patrol: null,
+    icons: new Map([...icons.frames, ...monkIcons.frames, ...seals.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null,
+    marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
 }
 
 /**
@@ -99,7 +104,8 @@ const WEBP = new Set<string>([...WEBP_ART.lossy, ...WEBP_ART.lossless]);
 let webp = false;
 
 /** A 1 x 1 lossy WebP with alpha (Google's feature test image). */
-const WEBP_PROBE = 'data:image/webp;base64,UklGRkoAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAwAAAARBxAR/Q9ERP8DAABWUDggGAAAABQBAJ0BKgEAAQAAAP4AAA3AAP7mtQAAAA==';
+const WEBP_PROBE =
+  'data:image/webp;base64,UklGRkoAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAwAAAARBxAR/Q9ERP8DAABWUDggGAAAABQBAJ0BKgEAAQAAAP4AAA3AAP7mtQAAAA==';
 
 /**
  * Whether this browser decodes a lossy WebP with alpha the way Pixi decodes textures

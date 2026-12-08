@@ -4,7 +4,8 @@ import { DEFAULT_RUN, type SimState } from '@hk/engine';
 import { fill, LATE_FROM, lateArt, lateArtReady, lateHold, loadLate, mayNeedLate, placeholder, toFill } from './lateArt';
 
 type Run = Pick<SimState, 'wave' | 'config' | 'players'>;
-const run = (wave: number, level = 1, config = {}): Run => ({ wave, config: { ...DEFAULT_RUN, ...config }, players: [{ level }] as SimState['players'] });
+const run = (wave: number, level = 1, config = {}): Run => ({ wave, config: { ...DEFAULT_RUN, ...config },
+  players: [{ level }] as SimState['players'] });
 
 describe('mayNeedLate', () => {
   it('is false only in a first run’s opening: wave 1, the ball, no sutras, below level 3', () => {
