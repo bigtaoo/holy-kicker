@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryVault } from './cloudVault';
+import { MemoryLiveVault } from './liveVault';
 import { checkForget } from './forget';
 import { challengeBoardId } from './protocol';
 import { MemoryShelf } from './replayShelf';
@@ -17,14 +18,14 @@ const run = (install: string) => ({ install, host: 'web' as const, build: '1.0',
 function deps() {
   const d = {
     store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim: { push() {} },
-    replays: new MemoryShelf(), cloud: { vault: new MemoryVault(), gcKey: async () => null },
+    replays: new MemoryShelf(), cloud: { vault: new MemoryVault(), gcKey: async () => null }, live: { vault: new MemoryLiveVault() },
   };
   return d as Deps & typeof d;
 }
 
 const post = (body: unknown, key = 'key'): Req => ({ method: 'POST', path: '/v1/admin/forget', query: new URLSearchParams(), headers: { authorization: `Bearer ${key}` }, body, ip: '1.2.3.4' });
 
-/** Everything an install leaves on the server: events, a board and a challenge row, a name, a report, a replay. */
+/** Everything an install leaves on the server: events, a board and a challenge row, a name, a report, a replay, a gift code taken. */
 async function play(d: ReturnType<typeof deps>, install: string): Promise<void> {
   const tag = tagOf(install, d.tagSalt);
   await d.store.addEvents({ install, session: `s-${install}`, host: 'web', build: '1.0', locale: 'en', events: [{ e: 'run_start', t: NOW, n: 1 }] }, NOW);
@@ -34,6 +35,7 @@ async function play(d: ReturnType<typeof deps>, install: string): Promise<void> 
   await d.store.challengeRun({ board: daily, tag, challenge: 'd20261022', run: run(install), replay: REPLAY }, NOW);
   await d.store.setName(tag, { dice: 42 }, NOW);
   await d.store.addReport({ install, host: 'web', build: '1.0', locale: 'en', text: 'stuck', device: 'test', chapter: 1, wave: 3, replay: null }, NOW);
+  await d.live.vault.claim('0000000a', tag, NOW);
   await d.replays.put(`${tag}-run0000001`, { tag, host: 'web', build: '1.0', locale: 'en', end: 'lost', at: NOW, replay: REPLAY });
 }
 
@@ -67,7 +69,7 @@ describe('the forget route', () => {
     await d.cloud.vault.create('ZZZZZZZZZZZZ', 'monk', null, NOW);
 
     const reply = await route(post({ install: PLAYER, code: 'abcd-efgh-jkmo' }), d);
-    expect(reply).toEqual({ status: 200, body: { install: { events: 1, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 1, replays: 1 }, cloud: true } });
+    expect(reply).toEqual({ status: 200, body: { install: { events: 1, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 1, replays: 1, codes: 1 }, cloud: true } });
 
     const mine = tagOf(PLAYER, d.tagSalt);
     expect(d.store.events.map((b) => b.install)).toEqual([OTHER]);
@@ -78,10 +80,11 @@ describe('the forget route', () => {
     expect((await d.store.board('c1', 10, mine)).rows.map((r) => r.tag)).toEqual([tagOf(OTHER, d.tagSalt)]);
     expect([...d.replays.docs.keys()]).toEqual([`${tagOf(OTHER, d.tagSalt)}-run0000001`]);
     expect([...d.cloud.vault.slots.keys()]).toEqual(['ZZZZZZZZZZZZ']);
+    expect([...d.live.vault.claims.keys()]).toEqual([`0000000a:${tagOf(OTHER, d.tagSalt)}`]);
 
     // again: nothing left, and a code with no slot
     expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), d)).body).toEqual({
-      install: { events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0, replays: 0 }, cloud: false,
+      install: { events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0, replays: 0, codes: 0 }, cloud: false,
     });
   });
 
@@ -90,8 +93,8 @@ describe('the forget route', () => {
     await play(d, PLAYER);
     expect((await route(post({ code: 'ABCDEFGHJKM0' }), d)).body).toEqual({ cloud: false });
     expect(d.store.reportList.length).toBe(1);
-    const bare = { ...d, replays: undefined, cloud: undefined };
-    expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), bare)).body).toMatchObject({ install: { events: 1, replays: 0 }, cloud: false });
+    const bare = { ...d, replays: undefined, cloud: undefined, live: undefined };
+    expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), bare)).body).toMatchObject({ install: { events: 1, replays: 0, codes: 0 }, cloud: false });
   });
 
   it('forgets in a memory store holding more batches than a call can take arguments', async () => {

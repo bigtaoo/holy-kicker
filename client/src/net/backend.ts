@@ -1,4 +1,5 @@
-import type { BoardName, BoardReply, ChallengeBoardReply, ChallengeList, ChallengeRun, ChallengeRunReply, EventBatch, EventName, Host, NameEntry, PropValue, ReplayEnd, ReplayWire, Report, RunEntry, RunPost, RunReplay } from '@hk/protocol';
+import { liveAnswer, REDEEM_STATUS, redeemAnswer } from '@hk/protocol';
+import type { BoardName, BoardReply, ChallengeBoardReply, ChallengeList, ChallengeRun, ChallengeRunReply, CodeRedeem, EventBatch, EventName, Host, LiveEvent, NameEntry, PropValue, RedeemAnswer, RedeemError, ReplayEnd, ReplayWire, Report, RunEntry, RunPost, RunReplay } from '@hk/protocol';
 import type { Sharing } from '../meta/privacy';
 import type { Platform } from '../platform/types';
 import { THEME } from '../theme';
@@ -321,6 +322,25 @@ export class Backend {
   async challengeReplay(board: string, tag: string): Promise<ReplayWire | null> {
     const r = (await this.send('GET', `/v1/challenge/boards/${board}/replays/${tag}`)) as Partial<ReplayWire> | null;
     return r && Array.isArray(r.cmds) && typeof r.tick === 'number' && typeof r.engine === 'number' ? (r as ReplayWire) : null;
+  }
+
+  /** The operator's event schedule (meta/events.ts lays it over the shipped one), or null offline. */
+  async live(): Promise<LiveEvent[] | null> {
+    return liveAnswer(await this.send('GET', '/v1/live'));
+  }
+
+  /**
+   * Redeems a gift code the player typed (readGiftCode): what it pays, why the server said no
+   * (RedeemError; anything it refused otherwise reads as `unknown`), or null when it did not answer.
+   * A code is the player's own act, so it goes whatever the sharing answer, as a problem report does.
+   */
+  async redeem(code: string): Promise<RedeemAnswer | RedeemError | null> {
+    const body: CodeRedeem = { install: this.install, code, host: this.platform.host, game: THEME };
+    const refused: string[] = [];
+    const r = redeemAnswer(await this.send('POST', '/v1/codes/redeem', body, TIMEOUT_MS, false, refused));
+    if (r) return r;
+    if (!refused.length) return null;
+    return refused[0] in REDEEM_STATUS ? (refused[0] as RedeemError) : 'unknown';
   }
 
   /** Whether a call names the install: a board read while the boards are on, anything else while sharing. */

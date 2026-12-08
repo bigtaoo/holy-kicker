@@ -97,9 +97,12 @@ export function mergeCost(tier: Tier): number {
   return GEAR.mergeCopper[tier];
 }
 
-/** Whether a merge up from this item and tier can go ahead now: enough copies and copper. */
+/**
+ * Whether a merge up from this item and tier can go ahead now: enough copies and copper, and
+ * the item not already owned at the top tier (a second top-tier copy would add nothing).
+ */
 export function canMerge(save: SaveData, item: ItemId, tier: Tier): boolean {
-  return tier < TIERS - 1 && save.gear[item][tier] >= GEAR.mergeCount && save.copper >= mergeCost(tier);
+  return tier < TIERS - 1 && bestTier(save.gear, item) < TIERS - 1 && save.gear[item][tier] >= GEAR.mergeCount && save.copper >= mergeCost(tier);
 }
 
 /** MERGE_COUNT copies and the copper become one item of the next tier. */
@@ -156,16 +159,28 @@ export function rollDrops(chapter: number, waves: number, relics: readonly Relic
   return rollItems(chapter, n, relics, rand);
 }
 
-/** `n` items with an even slot and the tier from `chapter`'s weights (chests, patrol). */
-export function rollItems(chapter: number, n: number, relics: readonly RelicId[], rand: () => number): Drop[] {
+/**
+ * `n` items with an even slot and the tier from `chapter`'s weights (chests, patrol); every one
+ * of them `only` when it is given (the targeted jade chest).
+ */
+export function rollItems(chapter: number, n: number, relics: readonly RelicId[], rand: () => number, only?: ItemId): Drop[] {
   const pool = dropPool(relics);
   const tiers = GEAR.dropTiers[Math.min(GEAR.dropTiers.length, Math.max(1, chapter)) - 1];
   const out: Drop[] = [];
   for (let i = 0; i < n; i++) {
-    const items = pool[Math.floor(rand() * pool.length)];
-    out.push({ item: items[Math.floor(rand() * items.length)], tier: pickWeighted(tiers, rand) as Tier });
+    let item = only;
+    if (!item) {
+      const items = pool[Math.floor(rand() * pool.length)];
+      item = items[Math.floor(rand() * items.length)];
+    }
+    out.push({ item, tier: pickWeighted(tiers, rand) as Tier });
   }
   return out;
+}
+
+/** The items a drop can be: the five slot items and the relics unlocked, in ITEM_IDS order. */
+export function droppable(relics: readonly RelicId[]): ItemId[] {
+  return ITEM_IDS.filter((id) => !isRelic(id) || relics.includes(id));
 }
 
 export function addDrops(inv: Inventory, drops: readonly Drop[]): Inventory {

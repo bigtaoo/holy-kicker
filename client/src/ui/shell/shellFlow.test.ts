@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { clearedChapterOne, deviceWith, endRun, rigShell, tapLabel, tapNamed, type ShellRig } from '../../testkit/testShell';
+import { clearedChapterOne, deviceWith, endRun, pastTitle, rigShell, tapLabel, tapNamed, type ShellRig } from '../../testkit/testShell';
 
 /** Taps the results' way back to the lobby, whatever it reads (Collect with a haul waiting, Lobby without). */
 function backToLobby(rig: ShellRig): void {
@@ -12,10 +12,14 @@ function backToLobby(rig: ShellRig): void {
 }
 
 describe('the shell, start to lobby', () => {
-  it('opens the first run on a fresh save, no lobby before it', async () => {
+  it('opens a fresh save on the title screen, then the first run, no lobby before it', async () => {
     const rig = await rigShell();
     await rig.shell.start();
     await rig.tick(3);
+    expect(rig.shell.place()).toBe('other');
+    expect(rig.texts()).toContain(t('title.tagline'));
+    expect(rig.texts()).toContain(t('lobby.play'));
+    await pastTitle(rig);
     expect(rig.shell.place()).toBe('run');
     expect(rig.shell.run!.engine.state.config.chapter).toBe(1);
     expect(rig.store.load().firstRunDone).toBe(false);
@@ -25,7 +29,7 @@ describe('the shell, start to lobby', () => {
   it('wins the short first run: results, then the lobby with the reward kept and the chapter still to clear', async () => {
     const rig = await rigShell();
     await rig.shell.start();
-    await rig.tick(3);
+    await pastTitle(rig);
     expect(rig.shell.run!.engine.state.config.waves).toBe(BALANCE.firstRun.waves);
     endRun(rig, 'won');
     await rig.until(() => rig.shell.place() === 'results');

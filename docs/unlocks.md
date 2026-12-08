@@ -126,8 +126,10 @@ These would make act 4 stronger, but each needs your art approval or the build-b
 | Gating talisman / bomb / knives behind sutras | engine (`SUTRA_IDS`, engine version), and it would empty the fixed first run: **not recommended** |
 | New sutra spells or passives for acts 3–4 | engine + effect art |
 | Relic skins (e.g. golden ball after hard ch 5) | art; a Pixi tint on sticker art muddies the outline |
-| Hero robe colours | art (palette-swapped atlas) |
 | Bestiary pages in the Codex (enemies met per act) | existing mob art, client-only, but a new screen: a later step if wanted |
+
+Hero robe colours are built: the robe dyes (docs/design.md "Robe dyes"), recoloured at run time
+by luminance rather than a palette-swapped atlas, so they need no new art.
 
 ## Step 2 scope (after approval)
 

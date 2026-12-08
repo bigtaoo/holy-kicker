@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { t } from '../../i18n';
 import { loadRun } from '../../meta/resume';
 import { clearedChapterOne, deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
@@ -27,11 +27,13 @@ describe('a kept run', () => {
     const rig = await leftRun();
     expect(rig.texts()).toContain(t('run.unfinished'));
     expect(rig.texts()).toContain(t('run.unfinishedAsk'));
+    const track = vi.spyOn(rig.net, 'track');
     await tapWhenUp(rig, 'common.continue');
     await rig.until(() => rig.shell.place() === 'run');
     const s = rig.shell.run!.engine.state;
     expect(s.config.chapter).toBe(2);
     expect(s.wave).toBe(5);
+    expect(track).toHaveBeenCalledWith('run_resume', { chapter: 2, hard: false, wave: 5 });
     expect(rig.faults).toEqual([]);
   });
 

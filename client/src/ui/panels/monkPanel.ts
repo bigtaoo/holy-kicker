@@ -1,6 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { MONK_IDS, MONK_PASSIVE, MONK_STATS, type MonkId } from '@hk/engine';
 import { t } from '../../i18n';
+import { dyeShopOpen } from '../../meta/dyes';
 import { monkPrice, ownsMonk } from '../../meta/monks';
 import type { SaveData } from '../../meta/save';
 import { monkChapter, monkOpen } from '../../meta/unlocks';
@@ -19,6 +20,8 @@ import { fit, label } from '../widgets/text';
 export interface MonkActions {
   choose(id: MonkId): void;
   buy(id: MonkId): void;
+  /** Opens monk `id`'s dye shop; absent where there is none (the corgi build). */
+  dye?(id: MonkId): void;
   close(): void;
 }
 
@@ -70,6 +73,13 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c:
     portrait.position.set(-W / 2 + 185, h / 2 + (310 - PORTRAIT[id]) / 2);
     if (!owned) portrait.alpha = 0.6;
     c.addChild(portrait);
+  }
+  // an owned monk's robe dyes, beside his button: dimmed until the shop opens (a tap says when)
+  if (owned && a.dye) {
+    const open = dyeShopOpen(save);
+    const d = button(t('dye.button'), 200, 96, () => a.dye?.(id), { size: 48, fill: open ? COLORS.saffron : COLORS.panelLocked, textFill: open ? undefined : COLORS.dim });
+    d.position.set(bx + 290, by);
+    c.addChild(d);
   }
   if (chosen) {
     const l = label(t('monk.playing'), 48, COLORS.saffron);

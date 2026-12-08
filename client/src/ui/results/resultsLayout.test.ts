@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitScale, rowCentres, WIDE_GAP, WIDE_PAD, WIDE_ROW_H, widePlan } from './resultsLayout';
+import { fitScale, rowCentres, WIDE_GAP, WIDE_PAD, WIDE_ROW_H, WIDE_SPREAD, widePlan } from './resultsLayout';
 
 describe('results landscape layout', () => {
   it('puts two columns side by side with the taller one filling its band and the shorter centred in it', () => {
@@ -11,6 +11,18 @@ describe('results landscape layout', () => {
     expect(p.bottom - p.top).toBe(band);
     expect(p.left).toEqual([p.top, p.top + 400 + WIDE_GAP, p.top + 700 + 2 * WIDE_GAP]);
     expect(p.right[0]).toBe(p.top + (band - 200) / 2);
+  });
+
+  it('spreads a shorter column down the band, up to the widest gap, centred in what is left', () => {
+    // two parts with room for a 100 gap: header at the top, the next chapter at the foot
+    const fill = widePlan(840, [500, 250], [400, 250, 100]);
+    const band = 750 + 2 * WIDE_GAP;
+    expect(fill.left[0]).toBe(fill.top);
+    expect(fill.left[1] + 250).toBe(fill.top + band);
+    // a lot of room: the gap stops at WIDE_SPREAD and the stack sits in the middle
+    const wide = widePlan(840, [200, 200], [1200]);
+    expect(wide.left[1] - wide.left[0] - 200).toBe(WIDE_SPREAD);
+    expect(wide.left[0] - wide.top).toBe(wide.bottom - (wide.left[1] + 200));
   });
 
   it('keeps the panel centred on the origin with the button row inside its foot', () => {

@@ -1,4 +1,4 @@
-import type { Host } from '@hk/protocol';
+import type { Host, PropValue } from '@hk/protocol';
 import { Application, UPDATE_PRIORITY } from 'pixi.js';
 import { recordSize } from '../../dev/recorder';
 import type { DragStick, Vec2 } from '../../game/dragStick';
@@ -10,6 +10,7 @@ import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
 import { themedStore } from '../../theme';
 import { FAKE_ADS, NO_ADS, fakeNotifier, fakeStore, fakeUpdates, NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type Attention, type AudioHost, type Banner, type Insets, type Notifier, type Platform, type Portal, type Store, type TextAsk } from '../types';
 import { BannerHost, FAKE_BANNER_FILL } from './banner';
+import { cardUrl, downloadFile, fromCard, sharesFiles, shareFile } from './cardShare';
 import { inviteParam, inviteUrl } from './inviteUrl';
 import { askTextDom } from './textAsk';
 import { webAudioHost } from './webAudio';
@@ -49,6 +50,9 @@ export class WebPlatform implements Platform {
   readonly notify?: Notifier = import.meta.env.DEV && new URLSearchParams(location.search).get('notify') === 'fake' ? fakeNotifier() : undefined;
   readonly updates?: AppUpdates = import.meta.env.DEV && /^(fake|fail)$/.test(new URLSearchParams(location.search).get('ota') ?? '') ? fakeUpdates(new URLSearchParams(location.search).get('ota') === 'fail') : undefined;
   readonly audio: AudioHost | null = webAudioHost();
+  /** The share sheet, where this browser's takes a picture. */
+  readonly shareImage?: (png: Blob, name: string, text: string) => Promise<boolean> = sharesFiles(navigator) ? (png: Blob, name: string, text: string) => shareFile(navigator, png, name, text) : undefined;
+  readonly downloadImage?: (png: Blob, name: string) => Promise<boolean> = async (png: Blob, name: string): Promise<boolean> => downloadFile(png, name);
   // a phone's browser; desktop Chrome has the call too but nothing to buzz
   readonly vibrate = typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0 ? (strong: boolean) => void navigator.vibrate(strong ? 40 : 15) : undefined;
 
@@ -76,6 +80,16 @@ export class WebPlatform implements Platform {
 
   invitedWith(): string | null {
     return this.host === 'web' ? inviteParam(location.search) : null;
+  }
+
+  /** The game's own page, marked as from a card; a portal's iframe is no page to send. */
+  cardLink(): string | null {
+    return this.host === 'web' ? cardUrl(location.href) : null;
+  }
+
+  /** A launch from a share card's link. */
+  sessionProps(): Record<string, PropValue> {
+    return this.host === 'web' && fromCard(location.search) ? { via: 'card' } : {};
   }
 
   async copyText(text: string): Promise<boolean> {

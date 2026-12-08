@@ -12,6 +12,8 @@ import { clockTenths } from '../hud/clearTime';
 import { menuCover } from '../lobby/lobbyBars';
 import { blockTop } from './ResultsScreen';
 import { panelKey } from '../widgets/panelKeys';
+import { ShareSpot } from '../share/sharePanel';
+import type { ShareOffer } from '../share/shareOffer';
 import { unlocksPart } from './resultsUnlocks';
 import { reachedWave } from '../shell/runSummary';
 import type { Screen, UiFrame } from '../layout/uiLayout';
@@ -36,6 +38,8 @@ export interface ChallengeResultsActions {
   next(): void;
   /** Copies a link that dares a friend to beat this week's best (meta/invite.ts); absent where the host has no link. */
   invite?(): Promise<boolean>;
+  /** The run's share card (ui/share/), behind a button on the card's top right corner. */
+  share?: ShareOffer | null;
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -49,6 +53,7 @@ const BADGE_R = 66;
 export class ChallengeResultsScreen implements Screen {
   readonly results = true;
   readonly view = new Container();
+  private readonly shareSpot: ShareSpot;
   private frame: UiFrame | null = null;
   private offer: Offer = 'hidden';
   private reply: ChallengeRunReply | null = null;
@@ -88,6 +93,7 @@ export class ChallengeResultsScreen implements Screen {
     /** The lobby's baked menu courtyard (menuBackdrop) to sit on; null for the flat background. */
     private readonly backdrop: Texture | null = null,
   ) {
+    this.shareSpot = new ShareSpot(actions.share, () => this.relayout());
     ({ reward: this.reward, chapter: this.chapter, waves: this.waves, last: this.last, hours: this.hours, weekly: this.weekly, local: this.local } = run);
     this.time = run.time ?? null;
     this.tomorrow = run.tomorrow ?? null;
@@ -132,9 +138,12 @@ export class ChallengeResultsScreen implements Screen {
     body.y = -cardH / 2 + 50;
     card.addChild(body);
     this.view.addChild(card);
+    const badge = this.shareSpot.badge(f.w / 2 + (k * CARD_W) / 2, card.y - (k * cardH) / 2, k);
+    if (badge) this.view.addChild(badge);
     const before = this.view.children.length;
     this.buttons(f.w / 2, card.y + (k * cardH) / 2 + 130);
     this.revealIn(body, this.view.children.slice(before));
+    this.shareSpot.addTo(this.view, f);
   }
 
   /** The card's lines in order, then the buttons; the lit milestones stamp down once their row is in. */
@@ -360,13 +369,13 @@ export class ChallengeResultsScreen implements Screen {
     next.position.set(x + w / 2 + 10, y);
     if (this.keys) keyCap(next, w, 140, t('common.keyEnter'));
     this.view.addChild(spot('next', next));
-    const share = button(text, w, 140, () => void this.share(), { fill: this.link === 'copied' ? COLORS.panelLocked : COLORS.jade, size });
+    const share = button(text, w, 140, () => void this.copyInvite(), { fill: this.link === 'copied' ? COLORS.panelLocked : COLORS.jade, size });
     share.position.set(x - w / 2 - 10, y);
     if (this.link === 'copying') share.eventMode = 'none';
     this.view.addChild(spot('invite', share));
   }
 
-  private async share(): Promise<void> {
+  private async copyInvite(): Promise<void> {
     if (this.link === 'copying' || !this.actions.invite) return;
     this.link = 'copying';
     this.relayout();
@@ -376,6 +385,7 @@ export class ChallengeResultsScreen implements Screen {
 
   /** Enter or Escape continues. */
   key(code: string, repeat: boolean): void {
+    if (this.shareSpot.key(code, repeat)) return;
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
     // the first key shows the card whole; only a key on a card already shown acts

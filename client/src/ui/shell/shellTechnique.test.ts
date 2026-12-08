@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { lobbyRig, openTab, press } from '../../testkit/lobbyRig';
-import { clearedChapterOne, endRun, rawKeys, rigShell, tapNamed, tapWhenUp } from '../../testkit/testShell';
+import { clearedChapterOne, endRun, pastTitle, rawKeys, rigShell, tapNamed, tapWhenUp } from '../../testkit/testShell';
 
 // Techniques on the real Shell (docs/mastery.md "Part 1"): the first run's results offer the two
 // spells it raised highest and the next run starts with the pick; the lobby's badge and the
@@ -12,7 +12,7 @@ describe('techniques', { timeout: 30000 }, () => {
   it("offers the first run's two highest spells and starts the next run with the pick", async () => {
     const rig = await rigShell();
     await rig.shell.start();
-    await rig.tick(3);
+    await pastTitle(rig);
     const p = rig.shell.run!.engine.state.players[0];
     expect(rig.shell.run!.engine.state.config.technique).toBeUndefined();
     p.spells = [{ id: 'bomb', level: 3, cd: 0, evolved: false }, { id: 'knives', level: 2, cd: 0, evolved: false }];

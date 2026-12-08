@@ -279,6 +279,28 @@ export function storeContract(name: string, open: Open<Store>): void {
       expect((await store().stats(1, NOW, 'web', undefined, 'corgi')).beacons).toEqual([{ day: '2026-10-22', build: '1.0', step: 'open_desktop', n: 1 }]);
     });
 
+    it('count the live-ops events: shares, launches from a share card and event claims', async () => {
+      await store().addEvents(batch([
+        { e: 'session', t: NOW, n: 1, p: { via: 'card' } },
+        { e: 'share', t: NOW, n: 2, p: { from: 'card', to: 'system', kind: 'chapter', ok: true } },
+        { e: 'share', t: NOW, n: 3, p: { from: 'card', to: 'system', kind: 'chapter', ok: false } },
+        { e: 'share', t: NOW, n: 4, p: { from: 'weekly', to: 'link', ok: true } },
+        { e: 'claim', t: NOW, n: 5, p: { what: 'event', event: 'lanterns26', step: 2 } },
+        { e: 'claim', t: NOW, n: 6, p: { what: 'event', event: 'lanterns26', step: 1 } },
+        // one Claim that paid three steps, as the client sends it
+        { e: 'claim', t: NOW, n: 8, p: { what: 'event', event: 'lanterns26', steps: '0,1,3' } },
+        // not live ops: a daily task, and a plain launch
+        { e: 'claim', t: NOW, n: 7, p: { what: 'task', task: 'kills' } },
+      ]), NOW);
+      await store().addEvents(batch([{ e: 'session', t: NOW, n: 1 }, { e: 'claim', t: NOW, n: 2, p: { what: 'event', event: 'lanterns26', step: 1 } }], { install: 'install00002', session: 's2' }), NOW);
+      expect((await store().stats(1, NOW, null)).live).toEqual({
+        shares: [{ from: 'card', to: 'system', kind: 'chapter', sent: 2, ok: 1 }, { from: 'weekly', to: 'link', kind: '?', sent: 1, ok: 1 }],
+        cardOpens: 1,
+        claims: [{ event: 'lanterns26', steps: [{ step: 0, n: 1 }, { step: 1, n: 3 }, { step: 2, n: 1 }, { step: 3, n: 1 }] }],
+      });
+      expect((await store().stats(1, NOW, null, undefined, 'corgi')).live).toEqual({ shares: [], cardOpens: 0, claims: [] });
+    });
+
     it('prune old perf and anomaly events weekly, and nothing else', async () => {
       const old = NOW - (PERF_KEEP_DAYS + 1) * DAY;
       await store().addEvents(batch([{ e: 'perf', t: old, p: { fps: 60 } }, { e: 'anomaly', t: old, p: { kind: 'x' } }, { e: 'run_start', t: old }]), old);

@@ -1,4 +1,4 @@
-import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
+import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, KICK, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
@@ -256,6 +256,7 @@ export class RunWatch {
       d.net.track('tutorial', { step: this.toldStep, secs: Math.round(this.runSecs) });
     }
     hud.setXp(p.level, p.xp / xpToNext(p.level));
+    hud.setKick(p.charge, KICK.full);
     if (buildChanged(this.buildSeen, p)) hud.setBuild(buildSlots(p));
     hud.setCharges(spellCharges(p, this.charges));
     // offers come one after another (several levels at once, a shrine's insight), each a new list

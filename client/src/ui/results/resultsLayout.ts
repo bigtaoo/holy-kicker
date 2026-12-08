@@ -1,10 +1,14 @@
 // Where the results screen's parts go in a landscape frame (ResultsScreen.ts): one panel in the
-// middle with two columns, the run on the left (the header, what felled the hero, the next step)
-// and what it brought on the right (the rewards, the unlocks, the news, the chapter opened), the
-// buttons in one row along the panel's foot. Pure, so it is tested without Pixi.
+// middle with two columns, the run on the left (the header, what felled the hero, the next step,
+// the chapter opened in its moon gate) and what it brought on the right (the rewards, the unlocks,
+// the news), the buttons in one row along the panel's foot. The shorter column spreads its parts
+// down the band (up to WIDE_SPREAD apart) rather than bunching them in its middle, so neither half
+// of the panel stands empty. Pure, so it is tested without Pixi.
 
 /** The space between a column's parts. */
 export const WIDE_GAP = 30;
+/** The most space between a shorter column's parts when they spread down the band. */
+export const WIDE_SPREAD = 140;
 /** The panel's padding round and between its columns. */
 export const WIDE_PAD = 70;
 /** The button row's band at the panel's foot, under its rule. */
@@ -28,13 +32,18 @@ export interface WidePlan {
   bottom: number;
 }
 
-/** Tops for parts `heights` tall, `gap` apart, the stack centred in a band `band` tall from `top`. */
+/**
+ * Tops for parts `heights` tall in a band `band` tall from `top`: at least WIDE_GAP apart, spread
+ * up to WIDE_SPREAD apart when the band has room, the stack centred in what is left.
+ */
 function stack(heights: readonly number[], top: number, band: number): number[] {
-  const total = heights.reduce((n, h) => n + h, 0) + WIDE_GAP * Math.max(0, heights.length - 1);
-  let y = top + (band - total) / 2;
+  const sum = heights.reduce((n, h) => n + h, 0);
+  const gaps = Math.max(0, heights.length - 1);
+  const gap = gaps === 0 ? 0 : Math.min(WIDE_SPREAD, Math.max(WIDE_GAP, (band - sum) / gaps));
+  let y = top + (band - sum - gap * gaps) / 2;
   return heights.map((h) => {
     const at = y;
-    y += h + WIDE_GAP;
+    y += h + gap;
     return at;
   });
 }

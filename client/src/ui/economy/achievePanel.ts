@@ -7,6 +7,7 @@ import { goalsClaimable } from '../../meta/goals';
 import { meritClaimable } from '../../meta/merit';
 import type { Tier } from '../../meta/gear';
 import type { SaveData } from '../../meta/save';
+import { trialClaimable } from '../../meta/trial';
 import { tierName } from '../gear/gearText';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
@@ -15,9 +16,9 @@ import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
 
 // The achievements page of the tasks panel (meta/achievements.ts), and the Daily / Weekly /
-// Merit / Achievements switch the pages share at the top. Builders only, like economyPanels.ts.
+// Merit / Trial / Achievements switch the pages share at the top. Builders only, like economyPanels.ts.
 
-export type TasksView = 'daily' | 'week' | 'merit' | 'achieve';
+export type TasksView = 'daily' | 'week' | 'merit' | 'trial' | 'achieve';
 
 export interface AchievePanelActions {
   claim(i: number): void;
@@ -40,7 +41,7 @@ export interface TasksBox {
   h: number;
   /** Rows down a column. */
   rows: number;
-  /** How much further down everything under the switch sits: a portrait switch takes two lines. */
+  /** How much further down everything under the switch sits: a portrait switch takes two lines (of three). */
   head: number;
 }
 
@@ -61,8 +62,8 @@ export function rowsEnd(b: TasksBox, count: number, top: number): number {
 }
 
 /**
- * The Daily / Weekly / Merit / Achievements switch across the box, centred on x = 0, each with a dot
- * when something waits: one line on a wide box, two lines of two on a portrait one.
+ * The Daily / Weekly / Merit / Trial / Achievements switch across the box, centred on x = 0, each with a
+ * dot when something waits: one line on a wide box, two lines (three, then two) on a portrait one.
  */
 export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: TasksBox, pick: (v: TasksView) => void): Container {
   const c = new Container();
@@ -70,19 +71,22 @@ export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: T
     ['daily', 'tasks.tabDay', claimable(save, now) > 0],
     ['week', 'tasks.tabWeek', goalsClaimable(save, now) > 0],
     ['merit', 'merit.title', meritClaimable(save, now) > 0],
+    ['trial', 'trial.tab', trialClaimable(save, now) > 0],
     ['achieve', 'achieve.title', achievementsReady(save).length > 0],
   ];
-  const perLine = box.head > 0 ? 2 : tabs.length;
-  const pitch = Math.min(440, (box.w - 40) / perLine);
-  const tabW = pitch - 20;
+  const perLine = box.head > 0 ? 3 : tabs.length;
   const tabH = box.head > 0 ? 100 : 120;
   tabs.forEach(([v, key, waiting], i) => {
     const on = v === view;
+    // a shorter line spreads its tabs wider, so the long Achievements label keeps its size
+    const line = Math.floor(i / perLine);
+    const inLine = Math.min(perLine, tabs.length - line * perLine);
+    const pitch = Math.min(440, (box.w - 40) / inLine);
+    const tabW = pitch - 20;
     const b = button(t(key), tabW, tabH, () => !on && pick(v), {
       fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.text : COLORS.dim, size: 48,
     });
-    const line = Math.floor(i / perLine);
-    b.position.set((i % perLine - (perLine - 1) / 2) * pitch, box.head > 0 ? line * 110 - 10 : 0);
+    b.position.set((i % perLine - (inLine - 1) / 2) * pitch, box.head > 0 ? line * 110 - 10 : 0);
     if (waiting && !on) b.addChild(dot(tabW / 2 - 20, 15 - tabH / 2));
     c.addChild(b);
   });

@@ -1,0 +1,139 @@
+{
+  "monks": {
+    "kicker": {
+      "parts": [
+        "arm_b_lower",
+        "arm_b_upper",
+        "arm_f_lower",
+        "arm_f_upper",
+        "skirt",
+        "skirt_tail",
+        "torso",
+        "knot"
+      ],
+      "hue": [
+        8,
+        48
+      ],
+      "sat": [
+        0.5,
+        1
+      ],
+      "val": 0.4,
+      "base": 0.708,
+      "shade": 0.423
+    },
+    "fat": {
+      "parts": [
+        "arm_b_lower",
+        "arm_b_upper",
+        "arm_f_lower",
+        "arm_f_upper",
+        "skirt",
+        "skirt_tail",
+        "torso",
+        "leg_f_thigh",
+        "leg_b_thigh"
+      ],
+      "hue": [
+        330,
+        364
+      ],
+      "sat": [
+        0.55,
+        1
+      ],
+      "val": 0.18,
+      "base": 0.318,
+      "shade": 0.151
+    },
+    "novice": {
+      "parts": [
+        "arm_b_lower",
+        "arm_b_upper",
+        "arm_f_lower",
+        "arm_f_upper",
+        "skirt",
+        "skirt_tail",
+        "torso"
+      ],
+      "hue": [
+        24,
+        62
+      ],
+      "sat": [
+        0.12,
+        0.55
+      ],
+      "val": 0.55,
+      "base": 0.902,
+      "shade": 0.624
+    }
+  },
+  "dyes": {
+    "ochre": [
+      "#c8922e",
+      "#8a5a1e"
+    ],
+    "tea": [
+      "#8c6a43",
+      "#5a3f27"
+    ],
+    "apricot": [
+      "#f2a65a",
+      "#c26a35"
+    ],
+    "cinnabar": [
+      "#d8432e",
+      "#92261f"
+    ],
+    "crimson": [
+      "#a3172f",
+      "#66101f"
+    ],
+    "ivory": [
+      "#f2e8d2",
+      "#c2b091"
+    ],
+    "gold": [
+      "#f2c230",
+      "#b07a16"
+    ],
+    "brocade": [
+      "#e3a92b",
+      "#8e3b1e"
+    ],
+    "coral": [
+      "#f27a68",
+      "#b84a44"
+    ],
+    "bronze": [
+      "#b07a3a",
+      "#6e4522"
+    ],
+    "rose": [
+      "#d9587a",
+      "#94304f"
+    ],
+    "russet": [
+      "#a6532b",
+      "#6b3019"
+    ],
+    "sand": [
+      "#dcc593",
+      "#a88e5e"
+    ],
+    "mahogany": [
+      "#7a2e22",
+      "#4a1712"
+    ],
+    "peach": [
+      "#f5b896",
+      "#c97f63"
+    ],
+    "lantern": [
+      "#ee6a2c",
+      "#a63c1a"
+    ]
+  }
+}

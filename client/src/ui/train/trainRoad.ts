@@ -1,22 +1,22 @@
 import { Container, Graphics } from 'pixi.js';
 import { drive } from '../motion/nodeTween';
 import { motionInstant } from '../motion/policy';
-import { BADGE } from '../lobby/playCard';
 import { Burst } from '../motion/rewardFx';
-import { along, linkPoints, LIGHT, partOf, trainLight, walkAt, type Pt } from './trainPath';
+import { along, LIGHT, partOf, trainLight, walkAt, type Pt } from './trainPath';
 import { uiSound } from '../widgets/uiSound';
-import { COLORS, shade } from '../widgets/colors';
+import { COLORS } from '../widgets/colors';
+import { TEMPLE } from '../widgets/palette';
 
-// The Train board's road and its lights (the shapes in trainPath.ts): a dark stone road winding
-// through the nodes, lit gold as far as the training has come, a soft halo under every trained
-// node; a spark that walks the lit road to the next node now and then; and the moment a node is
+// The Train board's road and its lights (the stairway's shapes in trainStair.ts, the light's in
+// trainPath.ts): a groove cut along the stone steps through the nodes, run with gold leaf as far
+// as the training has come, a soft halo under every trained node; a spark that walks the lit road to the next node now and then; and the moment a node is
 // trained: it pops in a burst, a light runs the road on to the next node, lighting it behind it,
 // and the next node pops into its ring. Plain Graphics, no filters (rewardFx.ts).
 
-/** The road's dark stone, its outline, and the width of each. */
-const ROAD = shade(COLORS.panel, 0.12);
-const ROAD_W = 20;
-const EDGE_W = 32;
+/** The groove cut along the steps beyond the training, and its width; the gold leaf's width. */
+const GROOVE = 0x2a3160;
+const GROOVE_W = 12;
+const LEAF_W = 9;
 
 /** The last node trained by a tap on this tab, and when (performance.now ms): a rebuilt board plays on from there. */
 let lastTrain: { node: number; at: number; sounded: boolean } | null = null;
@@ -48,37 +48,33 @@ function stroke(g: Graphics, links: readonly Pt[][], width: number, color: numbe
   if (links.length) g.stroke({ color, width, alpha, cap: 'round', join: 'round' });
 }
 
-/** The lit road's look over `links`: a soft gold band under a light one with a bright middle. */
+/** The lit road's look over `links`: gold leaf in its groove, a soft glow round it and a bright thread down its middle. */
 function litRoad(g: Graphics, links: readonly Pt[][]): void {
-  stroke(g, links, EDGE_W + 18, COLORS.gold, 0.18);
-  stroke(g, links, EDGE_W, COLORS.outline);
-  stroke(g, links, ROAD_W, BADGE.fill);
-  stroke(g, links, 6, COLORS.gold, 0.9);
+  stroke(g, links, LEAF_W + 22, TEMPLE.goldLeaf, 0.16);
+  stroke(g, links, LEAF_W + 6, TEMPLE.outline, 0.7);
+  stroke(g, links, LEAF_W, TEMPLE.goldLeaf);
+  stroke(g, links, 3, TEMPLE.paperLit, 0.85);
 }
 
 export interface RoadSpec {
-  /** The page's first and last node, the trained count, the row spacing. */
+  /** The page's first and last node, the trained count. */
   first: number;
   last: number;
   trained: number;
-  row: number;
   /** A node's centre on the board. */
   at(n: number): Pt;
+  /** The road from node n to n + 1 on the board, from the one's centre to the other's. */
+  link(n: number): Pt[];
   /** A trained node's colour, for its halo. */
   color(n: number): number;
-  /** The radius of a trained node. */
+  /** The radius of a trained node, before its depth scale. */
   r: number;
-}
-
-/** The link from node n to n + 1 in board units. */
-function linkOf(s: RoadSpec, n: number): Pt[] {
-  const o = s.at(n);
-  const base = linkPoints(n - s.first + 1, s.row)[0]!;
-  return linkPoints(n - s.first + 1, s.row).map((p) => ({ x: p.x - base.x + o.x, y: p.y - base.y + o.y }));
+  /** Node n's depth scale (smaller toward the peak); its halo and its pop shrink with it. */
+  scale(n: number): number;
 }
 
 /**
- * The road under the nodes: dark beyond the training, lit up to the next node, halos under the
+ * The road under the nodes: a dark groove beyond the training, lit up to the next node, halos under the
  * trained ones; while a node's moment plays, the link on from it stays dark (roadLights lights it).
  */
 export function roadView(s: RoadSpec): Container {
@@ -88,18 +84,18 @@ export function roadView(s: RoadSpec): Container {
   const dark: Pt[][] = [];
   const lit: Pt[][] = [];
   for (let n = s.first; n < s.last; n++) {
-    if (n === skip) dark.push(linkOf(s, n));
-    else (n <= s.trained ? lit : dark).push(linkOf(s, n));
+    if (n === skip) dark.push(s.link(n));
+    else (n <= s.trained ? lit : dark).push(s.link(n));
   }
   const g = new Graphics();
-  stroke(g, dark, EDGE_W, COLORS.outline);
-  stroke(g, dark, ROAD_W, ROAD);
+  stroke(g, dark, GROOVE_W, GROOVE, 0.9);
   litRoad(g, lit);
   // a soft halo in its colour under every trained node on the page
   for (let n = s.first; n <= Math.min(s.last, s.trained); n++) {
     const p = s.at(n);
-    g.circle(p.x, p.y, s.r + 16).fill({ color: s.color(n), alpha: 0.12 });
-    g.circle(p.x, p.y, s.r + 8).fill({ color: s.color(n), alpha: 0.2 });
+    const k = s.scale(n);
+    g.circle(p.x, p.y, (s.r + 16) * k).fill({ color: s.color(n), alpha: 0.12 });
+    g.circle(p.x, p.y, (s.r + 8) * k).fill({ color: s.color(n), alpha: 0.2 });
   }
   c.addChild(g);
   return c;
@@ -128,15 +124,21 @@ export function roadLights(s: RoadSpec, next: number | null, nodes: ReadonlyMap<
   c.addChild(big.view, small.view, dots);
   const node = s.trained;
   const shown = (n: number | null) => n !== null && n >= s.first && n <= s.last;
-  if (shown(node)) big.view.position.copyFrom(s.at(node));
-  if (shown(next)) small.view.position.copyFrom(s.at(next!));
+  if (shown(node)) {
+    big.view.position.copyFrom(s.at(node));
+    big.view.scale.set(s.scale(node));
+  }
+  if (shown(next)) {
+    small.view.position.copyFrom(s.at(next!));
+    small.view.scale.set(s.scale(next!));
+  }
   const age0 = trainAge(s.trained);
   // the link the light runs along, left out of the road (roadView's `skip`) while it plays
-  const run = age0 !== null && shown(node) && shown(next) && next === node + 1 ? linkOf(s, node) : null;
+  const run = age0 !== null && shown(node) && shown(next) && next === node + 1 ? s.link(node) : null;
   // the walking spark's road: from the page's first node to the next one (or the last trained)
   const walk: Pt[] = [];
   const end = Math.min(s.last, next ?? s.trained);
-  for (let n = s.first; n < end; n++) walk.push(...linkOf(s, n));
+  for (let n = s.first; n < end; n++) walk.push(...s.link(n));
   // whether the road stands at rest with no spark walking: nothing to redraw until that changes
   let still = false;
   const pose = (age: number | null, seconds: number) => {

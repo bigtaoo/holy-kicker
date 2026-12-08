@@ -295,10 +295,12 @@ Built (step 4) in `App/Store.swift`, `platform/ios/storeKit.ts`, `adFree.ts` and
 
 ## Reminders
 
-Two local notifications, no server push: **the patrol is full** (12 h after it set out) and
+Three local notifications, no server push: **the patrol is full** (12 h after it set out),
 **today's daily challenge is ready** (19:00 local, at least 6 h after the game was last open,
-only once the daily is unlocked and not yet played that UTC day). A patrol that fills between
-22:00 and 08:00 local rings at 08:00 (`balance.json` `reminders`). The page books both again
+only once the daily is unlocked and not yet played that UTC day) and **the return gift waits**
+(the fourth local day away at the same hour, never inside a return's cooldown; docs/design.md
+"Live ops"). A patrol that fills between
+22:00 and 08:00 local rings at 08:00 (`balance.json` `reminders`). The page books them again
 whenever the lobby opens and when the app goes to the background, so the times follow the save;
 the texts are in the player's language at that moment.
 

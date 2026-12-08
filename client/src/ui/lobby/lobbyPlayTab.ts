@@ -56,7 +56,10 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
   const switched = hasTrackSwitch(d.save);
   const arena = showsArena(d.save);
   const card = arena ? arenaCard(deps) : chapterCard(deps, n, open);
-  const at = playSpots(w, h, card.height, switched);
+  // the event card (eventCard.ts) under the chapter card, when an event shows: the monk stands a little shorter
+  const withEvent = playSpots(w, h, card.height, switched, true);
+  const event = arena ? null : d.econ.eventCard(withEvent.event.w);
+  const at = event ? withEvent : playSpots(w, h, card.height, switched);
   if (switched) {
     const sw = trackSwitch(deps);
     sw.position.set(at.trackSwitch.x, at.trackSwitch.y);
@@ -64,6 +67,10 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
   }
   card.position.set(at.card.x, at.card.y);
   view.addChild(card);
+  if (event) {
+    event.position.set(at.event.x, at.event.y);
+    view.addChild(event);
+  }
 
   // PLAY, the one loud button, stands over the tab bar; the relic row and the monk above it
   const look = d.patrolLook();

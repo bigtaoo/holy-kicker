@@ -53,6 +53,15 @@ export const corgiFoesEn: Table<typeof monkFoesEn> = {
     ogre: { line: 'Calls the gale down the pass. Hide behind the ice.' },
     puppeteer: { line: 'Every figure is a hologram but one.' },
   },
+  shareCard: {
+    game: 'Corgi Commando',
+    text: 'I reached wave {wave} in Corgi Commando. Can you beat it?',
+  },
+  event: {
+    lanterns: { name: 'Lantern Festival', points: '{n} {n|one:lantern|other:lanterns}', carried: "Last festival's prize: {gift}" },
+    bounty: { name: 'Bonus Pay Days', line: 'Runs pay +{n}% bolts' },
+  },
+  back: { title: 'Welcome Back' },
 };
 
 export const corgiFoesZh: Table<typeof monkFoesEn> = {
@@ -104,6 +113,15 @@ export const corgiFoesZh: Table<typeof monkFoesEn> = {
     ogre: { line: '把狂风唤下山口。躲在冰柱后面。' },
     puppeteer: { line: '那些身影都是全息投影，只有一个是真的。' },
   },
+  shareCard: {
+    game: '柯基突击队',
+    text: '我在柯基突击队撑到了第 {wave} 波，你能超过我吗？',
+  },
+  event: {
+    lanterns: { name: '冬日灯会', points: '{n} 盏灯笼', carried: '上届灯会奖励：{gift}' },
+    bounty: { name: '加饷日', line: '每局螺丝 +{n}%' },
+  },
+  back: { title: '归队礼' },
 };
 
 export const CORGI_FOES = { en: corgiFoesEn, zh: corgiFoesZh };

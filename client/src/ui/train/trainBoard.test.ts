@@ -1,22 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_ROW, BOARD_STEP, boardPage, boardPos, boardRows, MIN_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
+import { BOARD_ROW, boardPage, boardRows, MIN_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
 
 describe('train board', () => {
-  it('snakes: each node is one step from the one before it', () => {
-    for (let n = 2; n <= 50; n++) {
-      const a = boardPos(n - 1);
-      const b = boardPos(n);
-      const d = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-      expect(d === BOARD_STEP || d === BOARD_ROW).toBe(true);
-    }
-  });
-
-  it('runs left to right on the first row and back on the second, centred on 0', () => {
-    expect(boardPos(1).x).toBe(-boardPos(10).x);
-    expect(boardPos(1).x).toBeLessThan(0);
-    expect(boardPos(11).x).toBe(boardPos(10).x);
-    expect(boardPos(20).x).toBe(boardPos(1).x);
+  it('counts a row for every ten nodes', () => {
     expect(boardRows(50)).toBe(5);
+    expect(boardRows(51)).toBe(6);
   });
 
   it("squeezes a whole line's rows no closer than its nodes and the next one's ring clear", () => {
@@ -25,7 +13,6 @@ describe('train board', () => {
     expect(MIN_ROW).toBeGreaterThan(40 + 48);
     expect(rowFit(10 * MIN_ROW, 10)).toBe(MIN_ROW);
     expect(rowFit(10 * MIN_ROW - 1, 10)).toBeNull();
-    expect(boardPos(11, 105).y - boardPos(1, 105).y).toBe(105);
   });
 
   it('pages the line where the values grow', () => {

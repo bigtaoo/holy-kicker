@@ -44,8 +44,8 @@ export class HudColumn {
   constructor(
     /** The run's last wave; 0 for an arena run, which has none. */
     private readonly total: number,
-    /** Hard mode: the wave counter says so. */
-    private readonly hard: boolean,
+    /** Hard mode, or a season trial (hard too): the wave counter says so. */
+    private readonly hard: boolean | 'trial',
   ) {}
 
   /** New labels into a freshly cleared HUD view, the wave counter on row `top`. */
@@ -136,7 +136,9 @@ export class HudColumn {
     waveText.visible = on;
     const lines = on && !this.hushed;
     // an arena run (no last wave) counts up alone
-    waveText.text = this.total === 0 ? t('arena.wave', { wave: this.wave }) : t(this.hard ? 'run.hardWave' : 'run.wave', { wave: this.wave, total: this.total });
+    waveText.text = this.total === 0 ? t('arena.wave', { wave: this.wave })
+      : this.hard === 'trial' ? t('trial.run', { n: this.wave })
+      : t(this.hard ? 'run.hardWave' : 'run.wave', { wave: this.wave, total: this.total });
     timerText.visible = lines && this.best !== null;
     if (timerText.visible && this.second < 0) this.timerLabel();
     lastFallText.visible = lines && this.lastFall > 0;

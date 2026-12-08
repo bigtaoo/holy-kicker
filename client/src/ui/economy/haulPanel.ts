@@ -1,7 +1,9 @@
 import { Container, Graphics, Rectangle, Sprite, Texture, type Text } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import type { Haul } from '../../meta/haul';
+import { BALANCE } from '../../meta/balance';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
+import { dyeDisc, dyeName } from '../panels/dyePanel';
 import { GEAR_TILE, GEAR_TILE_STEP, gearTiles } from '../gear/gearTiles';
 import { dropLines, TIER_COLORS } from '../gear/gearText';
 import { chestPose, HAUL, haulBurstAt, haulCuesBetween, haulPlan, lidPose, rowPose, type HaulPlan } from './haulCeremony';
@@ -87,6 +89,7 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
   if (haul.copper > 0) lines.push([t('haul.copper', { n: formatAmount(haul.copper) }), 56, COLORS.copper, 'copper']);
   if (haul.jade > 0) lines.push([t('haul.jade', { n: formatAmount(haul.jade) }), 56, COLORS.jade, 'jade']);
   if (haul.monk) lines.push([t('haul.monk', { name: t(`monk.${haul.monk}.name`) }), 56, COLORS.gold, `monk_${haul.monk}`]);
+  for (const d of haul.dyes ?? []) lines.push([t('dye.got', { name: dyeName(BALANCE.dyes.list[d].id) }), 56, COLORS.gold, `dye:${BALANCE.dyes.list[d].id}`]);
   // the tiles and their names come grouped and ordered alike (best first)
   const tiles = gearTiles(haul.drops, icons);
   const names = dropLines(haul.drops);
@@ -118,7 +121,8 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
     const l: Text = fit(label(text, size, fill), 780);
     l.y = y + size / 2;
     row.addChild(l);
-    const icon = iconSprite(icons, coin, size * 1.5);
+    // a dye is drawn as its colour's disc, the way the dye panel shows it
+    const icon = coin.startsWith('dye:') ? dyeDisc(coin.slice(4), size * 0.75) : iconSprite(icons, coin, size * 1.5);
     if (icon) {
       // the coin and the line centred together, a small gap between
       const gap = 16;
