@@ -52,6 +52,8 @@ export interface Art {
   ghost: GhostArt | null;
   /** Chapter 5's, from its own pack: null until a chapter 5 run loads it. */
   peak: PeakArt | null;
+  /** The late mobs and the maps' props (art pack ch1): null until a run from chapter 6 on loads them, and in the corgi's builds. */
+  late: LateArt | null;
   /**
    * The baked bosses, each loaded only for the two chapters that fight it (its own, and the
    * next as the empowered mid-boss) and freed again when a run of a chapter far from those starts.
@@ -68,6 +70,15 @@ export interface TempleArt {
   hungry: MobSheet;
   crow: MobSheet;
   beast: MobSheet;
+}
+
+/** Act 2 on: the late mobs (engine late.ts) and the props of each map's mechanic (groundView). */
+export interface LateArt {
+  mask: MobSheet;
+  serpent: MobSheet;
+  fuse: MobSheet;
+  /** altar, bubble, pillar, vent, soldier and patch (a soft disc to tint). */
+  props: ReadonlyMap<string, Texture>;
 }
 
 export interface MarshArt {

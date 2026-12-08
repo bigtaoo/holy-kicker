@@ -1,4 +1,4 @@
-import { ACTS, actRule, chapterBoss, mapOf, rushOf } from '@hk/engine';
+import { ACTS, MAP_RULES, actRule, chapterBoss, mapOf, rushOf } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { SheetBoss } from './artTypes';
 
@@ -11,12 +11,13 @@ import type { SheetBoss } from './artTypes';
 // horde, from act 3 split affixes send out the snow map's bone crawlers, and from act 4 the last
 // wave is a rush of bosses (engine acts.ts). Map 1's art is in from the start and always stays,
 // but for its own mobs (the temple piece, a pack of its own so the main package stays small), which
-// only map 1's horde, and from act 2 map 5's, brings.
+// only map 1's horde, and from act 2 map 5's, brings. The late piece (the masked dancer, trail
+// serpent and fuse ghost, and every map's props) comes with act 2.
 
-export type ChapterPiece = 'temple' | 'marsh' | 'snow' | 'ghost' | 'peak' | SheetBoss;
+export type ChapterPiece = 'temple' | 'marsh' | 'snow' | 'ghost' | 'peak' | 'late' | SheetBoss;
 
 /** In load order: the packs come in chapter by chapter. */
-export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'marsh', 'carp', 'snow', 'witch', 'ghost', 'judge', 'peak'];
+export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'marsh', 'carp', 'snow', 'witch', 'ghost', 'judge', 'peak', 'late'];
 
 /** The map whose horde and elite each piece holds. */
 const HORDE_FROM: Partial<Record<ChapterPiece, number>> = { marsh: 2, snow: 3, ghost: 4, peak: 5 };
@@ -34,6 +35,8 @@ export function piecesFor(chapter: number): Set<ChapterPiece> {
   // horde, and the horde of the map before it from act 2
   if (own === 1 || (mapOf(chapter + 1) === 1 && actRule(chapter, ACTS.mix))) out.add('temple');
   if (actRule(chapter, ACTS.affixes)) out.add('snow');
+  // the late mobs (chapter 11 on) and the maps' props (act 2 on), one small sheet each
+  if (chapter >= MAP_RULES.from) out.add('late');
   for (const boss of [...rushOf(chapter), chapter >= 2 ? chapterBoss(chapter - 1) : null]) {
     if (boss && SHEET_BOSSES.includes(boss as ChapterPiece)) out.add(boss as ChapterPiece);
     if (boss === 'demon') out.add('peak');

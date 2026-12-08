@@ -235,7 +235,8 @@ played by hand).
 
 - **Lobby:**
   - The top bar and the tab bar become lacquer beams with the eave line.
-  - The sky turns to dusk indigo with warm lantern light in the courtyard.
+  - The sky turns to dusk indigo with warm lantern light in the courtyard (done in U4, 2026-12-07:
+    `art/monk/ui/u4/bg_lobby_dusk_a2.png`).
   - The chapter box becomes a paper slip with lacquer milestone boxes on a string of beads.
   - PLAY is the only saffron thing.
 - **Level-up and shrine:** three paper cards on the night, each with its kind's ribbon. A pick
@@ -247,7 +248,8 @@ played by hand).
 - **Shop:** each offer is a paper slip with a lacquer box icon. Prices sit on lacquer buttons, and
   the one free or ad offer is saffron.
 - **Train:** the 100 dots become a stone stair up a mountain to a temple, with the wooden dummy at
-  the top. Each step is lit when trained.
+  the top. Each step is lit when trained. (Done in U4, 2026-12-07: `ui/train/trainStair.ts` and
+  `trainMountain.ts`; a shrine gate marks where the ×2 half begins.)
 - **Settings, pause, revive:** lacquer panels with cream text and bronze controls. The settings'
   grain is the quiet ±6 %.
 

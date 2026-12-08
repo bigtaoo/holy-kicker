@@ -74,6 +74,30 @@ describe('mask dancer', () => {
     expect(m.t).toBeGreaterThan(0);
   });
 
+  it('lands with its strike even when stunned while marking', () => {
+    const m = newMob(300_000, 300_000, BIG, 'mask');
+    const e = alone(11, m);
+    let marked: { x: number; y: number } | undefined;
+    for (let i = 0; i < 200 && !marked; i++) {
+      const ev = e.step([east(e)]).find((v) => v.type === 'maskMark');
+      only([m])(e);
+      if (ev && ev.type === 'maskMark') marked = { x: ev.x, y: ev.y };
+    }
+    expect(marked).toBeDefined();
+    // an ice pillar's nova (or a spell) freezes it for longer than its wind-up
+    m.stun = 3 * LATE.mask.warn;
+    let struck = -1;
+    let landed = -1;
+    for (let i = 0; i <= LATE.mask.warn && landed < 0; i++) {
+      if (e.step([still(e)]).some((v) => v.type === 'burst' && v.kind === 'mask')) struck = i;
+      only([m])(e);
+      if (m.x === marked!.x && m.y === marked!.y) landed = i;
+    }
+    expect(struck).toBeGreaterThanOrEqual(0);
+    expect(landed).toBe(struck);
+    expect(lateStill(m)).toBe(false);
+  });
+
   it('strikes a hero who has kept running harder, a quarter more each 20 s', () => {
     const hurtAfter = (ran: number) => {
       const m = newMob(300_000, 300_000, BIG, 'mask');

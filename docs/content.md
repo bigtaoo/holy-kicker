@@ -604,7 +604,7 @@ code in `systems/late.ts`).
 
 | Kind | From | Cap | Behaviour |
 |---|---|---|---|
-| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s; rests 4 s |
+| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s (a stun does not hold the mark: the dancer still lands with its strike); rests 4 s |
 | Trail serpent (血迹蛇) | 13 | 2 | With a hero running 2 s, comes up 700 ahead and 400 off his line and crosses it at 600/s for 1.3 s, a trail circle (60) every 2 ticks behind it: 0.27 s warning, 3 s, 100 % of a blow every 10 ticks; rests 6 s |
 | Fuse ghost (引火鬼) | 16 | 3 | Within 400 behind a hero running 3 s it lights (1 s), then dashes at 250 % of his speed along the line to where he will be, up to 1.5 s, and blows up on him or at the end: a circle of 200, 250 % of a blow, and the mobs inside lose 60 % of a mob's health. Next to a hero who stands (within 260) it marks him 1.2 s and blows up where it stands for half of that: a kill tool for the player who baits it |
 
@@ -612,9 +612,14 @@ code in `systems/late.ts`).
   applies); its source is the kind (`mask`, `serpent`, `fuse` in the tally), and a fuse ghost's
   blast on the horde is the map's (`map`, "Terrain" in the build review). The death card names
   them a zone.
-- **Art** is session 2 of E3: until then the client draws the jiangshi, leech and lantern
-  sprites tinted cold violet (`cast.ts LATE_TINT`) and the marks as plain Graphics
-  (`game/groundView.ts`); the corgi theme uses the same stand-ins (frozen).
+- **Art** (`art/monk/mobs/late/`): a baked sheet each, loaded from chapter 6 with the map
+  props (`chapterNeeds` piece `late`, `Art.late`). The marks follow the telegraph rule (a red
+  decal for what is coming, a cold glow for what hurts now; `game/hazardView.ts drawLateMark`):
+  a marking mask dancer beats a violet ring round himself, a lit or counting fuse ghost lays a
+  filling red disc of its blast, a dashing one an arrow lane to where it blows up and the disc
+  there; the strike itself is a burst of rings and sparks (`game/groundFx.ts`), the serpent's
+  trail a violet slick. Sounds: `soundCues.ts` (wind-up, splash, slam, boom). The corgi theme
+  (frozen) keeps the jiangshi, leech and lantern sprites tinted cold violet (`cast.ts LATE_TINT`).
 
 ## Maps (5)
 
@@ -651,12 +656,20 @@ there once 1600 behind.
 | 2 Misty Marsh | **Gas bubbles**: one every 6 s, at most 4; kicked, gas of 220 round after 0.5 s for 3 s, every 10 ticks 30 % of a blow to heroes and 15 % of a mob's health to the horde | Kick it among the horde, then step out |
 | 3 Snow Pass | **Ice pillars**: 5 solid pillars (heroes and mobs walk round them); broken, every mob within 250 freezes 2 s | A wall to fight behind, a freeze to spend |
 | 4 Ghost Market | **Ghost soldiers**: on wave 2 and every 5th after, a column 240 wide and 2600 long marches through the hero's spot one of four ways after a 1.5 s warning: 200 % of a blow every 5 ticks, and the horde inside falls (10× a mob's health) | Step aside, let it mow the horde |
-| 5 Demon Peak | **Ghost-fire vents**: 5 vents round the hero erupt every 4 s, staggered, each a circle of 150 after 1 s: 150 % of a blow, half a mob's health | Read the beat |
+| 5 Demon Peak | **Ghost-fire vents**: 5 vents round the hero erupt every 4 s, staggered, each a circle of 150 after 1 s: 150 % of a blow, half a mob's health; a new vent's first eruption is at least 2 s off (no glow before it), and a vent left behind stays over its eruption until it has died down | Read the beat |
 
 - The balance bot (`bot/groundSense.ts`) reads warning and striking hazards, a lit fuse
   ghost's dash and a crossing serpent's way as danger; a calm seeking bot steps into a lit altar
   near it and breaks props within 300. Circling bots ignore props and altars.
 - Bot runs: playtests.md "Late mobs and map mechanics".
+- **Look** (`art/monk/ground/late/`, one sheet `art/ch1/ground/late`): `game/groundView.ts` owns
+  one floor Graphics under the horde and splits the drawing: `propView.ts` the props as sprites
+  (an altar burning, bubbles and pillars shrinking as a kick wears them, a vent flat on the
+  ground that glows teal through its beat, the ghost soldiers standing faint through the warning,
+  then marching solid in two ranks), `hazardView.ts` the decals (a red disc filling as a timer
+  for every ring, a red arrow lane for the soldiers' column; stripes in the colour-blind mode),
+  the gas cloud with its pulse and the altar's gold ring and progress arc (the only warm thing:
+  it is the hero's reward), `groundFx.ts` the one-tick strikes and breaks. No full-screen effect.
 
 ## Story (light)
 

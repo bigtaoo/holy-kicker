@@ -22,7 +22,9 @@ export function lateSystem(s: SimState, events: SimEvent[]): void {
   if (!s.ground || s.config.chapter < LATE.mask.from) return;
   if (s.tick % LATE.joinEvery === 0) joinLate(s);
   for (const m of s.mobs) {
-    if (m.hp <= 0 || m.stun > 0 || !lateKind(m.kind)) continue;
+    if (m.hp <= 0 || !lateKind(m.kind)) continue;
+    // a stun holds a late mob, except a mask dancer's mark: its strike is already on the ground, so it still lands with it
+    if (m.stun > 0 && !(m.kind === 'mask' && m.t < 0)) continue;
     const p = nearestPlayer(s.players, m.x, m.y);
     if (m.kind === 'mask') mask(s, events, m, p);
     else if (m.kind === 'serpent') serpent(s, events, m, p);

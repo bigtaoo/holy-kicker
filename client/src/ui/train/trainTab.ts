@@ -5,11 +5,12 @@ import type { SaveData } from '../../meta/save';
 import { nextNode, trainBlock, trainingStats, trainNode, type TrainStat } from '../../meta/training';
 import { iconSprite, lockedLook, type IconSheet } from '../hud/buildBar';
 import { statsPanel } from '../gear/gearTab';
-import { BADGE } from '../lobby/playCard';
 import { glow } from '../motion/rewardFx';
 import { statLines, statText } from '../gear/statText';
-import { boardPage, boardRows, BOARD_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
-import { pathPos } from './trainPath';
+import { boardPage, boardRows, BOARD_COLS, BOARD_ROW, pageCount, pageRange, ringPulse, rowFit } from './trainBoard';
+import { gateAt, mountainBack, mountainSteps, type MountainSpec } from './trainMountain';
+import { nodeScale, stairLink, stairPos, type StairSpec } from './trainStair';
+import { TEMPLE } from '../widgets/palette';
 import { roadLights, roadView, trainTapped } from './trainRoad';
 import { COLORS, shade } from '../widgets/colors';
 import { button } from '../widgets/button';
@@ -17,13 +18,14 @@ import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
 // The lobby's Train tab (docs/design.md "Training", "Lobby layout"): the whole line on its own
-// dark board as a path of nodes in three plain states (trained: full colour on a lit badge;
-// next: a bigger lit badge in a breathing saffron ring; the rest: grey silhouettes on dark
-// discs), the picked node's card with the Train button, and what the trained nodes add up to
+// board as a stone stairway up a night mountain to the summit temple (trainMountain.ts,
+// trainStair.ts), its nodes in three plain states (trained: full colour on a paper disc with a
+// gold-leaf rim; next: bigger, in a breathing saffron ring; the rest: grey silhouettes on dark
+// stone discs), smaller toward the peak, the picked node's card with the Train button, and what the trained nodes add up to
 // (only once there is something). Tapping a node shows what it gives and the level that opens it.
 // The line comes in pages of valueStep nodes, with tabs on the board's title band; the pages after
 // the first wear a gold ×2 (×3, ...) on their tab and their nodes' card: each node there adds that much more.
-// A screen tall enough shows the whole line on one board, the ×2 on the first node of its stretch.
+// A screen tall enough shows the whole line on one board; the ×2 hangs on the shrine gate where its stretch begins.
 
 export interface TrainActions {
   train(): void;
@@ -33,17 +35,23 @@ export interface TrainActions {
 }
 
 const W = 1040;
-/** The board's title band over its first row. */
+/** The board's title band, and the summit's band under it over the flights (the temple, or the mountain going on up). */
 const HEAD = 110;
+const SUMMIT = 130;
+/** How far a whole line squeezed into a phone's column lets the summit band shrink (the temple rises into the title band beside the plaque). */
+const SUMMIT_MIN = 20;
+/** How far apart a page's flights may spread to fill a phone's column. */
+const TALL_ROW = 150;
 const BOARD_PAD = 34;
 const NODE_R = 40;
 const NEXT_R = 48;
 const GAP = 30;
 const CARD_H = 380;
 const LINE_H = 62;
-/** The road between future nodes, and the board's dark discs. */
+/** The page tabs' rim and fill; a node ahead's dark stone disc. */
 const ROAD = shade(COLORS.panel, 0.12);
 const SLOT = shade(COLORS.bg, -0.04);
+const STONE = 0x2a3160;
 
 /** One colour per stat, so the line reads as a pattern. */
 const STAT_COLOR: Partial<Record<TrainStat, number>> = {
@@ -64,8 +72,8 @@ const PAGE = BALANCE.training.valueStep;
 const NODES = BALANCE.training.nodes;
 
 /** A board of `size` nodes a page, its rows `row` apart. */
-function boardH(size: number, row = BOARD_ROW): number {
-  return HEAD + boardRows(Math.min(size, NODES)) * row + BOARD_PAD;
+function boardH(size: number, row = BOARD_ROW, summit = SUMMIT): number {
+  return HEAD + summit + boardRows(Math.min(size, NODES)) * row + BOARD_PAD;
 }
 
 /** A gold chip saying page `page`'s values are that many times the first page's (×2 on the second). */
@@ -115,13 +123,24 @@ export function trainTab(save: SaveData, icons: IconSheet, picked: number | null
   // what a column leaves the board's rows under the card and the totals
   const rowsRoom = (stats: number) => at.room - HEAD - BOARD_PAD - GAP - CARD_H - stats;
   const rows = boardRows(NODES);
-  const whole = at.wide ? wideK(boardH(NODES)) >= 1 : rowFit(rowsRoom(tight(most)), rows) !== null;
+  const fitRoom = rowsRoom(tight(most));
+  const whole = at.wide ? wideK(boardH(NODES)) >= 1 : rowFit(fitRoom - SUMMIT_MIN, rows) !== null;
   const size = whole ? NODES : PAGE;
-  const row = whole && !at.wide ? rowFit(rowsRoom(lines ? tight(lines.length) : 0), rows)! : BOARD_ROW;
-  const bh = boardH(size, row);
+  let row = BOARD_ROW;
+  let summit = SUMMIT;
+  if (whole && !at.wide) {
+    // the rows first (to BOARD_ROW), then the summit band takes what is left
+    const free = rowsRoom(lines ? tight(lines.length) : 0);
+    row = rowFit(free - SUMMIT_MIN, rows)!;
+    summit = Math.min(SUMMIT, free - rows * row);
+  } else if (!at.wide) {
+    // a page in a column: its flights spread out to fill it, as the whole line would
+    row = Math.min(TALL_ROW, Math.max(BOARD_ROW, (fitRoom - SUMMIT) / boardRows(PAGE)));
+  }
+  const bh = boardH(size, row, summit);
   const shown = picked ?? nextNode(save)?.n ?? null;
   const page = shown === null ? pageCount(NODES, size) - 1 : boardPage(shown, size);
-  const board = boardView(save, icons, shown, page, size, row, actions);
+  const board = boardView(save, icons, shown, page, size, row, summit, actions);
   if (at.wide && (whole || bh + GAP + CARD_H + (lines ? GAP + statsH(lines.length) : 0) > at.room)) {
     const k = Math.max(1, wideK(bh));
     const tall = Math.max(bh * k, CARD_H + (lines ? GAP + statsH(lines.length) : 0));
@@ -165,56 +184,77 @@ export function trainTab(save: SaveData, icons: IconSheet, picked: number | null
 }
 
 /**
- * The board centred on (0, 0): its title (with the page tabs when the line takes more than one
- * page of `size` nodes), then page `page`'s path of nodes, rows `row` apart. A whole line wears
- * each later stretch's ×2 (×3, ...) on that stretch's first node.
+ * The board centred on (0, 0): the night mountain, its title on a lacquer plaque (with the page
+ * tabs when the line takes more than one page of `size` nodes), then page `page`'s stairway of
+ * nodes, rows `row` apart. The ×2 of the stretch after the first valueStep nodes hangs on the
+ * shrine gate at the landing where it begins (the line's foot page shows it at its top).
  */
-function boardView(save: SaveData, icons: IconSheet, shown: number | null, page: number, size: number, row: number, actions: TrainActions): Container {
+function boardView(save: SaveData, icons: IconSheet, shown: number | null, page: number, size: number, row: number, summit: number, actions: TrainActions): Container {
   const pages = pageCount(NODES, size);
   const { first, last } = pageRange(page, size, NODES);
-  const h = boardH(size, row);
+  const h = boardH(size, row, summit);
   const c = new Container();
   c.addChild(panel(W, h));
+  const stair: StairSpec = { rows: boardRows(last - first + 1), row, flight0: (first - 1) / BOARD_COLS, flights: boardRows(NODES) };
+  const top = -h / 2 + HEAD + summit;
+  // the landing after node PAGE, when it is on this page
+  const gateRow = PAGE / BOARD_COLS - 1 - stair.flight0;
+  const m: MountainSpec = {
+    w: W, h, top, stair, lit: Math.max(0, Math.min(save.trained, last) - first + 1),
+    summit: last === NODES, whole: pages === 1, gate: PAGE < NODES && gateRow >= 0 && gateRow < stair.rows ? gateRow : null,
+  };
+  c.addChild(mountainBack(icons, m));
   const head = label(t('train.progress', { n: save.trained, total: NODES }), 56, COLORS.saffron);
   head.y = -h / 2 + 62;
+  const plaque = c.addChild(new Graphics());
   c.addChild(head);
   if (pages > 1) {
     // the title moves left for the page tabs on the right
     const tabs = pageTabs(save, page, pages, actions);
     tabs.position.set(W / 2 - 40 - tabs.width, -h / 2 + 62);
-    fit(head, W - 130 - tabs.width);
+    fit(head, W - 160 - tabs.width);
     head.anchor.set(0, 0.5);
-    head.x = -W / 2 + 44;
+    head.x = -W / 2 + 70;
     c.addChild(tabs);
   }
-  const top = -h / 2 + HEAD;
+  // a lacquer plaque under the title, over the night sky
+  const pw = head.width + 64;
+  // one page: the plaque on the right, the summit temple rising beside it on the left where the stair ends
+  if (pages === 1) head.x = W / 2 - 40 - pw / 2;
+  const px = pages > 1 ? head.x - 32 : head.x - pw / 2;
+  plaque.roundRect(px, head.y - 40, pw, 80, 16).fill(TEMPLE.lacquerDeep).stroke({ color: TEMPLE.outline, width: 5 })
+    .roundRect(px + 7, head.y - 33, pw - 14, 66, 11).stroke({ color: TEMPLE.goldLeaf, width: 3 });
+  c.addChild(mountainSteps(m));
+  const place = (n: number) => n - first + 1;
   const at = (n: number) => {
-    const p = pathPos(n - first + 1, row);
+    const p = stairPos(place(n), stair);
     return { x: p.x, y: top + p.y };
   };
+  const link = (n: number) => stairLink(place(n), stair).map((p) => ({ x: p.x, y: top + p.y }));
   const next = nextNode(save)?.n ?? null;
-  const road = { first, last, trained: save.trained, row, at, r: NODE_R, color: (n: number) => STAT_COLOR[trainNode(n).stat] ?? COLORS.dim };
-  // the road winding under the nodes: lit as far as the training has come, dark beyond
+  const road = { first, last, trained: save.trained, at, link, r: NODE_R, color: (n: number) => STAT_COLOR[trainNode(n).stat] ?? COLORS.dim };
+  // the road along the steps under the nodes: gold leaf as far as the training has come, a groove beyond
   const under = c.addChild(roadView(road));
-  const chips: Container[] = [];
   const views = new Map<number, Container>();
   for (let n = first; n <= last; n++) {
     const node = nodeView(icons, trainNode(n).stat, n <= save.trained ? 'trained' : n === next ? 'next' : 'future', n === shown && n !== next);
+    // smaller toward the peak, on the inner container: roadLights pops the outer one
+    node.children[0]!.scale.set(nodeScale(stair.flight0 + Math.floor((place(n) - 1) / BOARD_COLS), stair.flights));
     node.position.copyFrom(at(n));
     node.eventMode = 'static';
     node.cursor = 'pointer';
     node.on('pointertap', () => actions.pick(n));
     views.set(n, c.addChild(node));
-    if (pages === 1 && n > PAGE && (n - 1) % PAGE === 0) {
-      const chip = timesChip(boardPage(n, PAGE), 30);
-      chip.position.set(node.x + NODE_R * 0.6, node.y - NODE_R);
-      chips.push(chip);
-    }
   }
   // the walking spark and a just-trained node's moment, over the nodes
   c.addChild(roadLights(road, next, views, under));
-  // over the nodes, so the next one's ring does not hide them
-  if (chips.length) c.addChild(...chips);
+  // the gate's ×2 over the nodes, so the next one's ring does not hide it
+  const g = gateAt(m);
+  if (g) {
+    const chip = timesChip(1, 48);
+    chip.position.set(g.x, g.y - 88);
+    c.addChild(chip);
+  }
   return c;
 }
 
@@ -249,9 +289,10 @@ function pageTabs(save: SaveData, page: number, pages: number, actions: TrainAct
 
 type NodeState = 'trained' | 'next' | 'future';
 
-/** One node: trained full colour on a lit badge, the next bigger and ringed, the rest grey. */
+/** One node, drawn on an inner container (its depth scale): trained full colour on a paper disc, the next bigger and ringed, the rest grey on stone. */
 function nodeView(icons: IconSheet, stat: TrainStat, state: NodeState, picked: boolean): Container {
-  const c = new Container();
+  const outer = new Container();
+  const c = outer.addChild(new Container());
   const r = state === 'next' ? NEXT_R : NODE_R;
   const color = STAT_COLOR[stat] ?? COLORS.dim;
   if (picked) c.addChild(new Graphics().circle(0, 0, r + 12).stroke({ color: 0xffffff, width: 6 }));
@@ -269,16 +310,17 @@ function nodeView(icons: IconSheet, stat: TrainStat, state: NodeState, picked: b
     c.addChild(halo, ring);
   }
   const disc = new Graphics().circle(0, 0, r);
-  // a node ahead: a dark disc with a faint rim in its stat's colour, so the line reads as a pattern
-  if (state === 'future') disc.fill(SLOT).stroke({ color: shade(color, -0.45), width: 5 });
-  else disc.fill(BADGE.fill).stroke({ color: state === 'next' ? COLORS.saffron : color, width: state === 'next' ? 9 : 7 });
+  // a node ahead: dark stone with a faint rim in its stat's colour, so the line reads as a pattern
+  if (state === 'future') disc.fill(STONE).stroke({ color: shade(color, -0.45), width: 5 }).circle(0, 0, r + 3).stroke({ color: TEMPLE.outline, width: 3 });
+  else if (state === 'next') disc.fill(TEMPLE.paperLit).stroke({ color: COLORS.saffron, width: 9 });
+  else disc.fill(TEMPLE.paperLit).stroke({ color: TEMPLE.goldLeaf, width: 6 }).circle(0, 0, r + 4).stroke({ color: TEMPLE.outline, width: 4 });
   c.addChild(disc);
   const icon = statIcon(icons, stat, r * 1.5);
   if (icon) {
     if (state === 'future') lockedLook(icon, true);
     c.addChild(icon);
   }
-  return c;
+  return outer;
 }
 
 function nodeCard(save: SaveData, icons: IconSheet, n: number | null, actions: TrainActions): Container {

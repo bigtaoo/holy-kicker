@@ -1,12 +1,13 @@
 import { Container } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setMotionInstant } from '../motion/policy';
-import { pathPos } from './trainPath';
+import { stairLink, stairPos, type StairSpec } from './trainStair';
 import { resetTrainTap, roadLights, roadView, trainAge, trainTapped, type RoadSpec } from './trainRoad';
 
 vi.mock('../widgets/uiSound', () => ({ uiSound: vi.fn() }));
 
-const spec = (trained: number): RoadSpec => ({ first: 1, last: 20, trained, row: 112, at: (n) => pathPos(n), color: () => 0xffaa00, r: 40 });
+const stair: StairSpec = { rows: 2, row: 112, flight0: 0, flights: 10 };
+const spec = (trained: number): RoadSpec => ({ first: 1, last: 20, trained, at: (n) => stairPos(n, stair), link: (n) => stairLink(n, stair), color: () => 0xffaa00, r: 40 });
 
 afterEach(() => {
   resetTrainTap();
