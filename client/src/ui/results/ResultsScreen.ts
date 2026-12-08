@@ -198,11 +198,12 @@ export class ResultsScreen implements Screen {
     this.plan ??= ceremonyPlan({
       stars: header.stars ? r.stars : 0,
       record: !!header.ribbon,
+      seal: !!header.seal,
       rewardsAt: zones.indexOf(rewards) * REVEAL.step,
       copper: r.copper,
       gear: rewards.tiles.length,
     });
-    this.ceremony = new ResultsCeremonyView(this.plan, { ...rewards, part: rewards[0], stars: header.stars, starSize: STAR, ribbon: header.ribbon, total }, this.icons);
+    this.ceremony = new ResultsCeremonyView(this.plan, { ...rewards, part: rewards[0], stars: header.stars, starSize: STAR, ribbon: header.ribbon, seal: header.seal, total }, this.icons);
     this.share.addTo(this.view, f);
     this.update(0);
   }

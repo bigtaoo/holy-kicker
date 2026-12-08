@@ -436,7 +436,7 @@ export class Game {
     this.sutras.draw(s.lotuses, s.darts, p, alpha, dt, hx, hy);
     this.spells.drawBell(p.bell && !p.dead, hx, hy, this.hero.view.zIndex, dt);
     this.zen.update(dt, inZen(p) && !p.dead, hx, hy);
-    if (this.kick && s.flyers) this.kick.draw(s.flyers, p, alpha, dt, hx, hy);
+    if (this.kick && s.flyers) this.kick.draw(s.flyers, alpha, dt, hx, hy);
     this.aura.update(dt, hx, hy, this.fx.pool);
     // just after a blow the effects round the hero fade, so the mobs biting him show through
     this.alarmT = Math.max(0, this.alarmT - dt);

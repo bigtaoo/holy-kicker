@@ -145,6 +145,8 @@ export interface DayCounts {
 
 const FUNNEL: [string, (z: DayZero) => boolean][] = [
   ['opened the game', () => true],
+  // a new save opens on the title screen; one left there never started a run
+  ['saw the title', (z) => z.title === true],
   ['started a run', (z) => z.starts > 0],
   ['finished the tutorial', (z) => z.tutorial],
   ['finished a run', (z) => z.ends > 0],

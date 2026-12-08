@@ -1,19 +1,19 @@
-import { Container, Graphics, Sprite, type Text } from 'pixi.js';
-import { FP, KICK, type Flyer, type MobKind, type Player, type SimEvent } from '@hk/engine';
+import { Container, Sprite, type Text } from 'pixi.js';
+import { FP, type Flyer, type MobKind, type SimEvent } from '@hk/engine';
 import { t } from '../i18n';
 import { COLORS } from '../ui/widgets/colors';
 import { label } from '../ui/widgets/text';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import type { MobLook } from './mobView';
-import { SHADOW_Z } from './shadow';
 import type { Shake } from './shake';
 import { LOCAL } from './simEvents';
 
 // The Holy Kick prototype's look (engine kick.ts, docs/kick-prototype.md): the kicked bodies
-// spinning through the horde with a short trail, the charge as a ring at the monk's feet (so it
-// sits right in both layouts), a "×7" over him as the chain grows, a beat of hit-stop on the kick
-// and a gold burst where a body meets a wall, an elite or the boss.
+// spinning through the horde with a short trail, a "×7" over the monk as the chain grows, a beat of
+// hit-stop on the kick and a gold burst where a body meets a wall, an elite or the boss. The charge
+// shows on the HUD's bead ring alone (ui/hud/hudKick.ts); a ring at the monk's feet as well was
+// dropped, as it sat under his health bar and the horde's numbers (docs/art-direction.md section 12).
 
 /** How fast a body spins, in turns a second. */
 const SPIN = 2.2;
@@ -21,18 +21,13 @@ const SPIN = 2.2;
 const HIT_STOP = 0.06;
 /** How long the chain counter stays up after its last step. */
 const COUNTER_TIME = 0.9;
-/** The charge ring round the monk's feet: radius and the squash of the ground's perspective. */
-const RING_R = 92;
-const RING_ASPECT = 0.42;
 const GOLD = COLORS.gold;
 
 export class KickView {
   private readonly bodies = new Map<number, Sprite>();
-  private readonly ring = new Graphics();
   private readonly counter: Text;
   private counterT = 0;
   private stop = 0;
-  private pulse = 0;
 
   constructor(
     private readonly world: Container,
@@ -41,19 +36,15 @@ export class KickView {
     private readonly shake: Shake,
     counterZ: number,
   ) {
-    this.ring.zIndex = SHADOW_Z + 0.5;
     this.counter = label('', 96, GOLD, { stroke: { color: COLORS.outline, width: 12 } }, true);
     this.counter.zIndex = counterZ;
     this.counter.visible = false;
-    world.addChild(this.ring, this.counter);
+    world.addChild(this.counter);
   }
 
   /** One of the kick's events (simEvents.ts). Positions arrive in FP. */
   on(e: SimEvent): void {
     switch (e.type) {
-      case 'kickReady':
-        if (e.owner === LOCAL) this.pulse = 1;
-        break;
       case 'holyKick':
         if (e.owner !== LOCAL) break;
         this.stop = HIT_STOP;
@@ -86,9 +77,8 @@ export class KickView {
     return true;
   }
 
-  draw(flyers: readonly Flyer[], p: Player, alpha: number, dt: number, hx: number, hy: number): void {
+  draw(flyers: readonly Flyer[], alpha: number, dt: number, hx: number, hy: number): void {
     this.drawBodies(flyers, alpha, dt);
-    this.drawRing(p, dt, hx, hy);
     this.counterT = Math.max(0, this.counterT - dt);
     this.counter.visible = this.counterT > 0;
     if (!this.counter.visible) return;
@@ -124,24 +114,6 @@ export class KickView {
       if (seen.has(id)) continue;
       s.destroy();
       this.bodies.delete(id);
-    }
-  }
-
-  /** The charge as an arc round the feet; full, a pulsing gold ring. */
-  private drawRing(p: Player, dt: number, hx: number, hy: number): void {
-    const g = this.ring.clear();
-    if (p.charge === undefined || p.dead) return;
-    g.position.set(hx, hy);
-    g.scale.set(1, RING_ASPECT);
-    const full = p.charge >= KICK.full;
-    this.pulse = Math.max(0, this.pulse - dt * 1.5);
-    g.circle(0, 0, RING_R).stroke({ color: COLORS.outline, width: 14, alpha: 0.45 });
-    if (full) {
-      const beat = 0.5 + 0.5 * Math.sin(performance.now() / 160);
-      g.circle(0, 0, RING_R + 18 * this.pulse).stroke({ color: GOLD, width: 12 + 6 * beat, alpha: 0.75 + 0.25 * beat });
-    } else if (p.charge > 0) {
-      const a = (p.charge / KICK.full) * 2 * Math.PI;
-      g.arc(0, 0, RING_R, -Math.PI / 2, -Math.PI / 2 + a).stroke({ color: COLORS.saffron, width: 10, alpha: 0.9 });
     }
   }
 

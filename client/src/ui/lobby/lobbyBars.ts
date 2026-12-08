@@ -14,6 +14,7 @@ import { TEMPLE } from '../widgets/palette';
 import { THEME } from '../../theme';
 import { button } from '../widgets/button';
 import { drawEave } from '../widgets/eave';
+import { moonGateBack, moonGateLip } from '../widgets/moonGate';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
@@ -232,6 +233,9 @@ export interface TopBarActions {
   reroll: (() => void) | null;
 }
 
+/** The portrait's radius inside the monk's moon gate (its ring ends where the corgi's disc does). */
+const AVATAR_R = 48;
+
 export function topBar(w: number, save: SaveData, shown: string, icons: IconSheet, a: TopBarActions): Container {
   const c = new Container();
   // the bar runs on into the safe-area band above the frame
@@ -239,15 +243,19 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
   // the avatar is the monk played as; it opens the monk panel
   const avatar = new Container();
   avatar.position.set(90, TOP_H / 2);
-  avatar.addChild(new Graphics().circle(0, 0, 58).fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 6 }));
+  // the monk's portrait in a moon gate (docs/art-direction.md section 6); the corgi keeps its saffron disc
+  const temple = THEME !== 'corgi';
+  avatar.addChild(temple ? moonGateBack(AVATAR_R, { ring: 10, glow: 0 })
+    : new Graphics().circle(0, 0, 58).fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 6 }));
   // the portrait's head and shoulders, cut to the circle
   const face = iconSprite(icons, `monk_${save.monk}`, 230);
   if (face) {
     face.y = 62;
-    const mask = new Graphics().circle(0, 0, 53).fill(0xffffff);
+    const mask = new Graphics().circle(0, 0, temple ? AVATAR_R - 2 : 53).fill(0xffffff);
     face.mask = mask;
     avatar.addChild(face, mask);
   }
+  if (temple) avatar.addChild(moonGateLip(AVATAR_R));
   // a monk or a robe dye the wallet would buy (no dye shop on the corgi build)
   if (monkAffordable(save) || (THEME !== 'corgi' && dyeAffordable(save, Date.now()))) avatar.addChild(dot(44, -44));
   avatar.eventMode = 'static';

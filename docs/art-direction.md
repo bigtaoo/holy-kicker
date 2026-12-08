@@ -160,8 +160,20 @@ These come from docs/content.md "International players".
   portrait tabs and ran off the screen on the gear detail at 1280x720.
 - **Beads:** the run's XP bar is a cord of lacquer beads filling with gold (`hud/beads.ts`,
   `hud/hudXp.ts`), and the kick's charge is a ring of twelve (section 12).
-- **Still to come:** the seal stamp, the moon gate and the paper lanterns as lit markers; the
-  chapter box's milestone beads (the lobby, step 7 of section 15).
+- **Moon gate:** `widgets/moonGate.ts` draws a round lacquer gate, its night inside, a gold-leaf
+  lip and a soft lit-paper glow behind it. It frames the lobby's monk portrait (`lobby/lobbyBars.ts`),
+  the relic on the PLAY card (`lobby/playCard.ts`: gold lip and glow when the relic is on, bronze when
+  it is off) and the boss on the results' "Up next" (`results/resultsNext.ts`).
+- **Chapter box:** a cord of beads runs between its chest boxes, three to a gap, lit gold up to the
+  chapter's best wave (`lobby/chestBeads.ts`, pure and tested; `lobby/chestRow.ts`). An opened chest
+  carries a small lit paper lantern (`widgets/paperLantern.ts`, also the title screen's), so lit
+  means done.
+- **Seal:** the results seal a clear or a new best: once the stars are in, a red seal comes down
+  beside the wave number with its thump (`results/resultsCeremony.ts` plans it,
+  `resultsCeremonyView.ts` poses `widgets/sealStamp.ts`'s seal; `results/resultsParts.ts` places
+  it). The level-up pick and the technique slips had it already.
+- **Still to come:** lanterns for streaks (the gift calendar's lit days). The kick's "lantern when
+  ready" is the warm light breathing behind the HUD's ball (`hud/hudKick.ts`).
 
 ## 7. Icons
 
@@ -246,8 +258,9 @@ played by hand).
 KICKER in gold, the cuju ball as the O, a vermilion brush swash), the title screen (below), PLAY
 carrying the ball, and the HUD's charge ring: twelve beads round the ball in the lower corner on
 the thumb's side (`hud/hudKick.ts`), lit gold as the charge fills, the ring glowing cinnabar and
-breathing when the kick is ready. It shows only in a run with the kick (`RunConfig.kick`, `?kick`);
-the ring at the monk's feet (`game/kickView.ts`) stays too. The cover and the store video are still
+breathing when the kick is ready. It shows only in a run with the kick (`RunConfig.kick`, `?kick`),
+and it is the charge's only gauge: the prototype's ring at the monk's feet was dropped (2026-12-08),
+as its pulse sat under his health bar and among the damage numbers. The cover and the store video are still
 to do.
 
 - **As planned,** the kick is the brand: the logo is the ball in mid-kick, the PLAY button carries
@@ -315,6 +328,6 @@ to do.
    technique slips).
 6. The icons (section 7) (built 2026-12-08).
 7. The cloud and eave frame atlas, beads, the Train stair (clouds, eaves, the XP beads, the kick
-   ring, the logo and the title screen built 2026-12-08; the stair comes with the Train page's redo;
-   the seal stamp is still open).
+   ring, the logo and the title screen built 2026-12-08; the moon gates, the chapter box's beads and
+   lanterns and the results' seal too; the stair comes with the Train page's redo).
 8. The world's props (section 11).

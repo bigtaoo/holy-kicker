@@ -34,8 +34,8 @@ export type Device = (typeof DEVICES)[number];
  * `invite` (the week id) when the game was opened from a friend's weekly link.
  * `tutorial` has `step` (`move` as the run starts, then `auto`, `gems` and `done` once the hints
  * are over) and `secs` (seconds on screen since the run began, the pause panel left out); builds
- * before it sent a bare `tutorial` when done.
- * `leave` has `place` (`lobby`, `run`, `results` or `other`), `secs` (seconds on screen since
+ * before it sent a bare `tutorial` when done. `title` is sent as a new save's title screen shows.
+ * `leave` has `place` (`lobby`, `run`, `results`, `title` or `other`), `secs` (seconds on screen since
  * the previous `leave`) and, in the lobby, `tab` (the tab on screen, `play`, `gear`, …); in a run, `chapter`, `wave`, the hero's `level`, the run's `kills`,
  * `card` (a level-up choice was open) and on the first run `tutorial` (the hint step reached) and, in a browser, `focus` (the game ever had the keys since launch) and `input` (any key or click reached it). `run_end` on a lost run has `cause`, what felled the hero (`crowd`, `touch`, `charge`, `slam`,
  * `emerge`, `bullet`, `zone`, or `level` when under-levelled for the wave). `alive` has what a `leave` in a run has
@@ -54,7 +54,7 @@ export type Device = (typeof DEVICES)[number];
  * interstitial `ad` and the runs' `waves` are in runWire.ts.
  */
 
-export const EVENT_NAMES = ['session', 'run_start', 'run_end', 'tutorial', 'buy', 'ad', 'claim', 'share', 'leave', 'iap', 'perf', 'anomaly', 'alive', 'run_resume', 'offer'] as const;
+export const EVENT_NAMES = ['session', 'run_start', 'run_end', 'tutorial', 'buy', 'ad', 'claim', 'share', 'leave', 'iap', 'perf', 'anomaly', 'alive', 'run_resume', 'offer', 'title'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 export type PropValue = string | number | boolean;

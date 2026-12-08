@@ -5,8 +5,8 @@ import { REVEALED } from './resultsReveal';
 import { ResultsCeremonyView } from './resultsCeremonyView';
 import { starRow } from '../widgets/stars';
 
-function setup() {
-  const plan = ceremonyPlan({ stars: 3, record: false, rewardsAt: 0.3, copper: 60, gear: 2 });
+function setup(sealed = false) {
+  const plan = ceremonyPlan({ stars: 3, record: false, seal: sealed, rewardsAt: 0.3, copper: 60, gear: 2 });
   const stars = starRow(3, 120);
   const lit = [...stars.children];
   const part = new Container();
@@ -21,10 +21,11 @@ function setup() {
     return { tile, tier: 0, count: i === 1 ? tile.addChild(count) : null };
   });
   const gearName = part.addChild(new Container());
+  const seal = sealed ? new Container() : null;
   const view = new ResultsCeremonyView(plan, {
-    stars, starSize: 120, ribbon: null, part, chip, coin, copper, tiles, total: 60, gearName, ring: null,
+    stars, starSize: 120, ribbon: null, seal, part, chip, coin, copper, tiles, total: 60, gearName, ring: null,
   }, new Map());
-  return { plan, view, lit, copper, count, gearName };
+  return { plan, view, lit, copper, count, gearName, seal };
 }
 
 describe('results ceremony view', () => {
@@ -51,5 +52,17 @@ describe('results ceremony view', () => {
     expect(copper.text).toBe('+60');
     expect(count.visible).toBe(true);
     expect(gearName.alpha).toBe(1);
+  });
+
+  it('brings the seal down on its spot after the stars, and leaves it there', () => {
+    const { plan, view, seal } = setup(true);
+    const ink = () => seal!.children[0].getChildByLabel('ink')!;
+    view.set(plan.stars[2]);
+    expect(ink().alpha).toBe(0);
+    view.set(REVEALED);
+    expect(ink().alpha).toBe(1);
+    expect(ink().scale.x).toBeCloseTo(1);
+    // no spot, no seal
+    expect(setup(false).plan.seal).toBeNull();
   });
 });

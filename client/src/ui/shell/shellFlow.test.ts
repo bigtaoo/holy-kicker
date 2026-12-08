@@ -16,7 +16,7 @@ describe('the shell, start to lobby', () => {
     const rig = await rigShell();
     await rig.shell.start();
     await rig.tick(3);
-    expect(rig.shell.place()).toBe('other');
+    expect(rig.shell.place()).toBe('title');
     expect(rig.texts()).toContain(t('title.tagline'));
     expect(rig.texts()).toContain(t('lobby.play'));
     await pastTitle(rig);
