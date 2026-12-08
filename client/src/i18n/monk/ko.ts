@@ -234,6 +234,7 @@ export const monkKo: Table<typeof monkEn> = {
     newSutra: '새 술법: {name}!',
     double: '동전 2배',
     doubled: '동전 2배 획득!',
+    altar: '향 제단: 동전 +{n}',
   },
   shop: {
     jade: '옥 상자',

@@ -234,6 +234,7 @@ export const monkTh: Table<typeof monkEn> = {
     newSutra: 'คาถาใหม่: {name}!',
     double: 'ทองแดง ×2',
     doubled: 'ได้ทองแดง ×2!',
+    altar: 'แท่นธูป: ทองแดง +{n}',
   },
   shop: {
     jade: 'หีบหยก',

@@ -234,6 +234,7 @@ export const monkId: Table<typeof monkEn> = {
     newSutra: 'Jurus baru: {name}!',
     double: 'Tembaga ganda',
     doubled: 'Tembaga digandakan!',
+    altar: 'Altar dupa: tembaga +{n}',
   },
   shop: {
     jade: 'Peti giok',

@@ -235,6 +235,7 @@ export const corgiPt: Table<typeof corgiEn> = {
     newSutra: 'Novo projeto: {name}!',
     double: 'Dobrar parafusos',
     doubled: 'Parafusos dobrados!',
+    altar: 'Zonas de controle: parafusos +{n}',
   },
   shop: {
     jade: 'Baú de gemas',

@@ -234,6 +234,7 @@ export const monkRu: Table<typeof monkEn> = {
     newSutra: 'Новое заклинание: {name}!',
     double: 'Двойная медь',
     doubled: 'Медь удвоена!',
+    altar: 'Алтари благовоний: медь +{n}',
   },
   shop: {
     jade: 'Нефритовый сундук',

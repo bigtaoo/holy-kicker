@@ -236,3 +236,25 @@ export function beatRing(g: Graphics, x: number, y: number, r: number, q: number
   g.ellipse(x, y, rr, rr * flat).stroke({ color: VIOLET, width: 14, alpha: 0.3 * fade });
   g.ellipse(x, y, rr, rr * flat).stroke({ color: SOUL, width: 5, alpha: fade });
 }
+
+/**
+ * A round spot about to be struck, printed flat on the floor: a see-through red disc of `r` round
+ * (x, y) with one crisp rim, a stronger fill growing out from the middle like a timer as `k` (0..1)
+ * runs to the strike (a mask's spot, a blast, gas welling up, a vent about to erupt).
+ */
+export function disc(g: Graphics, x: number, y: number, r: number, k: number): void {
+  k = Math.max(0, Math.min(1, k));
+  g.circle(x, y, r).fill({ color: DANGER, alpha: 0.12 });
+  if (k > 0) g.circle(x, y, r * k).fill({ color: DANGER, alpha: 0.12 + 0.2 * k });
+  if (shapes) {
+    // slanted chords across it
+    const pitch = Math.max(26, r * 0.28);
+    for (let d = -r + pitch / 2; d < r; d += pitch) {
+      const h = Math.sqrt(r * r - d * d) * 0.85;
+      const c = Math.SQRT1_2;
+      g.moveTo(x + (d - h) * c, y + (d + h) * c).lineTo(x + (d + h) * c, y + (d - h) * c);
+    }
+    g.stroke({ color: DANGER, width: 5, alpha: 0.5, cap: 'round' });
+  }
+  g.circle(x, y, r).stroke({ color: DANGER, width: 5 + 2 * k, alpha: 0.75 + 0.25 * k });
+}

@@ -235,6 +235,7 @@ export const corgiTr: Table<typeof corgiEn> = {
     newSutra: 'Yeni şema: {name}!',
     double: 'Cıvatayı ikiye katla',
     doubled: 'Cıvata ikiye katlandı!',
+    altar: 'Tutma bölgeleri: cıvata +{n}',
   },
   shop: {
     jade: 'Elmas sandık',

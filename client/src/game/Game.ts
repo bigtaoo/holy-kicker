@@ -227,7 +227,7 @@ export class Game {
     this.threats = scene.threats || chapter
       ? new ThreatLayer(app.renderer, this.world, scene.bullet, scene.zone, scene.zoneLayer, this.fx.pool)
       : null;
-    this.ground = s.ground ? new GroundView(this.world) : null;
+    this.ground = s.ground ? new GroundView(this.world, art.late) : null;
     this.horde = new HordeView(this.world, hordeLooks(app.renderer, art, scene, setup.chapter, shadowTex), scene, this.fx.pool);
     // in a chapter the elite and boss arrive later, so their views wait hidden
     this.elites = s.elites.length > 0 || chapter ? makeElites(app.renderer, this.world, art, scene, chapter, shadowTex, HERO_TOP_Z) : null;

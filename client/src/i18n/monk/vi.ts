@@ -234,6 +234,7 @@ export const monkVi: Table<typeof monkEn> = {
     newSutra: 'Phép mới: {name}!',
     double: 'Nhân đôi đồng',
     doubled: 'Đã nhân đôi đồng!',
+    altar: 'Bàn thờ hương: đồng +{n}',
   },
   shop: {
     jade: 'Rương ngọc',

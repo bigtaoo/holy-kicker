@@ -235,6 +235,7 @@ export const corgiId: Table<typeof corgiEn> = {
     newSutra: 'Cetak biru baru: {name}!',
     double: 'Baut ganda',
     doubled: 'Baut digandakan!',
+    altar: 'Zona bertahan: baut +{n}',
   },
   shop: {
     jade: 'Peti permata',

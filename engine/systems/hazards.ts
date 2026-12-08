@@ -3,7 +3,7 @@ import { LATE, MAP_RULES, type RunConfig } from '../config';
 import type { HurtSource, SimEvent } from '../events';
 import { inHazard, type Hazard, type HazardKind, type Prop } from '../hazard';
 import { TRIG_ONE } from '../math/trig';
-import { underground, type SimState } from '../state';
+import { underground, type Player, type SimState } from '../state';
 import { booked, credit, SRC_MAP } from '../tally';
 import { clamShut } from './bog';
 import { downMob } from './combat';
@@ -37,10 +37,15 @@ export function hpPct(s: SimState, pct: number): number {
   return Math.max(1, Math.trunc((mobHp(s.wave, 'chaser', s.config.chapter, s.config.hard) * pct) / 100));
 }
 
-/** Map damage to horde mob `i`: no crit, no knock-back, booked to the map for the first hero. */
+/** The hero the map's mechanics follow and book to: the first one standing, the first one when all are down. */
+export function leadHero(s: SimState): Player {
+  return s.players.find((p) => !p.dead) ?? s.players[0];
+}
+
+/** Map damage to horde mob `i`: no crit, no knock-back, booked to the map for the lead hero. */
 export function mapHit(s: SimState, events: SimEvent[], i: number, value: number): void {
   const m = s.mobs[i];
-  const by = s.players[0];
+  const by = leadHero(s);
   booked(s, by, Math.min(value, m.hp));
   events.push({ type: 'hit', kind: 'mob', index: i, x: m.x, y: m.y, value, crit: false, ball: false, bx: 0, by: 0 });
   m.hp -= value;
@@ -77,11 +82,11 @@ function strike(s: SimState, events: SimEvent[], h: Hazard, breakProp: (p: Prop)
     if (h.hurt > 0) hurtPlayer(s, events, p.owner, h.hurt, srcOf(h.kind), h.x, h.y);
     if (h.kind === 'mask' && p.hp < was) g.runs[p.owner].slow = LATE.mask.slow;
   }
+  // every hazard's first strike breaks the props it covers, the late mobs' too (they spare the horde)
+  if (h.age === h.warn) for (const p of g.props) if (p.kind !== 'vent' && p.hp > 0 && inHazard(h, p.x, p.y, p.radius)) breakProp(p);
   if (h.mobHurt <= 0) return;
   credit(s, SRC_MAP);
   for (let i = 0; i < s.mobs.length; i++) {
     if (open(s, i) && inHazard(h, s.mobs[i].x, s.mobs[i].y)) mapHit(s, events, i, h.mobHurt);
   }
-  if (h.age !== h.warn) return;
-  for (const p of g.props) if (p.kind !== 'vent' && p.hp > 0 && inHazard(h, p.x, p.y, p.radius)) breakProp(p);
 }

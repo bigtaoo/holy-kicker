@@ -233,6 +233,7 @@ export const monkEn = {
     newSutra: 'New spell: {name}!',
     double: 'Double copper',
     doubled: 'Copper doubled!',
+    altar: 'Incense altars: copper +{n}',
   },
   shop: {
     jade: 'Jade chest',

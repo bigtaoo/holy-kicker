@@ -234,6 +234,7 @@ export const corgiFr: Table<typeof corgiEn> = {
     newSutra: 'Nouveau plan : {name} !',
     double: 'Doubler les boulons',
     doubled: 'Boulons doublés !',
+    altar: 'Zones à tenir : boulons +{n}',
   },
   shop: {
     jade: 'Coffre de gemmes',

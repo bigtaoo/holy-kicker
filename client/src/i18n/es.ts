@@ -85,6 +85,7 @@ export const es: Table<typeof en> = {
       slam: { cause: 'Alcanzado por un golpe', tip: 'Cuando se ilumine un círculo en el suelo, sal de él' },
       bullet: { cause: 'Abatido', tip: 'Los disparos van rectos: apártate de su línea' },
       zone: { cause: 'Te quedaste en la zona de peligro', tip: 'Cuando se ilumine un círculo en el suelo, sal de él' },
+      chase: { cause: 'Corriste demasiado', tip: 'Algunos golpes pegan más fuerte cuanto más corres: detente y pelea' },
     },
     goal: {
       record: '¡Nuevo récord: oleada {wave}!',

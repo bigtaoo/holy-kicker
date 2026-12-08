@@ -180,6 +180,22 @@ const PIECES: Record<ChapterPiece, Piece> = {
     },
     drop: (art) => void (art.peak = null),
   },
+  // act 2 on: the masked dancer, trail serpent and fuse ghost, and the maps' props
+  late: {
+    pack: TEMPLE_DRAWN ? 'ch1' : undefined,
+    async load(platform, _scene, art, got) {
+      if (!TEMPLE_DRAWN) return;
+      got.push('art/ch1/ground/late.png');
+      const [mask, serpent, fuse, props] = await Promise.all([
+        sheet(platform, 'art/ch1/mobs/mask', got),
+        sheet(platform, 'art/ch1/mobs/serpent', got),
+        sheet(platform, 'art/ch1/mobs/fuse', got),
+        loadDeco(platform, 'art/ch1/ground/late'),
+      ]);
+      art.late = { mask, serpent, fuse, props: props.frames };
+    },
+    drop: (art) => void (art.late = null),
+  },
 };
 
 /** Pieces loading or loaded, with the urls each fetched through Assets. */

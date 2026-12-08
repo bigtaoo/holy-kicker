@@ -85,6 +85,7 @@ export const vi: Table<typeof en> = {
       slam: { cause: 'Bị đập trúng', tip: 'Khi một vòng tròn sáng lên dưới đất, hãy bước ra ngoài' },
       bullet: { cause: 'Bị bắn hạ', tip: 'Đạn bay thẳng: né sang ngang khỏi đường bay' },
       zone: { cause: 'Đứng trong vùng nguy hiểm', tip: 'Khi một vòng tròn sáng lên dưới đất, hãy bước ra ngoài' },
+      chase: { cause: 'Chạy quá lâu', tip: 'Có những đòn càng mạnh khi bạn càng chạy lâu: hãy dừng lại và chiến đấu' },
     },
     goal: {
       record: 'Kỷ lục mới: đợt {wave}!',

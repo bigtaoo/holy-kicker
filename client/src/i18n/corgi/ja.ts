@@ -235,6 +235,7 @@ export const corgiJa: Table<typeof corgiEn> = {
     newSutra: '新しい設計図：{name}！',
     double: 'ボルト2倍',
     doubled: 'ボルトが2倍に！',
+    altar: '確保ゾーン：ボルト +{n}',
   },
   shop: {
     jade: 'ジェム宝箱',

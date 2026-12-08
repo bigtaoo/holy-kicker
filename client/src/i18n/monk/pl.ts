@@ -234,6 +234,7 @@ export const monkPl: Table<typeof monkEn> = {
     newSutra: 'Nowe zaklęcie: {name}!',
     double: 'Podwój miedź',
     doubled: 'Miedź podwojona!',
+    altar: 'Ołtarze kadzidła: miedź +{n}',
   },
   shop: {
     jade: 'Skrzynia jadeitowa',

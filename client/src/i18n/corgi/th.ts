@@ -235,6 +235,7 @@ export const corgiTh: Table<typeof corgiEn> = {
     newSutra: 'พิมพ์เขียวใหม่: {name}!',
     double: 'น็อต ×2',
     doubled: 'ได้น็อต ×2!',
+    altar: 'โซนยึดพื้นที่: น็อต +{n}',
   },
   shop: {
     jade: 'หีบอัญมณี',

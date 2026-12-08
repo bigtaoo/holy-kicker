@@ -234,6 +234,7 @@ export const monkJa: Table<typeof monkEn> = {
     newSutra: '新しい術：{name}！',
     double: '銅銭2倍',
     doubled: '銅銭が2倍に！',
+    altar: '香炉の祭壇：銅銭 +{n}',
   },
   shop: {
     jade: '玉の宝箱',

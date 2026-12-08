@@ -234,6 +234,7 @@ export const monkZh: Table<typeof monkEn> = {
     newSutra: '新法术：{name}！',
     double: '铜钱翻倍',
     doubled: '铜钱已翻倍！',
+    altar: '香坛：铜钱 +{n}',
   },
   shop: {
     jade: '玉匣',

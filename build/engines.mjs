@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CACHE = join(tmpdir(), 'hk-engines');
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' });
+// Versions whose last commit the bumps cannot tell: fixes that came in through a merge after the next
+// bump was made on another branch (engine 60's review fixes reached engine 61's branch that way).
+const ENDS = new Map([[60, '608714bfd4783d1a8f58e28f7f5d892115cf4b47']]);
 
 /** The working tree's ENGINE_VERSION. */
 export function currentVersion() {
@@ -31,6 +34,7 @@ export function versionCommits() {
     const v = versionAt(c);
     if (!commits.has(v)) commits.set(v, i > 0 ? `${bumps[i - 1]}^` : v === currentVersion() ? null : 'HEAD');
   });
+  for (const [v, end] of ENDS) if (commits.has(v) && v !== currentVersion()) commits.set(v, end);
   return commits;
 }
 
@@ -39,7 +43,8 @@ export function engineDir(v) {
   if (v === currentVersion()) return join(ROOT, 'engine');
   const commit = versionCommits().get(v);
   if (!commit) return null;
-  const dir = join(CACHE, `e${v}`);
+  // keyed by the commit too, so a version whose end moved is taken again
+  const dir = join(CACHE, `e${v}-${git('rev-parse', '--short=10', commit).trim()}`);
   if (!existsSync(join(dir, 'engine', 'index.ts')) || !existsSync(join(dir, 'tsconfig.base.json'))) {
     mkdirSync(dir, { recursive: true });
     execFileSync('sh', ['-c', `git archive ${commit} engine tsconfig.base.json | tar -x -C "${dir.replace(/\\/g, '/')}"`], { cwd: ROOT });

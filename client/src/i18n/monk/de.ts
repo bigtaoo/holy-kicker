@@ -234,6 +234,7 @@ export const monkDe: Table<typeof monkEn> = {
     newSutra: 'Neuer Zauber: {name}!',
     double: 'Kupfer verdoppeln',
     doubled: 'Kupfer verdoppelt!',
+    altar: 'Räucheraltäre: Kupfer +{n}',
   },
   shop: {
     jade: 'Jadetruhe',

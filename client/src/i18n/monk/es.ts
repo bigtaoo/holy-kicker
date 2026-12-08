@@ -234,6 +234,7 @@ export const monkEs: Table<typeof monkEn> = {
     newSutra: '¡Nuevo hechizo: {name}!',
     double: 'Duplicar cobre',
     doubled: '¡Cobre duplicado!',
+    altar: 'Altares de incienso: cobre +{n}',
   },
   shop: {
     jade: 'Cofre de jade',

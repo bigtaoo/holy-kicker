@@ -4,7 +4,7 @@ import { circle, newGround, type Prop, type PropKind } from '../hazard';
 import { dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
-import { blowPct, groundOn, hazardSystem, hpPct } from './hazards';
+import { blowPct, groundOn, hazardSystem, hpPct, leadHero } from './hazards';
 
 // Each map's own mechanic from act 2 (docs/content.md "Map mechanics"; tuning in MAP_RULES),
 // and the 'maps' step that runs them with the hazards. Map 1 lights an incense altar to stand in
@@ -22,7 +22,7 @@ export function setupGround(s: SimState): void {
 export function mapSystem(s: SimState, events: SimEvent[]): void {
   const g = s.ground;
   if (!g) return;
-  const p = s.players[0];
+  const p = leadHero(s);
   const map = mapOf(s.config.chapter);
   if (!p.dead) {
     keepNear(s, p);
@@ -44,11 +44,11 @@ function around(s: SimState, p: Player, min: number, max: number): { x: number; 
   return { x: p.x + Math.trunc((cosB(a) * r) / TRIG_ONE), y: p.y + Math.trunc((sinB(a) * r) / TRIG_ONE) };
 }
 
-/** Props left `far` behind come back on the ring around p. */
+/** Props left `far` behind come back on the ring around p; a vent only once its last eruption has passed and died down. */
 function keepNear(s: SimState, p: Player): void {
   const far = MAP_RULES.far * MAP_RULES.far;
   for (const q of s.ground!.props) {
-    if (dist2(q.x - p.x, q.y - p.y) <= far) continue;
+    if (dist2(q.x - p.x, q.y - p.y) <= far || ventBusy(q)) continue;
     const at = around(s, p, MAP_RULES.ringMin, MAP_RULES.ringMax);
     q.x = at.x;
     q.y = at.y;
@@ -85,7 +85,7 @@ function float(s: SimState, kind: PropKind, max: number, every: number, radius: 
   const g = s.ground!;
   if (g.propT > 0) g.propT--;
   if (g.propT > 0 || g.props.length >= max) return;
-  const at = around(s, s.players[0], MAP_RULES.ringMin, MAP_RULES.ringMax);
+  const at = around(s, leadHero(s), MAP_RULES.ringMin, MAP_RULES.ringMax);
   g.props.push({ kind, x: at.x, y: at.y, radius, hp: MAP_RULES.kick, solid: kind === 'pillar', t: 0 });
   g.propT = every;
 }
@@ -131,13 +131,19 @@ function soldiers(s: SimState, events: SimEvent[], p: Player): void {
   events.push({ type: 'mapEvent', kind: 'soldiers', x, y });
 }
 
+/** Whether vent q's eruption is still pending or dying down (the client's glow, groundLook.ts ventGlow): it must not move away from it. */
+export function ventBusy(q: Prop): boolean {
+  return q.kind === 'vent' && MAP_RULES.vent.beat - q.t < 2 * MAP_RULES.vent.warn;
+}
+
 /** Map 5: vents stand round the hero and erupt on their beats, staggered. */
 function vents(s: SimState): void {
   const g = s.ground!;
   const k = MAP_RULES.vent;
   while (g.props.length < k.count) {
-    const at = around(s, s.players[0], MAP_RULES.ringMin, MAP_RULES.ringMax);
-    g.props.push({ kind: 'vent', x: at.x, y: at.y, radius: k.size, hp: 1, solid: false, t: 1 + s.ai.int(k.beat) });
+    const at = around(s, leadHero(s), MAP_RULES.ringMin, MAP_RULES.ringMax);
+    // staggered, but each a full eruption's wind-up and glow (2 warn) away from its first, so a new vent never looks as if one were due
+    g.props.push({ kind: 'vent', x: at.x, y: at.y, radius: k.size, hp: 1, solid: false, t: 1 + s.ai.int(k.beat - 2 * k.warn) });
   }
   for (const q of g.props) {
     if (--q.t > 0) continue;
