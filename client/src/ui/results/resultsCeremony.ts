@@ -1,8 +1,10 @@
 import { clamp01, outBack, outCubic, stagger } from '../motion/ease';
+import { STAMP_DROP, STAMP_END } from '../widgets/sealTimeline';
 
 // The results screen's ceremony (ResultsScreen.ts, drawn by resultsCeremonyView.ts): after the
 // header comes in, a won run's stars stamp down one by one (from twice their size, a spray of gold
-// sparks and a flash of rays as each lands), a new best unfurls its ribbon, coins fly from the rewards
+// sparks and a flash of rays as each lands), a clear or a new best is sealed in red beside the wave
+// (sealStamp.ts), a new best unfurls its ribbon, coins fly from the rewards
 // into the copper total (which shows once the first lands and steps up as each one does), and the gear
 // found flips over from its back, the rarer pieces with a glow, its name fading in with the first face. Everything is a function of the screen's age, so a relayout
 // mid-ceremony redraws the same moment, and a tap (age jumps to REVEALED) shows the end. Pure maths.
@@ -17,6 +19,8 @@ export const CEREMONY = {
   burst: 0.42,
   /** Seconds the record ribbon takes to unfurl. */
   ribbon: 0.24,
+  /** Seconds after the last star (or where it would be) the seal starts to fall. */
+  sealAfter: 0.1,
   /** At most this many coins fly; seconds between departures and in the air. */
   coins: 6,
   coinGap: 0.05,
@@ -39,6 +43,8 @@ export interface CeremonyInput {
   stars: number;
   /** A new best wave: the ribbon unfurls. */
   record: boolean;
+  /** A clear or a new best to seal (the monk's results; resultsParts.ts headerPart's seal spot). */
+  seal?: boolean;
   /** When the rewards part starts coming in (resultsReveal.ts partIn). */
   rewardsAt: number;
   copper: number;
@@ -51,6 +57,8 @@ export interface CeremonyPlan {
   stars: number[];
   /** When the ribbon starts to unfurl; null without a record. */
   ribbon: number | null;
+  /** When the seal starts to fall (it lands STAMP_DROP later); null without one. */
+  seal: number | null;
   /** When each coin leaves; it lands CEREMONY.coinFly later. */
   coins: number[];
   /** When each gear tile starts to flip. */
@@ -64,6 +72,8 @@ export function ceremonyPlan(o: CeremonyInput): CeremonyPlan {
   const stars = Array.from({ length: Math.max(0, Math.min(3, o.stars)) }, (_, i) => c.starFirst + i * c.starGap);
   const afterStars = stars.length > 0 ? stars[stars.length - 1] + 0.06 : c.starFirst;
   const ribbon = o.record ? afterStars : null;
+  // the seal comes down once the stars are in, as the ribbon opens: the moment confirmed
+  const seal = o.seal ? afterStars + CEREMONY.sealAfter : null;
   // the coins start once the rewards are coming in, overlapping the last star a little
   const coinStart = Math.max(o.rewardsAt + 0.12, afterStars - 0.1);
   const n = o.copper > 0 ? Math.min(c.coins, o.copper) : 0;
@@ -73,10 +83,11 @@ export function ceremonyPlan(o: CeremonyInput): CeremonyPlan {
   const end = Math.max(
     stars.length > 0 ? afterStars + c.burst : 0,
     ribbon !== null ? ribbon + c.ribbon : 0,
+    seal !== null ? seal + STAMP_END : 0,
     n > 0 ? coins[n - 1] + c.coinFly + c.coinPulse : 0,
     flips.length > 0 ? flips[flips.length - 1] + c.flip + c.flare : 0,
   );
-  return { stars, ribbon, coins, flips, end };
+  return { stars, ribbon, seal, coins, flips, end };
 }
 
 /** A star stamping down to land at `land`: hidden before, falling from 2x, a small squash after. */
@@ -163,6 +174,7 @@ export function cuesBetween(plan: CeremonyPlan, from: number, to: number): Cerem
   const hit = (at: number) => at >= from && at < to;
   for (const s of plan.stars) if (hit(s)) out.push('stamp');
   if (plan.ribbon !== null && hit(plan.ribbon)) out.push('levelUp');
+  if (plan.seal !== null && hit(plan.seal + STAMP_DROP)) out.push('stamp');
   // every other coin: a clink, not a drum roll
   plan.coins.forEach((d, i) => {
     if (i % 2 === 0 && hit(d + CEREMONY.coinFly)) out.push('coin');

@@ -7,9 +7,11 @@ import {
 } from './resultsCeremony';
 import { Burst, tileBack, tileHalo } from '../motion/rewardFx';
 import { COLORS } from '../widgets/colors';
+import { sealStamp, type Seal } from '../widgets/sealStamp';
 
 // Draws the results ceremony (resultsCeremony.ts) on the parts the screen already built: the
-// stars stamp in over their hollows with rays and a spray of gold sparks, the record ribbon unfurls, coins arc into
+// stars stamp in over their hollows with rays and a spray of gold sparks, the red seal comes down
+// beside the wave on a clear or a new best, the record ribbon unfurls, coins arc into
 // the copper icon as the total steps up, the gear tiles turn over from a plain back and the fine
 // ones keep a glow. `set(age)` shows the moment `age` seconds after the screen opened.
 
@@ -19,6 +21,8 @@ export interface CeremonyHooks {
   stars: Container | null;
   starSize: number;
   ribbon: Container | null;
+  /** Where the header's seal goes (a clear or a new best, the monk's results); null for none. */
+  seal: Container | null;
   /** The rewards part, its copper chip and coin icon, the count, the gear tiles with their tiers and "×N" counts, and the name under them. */
   part: Container;
   chip: Container;
@@ -38,15 +42,21 @@ interface Flip {
   start: number;
 }
 
+/** The header's seal: its size and its turn, a hand's quick stamp. */
+const SEAL_SIZE = 104;
+const SEAL_TURN = -0.14;
+
 export class ResultsCeremonyView {
   private readonly stamps: { star: Container; rays: Burst; sparks: Burst; land: number }[] = [];
   private readonly coins: { c: Container; base: number }[] = [];
   private readonly flips: Flip[] = [];
   private readonly coinScale: number;
+  private readonly seal: Seal | null;
 
   constructor(private readonly plan: CeremonyPlan, private readonly h: CeremonyHooks, icons: IconSheet) {
     this.coinScale = h.coin.scale.x;
     if (h.stars) this.starsFx(h.stars, h.starSize);
+    this.seal = h.seal && plan.seal !== null ? sealStamp(h.seal, 0, 0, SEAL_SIZE, SEAL_TURN) : null;
     const flock = new Container();
     flock.eventMode = 'none';
     for (let i = 0; i < plan.coins.length; i++) {
@@ -98,6 +108,7 @@ export class ResultsCeremonyView {
       s.rays.set(burstAt(age, s.land));
       s.sparks.set(burstAt(age, s.land, CEREMONY.burst));
     }
+    if (this.seal && this.plan.seal !== null) this.seal.pose(Math.max(0, age - this.plan.seal));
     if (this.h.ribbon) {
       const k = ribbonAt(age, this.plan.ribbon);
       this.h.ribbon.scale.set(Math.max(0.01, k), 0.7 + 0.3 * Math.min(1, k));

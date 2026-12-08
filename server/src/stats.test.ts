@@ -24,6 +24,12 @@ describe('day 0', () => {
     expect(z).toMatchObject({ sessions: 1, starts: 2, ends: 2, best: 12, firstWave: 7, tutorial: true, buys: 1, secs: 360, left: 'other', leftWave: 0 });
   });
 
+  it('keeps the title screen seen, and a leave from it', () => {
+    const z = foldDayZero(undefined, [session, { e: 'title', t: DAY0 }, { e: 'leave', t: DAY0, p: { place: 'title', secs: 20 } }]);
+    expect(z).toMatchObject({ title: true, starts: 0, left: 'title', secs: 20 });
+    expect(foldDayZero(undefined, [session]).title).toBeUndefined();
+  });
+
   it('counts the tutorial finished only at its done step (or a bare one from an older build)', () => {
     const step = (s: string): ClientEvent => ({ e: 'tutorial', t: DAY0, p: { step: s, secs: 4 } });
     expect(foldDayZero(undefined, [session, { e: 'run_start', t: DAY0 }, step('move'), step('auto'), step('gems')]).tutorial).toBe(false);

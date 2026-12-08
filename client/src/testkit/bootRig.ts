@@ -11,7 +11,7 @@ import { installHeadless } from './headless';
 export interface FakeServer {
   calls: string[];
   /** The event batches posted, as sent. */
-  batches: { exp?: string; events: { e: string }[] }[];
+  batches: { exp?: string; events: { e: string; p?: Record<string, unknown> }[] }[];
   /** Cloud slots by code: a revision and the save's text. */
   slots: Map<string, { rev: number; save: string | null }>;
   /** Every request hangs, never answered (a backend that is down without refusing). */

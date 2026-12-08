@@ -182,7 +182,7 @@ The game went to the background (tab hidden, app switched). It is the last thing
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
-| `place` | `lobby`, `run`, `results`, `other` | Where the player was (`Shell.place`). | always |
+| `place` | `lobby`, `run`, `results`, `title`, `other` | Where the player was (`Shell.place`; `title` the title screen a new save opens on). | always |
 | `secs` | number | Seconds on screen since the previous `leave` (or since launch). | always |
 | `tab` | `shop`, `gear`, `play`, `train`, `codex` | The lobby tab on screen (`TABS`, `client/src/meta/progress.ts:270`). | in the lobby |
 | `chapter` | number | The run's chapter. | in a run |
@@ -221,6 +221,18 @@ unpaused play while the run is playing.
 
 **Read by**: `foldDayZero` (`server/src/players.ts`). It sets "last left from: run, wave N" for
 the driver "last left the game from". The other props are not read.
+
+## title
+
+The title screen showed: a new save's first screen (the monk's; the frozen corgi skips it), or
+any launch with `?title`. No props.
+
+**Fires**: `Shell.showTitle` (`client/src/ui/shell/Shell.ts`), as the screen goes up.
+
+**Read by**: `foldDayZero` (`server/src/players.ts`) sets `title` on day 0, the funnel step "saw
+the title". With no `run_start` after it, the player left on the title screen; their `leave`
+says `place: 'title'`, so the driver "last left the game from" shows `title`. Playgama gets
+nothing for it.
 
 ## tutorial
 

@@ -6,7 +6,7 @@ unchanged). Not yet played by hand (step 3). The goal is one move no other horde
 which the player triggers and gets better at, and which the cover and the video can show.
 
 The sections up to "Steps" are the plan. Where they differ from "As built" (no `ENGINE_VERSION`
-bump, the event names, full at 40, no left click yet, the ring at the hero's feet), "As built" wins.
+bump, the event names, full at 40, no left click yet, the charge on the HUD's bead ring), "As built" wins.
 
 ## The feel we want
 
@@ -97,10 +97,12 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
   an elite or the boss stops a body and makes it burst. `Player.kickDealt` tallies the kick's damage.
 - Input: Space (`platform.onKey`) and a tap of under `TAP_MS` that never leaves the stick's dead zone
   (`dragStick.ts`). A left click is not wired yet; a tap on a HUD button may also kick.
-- View (`client/src/game/kickView.ts`): the charge ring sits at the hero's feet in the world, not on
-  the HUD, so both layouts get it for free (since 2026-12-08 the HUD also shows the charge as a ring
-  of twelve beads round the ball in the lower corner on the thumb's side, glowing when ready,
-  `client/src/ui/hud/hudKick.ts`; docs/art-direction.md section 12); the chain counter reuses `gear.count` ("×{n}"); 60 ms
+- View (`client/src/game/kickView.ts`): the charge shows on the HUD alone, as a ring of twelve
+  beads round the ball in the lower corner on the thumb's side, lit gold as it fills and glowing
+  when ready (`client/src/ui/hud/hudKick.ts`; docs/art-direction.md section 12). A charge ring at the
+  hero's feet came first and was dropped on 2026-12-08: when full its pulsing ellipse sat over his
+  legs, under his health bar and among the damage numbers, where the beads count twelve clear steps
+  in a fixed place; the chain counter reuses `gear.count` ("×{n}"); 60 ms
   hit-stop, shake, rings. Sounds reuse cues: bell when ready, slam on the kick, thump per chain step,
   boom on a burst.
 - Bot (`engine/bot/kickAim.ts`): `bot.kick` = `aim` (kicks when a line of the horde lies behind the

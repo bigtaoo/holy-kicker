@@ -12,7 +12,7 @@ const LAST_RETURN = RETURN_DAYS[RETURN_DAYS.length - 1];
 const DAY_MS = 86_400_000;
 
 /** Where the player was when the game went to the background (the `leave` event). */
-export const PLACES = ['lobby', 'run', 'results', 'other'] as const;
+export const PLACES = ['lobby', 'run', 'results', 'title', 'other'] as const;
 
 export interface DayZero {
   /** Launches, run starts, runs finished (died, won or gave up), chapters cleared (cleared()), runs given up. */
@@ -25,6 +25,8 @@ export interface DayZero {
   best: number;
   firstWave: number;
   tutorial: boolean;
+  /** The title screen showed (`title`). Missing before it was kept. */
+  title?: boolean;
   buys: number;
   ads: number;
   /** Interstitials shown, rewarded offers drawn with an ad ready and drawn with none (`offer`), ad-free cards bought (iOS). Missing before they were kept. */
@@ -131,6 +133,9 @@ export function foldDayZero(d: DayZero | undefined, events: readonly ClientEvent
       case 'tutorial':
         // sent as each hint step is reached; older builds sent one bare event when done
         if (p.step === undefined || p.step === 'done') z.tutorial = true;
+        break;
+      case 'title':
+        z.title = true;
         break;
       case 'buy':
         z.buys++;

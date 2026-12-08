@@ -29,6 +29,16 @@ describe('ceremonyPlan', () => {
     expect(ceremonyPlan({ stars: 0, record: false, rewardsAt: 0, copper: 0, gear: 0 }).end).toBe(0);
   });
 
+  it('seals a clear or a record once the stars are in, inside the ceremony, with its thump as it lands', () => {
+    const sealed = ceremonyPlan({ stars: 2, record: true, seal: true, rewardsAt: 0.3, copper: 0, gear: 0 });
+    expect(sealed.seal).toBeGreaterThan(sealed.stars[1]);
+    expect(sealed.end).toBeGreaterThan(sealed.seal!);
+    expect(sealed.end).toBeLessThan(REVEALED);
+    const cues = cuesBetween(sealed, 0, REVEALED);
+    expect(cues.filter((c) => c === 'stamp')).toHaveLength(3);
+    expect(won.seal).toBeNull();
+  });
+
   it('caps the stars at three and spreads a long haul no further than the cap', () => {
     const p = ceremonyPlan({ stars: 5, record: false, rewardsAt: 0, copper: 10, gear: 20 });
     expect(p.stars).toHaveLength(3);

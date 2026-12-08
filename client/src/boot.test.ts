@@ -122,9 +122,19 @@ describe('boot order', () => {
     ]);
     expect(r.stages).toEqual(['probe', 'app', 'gl', 'art', 'shell', 'start', 'started']);
     // a new save opens on the title screen (ui/title/TitleScreen.ts), whose PLAY starts the first run
-    expect(shell.place()).toBe('other');
+    expect(shell.place()).toBe('title');
     expect(onTitle(shell)).toBe(true);
     expect(cloud).not.toBeNull();
+  });
+
+  it('tells the backend the title screen showed, and a player who leaves there left from it', async () => {
+    const r = rig();
+    await r.go();
+    r.platform.hide();
+    await settle();
+    const events = r.server.batches.flatMap((b) => b.events);
+    expect(events.map((e) => e.e)).toContain('title');
+    expect(events.find((e) => e.e === 'leave')?.p).toMatchObject({ place: 'title' });
   });
 
   it('puts up the one-time privacy notice outside the consent region', async () => {

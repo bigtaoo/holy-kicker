@@ -16,6 +16,7 @@ import { reachedWave } from '../shell/runSummary';
 import { starRow } from '../widgets/stars';
 import { COLORS, shade } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
+import { THEME } from '../../theme';
 
 // The parts of the results screen (ResultsScreen.ts), each a view centred on x 0 with its top at
 // y 0 and the height it takes: the header (the title, the wave reached as one big number and a
@@ -37,6 +38,8 @@ export const MISS = { off: 'results.rankOff', queued: 'results.rankQueued', unve
 
 /** One header star's width. */
 export const STAR = 90;
+/** From the wave number's right edge to the seal's middle (the seal is 104 across, resultsCeremonyView.ts). */
+const SEAL_GAP = 84;
 
 /** A rounded pill with `text` in it, `fill` coloured. */
 export function pill(text: string, color: number, size = 48): Container {
@@ -49,12 +52,13 @@ export function pill(text: string, color: number, size = 48): Container {
   return c;
 }
 
-/** The header's view and height, with its star row and record ribbon for the ceremony (resultsCeremonyView.ts). */
-export type Header = Part & { stars: Container | null; ribbon: Container | null };
+/** The header's view and height, with its star row, record ribbon and seal spot for the ceremony (resultsCeremonyView.ts). */
+export type Header = Part & { stars: Container | null; ribbon: Container | null; seal: Container | null };
 
 export function headerPart(r: Reward, waves: number, rank: RankNote, width: number): Header {
   const c = new Container();
-  const out = (h: number, stars: Container | null = null, rib: Container | null = null): Header => Object.assign([c, h] as Part, { stars, ribbon: rib });
+  let seal: Container | null = null;
+  const out = (h: number, stars: Container | null = null, rib: Container | null = null): Header => Object.assign([c, h] as Part, { stars, ribbon: rib, seal });
   // a won run (a replay too: it may bring a star) is a clear, gold on the first one
   const won = r.stars > 0;
   const name = r.intro ? t('results.introDone') : won ? t(r.hard ? 'results.hardCleared' : 'results.cleared') : t('results.fallen');
@@ -66,6 +70,12 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
   const caption = label(t('results.waves'), 48, COLORS.dim, {}, true);
   caption.y = 310;
   c.addChild(title, big, caption);
+  // a clear or a new best is sealed beside the number (docs/art-direction.md section 13; the monk's alone)
+  if (THEME !== 'corgi' && !r.intro && (won || r.newBest)) {
+    seal = new Container();
+    seal.position.set(big.width / 2 + SEAL_GAP, big.y - 6);
+    c.addChild(seal);
+  }
   // a won run's stars, and what the next one asks while the chapter lacks it; a newcomer's card
   // stops at the stars (no hint, time, badges or board: the essentials only)
   let top = 350;

@@ -9,6 +9,7 @@ import { COLORS } from '../widgets/colors';
 import { eave } from '../widgets/eave';
 import { mixColor, TEMPLE } from '../widgets/palette';
 import { panelKey } from '../widgets/panelKeys';
+import { paperLantern } from '../widgets/paperLantern';
 import { fit, label } from '../widgets/text';
 import { BALL_FLIGHT, ballFlight, KICK_CONTACT, KICK_EVERY, logoBox, overlaps, taglineBox, titleLayout, titleStars, twinkle, type TitleLayout } from './titleLayout';
 
@@ -258,25 +259,4 @@ function courtyard(f: UiFrame, l: TitleLayout): Graphics {
   for (let i = -12; i <= 12; i++) g.moveTo(vx + i * 60, top).lineTo(vx + i * 320, f.h + 40);
   g.stroke(joint);
   return g;
-}
-
-/** A red paper lantern `w` by `h` hanging on its cord from y 0, its middle `y` below; drawn about x 0. */
-function paperLantern(w: number, h: number, y: number): Container {
-  const c = new Container();
-  const glow = new Graphics();
-  for (let i = 0; i < 14; i++) glow.circle(0, y, w * (0.6 + i * 0.12)).fill({ color: 0xff9a4a, alpha: 0.03 });
-  const g = new Graphics();
-  g.moveTo(0, 0).lineTo(0, y - h / 2).stroke({ color: COLORS.outline, width: 5 });
-  const cap = h * 0.12;
-  g.roundRect(-w * 0.3, y - h / 2 - cap * 0.4, w * 0.6, cap, 4).fill(TEMPLE.goldLeaf).stroke({ color: COLORS.outline, width: 4 });
-  g.roundRect(-w * 0.3, y + h / 2 - cap * 0.6, w * 0.6, cap, 4).fill(TEMPLE.goldLeaf).stroke({ color: COLORS.outline, width: 4 });
-  g.ellipse(0, y, w / 2, h * 0.42).fill(TEMPLE.vermilion).stroke({ color: COLORS.outline, width: 5 });
-  // the ribs, and the light inside showing through the paper
-  g.ellipse(0, y, w * 0.24, h * 0.42).stroke({ color: TEMPLE.lacquerDeep, width: 3 });
-  g.moveTo(0, y - h * 0.42).lineTo(0, y + h * 0.42).stroke({ color: TEMPLE.lacquerDeep, width: 3 });
-  g.ellipse(0, y, w * 0.18, h * 0.26).fill({ color: 0xffb060, alpha: 0.45 });
-  // the tassel
-  g.moveTo(0, y + h / 2 + cap * 0.4).lineTo(0, y + h / 2 + h * 0.3).stroke({ color: TEMPLE.goldLeaf, width: 6, cap: 'round' });
-  c.addChild(glow, g);
-  return c;
 }

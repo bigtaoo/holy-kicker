@@ -8,7 +8,7 @@ import type { NextStep } from '../../meta/waiting';
 import type { Part } from './resultsParts';
 import { statLines } from '../gear/statText';
 import { COLORS } from '../widgets/colors';
-import { TEMPLE } from '../widgets/palette';
+import { moonGateBack, moonGateLip } from '../widgets/moonGate';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
@@ -86,13 +86,9 @@ export function previewPart(look: ChapterLook, width: number): Part {
   const disc = new Container();
   disc.position.set(-width / 2 + 24 + HEAD_R + GATE_W, STRIP_H / 2);
   // a moon gate: moonlight round a lacquer ring with a gold-leaf lip, the night inside it
-  disc.addChild(
-    new Graphics().circle(0, 0, HEAD_R + GATE_W + GATE_GLOW).fill({ color: TEMPLE.paperLit, alpha: 0.22 }),
-    new Graphics().circle(0, 0, HEAD_R + GATE_W).fill(TEMPLE.lacquer).stroke({ color: TEMPLE.outline, width: 6 }),
-    new Graphics().circle(0, 0, HEAD_R).fill(TEMPLE.night),
-  );
+  disc.addChild(moonGateBack(HEAD_R, { ring: GATE_W, glow: GATE_GLOW }));
   if (look.foe) disc.addChild(head(look.foe, look.chapter));
-  disc.addChild(new Graphics().circle(0, 0, HEAD_R).stroke({ color: TEMPLE.outline, width: 6 }).circle(0, 0, HEAD_R + 5).stroke({ color: TEMPLE.goldLeaf, width: 4 }));
+  disc.addChild(moonGateLip(HEAD_R));
   const nameX = -width / 2 + 60 + 2 * (HEAD_R + GATE_W);
   const name = fit(label(t('lobby.chapterTitle', { n: look.chapter, name: chapterName(look.chapter) }), 56, COLORS.text), width / 2 - nameX - 24);
   name.anchor.set(0, 0.5);

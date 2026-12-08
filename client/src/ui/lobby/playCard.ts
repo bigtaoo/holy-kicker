@@ -9,12 +9,17 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { formName } from '../gear/formText';
 import { masteryRim } from '../gear/masteryRim';
 import { COLORS, shade } from '../widgets/colors';
+import { moonGateBack, moonGateLip } from '../widgets/moonGate';
+import { TEMPLE } from '../widgets/palette';
 import { fit, label } from '../widgets/text';
 
 // The Play tab's pieces around the chapter card (lobbyPlayTab.ts, chapterCard.ts): its
 // colours and the relic row at the monk's feet.
 
 const RELIC_R = 60;
+/** The monk's relic gates: the night inside and the lacquer ring round it, together as wide as the corgi's badge. */
+const GATE_RING = 12;
+const GATE_IN = RELIC_R - GATE_RING;
 
 /**
  * The chapter card's colours: warm parchment for the monk on the bright courtyard; for the corgi
@@ -52,11 +57,22 @@ export function relicRow(save: SaveData, icons: IconSheet, select: (id: RelicId)
     const c = new Container();
     c.position.set((i - (open.length - 1) / 2) * (RELIC_R * 2 + 40), 160);
     const rank = rankOf(save, id);
-    if (rank >= MASTERED) c.addChild(masteryRim(RELIC_R + 8, 8));
-    c.addChild(new Graphics().circle(0, 0, RELIC_R).fill(BADGE.fill)
-      .stroke({ color: id === chosen ? COLORS.saffron : COLORS.outline, width: id === chosen ? 10 : 6 }));
     const icon = iconSprite(icons, id, RELIC_R * 1.5);
-    if (icon) c.addChild(icon);
+    if (THEME !== 'corgi') {
+      // a moon gate each (docs/art-direction.md section 6): the chosen one in moonlight with a
+      // gold-leaf lip, the others bronze; a mastered relic's ring is gold
+      const on = id === chosen;
+      const look = { ring: GATE_RING, glow: on ? 10 : 0, glowAlpha: 0.6, lip: on ? TEMPLE.goldLeaf : TEMPLE.bronze };
+      c.addChild(moonGateBack(GATE_IN, look));
+      if (rank >= MASTERED) c.addChild(masteryRim(GATE_IN + GATE_RING / 2 + 1, 8));
+      if (icon) c.addChild(icon);
+      c.addChild(moonGateLip(GATE_IN, look));
+    } else {
+      if (rank >= MASTERED) c.addChild(masteryRim(RELIC_R + 8, 8));
+      c.addChild(new Graphics().circle(0, 0, RELIC_R).fill(BADGE.fill)
+        .stroke({ color: id === chosen ? COLORS.saffron : COLORS.outline, width: id === chosen ? 10 : 6 }));
+      if (icon) c.addChild(icon);
+    }
     if (rank > 0 && rank < MASTERED) c.addChild(rankPips(rank));
     c.label = `relic_${id}`; // tests find the badge by it
     c.eventMode = 'static';

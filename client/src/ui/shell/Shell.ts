@@ -164,8 +164,9 @@ export class Shell {
   }
 
   /** Where the player is, as `leave` and `anomaly` name it. */
-  place(): 'lobby' | 'results' | 'run' | 'other' {
+  place(): 'lobby' | 'results' | 'run' | 'title' | 'other' {
     if (this.screen instanceof LobbyScreen) return 'lobby';
+    if (this.screen instanceof TitleScreen) return 'title';
     if (this.screen?.results) return 'results';
     return this.runs?.game ? 'run' : 'other';
   }
@@ -305,8 +306,9 @@ export class Shell {
     this.showLobby();
   }
 
-  /** The title screen (no event of its own: one left there is a session whose `leave` is from 'other', with no run_start). */
+  /** The title screen, told to the backend (`title`; one left there sends its `leave` from `title`). */
   private showTitle(): void {
+    this.net.track('title');
     const logo = loadPic('art/ui/logo.png').catch(() => null);
     let played = () => {};
     this.titlePlayed = new Promise((r) => (played = r));
