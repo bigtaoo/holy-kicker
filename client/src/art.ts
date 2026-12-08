@@ -250,7 +250,7 @@ export async function loadTao(platform: Platform, dir: string, late?: Late | nul
     late ? placeholder() : loadPic(`${dir}/atlas.png`).then(mipmapped),
   ]);
   const skeleton = JSON.parse(text) as TaoSkeleton;
-  if (skeleton.version !== 1) throw new Error(`${dir}: unsupported .tao version ${skeleton.version}`);
+  if (skeleton.version !== 1) throw new Error(`${dir}: unsupported .tao version ${String(skeleton.version)}`);
   const out = sliceAtlas(skeleton, atlas);
   if (late) {
     toFill(out.textures.values());

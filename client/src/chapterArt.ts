@@ -16,7 +16,8 @@ import { THEME } from './theme';
 export { lateArt };
 
 // The chapters' art, piece by piece (game/chapterNeeds.ts), in art packs (art/ch<n>/, WeChat
-// subpackages): chapter 1's own mobs (its ground and jiangshi are in the main package), chapter 2's misty marsh (which the lobby fetches behind the first screen, Shell
+// subpackages): chapter 1's own mobs (its ground and jiangshi are in the main package), chapter 2's misty
+// marsh (which the lobby fetches behind the first screen, Shell
 // start, so chapter 2 never waits on it), chapter 3's snow pass, chapter 4's ghost market and
 // chapter 5's Demon Peak, each with its ground and props, mobs and elite, and the baked bosses on
 // their own. A run loads what
