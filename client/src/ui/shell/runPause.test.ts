@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
 import { tapNamed, tapWhenUp } from '../../testkit/testShell';
 import { liveRun, untilOffer } from '../../testkit/liveRun';
+import { CARD_LOCK } from '../cards/cardGate';
 import { GIVE_UP_WAIT } from '../hud/pausePanel';
 
 describe('pausing a live run', { timeout: 30_000 }, () => {
@@ -50,6 +51,21 @@ describe('pausing a live run', { timeout: 30_000 }, () => {
     await run.tick(2);
     expect(run.game().paused).toBe(false);
     expect(run.texts()).toContain(t('card.levelUp'));
+  });
+
+  it('lets the run go on after the cards when a pause lands the frame before they come up', async () => {
+    const run = await liveRun({ device: 'desktop' });
+    run.steer('bot');
+    // the sim has the offer, the HUD draws it next frame: Escape still pauses
+    await run.untilSim((s) => s.players[0].offer.length > 0);
+    run.platform.press('Escape');
+    await run.tick(Math.ceil(CARD_LOCK * 60) + 6);
+    expect(run.texts()).toContain(t('card.levelUp'));
+    expect(run.game().paused).toBe(false);
+    run.platform.press('Digit1');
+    await run.untilSim((s) => s.players[0].offer.length === 0, 120);
+    await run.ticks(10);
+    expect(run.faults).toEqual([]);
   });
 });
 
