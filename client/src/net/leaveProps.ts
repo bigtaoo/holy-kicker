@@ -3,7 +3,7 @@ import type { PropValue } from '@hk/protocol';
 import type { Attention } from '../platform/types';
 import type { TutorialStep } from '../ui/hud/tutorial';
 
-// What a `leave` in a run carries beyond the place (server/src/protocol.ts): how far into the
+// What a `leave` in a run carries beyond the place (server/src/eventWire.ts): how far into the
 // run the player got, so a quit in the first minute says whether it came after a few card
 // choices, on one left open, or before the player ever moved; on the first run in a browser also
 // whether the game ever had the keys and saw any key or click, which tells a player who could not
