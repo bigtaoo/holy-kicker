@@ -28,6 +28,9 @@ export interface AccountActions {
   redeem?: () => void;
   /** Whether the device has lost the network now (the browser's navigator.onLine); unset where it cannot tell. */
   offline?: () => boolean;
+  /** Calls `changed` when the device gains or loses the network, returning the stop; the panel
+   *  redraws its slip then (layout/media.ts watchNetwork). Unset where `offline` is. */
+  onNetwork?: (changed: () => void) => () => void;
 }
 
 /** Whether the panel has anything to show (the main panel leaves its button out otherwise). */
@@ -113,6 +116,14 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   box.addChildAt(panel(W, boxH), 0);
   box.scale.set(Math.min(1, (h - 40) / boxH));
   view.addChild(box);
+  // the slip comes and goes with the network while the panel is open: drawn afresh in place
+  const stop = a.onNetwork?.(() => {
+    const fresh = accountPanel(w, h, { ...a, onNetwork: undefined }, back);
+    view.removeChildren().forEach((c) => c.destroy({ children: true }));
+    view.addChild(...fresh.removeChildren());
+    fresh.destroy();
+  });
+  if (stop) view.once('destroyed', stop);
   return view;
 }
 

@@ -20,7 +20,7 @@ import type { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
 import { codesOffered, redeemCode } from '../panels/giftCode';
 import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
-import { deviceOffline, systemReducedMotion, touchOnly } from '../layout/media';
+import { deviceOffline, systemReducedMotion, touchOnly, watchNetwork } from '../layout/media';
 import type { ReminderBook } from './reminders';
 import type { RunPick } from './runFlow';
 
@@ -76,6 +76,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
       input: platform.input, kick: h.kick, touch: touchOnly(), systemReduced: systemReducedMotion,
       // the slip promises a catch-up, so only where a backend syncs (not on a backend-blocked host)
       offline: net.online ? deviceOffline : undefined,
+      onNetwork: net.online ? watchNetwork : undefined,
     }),
     redeem: codesOffered(platform, net) ? () => redeemCode(platform, net, () => h.save()) : undefined,
     commit: (save) => h.commit(save),

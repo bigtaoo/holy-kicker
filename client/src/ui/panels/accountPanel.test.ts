@@ -64,4 +64,26 @@ describe('the account panel', () => {
     expect(textsIn(none)).not.toContain(slip);
     expect(findTap(none, t('settings.adPrivacy'))).not.toBeNull();
   });
+
+  it('brings the slip and takes it away as the network goes and comes back while open, and stops watching once closed', () => {
+    const slip = t('settings.offlineNotice');
+    let lost = false;
+    let changed: (() => void) | null = null;
+    const onNetwork = (f: () => void) => {
+      changed = f;
+      return () => (changed = null);
+    };
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => lost, onNetwork }, () => undefined);
+    expect(textsIn(view)).not.toContain(slip);
+    lost = true;
+    changed!();
+    expect(textsIn(view)).toContain(slip);
+    // the rows drawn afresh still answer taps
+    expect(findTap(view, t('settings.shareOn'))).not.toBeNull();
+    lost = false;
+    changed!();
+    expect(textsIn(view)).not.toContain(slip);
+    view.destroy({ children: true });
+    expect(changed).toBeNull();
+  });
 });

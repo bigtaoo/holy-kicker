@@ -78,7 +78,6 @@ function boardH(size: number, row = BOARD_ROW, summit = SUMMIT): number {
   return HEAD + summit + boardRows(Math.min(size, NODES)) * row + BOARD_PAD;
 }
 
-/** A gold chip saying page `page`'s values are that many times the first page's (×2 on the second). */
 /** A gold chip saying a node adds `times` its first value (×2, ×3, ...). */
 function timesChip(times: number, size: number): Container {
   const c = new Container();
@@ -223,8 +222,8 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
   if (pages === 1) {
     // one page: the plaque on the right, as wide as the band beside the summit temple (and its
     // drum) where the squeezed temple rises into the title band, else the whole band
-    const t = templeBox(m);
-    const left = t && t.top < head.y + PLAQUE_H / 2 + 8 ? Math.max(-W / 2 + 40, t.right + 16) : -W / 2 + 40;
+    const temple = templeBox(m);
+    const left = temple && temple.top < head.y + PLAQUE_H / 2 + 8 ? Math.max(-W / 2 + 40, temple.right + 16) : -W / 2 + 40;
     fit(head, W / 2 - 40 - left - 64, PLAQUE_H - 10);
     head.x = W / 2 - 40 - (head.width + 64) / 2;
   }
@@ -232,7 +231,7 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
   const pw = head.width + 64;
   const px = pages > 1 ? head.x - 32 : head.x - pw / 2;
   plaque.roundRect(px, head.y - PLAQUE_H / 2, pw, PLAQUE_H, 16).fill(TEMPLE.lacquerDeep).stroke({ color: TEMPLE.outline, width: 5 })
-    .roundRect(px + 7, head.y - 33, pw - 14, 66, 11).stroke({ color: TEMPLE.goldLeaf, width: 3 });
+    .roundRect(px + 7, head.y - PLAQUE_H / 2 + 7, pw - 14, PLAQUE_H - 14, 11).stroke({ color: TEMPLE.goldLeaf, width: 3 });
   c.addChild(mountainSteps(m));
   const place = (n: number) => n - first + 1;
   const at = (n: number) => {
