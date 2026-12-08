@@ -1,0 +1,83 @@
+// ESLint over engine/, client/src, server/src and build/ (`npm run lint`), type-aware through each
+// package's tsconfig (build/tsconfig.json for the .mjs scripts). Formatting is dprint's (dprint.json);
+// the only layout rule here is the line width, for what dprint cannot wrap (comments).
+//
+// Phase 1 of S4 (docs/lint.md): every rule only warns and `npm run check` prints a report
+// (build/lintReport.mjs) without failing. The fix batches go directory by directory; once a rule is
+// clean everywhere it moves to ERRORS and from then on fails lint.
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import js from '@eslint/js';
+import stylistic from '@stylistic/eslint-plugin';
+import tseslint from 'typescript-eslint';
+
+/** Rules that already fail `npm run lint`; filled in as the batches clean them up. */
+const ERRORS = [];
+
+/**
+ * Scripts with a .d.mts beside them: TypeScript takes the declaration and leaves the .mjs out of
+ * build/tsconfig.json, so these get the project service's default project instead.
+ */
+const declaredScripts = ['build', 'engine'].flatMap((dir) =>
+  readdirSync(join(import.meta.dirname, dir))
+    .filter((f) => f.endsWith('.mjs') && existsSync(join(import.meta.dirname, dir, f.replace(/\.mjs$/, '.d.mts'))))
+    .map((f) => `${dir}/${f}`));
+
+/** Every rule of these configs at warn, except those in ERRORS. */
+function warnOnly(configs) {
+  return configs.map((c) => {
+    if (!c.rules) return c;
+    const rules = {};
+    for (const [name, value] of Object.entries(c.rules)) {
+      const [level, ...options] = Array.isArray(value) ? value : [value];
+      const off = level === 'off' || level === 0;
+      rules[name] = off || ERRORS.includes(name) ? value : ['warn', ...options];
+    }
+    return { ...c, rules };
+  });
+}
+
+export default tseslint.config(
+  { ignores: ['**/node_modules/**', '**/dist*/**', 'client/wechat/**', 'client/ios/**', 'client/public/**'] },
+  ...warnOnly([
+    { files: ['**/*.{ts,mts,mjs}'], ...js.configs.recommended },
+    ...tseslint.configs.recommendedTypeChecked.map((c) => ({ ...c, files: ['**/*.{ts,mts,mjs}'] })),
+    {
+      files: ['**/*.{ts,mts,mjs}'],
+      languageOptions: {
+        parserOptions: {
+          projectService: {
+            // outside every package's tsconfig: the engine's vitest config and the declared scripts
+            allowDefaultProject: ['engine/vitest.config.ts', ...declaredScripts],
+            defaultProject: 'build/tsconfig.json',
+            maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 16,
+          },
+          tsconfigRootDir: import.meta.dirname,
+        },
+      },
+      plugins: { '@stylistic': stylistic },
+      rules: {
+        // a promise nobody awaits or catches loses its rejection: mark a deliberate one with `void`
+        '@typescript-eslint/no-floating-promises': 'error',
+        '@typescript-eslint/no-misused-promises': 'error',
+        // dprint wraps code at 140; this catches the comments and lines it cannot break
+        '@stylistic/max-len': ['error', {
+          code: 140, tabWidth: 2, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true, ignoreRegExpLiterals: true,
+        }],
+        // tsc already reports these (noUnusedLocals, noUnusedParameters)
+        '@typescript-eslint/no-unused-vars': 'off',
+      },
+    },
+    {
+      // Node scripts in plain JS: their values are untyped, so the no-unsafe family would flag every line
+      files: ['**/*.mjs'],
+      rules: {
+        '@typescript-eslint/no-unsafe-assignment': 'off',
+        '@typescript-eslint/no-unsafe-member-access': 'off',
+        '@typescript-eslint/no-unsafe-call': 'off',
+        '@typescript-eslint/no-unsafe-argument': 'off',
+        '@typescript-eslint/no-unsafe-return': 'off',
+      },
+    },
+  ]),
+);
