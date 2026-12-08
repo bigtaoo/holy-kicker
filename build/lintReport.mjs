@@ -1,7 +1,8 @@
 // Report-only lint step of `npm run check` (S4 phase 1, docs/lint.md): runs ESLint (eslint.config.mjs) and
 // dprint's check (dprint.json) over engine/, client/src, server/src and build/, and prints per directory
-// how many findings each rule has and how many lines the formatter would change. Findings never fail it;
-// a broken config, a file the parser cannot read or a crashed formatter does, since the counts would lie.
+// how many findings each rule has and how many lines the formatter would change. Warnings never fail it;
+// it fails on a finding of a rule already in ERRORS (eslint.config.mjs), so a cleaned-up rule stays clean,
+// and on a broken config, a file the parser cannot read or a crashed formatter, since the counts would lie.
 //   node build/lintReport.mjs [--json <file>]   (--json also writes the counts, for the fix plan)
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -30,16 +31,24 @@ async function lint() {
   const results = await eslint.lintFiles(DIRS);
   const areas = {};
   const broken = [];
+  const errors = [];
   for (const r of results) {
-    const area = areaOf(relative(ROOT, r.filePath).split(sep).join('/'));
-    const a = (areas[area] ??= { files: 0, rules: {} });
+    const file = relative(ROOT, r.filePath).split(sep).join('/');
+    const a = (areas[areaOf(file)] ??= { files: 0, rules: {} });
     a.files++;
     for (const m of r.messages) {
-      if (m.fatal || !m.ruleId) broken.push(`${relative(ROOT, r.filePath)}:${m.line}: ${m.message}`);
-      else a.rules[m.ruleId] = (a.rules[m.ruleId] ?? 0) + 1;
+      const where = `${file}:${m.line}: ${m.message}`;
+      if (m.fatal) {
+        broken.push(where);
+        continue;
+      }
+      // ESLint's own messages carry no rule: an `eslint-disable` comment that no longer silences anything
+      const rule = m.ruleId ?? 'unused-disable-directive';
+      a.rules[rule] = (a.rules[rule] ?? 0) + 1;
+      if (m.severity === 2) errors.push(`${where} (${rule})`);
     }
   }
-  return { areas, broken, files: results.length, ms: Date.now() - started };
+  return { areas, broken, errors, files: results.length, ms: Date.now() - started };
 }
 
 /** dprint in its own process, so it runs while ESLint keeps this one busy. */
@@ -67,7 +76,8 @@ async function format() {
     const { file, diff } = JSON.parse(line);
     const a = (areas[areaOf(relative(ROOT, file).split(sep).join('/'))] ??= { files: 0, lines: 0 });
     a.files++;
-    for (const d of diff.split('\n')) if (d.startsWith('-') && !d.startsWith('---')) a.lines++;
+    // after the two header lines (`--- original`, `+++ formatted`) every `-` line is one the format replaces
+    for (const d of diff.split('\n').slice(2)) if (d.startsWith('-')) a.lines++;
   }
   return { areas, ms: Date.now() - started };
 }
@@ -78,7 +88,7 @@ function print(l, f) {
   const names = [...new Set([...Object.keys(l.areas), ...Object.keys(f.areas)])].sort();
   const totals = {};
   console.log(
-    `\nlint report (report only, does not fail): ${l.files} files, ESLint ${(l.ms / 1000).toFixed(0)} s, dprint ${
+    `\nlint report (warnings do not fail): ${l.files} files, ESLint ${(l.ms / 1000).toFixed(0)} s, dprint ${
       (f.ms / 1000).toFixed(0)
     } s`,
   );
@@ -108,8 +118,15 @@ if (f.error) {
 }
 print(l, f);
 const jsonAt = process.argv.indexOf('--json');
-if (jsonAt > 0) writeFileSync(process.argv[jsonAt + 1], JSON.stringify({ lint: l.areas, format: f.areas }, null, 2) + '\n');
-if (l.broken.length) {
-  console.error(`lint report: ESLint could not read ${l.broken.length} file(s):\n  ${l.broken.slice(0, 20).join('\n  ')}`);
-  process.exit(1);
+if (jsonAt > 0) {
+  const to = process.argv[jsonAt + 1];
+  if (!to || to.startsWith('-')) {
+    console.error('usage: node build/lintReport.mjs [--json <file>]');
+    process.exit(1);
+  }
+  writeFileSync(to, JSON.stringify({ lint: l.areas, format: f.areas }, null, 2) + '\n');
 }
+const list = (lines) => `\n  ${lines.slice(0, 20).join('\n  ')}${lines.length > 20 ? `\n  … and ${lines.length - 20} more` : ''}`;
+if (l.broken.length) console.error(`lint report: ESLint could not read ${l.broken.length} file(s):${list(l.broken)}`);
+if (l.errors.length) console.error(`lint report: ${l.errors.length} finding(s) of rules already in ERRORS:${list(l.errors)}`);
+if (l.broken.length || l.errors.length) process.exit(1);
