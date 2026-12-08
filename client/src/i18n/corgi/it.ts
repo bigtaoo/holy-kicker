@@ -224,6 +224,7 @@ export const corgiIt: Table<typeof corgiEn> = {
     newSutra: 'Nuovo progetto: {name}!',
     double: 'Raddoppia i bulloni',
     doubled: 'Bulloni raddoppiati!',
+    altar: 'Zone da tenere: bulloni +{n}',
   },
   shop: {
     jade: 'Forziere di gemme',

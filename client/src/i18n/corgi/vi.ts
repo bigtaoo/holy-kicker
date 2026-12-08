@@ -225,6 +225,7 @@ export const corgiVi: Table<typeof corgiEn> = {
     newSutra: 'Bản thiết kế mới: {name}!',
     double: 'Nhân đôi ốc vít',
     doubled: 'Đã nhân đôi ốc vít!',
+    altar: 'Vùng giữ: ốc vít +{n}',
   },
   shop: {
     jade: 'Rương ngọc',

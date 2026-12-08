@@ -225,6 +225,7 @@ export const corgiKo: Table<typeof corgiEn> = {
     newSutra: '새 설계도: {name}!',
     double: '볼트 2배',
     doubled: '볼트 2배 획득!',
+    altar: '거점 지역: 볼트 +{n}',
   },
   shop: {
     jade: '보석 상자',

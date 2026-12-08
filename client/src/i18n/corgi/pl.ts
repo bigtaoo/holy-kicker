@@ -225,6 +225,7 @@ export const corgiPl: Table<typeof corgiEn> = {
     newSutra: 'Nowy schemat: {name}!',
     double: 'Podwój śrubki',
     doubled: 'Śrubki podwojone!',
+    altar: 'Strefy do utrzymania: śrubki +{n}',
   },
   shop: {
     jade: 'Skrzynia klejnotów',

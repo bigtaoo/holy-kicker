@@ -224,6 +224,7 @@ export const corgiEs: Table<typeof corgiEn> = {
     newSutra: '¡Nuevo plano: {name}!',
     double: 'Duplicar tornillos',
     doubled: '¡Tornillos duplicados!',
+    altar: 'Zonas de control: tornillos +{n}',
   },
   shop: {
     jade: 'Cofre de gemas',

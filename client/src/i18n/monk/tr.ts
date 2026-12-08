@@ -224,6 +224,7 @@ export const monkTr: Table<typeof monkEn> = {
     newSutra: 'Yeni büyü: {name}!',
     double: 'Bakırı ikiye katla',
     doubled: 'Bakır ikiye katlandı!',
+    altar: 'Tütsü sunakları: bakır +{n}',
   },
   shop: {
     jade: 'Yeşim sandık',

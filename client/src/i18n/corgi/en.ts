@@ -228,6 +228,7 @@ export const corgiEn: Table<typeof monkEn> = {
     newSutra: 'New blueprint: {name}!',
     double: 'Double bolts',
     doubled: 'Bolts doubled!',
+    altar: 'Holding zones: bolts +{n}',
   },
   shop: {
     jade: 'Gem chest',

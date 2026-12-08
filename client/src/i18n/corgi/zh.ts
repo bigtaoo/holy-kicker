@@ -225,6 +225,7 @@ export const corgiZh: Table<typeof corgiEn> = {
     newSutra: '获得蓝图：{name}！',
     double: '螺丝翻倍',
     doubled: '螺丝已翻倍！',
+    altar: '据守区：螺丝 +{n}',
   },
   shop: {
     jade: '宝石箱',

@@ -85,6 +85,7 @@ export const de: Table<typeof en> = {
       slam: { cause: 'Von einem Stampfer erwischt', tip: 'Leuchtet ein Kreis am Boden auf, geh hinaus' },
       bullet: { cause: 'Abgeschossen', tip: 'Geschosse fliegen gerade: weiche seitlich aus ihrer Bahn' },
       zone: { cause: 'In der Gefahrenzone gestanden', tip: 'Leuchtet ein Kreis am Boden auf, geh hinaus' },
+      chase: { cause: 'Zu lange gerannt', tip: 'Manche Schläge treffen härter, je länger du rennst: bleib stehen und kämpfe' },
     },
     goal: {
       record: 'Neuer Rekord: Welle {wave}!',

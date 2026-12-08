@@ -8,9 +8,10 @@ import { chestWaves } from '../../meta/progress';
 
 /**
  * Why the hero fell: overrun by the horde, an elite's or boss's touch, a charge, a slam, an
- * emerger, a bullet, a ground zone, or too few levels for the wave whatever the last blow was.
+ * emerger, a bullet, a ground zone, a late mob's blow (harder the longer he ran), or too few levels
+ * for the wave whatever the last blow was.
  */
-export type DeathCause = 'crowd' | 'touch' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'level';
+export type DeathCause = 'crowd' | 'touch' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'chase' | 'level';
 
 /**
  * The goal a fall came closest to, `n` more waves to clear away: wave `wave`'s chest, the shrine on
@@ -43,10 +44,12 @@ function causeOf(src: HurtSource | null): Exclude<DeathCause, 'level'> {
     case 'bullet':
     case 'zone':
       return src;
-    // the late mobs' strikes and the map's hazards all land as marked ground
+    // the late mobs hunt a hero who keeps running (their blows grow with it): the tip is to stop
     case 'mask':
     case 'serpent':
     case 'fuse':
+      return 'chase';
+    // the map's hazards land as marked ground
     case 'map':
       return 'zone';
     default:

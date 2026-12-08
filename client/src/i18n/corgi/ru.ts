@@ -225,6 +225,7 @@ export const corgiRu: Table<typeof corgiEn> = {
     newSutra: 'Новый чертёж: {name}!',
     double: 'Двойные болты',
     doubled: 'Болты удвоены!',
+    altar: 'Зоны удержания: болты +{n}',
   },
   shop: {
     jade: 'Сундук самоцветов',

@@ -83,6 +83,7 @@ export const en = {
       slam: { cause: 'Caught in a slam', tip: 'When a circle lights up on the ground, walk out of it' },
       bullet: { cause: 'Shot down', tip: 'Bullets fly straight: step sideways out of their line' },
       zone: { cause: 'Stood in danger', tip: 'When a circle lights up on the ground, walk out of it' },
+      chase: { cause: 'Ran too long', tip: 'Some blows land harder the longer you keep running: stand and fight' },
     },
     goal: {
       record: 'New best: wave {wave}!',

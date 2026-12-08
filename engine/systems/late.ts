@@ -5,7 +5,7 @@ import { dist } from '../math/fixed';
 import { TRIG_ONE } from '../math/trig';
 import { body, teleport, type Mob, type Player, type SimState } from '../state';
 import { standing } from './ghost';
-import { blowPct, hpPct } from './hazards';
+import { blowPct, hpPct, leadHero } from './hazards';
 import { nearestPlayer, spawnPoint } from './horde';
 
 // The late mobs (docs/content.md "Late mobs"; docs/design.md "Running is not a plan"; tuning in
@@ -30,10 +30,11 @@ export function lateSystem(s: SimState, events: SimEvent[]): void {
   }
 }
 
-/** One of each late kind of the chapter joins on the ring while fewer than its cap stand; the longer the first hero keeps running, the higher the caps. */
+/** One of each late kind of the chapter joins on the ring while fewer than its cap stand; the longer a hero keeps running, the higher the caps (the longest runner standing counts, and they join round him). */
 function joinLate(s: SimState): void {
   const c = s.config.chapter;
-  const p = s.players[0];
+  let p = leadHero(s);
+  for (const h of s.players) if (!h.dead && runOf(s, h).t > runOf(s, p).t) p = h;
   const more = Math.min(LATE.chaseMax, Math.trunc(runOf(s, p).t / LATE.chaseEvery));
   const add = (kind: MobKind, cap: number) => {
     if (standing(s, kind) >= cap + more) return;

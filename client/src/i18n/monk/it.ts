@@ -224,6 +224,7 @@ export const monkIt: Table<typeof monkEn> = {
     newSutra: 'Nuovo incantesimo: {name}!',
     double: 'Raddoppia il rame',
     doubled: 'Rame raddoppiato!',
+    altar: 'Altari d’incenso: rame +{n}',
   },
   shop: {
     jade: 'Forziere di giada',

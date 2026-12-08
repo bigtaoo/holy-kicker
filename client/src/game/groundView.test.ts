@@ -38,11 +38,16 @@ describe('ground view', () => {
         hazard('trail', { age: 2, dx: 0, dy: TRIG_ONE, len: 200_000 }),
       ],
     });
-    view.draw(g, [fuse, dashing, newMob(0, 0, 10, 'mask', -5), newMob(0, 0, 10, 'serpent', -5), newMob(0, 0, 0, 'fuse', -5)], 0.5);
+    view.draw(g, [fuse, dashing, newMob(0, 0, 10, 'mask', -5), newMob(0, 0, 10, 'serpent', -5), newMob(0, 0, 0, 'fuse', -5), newMob(0, 0, 10, 'fuse', 5)], 0.5);
     const floor = world.children[0] as Graphics;
     expect(floor.bounds.width).toBeGreaterThan(0);
     // an unlit altar draws no arc, and a burnt-out one still draws its ring
     view.draw(ground({ altar: { x: 0, y: 0, t: 0, life: 0 } }), [], 0);
+    expect(floor.bounds.width).toBeGreaterThan(0);
+    // a fuse ghost counting down beside a standing hero (clock above 0) shows its ring; a resting one none
+    view.draw(ground({}), [newMob(0, 0, 10, 'fuse', 0)], 0);
+    expect(floor.bounds.width).toBe(0);
+    view.draw(ground({}), [newMob(0, 0, 10, 'fuse', 12)], 0);
     expect(floor.bounds.width).toBeGreaterThan(0);
   });
 

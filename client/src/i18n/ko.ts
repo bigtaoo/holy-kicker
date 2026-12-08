@@ -85,6 +85,7 @@ export const ko: Table<typeof en> = {
       slam: { cause: '내려찍기에 당함', tip: '바닥에 원이 빛나면 밖으로 나가세요' },
       bullet: { cause: '탄에 맞음', tip: '탄은 직선으로 날아요: 옆으로 비켜서세요' },
       zone: { cause: '위험 구역에 서 있었음', tip: '바닥에 원이 빛나면 밖으로 나가세요' },
+      chase: { cause: '너무 오래 달렸음', tip: '오래 달릴수록 더 아픈 공격이 있어요: 멈춰 서서 싸우세요' },
     },
     goal: {
       record: '신기록: {wave} 웨이브!',

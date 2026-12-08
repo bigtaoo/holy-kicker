@@ -148,6 +148,22 @@ describe('map 2, marsh gas', () => {
   });
 });
 
+describe('the lead hero', () => {
+  it('keeps the mechanic going round a hero still standing when the first one is down', () => {
+    const e = new Engine(run(7, { players: 2 }));
+    e.state.mobs = [];
+    const [down, up] = e.state.players;
+    down.dead = true;
+    up.maxHp = up.hp = BIG;
+    up.kickCd = BIG;
+    up.x = 5_000_000;
+    steps(e, MAP_RULES.bubble.every * MAP_RULES.bubble.max + 2, still, []);
+    const g = e.state.ground!;
+    expect(g.props.length).toBe(MAP_RULES.bubble.max);
+    for (const q of g.props) expect(Math.hypot(q.x - up.x, q.y - up.y)).toBeLessThanOrEqual(MAP_RULES.far);
+  });
+});
+
 describe('map 3, ice pillars', () => {
   it('stand solid, and freeze the mobs round when broken', () => {
     const e = alone(8);
@@ -167,6 +183,19 @@ describe('map 3, ice pillars', () => {
     const events = steps(e, MAP_RULES.kick + 1, still, [inside, near]);
     expect(events.some((v) => v.type === 'propBreak' && v.kind === 'pillar')).toBe(true);
     expect(near.stun).toBeGreaterThan(0);
+  });
+
+  it("break under a late mob's strike too, though it spares the horde", () => {
+    const e = alone(8);
+    const g = e.state.ground!;
+    steps(e, 2, still, []);
+    const q = g.props[0];
+    const p = e.state.players[0];
+    p.x = q.x + q.radius + 300_000;
+    p.y = q.y;
+    g.hazards.push(circle('mask', q.x, q.y, 100_000, 1, 3, 3, 1, 0));
+    const events = steps(e, 3, still, []);
+    expect(events.some((v) => v.type === 'propBreak' && v.kind === 'pillar')).toBe(true);
   });
 });
 

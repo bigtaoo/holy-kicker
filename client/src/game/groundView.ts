@@ -50,7 +50,9 @@ export class GroundView {
       if (a.t > 0) f.arc(x, y, r - 14, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * a.t) / k.need).stroke({ color: 0xfff0b0, width: 14 });
     }
     for (const h of g.hazards) this.hazard(f, h, alpha);
-    for (const m of mobs) if (m.hp > 0 && m.t < 0) this.mark(f, m);
+    // a fuse ghost is about to blow whenever its clock runs (lit and dashing below 0, a standing
+    // countdown above 0); a mask dancer while it marks (below 0)
+    for (const m of mobs) if (m.hp > 0 && (m.kind === 'fuse' ? m.t !== 0 : m.kind === 'mask' && m.t < 0)) this.mark(f, m);
     this.drawProps(g.props);
   }
 
@@ -84,13 +86,15 @@ export class GroundView {
     f.poly(pts).fill({ color, alpha: (w < 1 ? 0.14 : 0.32) * glow }).stroke({ color, width: 6, alpha: glow });
   }
 
-  /** A late mob about to act: a lit fuse ghost's blast ring, a mask dancer's wind-up. */
+  /** A late mob about to act: a lit fuse ghost's blast ring (filling as its standing countdown runs out), a mask dancer's wind-up. */
   private mark(f: Graphics, m: Mob): void {
     const x = m.x / FP;
     const y = m.y / FP;
     if (m.kind === 'fuse') {
-      f.circle(x, y, LATE.fuse.radius / FP).stroke({ color: HAZARD.fuse, width: 4, alpha: 0.6 });
-      if (m.vx !== 0 || m.vy !== 0) f.moveTo(x, y).lineTo(x + (m.vx * -m.t) / FP, y + (m.vy * -m.t) / FP).stroke({ color: HAZARD.fuse, width: 10, alpha: 0.35 });
+      const r = LATE.fuse.radius / FP;
+      f.circle(x, y, r).stroke({ color: HAZARD.fuse, width: 4, alpha: 0.6 });
+      if (m.t > 0) f.circle(x, y, r * (1 - Math.min(1, m.t / LATE.fuse.mark))).fill({ color: HAZARD.fuse, alpha: 0.25 });
+      else if (m.vx !== 0 || m.vy !== 0) f.moveTo(x, y).lineTo(x + (m.vx * -m.t) / FP, y + (m.vy * -m.t) / FP).stroke({ color: HAZARD.fuse, width: 10, alpha: 0.35 });
     } else if (m.kind === 'mask') f.circle(x, y - 40, 60).stroke({ color: HAZARD.mask, width: 6, alpha: 0.7 });
   }
 
