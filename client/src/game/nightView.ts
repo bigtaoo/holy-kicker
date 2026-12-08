@@ -185,7 +185,8 @@ export class NightView {
     else if (move === 'gale') {
       for (let k = 0; k < 8; k++) this.fx.puff(x + (Math.random() - 0.5) * 300, y + (Math.random() - 0.5) * 300);
     } else if (move === 'leash') this.ring(x, y - 120, 40, 240, c, 0.3);
-    else this.ring(x, y, 40, 160, c, 0.3);
+    // the drop's landing is drawn once, by the boss slam it also sends (BossStage → impact)
+    else if (move !== 'drop') this.ring(x, y, 40, 160, c, 0.3);
   }
 
   down(b: BossState): void {

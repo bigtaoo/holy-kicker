@@ -645,8 +645,8 @@ Every attack draws a warning on the ground first (`client/src/game/nightDecals.t
 - **Health** grows with the wave and the chapter like every mid-boss's (`waveFoeHp`, `LADDER`), and
   act 3's two affixes ride on them too. The horde's 40 % hold while a boss stands applies.
 - **Hurt** goes through `hurtPlayer` (scaled by the chapter, the guard after a hit applies). Its
-  sources are `toll`, `drop`, `shell`, `gale` and `puppet` in the tally; the death card calls a toll
-  or a gale a zone, a drop a slam, the shell a charge and a puppet's fan a bullet.
+  sources are `toll`, `drop`, `shell`, `ice`, `gale` and `puppet` in the tally; the death card calls
+  a toll, an ice pillar or a gale a zone, a drop a slam, the shell a charge and a puppet's fan a bullet.
 - **Story**: each speaks one line on wave 35 (`story.night.*`); on wave 20 it speaks the act's
   mid-boss line (story.ts), even on the temple map, whose old mid-boss is mute.
 - **Codex**: each is filed as a boss on its home map, after that map's boss (`meta/foes.ts`); the

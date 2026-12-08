@@ -50,6 +50,7 @@ function causeOf(src: HurtSource | null): Exclude<DeathCause, 'level'> {
     case 'map':
     // the night bosses' blows (engine night.ts), as the marks that warned of them
     case 'toll':
+    case 'ice':
     case 'gale':
       return 'zone';
     case 'drop':

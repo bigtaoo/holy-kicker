@@ -10,11 +10,11 @@ import type { HazardKind, PropKind } from './hazard';
  * What hurt a player: a mob's blow ('crowd' when other mobs pressed in on him too), an elite or
  * the boss touching him, an elite's charge, a boss's slam (or the carp surfacing), an emerger
  * rising under him, a bullet, or a ground zone going off; the night bosses' toll, drop, shell
- * spin, gale and a puppet's bullet (night.ts).
+ * spin, ice pillar rising under him, gale and a puppet's bullet (night.ts).
  */
 export type HurtSource =
   | 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' | 'fuse' | 'map'
-  | 'toll' | 'drop' | 'shell' | 'gale' | 'puppet';
+  | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
 
 /** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;

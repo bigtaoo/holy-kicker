@@ -92,7 +92,10 @@ describe('NightView', () => {
 
   it('rings or puffs every blow, and clears its marks once down', () => {
     const { v, fx, marked } = view('ogre');
-    for (const m of ['toll', 'gale', 'leash', 'drop'] as const) v.struck(m, 0, 0);
+    for (const m of ['toll', 'gale', 'leash', 'spin'] as const) v.struck(m, 0, 0);
+    expect(fx.n).toBe(11);
+    // the bell's drop lands through its boss slam, so the blow itself draws no second ring
+    v.struck('drop', 0, 0);
     expect(fx.n).toBe(11);
     v.down(boss('ogre', 'down', 'gale'));
     expect(marked()).toBe(0);

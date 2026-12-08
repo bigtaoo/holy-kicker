@@ -194,6 +194,12 @@ describe('the Snow Ogre', () => {
     expect(b.night!.pillars.every((q) => q.solid)).toBe(true);
   });
 
+  it('hurts a hero standing where a pillar rises as ice, not a generic zone', () => {
+    const s = field('ogre', toFp(900), 0);
+    s.boss!.night!.pillars.push({ kind: 'pillar', x: 0, y: 0, radius: OGRE.radius, hp: 1, solid: false, t: OGRE.warn - 1 });
+    expect(run(s, 2).hits).toContain('ice');
+  });
+
   it('blows a gale that only the lee of a standing pillar is safe from, then stands winded', () => {
     const open = field('ogre', toFp(900), 0, 1);
     const lee = field('ogre', toFp(900), 0, 1);

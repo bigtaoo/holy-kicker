@@ -81,7 +81,7 @@ function pillars(s: SimState, b: Boss, hurt: HurtFn): void {
     q.t++;
     if (q.t !== OGRE.warn) continue;
     q.solid = true;
-    for (const p of s.players) if (dist2(p.x - q.x, p.y - q.y) <= r2) hurt(p.owner, NIGHT_HURT.ice, 'zone', q.x, q.y);
+    for (const p of s.players) if (dist2(p.x - q.x, p.y - q.y) <= r2) hurt(p.owner, NIGHT_HURT.ice, 'ice', q.x, q.y);
   }
   b.night!.pillars = list.filter((q) => q.t < OGRE.warn + OGRE.life);
   for (const p of s.players) pushOut(b.night!.pillars, p);
