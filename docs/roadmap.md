@@ -199,8 +199,8 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   - nine synthesized sounds are replaced with recordings. The procedural voices are in
     `client/src/audio/synth.ts`; recordings go through `art/audio/picks.json` and
     `tools/audio_build.py` (CLAUDE.md "Layout"). Which nine is not recorded;
-  - decide whether replay collection, which ends on 2026-12-31 (`COLLECT` in
-    `server/src/replayShelf.ts`), is extended.
+  - replay collection (`COLLECT` in `server/src/replayShelf.ts`) was extended on 2026-12-08 from
+    2026-12-31 to 2027-03-31, still at 100%.
 
 ## Batches and releases
 

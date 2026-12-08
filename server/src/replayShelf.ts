@@ -12,7 +12,7 @@ import type { Game, Host, ReplayEnd, ReplayWire } from './protocol';
 // first when the shelf is full.
 
 /** Percent of installs asked for their replays, and the last day (UTC) they are asked. */
-export const COLLECT = { percent: 100, until: '2026-12-31' };
+export const COLLECT = { percent: 100, until: '2027-03-31' };
 export type CollectPlan = typeof COLLECT;
 /** Days a collected replay is kept, and the most the shelf holds (past it the oldest make room). */
 export const KEEP_DAYS = 15;

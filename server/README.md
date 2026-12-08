@@ -135,7 +135,7 @@ into a temp cache. A run reported twice counts once in the totals.
 
 Collected run replays: for the early days the server asks installs for every real run's replay
 (`COLLECT` in `src/replayShelf.ts`: the percent of installs, by a hash of the id, and the last day;
-now 100% until 2026-12-31; lower it and push to stop sooner). The client asks once per launch and
+now 100% until 2027-03-31; lower it and push to stop sooner). The client asks once per launch and
 sends at the run's end and, for the run so far, when the game goes to the background
 (`client/src/net/runReplays.ts`), only while the player allows statistics. Each is kept under the
 install's tag and the run's id (a later send of the run replaces the earlier) as a gzipped file in

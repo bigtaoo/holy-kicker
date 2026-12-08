@@ -115,7 +115,7 @@ before believing a change, and never read a single day.
    biggest gap in D1 (e.g. 4–6 runs finished: 40%, one run: 16%). That behaviour is the target:
    get more new players to it, sooner. Correlation is not cause (keen players both play more and
    come back), but it says where to push.
-   **Watch the runs behind it.** Until 2026-12-31 every real run's replay is collected (kept 15
+   **Watch the runs behind it.** Until 2027-03-31 every real run's replay is collected (kept 15
    days; `COLLECT` in `server/src/replayShelf.ts` is the switch): `npm run replays --
    --collected=200` says per run what hurt the hero, where they died, how they played the stick
    and which cards they took, so a wall in the funnel comes with the runs that hit it.
