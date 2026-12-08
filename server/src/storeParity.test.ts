@@ -7,7 +7,7 @@ import { MemoryLiveVault } from './liveVault';
 import { liveVaultContract } from './liveVaultContract';
 import { MongoLiveVault } from './mongoLiveVault';
 import { MongoStore } from './mongoStore';
-import type { ClientEvent, EventBatch } from './protocol';
+import { LIMITS, type ClientEvent, type EventBatch } from './protocol';
 import { MemoryStore, type Store } from './store';
 import { storeContract, vaultContract, type Open } from './storeContract';
 
@@ -65,6 +65,9 @@ async function feed(s: Store): Promise<void> {
   await send('a', 1, [session, { e: 'run_start', t: DAY0 }, end(20, false, 2)]);
   await send('d', 3, [session], { game: 'corgi' });
   await send('a', 7, [session]);
+  // hard runs and season trials (the hard chapter with a mutator) keep rows and clears apart in both
+  const hard = (won: boolean, trial: boolean): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter: 2, hard: true, won, wave: won ? LIMITS.waves : 30, gaveUp: false, waves: LIMITS.waves, ...(trial && { trial }) } });
+  await send('a', 7, [{ e: 'run_start', t: DAY0 }, hard(false, false), hard(true, true), hard(false, true)]);
   for (const [host, step, ms] of [['web', 'open_desktop', '0-1s'], ['web', 'open_desktop', null], ['crazygames', 'loaded_touch', '1-3s']] as const) await s.beacon(host, step, '1', at(0), ms);
   await s.beacon('web', 'open_desktop', '1', at(3), null, 'corgi');
 }

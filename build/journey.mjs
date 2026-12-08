@@ -34,6 +34,8 @@ try {
     outfile: out,
     logLevel: 'error',
     alias: { '@hk/engine': engine },
+    // the monk's economy (a corgi save gets no event dyes: meta/events.ts)
+    define: { __HK_THEME__: '"monk"' },
   });
   const { journey } = await import(pathToFileURL(out).href);
   console.log(JSON.stringify(plan));
