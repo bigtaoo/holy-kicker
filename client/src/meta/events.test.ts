@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import { bountyPercent, claimEvent, eventRun, eventStepDye, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternTrack, lanternsOf, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
+import { bountyPercent, claimEvent, eventRun, eventStepDye, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternTrack, lanternsOf, mergeEvents, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
 import { MONK_IDS } from '@hk/engine';
 import { dyeIndex, grantDye, ownsDye } from './dyes';
 import { payHaul } from './haul';
@@ -149,10 +149,53 @@ describe('the end of a run', () => {
     // a run's first lanterns for the new event pay the old step first instead of wiping it
     const run = eventRun(held, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list, () => 0.5);
     expect(run.save.event.id).toBe('fair2');
-    expect(run.carried?.jade).toBe(L.steps[1].jade ?? 0);
+    expect(run.carried).toMatchObject({ event: 'fair', steps: [1], haul: { jade: L.steps[1].jade ?? 0 } });
     expect(run.save.jade).toBe(held.jade + (L.steps[1].jade ?? 0));
     // nothing waiting, nothing carried
     expect(eventRun({ ...held, event: { ...held.event, claimed: 3 } }, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list).carried).toBeNull();
+    // the new track remembers the old one's steps as paid, and a save keeps that
+    expect(run.save.event.past).toEqual({ id: 'fair', claimed: 0b11 });
+    expect(parseProgress(JSON.parse(JSON.stringify(run.save.event)))).toEqual(run.save.event);
+    expect(parseProgress({ ...run.save.event, past: { id: 'fair2', claimed: 1 } })).not.toHaveProperty('past');
+  });
+
+  it('pays one dye a claim, and every other dye step its jade', () => {
+    const last = L.steps.length - 1;
+    const step = L.steps[last - 1] as { dye?: string; jade?: number };
+    const was = { ...step };
+    try {
+      // two steps giving the same dye: the first grants it, the other pays its jade rather than nothing
+      step.dye = L.steps[last].dye;
+      const p = { ...newProgress('fair'), points: L.steps[last].at, claimed: (1 << (last - 1)) - 1 };
+      const paid = claimEvent(newSave(), p, () => 0.5, true)!;
+      expect(paid.haul.dye).toBe(dyeIndex(L.steps[last].dye!));
+      expect(paid.haul.jade).toBe(L.steps[last].jade);
+    } finally {
+      delete step.dye;
+      Object.assign(step, was);
+    }
+  });
+
+  it("pays a merge the ended track's waiting steps one device dropped, once", () => {
+    const next: EventDef = { id: 'fair2', template: 'lanterns', from: 20270105, to: 20270120 };
+    const list = [fair, next];
+    const graceDay = at('2027-01-06');
+    const old = { ...newProgress('fair'), points: L.steps[1].at, claimed: 1 };
+    const fresh = { ...newProgress('fair2'), points: 5 };
+    const save = newSave();
+    // a device that never held the old track: its waiting step is paid, and the track kept is the new one
+    const merged = mergeEvents(save, fresh, old, list, graceDay, () => 0.5);
+    expect(merged.event).toMatchObject({ id: 'fair2', points: 5, past: { id: 'fair', claimed: 0b11 } });
+    expect(merged.jade).toBe(save.jade + (L.steps[1].jade ?? 0));
+    // merged again with the same old copy: nothing more
+    expect(mergeEvents(merged, merged.event, old, list, graceDay).jade).toBe(merged.jade);
+    // a device that moved on after paying the step (eventRun's carry) pays nothing either
+    const moved = eventRun({ ...save, event: old }, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list, () => 0.5).save;
+    expect(mergeEvents(moved, moved.event, old, list, graceDay).jade).toBe(moved.jade);
+    // after the grace days the steps are gone, as on one device
+    expect(mergeEvents(save, fresh, old, list, at('2027-01-10')).jade).toBe(save.jade);
+    // the same event merges as before
+    expect(mergeEvents(save, old, { ...old, claimed: 2 }, list, graceDay).event).toEqual({ ...old, claimed: 3 });
   });
 });
 

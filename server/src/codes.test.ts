@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import balance from '../../client/src/meta/balance.json';
 import { CODE_CAPS, codeHash, liveGroups, madeCode, rowsOf } from './codes';
 import { MemoryLiveVault } from './liveVault';
 import { CODE_LIMITS, checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay, type CodeRow } from './protocol';
@@ -68,6 +69,9 @@ describe('the wire', () => {
       expect(checkRedeem(b, 8, 64).ok).toBe(false);
     }
     expect(redeemAnswer({ id: '0000000a', reward: { copper: 5 }, again: true })).toEqual({ id: '0000000a', reward: { copper: 5 }, again: true });
+    expect(redeemAnswer({ id: '0000000a', reward: { jade: 1 }, again: true, recent: true })).toEqual({ id: '0000000a', reward: { jade: 1 }, again: true, recent: true });
+    // `recent` means nothing without `again`
+    expect(redeemAnswer({ id: '0000000a', reward: { jade: 1 }, recent: true })).toEqual({ id: '0000000a', reward: { jade: 1 } });
     expect(redeemAnswer({ id: 'nope', reward: { copper: 5 } })).toBeNull();
     expect(redeemAnswer({ id: '0000000a', reward: {} })).toBeNull();
     expect(redeemAnswer(null)).toBeNull();
@@ -96,7 +100,7 @@ describe('redeeming', () => {
     expect(JSON.stringify([...vault.docs.values()])).not.toContain('SNOW2026');
     const first = await route(req('POST', '/v1/codes/redeem', ask('snow-2026')), d);
     expect(first).toEqual({ status: 200, body: { id: '00000001', reward: { copper: 500, jade: 20 } } });
-    expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), d)).toEqual({ status: 200, body: { id: '00000001', reward: { copper: 500, jade: 20 }, again: true } });
+    expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), d)).toEqual({ status: 200, body: { id: '00000001', reward: { copper: 500, jade: 20 }, again: true, recent: true } });
     expect((await route(req('POST', '/v1/codes/redeem', ask('SNOW2026', { install: 'other-install-1' })), d)).status).toBe(200);
     expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026', { install: 'third-install-1' })), d)).toEqual({ status: 409, body: { error: 'used up' } });
     // the refused install did not keep a claim: a code with room again would pay it
@@ -122,6 +126,20 @@ describe('redeeming', () => {
     expect((await r('bad')).status).toBe(400);
   });
 
+  it('marks an `again` recent only within codes.retryMinutes of the claim', async () => {
+    let now = NOW;
+    const { d } = deps({ now: () => now });
+    expect((await route(add('SNOW2026'), d)).status).toBe(200);
+    const r = () => route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), d);
+    expect((await r()).body).not.toHaveProperty('again');
+    now += balance.codes.retryMinutes * 60_000;
+    expect((await r()).body).toMatchObject({ again: true, recent: true });
+    now += 1;
+    const late = (await r()).body;
+    expect(late).toMatchObject({ again: true });
+    expect(late).not.toHaveProperty('recent');
+  });
+
   it('pays one code of a batch per install', async () => {
     const { d } = deps();
     const made = await route(req('POST', '/v1/admin/codes', { batch: { n: 3, prefix: 'yt', reward: { drops: 1 } } }, ADMIN), d);
@@ -130,7 +148,7 @@ describe('redeeming', () => {
     for (const c of codes) expect(c).toMatch(/^YT/);
     const r = (code: string, install = INSTALL) => route(req('POST', '/v1/codes/redeem', ask(code, { install })), d);
     expect(await r(codes[0])).toEqual({ status: 200, body: { id, reward: { drops: 1 } } });
-    expect(await r(codes[1])).toEqual({ status: 200, body: { id, reward: { drops: 1 }, again: true } });
+    expect(await r(codes[1])).toEqual({ status: 200, body: { id, reward: { drops: 1 }, again: true, recent: true } });
     expect((await r(codes[1], 'other-install-1')).status).toBe(200);
     expect((await r(codes[0], 'third-install-1')).status).toBe(409);
     const [row] = ((await route(req('GET', '/v1/admin/codes', undefined, ADMIN), d)).body as { codes: CodeRow[] }).codes;
@@ -191,17 +209,52 @@ describe('the operator', () => {
     const batch = await route(req('POST', '/v1/admin/codes', { batch: { n: 2, reward: { copper: 100 } } }, ADMIN), d);
     expect(batch.body).toMatchObject({ id: '00000003' });
     const batch2 = await route(req('POST', '/v1/admin/codes', { batch: { n: 1, reward: { copper: 100 } } }, ADMIN), d);
-    expect(batch2.body).toMatchObject({ id: '00000006' });
+    expect(batch2.body).toMatchObject({ id: '00000005' });
     const docs = [...vault.docs.values()];
-    expect(docs.map((x) => x.id).sort()).toEqual(['00000001', '00000002', '00000004', '00000005', 'ffffffff']);
-    expect(docs.filter((x) => x.group === '00000003').map((x) => x.id).sort()).toEqual(['00000004', '00000005']);
+    // a batch's group is its first code's id
+    expect(docs.map((x) => x.id).sort()).toEqual(['00000001', '00000002', '00000003', '00000004', '00000005']);
+    expect(docs.filter((x) => x.group === '00000003').map((x) => x.id).sort()).toEqual(['00000003', '00000004']);
     // stopping one batch leaves the other redeemable
     await route(req('POST', '/v1/admin/codes', { stop: '00000003' }, ADMIN), d);
     expect(docs.length).toBe(5);
-    expect([...vault.docs.values()].filter((x) => x.stopped).map((x) => x.id).sort()).toEqual(['00000004', '00000005']);
+    expect([...vault.docs.values()].filter((x) => x.stopped).map((x) => x.id).sort()).toEqual(['00000003', '00000004']);
     // an id source that only repeats gives up instead of clashing
     d.live = { vault, newId: () => '00000001' };
     expect(await route(add('SNOW2028'), d)).toEqual({ status: 503, body: { error: 'codes clash' } });
+  });
+
+  it('keeps ids and groups apart when another call landed after the snapshot', async () => {
+    const { d, vault } = deps();
+    const base = { hint: 'A', reward: { copper: 1 }, uses: 1, used: 0, at: NOW };
+    await vault.addCodes([{ ...base, id: '0000000a', hash: 'h-a', group: '0000000a' }]);
+    // the call's first read of the codes misses the one just added, as a call running alongside would
+    const codes = vault.codes.bind(vault);
+    let stale = true;
+    vault.codes = async () => (stale ? ((stale = false), []) : codes());
+    let ids = ['0000000a', '0000000b'];
+    d.live = { vault, newId: () => ids.shift() ?? 'ffffffff', newCode: () => 'CODE0001' };
+    // a single code: no false "taken", a fresh id
+    expect((await route(add('SNOW2026'), d)).body).toMatchObject({ id: '0000000b' });
+    // a batch: never the other code's group
+    stale = true;
+    ids = ['0000000a', '0000000c'];
+    const batch = await route(req('POST', '/v1/admin/codes', { batch: { n: 1, reward: { copper: 100 } } }, ADMIN), d);
+    expect(batch.body).toMatchObject({ id: '0000000c' });
+    expect([...vault.docs.values()].filter((x) => x.group === '0000000a').map((x) => x.id)).toEqual(['0000000a']);
+    // a code already in the store is still "taken"
+    stale = true;
+    ids = ['0000000d'];
+    expect(await route(add('SNOW2026'), d)).toEqual({ status: 409, body: { error: 'code taken' } });
+  });
+
+  it('caps every stored code too, stopped ones included', async () => {
+    const { d, vault } = deps();
+    const base = { hint: 'A', reward: { copper: 1 }, uses: 1, used: 0, at: NOW, group: 'b0000000', stopped: true as const };
+    await vault.addCodes(Array.from({ length: CODE_LIMITS.stored - 2 }, (_, j) => ({ ...base, id: `c${j.toString(16).padStart(7, '0')}`, hash: `h${j}` })));
+    const batch = (n: number) => route(req('POST', '/v1/admin/codes', { batch: { n, reward: { drops: 1 } } }, ADMIN), d);
+    expect(await batch(3)).toEqual({ status: 409, body: { error: 'too many codes' } });
+    expect((await batch(2)).status).toBe(200);
+    expect(await route(add('SNOW2026'), d)).toEqual({ status: 409, body: { error: 'too many codes' } });
   });
 
   it('caps live groups only: stopped and ended ones make room', async () => {

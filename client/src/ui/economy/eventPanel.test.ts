@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Container } from 'pixi.js';
+import { Graphics, type Container } from 'pixi.js';
 import { addDays } from '@hk/protocol';
 import { t } from '../../i18n';
 import { installHeadless } from '../../testkit/headless';
@@ -75,7 +75,22 @@ describe('the lantern track panel', () => {
     expect(texts(v)).toContain(dyeName(id));
     const owned = MONK_IDS.reduce((s, monk) => grantDye(s, monk, dyeIndex(id)), save);
     expect(stepPay(owned, last)).toEqual(['jade', String(L.steps[last].jade)]);
+    // once claimed (the claim gave every monk the dye), the tile keeps the dye
+    expect(stepPay(owned, last, true)).toEqual([`dye:${id}`, dyeName(id)]);
+    const paid = { ...newProgress(FAIR.id), points: L.steps[last].at, claimed: (1 << L.steps.length) - 1 };
+    expect(texts(eventPanel(owned, FAIR, paid, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }))).toContain(dyeName(id));
     const haul = haulPanel({ copper: 0, jade: 0, drops: [], dye: dyeIndex(id) }, new Map(), 1080, 1920, () => undefined);
     expect(texts(haul.view)).toContain(t('dye.got', { name: dyeName(id) }));
+    // the dye line carries its colour's disc beside it, as the coins carry theirs
+    const rowOf = (n: Container): Container | null => {
+      if (n.children.some((k) => (k as unknown as { text?: unknown }).text === t('dye.got', { name: dyeName(id) }))) return n;
+      for (const k of n.children) {
+        const found = rowOf(k as Container);
+        if (found) return found;
+      }
+      return null;
+    };
+    const row = rowOf(haul.view);
+    expect(row?.children.some((k) => k instanceof Graphics)).toBe(true);
   });
 });

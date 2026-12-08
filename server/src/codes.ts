@@ -10,7 +10,8 @@ import type { Reply, Req } from './routes';
 // Gift codes' routes (codeWire.ts, docs/design.md "Gift codes"). A player's redemption:
 //   the code is looked up by its HMAC; unknown (or not started yet, or another game's) → 404,
 //   stopped or past its last day → 410; the install's tag claims the code's group (its own id or
-//   its batch's) once — a second ask is answered `again`, never paid twice by the server's count —
+//   its batch's) once — a second ask is answered `again` (`recent` within codes.retryMinutes of the
+//   claim, for a retry after a lost reply), never paid twice by the server's count —
 //   then one use is taken, or the claim goes back and the answer is 409 used up.
 // Rate: an address's `codes` bucket (routes.ts RATES) before the body is read, then the install's
 // `codeInstall`, so guessing codes costs one bucket however many addresses ask.
@@ -63,7 +64,13 @@ export async function redeem(body: unknown, c: CodeCtx): Promise<Reply> {
   if (!doc || (doc.game ?? 'monk') !== game || (doc.from !== undefined && today < doc.from)) return fail('unknown');
   if (doc.stopped || (doc.to !== undefined && today > doc.to)) return fail('expired');
   const answer: RedeemAnswer = { id: doc.group, reward: doc.reward };
-  if (!(await vault.claim(doc.group, tag, c.now()))) return { status: 200, body: { ...answer, again: true } };
+  if (!(await vault.claim(doc.group, tag, c.now()))) {
+    // a claim minutes old is most likely this install retrying after a lost reply: say so, and the
+    // client pays it once if its save lacks the id (an older `again` never pays)
+    const at = await vault.claimedAt(doc.group, tag);
+    const recent = at !== null && c.now() - at <= balance.codes.retryMinutes * 60_000;
+    return { status: 200, body: { ...answer, again: true, ...(recent && { recent: true }) } };
+  }
   if (!(await vault.use(doc.id))) {
     await vault.unclaim(doc.group, tag);
     return fail('used up');
@@ -118,9 +125,12 @@ export async function adminCodes(req: Req, c: Omit<CodeCtx, 'allow' | 'tagOf'>):
     }
     const known = await vault.codes();
     const at = c.now();
-    if (liveGroups(known, utcDay(at)) >= CODE_LIMITS.groups) return { status: 409, body: { error: 'too many codes' } };
-    // ids are random: one a code or a group has already is drawn again, so two batches never
-    // share a group (stopping one would stop both) and a single code's id never clashes
+    const adding = 'add' in change ? 1 : change.batch.n;
+    if (liveGroups(known, utcDay(at)) >= CODE_LIMITS.groups || known.length + adding > CODE_LIMITS.stored) return { status: 409, body: { error: 'too many codes' } };
+    // ids are random: one a code or a group has already is drawn again. A batch's group is its first
+    // code's id, so the store's unique ids keep every group apart (stopping one batch never stops
+    // another) even when two calls draw at once from their own snapshot; an insert the store refuses
+    // for an id taken meanwhile reads the codes again and draws once more
     const taken = new Set(known.flatMap((d) => [d.id, d.group]));
     const fresh = (): string | null => {
       for (let tries = 0; tries < 16; tries++) {
@@ -129,28 +139,36 @@ export async function adminCodes(req: Req, c: Omit<CodeCtx, 'allow' | 'tagOf'>):
       }
       return null;
     };
+    const retake = async () => {
+      for (const d of await vault.codes()) taken.add(d.id).add(d.group);
+    };
     const clash: Reply = { status: 503, body: { error: 'codes clash' } };
     if ('add' in change) {
       const { code, uses = 1 } = change.add;
-      const id = fresh();
-      if (id === null) return clash;
-      const doc: CodeDoc = { id, hash: codeHash(code, c.salt), group: id, hint: code.slice(0, 3), uses, used: 0, at, ...terms(change.add) };
-      if (!(await vault.addCodes([doc]))) return { status: 409, body: { error: 'code taken' } };
-      return { status: 200, body: { codes: rowsOf(await vault.codes()), id } };
+      const hash = codeHash(code, c.salt);
+      for (let tries = 0; tries < 2; tries++) {
+        if (tries) await retake();
+        const id = fresh();
+        if (id === null) return clash;
+        const doc: CodeDoc = { id, hash, group: id, hint: code.slice(0, 3), uses, used: 0, at, ...terms(change.add) };
+        if (await vault.addCodes([doc])) return { status: 200, body: { codes: rowsOf(await vault.codes()), id } };
+        if (await vault.codeByHash(hash)) return { status: 409, body: { error: 'code taken' } };
+      }
+      return clash;
     }
     const { n, prefix = '' } = change.batch;
-    const group = fresh();
-    if (group === null) return clash;
     // made codes are 31^8 apart: a clash is near impossible, and one more try makes it moot
     for (let tries = 0; tries < 2; tries++) {
+      if (tries) await retake();
       const made = new Set<string>();
       while (made.size < n) made.add(newCode(prefix));
       const docs: CodeDoc[] = [];
       for (const code of made) {
         const id = fresh();
         if (id === null) return clash;
-        docs.push({ id, hash: codeHash(code, c.salt), group, hint: prefix, uses: 1, used: 0, at, ...terms(change.batch) });
+        docs.push({ id, hash: codeHash(code, c.salt), group: docs[0]?.id ?? id, hint: prefix, uses: 1, used: 0, at, ...terms(change.batch) });
       }
+      const group = docs[0].id;
       if (await vault.addCodes(docs)) return { status: 200, body: { codes: rowsOf(await vault.codes()), id: group, made: [...made] } };
     }
     return clash;

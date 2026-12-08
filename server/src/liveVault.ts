@@ -33,6 +33,8 @@ export interface LiveVault {
   stopGroup(group: string): Promise<boolean>;
   /** Notes that `tag` took the group; false when it had already. */
   claim(group: string, tag: string, now: number): Promise<boolean>;
+  /** When `tag` claimed `group` (the `now` claim was given); null when it has not. */
+  claimedAt(group: string, tag: string): Promise<number | null>;
   unclaim(group: string, tag: string): Promise<void>;
   /** Takes one use of the code: false when all are taken. */
   use(id: string): Promise<boolean>;
@@ -79,6 +81,10 @@ export class MemoryLiveVault implements LiveVault {
     if (this.claims.has(k)) return false;
     this.claims.set(k, now);
     return true;
+  }
+
+  async claimedAt(group: string, tag: string): Promise<number | null> {
+    return this.claims.get(`${group}:${tag}`) ?? null;
   }
 
   async unclaim(group: string, tag: string): Promise<void> {

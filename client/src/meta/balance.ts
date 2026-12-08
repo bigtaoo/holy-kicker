@@ -98,7 +98,7 @@ export interface Balance {
   /** The arena (arena.ts): the clears it opens after and its copper per minute survived. */
   arena: ArenaBalance;
   /** The most a gift code may pay (the server's caps, server/src/codes.ts), and how many redeemed ids a save keeps. */
-  codes: { max: { copper: number; jade: number; drops: number }; kept: number };
+  codes: { max: { copper: number; jade: number; drops: number }; kept: number; retryMinutes: number };
   /** Limited-time events (events.ts): their templates' rules and rewards and the shipped schedule. */
   events: EventsBalance;
   /** The return gift (back.ts) for a player who stayed away. */

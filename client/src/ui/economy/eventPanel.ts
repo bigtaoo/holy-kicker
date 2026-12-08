@@ -28,10 +28,13 @@ const TILE_H = 180;
 const TALL = { boxW: 960, boxH: 1300, cols: 5 };
 const WIDE = { boxW: 1920, boxH: 1000, cols: 10 };
 
-/** What step `i` pays, as the icon to draw (`dye:<id>` for a dye's disc) and the amount under it (as the merit path's tiles). */
-export function stepPay(save: SaveData, i: number): [string, string] {
+/**
+ * What step `i` pays, as the icon to draw (`dye:<id>` for a dye's disc) and the amount under it (as the
+ * merit path's tiles); a `claimed` dye step still shows its dye, not the jade it would pay now.
+ */
+export function stepPay(save: SaveData, i: number, claimed = false): [string, string] {
   const s = BALANCE.events.templates.lanterns.steps[i];
-  const dye = eventStepDye(save, i);
+  const dye = eventStepDye(save, i, undefined, claimed);
   if (dye >= 0) return [`dye:${BALANCE.dyes.list[dye].id}`, dyeName(BALANCE.dyes.list[dye].id)];
   if (s.drops) return ['chest', `×${s.drops}`];
   if (s.jade) return ['jade', formatAmount(s.jade)];
@@ -87,7 +90,7 @@ export function eventPanel(save: SaveData, e: EventDef, p: EventProgress, now: n
     tile.addChild(panel(tileW, TILE_H, lit ? COLORS.saffron : COLORS.panelLocked, 20));
     const at = fit(label(formatAmount(step.at), 48, lit ? COLORS.text : COLORS.dim), tileW - 20);
     at.y = -54;
-    const [icon, amount] = stepPay(save, i);
+    const [icon, amount] = stepPay(save, i, claimed);
     const sprite = icon.startsWith('dye:') ? dyeDisc(icon.slice(4), 32) : iconSprite(icons, icon, 64);
     if (sprite) {
       sprite.y = 2;

@@ -51,7 +51,7 @@ export const corgiFoesEn: Table<typeof monkFoesEn> = {
     text: 'I reached wave {wave} in Corgi Commando. Can you beat it?',
   },
   event: {
-    lanterns: { name: 'Lantern Festival', points: '{n} {n|one:lantern|other:lanterns}' },
+    lanterns: { name: 'Lantern Festival', points: '{n} {n|one:lantern|other:lanterns}', carried: 'Lantern Festival rewards: {what}' },
     bounty: { name: 'Bonus Pay Days', line: 'Runs pay +{n}% bolts' },
   },
   back: { title: 'Welcome Back' },
@@ -104,7 +104,7 @@ export const corgiFoesZh: Table<typeof monkFoesEn> = {
     text: '我在柯基突击队撑到了第 {wave} 波，你能超过我吗？',
   },
   event: {
-    lanterns: { name: '冬日灯会', points: '{n} 盏灯笼' },
+    lanterns: { name: '冬日灯会', points: '{n} 盏灯笼', carried: '冬日灯会奖励：{what}' },
     bounty: { name: '加饷日', line: '每局螺丝 +{n}%' },
   },
   back: { title: '归队礼' },

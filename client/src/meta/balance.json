@@ -315,7 +315,7 @@
   },
   "mastery": { "ranks": [50, 150, 400], "jade": 50 },
   "arena": { "unlockCleared": 1, "copperPerMinute": 40, "copperCap": 1200 },
-  "codes": { "max": { "copper": 5000, "jade": 300, "drops": 3 }, "kept": 64 },
+  "codes": { "max": { "copper": 5000, "jade": 300, "drops": 3 }, "kept": 64, "retryMinutes": 10 },
   "events": {
     "graceDays": 3,
     "bountyMax": 200,

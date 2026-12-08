@@ -3,6 +3,7 @@ import { BALANCE, type Chest } from './balance';
 import { codexOf, type EvolveId } from './codex';
 import type { FoeId } from './foes';
 import { addDrops, grantRelics, rollDrops, type Drop } from './gear';
+import type { Haul } from './haul';
 import { noteMastery } from './mastery';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
@@ -90,6 +91,8 @@ export interface Reward {
   /** Lanterns the run added to a running lantern track, and a copper bounty's rate in percent, set after settling (events.ts eventRun). */
   lanterns?: number;
   bounty?: number;
+  /** An ended lantern track's waiting steps the run paid as it moved the save to a new one (events.ts eventRun `carried`). */
+  carried?: Haul | null;
 }
 
 /** Copper multiplier of a stage (`stage`): 1, 1.5, 2, ... */

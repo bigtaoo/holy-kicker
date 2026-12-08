@@ -9,8 +9,9 @@ import { unlockedRelics } from './unlocks';
 // Gift codes on the client (docs/design.md "Live ops"): the server says what a code pays
 // (net/backend.ts redeem). The server's count is the one that matters: an answer `again` (this
 // install had the code already) never pays, whatever the save remembers, since the save keeps
-// only the newest ids. The save's ids are a second guard (two devices merged, a fresh answer for
-// an id paid already). Rewards are capped again here by balance.json `codes.max`, as the server
+// only the newest ids; unless it is `recent` (claimed minutes ago: a retry after a lost reply),
+// which pays a save that lacks the id. The save's ids are a second guard (two devices merged, a
+// fresh answer for an id paid already, a recent retry of a reply that did arrive). Rewards are capped again here by balance.json `codes.max`, as the server
 // caps them, so a wrong answer cannot pay more.
 
 /** The most redeemed ids a save keeps, newest last (balance.json `codes.kept`). */
@@ -28,9 +29,9 @@ export function keepCodes(ids: readonly string[]): string[] {
   return out.slice(-CODES_KEPT);
 }
 
-/** What an answer pays this save, with the ids it keeps after; null when the server says `again` or `paid` has it already. */
+/** What an answer pays this save, with the ids it keeps after; null when the server says `again` (not `recent`) or `paid` has it already. */
 export function payCode(save: SaveData, paid: readonly string[], a: RedeemAnswer, rand: () => number = Math.random): { codes: string[]; haul: Haul } | null {
-  if (a.again || !isCodeId(a.id) || paid.includes(a.id)) return null;
+  if ((a.again && !a.recent) || !isCodeId(a.id) || paid.includes(a.id)) return null;
   const max = BALANCE.codes.max;
   const n = (v: number | undefined, cap: number): number => Math.max(0, Math.min(cap, Math.floor(v ?? 0)));
   const drops = n(a.reward.drops, max.drops);

@@ -46,6 +46,14 @@ export interface EventProgress {
   day: number;
   /** Lanterns earned that day, against the day's cap. */
   today: number;
+  /** The track this one replaced and the steps it paid, so a merge with a device still on it never pays them twice (mergeEvents). */
+  past?: PastTrack;
+}
+
+/** A replaced lantern track: its event and the steps paid (bit i, as `claimed`). */
+export interface PastTrack {
+  id: string;
+  claimed: number;
 }
 
 export interface EventsBalance {
@@ -149,8 +157,8 @@ export interface EventRun {
   /** The copper the bounty added to the run's `copper`, and its rate in percent (100 with none). */
   bonus: number;
   percent: number;
-  /** An ended track's steps still waiting in its grace days, paid into the save as the run's lanterns went to the new one; null when none. */
-  carried: Haul | null;
+  /** An ended track's steps still waiting in its grace days, paid into the save as the run's lanterns went to the new one (the event, its steps and what they paid); null when none. */
+  carried: { event: string; steps: number[]; haul: Haul } | null;
 }
 
 /**
@@ -162,15 +170,16 @@ export interface EventRun {
 export function eventRun(save: SaveData, now: number, run: { waves: number; hard: boolean; won: boolean; copper: number }, list: readonly EventDef[] = current, rand: () => number = Math.random): EventRun {
   let next = save;
   let lanterns = 0;
-  let carried: Haul | null = null;
+  let carried: EventRun['carried'] = null;
   const track = eventNow(list, now, 'lanterns');
   if (track) {
     const r = earnLanterns(save.event, track, lanternsOf(run), now);
     lanterns = r.gained;
     if (r.gained > 0) {
       const old = save.event.id !== track.id && heldInGrace(save.event, list, now) ? claimEvent(save, save.event, rand) : null;
-      if (old) (carried = old.haul), (next = payHaul(next, old.haul));
-      next = { ...next, event: r.progress };
+      if (old) (carried = { event: save.event.id, steps: eventWaiting(save.event), haul: old.haul }), (next = payHaul(next, old.haul));
+      const replaced = save.event.id && save.event.id !== track.id;
+      next = { ...next, event: replaced ? { ...r.progress, past: { id: save.event.id, claimed: old ? old.progress.claimed : save.event.claimed } } : r.progress };
     }
   }
   const percent = bountyPercent(list, now, 'copper');
@@ -189,11 +198,14 @@ export function eventStepCopper(save: SaveData, i: number): number {
   return Math.round((L.steps[i].copper ?? 0) * chapterMul(bestChapter(save)));
 }
 
-/** The dye step `i` gives this save (a BALANCE.dyes.list index), -1 when it pays its jade. */
-export function eventStepDye(save: SaveData, i: number, dyes = THEME !== 'corgi'): number {
+/**
+ * The dye step `i` gives this save (a BALANCE.dyes.list index), -1 when it pays its jade. A `claimed`
+ * step keeps its dye: the claim itself made every monk own it.
+ */
+export function eventStepDye(save: SaveData, i: number, dyes = THEME !== 'corgi', claimed = false): number {
   const id = L.steps[i].dye;
   const d = dyes && id ? dyeIndex(id) : -1;
-  return d >= 0 && MONK_IDS.some((monk) => !ownsDye(save, monk, d)) ? d : -1;
+  return d >= 0 && (claimed || MONK_IDS.some((monk) => !ownsDye(save, monk, d))) ? d : -1;
 }
 
 /** Every step of `p` reached and not yet paid, as one haul, with `p` marked paid; null when none waits. */
@@ -203,10 +215,13 @@ export function claimEvent(save: SaveData, p: EventProgress, rand: () => number 
   const all = L.steps;
   const drops = steps.reduce((n, i) => n + (all[i].drops ?? 0), 0);
   const chapter = Math.min(BALANCE.chapters, bestChapter(save) + 1);
-  const dye = steps.map((i) => eventStepDye(save, i, dyes)).find((d) => d >= 0);
+  // a haul holds one dye: the first step giving one pays it, any other step its jade
+  const dyeOf = steps.map((i) => eventStepDye(save, i, dyes));
+  const first = dyeOf.findIndex((d) => d >= 0);
+  const dye = first >= 0 ? dyeOf[first] : undefined;
   const haul: Haul = {
     copper: steps.reduce((n, i) => n + eventStepCopper(save, i), 0),
-    jade: steps.reduce((n, i) => n + (eventStepDye(save, i, dyes) >= 0 ? 0 : all[i].jade ?? 0), 0),
+    jade: steps.reduce((n, i, k) => n + (k === first ? 0 : all[i].jade ?? 0), 0),
     drops: drops ? rollItems(chapter, drops, unlockedRelics(save), rand) : [],
     ...(dye !== undefined ? { dye } : {}),
   };
@@ -228,7 +243,9 @@ export function parseProgress(v: unknown): EventProgress {
   const r = v as Record<string, unknown>;
   const id = typeof r.id === 'string' && /^[a-z][a-z0-9]{2,23}$/.test(r.id) ? r.id : '';
   if (!id) return newProgress();
-  return { id, points: count(r.points, 999999), claimed: count(r.claimed, 2 ** L.steps.length - 1), day: count(r.day, 21001231), today: count(r.today, L.dayCap) };
+  const p: EventProgress = { id, points: count(r.points, 999999), claimed: count(r.claimed, 2 ** L.steps.length - 1), day: count(r.day, 21001231), today: count(r.today, L.dayCap) };
+  const past = r.past !== null && typeof r.past === 'object' ? parseProgress({ ...(r.past as object), past: undefined }) : null;
+  return past?.id && past.id !== id ? { ...p, past: { id: past.id, claimed: past.claimed } } : p;
 }
 
 /** Two saves' progress merged (saveMerge.ts): the same event keeps the more lanterns and every claim; another keeps the later one's. */
@@ -239,5 +256,22 @@ export function mergeProgress(lead: EventProgress, other: EventProgress, list: r
     return from(other) > from(lead) ? other : lead;
   }
   const today = lead.day === other.day ? Math.max(lead.today, other.today) : lead.day > other.day ? lead.today : other.today;
-  return { id: lead.id, points: Math.max(lead.points, other.points), claimed: lead.claimed | other.claimed, day: Math.max(lead.day, other.day), today };
+  const past = lead.past && other.past?.id === lead.past.id ? { id: lead.past.id, claimed: lead.past.claimed | other.past.claimed } : (lead.past ?? other.past);
+  return { id: lead.id, points: Math.max(lead.points, other.points), claimed: lead.claimed | other.claimed, day: Math.max(lead.day, other.day), today, ...(past && { past }) };
+}
+
+/**
+ * Two saves' tracks merged into `save` (saveMerge.ts). Holding different events, the later one stays
+ * (mergeProgress); the other's steps still waiting in its grace days are paid into the save, less
+ * those the later one's `past` says its device paid, and remembered as paid there, so neither a merge
+ * loses them nor a second merge pays them again.
+ */
+export function mergeEvents(save: SaveData, a: EventProgress, b: EventProgress, list: readonly EventDef[], now: number, rand: () => number = Math.random): SaveData {
+  const kept = mergeProgress(a, b, list);
+  const gone = a.id === b.id ? null : kept === a ? b : a;
+  if (!gone?.id) return { ...save, event: kept };
+  const known = { ...gone, claimed: gone.claimed | (kept.past?.id === gone.id ? kept.past.claimed : 0) };
+  const old = heldInGrace(known, list, now) ? claimEvent(save, known, rand) : null;
+  const past = { id: gone.id, claimed: old ? old.progress.claimed : known.claimed };
+  return { ...(old ? payHaul(save, old.haul) : save), event: { ...kept, past } };
 }

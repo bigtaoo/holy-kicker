@@ -78,6 +78,11 @@ export class MongoLiveVault implements LiveVault {
     }
   }
 
+  async claimedAt(group: string, tag: string): Promise<number | null> {
+    const c = await this.claims.findOne({ group, tag });
+    return c ? c.at.getTime() : null;
+  }
+
   async unclaim(group: string, tag: string): Promise<void> {
     await this.claims.deleteOne({ group, tag });
   }

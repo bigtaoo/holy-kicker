@@ -13,7 +13,7 @@ import { mergeDyes } from './dyes';
 import { mergeTrial } from './trial';
 import { mergeBack } from './back';
 import { keepCodes } from './codes';
-import { mergeProgress, schedule } from './events';
+import { mergeEvents, schedule } from './events';
 
 // Two saves of the same player into one (docs/cloud-save.md "Merging two saves"): the cloud
 // save's copy and this device's. Progress takes the furthest of the two field by field, so a
@@ -45,8 +45,8 @@ const streakOf = (a: SaveData, b: SaveData) => (b.streakDay > a.streakDay || (b.
 /** The later daily's best (ids sort by date); the same daily keeps the more waves. */
 const dailyOf = (a: SaveData['dailyBest'], b: SaveData['dailyBest']) => (b.id > a.id || (b.id === a.id && b.waves > a.waves) ? b : a);
 
-/** `mine` and `other` merged; the result reads as a valid save of this build (readSave). */
-export function mergeSaves(mine: SaveData, other: SaveData): SaveData {
+/** `mine` and `other` merged at `now`; the result reads as a valid save of this build (readSave). */
+export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.now()): SaveData {
   const lead = leaderOf(mine, other) === 'mine' ? mine : other;
   const trail = lead === mine ? other : mine;
   const higher = trail.level > lead.level || (trail.level === lead.level && trail.xp > lead.xp) ? trail : lead;
@@ -110,8 +110,9 @@ export function mergeSaves(mine: SaveData, other: SaveData): SaveData {
     back: mergeBack(lead.back, trail.back),
     // a code either save was paid is paid: the lead's in order, then the other's it lacks
     codes: keepCodes([...lead.codes, ...trail.codes]),
-    event: mergeProgress(lead.event, trail.event, schedule()),
   };
+  // an ended track one save drops is paid its steps still waiting (and remembered as paid)
+  const withEvent = mergeEvents(merged, lead.event, trail.event, schedule(), now);
   // the same checks as a stored save: relics the clears unlock are owned, the shown chapter is open
-  return readSave(JSON.parse(JSON.stringify(merged)) as Record<string, unknown>);
+  return readSave(JSON.parse(JSON.stringify(withEvent)) as Record<string, unknown>);
 }

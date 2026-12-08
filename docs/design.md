@@ -650,7 +650,12 @@ return gift and the shipped events.
   one for a bounty's copper (`resultsNews.ts`). A save keeps one track: while an ended event's steps
   wait in its grace days, its card and panel come before a new event's (`lanternTrack`), and should
   a run earn the new event's first lanterns before they are claimed, they are paid into the save
-  then (`eventRun` `carried`) rather than lost.
+  then (`eventRun` `carried`) rather than lost, shown as a results chip and tracked as a claim.
+  A claimed dye step's tile keeps the dye (the claim made every monk own it).
+  A claim pays one dye; any other dye step claimed with it pays its jade. A save that moves to a new
+  track keeps which steps of the old one it paid (`EventProgress.past`), so a cloud merge with a
+  device still on the ended track pays that device's steps waiting in grace once (`mergeEvents`) and
+  never twice. The haul's dye line carries the dye's disc.
   Events are not the merit path's season (short, tied to holidays, about taking part rather than
   waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
 - **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in
@@ -661,8 +666,10 @@ return gift and the shipped events.
   `balance.json` `codes.max` (5000, 300, 3), so a slip of the operator's cannot pay more. An install
   redeems a code once; asking again answers `again`, which never pays (the server's count decides:
   the save keeps only its newest `codes.kept` ids, so an old code typed again would otherwise pay
-  twice; a reply lost on the way stays unpaid), and the save's list of redeemed ids is a second guard. The server keeps codes as HMACs and limits
-  tries per address. Only hosts that reach the server offer it: the web and Playgama's catalog
+  twice), except within `codes.retryMinutes` (10) of the claim, when it is also `recent`: a retry
+  after a reply lost on the way, paid if the save lacks the id. The save's list of redeemed ids is a
+  second guard. The server keeps codes as HMACs, limits tries per address, and keeps at most 500
+  live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
 - **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
   screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,

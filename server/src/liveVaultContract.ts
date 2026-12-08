@@ -57,8 +57,11 @@ export function liveVaultContract(name: string, open: Open<LiveVault>): void {
     });
 
     it('lets a tag claim a group once, gives a claim back and forgets a tag', async () => {
+      expect(await v().claimedAt('g1', 'tagA')).toBeNull();
       expect(await v().claim('g1', 'tagA', AT)).toBe(true);
-      expect(await v().claim('g1', 'tagA', AT)).toBe(false);
+      expect(await v().claim('g1', 'tagA', AT + 5)).toBe(false);
+      // a refused claim keeps the first one's time
+      expect(await v().claimedAt('g1', 'tagA')).toBe(AT);
       expect(await v().claim('g1', 'tagB', AT)).toBe(true);
       expect(await v().claim('g2', 'tagA', AT)).toBe(true);
       await v().unclaim('g1', 'tagB');

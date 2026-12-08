@@ -33,11 +33,16 @@ const str = (v: PropValue | undefined): string => (typeof v === 'string' && v !=
 /** The most steps an event's track has that a claim may name (a save keeps them as bits). */
 const MAX_STEP = 31;
 
-/** The steps an event claim paid: the client sends them as `steps: "0,1"` (one claim pays every step reached); `step` alone counts as one. */
+/**
+ * The steps an event claim paid: the client sends them as `steps: "0,1"` (one claim pays every step
+ * reached); `step` alone counts as one, and a claim naming neither as step 0. Steps it names that
+ * are not steps (empty, odd, out of range) are not counted, rather than counted as step 0.
+ */
 export function claimSteps(p: Partial<Record<string, PropValue>>): number[] {
-  const raw = typeof p.steps === 'string' ? p.steps.split(',') : typeof p.steps === 'number' ? [p.steps] : [p.step ?? 0];
-  const steps = raw.map((x) => Number(x)).filter((x) => Number.isInteger(x) && x >= 0 && x <= MAX_STEP);
-  return steps.length ? [...new Set(steps)].sort((a, b) => a - b) : [0];
+  if (p.steps === undefined && p.step === undefined) return [0];
+  const raw = typeof p.steps === 'string' ? p.steps.split(',') : p.steps !== undefined ? [p.steps] : [p.step];
+  const steps = raw.filter((x) => typeof x === 'number' || (typeof x === 'string' && x !== '')).map((x) => Number(x)).filter((x) => Number.isInteger(x) && x >= 0 && x <= MAX_STEP);
+  return [...new Set(steps)].sort((a, b) => a - b);
 }
 
 /** The tally keys of event `e` with props `p`: one per step an event claim paid, one for a counted event, none for one live ops does not count. */

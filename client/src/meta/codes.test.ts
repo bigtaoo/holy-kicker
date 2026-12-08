@@ -16,6 +16,10 @@ describe('gift codes on the client', () => {
     expect(payCode(save, first.codes, { id: 'a1b2c3d4', reward: { jade: 50 }, again: true })).toBeNull();
     // `again` never pays, even on a save that forgot the id (it keeps only the newest CODES_KEPT)
     expect(payCode(save, [], { id: 'a1b2c3d4', reward: { jade: 50 }, again: true })).toBeNull();
+    // a `recent` again (a retry after a lost reply) pays a save that lacks the id, once
+    const retry = payCode(save, [], { id: 'a1b2c3d4', reward: { jade: 50 }, again: true, recent: true })!;
+    expect(retry.haul.jade).toBe(50);
+    expect(payCode(save, retry.codes, { id: 'a1b2c3d4', reward: { jade: 50 }, again: true, recent: true })).toBeNull();
     // and a fresh answer for an id the save paid already pays nothing either
     expect(payCode(save, first.codes, { id: 'a1b2c3d4', reward: { jade: 50 } })).toBeNull();
   });

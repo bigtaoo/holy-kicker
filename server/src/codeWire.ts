@@ -17,7 +17,11 @@ export interface CodeReward {
 
 export const REWARD_KEYS = ['copper', 'jade', 'drops'] as const;
 
-export const CODE_LIMITS = { min: 6, max: 16, note: 200, uses: 100_000, batch: 500, prefix: 6, groups: 500 } as const;
+/**
+ * `groups` caps the live codes and batches; `stored` every code kept, stopped and ended ones too (the
+ * store keeps them, so a stopped batch stays answered `stopped`), at what 500 full batches would hold.
+ */
+export const CODE_LIMITS = { min: 6, max: 16, note: 200, uses: 100_000, batch: 500, prefix: 6, groups: 500, stored: 250_000 } as const;
 
 /** A code as the server stores it, and the id a player's save keeps: 8 hex digits. */
 export const CODE_ID = /^[0-9a-f]{8}$/;
@@ -35,11 +39,16 @@ export interface CodeRedeem {
   game?: Game;
 }
 
-/** A redeemed code: its id (a batch's, for every code of one batch), what it pays, and `again` when this install had it already. */
+/**
+ * A redeemed code: its id (a batch's, for every code of one batch), what it pays, and `again` when this
+ * install had it already; `recent` with `again` when that claim is minutes old (balance.json
+ * `codes.retryMinutes`), so a retry after a lost reply may still pay a save that lacks the id.
+ */
 export interface RedeemAnswer {
   id: string;
   reward: CodeReward;
   again?: true;
+  recent?: true;
 }
 
 export type RedeemError = 'unknown' | 'expired' | 'used up' | 'host';
@@ -56,7 +65,8 @@ export function redeemAnswer(body: unknown): RedeemAnswer | null {
   if (!b || typeof b !== 'object' || typeof b.id !== 'string' || !CODE_ID.test(b.id)) return null;
   const reward = checkReward(b.reward, null);
   if (!reward.ok) return null;
-  return { id: b.id, reward: reward.value, ...(b.again === true && { again: true as const }) };
+  const again = b.again === true;
+  return { id: b.id, reward: reward.value, ...(again && { again: true as const }), ...(again && b.recent === true && { recent: true as const }) };
 }
 
 /** The operator's new code or batch: what it pays, how often, when (UTC days yyyymmdd, inclusive) and for which game. */
