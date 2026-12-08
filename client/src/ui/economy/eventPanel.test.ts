@@ -79,7 +79,7 @@ describe('the lantern track panel', () => {
     expect(stepPay(owned, last, true)).toEqual([`dye:${id}`, dyeName(id)]);
     const paid = { ...newProgress(FAIR.id), points: L.steps[last].at, claimed: (1 << L.steps.length) - 1 };
     expect(texts(eventPanel(owned, FAIR, paid, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }))).toContain(dyeName(id));
-    const haul = haulPanel({ copper: 0, jade: 0, drops: [], dye: dyeIndex(id) }, new Map(), 1080, 1920, () => undefined);
+    const haul = haulPanel({ copper: 0, jade: 0, drops: [], dyes: [dyeIndex(id)] }, new Map(), 1080, 1920, () => undefined);
     expect(texts(haul.view)).toContain(t('dye.got', { name: dyeName(id) }));
     // the dye line carries its colour's disc beside it, as the coins carry theirs
     const rowOf = (n: Container): Container | null => {

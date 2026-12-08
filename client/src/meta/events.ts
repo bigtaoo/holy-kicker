@@ -219,15 +219,16 @@ export function claimEvent(save: SaveData, p: EventProgress, rand: () => number 
   const all = L.steps;
   const drops = steps.reduce((n, i) => n + (all[i].drops ?? 0), 0);
   const chapter = Math.min(BALANCE.chapters, bestChapter(save) + 1);
-  // a haul holds one dye: the first step giving one pays it, any other step its jade
+  // every dye claimed together is paid, and the step paying it gives none of its jade; a step whose
+  // dye an earlier step of this claim already gives pays its jade instead
   const dyeOf = steps.map((i) => eventStepDye(save, i, dyes));
-  const first = dyeOf.findIndex((d) => d >= 0);
-  const dye = first >= 0 ? dyeOf[first] : undefined;
+  const pays = dyeOf.map((d, k) => d >= 0 && dyeOf.indexOf(d) === k);
+  const given = dyeOf.filter((_, k) => pays[k]);
   const haul: Haul = {
     copper: steps.reduce((n, i) => n + eventStepCopper(save, i), 0),
-    jade: steps.reduce((n, i, k) => n + (k === first ? 0 : all[i].jade ?? 0), 0),
+    jade: steps.reduce((n, i, k) => n + (pays[k] ? 0 : all[i].jade ?? 0), 0),
     drops: drops ? rollItems(chapter, drops, unlockedRelics(save), rand) : [],
-    ...(dye !== undefined ? { dye } : {}),
+    ...(given.length ? { dyes: given } : {}),
   };
   return { progress: { ...p, claimed: steps.reduce((bits, i) => bits | (1 << i), p.claimed) }, haul };
 }

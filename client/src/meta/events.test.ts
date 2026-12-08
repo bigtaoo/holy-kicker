@@ -86,7 +86,7 @@ describe('the lantern track', () => {
     const p = { ...newProgress('fair'), points: L.steps[last].at, claimed: 2 ** last - 1 };
     const save = newSave();
     const paid = claimEvent(save, p, () => 0.5, true)!;
-    expect(paid.haul).toMatchObject({ jade: 0, dye: lantern });
+    expect(paid.haul).toMatchObject({ jade: 0, dyes: [lantern] });
     const after = payHaul(save, paid.haul);
     for (const monk of MONK_IDS) expect(ownsDye(after, monk, lantern), monk).toBe(true);
     // a second fair, every monk owning it: the jade
@@ -94,9 +94,27 @@ describe('the lantern track', () => {
     expect(claimEvent(after, p, () => 0.5, true)!.haul).toEqual({ copper: 0, jade: L.steps[last].jade, drops: [] });
     // one monk without it still gets it
     const most = MONK_IDS.slice(1).reduce((s, monk) => grantDye(s, monk, lantern), save);
-    expect(claimEvent(most, p, () => 0.5, true)!.haul.dye).toBe(lantern);
+    expect(claimEvent(most, p, () => 0.5, true)!.haul.dyes).toEqual([lantern]);
     // the corgi build has no dye shop: the jade
     expect(claimEvent(save, p, () => 0.5, false)!.haul).toEqual({ copper: 0, jade: L.steps[last].jade, drops: [] });
+  });
+
+  it('pays every dye of the steps claimed together, none of their jade', () => {
+    const last = L.steps.length - 1;
+    const step = L.steps[last - 1] as { dye?: string; jade?: number };
+    const other = BALANCE.dyes.list.find((d) => d.id !== L.steps[last].dye)!.id;
+    const kept = step.dye;
+    step.dye = other;
+    try {
+      const p = { ...newProgress('fair'), points: L.steps[last].at, claimed: 2 ** (last - 1) - 1 };
+      const paid = claimEvent(newSave(), p, () => 0.5, true)!;
+      expect(paid.haul.dyes).toEqual([dyeIndex(other), dyeIndex(L.steps[last].dye!)]);
+      expect(paid.haul.jade).toBe(0);
+      const after = payHaul(newSave(), paid.haul);
+      for (const monk of MONK_IDS) expect([ownsDye(after, monk, dyeIndex(other)), ownsDye(after, monk, dyeIndex(L.steps[last].dye!))], monk).toEqual([true, true]);
+    } finally {
+      step.dye = kept;
+    }
   });
 
   it('reads a save safely and merges two devices', () => {
@@ -161,7 +179,7 @@ describe('the end of a run', () => {
     expect(parseProgress({ ...run.save.event, past: { id: 'fair2', claimed: 1 } })).not.toHaveProperty('past');
   });
 
-  it('pays one dye a claim, and every other dye step its jade', () => {
+  it('pays a dye once a claim, and a step repeating it its jade', () => {
     const last = L.steps.length - 1;
     const step = L.steps[last - 1] as { dye?: string; jade?: number };
     const was = { ...step };
@@ -170,7 +188,7 @@ describe('the end of a run', () => {
       step.dye = L.steps[last].dye;
       const p = { ...newProgress('fair'), points: L.steps[last].at, claimed: (1 << (last - 1)) - 1 };
       const paid = claimEvent(newSave(), p, () => 0.5, true)!;
-      expect(paid.haul.dye).toBe(dyeIndex(L.steps[last].dye!));
+      expect(paid.haul.dyes).toEqual([dyeIndex(L.steps[last].dye!)]);
       expect(paid.haul.jade).toBe(L.steps[last].jade);
     } finally {
       delete step.dye;

@@ -489,7 +489,7 @@ Two currencies only:
   sight, and every season adds a gold dye (and, 13 seasons on, a trial dye) to the shop.
   Checked by the journey bot (`npm run journey -- casual ads days=60 seed=N`, its last lines): over
   60 days the jade held never exceeds the dearest dye (1200) plus the last seven days' income,
-  and no jade chest is opened once gear is full (docs/playtests.md "Dyes and the trial").
+  and the shop opens no jade chest once gear is full (`chestBlock`; docs/playtests.md "Dyes and the trial").
 
 ### Robe dyes
 
@@ -652,10 +652,11 @@ return gift and the shipped events.
   a run earn the new event's first lanterns before they are claimed, they are paid into the save
   then (`eventRun` `carried`) rather than lost, shown as a results chip and tracked as a claim.
   A claimed dye step's tile keeps the dye (the claim made every monk own it).
-  A claim pays one dye; any other dye step claimed with it pays its jade. A save that moves to a new
+  A claim pays every dye of the steps it pays (`Haul.dyes`), none of their jade; a step
+  repeating a dye another step of the claim gives pays its jade instead. A save that moves to a new
   track keeps which steps of the old one it paid (`EventProgress.past`), so a cloud merge with a
   device still on the ended track pays that device's steps waiting in grace once (`mergeEvents`) and
-  never twice. The haul's dye line carries the dye's disc.
+  never twice. The haul's dye lines carry each dye's disc.
   Events are not the merit path's season (short, tied to holidays, about taking part rather than
   waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
 - **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in

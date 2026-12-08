@@ -34,14 +34,13 @@ const str = (v: PropValue | undefined): string => (typeof v === 'string' && v !=
 const MAX_STEP = 31;
 
 /**
- * The steps an event claim paid: the client sends them as `steps: "0,1"` (one claim pays every step
- * reached); `step` alone counts as one, and a claim naming neither as step 0. Steps it names that
- * are not steps (empty, odd, out of range) are not counted, rather than counted as step 0.
+ * The steps an event claim paid: the client sends them as `steps: "0,1"` (one claim pays every
+ * step reached); `step` alone counts as one, and a claim naming neither as step 0 (the first
+ * builds). Steps sent but none of them valid count as none, not as step 0.
  */
 export function claimSteps(p: Partial<Record<string, PropValue>>): number[] {
-  if (p.steps === undefined && p.step === undefined) return [0];
-  const raw = typeof p.steps === 'string' ? p.steps.split(',') : p.steps !== undefined ? [p.steps] : [p.step];
-  const steps = raw.filter((x) => typeof x === 'number' || (typeof x === 'string' && x !== '')).map((x) => Number(x)).filter((x) => Number.isInteger(x) && x >= 0 && x <= MAX_STEP);
+  const raw = typeof p.steps === 'string' ? p.steps.split(',') : typeof p.steps === 'number' ? [p.steps] : [p.step ?? 0];
+  const steps = raw.map((x) => (x === '' ? NaN : Number(x))).filter((x) => Number.isInteger(x) && x >= 0 && x <= MAX_STEP);
   return [...new Set(steps)].sort((a, b) => a - b);
 }
 

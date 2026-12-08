@@ -80,9 +80,9 @@ function gearIcon(icons: IconSheet, item: string, tier: number): Container {
   return c;
 }
 
-/** An ended fair's late prize in a few words: its dye when it gave one, else its first thing. */
+/** An ended fair's late prize in a few words: its first dye when it gave one, else its first thing. */
 export function carriedName(h: Haul): string {
-  return h.dye !== undefined ? dyeName(BALANCE.dyes.list[h.dye].id) : haulName(h);
+  return h.dyes?.length ? dyeName(BALANCE.dyes.list[h.dyes[0]].id) : haulName(h);
 }
 
 /** The news a run brings, as chips; the same facts the lines told (a newcomer hears of the doubling only). */

@@ -81,8 +81,6 @@ export interface DayLedger {
   gearFull: boolean;
   /** Dyes owned over every monk. */
   dyes: number;
-  /** Jade chests opened this day while gear was already full (the shop closes them: always 0). */
-  fullJadeChests: number;
 }
 
 export interface Journey {
@@ -92,7 +90,7 @@ export interface Journey {
 }
 
 /** What came in over a day (a step that spends adds nothing). */
-interface Tally { jade: number; copper: number; fullJadeChests: number }
+interface Tally { jade: number; copper: number }
 function gained(t: Tally, before: SaveData, after: SaveData): SaveData {
   t.jade += Math.max(0, after.jade - before.jade);
   t.copper += Math.max(0, after.copper - before.copper);
@@ -136,14 +134,12 @@ function jadePick(s: SaveData): ItemId | undefined {
  * Spends what the lobby lets spend: merges first, then training, then the copper left over on
  * the copper chests, then jade on the jade chest.
  */
-function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number, t: Tally): SaveData {
+function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number): SaveData {
   s = mergeAll(s).save;
   for (let next = train(s); next !== s; next = train(s)) s = next;
   while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'copper')) s = openChest(s, now, 'copper', rand)!.save;
-  while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'jade')) {
-    if (gearFull(s)) t.fullJadeChests++;
-    s = openChest(s, now, 'jade', rand, jadePick(s))!.save;
-  }
+  // full gear closes both chests (chestBlock; shopFull.test.ts)
+  while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'jade')) s = openChest(s, now, 'jade', rand, jadePick(s))!.save;
   s = mergeAll(s).save;
   return plan.lobby ? buyDyes(s, now) : s;
 }
@@ -200,12 +196,12 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
   const days: DayLedger[] = [];
   const more = () => nextChapter(s, 0, plan) !== null || trialOpen(s);
   for (let day = 1; day <= plan.days && more(); day++) {
-    const t: Tally = { jade: 0, copper: 0, fullJadeChests: 0 };
+    const t: Tally = { jade: 0, copper: 0 };
     for (let session = 0; session < 2; session++) {
-      s = spend(gained(t, s, lobby(s, now, plan, rand)), now, plan, rand, t);
+      s = spend(gained(t, s, lobby(s, now, plan, rand)), now, plan, rand);
       for (let r = 0; r < plan.runsPerSession; r++) {
         if (session === 0 && r === 0 && trialOpen(s)) {
-          s = spend(gained(t, s, trialDay(s, now, plan, runs++, rand)), now, plan, rand, t);
+          s = spend(gained(t, s, trialDay(s, now, plan, runs++, rand)), now, plan, rand);
           now += 15 * 60 * 1000;
           continue;
         }
@@ -225,7 +221,7 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
         // the bot's stats have no elite or boss count: an elite every fifth wave, the boss at the end
         const won = st.outcome === 'won';
         s = noteRun(s, now, runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: settled.reward.stars, relic: s.relic, monk: s.monk }));
-        s = spend(gained(t, s, plan.lobby ? claimAll(s, now, rand) : s), now, plan, rand, t);
+        s = spend(gained(t, s, plan.lobby ? claimAll(s, now, rand) : s), now, plan, rand);
         const { stars } = settled.reward;
         if (settled.reward.firstClear) {
           clears.push({ chapter, hard, day, runs, tries, stars, trained: s.trained, ...describe(s) });
@@ -244,7 +240,7 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
     }
     const d = describe(s);
     const dyes = s.dyes.owned.reduce((n, words) => n + words.reduce((m, w) => m + bitCount(w), 0), 0);
-    days.push({ day, copper: s.copper, jade: s.jade, jadeIn: t.jade, copperIn: t.copper, gearFull: gearFull(s), dyes, fullJadeChests: t.fullJadeChests });
+    days.push({ day, copper: s.copper, jade: s.jade, jadeIn: t.jade, copperIn: t.copper, gearFull: gearFull(s), dyes });
     const full = gearFull(s) ? ' gear full' : '';
     log(`day ${day}: best ch${bestChapter(s)}, ${runs} runs, copper ${s.copper} (+${t.copper}), jade ${s.jade} (+${t.jade}), dyes ${dyes}${full}, trained ${s.trained} | ${d.bonus}`);
   }

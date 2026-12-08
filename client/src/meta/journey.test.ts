@@ -13,8 +13,9 @@ describe('the journey bot', () => {
     const j = journey({ ...PLAN, from }, (line) => lines.push(line));
     expect(j.days).toHaveLength(1);
     const day = j.days[0]!;
-    // 5 000 jade of targeted chests, each on the item furthest behind, fills the gear in the day: no chest is bought past it
-    expect(day).toMatchObject({ day: 1, gearFull: true, fullJadeChests: 0 });
+    // 5 000 jade of targeted chests, each on the item furthest behind, fills the gear in the day, and the shop closes the chest then
+    expect(day).toMatchObject({ day: 1, gearFull: true });
+    expect(day.jade).toBeGreaterThan(0);
     // the kicker's three cloth dyes for 300 000 copper, then jade ones cheapest first
     expect(day.dyes).toBeGreaterThanOrEqual(3);
     expect(day.copper).toBeLessThan(1_000_000);
