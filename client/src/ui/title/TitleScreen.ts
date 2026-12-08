@@ -2,6 +2,7 @@ import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { TaoActor, type TaoAsset } from '../../game/tao/TaoActor';
 import { t } from '../../i18n';
 import { reducedMotion } from '../layout/media';
+import { spot } from '../layout/spots';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { breath } from '../lobby/lobbyAmbient';
 import { button, keyCap, playTap } from '../widgets/button';
@@ -181,7 +182,7 @@ export class TitleScreen implements Screen {
     b.label = 'titlePlay';
     b.position.set(l.play.x, l.play.y);
     if (this.keys) keyCap(b, l.play.w, l.play.h, t('common.keyEnter'));
-    return b;
+    return spot('titlePlay', b); // the smoke taps it: a new save opens here
   }
 
   private play(): void {

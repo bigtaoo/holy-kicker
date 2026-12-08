@@ -1,7 +1,7 @@
 // The release smoke test (CI job `smoke`, before any deploy): each built dist is served as it
 // ships and played in headless Chrome (playwright-core), all at once. A fresh browser goes
-// straight into the first run (Shell.firstScreen), so a release build needs no dev switch to
-// fight; the run is seen kept in storage at each wave (hk.run, runWatch.ts) and the canvas keeps
+// to its title screen, whose PLAY it taps, and into the first run (Shell.firstScreen), so a
+// release build needs no dev switch to fight; the run is seen kept in storage at each wave (hk.run, runWatch.ts) and the canvas keeps
 // changing. Then the loop is walked by input (smokeLoop.mjs): the run given up, its results, the
 // lobby, a second run, the daily challenge played until it ends, and back to the lobby. Last the
 // dist is deployed anew under the open page and a lazy chunk asked for: the page must reload
@@ -31,7 +31,7 @@ import { chromium, webkit } from 'playwright-core';
 import { switchReads } from './releaseSwitches.mjs';
 import { backend } from './smokeBackend.mjs';
 import { proxy } from './smokeProxy.mjs';
-import { FIGHT_MS, moving, pauseFor, tap, waitFor, walkLoop } from './smokeLoop.mjs';
+import { FIGHT_MS, look, moving, pauseFor, tap, waitFor, walkLoop } from './smokeLoop.mjs';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
 const SECONDS = Number(process.env.SMOKE_SECONDS) || 30;
@@ -283,6 +283,11 @@ async function smoke(browser, name, { root, page: path }) {
     // the quick smoke watches the first run for all its time; the loop goes on once it fights
     while (Date.now() < end && (QUICK || !moved)) {
       await page.waitForTimeout(1000);
+      // a new save opens on the title screen (U3): its PLAY starts the first run
+      if (!fought) {
+        const at = (await look(page).catch(() => null))?.spots?.titlePlay;
+        if (at) await page.mouse.click(at[0], at[1]);
+      }
       if (!fought && (await page.evaluate(keptRun))) {
         fought = Date.now() - start;
         for (const off of switched(await page.evaluate(keptSetup))) problems.push(`the first run read a dev switch: ${off}`);
