@@ -322,7 +322,7 @@ export function fakeNotifier(): Notifier {
   let status: 'unknown' | 'on' | 'off' = 'unknown';
   return {
     status: () => status,
-    ask: () => new Promise((r) => setTimeout(() => r((status = 'on')), 400)),
+    ask: () => new Promise((r) => setTimeout(() => r(status = 'on'), 400)),
     schedule: (id, at, title, body) => console.info('reminder', id, new Date(at).toString(), title, body),
     cancel: (id) => console.info('reminder off', id),
   };

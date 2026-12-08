@@ -15,7 +15,7 @@ let rt: ReturnType<typeof fakeWxRuntime>;
 /** A launch of the WeChat host over `disk` (the launch before's, when passed). */
 function launch(o: Parameters<typeof fakeWxRuntime>[0] = {}, disk?: Map<string, unknown>) {
   rt = fakeWxRuntime(o);
-  if (disk) for (const [k, v] of disk) rt.disk.set(k, v);
+  if (disk) { for (const [k, v] of disk) rt.disk.set(k, v); }
   vi.stubGlobal('wx', rt.wx);
   return new WeChatPlatform();
 }
@@ -108,7 +108,7 @@ describe('WeChatPlatform sound', () => {
 });
 
 describe('WeChatPlatform dialog and device', () => {
-  it('asks for text in WeChat\'s own dialog and answers it trimmed to the limit', async () => {
+  it("asks for text in WeChat's own dialog and answers it trimmed to the limit", async () => {
     const p = launch();
     const ask = { title: 'Name', prompt: 'unused', placeholder: 'Monk', send: 'OK', cancel: 'No', max: 4 };
     const sent = p.askText(ask);
@@ -130,7 +130,9 @@ describe('WeChatPlatform dialog and device', () => {
   it('keeps the top inset below the menu capsule, and falls back to the safe area', () => {
     const p = launch();
     expect(p.safeInsets()).toEqual({ top: 90, bottom: 34 });
-    rt.wx.getMenuButtonBoundingClientRect = () => { throw new Error('not supported'); };
+    rt.wx.getMenuButtonBoundingClientRect = () => {
+      throw new Error('not supported');
+    };
     expect(p.safeInsets()).toEqual({ top: 47, bottom: 34 });
     rt.wx.getWindowInfo = () => ({ windowWidth: 390, windowHeight: 844, pixelRatio: 2 }) as never;
     rt.wx.getMenuButtonBoundingClientRect = () => ({ top: 0, bottom: 0, left: 0, right: 0 });
@@ -195,7 +197,7 @@ describe('WeChatPlatform dialog and device', () => {
     await expect(p.readText('gone.json')).rejects.toThrow('no such file');
   });
 
-  it('drives the stick from touches and the first touch as Pixi\'s mouse', () => {
+  it("drives the stick from touches and the first touch as Pixi's mouse", () => {
     const p = launch();
     const canvas: Record<string, unknown> = {};
     const stick = new DragStick();

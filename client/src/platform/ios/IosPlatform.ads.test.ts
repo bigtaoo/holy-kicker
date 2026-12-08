@@ -72,7 +72,7 @@ describe('IosPlatform ads', () => {
     expect([ad.starts(), ad.lateStarts()]).toEqual([0, 0]);
   });
 
-  it('never pays the next ad with a given-up ad\'s late end, nor shows one over it', async () => {
+  it("never pays the next ad with a given-up ad's late end, nor shows one over it", async () => {
     const { shell, p } = platform();
     const first = p.ads.rewarded();
     await vi.advanceTimersByTimeAsync(START_WAIT_MS);

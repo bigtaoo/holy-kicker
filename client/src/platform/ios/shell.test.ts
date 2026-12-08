@@ -39,7 +39,8 @@ describe('iOS shell', () => {
   });
 
   it('compiles every Swift file and ships the privacy manifest', () => {
-    for (const file of ['AppDelegate.swift', 'SceneDelegate.swift', 'HKBridgeViewController.swift', 'KeyStore.swift', 'GameCenter.swift', 'AdMob.swift', 'Store.swift']) {
+    for (const file of ['AppDelegate.swift', 'SceneDelegate.swift', 'HKBridgeViewController.swift', 'KeyStore.swift', 'GameCenter.swift',
+      'AdMob.swift', 'Store.swift']) {
       expect(pbx).toContain(`/* ${file} in Sources */,`);
     }
     expect(pbx).toContain('/* PrivacyInfo.xcprivacy in Resources */,');
@@ -48,7 +49,8 @@ describe('iOS shell', () => {
 
   it('declares what the app collects, none of it for tracking', () => {
     const types = [...privacy.matchAll(/<string>NSPrivacyCollectedDataType(?!Purpose)(\w+)<\/string>/g)].map((m) => m[1]);
-    for (const t of ['DeviceID', 'UserID', 'ProductInteraction', 'GameplayContent', 'CoarseLocation', 'CrashData']) expect(types).toContain(t);
+    for (const t of ['DeviceID', 'UserID', 'ProductInteraction', 'GameplayContent', 'CoarseLocation', 'CrashData'])
+      expect(types).toContain(t);
     expect(privacy).not.toMatch(/<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/);
     expect(privacy).toMatch(/<key>NSPrivacyTracking<\/key>\s*<false\/>/);
     expect(privacy.match(/<key>NSPrivacyCollectedDataTypePurposes<\/key>/g)).toHaveLength(types.length);
@@ -64,12 +66,27 @@ describe('iOS shell', () => {
     expect(bridge).toContain('window.HKNative = {');
     for (const member of ['saved:', 'languages:', 'device:', 'save: function', 'openUrl: function']) expect(bridge).toContain(member);
     for (const member of [
-      'gameCenter: gc.get', 'onGameCenter: gc.on', 'gameCenterSignIn: function', '_gameCenter: gc.push',
-      'gameCenterIdentity: function', 'onGameCenterIdentity: gcId.on', '_gameCenterIdentity: gcId.push',
-      'adState: ad.get', 'onAdState: ad.on', 'onAdEvent: adEvent.on', 'showAd: function', 'adPrivacy: function',
-      '_adState: ad.push', '_adEvent: adEvent.push',
-      'store: store.get', 'onStore: store.on', 'onStoreResult: storeResult.on', 'buy: function', 'restore: function',
-      '_store: store.push', '_storeResult: storeResult.push',
+      'gameCenter: gc.get',
+      'onGameCenter: gc.on',
+      'gameCenterSignIn: function',
+      '_gameCenter: gc.push',
+      'gameCenterIdentity: function',
+      'onGameCenterIdentity: gcId.on',
+      '_gameCenterIdentity: gcId.push',
+      'adState: ad.get',
+      'onAdState: ad.on',
+      'onAdEvent: adEvent.on',
+      'showAd: function',
+      'adPrivacy: function',
+      '_adState: ad.push',
+      '_adEvent: adEvent.push',
+      'store: store.get',
+      'onStore: store.on',
+      'onStoreResult: storeResult.on',
+      'buy: function',
+      'restore: function',
+      '_store: store.push',
+      '_storeResult: storeResult.push',
     ]) {
       expect(bridge).toContain(member);
     }
@@ -77,19 +94,23 @@ describe('iOS shell', () => {
     expect(bridge).toContain("post({ op: 'gameCenter' });");
     expect(bridge).toContain("post({ op: 'adState' });");
     expect(bridge).toContain("post({ op: 'store' });");
-    for (const op of ['"gameCenter"', '"gameCenterSignIn"', '"gameCenterIdentity"', '"adState"', '"showAd"', '"adPrivacy"', '"store"', '"buy"', '"restore"']) {
+    for (const op of ['"gameCenter"', '"gameCenterSignIn"', '"gameCenterIdentity"', '"adState"', '"showAd"', '"adPrivacy"', '"store"',
+      '"buy"', '"restore"']) {
       expect(bridge).toContain(`case ${op}:`);
     }
-    for (const receiver of ['_gameCenter', '_gameCenterIdentity', '_adState', '_adEvent', '_store', '_storeResult']) expect(bridge).toContain(`push("${receiver}"`);
+    for (const receiver of ['_gameCenter', '_gameCenterIdentity', '_adState', '_adEvent', '_store', '_storeResult'])
+      expect(bridge).toContain(`push("${receiver}"`);
     expect(bridge).toContain('window.HKNative.\\(receiver)(');
     expect(gameCenter).toContain('"alias": alias ?? NSNull(), "canSignIn": canSignIn');
     // gameCenter.ts identityOf reads these keys
-    for (const key of ['"ok": true', '"player": player.teamPlayerID', '"alt": player.gamePlayerID', '"bundle":', '"key":', '"sig":', '"salt":', '"ts": timestamp']) {
+    for (const key of ['"ok": true', '"player": player.teamPlayerID', '"alt": player.gamePlayerID', '"bundle":', '"key":', '"sig":',
+      '"salt":', '"ts": timestamp']) {
       expect(gameCenter).toContain(key);
     }
     expect(gameCenter).toContain('fetchItems(forIdentityVerificationSignature:');
     // admob.ts reads these keys and these values
-    for (const key of ['"status": status', '"rewarded": rewarded', '"interstitial": interstitial', '"privacyOptions": privacyOptions', '"error": error']) {
+    for (const key of ['"status": status', '"rewarded": rewarded', '"interstitial": interstitial', '"privacyOptions": privacyOptions',
+      '"error": error']) {
       expect(adMob).toContain(key);
     }
     expect(adMob).toContain('enum Kind: String { case rewarded, interstitial }');
@@ -140,7 +161,9 @@ describe('iOS shell', () => {
     expect(plist).toMatch(/<key>NSUserTrackingUsageDescription<\/key>\s*<string>[^<]{20,}<\/string>/);
     expect(zhStrings).toMatch(/"NSUserTrackingUsageDescription" = "[^"]{10,}";/);
     expect(adMob).toContain('ATTrackingManager.requestTrackingAuthorization');
-    expect(adMob.split('private func consentSettled()')[1].split('} else {')[0]).toContain('askToTrack { [weak self] in self?.startAds() }');
+    expect(adMob.split('private func consentSettled()')[1].split('} else {')[0]).toContain(
+      'askToTrack { [weak self] in self?.startAds() }',
+    );
     // personalised only once the player allowed tracking
     const request = adMob.split('private static func request()')[1];
     expect(request).toContain('if ATTrackingManager.trackingAuthorizationStatus == .authorized { return request }');

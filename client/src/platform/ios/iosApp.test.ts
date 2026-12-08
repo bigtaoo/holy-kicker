@@ -15,7 +15,8 @@ import APPS from './apps.json';
 
 const apps = APPS as Record<'monk' | 'corgi', IosApp>;
 const F = IOS_FILES;
-const texts = { [F.pbx]: pbx, [F.plist]: plist, [F.zhStrings]: zhStrings, [F.adMob]: adMob, [F.store]: store, [F.launch]: launch, [F.capConfig]: capConfig };
+const texts = { [F.pbx]: pbx, [F.plist]: plist, [F.zhStrings]: zhStrings, [F.adMob]: adMob, [F.store]: store, [F.launch]: launch,
+  [F.capConfig]: capConfig };
 
 describe('iOS apps', () => {
   it('commits the shell as Holy Kicker, exactly as apps.json says', () => {

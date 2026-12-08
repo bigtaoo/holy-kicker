@@ -81,7 +81,9 @@ describe('CrazyGamesSdk', () => {
     expect(basic.adsAllowed()).toBe(false);
     expect(asked).toBe(1);
     // any other failure, or an SDK without prefetchAd, still offers ads and lets them fail
-    const odd = make({ environment: 'crazygames', ad: { prefetchAd: () => { throw new Error('x'); } } }).cg;
+    const odd = make({ environment: 'crazygames', ad: { prefetchAd: () => {
+      throw new Error('x');
+    } } }).cg;
     await odd.init();
     expect(odd.adsAllowed()).toBe(true);
     const full = make({ environment: 'crazygames', ad: {} }).cg;
@@ -104,7 +106,9 @@ describe('CrazyGamesSdk', () => {
   });
 
   it('treats a guest and a broken user module alike', async () => {
-    const { cg } = make({ environment: 'crazygames', user: { getUser: async () => { throw new Error('x'); } } });
+    const { cg } = make({ environment: 'crazygames', user: { getUser: async () => {
+      throw new Error('x');
+    } } });
     await cg.init();
     expect(await cg.userName()).toBeNull();
   });
@@ -122,7 +126,8 @@ describe('CrazyGamesSdk', () => {
   });
 
   it('reads the portal locale and device, and nothing without the SDK', async () => {
-    const { cg } = make({ environment: 'crazygames', user: { systemInfo: { countryCode: 'de', locale: 'de-DE', device: { type: 'tablet' }, applicationType: 'google_play_store' } } });
+    const { cg } = make({ environment: 'crazygames',
+      user: { systemInfo: { countryCode: 'de', locale: 'de-DE', device: { type: 'tablet' }, applicationType: 'google_play_store' } } });
     await cg.init();
     expect(cg.locale()).toBe('de-DE');
     expect(cg.deviceType()).toBe('tablet');

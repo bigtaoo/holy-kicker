@@ -25,30 +25,41 @@ function hosts(): Host[] {
   const ios = { local: map(), native: map() };
   return [
     { name: 'web localStorage', disk: web, launch: async () => new SafeStore(mapStore(web)) },
-    { name: 'web, a reskin\'s prefixed keys', disk: corgi, launch: async () => new SafeStore(prefixedStore(mapStore(corgi), 'corgi:')) },
+    { name: "web, a reskin's prefixed keys", disk: corgi, launch: async () => new SafeStore(prefixedStore(mapStore(corgi), 'corgi:')) },
     {
-      name: 'iOS mirror store', disk: ios.local,
-      launch: async () => new SafeStore(new MirrorStore(Object.fromEntries(ios.native), (k, v) => void ios.native.set(k, v), mapStore(ios.local))),
+      name: 'iOS mirror store',
+      disk: ios.local,
+      launch: async () =>
+        new SafeStore(new MirrorStore(Object.fromEntries(ios.native), (k, v) => void ios.native.set(k, v), mapStore(ios.local))),
     },
     {
-      name: 'WeChat storage', disk: wechat,
-      launch: async () => new SafeStore(weChatStore({ getStorageSync: (k) => wechat.get(k) ?? '', setStorageSync: (k, v) => void wechat.set(k, String(v)) })),
+      name: 'WeChat storage',
+      disk: wechat,
+      launch: async () =>
+        new SafeStore(weChatStore({ getStorageSync: (k) => wechat.get(k) ?? '', setStorageSync: (k, v) => void wechat.set(k, String(v)) })),
     },
     {
-      name: 'CrazyGames data module', disk: cg,
+      name: 'CrazyGames data module',
+      disk: cg,
       launch: async () => {
-        const sdk = new CrazyGamesSdk({ CrazyGames: { SDK: { init: async () => {}, environment: 'crazygames', data: mapStore(cg) } } } as never, () => 0, async () => {});
+        const sdk = new CrazyGamesSdk(
+          { CrazyGames: { SDK: { init: async () => {}, environment: 'crazygames', data: mapStore(cg) } } } as never,
+          () => 0,
+          async () => {},
+        );
         await sdk.init();
         return new SafeStore(sdk.dataStore());
       },
     },
     {
-      name: 'Playgama Bridge storage', disk: pg,
+      name: 'Playgama Bridge storage',
+      disk: pg,
       launch: async () => {
         const bridge = new PlaygamaBridge({
           bridge: {
             initialize: async () => {},
-            storage: { get: async (keys) => keys.map((k) => pg.get(k) ?? null), set: async (keys, values) => keys.forEach((k, i) => pg.set(k, values[i])) },
+            storage: { get: async (keys) => keys.map((k) => pg.get(k) ?? null),
+              set: async (keys, values) => keys.forEach((k, i) => pg.set(k, values[i])) },
           },
         }, () => new Promise(() => {}));
         await bridge.init();
@@ -63,7 +74,7 @@ function hosts(): Host[] {
 const diskKey = (h: Host, key: string) => (h.name.includes('prefixed') ? `corgi:${key}` : key);
 
 describe.each(hosts())('$name', (h) => {
-  it('keeps a newer build\'s save whole through a load and a write', async () => {
+  it("keeps a newer build's save whole through a load and a write", async () => {
     const stored = newerBuildSave();
     h.disk.set(diskKey(h, SAVE_KEY), JSON.stringify(stored));
     const store = new SaveStore(await h.launch());

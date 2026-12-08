@@ -54,7 +54,9 @@ describe('shareSpeaker', () => {
     const nav = { audioSession: { type: 'auto' } };
     shareSpeaker(nav);
     expect(nav.audioSession.type).toBe('ambient');
-    const refusing = { audioSession: Object.defineProperty({}, 'type', { set() { throw new Error('NotSupportedError'); } }) };
+    const refusing = { audioSession: Object.defineProperty({}, 'type', { set() {
+      throw new Error('NotSupportedError');
+    } }) };
     expect(() => shareSpeaker(refusing)).not.toThrow();
     expect(() => shareSpeaker({})).not.toThrow();
     expect(() => shareSpeaker(undefined)).not.toThrow();

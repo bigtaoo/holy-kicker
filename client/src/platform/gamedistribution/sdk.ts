@@ -32,7 +32,8 @@ export interface GdSdkShape {
 export interface GdGlobal {
   GD_OPTIONS?: { gameId: string; onEvent: (event: GdEvent) => void };
   gdsdk?: GdSdkShape;
-  document?: { getElementById(id: string): unknown; createElement(tag: string): GdScript; head?: { appendChild(el: unknown): unknown } | null };
+  document?: { getElementById(id: string): unknown; createElement(tag: string): GdScript;
+    head?: { appendChild(el: unknown): unknown } | null };
 }
 
 export interface GdScript {

@@ -62,12 +62,15 @@ describe('Game Center account', () => {
 });
 
 describe('Game Center identity', () => {
-  const signed = { ok: true, player: 'T:1', alt: 'G:1', bundle: 'com.gamestao.holykicker', key: 'https://static.gc.apple.com/k.cer', sig: 'c2ln', salt: 'c2FsdA==', ts: 5 };
+  const signed = { ok: true, player: 'T:1', alt: 'G:1', bundle: 'com.gamestao.holykicker', key: 'https://static.gc.apple.com/k.cer',
+    sig: 'c2ln', salt: 'c2FsdA==', ts: 5 };
 
   function signer(v: number, answer: unknown) {
     let cb: ((a: unknown) => void) | null = null;
     const native = {
-      v, gameCenter: () => ({ alias: 'Kicker', canSignIn: false }), onGameCenter: () => {},
+      v,
+      gameCenter: () => ({ alias: 'Kicker', canSignIn: false }),
+      onGameCenter: () => {},
       onGameCenterIdentity: (f: (a: unknown) => void) => (cb = f),
       gameCenterIdentity: () => queueMicrotask(() => cb?.(answer)),
     } as unknown as Partial<HKNative>;
@@ -75,7 +78,8 @@ describe('Game Center identity', () => {
   }
 
   it('passes on what GameKit signed', async () => {
-    expect(await signer(5, signed).identity()).toEqual({ player: 'T:1', alt: 'G:1', bundle: signed.bundle, key: signed.key, sig: 'c2ln', salt: 'c2FsdA==', ts: 5 });
+    expect(await signer(5, signed).identity()).toEqual({ player: 'T:1', alt: 'G:1', bundle: signed.bundle, key: signed.key, sig: 'c2ln',
+      salt: 'c2FsdA==', ts: 5 });
   });
 
   it('has none on an older shell, signed out or on a broken answer', async () => {

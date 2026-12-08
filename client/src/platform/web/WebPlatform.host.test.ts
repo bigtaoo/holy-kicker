@@ -8,7 +8,9 @@ import { WebPlatform } from './WebPlatform';
 // device probe, battery, fonts, files and the drag stick, against a fake page and navigator.
 
 let b: FakeBrowser;
-const nav = (o: Record<string, unknown> = {}) => vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', language: 'de-DE', maxTouchPoints: 0, hardwareConcurrency: 8, ...o });
+const nav = (o: Record<string, unknown> = {}) =>
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', language: 'de-DE', maxTouchPoints: 0, hardwareConcurrency: 8,
+    ...o });
 
 function platform(o: Record<string, unknown> = {}) {
   b = fakeBrowser();
@@ -29,7 +31,9 @@ describe('WebPlatform host calls', () => {
     let p = platform({ clipboard: { writeText: async (t: string) => void written.push(t) } });
     expect(await p.copyText('HK-1234')).toBe(true);
     expect(written).toEqual(['HK-1234']);
-    p = platform({ clipboard: { writeText: async () => { throw new Error('denied'); } } });
+    p = platform({ clipboard: { writeText: async () => {
+      throw new Error('denied');
+    } } });
     expect(await p.copyText('HK-1234')).toBe(true);
     expect(b.document.commands).toEqual(['copy']);
     // the box never stays on the page
@@ -60,7 +64,8 @@ describe('WebPlatform host calls', () => {
       .toMatchObject({ mobile: true, tablet: false, apple: true });
     expect(await platform({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 5 }).probe())
       .toMatchObject({ mobile: true, tablet: true, apple: true });
-    expect(await platform({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-X710)' }).probe()).toMatchObject({ mobile: true, tablet: true, apple: false });
+    expect(await platform({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-X710)' }).probe()).toMatchObject({ mobile: true, tablet: true,
+      apple: false });
     expect(await platform({ deviceMemory: 8 }).probe()).toMatchObject({ mobile: false, tablet: false, cores: 8, memoryGB: 8 });
   });
 
@@ -80,7 +85,9 @@ describe('WebPlatform host calls', () => {
     m.level = 0.4;
     m.dispatchEvent(new Event('levelchange'));
     expect(seen.mock.calls).toEqual([[{ level: 0.5, charging: false }], [{ level: 0.4, charging: false }]]);
-    platform({ getBattery: async () => { throw new Error('blocked'); } }).onBattery(seen);
+    platform({ getBattery: async () => {
+      throw new Error('blocked');
+    } }).onBattery(seen);
     await vi.runAllTimersAsync();
     expect(seen).toHaveBeenCalledTimes(2);
   });
@@ -89,7 +96,12 @@ describe('WebPlatform host calls', () => {
     const p = platform();
     expect(await p.loadFont('fonts/lilita.woff2', 'Lilita One')).toBeNull();
     const made: unknown[][] = [];
-    vi.stubGlobal('FontFace', class { constructor(...a: unknown[]) { made.push(a); } async load() {} });
+    vi.stubGlobal('FontFace', class {
+      constructor(...a: unknown[]) {
+        made.push(a);
+      }
+      async load() {}
+    });
     expect(await p.loadFont('fonts/lilita.woff2', 'Lilita One')).toBe('Lilita One');
     expect(made).toEqual([['Lilita One', 'url(fonts/lilita.woff2)', { weight: '100 900' }]]);
     expect(b.document.fonts.added).toHaveLength(1);
@@ -124,7 +136,9 @@ describe('WebPlatform host calls', () => {
 
   it('feeds the hover from a mouse with no button held, in screen units, never from touch', () => {
     const p = platform();
-    const canvas = Object.assign(b.document.createElement('canvas'), { getBoundingClientRect: () => ({ left: 100, top: 0, width: 500, height: 1000 }) });
+    const canvas = Object.assign(b.document.createElement('canvas'), {
+      getBoundingClientRect: () => ({ left: 100, top: 0, width: 500, height: 1000 }),
+    });
     p.bindStick({ canvas, screen: { width: 1000, height: 2000 } } as unknown as Application, new DragStick());
     const hover = p.hover!;
     canvas.dispatch('pointermove', { pointerId: 1, pointerType: 'touch', buttons: 0, clientX: 200, clientY: 100 } as never);

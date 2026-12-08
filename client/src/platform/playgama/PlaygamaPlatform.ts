@@ -71,7 +71,9 @@ export class PlaygamaPlatform extends WebPlatform {
     const web = webAudioHost();
     this.audio = web && { ...web, onHostMute: (cb) => bridge.onMute(cb) };
     // only from the portal itself: a local preview and the QA tool stay out of the game's numbers
-    if (this.host === 'playgama') this.analytics = bridgeAnalytics(bridge, __HK_BUILD__, (cb) => this.onHide(cb), deviceFields(navigator.userAgent, navigator.maxTouchPoints || 0, bridge.deviceType()), () => this.attention());
+    if (this.host === 'playgama')
+      this.analytics = bridgeAnalytics(bridge, __HK_BUILD__, (cb) => this.onHide(cb),
+        deviceFields(navigator.userAgent, navigator.maxTouchPoints || 0, bridge.deviceType()), () => this.attention());
     const rewardedOk = async () => bridge.rewardedSupported() && !(await bridge.hasAdblock());
     this.ads = {
       rewardedAvailable: rewardedOk,
@@ -124,7 +126,8 @@ export class PlaygamaPlatform extends WebPlatform {
 
   /** Which platform Bridge found and its version, and a launch from a share card, for the `session` event. */
   sessionProps(): Record<string, PropValue> {
-    return { sdk: `${this.bridge.platformId() ?? 'none'}/${this.bridge.version() ?? '?'}`, ...(this.bridge.payload() === CARD_PAYLOAD ? { via: 'card' } : {}) };
+    return { sdk: `${this.bridge.platformId() ?? 'none'}/${this.bridge.version() ?? '?'}`,
+      ...(this.bridge.payload() === CARD_PAYLOAD ? { via: 'card' } : {}) };
   }
 
   static async create(bridge = new PlaygamaBridge()): Promise<PlaygamaPlatform> {
