@@ -67,8 +67,10 @@ export interface RoadSpec {
   link(n: number): Pt[];
   /** A trained node's colour, for its halo. */
   color(n: number): number;
-  /** The radius of a trained node. */
+  /** The radius of a trained node, before its depth scale. */
   r: number;
+  /** Node n's depth scale (smaller toward the peak); its halo and its pop shrink with it. */
+  scale(n: number): number;
 }
 
 /**
@@ -91,8 +93,9 @@ export function roadView(s: RoadSpec): Container {
   // a soft halo in its colour under every trained node on the page
   for (let n = s.first; n <= Math.min(s.last, s.trained); n++) {
     const p = s.at(n);
-    g.circle(p.x, p.y, s.r + 16).fill({ color: s.color(n), alpha: 0.12 });
-    g.circle(p.x, p.y, s.r + 8).fill({ color: s.color(n), alpha: 0.2 });
+    const k = s.scale(n);
+    g.circle(p.x, p.y, (s.r + 16) * k).fill({ color: s.color(n), alpha: 0.12 });
+    g.circle(p.x, p.y, (s.r + 8) * k).fill({ color: s.color(n), alpha: 0.2 });
   }
   c.addChild(g);
   return c;
@@ -121,8 +124,14 @@ export function roadLights(s: RoadSpec, next: number | null, nodes: ReadonlyMap<
   c.addChild(big.view, small.view, dots);
   const node = s.trained;
   const shown = (n: number | null) => n !== null && n >= s.first && n <= s.last;
-  if (shown(node)) big.view.position.copyFrom(s.at(node));
-  if (shown(next)) small.view.position.copyFrom(s.at(next!));
+  if (shown(node)) {
+    big.view.position.copyFrom(s.at(node));
+    big.view.scale.set(s.scale(node));
+  }
+  if (shown(next)) {
+    small.view.position.copyFrom(s.at(next!));
+    small.view.scale.set(s.scale(next!));
+  }
   const age0 = trainAge(s.trained);
   // the link the light runs along, left out of the road (roadView's `skip`) while it plays
   const run = age0 !== null && shown(node) && shown(next) && next === node + 1 ? s.link(node) : null;

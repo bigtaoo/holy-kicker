@@ -1,5 +1,5 @@
-// What the system says about the player and the device, from CSS media queries. Hosts without
-// them (WeChat) answer no to both.
+// What the system says about the player and the device, from CSS media queries and the browser's
+// network flag. Hosts without them (WeChat) answer no to all.
 
 const query = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
 
@@ -24,4 +24,9 @@ export function reducedMotion(): boolean {
 /** A phone or tablet with no mouse: a phone turned on its side gets the "turn upright" cover (viewport.ts wantsUpright). */
 export function touchOnly(): boolean {
   return query('(hover: none) and (pointer: coarse)');
+}
+
+/** Whether the device has lost the network (navigator.onLine false: a sure no, where its true may still be a dead link). */
+export function deviceOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
 }

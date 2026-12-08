@@ -1097,7 +1097,8 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
   (`trainStair.ts`) zig-zags up an indigo mountain with pines on its flanks under a paper moon
   (`trainMountain.ts`), each node a step, narrowing towards the top as the flights recede, and a
   small temple with the Train tab's emblem beside it stands on the crown where the stair ends; its title sits on a
-  lacquer plaque. A screen tall enough (a phone from about 390x844, banner ad included, or a 4:3
+  lacquer plaque (on the one-page board it starts right of the temple's emblem when the two share a band, and a long
+  title such as "Entrenamiento 100/100" shrinks or wraps rather than cover them). A screen tall enough (a phone from about 390x844, banner ad included, or a 4:3
   frame beside the card) shows all 100 nodes on one board of ten flights, squeezed as far as 90 units
   apart, the summit band giving way first (down to 20 units, the temple a little smaller); the room it
   keeps for the totals is a fully trained line's, so the board does not change as the player trains.
@@ -1105,7 +1106,10 @@ running to deep orange, its word outlined, a glint sweeping across it every few 
   the next node's; the foot page's mountain runs on up past its top, the summit page carries the
   temple. The steps are lit gold as far as the training has come. The landing where the doubled half
   begins (the second page's first node) holds a lacquer shrine gate with a gold ×2 over it, and the second page's
-  tab and each of its nodes' cards wear one too, so the doubled values read before anything is bought. Three states, told apart at a glance: trained is
+  tab and each of its nodes' cards wear one too, so the doubled values read before anything is bought. Gates and
+  badges follow `valueTimes` (`meta/training.ts`): one gate at the foot of every `valueStep` stretch, ×3 after the
+  second and so on, should the line grow. The lit halo and the train burst under a node shrink with the node
+  towards the summit. Three states, told apart at a glance: trained is
   the stat's icon in full colour on a lit badge ringed in its stat's colour; the next one is a
   bigger lit badge in a saffron ring that slowly breathes; the rest are grey silhouettes
   (`lockedLook`) on dark discs. A picked node wears a white ring, and its card with the Train

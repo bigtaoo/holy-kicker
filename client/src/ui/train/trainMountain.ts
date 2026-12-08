@@ -52,8 +52,8 @@ export interface MountainSpec {
   summit: boolean;
   /** Whether the whole line is on this one page (its title plaque on the right; the moon goes left of the temple). */
   whole: boolean;
-  /** The page row whose landing holds the shrine gate (the ×2 stretch starts above it), or null. */
-  gate: number | null;
+  /** The page rows whose landings hold a shrine gate (a stretch of bigger values starts above each). */
+  gates: readonly number[];
 }
 
 /** Page row r's flight in the whole line. */
@@ -102,10 +102,9 @@ export function mountainBack(icons: IconSheet, m: MountainSpec): Container {
   }
   c.addChild(g);
   if (m.summit) {
-    // a squeezed summit band: the temple a little smaller, so its roof stays under the frame's top
     const t = c.addChild(temple(icons));
     t.position.set(tx, m.top - 6);
-    t.scale.set(Math.min(1, (m.top + m.h / 2 - INSET - 16) / TEMPLE_H));
+    t.scale.set(templeScale(m));
   }
   c.addChild(mask);
   c.mask = mask;
@@ -114,6 +113,24 @@ export function mountainBack(icons: IconSheet, m: MountainSpec): Container {
 
 /** How high the temple stands over its base, eaves included. */
 const TEMPLE_H = 122;
+
+/** How far the temple reaches left and right of its centre (the eaves; the drum on the right), before its scale. */
+const TEMPLE_LEFT = 160;
+const TEMPLE_RIGHT = 242;
+
+/** A squeezed summit band: the temple a little smaller, so its roof stays under the frame's top. */
+function templeScale(m: MountainSpec): number {
+  return Math.min(1, (m.top + m.h / 2 - INSET - 16) / TEMPLE_H);
+}
+
+/** What the summit temple and its drum cover on the board (x from left to right, y from top down to its base), or null off the summit page. */
+export function templeBox(m: MountainSpec): { left: number; right: number; top: number; bottom: number } | null {
+  if (!m.summit) return null;
+  const k = templeScale(m);
+  const x = templeX(m);
+  const base = m.top - 6;
+  return { left: x - TEMPLE_LEFT * k, right: x + TEMPLE_RIGHT * k, top: base - TEMPLE_H * k, bottom: base };
+}
 
 /** The summit crown's half width; the foot page's mountain going on up past its top, narrower than the flights so the moon has sky beside it. */
 const CROWN = 170;
@@ -187,15 +204,14 @@ export function mountainSteps(m: MountainSpec): Container {
   for (let r = 0; r < m.stair.rows; r++) {
     if (flightOf(m, r) + 1 >= m.stair.flights) continue;
     const p = onBoard(m, landingAt(r, m.stair));
-    c.addChild(r === m.gate ? gate(p, Math.sign(p.x)) : lantern(p, m.lit >= (r + 1) * BOARD_COLS));
+    c.addChild(m.gates.includes(r) ? gate(p, Math.sign(p.x)) : lantern(p, m.lit >= (r + 1) * BOARD_COLS));
   }
   return c;
 }
 
-/** Where the shrine gate's beam is centred on the board (its ×2 hangs over it), or null with no gate on the page. */
-export function gateAt(m: MountainSpec): Pt | null {
-  if (m.gate === null) return null;
-  const p = onBoard(m, landingAt(m.gate, m.stair));
+/** Where the shrine gate over page row `row` has its beam centred on the board (its ×2 hangs over it). */
+export function gateAt(m: MountainSpec, row: number): Pt {
+  const p = onBoard(m, landingAt(row, m.stair));
   return { x: p.x - Math.sign(p.x) * GATE_IN, y: p.y };
 }
 
