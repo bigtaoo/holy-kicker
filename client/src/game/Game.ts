@@ -431,7 +431,7 @@ export class Game {
     this.staff.draw(hx, hy, hx + hand.x, hy + hand.y, this.hero.view.zIndex);
     this.fish.update(dt);
     this.beads.draw(s.beads, p.relicId === 'beads' && !p.dead ? beadsRings(p) : [], alpha, hx, hy, this.hero.view.zIndex);
-    this.spells.draw(s.fields, s.cymbals, alpha, dt);
+    this.spells.draw(s.fields, s.cymbals, alpha, dt, this.paused);
     this.arsenal.draw(s.talismans, s.knives, alpha, dt, hx, hy);
     this.sutras.draw(s.lotuses, s.darts, p, alpha, dt, hx, hy);
     this.spells.drawBell(p.bell && !p.dead, hx, hy, this.hero.view.zIndex, dt);

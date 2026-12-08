@@ -229,11 +229,11 @@ export class SpellView {
     else if (e.kind === 'meteor') explosion(this.pool, this.ground, this.rand, x, y, r, this.ring);
   }
 
-  /** The sim's fields and cymbals, and the falling palms. */
-  draw(fields: readonly Field[], cymbals: readonly Cymbal[], alpha: number, dt: number): void {
+  /** The sim's fields and cymbals, and the falling palms (their hands hide while `paused`). */
+  draw(fields: readonly Field[], cymbals: readonly Cymbal[], alpha: number, dt: number, paused = false): void {
     this.drawFields(fields, alpha, dt);
     this.drawCymbals(cymbals, alpha, dt);
-    this.palms.update(dt);
+    this.palms.update(dt, paused);
   }
 
   bolt(x0: number, y0: number, x1: number, y1: number, gold: boolean): void {
