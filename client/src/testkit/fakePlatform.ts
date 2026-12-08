@@ -6,7 +6,8 @@
 import { InputHub } from '../game/input/inputHub';
 import { MemoryStore } from '../meta/saveStore';
 import { fakeApp, readPublicText } from './headless';
-import { NO_AD_PRIVACY, NO_ADS, NO_BANNER, NO_PORTAL, type Ads, type AppUpdates, type Banner, type Notifier, type Platform, type Portal, type Store } from '../platform/types';
+import { NO_AD_PRIVACY, NO_ADS, NO_BANNER, NO_PORTAL, type Ads, type AppUpdates, type Banner, type Notifier, type Platform, type Portal,
+  type Store } from '../platform/types';
 
 export interface FakeHost {
   ads?: Ads;

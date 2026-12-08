@@ -18,7 +18,9 @@ export interface FakeEvent {
 }
 
 export function fakeEvent(type: string, init: Partial<FakeEvent> = {}): FakeEvent {
-  return { type, stopped: false, stopPropagation() { this.stopped = true; }, preventDefault() {}, ...init };
+  return { type, stopped: false, stopPropagation() {
+    this.stopped = true;
+  }, preventDefault() {}, ...init };
 }
 
 export class FakeTarget {
@@ -108,7 +110,9 @@ export class FakeDocument extends FakeTarget {
   readonly commands: string[] = [];
   readonly head = new FakeElement('head', this);
   readonly body = new FakeElement('body', this);
-  readonly fonts = { added: [] as unknown[], add(f: unknown) { this.added.push(f); } };
+  readonly fonts = { added: [] as unknown[], add(f: unknown) {
+    this.added.push(f);
+  } };
 
   constructor() {
     super();

@@ -130,7 +130,9 @@ export function rawKeys(texts: string[]): string[] {
 
 /** The visible interactive container named `label` or with a text under it reading `label`; the topmost one if several do. */
 export function findTap(root: Container, label: string): Container | null {
-  const hits = walk(root, []).filter((c) => (c.eventMode === 'static' || c.eventMode === 'dynamic') && visible(c) && (c.label === label || textsIn(c).some((s) => s === label)));
+  const hits = walk(root, []).filter((c) =>
+    (c.eventMode === 'static' || c.eventMode === 'dynamic') && visible(c) && (c.label === label || textsIn(c).some((s) => s === label))
+  );
   // the innermost one carries the handler: a panel holding the button may be interactive too
   return hits.filter((c) => !hits.some((o) => o !== c && walk(c, []).includes(o))).pop() ?? null;
 }
