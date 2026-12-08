@@ -96,7 +96,7 @@ export class Gate {
   private remembered(): Remembered {
     try {
       const v = JSON.parse(this.kv.getItem(GATE_KEY) ?? '{}') as unknown;
-      return v && typeof v === 'object' ? (v as Remembered) : {};
+      return v && typeof v === 'object' ? v : {};
     } catch {
       return {};
     }

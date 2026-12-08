@@ -30,6 +30,8 @@ export class AnomalyCap {
 
 /** An error message fit for a prop: printable ASCII only, whitespace runs folded, cut to LIMITS.propString. */
 export function cleanMsg(raw: unknown): string {
+  // anything else thrown is reported as it prints, `[object Object]` included
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string
   const text = raw instanceof Error ? raw.message || raw.name : typeof raw === 'string' ? raw : String(raw ?? '');
   return text.replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LIMITS.propString) || 'unknown';
 }
@@ -80,7 +82,10 @@ function held(m: MemSample): Partial<AnomalyProps> {
   return { tex: m.tex, texMB: m.texMB, nodes: m.nodes, ...(m.heap !== undefined ? { heap: m.heap } : {}) };
 }
 
-/** Hooks the anomaly sources up and reports `early` (earlyErrors.ts); the returned `frame` takes each battle frame's length (ms), `error` a caught error (a frame that threw, Shell.fault). */
+/**
+ * Hooks the anomaly sources up and reports `early` (earlyErrors.ts); the returned `frame` takes each battle
+ * frame's length (ms), `error` a caught error (a frame that threw, Shell.fault).
+ */
 export function watchAnomalies(app: Application, platform: Platform, net: Backend, probe: () => MemSample, where: Whereabouts,
   early: EarlyError[] = []): { frame(ms: number): void; error(err: unknown): void } {
   const cap = new AnomalyCap();

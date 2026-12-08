@@ -357,7 +357,10 @@ export class Backend {
     return path.startsWith('/v1/boards/') || path.startsWith('/v1/challenge/boards/') ? this.boards : this.sharing === 'send';
   }
 
-  /** The reply's JSON ({} for an empty one), or null when anything went wrong; a refusal's reason (a 4xx but a timeout or the rate limit) goes into `refused`. */
+  /**
+   * The reply's JSON ({} for an empty one), or null when anything went wrong; a refusal's reason (a 4xx but a
+   * timeout or the rate limit) goes into `refused`.
+   */
   private async send(method: 'GET' | 'POST', path: string, body?: unknown, timeout = TIMEOUT_MS,
     keepalive = method === 'POST' && timeout === TIMEOUT_MS, refused?: string[]): Promise<unknown> {
     if (!this.base || typeof fetch !== 'function') return null;

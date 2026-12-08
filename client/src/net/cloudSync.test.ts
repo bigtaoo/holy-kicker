@@ -79,14 +79,14 @@ describe('CloudSync', () => {
   it('makes a slot of its own at launch and syncs it, with no tap', async () => {
     const server = backend();
     const d = device(server, played(20, 2, 900));
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     expect(server.calls).toEqual(['new', 'read', 'write']);
     const code = d.kv.getItem(CLOUD_KEY)!;
     expect(server.slots.get(code)!.save).toContain('"runs":20');
     // the next launch finds the slot by the kept key and makes none
     d.tick(SYNC_EVERY_MS);
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     expect(server.calls.slice(3)).toEqual(['read', 'write']);
     expect(d.kv.getItem(CLOUD_KEY)).toBe(code);
@@ -101,7 +101,7 @@ describe('CloudSync', () => {
     expect(d.store.load().runs).toBe(4);
     server.state.down = false;
     d.tick(SYNC_EVERY_MS);
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     expect(server.calls).toEqual(['new', 'new', 'read', 'write']);
     expect(d.kv.getItem(CLOUD_KEY)).not.toBeNull();
@@ -171,7 +171,7 @@ describe('CloudSync', () => {
     let identity: GcIdentity | null = null;
     const d = device(server, played(2, 0, 0));
     d.sync.gcIdentity = async () => identity;
-    d.sync.auto();
+    void d.sync.auto();
     identity = signed('T:2');
     d.sync.account();
     await settle(d.sync);
@@ -227,19 +227,19 @@ describe('CloudSync', () => {
     const server = backend();
     let playing = false;
     const d = device(server, played(2, 0, 0), { playing: () => playing });
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     const n = server.calls.length;
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     expect(server.calls.length).toBe(n);
     d.tick(SYNC_EVERY_MS);
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     expect(server.calls.length).toBe(n + 2);
     playing = true;
     d.tick(SYNC_EVERY_MS);
-    d.sync.auto();
+    void d.sync.auto();
     await settle(d.sync);
     expect(server.calls.slice(n + 2)).toEqual(['read']);
   });

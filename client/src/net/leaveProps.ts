@@ -20,7 +20,10 @@ export function runLeave(s: SimState, chapter: number, kills: number, tutorial: 
   return seen ? { ...run, tutorial, focus: seen.focus, input: seen.input } : { ...run, tutorial };
 }
 
-/** The run's final build and its kiting signal, for `run_end`: spells and passives as RUN_BUILD writes them, the relic's level, moving share and travel per kill. */
+/**
+ * The run's final build and its kiting signal, for `run_end`: spells and passives as RUN_BUILD writes them,
+ * the relic's level, moving share and travel per kill.
+ */
 export function runBuild(s: SimState, kills: number): Record<string, PropValue> {
   const p = s.players[0];
   return {

@@ -21,7 +21,9 @@ export class BoardOutbox {
     try {
       const list: unknown = JSON.parse(this.store.getItem(OUTBOX_KEY) ?? '[]');
       return Array.isArray(list)
-        ? list.filter((r): r is RunPost => typeof r?.chapter === 'number' && typeof r.wave === 'number' && typeof r.tenths === 'number')
+        ? list.filter((r: Partial<RunPost> | null | undefined): r is RunPost =>
+          typeof r?.chapter === 'number' && typeof r.wave === 'number' && typeof r.tenths === 'number'
+        )
         : [];
     } catch {
       return [];

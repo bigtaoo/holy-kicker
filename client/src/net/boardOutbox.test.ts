@@ -18,7 +18,7 @@ const run = (chapter: number, wave: number, cmds = 0): RunPost => ({
   monk: 'kicker',
   relic: 'ball',
   replay: { engine: 49, config: {}, wave: 1, cmds: new Array(cmds).fill(1), tick: 10, hash: 1 },
-} as RunPost);
+});
 
 describe('BoardOutbox', () => {
   it('keeps the best unanswered run per board until the server answers it', () => {
