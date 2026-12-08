@@ -2,7 +2,7 @@
 
 Every analytics event the client sends to its own backend, written from the code: the client's
 call sites under `client/src`, and the server's checks and readers under `server/src`. The wire
-format is `server/src/protocol.ts` (with `server/src/runWire.ts`). Where its doc comment and the
+format is `server/src/protocol.ts` and its modules (`eventWire.ts`, `perfWire.ts`, `runWire.ts`). Where their doc comments and the
 code disagree, this page follows the code, and the last section lists each difference.
 
 Where the events go: the client sends them to `POST /v1/events` at hk.gamestao.com. The server
@@ -125,7 +125,7 @@ Notes:
   at all.
 - Builds with no backend send no beacons.
 
-**`ms` buckets**: `loadBucket` (`server/src/protocol.ts`) keeps a count per bucket:
+**`ms` buckets**: `loadBucket` (`server/src/eventWire.ts`) keeps a count per bucket:
 
 - `LOAD_SECONDS`: `1`, `2`, `3`, `5`, `8`, `13`, `20`, `30`, `60`, each meaning "under that
   many seconds and at or over the bound before" (`3` is 2 to 3 s);
@@ -516,7 +516,7 @@ pauses and card choices are left out.
 **Fires**: `client/src/net/perfReport.ts:128` (`PerfReport.track`).
 
 - `why: 'mid'` at `:99`: a look every 180 battle seconds, at most 5 a run, sent only when
-  `perfTrouble` (`server/src/protocol.ts`). A healthy stretch rolls into the next snapshot.
+  `perfTrouble` (`server/src/perfWire.ts`). A healthy stretch rolls into the next snapshot.
 - `why: 'end'` at `:111`, from `PerfReport.end`, called at
   `client/src/ui/shell/runFlow.ts:321`.
 - `why: 'leave'` at `:111`, from the `onHidden` callback (`client/src/net/perfReport.ts:70`).
@@ -657,8 +657,8 @@ forward nothing.
 
 ## Doc comment vs code
 
-Where the event doc comment in `server/src/protocol.ts` (above `EVENT_NAMES`, and on `BEACONS`
-and `AnomalyProps`) differs from the call sites:
+Where the event doc comment in `server/src/eventWire.ts` (above `EVENT_NAMES`, and on `BEACONS`;
+`AnomalyProps` in `perfWire.ts`) differs from the call sites:
 
 1. **`session` `sdk`**: documented for CrazyGames only. Playgama sends it too, as
    `<platformId>/<version>` (`PlaygamaPlatform.sessionProps`).

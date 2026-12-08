@@ -84,7 +84,7 @@ if (update && opt('now')) throw new Error('--now sweeps another day: its finding
 
 /**
  * A mid-game player: chapters 1-5 cleared, every tab seen, coin to spend, so no first-run screen.
- * The board name is fixed too (protocol.ts packDice(14, 0, 48)), or every launch rolls a new one.
+ * The board name is fixed too (boardWire.ts packDice(14, 0, 48)), or every launch rolls a new one.
  */
 const SAVE_PATCH = {
   firstRunDone: true,

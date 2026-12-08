@@ -7,7 +7,7 @@ import { CTX_BOSS, CTX_WAVE, gpuClass, PerfMeter, type PerfSnapshot } from '../g
 import type { DeviceInfo } from '../game/quality';
 import type { Backend } from './backend';
 
-// The `perf` event's sender (server/src/protocol.ts PerfProps): one meter per real run, fed the
+// The `perf` event's sender (server/src/perfWire.ts PerfProps): one meter per real run, fed the
 // battle frames, snapshotted as the run ends and as the game goes to the background mid-run.
 // Every few battle minutes it looks at a `mid` snapshot too, but sends it only when something
 // looks wrong (perfTrouble); a healthy stretch is folded into the next snapshot, which keeps the
