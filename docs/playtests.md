@@ -250,8 +250,10 @@ fast side: 7 seeds of 14 land in it on the new engine, 5 on the base.
 
 ## Night bosses
 
-Engine 61 (content.md "Night bosses"), against engine 60 as "before". Each chapter's runs use the
-stats the casual journey (seed 1) had on the day it cleared that chapter, on 16 seeds, no revives.
+Engine 61 (content.md "Night bosses"), against engine 60 as "before": E3's final engine-60 build
+(608714bf, its review fixes in), and engine 61 is that build with the night bosses merged on top.
+Each chapter's runs use the stats the casual journey (seed 1) had on the day it cleared that
+chapter, on 16 seeds, no revives.
 
 **Duels** (`npm run balance -- 32 casual skilled ch=N bonus=… from=W`, engine/bot/duel.ts): each run
 plays up to that wave's boss, then fights it. The targets: casual fells it in 30–70 s (median), no
@@ -264,88 +266,86 @@ pays).
 | 7 | 35 | Softshell | 40 s (max 94) | 34 s (max 69) | 77 / 24 | – |
 | 8 | 35 | Ogre | 44 s (max 95) | 48 s (max 77) | 80 / 24 | – |
 | 9 | 35 | Puppeteer | 33 s (max 87) | 38 s (max 111) | 52 / 42 | at least 2x |
-| 10 | 35 | Bell | 32 s (max 91) | 34 s (max 60) | 88 / 49 | at least 2x |
+| 10 | 35 | Bell | 35 s (max 82) | 32 s (max 53) | 121 / 66 | at least 2x |
 | 11 | 20 | Softshell | 49 s (max 175) | 45 s (max 96) | 62 / 8 | – |
 | 11 | 35 | Bell | 36 s (max 41) | 42 s (max 81) | 134 / 64 | – |
-| 12 | 20 | Bell | 52 s (max 118) | 50 s (max 112) | 97 / 48 | – |
-| 12 | 35 | Softshell | 46 s (max 51) | 43 s (max 70) | 175 / 102 | at least 2x |
-| 13 | 20 | Softshell | 40 s (max 92) | 46 s (max 85) | 32 / 16 | – |
-| 13 | 35 | Ogre | 45 s (max 340) | 42 s (max 165) | 224 / 92 | casual |
+| 12 | 20 | Bell | 56 s (max 120) | 44 s (max 112) | 105 / 48 | – |
+| 12 | 35 | Softshell | 46 s (max 49) | 35 s (max 70) | 144 / 102 | at least 2x |
+| 13 | 20 | Softshell | 43 s (max 92) | 48 s (max 92) | 32 / 16 | – |
+| 13 | 35 | Ogre | 45 s (max 102) | 46 s (max 125) | 185 / 92 | – |
 | 14 | 20 | Ogre | 64 s (max 111) | 65 s (max 173) | 92 / 51 | at least 2x |
 | 14 | 35 | Puppeteer | 54 s (max 209) | 75 s (max 258) | 201 / 137 | casual skilled; at least 2x |
-| 15 | 20 | Puppeteer | 34 s (max 70) | 36 s (max 76) | 26 / 17 | at least 2x |
-| 15 | 35 | Softshell | 32 s (max 65) | 34 s (max 89) | 97 / 130 | at least 2x |
+| 15 | 20 | Puppeteer | 30 s (max 83) | 37 s (max 75) | 17 / 5 | – |
+| 15 | 35 | Softshell | 26 s (max 41) | 40 s (max 70) | 112 / 84 | 30-70s; at least 2x |
 | 16 | 20 | Bell | 33 s (max 60) | 31 s (max 87) | 100 / 62 | at least 2x |
-| 17 | 20 | Softshell | 34 s (max 75) | 39 s (max 82) | 59 / 34 | at least 2x |
-| 18 | 20 | Ogre | 39 s (max 87) | 37 s (max 69) | 75 / 48 | at least 2x |
+| 17 | 20 | Softshell | 35 s (max 75) | 41 s (max 82) | 70 / 27 | – |
+| 18 | 20 | Ogre | 38 s (max 88) | 36 s (max 69) | 76 / 48 | at least 2x |
 | 19 | 20 | Puppeteer | 44 s (max 112) | 46 s (max 138) | 100 / 45 | – |
-| 20 | 20 | Ogre | 43 s (max 115) | 46 s (max 78) | 111 / 60 | at least 2x |
+| 20 | 20 | Ogre | 44 s (max 93) | 49 s (max 132) | 116 / 60 | at least 2x |
 
-- **Fight length:** every casual median is 32–64 s.
-- **Review fixes** (same engine 61): the softshell and puppeteer rows were rerun after the leash
-  began counting one cut a tick, never pulling the hero into a prop, and torn puppets stopped paying
-  kills (the softshell's spin leaving still foes in place barely touches them). The two medians that
-  sat just under 30 s (chapter 9's puppeteer 29 s, chapter 15's wave-35 softshell 28 s) are now 33 s
-  and 32 s; chapter 14's wave-35 puppeteer runs longer for skilled (60 → 75 s) and still misses,
-  and the 2x reading target now misses in 11 fights (was 9), all by casual taking less.
-- **Long tails:** the puppeteer of chapter 14's wave 35 runs to 209 s (casual) and 258 s
-  (skilled) in its slowest seeds, and one casual fight with chapter 13's ogre to 340 s. They are
-  the runs that reach the boss weak and kite it with the horde around.
-- **Reading pays:** skilled takes half or less of casual's damage in 9 of 20 fights. Where it
+- **Fight length:** every casual median is 30–64 s but one: chapter 15's wave-35 softshell falls in
+  26 s (32 s before E3's review fixes were merged in; the runs reach it a little stronger now).
+- **Long tails:** only the puppeteer of chapter 14's wave 35 runs past 180 s, to 209 s (casual) and
+  258 s (skilled) in its slowest seeds. They are the runs that reach the boss weak and kite it with
+  the horde around. Chapter 13's ogre, which had one casual fight of 340 s, now ends by 102 s.
+- **Reading pays:** skilled takes half or less of casual's damage in 11 of 20 fights. Where it
   misses, the damage in the fight is mostly the horde's (the hold leaves 40 % of it), not the
-  boss's blows: skilled's median from blows is 0 in 7 of
-  those 11 fights.
+  boss's blows.
+- **Review fixes** (same engine 61): the leash counts one cut a tick and never pulls the hero into a
+  prop, and torn puppets pay no kills; the softshell and puppeteer rows were rerun for them.
 
 **Chapters 6–20**, wins and median wave before → after; the two running styles show their median
 run time in game minutes (30 min is the time limit):
 
 | Chapter | Casual | Skilled | Kite | Kite wide | Straight |
 |---|---|---|---|---|---|
-| 6 | 6, 49 → 6, 43 | 8, 50 → 8, 47 | 1, 29 → 1, 28 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
+| 6 | 6, 46 → 6, 43 | 8, 50 → 8, 47 | 1, 28 → 1, 28 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
 | 7 | 3, 41 → 2, 42 | 5, 44 → 7, 49 | 0, 31 → 0, 31 | 4, 22 min → 5, 20 min | 0, 30 min → 0, 30 min |
-| 8 | 4, 42 → 5, 42 | 6, 46 → 7, 46 | 0, 28 → 0, 28 | 0, 9 min → 0, 9 min | 0, 9 min → 0, 9 min |
-| 9 | 3, 43 → 4, 41 | 7, 48 → 8, 50 | 1, 29 → 1, 29 | 0, 23 min → 0, 27 min | 0, 30 min → 0, 30 min |
-| 10 | 4, 41 → 4, 40 | 6, 44 → 5, 42 | 0, 27 → 0, 27 | 0, 23 min → 0, 21 min | 0, 30 min → 0, 30 min |
-| 11 | 6, 40 → 3, 30 | 8, 50 → 6, 33 | 0, 23 → 0, 23 | 0, 7 min → 0, 7 min | 0, 6 min → 0, 8 min |
-| 12 | 0, 30 → 0, 30 | 1, 33 → 0, 34 | 0, 24 → 0, 24 | 0, 9 min → 0, 6 min | 0, 7 min → 0, 6 min |
-| 13 | 4, 33 → 2, 32 | 6, 41 → 5, 42 | 0, 25 → 0, 25 | 0, 7 min → 0, 6 min | 0, 3 min → 0, 3 min |
-| 14 | 3, 33 → 3, 33 | 4, 42 → 5, 45 | 1, 25 → 0, 24 | 0, 12 min → 0, 8 min | 0, 3 min → 0, 3 min |
-| 15 | 2, 33 → 3, 33 | 6, 43 → 6, 43 | 0, 26 → 0, 24 | 0, 8 min → 0, 7 min | 0, 3 min → 0, 3 min |
-| 16 | 3, 30 → 3, 29 | 7, 41 → 4, 32 | 0, 23 → 0, 22 | 0, 6 min → 0, 5 min | 0, 3 min → 0, 3 min |
-| 17 | 2, 39 → 1, 33 | 3, 42 → 1, 41 | 0, 29 → 1, 29 | 0, 9 min → 0, 8 min | 0, 4 min → 0, 4 min |
-| 18 | 3, 40 → 3, 33 | 6, 46 → 5, 43 | 0, 26 → 0, 25 | 0, 8 min → 0, 10 min | 0, 3 min → 0, 3 min |
-| 19 | 1, 30 → 1, 31 | 3, 41 → 2, 40 | 0, 26 → 0, 24 | 0, 8 min → 0, 7 min | 0, 3 min → 0, 3 min |
-| 20 | 2, 42 → 2, 42 | 5, 50 → 5, 50 | 0, 28 → 0, 27 | 0, 12 min → 0, 9 min | 0, 4 min → 0, 4 min |
+| 8 | 4, 41 → 5, 42 | 6, 46 → 7, 46 | 0, 28 → 0, 28 | 0, 9 min → 0, 9 min | 0, 9 min → 0, 9 min |
+| 9 | 3, 43 → 4, 41 | 7, 48 → 8, 50 | 1, 29 → 1, 29 | 0, 22 min → 0, 27 min | 0, 30 min → 0, 30 min |
+| 10 | 4, 40 → 4, 40 | 5, 46 → 6, 45 | 0, 26 → 0, 26 | 0, 21 min → 0, 21 min | 0, 30 min → 0, 30 min |
+| 11 | 6, 40 → 3, 30 | 8, 46 → 6, 33 | 0, 23 → 0, 23 | 0, 7 min → 0, 7 min | 0, 6 min → 0, 8 min |
+| 12 | 0, 30 → 0, 30 | 1, 32 → 0, 34 | 0, 24 → 0, 23 | 0, 7 min → 0, 6 min | 0, 5 min → 0, 6 min |
+| 13 | 3, 35 → 3, 31 | 6, 42 → 4, 41 | 0, 26 → 0, 24 | 0, 7 min → 0, 6 min | 0, 3 min → 0, 3 min |
+| 14 | 3, 32 → 3, 33 | 4, 42 → 5, 45 | 1, 25 → 0, 24 | 0, 11 min → 0, 8 min | 0, 3 min → 0, 3 min |
+| 15 | 4, 36 → 4, 32 | 5, 42 → 5, 41 | 0, 26 → 0, 24 | 0, 10 min → 0, 7 min | 0, 3 min → 0, 3 min |
+| 16 | 3, 30 → 3, 29 | 7, 40 → 4, 32 | 0, 23 → 0, 22 | 0, 6 min → 0, 5 min | 0, 3 min → 0, 3 min |
+| 17 | 2, 39 → 1, 40 | 4, 44 → 2, 41 | 0, 30 → 0, 28 | 0, 14 min → 1, 7 min | 0, 3 min → 0, 3 min |
+| 18 | 2, 41 → 2, 33 | 4, 42 → 5, 42 | 0, 26 → 0, 25 | 0, 8 min → 0, 9 min | 0, 3 min → 0, 3 min |
+| 19 | 1, 30 → 1, 31 | 3, 38 → 2, 40 | 0, 25 → 0, 24 | 0, 8 min → 0, 7 min | 0, 3 min → 0, 3 min |
+| 20 | 5, 40 → 3, 40 | 5, 47 → 5, 47 | 0, 27 → 0, 27 | 0, 10 min → 0, 9 min | 0, 3 min → 0, 3 min |
 
 Chapters 1–5 and the arena play the same as before, run for run: no night boss comes there, so
 their states and hashes are unchanged (the replay fixture of engine 60 still replays).
 
-- **Casual and skilled wins by act:** act 2 52 → 56, act 3 40 → 33 (−18 %), act 4 35 → 27
-  (−23 %). Acts 3 and 4 miss the ±15 % target. (Before the review fixes, the same runs gave act 2
-  53 and act 3 35: the leash and puppet fixes moved chapter 9 up 3 wins and chapter 15 down 2,
-  each a seed or two, inside the noise below.) Chapter 16 (bell on wave 20) skilled 7 → 4 and chapter 17
-  (softshell) 5 → 2 together make up the loss. The runs do not die at the boss (they fell it in
-  about half a minute) but between waves 24 and 34, at a lower level (chapter 16 skilled median
-  level 34 → 28). A night boss falls sooner than the empowered old boss it replaces, so a run
-  likely reaches the wave-30 wall having farmed less. The difference of two act sums has an sd of
-  about 7 wins, so −8 is about one sd.
+- **Casual and skilled wins by act:** act 2 51 → 57 (+12 %), act 3 40 → 33 (−18 %), act 4 36 → 28
+  (−22 %). Acts 3 and 4 miss the ±15 % target, as they did before E3's review fixes came in (then
+  −18 % and −23 %). Chapter 16 (bell on wave 20) skilled 7 → 4 and chapter 17 (softshell) 4 → 2
+  make up most of act 4's loss. The runs do not die at the boss (they fell it in about half a
+  minute) but between waves 24 and 34, at a lower level (chapter 16 skilled median level 34 → 28).
+  A night boss falls sooner than the empowered old boss it replaces, so a run likely reaches the
+  wave-30 wall having farmed less. The difference of two act sums has an sd of about 7 wins, so −8
+  is about one sd.
 - **Chapter 12** had a single win before (skilled) and none now; chapter 14's kite lost its single
   win. Both are one seed.
 - **Chapter 11** lost the most: casual 6 → 3 and median wave 40 → 30. Its runs too die after the
   softshell of wave 20, at waves 28–34 and a lower level (casual 36 → 29).
 - **Chapter 9's kite wide** runs to the time limit once more than before (8 of 16, was 7), which
-  tips its median from 23 to 27 min. Four of them stall at the puppeteer of wave 35, kiting him without
-  felling him; three stalled at the old boss there before. Act 2 has no late ground, so running is
-  not punished there yet.
-- **Running styles** still end: in chapters 11, 12, 15 and 20 the kite wide and straight medians
-  stay at 3–10 minutes. Two straight runs of chapter 11 (seeds 8 and 9) stall at the softshell on
-  wave 20 to the time limit: straight never fights, and the softshell's spins miss a hero who keeps
-  running one way.
+  tips its median from 22 to 27 min: some runs stall at the puppeteer of wave 35, kiting him without felling him.
+  Act 2 has no late ground, so running is not punished there yet.
+- **Running styles** still end: from chapter 11 on the kite wide and straight medians stay at 3–9
+  minutes. Two straight runs of chapter 11 stall at the softshell on wave 20 to the time limit:
+  straight never fights, and the softshell's spins miss a hero who keeps running one way. One kite
+  wide run of chapter 17 now wins.
 
 The casual journey (`npm run journey -- casual days=70`, seeds 1–7) reaches the 20th clear on days
-55, 52, 65, 65, 48, 52 and not within 70 days (seed 7 stands at chapter 20; median 55). On engine 60
-it took 44, 54, 55, 61, 42, 50, 58 (median 54). The target was 54–64. The most tries for one
-chapter is 25 (engine 60: 27). These journeys ran before the review fixes and were not rerun.
+55, 54, 58, not within 70 days, 38, 57 and not within 70 days (seeds 4 and 7 stand at chapter 19 on
+day 70; median 57, counting those two as past 70). On engine 60 it took 48, 57, 61, 61, 46, 51, 62
+(median 57). The target is 54–64: four seeds land in it against five on engine 60, one falls short
+(38 days) and two run past. The most tries for one chapter is 37 (engine 60: 31). Both engines run
+the same journey script, with main's dyes and season trial in it, which is why engine 60's days are
+not the 44–61 written in "Late mobs and map mechanics" above. (`build/journey.mjs` now gives its
+bundle the build constants, `__HK_THEME__` and the rest: since the dyes it stopped at load.)
 
 - **If act 4 plays too hard:** lower the act-4 wave-20 slots first (the bell in chapter 16, the
   softshell in chapter 17), or their health (`engine/night.ts`).
