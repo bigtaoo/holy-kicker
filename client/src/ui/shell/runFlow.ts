@@ -135,6 +135,8 @@ export class RunFlow {
     const save = h.save();
     const arena = !left && pick === 'arena';
     const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
+    // a trial kept and resumed looks as a fresh one: none of the hard chapter's record, no clock
+    const trialing = left ? isTrialRun(left.state.config) : !!trial;
     const c = h.challenge.begin(left || typeof pick === 'string' ? null : pick);
     this.chapter = chapter; // a trial's caller passes trialChapter, whose art is loaded
     this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && (h.scene.hard || save.hard));
@@ -179,7 +181,7 @@ export class RunFlow {
     };
     game.onHeartbeat = () => h.sound.play('heartbeat');
     // an arena run counts its waves up with no last one
-    const hud = (this.hud = new RunHud(arena ? 0 : game.engine.state.config.waves || BALANCE.waves, isTrialRun(game.engine.state.config) ? 'trial' : this.hard, {
+    const hud = (this.hud = new RunHud(arena ? 0 : game.engine.state.config.waves || BALANCE.waves, trialing ? 'trial' : this.hard, {
       pause: () => this.setPaused(true),
       resume: () => this.setPaused(false),
       setFast: (fast) => {
@@ -207,7 +209,7 @@ export class RunFlow {
       // the death panel asks the host only when it would offer the ad's revive, and waits on its answer only briefly
       ads: { ...h.ads, rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
       // a challenge earns none of the chapter's chests and leaves its best and its last fall alone
-      past: c || arena || trial ? undefined : runPast(save, chapter, this.hard),
+      past: c || arena || trialing ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
       pairHint: { due: () => !loadSettings(h.platform.storage).pairsTold, done: () => updateSettings(h.platform.storage, { pairsTold: true }) },
@@ -217,7 +219,7 @@ export class RunFlow {
     }, !!teach);
     // the clock only where time already matters: a chapter cleared before on this track (against its best), or a challenge
     // the arena's against its best's time
-    hud.setTimer(arena ? save.arenaBest.tenths : trial ? null : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
+    hud.setTimer(arena ? save.arenaBest.tenths : trialing ? null : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;

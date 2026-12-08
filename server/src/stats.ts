@@ -120,6 +120,8 @@ export interface EndCount {
   short?: boolean;
   /** An arena run (its `waves` past a chapter's): a board row of its own. */
   arena?: boolean;
+  /** A season trial run (a hard chapter with the season's mutator, run_end `trial`): a board row of its own, never the hard chapter's. */
+  trial?: boolean;
   n: number;
 }
 
@@ -288,12 +290,12 @@ function bump<K>(m: Map<K, { n: number; back: number }>, key: K, back: number): 
   m.set(key, g);
 }
 
-/** Per board: runs, wins, the median wave of the losses and where they ended, from counted outcomes; runs shorter than the chapter apart. */
+/** Per board: runs, wins, the median wave of the losses and where they ended, from counted outcomes; runs shorter than the chapter and trial runs apart. */
 export function boardsOf(ends: EndCount[]): Stats['boards'] {
   type Row = { runs: number; won: number; lost: [number, number][]; at: Map<number, { died: number; quit: number }> };
   const boards = new Map<string, Row>();
   for (const e of ends) {
-    const b = e.arena ? 'arena' : boardId(e.chapter, e.hard) + (e.short ? ' short' : '');
+    const b = e.arena ? 'arena' : boardId(e.chapter, e.hard) + (e.trial ? ' trial' : e.short ? ' short' : '');
     const row: Row = boards.get(b) ?? { runs: 0, won: 0, lost: [], at: new Map() };
     row.runs += e.n;
     if (e.won) row.won += e.n;

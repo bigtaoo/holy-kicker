@@ -309,7 +309,7 @@ export class MemoryStore implements Store {
         if (e.e !== 'run_end') continue;
         inc(counts.ended, day);
         const p = e.p ?? {};
-        ends.push({ chapter: Number(p.chapter) || 0, hard: p.hard === true, won: p.won === true, gaveUp: p.gaveUp === true, wave: Number(p.wave) || 0, short: shortRun(p.waves), arena: arenaEnd(p.waves), n: 1 });
+        ends.push({ chapter: Number(p.chapter) || 0, hard: p.hard === true, won: p.won === true, gaveUp: p.gaveUp === true, wave: Number(p.wave) || 0, short: shortRun(p.waves), arena: arenaEnd(p.waves), trial: p.trial === true, n: 1 });
       }
     }
     const beacons: BeaconCount[] = [];

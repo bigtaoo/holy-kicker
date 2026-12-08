@@ -31,6 +31,7 @@ import type { Device, OfferPlace, PropValue } from '@hk/protocol';
 import { loadMonkArt } from '../../art';
 import { loadRunArt, lateArt, loadChapterArt } from '../../chapterArt';
 import { wornRig } from '../../game/dyedRig';
+import { isTrialRun } from '../../meta/trialRun';
 import { wornDye } from '../../meta/dyes';
 import { LobbyScreen } from '../lobby/LobbyScreen';
 import { LobbyArtLoad } from './lobbyArtLoad';
@@ -304,7 +305,7 @@ export class Shell {
     const giveUp = () => void this.runFlow().then((r) => r.giveUp(left), () => this.showLobby());
     // won (kept in the moment before its results), or fallen with no revive left, there is nothing to go on with
     if (outcome === 'won' || (outcome === 'lost' && players[0].revives === 0)) return giveUp();
-    this.setScreen(new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves }, { resume: () => { this.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave) }); void this.play(c.chapter, left); }, giveUp }, this.lobbyArt.ready().then(() => this.lobbyArt.bakeMenu()), this.device === 'desktop'));
+    this.setScreen(new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial: isTrialRun(c) }, { resume: () => { this.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave) }); void this.play(c.chapter, left); }, giveUp }, this.lobbyArt.ready().then(() => this.lobbyArt.bakeMenu()), this.device === 'desktop'));
   }
 
   /** Starts a run of `chapter` (or goes on with `left`; `from` the results' Play again or Next chapter) once its art is in (a later chapter's pack or a monk's rig may need fetching). */

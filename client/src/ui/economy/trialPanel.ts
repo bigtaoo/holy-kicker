@@ -2,7 +2,6 @@ import { Container } from 'pixi.js';
 import { formatAmount, t, type Key } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { seasonDye } from '../../meta/dyes';
-import { seasonOf } from '../../meta/merit';
 import type { SaveData } from '../../meta/save';
 import { thisTrial, trialChapter, trialCopper, trialMutator, trialOpen, trialWaiting } from '../../meta/trial';
 import type { TasksBox } from './achievePanel';
@@ -66,13 +65,13 @@ export function trialRows(save: SaveData, now: number, box: TasksBox, top: numbe
     c.addChild(l);
     return l;
   };
-  const m = trialMutator(now);
+  const m = trialMutator(save, now);
   line(t('trial.title'), y0 + 195, COLORS.saffron, 56);
   line(t('trial.rules', { n: trialChapter(save), mutator: t(`mutator.${m}` as Key) }), y0 + 260, COLORS.text);
   line(t('mutator.line', { name: t(`mutator.${m}` as Key), info: t(`mutator.${m}Info` as Key) }), y0 + 325);
   const open = trialOpen(save);
   const tr = thisTrial(save, now);
-  const season = seasonOf(now);
+  const season = tr.season; // the saved one while the clock is behind it
   // the save keeps waves cleared (the milestones count those), the line the wave reached, as the chapter card
   if (open && tr.best > 0) line(t('trial.best', { n: reachedWave(tr.best, BALANCE.waves) }), y0 + 400, COLORS.saffron);
 
