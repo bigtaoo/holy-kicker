@@ -82,13 +82,21 @@ export class MemoryShelf implements ReplayShelf {
 
   async prune(now: number): Promise<number> {
     let n = 0;
-    for (const [name, d] of this.docs) if (d.at < now - KEEP_MS) this.docs.delete(name), n++;
+    for (const [name, d] of this.docs)
+      if (d.at < now - KEEP_MS) {
+        this.docs.delete(name);
+        n++;
+      }
     return n;
   }
 
   async forget(tag: string): Promise<number> {
     let n = 0;
-    for (const name of this.docs.keys()) if (ofTag(name, tag)) this.docs.delete(name), n++;
+    for (const name of this.docs.keys())
+      if (ofTag(name, tag)) {
+        this.docs.delete(name);
+        n++;
+      }
     return n;
   }
 }

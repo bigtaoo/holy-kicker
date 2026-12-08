@@ -14,9 +14,7 @@ const CORGI = 'corgi0000001';
 function deps(): Deps & { store: MemoryStore } {
   const store = new MemoryStore();
   const resim = { push: (r: ResimRef) => void store.settleBoardRun(r.board, r.tag, r.at, true) };
-  return { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_r, p) => p } as Deps & {
-    store: MemoryStore;
-  };
+  return { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_r, p) => p };
 }
 
 function req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Req {
@@ -72,7 +70,7 @@ describe('games', () => {
     expect(monk.ok && monk.value).not.toHaveProperty('game');
     expect(checkBatch(batch({ game: 'dog' }), NOW)).toMatchObject({ ok: false, reason: 'bad game' });
     expect(checkRun(run({ game: 'corgi' }))).toMatchObject({ ok: true, value: { game: 'corgi' } });
-    expect(checkRun({ ...run(), game: 7 } as unknown as RunEntry)).toMatchObject({ ok: false, reason: 'bad game' });
+    expect(checkRun({ ...run(), game: 7 })).toMatchObject({ ok: false, reason: 'bad game' });
     const report = { install: MONK, host: 'web', build: '0.0.1', locale: 'de', text: 'Stuck', device: 'Mozilla/5.0', chapter: 1, wave: 12 };
     expect(checkReport({ ...report, game: 'dog' })).toMatchObject({ ok: false, reason: 'bad game' });
   });

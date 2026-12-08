@@ -20,7 +20,7 @@ describe('a run with card actions', () => {
   });
 
   it("is refused rules looser than the server's", () => {
-    const c = RUN.replay.config as unknown as Record<string, unknown>;
+    const c = RUN.replay.config;
     expect(chapterConfig(c, RUN.run)).not.toBeNull();
     for (const k of Object.keys(CARD_RULES)) {
       const cards = { ...CARD_RULES, [k]: CARD_RULES[k as keyof typeof CARD_RULES] + 1 };
@@ -31,7 +31,7 @@ describe('a run with card actions', () => {
   });
 
   it('takes a config without them as before', () => {
-    const { cards: _cards, ...c } = RUN.replay.config as unknown as Record<string, unknown>;
+    const { cards: _cards, ...c } = RUN.replay.config;
     expect(chapterConfig(c, RUN.run)?.cards).toBeUndefined();
   });
 });

@@ -77,7 +77,7 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
     monk: c.monk,
     sutras,
     chapter: c.chapter,
-    bonus: bonus as RunConfig['bonus'],
+    bonus: bonus,
     // a landscape screen's run; kept off a portrait one, as the client leaves it
     ...(c.wide === true ? { wide: true } : {}),
     ...(c.technique !== undefined ? { technique: c.technique as RunConfig['technique'] } : {}),

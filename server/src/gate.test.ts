@@ -14,7 +14,7 @@ function req(method: string, path: string, body?: unknown, headers: Record<strin
 
 const ADMIN = { authorization: 'Bearer key' };
 const askPath = (q: Record<string, string> = {}) =>
-  `/v1/gate?${new URLSearchParams({ h: 'web', g: 'monk', b: '1.0.0+abc1234', e: '58', ...q })}`;
+  `/v1/gate?${new URLSearchParams({ h: 'web', g: 'monk', b: '1.0.0+abc1234', e: '58', ...q }).toString()}`;
 
 describe('gateFor', () => {
   it('plays when no rule fits, and every field narrows a rule', () => {

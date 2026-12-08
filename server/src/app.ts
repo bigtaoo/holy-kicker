@@ -47,7 +47,7 @@ export interface App {
   /** 'mongo' or 'memory', for the start line. */
   kind: 'mongo' | 'memory';
   /** The server's request listener: a request that throws answers 500. */
-  listener(req: IncomingMessage, res: ServerResponse): void;
+  listener: (req: IncomingMessage, res: ServerResponse) => void;
 }
 
 /** Worker threads re-simulating runs when HK_RESIM_WORKERS does not say: one, on the small box. */

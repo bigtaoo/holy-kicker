@@ -107,7 +107,7 @@ export function checkCloudGc(v: unknown): Checked<CloudGc> {
     !field(i.salt)) return { ok: false, reason: 'bad identity' };
   if (typeof i.ts !== 'number' || !Number.isSafeInteger(i.ts) || i.ts < 0) return { ok: false, reason: 'bad identity' };
   const identity: GcIdentity = { player: i.player, bundle: i.bundle, key: i.key, sig: i.sig, salt: i.salt, ts: i.ts,
-    ...(i.alt !== undefined && { alt: i.alt as string }) };
+    ...(i.alt !== undefined && { alt: i.alt }) };
   return { ok: true, value: { game: v.game, identity, create: v.create } };
 }
 

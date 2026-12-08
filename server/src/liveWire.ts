@@ -58,8 +58,8 @@ export function checkLiveEvent(raw: unknown): Checked<LiveEvent> {
   if (r.game !== undefined && !isGame(r.game)) return { ok: false, reason: 'bad game' };
   if (r.note !== undefined && (typeof r.note !== 'string' || r.note.length > LIVE_LIMITS.note)) return { ok: false, reason: 'bad note' };
   const e: LiveEvent = { id: r.id, template: r.template as LiveTemplate, from: r.from, to: r.to };
-  if (r.game !== undefined) e.game = r.game as Game;
-  if (r.note !== undefined) e.note = r.note as string;
+  if (r.game !== undefined) e.game = r.game;
+  if (r.note !== undefined) e.note = r.note;
   return { ok: true, value: e };
 }
 
@@ -73,7 +73,7 @@ export function checkLiveChange(body: unknown): Checked<LiveChange> {
   }
   for (const k of ['end', 'remove'] as const) {
     if (k in b)
-      return typeof b[k] === 'string' && LIVE_ID.test(b[k] as string)
+      return typeof b[k] === 'string' && LIVE_ID.test(b[k])
         ? { ok: true, value: { [k]: b[k] } as LiveChange }
         : { ok: false, reason: 'bad id' };
   }

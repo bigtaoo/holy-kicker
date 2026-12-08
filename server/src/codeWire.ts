@@ -151,7 +151,7 @@ function checkTerms(r: Record<string, unknown>, own: string[], caps: Required<Co
   for (const k of ['from', 'to'] as const) {
     if (r[k] === undefined) continue;
     if (!isDayNumber(r[k])) return { ok: false, reason: `bad ${k}` };
-    t[k] = r[k] as number;
+    t[k] = r[k];
   }
   if (t.from !== undefined && t.to !== undefined && t.to < t.from) return { ok: false, reason: 'ends before it starts' };
   if (r.game !== undefined) {

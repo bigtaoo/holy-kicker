@@ -85,23 +85,23 @@ export class ResimQueue {
     try {
       job = await this.store.resimJob(ref);
     } catch (err) {
-      return this.log(`resim load failed on ${ref.board}: ${err}`);
+      return this.log(`resim load failed on ${ref.board}: ${String(err)}`);
     }
     if (!job) return;
     let v: Verdict;
     try {
       v = await this.verifier.verify(ref.kind, job.replay, job.run);
     } catch (err) {
-      if (this.closed) return this.log(`resim stopped on ${ref.board}, the run stays pending: ${err}`);
+      if (this.closed) return this.log(`resim stopped on ${ref.board}, the run stays pending: ${String(err)}`);
       const key = refKey(ref);
       const tries = (this.tries.get(key) ?? 0) + 1;
       if (tries < MAX_TRIES) {
         this.tries.set(key, tries);
-        this.log(`resim failed on ${ref.board} (try ${tries} of ${MAX_TRIES}), queued again: ${err}`);
+        this.log(`resim failed on ${ref.board} (try ${tries} of ${MAX_TRIES}), queued again: ${String(err)}`);
         return void this.jobs.push(ref);
       }
       this.tries.delete(key);
-      this.log(`resim failed on ${ref.board} ${tries} times: ${err}`);
+      this.log(`resim failed on ${ref.board} ${tries} times: ${String(err)}`);
       v = { ok: false, why: 'resim' };
     }
     this.tries.delete(refKey(ref));
@@ -130,7 +130,7 @@ export class ResimQueue {
         replay: job.replay,
       }, this.now());
     } catch (err) {
-      this.log(`${ref.kind} settle failed on ${ref.board}: ${err}`);
+      this.log(`${ref.kind} settle failed on ${ref.board}: ${String(err)}`);
     }
   }
 

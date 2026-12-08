@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA as ENGINE_ARENA } from '@hk/engine';
-import { LIMITS, boardId, runBoard, runScore, type BoardReply, type ReplayWire } from './protocol';
+import { LIMITS, boardId, runBoard, runScore, type BoardReply } from './protocol';
 import { CURRENT_ENGINE, arenaConfig, chapterConfig, resimulate } from './resim';
 import { engineFor } from './engines';
 import { ResimQueue } from './resimQueue';
@@ -56,7 +56,7 @@ describe('an arena run', () => {
     expect(wireOk('run_end', { waves: LIMITS.waves + 1 })).toBe(false);
     expect(wireOk('run_start', { waves: 50, form: 2 })).toBe(true);
     expect(wireOk('run_start', { waves: 50, form: 3 })).toBe(false);
-    const replay = { ...ARENA.replay, wave: 60 } as ReplayWire;
+    const replay = { ...ARENA.replay, wave: 60 };
     const post = checkRunPost({ ...ARENA.run, wave: 60, tenths: 60 * 60 * 10, replay });
     expect(post.ok && post.value.replay?.wave).toBe(60);
     const report = { install: INSTALL, host: 'web', build: '0.0.1', locale: 'de', game: 'monk', text: 'stuck', device: 'test', chapter: 1,
@@ -84,7 +84,7 @@ describe('an arena run', () => {
     const store = new MemoryStore();
     const resim = new ResimQueue(store, engineFor, () => NOW, () => {}, (fn) => setTimeout(fn, 0));
     const d: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim };
-    const sent = await route(req('POST', '/v1/runs', { ...ARENA.run, replay: ARENA.replay as ReplayWire }), d);
+    const sent = await route(req('POST', '/v1/runs', { ...ARENA.run, replay: ARENA.replay }), d);
     expect(sent.status).toBe(200);
     await resim.idle();
     const get = async (id: string) =>

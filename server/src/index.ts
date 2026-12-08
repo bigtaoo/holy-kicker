@@ -47,7 +47,7 @@ async function main(): Promise<void> {
   for (const sig of ['SIGTERM', 'SIGINT'] as const) {
     process.on(sig, () => {
       server.close();
-      store.close().finally(() => process.exit(0));
+      void store.close().finally(() => process.exit(0));
     });
   }
 }

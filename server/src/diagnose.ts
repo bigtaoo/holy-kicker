@@ -8,7 +8,10 @@ import { droppedBelowPhone, errorMsg, groupBy, has, middle, newestFirst, num, pa
 
 export interface Finding {
   level: 'bad' | 'warn';
-  /** Which rule fired (leak_in_run, leak_across_runs, heap_high, memory_warning, webgl_lost, stalls, errors, slow_device, hitches, fps_regression). */
+  /**
+   * Which rule fired (leak_in_run, leak_across_runs, heap_high, memory_warning, webgl_lost, stalls, errors,
+   * slow_device, hitches, fps_regression).
+   */
   rule: string;
   /** The build, device class, device + GPU or error source it is about. */
   where: string;
@@ -81,7 +84,10 @@ function leakCause(tex: boolean, nodes: boolean): string {
   return 'plain JS objects (listeners, arrays, closures): take a heap snapshot in Chrome DevTools';
 }
 
-/** Memory climbing within runs of a build (heapUp per battle minute; secs counts since the previous snapshot, so a run with a `mid` reads a little high). */
+/**
+ * Memory climbing within runs of a build (heapUp per battle minute; secs counts since the previous snapshot,
+ * so a run with a `mid` reads a little high).
+ */
 function leakInRun(snaps: PerfSnap[]): Finding[] {
   const out: Finding[] = [];
   for (const [build, all] of groupBy(finals(snaps), (s) => s.build)) {

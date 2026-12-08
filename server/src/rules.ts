@@ -68,7 +68,10 @@ export function runBuildOk(p: Record<string, PropValue>): boolean {
 
 const oneOf = (list: readonly string[]) => (x: PropValue) => typeof x === 'string' && list.includes(x);
 
-/** The fields runWire.ts names (a run's `waves`, an offer's place and outcome, an interstitial's), where present: each must have its shape. */
+/**
+ * The fields runWire.ts names (a run's `waves`, an offer's place and outcome, an interstitial's), where
+ * present: each must have its shape.
+ */
 export function wireOk(e: string, p: Record<string, PropValue>): boolean {
   const is = (k: string, ok: (x: PropValue) => boolean) => p[k] === undefined || ok(p[k]);
   if (e === 'run_start' || e === 'run_end')
@@ -181,7 +184,7 @@ function checkReplay(v: unknown): ReplayWire | null | undefined {
   const cmds = v.cmds as unknown[];
   if (cmds.length > LIMITS.replayNumbers || cmds.length % 5 !== 0 || !cmds.every((n) => isInt(n, -1, 1e9))) return undefined;
   if (JSON.stringify(v.config).length > LIMITS.replayConfig) return undefined;
-  return { engine: v.engine, config: v.config, wave: v.wave, cmds: cmds as number[], tick: v.tick, hash: v.hash };
+  return { engine: v.engine, config: v.config, wave: v.wave, cmds: cmds, tick: v.tick, hash: v.hash };
 }
 
 /**
