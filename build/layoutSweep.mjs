@@ -134,7 +134,7 @@ function pinDate(now) {
 /** Starts this checkout's dev server on a free port, unless --url names one. */
 async function devServer() {
   const url = opt('url');
-  if (url) return { url: url.replace(/\/?$/, '/'), close: async () => undefined };
+  if (url) return { url: url.replace(/\/?$/, '/'), close: () => Promise.resolve() };
   const { createServer } = await import('vite');
   const server = await createServer({
     configFile: join(ROOT, 'client', 'vite.config.js'),
@@ -201,6 +201,8 @@ function stops(url) {
         s.gearOpen = null;
         s.econ.modal = null;
         s.challenge.open = false;
+        // the panels' code is this file's own constants, run in the page (evaluate cannot take a closure)
+        // eslint-disable-next-line @typescript-eslint/no-implied-eval
         new Function('s', code)(s);
         s.relayout();
       }, code),
@@ -357,7 +359,8 @@ async function sweepViewport(browser, url, storage, vp) {
 
 async function main() {
   const viewports = VIEWPORTS.filter((v) => !only || only.includes(v.name));
-  if (viewports.length === 0) throw new Error(`no viewport in --only ${only}; known: ${VIEWPORTS.map((v) => v.name).join(', ')}`);
+  if (viewports.length === 0)
+    throw new Error(`no viewport in --only ${only?.join(',')}; known: ${VIEWPORTS.map((v) => v.name).join(', ')}`);
   mkdirSync(out, { recursive: true });
   const server = await devServer();
   const browser = await chromium.launch({

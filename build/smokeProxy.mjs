@@ -53,15 +53,16 @@ function routeFor(req, res, url, body) {
     method: () => req.method,
     postData: () => (body.length ? body.toString('utf8') : null),
     postDataJSON: () => JSON.parse(body.toString('utf8')),
-    allHeaders: async () => ({ ...req.headers }),
+    allHeaders: () => Promise.resolve({ ...req.headers }),
     headers: () => ({ ...req.headers }),
   };
   return {
     request: () => request,
-    fulfill: async ({ status = 200, headers = {}, contentType, body: out = '' }) => {
+    fulfill: ({ status = 200, headers = {}, contentType, body: out = '' }) => {
       res.writeHead(status, { ...headers, ...(contentType ? { 'content-type': contentType } : {}),
         'content-length': Buffer.byteLength(out) });
       res.end(out);
+      return Promise.resolve();
     },
     continue: async () => {
       const u = new URL(url);
@@ -97,8 +98,8 @@ export async function proxy(handle) {
   // the tunnels' inner server: a CONNECT's socket, wrapped in TLS, is handed to it as a connection
   // idle sockets are kept for long: a socket the server drops just as the browser sends a POST on
   // it fails that POST (WebKit retries no POST), and close() below ends them all anyway
-  const inner = createServer({ keepAliveTimeout: 120_000 }, serve(true));
-  const outer = createServer({ keepAliveTimeout: 120_000 }, serve(false));
+  const inner = createServer({ keepAliveTimeout: 120_000 }, (req, res) => void serve(true)(req, res));
+  const outer = createServer({ keepAliveTimeout: 120_000 }, (req, res) => void serve(false)(req, res));
   const sockets = new Set();
   const track = (s) => (sockets.add(s), s.on('close', () => sockets.delete(s)));
   outer.on('connection', track);

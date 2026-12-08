@@ -90,7 +90,7 @@ export async function backend() {
     allow: () => true,
     resim,
     replays: new m.MemoryShelf(),
-    cloud: { vault: new m.MemoryVault(), gcKey: async () => null },
+    cloud: { vault: new m.MemoryVault(), gcKey: () => Promise.resolve(null) },
     // gift codes and the event schedule (liveops.ts): without them /v1/live answers 404
     live: { vault: new m.MemoryLiveVault() },
   };
