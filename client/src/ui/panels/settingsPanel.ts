@@ -53,7 +53,7 @@ export interface SettingsActions {
   copyId?: (id: string) => Promise<boolean>;
   /** Asks for a gift code and redeems it (giftCode.ts); unset where codes are not offered. */
   redeem?: () => void;
-  /** Whether the device has lost the network now; unset where it cannot tell (accountPanel.ts's offline slip). */
+  /** Whether the device has lost the network now; unset where it cannot tell or no backend syncs (accountPanel.ts's offline slip). */
   offline?: () => boolean;
   /** The iOS app's reminders (ui/shell/reminders.ts); unset where the host has no notifications. */
   reminders?: ReminderUi;

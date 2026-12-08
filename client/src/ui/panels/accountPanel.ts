@@ -52,7 +52,8 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   add(label(t('settings.account'), 64), 110);
 
   const p = a.privacy;
-  // the offline slip first: only a build with a backend has a cloud copy to catch up with
+  // the offline slip first: only a build with a backend has a cloud copy to catch up with (the
+  // shell passes `offline` only when the backend is reachable at all, not on a backend-blocked host)
   if (p && a.offline?.()) {
     const slip = offlineSlip(ROW);
     add(slip, slip.height + 30);
