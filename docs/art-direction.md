@@ -130,7 +130,7 @@ lay their controls straight on it.
 | Motif | Where | Replaces |
 |---|---|---|
 | Cloud-scroll curls (祥云) | Frame corners | Generic gold corner brackets |
-| Upturned eave line | The top edge of the top bar, the tab bar and big panel headers | Straight bars |
+| Upturned eave line | The top bar's lower edge, the tab bar's top edge, the title screen | Straight bars |
 | Moon gate (round frame) | Portraits, the boss face on "Up next", the relic picker | Plain circles |
 | Seal stamp (square, red, abstract mark) | Confirm moments: a card picked, stars won, new best, chapter cleared | Plain pops |
 | Ink brush swash | Under titles, the wave banner, "Level up!" | Bare text |
@@ -148,10 +148,28 @@ lay their controls straight on it.
 
 These come from docs/content.md "International players".
 
+**Built (2026-12-08, monk only; the corgi keeps its plain frames and flat bar):**
+
+- **Clouds:** `widgets/cloudCurl.ts` draws a curl as a spiral of quarter arcs; a drawn panel
+  (`widgets/panel.ts`) puts one in each corner once it is at least 300 by 200. The frame atlas's
+  painted corners are curls already.
+- **Eaves:** `widgets/eaveShape.ts` (pure, tested) and `widgets/eave.ts` draw a lacquer beam whose
+  tips curl up, with a gold-leaf trim. The lobby's top bar carries it on its *lower* edge, hanging
+  over the stage (its top edge is the screen's edge, where an eave would not show), and the tab bar
+  on its top edge (`lobby/lobbyBars.ts`). A panel header crest was tried and dropped: it crowded the
+  portrait tabs and ran off the screen on the gear detail at 1280x720.
+- **Beads:** the run's XP bar is a cord of lacquer beads filling with gold (`hud/beads.ts`,
+  `hud/hudXp.ts`), and the kick's charge is a ring of twelve (section 12).
+- **Still to come:** the seal stamp, the moon gate and the paper lanterns as lit markers; the
+  chapter box's milestone beads (the lobby, step 7 of section 15).
+
 ## 7. Icons
 
 Universal controls (settings, close, back, pause, sound, arrows) keep their universal shapes, drawn
 in the house style: bronze and cream on lacquer. Things and places get the theme:
+
+All drawn 2026-12-08 (`art/monk/ui/` and `art/monk/icons/`, their README; the jade and copper
+coins in code), except the training dummy, which the Train page's redo draws with its stair.
 
 | Today | Becomes |
 |---|---|
@@ -218,21 +236,33 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
   Demon Peak a broken pagoda in purple fire.
 - No full-screen effects in a run (docs/design.md "Ambient life").
 
-## 12. The kick (open)
+## 12. The kick
 
 The game is called Holy Kicker, so the title promises a kick. Today the kick is only the starter
 relic's attack, and the move of its own is a prototype (`?kick`, docs/kick-prototype.md, not yet
 played by hand).
 
-- **If it stays,** the kick is the brand: the logo is the ball in mid-kick, the PLAY button carries
+**Decided 2026-12-07: it stays.** Built so far (2026-12-08): the logo (`art/logo/logo.py`: HOLY
+KICKER in gold, the cuju ball as the O, a vermilion brush swash), the title screen (below), PLAY
+carrying the ball, and the HUD's charge ring: twelve beads round the ball in the lower corner on
+the thumb's side (`hud/hudKick.ts`), lit gold as the charge fills, the ring glowing cinnabar and
+breathing when the kick is ready. It shows only in a run with the kick (`RunConfig.kick`, `?kick`);
+the ring at the monk's feet (`game/kickView.ts`) stays too. The cover and the store video are still
+to do.
+
+- **As planned,** the kick is the brand: the logo is the ball in mid-kick, the PLAY button carries
   the ball, the HUD's one action is the kick's charge as a ring of beads with a lantern when it is
   ready, and the cover and the store video open on a kick chain. Pitch: "One monk. One ball. A night
   full of ghosts."
-- **If it goes,** the identity is the line in section 1 alone, the ball is one relic of five, and the
-  name needs a look, since nothing in the run is the kick it promises.
+- **The road not taken:** without it, the identity would have been the line in section 1 alone.
 
 ## 13. Per screen
 
+- **Title (built 2026-12-08, `ui/title/`):** a new save opens on it (`?title` forces it). The night,
+  the temple eave across the top with two red lanterns, the logo, a one-line tagline, and the monk
+  under the moon kicking his ball out of the picture every few seconds. PLAY carries the ball and
+  starts the first run. Portrait stacks it; landscape puts the logo and PLAY on the left and the
+  monk on the right. The monk's only; the corgi goes straight to its first run as before.
 - **Lobby:**
   - The top bar and the tab bar become lacquer beams with the eave line.
   - The sky turns to dusk indigo with warm lantern light in the courtyard.
@@ -262,7 +292,7 @@ played by hand).
 
 ## 15. Order of work
 
-1. Settle section 12 (the kick) and lock this page.
+1. Settle section 12 (the kick) and lock this page (settled 2026-12-07: it stays).
 2. Studies of five screens (lobby, level-up, results, HUD, shop), portrait and landscape.
 3. The sample room: palette tokens and paper cards in code (built 2026-12-04).
 4. The palette through `COLORS` and the frames (built 2026-12-07):
@@ -281,6 +311,8 @@ played by hand).
    - The corgi's values stay as they are.
 5. Paper cards and seals; the kind ribbons (built for the level-up cards, the pick timeline and the
    technique slips).
-6. The icons (section 7).
-7. The cloud and eave frame atlas, beads, the Train stair.
+6. The icons (section 7) (built 2026-12-08).
+7. The cloud and eave frame atlas, beads, the Train stair (clouds, eaves, the XP beads, the kick
+   ring, the logo and the title screen built 2026-12-08; the stair comes with the Train page's redo;
+   the seal stamp is still open).
 8. The world's props (section 11).

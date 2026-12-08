@@ -318,6 +318,9 @@ export const monkDe: Table<typeof monkEn> = {
   share: {
     title: 'Ein Mönch, ein Ball, ein Bildschirm voller Dämonen. Wie viele Wellen hältst du durch?',
   },
+  title: {
+    tagline: 'Ein Mönch. Ein Ball. Eine Nacht voller Geister.',
+  },
   forms: {
     ball: { a: { name: 'Flachschuss', desc: 'Drei Abpraller mehr, jeder schwächer' }, b: { name: 'Wuchtschuss', desc: 'Ein harter Treffer, der den Feind zurückstößt' } },
     staff: { a: { name: 'Wirbel', desc: 'Fegt einmal ganz herum, etwas kürzer' }, b: { name: 'Stoß', desc: 'Ein schmaler Stich mit großer Reichweite' } },

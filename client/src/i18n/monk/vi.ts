@@ -317,6 +317,9 @@ export const monkVi: Table<typeof monkEn> = {
   share: {
     title: 'Một nhà sư, một quả bóng, cả màn hình yêu ma. Bạn trụ được bao nhiêu đợt?',
   },
+  title: {
+    tagline: 'Một nhà sư. Một quả bóng. Một đêm đầy ma.',
+  },
   forms: {
     ball: { a: { name: 'Cú Đá Lướt', desc: 'Nảy thêm ba lần, mỗi lần nhẹ hơn' }, b: { name: 'Cú Đá Nặng', desc: 'Một đòn mạnh đánh bật kẻ địch' } },
     staff: { a: { name: 'Xoáy Trượng', desc: 'Quét trọn một vòng, hơi ngắn hơn' }, b: { name: 'Đâm Thẳng', desc: 'Một cú đâm hẹp vươn rất xa' } },

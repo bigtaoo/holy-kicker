@@ -316,6 +316,9 @@ export const monkEn = {
   share: {
     title: 'One monk, one ball, a screen of demons. How many waves can you last?',
   },
+  title: {
+    tagline: 'One monk. One ball. A night full of ghosts.',
+  },
   forms: {
     ball: { a: { name: 'Skimming Kick', desc: 'Three more bounces, each one softer' }, b: { name: 'Heavy Kick', desc: 'One hard hit that knocks the enemy back' } },
     staff: { a: { name: 'Whirl', desc: 'Sweeps all the way round, a little shorter' }, b: { name: 'Thrust', desc: 'A narrow jab that reaches far' } },

@@ -317,6 +317,9 @@ export const monkTr: Table<typeof monkEn> = {
   share: {
     title: 'Bir keşiş, bir top, ekran dolusu şeytan. Kaç dalga dayanabilirsin?',
   },
+  title: {
+    tagline: 'Bir keşiş. Bir top. Hayaletlerle dolu bir gece.',
+  },
   forms: {
     ball: { a: { name: 'Sekme Vuruşu', desc: 'Üç sekme daha, her biri daha zayıf' }, b: { name: 'Ağır Vuruş', desc: 'Düşmanı geri iten tek sert vuruş' } },
     staff: { a: { name: 'Kasırga', desc: 'Tam tur süpürür, biraz daha kısa' }, b: { name: 'Dürtme', desc: 'Uzağa uzanan dar bir dürtüş' } },

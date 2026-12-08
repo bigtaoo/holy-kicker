@@ -318,6 +318,9 @@ export const monkIt: Table<typeof monkEn> = {
   share: {
     title: 'Un monaco, una palla, uno schermo di demoni. Quante ondate resisti?',
   },
+  title: {
+    tagline: 'Un monaco. Una palla. Una notte piena di fantasmi.',
+  },
   forms: {
     ball: { a: { name: 'Calcio radente', desc: 'Tre rimbalzi in più, ognuno più debole' }, b: { name: 'Calcio pesante', desc: 'Un colpo duro che respinge il nemico' } },
     staff: { a: { name: 'Mulinello', desc: 'Spazza tutto intorno, un po’ più corto' }, b: { name: 'Affondo', desc: 'Un colpo stretto che arriva lontano' } },

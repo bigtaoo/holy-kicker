@@ -318,6 +318,9 @@ export const corgiPl: Table<typeof corgiEn> = {
   share: {
     title: 'Jeden corgi, jeden blaster, planeta pełna robali. Ile fal wytrzymasz?',
   },
+  title: {
+    tagline: 'Jeden corgi. Jeden blaster. Planeta pełna robali.',
+  },
   forms: {
     ball: { a: { name: 'Śrut', desc: 'Trzy odbicia więcej, każde słabsze' }, b: { name: 'Ciężki pocisk', desc: 'Jedno mocne uderzenie odrzuca robala' } },
     staff: { a: { name: 'Cięcie obrotowe', desc: 'Zmiata dookoła, nieco krócej' }, b: { name: 'Wypad', desc: 'Wąskie pchnięcie o dużym zasięgu' } },

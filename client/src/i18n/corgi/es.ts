@@ -317,6 +317,9 @@ export const corgiEs: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, un planeta lleno de bichos. ¿Cuántas oleadas aguantarás?',
   },
+  title: {
+    tagline: 'Un corgi. Un blaster. Un planeta lleno de bichos.',
+  },
   forms: {
     ball: { a: { name: 'Ráfaga dispersa', desc: 'Tres rebotes más, cada uno más suave' }, b: { name: 'Bala pesada', desc: 'Un golpe fuerte que empuja al bicho' } },
     staff: { a: { name: 'Tajo giratorio', desc: 'Barre en círculo completo, algo más corto' }, b: { name: 'Estocada', desc: 'Un golpe estrecho que llega lejos' } },

@@ -318,6 +318,9 @@ export const corgiPt: Table<typeof corgiEn> = {
   share: {
     title: 'Um corgi, um blaster, um planeta cheio de insetos. Quantas ondas você aguenta?',
   },
+  title: {
+    tagline: 'Um corgi. Um blaster. Um planeta cheio de insetos.',
+  },
   forms: {
     ball: { a: { name: 'Tiro disperso', desc: 'Três quiques a mais, cada um mais fraco' }, b: { name: 'Tiro pesado', desc: 'Um golpe forte que empurra o inseto' } },
     staff: { a: { name: 'Corte giratório', desc: 'Varre tudo ao redor, um pouco mais curto' }, b: { name: 'Investida', desc: 'Um golpe estreito que alcança longe' } },

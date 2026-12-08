@@ -6,7 +6,7 @@
  */
 import { SPELL_IDS } from '@hk/engine';
 import { t } from '../i18n';
-import { clearedChapterOne, deviceWith, endRun, findTap, rawKeys, rigShell, tap, tapNamed, tapWhenUp, type ShellRig } from './testShell';
+import { clearedChapterOne, deviceWith, endRun, findTap, pastTitle, rawKeys, rigShell, tap, tapNamed, tapWhenUp, type ShellRig } from './testShell';
 
 export type Tour = Record<string, string[]>;
 
@@ -19,6 +19,9 @@ async function waitFor(rig: ShellRig, key: string): Promise<void> {
 async function firstDay(tour: Tour): Promise<void> {
   const rig = await rigShell();
   await rig.shell.start();
+  await rig.tick(3);
+  tour.title = rig.texts();
+  await pastTitle(rig);
   await rig.tick(60);
   tour.firstRun = rig.texts();
   tap(findTap(rig.app.stage, 'II')!);

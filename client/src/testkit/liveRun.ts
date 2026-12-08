@@ -11,7 +11,7 @@ import type { Game } from '../game/Game';
 import { CARD_LOCK } from '../ui/cards/cardGate';
 import { cardText } from '../ui/cards/cardText';
 import type { SaveData } from '../meta/save';
-import { clearedChapterOne, deviceWith, findTap, rigShell, settle, tapNamed, type RigOptions, type ShellRig } from './testShell';
+import { clearedChapterOne, deviceWith, findTap, pastTitle, rigShell, settle, tapNamed, type RigOptions, type ShellRig } from './testShell';
 
 /** One sim tick of real time (30 Hz): a frame this long steps the engine once. */
 export const TICK_MS = 1000 / 30;
@@ -39,7 +39,8 @@ export async function liveRun(o: LiveOptions = {}): Promise<LiveRun> {
   const rig = await rigShell({ ...o, storage: o.storage ?? deviceWith(o.save ?? clearedChapterOne()) });
   // ?direct skips the lobby, as main.ts reads it, and lets ?chapter pick the run's chapter
   await rig.shell.start(new URLSearchParams(o.query ?? '').has('direct'));
-  await rig.until(() => rig.shell.place() === 'run' || rig.shell.place() === 'lobby');
+  await rig.until(() => rig.shell.place() === 'run' || rig.shell.place() === 'lobby' || findTap(rig.app.stage, 'titlePlay') !== null);
+  if (findTap(rig.app.stage, 'titlePlay')) await pastTitle(rig);
   if (rig.shell.place() === 'lobby') {
     await tapNamed(rig, 'play');
     await rig.until(() => rig.shell.place() === 'run');

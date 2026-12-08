@@ -317,6 +317,9 @@ export const monkKo: Table<typeof monkEn> = {
   share: {
     title: '스님 하나, 공 하나, 화면 가득 요괴. 몇 웨이브나 버틸 수 있을까?',
   },
+  title: {
+    tagline: '스님 하나. 공 하나. 유령 가득한 밤.',
+  },
   forms: {
     ball: { a: { name: '물수제비 차기', desc: '세 번 더 튕기지만 매번 약해짐' }, b: { name: '무거운 차기', desc: '한 방이 세고 적을 밀쳐 냄' } },
     staff: { a: { name: '회오리', desc: '한 바퀴 다 쓸지만 조금 짧음' }, b: { name: '찌르기', desc: '좁게 찌르지만 멀리 닿음' } },

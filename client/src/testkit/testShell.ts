@@ -176,6 +176,22 @@ export async function tapNamed(rig: ShellRig, name: string): Promise<void> {
   tap(findTap(rig.app.stage, name)!);
 }
 
+/**
+ * Past the title screen a fresh save opens on (ui/title/TitleScreen.ts): waits for its PLAY, taps
+ * it, and waits for the first run. The corgi has no title screen, so its run is already on.
+ */
+export async function pastTitle(rig: ShellRig): Promise<void> {
+  await rig.until(() => rig.shell.place() === 'run' || findTap(rig.app.stage, 'titlePlay') !== null);
+  const play = findTap(rig.app.stage, 'titlePlay');
+  if (play) tap(play);
+  // the run's code is still being fetched (the shell starts on it once the title is up): real time, not frames
+  for (let i = 0; i < 400 && rig.shell.place() !== 'run'; i++) {
+    await rig.tick(1);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  await rig.until(() => rig.shell.place() === 'run');
+}
+
 /** Waits for the button reading `t(key)` to come up (screens build on the next frame, panels when their art is in), then taps it. */
 export async function tapWhenUp(rig: ShellRig, key: string, vars?: Record<string, string | number>): Promise<void> {
   const label = t(key as never, vars as never);

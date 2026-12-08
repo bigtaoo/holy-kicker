@@ -317,6 +317,9 @@ export const corgiIt: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, un pianeta pieno di insetti. Quante ondate resisti?',
   },
+  title: {
+    tagline: 'Un corgi. Un blaster. Un pianeta pieno di insetti.',
+  },
   forms: {
     ball: { a: { name: 'Colpi a rosa', desc: 'Tre rimbalzi in più, ognuno più debole' }, b: { name: 'Colpo pesante', desc: 'Un colpo duro che respinge l’insetto' } },
     staff: { a: { name: 'Fendente rotante', desc: 'Spazza tutto intorno, un po’ più corto' }, b: { name: 'Affondo', desc: 'Un colpo stretto che arriva lontano' } },

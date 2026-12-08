@@ -318,6 +318,9 @@ export const corgiZh: Table<typeof corgiEn> = {
   share: {
     title: '一只柯基一把枪，满星球的虫子打不完，你能撑几波？',
   },
+  title: {
+    tagline: '一只柯基，一把枪，满星球的虫子。',
+  },
   forms: {
     ball: { a: { name: '散射弹', desc: '多弹三次，每次轻一些' }, b: { name: '重弹', desc: '只打一下，又重又把虫子击飞' } },
     staff: { a: { name: '回旋斩', desc: '整圈横扫，范围略短' }, b: { name: '突刺', desc: '窄窄一刺，够得很远' } },

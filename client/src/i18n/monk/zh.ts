@@ -317,6 +317,9 @@ export const monkZh: Table<typeof monkEn> = {
   share: {
     title: '一个和尚一只鞠，满屏妖怪踢不完，你能撑几波？',
   },
+  title: {
+    tagline: '一个和尚，一只鞠，满夜的鬼。',
+  },
   forms: {
     ball: { a: { name: '点水踢', desc: '多弹三次，每次轻一些' }, b: { name: '重踢', desc: '只打一下，又重又把敌人踢飞' } },
     staff: { a: { name: '旋风杖', desc: '整圈横扫，范围略短' }, b: { name: '突刺', desc: '窄窄一刺，够得很远' } },

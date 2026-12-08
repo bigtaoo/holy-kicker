@@ -12,6 +12,7 @@ import { COLORS, shade } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
 import { THEME } from '../../theme';
 import { button } from '../widgets/button';
+import { drawEave } from '../widgets/eave';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
@@ -200,11 +201,23 @@ export function scenery(f: UiFrame, tex: Texture | null, baked = false, tint = 0
  *  open tab's lit lacquer must stand off it), the corgi's panel steel. */
 const BAR_FILL = THEME === 'corgi' ? COLORS.panel : TEMPLE.lacquerDeep;
 
-/** A bar's lacquer from y, h tall, with the outline and a gold trim line inside it at `edge`. */
+/** The eave along a monk bar's inner edge: how thick its beam is and how far its tips curl. */
+const BAR_EAVE = { depth: 26, curl: 34 };
+
+/**
+ * A bar's lacquer from y, h tall, with the outline and a gold trim line inside it at `edge`. The
+ * monk's edge is an eave instead (docs/art-direction.md section 6): the tab bar's top edge a roof's,
+ * its tips curling up into the courtyard's corners; the top bar's lower edge hanging, its tips down.
+ */
 function bar(w: number, y: number, h: number, edge: number, trimBelow: boolean): Graphics {
-  return new Graphics().rect(0, y, w, h).fill(BAR_FILL)
-    .rect(0, edge - 3, w, 6).fill(COLORS.outline)
-    .rect(0, trimBelow ? edge + 3 : edge - 9, w, 6).fill(COLORS.trim);
+  const g = new Graphics().rect(0, y, w, h).fill(BAR_FILL);
+  if (THEME === 'corgi') {
+    return g.rect(0, edge - 3, w, 6).fill(COLORS.outline)
+      .rect(0, trimBelow ? edge + 3 : edge - 9, w, 6).fill(COLORS.trim);
+  }
+  // the beam's flat face lies over the edge, the outline on the courtyard's side of it
+  const { depth, curl } = BAR_EAVE;
+  return drawEave(g, 0, trimBelow ? edge - 3 : edge + 3, w, depth, curl, { up: trimBelow, fill: BAR_FILL, trim: COLORS.trim });
 }
 
 export interface TopBarActions {

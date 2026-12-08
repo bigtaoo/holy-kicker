@@ -318,6 +318,9 @@ export const monkFr: Table<typeof monkEn> = {
   share: {
     title: 'Un moine, une balle, un écran de démons. Combien de vagues tiendras-tu ?',
   },
+  title: {
+    tagline: 'Un moine. Une balle. Une nuit pleine de fantômes.',
+  },
   forms: {
     ball: { a: { name: 'Tir rasant', desc: 'Trois rebonds de plus, chacun plus doux' }, b: { name: 'Tir lourd', desc: 'Un coup puissant qui repousse l’ennemi' } },
     staff: { a: { name: 'Tourbillon', desc: 'Balaie tout autour, un peu plus court' }, b: { name: 'Estoc', desc: 'Un coup étroit qui porte loin' } },

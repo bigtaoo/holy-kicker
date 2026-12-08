@@ -318,6 +318,9 @@ export const corgiJa: Table<typeof corgiEn> = {
   share: {
     title: 'コーギー1匹、ブラスター1丁、星いっぱいの虫。何ウェーブ耐えられる？',
   },
+  title: {
+    tagline: 'コーギー1匹。ブラスター1丁。虫だらけの星。',
+  },
   forms: {
     ball: { a: { name: '散弾', desc: 'さらに3回跳ねるが、毎回弱まる' }, b: { name: '重弾', desc: '一撃が重く、虫を吹き飛ばす' } },
     staff: { a: { name: '回転斬り', desc: '一周なぎ払うが、少し短い' }, b: { name: '刺突', desc: '細く鋭い突きが遠くまで届く' } },

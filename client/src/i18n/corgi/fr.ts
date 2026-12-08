@@ -317,6 +317,9 @@ export const corgiFr: Table<typeof corgiEn> = {
   share: {
     title: 'Un corgi, un blaster, une planète pleine de bestioles. Combien de vagues tiendras-tu ?',
   },
+  title: {
+    tagline: 'Un corgi. Un blaster. Une planète pleine de bestioles.',
+  },
   forms: {
     ball: { a: { name: 'Tir dispersé', desc: 'Trois rebonds de plus, chacun plus doux' }, b: { name: 'Balle lourde', desc: 'Un coup puissant qui repousse la bestiole' } },
     staff: { a: { name: 'Coupe circulaire', desc: 'Balaie tout autour, un peu plus court' }, b: { name: 'Fente', desc: 'Un coup étroit qui porte loin' } },

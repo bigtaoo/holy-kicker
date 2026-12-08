@@ -318,6 +318,9 @@ export const corgiId: Table<typeof corgiEn> = {
   share: {
     title: 'Satu corgi, satu blaster, planet penuh serangga. Berapa gelombang kamu bisa bertahan?',
   },
+  title: {
+    tagline: 'Satu corgi. Satu blaster. Planet penuh serangga.',
+  },
   forms: {
     ball: { a: { name: 'Peluru Sebar', desc: 'Tiga pantulan lagi, tiap kali lebih lemah' }, b: { name: 'Peluru Berat', desc: 'Satu hantaman keras yang mendorong serangga' } },
     staff: { a: { name: 'Tebasan Putar', desc: 'Menyapu memutar penuh, sedikit lebih pendek' }, b: { name: 'Terjangan', desc: 'Tusukan sempit yang menjangkau jauh' } },
