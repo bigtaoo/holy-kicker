@@ -1,9 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { daysLeft, eventStepCopper, eventWaiting, isOn, type EventDef, type EventProgress } from '../../meta/events';
+import { daysLeft, eventStepCopper, eventStepDye, eventWaiting, isOn, type EventDef, type EventProgress } from '../../meta/events';
 import type { SaveData } from '../../meta/save';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
+import { dyeDisc, dyeName } from '../panels/dyePanel';
 import { isWideFrame } from '../hud/hudLayout';
 import { COLORS } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
@@ -27,9 +28,11 @@ const TILE_H = 180;
 const TALL = { boxW: 960, boxH: 1300, cols: 5 };
 const WIDE = { boxW: 1920, boxH: 1000, cols: 10 };
 
-/** What step `i` pays, as the icon to draw and the amount under it (as the merit path's tiles). */
-function stepPay(save: SaveData, i: number): [string, string] {
+/** What step `i` pays, as the icon to draw (`dye:<id>` for a dye's disc) and the amount under it (as the merit path's tiles). */
+export function stepPay(save: SaveData, i: number): [string, string] {
   const s = BALANCE.events.templates.lanterns.steps[i];
+  const dye = eventStepDye(save, i);
+  if (dye >= 0) return [`dye:${BALANCE.dyes.list[dye].id}`, dyeName(BALANCE.dyes.list[dye].id)];
   if (s.drops) return ['chest', `×${s.drops}`];
   if (s.jade) return ['jade', formatAmount(s.jade)];
   return ['copper', formatAmount(eventStepCopper(save, i))];
@@ -85,7 +88,7 @@ export function eventPanel(save: SaveData, e: EventDef, p: EventProgress, now: n
     const at = fit(label(formatAmount(step.at), 48, lit ? COLORS.text : COLORS.dim), tileW - 20);
     at.y = -54;
     const [icon, amount] = stepPay(save, i);
-    const sprite = iconSprite(icons, icon, 64);
+    const sprite = icon.startsWith('dye:') ? dyeDisc(icon.slice(4), 32) : iconSprite(icons, icon, 64);
     if (sprite) {
       sprite.y = 2;
       tile.addChild(sprite);

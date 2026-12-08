@@ -329,7 +329,7 @@ export class MongoStore implements Store {
         { $match: { e: 'anomaly', day: window, ...mine } },
         { $group: { _id: { day: '$day', build: '$build', kind: '$p.kind', msg: '$p.msg', src: '$p.src', level: '$p.level' }, n: { $sum: 1 } } },
       ]).toArray(),
-      // the live-ops events, grouped on every prop liveStats.ts liveKey reads
+      // the live-ops events, grouped on every prop liveStats.ts liveKeys reads
       this.events.aggregate<LiveRow>([
         { $match: { day: window, ...mine, $or: [{ e: 'share' }, { e: 'claim', 'p.what': 'event' }, { e: 'session', 'p.via': 'card' }] } },
         { $group: { _id: { e: '$e', ...Object.fromEntries(LIVE_PROPS.map((k) => [k, `$p.${k}`])) }, n: { $sum: 1 } } },

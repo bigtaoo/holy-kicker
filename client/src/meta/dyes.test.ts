@@ -34,6 +34,17 @@ describe('the dye list', () => {
     for (const s of [2, 3, 4]) expect(D.list.filter((e) => e.tier === 'gold' && e.season === s).length, `season ${s}`).toBe(1);
   });
 
+  it('never sells an event dye: only its event gives it', () => {
+    const lantern = dyeIndex('lantern');
+    expect(D.list[lantern].tier).toBe('event');
+    expect(dyePrice(lantern)).toEqual({});
+    for (const s of [0, 4, 40]) expect(onSale(lantern, inSeason(s))).toBe(false);
+    expect(dyeBlock(player(), NOW, 'kicker', lantern)).toBe('closed');
+    expect(buyDye(player(), NOW, 'kicker', lantern)).toBeNull();
+    expect(shopDyes(player(), NOW, 'kicker')).not.toContain(lantern);
+    expect(shopDyes(grantDye(player(), 'kicker', lantern), NOW, 'kicker')).toContain(lantern);
+  });
+
   it('puts a gold dye on sale in its season and a season dye a year after its trial', () => {
     const bronze = dyeIndex('bronze');
     const coral = dyeIndex('coral');

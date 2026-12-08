@@ -373,6 +373,7 @@ export const monkTh: Table<typeof monkEn> = {
       sand: 'สีทราย',
       mahogany: 'สีมะฮอกกานี',
       peach: 'สีพีช',
+      lantern: 'แดงโคม',
     },
   },
   trial: {

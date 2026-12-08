@@ -372,6 +372,7 @@ export const monkEn = {
       sand: 'Sand',
       mahogany: 'Mahogany',
       peach: 'Peach',
+      lantern: 'Lantern',
     },
   },
   trial: {

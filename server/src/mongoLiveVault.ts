@@ -1,4 +1,4 @@
-import { MongoClient, MongoServerError, type Collection } from 'mongodb';
+import { MongoBulkWriteError, MongoClient, MongoServerError, type Collection } from 'mongodb';
 import type { CodeDoc, LiveVault } from './liveVault';
 import type { LiveEvent } from './protocol';
 
@@ -47,8 +47,10 @@ export class MongoLiveVault implements LiveVault {
       return true;
     } catch (err) {
       if (!isDup(err)) throw err;
-      // all or none: the ones kept before the clash go again
-      await this.codesOf.deleteMany({ _id: { $in: docs.map((d) => d.id) } });
+      // all or none: the ones this call kept before the clash go again (an ordered insert keeps
+      // the first insertedCount), by id and hash, so an older code that clashed stays untouched
+      const kept = docs.slice(0, err instanceof MongoBulkWriteError ? err.insertedCount : 0);
+      if (kept.length) await this.codesOf.deleteMany({ $or: kept.map((d) => ({ _id: d.id, hash: d.hash })) });
       return false;
     }
   }

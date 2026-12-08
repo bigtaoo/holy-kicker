@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liveKey, liveOf, tallyLive, withVault, type LiveTally } from './liveStats';
+import { claimSteps, liveKeys, liveOf, tallyLive, withVault, type LiveTally } from './liveStats';
 import { MemoryLiveVault, type CodeDoc, type LiveVault } from './liveVault';
 import type { LiveEvent } from './protocol';
 import { route, type Deps, type Req } from './routes';
@@ -14,13 +14,27 @@ const code = (id: string, o: Partial<CodeDoc> = {}): CodeDoc => ({ id, hash: `h$
 
 describe('the live-ops tally', () => {
   it('keys only shares, launches from a card and event claims', () => {
-    expect(liveKey('session', {})).toBeNull();
-    expect(liveKey('session', { via: 'invite' })).toBeNull();
-    expect(liveKey('claim', { what: 'task' })).toBeNull();
-    expect(liveKey('run_end', { from: 'card' })).toBeNull();
+    expect(liveKeys('session', {})).toEqual([]);
+    expect(liveKeys('session', { via: 'invite' })).toEqual([]);
+    expect(liveKeys('claim', { what: 'task' })).toEqual([]);
+    expect(liveKeys('run_end', { from: 'card' })).toEqual([]);
     // a share sent without an answer (WeChat's forward) counts as gone; missing fields read '?'
-    expect(liveKey('share', { to: 'chat', from: 'results' })).toBe(liveKey('share', { to: 'chat', from: 'results', kind: '?', ok: true }));
-    expect(liveKey('claim', { what: 'event', event: 'lanterns26' })).toBe(liveKey('claim', { what: 'event', event: 'lanterns26', step: 0 }));
+    expect(liveKeys('share', { to: 'chat', from: 'results' })).toEqual(liveKeys('share', { to: 'chat', from: 'results', kind: '?', ok: true }));
+    expect(liveKeys('claim', { what: 'event', event: 'lanterns26' })).toEqual(liveKeys('claim', { what: 'event', event: 'lanterns26', step: 0 }));
+  });
+
+  it('counts every step one claim paid, as the client sends them', () => {
+    // lobbyEconomy.ts sends `steps: "0,1"` for one Claim that pays two steps
+    expect(claimSteps({ steps: '0,1' })).toEqual([0, 1]);
+    expect(claimSteps({ steps: '9,3,3' })).toEqual([3, 9]);
+    expect(claimSteps({ steps: 4 })).toEqual([4]);
+    expect(claimSteps({ step: 2 })).toEqual([2]);
+    expect(claimSteps({ steps: 'x,-1,99' })).toEqual([0]);
+    expect(claimSteps({})).toEqual([0]);
+    const t: LiveTally = new Map();
+    tallyLive(t, 'claim', { what: 'event', event: 'lantern2026', steps: '0,1' });
+    tallyLive(t, 'claim', { what: 'event', event: 'lantern2026', steps: '1,2' }, 2);
+    expect(liveOf(t).claims).toEqual([{ event: 'lantern2026', steps: [{ step: 0, n: 1 }, { step: 1, n: 3 }, { step: 2, n: 2 }] }]);
   });
 
   it('adds up rows, the most sent first', () => {

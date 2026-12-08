@@ -374,6 +374,7 @@ export const monkPt: Table<typeof monkEn> = {
       sand: 'Areia',
       mahogany: 'Mogno',
       peach: 'Pêssego',
+      lantern: 'Vermelho lanterna',
     },
   },
   trial: {

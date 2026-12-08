@@ -1,16 +1,21 @@
 import { MONK_IDS, type MonkId } from '@hk/engine';
+import { grantDye } from './dyes';
 import { addDrops, type Drop } from './gear';
 import type { SaveData } from './save';
 
-/** What a chest or a patrol pays: copper, jade and gear (and a welcome gift a monk). */
+/** What a chest or a patrol pays: copper, jade and gear (and a welcome gift a monk, an event's last step a dye). */
 export interface Haul {
   copper: number;
   jade: number;
   drops: Drop[];
   monk?: MonkId;
+  /** A robe dye (BALANCE.dyes.list index) for every monk. */
+  dye?: number;
 }
 
 export function payHaul(save: SaveData, haul: Haul): SaveData {
   const monks = haul.monk ? save.monks | (1 << MONK_IDS.indexOf(haul.monk)) : save.monks;
-  return { ...save, copper: save.copper + haul.copper, jade: save.jade + haul.jade, gear: addDrops(save.gear, haul.drops), monks };
+  let out: SaveData = { ...save, copper: save.copper + haul.copper, jade: save.jade + haul.jade, gear: addDrops(save.gear, haul.drops), monks };
+  if (haul.dye !== undefined) for (const monk of MONK_IDS) out = grantDye(out, monk, haul.dye);
+  return out;
 }

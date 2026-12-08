@@ -374,6 +374,7 @@ export const corgiVi: Table<typeof corgiEn> = {
       sand: 'Màu cát',
       mahogany: 'Gỗ gụ',
       peach: 'Màu đào',
+      lantern: 'Đỏ đèn lồng',
     },
   },
   trial: {

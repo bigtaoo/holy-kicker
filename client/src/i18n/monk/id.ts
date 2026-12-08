@@ -373,6 +373,7 @@ export const monkId: Table<typeof monkEn> = {
       sand: 'Pasir',
       mahogany: 'Mahoni',
       peach: 'Persik',
+      lantern: 'Merah Lampion',
     },
   },
   trial: {

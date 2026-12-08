@@ -373,6 +373,7 @@ export const monkKo: Table<typeof monkEn> = {
       sand: '모래색',
       mahogany: '마호가니',
       peach: '복숭아색',
+      lantern: '등롱 주홍',
     },
   },
   trial: {
