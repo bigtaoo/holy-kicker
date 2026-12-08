@@ -73,7 +73,8 @@ class Corgi {
   }
 
   /** Moves toward the input direction (unit or zero) and aims at (ax, ay), in its parent's space. */
-  update(dt: number, mx: number, my: number, ax: number, ay: number, firing: boolean, fire: (x: number, y: number, a: number) => void): void {
+  update(dt: number, mx: number, my: number, ax: number, ay: number, firing: boolean,
+    fire: (x: number, y: number, a: number) => void): void {
     this.vx = approach(this.vx, mx * SPEED, ACCEL * dt);
     this.vy = approach(this.vy, my * SPEED, ACCEL * dt);
     this.x += this.vx * dt;
@@ -230,7 +231,9 @@ async function main(): Promise<void> {
       if (Math.hypot(wander.x - corgi.x, wander.y - corgi.y) < 30 || demoT > 2.6) {
         demoT = 0;
         const stop = Math.random() < 0.3;
-        wander = stop ? { x: corgi.x, y: corgi.y } : { x: tl.x + (br.x - tl.x) * (0.2 + Math.random() * 0.6), y: tl.y + (br.y - tl.y) * (0.35 + Math.random() * 0.5) };
+        wander = stop
+          ? { x: corgi.x, y: corgi.y }
+          : { x: tl.x + (br.x - tl.x) * (0.2 + Math.random() * 0.6), y: tl.y + (br.y - tl.y) * (0.35 + Math.random() * 0.5) };
       }
       mx = wander.x - corgi.x;
       my = wander.y - corgi.y;

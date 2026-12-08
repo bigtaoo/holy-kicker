@@ -9,7 +9,12 @@
 // to `page.evaluate` as a function, which serializes it by its source text.
 
 /** An axis-aligned rect in the renderer's screen pixels. */
-export interface AuditRect { x: number; y: number; w: number; h: number }
+export interface AuditRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface AuditFinding {
   /**
@@ -67,7 +72,12 @@ export interface AuditNode {
   /** `Text`: its font size, in its own units. */
   style?: { fontSize?: unknown };
   /** `Graphics`: what it was told to draw. */
-  context?: { instructions?: Array<{ action: string; data?: { style?: { alpha?: number }; path?: { shapePath?: { shapePrimitives?: Array<{ shape?: { type?: string } }> } } } }> };
+  context?: {
+    instructions?: Array<
+      { action: string;
+        data?: { style?: { alpha?: number }; path?: { shapePath?: { shapePrimitives?: Array<{ shape?: { type?: string } }> } } } }
+    >;
+  };
   worldTransform?: { a: number; b: number };
   getBounds(): { x: number; y: number; width: number; height: number };
 }
@@ -96,7 +106,8 @@ export function auditLayout(stage: AuditNode, screenW: number, screenH: number, 
     return { x, y, w: Math.max(0, Math.min(a.x + a.w, b.x + b.w) - x), h: Math.max(0, Math.min(a.y + a.h, b.y + b.h) - y) };
   };
   const contains = (outer: AuditRect, inner: AuditRect): boolean =>
-    outer.x <= inner.x + 0.5 && outer.y <= inner.y + 0.5 && outer.x + outer.w >= inner.x + inner.w - 0.5 && outer.y + outer.h >= inner.y + inner.h - 0.5;
+    outer.x <= inner.x + 0.5 && outer.y <= inner.y + 0.5 && outer.x + outer.w >= inner.x + inner.w - 0.5 &&
+    outer.y + outer.h >= inner.y + inner.h - 0.5;
   const labelOf = (n: AuditNode): string | null => (typeof n.text === 'string' && n.text.trim().length > 0 ? n.text : null);
   /** The alpha of the most opaque rect or rounded-rect fill a Graphics draws, 0 for anything else. */
   const boxFill = (n: AuditNode): number => {
@@ -104,14 +115,26 @@ export function auditLayout(stage: AuditNode, screenW: number, screenH: number, 
     for (const ins of n.context?.instructions ?? []) {
       if (ins.action !== 'fill') continue;
       const shapes = ins.data?.path?.shapePath?.shapePrimitives ?? [];
-      if (shapes.some((p) => p.shape?.type === 'rectangle' || p.shape?.type === 'roundedRectangle')) best = Math.max(best, ins.data?.style?.alpha ?? 1);
+      if (shapes.some((p) => p.shape?.type === 'rectangle' || p.shape?.type === 'roundedRectangle'))
+        best = Math.max(best, ins.data?.style?.alpha ?? 1);
     }
     return best;
   };
 
-  interface Label { order: number; text: string; rect: AuditRect; font: number | null; worldScale: number }
+  interface Label {
+    order: number;
+    text: string;
+    rect: AuditRect;
+    font: number | null;
+    worldScale: number;
+  }
   /** A leaf that could be the panel or button a label was drawn into; `solid` when it is an opaque rect fill. */
-  interface Frame { order: number; rect: AuditRect; alpha: number; solid: boolean }
+  interface Frame {
+    order: number;
+    rect: AuditRect;
+    alpha: number;
+    solid: boolean;
+  }
   const labels: Label[] = [];
   const frames: Frame[] = [];
   const covers: Array<{ order: number; rect: AuditRect }> = [];
@@ -136,14 +159,16 @@ export function auditLayout(stage: AuditNode, screenW: number, screenH: number, 
         const text = labelOf(n);
         if (text !== null) {
           const font = Number(n.style?.fontSize);
-          labels.push({ order: mine, text, rect: box, font: Number.isFinite(font) && font > 0 ? font : null, worldScale: axisScale(n.worldTransform) });
+          labels.push({ order: mine, text, rect: box, font: Number.isFinite(font) && font > 0 ? font : null,
+            worldScale: axisScale(n.worldTransform) });
         } else if (!n.children?.length) {
           const fill = boxFill(n);
           const area = box.w * box.h;
           // a Graphics paints what it filled; a sprite its whole box, as far as the tree can tell
           const opacity = alpha * (n.context ? fill : 1);
           if (opacity >= 0.5 && area >= 0.45 * screenArea) covers.push({ order: mine, rect: box });
-          else if (box.w >= 12 && box.h >= 12 && area <= 0.35 * screenArea) frames.push({ order: mine, rect: box, alpha, solid: alpha * fill >= 0.6 });
+          else if (box.w >= 12 && box.h >= 12 && area <= 0.35 * screenArea)
+            frames.push({ order: mine, rect: box, alpha, solid: alpha * fill >= 0.6 });
         }
       }
     }
@@ -179,15 +204,18 @@ export function auditLayout(stage: AuditNode, screenW: number, screenH: number, 
         break;
       }
     }
-    if (/\b(undefined|null|NaN)\b|\{\w+\}/.test(l.text)) findings.push({ kind: 'placeholder', a: l.text, b: '', rectA: l.rect, rectB: none, frac: 0 });
+    if (/\b(undefined|null|NaN)\b|\{\w+\}/.test(l.text))
+      findings.push({ kind: 'placeholder', a: l.text, b: '', rectA: l.rect, rectB: none, frac: 0 });
 
     // legibility: the font in design units after any shrink-to-fit above it, and in CSS pixels
     const shrink = opts.uiScale > 0 ? l.worldScale / opts.uiScale : 1;
     const units = l.font !== null ? l.font * shrink : box.h / Math.max(opts.uiScale, 1e-6) / 0.77;
     const diag = `font=${l.font ?? '?'} scale=${shrink.toFixed(2)}`;
-    if (units < opts.minDesignUnits - 0.5) findings.push({ kind: 'tiny', a: l.text, b: diag, rectA: l.rect, rectB: none, frac: Math.round(units * 10) / 10 });
+    if (units < opts.minDesignUnits - 0.5)
+      findings.push({ kind: 'tiny', a: l.text, b: diag, rectA: l.rect, rectB: none, frac: Math.round(units * 10) / 10 });
     const css = (l.font !== null ? l.font * l.worldScale : box.h / 0.77) * opts.cssPerPx;
-    if (css < opts.minCssPx - 0.05) findings.push({ kind: 'small', a: l.text, b: diag, rectA: l.rect, rectB: none, frac: Math.round(css * 10) / 10 });
+    if (css < opts.minCssPx - 0.05)
+      findings.push({ kind: 'small', a: l.text, b: diag, rectA: l.rect, rectB: none, frac: Math.round(css * 10) / 10 });
 
     // overflow: no box under the label holds it, and the solid one holding most of it is escaped
     let frame: AuditRect | null = null;
@@ -210,7 +238,8 @@ export function auditLayout(stage: AuditNode, screenW: number, screenH: number, 
     }
     if (frame) {
       const escape = Math.max(frame.x - box.x, box.x + box.w - (frame.x + frame.w), frame.y - box.y, box.y + box.h - (frame.y + frame.h));
-      if (escape > Math.max(3, box.h * 0.15)) findings.push({ kind: 'overflow', a: l.text, b: 'frame', rectA: l.rect, rectB: frame, frac: round2(escape / Math.max(1, box.w)) });
+      if (escape > Math.max(3, box.h * 0.15))
+        findings.push({ kind: 'overflow', a: l.text, b: 'frame', rectA: l.rect, rectB: frame, frac: round2(escape / Math.max(1, box.w)) });
     }
   }
 
