@@ -20,7 +20,7 @@ import type { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
 import { codesOffered, redeemCode } from '../panels/giftCode';
 import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
-import { systemReducedMotion, touchOnly } from '../layout/media';
+import { deviceOffline, systemReducedMotion, touchOnly } from '../layout/media';
 import type { ReminderBook } from './reminders';
 import type { RunPick } from './runFlow';
 
@@ -74,6 +74,8 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
         set: (patch) => h.commit({ ...h.save(), prefs: { ...h.save().prefs, ...patch, at: Date.now() } }),
       },
       input: platform.input, kick: h.kick, touch: touchOnly(), systemReduced: systemReducedMotion,
+      // the slip promises a catch-up, so only where a backend syncs (not on a backend-blocked host)
+      offline: net.online ? deviceOffline : undefined,
     }),
     redeem: codesOffered(platform, net) ? () => redeemCode(platform, net, () => h.save()) : undefined,
     commit: (save) => h.commit(save),
@@ -93,7 +95,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
         await loadMonkArt(platform, h.art, monk);
         return previewRig(h.art, monk, dye);
       },
-      free: (monk, rig) => freeRig(h.art, monk, rig),
+      free: (_monk, rig) => freeRig(h.art, rig),
     },
   };
 }

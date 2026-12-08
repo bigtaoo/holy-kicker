@@ -4,6 +4,7 @@ import { dyeIndex, ownsDye } from './dyes';
 import { newSave, parseSave, type SaveData } from './save';
 import {
   claimTrial, mergeTrial, newTrial, parseTrial, recordTrial, thisTrial, trialChapter, trialClaimable, trialCopper, trialMutator,
+  seasonMutator,
   trialOpen, trialSetup, trialWaiting,
 } from './trial';
 
@@ -35,9 +36,10 @@ describe('the season trial', () => {
     expect(trialChapter(veteran(3, 4))).toBe(3);
     expect(trialChapter(veteran(BALANCE.chapters, BALANCE.chapters))).toBe(BALANCE.chapters);
     expect(trialChapter({ ...veteran(), stars: per(() => 0) })).toBe(1);
-    expect(trialSetup(veteran(12, 4), NOW)).toEqual({ chapter: 5, hard: true, mutator: trialMutator(NOW), revives: 0, waves: BALANCE.waves });
-    expect(T.mutators).toContain(trialMutator(NOW));
-    expect(trialMutator(inSeason(1))).not.toBe(trialMutator(inSeason(2)));
+    expect(trialSetup(veteran(12, 4), NOW)).toEqual({ chapter: 5, hard: true, mutator: trialMutator(veteran(), NOW), revives: 0, waves: BALANCE.waves });
+    expect(T.mutators).toContain(trialMutator(veteran(), NOW));
+    expect(trialMutator(veteran(), NOW)).toBe(seasonMutator(1));
+    expect(seasonMutator(1)).not.toBe(seasonMutator(2));
   });
 
   it('keeps the best run of the season, and starts over (keeping the marks) when it turns', () => {
@@ -48,6 +50,18 @@ describe('the season trial', () => {
     expect(s.trial.best).toBe(BALANCE.waves);
     const later = { ...s, trial: { ...s.trial, cleared: [1] } };
     expect(thisTrial(later, inSeason(2))).toEqual({ season: 2, best: 0, claimed: 0, cleared: [1] });
+  });
+
+  it('never goes back a season when the device clock is behind the save', () => {
+    const s = recordTrial(veteran(), inSeason(2), 30);
+    expect(s.trial).toMatchObject({ season: 2, best: 30 });
+    const back = inSeason(1);
+    expect(thisTrial(s, back)).toBe(s.trial);
+    expect(recordTrial(s, back, 12).trial).toMatchObject({ season: 2, best: 30 });
+    expect(recordTrial(s, back, 40).trial).toMatchObject({ season: 2, best: 40 });
+    // it plays (and pays) the saved season's trial meanwhile
+    expect(trialMutator(s, back)).toBe(seasonMutator(2));
+    expect(claimTrial(recordTrial(s, back, BALANCE.waves), back)!.dye).toBe(claimTrial(recordTrial(s, inSeason(2), BALANCE.waves), inSeason(2))!.dye);
   });
 
   it('pays each step reached once a season', () => {

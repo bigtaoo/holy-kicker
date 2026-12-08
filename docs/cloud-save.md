@@ -58,10 +58,12 @@ device). The cloud save gives those players a copy on the backend that another d
 
 **The player never sees it.** There is no button, no code and no status line: settings has no
 cloud rows (the "Account & data" panel holds only play data and the play ID). A sync that fails
-says nothing and waits for the next chance. A build that plays without the backend (Playgama's
-sandbox, development without `?api`) has nothing to switch, so the panel shows a paper slip
-instead of standing empty: offline, the progress is kept on this device and syncs by itself once
-the game is back online (`settings.offlineNotice`).
+says nothing and waits for the next chance. When the device is offline (`navigator.onLine` false
+as the panel opens) on a build that has the backend, the panel carries a paper slip: offline, the
+progress is kept on this device and syncs by itself once the game is back online
+(`settings.offlineNotice`). A build that plays without the backend (Playgama's sandbox, the
+GameDistribution build, development without `?api`) never syncs, so it shows no slip: that line
+would not be true there, and the panel is not offered unless ad privacy gives it a row.
 
 ### A slot and its key
 

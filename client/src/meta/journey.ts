@@ -5,13 +5,13 @@ import { BALANCE } from './balance';
 import { claimBonus, claimTask, noteRun, rollDay } from './daily';
 import { buyDye, dyePrice } from './dyes';
 import { runTally } from './taskPool';
-import { mergeAll } from './gear';
+import { bestTier, mergeAll, type ItemId } from './gear';
 import { claimGoal, claimWeekBonus, thisWeek } from './goals';
 import { loadout } from './loadout';
 import { collectPatrol, patrolOpen, quickLeft, quickPatrol, startPatrol } from './patrol';
 import { bestChapter, doubleCopper, earnedSutras, frontier, settleRun } from './progress';
 import { newSave, type SaveData } from './save';
-import { chestBlock, chestsLeft, gearFull, openChest } from './shop';
+import { chestBlock, chestsLeft, gearFull, jadeTargeted, openChest, targetItems } from './shop';
 import { train } from './training';
 import { claimTrial, recordTrial, trialOpen, trialSetup } from './trial';
 
@@ -125,6 +125,13 @@ function mulberry(seed: number): () => number {
   };
 }
 
+/** The item a targeted jade chest is opened on, as a player would pick: the lowest-tier one it can raise (undefined before the chapter 20 clear). */
+function jadePick(s: SaveData): ItemId | undefined {
+  if (!jadeTargeted(s)) return undefined;
+  const items = targetItems(s);
+  return items.reduce((a, b) => (bestTier(s.gear, b) < bestTier(s.gear, a) ? b : a), items[0]);
+}
+
 /**
  * Spends what the lobby lets spend: merges first, then training, then the copper left over on
  * the copper chests, then jade on the jade chest.
@@ -135,7 +142,7 @@ function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number, 
   while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'copper')) s = openChest(s, now, 'copper', rand)!.save;
   while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'jade')) {
     if (gearFull(s)) t.fullJadeChests++;
-    s = openChest(s, now, 'jade', rand)!.save;
+    s = openChest(s, now, 'jade', rand, jadePick(s))!.save;
   }
   s = mergeAll(s).save;
   return plan.lobby ? buyDyes(s, now) : s;

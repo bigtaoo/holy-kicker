@@ -49,4 +49,19 @@ describe('the account panel', () => {
     await Promise.resolve();
     expect(log).toEqual(['redeem', 'share false', 'boards true', 'policy', 'back', 'copy abc123']);
   });
+
+  it('shows the offline slip only when the device lost the network on a build with a backend', () => {
+    const slip = t('settings.offlineNotice');
+    const online = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => false }, () => undefined);
+    expect(textsIn(online)).not.toContain(slip);
+    const lost = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => true }, () => undefined);
+    expect(textsIn(lost)).toContain(slip);
+    // the privacy rows stay: they are the device's own answers
+    expect(findTap(lost, t('settings.shareOn'))).not.toBeNull();
+    // no backend (development, WeChat, GameDistribution): nothing would ever sync, so no promise that it will
+    const adOnly = { offered: () => true, open: () => undefined };
+    const none = accountPanel(1080, 1920, { privacy: null, adPrivacy: adOnly, offline: () => true }, () => undefined);
+    expect(textsIn(none)).not.toContain(slip);
+    expect(findTap(none, t('settings.adPrivacy'))).not.toBeNull();
+  });
 });

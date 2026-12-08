@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_COLS, BOARD_ROW, BOARD_STEP, MIN_ROW } from './trainBoard';
-import { flightDir, flightEnds, flightK, flightLit, K_FOOT, K_PEAK, landingAt, nodeScale, riseOf, stairLink, stairPos, starsIn, TURN_GAP, TURN_X, type StairSpec } from './trainStair';
+import { flightDir, flightEnds, flightK, flightLit, gateRows, K_FOOT, K_PEAK, landingAt, nodeScale, riseOf, stairLink, stairPos, starsIn, TURN_GAP, TURN_X, type StairSpec } from './trainStair';
 
 const whole: StairSpec = { rows: 10, row: BOARD_ROW, flight0: 0, flights: 10 };
 const summit: StairSpec = { rows: 5, row: BOARD_ROW, flight0: 5, flights: 10 };
@@ -94,5 +94,19 @@ describe('the stairway', () => {
       expect(Math.abs(p.x)).toBeLessThanOrEqual(500);
       expect(Math.abs(p.y)).toBeLessThanOrEqual(200);
     }
+  });
+
+  it('puts a gate at the landing where each stretch of bigger values starts, on the page that shows it', () => {
+    // today's line: 100 nodes, values growing from node 51, so one gate over the fifth flight
+    expect(gateRows(50, 100, whole)).toEqual([{ row: 4, after: 50 }]);
+    expect(gateRows(50, 100, { ...summit, rows: 5, flight0: 0 })).toEqual([{ row: 4, after: 50 }]);
+    expect(gateRows(50, 100, summit)).toEqual([]);
+    // a longer line or a shorter stretch: a gate for each, none past the top flight
+    expect(gateRows(30, 100, whole)).toEqual([{ row: 2, after: 30 }, { row: 5, after: 60 }, { row: 8, after: 90 }]);
+    expect(gateRows(50, 150, { rows: 15, row: BOARD_ROW, flight0: 0, flights: 15 }).map((g) => g.row)).toEqual([4, 9]);
+    // a stretch ending mid-flight: its flight's landing
+    expect(gateRows(45, 100, whole)).toEqual([{ row: 4, after: 45 }, { row: 8, after: 90 }]);
+    // no stretch: no gate
+    expect(gateRows(100, 100, whole)).toEqual([]);
   });
 });
