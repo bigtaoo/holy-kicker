@@ -63,7 +63,7 @@ Formatted and fixed: `build`, `client/src` net, platform, audio, dev, testkit an
 `server/src` except the files M4 (the copper sink and its dashboard stats) is changing: `stats`,
 `liveStats`, `statCaps`, `replayStats`, `perf`, `dash`, `players`, `store`, `mongoStore`,
 `storeContract`, `storeParity` and `routes` (which serves `/v1/stats` and `/dash`). `server/src/protocol.ts`
-waits too: formatted it is 510 lines, so it needs a split first. The format commits are listed in
+waited too (formatted it was 510 lines) until batch 2 split it. The format commits are listed in
 `.git-blame-ignore-revs`. After the batch, 1,122 files:
 
 | Directory | Files | Lint | Unformatted files | Lines dprint changes |
@@ -102,12 +102,22 @@ Rule changes made on the way (each a judgement, not a mechanical fix):
   `no-this-alias` for the fake event's walk up its parents (`testkit/fakeBrowser.ts`) and
   `no-implied-eval` for the panel code `build/layoutSweep.mjs` runs in the page.
 
-The one finding that was a bug, `server/src/app.ts`'s gzip test holding two literal backspace bytes
-where `` was meant (`no-control-regex`), is fixed in a commit of its own: until then the server never
+The one finding that was a bug, `server/src/app.ts`'s gzip check holding two literal backspace bytes
+where `\b` was meant (`no-control-regex`), is fixed in a commit of its own: until then the server never
 compressed a reply, so gzip went live in production only with that fix.
 
 `no-floating-promises` now has no finding anywhere and can move to `ERRORS`; it waits until the open
 engine, in-run and economy branches have merged, so none of them turns red on merging.
+
+## Phase 2, batch 2 (2026-12-08)
+
+The gzip fix above, then `server/src/protocol.ts` split by subject in a pure move: `protocol.ts` keeps
+the hosts, `LIMITS` and `ReplayWire` and re-exports the rest, so `@hk/protocol` exports the same names
+and no importer changed. The new modules are `eventWire.ts` (the analytics events and batches),
+`perfWire.ts` (frame-rate snapshots and anomalies), `boardWire.ts` (run posts, boards, names and the
+dice) and `reportWire.ts` (problem reports and run replays). After that they were formatted, and
+`server/src` (93 files) is down to 52 lint findings, 17 unformatted files and 198 lines dprint
+would change, all in the files M4 holds.
 
 ## Why dprint and 140 columns
 
