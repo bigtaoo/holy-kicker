@@ -27,7 +27,10 @@ export interface FakeHost {
   sideways?: boolean;
   /** A host that makes weekly invite links (https://game.test/?w=<code>) and copies: each copy is recorded in `calls` as `copy <text>`. */
   links?: boolean;
-  /** A browser that shares and saves pictures (the share card): each is recorded in `calls` as `share <file> <text>` or `save <file>`; with `links`, the card's link is https://game.test/?from=card. */
+  /**
+   * A browser that shares and saves pictures (the share card): each is recorded in `calls` as `share <file>
+   * <text>` or `save <file>`; with `links`, the card's link is https://game.test/?from=card.
+   */
   share?: boolean;
   /** The invite code the game was opened with. */
   invitedWith?: string;
@@ -60,7 +63,7 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
     readText: async (path) => readPublicText(path),
     readBinary: async (path) => {
       const b = Buffer.from(readPublicText(path), 'binary');
-      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
     },
     loadPack: async () => {},
     loadFont: async () => null,

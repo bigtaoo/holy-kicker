@@ -207,7 +207,8 @@ export function installHeadless(): void {
   delete (globalThis as { OffscreenCanvas?: unknown }).OffscreenCanvas;
   const cache = new Map<string, Texture>();
   const load = async (what: unknown): Promise<unknown> => {
-    if (Array.isArray(what)) return Object.fromEntries(await Promise.all(what.map(async (u) => [u, await load(u)])));
+    if (Array.isArray(what))
+      return Object.fromEntries(await Promise.all(what.map(async (u: string): Promise<[string, unknown]> => [u, await load(u)])));
     const url = typeof what === 'string' ? what : (what as { src: string }).src;
     let tex = cache.get(url);
     if (!tex) {

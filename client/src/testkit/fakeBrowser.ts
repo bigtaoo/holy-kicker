@@ -37,6 +37,8 @@ export class FakeTarget {
   /** Fires `type` here, then bubbles it up the parents until a listener stops it. */
   dispatch(type: string, init: Partial<FakeEvent> = {}): FakeEvent {
     const e = fakeEvent(type, init);
+    // walks from this target up its parents
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     for (let t: FakeTarget | null = this; t && !e.stopped; t = t.parent) {
       for (const fn of t.listeners.get(type) ?? []) fn(e);
     }
