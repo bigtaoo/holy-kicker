@@ -97,13 +97,15 @@ export function checkGateRule(raw: unknown): Checked<GateRule> {
   if (r.host !== undefined && !GATE_HOSTS.includes(r.host as Host)) return { ok: false, reason: 'bad host' };
   if (r.game !== undefined && !isGame(r.game)) return { ok: false, reason: 'bad game' };
   if (r.build !== undefined && (typeof r.build !== 'string' || !BUILD.test(r.build))) return { ok: false, reason: 'bad build' };
-  if (r.engineBelow !== undefined && !(Number.isInteger(r.engineBelow) && (r.engineBelow as number) > 0)) return { ok: false, reason: 'bad engine' };
+  if (r.engineBelow !== undefined && !(Number.isInteger(r.engineBelow) && (r.engineBelow as number) > 0))
+    return { ok: false, reason: 'bad engine' };
   if (r.all !== undefined && r.all !== true) return { ok: false, reason: 'bad all' };
   if (r.note !== undefined && (typeof r.note !== 'string' || r.note.length > GATE_LIMITS.note)) return { ok: false, reason: 'bad note' };
   // a rule over every build must say so: a slip of the flags cannot stop the whole game
   if (r.build === undefined && r.engineBelow === undefined && r.all !== true) return { ok: false, reason: 'rule too wide' };
   const rule: GateRule = { action: r.action };
-  for (const k of ['host', 'game', 'build', 'engineBelow', 'all', 'note'] as const) if (r[k] !== undefined) Object.assign(rule, { [k]: r[k] });
+  for (const k of ['host', 'game', 'build', 'engineBelow', 'all', 'note'] as const)
+    if (r[k] !== undefined) Object.assign(rule, { [k]: r[k] });
   return { ok: true, value: rule };
 }
 
@@ -117,7 +119,10 @@ export function checkGateChange(body: unknown): Checked<GateChange> {
     const c = checkGateRule(b.add);
     return c.ok ? { ok: true, value: { add: c.value } } : c;
   }
-  if ('remove' in b) return typeof b.remove === 'string' && GATE_ID.test(b.remove) ? { ok: true, value: { remove: b.remove } } : { ok: false, reason: 'bad id' };
+  if ('remove' in b)
+    return typeof b.remove === 'string' && GATE_ID.test(b.remove)
+      ? { ok: true, value: { remove: b.remove } }
+      : { ok: false, reason: 'bad id' };
   if ('clear' in b) return b.clear === true ? { ok: true, value: { clear: true } } : { ok: false, reason: 'bad change' };
   return { ok: false, reason: 'bad change' };
 }

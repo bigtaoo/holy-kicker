@@ -72,7 +72,8 @@ export class MemoryShelf implements ReplayShelf {
   }
 
   async list(limit: number): Promise<ShelfEntry[]> {
-    return [...this.docs].map(([name, d]) => ({ name, at: d.at, bytes: JSON.stringify(d).length })).sort((a, b) => b.at - a.at).slice(0, limit);
+    return [...this.docs].map(([name, d]) => ({ name, at: d.at, bytes: JSON.stringify(d).length })).sort((a, b) => b.at - a.at).slice(0,
+      limit);
   }
 
   async get(name: string): Promise<StoredReplay | null> {

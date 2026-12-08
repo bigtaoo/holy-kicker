@@ -15,7 +15,8 @@ function req(method: string, path: string, body?: unknown, headers: Record<strin
 
 function deps(now = { t: NOW }) {
   const vault = new MemoryLiveVault();
-  const d: Deps = { store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => now.t, allow: () => true, resim: { push: () => {} }, live: { vault } };
+  const d: Deps = { store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => now.t, allow: () => true,
+    resim: { push: () => {} }, live: { vault } };
   return { d, vault, now };
 }
 
@@ -23,16 +24,26 @@ const change = (body: unknown, d: Deps) => route(req('POST', '/v1/admin/live', b
 
 describe('the wire', () => {
   it('checks an event and a change', () => {
-    expect(checkLiveEvent(ev('lantern2026', { note: 'n', game: 'monk' }))).toEqual({ ok: true, value: ev('lantern2026', { note: 'n', game: 'monk' }) });
+    expect(checkLiveEvent(ev('lantern2026', { note: 'n', game: 'monk' }))).toEqual({ ok: true,
+      value: ev('lantern2026', { note: 'n', game: 'monk' }) });
     const bad = [
-      null, [], { ...ev('a') }, ev('Lantern'), ev('l2', { template: 'other' as never }), ev('lantern', { from: 20261232 }),
-      ev('lantern', { to: 20261201 }), ev('lantern', { from: 20261001, to: 20270101 }), ev('lantern', { game: 'cat' as never }),
-      ev('lantern', { note: 'x'.repeat(201) }), { ...ev('lantern'), at: 1 },
+      null,
+      [],
+      { ...ev('a') },
+      ev('Lantern'),
+      ev('l2', { template: 'other' as never }),
+      ev('lantern', { from: 20261232 }),
+      ev('lantern', { to: 20261201 }),
+      ev('lantern', { from: 20261001, to: 20270101 }),
+      ev('lantern', { game: 'cat' as never }),
+      ev('lantern', { note: 'x'.repeat(201) }),
+      { ...ev('lantern'), at: 1 },
     ];
     for (const b of bad) expect(checkLiveEvent(b).ok, JSON.stringify(b)).toBe(false);
     expect(checkLiveChange({ end: 'lantern2026' })).toEqual({ ok: true, value: { end: 'lantern2026' } });
     expect(checkLiveChange({ remove: 'lantern2026' })).toEqual({ ok: true, value: { remove: 'lantern2026' } });
-    for (const b of [null, {}, { end: 'X' }, { add: ev('lantern'), end: 'lantern' }, { stop: 'lantern' }]) expect(checkLiveChange(b).ok).toBe(false);
+    for (const b of [null, {}, { end: 'X' }, { add: ev('lantern'), end: 'lantern' }, { stop: 'lantern' }])
+      expect(checkLiveChange(b).ok).toBe(false);
   });
 
   it('counts days across months and years', () => {
@@ -41,12 +52,14 @@ describe('the wire', () => {
     expect(addDays(20270301, -1)).toBe(20270228);
   });
 
-  it('reads the answer one event at a time and puts the server\'s on top of the shipped', () => {
-    expect(liveAnswer({ events: [ev('lantern2026'), { id: 'bad' }, ev('bounty1', { template: 'bounty' })] })).toEqual([ev('lantern2026'), ev('bounty1', { template: 'bounty' })]);
+  it("reads the answer one event at a time and puts the server's on top of the shipped", () => {
+    expect(liveAnswer({ events: [ev('lantern2026'), { id: 'bad' }, ev('bounty1', { template: 'bounty' })] })).toEqual([ev('lantern2026'),
+      ev('bounty1', { template: 'bounty' })]);
     expect(liveAnswer({})).toBeNull();
     expect(liveAnswer(null)).toBeNull();
     const shipped = [ev('lantern2026'), ev('later', { from: 20270201, to: 20270205 })];
-    const merged = mergeSchedule(shipped, [ev('lantern2026', { from: 20270201, to: 20270215 }), ev('bounty1', { template: 'bounty', from: 20261201, to: 20261203 })]);
+    const merged = mergeSchedule(shipped, [ev('lantern2026', { from: 20270201, to: 20270215 }),
+      ev('bounty1', { template: 'bounty', from: 20261201, to: 20261203 })]);
     expect(merged.map((e) => [e.id, e.from])).toEqual([['bounty1', 20261201], ['lantern2026', 20270201], ['later', 20270201]]);
   });
 });
@@ -69,12 +82,16 @@ describe('the routes', () => {
     const { d, vault, now } = deps();
     await vault.putLive(ev('lantern2026'), 40);
     await route(req('GET', '/v1/live'), d);
-    vault.liveEvents = async () => { throw new Error('down'); };
+    vault.liveEvents = async () => {
+      throw new Error('down');
+    };
     now.t += LIVE_TTL_MS;
     expect(await route(req('GET', '/v1/live'), d)).toEqual({ status: 200, body: { events: [ev('lantern2026')] } });
     expect((await route(req('GET', '/v1/admin/live', undefined, ADMIN), d)).status).toBe(503);
     const { d: fresh, vault: broken } = deps();
-    broken.liveEvents = async () => { throw new Error('down'); };
+    broken.liveEvents = async () => {
+      throw new Error('down');
+    };
     expect(await route(req('GET', '/v1/live'), fresh)).toEqual({ status: 200, body: { events: [] } });
   });
 
@@ -87,7 +104,9 @@ describe('the routes', () => {
     await change({ add: ev('lantern2026', { to: 20261230 }) }, d);
     await change({ add: ev('next', { from: 20270201, to: 20270210 }) }, d);
     // ending: today is the last day of a running event; one not started goes
-    expect((await change({ end: 'lantern2026' }, d)).body).toEqual({ events: [ev('lantern2026', { to: 20261222 }), ev('next', { from: 20270201, to: 20270210 })] });
+    expect((await change({ end: 'lantern2026' }, d)).body).toEqual({
+      events: [ev('lantern2026', { to: 20261222 }), ev('next', { from: 20270201, to: 20270210 })],
+    });
     expect((await change({ end: 'next' }, d)).body).toEqual({ events: [ev('lantern2026', { to: 20261222 })] });
     expect(await change({ end: 'next' }, d)).toEqual({ status: 404, body: { error: 'no such event' } });
     expect(await change({ remove: 'next' }, d)).toEqual({ status: 404, body: { error: 'no such event' } });

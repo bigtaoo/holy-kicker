@@ -103,9 +103,11 @@ export function checkCloudNew(v: unknown): Checked<CloudNew> {
 export function checkCloudGc(v: unknown): Checked<CloudGc> {
   if (!isObj(v) || !isGame(v.game) || typeof v.create !== 'boolean') return { ok: false, reason: 'bad request' };
   const i = v.identity;
-  if (!isObj(i) || !field(i.player) || !(i.alt === undefined || field(i.alt)) || !field(i.bundle) || !field(i.key) || !field(i.sig) || !field(i.salt)) return { ok: false, reason: 'bad identity' };
+  if (!isObj(i) || !field(i.player) || !(i.alt === undefined || field(i.alt)) || !field(i.bundle) || !field(i.key) || !field(i.sig) ||
+    !field(i.salt)) return { ok: false, reason: 'bad identity' };
   if (typeof i.ts !== 'number' || !Number.isSafeInteger(i.ts) || i.ts < 0) return { ok: false, reason: 'bad identity' };
-  const identity: GcIdentity = { player: i.player, bundle: i.bundle, key: i.key, sig: i.sig, salt: i.salt, ts: i.ts, ...(i.alt !== undefined && { alt: i.alt as string }) };
+  const identity: GcIdentity = { player: i.player, bundle: i.bundle, key: i.key, sig: i.sig, salt: i.salt, ts: i.ts,
+    ...(i.alt !== undefined && { alt: i.alt as string }) };
   return { ok: true, value: { game: v.game, identity, create: v.create } };
 }
 

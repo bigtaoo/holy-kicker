@@ -21,7 +21,8 @@ else await main();
 
 async function main(): Promise<void> {
   const port = Number(process.env.PORT) || 8080;
-  const { store, replays, kind, listener } = await openApp(process.env, { dash: DASH, privacyEn: PRIVACY_EN, privacyZh: PRIVACY_ZH }, undefined, import.meta.url);
+  const { store, replays, kind, listener } = await openApp(process.env, { dash: DASH, privacyEn: PRIVACY_EN, privacyZh: PRIVACY_ZH },
+    undefined, import.meta.url);
 
   const server = createServer(listener);
   server.listen(port, () => console.log(`holykicker api on :${port} (${kind} store)`));

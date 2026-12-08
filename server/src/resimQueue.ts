@@ -75,7 +75,7 @@ export class ResimQueue {
       void this.take(ref).finally(() => {
         this.busy--;
         this.fill();
-        if (this.length === 0) for (const w of this.waiters.splice(0)) w();
+        if (this.length === 0) { for (const w of this.waiters.splice(0)) w(); }
       });
     }
   }
@@ -111,15 +111,23 @@ export class ResimQueue {
   private async settle(ref: ResimRef, job: ResimLoad, v: Verdict): Promise<void> {
     const stale = !v.ok && v.why === 'engine';
     try {
-      if (ref.kind === 'challenge') await this.store.settleChallengeRun(ref.board, ref.tag, ref.at, v.ok ? v.picks : stale ? 'stale' : null);
+      if (ref.kind === 'challenge')
+        await this.store.settleChallengeRun(ref.board, ref.tag, ref.at, v.ok ? v.picks : stale ? 'stale' : null);
       else await this.store.settleBoardRun(ref.board, ref.tag, ref.at, stale ? 'stale' : v.ok);
       if (v.ok) return;
       if (stale) return this.log(`${ref.kind} run on ${ref.board} kept aside: no engine ${job.replay.engine} here`);
       this.log(`${ref.kind} run refused on ${ref.board}: ${v.why}`);
       const r = job.run;
       await this.store.addReport({
-        install: r.install, host: r.host, build: r.build, locale: '', text: `${job.what}: re-simulation refused the run (${v.why})`,
-        device: 'server re-simulation', chapter: r.chapter, wave: r.wave, replay: job.replay,
+        install: r.install,
+        host: r.host,
+        build: r.build,
+        locale: '',
+        text: `${job.what}: re-simulation refused the run (${v.why})`,
+        device: 'server re-simulation',
+        chapter: r.chapter,
+        wave: r.wave,
+        replay: job.replay,
       }, this.now());
     } catch (err) {
       this.log(`${ref.kind} settle failed on ${ref.board}: ${err}`);
@@ -130,7 +138,7 @@ export class ResimQueue {
   close(): Promise<void> {
     this.closed = true;
     this.jobs.length = 0;
-    if (this.busy === 0) for (const w of this.waiters.splice(0)) w();
+    if (this.busy === 0) { for (const w of this.waiters.splice(0)) w(); }
     return this.verifier.close();
   }
 }

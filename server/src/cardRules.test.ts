@@ -9,16 +9,17 @@ import { play } from './testPlay';
 // replay may carry balance.json's rules or none, never a looser set.
 
 describe('a run with card actions', () => {
-  const config: RunConfig = { ...DEFAULT_RUN, seed: 4243, waves: LIMITS.waves, revives: 1, firstRun: false, mutator: null, chapter: 1, cards: { ...CARD_RULES } };
+  const config: RunConfig = { ...DEFAULT_RUN, seed: 4243, waves: LIMITS.waves, revives: 1, firstRun: false, mutator: null, chapter: 1,
+    cards: { ...CARD_RULES } };
   const RUN = play(config, 3000);
 
-  it('used some, and passes the chapter board\'s re-simulation', () => {
+  it("used some, and passes the chapter board's re-simulation", () => {
     const cmds = unpackCommands(RUN.replay.cmds);
     expect(cmds.some((c) => c.reroll || c.ban !== undefined || c.skip)).toBe(true);
     expect(resimulate(RUN.replay, RUN.run, CURRENT_ENGINE, chapterConfig).ok).toBe(true);
   });
 
-  it('is refused rules looser than the server\'s', () => {
+  it("is refused rules looser than the server's", () => {
     const c = RUN.replay.config as unknown as Record<string, unknown>;
     expect(chapterConfig(c, RUN.run)).not.toBeNull();
     for (const k of Object.keys(CARD_RULES)) {

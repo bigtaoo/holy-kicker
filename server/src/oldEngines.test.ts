@@ -54,7 +54,8 @@ describe('the frozen old engines', () => {
       expect(replay.engine, name).toBe(v);
       const verdict = await verifyNow(engineFor, 'board', replay, run);
       expect(verdict.ok, `${name}: ${JSON.stringify(verdict)}`).toBe(true);
-      for (const at of [1 / 4, 1 / 2, 3 / 4]) expect((await verifyNow(engineFor, 'board', oneByteOff(replay, at), run)).ok, `${name} at ${at}`).toBe(false);
+      for (const at of [1 / 4, 1 / 2, 3 / 4])
+        expect((await verifyNow(engineFor, 'board', oneByteOff(replay, at), run)).ok, `${name} at ${at}`).toBe(false);
       expect(await verifyNow(engineFor, 'board', { ...replay, hash: replay.hash ^ 1 }, run)).toEqual({ ok: false, why: 'hash' });
       // the result sent with it, a wave higher
       expect((await verifyNow(engineFor, 'board', replay, { ...run, wave: run.wave + 1 })).ok).toBe(false);
@@ -68,7 +69,8 @@ describe('the frozen old engines', () => {
     const before = (await engineFor(newest - 1)) as EngineModule;
     expect(runs.some(({ run, replay }) => !resimulate({ ...replay, engine: newest - 1 }, run, before, chapterConfig).ok)).toBe(true);
     // a version the server has none of is refused as such
-    expect(await verifyNow(engineFor, 'board', { ...runs[0].replay, engine: Math.min(...VERSIONS) - 1 }, runs[0].run)).toEqual({ ok: false, why: 'engine' });
+    expect(await verifyNow(engineFor, 'board', { ...runs[0].replay, engine: Math.min(...VERSIONS) - 1 }, runs[0].run)).toEqual({ ok: false,
+      why: 'engine' });
   });
 
   it('reach the boards through the API, re-simulated on their own engine', async () => {
@@ -92,4 +94,3 @@ describe('the frozen old engines', () => {
     }
   });
 });
-

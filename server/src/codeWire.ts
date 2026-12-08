@@ -66,7 +66,8 @@ export function redeemAnswer(body: unknown): RedeemAnswer | null {
   const reward = checkReward(b.reward, null);
   if (!reward.ok) return null;
   const again = b.again === true;
-  return { id: b.id, reward: reward.value, ...(again && { again: true as const }), ...(again && b.recent === true && { recent: true as const }) };
+  return { id: b.id, reward: reward.value, ...(again && { again: true as const }),
+    ...(again && b.recent === true && { recent: true as const }) };
 }
 
 /** The operator's new code or batch: what it pays, how often, when (UTC days yyyymmdd, inclusive) and for which game. */
@@ -143,7 +144,8 @@ function checkTerms(r: Record<string, unknown>, own: string[], caps: Required<Co
   if (!reward.ok) return reward;
   const t: CodeTerms = { reward: reward.value };
   if (r.uses !== undefined) {
-    if (!Number.isInteger(r.uses) || (r.uses as number) < 1 || (r.uses as number) > CODE_LIMITS.uses) return { ok: false, reason: 'bad uses' };
+    if (!Number.isInteger(r.uses) || (r.uses as number) < 1 || (r.uses as number) > CODE_LIMITS.uses)
+      return { ok: false, reason: 'bad uses' };
     t.uses = r.uses as number;
   }
   for (const k of ['from', 'to'] as const) {
@@ -167,7 +169,8 @@ function checkTerms(r: Record<string, unknown>, own: string[], caps: Required<Co
 export function checkCodeChange(body: unknown, caps: Required<CodeReward>): Checked<CodeChange> {
   const b = body as Record<string, unknown> | null;
   if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).length !== 1) return { ok: false, reason: 'bad change' };
-  if ('stop' in b) return typeof b.stop === 'string' && CODE_ID.test(b.stop) ? { ok: true, value: { stop: b.stop } } : { ok: false, reason: 'bad id' };
+  if ('stop' in b)
+    return typeof b.stop === 'string' && CODE_ID.test(b.stop) ? { ok: true, value: { stop: b.stop } } : { ok: false, reason: 'bad id' };
   const raw = (b.add ?? b.batch) as Record<string, unknown> | null;
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, reason: 'bad change' };
   if ('add' in b) {

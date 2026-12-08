@@ -1,4 +1,6 @@
-import { CHALLENGE_ID, EVENT_NAMES, EXP_TAG, HOSTS, INTER_PLACES, LIMITS, OFFER_OUTCOMES, OFFER_PLACES, REPLAY_ENDS, RUN_BUILD, checkName, isDice, isGame, keptGame, type Game, type ChallengeRun, type ClientEvent, type EventBatch, type BoardName, type Host, type PropValue, type Report, type ReplayWire, type RunEntry, type RunReplay } from './protocol';
+import { CHALLENGE_ID, EVENT_NAMES, EXP_TAG, HOSTS, INTER_PLACES, LIMITS, OFFER_OUTCOMES, OFFER_PLACES, REPLAY_ENDS, RUN_BUILD, checkName,
+  isDice, isGame, keptGame, type Game, type ChallengeRun, type ClientEvent, type EventBatch, type BoardName, type Host, type PropValue,
+  type Report, type ReplayWire, type RunEntry, type RunReplay } from './protocol';
 
 // Checks what clients send before anything is stored. Pure: each check takes the parsed JSON
 // (unknown) and returns the clean value or the reason it was refused. Anything unexpected is
@@ -46,7 +48,8 @@ function checkProps(v: unknown): Record<string, PropValue> | null {
   for (const k of keys) {
     const x = v[k];
     if (k.length > LIMITS.propKey || !ID.test(k)) return null;
-    if (typeof x === 'string' ? x.length > LIMITS.propString : typeof x === 'number' ? !Number.isFinite(x) : typeof x !== 'boolean') return null;
+    if (typeof x === 'string' ? x.length > LIMITS.propString : typeof x === 'number' ? !Number.isFinite(x) : typeof x !== 'boolean')
+      return null;
     out[k] = x as PropValue;
   }
   return out;
@@ -68,7 +71,8 @@ const oneOf = (list: readonly string[]) => (x: PropValue) => typeof x === 'strin
 /** The fields runWire.ts names (a run's `waves`, an offer's place and outcome, an interstitial's), where present: each must have its shape. */
 export function wireOk(e: string, p: Record<string, PropValue>): boolean {
   const is = (k: string, ok: (x: PropValue) => boolean) => p[k] === undefined || ok(p[k]);
-  if (e === 'run_start' || e === 'run_end') return is('waves', (x) => x === LIMITS.arenaWaves || isInt(x, 0, LIMITS.waves)) && is('form', (x) => x === 1 || x === 2);
+  if (e === 'run_start' || e === 'run_end')
+    return is('waves', (x) => x === LIMITS.arenaWaves || isInt(x, 0, LIMITS.waves)) && is('form', (x) => x === 1 || x === 2);
   if (e === 'offer') return oneOf(OFFER_PLACES)(p.at) && oneOf(OFFER_OUTCOMES)(p.outcome);
   if (e === 'ad' && p.kind !== undefined) return p.kind === 'inter' && oneOf(INTER_PLACES)(p.at);
   return true;
@@ -101,7 +105,8 @@ export function checkBatch(v: unknown, now: number): Checked<EventBatch> {
     if (!e) return { ok: false, reason: 'bad event' };
     events.push(e);
   }
-  return { ok: true, value: { install: v.install, session: v.session, host: v.host, build: v.build, locale: v.locale, ...game, ...tags, events } };
+  return { ok: true,
+    value: { install: v.install, session: v.session, host: v.host, build: v.build, locale: v.locale, ...game, ...tags, events } };
 }
 
 /**
@@ -114,12 +119,14 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
   if (!isId(v.install) || !isHost(v.host) || !isShort(v.build, LIMITS.build)) return { ok: false, reason: 'bad id' };
   const game = gameOf(v.game);
   if (!game) return { ok: false, reason: 'bad game' };
-  if (!isInt(v.chapter, 1, LIMITS.chapters) || typeof v.hard !== 'boolean' || typeof v.won !== 'boolean') return { ok: false, reason: 'bad board' };
+  if (!isInt(v.chapter, 1, LIMITS.chapters) || typeof v.hard !== 'boolean' || typeof v.won !== 'boolean')
+    return { ok: false, reason: 'bad board' };
   // an arena run: chapter 1's horde, normal mode, never won, endless
   const arena = v.arena === true;
   if (v.arena !== undefined && typeof v.arena !== 'boolean') return { ok: false, reason: 'bad board' };
   if (arena && (v.chapter !== 1 || v.hard || v.won)) return { ok: false, reason: 'bad board' };
-  if (!isInt(v.wave, 1, arena ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== LIMITS.waves)) return { ok: false, reason: 'bad wave' };
+  if (!isInt(v.wave, 1, arena ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== LIMITS.waves))
+    return { ok: false, reason: 'bad wave' };
   if (!isInt(v.tenths, v.wave * LIMITS.minSecondsPerWave * 10, LIMITS.maxSeconds * 10)) return { ok: false, reason: 'bad time' };
   if (!isInt(v.level, 1, LIMITS.maxLevel) || !isInt(v.kills, 0, LIMITS.maxKills)) return { ok: false, reason: 'bad stats' };
   if (!isShort(v.monk, 16) || !isShort(v.relic, 16)) return { ok: false, reason: 'bad build' };
@@ -128,8 +135,21 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
   return {
     ok: true,
     value: {
-      install: v.install, host: v.host, build: v.build, ...game, chapter: v.chapter, hard: v.hard, won: v.won, wave: v.wave,
-      tenths: v.tenths, level: v.level, kills: v.kills, monk: v.monk, relic: v.relic, ...(arena ? { arena } : {}), ...(name ?? {}),
+      install: v.install,
+      host: v.host,
+      build: v.build,
+      ...game,
+      chapter: v.chapter,
+      hard: v.hard,
+      won: v.won,
+      wave: v.wave,
+      tenths: v.tenths,
+      level: v.level,
+      kills: v.kills,
+      monk: v.monk,
+      relic: v.relic,
+      ...(arena ? { arena } : {}),
+      ...(name ?? {}),
     },
   };
 }
@@ -156,7 +176,8 @@ export function checkNameEntry(v: unknown): Checked<{ install: string; name: Boa
 function checkReplay(v: unknown): ReplayWire | null | undefined {
   if (v === null || v === undefined) return null;
   if (!isObj(v) || !isObj(v.config) || !Array.isArray(v.cmds)) return undefined;
-  if (!isInt(v.engine, 0, 1e6) || !isInt(v.wave, 0, LIMITS.arenaWaves) || !isInt(v.tick, 0, LIMITS.maxSeconds * 30) || !isInt(v.hash, 0, 0xffffffff)) return undefined;
+  if (!isInt(v.engine, 0, 1e6) || !isInt(v.wave, 0, LIMITS.arenaWaves) || !isInt(v.tick, 0, LIMITS.maxSeconds * 30) ||
+    !isInt(v.hash, 0, 0xffffffff)) return undefined;
   const cmds = v.cmds as unknown[];
   if (cmds.length > LIMITS.replayNumbers || cmds.length % 5 !== 0 || !cmds.every((n) => isInt(n, -1, 1e9))) return undefined;
   if (JSON.stringify(v.config).length > LIMITS.replayConfig) return undefined;
@@ -186,7 +207,8 @@ export function checkChallengeRun(v: unknown): Checked<ChallengeRun> {
 /** A problem report: free text kept as written (the operator reads it, nothing renders it). */
 export function checkReport(v: unknown): Checked<Report> {
   if (!isObj(v)) return { ok: false, reason: 'not an object' };
-  if (!isId(v.install) || !isHost(v.host) || !isShort(v.build, LIMITS.build) || !isShort(v.locale, LIMITS.locale)) return { ok: false, reason: 'bad id' };
+  if (!isId(v.install) || !isHost(v.host) || !isShort(v.build, LIMITS.build) || !isShort(v.locale, LIMITS.locale))
+    return { ok: false, reason: 'bad id' };
   const game = gameOf(v.game);
   if (!game) return { ok: false, reason: 'bad game' };
   if (typeof v.text !== 'string' || v.text.length > LIMITS.reportText) return { ok: false, reason: 'bad text' };
@@ -196,14 +218,16 @@ export function checkReport(v: unknown): Checked<Report> {
   if (replay === undefined) return { ok: false, reason: 'bad replay' };
   return {
     ok: true,
-    value: { install: v.install, host: v.host, build: v.build, locale: v.locale, ...game, text: v.text, device: v.device, chapter: v.chapter, wave: v.wave, replay },
+    value: { install: v.install, host: v.host, build: v.build, locale: v.locale, ...game, text: v.text, device: v.device,
+      chapter: v.chapter, wave: v.wave, replay },
   };
 }
 
 /** A collected run's replay: who sent it, which run and how it ended, and the replay. */
 export function checkRunReplay(v: unknown): Checked<RunReplay> {
   if (!isObj(v)) return { ok: false, reason: 'not an object' };
-  if (!isId(v.install) || !isHost(v.host) || !isShort(v.build, LIMITS.build) || !isShort(v.locale, LIMITS.locale)) return { ok: false, reason: 'bad id' };
+  if (!isId(v.install) || !isHost(v.host) || !isShort(v.build, LIMITS.build) || !isShort(v.locale, LIMITS.locale))
+    return { ok: false, reason: 'bad id' };
   const game = gameOf(v.game);
   if (!game) return { ok: false, reason: 'bad game' };
   if (!isId(v.run) || !(REPLAY_ENDS as readonly unknown[]).includes(v.end)) return { ok: false, reason: 'bad run' };
@@ -211,7 +235,9 @@ export function checkRunReplay(v: unknown): Checked<RunReplay> {
   if (!replay) return { ok: false, reason: 'bad replay' };
   if (v.exp !== undefined && !(typeof v.exp === 'string' && EXP_TAG.test(v.exp))) return { ok: false, reason: 'bad exp' };
   const exp = v.exp ? { exp: v.exp } : {};
-  return { ok: true, value: { install: v.install, host: v.host, build: v.build, locale: v.locale, ...game, ...exp, run: v.run, end: v.end as RunReplay['end'], replay } };
+  return { ok: true,
+    value: { install: v.install, host: v.host, build: v.build, locale: v.locale, ...game, ...exp, run: v.run,
+      end: v.end as RunReplay['end'], replay } };
 }
 
 /** The UTC day of `ms`, as YYYY-MM-DD. */

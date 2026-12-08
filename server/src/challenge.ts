@@ -1,5 +1,6 @@
 import { ENGINE_VERSION, MONK_IDS, MUTATOR_IDS, RELIC_IDS, SUTRA_IDS } from '@hk/engine';
-import { CHALLENGE_ID, DAILY_WAVES, DAY_MS, LATE_MS, WEEK_MS, dailyChallenge, dailySeed, weekIdOf, weekStart, ymdOf, type Challenge, type ChallengeLoadout, type ReplayWire, type RunEntry } from './protocol';
+import { CHALLENGE_ID, DAILY_WAVES, DAY_MS, LATE_MS, WEEK_MS, dailyChallenge, dailySeed, weekIdOf, weekStart, ymdOf, type Challenge,
+  type ChallengeLoadout, type ReplayWire, type RunEntry } from './protocol';
 import { WEEKLIES } from './weeklies';
 
 export { DAILY_WAVES, DAY_MS, LATE_MS, WEEK_MS, dailySeed, weekIdOf, weekStart, ymdOf };
@@ -22,8 +23,10 @@ export function rotationLoadout(start: number): ChallengeLoadout {
   const i = Math.floor((start + 3 * DAY_MS) / WEEK_MS);
   const out = SUTRA_IDS[i % SUTRA_IDS.length];
   return {
-    relic: RELIC_IDS[i % RELIC_IDS.length], monk: MONK_IDS[i % MONK_IDS.length],
-    sutras: SUTRA_IDS.filter((s) => s !== out), chapter: 1 + (Math.floor(i / 2) % 5),
+    relic: RELIC_IDS[i % RELIC_IDS.length],
+    monk: MONK_IDS[i % MONK_IDS.length],
+    sutras: SUTRA_IDS.filter((s) => s !== out),
+    chapter: 1 + (Math.floor(i / 2) % 5),
   };
 }
 
@@ -32,9 +35,12 @@ export function weeklyOf(ms: number, engine = ENGINE_VERSION): Challenge {
   const start = weekStart(ms);
   const id = weekIdOf(start);
   const picked = WEEKLIES[id];
-  const loadout = picked ? { relic: picked.relic, monk: picked.monk, sutras: [...picked.sutras], chapter: picked.chapter } : rotationLoadout(start);
+  const loadout = picked
+    ? { relic: picked.relic, monk: picked.monk, sutras: [...picked.sutras], chapter: picked.chapter }
+    : rotationLoadout(start);
   const seed = picked?.seed ?? dailySeed(0x40000000 + Number(id.slice(1, 5)) * 100 + Number(id.slice(6)));
-  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed, chapter: loadout.chapter, waves: WEEKLY_WAVES, mutator: picked?.mutator ?? null, loadout, engine };
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed, chapter: loadout.chapter, waves: WEEKLY_WAVES,
+    mutator: picked?.mutator ?? null, loadout, engine };
 }
 
 /** The challenges open at `now`. */

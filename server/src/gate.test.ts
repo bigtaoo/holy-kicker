@@ -13,7 +13,8 @@ function req(method: string, path: string, body?: unknown, headers: Record<strin
 }
 
 const ADMIN = { authorization: 'Bearer key' };
-const askPath = (q: Record<string, string> = {}) => `/v1/gate?${new URLSearchParams({ h: 'web', g: 'monk', b: '1.0.0+abc1234', e: '58', ...q })}`;
+const askPath = (q: Record<string, string> = {}) =>
+  `/v1/gate?${new URLSearchParams({ h: 'web', g: 'monk', b: '1.0.0+abc1234', e: '58', ...q })}`;
 
 describe('gateFor', () => {
   it('plays when no rule fits, and every field narrows a rule', () => {
@@ -45,7 +46,8 @@ describe('gateAsk and gateAction', () => {
   });
 
   it('turns away hosts that do not ask and odd fields', () => {
-    const odd = ['h=ios&b=b&e=1', 'h=web&g=cat&b=b&e=1', 'h=web&b=&e=1', 'h=web&b=a%20b&e=1', `h=web&b=${'x'.repeat(33)}&e=1`, 'h=web&b=b&e=', 'h=web&b=b&e=1234567', 'h=web&b=b&e=-1'];
+    const odd = ['h=ios&b=b&e=1', 'h=web&g=cat&b=b&e=1', 'h=web&b=&e=1', 'h=web&b=a%20b&e=1', `h=web&b=${'x'.repeat(33)}&e=1`,
+      'h=web&b=b&e=', 'h=web&b=b&e=1234567', 'h=web&b=b&e=-1'];
     for (const q of odd) expect(gateAsk(new URLSearchParams(q)), q).toBeNull();
   });
 
@@ -91,7 +93,8 @@ describe('checkGateRule and checkGateChange', () => {
     expect(checkGateChange({ clear: true })).toEqual({ ok: true, value: { clear: true } });
     expect(checkGateChange({ add: { action: 'stop' } })).toEqual({ ok: false, reason: 'rule too wide' });
     for (const id of ['2', '0123ABCD', 'x', 3]) expect(checkGateChange({ remove: id })).toEqual({ ok: false, reason: 'bad id' });
-    for (const body of [null, [], {}, { clear: 1 }, { rules: [] }, { clear: true, remove: '0123abcd' }]) expect(checkGateChange(body)).toEqual({ ok: false, reason: 'bad change' });
+    for (const body of [null, [], {}, { clear: 1 }, { rules: [] }, { clear: true, remove: '0123abcd' }])
+      expect(checkGateChange(body)).toEqual({ ok: false, reason: 'bad change' });
   });
 });
 
@@ -165,7 +168,8 @@ describe('GateBook', () => {
     const { store, book } = booked();
     const a = await book.add({ action: 'stop', engineBelow: 50 });
     const b = await book.add({ action: 'reload', all: true });
-    expect(b).toEqual({ id: '00000002', rules: [{ action: 'stop', engineBelow: 50, id: '00000001', at: NOW }, { action: 'reload', all: true, id: '00000002', at: NOW }] });
+    expect(b).toEqual({ id: '00000002',
+      rules: [{ action: 'stop', engineBelow: 50, id: '00000001', at: NOW }, { action: 'reload', all: true, id: '00000002', at: NOW }] });
     expect(await book.remove(a!.id)).toEqual([b!.rules[1]]);
     expect(await book.remove(a!.id)).toBeNull();
     expect(await book.current()).toEqual([b!.rules[1]]);
@@ -194,15 +198,19 @@ describe('gate routes', () => {
     expect(await gateRoute(req('GET', '/v1/admin/gate'), book, false)).toEqual({ status: 401 });
     expect(await gateRoute(req('POST', '/v1/admin/gate', { clear: true }), book, false)).toEqual({ status: 401 });
     expect(await gateRoute(req('PUT', '/v1/admin/gate'), book, true)).toEqual({ status: 404 });
-    expect(await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop' } }), book, true)).toEqual({ status: 400, body: { error: 'rule too wide' } });
+    expect(await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop' } }), book, true)).toEqual({ status: 400,
+      body: { error: 'rule too wide' } });
     const rule = { action: 'stop', build: ASK.build, note: 'bad deploy', id: '00000001', at: NOW };
-    const added = await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop', build: ASK.build, note: 'bad deploy' } }), book, true);
+    const added = await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop', build: ASK.build, note: 'bad deploy' } }), book,
+      true);
     expect(added).toEqual({ status: 200, body: { rules: [rule], id: '00000001' } });
     expect(await gateRoute(req('GET', '/v1/admin/gate'), book, true)).toEqual({ status: 200, body: { rules: [rule] } });
     expect(await gateRoute(req('GET', askPath()), book, false)).toEqual({ status: 200, body: { action: 'stop' } });
     expect(await gateRoute(req('GET', askPath({ b: 'other' })), book, false)).toEqual({ status: 200, body: { action: 'play' } });
-    expect(await gateRoute(req('POST', '/v1/admin/gate', { remove: '0000000f' }), book, true)).toEqual({ status: 404, body: { error: 'no such rule' } });
-    expect(await gateRoute(req('POST', '/v1/admin/gate', { remove: '00000001' }), book, true)).toEqual({ status: 200, body: { rules: [] } });
+    expect(await gateRoute(req('POST', '/v1/admin/gate', { remove: '0000000f' }), book, true)).toEqual({ status: 404,
+      body: { error: 'no such rule' } });
+    expect(await gateRoute(req('POST', '/v1/admin/gate', { remove: '00000001' }), book, true)).toEqual({ status: 200,
+      body: { rules: [] } });
     expect(await gateRoute(req('GET', askPath()), book, false)).toEqual({ status: 200, body: { action: 'play' } });
     expect(await gateRoute(req('POST', '/v1/admin/gate', { clear: true }), book, true)).toEqual({ status: 200, body: { rules: [] } });
   });
@@ -210,11 +218,13 @@ describe('gate routes', () => {
   it('answers 409 on a full list and 503 when the store fails, never an empty list', async () => {
     const { store, book } = booked();
     for (let i = 0; i < GATE_LIMITS.rules; i++) await book.add({ action: 'stop', all: true });
-    expect(await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop', all: true } }), book, true)).toEqual({ status: 409, body: { error: 'full' } });
+    expect(await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop', all: true } }), book, true)).toEqual({ status: 409,
+      body: { error: 'full' } });
     vi.spyOn(store, 'gateRules').mockRejectedValue(new Error('down'));
     vi.spyOn(store, 'addGateRule').mockRejectedValue(new Error('down'));
     expect(await gateRoute(req('GET', '/v1/admin/gate'), book, true)).toEqual({ status: 503, body: { error: 'store' } });
-    expect(await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop', all: true } }), book, true)).toEqual({ status: 503, body: { error: 'store' } });
+    expect(await gateRoute(req('POST', '/v1/admin/gate', { add: { action: 'stop', all: true } }), book, true)).toEqual({ status: 503,
+      body: { error: 'store' } });
     // a launch still gets its answer from the rules known
     expect(await gateRoute(req('GET', askPath()), book, false)).toEqual({ status: 200, body: { action: 'stop' } });
   });

@@ -72,7 +72,10 @@ export function checkLiveChange(body: unknown): Checked<LiveChange> {
     return c.ok ? { ok: true, value: { add: c.value } } : c;
   }
   for (const k of ['end', 'remove'] as const) {
-    if (k in b) return typeof b[k] === 'string' && LIVE_ID.test(b[k] as string) ? { ok: true, value: { [k]: b[k] } as LiveChange } : { ok: false, reason: 'bad id' };
+    if (k in b)
+      return typeof b[k] === 'string' && LIVE_ID.test(b[k] as string)
+        ? { ok: true, value: { [k]: b[k] } as LiveChange }
+        : { ok: false, reason: 'bad id' };
   }
   return { ok: false, reason: 'bad change' };
 }

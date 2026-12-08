@@ -13,7 +13,10 @@ import { CARD_RULES, CHALLENGE_CAPS, chapterCaps, withinCap, type StatCaps } fro
 export type Verdict = { ok: true; picks: PickWire[] } | { ok: false; why: string };
 
 /** What a re-simulation takes from an engine: an older version's module has the same names (engines.ts). */
-export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE' | 'hashState' | 'replayEngine'>
+export type EngineModule =
+  Pick<typeof CURRENT,
+    'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE'
+      | 'hashState' | 'replayEngine'>
   // engines before 58 have no inscriptions, so a config carrying them is no run of theirs
   & Partial<Pick<typeof CURRENT, 'validInscriptions'>>;
 
@@ -21,7 +24,8 @@ export type EngineModule = Pick<typeof CURRENT, 'ENGINE_VERSION' | 'DEFAULT_RUN'
 export const CURRENT_ENGINE: EngineModule = CURRENT;
 
 const isInt = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
-const oneOf = <T extends string>(v: unknown, list: readonly T[]): v is T => typeof v === 'string' && (list as readonly string[]).includes(v);
+const oneOf = <T extends string>(v: unknown, list: readonly T[]): v is T =>
+  typeof v === 'string' && (list as readonly string[]).includes(v);
 
 /** What a config may carry besides the rules a kind of ranked run sets (revives, mode, first run, mutator). */
 type Common = Omit<RunConfig, 'revives' | 'hard' | 'firstRun' | 'mutator'>;
@@ -36,7 +40,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
   const d = E.DEFAULT_RUN;
   const { MONK_IDS, RELIC_IDS, STATS, SUTRA_IDS } = E;
   if (!isInt(c.seed, 1, 0x7fffffff) || c.players !== 1 || !isInt(c.waves, 1, maxWaves)) return null;
-  if (c.mobs !== d.mobs || c.sep !== d.sep || c.queue !== d.queue || c.elite !== true || c.boss !== true || c.threats !== false) return null;
+  if (c.mobs !== d.mobs || c.sep !== d.sep || c.queue !== d.queue || c.elite !== true || c.boss !== true || c.threats !== false)
+    return null;
   if (c.heroEase !== 379 && c.heroEase !== 1000) return null;
   if (!Array.isArray(c.spells) || c.spells.length !== 0 || c.spellRate !== d.spellRate || c.drops !== 0) return null;
   if (!oneOf(c.relic, RELIC_IDS) || !oneOf(c.monk, MONK_IDS) || !isInt(c.chapter, 1, LIMITS.chapters)) return null;
@@ -55,8 +60,23 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
   // the level-up card actions (engine 59): this server's balance.json rules or none, never a looser set
   if (c.cards !== undefined && !sameCards(c.cards)) return null;
   return {
-    seed: c.seed, players: 1, mobs: d.mobs, sep: d.sep, queue: d.queue, heroEase: c.heroEase, elite: true, boss: true, threats: false,
-    spells: [], spellRate: d.spellRate, drops: 0, waves: c.waves, relic: c.relic, monk: c.monk, sutras, chapter: c.chapter,
+    seed: c.seed,
+    players: 1,
+    mobs: d.mobs,
+    sep: d.sep,
+    queue: d.queue,
+    heroEase: c.heroEase,
+    elite: true,
+    boss: true,
+    threats: false,
+    spells: [],
+    spellRate: d.spellRate,
+    drops: 0,
+    waves: c.waves,
+    relic: c.relic,
+    monk: c.monk,
+    sutras,
+    chapter: c.chapter,
     bonus: bonus as RunConfig['bonus'],
     // a landscape screen's run; kept off a portrait one, as the client leaves it
     ...(c.wide === true ? { wide: true } : {}),
@@ -97,7 +117,8 @@ export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: Engi
   if (run.arena || c.arena === true) return run.arena ? arenaConfig(c, run, E) : null;
   // the caps of the run's own chapter and mode (a run claiming another chapter fails below anyway)
   const base = commonConfig(c, E, chapterCaps(run.chapter, run.hard === true));
-  if (!base || base.waves !== LIMITS.waves || base.chapter !== run.chapter || base.relic !== run.relic || base.monk !== run.monk) return null;
+  if (!base || base.waves !== LIMITS.waves || base.chapter !== run.chapter || base.relic !== run.relic || base.monk !== run.monk)
+    return null;
   if (!isInt(c.revives, 0, CHAPTER_REVIVES) || c.hard !== run.hard || (c.mutator ?? null) !== null) return null;
   if (c.firstRun !== undefined && typeof c.firstRun !== 'boolean') return null;
   return { ...base, revives: c.revives, hard: run.hard, firstRun: c.firstRun === true, mutator: null };
@@ -109,8 +130,10 @@ export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: Engi
  */
 export function arenaConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
   const base = commonConfig(c, E, CHALLENGE_CAPS, LIMITS.arenaWaves);
-  if (!base || c.arena !== true || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic || base.monk !== run.monk) return null;
-  if (c.revives !== 0 || c.hard !== false || (c.mutator ?? null) !== null || (c.firstRun !== undefined && c.firstRun !== false)) return null;
+  if (!base || c.arena !== true || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic ||
+    base.monk !== run.monk) return null;
+  if (c.revives !== 0 || c.hard !== false || (c.mutator ?? null) !== null || (c.firstRun !== undefined && c.firstRun !== false))
+    return null;
   return { ...base, revives: 0, hard: false, firstRun: false, mutator: null, arena: true };
 }
 
@@ -178,7 +201,8 @@ export class Resim {
 }
 
 /** Re-simulates a run in one go (the tests; the queue steps a Resim in slices). */
-export function resimulate(replay: ReplayWire, run: RunEntry, E: EngineModule | null = CURRENT_ENGINE, fit: ConfigFit = rankedConfig): Verdict {
+export function resimulate(replay: ReplayWire, run: RunEntry, E: EngineModule | null = CURRENT_ENGINE,
+  fit: ConfigFit = rankedConfig): Verdict {
   const r = new Resim(replay, run, E, fit);
   for (;;) {
     const v = r.step(10_000);
