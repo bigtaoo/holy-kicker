@@ -374,6 +374,7 @@ export const corgiZh: Table<typeof corgiEn> = {
       sand: '沙色',
       mahogany: '紫檀',
       peach: '桃粉',
+      lantern: '灯笼红',
     },
   },
   trial: {

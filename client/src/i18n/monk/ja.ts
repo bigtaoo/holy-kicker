@@ -373,6 +373,7 @@ export const monkJa: Table<typeof monkEn> = {
       sand: '砂色',
       mahogany: 'マホガニー',
       peach: '桃色',
+      lantern: '提灯の朱',
     },
   },
   trial: {

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { dyeIndex, ownsDye } from '../../meta/dyes';
+import { dyeIndex, dyePrice, ownsDye } from '../../meta/dyes';
 import { buttonNear, lobbyRig, openMonks, reload, tapAt, words } from '../../testkit/lobbyRig';
 import { findTap, type ShellRig } from '../../testkit/testShell';
 import { dyeName } from '../panels/dyePanel';
 
 const kicker = () => t('monk.kicker.name');
-const copperPrice = (id: string) => t('shop.copperPrice', { copper: formatAmount(BALANCE.dyes.prices[BALANCE.dyes.list[dyeIndex(id)].tier].copper!) });
+const copperPrice = (id: string) => t('shop.copperPrice', { copper: formatAmount(dyePrice(dyeIndex(id)).copper!) });
 
 async function tapOn(rig: ShellRig, label: string): Promise<void> {
   const c = findTap(rig.app.stage, label);

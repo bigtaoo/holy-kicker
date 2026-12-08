@@ -503,7 +503,8 @@ A cosmetic sink: a dye recolours a monk's robe and nothing else (no stats, in th
   crimson, ivory), gold 1 200 jade (gold, brocade). Every 28-day season (the merit path's
   seasons) one new gold dye joins the shop (`season` on its entry) and the season trial's own dye
   is its prize; a trial dye returns to the shop for 1 200 jade 13 seasons later (`returnAfter`), so
-  it stays a mark of having been there for a year.
+  it stays a mark of having been there for a year. An event dye (tier `event`, no price) is never
+  sold: a limited-time event gives it to every monk, as the Lantern Fair's last step gives Lantern.
 - **The shop** shows the monk live in the chosen dye: tapping a swatch tries it on, the price
   button buys and wears it, Wear switches between dyes owned, Original colours takes it off. A
   dye owned and this season's trial prize show too (the prize to try, not to buy). The lobby marks
@@ -636,7 +637,8 @@ return gift and the shipped events.
     arena have rewards and boards of their own),
     one per wave cleared, ×1.5 in hard mode, 10 more for a clear, at most 120 a UTC day, so coming
     back daily beats one long night. Ten steps to 1000 lanterns pay 1200 copper, 45 jade and
-    4 drops, then 60 jade on the last; at most 120 a day it takes nine days, about two weeks at two or three
+    4 drops, then the Lantern robe dye for every monk on the last (`dye` on the step; its 60 jade
+    instead on the corgi build, which has no dyes, or once every monk owns it from an earlier fair); at most 120 a day it takes nine days, about two weeks at two or three
     runs a day. Steps reached can be claimed for 3 days after the event ends, when no more lanterns
     are earned. The first is the Lantern Fair (`lantern2026`, 2026-12-21 to 2027-01-04).
   - `bounty`, a multiplier: while it runs, one lobby income (the results' copper or the patrol)
@@ -645,8 +647,10 @@ return gift and the shipped events.
   `lobbyLayout.ts` `event`): a lantern track's count and days left, lit with a badge while steps
   wait, opening its panel (`eventPanel.ts`: the steps, the day's lanterns, Claim); a bounty's
   percentage, its days in a toast on a tap. The results add a chip for the lanterns earned and
-  one for a bounty's copper (`resultsNews.ts`). Since a save keeps one track, a new lantern event
-  replaces an old one's unclaimed steps; events never overlap, and the grace days end first.
+  one for a bounty's copper (`resultsNews.ts`). A save keeps one track: while an ended event's steps
+  wait in its grace days, its card and panel come before a new event's (`lanternTrack`), and should
+  a run earn the new event's first lanterns before they are claimed, they are paid into the save
+  then (`eventRun` `carried`) rather than lost.
   Events are not the merit path's season (short, tied to holidays, about taking part rather than
   waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
 - **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in
@@ -655,8 +659,9 @@ return gift and the shipped events.
   is shared by many players up to a count and a last day; a batch makes one-use codes (for
   streamers or one player's amends), printed once. Each pays copper, jade and drops, capped by
   `balance.json` `codes.max` (5000, 300, 3), so a slip of the operator's cannot pay more. An install
-  redeems a code once; asking again answers `again`, so a reply lost on the way can still be paid,
-  and the save's list of redeemed ids pays it only once. The server keeps codes as HMACs and limits
+  redeems a code once; asking again answers `again`, which never pays (the server's count decides:
+  the save keeps only its newest `codes.kept` ids, so an old code typed again would otherwise pay
+  twice; a reply lost on the way stays unpaid), and the save's list of redeemed ids is a second guard. The server keeps codes as HMACs and limits
   tries per address. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
 - **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results

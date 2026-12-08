@@ -7,12 +7,14 @@ import type { SaveData } from './save';
 import { unlockedRelics } from './unlocks';
 
 // Gift codes on the client (docs/design.md "Live ops"): the server says what a code pays
-// (net/backend.ts redeem); the save keeps the ids paid, so an answer seen twice (`again`, a
-// retry after a lost reply, two devices merged) pays once. Rewards are capped again here by
-// balance.json `codes.max`, as the server caps them, so a wrong answer cannot pay more.
+// (net/backend.ts redeem). The server's count is the one that matters: an answer `again` (this
+// install had the code already) never pays, whatever the save remembers, since the save keeps
+// only the newest ids. The save's ids are a second guard (two devices merged, a fresh answer for
+// an id paid already). Rewards are capped again here by balance.json `codes.max`, as the server
+// caps them, so a wrong answer cannot pay more.
 
-/** The most redeemed ids a save keeps, newest last. */
-export const CODES_KEPT = 64;
+/** The most redeemed ids a save keeps, newest last (balance.json `codes.kept`). */
+export const CODES_KEPT = BALANCE.codes.kept;
 
 /** Whether `id` reads as a code id (8 hex digits). */
 export function isCodeId(id: unknown): id is string {
@@ -26,9 +28,9 @@ export function keepCodes(ids: readonly string[]): string[] {
   return out.slice(-CODES_KEPT);
 }
 
-/** What an answer pays this save, with the ids it keeps after; null when `paid` has it already. */
+/** What an answer pays this save, with the ids it keeps after; null when the server says `again` or `paid` has it already. */
 export function payCode(save: SaveData, paid: readonly string[], a: RedeemAnswer, rand: () => number = Math.random): { codes: string[]; haul: Haul } | null {
-  if (!isCodeId(a.id) || paid.includes(a.id)) return null;
+  if (a.again || !isCodeId(a.id) || paid.includes(a.id)) return null;
   const max = BALANCE.codes.max;
   const n = (v: number | undefined, cap: number): number => Math.max(0, Math.min(cap, Math.floor(v ?? 0)));
   const drops = n(a.reward.drops, max.drops);

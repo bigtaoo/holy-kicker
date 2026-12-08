@@ -373,6 +373,7 @@ export const monkZh: Table<typeof monkEn> = {
       sand: '沙色',
       mahogany: '紫檀',
       peach: '桃粉',
+      lantern: '灯笼红',
     },
   },
   trial: {

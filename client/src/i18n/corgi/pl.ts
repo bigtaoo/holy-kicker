@@ -374,6 +374,7 @@ export const corgiPl: Table<typeof corgiEn> = {
       sand: 'Piaskowy',
       mahogany: 'Mahoń',
       peach: 'Brzoskwiniowy',
+      lantern: 'Lampionowa czerwień',
     },
   },
   trial: {

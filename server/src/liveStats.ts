@@ -5,14 +5,14 @@ import { utcDay, type CodeRow, type Game, type LiveEvent, type PropValue } from 
 // The live-ops part of the operator's numbers (GET /v1/stats `live`, the /dash "Live ops" section,
 // docs/retention.md): share cards sent and the launches they brought, an event's rewards claimed
 // step by step, and from the live vault every gift code's uses and the event schedule. A store
-// tallies the window's events by liveKey, the same rule for the memory store and MongoDB, and
+// tallies the window's events by liveKeys, the same rule for the memory store and MongoDB, and
 // liveOf turns the tally into rows; the route adds the vault's part (withVault).
 
-/** The events a store tallies for live ops, and the props liveKey reads (MongoDB groups on them). */
+/** The events a store tallies for live ops, and the props liveKeys reads (MongoDB groups on them). */
 export const LIVE_EVENTS = ['share', 'claim', 'session'] as const;
-export const LIVE_PROPS = ['from', 'to', 'kind', 'ok', 'via', 'what', 'event', 'step'] as const;
+export const LIVE_PROPS = ['from', 'to', 'kind', 'ok', 'via', 'what', 'event', 'step', 'steps'] as const;
 
-/** How many of each kind of live-ops event, by liveKey. */
+/** How many of each kind of live-ops event, by liveKeys. */
 export type LiveTally = Map<string, number>;
 
 export interface LiveStats {
@@ -30,18 +30,27 @@ export interface LiveStats {
 
 const str = (v: PropValue | undefined): string => (typeof v === 'string' && v !== '' ? v : '?');
 
-/** The tally key of event `e` with props `p`; null for one live ops does not count. */
-export function liveKey(e: string, p: Partial<Record<string, PropValue>>): string | null {
-  if (e === 'share') return JSON.stringify(['share', str(p.from), str(p.to), str(p.kind), p.ok !== false]);
-  if (e === 'session') return p.via === 'card' ? JSON.stringify(['card']) : null;
-  if (e === 'claim' && p.what === 'event') return JSON.stringify(['claim', str(p.event), Number(p.step) || 0]);
-  return null;
+/** The most steps an event's track has that a claim may name (a save keeps them as bits). */
+const MAX_STEP = 31;
+
+/** The steps an event claim paid: the client sends them as `steps: "0,1"` (one claim pays every step reached); `step` alone counts as one. */
+export function claimSteps(p: Partial<Record<string, PropValue>>): number[] {
+  const raw = typeof p.steps === 'string' ? p.steps.split(',') : typeof p.steps === 'number' ? [p.steps] : [p.step ?? 0];
+  const steps = raw.map((x) => Number(x)).filter((x) => Number.isInteger(x) && x >= 0 && x <= MAX_STEP);
+  return steps.length ? [...new Set(steps)].sort((a, b) => a - b) : [0];
+}
+
+/** The tally keys of event `e` with props `p`: one per step an event claim paid, one for a counted event, none for one live ops does not count. */
+export function liveKeys(e: string, p: Partial<Record<string, PropValue>>): string[] {
+  if (e === 'share') return [JSON.stringify(['share', str(p.from), str(p.to), str(p.kind), p.ok !== false])];
+  if (e === 'session') return p.via === 'card' ? [JSON.stringify(['card'])] : [];
+  if (e === 'claim' && p.what === 'event') return claimSteps(p).map((step) => JSON.stringify(['claim', str(p.event), step]));
+  return [];
 }
 
 /** Adds `n` of event `e` to the tally. */
 export function tallyLive(t: LiveTally, e: string, p: Partial<Record<string, PropValue>> | undefined, n = 1): void {
-  const k = liveKey(e, p ?? {});
-  if (k !== null) t.set(k, (t.get(k) ?? 0) + n);
+  for (const k of liveKeys(e, p ?? {})) t.set(k, (t.get(k) ?? 0) + n);
 }
 
 /** The rows of a tally. */
