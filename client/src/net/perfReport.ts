@@ -115,7 +115,8 @@ export class PerfReport {
     if (!snap || !this.base) return null;
     const now = this.probe();
     const base = this.base;
-    const props: PerfProps = { ...snap, nth: this.nth, tex: now.tex, texUp: now.tex - base.tex, texMB: now.texMB, nodes: now.nodes, nodesUp: now.nodes - base.nodes, chapter: this.chapter };
+    const props: PerfProps = { ...snap, nth: this.nth, tex: now.tex, texUp: now.tex - base.tex, texMB: now.texMB, nodes: now.nodes,
+      nodesUp: now.nodes - base.nodes, chapter: this.chapter };
     if (this.ready !== null) props.ready = this.ready;
     if (now.heap !== undefined) {
       props.heap = now.heap;

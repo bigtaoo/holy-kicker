@@ -1,5 +1,7 @@
 import { liveAnswer, REDEEM_STATUS, redeemAnswer } from '@hk/protocol';
-import type { BoardName, BoardReply, ChallengeBoardReply, ChallengeList, ChallengeRun, ChallengeRunReply, CodeRedeem, EventBatch, EventName, Host, LiveEvent, NameEntry, PropValue, RedeemAnswer, RedeemError, ReplayEnd, ReplayWire, Report, RunEntry, RunPost, RunReplay } from '@hk/protocol';
+import type { BoardName, BoardReply, ChallengeBoardReply, ChallengeList, ChallengeRun, ChallengeRunReply, CodeRedeem, EventBatch, EventName,
+  Host, LiveEvent, NameEntry, PropValue, RedeemAnswer, RedeemError, ReplayEnd, ReplayWire, Report, RunEntry, RunPost,
+  RunReplay } from '@hk/protocol';
 import type { Sharing } from '../meta/privacy';
 import type { Platform } from '../platform/types';
 import { THEME } from '../theme';
@@ -163,7 +165,8 @@ export class Backend {
    */
   track(e: EventName, p?: Record<string, PropValue>): void {
     // offline in development, so the frame and stall reports would go nowhere: the console keeps them
-    if (import.meta.env.DEV && import.meta.env.MODE !== 'test' && (e === 'perf' || e === 'anomaly')) console.info(`[${e}] ${JSON.stringify(p)}`);
+    if (import.meta.env.DEV && import.meta.env.MODE !== 'test' && (e === 'perf' || e === 'anomaly'))
+      console.info(`[${e}] ${JSON.stringify(p)}`);
     if (this.sharing !== 'off') this.platform.analytics?.event(e, p);
     if (this.base && this.sharing !== 'off') this.queue.push(e, Date.now(), p);
   }
@@ -220,7 +223,8 @@ export class Backend {
 
   private batch(events: EventBatch['events']): EventBatch {
     const tags = { ...(this.exp && { exp: this.exp }), ...(this.tester && { tester: true as const }) };
-    return { install: this.install, session: this.session, host: this.platform.host, build: this.build, locale: this.locale(), game: THEME, ...tags, events };
+    return { install: this.install, session: this.session, host: this.platform.host, build: this.build, locale: this.locale(), game: THEME,
+      ...tags, events };
   }
 
   /** The install's experiment arms (experiments.ts experimentTag) and tester mark, sent with every batch from now on. */
@@ -276,7 +280,8 @@ export class Backend {
 
   /** Sends a problem report with its replay; whether the server kept it. */
   async report(draft: ReportDraft): Promise<boolean> {
-    const report: Report = { ...draft, install: this.install, host: this.platform.host, build: this.build, locale: this.locale(), game: THEME };
+    const report: Report = { ...draft, install: this.install, host: this.platform.host, build: this.build, locale: this.locale(),
+      game: THEME };
     return (await this.send('POST', '/v1/reports', report, REPORT_TIMEOUT_MS)) !== null;
   }
 
@@ -289,7 +294,8 @@ export class Backend {
   /** Sends run `run`'s replay (net/runReplays.ts); a small one still arrives as the tab closes. */
   async sendReplay(run: string, end: ReplayEnd, replay: ReplayWire): Promise<boolean> {
     if (this.sharing !== 'send') return false;
-    const body: RunReplay = { install: this.install, host: this.platform.host, build: this.build, locale: this.locale(), game: THEME, ...(this.exp && { exp: this.exp }), run, end, replay };
+    const body: RunReplay = { install: this.install, host: this.platform.host, build: this.build, locale: this.locale(), game: THEME,
+      ...(this.exp && { exp: this.exp }), run, end, replay };
     return (await this.send('POST', '/v1/replays', body, REPORT_TIMEOUT_MS, JSON.stringify(body).length <= KEEPALIVE_BYTES)) !== null;
   }
 
@@ -308,7 +314,8 @@ export class Backend {
   /** The board's answer, `outdated` when the server's engine moved on during the run (a deploy: its record now names another), or null. */
   async submitChallengeRun(challenge: string, run: RunResult, replay: ReplayWire): Promise<ChallengeRunReply | 'outdated' | 'off' | null> {
     if (!this.boards) return 'off';
-    const body: ChallengeRun = { challenge, run: { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME }, replay };
+    const body: ChallengeRun = { challenge,
+      run: { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME }, replay };
     const refused: string[] = [];
     const r = (await this.send('POST', '/v1/challenge/runs', body, REPORT_TIMEOUT_MS, false, refused)) as Partial<ChallengeRunReply> | null;
     if (refused[0] === 'engine') return 'outdated';
@@ -351,14 +358,16 @@ export class Backend {
   }
 
   /** The reply's JSON ({} for an empty one), or null when anything went wrong; a refusal's reason (a 4xx but a timeout or the rate limit) goes into `refused`. */
-  private async send(method: 'GET' | 'POST', path: string, body?: unknown, timeout = TIMEOUT_MS, keepalive = method === 'POST' && timeout === TIMEOUT_MS, refused?: string[]): Promise<unknown> {
+  private async send(method: 'GET' | 'POST', path: string, body?: unknown, timeout = TIMEOUT_MS,
+    keepalive = method === 'POST' && timeout === TIMEOUT_MS, refused?: string[]): Promise<unknown> {
     if (!this.base || typeof fetch !== 'function') return null;
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), timeout);
     try {
       const res = await fetch(this.base + path, {
         method,
-        headers: { ...(this.asInstall(path) ? { 'x-hk-install': this.install } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+        headers: { ...(this.asInstall(path) ? { 'x-hk-install': this.install } : {}),
+          ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
         signal: abort.signal,
         // a batch sent as the tab goes away still arrives (browsers cap keepalive bodies at 64 kB)

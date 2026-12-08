@@ -100,7 +100,7 @@ export class CloudSync {
           const own = await this.sync(code);
           if (own !== 'synced' && own !== 'noSlot') return own;
         }
-        this.h.kv.setItem(CLOUD_KEY, (code = found));
+        this.h.kv.setItem(CLOUD_KEY, code = found);
         this.h.kv.setItem(CLOUD_GC_KEY, identity.player);
       }
     }

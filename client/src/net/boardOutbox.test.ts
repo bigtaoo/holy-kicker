@@ -4,7 +4,19 @@ import { MemoryStore } from '../meta/saveStore';
 import { BoardOutbox, OUTBOX_CHARS, OUTBOX_KEY } from './boardOutbox';
 
 const run = (chapter: number, wave: number, cmds = 0): RunPost => ({
-  install: 'i', host: 'web', build: '1', game: 'monk', chapter, hard: false, won: false, wave, tenths: 900, level: 3, kills: 50, monk: 'kicker', relic: 'ball',
+  install: 'i',
+  host: 'web',
+  build: '1',
+  game: 'monk',
+  chapter,
+  hard: false,
+  won: false,
+  wave,
+  tenths: 900,
+  level: 3,
+  kills: 50,
+  monk: 'kicker',
+  relic: 'ball',
   replay: { engine: 49, config: {}, wave: 1, cmds: new Array(cmds).fill(1), tick: 10, hash: 1 },
 } as RunPost);
 

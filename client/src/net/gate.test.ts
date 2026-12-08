@@ -47,7 +47,8 @@ describe('gate', () => {
     expect(await new Gate({ ...BUILD, base: null }, new MemoryStore(), backend({ action: 'stop' }).fetcher).check()).toBe('play');
     // a backend that never answers is cut off at the timeout
     vi.useFakeTimers();
-    const slow = new Gate(BUILD, new MemoryStore(), (_url, init) => new Promise((_ok, fail) => init.signal.addEventListener('abort', () => fail(new Error('aborted')))), 50).check();
+    const slow = new Gate(BUILD, new MemoryStore(),
+      (_url, init) => new Promise((_ok, fail) => init.signal.addEventListener('abort', () => fail(new Error('aborted')))), 50).check();
     await vi.advanceTimersByTimeAsync(60);
     expect(await slow).toBe('play');
     // and one that ignores the abort as well
@@ -95,7 +96,11 @@ describe('gate', () => {
   });
 
   it('survives a store that throws', async () => {
-    const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
+    const broken = { getItem: () => {
+      throw new Error('denied');
+    }, setItem: () => {
+      throw new Error('denied');
+    } };
     expect(await new Gate(BUILD, broken, backend({ action: 'stop' }).fetcher).check()).toBe('stop');
     expect(await new Gate(BUILD, broken, backend(new Error('offline')).fetcher).check()).toBe('play');
   });

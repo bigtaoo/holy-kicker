@@ -22,7 +22,8 @@ function backend() {
     const op = url.split('/').pop()!;
     calls.push(op);
     if (state.down) throw new TypeError('Failed to fetch');
-    const b = JSON.parse(init.body as string) as { game: string; code?: string; base?: number; save?: string; create?: boolean; identity?: GcIdentity };
+    const b = JSON.parse(init.body as string) as { game: string; code?: string; base?: number; save?: string; create?: boolean;
+      identity?: GcIdentity };
     if (b.game !== 'monk') return reply(400);
     if (op === 'new') return reply(200, { code: make(), rev: 0 });
     if (op === 'gc') {
@@ -51,8 +52,15 @@ function device(server: ReturnType<typeof backend>, save: SaveData, over: Partia
   let reloads = 0;
   let clock = 0;
   const sync = new CloudSync({
-    base: 'https://api', game: 'monk', kv, store, reload: () => reloads++, playing: () => false,
-    fetch: server.fake, now: () => clock, ...over,
+    base: 'https://api',
+    game: 'monk',
+    kv,
+    store,
+    reload: () => reloads++,
+    playing: () => false,
+    fetch: server.fake,
+    now: () => clock,
+    ...over,
   });
   return { kv, store, sync, reloads: () => reloads, tick: (ms: number) => (clock += ms) };
 }
@@ -62,7 +70,8 @@ const settle = async (sync: CloudSync) => {
   for (let i = 0; i < 50 && sync.busy(); i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-const played = (runs: number, cleared: number, copper: number): SaveData => ({ ...newSave(), firstRunDone: true, runs, cleared, chapter: cleared, copper });
+const played = (runs: number, cleared: number, copper: number): SaveData => ({ ...newSave(), firstRunDone: true, runs, cleared,
+  chapter: cleared, copper });
 
 const signed = (player: string): GcIdentity => ({ player, bundle: 'com.gamestao.holykicker', key: 'k', sig: 's', salt: 's', ts: 1 });
 
@@ -108,7 +117,7 @@ describe('CloudSync', () => {
     expect(server.slots.size).toBe(1);
   });
 
-  it('finds the Game Center player\'s slot on a new phone and merges it in', async () => {
+  it("finds the Game Center player's slot on a new phone and merges it in", async () => {
     const server = backend();
     const old = device(server, played(20, 2, 900));
     old.sync.gcIdentity = async () => signed('T:1');
@@ -127,7 +136,7 @@ describe('CloudSync', () => {
     expect(server.calls.slice(before)).toEqual(['read', 'write']);
   });
 
-  it('merges the device\'s own slot into the account\'s when the player signs in', async () => {
+  it("merges the device's own slot into the account's when the player signs in", async () => {
     const server = backend();
     // the account's slot, from another phone
     const other = device(server, played(30, 3, 100));
@@ -196,7 +205,7 @@ describe('CloudSync', () => {
     expect(server.calls.slice(-3)).toEqual(['read', 'write', 'write']);
   });
 
-  it('leaves a newer build\'s slot alone and never syncs a read-only save', async () => {
+  it("leaves a newer build's slot alone and never syncs a read-only save", async () => {
     const server = backend();
     const a = device(server, played(5, 1, 10));
     await a.sync.syncNow();

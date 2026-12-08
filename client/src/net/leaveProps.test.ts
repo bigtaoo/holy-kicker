@@ -31,8 +31,18 @@ describe('runLeave', () => {
     Object.assign(p, { relic: 4, live: 300, moved: 240, travel: 90_000_000 });
     const props = runBuild(s, 300);
     expect(props).toEqual({
-      spells: 'palm5+,bolt2', passives: 'eye3', relicLv: 4, awakened: false, moving: 80, travel: 300,
-      dealt: '', felled: '', rerolls: 0, adRerolls: 0, bans: 0, skips: 0,
+      spells: 'palm5+,bolt2',
+      passives: 'eye3',
+      relicLv: 4,
+      awakened: false,
+      moving: 80,
+      travel: 300,
+      dealt: '',
+      felled: '',
+      rerolls: 0,
+      adRerolls: 0,
+      bans: 0,
+      skips: 0,
     });
     expect(RUN_BUILD.spells.test(props.spells as string) && RUN_BUILD.passives.test(props.passives as string)).toBe(true);
     expect(runBuild(s, 0)).not.toHaveProperty('travel');

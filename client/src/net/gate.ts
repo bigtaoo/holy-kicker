@@ -164,7 +164,8 @@ export function showGate(action: Exclude<GateAction, 'play'>, reload: () => void
   document.getElementById?.('gate')?.remove();
   const page = document.createElement('div');
   page.id = 'gate';
-  page.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vmin;padding:6vmin;box-sizing:border-box;background:#141816;color:#f4ead2;font:600 min(5.5vmin,30px)/1.4 system-ui,sans-serif;text-align:center';
+  page.style.cssText =
+    'position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vmin;padding:6vmin;box-sizing:border-box;background:#141816;color:#f4ead2;font:600 min(5.5vmin,30px)/1.4 system-ui,sans-serif;text-align:center';
   const text = document.createElement('p');
   text.style.cssText = 'margin:0;max-width:22em;white-space:pre-line';
   text.textContent = t(action === 'stop' ? 'gate.stop' : 'gate.reload');
@@ -172,7 +173,8 @@ export function showGate(action: Exclude<GateAction, 'play'>, reload: () => void
   if (action === 'reload') {
     const button = document.createElement('button');
     button.textContent = t('gate.reloadNow');
-    button.style.cssText = 'font:inherit;font-weight:900;color:#2a1a10;background:#f2b632;border:min(0.8vmin,5px) solid #2a1a10;border-radius:99px;padding:0.5em 1.6em;box-shadow:0 min(0.8vmin,5px) 0 #0c0e0d;cursor:pointer';
+    button.style.cssText =
+      'font:inherit;font-weight:900;color:#2a1a10;background:#f2b632;border:min(0.8vmin,5px) solid #2a1a10;border-radius:99px;padding:0.5em 1.6em;box-shadow:0 min(0.8vmin,5px) 0 #0c0e0d;cursor:pointer';
     button.addEventListener('click', reload);
     page.append(button);
   }
