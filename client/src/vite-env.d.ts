@@ -3,6 +3,11 @@
 /** The package version and commit the build came from (build/buildId.mjs), sent with analytics. */
 declare const __HK_BUILD__: string;
 
+interface ImportMetaEnv {
+  /** A backend to use instead of the theme's own, from the environment at build time (src/boot.ts). */
+  readonly VITE_HK_API?: string;
+}
+
 /** The iOS web bundle's version, 0.0.0 outside the iOS workflows (build/buildId.mjs, platform/ios/ota.ts). */
 declare const __HK_BUNDLE__: string;
 

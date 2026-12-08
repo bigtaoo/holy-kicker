@@ -88,9 +88,7 @@ function print(l, f) {
   const names = [...new Set([...Object.keys(l.areas), ...Object.keys(f.areas)])].sort();
   const totals = {};
   console.log(
-    `\nlint report (warnings do not fail): ${l.files} files, ESLint ${(l.ms / 1000).toFixed(0)} s, dprint ${
-      (f.ms / 1000).toFixed(0)
-    } s`,
+    `\nlint report (warnings do not fail): ${l.files} files, ESLint ${(l.ms / 1000).toFixed(0)} s, dprint ${(f.ms / 1000).toFixed(0)} s`,
   );
   console.log(`${'directory'.padEnd(20)} ${pad('files', 5)} ${pad('lint', 6)} ${pad('unfmt', 5)} ${pad('lines', 6)}  top rules`);
   for (const n of names) {

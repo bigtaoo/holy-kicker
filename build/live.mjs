@@ -20,7 +20,13 @@ const ID = /^[a-z][a-z0-9]{2,23}$/;
 
 function show(events) {
   if (!events?.length) console.log('no events on the server: builds keep their shipped schedule');
-  else for (const e of events) console.log(`${e.id.padEnd(16)} ${e.template.padEnd(9)} ${dayText(e.from)} → ${dayText(e.to)}${e.game ? `  ${e.game}` : ''}${e.note ? `  ${e.note}` : ''}`);
+  else
+    for (const e of events)
+      console.log(
+        `${e.id.padEnd(16)} ${e.template.padEnd(9)} ${dayText(e.from)} → ${dayText(e.to)}${e.game ? `  ${e.game}` : ''}${
+          e.note ? `  ${e.note}` : ''
+        }`,
+      );
 }
 
 async function change(body) {

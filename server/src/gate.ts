@@ -103,7 +103,7 @@ const books = new WeakMap<GateStore, GateBook>();
 /** The book a store's routes share, made on first use (app.ts passes its own in Deps). */
 export function bookOf(store: GateStore, now: () => number): GateBook {
   let b = books.get(store);
-  if (!b) books.set(store, (b = new GateBook(store, now)));
+  if (!b) books.set(store, b = new GateBook(store, now));
   return b;
 }
 

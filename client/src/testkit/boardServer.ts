@@ -46,7 +46,8 @@ export interface BoardServer {
 }
 
 /** A replay whose shape the server takes; the chapter boards here take it as it is. */
-const ANY_REPLAY: ReplayWire = { engine: ENGINE_VERSION, config: { seed: 5, waves: 50 }, wave: 1, cmds: [1, 0, 16384, 255, 0, 31, 0, 0, 0, 6], tick: 900, hash: 123456 };
+const ANY_REPLAY: ReplayWire = { engine: ENGINE_VERSION, config: { seed: 5, waves: 50 }, wave: 1,
+  cmds: [1, 0, 16384, 255, 0, 31, 0, 0, 0, 6], tick: 900, hash: 123456 };
 
 /** The server, with the client's fetch pointed at it (restored by vi.unstubAllGlobals). */
 export function boardServer(now: () => number = Date.now): BoardServer {
@@ -62,13 +63,15 @@ export function boardServer(now: () => number = Date.now): BoardServer {
     marks: new Map(),
     tag: (install) => tagOf(install, SALT),
     async run(install, r) {
-      const run: RunEntry = { install, host: 'web', build: '0.0.1', game: THEME, chapter: 1, hard: false, won: false, wave: 10, tenths: 3000, level: 5, kills: 100, monk: 'kicker', relic: 'ball', ...r };
+      const run: RunEntry = { install, host: 'web', build: '0.0.1', game: THEME, chapter: 1, hard: false, won: false, wave: 10,
+        tenths: 3000, level: 5, kills: 100, monk: 'kicker', relic: 'ball', ...r };
       const reply = await answer('POST', '/v1/runs', { ...run, replay: ANY_REPLAY }, {});
       if (reply.status !== 200) throw new Error(`the server refused the run: ${JSON.stringify(reply.body)}`);
     },
     async challengeRun(c, install, ticks, dice) {
       const { run, replay } = playRun(c, ticks, install);
-      const reply = await answer('POST', '/v1/challenge/runs', { challenge: c.id, run: { ...run, game: THEME, ...(dice ? { dice } : {}) }, replay }, {});
+      const reply = await answer('POST', '/v1/challenge/runs', { challenge: c.id, run: { ...run, game: THEME, ...(dice ? { dice } : {}) },
+        replay }, {});
       if (reply.status !== 200) throw new Error(`the server refused the challenge run: ${JSON.stringify(reply.body)}`);
       await queue.idle();
       return { board: challengeBoardId(c.id, c.engine, run.chapter, THEME), replay };
@@ -87,7 +90,12 @@ export function boardServer(now: () => number = Date.now): BoardServer {
     },
   };
   const deps: Deps = {
-    store, tagSalt: SALT, adminKey: '', now, allow: () => true, resim,
+    store,
+    tagSalt: SALT,
+    adminKey: '',
+    now,
+    allow: () => true,
+    resim,
     boardReplay: (_run, replay) => replay,
     marks: { current: async () => srv.marks },
   };
@@ -103,7 +111,9 @@ export function boardServer(now: () => number = Date.now): BoardServer {
     if (link === 'down') throw new TypeError('Failed to fetch');
     if (link === 'fail') return new Response(null, { status: 503 });
     if (link === 'hang') await new Promise<void>((go) => held.push(go));
-    const headers = Object.fromEntries(Object.entries((init.headers ?? {}) as Record<string, string>).map(([k, v]) => [k.toLowerCase(), v]));
+    const headers = Object.fromEntries(
+      Object.entries((init.headers ?? {}) as Record<string, string>).map(([k, v]) => [k.toLowerCase(), v]),
+    );
     const reply = await answer(method, path, init.body ? JSON.parse(init.body as string) : undefined, headers);
     const json = reply.body === undefined ? null : JSON.stringify(reply.body);
     return new Response(json, { status: reply.status, headers: json ? { 'content-type': 'application/json' } : {} });

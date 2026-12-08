@@ -1,10 +1,8 @@
 import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import balance from '../../client/src/meta/balance.json';
 import type { LiveVault, CodeDoc } from './liveVault';
-import {
-  CODE_LIMITS, LIMITS, NO_CODE_HOSTS, REDEEM_STATUS, checkCodeChange, checkRedeem, utcDay,
-  type CodeReward, type CodeRow, type CodeTerms, type RedeemAnswer, type RedeemError,
-} from './protocol';
+import { CODE_LIMITS, LIMITS, NO_CODE_HOSTS, REDEEM_STATUS, checkCodeChange, checkRedeem, utcDay, type CodeReward, type CodeRow,
+  type CodeTerms, type RedeemAnswer, type RedeemError } from './protocol';
 import type { Reply, Req } from './routes';
 
 // Gift codes' routes (codeWire.ts, docs/design.md "Gift codes"). A player's redemption:
@@ -90,9 +88,17 @@ export function rowsOf(docs: readonly CodeDoc[]): CodeRow[] {
       continue;
     }
     rows.set(d.group, {
-      id: d.group, hint: d.hint, reward: d.reward, n: 1, uses: d.uses, used: d.used, at: d.at,
-      ...(d.from !== undefined && { from: d.from }), ...(d.to !== undefined && { to: d.to }),
-      ...(d.game !== undefined && { game: d.game }), ...(d.note !== undefined && { note: d.note }),
+      id: d.group,
+      hint: d.hint,
+      reward: d.reward,
+      n: 1,
+      uses: d.uses,
+      used: d.used,
+      at: d.at,
+      ...(d.from !== undefined && { from: d.from }),
+      ...(d.to !== undefined && { to: d.to }),
+      ...(d.game !== undefined && { game: d.game }),
+      ...(d.note !== undefined && { note: d.note }),
       ...(d.stopped && { stopped: true as const }),
     });
   }
@@ -106,8 +112,10 @@ export function liveGroups(docs: readonly CodeDoc[], today: number): number {
 
 const terms = (t: CodeTerms): Omit<CodeDoc, 'id' | 'hash' | 'group' | 'hint' | 'uses' | 'used' | 'at'> => ({
   reward: t.reward,
-  ...(t.from !== undefined && { from: t.from }), ...(t.to !== undefined && { to: t.to }),
-  ...(t.game !== undefined && { game: t.game }), ...(t.note !== undefined && { note: t.note }),
+  ...(t.from !== undefined && { from: t.from }),
+  ...(t.to !== undefined && { to: t.to }),
+  ...(t.game !== undefined && { game: t.game }),
+  ...(t.note !== undefined && { note: t.note }),
 });
 
 /** The operator's GET and POST /v1/admin/codes; the caller has checked the admin key. */
@@ -126,7 +134,8 @@ export async function adminCodes(req: Req, c: Omit<CodeCtx, 'allow' | 'tagOf'>):
     const known = await vault.codes();
     const at = c.now();
     const adding = 'add' in change ? 1 : change.batch.n;
-    if (liveGroups(known, utcDay(at)) >= CODE_LIMITS.groups || known.length + adding > CODE_LIMITS.stored) return { status: 409, body: { error: 'too many codes' } };
+    if (liveGroups(known, utcDay(at)) >= CODE_LIMITS.groups || known.length + adding > CODE_LIMITS.stored)
+      return { status: 409, body: { error: 'too many codes' } };
     // ids are random: one a code or a group has already is drawn again. A batch's group is its first
     // code's id, so the store's unique ids keep every group apart (stopping one batch never stops
     // another) even when two calls draw at once from their own snapshot; an insert the store refuses
@@ -166,7 +175,8 @@ export async function adminCodes(req: Req, c: Omit<CodeCtx, 'allow' | 'tagOf'>):
       for (const code of made) {
         const id = fresh();
         if (id === null) return clash;
-        docs.push({ id, hash: codeHash(code, c.salt), group: docs[0]?.id ?? id, hint: prefix, uses: 1, used: 0, at, ...terms(change.batch) });
+        docs.push({ id, hash: codeHash(code, c.salt), group: docs[0]?.id ?? id, hint: prefix, uses: 1, used: 0, at,
+          ...terms(change.batch) });
       }
       const group = docs[0].id;
       if (await vault.addCodes(docs)) return { status: 200, body: { codes: rowsOf(await vault.codes()), id: group, made: [...made] } };

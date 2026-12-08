@@ -6,7 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Prints a whole player journey through the meta game (client/src/meta/journey.ts): bots play
 // every run with the stats their save gives them, and the lobby is used between runs.
-// Usage: npm run journey [-- style] [runs=N] [days=N] [stars=N] [ads|noads] [nolobby] [seed=N]   e.g. npm run journey -- casual runs=3 noads
+// Usage: npm run journey [-- style] [runs=N] [days=N] [stars=N] [ads|noads] [nolobby] [seed=N]
+//   e.g. npm run journey -- casual runs=3 noads
 // stars=N: runs a session replays a cleared chapter short of three stars (default 1).
 const args = process.argv.slice(2);
 const num = (key, fallback) => Number(args.find((a) => a.startsWith(`${key}=`))?.slice(key.length + 1) ?? fallback);
@@ -26,7 +27,12 @@ const dir = mkdtempSync(join(tmpdir(), 'hk-journey-'));
 const out = join(dir, 'journey.mjs');
 try {
   await build({
-    entryPoints: ['client/src/meta/journey.ts'], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error',
+    entryPoints: ['client/src/meta/journey.ts'],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: out,
+    logLevel: 'error',
     alias: { '@hk/engine': engine },
     // the monk's economy (a corgi save gets no event dyes: meta/events.ts)
     define: { __HK_THEME__: '"monk"' },
@@ -44,7 +50,11 @@ try {
     if (over > worst.over) worst = { day: d.day, over, jade: d.jade, week };
   }
   const full = days.find((d) => d.gearFull)?.day ?? '-';
-  console.log(`jade check: highest stock against ${dearest} + a week's income on day ${worst.day} (jade ${worst.jade}, week +${worst.week}): ${worst.over <= 0 ? 'ok' : `over by ${worst.over}`}`);
+  console.log(
+    `jade check: highest stock against ${dearest} + a week's income on day ${worst.day} (jade ${worst.jade}, week +${worst.week}): ${
+      worst.over <= 0 ? 'ok' : `over by ${worst.over}`
+    }`,
+  );
   console.log(`gear full from day ${full}; dyes owned at the end: ${days.at(-1)?.dyes ?? 0}`);
   for (const c of clears) {
     console.log(`== ch${c.chapter}: day ${c.day}, run ${c.runs}, ${c.stars} stars, trained ${c.trained}\n   ${c.bonus}\n   ${c.gear}`);

@@ -144,8 +144,8 @@ export function fakeWxRuntime(o: { audio?: boolean; modal?: boolean } = {}) {
     hide: () => fire('hide'),
     show: () => fire('show'),
     fire,
-    touch: (type: 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel', ...touches: { identifier: number; clientX: number; clientY: number }[]) =>
-      fire(type, { touches, changedTouches: touches }),
+    touch: (type: 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel',
+      ...touches: { identifier: number; clientX: number; clientY: number }[]) => fire(type, { touches, changedTouches: touches }),
     hooked: (name: string) => (hooks.get(name) ?? []).length,
   };
 }

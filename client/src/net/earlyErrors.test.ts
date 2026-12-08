@@ -16,7 +16,7 @@ describe('early errors', () => {
   it('keeps errors and rejections until taken, then stops listening', () => {
     takeEarlyErrors();
     const win = fakeWindow();
-    catchEarlyErrors(win as never);
+    catchEarlyErrors(win);
     win.fire('error', { error: new Error('boom'), filename: 'https://h.gamestao.com/assets/index-abc.js?v=1', lineno: 1, colno: 99 });
     win.fire('unhandledrejection', { reason: 'no art' });
     expect(takeEarlyErrors()).toEqual([{ msg: 'boom', src: 'index-abc.js:1:99' }, { msg: 'no art' }]);
@@ -28,11 +28,11 @@ describe('early errors', () => {
   it(`keeps only the first ${EARLY_MAX}`, () => {
     takeEarlyErrors();
     const win = fakeWindow();
-    catchEarlyErrors(win as never);
+    catchEarlyErrors(win);
     for (let i = 0; i < EARLY_MAX + 5; i++) win.fire('unhandledrejection', { reason: `e${i}` });
     const kept = takeEarlyErrors();
     expect(kept).toHaveLength(EARLY_MAX);
-    expect(kept[0]!.msg).toBe('e0');
+    expect(kept[0].msg).toBe('e0');
   });
 
   it('does nothing without a window', () => {

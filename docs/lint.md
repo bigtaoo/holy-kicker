@@ -57,6 +57,59 @@ unbound-method 66, no-unsafe-assignment 48, no-unsafe-call 35, no-unsafe-argumen
 no-explicit-any 10, restrict-template-expressions 9, no-floating-promises 9, no-unused-expressions 7,
 no-misused-promises 3, no-base-to-string 3, a handful of single ones.
 
+## Phase 2, batch 1 (2026-12-08)
+
+Formatted and fixed: `build`, `client/src` net, platform, audio, dev, testkit and the root files, and
+`server/src` except the files M4 (the copper sink and its dashboard stats) is changing: `stats`,
+`liveStats`, `statCaps`, `replayStats`, `perf`, `dash`, `players`, `store`, `mongoStore`,
+`storeContract`, `storeParity` and `routes` (which serves `/v1/stats` and `/dash`). `server/src/protocol.ts`
+waits too: formatted it is 510 lines, so it needs a split first. The format commits are listed in
+`.git-blame-ignore-revs`. After the batch, 1,122 files:
+
+| Directory | Files | Lint | Unformatted files | Lines dprint changes |
+| --- | ---: | ---: | ---: | ---: |
+| build | 44 | 0 | 0 | 0 |
+| client/src (root) | 19 | 0 | 0 | 0 |
+| client/src/audio | 11 | 0 | 0 | 0 |
+| client/src/dev | 5 | 0 | 0 | 0 |
+| client/src/game | 173 | 64 | 70 | 313 |
+| client/src/i18n | 60 | 7 | 50 | 463 |
+| client/src/meta | 110 | 101 | 71 | 303 |
+| client/src/net | 30 | 0 | 0 | 0 |
+| client/src/platform | 86 | 0 | 0 | 0 |
+| client/src/testkit | 14 | 0 | 0 | 0 |
+| client/src/ui | 359 | 345 | 179 | 774 |
+| engine | 122 | 65 | 59 | 227 |
+| server/src | 89 | 64 | 18 | 201 |
+| **total** | **1,122** | **646** | **447** | **2,281** |
+
+By rule: max-len 453, no-unnecessary-type-assertion 121, unbound-method 37, no-unsafe-assignment 10,
+no-explicit-any 10, no-unused-expressions 3, a handful of single ones. (The first table's 1,238 also
+counted the rules switched off below.)
+
+Rule changes made on the way (each a judgement, not a mechanical fix):
+
+- `require-await` is off (211 findings). An `async` function without an `await` here implements a
+  Promise-returning interface, and `async` turns a synchronous throw (a storage or file read) into a
+  rejection the caller handles; removing it would change how those calls fail.
+- Tests (`*.test.ts`) skip the `no-unsafe-*` rules and `unbound-method`: they read saves back with
+  `JSON.parse`, stub with loose objects and check spies with `expect(o.method)`, where the rules only ask
+  for casts that check nothing.
+- `prefer-promise-reject-errors` allows rejecting with `unknown`: a promise wrapper passes on whatever
+  its inner promise rejected with.
+- Disabled in place, with the reason beside each: `no-base-to-string` where an unknown thrown value is
+  reported as it prints (`net/anomaly.ts`, `platform/wechat/bootReport.ts`, `audio/samples.ts`),
+  `no-this-alias` for the fake event's walk up its parents (`testkit/fakeBrowser.ts`) and
+  `no-implied-eval` for the panel code `build/layoutSweep.mjs` runs in the page.
+
+One finding is left on purpose: `server/src/app.ts`'s gzip test holds two literal backspace bytes where
+`\b` was meant (`no-control-regex`), so it never matches a real `Accept-Encoding` and the server never
+compresses a reply. The fix (`/\bgzip\b/`) turns gzip on in production, a behaviour change for its own
+commit with a test.
+
+`no-floating-promises` now has no finding anywhere and can move to `ERRORS`; it waits until the open
+engine, in-run and economy branches have merged, so none of them turns red on merging.
+
 ## Why dprint and 140 columns
 
 Measured on the code before any formatting (1,114 files, 137,810 lines): semicolons and single quotes
@@ -82,7 +135,8 @@ A batch is one directory from the table (a `client/src/<dir>`, `server/src`, `bu
 in one commit when no open branch is changing it:
 
 1. `npx dprint fmt <dir>` and commit that alone ("Format <dir>"), so blame can skip it
-   (add the commit to `.git-blame-ignore-revs`).
+   (add the commit to `.git-blame-ignore-revs`). Watch `check:filelength`: formatting can push a file
+   over 500 lines.
 2. Fix the ESLint findings in `<dir>` (`npx eslint <dir>`), by hand; behaviour stays the same.
 3. `npm run check`, merge.
 
@@ -94,6 +148,6 @@ since engine changes ship only then.
 When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`; from then
 on a finding of it fails both `npm run lint` and `npm run check`. At the
 end every rule now on is an error: the promise rules, `max-len` 140, `no-unnecessary-type-assertion`,
-`unbound-method`, `require-await`, the `no-unsafe-*` family, `restrict-template-expressions`,
+`unbound-method`, the `no-unsafe-*` family, `restrict-template-expressions`,
 `no-base-to-string`, `no-explicit-any` and the recommended correctness rules. Then `check` runs
 `npm run lint` and `npm run format:check` as failing steps instead of the report.

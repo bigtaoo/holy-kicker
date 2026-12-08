@@ -74,7 +74,9 @@ describe('appleKeys', () => {
     expect(await appleKeys(fakeGet(() => new Response(CERT, { status: 500 })).get, clock().now)(URL_10)).toBeNull();
     expect(await appleKeys(fakeGet(() => new Response('<html>not a key</html>')).get, clock().now)(URL_10)).toBeNull();
     expect(await appleKeys(fakeGet(() => new Response(new Uint8Array(0))).get, clock().now)(URL_10)).toBeNull();
-    expect(await appleKeys(fakeGet(() => { throw new TypeError('fetch failed'); }).get, clock().now)(URL_10)).toBeNull();
+    expect(await appleKeys(fakeGet(() => {
+      throw new TypeError('fetch failed');
+    }).get, clock().now)(URL_10)).toBeNull();
     const timedOut = () => Promise.reject(new DOMException('The operation was aborted due to timeout', 'TimeoutError'));
     expect(await appleKeys(fakeGet(timedOut).get, clock().now)(URL_10)).toBeNull();
   });
@@ -90,8 +92,10 @@ describe('appleKeys', () => {
     const keyOf = appleKeys(fakeGet().get, clock().now);
     const key = await keyOf(URL_10);
     expect(key?.asymmetricKeyType).toBe('ec');
-    const id: GcIdentity = { player: 'T:team1', alt: 'G:game1', bundle: 'com.gamestao.corgi', key: URL_10, sig: '', salt: Buffer.from('salty').toString('base64'), ts: NOW - 1000 };
-    const signed = (player: string) => sign('sha256', gcPayload(player, id.bundle, id.ts, Buffer.from(id.salt, 'base64')), PRIVATE).toString('base64');
+    const id: GcIdentity = { player: 'T:team1', alt: 'G:game1', bundle: 'com.gamestao.corgi', key: URL_10, sig: '',
+      salt: Buffer.from('salty').toString('base64'), ts: NOW - 1000 };
+    const signed = (player: string) =>
+      sign('sha256', gcPayload(player, id.bundle, id.ts, Buffer.from(id.salt, 'base64')), PRIVATE).toString('base64');
     expect(await verifiedPlayer({ ...id, sig: signed('T:team1') }, 'corgi', NOW, keyOf)).toBe('team:T:team1');
     expect(await verifiedPlayer({ ...id, sig: signed('G:game1') }, 'corgi', NOW, keyOf)).toBe('game:G:game1');
     expect(await verifiedPlayer({ ...id, sig: signed('T:someone-else') }, 'corgi', NOW, keyOf)).toBeNull();

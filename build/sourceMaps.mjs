@@ -34,7 +34,8 @@ export function archiveRoot() {
   if (process.env.HK_SOURCEMAPS) return resolve(process.env.HK_SOURCEMAPS);
   let common = '';
   try {
-    common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString().trim();
   } catch {
     // not a git checkout (a source zip): next to the sources
   }
@@ -101,7 +102,8 @@ export function sourceMaps(target, theme = 'monk') {
         unlinkSync(path);
         files[file.split('/').pop().slice(0, -'.map'.length)] = relative(ROOT, dirname(path)).split(sep).join('/');
       }
-      writeFileSync(join(dir, 'build.json'), `${JSON.stringify({ build, engine, target, theme, at: new Date().toISOString(), files }, null, 2)}\n`);
+      writeFileSync(join(dir, 'build.json'),
+        `${JSON.stringify({ build, engine, target, theme, at: new Date().toISOString(), files }, null, 2)}\n`);
       prune(root, KEEP, folder);
       console.log(`  ${Object.keys(files).length} source maps -> ${dir}`);
     },

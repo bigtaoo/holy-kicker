@@ -42,7 +42,7 @@ describe('the server wiring', () => {
     expect((await fetch(`${base}/nothing-here`)).status).toBe(404);
   });
 
-  it('refuses a Mongo without the board tags\' salt', async () => {
+  it("refuses a Mongo without the board tags' salt", async () => {
     await expect(openApp({ HK_MONGO_URI: 'mongodb://localhost:1' }, PAGES, quiet)).rejects.toThrow('HK_TAG_SALT');
   });
 

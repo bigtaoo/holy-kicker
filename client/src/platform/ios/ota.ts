@@ -87,7 +87,8 @@ export function isNewer(a: string, b: string): boolean {
  * device already (waiting, or failed once: a bundle that never booted is not fetched again until
  * a newer one is published).
  */
-export function wantsDownload(m: Partial<OtaManifest> | null, running: string, native: string, bridge: number, have: Bundle[]): m is OtaManifest {
+export function wantsDownload(m: Partial<OtaManifest> | null, running: string, native: string, bridge: number,
+  have: Bundle[]): m is OtaManifest {
   if (!m || typeof m.version !== 'string' || typeof m.url !== 'string' || typeof m.checksum !== 'string') return false;
   if (m.stop || !m.checksum || !isNewer(m.version, running)) return false;
   if (m.minNativeVersion && isNewer(m.minNativeVersion, native)) return false;
@@ -100,7 +101,8 @@ export function wantsDownload(m: Partial<OtaManifest> | null, running: string, n
 export function pickDownloaded(have: Bundle[], running: string, revoke: string[] = []): Bundle | null {
   let best: Bundle | null = null;
   for (const b of have) {
-    if ((b.status === 'pending' || b.status === 'success') && !revoke.includes(b.version) && isNewer(b.version, best?.version ?? running)) best = b;
+    if ((b.status === 'pending' || b.status === 'success') && !revoke.includes(b.version) && isNewer(b.version, best?.version ?? running))
+      best = b;
   }
   return best;
 }
@@ -128,7 +130,8 @@ const active = (running: string, inShell: boolean) => running !== '0.0.0' && inS
  * was taken back, to the shell's own. True when it did, and the page is about to reload into it,
  * so the caller boots nothing.
  */
-export async function applyDownloaded(running = __HK_BUNDLE__, inShell = Capacitor.isNativePlatform(), updater = plugin, kv: Kv = localStorage): Promise<boolean> {
+export async function applyDownloaded(running = __HK_BUNDLE__, inShell = Capacitor.isNativePlatform(), updater = plugin,
+  kv: Kv = localStorage): Promise<boolean> {
   if (!active(running, inShell)) return false;
   try {
     const revoke = revoked(kv);
@@ -216,7 +219,8 @@ export const FAILED_KEY = 'hk.ota.failed';
  * time) that this device has not reported yet; they are marked reported on the way out. Never
  * throws: the report is a diagnosis (main.ios.ts sends it as an `ota_fail` anomaly).
  */
-export async function failedOta(running = __HK_BUNDLE__, inShell = Capacitor.isNativePlatform(), updater = plugin, kv: Kv = localStorage): Promise<string[]> {
+export async function failedOta(running = __HK_BUNDLE__, inShell = Capacitor.isNativePlatform(), updater = plugin,
+  kv: Kv = localStorage): Promise<string[]> {
   if (!active(running, inShell)) return [];
   try {
     let told: string[] = [];

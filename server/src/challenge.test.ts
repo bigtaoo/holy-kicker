@@ -2,7 +2,8 @@ import { engineFor } from './engines';
 import { ENGINE_VERSION, MUTATOR_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { challengeFor, DAILY_WAVES, dailyOf, dailySeed, misfit, weeklyOf, ymdOf, DAY_MS, LATE_MS } from './challenge';
-import { RESIM_TOP, challengeBoardId, topPercent, type ChallengeBoardReply, type ChallengeList, type ChallengeRunReply, type ReplayWire, type RunEntry } from './protocol';
+import { RESIM_TOP, challengeBoardId, topPercent, type ChallengeBoardReply, type ChallengeList, type ChallengeRunReply, type ReplayWire,
+  type RunEntry } from './protocol';
 import { CURRENT_ENGINE, rankedConfig, resimulate } from './resim';
 import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
@@ -17,7 +18,8 @@ const PLAYED = playRun(DAILY);
 
 describe('the daily', () => {
   it('is a formula of the UTC day', () => {
-    expect(DAILY).toMatchObject({ id: 'd20261018', kind: 'daily', start: Date.parse('2026-10-18T00:00:00Z'), end: Date.parse('2026-10-19T00:00:00Z'), chapter: 'furthest', engine: ENGINE_VERSION });
+    expect(DAILY).toMatchObject({ id: 'd20261018', kind: 'daily', start: Date.parse('2026-10-18T00:00:00Z'),
+      end: Date.parse('2026-10-19T00:00:00Z'), chapter: 'furthest', engine: ENGINE_VERSION });
     expect(dailyOf(DAILY.start)).toEqual(DAILY);
     expect(dailyOf(DAILY.end - 1)).toEqual(DAILY);
     expect(dailyOf(DAILY.end).id).toBe('d20261019');
@@ -167,12 +169,14 @@ describe('challenge routes', () => {
     const reply = r.body as ChallengeRunReply;
     const board = challengeBoardId(DAILY.id, ENGINE_VERSION, 1);
     expect(reply).toMatchObject({ board, status: 'pending', rank: 1, total: 1 });
-    const before = (await route(req('GET', `/v1/challenge/boards/${board}`, undefined, { 'x-hk-install': INSTALL }), deps)).body as ChallengeBoardReply;
+    const before = (await route(req('GET', `/v1/challenge/boards/${board}`, undefined, { 'x-hk-install': INSTALL }), deps))
+      .body as ChallengeBoardReply;
     expect(before.rows).toEqual([]);
     expect(before.pending).toBe(true);
     expect(before.mine?.rank).toBe(1);
     await resim.idle();
-    const after = (await route(req('GET', `/v1/challenge/boards/${board}`, undefined, { 'x-hk-install': INSTALL }), deps)).body as ChallengeBoardReply;
+    const after = (await route(req('GET', `/v1/challenge/boards/${board}`, undefined, { 'x-hk-install': INSTALL }), deps))
+      .body as ChallengeBoardReply;
     expect(after.rows.length).toBe(1);
     expect(after.pending).toBe(false);
     expect(after.mine).toMatchObject({ rank: 1, wave: PLAYED.run.wave });
@@ -210,7 +214,8 @@ describe('challenge routes', () => {
     // a full board of better runs
     for (let i = 0; i < RESIM_TOP; i++) {
       const run = { ...PLAYED.run, install: `install${String(i).padStart(4, '0')}`, wave: 40 };
-      store.challenges.set(`${board}/t${i}`, { board, tag: `t${i}`, challenge: DAILY.id, score: 40e6, run, at: NOW - 1000, state: 'entered', verified: true });
+      store.challenges.set(`${board}/t${i}`, { board, tag: `t${i}`, challenge: DAILY.id, score: 40e6, run, at: NOW - 1000, state: 'entered',
+        verified: true });
     }
     const reply = (await send(deps, PLAYED)).body as ChallengeRunReply;
     expect(reply).toMatchObject({ status: 'ranked', rank: RESIM_TOP + 1, total: RESIM_TOP + 1 });
@@ -222,7 +227,9 @@ describe('challenge routes', () => {
     expect((await send(deps, PLAYED, 'd20261001')).body).toEqual({ error: 'closed' });
     const seeded = { ...PLAYED, replay: { ...PLAYED.replay, config: { ...PLAYED.replay.config, seed: 3 } } };
     expect((await send(deps, seeded)).body).toEqual({ error: 'seed' });
-    expect((await route(req('POST', '/v1/challenge/runs', { challenge: DAILY.id, run: PLAYED.run }), deps)).body).toEqual({ error: 'bad replay' });
+    expect((await route(req('POST', '/v1/challenge/runs', { challenge: DAILY.id, run: PLAYED.run }), deps)).body).toEqual({
+      error: 'bad replay',
+    });
     expect((await route(req('GET', '/v1/challenge/boards/c1'), deps)).status).toBe(400);
   });
 

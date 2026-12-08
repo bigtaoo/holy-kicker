@@ -11,8 +11,12 @@ function param(value: number) {
     value,
     target: value,
     cancelScheduledValues() {},
-    setValueAtTime(v: number) { p.value = v; },
-    linearRampToValueAtTime(v: number) { p.target = v; },
+    setValueAtTime(v: number) {
+      p.value = v;
+    },
+    linearRampToValueAtTime(v: number) {
+      p.target = v;
+    },
   };
   return p;
 }
@@ -34,10 +38,18 @@ function fakeContext() {
 class FakeDeck implements MusicDeck {
   level = 0;
   playing: string | null = null;
-  play(path: string) { this.playing = path; }
-  setLevel(level: number) { this.level = level; }
-  stop() { this.playing = null; }
-  position() { return this.playing ? 0 : null; }
+  play(path: string) {
+    this.playing = path;
+  }
+  setLevel(level: number) {
+    this.level = level;
+  }
+  stop() {
+    this.playing = null;
+  }
+  position() {
+    return this.playing ? 0 : null;
+  }
   setPaused() {}
 }
 
@@ -65,7 +77,7 @@ function setup() {
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-describe('Sound and the player\'s own music', () => {
+describe("Sound and the player's own music", () => {
   it('fades its music out and back, plays the effects under the other music, and keeps the settings', async () => {
     const { sound, decks, start, other } = setup();
     start();

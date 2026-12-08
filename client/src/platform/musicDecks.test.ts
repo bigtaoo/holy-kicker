@@ -17,7 +17,9 @@ function fakeContext() {
     destination,
     currentTime: 0,
     createGain() {
-      const g = { gain: { value: 1 }, connected: [] as unknown[], connect(to: unknown) { g.connected.push(to); } };
+      const g = { gain: { value: 1 }, connected: [] as unknown[], connect(to: unknown) {
+        g.connected.push(to);
+      } };
       gains.push(g);
       return g;
     },
@@ -27,9 +29,13 @@ function fakeContext() {
         started: null as [number, number] | null,
         stopped: false,
         connected: [] as unknown[],
-        connect(to: unknown) { s.connected.push(to); },
+        connect(to: unknown) {
+          s.connected.push(to);
+        },
         disconnect() {},
-        start(when: number, offset: number) { s.started = [when, offset]; },
+        start(when: number, offset: number) {
+          s.started = [when, offset];
+        },
         stop() {
           if (s.stopped) throw new Error('InvalidStateError');
           s.stopped = true;
@@ -53,7 +59,7 @@ function fakeBuffers(fail = new Set<string>()) {
   };
   const buffers = new MusicBuffers([decoder], async (path) => {
     reads.push(path);
-    return new TextEncoder().encode(path).buffer as ArrayBuffer;
+    return new TextEncoder().encode(path).buffer;
   });
   return { buffers, reads };
 }
@@ -234,7 +240,8 @@ describe('MusicPlayer over two WeChat decks', () => {
     const inners = [new FakeInnerAudio(), new FakeInnerAudio()];
     let n = 0;
     const decks = [new WeChatMusicDeck(() => inners[n++]), new WeChatMusicDeck(() => inners[n++])] as const;
-    const player = new MusicPlayer(decks, { lobby: { path: 'audio/lobby.mp3', length: 60 }, battle: { path: 'audio/battle.mp3', length: 90 } });
+    const player = new MusicPlayer(decks, { lobby: { path: 'audio/lobby.mp3', length: 60 },
+      battle: { path: 'audio/battle.mp3', length: 90 } });
     player.update('lobby', 0);
     player.update('lobby', XFADE * 1000);
     expect([inners[0].volume, inners[1].volume]).toEqual([1, 0]);

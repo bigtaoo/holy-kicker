@@ -17,7 +17,9 @@ export function buildId() {
   const { version } = JSON.parse(readFileSync(new URL('../client/package.json', import.meta.url), 'utf8'));
   const sha = git('rev-parse --short=7 HEAD');
   if (!sha) return version;
-  return `${version}+${sha}${git('status --porcelain --untracked-files=no -- ":/" ":(top,exclude)client/wechat/project.config.json"') ? '-dirty' : ''}`;
+  return `${version}+${sha}${
+    git('status --porcelain --untracked-files=no -- ":/" ":(top,exclude)client/wechat/project.config.json"') ? '-dirty' : ''
+  }`;
 }
 
 /**

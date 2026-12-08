@@ -11,7 +11,7 @@ describe('portalDevice', () => {
     expect(portalDevice(base, 'mobile')).toMatchObject({ mobile: true, tablet: false });
   });
 
-  it("keeps an iPad an iPad when the portal calls it a desktop", () => {
+  it('keeps an iPad an iPad when the portal calls it a desktop', () => {
     expect(portalDevice(ipad, 'desktop')).toEqual(ipad);
     expect(portalDevice(base, 'desktop')).toEqual(base);
     expect(portalDevice(ipad, null)).toEqual(ipad);

@@ -184,7 +184,7 @@ export class ResimPool implements Verifier {
     }
     void slot.worker.terminate();
     // a waiter may start the replacement, or (broken) go to the fallback
-    if (this.broken) for (const wake of this.waiting.splice(0)) wake();
+    if (this.broken) { for (const wake of this.waiting.splice(0)) wake(); }
     else this.waiting.shift()?.();
   }
 }

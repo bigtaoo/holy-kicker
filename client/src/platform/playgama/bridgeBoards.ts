@@ -39,4 +39,6 @@ export class BridgeBoards implements HostBoards {
 }
 
 /** Bridge's boards where the game draws them, else none. */
-export const bridgeBoards = (bridge: PlaygamaBridge): BridgeBoards | undefined => (bridge.boardsInGame() ? new BridgeBoards(bridge) : undefined);
+export const bridgeBoards = (
+  bridge: PlaygamaBridge,
+): BridgeBoards | undefined => (bridge.boardsInGame() ? new BridgeBoards(bridge) : undefined);

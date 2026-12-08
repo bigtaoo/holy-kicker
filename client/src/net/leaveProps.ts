@@ -12,25 +12,34 @@ import type { TutorialStep } from '../ui/hud/tutorial';
 // moved through (RUN_BUILD in the protocol).
 
 /** The run's part of a `leave`: chapter, wave, hero level, kills, an open card choice and (first run) the tutorial step and attention. */
-export function runLeave(s: SimState, chapter: number, kills: number, tutorial: TutorialStep | null, seen?: Attention): Record<string, PropValue> {
+export function runLeave(s: SimState, chapter: number, kills: number, tutorial: TutorialStep | null,
+  seen?: Attention): Record<string, PropValue> {
   const p = s.players[0];
   const run = { chapter, wave: Math.max(1, s.wave), level: p.level, kills, card: p.offer.length > 0 };
   if (!tutorial) return run;
   return seen ? { ...run, tutorial, focus: seen.focus, input: seen.input } : { ...run, tutorial };
 }
 
-/** The run's final build and its kiting signal, for `run_end`: spells and passives as RUN_BUILD writes them, the relic's level, moving share and travel per kill. */
+/**
+ * The run's final build and its kiting signal, for `run_end`: spells and passives as RUN_BUILD writes them,
+ * the relic's level, moving share and travel per kill.
+ */
 export function runBuild(s: SimState, kills: number): Record<string, PropValue> {
   const p = s.players[0];
   return {
     spells: p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '+' : ''}`).join(','),
     passives: p.passives.map((ps) => `${ps.id}${ps.level}`).join(','),
-    relicLv: p.relic, awakened: p.awakened,
+    relicLv: p.relic,
+    awakened: p.awakened,
     moving: p.live > 0 ? Math.round((100 * p.moved) / p.live) : 0,
     ...(kills > 0 && { travel: Math.round(p.travel / FP / kills) }),
     // the build tally (docs/content.md "Build tally"): damage share and kills per source, and the card actions used
-    dealt: tallyLine(p.dealt, true), felled: tallyLine(p.kills, false),
-    rerolls: p.rerolls, adRerolls: p.adRerolls, bans: p.bans, skips: p.skips,
+    dealt: tallyLine(p.dealt, true),
+    felled: tallyLine(p.kills, false),
+    rerolls: p.rerolls,
+    adRerolls: p.adRerolls,
+    bans: p.bans,
+    skips: p.skips,
   };
 }
 

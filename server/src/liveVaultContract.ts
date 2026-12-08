@@ -7,7 +7,8 @@ import type { Open } from './storeContract';
 // MemoryLiveVault always and MongoLiveVault when a test Mongo is reachable.
 
 const AT = Date.parse('2026-12-07T12:00:00Z');
-const doc = (id: string, o: Partial<CodeDoc> = {}): CodeDoc => ({ id, hash: `h-${id}`, group: id, hint: 'ABC', reward: { copper: 100 }, uses: 2, used: 0, at: AT, ...o });
+const doc = (id: string, o: Partial<CodeDoc> = {}): CodeDoc => ({ id, hash: `h-${id}`, group: id, hint: 'ABC', reward: { copper: 100 },
+  uses: 2, used: 0, at: AT, ...o });
 const ev = (id: string, o: Partial<LiveEvent> = {}): LiveEvent => ({ id, template: 'lanterns', from: 20261221, to: 20270104, ...o });
 
 export function liveVaultContract(name: string, open: Open<LiveVault>): void {
@@ -28,7 +29,9 @@ export function liveVaultContract(name: string, open: Open<LiveVault>): void {
       expect(await v().codes()).toHaveLength(1);
       expect(await v().codeByHash('h-a0000001')).toEqual(doc('a0000001', { note: 'stream', from: 20261201, to: 20261231, game: 'monk' }));
       expect(await v().codeByHash('h-none')).toBeNull();
-      expect(await v().addCodes([doc('b0000001', { group: 'b0000000', uses: 1 }), doc('b0000002', { group: 'b0000000', uses: 1 })])).toBe(true);
+      expect(await v().addCodes([doc('b0000001', { group: 'b0000000', uses: 1 }), doc('b0000002', { group: 'b0000000', uses: 1 })])).toBe(
+        true,
+      );
       expect((await v().codes()).map((d) => d.id).sort()).toEqual(['a0000001', 'b0000001', 'b0000002']);
     });
 
@@ -36,7 +39,10 @@ export function liveVaultContract(name: string, open: Open<LiveVault>): void {
       await v().addCodes([doc('a0000001', { uses: 5 })]);
       await v().use('a0000001');
       // the first two go in before the clash on a0000001's id, so they are the ones taken back
-      expect(await v().addCodes([doc('c0000001', { group: 'c0000000' }), doc('c0000002', { group: 'c0000000' }), doc('a0000001', { hash: 'h-new', group: 'c0000000' })])).toBe(false);
+      expect(
+        await v().addCodes([doc('c0000001', { group: 'c0000000' }), doc('c0000002', { group: 'c0000000' }),
+          doc('a0000001', { hash: 'h-new', group: 'c0000000' })]),
+      ).toBe(false);
       expect(await v().codes()).toEqual([doc('a0000001', { uses: 5, used: 1 })]);
       // and on a clashing hash after one new code
       expect(await v().addCodes([doc('d0000001'), doc('d0000002', { hash: 'h-a0000001' })])).toBe(false);
@@ -81,7 +87,8 @@ export function liveVaultContract(name: string, open: Open<LiveVault>): void {
       expect(await v().putLive(ev('bounty1', { template: 'bounty', from: 20261210, to: 20261212, note: 'x' }), 2)).toBe(true);
       expect(await v().putLive(ev('third'), 2)).toBe(false);
       expect(await v().putLive(ev('lantern2026', { to: 20261230 }), 2)).toBe(true);
-      expect(await v().liveEvents()).toEqual([ev('bounty1', { template: 'bounty', from: 20261210, to: 20261212, note: 'x' }), ev('lantern2026', { to: 20261230 })]);
+      expect(await v().liveEvents()).toEqual([ev('bounty1', { template: 'bounty', from: 20261210, to: 20261212, note: 'x' }),
+        ev('lantern2026', { to: 20261230 })]);
       expect(await v().removeLive('bounty1')).toBe(true);
       expect(await v().removeLive('bounty1')).toBe(false);
       expect((await v().liveEvents()).map((e) => e.id)).toEqual(['lantern2026']);

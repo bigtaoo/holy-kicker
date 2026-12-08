@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import balance from '../../client/src/meta/balance.json';
 import { CODE_CAPS, codeHash, liveGroups, madeCode, rowsOf } from './codes';
 import { MemoryLiveVault } from './liveVault';
-import { CODE_LIMITS, checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay, type CodeRow } from './protocol';
+import { CODE_LIMITS, checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay,
+  type CodeRow } from './protocol';
 import { RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
 import { MemoryStore } from './store';
 
@@ -18,14 +19,21 @@ function deps(over: Partial<Deps> = {}) {
   const vault = new MemoryLiveVault();
   let n = 0;
   const d: Deps = {
-    store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true,
-    resim: { push: () => {} }, live: { vault, newId: () => (++n).toString(16).padStart(8, '0') }, ...over,
+    store: new MemoryStore(),
+    tagSalt: 'salt',
+    adminKey: 'key',
+    now: () => NOW,
+    allow: () => true,
+    resim: { push: () => {} },
+    live: { vault, newId: () => (++n).toString(16).padStart(8, '0') },
+    ...over,
   };
   return { d, vault };
 }
 
 const ask = (code: string, o: object = {}) => ({ install: INSTALL, code, host: 'web', ...o });
-const add = (code: string, o: object = {}) => req('POST', '/v1/admin/codes', { add: { code, reward: { copper: 500, jade: 20 }, ...o } }, ADMIN);
+const add = (code: string, o: object = {}) =>
+  req('POST', '/v1/admin/codes', { add: { code, reward: { copper: 500, jade: 20 }, ...o } }, ADMIN);
 
 describe('the wire', () => {
   it('reads a code as a player types it', () => {
@@ -46,30 +54,50 @@ describe('the wire', () => {
     expect(checkReward([], null).ok).toBe(false);
   });
 
-  it('checks the operator\'s changes', () => {
+  it("checks the operator's changes", () => {
     const reward = { jade: 10 };
-    expect(checkCodeChange({ add: { code: 'snow-2026', reward, uses: 100, from: 20261201, to: 20261231, game: 'monk', note: 'n' } }, CODE_CAPS))
-      .toEqual({ ok: true, value: { add: { code: 'SNOW2026', reward, uses: 100, from: 20261201, to: 20261231, game: 'monk', note: 'n' } } });
-    expect(checkCodeChange({ batch: { n: 20, prefix: 'yt', reward } }, CODE_CAPS)).toEqual({ ok: true, value: { batch: { n: 20, prefix: 'YT', reward } } });
+    expect(
+      checkCodeChange({ add: { code: 'snow-2026', reward, uses: 100, from: 20261201, to: 20261231, game: 'monk', note: 'n' } }, CODE_CAPS),
+    )
+      .toEqual({ ok: true,
+        value: { add: { code: 'SNOW2026', reward, uses: 100, from: 20261201, to: 20261231, game: 'monk', note: 'n' } } });
+    expect(checkCodeChange({ batch: { n: 20, prefix: 'yt', reward } }, CODE_CAPS)).toEqual({ ok: true,
+      value: { batch: { n: 20, prefix: 'YT', reward } } });
     expect(checkCodeChange({ stop: '0000000a' }, CODE_CAPS)).toEqual({ ok: true, value: { stop: '0000000a' } });
     const bad = [
-      {}, [], { add: null }, { add: { code: 'SNOW2026', reward }, stop: '0000000a' }, { add: { code: 'no', reward } },
-      { add: { code: 'SNOW2026', reward, extra: 1 } }, { add: { code: 'SNOW2026', reward, uses: 0 } },
-      { add: { code: 'SNOW2026', reward, from: 20261232 } }, { add: { code: 'SNOW2026', reward, from: 20261210, to: 20261201 } },
-      { add: { code: 'SNOW2026', reward, game: 'cat' } }, { add: { code: 'SNOW2026', reward, note: 'x'.repeat(201) } },
-      { batch: { n: 0, reward } }, { batch: { n: 501, reward } }, { batch: { n: 2, reward, uses: 2 } }, { batch: { n: 2, reward, prefix: 'TOOLONG' } },
-      { batch: { n: 2, reward, prefix: 'a-b' } }, { stop: 'zz' }, { what: 1 },
+      {},
+      [],
+      { add: null },
+      { add: { code: 'SNOW2026', reward }, stop: '0000000a' },
+      { add: { code: 'no', reward } },
+      { add: { code: 'SNOW2026', reward, extra: 1 } },
+      { add: { code: 'SNOW2026', reward, uses: 0 } },
+      { add: { code: 'SNOW2026', reward, from: 20261232 } },
+      { add: { code: 'SNOW2026', reward, from: 20261210, to: 20261201 } },
+      { add: { code: 'SNOW2026', reward, game: 'cat' } },
+      { add: { code: 'SNOW2026', reward, note: 'x'.repeat(201) } },
+      { batch: { n: 0, reward } },
+      { batch: { n: 501, reward } },
+      { batch: { n: 2, reward, uses: 2 } },
+      { batch: { n: 2, reward, prefix: 'TOOLONG' } },
+      { batch: { n: 2, reward, prefix: 'a-b' } },
+      { stop: 'zz' },
+      { what: 1 },
     ];
     for (const b of bad) expect(checkCodeChange(b, CODE_CAPS).ok, JSON.stringify(b)).toBe(false);
   });
 
-  it('checks a player\'s ask and reads the answer', () => {
-    expect(checkRedeem(ask('snow 2026', { game: 'corgi' }), 8, 64)).toEqual({ ok: true, value: { install: INSTALL, code: 'SNOW2026', host: 'web', game: 'corgi' } });
-    for (const b of [null, ask('x'), ask('SNOW2026', { install: 'short' }), ask('SNOW2026', { host: 'Web!' }), ask('SNOW2026', { game: 'cat' }), ask('S'.repeat(41))]) {
+  it("checks a player's ask and reads the answer", () => {
+    expect(checkRedeem(ask('snow 2026', { game: 'corgi' }), 8, 64)).toEqual({ ok: true,
+      value: { install: INSTALL, code: 'SNOW2026', host: 'web', game: 'corgi' } });
+    for (const b of [null, ask('x'), ask('SNOW2026', { install: 'short' }), ask('SNOW2026', { host: 'Web!' }),
+      ask('SNOW2026', { game: 'cat' }), ask('S'.repeat(41))]) {
       expect(checkRedeem(b, 8, 64).ok).toBe(false);
     }
-    expect(redeemAnswer({ id: '0000000a', reward: { copper: 5 }, again: true })).toEqual({ id: '0000000a', reward: { copper: 5 }, again: true });
-    expect(redeemAnswer({ id: '0000000a', reward: { jade: 1 }, again: true, recent: true })).toEqual({ id: '0000000a', reward: { jade: 1 }, again: true, recent: true });
+    expect(redeemAnswer({ id: '0000000a', reward: { copper: 5 }, again: true })).toEqual({ id: '0000000a', reward: { copper: 5 },
+      again: true });
+    expect(redeemAnswer({ id: '0000000a', reward: { jade: 1 }, again: true, recent: true })).toEqual({ id: '0000000a', reward: { jade: 1 },
+      again: true, recent: true });
     // `recent` means nothing without `again`
     expect(redeemAnswer({ id: '0000000a', reward: { jade: 1 }, recent: true })).toEqual({ id: '0000000a', reward: { jade: 1 } });
     expect(redeemAnswer({ id: 'nope', reward: { copper: 5 } })).toBeNull();
@@ -100,15 +128,17 @@ describe('redeeming', () => {
     expect(JSON.stringify([...vault.docs.values()])).not.toContain('SNOW2026');
     const first = await route(req('POST', '/v1/codes/redeem', ask('snow-2026')), d);
     expect(first).toEqual({ status: 200, body: { id: '00000001', reward: { copper: 500, jade: 20 } } });
-    expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), d)).toEqual({ status: 200, body: { id: '00000001', reward: { copper: 500, jade: 20 }, again: true, recent: true } });
+    expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), d)).toEqual({ status: 200,
+      body: { id: '00000001', reward: { copper: 500, jade: 20 }, again: true, recent: true } });
     expect((await route(req('POST', '/v1/codes/redeem', ask('SNOW2026', { install: 'other-install-1' })), d)).status).toBe(200);
-    expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026', { install: 'third-install-1' })), d)).toEqual({ status: 409, body: { error: 'used up' } });
+    expect(await route(req('POST', '/v1/codes/redeem', ask('SNOW2026', { install: 'third-install-1' })), d)).toEqual({ status: 409,
+      body: { error: 'used up' } });
     // the refused install did not keep a claim: a code with room again would pay it
     expect(vault.claims.has(`00000001:${tagOf('third-install-1', 'salt')}`)).toBe(false);
     expect((await vault.codes())[0].used).toBe(2);
   });
 
-  it('answers unknown, not yet, expired, stopped, another game\'s and a refused host', async () => {
+  it("answers unknown, not yet, expired, stopped, another game's and a refused host", async () => {
     const { d } = deps();
     await route(add('FUTURE01', { from: 20261208 }), d);
     await route(add('PAST0001', { to: 20261206 }), d);
@@ -169,9 +199,13 @@ describe('redeeming', () => {
 
   it('answers 503 when the vault fails and 404 without one', async () => {
     const { d, vault } = deps();
-    vault.codeByHash = async () => { throw new Error('down'); };
+    vault.codeByHash = async () => {
+      throw new Error('down');
+    };
     expect((await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), d)).status).toBe(503);
-    vault.codes = async () => { throw new Error('down'); };
+    vault.codes = async () => {
+      throw new Error('down');
+    };
     expect((await route(req('GET', '/v1/admin/codes', undefined, ADMIN), d)).status).toBe(503);
     expect((await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), { ...d, live: undefined })).status).toBe(404);
     expect((await route(req('GET', '/v1/codes/redeem'), d)).status).toBe(405);
@@ -189,10 +223,12 @@ describe('the operator', () => {
   it('adds, lists and stops codes, and refuses a taken code, a bad change and an unknown id', async () => {
     const { d } = deps();
     const r1 = await route(add('SNOW2026', { uses: 50, note: 'stream', from: 20261201 }), d);
-    expect(r1.body).toMatchObject({ id: '00000001', codes: [{ id: '00000001', hint: 'SNO', n: 1, uses: 50, used: 0, note: 'stream', from: 20261201, at: NOW }] });
+    expect(r1.body).toMatchObject({ id: '00000001',
+      codes: [{ id: '00000001', hint: 'SNO', n: 1, uses: 50, used: 0, note: 'stream', from: 20261201, at: NOW }] });
     expect(await route(add('snow 2026'), d)).toEqual({ status: 409, body: { error: 'code taken' } });
     expect((await route(add('SNOW2027', { reward: { jade: 301 } }), d)).status).toBe(400);
-    expect(await route(req('POST', '/v1/admin/codes', { stop: 'ffffffff' }, ADMIN), d)).toEqual({ status: 404, body: { error: 'no such code' } });
+    expect(await route(req('POST', '/v1/admin/codes', { stop: 'ffffffff' }, ADMIN), d)).toEqual({ status: 404,
+      body: { error: 'no such code' } });
     const stopped = await route(req('POST', '/v1/admin/codes', { stop: '00000001' }, ADMIN), d);
     expect((stopped.body as { codes: CodeRow[] }).codes[0].stopped).toBe(true);
   });
@@ -250,7 +286,9 @@ describe('the operator', () => {
   it('caps every stored code too, stopped ones included', async () => {
     const { d, vault } = deps();
     const base = { hint: 'A', reward: { copper: 1 }, uses: 1, used: 0, at: NOW, group: 'b0000000', stopped: true as const };
-    await vault.addCodes(Array.from({ length: CODE_LIMITS.stored - 2 }, (_, j) => ({ ...base, id: `c${j.toString(16).padStart(7, '0')}`, hash: `h${j}` })));
+    await vault.addCodes(
+      Array.from({ length: CODE_LIMITS.stored - 2 }, (_, j) => ({ ...base, id: `c${j.toString(16).padStart(7, '0')}`, hash: `h${j}` })),
+    );
     const batch = (n: number) => route(req('POST', '/v1/admin/codes', { batch: { n, reward: { drops: 1 } } }, ADMIN), d);
     expect(await batch(3)).toEqual({ status: 409, body: { error: 'too many codes' } });
     expect((await batch(2)).status).toBe(200);

@@ -70,7 +70,8 @@ export function fill(textures: Iterable<Texture>, source: TextureSource): void {
 
 /** Whether `s` may draw late art: past the opening, or a relic or sutra a first run never has. */
 export function mayNeedLate(s: Pick<SimState, 'wave' | 'config' | 'players'>): boolean {
-  return s.wave >= LATE_FROM.wave || s.config.relic !== 'ball' || s.config.sutras.length > 0 || s.players.some((p) => p.level >= LATE_FROM.level);
+  return s.wave >= LATE_FROM.wave || s.config.relic !== 'ball' || s.config.sutras.length > 0 ||
+    s.players.some((p) => p.level >= LATE_FROM.level);
 }
 
 /** Whether a run in `s` waits for the late art before its next step. */

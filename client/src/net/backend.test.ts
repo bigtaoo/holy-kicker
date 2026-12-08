@@ -56,7 +56,8 @@ describe('Backend', () => {
   it("feeds the host's analytics unless sharing is off, online or not", () => {
     const seen: string[] = [];
     const shared: boolean[] = [];
-    const host = { ...platform(), analytics: { event: (e: string) => void seen.push(e), share: (on: boolean) => void shared.push(on), frame: () => {} } };
+    const host = { ...platform(),
+      analytics: { event: (e: string) => void seen.push(e), share: (on: boolean) => void shared.push(on), frame: () => {} } };
     const net = new Backend(host, null, '1.0.0', () => 'en');
     net.track('run_start', { chapter: 1 });
     net.setSharing('hold');
@@ -75,7 +76,10 @@ describe('Backend', () => {
     expect(net.online).toBe(false);
     net.track('run_start', { chapter: 1 });
     await net.flush();
-    expect(await net.submitRun({ chapter: 1, hard: false, won: false, wave: 3, tenths: 900, level: 2, kills: 40, monk: 'kicker', relic: 'ball' })).toBeNull();
+    expect(
+      await net.submitRun({ chapter: 1, hard: false, won: false, wave: 3, tenths: 900, level: 2, kills: 40, monk: 'kicker',
+        relic: 'ball' }),
+    ).toBeNull();
     expect(await net.board('c1')).toBeNull();
     expect(calls).toHaveLength(0);
   });
@@ -219,7 +223,8 @@ describe('Backend', () => {
     expect(await net.submitRun(run)).toBeNull();
     expect(await net.sendName({ dice: 7 })).toBe(true);
     await net.board('c1');
-    expect(calls.slice(1).map((c) => c.url)).toEqual(['https://api.test/v1/runs', 'https://api.test/v1/name', 'https://api.test/v1/boards/c1']);
+    expect(calls.slice(1).map((c) => c.url)).toEqual(['https://api.test/v1/runs', 'https://api.test/v1/name',
+      'https://api.test/v1/boards/c1']);
     expect(calls[3].init.headers).toEqual({ 'x-hk-install': net.install });
     net.setSharing('send');
     await vi.advanceTimersByTimeAsync(0);
@@ -246,7 +251,8 @@ describe('Backend', () => {
 
   it('reads the event schedule, dropping what does not make sense', async () => {
     const fair = { id: 'fair', template: 'lanterns', from: 20261221, to: 20270104 };
-    const calls = server({ ok: true, body: { events: [fair, { id: 'bad', template: 'nope', from: 1, to: 2 }] } }, { ok: false, status: 503 });
+    const calls = server({ ok: true, body: { events: [fair, { id: 'bad', template: 'nope', from: 1, to: 2 }] } }, { ok: false,
+      status: 503 });
     const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en');
     expect(await net.live()).toEqual([fair]);
     expect(calls[0].url).toBe('https://api.test/v1/live');

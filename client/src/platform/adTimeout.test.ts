@@ -42,7 +42,8 @@ describe('adWatchdog', () => {
 describe('ad hosts that never answer', () => {
   it('CrazyGames: a request with no callback is no ad, and a late start does not mute', async () => {
     let cb: CgAdCallbacks | null = null;
-    const cg = new CrazyGamesSdk({ CrazyGames: { SDK: { environment: 'crazygames', ad: { requestAd: (_t, c) => void (cb = c) } } } }, () => 0, async () => undefined);
+    const cg = new CrazyGamesSdk({ CrazyGames: { SDK: { environment: 'crazygames', ad: { requestAd: (_t, c) => void (cb = c) } } } },
+      () => 0, async () => undefined);
     await cg.init();
     const started = vi.fn();
     const ad = cg.requestAd('rewarded', { adStarted: started });
@@ -55,7 +56,10 @@ describe('ad hosts that never answer', () => {
 
   it('Playgama: an ad with no end state is unpaid', async () => {
     let send: ((s: unknown) => void) | null = null;
-    const bridge = new PlaygamaBridge({ bridge: { initialize: async () => undefined, advertisement: { on: (_e: string, fn: (s: unknown) => void) => void (send = fn), showRewarded: () => undefined } } });
+    const bridge = new PlaygamaBridge({
+      bridge: { initialize: async () => undefined,
+        advertisement: { on: (_e: string, fn: (s: unknown) => void) => void (send = fn), showRewarded: () => undefined } },
+    });
     await bridge.init();
     const started = vi.fn();
     const ad = bridge.rewarded(started);

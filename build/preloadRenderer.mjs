@@ -35,7 +35,9 @@ export function preloadRenderer() {
         entries.forEach(add);
         // a Pixi upgrade that renames them should say so, not quietly lose the head start
         if (missing.length) throw new Error(`preloadRenderer: no chunk named ${missing.join(', ')}; update build/preloadRenderer.mjs`);
-        return chunks.map((c) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `${base}${c.fileName}` }, injectTo: 'head' }));
+        return chunks.map((c) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `${base}${c.fileName}` },
+          injectTo: 'head' })
+        );
       },
     },
   };

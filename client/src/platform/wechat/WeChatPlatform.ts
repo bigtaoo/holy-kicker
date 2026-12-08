@@ -2,7 +2,8 @@ import { Application, DOMAdapter } from 'pixi.js';
 import type { DragStick, Vec2 } from '../../game/dragStick';
 import type { Battery, DeviceInfo } from '../../game/quality';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
-import { NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads, type AudioHost, type Banner, type Insets, type Platform, type Portal, type Store, type TextAsk } from '../types';
+import { NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads, type AudioHost, type Banner, type Insets, type Platform,
+  type Portal, type Store, type TextAsk } from '../types';
 import { WeChatAdapter } from './WeChatAdapter';
 import { weChatAds } from './weChatAds';
 import { weChatStore } from './weChatStorage';
@@ -29,30 +30,32 @@ export class WeChatPlatform implements Platform {
   // a context the system suspended. The game's sound mixes with the player's own music rather
   // than stopping it, and obeys the mute switch (docs/audio.md); WeChat cannot tell the game that
   // other music plays, so nothing ducks here.
-  readonly audio: AudioHost | null = typeof wx.createWebAudioContext === 'function' ? {
-    context() {
-      try {
-        wx.setInnerAudioOption?.({ mixWithOther: true, obeyMuteSwitch: true });
-      } catch {
-        /* an old base library: its own default, which also mixes */
-      }
-      return wx.createWebAudioContext?.() ?? null;
-    },
-    onGesture: (cb) => wx.onTouchEnd(cb),
-    onFocus(cb) {
-      wx.onHide?.(() => cb(false));
-      wx.onShow?.(() => cb(true));
-      // an incoming call takes the audio session without hiding the game
-      wx.onAudioInterruptionBegin?.(() => cb(false));
-      wx.onAudioInterruptionEnd?.(() => cb(true));
-    },
-    onHostMute() {},
-    musicDecks() {
-      if (typeof wx.createInnerAudioContext !== 'function') return null;
-      const create = () => wx.createInnerAudioContext!();
-      return [new WeChatMusicDeck(create), new WeChatMusicDeck(create)];
-    },
-  } : null;
+  readonly audio: AudioHost | null = typeof wx.createWebAudioContext === 'function' ?
+    {
+      context() {
+        try {
+          wx.setInnerAudioOption?.({ mixWithOther: true, obeyMuteSwitch: true });
+        } catch {
+          /* an old base library: its own default, which also mixes */
+        }
+        return wx.createWebAudioContext?.() ?? null;
+      },
+      onGesture: (cb) => wx.onTouchEnd(cb),
+      onFocus(cb) {
+        wx.onHide?.(() => cb(false));
+        wx.onShow?.(() => cb(true));
+        // an incoming call takes the audio session without hiding the game
+        wx.onAudioInterruptionBegin?.(() => cb(false));
+        wx.onAudioInterruptionEnd?.(() => cb(true));
+      },
+      onHostMute() {},
+      musicDecks() {
+        if (typeof wx.createInnerAudioContext !== 'function') return null;
+        const create = () => wx.createInnerAudioContext!();
+        return [new WeChatMusicDeck(create), new WeChatMusicDeck(create)];
+      },
+    } :
+    null;
 
   safeInsets(): Insets {
     const info = wx.getWindowInfo();
@@ -112,7 +115,9 @@ export class WeChatPlatform implements Platform {
 
   device(): string {
     const d = wx.getDeviceInfo?.();
-    return d ? [d.brand, d.model, d.system, `base ${wx.getAppBaseInfo?.().SDKVersion ?? '?'}`].filter(Boolean).join(' · ').slice(0, 300) : 'wechat';
+    return d
+      ? [d.brand, d.model, d.system, `base ${wx.getAppBaseInfo?.().SDKVersion ?? '?'}`].filter(Boolean).join(' · ').slice(0, 300)
+      : 'wechat';
   }
 
   /** WeChat stays offline (net/backend.ts), so nothing asks about privacy here. */
@@ -136,7 +141,8 @@ export class WeChatPlatform implements Platform {
       setTimeout(() => resolve(null), 500);
       wx.getDeviceBenchmarkInfo({ success: resolve, fail: () => resolve(null) });
     });
-    return { mobile, tablet: /pad|tablet/i.test(info?.model ?? ''), cores: 0, memoryGB: (info?.memorySize ?? 0) / 1024, gpu: '', modelLevel: bench?.modelLevel ?? 0 };
+    return { mobile, tablet: /pad|tablet/i.test(info?.model ?? ''), cores: 0, memoryGB: (info?.memorySize ?? 0) / 1024, gpu: '',
+      modelLevel: bench?.modelLevel ?? 0 };
   }
 
   async createApp(msaa: boolean): Promise<Application> {
@@ -150,9 +156,14 @@ export class WeChatPlatform implements Platform {
     };
     c.getBoundingClientRect ??= () =>
       ({
-        x: 0, y: 0, left: 0, top: 0,
-        width: info.windowWidth, height: info.windowHeight,
-        right: info.windowWidth, bottom: info.windowHeight,
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        width: info.windowWidth,
+        height: info.windowHeight,
+        right: info.windowWidth,
+        bottom: info.windowHeight,
       }) as DOMRect;
     c.style ??= {};
 
@@ -211,7 +222,8 @@ export class WeChatPlatform implements Platform {
   loadPack(name: string): Promise<void> {
     // the subpackage is declared in game.json by the build (vite.wechat.config.js)
     return new Promise((resolve, reject) => {
-      wx.loadSubpackage({ name, success: () => resolve(), fail: (res) => reject(new Error(`loadSubpackage ${name}: ${res?.errMsg ?? 'failed'}`)) });
+      wx.loadSubpackage({ name, success: () => resolve(),
+        fail: (res) => reject(new Error(`loadSubpackage ${name}: ${res?.errMsg ?? 'failed'}`)) });
     });
   }
 
