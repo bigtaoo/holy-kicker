@@ -1,0 +1,13 @@
+# Commits that only reformat code (docs/lint.md); `git blame` skips them with
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub's blame view reads this file on its own).
+
+# 2026-12-08, S4 batch 1
+ad8f255f192b3352fca90c83768ccec4266e5917
+cb47c26e00927286960ba750a01959ed09afc5e5
+0487117d6ae7a3dd5b2c51c4aeccb442f3885a09
+9b50d5edf21b5fb913b672b3889cd7a410556caa
+9f755ea162e2290d3cd511ce3f8929a4d3a3122a
+aee14f03cd8bf0e237ffc3893195aa4c6af58946
+ab2c69aa11a4116f832708f91bf64775696cccb1
+a40a6f7a22aaf989abc09a689685b655024e0f9e
