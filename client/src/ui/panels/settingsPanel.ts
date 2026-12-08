@@ -53,8 +53,10 @@ export interface SettingsActions {
   copyId?: (id: string) => Promise<boolean>;
   /** Asks for a gift code and redeems it (giftCode.ts); unset where codes are not offered. */
   redeem?: () => void;
-  /** Whether the device has lost the network now; unset where it cannot tell (accountPanel.ts's offline slip). */
+  /** Whether the device has lost the network now; unset where it cannot tell or no backend syncs (accountPanel.ts's offline slip). */
   offline?: () => boolean;
+  /** Calls `changed` when the device gains or loses the network, returning the stop (accountPanel.ts). */
+  onNetwork?: (changed: () => void) => () => void;
   /** The iOS app's reminders (ui/shell/reminders.ts); unset where the host has no notifications. */
   reminders?: ReminderUi;
   /** The build shown at the bottom (__HK_BUILD__); tapped TESTER_TAPS times it marks the install a tester. */
@@ -99,7 +101,7 @@ export function storedSettings(
   kv: KeyValueStore,
   sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
   o: Pick<SettingsActions, 'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
-    | 'prefs' | 'input' | 'kick' | 'touch' | 'systemReduced' | 'offline'> & { canVibrate: boolean },
+    | 'prefs' | 'input' | 'kick' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork'> & { canVibrate: boolean },
 ): Omit<SettingsActions, 'close'> {
   return {
     setLanguage: (locale) => void keepLanguage(kv, locale).then(() => o.setLanguage(locale)),
@@ -135,6 +137,7 @@ export function storedSettings(
     touch: o.touch,
     systemReduced: o.systemReduced,
     offline: o.offline,
+    onNetwork: o.onNetwork,
   };
 }
 

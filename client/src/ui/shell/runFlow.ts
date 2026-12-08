@@ -225,7 +225,7 @@ export class RunFlow {
     const s = game.engine.state;
     // the technique the hero did start with: none on a first run, nor a sutra's spell without its sutra
     const technique = techniqueOf(s.config);
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(s.config.form && { form: s.config.form }), ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(technique && { technique }), ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}) });
+    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(s.config.form && { form: s.config.form }), ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(trialing && { trial: true }), ...(technique && { technique }), ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}) });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 

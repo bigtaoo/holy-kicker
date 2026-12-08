@@ -21,6 +21,19 @@ export function reducedMotion(): boolean {
   return choice === 'system' ? systemReducedMotion() : choice === 'reduce';
 }
 
+/** Calls `changed` whenever the device gains or loses the network (the browser's online and
+ *  offline events); returns the stop. A host without them never calls it. */
+export function watchNetwork(changed: () => void): () => void {
+  const g = globalThis as { addEventListener?: (e: string, f: () => void) => void; removeEventListener?: (e: string, f: () => void) => void };
+  if (typeof g.addEventListener !== 'function' || typeof g.removeEventListener !== 'function') return () => undefined;
+  g.addEventListener('online', changed);
+  g.addEventListener('offline', changed);
+  return () => {
+    g.removeEventListener!('online', changed);
+    g.removeEventListener!('offline', changed);
+  };
+}
+
 /** A phone or tablet with no mouse: a phone turned on its side gets the "turn upright" cover (viewport.ts wantsUpright). */
 export function touchOnly(): boolean {
   return query('(hover: none) and (pointer: coarse)');

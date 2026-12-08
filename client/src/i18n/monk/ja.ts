@@ -321,6 +321,9 @@ export const monkJa: Table<typeof monkEn> = {
   share: {
     title: '坊主ひとり、鞠ひとつ、画面いっぱいの妖怪。何ウェーブ耐えられる？',
   },
+  title: {
+    tagline: '坊主ひとり。鞠ひとつ。亡霊だらけの夜。',
+  },
   forms: {
     ball: { a: { name: '水切り蹴り', desc: 'さらに3回跳ねるが、毎回弱まる' }, b: { name: '重蹴り', desc: '一撃が重く、敵を吹き飛ばす' } },
     staff: { a: { name: '旋風', desc: '一周なぎ払うが、少し短い' }, b: { name: '突き', desc: '細く鋭い突きが遠くまで届く' } },

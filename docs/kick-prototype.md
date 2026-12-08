@@ -98,7 +98,9 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
 - Input: Space (`platform.onKey`) and a tap of under `TAP_MS` that never leaves the stick's dead zone
   (`dragStick.ts`). A left click is not wired yet; a tap on a HUD button may also kick.
 - View (`client/src/game/kickView.ts`): the charge ring sits at the hero's feet in the world, not on
-  the HUD, so both layouts get it for free; the chain counter reuses `gear.count` ("×{n}"); 60 ms
+  the HUD, so both layouts get it for free (since 2026-12-08 the HUD also shows the charge as a ring
+  of twelve beads round the ball in the lower corner on the thumb's side, glowing when ready,
+  `client/src/ui/hud/hudKick.ts`; docs/art-direction.md section 12); the chain counter reuses `gear.count` ("×{n}"); 60 ms
   hit-stop, shake, rings. Sounds reuse cues: bell when ready, slam on the kick, thump per chain step,
   boom on a burst.
 - Bot (`engine/bot/kickAim.ts`): `bot.kick` = `aim` (kicks when a line of the horde lies behind the

@@ -25,23 +25,23 @@
       addEventListener('vite:preloadError', reloadOnce);
     </script>
     <style>
-      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141816; touch-action: none; }
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #10142a; touch-action: none; }
       canvas { display: block; }
       /* no text selection, long-press menu or tap flash on touch screens (a portal requirement) */
       html, body, canvas { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
       /* the loading screen, painted before any script arrives, all inline (no file to fetch): a warm
-         glow and slow gold rays behind the cuju ball bouncing over its shadow, the title in the
-         game's thick-outline sticker style and a bar that creeps on its own until the script
+         glow on the night (docs/art-direction.md) and slow gold rays behind the cuju ball bouncing over
+         its shadow, the title in the logo's gold with its vermilion brush swash (art/logo/logo.py) and a bar that creeps on its own until the script
          arrives, then follows the real load (boot.ts sets --p); boot.ts removes it at the first screen.
          The creep slows but never stops (a slow network takes 20 s and more over the script), and
          the share under the bar counts with it, then with the real load (boot.ts, data-p) */
-      #boot { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 50% 42%, #3a3020 0, #1f2219 38%, #141816 72%); font-family: system-ui, sans-serif; --p: 0; }
+      #boot { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 50% 42%, #2e3566 0, #1b2140 38%, #10142a 72%); font-family: system-ui, sans-serif; --p: 0; }
       #boot::before { content: ''; position: absolute; left: 50%; top: 42%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; background: repeating-conic-gradient(rgba(242, 182, 50, 0.07) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 10%, transparent 70%); mask: radial-gradient(closest-side, #000 10%, transparent 70%); animation: boot-spin 40s linear infinite; }
       #boot svg { position: relative; width: min(36vmin, 230px); height: auto; overflow: visible; }
       #boot .ball { animation: boot-hop 0.9s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate; transform-origin: 60px 104px; }
       #boot .shade { animation: boot-shade 0.9s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate; transform-origin: 60px 132px; }
-      #boot b { position: relative; margin-top: 3vmin; color: #f2b632; font-size: min(12vmin, 80px); font-weight: 900; letter-spacing: 0.05em; -webkit-text-stroke: 0.16em #2a1a10; paint-order: stroke fill; text-shadow: 0 0.1em 0 #2a1a10; }
-      #boot i { position: relative; margin-top: 5vmin; width: min(52vmin, 330px); height: min(4vmin, 24px); border: min(0.8vmin, 5px) solid #2a1a10; border-radius: 99px; background: #2a302c; overflow: hidden; box-shadow: 0 min(0.8vmin, 5px) 0 #0c0e0d; }
+      #boot b { position: relative; margin-top: 3vmin; color: #ffd860; font-size: min(12vmin, 80px); font-weight: 900; letter-spacing: 0.05em; -webkit-text-stroke: 0.16em #2a1a10; paint-order: stroke fill; text-shadow: 0 0.1em 0 #2a1a10; }
+      #boot i { position: relative; margin-top: 5vmin; width: min(52vmin, 330px); height: min(4vmin, 24px); border: min(0.8vmin, 5px) solid #2a1a10; border-radius: 99px; background: #2b2440; overflow: hidden; box-shadow: 0 min(0.8vmin, 5px) 0 #0c0e0d; }
       #boot i::before, #boot i::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #f2b632; box-shadow: inset 0 -0.3em 0 #c98a1c; }
       #boot i::before { width: 30%; animation: boot-creep 40s linear both; }
       @property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
@@ -50,6 +50,7 @@
       #boot em[data-p] { animation: none; }
       #boot em[data-p]::after { content: attr(data-p) '%'; }
       #boot i::after { width: calc(var(--p) * 100%); transition: width 0.25s ease-out; }
+      #boot b::after { content: ''; display: block; height: 0.14em; margin: 0.12em -0.25em 0; border-radius: 50%; background: #b0281c; transform: rotate(-1.5deg); }
       @keyframes boot-spin { to { transform: rotate(360deg); } }
       @keyframes boot-hop { from { transform: translateY(0) scale(1.12, 0.88); } 18% { transform: translateY(-6px) scale(1, 1); } to { transform: translateY(-46px) scale(0.97, 1.03); } }
       @keyframes boot-shade { from { transform: scale(1); opacity: 0.55; } to { transform: scale(0.6); opacity: 0.25; } }

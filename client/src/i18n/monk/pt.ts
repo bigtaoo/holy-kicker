@@ -322,6 +322,9 @@ export const monkPt: Table<typeof monkEn> = {
   share: {
     title: 'Um monge, uma bola, uma tela cheia de demônios. Quantas ondas você aguenta?',
   },
+  title: {
+    tagline: 'Um monge. Uma bola. Uma noite cheia de fantasmas.',
+  },
   forms: {
     ball: { a: { name: 'Chute rasante', desc: 'Três quiques a mais, cada um mais fraco' }, b: { name: 'Chute pesado', desc: 'Um golpe forte que empurra o inimigo' } },
     staff: { a: { name: 'Redemoinho', desc: 'Varre tudo ao redor, um pouco mais curto' }, b: { name: 'Estocada', desc: 'Um golpe estreito que alcança longe' } },
