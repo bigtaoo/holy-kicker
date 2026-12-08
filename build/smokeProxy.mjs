@@ -20,7 +20,7 @@ function openssl() {
   } catch {
     const git = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim();
     const found = [join(git, '..', '..', 'bin', 'openssl.exe'), join(git, '..', '..', '..', 'usr', 'bin', 'openssl.exe')].find(existsSync);
-    if (!found) throw new Error('the WebKit smoke needs openssl (for its proxy\'s certificate)');
+    if (!found) throw new Error("the WebKit smoke needs openssl (for its proxy's certificate)");
     return found;
   }
 }
@@ -29,8 +29,8 @@ function openssl() {
 function certificate() {
   const dir = mkdtempSync(join(tmpdir(), 'smoke-cert-'));
   try {
-    execFileSync(openssl(), ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=smoke.invalid',
-      '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
+    execFileSync(openssl(), ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=smoke.invalid', '-keyout',
+      join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
     return { key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(dir, 'cert.pem')) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -59,17 +59,19 @@ function routeFor(req, res, url, body) {
   return {
     request: () => request,
     fulfill: async ({ status = 200, headers = {}, contentType, body: out = '' }) => {
-      res.writeHead(status, { ...headers, ...(contentType ? { 'content-type': contentType } : {}), 'content-length': Buffer.byteLength(out) });
+      res.writeHead(status, { ...headers, ...(contentType ? { 'content-type': contentType } : {}),
+        'content-length': Buffer.byteLength(out) });
       res.end(out);
     },
     continue: async () => {
       const u = new URL(url);
       if (u.protocol !== 'http:') throw new Error(`the smoke's proxy only passes plain HTTP through: ${url}`);
       await new Promise((done) => {
-        const up = httpRequest({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: req.method, headers: req.headers }, (r) => {
-          res.writeHead(r.statusCode, r.headers);
-          r.pipe(res).on('finish', done);
-        });
+        const up = httpRequest({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: req.method, headers: req.headers },
+          (r) => {
+            res.writeHead(r.statusCode, r.headers);
+            r.pipe(res).on('finish', done);
+          });
         up.on('error', () => (res.destroy(), done()));
         up.end(body);
       });
@@ -81,7 +83,11 @@ function routeFor(req, res, url, body) {
 export async function proxy(handle) {
   shared ??= certificate();
   const serve = (secure) => async (req, res) => {
-    const url = secure ? `https://${req.headers.host}${req.url}` : req.url.startsWith('http') ? req.url : `http://${req.headers.host}${req.url}`;
+    const url = secure
+      ? `https://${req.headers.host}${req.url}`
+      : req.url.startsWith('http')
+      ? req.url
+      : `http://${req.headers.host}${req.url}`;
     try {
       await handle(routeFor(req, res, url, await bodyOf(req)));
     } catch (err) {

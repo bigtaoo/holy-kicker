@@ -26,7 +26,12 @@ const dir = mkdtempSync(join(tmpdir(), 'hk-journey-'));
 const out = join(dir, 'journey.mjs');
 try {
   await build({
-    entryPoints: ['client/src/meta/journey.ts'], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error',
+    entryPoints: ['client/src/meta/journey.ts'],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: out,
+    logLevel: 'error',
     alias: { '@hk/engine': engine },
   });
   const { journey } = await import(pathToFileURL(out).href);
@@ -42,7 +47,11 @@ try {
     if (over > worst.over) worst = { day: d.day, over, jade: d.jade, week };
   }
   const full = days.find((d) => d.gearFull)?.day ?? '-';
-  console.log(`jade check: highest stock against ${dearest} + a week's income on day ${worst.day} (jade ${worst.jade}, week +${worst.week}): ${worst.over <= 0 ? 'ok' : `over by ${worst.over}`}`);
+  console.log(
+    `jade check: highest stock against ${dearest} + a week's income on day ${worst.day} (jade ${worst.jade}, week +${worst.week}): ${
+      worst.over <= 0 ? 'ok' : `over by ${worst.over}`
+    }`,
+  );
   console.log(`gear full from day ${full}; dyes owned at the end: ${days.at(-1)?.dyes ?? 0}`);
   for (const c of clears) {
     console.log(`== ch${c.chapter}: day ${c.day}, run ${c.runs}, ${c.stars} stars, trained ${c.trained}\n   ${c.bonus}\n   ${c.gear}`);

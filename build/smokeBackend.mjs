@@ -37,14 +37,20 @@ function serverModules() {
   server ??= (async () => {
     const out = await build({
       stdin: { contents: ENTRY, resolveDir: SERVER_SRC, sourcefile: 'smoke-entry.ts', loader: 'ts' },
-      bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false,
-      loader: { '.html': 'text' }, logLevel: 'error',
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      target: 'node22',
+      write: false,
+      loader: { '.html': 'text' },
+      logLevel: 'error',
       tsconfig: join(SERVER_SRC, '..', 'tsconfig.json'),
       plugins: [{ name: 'memory-only', setup: (b) => {
         b.onLoad({ filter: /[\\/]src[\\/]oldEngines\.ts$/ }, () => ({ contents: 'export const OLD_ENGINES = {};', loader: 'js' }));
         // the in-memory store never opens Mongo: an empty stand-in keeps the driver out of the bundle
         b.onResolve({ filter: /^mongodb$/ }, () => ({ path: 'mongodb', namespace: 'stub' }));
-        b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = new Proxy({}, { get: () => class {} });', loader: 'js' }));
+        b.onLoad({ filter: /.*/, namespace: 'stub' },
+          () => ({ contents: 'module.exports = new Proxy({}, { get: () => class {} });', loader: 'js' }));
       } }],
     });
     const file = join(mkdtempSync(join(tmpdir(), 'hk-smoke-')), 'server.mjs');
@@ -73,9 +79,17 @@ export async function backend() {
   const m = await serverModules();
   const store = new m.MemoryStore();
   const refusedResims = [];
-  const resim = new m.ResimQueue(store, m.engineFor, Date.now, (line) => { if (/refused|failed/.test(line)) refusedResims.push(line); });
+  const resim = new m.ResimQueue(store, m.engineFor, Date.now, (line) => {
+    if (/refused|failed/.test(line)) refusedResims.push(line);
+  });
   const deps = {
-    store, tagSalt: 'smoke', adminKey: '', now: Date.now, allow: () => true, resim, replays: new m.MemoryShelf(),
+    store,
+    tagSalt: 'smoke',
+    adminKey: '',
+    now: Date.now,
+    allow: () => true,
+    resim,
+    replays: new m.MemoryShelf(),
     cloud: { vault: new m.MemoryVault(), gcKey: async () => null },
     // gift codes and the event schedule (liveops.ts): without them /v1/live answers 404
     live: { vault: new m.MemoryLiveVault() },
@@ -96,17 +110,22 @@ export async function backend() {
     // the server turns headless browsers away (server/src/audience.ts); the smoke plays as a player's Chrome
     const headers = await req.allHeaders();
     if (headers['user-agent']) headers['user-agent'] = headers['user-agent'].replace('HeadlessChrome', 'Chrome');
-    const reply = await m.route({ method: req.method(), path: url.pathname, query: url.searchParams, headers, body, ip: '127.0.0.1' }, deps);
+    const reply = await m.route({ method: req.method(), path: url.pathname, query: url.searchParams, headers, body, ip: '127.0.0.1' },
+      deps);
     if (req.method() === 'POST') {
       const check = checker(m, url.pathname)?.(body);
       posts.push({ path: url.pathname, body, refused: check && !check.ok ? check.reason : null, status: reply.status });
     }
     if (reply.body === undefined) return r.fulfill({ status: reply.status, headers: CORS, body: '' });
-    return r.fulfill({ status: reply.status, headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(reply.body) });
+    return r.fulfill({ status: reply.status, headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' },
+      body: JSON.stringify(reply.body) });
   }
 
   /** The run_end events the page posted. */
-  const runEnds = () => posts.filter((p) => p.path === '/v1/events' && !p.refused).flatMap((p) => p.body.events.filter((e) => e.e === 'run_end').map((e) => e.p ?? {}));
+  const runEnds = () =>
+    posts.filter((p) => p.path === '/v1/events' && !p.refused).flatMap((p) =>
+      p.body.events.filter((e) => e.e === 'run_end').map((e) => e.p ?? {})
+    );
 
   /** What went wrong, once the page is done; `guest`: the host has no board name (a portal guest), so ranked runs are not posted. */
   async function problems({ guest = false } = {}) {
@@ -125,7 +144,8 @@ export async function backend() {
     const ranked = ends.filter((p) => !p.challenge && p.waves === RANKED_WAVES && timed(p)).length;
     const challenged = ends.filter((p) => p.challenge && timed(p)).length;
     if (!guest && runs < ranked) out.push(`${ranked} ranked run(s) ended but ${runs} reached /v1/runs`);
-    if (!guest && challengeRuns < challenged) out.push(`${challenged} challenge run(s) ended but ${challengeRuns} reached /v1/challenge/runs`);
+    if (!guest && challengeRuns < challenged)
+      out.push(`${challenged} challenge run(s) ended but ${challengeRuns} reached /v1/challenge/runs`);
     return out;
   }
 
