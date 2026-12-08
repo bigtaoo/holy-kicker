@@ -161,6 +161,9 @@ describe('stats', () => {
     const r = await s.stats(3, at(1), null);
     expect(r.boards.map((b) => [b.board, b.runs, b.won])).toEqual([['c20h', 1, 0], ['c20h trial', 2, 1]]);
     expect(r.clears).toEqual([{ board: 'c20h', tried: 1, cleared: 0, medianDays: 0, medianTries: 0 }]);
+    // a won trial is no chapter clear on the first day either (a veteran's new install, after a cloud restore)
+    const funnel = Object.fromEntries(r.funnel.map((f) => [f.step, f.n]));
+    expect(funnel).toMatchObject({ 'finished a run': 1, 'cleared a chapter': 0 });
   });
 
   it('counts the days and runs to the first clear of each board', async () => {

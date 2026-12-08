@@ -77,9 +77,9 @@ export function retag(p: Pick<Player, 'exp' | 'tester'>, b: Pick<EventBatch, 'ex
   return exp.exp || tester.tester ? { ...exp, ...tester } : null;
 }
 
-/** A `run_end` that cleared its chapter: won, and as long as the chapter (runWire.ts RUN_BUILD on `waves`). */
+/** A `run_end` that cleared its chapter: won, as long as the chapter (runWire.ts RUN_BUILD on `waves`), and no season trial. */
 export function cleared(p: Record<string, unknown>): boolean {
-  return p.won === true && (p.waves === undefined || p.waves === LIMITS.waves);
+  return p.won === true && (p.waves === undefined || p.waves === LIMITS.waves) && p.trial !== true;
 }
 
 /** Runs finished on a board up to and including the first won one, and the day of that win after `first` (-1: not yet). */
