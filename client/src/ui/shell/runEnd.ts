@@ -1,6 +1,7 @@
 import type { SimState } from '@hk/engine';
 import { LIMITS, type BoardName, type Challenge, type PropValue } from '@hk/protocol';
 import { BALANCE } from '../../meta/balance';
+import { isTrialRun } from '../../meta/trialRun';
 import type { RunResult } from '../../net/backend';
 import { clearedWaves, runSummary } from './runSummary';
 
@@ -56,13 +57,15 @@ export function plausible(run: Pick<RunResult, 'wave' | 'tenths'>): boolean {
 export function runEnd(i: RunEndInput): RunEnd {
   const { s, challenge: c } = i;
   const run = runSummary(s, i.chapter, i.hard, i.kills);
+  // a season trial's (meta/trialRun.ts) is on no board, nor timed
+  const trial = isTrialRun(s.config);
   const track = {
     ...run, waves: s.config.waves, ...i.build, gaveUp: s.outcome === 'playing',
-    ...(s.outcome === 'lost' && i.cause ? { cause: i.cause } : {}), ...(c && { challenge: c.id }),
+    ...(s.outcome === 'lost' && i.cause ? { cause: i.cause } : {}), ...(c && { challenge: c.id }), ...(trial && { trial }),
   };
   // a run shorter than the chapter (an experiment's first run) is never on a board, nor timed;
   // a challenge's is on its own (a daily's 20 waves)
-  const counted = i.ranked && !c && s.config.waves === BALANCE.waves;
+  const counted = i.ranked && !c && !trial && s.config.waves === BALANCE.waves;
   // an arena run (meta/arena.ts) goes to the arena's board, never counted as a chapter's
   const arena = s.config.arena === true;
   const boarded = counted || (i.ranked && arena);

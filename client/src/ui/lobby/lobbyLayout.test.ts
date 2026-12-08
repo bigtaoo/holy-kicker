@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { isWide, PLAY_W, playSpots, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
+import { EVENT_H, isWide, PLAY_W, playSpots, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
 import { uiFrame } from '../layout/uiLayout';
 
 /** The chapter card's width and height (chapterCard.ts) and a monk's half width at his tallest. */
@@ -48,6 +48,30 @@ describe('lobby layout', () => {
         expect(Math.max(...xs) + RAIL_R).toBeLessThan(f.w);
         expect(at.feet.x + at.relicW / 2).toBeLessThan(Math.min(...xs) - RAIL_TEXT_W / 2);
         expect(at.relicW).toBeGreaterThan(900);
+      }
+    }
+  });
+
+  it('fits the event card under the chapter card, clear of the rails, the monk and PLAY', () => {
+    for (const [w, h, wide] of [[390, 844, false], [1600, 900, false], [1600, 900, true], [1440, 900, true], [1100, 574, true], [1024, 768, true]] as const) {
+      const f = uiFrame(computeViewport(w, h, wide));
+      for (const switched of [false, true]) {
+        const at = playSpots(f.w, f.h, CARD_H, switched, true);
+        const top = at.event.y - EVENT_H / 2;
+        const bottom = at.event.y + EVENT_H / 2;
+        expect(top).toBeGreaterThan(at.card.y + CARD_H);
+        expect(at.event.x - at.event.w / 2).toBeGreaterThan(0);
+        expect(at.event.x + at.event.w / 2).toBeLessThan(f.w);
+        // the monk's head under it, PLAY further down
+        expect(bottom).toBeLessThan(at.play.y);
+        if (isWide(f.w, f.h)) {
+          expect(at.event.x + at.event.w / 2).toBeLessThan(at.feet.x - MONK_HALF);
+        } else {
+          expect(bottom).toBeLessThan(at.feet.y - at.figureH);
+          // between the rail buttons either side
+          expect(at.event.x - at.event.w / 2).toBeGreaterThan(at.rails[0][0].x + RAIL_R);
+          expect(at.event.x + at.event.w / 2).toBeLessThan(at.rails[1][0].x - RAIL_R);
+        }
       }
     }
   });

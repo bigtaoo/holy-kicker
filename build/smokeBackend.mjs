@@ -23,6 +23,7 @@ export { route } from './routes';
 export { MemoryStore } from './store';
 export { ResimQueue } from './resimQueue';
 export { MemoryVault } from './cloudVault';
+export { MemoryLiveVault } from './liveVault';
 export { MemoryShelf } from './replayShelf';
 export { engineFor } from './engines';
 export { checkBatch, checkRunPost, checkChallengeRun } from './rules';
@@ -76,6 +77,8 @@ export async function backend() {
   const deps = {
     store, tagSalt: 'smoke', adminKey: '', now: Date.now, allow: () => true, resim, replays: new m.MemoryShelf(),
     cloud: { vault: new m.MemoryVault(), gcKey: async () => null },
+    // gift codes and the event schedule (liveops.ts): without them /v1/live answers 404
+    live: { vault: new m.MemoryLiveVault() },
   };
   /** Every POST: its path, body, the checker's reason when it refused, and the reply's status. */
   const posts = [];

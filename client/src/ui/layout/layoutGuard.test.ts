@@ -35,6 +35,7 @@ const PANELS: Record<string, (s: Lobby) => void> = {
   achievements: (s) => { s.openTab('play'); s.econ.tasksView = 'achieve'; s.econ.modal = 'tasks'; },
   patrol: (s) => { s.openTab('play'); s.econ.modal = 'patrol'; },
   gift: (s) => { s.openTab('play'); s.econ.modal = 'gift'; },
+  pick: (s) => { s.openTab('shop'); s.econ.modal = 'pick'; },
   monks: (s) => { s.openTab('play'); s.sheet = 'monks'; },
   forms: (s) => { s.openTab('play'); s.sheet = 'forms'; },
   settings: (s) => { s.openTab('play'); s.openSettings(); },

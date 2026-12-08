@@ -26,6 +26,8 @@ const KEYS = [SAVE_KEY, BACKUP_KEY, BROKEN_KEY, SETTINGS_KEY, RUN_KEY, INSTALL_K
 const TEST_PLATFORMS = new Set(['mock', 'qa_tool']);
 /** Bridge's id for the sandbox, where a published build plays before the catalog. */
 const SANDBOX = 'playgama_sandbox';
+/** The payload a share card's link carries (no weekly invite code is this word). */
+const CARD_PAYLOAD = 'card';
 /** Each theme's page in the Playgama catalog, where a friend's weekly link leads; none for a game not in it. */
 const CATALOG: Partial<Record<Theme, string>> = { corgi: 'https://playgama.com/game/corgi-commando' };
 
@@ -41,6 +43,9 @@ export class PlaygamaPlatform extends WebPlatform {
   override readonly portal: Portal;
   override readonly ads: Ads;
   override readonly banner: Banner = NO_BANNER;
+  /** A card's picture stays in the game: Playgama's iframe may neither download nor share a file; its link is copied. */
+  override readonly shareImage = undefined;
+  override readonly downloadImage = undefined;
   override readonly audio: AudioHost | null;
   readonly analytics?: HostAnalytics;
   readonly boards?: HostBoards;
@@ -96,8 +101,14 @@ export class PlaygamaPlatform extends WebPlatform {
     return catalogInvite(THEME, this.bridge.platformId(), code);
   }
 
+  /** The catalog page with the card's payload, where the game has one there. */
+  override cardLink(): string | null {
+    return catalogInvite(THEME, this.bridge.platformId(), CARD_PAYLOAD);
+  }
+
   override invitedWith(): string | null {
-    return this.bridge.payload();
+    const payload = this.bridge.payload();
+    return payload === CARD_PAYLOAD ? null : payload;
   }
 
   /** The platform's language first, then the browser's. */
@@ -111,9 +122,9 @@ export class PlaygamaPlatform extends WebPlatform {
     return portalDevice(info, this.bridge.deviceType());
   }
 
-  /** Which platform Bridge found and its version, for the `session` event. */
+  /** Which platform Bridge found and its version, and a launch from a share card, for the `session` event. */
   sessionProps(): Record<string, PropValue> {
-    return { sdk: `${this.bridge.platformId() ?? 'none'}/${this.bridge.version() ?? '?'}` };
+    return { sdk: `${this.bridge.platformId() ?? 'none'}/${this.bridge.version() ?? '?'}`, ...(this.bridge.payload() === CARD_PAYLOAD ? { via: 'card' } : {}) };
   }
 
   static async create(bridge = new PlaygamaBridge()): Promise<PlaygamaPlatform> {

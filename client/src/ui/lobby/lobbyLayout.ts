@@ -32,6 +32,12 @@ const RAIL_DX = [760, 1100];
 const CARD_EDGE = 450 + 30;
 /** The track switch's height over the chapter card. */
 const SWITCH_H = 110;
+/** The event card's height (eventCard.ts) and its width: in portrait clear of the rail buttons either side. */
+export const EVENT_H = 130;
+const EVENT_W = 600;
+const EVENT_W_WIDE = 760;
+/** The gap from the chapter card to the event card under it. */
+const EVENT_GAP = 24;
 
 export interface Spot {
   x: number;
@@ -51,6 +57,8 @@ export interface PlaySpots {
   relicW: number;
   /** Where the rail buttons go: the left list (Patrol, Tasks) and the right one (the challenge, the gift), top down. */
   rails: [Spot[], Spot[]];
+  /** The event card's centre and width, under the chapter card (eventCard.ts). */
+  event: Spot & { w: number };
 }
 
 export const isWide = (w: number, h: number) => w > h;
@@ -59,8 +67,12 @@ export const isWide = (w: number, h: number) => w > h;
 export const playY = (h: number) => h - TAB_H - 50 - PLAY_H / 2;
 export const figureFeet = (h: number) => playY(h) - PLAY_H / 2 - 20 - RELIC_ROW_H - 5;
 
-/** The Play tab on a `w` x `h` frame, for a chapter card `cardH` tall with the hard-mode switch over it or not. */
-export function playSpots(w: number, h: number, cardH: number, switched: boolean): PlaySpots {
+/**
+ * The Play tab on a `w` x `h` frame, for a chapter card `cardH` tall with the hard-mode switch over it or not,
+ * and an event card under it (`event`) or not.
+ */
+export function playSpots(w: number, h: number, cardH: number, switched: boolean, event = false): PlaySpots {
+  const eventH = event ? EVENT_GAP + EVENT_H : 0;
   const feetY = figureFeet(h);
   const play = { x: w / 2, y: playY(h) };
   if (!isWide(w, h)) {
@@ -73,14 +85,15 @@ export function playSpots(w: number, h: number, cardH: number, switched: boolean
       card: { x: w / 2, y: cardTop },
       feet: { x: w / 2, y: feetY },
       play,
-      figureH: Math.max(160, Math.min(FIGURE_H, feetY - cardBottom - 60)),
+      figureH: Math.max(160, Math.min(FIGURE_H, feetY - cardBottom - eventH - 60)),
       relicW: w - 2 * (RAIL_X + RAIL_TEXT_W / 2) - 30,
       rails: [column(RAIL_X), column(w - RAIL_X)],
+      event: { x: w / 2, y: cardBottom + EVENT_GAP + EVENT_H / 2, w: EVENT_W },
     };
   }
   // the card and its switch centred down the room between the bars, the rails likewise
   const room = h - TOP_H - TAB_H;
-  const stack = cardH + (switched ? SWITCH_H : 0);
+  const stack = cardH + (switched ? SWITCH_H : 0) + eventH;
   const cardTop = TOP_H + Math.max(30, (room - stack) / 2) + (switched ? SWITCH_H : 0);
   const railTop = TOP_H + (room - RAIL_STEP) / 2 - 40;
   const column = (x: number) => [0, 1].map((i) => ({ x, y: railTop + i * RAIL_STEP }));
@@ -94,6 +107,7 @@ export function playSpots(w: number, h: number, cardH: number, switched: boolean
     figureH: Math.max(160, Math.min(FIGURE_H_WIDE, feetY - TOP_H - 60)),
     relicW: 2 * (railX - (RAIL_DX[1] - RAIL_DX[0]) - RAIL_TEXT_W / 2 - w / 2) - 30,
     rails: [column(railX - (RAIL_DX[1] - RAIL_DX[0])), column(railX)],
+    event: { x: cardX, y: cardTop + cardH + EVENT_GAP + EVENT_H / 2, w: EVENT_W_WIDE },
   };
 }
 

@@ -1,5 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
+import { BALANCE } from '../../meta/balance';
+import type { Haul } from '../../meta/haul';
 import type { Reward } from '../../meta/progress';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { dropName, haulName, TIER_COLORS } from '../gear/gearText';
@@ -9,7 +11,9 @@ import { flowRows } from './resultsRows';
 import { starRow } from '../widgets/stars';
 import { statLines } from '../gear/statText';
 import { COLORS, shade } from '../widgets/colors';
+import { lanternGlyph } from '../economy/eventPanel';
 import { label } from '../widgets/text';
+import { dyeName } from '../panels/dyePanel';
 
 // The results screen's quieter pieces (ResultsScreen.ts): the record ribbon in the header, and
 // the rarer news (chests waiting, a Codex entry, the welcome gift, tomorrow's) as a row of small
@@ -76,11 +80,21 @@ function gearIcon(icons: IconSheet, item: string, tier: number): Container {
   return c;
 }
 
+/** An ended fair's late prize in a few words: its first dye when it gave one, else its first thing. */
+export function carriedName(h: Haul): string {
+  return h.dyes?.length ? dyeName(BALANCE.dyes.list[h.dyes[0]].id) : haulName(h);
+}
+
 /** The news a run brings, as chips; the same facts the lines told (a newcomer hears of the doubling only). */
 export function newsChips(r: Reward, doubled: boolean, icons: IconSheet): Chip[] {
   const icon = (id: string) => iconSprite(icons, id, 64);
   const chips: Chip[] = [];
   if (doubled) chips.push({ icon: icon('copper'), text: t('results.doubled'), rim: COLORS.copper });
+  // a running event's share of the run (meta/events.ts), a newcomer's too: the lobby's card counts them
+  if (r.lanterns) chips.push({ icon: lanternGlyph(60), text: `+${t('event.lanterns.points', { n: r.lanterns })}`, rim: COLORS.saffron });
+  // the steps an ended fair still owed, paid as this run's lanterns went to the new one
+  if (r.carried) chips.push({ icon: lanternGlyph(60), text: t('event.lanterns.carried', { gift: carriedName(r.carried) }), rim: COLORS.gold });
+  if (r.bounty && r.bounty > 100) chips.push({ icon: icon('copper'), text: t('event.bounty.line', { n: r.bounty - 100 }), rim: COLORS.copper });
   if (r.newcomer) return chips;
   if (r.hardUnlocked) {
     const stars = starRow(3, 24);

@@ -15,6 +15,8 @@ export interface LobbySettingsHost {
   close(): void;
   relayout(): void;
   toast(text: string): void;
+  /** The account page's gift code row; unset where codes are not offered. */
+  redeem?(): void;
 }
 
 export function lobbySettings(
@@ -57,6 +59,7 @@ export function lobbySettings(
         host.relayout();
       },
     },
+    redeem: host.redeem && (() => host.redeem!()),
     accountOpen: host.accountOpen,
     openAccount: (open) => host.openAccount(open),
     page: host.page,

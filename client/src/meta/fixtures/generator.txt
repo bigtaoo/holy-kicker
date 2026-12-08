@@ -71,6 +71,12 @@ it('writes the fixture', async () => {
     // the season's merit path: past four steps, the first and third paid
     over.merit = { season: 0, points: 420, claimed: 0b101 };
   }
+  if (has('dyes')) {
+    // version 10's robe dyes (the kicker ochre and gold, the fat monk tea, the kicker wearing gold)
+    // and the season trial (season 1 reached wave 37, the first step paid, season 0's mark)
+    over.dyes = { owned: [[0b1000001], [0b10], []], worn: [7, 2, 0], at: 1796720400000 };
+    over.trial = { season: 1, best: 37, claimed: 0b1, cleared: [0] };
+  }
   const monks = (engine as unknown as { MONK_IDS?: string[] }).MONK_IDS;
   if (monks && !monks.includes('fat')) over.monk = monks[1];
   const stored = save.parseSave(JSON.stringify({ ...fresh, ...over })) as unknown as Record<string, unknown>;

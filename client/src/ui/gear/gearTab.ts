@@ -171,7 +171,9 @@ export function statsPanel(title: string, lines: string[], h: number, w = STATS_
   if (lines.length === 0) lines = ['—'];
   const colW = (w - 80) / 2;
   lines.forEach((text, i) => {
-    const l = fit(label(text, 48), colW - 20);
+    // wrapped only where its row has the room: under the Train board rows are 54 apart, and a
+    // long line (es "Cobre de las partidas") wrapped there runs into the next row
+    const l = fit(label(text, 48), colW - 20, lineH);
     const one = lines.length === 1;
     l.position.set(one ? 0 : (i % 2 - 0.5) * colW, -h / 2 + 110 + Math.floor(i / 2) * lineH + lineH / 2);
     c.addChild(l);

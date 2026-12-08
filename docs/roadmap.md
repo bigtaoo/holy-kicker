@@ -56,7 +56,7 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
 | Screen-by-screen redo | U4 | proposed | U3 | art-direction §13 |
 | In-run visuals | U5 | proposed | U4 | art-direction §11, §15 step 8 |
 | Economy and long-term goals | M2 | planned; table first | M1 | below |
-| Live-ops | M3 | planned | M2; a server endpoint for gift codes | below |
+| Live-ops | M3 | in progress: server, share card and dash done; lobby waits for M2's save | M2; a server endpoint for gift codes | below |
 
 ### E3 — late mobs and map mechanics
 
@@ -173,11 +173,15 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   - experiments (docs/experiments.md);
   - iOS reminders and hot updates;
   - the dashboard (docs/retention.md).
-- Planned:
-  - return rewards;
-  - a shareable card of a run's result;
-  - gift codes (a new server endpoint);
-  - a framework for timed events, and the first event.
+- Done (docs/design.md "Live ops"):
+  - a shareable card of a run's result on every results screen;
+  - gift codes and the event schedule on the server, with their admin scripts
+    (`build/codes.mjs`, `build/live.mjs`), and the dash's Live ops section;
+  - the return gift's and the events' rules (`meta/back.ts`, `meta/events.ts`), the shipped
+    Lantern Fair (2026-12-21 to 2027-01-04) and the client's schedule and code calls.
+- Left: save v11 (after M2's v10) to keep a return, an event's lanterns and the codes redeemed,
+  then the lobby's event card and panel, the return gift in the gift panel, the results' lanterns,
+  the code field in Settings and the iOS `back` reminder.
 - Scope: `client/src/meta`, `server/src`, the lobby.
 - Done when each item has screenshots both offline and online. The Playgama sandbox cannot reach
   the server (`backendBlocked`), so it gets only what works offline.

@@ -17,7 +17,9 @@ import { patchGraphicsDestroy } from './game/graphicsDestroy';
 import { levelRange, lowBattery, useMsaa } from './game/quality';
 import { QualityRuntime, gpuName } from './game/qualityRuntime';
 import type { SceneOptions } from './game/scene';
+import { scheduleOf, setSchedule } from './meta/events';
 import { enrollsNew } from './meta/experiments';
+import { cachedLive, refreshLive } from './net/live';
 import { SafeStore, SaveStore, type KeyValueStore } from './meta/saveStore';
 import { loadSettings, pickLocale } from './meta/settings';
 import type { Platform } from './platform/types';
@@ -148,6 +150,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   }
   stage('shell');
   await merged;
+  // the events this device goes by (meta/events.ts): the last schedule the server sent, then its fresh one
+  setSchedule(scheduleOf(cachedLive(platform.storage), THEME));
   shell = new Shell(app, platform, art, scene, store, net, device.tablet ? 'tablet' : device.mobile ? 'mobile' : 'desktop', privacy, sessionDevice(device));
   const quality = new QualityRuntime(app, levelRange(mode, device), (s) => shell.applyQuality(s), () => !shell.run?.stepping, () => shell.place() !== 'run', platform.density?.bind(platform));
   // frame rates and things gone wrong on the device (the `perf` and `anomaly` events)
@@ -186,6 +190,12 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   net.loaded({ script, art: artMs });
   void cloud?.auto();
   platform.onHide(() => void cloud?.auto());
+  if (base) {
+    void refreshLive(() => net.live(), platform.storage).then((live) => {
+      setSchedule(scheduleOf(live, THEME));
+      shell.redrawLobby();
+    });
+  }
   if (privacy?.noticeDue()) {
     privacyToast(app, () => platform.safeInsets(), () => shell.toastWaits, () => privacy.noticeShown());
   }

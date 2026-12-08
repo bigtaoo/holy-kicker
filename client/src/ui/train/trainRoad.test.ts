@@ -7,7 +7,7 @@ import { resetTrainTap, roadLights, roadView, trainAge, trainTapped, type RoadSp
 vi.mock('../widgets/uiSound', () => ({ uiSound: vi.fn() }));
 
 const stair: StairSpec = { rows: 2, row: 112, flight0: 0, flights: 10 };
-const spec = (trained: number): RoadSpec => ({ first: 1, last: 20, trained, at: (n) => stairPos(n, stair), link: (n) => stairLink(n, stair), color: () => 0xffaa00, r: 40 });
+const spec = (trained: number): RoadSpec => ({ first: 1, last: 20, trained, at: (n) => stairPos(n, stair), link: (n) => stairLink(n, stair), color: () => 0xffaa00, r: 40, scale: () => 1 });
 
 afterEach(() => {
   resetTrainTap();

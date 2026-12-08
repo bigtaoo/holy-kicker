@@ -243,4 +243,30 @@ describe('Backend', () => {
     expect(calls[0].init.body).toBeUndefined();
     expect(calls[0].init.headers).toEqual({ 'x-hk-install': net.install });
   });
+
+  it('reads the event schedule, dropping what does not make sense', async () => {
+    const fair = { id: 'fair', template: 'lanterns', from: 20261221, to: 20270104 };
+    const calls = server({ ok: true, body: { events: [fair, { id: 'bad', template: 'nope', from: 1, to: 2 }] } }, { ok: false, status: 503 });
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en');
+    expect(await net.live()).toEqual([fair]);
+    expect(calls[0].url).toBe('https://api.test/v1/live');
+    expect(await net.live()).toBeNull();
+    expect(await new Backend(platform(), null, '1.0.0', () => 'en').live()).toBeNull();
+  });
+
+  it('redeems a gift code as this install and says why the server would not', async () => {
+    const calls = server(
+      { ok: true, body: { id: '0000002a', reward: { jade: 30 }, again: true } },
+      { ok: false, status: 409, body: { error: 'used up' } },
+      { ok: false, status: 400, body: { error: 'bad code' } },
+      { ok: false, status: 429, body: { error: 'slow down' } },
+    );
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en');
+    expect(await net.redeem('SNOW2026')).toEqual({ id: '0000002a', reward: { jade: 30 }, again: true });
+    expect(calls[0].url).toBe('https://api.test/v1/codes/redeem');
+    expect(sent(calls[0])).toMatchObject({ install: net.install, code: 'SNOW2026', host: 'crazygames' });
+    expect(await net.redeem('SNOW2026')).toBe('used up');
+    expect(await net.redeem('SNOW2026')).toBe('unknown');
+    expect(await net.redeem('SNOW2026')).toBeNull();
+  });
 });

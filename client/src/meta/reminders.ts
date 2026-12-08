@@ -1,9 +1,10 @@
-import { ymdOf } from '@hk/protocol';
+import { daysBetween, ymdOf } from '@hk/protocol';
 import { BALANCE } from './balance';
 import type { SaveData } from './save';
+import { nextGift } from './welcome';
 
 // The iOS app's local reminders (docs/ios.md "Reminders"): the patrol is full, and today's daily
-// challenge is waiting. Pure: from the save, the time and the phone's UTC offset (minutes, as
+// challenge is waiting, and the return gift (back.ts) is due. Pure: from the save, the time and the phone's UTC offset (minutes, as
 // Date.getTimezoneOffset gives it) to the reminders to book; ui/shell/reminders.ts books them through
 // the host. A reminder never rings in the night (quietFrom..quietTo, local time): a patrol that
 // fills then waits for the morning, the daily rings at dailyHour. Offered once, after a few runs,
@@ -21,8 +22,8 @@ export interface ReminderBalance {
   quietTo: number;
 }
 
-export type ReminderId = 'patrol' | 'daily';
-export const REMINDER_IDS: readonly ReminderId[] = ['patrol', 'daily'];
+export type ReminderId = 'patrol' | 'daily' | 'back';
+export const REMINDER_IDS: readonly ReminderId[] = ['patrol', 'daily', 'back'];
 
 export interface Reminder {
   id: ReminderId;
@@ -41,6 +42,8 @@ export function reminders(save: SaveData, now: number, offsetMin: number): Remin
   if (full > now) out.push({ id: 'patrol', at: awake(full, offsetMin) });
   const daily = dailyAt(save, now, offsetMin);
   if (daily !== null) out.push({ id: 'daily', at: daily });
+  const back = backAt(save, now, offsetMin);
+  if (back !== null) out.push({ id: 'back', at: back });
   return out;
 }
 
@@ -54,6 +57,21 @@ export function dailyAt(save: SaveData, now: number, offsetMin: number): number 
     if (at >= now + R.gapHours * HOUR && save.challenge !== `d${ymdOf(at)}`) return at;
   }
   return null;
+}
+
+/**
+ * dailyHour on the local day `remindDay` after today: the day a return would start (back.ts) if
+ * the game stays shut till then. Booked again on every visit, so it only rings for one who stays
+ * away. Null when no return could start then: before the first run, while welcome gifts remain,
+ * or inside the last return's cooldown.
+ */
+export function backAt(save: SaveData, now: number, offsetMin: number): number | null {
+  if (!save.firstRunDone || nextGift(save) !== null) return null;
+  const shift = offsetMin * 60_000;
+  const today = Math.floor((now - shift) / DAY) * DAY;
+  const local = today + BALANCE.back.remindDay * DAY;
+  if (save.back.day !== 0 && daysBetween(save.back.day, ymdOf(local)) < BALANCE.back.cooldownDays) return null;
+  return local + R.dailyHour * HOUR + shift;
 }
 
 /** `at`, or the end of the quiet hours it falls in. */

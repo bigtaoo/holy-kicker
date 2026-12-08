@@ -12,8 +12,11 @@ import { label } from '../widgets/text';
 // data sharing on or off beside the privacy policy (and the ad network's privacy options where
 // they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the install's play ID, which copies itself
 // when tapped (players quote it in a problem report). The cloud save has no rows: it syncs by
-// itself (docs/cloud-save.md). Offline (no backend) the panel says so on a paper slip instead of
-// standing empty: the progress stays on the device and syncs once the game is back online.
+// itself (docs/cloud-save.md). When the device has lost the network on a build that has a backend,
+// a paper slip says so: the progress stays on the device and syncs once the game is back online. A
+// build with no backend at all (development, WeChat, GameDistribution) has nothing to sync, so it
+// shows no slip.
+// Online on hosts that take them, a row redeems a gift code (giftCode.ts).
 
 export interface AccountActions {
   /** Where the game talks to its backend, the player's privacy answer; null offline. */
@@ -21,11 +24,18 @@ export interface AccountActions {
   adPrivacy: AdPrivacy;
   /** Copies the play ID when it is tapped; unset where there is no clipboard. */
   copyId?: (id: string) => Promise<boolean>;
+  /** Asks for a gift code and redeems it; unset where codes are not offered (giftCode.ts codesOffered). */
+  redeem?: () => void;
+  /** Whether the device has lost the network now (the browser's navigator.onLine); unset where it cannot tell. */
+  offline?: () => boolean;
+  /** Calls `changed` when the device gains or loses the network, returning the stop; the panel
+   *  redraws its slip then (layout/media.ts watchNetwork). Unset where `offline` is. */
+  onNetwork?: (changed: () => void) => () => void;
 }
 
 /** Whether the panel has anything to show (the main panel leaves its button out otherwise). */
 export function accountOffered(a: AccountActions): boolean {
-  return !!a.privacy || a.adPrivacy.offered();
+  return !!a.privacy || a.adPrivacy.offered() || !!a.redeem;
 }
 
 const W = 860;
@@ -45,6 +55,12 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   add(label(t('settings.account'), 64), 110);
 
   const p = a.privacy;
+  // the offline slip first: only a build with a backend has a cloud copy to catch up with (the
+  // shell passes `offline` only when the backend is reachable at all, not on a backend-blocked host)
+  if (p && a.offline?.()) {
+    const slip = offlineSlip(ROW);
+    add(slip, slip.height + 30);
+  }
   const row = new Container();
   const n = (p ? 2 : 0) + (a.adPrivacy.offered() ? 1 : 0);
   const bw = (ROW - 24 * (n - 1)) / n;
@@ -59,11 +75,9 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   }
   if (a.adPrivacy.offered()) row.addChild(button(t('settings.adPrivacy'), bw, 110, () => a.adPrivacy.open(), { fill: COLORS.panelLocked, size: 48 }));
   row.children.forEach((b, i) => (b.x = (i - (n - 1) / 2) * (bw + 24)));
-  if (n > 0) add(row, 140);
-  if (!p) {
-    const slip = offlineSlip(ROW);
-    add(slip, slip.height + 30);
-  }
+  // a backend brings the two privacy buttons, and without one the panel is offered only with
+  // the ad network's (accountOffered; gift codes need the backend too), so the row is never empty
+  add(row, 140);
   if (p) {
     const on = p.boards();
     add(button(on ? t('settings.boardsOn') : t('settings.boardsOff'), ROW, 110, () => p.setBoards(!on), {
@@ -72,6 +86,8 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
       size: 48,
     }), 140);
   }
+
+  if (a.redeem) add(button(t('codes.button'), ROW, 110, a.redeem, { fill: COLORS.panelLocked, size: 48 }), 140);
 
   const style = { wordWrap: true, wordWrapWidth: W - 100, breakWords: true };
   if (p) {
@@ -100,6 +116,14 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
   box.addChildAt(panel(W, boxH), 0);
   box.scale.set(Math.min(1, (h - 40) / boxH));
   view.addChild(box);
+  // the slip comes and goes with the network while the panel is open: drawn afresh in place
+  const stop = a.onNetwork?.(() => {
+    const fresh = accountPanel(w, h, { ...a, onNetwork: undefined }, back);
+    view.removeChildren().forEach((c) => c.destroy({ children: true }));
+    view.addChild(...fresh.removeChildren());
+    fresh.destroy();
+  });
+  if (stop) view.once('destroyed', stop);
   return view;
 }
 

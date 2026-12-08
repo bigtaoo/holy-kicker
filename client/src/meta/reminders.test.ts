@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import { awake, dailyAt, offerReminders, reminders } from './reminders';
+import { awake, backAt, dailyAt, offerReminders, reminders } from './reminders';
 import { newSave } from './save';
 
 const HOUR = 3600 * 1000;
@@ -36,6 +36,23 @@ describe('reminders', () => {
     // the daily goes by the UTC day: New York's evening still has the one played this morning
     expect(dailyAt({ ...player, challenge: 'd20261022' }, NOW, 240)).toBe(Date.UTC(2026, 9, 23, hour + 4));
     expect(dailyAt(player, NOW, 240)).toBe(Date.UTC(2026, 9, 22, hour + 4));
+  });
+
+  it('rings the return gift on the day it would start, never inside a cooldown', () => {
+    const hour = BALANCE.reminders.dailyHour;
+    const B = BALANCE.back;
+    const done = { ...player, gifts: BALANCE.welcome.length };
+    // welcome gifts still to come: no return yet
+    expect(backAt(player, NOW, 0)).toBeNull();
+    expect(backAt({ ...done, firstRunDone: false }, NOW, 0)).toBeNull();
+    // remindDay local days from today, at the evening hour; Berlin's evening is two hours earlier in UTC
+    expect(backAt(done, NOW, 0)).toBe(Date.UTC(2026, 9, 22 + B.remindDay, hour));
+    expect(backAt(done, NOW, BERLIN)).toBe(Date.UTC(2026, 9, 22 + B.remindDay, hour - 2));
+    expect(reminders(done, NOW, 0).map((r) => r.id)).toContain('back');
+    // a return began two days ago: the next may not start for a while
+    expect(backAt({ ...done, back: { day: 20261020, tier: 0, given: 3, giftDay: 20261022 } }, NOW, 0)).toBeNull();
+    expect(backAt({ ...done, back: { day: 20261001, tier: 0, given: 3, giftDay: 20261003 } }, NOW, 0)).not.toBeNull();
+    expect(B.remindDay).toBeGreaterThanOrEqual(B.awayDays);
   });
 
   it('is offered once, after a few runs, while the system has not been asked', () => {

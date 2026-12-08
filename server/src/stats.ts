@@ -1,5 +1,6 @@
 import { AUDIENCE_KEYS, type Audience } from './audience';
 import { diagnose, type Finding } from './diagnose';
+import { liveOf, type LiveStats, type LiveTally } from './liveStats';
 import { anomaliesOf, perfOf, type AnomalyCount, type AnomalyStats, type PerfSnap, type PerfStats } from './perf';
 import { LIMITS, boardId, type Game, type Host } from './protocol';
 import { RETURN_DAYS, counted, dayAfter, emptyDayZero, type DayZero, type Player, type Progress } from './players';
@@ -58,6 +59,8 @@ export interface Stats {
   anomalies: AnomalyStats;
   /** What the perf snapshots and anomalies say is wrong, problems first (src/diagnose.ts). */
   diagnosis: Finding[];
+  /** Share cards, event claims and (from the live vault) gift codes and the schedule (src/liveStats.ts). */
+  live: LiveStats;
 }
 
 /** Which installs the per-install numbers count (GET /v1/stats `exp=`, `testers=1`). */
@@ -117,6 +120,8 @@ export interface EndCount {
   short?: boolean;
   /** An arena run (its `waves` past a chapter's): a board row of its own. */
   arena?: boolean;
+  /** A season trial run (a hard chapter with the season's mutator, run_end `trial`): a board row of its own, never the hard chapter's. */
+  trial?: boolean;
   n: number;
 }
 
@@ -244,7 +249,7 @@ export class StatsFold {
     if (z.ends > 0) bump(this.firstRun, z.firstWave, d1);
   }
 
-  result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [], snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = []): Stats {
+  result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [], snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map()): Stats {
     const at = (m: Map<string, number>, day: string) => m.get(day) ?? 0;
     return {
       today: this.today,
@@ -270,6 +275,7 @@ export class StatsFold {
       perf: perfOf(snaps),
       anomalies: anomaliesOf(anomalies),
       diagnosis: diagnose(snaps, anomalies),
+      live: liveOf(live),
     };
   }
 }
@@ -284,12 +290,12 @@ function bump<K>(m: Map<K, { n: number; back: number }>, key: K, back: number): 
   m.set(key, g);
 }
 
-/** Per board: runs, wins, the median wave of the losses and where they ended, from counted outcomes; runs shorter than the chapter apart. */
+/** Per board: runs, wins, the median wave of the losses and where they ended, from counted outcomes; runs shorter than the chapter and trial runs apart. */
 export function boardsOf(ends: EndCount[]): Stats['boards'] {
   type Row = { runs: number; won: number; lost: [number, number][]; at: Map<number, { died: number; quit: number }> };
   const boards = new Map<string, Row>();
   for (const e of ends) {
-    const b = e.arena ? 'arena' : boardId(e.chapter, e.hard) + (e.short ? ' short' : '');
+    const b = e.arena ? 'arena' : boardId(e.chapter, e.hard) + (e.trial ? ' trial' : e.short ? ' short' : '');
     const row: Row = boards.get(b) ?? { runs: 0, won: 0, lost: [], at: new Map() };
     row.runs += e.n;
     if (e.won) row.won += e.n;

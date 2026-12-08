@@ -54,6 +54,7 @@ const PANELS = {
   achievements: `s.openTab('play'); s.econ.tasksView = 'achieve'; s.econ.modal = 'tasks'`,
   patrol: `s.openTab('play'); s.econ.modal = 'patrol'`,
   gift: `s.openTab('play'); s.econ.modal = 'gift'`,
+  pick: `s.openTab('shop'); s.econ.modal = 'pick'`,
   monks: `s.openTab('play'); s.sheet = 'monks'`,
   forms: `s.openTab('play'); s.sheet = 'forms'`,
   account: `s.openTab('play'); s.settingsOpen = true; s.accountOpen = true`,

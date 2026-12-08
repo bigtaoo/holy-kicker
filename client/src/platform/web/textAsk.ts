@@ -1,7 +1,8 @@
 import type { TextAsk } from '../types';
 
 // The browser's text box for a problem report: a plain DOM dialog over the canvas (Pixi has no
-// text input). Keys typed into it stop there, so WASD does not also reach the game's keys.
+// text input). Keys typed into it stop there, so WASD does not also reach the game's keys. A one-line
+// ask (a gift code) is a short box that Enter sends.
 
 const CSS = `
 .hk-ask{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(11,14,12,.75);font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -9,6 +10,7 @@ const CSS = `
 .hk-ask h2{margin:0 0 8px;font-size:22px}
 .hk-ask p{margin:0 0 12px;font-size:15px;color:#8f9a94}
 .hk-ask textarea{box-sizing:border-box;width:100%;height:150px;resize:none;border-radius:10px;border:3px solid #0b0e0c;padding:10px;font-family:inherit;font-size:16px;background:#fff;color:#0b0e0c}
+.hk-ask textarea.line{height:auto;text-transform:uppercase}
 .hk-ask .row{display:flex;gap:12px;margin-top:14px}
 .hk-ask button{flex:1;padding:12px;border-radius:12px;border:3px solid #0b0e0c;font-family:inherit;font-size:18px;font-weight:bold;cursor:pointer;background:#232a26;color:#fff}
 .hk-ask button.go{background:#f0a020;color:#0b0e0c}`;
@@ -31,6 +33,12 @@ export function askTextDom(o: TextAsk): Promise<string | null> {
     const area = document.createElement('textarea');
     area.placeholder = o.placeholder;
     area.maxLength = o.max;
+    if (o.line) {
+      area.className = 'line';
+      area.rows = 1;
+      area.autocapitalize = 'characters';
+      area.spellcheck = false;
+    }
     const row = document.createElement('div');
     row.className = 'row';
     const cancel = document.createElement('button');
@@ -50,6 +58,10 @@ export function askTextDom(o: TextAsk): Promise<string | null> {
     root.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Escape') done(null);
+      else if (o.line && e.key === 'Enter') {
+        e.preventDefault();
+        done(area.value.trim());
+      }
     });
     root.addEventListener('keyup', (e) => e.stopPropagation());
     // taps on the dialog never reach the canvas behind it

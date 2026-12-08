@@ -51,7 +51,10 @@ closed shapes, so `tools/pack_icons.py` seeds them as background (`HOLES`).
 
 The shop's chests (2026-10-05): `chest_free.jpg`, `chest_ad.png` and `chest_jade.jpg`, packed after
 `sandals.jpg`. The first wooden chest (`r1/chest_ad_shadow.jpg`) stood on a black ground slab;
-`chest_ad.png` is that image edited with `chest_ad_fix.txt`.
+`chest_ad.png` is that image edited with `chest_ad_fix.txt`. Since 2026-12-08 the three are lacquer
+boxes instead of Western chests (`art/monk/ui/README.md`, "Round 5"): `chest_free.jpg` a black
+lacquer gift box with a red cord bow, `chest_ad.jpg` a black lacquer box with gold trim and a brass
+lock, `chest_jade.jpg` a red lacquer box with jade inlay; the old ones are in `art/monk/ui/r5/`.
 
 The training stats (2026-10-06): `train_attack.jpg` (a dumbbell), `train_hp.jpg` (a longevity
 peach), `train_xp.jpg` (a scroll), `train_copper.jpg` (a cash coin), `train_magnet.jpg` and

@@ -7,9 +7,15 @@ Text-to-image from the `*.txt` prompts here, in the same sticker style as the bu
 the game). `gen_all.sh` generates every icon whose image is missing. They are packed after the
 training icons into the one icon sheet:
 
+    python art/monk/ui/vector_icons.py
     python tools/pack_icons.py client/public/art/icons <art/monk/icons ... train_revive.jpg> \
-      art/monk/ui/{jade,copper,shop,codex,lock,settings,patrol,tasks,chest,daily,tab_train}.jpg \
-      art/monk/icons/{bomb,knives,talisman}.jpg art/monk/ui/dice.jpg
+      art/monk/ui/vector/{jade,copper}.png art/monk/ui/{shop,codex}.jpg \
+      art/monk/ui/vector/{lock,settings}.png art/monk/ui/{patrol,tasks,chest,daily,tab_train}.jpg \
+      art/monk/icons/{bomb,knives,talisman}.jpg art/monk/ui/{dice,achieve}.jpg
+    python tools/webp.py
+
+(`chest_ad` is `chest_ad.jpg` since round 5; the build icons go in the frame order of
+`client/public/art/icons/icons.json`.)
 
 - `jade`, `copper`: the currencies in the lobby's top bar. The first jade, a rounded teardrop
   (`r1/jade_drop.jpg`), reads a little like a water drop; the second, a cushion cut with a vein
@@ -41,6 +47,27 @@ training icons into the one icon sheet:
   white sticker border, which the cutout removes along with the background.
 
 `tasks` and `chest` were rate-limited on every key on 2026-10-06 and generated on 2026-10-07.
+
+### Round 5 (2026-12-08): the temple set
+
+`docs/art-direction.md` section 7 retired the Western stand-ins (trophy, gift box, red pouch, blue
+book, the treasure chests, the water-drop jade). New prompts, outputs in `r5/<name>_a.jpg`, the
+replaced images kept as `r5/<name>_old.jpg`; the notes above describe the old ones.
+
+- `shop`: a round red paper lantern (was the red money pouch).
+- `codex`: a rolled scroll tied with a red cord (was the stitched blue book).
+- `daily`: a squat bronze temple bell with rows of studs (was the gold trophy). Shaped and
+  coloured apart from the Bell spell's gold handbell, which can sit on the same screen.
+- `tasks`: bamboo slips bound with red cords (was the notice board).
+- `achieve` (new): an unrolled scroll with a red seal, for the achievements sub-tab and header.
+- `chest`, `chest_free`, `chest_ad`, `chest_jade`: lacquer boxes (red with gold corners; a black
+  gift box with a red bow; black with gold trim; red with jade inlay).
+- `tab_train`: the wooden post became a wing-chun dummy with a red band.
+- `jade`, `copper`, `settings`, `lock` are drawn in code, `vector_icons.py` (cut-out PNGs in
+  `vector/`, so `HOLES` does not touch them): the jade a face-on bi disc with carved dots and a red
+  cord knot on top (the knot is what keeps the disc from reading as a tyre, the round-1 finding),
+  the copper one cash coin in copper with a plain square hole and four dots for the characters,
+  the cog and the padlock the old images recoloured to bronze ("bronze and cream").
 
 Closed shapes seeded as background in `tools/pack_icons.py` (`HOLES`): the coins' square hole,
 the padlock's shackle and the cog's middle.
