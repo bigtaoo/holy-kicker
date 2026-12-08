@@ -30,7 +30,8 @@ export class Kit {
   }
 
   /** A filtered noise burst whose cutoff can sweep to `to`. */
-  noise(dur: number, gain: number, o: { cut?: number; to?: number; type?: BiquadFilterType; q?: number; at?: number; attack?: number } = {}): void {
+  noise(dur: number, gain: number,
+    o: { cut?: number; to?: number; type?: BiquadFilterType; q?: number; at?: number; attack?: number } = {}): void {
     const t = this.t + (o.at ?? 0);
     const src = this.ctx.createBufferSource();
     src.buffer = this.noiseBuf;
