@@ -4,6 +4,7 @@ import { TRIG_ONE } from '../math/trig';
 import { NIGHT_HURT, segmentDistance, TURTLE } from '../night';
 import type { Boss, Mob, Player, SimState } from '../state';
 import { approach, recover, resting, slowFan, strikeMobs, unit, windUp } from './nightBoss';
+import { mobStill } from './still';
 
 // The Old Softshell (night.ts TURTLE): crawls after the hero and, in turn, breathes a fan of slow
 // bubbles or withdraws into its shell (no hit gets through, bossHurt.ts) and spins along TURTLE.legs
@@ -64,6 +65,8 @@ function aim(b: Boss, target: Player): void {
 
 /** Mob `m` the rolling shell hit goes flying out of its way, to the side it stood on. */
 function throwAside(b: Boss, m: Mob): void {
+  // a mob that holds its ground (still.ts) is hit but stays put, as the ogre's gale leaves it
+  if (mobStill(m)) return;
   const n = b.night!;
   const rx = m.x - b.x;
   const ry = m.y - b.y;

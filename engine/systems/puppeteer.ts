@@ -1,3 +1,4 @@
+import { arenaRun, keepIn } from '../arena';
 import { THREATS } from '../config';
 import type { SimEvent } from '../events';
 import { dist } from '../math/fixed';
@@ -5,6 +6,7 @@ import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import { PUPPETEER } from '../night';
 import type { Boss, Mob, Player, SimState } from '../state';
 import { approach, recover, resting, slowFan, unit, windUp } from './nightBoss';
+import { pushOut } from './running';
 import { join } from './snow';
 
 // The Shadow Puppeteer (night.ts PUPPETEER): keeps his distance, stepping sideways, and in turn
@@ -30,12 +32,13 @@ export function stepPuppeteer(s: SimState, b: Boss, target: Player, events: SimE
     b.phase = 'act';
     b.t = 0;
     n.cuts = 0;
+    n.cutAt = -1;
     if (n.move === 'play') shuffle(s, b);
     events.push({ type: 'night', move: n.move, x: b.x, y: b.y });
     return;
   }
   if (n.move === 'leash') {
-    for (const p of s.players) tether(b, p);
+    for (const p of s.players) tether(s, b, p);
     if (b.t >= PUPPETEER.leash) recover(b, 0);
     return;
   }
@@ -110,12 +113,14 @@ function shuffle(s: SimState, b: Boss): void {
   });
 }
 
-/** The leash: a hero further than PUPPETEER.leashDist from him is pulled back to it. */
-function tether(b: Boss, p: Player): void {
+/** The leash: a hero further than PUPPETEER.leashDist from him is pulled back to it, but never into a solid prop or past the arena's walls. */
+function tether(s: SimState, b: Boss, p: Player): void {
   const dx = p.x - b.x;
   const dy = p.y - b.y;
   const d = dist(dx, dy);
   if (d <= PUPPETEER.leashDist) return;
   p.x = b.x + Math.trunc((dx * PUPPETEER.leashDist) / d);
   p.y = b.y + Math.trunc((dy * PUPPETEER.leashDist) / d);
+  if (s.ground) pushOut(s.ground.props, p);
+  if (arenaRun(s.config)) keepIn(p);
 }

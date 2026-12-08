@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, WAVES } from '../config';
 import { Engine } from '../Engine';
 import type { HurtFn, SimEvent } from '../events';
-import { toFp } from '../math/fixed';
+import { dist, toFp } from '../math/fixed';
+import { newGround, type Prop } from '../hazard';
+import { MAP_RULES } from '../maps';
 import { TRIG_ONE } from '../math/trig';
 import { BELL, inGale, inLee, inToll, isNight, NIGHT_FROM, NIGHT_KINDS, NIGHT_SLOTS, nightSlot, OGRE, PUPPETEER, segmentDistance, TURTLE, type NightKind } from '../night';
 import { newMob, type SimState } from '../state';
 import { bossSystem, newBoss } from './boss';
+import { downMob } from './combat';
 import { leashed, nightImmune, nightStruck, nightTakes, puppetsUp } from './bossHurt';
 import { sheltered } from './ogre';
 import { puppets } from './puppeteer';
+import { beginWave } from './waveStep';
 import { chapterBoss, isMidBoss, midBossOf } from './waves';
 
 // The night bosses (night.ts; docs/content.md "Night bosses"): which wave brings which, the
@@ -159,6 +163,16 @@ describe('the Old Softshell', () => {
     expect(Math.abs(m.y)).toBeGreaterThanOrEqual(TURTLE.radius);
   });
 
+  it('leaves a mob that holds its ground where it stands', () => {
+    const s = field('turtle', toFp(600), 0, 1);
+    const m = newMob(toFp(300), toFp(10), 1_000_000, 'fuse');
+    m.t = 5; // lit: the fuse counts down where it stands (late.ts)
+    s.mobs = [m];
+    until(s, () => s.boss!.phase === 'recover');
+    expect(m.hp).toBeLessThan(1_000_000);
+    expect([m.x, m.y]).toEqual([toFp(300), toFp(10)]);
+  });
+
   it('breathes a fan of bubbles on its other turn', () => {
     const s = field('turtle', toFp(600), 0);
     const { events } = until(s, () => s.boss!.phase === 'recover');
@@ -235,9 +249,54 @@ describe('the Shadow Puppeteer', () => {
     run(s, 1);
     expect(b.x - p.x).toBeLessThanOrEqual(PUPPETEER.leashDist);
     const events: SimEvent[] = [];
-    for (let k = 0; k < PUPPETEER.cuts; k++) nightStruck(b, events);
+    for (let k = 0; k < PUPPETEER.cuts; k++, b.t++) nightStruck(b, events);
     expect(leashed(b)).toBe(false);
     expect(moves(events)).toEqual(['leash']);
+  });
+
+  it('counts one cut a tick, so a single area blow cannot break the leash', () => {
+    const s = field('puppeteer', toFp(400), 0, 1);
+    const b = s.boss!;
+    until(s, () => leashed(b));
+    const events: SimEvent[] = [];
+    for (let k = 0; k < PUPPETEER.cuts * 3; k++) nightStruck(b, events);
+    expect([leashed(b), b.night!.cuts]).toEqual([true, 1]);
+  });
+
+  it('never pulls the hero into a solid prop', () => {
+    const s = field('puppeteer', toFp(400), 0, 1);
+    const b = s.boss!;
+    until(s, () => leashed(b));
+    s.ground = newGround(1);
+    const pillar: Prop = { kind: 'pillar', x: b.x - PUPPETEER.leashDist, y: b.y, radius: toFp(80), hp: 1, solid: true, t: 0 };
+    s.ground.props.push(pillar);
+    const p = s.players[0];
+    p.x = b.x - toFp(1500);
+    p.y = b.y;
+    run(s, 1);
+    expect(dist(p.x - pillar.x, p.y - pillar.y)).toBeGreaterThanOrEqual(pillar.radius + MAP_RULES.body - 1);
+  });
+
+  it('pays nothing for a torn puppet: no kill, no gem, no kick charge', () => {
+    const s = field('puppeteer', toFp(400), 0);
+    until(s, () => s.boss!.phase === 'act');
+    const p = s.players[0];
+    p.charge = 0;
+    const kills = [...p.kills];
+    const i = s.mobs.findIndex((m) => m.kind === 'puppet');
+    const events: SimEvent[] = [];
+    downMob(s, events, i, p, true);
+    expect([s.mobs[i].hp, s.gems.length, p.kills, p.charge]).toEqual([0, 0, kills, 0]);
+    expect(events.map((e) => e.type)).toEqual(['mobDown']);
+  });
+
+  it('takes his puppets with him when a new boss comes in before he falls', () => {
+    const s = field('puppeteer', toFp(400), 0);
+    until(s, () => s.boss!.phase === 'act');
+    expect(puppetsUp(s)).toBe(true);
+    beginWave(s, WAVES.midBosses[1]);
+    expect(s.boss!.kind).toBe(midBossOf(7, WAVES.midBosses[1]));
+    expect(s.mobs.filter((m) => m.kind === 'puppet' && m.hp > 0)).toHaveLength(0);
   });
 
   it('lets the leash run out on its own', () => {

@@ -31,9 +31,12 @@ export function leashed(b: Boss | null): boolean {
   return !!b && b.night?.move === 'leash' && b.phase === 'act';
 }
 
-/** A hit landed on boss `b`: PUPPETEER.cuts of them break his leash. */
+/** A hit landed on boss `b`: hits on PUPPETEER.cuts different ticks break his leash (one area blow counts once). */
 export function nightStruck(b: Boss, events: SimEvent[]): void {
-  if (!leashed(b) || ++b.night!.cuts < PUPPETEER.cuts) return;
+  const n = b.night;
+  if (!n || !leashed(b) || n.cutAt === b.t) return;
+  n.cutAt = b.t;
+  if (++n.cuts < PUPPETEER.cuts) return;
   b.phase = 'recover';
   b.t = 0;
   events.push({ type: 'night', move: 'leash', x: b.x, y: b.y });

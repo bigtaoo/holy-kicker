@@ -241,9 +241,15 @@ function wrathPush(m: Mob, by: Player): void {
  */
 export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, gem: boolean): void {
   const m = s.mobs[i];
+  events.push({ type: 'mobDown', index: i, x: m.x, y: m.y, dx: m.x - by.x, dy: m.y - by.y });
+  if (m.kind === 'puppet') {
+    // the puppeteer's decoy tears: no kill, no gem, no charge (it stands up again on his next play)
+    m.hp = 0;
+    m.stun = 0;
+    return;
+  }
   felled(s, by);
   fillCharge(events, by);
-  events.push({ type: 'mobDown', index: i, x: m.x, y: m.y, dx: m.x - by.x, dy: m.y - by.y });
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
   if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
   if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));

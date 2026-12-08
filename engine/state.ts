@@ -103,8 +103,9 @@ export interface Night {
   dy: number;
   /** Ticks left open to weakPct percent damage (stuck, flipped, winded). */
   weak: number;
-  /** Hits taken while the puppeteer's leash holds. */
+  /** Hits taken while the puppeteer's leash holds (one a tick at most), and the leash tick (b.t) of the last. */
   cuts: number;
+  cutAt: number;
   /** The ogre's ice pillars, marked (not yet solid, `t` ticks to rise) or standing (`t` their age). */
   pillars: Prop[];
 }

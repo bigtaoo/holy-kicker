@@ -13,7 +13,7 @@ import { mapHit, hpPct } from './hazards';
 // hazards, never to an elite or a boss) and slow bullet fans.
 
 export function newNight(): Night {
-  return { move: 'toll', legs: 0, dx: TRIG_ONE, dy: 0, weak: 0, cuts: 0, pillars: [] };
+  return { move: 'toll', legs: 0, dx: TRIG_ONE, dy: 0, weak: 0, cuts: 0, cutAt: -1, pillars: [] };
 }
 
 /** A night boss's rest between attacks. */
