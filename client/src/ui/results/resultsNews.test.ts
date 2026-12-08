@@ -20,6 +20,6 @@ describe('the news chips', () => {
     expect(texts(reward)).not.toContain(t('event.lanterns.carried', { gift: carriedName(jade) }));
     expect(texts({ ...reward, carried: jade })).toContain(t('event.lanterns.carried', { gift: carriedName(jade) }));
     const d = BALANCE.dyes.list.findIndex((e) => e.tier === 'event');
-    expect(carriedName({ copper: 0, jade: 0, drops: [], dye: d })).toBe(dyeName(BALANCE.dyes.list[d].id));
+    expect(carriedName({ copper: 0, jade: 0, drops: [], dyes: [d] })).toBe(dyeName(BALANCE.dyes.list[d].id));
   });
 });

@@ -75,7 +75,7 @@ describe('the lantern track panel', () => {
     expect(texts(v)).toContain(dyeName(id));
     const owned = MONK_IDS.reduce((s, monk) => grantDye(s, monk, dyeIndex(id)), save);
     expect(stepPay(owned, last)).toEqual(['jade', String(L.steps[last].jade)]);
-    const haul = haulPanel({ copper: 0, jade: 0, drops: [], dye: dyeIndex(id) }, new Map(), 1080, 1920, () => undefined);
+    const haul = haulPanel({ copper: 0, jade: 0, drops: [], dyes: [dyeIndex(id)] }, new Map(), 1080, 1920, () => undefined);
     expect(texts(haul.view)).toContain(t('dye.got', { name: dyeName(id) }));
   });
 });

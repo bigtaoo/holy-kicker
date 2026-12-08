@@ -489,7 +489,7 @@ Two currencies only:
   sight, and every season adds a gold dye (and, 13 seasons on, a trial dye) to the shop.
   Checked by the journey bot (`npm run journey -- casual ads days=60 seed=N`, its last lines): over
   60 days the jade held never exceeds the dearest dye (1200) plus the last seven days' income,
-  and no jade chest is opened once gear is full (docs/playtests.md "Dyes and the trial").
+  and the shop opens no jade chest once gear is full (`chestBlock`; docs/playtests.md "Dyes and the trial").
 
 ### Robe dyes
 

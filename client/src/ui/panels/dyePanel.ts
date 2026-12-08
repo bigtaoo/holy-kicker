@@ -5,6 +5,7 @@ import type { TaoAsset } from '../../game/tao/TaoActor';
 import { formatAmount, t, type Key } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { dyeBlock, dyePrice, ownsDye, seasonDye, shopDyes } from '../../meta/dyes';
+import { seasonOf } from '../../meta/merit';
 import type { SaveData } from '../../meta/save';
 import { thisTrial } from '../../meta/trial';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
@@ -132,6 +133,17 @@ function action(save: SaveData, now: number, monk: MonkId, pick: number, a: DyeA
   });
 }
 
+/**
+ * The stage's line on where dye `d` comes from: this season trial's prize (the trial's season,
+ * which never goes back), or a gold dye new this season (the shop's season, the clock's, so the
+ * note and what is on sale agree when the clock is behind the save).
+ */
+export function dyeNote(save: SaveData, now: number, d: number): string | null {
+  const e = BALANCE.dyes.list[d];
+  if (e.tier === 'season' && e.season === thisTrial(save, now).season) return t('dye.prize');
+  return e.tier === 'gold' && e.season === seasonOf(now) ? t('dye.newSeason') : null;
+}
+
 /** The monk wearing the pick on a lit stage, its name and a line on where it comes from, and its action; from y 0. */
 function stage(save: SaveData, now: number, monk: MonkId, pick: number, rig: TaoAsset | null, a: DyeActions): { c: Container; h: number; figure: LobbyFigure | null } {
   const c = new Container();
@@ -146,9 +158,7 @@ function stage(save: SaveData, now: number, monk: MonkId, pick: number, rig: Tao
   const name = fit(label(entry ? dyeName(entry.id) : t('dye.own'), 60, COLORS.text), COL - 120);
   name.y = STAGE_H + 50;
   c.addChild(name);
-  const season = thisTrial(save, now).season;
-  const note = !entry ? null : entry.tier === 'season' && entry.season === season ? t('dye.prize')
-    : entry.tier === 'gold' && entry.season === season ? t('dye.newSeason') : null;
+  const note = pick ? dyeNote(save, now, pick - 1) : null;
   let y = STAGE_H + 100;
   if (note) {
     const l = fit(label(note, 48, COLORS.saffron), COL - 120);

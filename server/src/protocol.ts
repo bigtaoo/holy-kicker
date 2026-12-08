@@ -40,7 +40,7 @@ export type Device = (typeof DEVICES)[number];
  * `card` (a level-up choice was open) and on the first run `tutorial` (the hint step reached) and, in a browser, `focus` (the game ever had the keys since launch) and `input` (any key or click reached it). `run_end` on a lost run has `cause`, what felled the hero (`crowd`, `touch`, `charge`, `slam`,
  * `emerge`, `bullet`, `zone`, or `level` when under-levelled for the wave). `alive` has what a `leave` in a run has
  * (`chapter`, `wave`, `level`, `kills`, `card`, `tutorial`). `run_resume` has `chapter`, `hard` and
- * `wave`. `run_end` also has the final build, how the run was moved through (RUN_BUILD), `dealt` and `felled`
+ * `wave`, and on a season trial `trial` (as its `run_end`). `run_end` also has the final build, how the run was moved through (RUN_BUILD), `dealt` and `felled`
  * (each source's damage share and kills, `relic41,talisman22`) and the card actions used (docs/content.md).
  * A daily challenge run's `run_start` and `run_end` also have `challenge`, the
  * challenge's id (`d20261019`). A run started with a technique (docs/mastery.md) has `technique`

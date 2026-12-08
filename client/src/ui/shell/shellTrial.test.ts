@@ -140,9 +140,12 @@ describe('a season trial closed mid-run', { timeout: 60_000 }, () => {
     await next.until(() => next.texts().includes(t('run.unfinished')));
     expect(next.texts()).toContain(t('trial.title'));
     expect(next.texts()).toContain(t('trial.run', { n: 5 }));
+    const track = vi.spyOn(next.net, 'track');
     await tapWhenUp(next, 'common.continue');
     await next.until(() => next.shell.place() === 'run');
     await next.tick(3);
+    // told apart from its hard chapter resumed, as its run_end is
+    expect(track).toHaveBeenCalledWith('run_resume', expect.objectContaining({ wave: 5, hard: true, trial: true }));
     expect(next.shell.run!.engine.state.config).toMatchObject({ hard: true, mutator: trialMutator(next.store.load(), NOW), revives: 0 });
     expect(next.texts()).toContain(t('trial.run', { n: 5 }));
     expect(recordShown(next.texts())).toEqual([]);

@@ -29,8 +29,14 @@ describe('the live-ops tally', () => {
     expect(claimSteps({ steps: '9,3,3' })).toEqual([3, 9]);
     expect(claimSteps({ steps: 4 })).toEqual([4]);
     expect(claimSteps({ step: 2 })).toEqual([2]);
-    expect(claimSteps({ steps: 'x,-1,99' })).toEqual([0]);
+    // steps sent but none valid count as none, not as step 0; a claim naming neither is step 0
+    expect(claimSteps({ steps: 'x,-1,99' })).toEqual([]);
+    expect(claimSteps({ steps: '' })).toEqual([]);
+    expect(claimSteps({ step: 'x' })).toEqual([]);
     expect(claimSteps({})).toEqual([0]);
+    const none: LiveTally = new Map();
+    tallyLive(none, 'claim', { what: 'event', event: 'lantern2026', steps: '7x' });
+    expect(none.size).toBe(0);
     const t: LiveTally = new Map();
     tallyLive(t, 'claim', { what: 'event', event: 'lantern2026', steps: '0,1' });
     tallyLive(t, 'claim', { what: 'event', event: 'lantern2026', steps: '1,2' }, 2);

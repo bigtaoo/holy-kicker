@@ -207,12 +207,12 @@ export function claimEvent(save: SaveData, p: EventProgress, rand: () => number 
   const all = L.steps;
   const drops = steps.reduce((n, i) => n + (all[i].drops ?? 0), 0);
   const chapter = Math.min(BALANCE.chapters, bestChapter(save) + 1);
-  const dye = steps.map((i) => eventStepDye(save, i, dyes)).find((d) => d >= 0);
+  const given = [...new Set(steps.map((i) => eventStepDye(save, i, dyes)).filter((d) => d >= 0))];
   const haul: Haul = {
     copper: steps.reduce((n, i) => n + eventStepCopper(save, i), 0),
     jade: steps.reduce((n, i) => n + (eventStepDye(save, i, dyes) >= 0 ? 0 : all[i].jade ?? 0), 0),
     drops: drops ? rollItems(chapter, drops, unlockedRelics(save), rand) : [],
-    ...(dye !== undefined ? { dye } : {}),
+    ...(given.length ? { dyes: given } : {}),
   };
   return { progress: { ...p, claimed: steps.reduce((bits, i) => bits | (1 << i), p.claimed) }, haul };
 }
