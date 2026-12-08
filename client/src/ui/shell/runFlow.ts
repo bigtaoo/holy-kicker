@@ -355,13 +355,14 @@ export class RunFlow {
     const { gift } = after;
     // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid
     const events = eventRun(after.save, Date.now(), { waves, hard: this.hard, won, copper: reward.copper });
-    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent };
+    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent, carried: events.carried?.haul };
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
     const cards = s.config.firstRun ? lessonCards(p.spells) : null;
     const save = cards ? takeLesson(events.save, cards[0]) : events.save;
     // paid before the results show, so closing the tab now keeps the reward
     h.commit(save);
     if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
+    if (events.carried) h.net.track('claim', events.carried.track);
     if (paid.firstClear || paid.intro) h.portal.celebrate();
     const share = this.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
     this.showResults({ ...paid, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p), share);
