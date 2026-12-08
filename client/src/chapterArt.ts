@@ -1,5 +1,5 @@
 import { Assets, type Renderer, type Texture } from 'pixi.js';
-import { mapOf, type MonkId } from '@hk/engine';
+import { mapOf, type MonkId, type NightKind } from '@hk/engine';
 import { loadDeco, loadMonkArt, loadSheet, loadTao } from './art';
 import { warmTextures } from './gpuWarm';
 import { lateArt, lateArtReady, loadLate } from './lateArt';
@@ -48,6 +48,18 @@ function monkSheet(platform: Platform, path: string, got: string[]): Promise<Mob
   return TEMPLE_DRAWN ? sheet(platform, path, got) : null;
 }
 
+/** A night boss's own sheet, in its map's pack; the corgi's builds have none drawn (cast.ts nightSheet). */
+function nightPiece(k: NightKind, pack: string, path: string): Piece {
+  return {
+    pack: TEMPLE_DRAWN ? pack : undefined,
+    async load(platform, _scene, art, got) {
+      const s = await monkSheet(platform, path, got);
+      if (s) art.bosses[k] = s;
+    },
+    drop: (art) => delete art.bosses[k],
+  };
+}
+
 const PIECES: Record<ChapterPiece, Piece> = {
   // chapter 1's ghost jars, rats, hungry ghosts, night crows and tomb beasts; a first run still
   // fetching its late art takes them in behind it, as they first come on wave 4
@@ -84,6 +96,11 @@ const PIECES: Record<ChapterPiece, Piece> = {
     },
     drop: (art) => void (art.marsh = null),
   },
+  // the night bosses (engine night.ts): the Soul-Eating Bell, Old Softshell, the Snow Ogre, the Shadow Puppeteer
+  bell: nightPiece('bell', 'ch1', 'art/ch1/mobs/bell'),
+  turtle: nightPiece('turtle', 'ch2', 'art/ch2/mobs/softshell'),
+  ogre: nightPiece('ogre', 'ch3', 'art/ch3/mobs/ogre'),
+  puppeteer: nightPiece('puppeteer', 'ch4', 'art/ch4/mobs/puppeteer'),
   // the Black Carp King
   carp: {
     pack: 'ch2',

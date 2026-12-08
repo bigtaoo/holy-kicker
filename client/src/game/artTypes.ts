@@ -1,7 +1,7 @@
 import type { Texture } from 'pixi.js';
 import type { MobSheet } from './mobView';
 import type { StageArt } from './stageArt';
-import type { MonkId } from '@hk/engine';
+import type { MonkId, NightKind } from '@hk/engine';
 import type { TaoAsset } from './tao/TaoActor';
 import type { PatrolArt } from '../ui/economy/patrolScene';
 
@@ -59,8 +59,8 @@ export interface Art {
   bosses: Partial<Record<SheetBoss, MobSheet>>;
 }
 
-/** The bosses drawn from a baked sheet (the abbot and the Inner Demon are rigs). */
-export type SheetBoss = 'carp' | 'witch' | 'judge';
+/** The bosses drawn from a baked sheet (the abbot and the Inner Demon are rigs), the night bosses among them. */
+export type SheetBoss = 'carp' | 'witch' | 'judge' | NightKind;
 
 export interface TempleArt {
   jar: MobSheet;

@@ -652,10 +652,12 @@ Every attack draws a warning on the ground first (`client/src/game/nightDecals.t
 - **Codex**: each is filed as a boss on its home map, after that map's boss (`meta/foes.ts`); the
   puppets are the puppeteer, not foes of their own. An old save's back-fill (`metBefore`) never
   counts a night boss as met.
-- **Art** is a placeholder until their rigs land: each is drawn from a sheet already on its map
-  (the bell from the ghost jar, the softshell from the clam, the ogre from the wolf leader, the
-  puppeteer and his puppets from the bone witch), tinted its own cold colour (`game/nightView.ts`,
-  `cast.ts`). The corgi theme uses the same stand-ins (frozen).
+- **Art**: each is a baked cutout-rig sheet like the carp's, in its home map's pack
+  (`art/ch1/mobs/bell`, `ch2/mobs/softshell`, `ch3/mobs/ogre`, `ch4/mobs/puppeteer`; drawings, specs and
+  notes in `art/monk/mobs/night/`), loaded with that map's piece (`chapterArt.ts` `nightPiece`,
+  `chapterNeeds.ts` names each a piece of its own) and drawn untinted facing left by
+  `game/nightView.ts`; his puppets are the puppeteer's sheet, see-through lavender (`cast.ts`). The
+  corgi theme has none drawn and tints the jiangshi each boss's cold colour (frozen).
 - **Bot**: the balance bot reads each attack (`bot/nightSense.ts`): it walks under the bell or out
   of its ring, steps off the drop's circle and the shell's lane and gets into a pillar's lee before
   a gale; the puppeteer's bullets and puppets it takes as any bullets and mobs.

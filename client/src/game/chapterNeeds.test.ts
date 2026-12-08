@@ -20,21 +20,26 @@ describe('piecesFor', () => {
   });
 
   it("draws a later chapter by its map, with the Inner Demon as the temple map's mid-boss", () => {
-    expect(sorted(piecesFor(6))).toEqual(['marsh', 'peak', 'temple']);
-    expect(sorted(piecesFor(7))).toEqual(['carp', 'marsh', 'snow']);
+    expect(sorted(piecesFor(6))).toEqual(['bell', 'marsh', 'peak', 'temple']);
+    expect(sorted(piecesFor(7))).toEqual(['carp', 'marsh', 'snow', 'turtle']);
+  });
+
+  it('draws each night boss from its own sheet in the chapters it walks', () => {
+    expect(sorted(piecesFor(8))).toEqual(['carp', 'ghost', 'marsh', 'ogre', 'snow', 'witch']);
+    expect(sorted(piecesFor(9))).toEqual(['ghost', 'judge', 'marsh', 'peak', 'puppeteer', 'snow', 'witch']);
   });
 
   it("adds the next map's horde from act 2, the shards from act 3 and the rush's bosses in act 4", () => {
-    expect(sorted(piecesFor(11))).toEqual(['marsh', 'peak', 'snow', 'temple']);
-    expect(sorted(piecesFor(16))).toEqual(['carp', 'marsh', 'peak', 'snow', 'temple']);
-    expect(sorted(piecesFor(20))).toEqual(['carp', 'ghost', 'judge', 'marsh', 'peak', 'snow', 'temple', 'witch']);
+    expect(sorted(piecesFor(11))).toEqual(['bell', 'marsh', 'peak', 'snow', 'temple', 'turtle']);
+    expect(sorted(piecesFor(16))).toEqual(['bell', 'carp', 'marsh', 'peak', 'snow', 'temple']);
+    expect(sorted(piecesFor(20))).toEqual(['carp', 'ghost', 'judge', 'marsh', 'ogre', 'peak', 'snow', 'temple', 'witch']);
   });
 });
 
 describe('piecesKept', () => {
   it("keeps the next chapter's too, so the lobby's fetch ahead is not thrown away", () => {
     expect(sorted(piecesKept(1))).toEqual(['carp', 'marsh', 'temple']);
-    expect(sorted(piecesKept(5))).toEqual(['ghost', 'judge', 'marsh', 'peak', 'snow', 'temple']);
+    expect(sorted(piecesKept(5))).toEqual(['bell', 'ghost', 'judge', 'marsh', 'peak', 'snow', 'temple']);
     expect(sorted(piecesKept(20))).toEqual(sorted(piecesFor(20)));
   });
 });

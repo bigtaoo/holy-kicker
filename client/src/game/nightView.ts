@@ -11,7 +11,7 @@ import { lane } from './telegraph';
 import { ZONE_TOP_Z } from './threatView';
 
 // A night boss on screen (engine night.ts; docs/content.md "Night bosses"), drawn from the sim's
-// boss: a baked sheet tinted its own cold colour (placeholder art until its rig lands), its warning
+// boss: its baked cutout-rig sheet (art/monk/mobs/night/; the corgi's builds tint the jiangshi), its warning
 // marks on the floor (nightDecals.ts) and its bar, which goes grey with a padlock while no blow gets
 // through and pulses while blows count more. The bell rises before it drops and shakes while stuck;
 // the softshell squashes into its shell, spins, and lies on its back with crossed-out eyes; the
@@ -20,8 +20,8 @@ import { ZONE_TOP_Z } from './threatView';
 
 const OUTLINE = 0x140c18;
 const HURT_TINT_TIME = 0.15;
-/** Each boss's multiply tint over its placeholder sheet: verdigris, slate teal, grey-white fur, grey violet. */
-const TINT: Record<NightKind, number> = { bell: 0x5fb0a0, turtle: 0x6f9a9a, ogre: 0xd8dde4, puppeteer: 0xa898c0 };
+/** Each boss's multiply tint over the stand-in sheet (no art of its own): verdigris, slate teal, grey-white fur, grey violet. */
+const STAND_IN_TINT: Record<NightKind, number> = { bell: 0x5fb0a0, turtle: 0x6f9a9a, ogre: 0xd8dde4, puppeteer: 0xa898c0 };
 /** Each boss's strike colour, for the rings and puffs of its blows (cold, the enemies' side). */
 const STRIKE: Record<NightKind, number> = { bell: 0x7fd8c0, turtle: 0x9fe0e6, ogre: 0xdff2fa, puppeteer: 0xc8b8f0 };
 /** How high the bell lifts before it drops, in world units. */
@@ -44,11 +44,14 @@ export class NightView {
   private readonly fall = new BossFall();
   private facing = -1;
   private tint = 0;
+  /** The sprite's resting tint: white over its own art. */
+  private readonly base: number;
   private time = 0;
   private spin = 0;
 
-  constructor(readonly kind: NightKind, private readonly sheet: MobSheet, world: Container, shadowTex: Texture, readonly height: number, private readonly fx: FxPool) {
+  constructor(readonly kind: NightKind, private readonly sheet: MobSheet, private readonly own: boolean, world: Container, shadowTex: Texture, readonly height: number, private readonly fx: FxPool) {
     this.bar = new BossBar(`boss.${kind}`);
+    this.base = own ? 0xffffff : STAND_IN_TINT[kind];
     this.hud = this.bar.view;
     const m = sheet.meta;
     this.sprite = new Sprite(sheet.textures[0]);
@@ -72,7 +75,7 @@ export class NightView {
     const m = this.sheet.meta;
     this.sprite.texture = this.sheet.textures[Math.floor(this.time * m.fps) % m.frames];
     if (this.tint > 0) this.tint = Math.max(0, this.tint - dt);
-    this.sprite.tint = flash(this.tint / HURT_TINT_TIME, TINT[this.kind]);
+    this.sprite.tint = flash(this.tint / HURT_TINT_TIME, this.base);
     placeFallen(this.view, this.shadow, pose, x, y);
     this.pose(b, alpha, dt);
     const g = this.marks.clear();
@@ -107,7 +110,7 @@ export class NightView {
           // flipped: on its back, legs up, eyes crossed out
           sy = -s * 0.8;
           sp.y = -this.height * 0.75;
-          this.drawEyes();
+          this.drawEyes(sx > 0 ? 1 : -1);
         }
       } else if (this.kind === 'ogre' && weak) sy *= 1 + 0.04 * Math.sin(this.time * 6);
     }
@@ -115,14 +118,18 @@ export class NightView {
     this.shadow.alpha = this.kind === 'bell' && sp.y < 0 ? 0.6 : 1;
   }
 
-  private drawEyes(): void {
+  /** Crossed-out eyes over the flipped body; `side` is the sheet's x sign (1 drawn as baked, facing left). */
+  private drawEyes(side: number): void {
     const e = this.eyes.clear();
     this.eyes.visible = true;
     const h = this.height;
-    for (const dx of [-0.13, 0.13]) {
-      const ex = dx * h;
-      const ey = -h * 0.35;
-      const r = h * 0.05;
+    // the softshell's sheet is a side view with one eye, at (-0.575, -0.534) of its height from the
+    // feet, which the flip (y scaled by -0.8, lifted 0.75) puts at (-0.575, -0.32); the stand-in faces us
+    const eyes = this.own ? [[-0.575 * side, -0.32]] : [[-0.13, -0.35], [0.13, -0.35]];
+    const r = h * 0.05;
+    for (const [fx, fy] of eyes) {
+      const ex = fx * h;
+      const ey = fy * h;
       e.moveTo(ex - r, ey - r).lineTo(ex + r, ey + r).moveTo(ex + r, ey - r).lineTo(ex - r, ey + r);
     }
     e.stroke({ color: OUTLINE, width: 9, cap: 'round' });

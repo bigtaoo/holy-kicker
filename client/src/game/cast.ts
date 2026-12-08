@@ -130,20 +130,21 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     mask: [look(market?.wuchang ?? art.jiangshi, 'mask', [28, 9], true, LATE_TINT)],
     serpent: [look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
     fuse: [look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
-    // the puppeteer's puppets: his own (placeholder) sheet, see-through lavender, casting no shadow
-    puppet: [{ ...look(art.bosses.witch ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT), alpha: PUPPET_ALPHA }],
+    // the puppeteer's puppets: his own sheet, see-through lavender, casting no shadow
+    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT), alpha: PUPPET_ALPHA }],
   };
 }
 
 /** Each night boss's size against the chapter boss's. */
 const NIGHT_SCALE: Record<NightKind, number> = { bell: 0.9, turtle: 0.8, ogre: 1.15, puppeteer: 1.1 };
 
-/** A night boss's placeholder sheet (its map's piece: chapterNeeds.ts NIGHT_PIECE), or null when it is not loaded. */
-function nightSheet(art: Art, k: NightKind): MobSheet | null {
-  if (k === 'bell') return art.temple?.jar ?? null;
-  if (k === 'turtle') return art.marsh ? (art.marsh.clam ?? art.marsh.toadKing) : null;
-  if (k === 'ogre') return art.snow?.wolfLeader ?? null;
-  return art.bosses.witch ?? null;
+/**
+ * A night boss's own sheet (chapterArt.ts), or, in the corgi's builds, which have none drawn, the
+ * jiangshi standing in under the boss's cold tint (nightView.ts STAND_IN_TINT).
+ */
+function nightSheet(art: Art, k: NightKind): { sheet: MobSheet; own: boolean } {
+  const own = art.bosses[k];
+  return own ? { sheet: own, own: true } : { sheet: art.jiangshi, own: false };
 }
 
 /** The elites' views; the mid-boss twins share a bar in a chapter. */
@@ -197,8 +198,9 @@ export function makeBosses(renderer: Renderer, world: Container, art: Art, scene
   if (kinds.has('judge') && art.bosses.judge) views.judge = new StaffBossView(renderer, art.bosses.judge, world, shadowTex, scene.bossSize * JUDGE_SCALE, fx, JUDGE_STYLE);
   if (kinds.has('demon') && art.peak) views.demon = new DemonView(renderer, world, art.peak.demon, shadowTex, scene.bossSize * DEMON_SCALE, fx);
   for (const k of kinds) {
-    const sheet = isNight(k) ? nightSheet(art, k) : null;
-    if (isNight(k) && sheet) views[k] = new NightView(k, sheet, world, shadowTex, scene.bossSize * NIGHT_SCALE[k], fx);
+    if (!isNight(k)) continue;
+    const { sheet, own } = nightSheet(art, k);
+    views[k] = new NightView(k, sheet, own, world, shadowTex, scene.bossSize * NIGHT_SCALE[k], fx);
   }
   return Object.keys(views).length > 0 ? new BossStage(views) : null;
 }

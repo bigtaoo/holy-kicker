@@ -1,5 +1,5 @@
 import { BELL, FP, OGRE, PUPPETEER, TRIG_ONE, TURTLE, type Boss, type BossPhase, type NightKind, type NightMove, type Prop } from '@hk/engine';
-import { Container, Texture } from 'pixi.js';
+import { Container, Texture, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { installHeadless } from '../testkit/headless';
 import type { FxPool } from './fx';
@@ -26,10 +26,10 @@ function boss(kind: NightKind, phase: BossPhase, move: NightMove, more: Partial<
   } as unknown as Boss;
 }
 
-function view(kind: NightKind) {
+function view(kind: NightKind, own = true) {
   const world = new Container();
   const fx = fxPool();
-  const v = new NightView(kind, SHEET, world, Texture.WHITE, 200, fx);
+  const v = new NightView(kind, SHEET, own, world, Texture.WHITE, 200, fx);
   const marks = world.children[world.children.length - 1];
   const pillars = world.children[1] as Container;
   return { v, fx, marked: () => marks.getLocalBounds().width, pillars };
@@ -67,6 +67,30 @@ describe('NightView', () => {
     v.hit(boss('turtle', 'recover', 'breath'));
     v.draw(boss('turtle', 'recover', 'breath'), 0.5, 1 / 60, 0, 0, []);
     expect(v.view.children[1].visible).toBe(false);
+  });
+
+  it("crosses out the softshell's one side-view eye, or the stand-in's two, on the side it faces", () => {
+    const eyes = (own: boolean, hx: number) => {
+      const { v } = view('turtle', own);
+      v.draw(boss('turtle', 'walk', 'spin'), 0.5, 1 / 60, hx, 0, []);
+      v.draw(boss('turtle', 'recover', 'spin', { weak: 20 }), 0.5, 1 / 60, hx, 0, []);
+      return v.view.children[1].getLocalBounds();
+    };
+    // facing the hero on its left, the eye is on the left; a mark 0.1 of the height wide
+    const left = eyes(true, 0);
+    expect(left.x + left.width / 2).toBeCloseTo(-0.575 * 200, 0);
+    expect(left.width).toBeLessThan(40);
+    const right = eyes(true, 2000);
+    expect(right.x + right.width / 2).toBeCloseTo(0.575 * 200, 0);
+    expect(eyes(false, 0).width).toBeGreaterThan(0.26 * 200);
+  });
+
+  it('draws its own art untinted and the stand-in in its cold colour', () => {
+    for (const own of [true, false]) {
+      const { v } = view('bell', own);
+      v.draw(boss('bell', 'walk', 'toll'), 0.5, 1 / 60, 0, 0, []);
+      expect((v.view.children[0] as Sprite).tint === 0xffffff).toBe(own);
+    }
   });
 
   it("marks the ogre's rising pillars and its gale, stands the solid ones, and drops them once down", () => {

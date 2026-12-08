@@ -1,0 +1,282 @@
+{
+ "source": "night/turtle_v2.png",
+ "out": "../../../client/public/art/ch2/mobs/softshell",
+ "frames": 12,
+ "fps": 10,
+ "flash": false,
+ "height": 300,
+ "sticker": {
+  "drawn": 240,
+  "flat": false
+ },
+ "ground": [
+  470,
+  528
+ ],
+ "pad": [
+  40,
+  40,
+  40,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 4,
+   "cycles": 2
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "leg_far",
+    "parent": "squash",
+    "poly": [
+     [
+      228,
+      548
+     ],
+     [
+      300,
+      540
+     ],
+     [
+      385,
+      548
+     ],
+     [
+      400,
+      600
+     ],
+     [
+      395,
+      712
+     ],
+     [
+      228,
+      712
+     ]
+    ],
+    "pivot": [
+     345,
+     560
+    ]
+   },
+   {
+    "name": "leg_hind",
+    "parent": "squash",
+    "poly": [
+     [
+      838,
+      580
+     ],
+     [
+      905,
+      565
+     ],
+     [
+      970,
+      600
+     ],
+     [
+      975,
+      712
+     ],
+     [
+      830,
+      712
+     ]
+    ],
+    "pivot": [
+     885,
+     595
+    ]
+   },
+   {
+    "name": "tail",
+    "parent": "squash",
+    "poly": [
+     [
+      948,
+      512
+     ],
+     [
+      1092,
+      540
+     ],
+     [
+      1092,
+      625
+     ],
+     [
+      948,
+      622
+     ]
+    ],
+    "pivot": [
+     950,
+     560
+    ]
+   },
+   {
+    "name": "shell",
+    "parent": "squash",
+    "rest": true,
+    "pivot": [
+     640,
+     600
+    ]
+   },
+   {
+    "name": "head",
+    "parent": "shell",
+    "poly": [
+     [
+      132,
+      355
+     ],
+     [
+      300,
+      355
+     ],
+     [
+      372,
+      395
+     ],
+     [
+      420,
+      440
+     ],
+     [
+      432,
+      500
+     ],
+     [
+      402,
+      548
+     ],
+     [
+      300,
+      548
+     ],
+     [
+      132,
+      525
+     ]
+    ],
+    "pivot": [
+     415,
+     480
+    ]
+   },
+   {
+    "name": "leg_near",
+    "parent": "squash",
+    "poly": [
+     [
+      522,
+      528
+     ],
+     [
+      602,
+      522
+     ],
+     [
+      645,
+      562
+     ],
+     [
+      662,
+      640
+     ],
+     [
+      728,
+      688
+     ],
+     [
+      728,
+      740
+     ],
+     [
+      612,
+      740
+     ],
+     [
+      555,
+      665
+     ],
+     [
+      518,
+      600
+     ]
+    ],
+    "pivot": [
+     585,
+     560
+    ]
+   }
+  ],
+  "claim": [
+   "leg_near",
+   "head",
+   "tail",
+   "leg_hind",
+   "leg_far",
+   "shell"
+  ],
+  "bones": {
+   "squash": {
+    "pivot": [
+     640,
+     715
+    ],
+    "parent": "root"
+   }
+  },
+  "anim": {
+   "squash": {
+    "sy": {
+     "sin": 0.015,
+     "bias": 1,
+     "cycles": 2
+    }
+   },
+   "head": {
+    "rot": {
+     "sin": 4,
+     "cycles": 2,
+     "phase": 0.1
+    },
+    "dx": {
+     "sin": 6,
+     "cycles": 1
+    }
+   },
+   "tail": {
+    "rot": {
+     "sin": 10,
+     "cycles": 1
+    }
+   },
+   "leg_near": {
+    "rot": {
+     "sin": 10,
+     "cycles": 1
+    }
+   },
+   "leg_hind": {
+    "rot": {
+     "sin": 9,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   },
+   "leg_far": {
+    "rot": {
+     "sin": 9,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   }
+  }
+ }
+}

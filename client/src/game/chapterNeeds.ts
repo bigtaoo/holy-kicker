@@ -1,4 +1,4 @@
-import { ACTS, actRule, chapterBoss, isNight, mapOf, midBossOf, rushOf, WAVES, type NightKind } from '@hk/engine';
+import { ACTS, actRule, chapterBoss, isNight, mapOf, midBossOf, rushOf, WAVES } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import type { SheetBoss } from './artTypes';
 
@@ -12,20 +12,17 @@ import type { SheetBoss } from './artTypes';
 // wave is a rush of bosses (engine acts.ts). Map 1's art is in from the start and always stays,
 // but for its own mobs (the temple piece, a pack of its own so the main package stays small), which
 // only map 1's horde, and from act 2 map 5's, brings. A night boss (engine night.ts, mid-boss of acts 2
-// to 4) wears its map's placeholder sheet until its own art lands (NIGHT_PIECE, cast.ts makeBosses).
+// to 4) is a sheet of its own, in its map's pack.
 
 export type ChapterPiece = 'temple' | 'marsh' | 'snow' | 'ghost' | 'peak' | SheetBoss;
 
 /** In load order: the packs come in chapter by chapter. */
-export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'marsh', 'carp', 'snow', 'witch', 'ghost', 'judge', 'peak'];
+export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'bell', 'marsh', 'carp', 'turtle', 'snow', 'witch', 'ogre', 'ghost', 'judge', 'puppeteer', 'peak'];
 
 /** The map whose horde and elite each piece holds. */
 const HORDE_FROM: Partial<Record<ChapterPiece, number>> = { marsh: 2, snow: 3, ghost: 4, peak: 5 };
 
 const SHEET_BOSSES: readonly ChapterPiece[] = ['carp', 'witch', 'judge'];
-
-/** The piece each night boss's placeholder sheet comes from. */
-export const NIGHT_PIECE: Record<NightKind, ChapterPiece> = { bell: 'temple', turtle: 'marsh', ogre: 'snow', puppeteer: 'witch' };
 
 /** What a run of chapter `chapter` (0 for the sandbox) draws. */
 export function piecesFor(chapter: number): Set<ChapterPiece> {
@@ -44,7 +41,7 @@ export function piecesFor(chapter: number): Set<ChapterPiece> {
   }
   for (const w of WAVES.midBosses) {
     const mid = midBossOf(chapter, w);
-    if (isNight(mid)) out.add(NIGHT_PIECE[mid]);
+    if (isNight(mid)) out.add(mid);
   }
   return out;
 }
