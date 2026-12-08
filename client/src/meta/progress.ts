@@ -7,6 +7,7 @@ import { noteMastery } from './mastery';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
 import { earnedSutras, newUnlocks, sutraBits, unlockedRelics, type Unlock } from './unlocks';
+import type { Haul } from './haul';
 import type { FirstGift } from './welcome';
 import type { Tomorrow } from './tomorrow';
 
@@ -90,6 +91,8 @@ export interface Reward {
   /** Lanterns the run added to a running lantern track, and a copper bounty's rate in percent, set after settling (events.ts eventRun). */
   lanterns?: number;
   bounty?: number;
+  /** An ended lantern track's steps the run's first lanterns for a new one paid (events.ts eventRun's `carried`). */
+  carried?: Haul | null;
 }
 
 /** Copper multiplier of a stage (`stage`): 1, 1.5, 2, ... */
