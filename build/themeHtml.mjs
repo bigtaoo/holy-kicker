@@ -30,11 +30,14 @@ const CORGI_HEAD = `<svg viewBox="0 0 120 140" aria-hidden="true">
 const SWAPS = {
   corgi: [
     ['<title>Holy Kicker</title>', '<title>Corgi Commando</title>'],
-    ['background: #141816; touch-action: none;', 'background: #10122a; touch-action: none;'],
-    ['radial-gradient(circle at 50% 42%, #3a3020 0, #1f2219 38%, #141816 72%)', 'radial-gradient(circle at 50% 42%, #33305a 0, #1c1d3c 38%, #10122a 72%)'],
+    ['background: #10142a; touch-action: none;', 'background: #10122a; touch-action: none;'],
+    ['radial-gradient(circle at 50% 42%, #2e3566 0, #1b2140 38%, #10142a 72%)', 'radial-gradient(circle at 50% 42%, #33305a 0, #1c1d3c 38%, #10122a 72%)'],
     ['repeating-conic-gradient(rgba(242, 182, 50, 0.07)', 'repeating-conic-gradient(rgba(160, 180, 255, 0.07)'],
-    ['background: #2a302c; overflow: hidden;', 'background: #262a48; overflow: hidden;'],
+    ['background: #2b2440; overflow: hidden;', 'background: #262a48; overflow: hidden;'],
     [/<svg viewBox="0 0 120 140" aria-hidden="true">[\s\S]*?<\/svg>/, CORGI_HEAD],
+    ['color: #ffd860; font-size: min(12vmin, 80px);', 'color: #f2b632; font-size: min(12vmin, 80px);'],
+    // the monk logo's brush swash under the title
+    [/ *#boot b::after \{[^\n]*\n/, ''],
     ['<b>HOLY KICKER</b>', '<b>CORGI<br />COMMANDO</b>'],
     // two lines of title, a little smaller than the monk's one line
     ['    </style>', '      #boot b { font-size: min(10vmin, 68px); line-height: 1.05; text-align: center; }\n    </style>'],

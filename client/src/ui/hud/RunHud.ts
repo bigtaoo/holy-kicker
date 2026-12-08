@@ -13,6 +13,7 @@ import { HudOffer } from './hudOffer';
 import type { HandActs } from './cardActs';
 import { HudPause } from './hudPause';
 import { HudXp } from './hudXp';
+import { HudKick } from './hudKick';
 import type { CardText } from '../cards/cardText';
 import type { StoryLine } from './story';
 import type { Dir8 } from './gatherNudge';
@@ -43,6 +44,8 @@ export class RunHud implements Screen {
   private readonly top = new Container();
   private readonly banners = new HudBanner(this.fx);
   private readonly xp = new HudXp();
+  /** The Holy Kick's ring of beads, drawn only in a run with the kick. */
+  private readonly kick = new HudKick();
   private buttons: { pause: Container; fast: Container } | null = null;
   private frame: UiFrame | null = null;
   /** The wave counter and the dim lines under it. */
@@ -108,7 +111,7 @@ export class RunHud implements Screen {
     column.x = handed() === 'left' ? LEFT_HAND_SHIFT : 0;
     this.base.addChild(column);
     this.column.layout(column, hudRows(f).waveY);
-    this.base.addChild(this.xp.build(f.w));
+    this.base.addChild(this.xp.build(f.w), this.kick.build(f, this.icons));
     this.banners.relayout();
     const build = (this.build = new BuildBar(this.icons));
     build.view.position.set(f.w / 2, BUILD_Y);
@@ -205,6 +208,11 @@ export class RunHud implements Screen {
     this.xp.set(level, share);
   }
 
+  /** The Holy Kick's charge out of `full`, every frame; undefined, a run without the kick, shows no ring. */
+  setKick(charge: number | undefined, full: number): void {
+    this.kick.set(charge, full);
+  }
+
   /** A gem of `tier` was picked up: a spark off the experience bar's end. */
   gemSpark(tier: number): void {
     this.xp.spark(tier);
@@ -272,6 +280,7 @@ export class RunHud implements Screen {
   update(dt: number): void {
     this.build?.update(dt);
     this.xp.update(dt);
+    this.kick.update(dt);
     this.clock += dt;
     if (this.downSpinner) spin(this.downSpinner, this.clock);
     this.offer.update(dt);

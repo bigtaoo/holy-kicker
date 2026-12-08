@@ -22,7 +22,7 @@ balancing, not commitments. Bot runs, playtests and data readings are in
 ## Flow
 
 ```
-launch → load → silent sign-in → [first launch] straight into chapter 1 → results → lobby
+launch → load → silent sign-in → [first launch] title → PLAY → chapter 1 → results → lobby
                                   [afterwards]  lobby → play → run → results → lobby
 ```
 
@@ -918,7 +918,7 @@ portal:
 
 | Rule | Consequence here |
 |---|---|
-| New users land in gameplay within 1 click; ≤20 s to gameplay | First launch goes straight into chapter 1; afterwards PLAY is the default lobby tab |
+| New users land in gameplay within 1 click; ≤20 s to gameplay | First launch opens on the title screen (the monk's; docs/art-direction.md section 13), whose one button, PLAY, starts chapter 1; afterwards PLAY is the default lobby tab |
 | ≤50 MB initial download (≤20 MB for the mobile homepage) | Boot loads lobby + chapter 1 only; other chapters load in the background |
 | Ads only through the SDK, never interrupting gameplay | Interstitials only after a run's results (to the lobby or the next chapter, "Ads and monetization"); game muted and frozen during any ad |
 | Adblocked players play normally | Rewarded offers are hidden, not shown disabled |

@@ -322,6 +322,9 @@ export const monkPl: Table<typeof monkEn> = {
   share: {
     title: 'Jeden mnich, jedna piłka, ekran pełen demonów. Ile fal wytrzymasz?',
   },
+  title: {
+    tagline: 'Jeden mnich. Jedna piłka. Noc pełna duchów.',
+  },
   forms: {
     ball: { a: { name: 'Płaski strzał', desc: 'Trzy odbicia więcej, każde słabsze' }, b: { name: 'Ciężki strzał', desc: 'Jedno mocne uderzenie odrzuca wroga' } },
     staff: { a: { name: 'Wir', desc: 'Zmiata dookoła, nieco krócej' }, b: { name: 'Pchnięcie', desc: 'Wąskie pchnięcie o dużym zasięgu' } },

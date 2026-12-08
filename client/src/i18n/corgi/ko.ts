@@ -322,6 +322,9 @@ export const corgiKo: Table<typeof corgiEn> = {
   share: {
     title: '코기 한 마리, 블래스터 하나, 행성 가득한 벌레. 몇 웨이브나 버틸 수 있을까?',
   },
+  title: {
+    tagline: '코기 한 마리. 블래스터 하나. 벌레 가득한 행성.',
+  },
   forms: {
     ball: { a: { name: '산탄', desc: '세 번 더 튕기지만 매번 약해짐' }, b: { name: '중탄', desc: '한 방이 세고 벌레를 밀쳐 냄' } },
     staff: { a: { name: '회전 베기', desc: '한 바퀴 다 쓸지만 조금 짧음' }, b: { name: '돌진 찌르기', desc: '좁게 찌르지만 멀리 닿음' } },

@@ -321,6 +321,9 @@ export const corgiDe: Table<typeof corgiEn> = {
   share: {
     title: 'Ein Corgi, ein Blaster, ein Planet voller Käfer. Wie viele Wellen hältst du durch?',
   },
+  title: {
+    tagline: 'Ein Corgi. Ein Blaster. Ein Planet voller Käfer.',
+  },
   forms: {
     ball: { a: { name: 'Streuschuss', desc: 'Drei Abpraller mehr, jeder schwächer' }, b: { name: 'Wuchtgeschoss', desc: 'Ein harter Treffer, der den Käfer zurückstößt' } },
     staff: { a: { name: 'Drehhieb', desc: 'Fegt einmal ganz herum, etwas kürzer' }, b: { name: 'Ausfall', desc: 'Ein schmaler Stich mit großer Reichweite' } },

@@ -321,6 +321,9 @@ export const monkId: Table<typeof monkEn> = {
   share: {
     title: 'Satu biksu, satu bola, selayar penuh iblis. Berapa gelombang kamu bisa bertahan?',
   },
+  title: {
+    tagline: 'Satu biksu. Satu bola. Satu malam penuh hantu.',
+  },
   forms: {
     ball: { a: { name: 'Tendangan Pantul', desc: 'Tiga pantulan lagi, tiap kali lebih lemah' }, b: { name: 'Tendangan Berat', desc: 'Satu hantaman keras yang mendorong musuh' } },
     staff: { a: { name: 'Pusaran', desc: 'Menyapu memutar penuh, sedikit lebih pendek' }, b: { name: 'Tusukan', desc: 'Tusukan sempit yang menjangkau jauh' } },
