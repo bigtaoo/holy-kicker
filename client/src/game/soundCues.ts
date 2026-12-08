@@ -137,5 +137,18 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
     // a level-up hand's actions: a reroll's new hand deals itself with its own sound, a ban stamps, a skip takes as a pick does
     case 'cards':
       return e.owner !== local ? null : e.action === 'ban' ? 'stamp' : e.action === 'skip' ? 'pick' : null;
+    // the late ground (engine late.ts, props.ts): a mark's wind-up, a serpent surfacing, a fuse lit,
+    // a hazard going off, a prop breaking; the altar and the soldiers have their own cues
+    case 'maskMark':
+    case 'fuseLit':
+      return 'windup';
+    case 'serpent':
+      return 'splash';
+    case 'burst':
+      return e.kind === 'fuse' ? 'boom' : e.kind === 'mask' ? 'slam' : 'thump';
+    case 'propBreak':
+      return e.kind === 'pillar' ? 'clang' : 'thump';
+    case 'mapEvent':
+      return e.kind === 'altarDone' ? 'bell' : e.kind === 'soldiers' ? 'howl' : 'woodfish';
   }
 }

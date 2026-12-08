@@ -178,6 +178,7 @@ export const ko: Table<typeof en> = {
     evolved: '진화함',
     passives: '패시브',
     other: '기타',
+    map: '지형',
   },
   card: {
     act: {

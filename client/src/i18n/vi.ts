@@ -180,6 +180,7 @@ export const vi: Table<typeof en> = {
     evolved: 'Đã tiến hóa',
     passives: 'Bị động',
     other: 'Khác',
+    map: 'Địa hình',
   },
   card: {
     act: {

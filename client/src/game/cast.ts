@@ -47,6 +47,8 @@ const WITCH_SCALE = 1.1;
 const JUDGE_SCALE = 1.2;
 /** The Inner Demon is the hero's rig half as tall again as him: a boss, still plainly his copy. */
 const DEMON_SCALE = 0.6;
+/** The late mobs' stand-ins wear a cold violet over their borrowed looks (multiply). */
+const LATE_TINT = 0xc8b0f0;
 /** Chapter 4's lantern ghost floats a little taller than a toad squats. */
 const LANTERN_HEIGHT = 80;
 
@@ -120,6 +122,10 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     drum: [look(art.peak?.drum ?? art.jiangshi, 'drum', [38, 11])],
     eyepillar: [look(art.peak?.eyepillar ?? art.jiangshi, 'eyepillar', [40, 12])],
     hook: [look(art.peak?.hook ?? art.jiangshi, 'hook', [32, 9])],
+    // act 2's late mobs are not drawn yet (E3 session 2): earlier kinds stand in, tinted cold
+    mask: [look(market?.wuchang ?? art.jiangshi, 'mask', [28, 9], true, LATE_TINT)],
+    serpent: [look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
+    fuse: [look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
   };
 }
 

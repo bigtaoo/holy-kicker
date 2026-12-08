@@ -424,3 +424,4 @@ export * from './chapters';
 export * from './acts';
 export * from './foes';
 export * from './pace';
+export * from './maps';

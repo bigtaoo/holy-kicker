@@ -59,9 +59,19 @@ describe('metBefore', () => {
 
   it('gives a cleared map every enemy at home there', () => {
     const one = metBefore(1, best(50, 3));
-    expect(one).toEqual(expect.arrayContaining(FOE_IDS.filter((id) => FOE_HOME[id] === 1)));
+    const late = ['mask', 'fuse', 'serpent'];
+    expect(one).toEqual(expect.arrayContaining(FOE_IDS.filter((id) => FOE_HOME[id] === 1 && !late.includes(id))));
     expect(one).toContain('emerger');
     expect(one).not.toContain('clam');
+    expect(one).not.toContain('mask');
+  });
+
+  it('gives a late mob only once its first chapter is cleared', () => {
+    const fifty = (n: number) => best(...new Array<number>(n).fill(50));
+    expect(metBefore(11, fifty(11))).toContain('mask');
+    expect(metBefore(11, fifty(11))).not.toContain('fuse');
+    expect(metBefore(12, fifty(12))).not.toContain('serpent');
+    expect(metBefore(16, fifty(16))).toEqual(expect.arrayContaining(['mask', 'serpent', 'fuse']));
   });
 
   it('takes the further of two chapters on one map, and no elite on map 5', () => {

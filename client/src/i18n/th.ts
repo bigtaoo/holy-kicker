@@ -179,6 +179,7 @@ export const th: Table<typeof en> = {
     evolved: 'วิวัฒน์แล้ว',
     passives: 'พาสซีฟ',
     other: 'อื่น ๆ',
+    map: 'ภูมิประเทศ',
   },
   card: {
     act: {

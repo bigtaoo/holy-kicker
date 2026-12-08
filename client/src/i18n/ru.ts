@@ -179,6 +179,7 @@ export const ru: Table<typeof en> = {
     evolved: 'Эволюция',
     passives: 'Пассивные',
     other: 'Прочее',
+    map: 'Местность',
   },
   card: {
     act: {

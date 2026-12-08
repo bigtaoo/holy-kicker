@@ -178,6 +178,7 @@ export const zh: Table<typeof en> = {
     evolved: '已进化',
     passives: '被动',
     other: '其他',
+    map: '地形',
   },
   card: {
     act: {

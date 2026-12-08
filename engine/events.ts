@@ -1,5 +1,6 @@
 import type { BossKind, SpellKind } from './config';
 import type { CardKind } from './content';
+import type { HazardKind, PropKind } from './hazard';
 
 // One-shot things that happened during a tick, the only channel from the sim to the view
 // (animations, effects, numbers, sounds). Rebuilt every tick; positions are FP. When several
@@ -10,7 +11,7 @@ import type { CardKind } from './content';
  * the boss touching him, an elite's charge, a boss's slam (or the carp surfacing), an emerger
  * rising under him, a bullet, or a ground zone going off.
  */
-export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone';
+export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' | 'fuse' | 'map';
 
 /** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;
@@ -126,5 +127,15 @@ export type SimEvent =
   | { type: 'kickChain'; owner: number; n: number; x: number; y: number }
   | { type: 'kickBurst'; owner: number; x: number; y: number; radius: number; wall: boolean }
   | { type: 'kickEnd'; owner: number; n: number }
+  /** Late mobs (systems/late.ts): a mask dancer marked (x, y) to strike there (a 'burst' when it does); a trail serpent came up at (x, y) to cross; a fuse ghost lit at (x, y). */
+  | { type: 'maskMark'; x: number; y: number }
+  | { type: 'serpent'; x: number; y: number }
+  | { type: 'fuseLit'; x: number; y: number }
+  /** A hazard struck for the first time at (x, y): a mask dancer's strike, a fuse ghost's blast, a bubble's gas, a vent's eruption (hazard.ts). */
+  | { type: 'burst'; kind: HazardKind; x: number; y: number; radius: number }
+  /** A prop broke at (x, y) (systems/props.ts). */
+  | { type: 'propBreak'; kind: PropKind; x: number; y: number }
+  /** A map mechanic (systems/props.ts): the incense altar was lit or paid out, the ghost soldiers set off, at (x, y). */
+  | { type: 'mapEvent'; kind: 'altar' | 'altarDone' | 'soldiers'; x: number; y: number }
   /** The chapter boss fell on the last wave: the run is won. */
   | { type: 'cleared' };

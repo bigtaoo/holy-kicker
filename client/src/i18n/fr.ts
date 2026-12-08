@@ -181,6 +181,7 @@ export const fr: Table<typeof en> = {
     evolved: 'Évolué',
     passives: 'Passifs',
     other: 'Autres',
+    map: 'Terrain',
   },
   card: {
     act: {

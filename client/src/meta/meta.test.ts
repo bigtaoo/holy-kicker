@@ -47,6 +47,12 @@ describe('progress', () => {
     expect(reward.copper).toBe(200 + reward.offering);
   });
 
+  it('pays each burnt-out incense altar the copper of BALANCE.altarWaves waves', () => {
+    const { reward } = settleRun(newSave(), { chapter: 1, waves: 20, altars: 2 });
+    expect(reward.altar).toBe(2 * BALANCE.altarWaves * 10);
+    expect(reward.copper).toBe(200 + reward.altar);
+  });
+
   it('opens each progress chest once', () => {
     const first = settleRun(newSave(), { chapter: 1, waves: 25 });
     expect(first.reward.chests.map((c) => c.wave)).toEqual([10, 20]);

@@ -178,6 +178,7 @@ export const en = {
     evolved: 'Evolved',
     passives: 'Passives',
     other: 'Other',
+    map: 'Terrain',
   },
   card: {
     act: {

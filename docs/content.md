@@ -582,34 +582,39 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   a revive, a pick or the bell) shows as a soft 3 Hz pulse of the hero's alpha down to 55 %
   (`client/src/game/guardPulse.ts`), not a hard strobe. Bot runs: playtests.md "Enemies".
 
-### Proposal: three late-chapter kinds (not built)
+### Late mobs (chapters 11–20, ENGINE_VERSION 60)
 
-Recorded 10-29 after comparing the CrazyGames horde-survival field (Ninja Tide and the like):
-from chapter 6 on our chapters replay the five maps with the same mobs, only tougher, and the
-one strategy that clears everything is still circling the horde (memory: the kiting player).
-Three new mechanics would make the later acts read as new places and punish a long circle
-without punishing standing your ground. One joins at a time from chapter 11 (11, 13, 16),
-mixed into the replayed map's horde as every 8th–10th newcomer:
+From chapter 6 the chapters replay the five maps with the same mobs, only tougher, and the one
+strategy that cleared everything was a long circle round the horde (memory: the kiting player;
+10-29 proposal). Three kinds now come for a hero who **keeps running** and leave alone one who
+fights where he stands (docs/design.md "Running is not a plan"; tuning in `LATE`, engine/maps.ts;
+code in `systems/late.ts`).
 
-| Kind | Behaviour | Answers |
-|---|---|---|
-| Trail serpent (血迹蛇) | A fast slithering mob that leaves a hurting trail behind it for 3 s | Circling: the loop the hero runs fills with trail |
-| Fuse ghost (引火鬼) | Walks at the hero; within 260 it stops, marks a circle (radius 200, 1.2 s) and bursts, hurting the hero and every mob inside | Standing in a crowd; a kill tool for the player who baits it |
-| Mask dancer (傩面鬼) | Keeps 600 off; every 5 s marks a spot 200 ahead of the hero's heading (0.8 s), then blinks there | Running one way; the mark gives a step aside |
+- **Running** (`RUN`, `systems/running.ts`): each hero's own step, eased by 1/32 a tick; while
+  that average keeps at least 60 % of his top speed his running clock counts up, else it is 0.
+  It counts a balance bot's normal play about 1–3 % of a run past 2 s, a circling or straight
+  bot 92–99 %.
+- **They join on the ring** once a second while fewer than their cap stand, never in the arena
+  or the sandbox. Each 20 s a hero has kept running raises every cap by one, up to three more
+  (`LATE.chaseEvery`, `chaseMax`), and their blows on him by 25 % of their own, without end
+  (`chaseHurt`: twice as hard after 80 s): the long circle draws more of them and ends; the
+  fight never does.
+- While one acts (its clock `t` is not 0 and it is not resting) the horde step leaves it be
+  (`still.ts lateStill`); otherwise it walks at the hero like any chaser.
 
-- **Engine.** New `MobKind`s and per-chapter `CHAPTER_MOBS` entries, an ENGINE_VERSION bump
-  (52 when written), shipped on a Monday: weekly boards are keyed by the engine version and a
-  bump mid-week splits them. The fuse ghost's burst hurting mobs is the first friendly-fire
-  zone; zones today only test the hero.
-- **Art.** Baked frame loops (`tools/bake_mob.py`) for both themes: the corgi set needs its own
-  three (`client/themes/corgi.json`), cold palette, red eyes. Trail and fuse circle use the
-  attack violet, never warm colours.
-- **Proof.** `npm run balance` on chapters 11–20 with every bot style: the moving bots' win rate
-  must not fall more than a few runs (10-21's flanking test cost the moving bot 20–30 % of its
-  kills and was dropped, memory: kiting and play time); the `straight` and circling bots should
-  lose more. Journeys (`npm run journey`) keep the day-60 clear.
-- **Open.** Whether the codex gets three entries (yes, likely: it is a reason to reach act
-  three) and whether hard mode brings them earlier.
+| Kind | From | Cap | Behaviour |
+|---|---|---|---|
+| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s; rests 4 s |
+| Trail serpent (血迹蛇) | 13 | 2 | With a hero running 2 s, comes up 700 ahead and 400 off his line and crosses it at 600/s for 1.3 s, a trail circle (60) every 2 ticks behind it: 0.27 s warning, 3 s, 100 % of a blow every 10 ticks; rests 6 s |
+| Fuse ghost (引火鬼) | 16 | 3 | Within 400 behind a hero running 3 s it lights (1 s), then dashes at 250 % of his speed along the line to where he will be, up to 1.5 s, and blows up on him or at the end: a circle of 200, 250 % of a blow, and the mobs inside lose 60 % of a mob's health. Next to a hero who stands (within 260) it marks him 1.2 s and blows up where it stands for half of that: a kill tool for the player who baits it |
+
+- **Hurt** goes through `hurtPlayer` like any blow (scaled by the chapter, the guard after a hit
+  applies); its source is the kind (`mask`, `serpent`, `fuse` in the tally), and a fuse ghost's
+  blast on the horde is the map's (`map`, "Terrain" in the build review). The death card names
+  them a zone.
+- **Art** is session 2 of E3: until then the client draws the jiangshi, leech and lantern
+  sprites tinted cold violet (`cast.ts LATE_TINT`) and the marks as plain Graphics
+  (`game/groundView.ts`); the corgi theme uses the same stand-ins (frozen).
 
 ## Maps (5)
 
@@ -631,6 +636,27 @@ mobs (lesson from the readability test: grass works best).
   is the story beat: the last enemy is yourself.
 - Elite waves (every 5th that is not a boss wave: 5/10/15/25/30/40/45) use the chapter's elites; on maps 2–4 the last before each boss wave (15, 30, 45) adds the previous map's, and map 5 brings two earlier ones at once (`ELITE_PAIRS`) (implemented).
 - Art budget at launch: about 12 new mob images, 5 elites, 4 new boss rigs.
+
+### Map mechanics (act 2 on, ENGINE_VERSION 60)
+
+Each map has a mechanic of its own from chapter 6, never in the arena (`MAP_RULES`, engine/maps.ts;
+`systems/props.ts`, `systems/hazards.ts`). Hazards warn as a ring, then strike; props are things
+on the field, not foes (no aim, spell or kill count touches them): a hero touching one for 6 ticks
+breaks it, and so does a hazard that hurts mobs. Props keep 450–1000 from the hero and come back
+there once 1600 behind.
+
+| Map | Mechanic | What it asks |
+|---|---|---|
+| 1 Ruined Temple | **Incense altar**: on wave 3 and every 5th after, a ring of 260 lights 500 from the hero; standing in it 8 s (it burns back down outside) before 30 s run out pays the copper of 3 waves (`balance.json altarWaves`) | Hold a spot for a reward |
+| 2 Misty Marsh | **Gas bubbles**: one every 6 s, at most 4; kicked, gas of 220 round after 0.5 s for 3 s, every 10 ticks 30 % of a blow to heroes and 15 % of a mob's health to the horde | Kick it among the horde, then step out |
+| 3 Snow Pass | **Ice pillars**: 5 solid pillars (heroes and mobs walk round them); broken, every mob within 250 freezes 2 s | A wall to fight behind, a freeze to spend |
+| 4 Ghost Market | **Ghost soldiers**: on wave 2 and every 5th after, a column 240 wide and 2600 long marches through the hero's spot one of four ways after a 1.5 s warning: 200 % of a blow every 5 ticks, and the horde inside falls (10× a mob's health) | Step aside, let it mow the horde |
+| 5 Demon Peak | **Ghost-fire vents**: 5 vents round the hero erupt every 4 s, staggered, each a circle of 150 after 1 s: 150 % of a blow, half a mob's health | Read the beat |
+
+- The balance bot (`bot/groundSense.ts`) reads warning and striking hazards, a lit fuse
+  ghost's dash and a crossing serpent's way as danger; a calm seeking bot steps into a lit altar
+  near it and breaks props within 300. Circling bots ignore props and altars.
+- Bot runs: playtests.md "Late mobs and map mechanics".
 
 ## Story (light)
 
