@@ -47,7 +47,7 @@ export interface App {
   /** 'mongo' or 'memory', for the start line. */
   kind: 'mongo' | 'memory';
   /** The server's request listener: a request that throws answers 500. */
-  listener(req: IncomingMessage, res: ServerResponse): void;
+  listener: (req: IncomingMessage, res: ServerResponse) => void;
 }
 
 /** Worker threads re-simulating runs when HK_RESIM_WORKERS does not say: one, on the small box. */
@@ -93,7 +93,8 @@ export async function openApp(
   const bigReads = new BodyGate();
   // gift codes and the event schedule (liveops.ts), in Mongo beside the rest
   const live = { vault: uri ? await MongoLiveVault.open(uri, dbName) : new MemoryLiveVault() };
-  const deps = { store, tagSalt: env.HK_TAG_SALT || 'dev', adminKey: env.HK_ADMIN_KEY ?? '', now: Date.now, allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now), live };
+  const deps = { store, tagSalt: env.HK_TAG_SALT || 'dev', adminKey: env.HK_ADMIN_KEY ?? '', now: Date.now,
+    allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now), live };
 
   async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://local');
@@ -103,7 +104,8 @@ export async function openApp(
     }
     // the operator's numbers page: it holds no data, it asks for the admin key and reads /v1/stats
     if (req.method === 'GET' && url.pathname === '/dash') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' }).end(pages.dash);
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY',
+        'referrer-policy': 'no-referrer' }).end(pages.dash);
       return;
     }
     // the game's privacy policy, linked from its settings and the consent card (en, or zh by ?lang= or
@@ -111,7 +113,8 @@ export async function openApp(
     if (req.method === 'GET' && url.pathname === '/privacy') {
       const lang = pageLang(url.searchParams, req.headers['accept-language']);
       const page = privacyPage(lang === 'zh' ? pages.privacyZh : pages.privacyEn, lang, pageGame(url.searchParams));
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600', 'referrer-policy': 'no-referrer' }).end(page);
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600',
+        'referrer-policy': 'no-referrer' }).end(page);
       return;
     }
     // the caller's rate is charged before its body is read, and big bodies are read a few at a time

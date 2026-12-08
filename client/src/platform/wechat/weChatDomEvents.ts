@@ -32,7 +32,7 @@ export function installWeChatEventBridge(
   const listeners = new Map<string, Set<Listener>>();
   const on = (type: string, fn: Listener) => {
     let set = listeners.get(type);
-    if (!set) listeners.set(type, (set = new Set()));
+    if (!set) listeners.set(type, set = new Set());
     set.add(fn);
   };
   const off = (type: string, fn: Listener) => {

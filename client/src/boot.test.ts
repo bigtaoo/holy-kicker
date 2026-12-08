@@ -34,7 +34,7 @@ afterEach(() => {
 /** Puts `label` (made from the call's arguments and `this`) in `log` on each call of `proto[name]`, then runs it. */
 function trace<T extends object>(log: string[], proto: T, name: keyof T, say: (self: never, ...args: never[]) => string) {
   const orig = proto[name] as (...a: unknown[]) => unknown;
-  vi.spyOn(proto, name as never).mockImplementation(function (this: unknown, ...args: unknown[]) {
+  vi.spyOn(proto, name as never).mockImplementation(function(this: unknown, ...args: unknown[]) {
     log.push(say(this as never, ...(args as never[])));
     return orig.apply(this, args);
   } as never);
@@ -77,7 +77,8 @@ function rig(o: RigOptions = {}) {
   return { log, ordered: () => log.filter((l) => ORDERED.test(l)), server, page, platform, storage, stages, go };
 }
 
-const played = (over: Partial<SaveData> = {}): SaveData => ({ ...newSave(), firstRunDone: true, runs: 10, cleared: 1, chapter: 2, ...over });
+const played = (over: Partial<SaveData> = {}): SaveData => ({ ...newSave(), firstRunDone: true, runs: 10, cleared: 1, chapter: 2,
+  ...over });
 
 /** A device that has played, shared its data, and keeps a cloud slot holding `cloud`. */
 function returning(cloud: SaveData, local = played({ copper: 5 })) {
@@ -265,7 +266,8 @@ describe('the experiment arm and the cloud save', () => {
     experimentOn();
     const r = rig();
     const { shell } = await r.go();
-    expect(r.ordered().slice(2, 8)).toEqual(['save load', 'POST /v1/cloud/new', 'POST /v1/cloud/read', 'POST /v1/cloud/write', 'save load', 'arm first20:short']);
+    expect(r.ordered().slice(2, 8)).toEqual(['save load', 'POST /v1/cloud/new', 'POST /v1/cloud/read', 'POST /v1/cloud/write', 'save load',
+      'arm first20:short']);
     expect(stored(r.storage).arms).toEqual({ first20: 'short' });
     expect(onTitle(shell)).toBe(true);
   });
@@ -315,7 +317,8 @@ describe('the iOS boot trail', () => {
   /** localStorage as the trail uses it. */
   const trailStore = () => {
     const m = new Map<string, string>();
-    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k) };
   };
 
   it('follows the boot to `started`, and a launch marked done leaves nothing for the next to report', async () => {
@@ -336,7 +339,9 @@ describe('the iOS boot trail', () => {
     const r = rig({ host: 'ios' });
     r.platform.createApp = () => Promise.reject(new Error('no WebGL'));
     await expect(r.go((s, info) => trail.step(s, info))).rejects.toThrow('no WebGL');
-    expect(new AnomalyStash(r.storage).take()).toEqual([expect.objectContaining({ kind: 'error', place: 'boot', msg: expect.stringContaining('no WebGL') })]);
+    expect(new AnomalyStash(r.storage).take()).toEqual([
+      expect.objectContaining({ kind: 'error', place: 'boot', msg: expect.stringContaining('no WebGL') }),
+    ]);
     expect(new BootTrail(kv, 'b2', 'build', () => 0).last).toMatchObject({ kind: 'boot_fail', stage: 'app' });
   });
 });

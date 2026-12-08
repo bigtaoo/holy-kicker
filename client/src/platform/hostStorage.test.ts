@@ -33,7 +33,7 @@ async function crazyGames(sdk: unknown) {
 }
 
 describe('CrazyGamesPlatform storage', () => {
-  it('keeps the save in the data module, not the page\'s localStorage', async () => {
+  it("keeps the save in the data module, not the page's localStorage", async () => {
     const host = fakeCrazyGames();
     const writes: string[] = [];
     const data = host.sdk.data!;
@@ -75,7 +75,7 @@ describe('IosPlatform storage', () => {
     return { native: s.native, pushed };
   }
 
-  it('writes the save to localStorage and the shell\'s copy, and restores from the copy when WebKit lost it', () => {
+  it("writes the save to localStorage and the shell's copy, and restores from the copy when WebKit lost it", () => {
     const { native, pushed } = shell();
     const store = new SaveStore(new IosPlatform(native).storage);
     store.save({ ...store.load(), copper: 21 });
@@ -87,7 +87,7 @@ describe('IosPlatform storage', () => {
     expect(new SaveStore(new IosPlatform(back.native).storage).load().copper).toBe(21);
   });
 
-  it('still reaches the shell\'s copy when WebKit refuses the write, and never crashes', () => {
+  it("still reaches the shell's copy when WebKit refuses the write, and never crashes", () => {
     const disk = new FakeLocalStorage();
     disk.mode = 'readonly';
     page(disk);

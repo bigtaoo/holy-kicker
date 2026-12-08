@@ -22,7 +22,8 @@ describe('askTextDom', () => {
   it('shows the title, prompt and limits, focuses the box, and answers the trimmed text', async () => {
     const answer = askTextDom(ASK);
     const box = area();
-    expect(dialog()!.all().map((e: FakeElement) => e.textContent).filter(Boolean)).toEqual(['Your name', 'Shown on the boards', 'Cancel', 'Save']);
+    expect(dialog()!.all().map((e: FakeElement) => e.textContent).filter(Boolean)).toEqual(['Your name', 'Shown on the boards', 'Cancel',
+      'Save']);
     expect([box.placeholder, box.maxLength, b.document.activeElement]).toEqual(['Monk', 12, box]);
     box.value = '  Dao Ming \n';
     button('Save').click();

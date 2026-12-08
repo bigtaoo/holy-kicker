@@ -20,7 +20,12 @@ function fakeGd(o: { preload?: 'ok' | 'none' | 'hang' } = {}) {
   const ready = () => {
     g.gdsdk = {
       showAd: (type) => new Promise<void>((resolve, reject) => shows.push({ type, resolve, reject })),
-      preloadAd: () => (o.preload ?? 'ok') === 'ok' ? Promise.resolve() : o.preload === 'none' ? Promise.reject(new Error('no ad')) : new Promise(() => {}),
+      preloadAd: () =>
+        (o.preload ?? 'ok') === 'ok'
+          ? Promise.resolve()
+          : o.preload === 'none'
+          ? Promise.reject(new Error('no ad'))
+          : new Promise(() => {}),
     };
     emit('SDK_READY');
   };

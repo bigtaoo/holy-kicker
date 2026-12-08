@@ -6,7 +6,8 @@ function rig() {
   const track = vi.fn();
   const seen: Attention = { focus: false, input: false };
   let hide = () => {};
-  const a = bridgeAnalytics({ track }, 'test', (cb) => void (hide = cb), { device: 'desktop', form: 'desktop', touch: false }, () => ({ ...seen }));
+  const a = bridgeAnalytics({ track }, 'test', (cb) => void (hide = cb), { device: 'desktop', form: 'desktop', touch: false },
+    () => ({ ...seen }));
   return { a, track, seen, hide: () => hide() };
 }
 
@@ -18,8 +19,10 @@ describe('bridgeAnalytics', () => {
     seen.input = true;
     a.event('tutorial', { step: 'auto', secs: 4 });
     expect(track.mock.calls).toEqual([
-      ['tutorial_step', { step_id: 'move', step_index: 1, seconds: 0, device: 'desktop', form: 'desktop', touch: false, focus: false, input: false }],
-      ['tutorial_step', { step_id: 'auto', step_index: 2, seconds: 4, device: 'desktop', form: 'desktop', touch: false, focus: true, input: true }],
+      ['tutorial_step', { step_id: 'move', step_index: 1, seconds: 0, device: 'desktop', form: 'desktop', touch: false, focus: false,
+        input: false }],
+      ['tutorial_step', { step_id: 'auto', step_index: 2, seconds: 4, device: 'desktop', form: 'desktop', touch: false, focus: true,
+        input: true }],
     ]);
   });
 

@@ -77,6 +77,25 @@ export default tseslint.config(
         }],
         // tsc already reports these (noUnusedLocals, noUnusedParameters)
         '@typescript-eslint/no-unused-vars': 'off',
+        // `async` without an await is deliberate here: it implements a Promise-returning interface and
+        // turns a synchronous throw (a storage or file read) into a rejection the caller handles;
+        // dropping it would change how those calls fail
+        '@typescript-eslint/require-await': 'off',
+        // a promise wrapper passes on whatever its inner promise rejected with, unchanged
+        '@typescript-eslint/prefer-promise-reject-errors': ['error', { allowThrowingUnknown: true }],
+      },
+    },
+    {
+      // tests read saves back with JSON.parse and stub with loose objects, and `expect(o.method)` is
+      // how a spy is checked: these rules would only ask for casts that check nothing
+      files: ['**/*.test.ts'],
+      rules: {
+        '@typescript-eslint/no-unsafe-assignment': 'off',
+        '@typescript-eslint/no-unsafe-member-access': 'off',
+        '@typescript-eslint/no-unsafe-call': 'off',
+        '@typescript-eslint/no-unsafe-argument': 'off',
+        '@typescript-eslint/no-unsafe-return': 'off',
+        '@typescript-eslint/unbound-method': 'off',
       },
     },
     {

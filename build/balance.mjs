@@ -21,7 +21,9 @@ const sutras = !sutraArg ? [] : sutraArg === 'sutras' ? ['lotus', 'halo', 'roar'
 const chArg = rest.find((a) => a.startsWith('ch='));
 const chapter = chArg ? Number(chArg.slice(3)) : 1;
 const bonusArg = rest.find((a) => a.startsWith('bonus='));
-const bonus = bonusArg ? Object.fromEntries(bonusArg.slice('bonus='.length).split(',').map((kv) => kv.split(':')).map(([k, v]) => [k, Number(v)])) : {};
+const bonus = bonusArg
+  ? Object.fromEntries(bonusArg.slice('bonus='.length).split(',').map((kv) => kv.split(':')).map(([k, v]) => [k, Number(v)]))
+  : {};
 const monkArg = rest.find((a) => a.startsWith('monk='));
 const monk = monkArg ? monkArg.slice('monk='.length) : 'kicker';
 const wide = rest.includes('wide');
@@ -33,8 +35,13 @@ const insArg = rest.find((a) => a.startsWith('ins='));
 const inscriptions = insArg ? insArg.slice('ins='.length).split(',') : [];
 const noCards = rest.includes('nocards');
 const rules = JSON.parse(readFileSync('client/src/meta/balance.json', 'utf8')).cards;
-const cards = noCards || !rules ? undefined : { rerolls: rules.rerolls, adRerolls: rules.adRerolls, bans: rules.bans, skips: rules.skips, skipHeal: rules.skipHealPercent };
-const styles = rest.filter((a) => a !== 'nocards' && !RELICS.includes(a) && a !== sutraArg && a !== chArg && a !== bonusArg && a !== monkArg && a !== 'wide' && a !== techArg && a !== formArg && a !== insArg);
+const cards = noCards || !rules
+  ? undefined
+  : { rerolls: rules.rerolls, adRerolls: rules.adRerolls, bans: rules.bans, skips: rules.skips, skipHeal: rules.skipHealPercent };
+const styles = rest.filter((a) =>
+  a !== 'nocards' && !RELICS.includes(a) && a !== sutraArg && a !== chArg && a !== bonusArg && a !== monkArg && a !== 'wide' &&
+  a !== techArg && a !== formArg && a !== insArg
+);
 
 const dir = mkdtempSync(join(tmpdir(), 'hk-balance-'));
 const out = join(dir, 'balance.mjs');
@@ -42,7 +49,8 @@ try {
   await build({ entryPoints: ['engine/bot/balance.ts'], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error' });
   const { balanceReport } = await import(pathToFileURL(out).href);
   const started = Date.now();
-  for (const line of balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide, technique, form, inscriptions, cards)) console.log(line);
+  for (const line of balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide,
+    technique, form, inscriptions, cards)) console.log(line);
   console.log(`(${((Date.now() - started) / 1000).toFixed(1)}s)`);
 } finally {
   rmSync(dir, { recursive: true, force: true });

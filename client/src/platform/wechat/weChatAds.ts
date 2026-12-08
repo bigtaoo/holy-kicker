@@ -108,7 +108,9 @@ export class WeChatAds implements Ads {
 
   constructor(api: AdApi, units: AdUnits) {
     this.video = units.rewarded && api.createRewardedVideoAd ? new Slot(api.createRewardedVideoAd({ adUnitId: units.rewarded })) : null;
-    this.interstitial = units.interstitial && api.createInterstitialAd ? new Slot(api.createInterstitialAd({ adUnitId: units.interstitial })) : null;
+    this.interstitial = units.interstitial && api.createInterstitialAd
+      ? new Slot(api.createInterstitialAd({ adUnitId: units.interstitial }))
+      : null;
   }
 
   async rewardedAvailable(): Promise<boolean> {

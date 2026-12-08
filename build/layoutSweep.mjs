@@ -15,7 +15,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { compare, describe, keyOf, readBaseline, tally, writeBaseline } from './layoutBaseline.mjs';
+import { compare, describe, readBaseline, tally, writeBaseline } from './layoutBaseline.mjs';
+import { downHero, openRun, pauseRun, pickAny, runState, settle, steady, until } from './layoutPage.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASELINE = join(ROOT, 'build', 'layout-baseline.json');
@@ -69,8 +70,6 @@ const PANELS = {
 };
 /** The runs judged: chapter 6's wave 6, played by the bot on a fixed seed so its level-ups offer the same cards each sweep. */
 const RUN_QUERY = 'direct&autoplay&wave=11&seed=7&ads=fake';
-/** How long a screen gets to settle (slides, fades, counters) before it is judged. */
-const SETTLE_MS = 900;
 
 const args = process.argv.slice(2);
 const opt = (name) => {
@@ -88,10 +87,21 @@ if (update && opt('now')) throw new Error('--now sweeps another day: its finding
  * The board name is fixed too (protocol.ts packDice(14, 0, 48)), or every launch rolls a new one.
  */
 const SAVE_PATCH = {
-  firstRunDone: true, dice: 1 + 14 + 16 * 0 + 256 * (48 - 10), level: 18, xp: 0, copper: 12000, jade: 450, chapter: 6, cleared: 5,
-  stars: [3, 3, 3, 2, 2], runs: 46, seen: 31, kills: 25000,
+  firstRunDone: true,
+  dice: 1 + 14 + 16 * 0 + 256 * (48 - 10),
+  level: 18,
+  xp: 0,
+  copper: 12000,
+  jade: 450,
+  chapter: 6,
+  cleared: 5,
+  stars: [3, 3, 3, 2, 2],
+  runs: 46,
+  seen: 31,
+  kills: 25000,
   // the first run's lesson, so the lobby's technique badge stands beside the monk
-  lesson: 'bomb', technique: 'bomb',
+  lesson: 'bomb',
+  technique: 'bomb',
   // the Cuju Ball at mastery rank 1 (form B still locked), short of rank 2 after the won run
   mastery: { ball: 60, staff: 0, fish: 0, beads: 0, bowl: 0 },
   // the enemy codex: every enemy of the first map met (its fullest page), and two of the second's
@@ -124,7 +134,7 @@ function pinDate(now) {
 /** Starts this checkout's dev server on a free port, unless --url names one. */
 async function devServer() {
   const url = opt('url');
-  if (url) return { url: url.replace(/\/?$/, '/'), close: async () => undefined };
+  if (url) return { url: url.replace(/\/?$/, '/'), close: () => Promise.resolve() };
   const { createServer } = await import('vite');
   const server = await createServer({
     configFile: join(ROOT, 'client', 'vite.config.js'),
@@ -162,94 +172,6 @@ async function seedStorage(browser, url) {
   }
 }
 
-/** Judges what the shell's UI layer shows now (the run's world is left out: it moves). */
-async function audit(page) {
-  return page.evaluate(async () => {
-    const { auditLayout, AUDIT_DEFAULTS } = await import('/src/dev/layoutAudit.ts');
-    const app = globalThis.__app;
-    const shell = globalThis.__shell;
-    const uiScale = shell.screen?.view?.scale?.x ?? 1;
-    const cssPerPx = app.canvas.getBoundingClientRect().width / app.screen.width;
-    return auditLayout(shell.screens.ui, app.screen.width, app.screen.height, { ...AUDIT_DEFAULTS, uiScale, cssPerPx });
-  });
-}
-
-/** What a result says, without what moves on its own: label count, masked keys, rects to 4 px. */
-const signature = (r) => JSON.stringify([r.labels, r.findings.map((f) => [keyOf('', '', f), ...['x', 'y', 'w', 'h'].map((k) => Math.round(f.rectA[k] / 4))])]);
-
-/**
- * Audits until two looks in a row agree: a results screen reveals its lines one by one and a
- * number pops in at a larger scale, so a single look can catch it half drawn.
- */
-async function steady(page, maxMs = 12_000) {
-  let last = await audit(page);
-  for (const end = Date.now() + maxMs; Date.now() < end; ) {
-    await settle(page, 600);
-    const next = await audit(page);
-    if (signature(next) === signature(last)) return next;
-    last = next;
-  }
-  return last;
-}
-
-const until = (page, fn, arg, timeout = 30_000) => page.waitForFunction(fn, arg, { polling: 100, timeout });
-const settle = (page, ms = SETTLE_MS) => page.waitForTimeout(ms);
-
-/** Opens a run with the dev switches and waits until its HUD is up. */
-async function openRun(page, url, query) {
-  await page.goto(`${url}?${query}`);
-  await until(page, () => globalThis.__shell?.place() === 'run' && __shell.run?.engine.state.tick > 30, undefined, 60_000);
-  // the bot moves and fights, but every level-up waits for the sweep (`pick` below)
-  await page.evaluate(() => { __shell.run.autoplay.pick = () => undefined; });
-}
-
-/** Takes card 0 of every offer up, level-ups queued behind it too, until none is. */
-async function pickAny(page) {
-  await until(page, () => {
-    if (__shell.run.engine.state.players[0].offer.length === 0) return true;
-    __shell.run.pick(0);
-    return false;
-  });
-}
-
-/**
- * Opens the pause panel. A pick lands on the next tick and the HUD drops its cards a frame after
- * that; pauseForHost does nothing while they still show, so it is asked again until it opens.
- */
-async function pauseRun(page) {
-  await until(page, () => {
-    const hud = __shell.runs.hud;
-    if (__shell.run.engine.state.players[0].offer.length > 0) __shell.run.pick(0);
-    else hud.pauseForHost();
-    return hud.pauseShown;
-  });
-}
-
-/** Downs the hero once no level-up is open (a pick lands on the next tick, and the bot keeps fighting). */
-async function downHero(page) {
-  await until(page, () => {
-    const s = __shell.run.engine.state;
-    if (s.players[0].offer.length > 0) {
-      __shell.run.pick(0);
-      return false;
-    }
-    s.players[0].hp = 0;
-    s.outcome = 'lost';
-    return true;
-  });
-}
-
-/** What the run was doing when a stop timed out, for its FAILED line. */
-const runState = (page) => page.evaluate(() => {
-  const sh = globalThis.__shell;
-  const s = sh?.run?.engine?.state;
-  const hud = sh?.runs?.hud;
-  return JSON.stringify({
-    place: sh?.place(), outcome: s?.outcome, wave: s?.wave, hp: s?.players[0].hp, offer: s?.players[0].offer.length,
-    paused: sh?.run?.paused, pauseShown: hud?.pauseShown, downShown: sh?.runs?.watch?.downShown,
-  });
-}).catch((e) => `state unreadable: ${e.message.split('\n')[0]}`);
-
 /** The stops of one viewport, in order: each a screen name and how to get there from the last. */
 function stops(url) {
   const lobby = TABS.map((tab) => ({
@@ -261,27 +183,37 @@ function stops(url) {
         await until(page, () => globalThis.__shell?.place() === 'lobby', undefined, 60_000);
       }
       // openTab and openSettings set what the next layout draws; relayout draws it now
-      await page.evaluate((t) => { __shell.screen.openTab(t); __shell.screen.relayout(); }, tab);
+      await page.evaluate((t) => {
+        __shell.screen.openTab(t);
+        __shell.screen.relayout();
+      }, tab);
       await until(page, (t) => __shell.screen.shownTab === t, tab);
     },
   }));
   const panels = Object.entries(PANELS).map(([name, code]) => ({
     screen: `lobby.${name}`,
-    go: (page) => page.evaluate((code) => {
-      const s = __shell.screen;
-      s.settingsOpen = s.accountOpen = false;
-      s.settingsPage = null;
-      s.sheet = null;
-      s.gearOpen = null;
-      s.econ.modal = null;
-      s.challenge.open = false;
-      new Function('s', code)(s);
-      s.relayout();
-    }, code),
+    go: (page) =>
+      page.evaluate((code) => {
+        const s = __shell.screen;
+        s.settingsOpen = s.accountOpen = false;
+        s.settingsPage = null;
+        s.sheet = null;
+        s.gearOpen = null;
+        s.econ.modal = null;
+        s.challenge.open = false;
+        // the panels' code is this file's own constants, run in the page (evaluate cannot take a closure)
+        // eslint-disable-next-line @typescript-eslint/no-implied-eval
+        new Function('s', code)(s);
+        s.relayout();
+      }, code),
   }));
   return [
     ...lobby,
-    { screen: 'settings', go: (page) => page.evaluate(() => { __shell.screen.openSettings(); __shell.screen.relayout(); }) },
+    { screen: 'settings', go: (page) =>
+      page.evaluate(() => {
+        __shell.screen.openSettings();
+        __shell.screen.relayout();
+      }) },
     ...panels,
     {
       screen: 'run.hud',
@@ -289,13 +221,17 @@ function stops(url) {
         await openRun(page, url, RUN_QUERY);
         await pickAny(page);
         // held still without the pause panel, so no level-up comes while it is judged
-        await page.evaluate(() => { __shell.run.paused = true; });
+        await page.evaluate(() => {
+          __shell.run.paused = true;
+        });
       },
     },
     {
       screen: 'run.cards',
       go: async (page) => {
-        await page.evaluate(() => { __shell.run.paused = false; });
+        await page.evaluate(() => {
+          __shell.run.paused = false;
+        });
         await until(page, () => __shell.run.engine.state.players[0].offer.length > 0, undefined, 60_000);
       },
     },
@@ -308,12 +244,19 @@ function stops(url) {
     {
       // the pause panel's Build tab (hudPause.ts), as a tap on its pill sets it; back to Pause after
       screen: 'run.pause.build',
-      go: (page) => page.evaluate(() => { __shell.runs.hud.pause.tab = 'build'; __shell.runs.hud.relayout(); }),
+      go: (page) =>
+        page.evaluate(() => {
+          __shell.runs.hud.pause.tab = 'build';
+          __shell.runs.hud.relayout();
+        }),
     },
     {
       screen: 'run.down',
       go: async (page) => {
-        await page.evaluate(() => { __shell.runs.hud.pause.tab = 'pause'; __shell.runs.hud.relayout(); });
+        await page.evaluate(() => {
+          __shell.runs.hud.pause.tab = 'pause';
+          __shell.runs.hud.relayout();
+        });
         await page.keyboard.press('Escape');
         await until(page, () => !__shell.runs.hud.pauseShown && !__shell.run.paused);
         await downHero(page);
@@ -416,7 +359,8 @@ async function sweepViewport(browser, url, storage, vp) {
 
 async function main() {
   const viewports = VIEWPORTS.filter((v) => !only || only.includes(v.name));
-  if (viewports.length === 0) throw new Error(`no viewport in --only ${only}; known: ${VIEWPORTS.map((v) => v.name).join(', ')}`);
+  if (viewports.length === 0)
+    throw new Error(`no viewport in --only ${only?.join(',')}; known: ${VIEWPORTS.map((v) => v.name).join(', ')}`);
   mkdirSync(out, { recursive: true });
   const server = await devServer();
   const browser = await chromium.launch({
@@ -467,7 +411,11 @@ async function main() {
   for (const k of gone) console.log(`fixed (drop it with --update): ${k}`);
   for (const k of added) console.log(`NEW: ${k}`);
   for (const f of failed) console.log(`FAILED: ${f}`);
-  console.log(added.length || failed.length ? `\nlayout sweep failed: ${added.length} new findings, ${failed.length} failures` : '\nlayout sweep passed: nothing over the baseline');
+  console.log(
+    added.length || failed.length
+      ? `\nlayout sweep failed: ${added.length} new findings, ${failed.length} failures`
+      : '\nlayout sweep passed: nothing over the baseline',
+  );
   return added.length || failed.length ? 1 : 0;
 }
 

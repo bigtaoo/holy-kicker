@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('engineFor', () => {
-  it("knows its own engine first and nothing it was not built with", async () => {
+  it('knows its own engine first and nothing it was not built with', async () => {
     expect(KNOWN_ENGINES[0]).toBe(V);
     expect(await engineFor(V)).toBe(CURRENT_ENGINE);
     expect(await engineFor(V + 1)).toBeNull();

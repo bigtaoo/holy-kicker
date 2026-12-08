@@ -30,6 +30,8 @@ export class AnomalyCap {
 
 /** An error message fit for a prop: printable ASCII only, whitespace runs folded, cut to LIMITS.propString. */
 export function cleanMsg(raw: unknown): string {
+  // anything else thrown is reported as it prints, `[object Object]` included
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string
   const text = raw instanceof Error ? raw.message || raw.name : typeof raw === 'string' ? raw : String(raw ?? '');
   return text.replace(/[^\x20-\x7e]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LIMITS.propString) || 'unknown';
 }
@@ -80,19 +82,24 @@ function held(m: MemSample): Partial<AnomalyProps> {
   return { tex: m.tex, texMB: m.texMB, nodes: m.nodes, ...(m.heap !== undefined ? { heap: m.heap } : {}) };
 }
 
-/** Hooks the anomaly sources up and reports `early` (earlyErrors.ts); the returned `frame` takes each battle frame's length (ms), `error` a caught error (a frame that threw, Shell.fault). */
-export function watchAnomalies(app: Application, platform: Platform, net: Backend, probe: () => MemSample, where: Whereabouts, early: EarlyError[] = []): { frame(ms: number): void; error(err: unknown): void } {
+/**
+ * Hooks the anomaly sources up and reports `early` (earlyErrors.ts); the returned `frame` takes each battle
+ * frame's length (ms), `error` a caught error (a frame that threw, Shell.fault).
+ */
+export function watchAnomalies(app: Application, platform: Platform, net: Backend, probe: () => MemSample, where: Whereabouts,
+  early: EarlyError[] = []): { frame(ms: number): void; error(err: unknown): void } {
   const cap = new AnomalyCap();
   const stalls = new StallWatch();
   // a release without a backend keeps them on the device, for the first launch that has one
   const stash = new AnomalyStash(platform.storage);
   const hold = !net.online && !import.meta.env.DEV;
-  if (net.online) for (const props of stash.take()) net.track('anomaly', props as unknown as Record<string, PropValue>);
+  if (net.online) { for (const props of stash.take()) net.track('anomaly', props as unknown as Record<string, PropValue>); }
   const report = (kind: Kind, extra: Partial<AnomalyProps> = {}, at?: string) => {
     const { place, wave } = at ? { place: at } : where();
     if (!cap.pass(kind)) {
       // past the cap nothing goes out; a development build still prints it (backend.ts prints the rest)
-      if (import.meta.env.DEV && import.meta.env.MODE !== 'test') console.info(`[anomaly] ${JSON.stringify({ kind, place, wave, ...extra })}`);
+      if (import.meta.env.DEV && import.meta.env.MODE !== 'test')
+        console.info(`[anomaly] ${JSON.stringify({ kind, place, wave, ...extra })}`);
       return;
     }
     const props: AnomalyProps = { kind, place, ...extra };
@@ -101,7 +108,8 @@ export function watchAnomalies(app: Application, platform: Platform, net: Backen
     net.track('anomaly', props as unknown as Record<string, PropValue>);
   };
   const canvas = app.canvas as Partial<Pick<HTMLCanvasElement, 'addEventListener'>> | undefined;
-  if (typeof canvas?.addEventListener === 'function') canvas.addEventListener('webglcontextlost', () => report('webgl_lost', held(probe())));
+  if (typeof canvas?.addEventListener === 'function')
+    canvas.addEventListener('webglcontextlost', () => report('webgl_lost', held(probe())));
   const win = typeof window === 'undefined' ? undefined : window;
   if (typeof win?.addEventListener === 'function') {
     win.addEventListener('error', (e) => {

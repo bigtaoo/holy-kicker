@@ -1,6 +1,7 @@
 import type { Host } from '@hk/protocol';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
-import { NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type AudioHost, type Notifier, type Portal, type Store, type TextAsk } from '../types';
+import { NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type AudioHost, type Notifier, type Portal, type Store,
+  type TextAsk } from '../types';
 import { WebPlatform, browserStorage } from '../web/WebPlatform';
 import { webAudioHost } from '../web/webAudio';
 import { adFree } from './adFree';

@@ -16,7 +16,10 @@ export const RUN_BUILD = {
   spells: /^(?:[a-z]{2,12}[1-5]\+?(?:,[a-z]{2,12}[1-5]\+?){0,3})?$/,
   passives: /^(?:[a-z]{2,12}[1-5](?:,[a-z]{2,12}[1-5]){0,3})?$/,
   maxTravel: 100_000,
-  /** The build tally (client leaveProps.ts tallyLine): `dealt` sources with their damage share in percent, `felled` with their kills, most first. */
+  /**
+   * The build tally (client leaveProps.ts tallyLine): `dealt` sources with their damage share in percent,
+   * `felled` with their kills, most first.
+   */
   tally: /^(?:[a-z]{2,12}\d{1,7}(?:,[a-z]{2,12}\d{1,7})*)?$/,
   /** The most card actions of one kind a run may report (rerolls, ad rerolls, bans, skips). */
   maxActions: 99,

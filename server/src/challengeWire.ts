@@ -135,7 +135,8 @@ export function dailyChallenge(ms: number, engine: number, mutators: readonly st
   const start = Math.floor(ms / DAY_MS) * DAY_MS;
   const ymd = ymdOf(start);
   const mutator = mutators[Math.floor(start / DAY_MS) % mutators.length];
-  return { id: `d${ymd}`, kind: 'daily', start, end: start + DAY_MS, seed: dailySeed(ymd), chapter: 'furthest', waves: DAILY_WAVES, mutator, loadout: null, engine };
+  return { id: `d${ymd}`, kind: 'daily', start, end: start + DAY_MS, seed: dailySeed(ymd), chapter: 'furthest', waves: DAILY_WAVES, mutator,
+    loadout: null, engine };
 }
 
 /** Monday 00:00 UTC of the week `ms` falls in (1970-01-01 was a Thursday). */
