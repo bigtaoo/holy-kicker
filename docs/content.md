@@ -612,9 +612,14 @@ code in `systems/late.ts`).
   applies); its source is the kind (`mask`, `serpent`, `fuse` in the tally), and a fuse ghost's
   blast on the horde is the map's (`map`, "Terrain" in the build review). The death card names
   them a zone.
-- **Art** is session 2 of E3: until then the client draws the jiangshi, leech and lantern
-  sprites tinted cold violet (`cast.ts LATE_TINT`) and the marks as plain Graphics
-  (`game/groundView.ts`); the corgi theme uses the same stand-ins (frozen).
+- **Art** (`art/monk/mobs/late/`): a baked sheet each, loaded from chapter 6 with the map
+  props (`chapterNeeds` piece `late`, `Art.late`). The marks follow the telegraph rule (a red
+  decal for what is coming, a cold glow for what hurts now; `game/hazardView.ts drawLateMark`):
+  a marking mask dancer beats a violet ring round himself, a lit or counting fuse ghost lays a
+  filling red disc of its blast, a dashing one an arrow lane to where it blows up and the disc
+  there; the strike itself is a burst of rings and sparks (`game/groundFx.ts`), the serpent's
+  trail a violet slick. Sounds: `soundCues.ts` (wind-up, splash, slam, boom). The corgi theme
+  (frozen) keeps the jiangshi, leech and lantern sprites tinted cold violet (`cast.ts LATE_TINT`).
 
 ## Maps (5)
 
@@ -657,6 +662,14 @@ there once 1600 behind.
   ghost's dash and a crossing serpent's way as danger; a calm seeking bot steps into a lit altar
   near it and breaks props within 300. Circling bots ignore props and altars.
 - Bot runs: playtests.md "Late mobs and map mechanics".
+- **Look** (`art/monk/ground/late/`, one sheet `art/ch1/ground/late`): `game/groundView.ts` owns
+  one floor Graphics under the horde and splits the drawing: `propView.ts` the props as sprites
+  (an altar burning, bubbles and pillars shrinking as a kick wears them, a vent flat on the
+  ground that glows teal through its beat, the ghost soldiers standing faint through the warning,
+  then marching solid in two ranks), `hazardView.ts` the decals (a red disc filling as a timer
+  for every ring, a red arrow lane for the soldiers' column; stripes in the colour-blind mode),
+  the gas cloud with its pulse and the altar's gold ring and progress arc (the only warm thing:
+  it is the hero's reward), `groundFx.ts` the one-tick strikes and breaks. No full-screen effect.
 
 ## Story (light)
 

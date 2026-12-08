@@ -82,6 +82,7 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
   // chapter 5's walkers are every earlier chapter's in turn, its runners shadows
   const peak = map >= 5 ? art.peak : null;
   const temple = art.temple;
+  const late = art.late;
   const walkers = peak ? [look(art.jiangshi, 'chaser', [27, 9]), look(ghost, 'chaser', [27, 9], true, ghostTint), look(waterGhost, 'chaser', [27, 9], true, art.marsh ? WATER_TINT : undefined)]
     : map === 2 || (market && map >= 4) ? [look(ghost, 'chaser', [27, 9], true, ghostTint)]
       : jiangshi.flatMap((sheet) => (map === 3 ? [FROST_TINT] : JIANGSHI_TINTS).map((t) => look(sheet, 'chaser', [27, 9], true, t)));
@@ -122,10 +123,11 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     drum: [look(art.peak?.drum ?? art.jiangshi, 'drum', [38, 11])],
     eyepillar: [look(art.peak?.eyepillar ?? art.jiangshi, 'eyepillar', [40, 12])],
     hook: [look(art.peak?.hook ?? art.jiangshi, 'hook', [32, 9])],
-    // act 2's late mobs are not drawn yet (E3 session 2): earlier kinds stand in, tinted cold
-    mask: [look(market?.wuchang ?? art.jiangshi, 'mask', [28, 9], true, LATE_TINT)],
-    serpent: [look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
-    fuse: [look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
+    // act 2's late mobs: the masked dancer, trail serpent and fuse ghost (the corgi has none
+    // drawn: earlier kinds stand in, tinted cold)
+    mask: [late ? look(late.mask, 'mask', [30, 9]) : look(market?.wuchang ?? art.jiangshi, 'mask', [28, 9], true, LATE_TINT)],
+    serpent: [late ? look(late.serpent, 'serpent', [34, 10]) : look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
+    fuse: [late ? look(late.fuse, 'fuse', [30, 9]) : look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
   };
 }
 

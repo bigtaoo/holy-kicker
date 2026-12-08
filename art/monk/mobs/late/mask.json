@@ -1,0 +1,250 @@
+{
+ "source": "mask_v2.png",
+ "out": "../../../../client/public/art/ch1/mobs/mask",
+ "frames": 10,
+ "fps": 12,
+ "height": 216,
+ "sticker": {
+  "drawn": 108,
+  "flat": false
+ },
+ "ground": [
+  255,
+  808
+ ],
+ "pad": [
+  70,
+  110,
+  110,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 10,
+   "bias": -10,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "leg_b",
+    "parent": "squash",
+    "poly": [
+     [
+      440,
+      712
+     ],
+     [
+      505,
+      712
+     ],
+     [
+      505,
+      772
+     ],
+     [
+      440,
+      772
+     ]
+    ],
+    "pivot": [
+     475,
+     715
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "squash",
+    "rest": true,
+    "pivot": [
+     590,
+     700
+    ]
+   },
+   {
+    "name": "leg_f",
+    "parent": "squash",
+    "poly": [
+     [
+      722,
+      762
+     ],
+     [
+      818,
+      762
+     ],
+     [
+      818,
+      862
+     ],
+     [
+      722,
+      862
+     ]
+    ],
+    "pivot": [
+     742,
+     765
+    ]
+   },
+   {
+    "name": "head",
+    "parent": "body",
+    "poly": [
+     [
+      462,
+      165
+     ],
+     [
+      705,
+      165
+     ],
+     [
+      705,
+      440
+     ],
+     [
+      610,
+      456
+     ],
+     [
+      530,
+      456
+     ],
+     [
+      482,
+      432
+     ],
+     [
+      462,
+      330
+     ]
+    ],
+    "pivot": [
+     565,
+     452
+    ]
+   },
+   {
+    "name": "blade",
+    "parent": "body",
+    "poly": [
+     [
+      335,
+      25
+     ],
+     [
+      780,
+      25
+     ],
+     [
+      780,
+      75
+     ],
+     [
+      560,
+      168
+     ],
+     [
+      500,
+      190
+     ],
+     [
+      468,
+      250
+     ],
+     [
+      335,
+      252
+     ]
+    ],
+    "pivot": [
+     420,
+     238
+    ]
+   }
+  ],
+  "claim": [
+   "head",
+   "blade",
+   "leg_f",
+   "leg_b",
+   "body"
+  ],
+  "bones": {
+   "squash": {
+    "pivot": [
+     600,
+     845
+    ],
+    "parent": "root"
+   }
+  },
+  "anim": {
+   "squash": {
+    "sy": {
+     "sin": 0.03,
+     "bias": 1,
+     "cycles": 2,
+     "phase": 0.25
+    },
+    "sx": {
+     "sin": -0.02,
+     "bias": 1,
+     "cycles": 2,
+     "phase": 0.25
+    }
+   },
+   "body": {
+    "rot": {
+     "sin": 3,
+     "cycles": 1
+    }
+   },
+   "blade": {
+    "rot": {
+     "sin": 14,
+     "cycles": 1,
+     "phase": 0.1
+    }
+   },
+   "head": {
+    "rot": {
+     "sin": 5,
+     "cycles": 1,
+     "phase": 0.6
+    }
+   },
+   "leg_b": {
+    "dx": {
+     "sin": 14,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -6,
+     "bias": -6,
+     "phase": 0.25
+    }
+   },
+   "leg_f": {
+    "dx": {
+     "sin": -14,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -6,
+     "bias": -6,
+     "phase": 0.75
+    }
+   }
+  }
+ },
+ "holes": [
+  [
+   0.3868,
+   0.2656
+  ]
+ ]
+}
