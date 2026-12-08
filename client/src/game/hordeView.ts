@@ -6,6 +6,7 @@ import { marketPeakLines } from './marketPeakFx';
 import { beatRing, lane } from './telegraph';
 import { depthShade, settleWalk, swaysOnFeet } from './mobAnim';
 import { MobView, type MobLook } from './mobView';
+import { BOSS_SIZE, NIGHT_SCALE } from './nightSize';
 import { rimOffsets } from './outline';
 import { dangerColor, dangerShapes, vision } from '../ui/layout/vision';
 import { SHADOW_Z, ShadowBatch } from './shadow';
@@ -39,8 +40,8 @@ export const MOB_HEIGHT: Record<MobKind, number> = {
   clam: 84, leech: 80, mosquito: 46, snowball: 84, frostchild: 72, icetomb: 96,
   wuchang: 104, umbrella: 84, peddler: 84, drum: 100, eyepillar: 130, hook: 92,
   mask: 108, serpent: 84, fuse: 80,
-  // the puppeteer's puppets stand as tall as he does (cast.ts NIGHT_SCALE)
-  puppet: 330,
+  // the puppeteer's puppets stand as tall as he does (drawn at the scene's bossSize, cast.ts)
+  puppet: BOSS_SIZE * NIGHT_SCALE.puppeteer,
 };
 const FOX_TINT = 0xc8a8ff;
 const VIOLET = 0xb04cff;

@@ -12,7 +12,7 @@ import { NightView } from './nightView';
 
 installHeadless();
 
-const SHEET = { meta: { anchor: [50, 90], frameW: 100, frameH: 100, height: 100, fps: 10, frames: 2 }, textures: [Texture.WHITE, Texture.WHITE] } as unknown as MobSheet;
+const SHEET = { meta: { anchor: [50, 90], frameW: 100, frameH: 100, height: 100, fps: 10, frames: 2, eyes: [[-0.586, -0.533]] }, textures: [Texture.WHITE, Texture.WHITE] } as unknown as MobSheet;
 
 function fxPool(): FxPool & { n: number } {
   const fx = { n: 0, puff: () => void fx.n++, emit: () => void fx.n++ };
@@ -76,12 +76,12 @@ describe('NightView', () => {
       v.draw(boss('turtle', 'recover', 'spin', { weak: 20 }), 0.5, 1 / 60, hx, 0, []);
       return v.view.children[1].getLocalBounds();
     };
-    // facing the hero on its left, the eye is on the left; a mark 0.1 of the height wide
+    // facing the hero on its left, the baked eye (meta.eyes, as softshell.json) is on the left; a mark 0.1 of the height wide
     const left = eyes(true, 0);
-    expect(left.x + left.width / 2).toBeCloseTo(-0.575 * 200, 0);
+    expect(left.x + left.width / 2).toBeCloseTo(-0.586 * 200, 0);
     expect(left.width).toBeLessThan(40);
     const right = eyes(true, 2000);
-    expect(right.x + right.width / 2).toBeCloseTo(0.575 * 200, 0);
+    expect(right.x + right.width / 2).toBeCloseTo(0.586 * 200, 0);
     expect(eyes(false, 0).width).toBeGreaterThan(0.26 * 200);
   });
 

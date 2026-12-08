@@ -26,5 +26,6 @@ none drawn and tints the jiangshi instead (frozen).
 - `ogre_v3.png` is `ogre_v2.png` with the white gaps between the right arm and the body painted
   near-black (x 790–835, y 440–600): thin slivers split by outline, which the spec's flood `holes`
   could not reach, so they baked as white specks.
-- The softshell's flipped pose draws one crossed-out eye where the sheet's eye sits
-  (`nightView.ts drawEyes`); redrawing it means measuring that point again.
+- The softshell's flipped pose draws one crossed-out eye where the sheet's eye sits: the spec's
+  `"eyes"` (source px of the cut-out), which the bake writes into the sheet's meta for
+  `nightView.ts` (`nightSize.ts flippedEyes`); a new drawing needs that point measured again.

@@ -9,6 +9,7 @@ import { EliteCrowd, EliteView } from './eliteView';
 import type { FxPool } from './fx';
 import type { Art } from './Game';
 import { MOB_HEIGHT } from './hordeView';
+import { NIGHT_SCALE } from './nightSize';
 import { NightView } from './nightView';
 import { fakeMobTypes } from './mobTypes';
 import type { MobLook, MobSheet } from './mobView';
@@ -133,12 +134,9 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     serpent: [late ? look(late.serpent, 'serpent', [34, 10]) : look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
     fuse: [late ? look(late.fuse, 'fuse', [30, 9]) : look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
     // the puppeteer's puppets: his own sheet, see-through lavender, casting no shadow
-    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT), alpha: PUPPET_ALPHA }],
+    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT, scene.bossSize * NIGHT_SCALE.puppeteer), alpha: PUPPET_ALPHA }],
   };
 }
-
-/** Each night boss's size against the chapter boss's. */
-const NIGHT_SCALE: Record<NightKind, number> = { bell: 0.9, turtle: 0.8, ogre: 1.15, puppeteer: 1.1 };
 
 /**
  * A night boss's own sheet (chapterArt.ts), or, in the corgi's builds, which have none drawn, the

@@ -7,11 +7,12 @@ import { lerpX, lerpY } from './fixedStep';
 import type { MobSheet } from './mobView';
 import { galeBand, icePillar, leash, strikeCircle, tollRing, type Lee } from './nightDecals';
 import { SHADOW_Z, makeShadow } from './shadow';
+import { FLIP_LIFT, FLIP_SY, flippedEyes } from './nightSize';
 import { lane } from './telegraph';
 import { ZONE_TOP_Z } from './threatView';
 
 // A night boss on screen (engine night.ts; docs/content.md "Night bosses"), drawn from the sim's
-// boss: its baked cutout-rig sheet (art/monk/mobs/night/; the corgi's builds tint the jiangshi), its warning
+// boss: its baked cutout-rig sheet (art/ch1-ch4/mobs/, chapterArt.ts nightPiece; the corgi's builds tint the jiangshi), its warning
 // marks on the floor (nightDecals.ts) and its bar, which goes grey with a padlock while no blow gets
 // through and pulses while blows count more. The bell rises before it drops and shakes while stuck;
 // the softshell squashes into its shell, spins, and lies on its back with crossed-out eyes; the
@@ -108,8 +109,8 @@ export class NightView {
           sp.rotation = Math.sin(this.spin) * 0.25;
         } else if (weak && b.phase === 'recover') {
           // flipped: on its back, legs up, eyes crossed out
-          sy = -s * 0.8;
-          sp.y = -this.height * 0.75;
+          sy = s * FLIP_SY;
+          sp.y = -this.height * FLIP_LIFT;
           this.drawEyes(sx > 0 ? 1 : -1);
         }
       } else if (this.kind === 'ogre' && weak) sy *= 1 + 0.04 * Math.sin(this.time * 6);
@@ -123,11 +124,9 @@ export class NightView {
     const e = this.eyes.clear();
     this.eyes.visible = true;
     const h = this.height;
-    // the softshell's sheet is a side view with one eye, at (-0.575, -0.534) of its height from the
-    // feet, which the flip (y scaled by -0.8, lifted 0.75) puts at (-0.575, -0.32); the stand-in faces us
-    const eyes = this.own ? [[-0.575 * side, -0.32]] : [[-0.13, -0.35], [0.13, -0.35]];
     const r = h * 0.05;
-    for (const [fx, fy] of eyes) {
+    // the softshell's own eye is baked into its sheet's meta (art/monk/mobs/softshell.json "eyes")
+    for (const [fx, fy] of flippedEyes(this.own, this.sheet.meta.eyes, side)) {
       const ex = fx * h;
       const ey = fy * h;
       e.moveTo(ex - r, ey - r).lineTo(ex + r, ey + r).moveTo(ex + r, ey - r).lineTo(ex - r, ey + r);
