@@ -146,7 +146,7 @@ export async function openApp(
     else {
       // replays and boards with their pick timelines are big and compress well
       const json = JSON.stringify(reply.body);
-      const zip = json.length > GZIP_FROM && /gzip/.test(String(req.headers['accept-encoding'] ?? ''));
+      const zip = json.length > GZIP_FROM && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
       const head = { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'accept-encoding' };
       if (zip) res.writeHead(reply.status, { ...head, 'content-encoding': 'gzip' }).end(gzipSync(json));
       else res.writeHead(reply.status, head).end(json);

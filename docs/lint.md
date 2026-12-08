@@ -102,10 +102,9 @@ Rule changes made on the way (each a judgement, not a mechanical fix):
   `no-this-alias` for the fake event's walk up its parents (`testkit/fakeBrowser.ts`) and
   `no-implied-eval` for the panel code `build/layoutSweep.mjs` runs in the page.
 
-One finding is left on purpose: `server/src/app.ts`'s gzip test holds two literal backspace bytes where
-`\b` was meant (`no-control-regex`), so it never matches a real `Accept-Encoding` and the server never
-compresses a reply. The fix (`/\bgzip\b/`) turns gzip on in production, a behaviour change for its own
-commit with a test.
+The one finding that was a bug, `server/src/app.ts`'s gzip test holding two literal backspace bytes
+where `` was meant (`no-control-regex`), is fixed in a commit of its own: until then the server never
+compressed a reply, so gzip went live in production only with that fix.
 
 `no-floating-promises` now has no finding anywhere and can move to `ERRORS`; it waits until the open
 engine, in-run and economy branches have merged, so none of them turns red on merging.
