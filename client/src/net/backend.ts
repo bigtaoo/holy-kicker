@@ -40,7 +40,9 @@ export const DEFAULT_API = __HK_API__;
  * forbids any network but its own.
  */
 export function apiBase(host: Host, dev: boolean, query: URLSearchParams, configured: string | undefined): string | null {
-  if (dev) {
+  // gated on the build's own flag too, so a release bundle drops the read (rolldown does not follow
+  // a constant argument into the function the way rollup did)
+  if (import.meta.env.DEV && dev) {
     const q = query.get('api');
     return q && q !== 'off' ? q.replace(/\/+$/, '') : null;
   }
