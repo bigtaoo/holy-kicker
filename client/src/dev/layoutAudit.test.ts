@@ -60,7 +60,9 @@ describe('auditLayout', () => {
   });
 
   it('reports a panel running off the canvas once, by the label it holds, not an empty one', () => {
-    const f = auditLayout(group([rect([50, 600, 300, 300]), text('Back', [150, 650, 100, 30]), text('Claim', [150, 700, 100, 30])]), W, H, OPTS).findings;
+    const f =
+      auditLayout(group([rect([50, 600, 300, 300]), text('Back', [150, 650, 100, 30]), text('Claim', [150, 700, 100, 30])]), W, H, OPTS)
+        .findings;
     expect(f.map((x) => [x.kind, x.a, x.frac])).toEqual([['cutoff', 'Back', 0.33]]);
     expect(kinds(group([rect([50, 600, 300, 300])]))).toEqual([]);
   });

@@ -26,7 +26,9 @@ export async function waitFor(page, test, ms, what) {
     if (test(seen)) return seen;
     await page.waitForTimeout(250);
   }
-  throw new Error(`${what} not seen within ${ms / 1000} s (on ${seen?.screen ?? 'no screen'}, buttons: ${JSON.stringify(seen?.spots ?? {})})`);
+  throw new Error(
+    `${what} not seen within ${ms / 1000} s (on ${seen?.screen ?? 'no screen'}, buttons: ${JSON.stringify(seen?.spots ?? {})})`,
+  );
 }
 
 /** Taps the button `name` once it shows. */
@@ -57,7 +59,9 @@ export async function tapUntil(page, name, test, ms, what) {
     const again = !tapped || (l.screen === tapped.screen && Date.now() - tapped.at >= RETAP_MS);
     if (l.spots[name] && again) {
       await page.mouse.click(l.spots[name][0], l.spots[name][1]);
-      await page.evaluate(() => { document.documentElement.dataset.hkScreen = 'tapped'; });
+      await page.evaluate(() => {
+        document.documentElement.dataset.hkScreen = 'tapped';
+      });
       tapped = { screen: l.screen, at: Date.now() };
     } else if (tapped && l.screen !== 'tapped' && l.screen !== tapped.screen) {
       // the place moved on: a later tap is sent from that place's own look, never this one's

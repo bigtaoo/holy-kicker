@@ -4,13 +4,25 @@ import { anomalyKey, type AnomalyCount, type PerfSnap } from './perf';
 import type { PropValue } from './protocol';
 
 const snap = (over: Partial<PerfSnap>, p: Record<string, PropValue> = {}): PerfSnap => ({
-  day: '2026-10-01', host: 'web', build: '5', device: 'mobile', os: 'Android', gpu: 'other', mem: 4, cores: 8,
-  p: { why: 'end', secs: 300, fps: 60, p5: 50, long: 0, lv0: 'high', lvMin: 'high', lv: 'high', mobs: 100, nth: 1, tex: 100, texUp: 0, texMB: 80, nodes: 1000, nodesUp: 600, ...p },
+  day: '2026-10-01',
+  host: 'web',
+  build: '5',
+  device: 'mobile',
+  os: 'Android',
+  gpu: 'other',
+  mem: 4,
+  cores: 8,
+  p: { why: 'end', secs: 300, fps: 60, p5: 50, long: 0, lv0: 'high', lvMin: 'high', lv: 'high', mobs: 100, nth: 1, tex: 100, texUp: 0,
+    texMB: 80, nodes: 1000, nodesUp: 600, ...p },
   ...over,
 });
 const times = (n: number, f: (i: number) => PerfSnap) => Array.from({ length: n }, (_, i) => f(i));
-const anomaly = (build: string, p: Record<string, PropValue>, n = 1): AnomalyCount => ({ ...anomalyKey('2026-10-01', build, { place: 'run', ...p }), n });
-const rules = (snaps: PerfSnap[], anomalies: AnomalyCount[] = []) => diagnose(snaps, anomalies).map((f) => `${f.level} ${f.rule} ${f.where}`);
+const anomaly = (build: string, p: Record<string, PropValue>, n = 1): AnomalyCount => ({
+  ...anomalyKey('2026-10-01', build, { place: 'run', ...p }),
+  n,
+});
+const rules = (snaps: PerfSnap[], anomalies: AnomalyCount[] = []) =>
+  diagnose(snaps, anomalies).map((f) => `${f.level} ${f.rule} ${f.where}`);
 
 describe('diagnose', () => {
   it('finds nothing in healthy battles', () => {
@@ -53,19 +65,23 @@ describe('diagnose', () => {
 
   it('counts memory warnings, lost contexts and stalls per build', () => {
     const f = diagnose(times(12, () => snap({ build: '6' })), [
-      anomaly('6', { kind: 'memory', level: 15 }, 2), anomaly('6', { kind: 'memory', level: 10 }), anomaly('5', { kind: 'memory' }, 2),
-      anomaly('6', { kind: 'webgl_lost' }, 3), anomaly('6', { kind: 'stall', ms: 1500 }, 6), anomaly('7', { kind: 'stall', ms: 1500 }, 9),
+      anomaly('6', { kind: 'memory', level: 15 }, 2),
+      anomaly('6', { kind: 'memory', level: 10 }),
+      anomaly('5', { kind: 'memory' }, 2),
+      anomaly('6', { kind: 'webgl_lost' }, 3),
+      anomaly('6', { kind: 'stall', ms: 1500 }, 6),
+      anomaly('7', { kind: 'stall', ms: 1500 }, 9),
     ]);
-    expect(f.map((x) => `${x.level} ${x.rule} ${x.where} ${x.n}`)).toEqual(['bad memory_warning build 6 3', 'bad webgl_lost build 6 3', 'warn stalls build 6 6']);
+    expect(f.map((x) => `${x.level} ${x.rule} ${x.where} ${x.n}`)).toEqual(['bad memory_warning build 6 3', 'bad webgl_lost build 6 3',
+      'warn stalls build 6 6']);
     expect(f[0].detail).toContain('level 15: 2, level 10: 1');
     expect(f[2].detail).toContain('in 1 battle hours (6 per hour)');
   });
 
   it('lists repeated errors by message and source, the most frequent first', () => {
-    const f = diagnose([], [
-      anomaly('5', { kind: 'error', msg: 'boom', src: 'a.js:1:2' }, 3), anomaly('6', { kind: 'error', msg: 'boom', src: 'a.js:1:2' }, 3),
-      anomaly('6', { kind: 'error', msg: 'oops', src: 'b.js:3:4' }, 2), anomaly('6', { kind: 'error', msg: 'once' }),
-    ]);
+    const f = diagnose([], [anomaly('5', { kind: 'error', msg: 'boom', src: 'a.js:1:2' }, 3),
+      anomaly('6', { kind: 'error', msg: 'boom', src: 'a.js:1:2' }, 3), anomaly('6', { kind: 'error', msg: 'oops', src: 'b.js:3:4' }, 2),
+      anomaly('6', { kind: 'error', msg: 'once' })]);
     expect(f.map((x) => `${x.level} ${x.where} ${x.n}`)).toEqual(['bad a.js:1:2 6', 'warn b.js:3:4 2']);
     expect(f[0].detail).toBe('"boom" thrown 6 times, builds 6, 5.');
   });
@@ -79,7 +95,8 @@ describe('diagnose', () => {
 
   it('flags frequent hitches per device and GPU, and tells our slow work from late frames', () => {
     // 300 s runs: 40 hitches is 8 a minute
-    const pace = (p: Record<string, PropValue>) => ({ hz: 60, miss: 50, hitch: 40, hitchWork: 4, hitchBoss: 20, hitchWave: 0, work95: 6, sim95: 2, view95: 1, draw95: 3, ...p });
+    const pace = (p: Record<string, PropValue>) => ({ hz: 60, miss: 50, hitch: 40, hitchWork: 4, hitchBoss: 20, hitchWave: 0, work95: 6,
+      sim95: 2, view95: 1, draw95: 3, ...p });
     const late = diagnose(times(5, () => snap({}, pace({}))), []);
     expect(late).toMatchObject([{ level: 'warn', rule: 'hitches', where: 'mobile / gpu other', n: 5 }]);
     expect(late[0].detail).toContain('8 hitches (10 missed refreshes) per battle minute');
@@ -99,7 +116,8 @@ describe('diagnose', () => {
   });
 
   it('puts problems first, then the biggest', () => {
-    const f = diagnose([], [anomaly('5', { kind: 'error', msg: 'a' }, 4), anomaly('5', { kind: 'error', msg: 'b' }, 5), anomaly('5', { kind: 'webgl_lost' }, 3)]);
+    const f = diagnose([], [anomaly('5', { kind: 'error', msg: 'a' }, 4), anomaly('5', { kind: 'error', msg: 'b' }, 5),
+      anomaly('5', { kind: 'webgl_lost' }, 3)]);
     expect(f.map((x) => `${x.level} ${x.rule} ${x.n}`)).toEqual(['bad errors 5', 'bad webgl_lost 3', 'warn errors 4']);
   });
 });

@@ -34,18 +34,28 @@ export function formatRun(m: RunMeta, r: RunStats): string[] {
   ];
   if (m.note) out.push(`   "${m.note}"`);
   out.push(
-    `   ${mmss(r.seconds)} (down ${mmss(r.downSeconds)}) · ends ${r.outcome} on wave ${r.wave}, level ${r.level} · ${r.kills} kills · ${r.revives} revives`,
+    `   ${mmss(r.seconds)} (down ${
+      mmss(r.downSeconds)
+    }) · ends ${r.outcome} on wave ${r.wave}, level ${r.level} · ${r.kills} kills · ${r.revives} revives`,
     `   health under 25 % for ${r.low}% of the time · stick: idle ${r.idle}% · circling ${r.circling}% of 10 s stretches · leading the horde ${r.leading}% of moving time`,
     `   damage: ${bySize(r.damage)}`,
   );
   for (const d of r.deaths) {
-    out.push(`   DOWN ${mmss(d.at)} wave ${d.wave} by ${d.blow} (last 5 s: ${bySize(d.last)}) · ${d.near} near, ${d.sectors}/8 sides, moving ${d.moving}%`);
+    out.push(
+      `   DOWN ${mmss(d.at)} wave ${d.wave} by ${d.blow} (last 5 s: ${
+        bySize(d.last)
+      }) · ${d.near} near, ${d.sectors}/8 sides, moving ${d.moving}%`,
+    );
   }
   out.push('   wave    at  secs kills  dmg hpMin  lvl screen  near clump sides');
   for (const w of shownWaves(r)) {
     out.push(
-      `   ${String(w.wave).padStart(4)} ${mmss(w.at).padStart(5)} ${String(w.seconds).padStart(5)} ${String(w.kills).padStart(5)} ${String(w.damage).padStart(4)}` +
-      ` ${String(w.hpMin).padStart(5)} ${String(w.level).padStart(4)} ${String(w.onScreen).padStart(6)} ${String(w.near).padStart(5)} ${String(w.clump).padStart(4)}% ${String(w.sectors).padStart(5)}`,
+      `   ${String(w.wave).padStart(4)} ${mmss(w.at).padStart(5)} ${String(w.seconds).padStart(5)} ${String(w.kills).padStart(5)} ${
+        String(w.damage).padStart(4)
+      }` +
+        ` ${String(w.hpMin).padStart(5)} ${String(w.level).padStart(4)} ${String(w.onScreen).padStart(6)} ${String(w.near).padStart(5)} ${
+          String(w.clump).padStart(4)
+        }% ${String(w.sectors).padStart(5)}`,
     );
   }
   if (r.picks.length) {
@@ -71,10 +81,14 @@ export function formatTable(rows: { m: RunMeta; r: RunStats }[]): string[] {
   for (const { m, r } of rows) {
     const live = r.waves.filter((w) => w.seconds > 0);
     out.push(
-      `${m.id.padEnd(16)}${m.earlier ? '*' : ' '} ${String(m.chapter).padStart(2)} ${mmss(r.seconds).padStart(6)}  ${r.outcome.padEnd(8)} ${String(r.wave).padStart(4)}` +
-      ` ${String(r.idle).padStart(4)}% ${String(r.circling).padStart(5)}% ${String(r.leading).padStart(3)}% ${String(avg(live.map((w) => w.clump))).padStart(4)}%` +
-      ` ${String(avg(live.map((w) => w.near * 10)) / 10).padStart(4)} ${String(avg(live.map((w) => w.sectors * 10)) / 10).padStart(5)}` +
-      ` ${String(r.low).padStart(3)}% ${String(r.deaths.length).padStart(6)}`,
+      `${m.id.padEnd(16)}${m.earlier ? '*' : ' '} ${String(m.chapter).padStart(2)} ${mmss(r.seconds).padStart(6)}  ${r.outcome.padEnd(8)} ${
+        String(r.wave).padStart(4)
+      }` +
+        ` ${String(r.idle).padStart(4)}% ${String(r.circling).padStart(5)}% ${String(r.leading).padStart(3)}% ${
+          String(avg(live.map((w) => w.clump))).padStart(4)
+        }%` +
+        ` ${String(avg(live.map((w) => w.near * 10)) / 10).padStart(4)} ${String(avg(live.map((w) => w.sectors * 10)) / 10).padStart(5)}` +
+        ` ${String(r.low).padStart(3)}% ${String(r.deaths.length).padStart(6)}`,
     );
   }
   if (rows.some((x) => x.m.earlier)) out.push('* an earlier report of the same run, left out of the totals');
@@ -92,14 +106,21 @@ export function formatPicks(rows: { m: RunMeta; r: RunStats }[]): string[] {
         const c = cards.get(o) ?? { offered: 0, took: 0, runs: 0 };
         c.offered++;
         if (o === p.took) c.took++;
-        if (!seen.has(o)) { seen.add(o); c.runs++; }
+        if (!seen.has(o)) {
+          seen.add(o);
+          c.runs++;
+        }
         cards.set(o, c);
       }
     }
   }
   const list = [...cards].sort((a, b) => a[1].took / a[1].offered - b[1].took / b[1].offered || b[1].offered - a[1].offered);
-  return ['card               offered  taken  rate  runs', ...list.map(([k, c]) =>
-    `${k.padEnd(18)} ${String(c.offered).padStart(7)} ${String(c.took).padStart(6)} ${String(Math.round((100 * c.took) / c.offered)).padStart(4)}% ${String(c.runs).padStart(5)}`)];
+  return ['card               offered  taken  rate  runs',
+    ...list.map(([k, c]) =>
+      `${k.padEnd(18)} ${String(c.offered).padStart(7)} ${String(c.took).padStart(6)} ${
+        String(Math.round((100 * c.took) / c.offered)).padStart(4)
+      }% ${String(c.runs).padStart(5)}`
+    )];
 }
 
 /**
@@ -117,7 +138,10 @@ export function formatBuilds(rows: { m: RunMeta; r: RunStats }[], group: (m: Run
     const cards = new Map<string, Set<number>>();
     runs.forEach(({ r }, i) => {
       const add = (k: string) => (cards.get(k) ?? cards.set(k, new Set()).get(k)!).add(i);
-      for (const sp of r.build.spells) { add(`spell:${sp.id}`); if (sp.evolved) add(`evolve:${sp.id}`); }
+      for (const sp of r.build.spells) {
+        add(`spell:${sp.id}`);
+        if (sp.evolved) add(`evolve:${sp.id}`);
+      }
       for (const ps of r.build.passives) add(`passive:${ps.id}`);
       if (r.build.awakened) add(`evolve:${r.build.relic}`);
     });
@@ -129,8 +153,10 @@ export function formatBuilds(rows: { m: RunMeta; r: RunStats }[], group: (m: Run
       const w = tally([...set]);
       const wo = tally(runs.map((_, i) => i).filter((i) => !set.has(i)));
       out.push(
-        `${g.padEnd(7)} ${k.padEnd(18)} ${String(w.n).padStart(4)} ${String(w.won).padStart(4)} ${String(w.rate).padStart(4)}% ${String(w.wave).padStart(5)}` +
-        ` | ${String(wo.n).padStart(13)} ${String(wo.rate).padStart(4)}% ${String(wo.wave).padStart(5)}`,
+        `${g.padEnd(7)} ${k.padEnd(18)} ${String(w.n).padStart(4)} ${String(w.won).padStart(4)} ${String(w.rate).padStart(4)}% ${
+          String(w.wave).padStart(5)
+        }` +
+          ` | ${String(wo.n).padStart(13)} ${String(wo.rate).padStart(4)}% ${String(wo.wave).padStart(5)}`,
       );
     }
   }

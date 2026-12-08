@@ -225,7 +225,9 @@ export class RunHud implements Screen {
    */
   showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false, hand: HandActs | null = null): void {
     this.offer.show(title, cards, suggest, tagged, soon, hand);
-    this.pause.shown = false;
+    // a pause that landed in the frame before the cards came up closes for real, or the run would
+    // stay paused under them and the pick never step
+    if (this.pause.shown) this.setPaused(false);
     this.relayout();
   }
 
@@ -260,7 +262,7 @@ export class RunHud implements Screen {
   showDown(offer: ReviveOffer, info: DownInfo | null = this.downInfo): void {
     this.downInfo = info;
     this.down = offer === 'free' ? 'free' : offer === 'ad' ? 'offered' : offer === 'checking' ? 'checking' : 'none';
-    this.pause.shown = false;
+    if (this.pause.shown) this.setPaused(false);
     this.relayout();
   }
 

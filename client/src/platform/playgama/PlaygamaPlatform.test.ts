@@ -84,7 +84,7 @@ describe('PlaygamaPlatform ads', () => {
     expect(ad.lateStarts()).toBe(0);
   });
 
-  it('never pays the next ad with a given-up ad\'s late reward', async () => {
+  it("never pays the next ad with a given-up ad's late reward", async () => {
     const { host, p } = await platform();
     const first = watchAd((s) => p.ads.rewarded(s));
     await vi.advanceTimersByTimeAsync(AD_START_MS);
@@ -100,7 +100,7 @@ describe('PlaygamaPlatform ads', () => {
     expect(await third.result).toBe(true);
   });
 
-  it('ends a rewarded ad only by its own states, never an interstitial\'s', async () => {
+  it("ends a rewarded ad only by its own states, never an interstitial's", async () => {
     const { host, p } = await platform();
     const ad = watchAd((s) => p.ads.rewarded(s));
     host.rewarded('opened', 'rewarded');

@@ -19,7 +19,8 @@ export function textureSources(root: unknown): Set<TextureSource> {
     if (!v || typeof v !== 'object' || seen.has(v)) return;
     seen.add(v);
     if (v instanceof Texture) {
-      if (!v.destroyed && v.source && !v.source.destroyed) found.add(v.source);
+      const source: TextureSource | undefined = (v as Texture).source;
+      if (!v.destroyed && source && !source.destroyed) found.add(source);
       return;
     }
     if (v instanceof TextureSource) {
@@ -33,7 +34,10 @@ export function textureSources(root: unknown): Set<TextureSource> {
   return found;
 }
 
-/** Uploads the texture sources under `root` that are not on the GPU yet, and keeps every one there until it is destroyed; returns how many it uploaded. */
+/**
+ * Uploads the texture sources under `root` that are not on the GPU yet, and keeps every one there until it is
+ * destroyed; returns how many it uploaded.
+ */
 export function warmTextures(renderer: Renderer, root: unknown): number {
   let n = 0;
   for (const source of textureSources(root)) {

@@ -61,6 +61,7 @@ if (isMain(import.meta.url)) {
       continue;
     }
     console.log(`${dist}: first screen ${(r.bytes / 1024).toFixed(1)} kB, ${(r.gzip / 1024).toFixed(1)} kB gzip, ${r.files.length} files`);
-    for (const f of r.files) console.log(`  ${f.file.padEnd(44)} ${(f.bytes / 1024).toFixed(1).padStart(8)} kB ${(f.gzip / 1024).toFixed(1).padStart(7)} kB gzip`);
+    for (const f of r.files)
+      console.log(`  ${f.file.padEnd(44)} ${(f.bytes / 1024).toFixed(1).padStart(8)} kB ${(f.gzip / 1024).toFixed(1).padStart(7)} kB gzip`);
   }
 }

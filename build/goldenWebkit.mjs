@@ -81,7 +81,13 @@ export const version = ENGINE_VERSION;
 async function bundle() {
   const out = await build({
     stdin: { contents: RUNS, resolveDir: ROOT, sourcefile: 'goldenRuns.ts', loader: 'ts' },
-    bundle: true, write: false, format: 'iife', globalName: 'HK', target: 'es2020', platform: 'browser', logLevel: 'silent',
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: 'HK',
+    target: 'es2020',
+    platform: 'browser',
+    logLevel: 'silent',
   });
   return out.outputFiles[0].text;
 }
@@ -112,11 +118,19 @@ async function main() {
     const at = parting(hashes, theirs);
     if (at >= 0) failed++;
     const last = hashes.at(-1);
-    console.log(`${at < 0 ? 'ok  ' : 'FAIL'} ${node.names[i].padEnd(8)} ${String(hashes.length * 30).padStart(5)} ticks  ${last}  ${((Date.now() - s) / 1000).toFixed(1)} s${at < 0 ? '' : `  parts at tick ${at}: ${theirs[at / 30 - 1]} != ${hashes[at / 30 - 1]}`}`);
+    console.log(
+      `${at < 0 ? 'ok  ' : 'FAIL'} ${node.names[i].padEnd(8)} ${String(hashes.length * 30).padStart(5)} ticks  ${last}  ${
+        ((Date.now() - s) / 1000).toFixed(1)
+      } s${at < 0 ? '' : `  parts at tick ${at}: ${theirs[at / 30 - 1]} != ${hashes[at / 30 - 1]}`}`,
+    );
   }
   await browser.close();
   for (const e of errors) console.log(`page error: ${e}`);
-  console.log(`golden (${name}, ${agent.match(/(Version|Chrome)\/[\d.]+/)?.[0] ?? agent}): ${node.names.length - failed}/${node.names.length} runs replay to Node's hashes, engine ${node.version}, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(
+    `golden (${name}, ${agent.match(/(Version|Chrome)\/[\d.]+/)?.[0] ?? agent}): ${
+      node.names.length - failed
+    }/${node.names.length} runs replay to Node's hashes, engine ${node.version}, ${((Date.now() - t0) / 1000).toFixed(1)} s`,
+  );
   process.exit(failed || errors.length ? 1 : 0);
 }
 

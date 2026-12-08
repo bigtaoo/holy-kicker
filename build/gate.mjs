@@ -84,7 +84,8 @@ function ruleOf(action) {
     rule.engineBelow = Number(below);
   }
   if (flag('all') === true) rule.all = true;
-  if (rule.build === undefined && rule.engineBelow === undefined && !rule.all) fail('name a --build, an --engine-below, or say --all on purpose');
+  if (rule.build === undefined && rule.engineBelow === undefined && !rule.all)
+    fail('name a --build, an --engine-below, or say --all on purpose');
   return rule;
 }
 

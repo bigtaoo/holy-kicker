@@ -64,7 +64,10 @@ export function listState(list, files = publicFiles()) {
   };
 }
 
-const show = (label, paths) => (paths.length ? [`${paths.length} ${label}:`, ...paths.slice(0, 40).map((p) => `  ${p}`), ...(paths.length > 40 ? [`  … ${paths.length - 40} more`] : [])] : []);
+const show = (label, paths) => (paths.length
+  ? [`${paths.length} ${label}:`, ...paths.slice(0, 40).map((p) => `  ${p}`),
+    ...(paths.length > 40 ? [`  … ${paths.length - 40} more`] : [])]
+  : []);
 
 /** Why the list cannot build yet, as lines, or [] when it can. */
 export function listErrors(state) {
@@ -76,7 +79,8 @@ export function listErrors(state) {
   ];
 }
 
-const TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp3': 'audio/mpeg', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp3': 'audio/mpeg',
+  '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8' };
 
 /**
  * The Vite plugin that ships a theme's files in place of client/public. Monk: nothing to do.

@@ -18,7 +18,9 @@ export interface FakeEvent {
 }
 
 export function fakeEvent(type: string, init: Partial<FakeEvent> = {}): FakeEvent {
-  return { type, stopped: false, stopPropagation() { this.stopped = true; }, preventDefault() {}, ...init };
+  return { type, stopped: false, stopPropagation() {
+    this.stopped = true;
+  }, preventDefault() {}, ...init };
 }
 
 export class FakeTarget {
@@ -35,6 +37,8 @@ export class FakeTarget {
   /** Fires `type` here, then bubbles it up the parents until a listener stops it. */
   dispatch(type: string, init: Partial<FakeEvent> = {}): FakeEvent {
     const e = fakeEvent(type, init);
+    // walks from this target up its parents
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     for (let t: FakeTarget | null = this; t && !e.stopped; t = t.parent) {
       for (const fn of t.listeners.get(type) ?? []) fn(e);
     }
@@ -108,7 +112,9 @@ export class FakeDocument extends FakeTarget {
   readonly commands: string[] = [];
   readonly head = new FakeElement('head', this);
   readonly body = new FakeElement('body', this);
-  readonly fonts = { added: [] as unknown[], add(f: unknown) { this.added.push(f); } };
+  readonly fonts = { added: [] as unknown[], add(f: unknown) {
+    this.added.push(f);
+  } };
 
   constructor() {
     super();

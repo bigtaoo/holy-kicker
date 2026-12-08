@@ -96,7 +96,10 @@ function isEnvironment(v: unknown): v is CgEnvironment {
 
 /** How init went, for the `session` event: its end and how long it took. */
 export interface CgStart {
-  /** ok: an environment came back; noscript: the SDK script never appeared; timeout: it did, but init or the environment did not settle in time. */
+  /**
+   * ok: an environment came back; noscript: the SDK script never appeared; timeout: it did, but init or the
+   * environment did not settle in time.
+   */
   end: 'ok' | 'noscript' | 'timeout';
   ms: number;
 }

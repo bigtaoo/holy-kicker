@@ -6,7 +6,8 @@
  */
 import { SPELL_IDS } from '@hk/engine';
 import { t } from '../i18n';
-import { clearedChapterOne, deviceWith, endRun, findTap, pastTitle, rawKeys, rigShell, tap, tapNamed, tapWhenUp, type ShellRig } from './testShell';
+import { clearedChapterOne, deviceWith, endRun, findTap, pastTitle, rawKeys, rigShell, tap, tapNamed, tapWhenUp,
+  type ShellRig } from './testShell';
 
 export type Tour = Record<string, string[]>;
 
@@ -34,7 +35,9 @@ async function firstDay(tour: Tour): Promise<void> {
   tour.results = rig.texts();
   // the lobby button: not the next chapter, the double, nor a technique card (a spell's name)
   const spells = SPELL_IDS.map((id) => t(`spell.${id}.name` as never));
-  const back = rig.texts().find((s) => s !== t('results.nextChapter') && s !== t('results.double') && !spells.includes(s) && findTap(rig.app.stage, s));
+  const back = rig.texts().find((s) =>
+    s !== t('results.nextChapter') && s !== t('results.double') && !spells.includes(s) && findTap(rig.app.stage, s)
+  );
   tap(findTap(rig.app.stage, back!)!);
   await rig.until(() => rig.shell.place() === 'lobby');
   await waitFor(rig, 'tab.play');

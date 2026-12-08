@@ -216,7 +216,25 @@ a player with all three monks has three times the jade dyes to buy. Copper is an
 kicker's three cloth dyes (300 000) are bought by about day 70, and from then copper piles up
 again (1.3 to 1.7 million on day 100, some 48 000 a day with nothing to buy). A player with all
 three monks has 600 000 more of cloth dyes, about two weeks' copper. A copper sink for the late
-game, a season's dye in copper for example, is open.
+game is open ("Copper in the late game" below).
+
+### Copper in the late game
+
+Measured (2026-12-08, the same journeys, seeds 1–3; copper a day, averaged over the 7 days up to
+the day; spent is the day's stock before plus what came in, less the stock after):
+
+| Day | Came in | Spent | Held |
+|---|---|---|---|
+| 10 | 17–18k | 17–19k | 1–4k |
+| 30 | 30–34k | 30–35k | 1–6k |
+| 60 | 45–55k | 43–55k | 2–54k |
+| 90 | 47–48k | 0–1k | 0.86–1.50M |
+| 100 | 47k | 0–1k | 1.33–1.98M |
+
+Copper runs out every day until gear is full (day 53–66) and the cloth dyes are bought (around
+day 70); from then on about 48k comes in a day (49k between days 71 and 100) and nothing takes it.
+Before the run, `npm run journey` stopped at `__HK_THEME__` (the Lantern Fair's dye reads the
+theme since 2026-12-07); `build/journey.mjs` now builds the journey as the monk's.
 
 ## Journeys
 

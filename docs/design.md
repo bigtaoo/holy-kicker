@@ -307,7 +307,7 @@ wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts 
   grit or best waves; it counts as a run (tasks, ad pacing).
 - **Best and board.** The best is further waves, then longer survived (`save.arenaBest`).
   The run goes on the board `arena` (`arena-corgi` for the corgi), scored wave·10⁶ + tenths
-  (`server/src/protocol.ts` `runScore`), re-simulated like chapter runs (`resim.ts`
+  (`server/src/boardWire.ts` `runScore`), re-simulated like chapter runs (`resim.ts`
   `arenaConfig`). Server stats keep arena runs off chapter 1's numbers (`waves` over
   `LIMITS.waves`).
 - **Results.** `ui/results/ArenaResultsScreen.ts`: the wave reached, the time survived, a new best or
@@ -541,7 +541,9 @@ in place of a rebirth.
   cleared) show under it.
 - **Apart from everything else**: a trial run is on no board, in no challenge record and gives no
   hard-mode stars, best or grit; it has no results screen and ends back on the Trial page. It
-  counts as a run for the daily tasks and weekly goals. Its `run_end` is tagged `trial`.
+  counts as a run for the daily tasks and weekly goals. Its `run_end` is tagged `trial`, and the
+  dashboard keeps it on a row of its own (`HN trial`), out of the hard chapter's row, its clears,
+  the board progress and the first day's "cleared a chapter" (`server/src/players.ts` `cleared`).
 - **Season** 28 UTC days from the merit epoch; a new season keeps the marks and starts the best
   and claims again. Merging two saves keeps the better best of one season and every claim.
 - The chapter card on the hard track names this season's trial once it is open.

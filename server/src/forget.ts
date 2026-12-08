@@ -27,7 +27,8 @@ export interface ForgetReply {
 export function checkForget(body: unknown): { ok: true; value: ForgetRequest } | { ok: false; reason: string } {
   if (typeof body !== 'object' || body === null) return { ok: false, reason: 'bad body' };
   const { install, code } = body as Record<string, unknown>;
-  if (install !== undefined && (typeof install !== 'string' || install.length < LIMITS.idMin || install.length > LIMITS.idMax)) return { ok: false, reason: 'bad install' };
+  if (install !== undefined && (typeof install !== 'string' || install.length < LIMITS.idMin || install.length > LIMITS.idMax))
+    return { ok: false, reason: 'bad install' };
   const read = code === undefined ? null : typeof code === 'string' ? readCode(code) : null;
   if (code !== undefined && !read) return { ok: false, reason: 'bad code' };
   if (install === undefined && code === undefined) return { ok: false, reason: 'nothing to forget' };
@@ -42,7 +43,8 @@ export async function forget(body: unknown, d: Deps, tagOf: (install: string) =>
   const reply: ForgetReply = {};
   if (install !== null) {
     const tag = tagOf(install);
-    const [store, replays, codes] = await Promise.all([d.store.forget(install, tag), d.replays?.forget(tag) ?? 0, d.live?.vault.forgetTag(tag) ?? 0]);
+    const [store, replays, codes] = await Promise.all([d.store.forget(install, tag), d.replays?.forget(tag) ?? 0,
+      d.live?.vault.forgetTag(tag) ?? 0]);
     reply.install = { ...store, replays, codes };
   }
   if (code !== null) reply.cloud = d.cloud ? await d.cloud.vault.forget(code) : false;

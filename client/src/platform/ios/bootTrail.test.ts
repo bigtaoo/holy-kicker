@@ -3,7 +3,8 @@ import { BootTrail, TRAIL_ERRORS, TRAIL_KEY } from './bootTrail';
 
 function kv() {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), m };
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k), m };
 }
 
 describe('the boot trail', () => {
@@ -29,7 +30,15 @@ describe('the boot trail', () => {
     trail.step('art');
     for (let i = 0; i < TRAIL_ERRORS + 2; i++) trail.error(`boom ${i}`);
     expect(new BootTrail(store, '1.0.3.3', 'def', () => 0).last).toEqual({
-      kind: 'boot_fail', place: 'boot', stage: 'art', ms: 1100, bundle: '1.0.3.2', build: '7c3ce06', info: 'res=3 msaa=1', msg: 'boom 0', errors: TRAIL_ERRORS,
+      kind: 'boot_fail',
+      place: 'boot',
+      stage: 'art',
+      ms: 1100,
+      bundle: '1.0.3.2',
+      build: '7c3ce06',
+      info: 'res=3 msaa=1',
+      msg: 'boom 0',
+      errors: TRAIL_ERRORS,
     });
   });
 
@@ -37,7 +46,13 @@ describe('the boot trail', () => {
     const store = kv();
     store.setItem(TRAIL_KEY, '{nope');
     expect(new BootTrail(store, '1', 'b', () => 0).last).toBe(null);
-    const broken = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); }, removeItem: () => { throw new Error('x'); } };
+    const broken = { getItem: () => {
+      throw new Error('x');
+    }, setItem: () => {
+      throw new Error('x');
+    }, removeItem: () => {
+      throw new Error('x');
+    } };
     const trail = new BootTrail(broken, '1', 'b', () => 0);
     trail.step('art');
     trail.done();

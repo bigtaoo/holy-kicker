@@ -33,6 +33,8 @@ export interface AudioDecoder {
 /** decodeAudioData in whichever shape the runtime has (adapted from daydayup decodeAudio.ts). */
 export function decodeAudio(ctx: AudioDecoder, data: ArrayBuffer): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
+    // a rejection that is no Error is reported as it prints
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string
     const fail = (e: unknown) => reject(e instanceof Error ? e : new Error(String(e ?? 'decodeAudioData failed')));
     try {
       const p = ctx.decodeAudioData(data, resolve, fail);

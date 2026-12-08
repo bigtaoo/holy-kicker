@@ -8,7 +8,8 @@ import capConfig from '../../../capacitor.config.ts?raw';
 import podfile from '../../../ios/App/Podfile?raw';
 import privacy from '../../../ios/App/App/PrivacyInfo.xcprivacy?raw';
 import bridgeSwift from '../../../ios/App/App/HKBridgeViewController.swift?raw';
-import { applyDownloaded, FAILED_KEY, failedOta, findOta, installOta, isNewer, MANIFEST_URL, pickDownloaded, readyOta, REVOKE_KEY, wantsDownload, type Bundle, type Updater } from './ota';
+import { applyDownloaded, FAILED_KEY, failedOta, findOta, installOta, isNewer, MANIFEST_URL, pickDownloaded, readyOta, REVOKE_KEY,
+  wantsDownload, type Bundle, type Updater } from './ota';
 
 const manifest = { version: '1.0.18.2', url: 'https://hk-ota.gamestao.com/1.0.18.2.zip', checksum: 'ab12', minNativeVersion: '1.0' };
 
@@ -19,9 +20,13 @@ function fakeUpdater(bundles: Bundle[] = [], native = '1.0', fails = false): Upd
     calls,
     addListener: async (_event, cb) => {
       progress = cb;
-      return { remove: async () => { calls.push('unlisten'); } };
+      return { remove: async () => {
+        calls.push('unlisten');
+      } };
     },
-    notifyAppReady: async () => { calls.push('ready'); },
+    notifyAppReady: async () => {
+      calls.push('ready');
+    },
     current: async () => ({ native }),
     list: async () => ({ bundles }),
     download: async (o) => {
@@ -30,8 +35,12 @@ function fakeUpdater(bundles: Bundle[] = [], native = '1.0', fails = false): Upd
       if (fails) throw new Error('checksum');
       return { id: 'x', version: o.version, status: 'pending' };
     },
-    set: async (o) => { calls.push(`set ${o.id}`); },
-    reset: async () => { calls.push('reset'); },
+    set: async (o) => {
+      calls.push(`set ${o.id}`);
+    },
+    reset: async () => {
+      calls.push('reset');
+    },
   };
 }
 
@@ -127,7 +136,9 @@ describe('the updater calls', () => {
     expect(await findOta('1.0.18', false, u, async () => manifest, kv())).toBe(null);
     expect(u.calls).toEqual([]);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await findOta('1.0.18', true, u, async () => { throw new Error('offline'); }, kv())).toBe(null);
+    expect(await findOta('1.0.18', true, u, async () => {
+      throw new Error('offline');
+    }, kv())).toBe(null);
     expect(await findOta('1.0.18', true, u, async () => null, kv())).toBe(null);
     warn.mockRestore();
   });
@@ -174,13 +185,15 @@ describe('the updater calls', () => {
   });
 
   it('read the bridge gate from the shell this commit builds', () => {
-    expect(otaWorkflow).toContain("sed -nE 's/.*static let bridgeVersion = ([0-9]+).*/\\1/p' client/ios/App/App/HKBridgeViewController.swift");
+    expect(otaWorkflow).toContain(
+      "sed -nE 's/.*static let bridgeVersion = ([0-9]+).*/\\1/p' client/ios/App/App/HKBridgeViewController.swift",
+    );
     expect(bridgeSwift).toMatch(/static let bridgeVersion = \d+/);
   });
 });
 
 describe('the shell and the pipeline agree', () => {
-  it('keeps the plugin out of Capgo\'s cloud and in manual mode', () => {
+  it("keeps the plugin out of Capgo's cloud and in manual mode", () => {
     expect(capConfig).toContain('autoUpdate: false');
     expect(capConfig).toContain("statsUrl: ''");
     expect(podfile).toContain("pod 'CapgoCapacitorUpdater'");

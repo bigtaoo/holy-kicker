@@ -1,0 +1,34 @@
+{
+  // The formatter (`npm run format:check`, `npx dprint fmt <paths>`). dprint rather than Prettier: with
+  // hanging indents it keeps the code's dense style (several arguments or properties to a line) and
+  // rewrites about half as many lines as Prettier at the same width (docs/lint.md).
+  // The code is not formatted yet: the S4 batches format it directory by directory.
+  "lineWidth": 140,
+  "indentWidth": 2,
+  "useTabs": false,
+  // CRLF in Windows working copies (core.autocrlf), LF in the index and on CI
+  "newLineKind": "auto",
+  "typescript": {
+    "quoteStyle": "preferSingle",
+    "trailingCommas": "onlyMultiLine",
+    "preferHanging": true,
+    "bracePosition": "sameLine",
+    "useBraces": "maintain",
+    "arrowFunction.useParentheses": "force",
+    "operatorPosition": "maintain",
+    "memberExpression.linePerExpression": false,
+    "quoteProps": "preserve",
+    "module.sortImportDeclarations": "maintain",
+    "module.sortExportDeclarations": "maintain",
+    "importDeclaration.sortNamedImports": "maintain",
+    "exportDeclaration.sortNamedExports": "maintain"
+  },
+  "includes": [
+    "engine/**/*.{ts,mts,mjs}",
+    "client/src/**/*.{ts,mts,mjs}",
+    "server/src/**/*.{ts,mts,mjs}",
+    "build/**/*.{ts,mts,mjs}"
+  ],
+  "excludes": ["**/node_modules", "**/dist*"],
+  "plugins": ["./node_modules/@dprint/typescript/plugin.wasm"]
+}

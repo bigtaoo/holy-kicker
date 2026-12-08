@@ -13,28 +13,39 @@ const NOW = Date.parse('2026-10-22T09:30:00Z');
 const PLAYER = 'player000001';
 const OTHER = 'player000002';
 const REPLAY = { engine: 1, config: { seed: 1 }, wave: 1, cmds: [1, 2, 3], tick: 300, hash: 7 };
-const run = (install: string) => ({ install, host: 'web' as const, build: '1.0', chapter: 1, hard: false, won: false, wave: 10, tenths: 900, level: 5, kills: 0, monk: 'novice', relic: 'staff' });
+const run = (install: string) => ({ install, host: 'web' as const, build: '1.0', chapter: 1, hard: false, won: false, wave: 10, tenths: 900,
+  level: 5, kills: 0, monk: 'novice', relic: 'staff' });
 
 function deps() {
   const d = {
-    store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim: { push() {} },
-    replays: new MemoryShelf(), cloud: { vault: new MemoryVault(), gcKey: async () => null }, live: { vault: new MemoryLiveVault() },
+    store: new MemoryStore(),
+    tagSalt: 'salt',
+    adminKey: 'key',
+    now: () => NOW,
+    allow: () => true,
+    resim: { push() {} },
+    replays: new MemoryShelf(),
+    cloud: { vault: new MemoryVault(), gcKey: async () => null },
+    live: { vault: new MemoryLiveVault() },
   };
   return d as Deps & typeof d;
 }
 
-const post = (body: unknown, key = 'key'): Req => ({ method: 'POST', path: '/v1/admin/forget', query: new URLSearchParams(), headers: { authorization: `Bearer ${key}` }, body, ip: '1.2.3.4' });
+const post = (body: unknown, key = 'key'): Req => ({ method: 'POST', path: '/v1/admin/forget', query: new URLSearchParams(),
+  headers: { authorization: `Bearer ${key}` }, body, ip: '1.2.3.4' });
 
 /** Everything an install leaves on the server: events, a board and a challenge row, a name, a report, a replay, a gift code taken. */
 async function play(d: ReturnType<typeof deps>, install: string): Promise<void> {
   const tag = tagOf(install, d.tagSalt);
-  await d.store.addEvents({ install, session: `s-${install}`, host: 'web', build: '1.0', locale: 'en', events: [{ e: 'run_start', t: NOW, n: 1 }] }, NOW);
+  await d.store.addEvents({ install, session: `s-${install}`, host: 'web', build: '1.0', locale: 'en',
+    events: [{ e: 'run_start', t: NOW, n: 1 }] }, NOW);
   const t = await d.store.submitRun(run(install), tag, REPLAY, NOW);
   await d.store.settleBoardRun(t.board, tag, NOW, true);
   const daily = challengeBoardId('d20261022', 50, 1);
   await d.store.challengeRun({ board: daily, tag, challenge: 'd20261022', run: run(install), replay: REPLAY }, NOW);
   await d.store.setName(tag, { dice: 42 }, NOW);
-  await d.store.addReport({ install, host: 'web', build: '1.0', locale: 'en', text: 'stuck', device: 'test', chapter: 1, wave: 3, replay: null }, NOW);
+  await d.store.addReport({ install, host: 'web', build: '1.0', locale: 'en', text: 'stuck', device: 'test', chapter: 1, wave: 3,
+    replay: null }, NOW);
   await d.live.vault.claim('0000000a', tag, NOW);
   await d.replays.put(`${tag}-run0000001`, { tag, host: 'web', build: '1.0', locale: 'en', end: 'lost', at: NOW, replay: REPLAY });
 }
@@ -52,7 +63,7 @@ describe('checkForget', () => {
 });
 
 describe('the forget route', () => {
-  it('is the operator\'s only', async () => {
+  it("is the operator's only", async () => {
     const d = deps();
     await play(d, PLAYER);
     expect((await route(post({ install: PLAYER }, 'nope'), d)).status).toBe(401);
@@ -69,7 +80,9 @@ describe('the forget route', () => {
     await d.cloud.vault.create('ZZZZZZZZZZZZ', 'monk', null, NOW);
 
     const reply = await route(post({ install: PLAYER, code: 'abcd-efgh-jkmo' }), d);
-    expect(reply).toEqual({ status: 200, body: { install: { events: 1, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 1, replays: 1, codes: 1 }, cloud: true } });
+    expect(reply).toEqual({ status: 200,
+      body: { install: { events: 1, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 1, replays: 1, codes: 1 },
+        cloud: true } });
 
     const mine = tagOf(PLAYER, d.tagSalt);
     expect(d.store.events.map((b) => b.install)).toEqual([OTHER]);
@@ -84,7 +97,8 @@ describe('the forget route', () => {
 
     // again: nothing left, and a code with no slot
     expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), d)).body).toEqual({
-      install: { events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0, replays: 0, codes: 0 }, cloud: false,
+      install: { events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0, replays: 0, codes: 0 },
+      cloud: false,
     });
   });
 
@@ -94,14 +108,18 @@ describe('the forget route', () => {
     expect((await route(post({ code: 'ABCDEFGHJKM0' }), d)).body).toEqual({ cloud: false });
     expect(d.store.reportList.length).toBe(1);
     const bare = { ...d, replays: undefined, cloud: undefined, live: undefined };
-    expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), bare)).body).toMatchObject({ install: { events: 1, replays: 0, codes: 0 }, cloud: false });
+    expect((await route(post({ install: PLAYER, code: 'ABCDEFGHJKM0' }), bare)).body).toMatchObject({
+      install: { events: 1, replays: 0, codes: 0 },
+      cloud: false,
+    });
   });
 
   it('forgets in a memory store holding more batches than a call can take arguments', async () => {
     const d = deps();
     await play(d, PLAYER);
     // past the engine's argument limit, which a spread into splice would hit
-    for (let i = 0; i < 300_000; i++) d.store.events.push({ install: OTHER, session: 's', host: 'web', build: '1.0', locale: 'en', events: [], at: NOW });
+    for (let i = 0; i < 300_000; i++)
+      d.store.events.push({ install: OTHER, session: 's', host: 'web', build: '1.0', locale: 'en', events: [], at: NOW });
     expect((await route(post({ install: PLAYER }), d)).body).toMatchObject({ install: { events: 1 } });
     expect(d.store.events.length).toBe(300_000);
     expect(d.store.events.every((b) => b.install === OTHER)).toBe(true);

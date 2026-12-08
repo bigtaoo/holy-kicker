@@ -130,7 +130,9 @@ export function rawKeys(texts: string[]): string[] {
 
 /** The visible interactive container named `label` or with a text under it reading `label`; the topmost one if several do. */
 export function findTap(root: Container, label: string): Container | null {
-  const hits = walk(root, []).filter((c) => (c.eventMode === 'static' || c.eventMode === 'dynamic') && visible(c) && (c.label === label || textsIn(c).some((s) => s === label)));
+  const hits = walk(root, []).filter((c) =>
+    (c.eventMode === 'static' || c.eventMode === 'dynamic') && visible(c) && (c.label === label || textsIn(c).some((s) => s === label))
+  );
   // the innermost one carries the handler: a panel holding the button may be interactive too
   return hits.filter((c) => !hits.some((o) => o !== c && walk(c, []).includes(o))).pop() ?? null;
 }
@@ -145,7 +147,7 @@ export function tap(c: Container): void {
 
 /** Taps the button reading `t(key)`; throws, listing what is on screen, when there is none. */
 export function tapLabel(root: Container, key: string, vars?: Record<string, string | number>): void {
-  const label = t(key as never, vars as never);
+  const label = t(key as never, vars);
   const c = findTap(root, label);
   if (!c) throw new Error(`no button "${label}" on screen: ${JSON.stringify(textsIn(root))}`);
   tap(c);
@@ -197,7 +199,7 @@ export async function pastTitle(rig: ShellRig): Promise<void> {
 
 /** Waits for the button reading `t(key)` to come up (screens build on the next frame, panels when their art is in), then taps it. */
 export async function tapWhenUp(rig: ShellRig, key: string, vars?: Record<string, string | number>): Promise<void> {
-  const label = t(key as never, vars as never);
+  const label = t(key as never, vars);
   await rig.until(() => findTap(rig.app.stage, label) !== null);
   tap(findTap(rig.app.stage, label)!);
 }

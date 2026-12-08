@@ -38,7 +38,9 @@ describe('readBody', () => {
   });
 
   it('cuts off a body that is too slow to arrive', async () => {
-    const req = Object.assign(new EventEmitter(), { headers: {}, destroyed: false, destroy() { req.destroyed = true; } });
+    const req = Object.assign(new EventEmitter(), { headers: {}, destroyed: false, destroy() {
+      req.destroyed = true;
+    } });
     await expect(readBody(req as typeof req & IncomingMessage, 100, 10)).rejects.toThrow('too slow');
     expect(req.destroyed).toBe(true);
   });
@@ -52,7 +54,7 @@ describe('readBody', () => {
 });
 
 describe('ipOf', () => {
-  it('takes the tunnel\'s client address first, then the first forwarded one, then the socket', () => {
+  it("takes the tunnel's client address first, then the first forwarded one, then the socket", () => {
     expect(ipOf(request([], { 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '2.2.2.2' }))).toBe('1.1.1.1');
     expect(ipOf(request([], { 'x-forwarded-for': ' 2.2.2.2 , 3.3.3.3' }))).toBe('2.2.2.2');
     expect(ipOf(request([], { 'x-forwarded-for': ['4.4.4.4, 5.5.5.5'] }))).toBe('4.4.4.4');

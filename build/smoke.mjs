@@ -62,9 +62,23 @@ const TARGETS = {
 };
 
 const MIME = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2',
-  '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.ico': 'image/x-icon', '.txt': 'text/plain',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain',
 };
 
 /** A hashed build file's name (index-Ce1ZC4lK.js): what a new deploy renames. */
@@ -224,9 +238,12 @@ async function staleDeploy(page, server, dir, path) {
 
 async function smoke(browser, name, { root, page: path }) {
   const dir = resolve(CLIENT, root);
-  if (!existsSync(join(dir, 'index.html')) && !existsSync(join(dir, path, 'index.html'))) return { name, problems: [`${root}/ is not built`], ms: 0 };
+  if (!existsSync(join(dir, 'index.html')) && !existsSync(join(dir, path, 'index.html')))
+    return { name, problems: [`${root}/ is not built`], ms: 0 };
   const reads = switchReads(dir);
-  const problems = reads.length ? [`reads ${reads.length} dev switches: client/${reads.slice(0, 4).join(', client/')}${reads.length > 4 ? ', ...' : ''}`] : [];
+  const problems = reads.length
+    ? [`reads ${reads.length} dev switches: client/${reads.slice(0, 4).join(', client/')}${reads.length > 4 ? ', ...' : ''}`]
+    : [];
   const server = await serve(dir);
   const api = await backend();
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -239,7 +256,8 @@ async function smoke(browser, name, { root, page: path }) {
     const fake = FAKES.find(([re]) => re.test(url));
     if (fake) return route.fulfill({ status: 200, contentType: 'text/javascript', body: fake[1] });
     outside.add(new URL(url).host);
-    if (new URL(url).hostname === EVIL && !problems.some((p) => p.includes(EVIL))) problems.push(`a request went to the ?api= of the query: ${url}`);
+    if (new URL(url).hostname === EVIL && !problems.some((p) => p.includes(EVIL)))
+      problems.push(`a request went to the ?api= of the query: ${url}`);
     return route.fulfill({ status: 204, body: '' });
   };
   // WebKit: a browser of its own behind the smoke's proxy, as routes would leave Pixi's texture
@@ -247,7 +265,11 @@ async function smoke(browser, name, { root, page: path }) {
   const tunnel = WEBKIT ? await proxy(answer) : null;
   if (tunnel) browser = await webkit.launch({ headless: true, proxy: { server: tunnel.server, bypass: '<-loopback>' } });
   const context = await browser.newContext({
-    viewport: { width: 405, height: 720 }, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/New_York', ignoreHTTPSErrors: !!tunnel,
+    viewport: { width: 405, height: 720 },
+    deviceScaleFactor: 1,
+    locale: 'en-US',
+    timezoneId: 'America/New_York',
+    ignoreHTTPSErrors: !!tunnel,
   });
   await context.addInitScript(LEVEL_UP);
   await context.addInitScript(FAKE_AD_WATCH);
@@ -307,10 +329,14 @@ async function smoke(browser, name, { root, page: path }) {
   } catch (err) {
     stale = false;
     problems.push(`smoke: ${err.message}`);
-    await page.screenshot({ path: join(SHOTS, `smoke-${name}.png`) }).then(() => problems.push(`screenshot: ${join(SHOTS, `smoke-${name}.png`)}`), () => {});
+    await page.screenshot({ path: join(SHOTS, `smoke-${name}.png`) }).then(
+      () => problems.push(`screenshot: ${join(SHOTS, `smoke-${name}.png`)}`),
+      () => {},
+    );
   }
   stale = false;
-  if (await page.evaluate(() => sessionStorage.getItem('smoke:fakeAd')).catch(() => null)) problems.push('the fake ad box (?ads=fake) showed');
+  if (await page.evaluate(() => sessionStorage.getItem('smoke:fakeAd')).catch(() => null))
+    problems.push('the fake ad box (?ads=fake) showed');
   if (!fought) problems.push(`no fight within ${SECONDS} s: no run was kept in storage`);
   else if (!moved) problems.push('the fight never moved on the canvas');
   if (!QUICK) problems.push(...(await api.problems()));
@@ -330,17 +356,23 @@ async function main() {
   // Chrome itself: the runner's (and a desktop's) installed Chrome, no download; WebKit: one per smoke
   const browser = WEBKIT
     ? null
-    : await chromium.launch({ channel: 'chrome', headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    : await chromium.launch({ channel: 'chrome', headless: true,
+      args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const results = await Promise.all(names.map((n) => smoke(browser, n, TARGETS[n])));
   let failed = 0;
   for (const r of results) {
-    const seen = (r.fought ? `, fighting from ${(r.fought / 1000).toFixed(1)} s` : '') + (r.steps?.length ? `, then ${r.steps.join(' > ')} (${r.posts} posts)` : '');
+    const seen = (r.fought ? `, fighting from ${(r.fought / 1000).toFixed(1)} s` : '') +
+      (r.steps?.length ? `, then ${r.steps.join(' > ')} (${r.posts} posts)` : '');
     const head = `${r.problems.length ? 'FAIL' : 'ok  '} ${r.name.padEnd(11)} ${(r.ms / 1000).toFixed(1)} s${seen}`;
     console.log(r.outside?.length ? `${head}  (answered empty: ${r.outside.join(', ')})` : head);
     for (const p of r.problems.slice(0, 10)) console.log(`       ${p}`);
     if (r.problems.length) failed++;
   }
-  console.log(`smoke${WEBKIT ? ' (WebKit)' : ''}: ${names.length - failed}/${names.length} builds fought cleanly in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(
+    `smoke${WEBKIT ? ' (WebKit)' : ''}: ${names.length - failed}/${names.length} builds fought cleanly in ${
+      ((Date.now() - t0) / 1000).toFixed(1)
+    } s`,
+  );
   process.exit(failed ? 1 : 0);
 }
 

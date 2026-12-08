@@ -76,16 +76,25 @@ export function cycles(graph) {
   let index = 0;
   const idx = new Map(), low = new Map(), onStack = new Set(), stack = [], out = [];
   const strong = (v) => {
-    idx.set(v, index); low.set(v, index); index++;
-    stack.push(v); onStack.add(v);
+    idx.set(v, index);
+    low.set(v, index);
+    index++;
+    stack.push(v);
+    onStack.add(v);
     for (const w of graph.get(v) ?? []) {
-      if (!idx.has(w)) { strong(w); low.set(v, Math.min(low.get(v), low.get(w))); }
-      else if (onStack.has(w)) low.set(v, Math.min(low.get(v), idx.get(w)));
+      if (!idx.has(w)) {
+        strong(w);
+        low.set(v, Math.min(low.get(v), low.get(w)));
+      } else if (onStack.has(w)) low.set(v, Math.min(low.get(v), idx.get(w)));
     }
     if (low.get(v) === idx.get(v)) {
       const comp = [];
       let w;
-      do { w = stack.pop(); onStack.delete(w); comp.push(w); } while (w !== v);
+      do {
+        w = stack.pop();
+        onStack.delete(w);
+        comp.push(w);
+      } while (w !== v);
       if (comp.length > 1 || (graph.get(v) ?? []).includes(v)) out.push(comp.sort());
     }
   };
@@ -118,7 +127,10 @@ function sampleLoop(graph, comp) {
         for (let u = v; u !== null; u = prev.get(u)) path.unshift(u);
         return [...path, start];
       }
-      if (!prev.has(w)) { prev.set(w, v); queue.push(w); }
+      if (!prev.has(w)) {
+        prev.set(w, v);
+        queue.push(w);
+      }
     }
   }
   return [start, start];
@@ -131,7 +143,10 @@ if (isMain(import.meta.url)) {
     const graph = graphOf(dir);
     const found = cycles(graph);
     const rel = (f) => relative(join(ROOT, dir), f).replaceAll('\\', '/');
-    if (!found.length) { console.log(`${dir}: no import cycles (${graph.size} modules)`); continue; }
+    if (!found.length) {
+      console.log(`${dir}: no import cycles (${graph.size} modules)`);
+      continue;
+    }
     const modules = found.reduce((n, c) => n + c.length, 0);
     const say = strict ? console.error : console.log;
     say(`${dir}: ${found.length} import cycle(s) through ${modules} modules${strict ? '' : ' (reported only)'}`);

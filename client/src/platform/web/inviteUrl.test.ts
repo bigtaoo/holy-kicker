@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inviteParam, inviteUrl } from './inviteUrl';
 
 describe('web invite links', () => {
-  it("keeps only the page of the address and puts the code in `w`", () => {
+  it('keeps only the page of the address and puts the code in `w`', () => {
     expect(inviteUrl('https://h.gamestao.com/new/?ads=fake#x', 'w2026-45.32')).toBe('https://h.gamestao.com/new/?w=w2026-45.32');
     expect(inviteParam('?w=w2026-45.32')).toBe('w2026-45.32');
   });

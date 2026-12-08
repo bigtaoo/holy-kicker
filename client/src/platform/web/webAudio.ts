@@ -10,7 +10,7 @@ import { WebMusicDeck } from './webMusicDeck';
 // (docs/audio.md). A browser cannot tell that other music is playing, so nothing ducks here.
 
 type AudioCtor = typeof AudioContext;
-type OfflineCtor = new (channels: number, length: number, rate: number) => OfflineAudioContext;
+type OfflineCtor = new(channels: number, length: number, rate: number) => OfflineAudioContext;
 
 export function webAudioHost(read: (path: string) => Promise<ArrayBuffer> = fetchBytes): AudioHost | null {
   const g = globalThis as { AudioContext?: AudioCtor; webkitAudioContext?: AudioCtor };

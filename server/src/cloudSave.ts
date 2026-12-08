@@ -2,7 +2,8 @@ import { createHmac, randomBytes } from 'node:crypto';
 import type { CloudVault } from './cloudVault';
 import { headless } from './audience';
 import { verifiedPlayer, type KeyOf } from './gameCenter';
-import { CLOUD_LIMITS, CODE_ALPHABET, checkCloudGc, checkCloudNew, checkCloudRead, checkCloudWrite, saveVersion, type CloudCopy, type CloudSlot, type Game } from './protocol';
+import { CLOUD_LIMITS, CODE_ALPHABET, checkCloudGc, checkCloudNew, checkCloudRead, checkCloudWrite, saveVersion, type CloudCopy,
+  type CloudSlot, type Game } from './protocol';
 import type { Deps, Reply, Req } from './routes';
 
 // The cloud save's routes (docs/cloud-save.md "The server"), reached from routes.ts for every

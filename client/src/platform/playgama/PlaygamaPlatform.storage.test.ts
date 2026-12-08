@@ -19,7 +19,8 @@ async function platform(o: { ready?: boolean } = {}) {
     get: async (keys: string[]) => keys.map((k) => saved.get(k) ?? null),
     set: async (keys: string[], values: string[]) => void writes.push([keys, values]),
   };
-  const bridge = new PlaygamaBridge(o.ready === false ? {} : { bridge: host.sdk }, () => (o.ready === false ? Promise.resolve() : new Promise(() => {})));
+  const bridge = new PlaygamaBridge(o.ready === false ? {} : { bridge: host.sdk },
+    () => (o.ready === false ? Promise.resolve() : new Promise(() => {})));
   const p = await PlaygamaPlatform.create(bridge);
   const copper = () => writes.filter(([k]) => k.includes(SAVE_KEY)).map(([k, v]) => JSON.parse(v[k.indexOf(SAVE_KEY)]).copper);
   return { host, p, writes, copper };
@@ -58,7 +59,7 @@ describe('PlaygamaPlatform storage', () => {
     expect(copper()).toEqual([70]);
   });
 
-  it('writes it at once on the platform\'s pause too', async () => {
+  it("writes it at once on the platform's pause too", async () => {
     const { host, p, copper } = await platform();
     const store = new SaveStore(p.storage);
     p.onHide(() => store.save({ ...store.load(), copper: 80 }));

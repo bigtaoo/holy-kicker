@@ -71,13 +71,19 @@ export async function liveRun(o: LiveOptions = {}): Promise<LiveRun> {
   const untilSim: LiveRun['untilSim'] = async (done, max = 3000) => {
     for (let i = 0; i < max && !done(sim()); i++) await frame();
     await settle();
-    if (!done(sim())) throw new Error(`sim still waiting after ${max} frames at tick ${sim().tick}, wave ${sim().wave}: ${JSON.stringify(rig.texts())}`);
+    if (!done(sim()))
+      throw new Error(`sim still waiting after ${max} frames at tick ${sim().tick}, wave ${sim().wave}: ${JSON.stringify(rig.texts())}`);
   };
   const ticks: LiveRun['ticks'] = async (n) => {
     const to = sim().tick + n;
     for (let i = 0; i < n * 3 && sim().tick < to; i++) await frame();
     await settle();
-    if (sim().tick < to) throw new Error(`the sim stopped at tick ${sim().tick} of ${to} (offer ${sim().players[0].offer.length}, ${sim().outcome}, paused ${game().paused})`);
+    if (sim().tick < to)
+      throw new Error(
+        `the sim stopped at tick ${sim().tick} of ${to} (offer ${
+          sim().players[0].offer.length
+        }, ${sim().outcome}, paused ${game().paused})`,
+      );
   };
   const commands = () => (game().engine.input as LocalInputSource).history;
   return Object.assign(rig, { game, sim, commands, steer, ticks, untilSim });
@@ -127,7 +133,7 @@ export function undying(run: LiveRun): void {
  * about them); throws after `max` frames.
  */
 export async function playUntil(run: LiveRun, done: (s: SimState) => boolean, max = 6000): Promise<void> {
-  for (let left = max; ; ) {
+  for (let left = max;;) {
     const from = run.sim().tick;
     await run.untilSim((s) => done(s) || s.players[0].offer.length > 0, left);
     if (done(run.sim())) return;

@@ -38,6 +38,10 @@ for (const name of Object.keys(THEMES).filter((n) => THEMES[n].list)) {
     bad++;
   }
   const drawn = files.length - state.todo.length - state.unlisted.length;
-  console.log(`theme ${name}: ${drawn}/${files.length} files drawn${state.todo.length ? `, ${state.todo.length} to go (its build waits for them)` : ''}`);
+  console.log(
+    `theme ${name}: ${drawn}/${files.length} files drawn${
+      state.todo.length ? `, ${state.todo.length} to go (its build waits for them)` : ''
+    }`,
+  );
 }
 if (bad) process.exit(1);

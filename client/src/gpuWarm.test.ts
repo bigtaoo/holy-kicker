@@ -9,7 +9,8 @@ describe('textureSources', () => {
     const gone = new TextureSource({ width: 4, height: 4 });
     gone.destroy();
     const frame = new Texture({ source: a });
-    const art: Record<string, unknown> = { hero: { atlas: frame, bones: [{ name: 'arm' }] }, mobs: [frame, new Texture({ source: a })], icons: new Map([['x', new Texture({ source: b })]]), old: gone, none: null };
+    const art: Record<string, unknown> = { hero: { atlas: frame, bones: [{ name: 'arm' }] }, mobs: [frame, new Texture({ source: a })],
+      icons: new Map([['x', new Texture({ source: b })]]), old: gone, none: null };
     art.self = art;
     expect([...textureSources(art)]).toEqual([a, b]);
   });

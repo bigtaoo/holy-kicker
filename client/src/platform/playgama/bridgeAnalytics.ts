@@ -18,7 +18,8 @@ function heapMB(): number | undefined {
   return typeof used === 'number' && used > 0 ? Math.round(used / 2 ** 20) : undefined;
 }
 
-export function bridgeAnalytics(bridge: Pick<PlaygamaBridge, 'track'>, build: string, onHide: (cb: () => void) => void, device: Record<string, PropValue>, attention: () => Attention): HostAnalytics {
+export function bridgeAnalytics(bridge: Pick<PlaygamaBridge, 'track'>, build: string, onHide: (cb: () => void) => void,
+  device: Record<string, PropValue>, attention: () => Attention): HostAnalytics {
   let on = true;
   let arms = {};
   const sampler = new PerfSampler(build, () => performance.now());

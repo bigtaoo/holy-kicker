@@ -23,7 +23,9 @@ function describe(row) {
   const what = row.n > 1 ? `batch of ${row.n} ${row.hint}…` : `${row.hint}…`;
   const when = row.from || row.to ? `  ${dayText(row.from) || 'now'} → ${dayText(row.to) || 'open'}` : '';
   const state = row.stopped ? '  STOPPED' : '';
-  return `${row.id}  ${what.padEnd(18)} ${reward.padEnd(28)} ${row.used}/${row.uses} taken${when}${row.game ? `  ${row.game}` : ''}${state}${row.note ? `  ${row.note}` : ''}`;
+  return `${row.id}  ${what.padEnd(18)} ${reward.padEnd(28)} ${row.used}/${row.uses} taken${when}${
+    row.game ? `  ${row.game}` : ''
+  }${state}${row.note ? `  ${row.note}` : ''}`;
 }
 
 function show(rows) {

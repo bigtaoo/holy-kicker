@@ -12,7 +12,7 @@ import type { Game, Host, ReplayEnd, ReplayWire } from './protocol';
 // first when the shelf is full.
 
 /** Percent of installs asked for their replays, and the last day (UTC) they are asked. */
-export const COLLECT = { percent: 100, until: '2026-12-31' };
+export const COLLECT = { percent: 100, until: '2027-03-31' };
 export type CollectPlan = typeof COLLECT;
 /** Days a collected replay is kept, and the most the shelf holds (past it the oldest make room). */
 export const KEEP_DAYS = 15;
@@ -72,7 +72,8 @@ export class MemoryShelf implements ReplayShelf {
   }
 
   async list(limit: number): Promise<ShelfEntry[]> {
-    return [...this.docs].map(([name, d]) => ({ name, at: d.at, bytes: JSON.stringify(d).length })).sort((a, b) => b.at - a.at).slice(0, limit);
+    return [...this.docs].map(([name, d]) => ({ name, at: d.at, bytes: JSON.stringify(d).length })).sort((a, b) => b.at - a.at).slice(0,
+      limit);
   }
 
   async get(name: string): Promise<StoredReplay | null> {
@@ -81,13 +82,21 @@ export class MemoryShelf implements ReplayShelf {
 
   async prune(now: number): Promise<number> {
     let n = 0;
-    for (const [name, d] of this.docs) if (d.at < now - KEEP_MS) this.docs.delete(name), n++;
+    for (const [name, d] of this.docs)
+      if (d.at < now - KEEP_MS) {
+        this.docs.delete(name);
+        n++;
+      }
     return n;
   }
 
   async forget(tag: string): Promise<number> {
     let n = 0;
-    for (const name of this.docs.keys()) if (ofTag(name, tag)) this.docs.delete(name), n++;
+    for (const name of this.docs.keys())
+      if (ofTag(name, tag)) {
+        this.docs.delete(name);
+        n++;
+      }
     return n;
   }
 }

@@ -20,7 +20,7 @@ function openssl() {
   } catch {
     const git = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim();
     const found = [join(git, '..', '..', 'bin', 'openssl.exe'), join(git, '..', '..', '..', 'usr', 'bin', 'openssl.exe')].find(existsSync);
-    if (!found) throw new Error('the WebKit smoke needs openssl (for its proxy\'s certificate)');
+    if (!found) throw new Error("the WebKit smoke needs openssl (for its proxy's certificate)");
     return found;
   }
 }
@@ -29,8 +29,8 @@ function openssl() {
 function certificate() {
   const dir = mkdtempSync(join(tmpdir(), 'smoke-cert-'));
   try {
-    execFileSync(openssl(), ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=smoke.invalid',
-      '-keyout', join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
+    execFileSync(openssl(), ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=smoke.invalid', '-keyout',
+      join(dir, 'key.pem'), '-out', join(dir, 'cert.pem')], { stdio: 'ignore' });
     return { key: readFileSync(join(dir, 'key.pem')), cert: readFileSync(join(dir, 'cert.pem')) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -53,23 +53,26 @@ function routeFor(req, res, url, body) {
     method: () => req.method,
     postData: () => (body.length ? body.toString('utf8') : null),
     postDataJSON: () => JSON.parse(body.toString('utf8')),
-    allHeaders: async () => ({ ...req.headers }),
+    allHeaders: () => Promise.resolve({ ...req.headers }),
     headers: () => ({ ...req.headers }),
   };
   return {
     request: () => request,
-    fulfill: async ({ status = 200, headers = {}, contentType, body: out = '' }) => {
-      res.writeHead(status, { ...headers, ...(contentType ? { 'content-type': contentType } : {}), 'content-length': Buffer.byteLength(out) });
+    fulfill: ({ status = 200, headers = {}, contentType, body: out = '' }) => {
+      res.writeHead(status, { ...headers, ...(contentType ? { 'content-type': contentType } : {}),
+        'content-length': Buffer.byteLength(out) });
       res.end(out);
+      return Promise.resolve();
     },
     continue: async () => {
       const u = new URL(url);
       if (u.protocol !== 'http:') throw new Error(`the smoke's proxy only passes plain HTTP through: ${url}`);
       await new Promise((done) => {
-        const up = httpRequest({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: req.method, headers: req.headers }, (r) => {
-          res.writeHead(r.statusCode, r.headers);
-          r.pipe(res).on('finish', done);
-        });
+        const up = httpRequest({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: req.method, headers: req.headers },
+          (r) => {
+            res.writeHead(r.statusCode, r.headers);
+            r.pipe(res).on('finish', done);
+          });
         up.on('error', () => (res.destroy(), done()));
         up.end(body);
       });
@@ -81,7 +84,11 @@ function routeFor(req, res, url, body) {
 export async function proxy(handle) {
   shared ??= certificate();
   const serve = (secure) => async (req, res) => {
-    const url = secure ? `https://${req.headers.host}${req.url}` : req.url.startsWith('http') ? req.url : `http://${req.headers.host}${req.url}`;
+    const url = secure
+      ? `https://${req.headers.host}${req.url}`
+      : req.url.startsWith('http')
+      ? req.url
+      : `http://${req.headers.host}${req.url}`;
     try {
       await handle(routeFor(req, res, url, await bodyOf(req)));
     } catch (err) {
@@ -91,8 +98,8 @@ export async function proxy(handle) {
   // the tunnels' inner server: a CONNECT's socket, wrapped in TLS, is handed to it as a connection
   // idle sockets are kept for long: a socket the server drops just as the browser sends a POST on
   // it fails that POST (WebKit retries no POST), and close() below ends them all anyway
-  const inner = createServer({ keepAliveTimeout: 120_000 }, serve(true));
-  const outer = createServer({ keepAliveTimeout: 120_000 }, serve(false));
+  const inner = createServer({ keepAliveTimeout: 120_000 }, (req, res) => void serve(true)(req, res));
+  const outer = createServer({ keepAliveTimeout: 120_000 }, (req, res) => void serve(false)(req, res));
   const sockets = new Set();
   const track = (s) => (sockets.add(s), s.on('close', () => sockets.delete(s)));
   outer.on('connection', track);
