@@ -78,7 +78,10 @@ export interface PerfProps {
   nodesUp: number;
 }
 
-/** Device fields `session` carries for perf (PerfProps): navigator.deviceMemory in GB and hardwareConcurrency (0 when the host does not say) and the GPU class. */
+/**
+ * Device fields `session` carries for perf (PerfProps): navigator.deviceMemory in GB and hardwareConcurrency
+ * (0 when the host does not say) and the GPU class.
+ */
 export interface SessionDeviceProps {
   mem: number;
   cores: number;
@@ -97,7 +100,10 @@ export interface AnomalyProps {
   kind: (typeof ANOMALY_KINDS)[number];
   /** Where the player was: `run`, `lobby`, `results` or `other` (as `leave`). */
   place: string;
-  /** `error`: the message, cut to LIMITS.propString, and where it was thrown: the script's file name with line and column (`index-abc.js:1:2345`). */
+  /**
+   * `error`: the message, cut to LIMITS.propString, and where it was thrown: the script's file name with line
+   * and column (`index-abc.js:1:2345`).
+   */
   msg?: string;
   src?: string;
   /** `memory`: WeChat's warning level (5, 10 or 15 on Android; 0 when not given). */
@@ -142,5 +148,6 @@ export const PERF_TROUBLE = { p5: 40, longPerMin: 6, hitchPerMin: 12, heapUp: 50
 export function perfTrouble(p: Pick<PerfProps, 'secs' | 'p5' | 'long' | 'hitch' | 'heapUp' | 'texUp' | 'nodesUp'>): boolean {
   const t = PERF_TROUBLE;
   const perMin = (n: number) => (p.secs > 0 ? (n * 60) / p.secs : 0);
-  return p.p5 < t.p5 || perMin(p.long) > t.longPerMin || perMin(p.hitch ?? 0) > t.hitchPerMin || (p.heapUp ?? 0) >= t.heapUp || p.texUp >= t.texUp || p.nodesUp >= t.nodesUp;
+  return p.p5 < t.p5 || perMin(p.long) > t.longPerMin || perMin(p.hitch ?? 0) > t.hitchPerMin || (p.heapUp ?? 0) >= t.heapUp ||
+    p.texUp >= t.texUp || p.nodesUp >= t.nodesUp;
 }

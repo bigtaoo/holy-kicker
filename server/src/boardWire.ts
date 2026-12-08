@@ -37,13 +37,19 @@ export interface RunPost extends RunEntry {
   replay?: ReplayWire | null;
 }
 
-/** What POST /v1/runs answers: the board, where the run places among the shown rows (provisional until verified), and what was done with it. */
+/**
+ * What POST /v1/runs answers: the board, where the run places among the shown rows (provisional until
+ * verified), and what was done with it.
+ */
 export interface RunReply {
   board: string;
   rank: number;
   /** A new best for the install. */
   best: boolean;
-  /** `pending`: kept, shown once re-simulated; `lower`: no better than the install's best; `unverified`: a better run with no replay the server can check, not kept. */
+  /**
+   * `pending`: kept, shown once re-simulated; `lower`: no better than the install's best; `unverified`: a
+   * better run with no replay the server can check, not kept.
+   */
   status: 'pending' | 'lower' | 'unverified';
   tag: string;
 }
