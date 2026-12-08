@@ -5,8 +5,8 @@ import type { TaoAsset } from '../../game/tao/TaoActor';
 import { formatAmount, t, type Key } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { dyeBlock, dyePrice, ownsDye, seasonDye, shopDyes } from '../../meta/dyes';
-import { seasonOf } from '../../meta/merit';
 import type { SaveData } from '../../meta/save';
+import { thisTrial } from '../../meta/trial';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { isWideFrame } from '../hud/hudLayout';
 import { LobbyFigure } from '../lobby/lobbyStage';
@@ -46,9 +46,14 @@ export function dyeName(id: string): string {
 /** The swatches shown for `monk`: his own colours, the shop's and won dyes, this season's trial prize (to try on). */
 export function dyeChoices(save: SaveData, now: number, monk: MonkId): number[] {
   const list = shopDyes(save, now, monk).map((d) => d + 1);
-  const prize = seasonDye(seasonOf(now));
+  const prize = trialPrize(save, now);
   if (prize >= 0 && !list.includes(prize + 1)) list.push(prize + 1);
   return [0, ...list];
+}
+
+/** The dye this season's trial gives (its season never behind the save's, meta/trial.ts), -1 for none. */
+function trialPrize(save: SaveData, now: number): number {
+  return seasonDye(thisTrial(save, now).season);
 }
 
 /** Dye `id` as a disc of cloth of radius `r`: its lit colour with the cel shadow showing at the lower right; null for an unknown id. */
@@ -116,7 +121,8 @@ function action(save: SaveData, now: number, monk: MonkId, pick: number, a: DyeA
   const d = pick - 1;
   if (pick === 0 || ownsDye(save, monk, d)) return button(t('dye.wear'), 380, 100, () => a.wear(pick), { size: 52 });
   const block = dyeBlock(save, now, monk, d);
-  if (block === 'closed') return fit(label(t('dye.prize'), 52, COLORS.dim), COL - 120);
+  // not on sale: the stage's note under the name says where the trial's prize comes from; nothing to press
+  if (block === 'closed') return new Container();
   const price = dyePrice(d);
   const afford = block === null;
   const text = price.jade !== undefined ? t('shop.price', { jade: price.jade }) : t('shop.copperPrice', { copper: formatAmount(price.copper ?? 0) });
@@ -140,7 +146,7 @@ function stage(save: SaveData, now: number, monk: MonkId, pick: number, rig: Tao
   const name = fit(label(entry ? dyeName(entry.id) : t('dye.own'), 60, COLORS.text), COL - 120);
   name.y = STAGE_H + 50;
   c.addChild(name);
-  const season = seasonOf(now);
+  const season = thisTrial(save, now).season;
   const note = !entry ? null : entry.tier === 'season' && entry.season === season ? t('dye.prize')
     : entry.tier === 'gold' && entry.season === season ? t('dye.newSeason') : null;
   let y = STAGE_H + 100;

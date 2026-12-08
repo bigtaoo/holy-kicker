@@ -374,6 +374,7 @@ export const monkRu: Table<typeof monkEn> = {
       sand: 'Песочный',
       mahogany: 'Красное дерево',
       peach: 'Персиковый',
+      lantern: 'Фонарный',
     },
   },
   trial: {

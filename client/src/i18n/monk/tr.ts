@@ -373,6 +373,7 @@ export const monkTr: Table<typeof monkEn> = {
       sand: 'Kum',
       mahogany: 'Maun',
       peach: 'Şeftali',
+      lantern: 'Fener kırmızısı',
     },
   },
   trial: {

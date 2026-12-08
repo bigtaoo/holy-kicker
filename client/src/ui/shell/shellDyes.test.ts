@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { dyeIndex, ownsDye } from '../../meta/dyes';
+import { dyeIndex, dyePrice, ownsDye } from '../../meta/dyes';
 import { buttonNear, lobbyRig, openMonks, reload, tapAt, words } from '../../testkit/lobbyRig';
 import { findTap, type ShellRig } from '../../testkit/testShell';
 import { dyeName } from '../panels/dyePanel';
 
 const kicker = () => t('monk.kicker.name');
-const copperPrice = (id: string) => t('shop.copperPrice', { copper: formatAmount(BALANCE.dyes.prices[BALANCE.dyes.list[dyeIndex(id)].tier].copper!) });
+const copperPrice = (id: string) => t('shop.copperPrice', { copper: formatAmount(dyePrice(dyeIndex(id)).copper!) });
 
 async function tapOn(rig: ShellRig, label: string): Promise<void> {
   const c = findTap(rig.app.stage, label);
@@ -80,6 +80,43 @@ describe('the dye shop, tapped through', { timeout: 30_000 }, () => {
     const save = rig.store.load();
     expect([save.copper, save.jade]).toEqual([10, 10]);
     expect(save.dyes.owned[0]).toEqual([]);
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('tries dyes on without saving anything', async () => {
+    const rig = await lobbyRig({ copper: 10, cleared: BALANCE.dyes.opens, chapter: BALANCE.dyes.opens + 1 });
+    await openDyes(rig);
+    const saves = vi.spyOn(rig.store, 'save');
+    await tapOn(rig, 'dye:ochre');
+    await tapOn(rig, 'dye:crimson');
+    await tapOn(rig, 'dye:own');
+    expect(words(rig)).toContain(t('dye.worn'));
+    expect(saves).not.toHaveBeenCalled();
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('says nothing of the wallet, nor of the trial, for a dye gone off sale', async () => {
+    // season 2's gold dye, on sale from its first day; the clock then turns back a season with its price still up
+    vi.setSystemTime(new Date(2026, 11, 22, 12));
+    const rig = await lobbyRig({ jade: 0, cleared: BALANCE.dyes.opens, chapter: BALANCE.dyes.opens + 1 });
+    await openDyes(rig);
+    await tapOn(rig, 'dye:bronze');
+    expect(words(rig)).toContain(t('dye.newSeason'));
+    vi.setSystemTime(new Date(2026, 11, 10, 12));
+    await tapOn(rig, t('shop.price', { jade: BALANCE.dyes.prices.gold.jade! }));
+    expect(words(rig)).not.toContain(t('shop.noJade'));
+    expect(words(rig)).not.toContain(t('dye.prize'));
+    expect(words(rig)).toContain(dyeName('bronze'));
+    expect(rig.store.load().dyes.owned[0]).toEqual([]);
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('labels only the season trial prize as such', async () => {
+    const rig = await lobbyRig({ jade: 0, cleared: BALANCE.dyes.opens, chapter: BALANCE.dyes.opens + 1 });
+    await openDyes(rig);
+    await tapOn(rig, 'dye:coral'); // season 1's trial prize, not on sale
+    // said once, under its name: no second line where a price would stand
+    expect(words(rig).filter((w) => w === t('dye.prize'))).toHaveLength(1);
     expect(rig.faults).toEqual([]);
   });
 });

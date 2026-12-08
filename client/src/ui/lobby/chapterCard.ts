@@ -159,7 +159,7 @@ function cardLines(save: SaveData, n: number, open: boolean): [string, number][]
   if (Object.keys(grit).length > 0) out.push([t('lobby.grit', { n: save.grit, attack: grit.attack ?? 0, hp: grit.maxHp ?? 0 }), CARD.accent]);
   if (save.hard) {
     // the season trial plays on the hard track: which chapter and what twist, this season
-    if (trialOpen(save)) out.push([t('trial.card', { n: trialChapter(save), mutator: t(`mutator.${trialMutator(Date.now())}` as Key) }), CARD.quiet]);
+    if (trialOpen(save)) out.push([t('trial.card', { n: trialChapter(save), mutator: t(`mutator.${trialMutator(save, Date.now())}` as Key) }), CARD.quiet]);
     return out;
   }
   if (n > save.cleared) {

@@ -1,7 +1,10 @@
+import { MONK_IDS } from '@hk/engine';
 import { addDays, daysBetween, mergeSchedule, utcDay, type Game, type LiveEvent, type LiveTemplate } from '@hk/protocol';
+import { THEME } from '../theme';
 import { BALANCE } from './balance';
+import { dyeIndex, ownsDye } from './dyes';
 import { rollItems } from './gear';
-import type { Haul } from './haul';
+import { payHaul, type Haul } from './haul';
 import { bestChapter, chapterMul } from './progress';
 import type { SaveData } from './save';
 import { unlockedRelics } from './unlocks';
@@ -26,6 +29,9 @@ export interface EventStep {
   jade?: number;
   /** Gear items, rolled one chapter past the highest cleared. */
   drops?: number;
+  /** A robe dye (dyes.ts, never on sale) for every monk; the step pays its `jade` instead where it
+   *  has none to give: the corgi build (no dye shop), or every monk owns it from an earlier event. */
+  dye?: string;
 }
 
 /** A lantern track's progress, kept in the save for one event at a time. */
@@ -79,10 +85,19 @@ export function setSchedule(list: readonly EventDef[]): void {
   current = [...list];
 }
 
-/** The lantern track shown on the day of `now` and this save's progress in it; null while none is. */
+/** The lantern track shown on the day of `now` and this save's progress in it; null while none is. An ended track the save holds steps of to claim comes first, through its grace days, so a new event never hides them. */
 export function lanternTrack(save: SaveData, now: number, list: readonly EventDef[] = current): { e: EventDef; p: EventProgress } | null {
+  const held = heldInGrace(save.event, list, now);
+  if (held) return { e: held, p: save.event };
   const e = eventNow(list, now, 'lanterns');
   return e ? { e, p: progressFor(save.event, e.id) } : null;
+}
+
+/** The ended lantern event `p` belongs to while still in its grace days with steps waiting; null otherwise. */
+function heldInGrace(p: EventProgress, list: readonly EventDef[], now: number): EventDef | null {
+  const e = p.id ? list.find((x) => x.id === p.id && x.template === 'lanterns') : undefined;
+  const today = utcDay(now);
+  return e && today > e.to && today <= addDays(e.to, E.graceDays) && eventWaiting(p).length ? e : null;
 }
 
 /** Whether `e` runs on the day of `now`. */
@@ -134,25 +149,34 @@ export interface EventRun {
   /** The copper the bounty added to the run's `copper`, and its rate in percent (100 with none). */
   bonus: number;
   percent: number;
+  /** An ended track's steps still waiting in its grace days, paid into the save as the run's lanterns went to the new one; null when none. */
+  carried: Haul | null;
 }
 
 /**
  * A chapter run that ended at `now` (`copper` what it paid) put through the running events: a lantern
- * track's lanterns (to its day's cap) and a copper bounty's extra, both paid into the save.
+ * track's lanterns (to its day's cap) and a copper bounty's extra, both paid into the save. The save
+ * keeps one track, so when the first lanterns of a new event replace an ended one whose steps still
+ * wait in its grace days, those steps are paid first rather than lost.
  */
-export function eventRun(save: SaveData, now: number, run: { waves: number; hard: boolean; won: boolean; copper: number }, list: readonly EventDef[] = current): EventRun {
+export function eventRun(save: SaveData, now: number, run: { waves: number; hard: boolean; won: boolean; copper: number }, list: readonly EventDef[] = current, rand: () => number = Math.random): EventRun {
   let next = save;
   let lanterns = 0;
+  let carried: Haul | null = null;
   const track = eventNow(list, now, 'lanterns');
   if (track) {
     const r = earnLanterns(save.event, track, lanternsOf(run), now);
     lanterns = r.gained;
-    if (r.gained > 0) next = { ...next, event: r.progress };
+    if (r.gained > 0) {
+      const old = save.event.id !== track.id && heldInGrace(save.event, list, now) ? claimEvent(save, save.event, rand) : null;
+      if (old) (carried = old.haul), (next = payHaul(next, old.haul));
+      next = { ...next, event: r.progress };
+    }
   }
   const percent = bountyPercent(list, now, 'copper');
   const bonus = Math.floor((Math.max(0, run.copper) * (percent - 100)) / 100);
   if (bonus > 0) next = { ...next, copper: next.copper + bonus };
-  return { save: next, lanterns, bonus, percent };
+  return { save: next, lanterns, bonus, percent, carried };
 }
 
 /** Steps reached and not yet paid. */
@@ -165,17 +189,26 @@ export function eventStepCopper(save: SaveData, i: number): number {
   return Math.round((L.steps[i].copper ?? 0) * chapterMul(bestChapter(save)));
 }
 
+/** The dye step `i` gives this save (a BALANCE.dyes.list index), -1 when it pays its jade. */
+export function eventStepDye(save: SaveData, i: number, dyes = THEME !== 'corgi'): number {
+  const id = L.steps[i].dye;
+  const d = dyes && id ? dyeIndex(id) : -1;
+  return d >= 0 && MONK_IDS.some((monk) => !ownsDye(save, monk, d)) ? d : -1;
+}
+
 /** Every step of `p` reached and not yet paid, as one haul, with `p` marked paid; null when none waits. */
-export function claimEvent(save: SaveData, p: EventProgress, rand: () => number = Math.random): { progress: EventProgress; haul: Haul } | null {
+export function claimEvent(save: SaveData, p: EventProgress, rand: () => number = Math.random, dyes = THEME !== 'corgi'): { progress: EventProgress; haul: Haul } | null {
   const steps = eventWaiting(p);
   if (!steps.length) return null;
   const all = L.steps;
   const drops = steps.reduce((n, i) => n + (all[i].drops ?? 0), 0);
   const chapter = Math.min(BALANCE.chapters, bestChapter(save) + 1);
+  const dye = steps.map((i) => eventStepDye(save, i, dyes)).find((d) => d >= 0);
   const haul: Haul = {
     copper: steps.reduce((n, i) => n + eventStepCopper(save, i), 0),
-    jade: steps.reduce((n, i) => n + (all[i].jade ?? 0), 0),
+    jade: steps.reduce((n, i) => n + (eventStepDye(save, i, dyes) >= 0 ? 0 : all[i].jade ?? 0), 0),
     drops: drops ? rollItems(chapter, drops, unlockedRelics(save), rand) : [],
+    ...(dye !== undefined ? { dye } : {}),
   };
   return { progress: { ...p, claimed: steps.reduce((bits, i) => bits | (1 << i), p.claimed) }, haul };
 }

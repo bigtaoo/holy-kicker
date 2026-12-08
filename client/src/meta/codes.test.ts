@@ -14,8 +14,10 @@ describe('gift codes on the client', () => {
     expect(first.haul.jade).toBe(50);
     expect(first.haul.drops).toHaveLength(1);
     expect(payCode(save, first.codes, { id: 'a1b2c3d4', reward: { jade: 50 }, again: true })).toBeNull();
-    // a lost reply answered `again` still pays a save that never had it
-    expect(payCode(save, [], { id: 'a1b2c3d4', reward: { jade: 50 }, again: true })?.haul.jade).toBe(50);
+    // `again` never pays, even on a save that forgot the id (it keeps only the newest CODES_KEPT)
+    expect(payCode(save, [], { id: 'a1b2c3d4', reward: { jade: 50 }, again: true })).toBeNull();
+    // and a fresh answer for an id the save paid already pays nothing either
+    expect(payCode(save, first.codes, { id: 'a1b2c3d4', reward: { jade: 50 } })).toBeNull();
   });
 
   it('caps a reward by balance.json as the server does, and reads nothing odd', () => {
@@ -35,5 +37,6 @@ describe('gift codes on the client', () => {
     expect(kept).toHaveLength(CODES_KEPT);
     expect(kept[0]).toBe(ids[5]);
     expect(kept[kept.length - 1]).toBe(ids[ids.length - 1]);
+    expect(CODES_KEPT).toBe(BALANCE.codes.kept);
   });
 });

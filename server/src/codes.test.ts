@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CODE_CAPS, codeHash, madeCode, rowsOf } from './codes';
+import { CODE_CAPS, codeHash, liveGroups, madeCode, rowsOf } from './codes';
 import { MemoryLiveVault } from './liveVault';
-import { checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay, type CodeRow } from './protocol';
+import { CODE_LIMITS, checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay, type CodeRow } from './protocol';
 import { RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
 import { MemoryStore } from './store';
 
@@ -177,6 +177,49 @@ describe('the operator', () => {
     expect(await route(req('POST', '/v1/admin/codes', { stop: 'ffffffff' }, ADMIN), d)).toEqual({ status: 404, body: { error: 'no such code' } });
     const stopped = await route(req('POST', '/v1/admin/codes', { stop: '00000001' }, ADMIN), d);
     expect((stopped.body as { codes: CodeRow[] }).codes[0].stopped).toBe(true);
+  });
+
+  it('never reuses an id: a batch gets a group of its own, a single code no false "taken"', async () => {
+    // the id source repeats itself: 00000001 again and again before it moves on
+    const ids = ['00000001', '00000001', '00000002', '00000001', '00000002', '00000003', '00000004', '00000002', '00000005', '00000006'];
+    let i = 0;
+    let k = 0;
+    const { d, vault } = deps();
+    d.live = { vault, newId: () => ids[i++] ?? 'ffffffff', newCode: () => `CODE${String(++k).padStart(4, '0')}` };
+    expect((await route(add('SNOW2026'), d)).body).toMatchObject({ id: '00000001' });
+    expect((await route(add('SNOW2027'), d)).body).toMatchObject({ id: '00000002' });
+    const batch = await route(req('POST', '/v1/admin/codes', { batch: { n: 2, reward: { copper: 100 } } }, ADMIN), d);
+    expect(batch.body).toMatchObject({ id: '00000003' });
+    const batch2 = await route(req('POST', '/v1/admin/codes', { batch: { n: 1, reward: { copper: 100 } } }, ADMIN), d);
+    expect(batch2.body).toMatchObject({ id: '00000006' });
+    const docs = [...vault.docs.values()];
+    expect(docs.map((x) => x.id).sort()).toEqual(['00000001', '00000002', '00000004', '00000005', 'ffffffff']);
+    expect(docs.filter((x) => x.group === '00000003').map((x) => x.id).sort()).toEqual(['00000004', '00000005']);
+    // stopping one batch leaves the other redeemable
+    await route(req('POST', '/v1/admin/codes', { stop: '00000003' }, ADMIN), d);
+    expect(docs.length).toBe(5);
+    expect([...vault.docs.values()].filter((x) => x.stopped).map((x) => x.id).sort()).toEqual(['00000004', '00000005']);
+    // an id source that only repeats gives up instead of clashing
+    d.live = { vault, newId: () => '00000001' };
+    expect(await route(add('SNOW2028'), d)).toEqual({ status: 503, body: { error: 'codes clash' } });
+  });
+
+  it('caps live groups only: stopped and ended ones make room', async () => {
+    const { d, vault } = deps();
+    const base = { hint: 'A', reward: { copper: 1 }, uses: 1, used: 0, at: NOW };
+    const many = Array.from({ length: CODE_LIMITS.groups }, (_, j) => {
+      const id = `a${j.toString(16).padStart(7, '0')}`;
+      return { ...base, id, hash: `h${j}`, group: id };
+    });
+    await vault.addCodes(many);
+    expect(liveGroups(many, utcDay(NOW))).toBe(CODE_LIMITS.groups);
+    expect(await route(add('SNOW2026'), d)).toEqual({ status: 409, body: { error: 'too many codes' } });
+    await route(req('POST', '/v1/admin/codes', { stop: many[0].id }, ADMIN), d);
+    vault.docs.get(many[1].id)!.to = utcDay(NOW) - 1;
+    expect(liveGroups([...vault.docs.values()], utcDay(NOW))).toBe(CODE_LIMITS.groups - 2);
+    expect((await route(add('SNOW2026'), d)).status).toBe(200);
+    expect((await route(add('SNOW2027'), d)).status).toBe(200);
+    expect((await route(add('SNOW2028'), d)).status).toBe(409);
   });
 
   it('lists groups newest first', () => {

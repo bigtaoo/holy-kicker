@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RedeemAnswer, RedeemError } from '@hk/protocol';
 import { t } from '../../i18n';
+import { CODES_KEPT } from '../../meta/codes';
 import { newSave } from '../../meta/save';
 import type { TextAsk } from '../../platform/types';
 import { codesOffered, redeemCode } from './giftCode';
@@ -57,5 +58,15 @@ describe('the gift code row', () => {
     expect(out.save.codes).toEqual(['a1b2c3d4']);
     // the same code again, on a save that has it: nothing more
     expect(await redeemCode(ask('LANTERN26'), server({ id: 'a1b2c3d4', reward: { jade: 20 }, again: true }), () => out.save)).toBe(t('codes.again'));
+  });
+
+  it('never pays an "already redeemed" answer, though the save forgot the code', async () => {
+    // more codes since than the save keeps: the old id fell off the list
+    const ids = Array.from({ length: CODES_KEPT }, (_, i) => (i + 1).toString(16).padStart(8, '0'));
+    const save = { ...newSave(), copper: 100, codes: ids };
+    expect(save.codes).not.toContain('a1b2c3d4');
+    const out = await redeemCode(ask('LANTERN26'), server({ id: 'a1b2c3d4', reward: { copper: 300, jade: 20 }, again: true }), () => save);
+    expect(out).toBe(t('codes.again'));
+    expect(save.copper).toBe(100);
   });
 });

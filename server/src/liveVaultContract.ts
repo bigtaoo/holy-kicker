@@ -32,6 +32,18 @@ export function liveVaultContract(name: string, open: Open<LiveVault>): void {
       expect((await v().codes()).map((d) => d.id).sort()).toEqual(['a0000001', 'b0000001', 'b0000002']);
     });
 
+    it('rolls back only what the refused call kept: an older code with a clashing id stays', async () => {
+      await v().addCodes([doc('a0000001', { uses: 5 })]);
+      await v().use('a0000001');
+      // the first two go in before the clash on a0000001's id, so they are the ones taken back
+      expect(await v().addCodes([doc('c0000001', { group: 'c0000000' }), doc('c0000002', { group: 'c0000000' }), doc('a0000001', { hash: 'h-new', group: 'c0000000' })])).toBe(false);
+      expect(await v().codes()).toEqual([doc('a0000001', { uses: 5, used: 1 })]);
+      // and on a clashing hash after one new code
+      expect(await v().addCodes([doc('d0000001'), doc('d0000002', { hash: 'h-a0000001' })])).toBe(false);
+      expect((await v().codes()).map((d) => d.id)).toEqual(['a0000001']);
+      expect(await v().codeByHash('h-a0000001')).toEqual(doc('a0000001', { uses: 5, used: 1 }));
+    });
+
     it('takes uses up to the most and no further, and stops a group', async () => {
       await v().addCodes([doc('a0000001'), doc('b0000001', { group: 'b0000000' }), doc('b0000002', { group: 'b0000000' })]);
       expect(await v().use('a0000001')).toBe(true);

@@ -4,9 +4,13 @@ import { addDays } from '@hk/protocol';
 import { t } from '../../i18n';
 import { installHeadless } from '../../testkit/headless';
 import { BALANCE } from '../../meta/balance';
+import { MONK_IDS } from '@hk/engine';
+import { dyeIndex, grantDye } from '../../meta/dyes';
 import { newProgress, type EventDef } from '../../meta/events';
 import { newSave } from '../../meta/save';
-import { eventDaysLine, eventPanel } from './eventPanel';
+import { dyeName } from '../panels/dyePanel';
+import { eventDaysLine, eventPanel, stepPay } from './eventPanel';
+import { haulPanel } from './haulPanel';
 
 installHeadless();
 
@@ -60,5 +64,18 @@ describe('the lantern track panel', () => {
     const over = texts(eventPanel(save, FAIR, p, at(20270105), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }));
     expect(over).toContain(t('event.over'));
     expect(over).not.toContain(t('event.today', { n: 0, cap: L.dayCap }));
+  });
+
+  it("shows the last step's dye as its tile and in the haul, its jade once every monk owns it", () => {
+    const last = L.steps.length - 1;
+    const id = L.steps[last].dye!;
+    const save = newSave();
+    expect(stepPay(save, last)).toEqual([`dye:${id}`, dyeName(id)]);
+    const v = eventPanel(save, FAIR, { ...newProgress(FAIR.id), points: L.steps[last].at }, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined });
+    expect(texts(v)).toContain(dyeName(id));
+    const owned = MONK_IDS.reduce((s, monk) => grantDye(s, monk, dyeIndex(id)), save);
+    expect(stepPay(owned, last)).toEqual(['jade', String(L.steps[last].jade)]);
+    const haul = haulPanel({ copper: 0, jade: 0, drops: [], dye: dyeIndex(id) }, new Map(), 1080, 1920, () => undefined);
+    expect(texts(haul.view)).toContain(t('dye.got', { name: dyeName(id) }));
   });
 });

@@ -374,6 +374,7 @@ export const corgiTr: Table<typeof corgiEn> = {
       sand: 'Kum',
       mahogany: 'Maun',
       peach: 'Şeftali',
+      lantern: 'Fener kırmızısı',
     },
   },
   trial: {

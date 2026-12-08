@@ -287,6 +287,8 @@ export function storeContract(name: string, open: Open<Store>): void {
         { e: 'share', t: NOW, n: 4, p: { from: 'weekly', to: 'link', ok: true } },
         { e: 'claim', t: NOW, n: 5, p: { what: 'event', event: 'lanterns26', step: 2 } },
         { e: 'claim', t: NOW, n: 6, p: { what: 'event', event: 'lanterns26', step: 1 } },
+        // one Claim that paid three steps, as the client sends it
+        { e: 'claim', t: NOW, n: 8, p: { what: 'event', event: 'lanterns26', steps: '0,1,3' } },
         // not live ops: a daily task, and a plain launch
         { e: 'claim', t: NOW, n: 7, p: { what: 'task', task: 'kills' } },
       ]), NOW);
@@ -294,7 +296,7 @@ export function storeContract(name: string, open: Open<Store>): void {
       expect((await store().stats(1, NOW, null)).live).toEqual({
         shares: [{ from: 'card', to: 'system', kind: 'chapter', sent: 2, ok: 1 }, { from: 'weekly', to: 'link', kind: '?', sent: 1, ok: 1 }],
         cardOpens: 1,
-        claims: [{ event: 'lanterns26', steps: [{ step: 1, n: 2 }, { step: 2, n: 1 }] }],
+        claims: [{ event: 'lanterns26', steps: [{ step: 0, n: 1 }, { step: 1, n: 3 }, { step: 2, n: 1 }, { step: 3, n: 1 }] }],
       });
       expect((await store().stats(1, NOW, null, undefined, 'corgi')).live).toEqual({ shares: [], cardOpens: 0, claims: [] });
     });

@@ -70,6 +70,13 @@ describe('targeted jade chest', () => {
     expect(openChest(s, NOON, 'jade', rand, 'robe')).toBeNull();
     expect(openChest(s, NOON, 'jade', rand, 'pendant')).not.toBeNull();
   });
+
+  it('stays shut without a pick from the chapter 20 clear, never a random item', () => {
+    const price = BALANCE.shop.jadeChest.jade;
+    const s = cleared(BALANCE.chapters, { jade: price });
+    expect(openChest(s, NOON, 'jade', rand)).toBeNull();
+    expect(openChest(cleared(5, { jade: price }), NOON, 'jade', rand)).not.toBeNull();
+  });
 });
 
 describe('full gear', () => {

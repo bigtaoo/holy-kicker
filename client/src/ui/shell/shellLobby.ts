@@ -93,7 +93,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
         await loadMonkArt(platform, h.art, monk);
         return previewRig(h.art, monk, dye);
       },
-      free: (monk, rig) => freeRig(h.art, monk, rig),
+      free: (_monk, rig) => freeRig(h.art, rig),
     },
   };
 }

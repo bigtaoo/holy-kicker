@@ -148,6 +148,15 @@ describe('stats', () => {
     expect(r.boards.map((b) => [b.board, b.runs, b.won])).toEqual([['c1', 1, 0], ['c1 short', 1, 1]]);
   });
 
+  it('keeps season trial runs off the hard chapter row and out of its clears', async () => {
+    const s = new MemoryStore();
+    const hard = (won: boolean, wave: number, trial?: true): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter: 20, hard: true, won, wave, waves: LIMITS.waves, ...(trial && { trial }) } });
+    await s.addEvents(batch('t', [session, hard(true, 50, true), hard(false, 12, true), hard(false, 30)]), at(0));
+    const r = await s.stats(3, at(1), null);
+    expect(r.boards.map((b) => [b.board, b.runs, b.won])).toEqual([['c20h', 1, 0], ['c20h trial', 2, 1]]);
+    expect(r.clears).toEqual([{ board: 'c20h', tried: 1, cleared: 0, medianDays: 0, medianTries: 0 }]);
+  });
+
   it('counts the days and runs to the first clear of each board', async () => {
     const s = new MemoryStore();
     // d: loses chapter 4 twice on day 0, gives one up on day 2 and clears it on day 3, then
