@@ -31,7 +31,8 @@ const holes = (s: string | undefined) => (s?.match(/\{\w+(?=[:}])/g) ?? []).sort
 
 const THEMES = { monk: { now: MONK, more: MONK_MORE }, corgi: { now: CORGI, more: CORGI_MORE } };
 const TABLES: Record<string, Record<string, object>> = { monk: { ...MONK }, corgi: { ...CORGI } };
-const each = () => Object.entries(TABLES).flatMap(([theme, tables]) => Object.entries(tables).map(([l, table]) => [`${theme} ${l}`, table] as const));
+const each = () =>
+  Object.entries(TABLES).flatMap(([theme, tables]) => Object.entries(tables).map(([l, table]) => [`${theme} ${l}`, table] as const));
 
 /** Each string of `table` with a word from `words`, placeholders aside. */
 const naming = (table: object, words: RegExp) =>

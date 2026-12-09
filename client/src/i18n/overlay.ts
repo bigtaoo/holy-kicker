@@ -4,15 +4,11 @@
 
 /** `A` and `B` together, key for key, `B` winning where both name a string. */
 export type Merge<A, B> = {
-  [K in keyof A | keyof B]: K extends keyof B
-    ? K extends keyof A
-      ? B[K] extends string
-        ? B[K]
-        : Merge<A[K], B[K]>
-      : B[K]
-    : K extends keyof A
-      ? A[K]
-      : never;
+  [K in keyof A | keyof B]: K extends keyof B ? K extends keyof A ? B[K] extends string ? B[K]
+      : Merge<A[K], B[K]>
+    : B[K]
+    : K extends keyof A ? A[K]
+    : never;
 };
 
 type Node = { [key: string]: string | Node };
