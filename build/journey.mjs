@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildDefine } from './buildId.mjs';
 
 // Prints a whole player journey through the meta game (client/src/meta/journey.ts): bots play
 // every run with the stats their save gives them, and the lobby is used between runs.
@@ -34,8 +35,8 @@ try {
     outfile: out,
     logLevel: 'error',
     alias: { '@hk/engine': engine },
-    // the monk's economy (a corgi save gets no event dyes: meta/events.ts)
-    define: { __HK_THEME__: '"monk"' },
+    // the monk's economy and build constants (a corgi save gets no event dyes: meta/events.ts)
+    define: buildDefine(),
   });
   const { journey } = await import(pathToFileURL(out).href);
   console.log(JSON.stringify(plan));

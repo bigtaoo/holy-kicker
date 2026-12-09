@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { beatRing, eyeBeam, lane, soulChain } from './telegraph';
+import { setVision } from '../ui/layout/vision';
+import { beatRing, disc, eyeBeam, lane, soulChain } from './telegraph';
 
 function bounds(draw: (g: Graphics) => void): { x: number; y: number; width: number; height: number } {
   const g = new Graphics();
@@ -46,5 +47,22 @@ describe('telegraphs', () => {
     expect(early.width).toBeLessThan(late.width);
     expect(late.width).toBeGreaterThanOrEqual(640);
     expect(late.height).toBeLessThan(late.width * 0.6);
+  });
+
+  it('prints a disc exactly as round as its reach, stripes and all under a colour-blind palette', () => {
+    for (const k of [0, 0.5, 1, 2]) {
+      const b = bounds((g) => disc(g, 100, 50, 200, k));
+      expect(b.width).toBeGreaterThanOrEqual(400);
+      expect(b.width).toBeLessThan(412);
+      expect(b.height).toBeCloseTo(b.width);
+    }
+    setVision('redGreen');
+    try {
+      const g = new Graphics();
+      disc(g, 0, 0, 200, 0.5);
+      expect(g.getLocalBounds().width).toBeLessThan(412);
+    } finally {
+      setVision('normal');
+    }
   });
 });

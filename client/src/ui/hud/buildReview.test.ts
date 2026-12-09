@@ -32,6 +32,16 @@ describe('build review', () => {
     expect(rows[0]).toMatchObject({ id: 'fat', level: 0, share: 100 });
   });
 
+  it('gives the map its own row once its hazards or props felled something', () => {
+    const p = newPlayer(0, 0, 0);
+    p.dealt[at('relic')] = 75;
+    p.dealt[at('map')] = 25;
+    p.kills[at('map')] = 3;
+    const rows = buildReview(p).rows;
+    expect(rows.map((x) => x.kind)).toEqual(['relic', 'map']);
+    expect(rows[1]).toMatchObject({ id: null, share: 25, kills: 3 });
+  });
+
   it('rounds the shares so they add up to 100', () => {
     const p = newPlayer(0, 0, 0);
     p.spells.push({ id: 'bolt', level: 1, cd: 0, evolved: false }, { id: 'halo', level: 1, cd: 0, evolved: false });

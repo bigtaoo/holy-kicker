@@ -18,6 +18,7 @@ import { openingShare } from './waves';
 import { staffStart, sweep } from './staff';
 import { holyKick } from './holyKick';
 import { ban, reroll, skip } from './cardActions';
+import { groundMove, groundStill, groundTop } from './running';
 
 // The hero: moves with the stick (easing into and out of a run), auto-kicks the cuju at the
 // nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the wooden fish (systems/fish.ts) or throws the alms bowl (systems/bowl.ts) (prayer beads circle him: systems/beads.ts), and loses health when something reaches him (at most one
@@ -66,10 +67,12 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
       p.vx = p.vy = 0;
       p.moving = false;
       p.still = 0;
+      if (s.ground) groundStill(s, p);
       continue;
     }
-    // a frost child's breath slows him (systems/frost.ts)
-    const top = Math.trunc((Math.trunc((HERO.speed * (100 + stat(p, 'speed'))) / 100) * chill(s, p)) / 100);
+    // a frost child's breath slows him (systems/frost.ts), a mask dancer's strike too (systems/running.ts)
+    let top = Math.trunc((Math.trunc((HERO.speed * (100 + stat(p, 'speed'))) / 100) * chill(s, p)) / 100);
+    if (s.ground) top = groundTop(s, p, top);
     const speed = Math.trunc((p.moveMag * top) / MAG_FULL);
     const cos = cosB(p.moveBrad);
     const tx = Math.trunc((cos * speed) / TRIG_ONE);
@@ -79,6 +82,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     p.x += p.vx;
     p.y += p.vy;
     if (arenaRun(s.config)) keepIn(p);
+    if (s.ground) groundMove(s, p, top);
     p.moving = p.moveMag > HERO.moveMag;
     p.live++;
     if (p.moving) p.moved++;

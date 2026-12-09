@@ -8,13 +8,15 @@ import type { Player, SimState } from './state';
 // health actually taken counts: a blow past a mob's last point adds nothing.
 
 /** Damage sources, in a fixed order (the index is what Player.dealt and Player.kills hold). */
-export const SOURCES = ['relic', ...SPELL_IDS, 'monk', 'kick', 'other'] as const;
+export const SOURCES = ['relic', ...SPELL_IDS, 'monk', 'kick', 'other', 'map'] as const;
 export type Source = (typeof SOURCES)[number];
 
 export const SRC_RELIC = 0;
 export const SRC_MONK = SOURCES.indexOf('monk');
 export const SRC_KICK = SOURCES.indexOf('kick');
 export const SRC_OTHER = SOURCES.indexOf('other');
+/** The field itself (hazards.ts): a fuse ghost's blast, gas, the ghost soldiers, a vent, booked to the first hero. */
+export const SRC_MAP = SOURCES.indexOf('map');
 
 /** The source index of spell `id`. */
 export function spellSource(id: SpellId): number {

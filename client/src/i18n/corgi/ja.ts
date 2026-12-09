@@ -135,6 +135,10 @@ export const corgiJa: Table<typeof corgiEn> = {
     judgeEmpowered: 'オーバーマインド・狂化',
     demon: 'メカビスケット',
     twins: '双子の体当たりカブト',
+    bell: 'サイレン塔',
+    turtle: '老いた甲羅背',
+    ogre: 'フロストイエティ',
+    puppeteer: 'ホロペテン師',
   },
   story: {
     monk: 'コマンドー',
@@ -189,6 +193,12 @@ export const corgiJa: Table<typeof corgiEn> = {
       bossBefore: 'みんなお前のために戻ってきた。一体、また一体と。',
       bossAfter: '一体ずつ、次々と戻ってくる。あいつは近いぞ。',
     },
+    night: {
+      bell: '三百年、基地の警報を鳴らしてきた。今夜はおまえのために鳴らす。',
+      turtle: 'この沼が川だった頃から、わしは年寄りじゃ。甲羅を叩いてみるがいい、子犬。',
+      ogre: '峠は閉ざされた。風がそう言っている。',
+      puppeteer: 'ここの虫はみんなわしの信号で踊る。見つけられるものなら見つけてみよ。',
+    },
     finale: {
       bossBefore: 'お前が吹き飛ばした虫どもが、ここに勢ぞろいだ。率いるのはわたし。',
       bossAfter: 'みんな停止した、お前もな。さあ、おやつを食べに帰ろう。',
@@ -225,6 +235,7 @@ export const corgiJa: Table<typeof corgiEn> = {
     newSutra: '新しい設計図：{name}！',
     double: 'ボルト2倍',
     doubled: 'ボルトが2倍に！',
+    altar: '確保ゾーン：ボルト +{n}',
   },
   shop: {
     jade: 'ジェム宝箱',

@@ -134,6 +134,10 @@ export const monkFr: Table<typeof monkEn> = {
     judgeEmpowered: 'Juge des Enfers, renforcé',
     demon: 'Démon intérieur',
     twins: 'Jiangshi jumeaux',
+    bell: 'Cloche dévoreuse d\'âmes',
+    turtle: 'Vieille Carapace-molle',
+    ogre: 'Ogre des neiges',
+    puppeteer: 'Marionnettiste des ombres',
   },
   story: {
     monk: 'Petit moine',
@@ -188,6 +192,12 @@ export const monkFr: Table<typeof monkEn> = {
       bossBefore: 'Nous sommes tous revenus pour toi. L’un après l’autre.',
       bossAfter: 'Ils reviennent encore, un par un. Il ne doit pas être loin.',
     },
+    night: {
+      bell: 'J\'ai sonné les prières de l\'aube pendant trois cents ans. Ce soir, je sonne pour toi.',
+      turtle: 'J\'étais déjà vieille quand ce marais était une rivière. Frappe donc à ma carapace, petit moine.',
+      ogre: 'Le col est fermé. Le vent l\'a dit.',
+      puppeteer: 'Sur ce marché, tout le monde danse au bout de mes fils. Trouve-moi, si tu peux.',
+    },
     finale: {
       bossBefore: 'Tous les ennemis que tu as bottés, réunis ici. Et c’est moi qui les mène.',
       bossAfter: 'Tous en paix, et toi aussi. Je vais enfin pouvoir balayer le temple.',
@@ -224,6 +234,7 @@ export const monkFr: Table<typeof monkEn> = {
     newSutra: 'Nouveau sort : {name} !',
     double: 'Doubler le cuivre',
     doubled: 'Cuivre doublé !',
+    altar: 'Autels d’encens : cuivre +{n}',
   },
   shop: {
     jade: 'Coffre de jade',

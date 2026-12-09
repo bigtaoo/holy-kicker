@@ -80,13 +80,14 @@ function rowName(r: ReviewRow): string {
   if (r.kind === 'monk') return t(`monk.${r.id as 'kicker'}.name`);
   if (r.kind === 'kick') return t('build.kick');
   if (r.kind === 'other') return t('build.other');
+  if (r.kind === 'map') return t('build.map');
   if (r.evolved) return t(`evolve.${r.id as 'ball'}.name`);
   return r.kind === 'relic' ? t(`relic.${r.id as 'ball'}.name`) : t(`spell.${r.id as 'palm'}.name`);
 }
 
 function rowView(r: ReviewRow, icons: IconSheet, c: Cols): Container {
   const row = new Container();
-  const rim = r.kind === 'spell' ? KIND_RIM.spell : r.kind === 'other' ? COLORS.dim : KIND_RIM.relic;
+  const rim = r.kind === 'spell' ? KIND_RIM.spell : r.kind === 'other' || r.kind === 'map' ? COLORS.dim : KIND_RIM.relic;
   const iconX = -c.w / 2 + ICON / 2 + 6;
   row.addChild(new Graphics().circle(iconX, 0, ICON / 2 + 6).fill(SLOT).stroke({ color: r.evolved ? COLORS.gold : rim, width: 5 }));
   const id = r.kind === 'monk' ? `monk_${r.id}` : r.id;

@@ -12,13 +12,20 @@ import { openShrine, payBet } from './build';
 import { recast } from './combat';
 import { sweepGems } from './drops';
 import { comeBack, packPoint, ringPoint, spawnPoint } from './horde';
+import { nightDown } from './nightBoss';
 import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 import { resetMob } from './marsh';
 import { ratTide, ratWave } from './temple';
-import { bossOf, chapterBoss, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, mobHp, newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
+import { bossOf, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf, mobHp, newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
+
+/** The boss on the field gives way to a new one: a night boss that never fell takes its puppets and pillars with it. */
+function retire(s: SimState): void {
+  if (s.boss?.night && s.boss.phase !== 'down') nightDown(s, s.boss);
+}
 
 /** A rush boss of kind `kind` comes in on the ring around the hero, `lead` with ACTS.rushLeadPercent of its health. */
 function rushBoss(s: SimState, kind: BossKind, lead: boolean): void {
+  retire(s);
   const p = s.players[0];
   const at = body(0, 0);
   spawnPoint(s, p.x, p.y, at);
@@ -91,7 +98,8 @@ export function beginWave(s: SimState, wave: number): void {
   if (isMidBoss(wave, last) && s.config.chapter >= 2) {
     // the previous chapter's boss, empowered (the demon, on the temple map from chapter 6, as it is)
     spawnPoint(s, p.x, p.y, at);
-    const kind = chapterBoss(s.config.chapter - 1);
+    const kind = midBossOf(s.config.chapter, wave);
+    retire(s);
     s.boss = newBoss(at.x, at.y, waveFoeHp(bossOf(kind, true).hp, s.config.chapter, wave, s.config.hard), true, kind);
     arm(s, s.boss, true);
   } else if (isMidBoss(wave, last)) {
