@@ -1,8 +1,9 @@
 // The lint step of `npm run check` (docs/lint.md): ESLint (eslint.config.mjs, every rule an error) and dprint's
 // check (dprint.json) over engine/, client/src, server/src and build/, side by side. Fails on any ESLint finding,
-// any file dprint would reformat, a file the parser cannot read or a crashed formatter; prints one line when clean.
+// any file dprint would reformat, a file the parser cannot read, a crashed formatter or far fewer files than
+// expected; prints one line when clean.
 //   node build/checkLint.mjs
-// To fix: `npx eslint --fix <files>` for what ESLint can fix, the rest by hand; `npm run format` for the formatting.
+// To fix: `npx eslint --fix <files>` for what ESLint can fix, the rest by hand; `npx dprint fmt <files>` for the formatting.
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { createRequire } from 'node:module';
@@ -13,12 +14,14 @@ import { ESLint } from 'eslint';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIRS = ['engine', 'client/src', 'server/src', 'build'];
 const SHOWN = 30;
+/** Fewer linted files than this means a root or an ignore went wrong, not that the code shrank (1,178 on 2026-12-09). */
+const MIN_FILES = 1000;
 
 const rel = (file) => relative(ROOT, file).split(sep).join('/');
 
 /**
  * ESLint's worker threads, each building its own TypeScript program: half the cores, at most 4 (on 22 cores,
- * 4 threads took 54 s against 239 s on one; more only add memory). GitHub's 4-core runners get 2.
+ * 4 threads took 54 s against 239 s on one; more were no faster). GitHub's 4-core runners get 2.
  */
 function workers(cores = availableParallelism()) {
   return Math.max(1, Math.min(4, Math.floor(cores / 2)));
@@ -70,8 +73,10 @@ const [l, f] = [await lint(), await formatting];
 const took = `ESLint ${(l.ms / 1000).toFixed(0)} s on ${l.workers} thread(s), dprint ${(f.ms / 1000).toFixed(0)} s`;
 if (f.error) console.error(`check:lint: ${f.error}`);
 if (l.findings.length) console.error(`check:lint: ${l.findings.length} ESLint finding(s):${list(l.findings)}`);
-if (f.files.length) console.error(`check:lint: ${f.files.length} file(s) not formatted (npm run format):${list(f.files)}`);
-if (f.error || l.findings.length || f.files.length) {
+if (f.files.length) console.error(`check:lint: ${f.files.length} file(s) not formatted (npx dprint fmt <files>):${list(f.files)}`);
+const few = l.files < MIN_FILES;
+if (few) console.error(`check:lint: ESLint linted only ${l.files} files (expected at least ${MIN_FILES}): check the roots and ignores`);
+if (few || f.error || l.findings.length || f.files.length) {
   console.error(`(${l.files} files; ${took})`);
   process.exit(1);
 }

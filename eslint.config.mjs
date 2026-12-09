@@ -32,6 +32,9 @@ const declaredScripts = ROOTS.flatMap(walk)
 
 export default tseslint.config(
   { ignores: ['**/node_modules/**', '**/dist*/**', 'client/wechat/**', 'client/ios/**', 'client/public/**'] },
+  // an `eslint-disable` comment that silences nothing fails too (ESLint only warns by default), so
+  // `npm run lint` and check:lint agree
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   { files: ['**/*.{ts,mts,mjs}'], ...js.configs.recommended },
   ...tseslint.configs.recommendedTypeChecked.map((c) => ({ ...c, files: ['**/*.{ts,mts,mjs}'] })),
   {
