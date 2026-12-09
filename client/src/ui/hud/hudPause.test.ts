@@ -2,27 +2,30 @@ import type { Container } from 'pixi.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../i18n';
 import type { UiFrame } from '../layout/uiLayout';
+import type { languagePanel } from '../panels/languagePanel';
 import { HudPause, type PauseHost } from './hudPause';
+import type { pauseBuild } from './pauseBuild';
+import type { pausePanel } from './pausePanel';
 import type { ReportOutcome, RunActions } from './runActions';
 
 // The panels are stood in for: the test reads what HudPause hands them and taps their callbacks.
-const panels = vi.hoisted(() => ({ pause: [] as any[], language: [] as any[] }));
+const panels = vi.hoisted(() => ({ pause: [] as Parameters<typeof pausePanel>[], language: [] as Parameters<typeof languagePanel>[] }));
 vi.mock('./pausePanel', () => ({
   GIVE_UP_WAIT: 3,
-  pausePanel: (...args: any[]) => {
+  pausePanel: (...args: Parameters<typeof pausePanel>) => {
     panels.pause.push(args);
     return { kind: 'pause' };
   },
 }));
-const builds = vi.hoisted(() => [] as any[]);
+const builds = vi.hoisted(() => [] as Parameters<typeof pauseBuild>[]);
 vi.mock('./pauseBuild', () => ({
-  pauseBuild: (...args: any[]) => {
+  pauseBuild: (...args: Parameters<typeof pauseBuild>) => {
     builds.push(args);
     return { kind: 'build' };
   },
 }));
 vi.mock('../panels/languagePanel', () => ({
-  languagePanel: (...args: any[]) => {
+  languagePanel: (...args: Parameters<typeof languagePanel>) => {
     panels.language.push(args);
     return { kind: 'language' };
   },
@@ -32,8 +35,18 @@ const frame = { w: 1080, h: 1920 } as UiFrame;
 
 function setup(report: RunActions['report'] = null, review?: RunActions['review']) {
   const actions = {
-    pause: vi.fn(), resume: vi.fn(), setFast: vi.fn(), giveUp: vi.fn(), revive: vi.fn(), pick: vi.fn(), cardAct: vi.fn(), adReroll: null,
-    setLanguage: vi.fn(() => Promise.resolve()), report, switches: null, review,
+    pause: vi.fn(),
+    resume: vi.fn(),
+    setFast: vi.fn(),
+    giveUp: vi.fn(),
+    revive: vi.fn(),
+    pick: vi.fn(),
+    cardAct: vi.fn(),
+    adReroll: null,
+    setLanguage: vi.fn(() => Promise.resolve()),
+    report,
+    switches: null,
+    review,
   } satisfies RunActions;
   let alive = true;
   const host = { redraw: vi.fn(), rebuild: vi.fn(), alive: () => alive } satisfies PauseHost;
@@ -136,15 +149,15 @@ describe('HudPause', () => {
     expect(report).toHaveBeenCalledOnce();
     finish('sent');
     await Promise.resolve();
-    expect(draw()[2].report.note).toEqual({ text: t('report.sent'), ok: true });
+    expect(draw()[2].report!.note).toEqual({ text: t('report.sent'), ok: true });
 
     draw()[4].report();
     finish('failed');
     await Promise.resolve();
-    expect(draw()[2].report.note).toEqual({ text: t('report.failed'), ok: false });
+    expect(draw()[2].report!.note).toEqual({ text: t('report.failed'), ok: false });
     pause.set(false);
     pause.set(true);
-    expect(draw()[2].report.note).toBeNull();
+    expect(draw()[2].report!.note).toBeNull();
 
     draw()[4].report();
     finish('cancelled');
@@ -160,13 +173,13 @@ describe('HudPause', () => {
     // reopening the panel while the report is out keeps it busy
     pause.set(false);
     pause.set(true);
-    expect(draw()[2].report.busy).toBe(true);
+    expect(draw()[2].report!.busy).toBe(true);
     kill();
     host.redraw.mockClear();
     finish('sent');
     await Promise.resolve();
     expect(host.redraw).not.toHaveBeenCalled();
-    expect(draw()[2].report.busy).toBe(true);
+    expect(draw()[2].report!.busy).toBe(true);
   });
 
   it('shows the Build tab only with a review, back to Pause on reopening', () => {
@@ -175,7 +188,7 @@ describe('HudPause', () => {
     pause.set(true);
     const [, , opts, , on] = draw();
     expect(opts.tabs).toBe(true);
-    on.tab(1);
+    on.tab!(1);
     expect(host.redraw).toHaveBeenCalled();
     const before = panels.pause.length;
     pause.draw(frame, overlay as unknown as Container, false);
@@ -183,12 +196,12 @@ describe('HudPause', () => {
     expect(builds.at(-1)![2]).toBe(review);
     builds.at(-1)![5].tab(0);
     expect(draw()[2].tabs).toBe(true);
-    on.tab(1);
+    on.tab!(1);
     pause.set(false);
     pause.set(true);
     expect(draw()[2].tabs).toBe(true);
     // the Build tab's resume closes the panel
-    on.tab(1);
+    on.tab!(1);
     pause.draw(frame, overlay as unknown as Container, false);
     builds.at(-1)![5].resume();
     expect(pause.shown).toBe(false);

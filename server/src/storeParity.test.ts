@@ -52,12 +52,19 @@ if (MONGO) {
 async function feed(s: Store): Promise<void> {
   const DAY0 = Date.parse('2026-10-01T10:00:00Z');
   const at = (day: number) => DAY0 + day * 86_400_000;
-  const end = (wave: number, won = false, chapter = 1): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter, hard: false, won, wave, gaveUp: false, secs: wave * 20 } });
+  const end = (wave: number, won = false, chapter = 1): ClientEvent => ({ e: 'run_end', t: DAY0,
+    p: { chapter, hard: false, won, wave, gaveUp: false, secs: wave * 20 } });
   const send = (install: string, day: number, events: ClientEvent[], o: Partial<EventBatch> = {}) =>
-    s.addEvents({ install: `install-${install}`, session: `${install}-${day}`, host: 'crazygames', build: '1', locale: 'en', events: events.map((e, n) => ({ ...e, t: at(day), n })), ...o }, at(day));
+    s.addEvents({ install: `install-${install}`, session: `${install}-${day}`, host: 'crazygames', build: '1', locale: 'en',
+      events: events.map((e, n) => ({ ...e, t: at(day), n })), ...o }, at(day));
   const session: ClientEvent = { e: 'session', t: DAY0 };
-  await send('a', 0, [session, { e: 'run_start', t: DAY0 }, { e: 'tutorial', t: DAY0, p: { step: 'move', secs: 4 } }, end(8), { e: 'run_start', t: DAY0 }, end(50, true), { e: 'alive', t: DAY0, p: { chapter: 1, wave: 6 } }]);
-  await send('b', 0, [session, { e: 'run_start', t: DAY0 }, end(3), { e: 'leave', t: DAY0, p: { place: 'results', secs: 90 } }], { exp: 'first20:short' });
+  await send('a', 0, [session, { e: 'run_start', t: DAY0 }, { e: 'tutorial', t: DAY0, p: { step: 'move', secs: 4 } }, end(8), {
+    e: 'run_start',
+    t: DAY0,
+  }, end(50, true), { e: 'alive', t: DAY0, p: { chapter: 1, wave: 6 } }]);
+  await send('b', 0, [session, { e: 'run_start', t: DAY0 }, end(3), { e: 'leave', t: DAY0, p: { place: 'results', secs: 90 } }], {
+    exp: 'first20:short',
+  });
   await send('c', 0, [session, { e: 'perf', t: DAY0, p: { fps: 58, tier: 'full' } }], { host: 'web' });
   await send('d', 0, [session, { e: 'run_start', t: DAY0 }, end(12)], { game: 'corgi' });
   await send('t', 0, [session, { e: 'run_start', t: DAY0 }], { tester: true });
@@ -66,9 +73,11 @@ async function feed(s: Store): Promise<void> {
   await send('d', 3, [session], { game: 'corgi' });
   await send('a', 7, [session]);
   // hard runs and season trials (the hard chapter with a mutator) keep rows and clears apart in both
-  const hard = (won: boolean, trial: boolean): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter: 2, hard: true, won, wave: won ? LIMITS.waves : 30, gaveUp: false, waves: LIMITS.waves, ...(trial && { trial }) } });
+  const hard = (won: boolean, trial: boolean): ClientEvent => ({ e: 'run_end', t: DAY0,
+    p: { chapter: 2, hard: true, won, wave: won ? LIMITS.waves : 30, gaveUp: false, waves: LIMITS.waves, ...(trial && { trial }) } });
   await send('a', 7, [{ e: 'run_start', t: DAY0 }, hard(false, false), hard(true, true), hard(false, true)]);
-  for (const [host, step, ms] of [['web', 'open_desktop', '0-1s'], ['web', 'open_desktop', null], ['crazygames', 'loaded_touch', '1-3s']] as const) await s.beacon(host, step, '1', at(0), ms);
+  for (const [host, step, ms] of [['web', 'open_desktop', '0-1s'], ['web', 'open_desktop', null], ['crazygames', 'loaded_touch',
+    '1-3s']] as const) await s.beacon(host, step, '1', at(0), ms);
   await s.beacon('web', 'open_desktop', '1', at(3), null, 'corgi');
 }
 
@@ -80,7 +89,8 @@ describe.skipIf(!MONGO)('the two stores, fed the same', () => {
       await feed(memory);
       await feed(mongo);
       const now = Date.parse('2026-10-09T12:00:00Z');
-      const asks: Parameters<Store['stats']>[] = [[10, now, null], [10, now, 'crazygames'], [10, now, 'web'], [3, now, null, '2026-10-02'], [10, now, null, undefined, 'corgi']];
+      const asks: Parameters<Store['stats']>[] = [[10, now, null], [10, now, 'crazygames'], [10, now, 'web'], [3, now, null, '2026-10-02'],
+        [10, now, null, undefined, 'corgi']];
       for (const ask of asks) expect(await mongo.stats(...ask), JSON.stringify(ask)).toEqual(await memory.stats(...ask));
     } finally {
       await done!();
@@ -95,7 +105,8 @@ describe.skipIf(!MONGO)('MongoStore and MongoVault in their database', () => {
     try {
       const store = await MongoStore.open(MONGO!, db);
       const vault = await MongoVault.open(MONGO!, db);
-      await store.addReport({ install: 'install00001', host: 'web', build: '1', locale: 'en', text: 'kept', device: 'test', chapter: 1, wave: 1, replay: null }, Date.now());
+      await store.addReport({ install: 'install00001', host: 'web', build: '1', locale: 'en', text: 'kept', device: 'test', chapter: 1,
+        wave: 1, replay: null }, Date.now());
       await vault.create('code1', 'monk', 'gc1', Date.now());
       const ttl = async (name: string) => (await client.db(db).collection(name).indexes()).find((i) => i.key.at === 1)?.expireAfterSeconds;
       expect(await ttl('events')).toBe(90 * 86_400);

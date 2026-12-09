@@ -45,7 +45,9 @@ export interface Settings {
   kickTold: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { locale: null, volume: VOLUME_STEPS, music: VOLUME_STEPS, keptVolume: VOLUME_STEPS, keptMusic: VOLUME_STEPS, quality: 'auto', shake: true, haptics: true, dataSharing: 'ask', boards: true, noticeSeen: false, reminders: true, remindAsked: false, pairsTold: false, kickTold: false };
+export const DEFAULT_SETTINGS: Settings = { locale: null, volume: VOLUME_STEPS, music: VOLUME_STEPS, keptVolume: VOLUME_STEPS,
+  keptMusic: VOLUME_STEPS, quality: 'auto', shake: true, haptics: true, dataSharing: 'ask', boards: true, noticeSeen: false,
+  reminders: true, remindAsked: false, pairsTold: false, kickTold: false };
 
 function isStep(v: unknown): v is number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= VOLUME_STEPS;
@@ -54,7 +56,9 @@ function isStep(v: unknown): v is number {
 export function loadSettings(kv: KeyValueStore): Settings {
   try {
     const raw: unknown = JSON.parse(kv.getItem(SETTINGS_KEY) ?? '{}');
-    const r = raw as { locale?: unknown; sound?: unknown; volume?: unknown; music?: unknown; keptVolume?: unknown; keptMusic?: unknown; quality?: unknown; shake?: unknown; haptics?: unknown; dataSharing?: unknown; boards?: unknown; noticeSeen?: unknown; reminders?: unknown; remindAsked?: unknown; pairsTold?: unknown; kickTold?: unknown } | null;
+    const r = raw as { locale?: unknown; sound?: unknown; volume?: unknown; music?: unknown; keptVolume?: unknown; keptMusic?: unknown;
+      quality?: unknown; shake?: unknown; haptics?: unknown; dataSharing?: unknown; boards?: unknown; noticeSeen?: unknown;
+      reminders?: unknown; remindAsked?: unknown; pairsTold?: unknown; kickTold?: unknown } | null;
     // files from before the volume steps only had sound on or off
     const v = r?.volume;
     const m = r?.music;

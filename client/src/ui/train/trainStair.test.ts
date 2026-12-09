@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_COLS, BOARD_ROW, BOARD_STEP, MIN_ROW } from './trainBoard';
-import { flightDir, flightEnds, flightK, flightLit, gateRows, K_FOOT, K_PEAK, landingAt, nodeScale, riseOf, stairLink, stairPos, starsIn, TURN_GAP, TURN_X, type StairSpec } from './trainStair';
+import { flightDir, flightEnds, flightK, flightLit, gateRows, K_FOOT, K_PEAK, landingAt, nodeScale, riseOf, stairLink, stairPos, starsIn,
+  TURN_GAP, TURN_X, type StairSpec } from './trainStair';
 
 const whole: StairSpec = { rows: 10, row: BOARD_ROW, flight0: 0, flights: 10 };
 const summit: StairSpec = { rows: 5, row: BOARD_ROW, flight0: 5, flights: 10 };
@@ -58,8 +59,8 @@ describe('the stairway', () => {
     for (let n = 1; n < 40; n++) {
       const pts = stairLink(n, whole);
       const [a, b] = [stairPos(n, whole), stairPos(n + 1, whole)];
-      expect(pts[0]!.x).toBeCloseTo(a.x);
-      expect(pts[0]!.y).toBeCloseTo(a.y);
+      expect(pts[0].x).toBeCloseTo(a.x);
+      expect(pts[0].y).toBeCloseTo(a.y);
       expect(pts.at(-1)!.x).toBeCloseTo(b.x);
       expect(pts.at(-1)!.y).toBeCloseTo(b.y);
     }

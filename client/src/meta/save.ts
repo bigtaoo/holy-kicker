@@ -81,7 +81,10 @@ export interface SaveData {
   grit: number;
   /** The lobby shows `chapter` in hard mode (open with its three stars). */
   hard: boolean;
-  /** Hard mode's own best waves, stars and chests per chapter, as `best`, `stars`, `chests` and `opened`; a best of BALANCE.waves is a clear. */
+  /**
+   * Hard mode's own best waves, stars and chests per chapter, as `best`, `stars`, `chests` and `opened`; a
+   * best of BALANCE.waves is a clear.
+   */
   hardBest: number[];
   hardStars: number[];
   hardChests: number[];
@@ -114,7 +117,10 @@ export interface SaveData {
   streak: number;
   streakDay: number;
   bestStreak: number;
-  /** The best waves of a daily's runs, counted or practice, and which daily ('' for none): offline it has no board, so this is the score. */
+  /**
+   * The best waves of a daily's runs, counted or practice, and which daily ('' for none): offline it has no
+   * board, so this is the score.
+   */
   dailyBest: { id: string; waves: number };
   /** The lobby's card shows the arena (arena.ts) instead of a chapter. */
   arena: boolean;
@@ -151,13 +157,71 @@ export interface SaveData {
 export function newSave(): SaveData {
   const zeros = () => new Array<number>(BALANCE.chapters).fill(0);
   return {
-    version: SAVE_VERSION, firstRunDone: false, level: 1, xp: 0, copper: 0, jade: 0,
-    chapter: 1, cleared: 0, best: zeros(), stars: zeros(), chests: zeros(), opened: zeros(), runs: 0, relic: 'ball', codex: [], technique: null, lesson: null,
-    gear: grantRelics(emptyInventory(), ['ball']), sutras: 0, trained: 0, patrol: 0, daily: newDaily(), weekly: newWeekly(), merit: newMerit(), seen: 0, grit: 0,
-    hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
-    kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
-    arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false, inscriptions: emptySockets(),
-    foes: [], prefs: newPrefs(), dyes: newDyes(), trial: newTrial(), lastDay: 0, back: newBack(), codes: [], event: newProgress(), lamps: 0,
+    version: SAVE_VERSION,
+    firstRunDone: false,
+    level: 1,
+    xp: 0,
+    copper: 0,
+    jade: 0,
+    chapter: 1,
+    cleared: 0,
+    best: zeros(),
+    stars: zeros(),
+    chests: zeros(),
+    opened: zeros(),
+    runs: 0,
+    relic: 'ball',
+    codex: [],
+    technique: null,
+    lesson: null,
+    gear: grantRelics(emptyInventory(), ['ball']),
+    sutras: 0,
+    trained: 0,
+    patrol: 0,
+    daily: newDaily(),
+    weekly: newWeekly(),
+    merit: newMerit(),
+    seen: 0,
+    grit: 0,
+    hard: false,
+    hardBest: zeros(),
+    hardStars: zeros(),
+    hardChests: zeros(),
+    hardOpened: zeros(),
+    fell: zeros(),
+    hardFell: zeros(),
+    times: zeros(),
+    hardTimes: zeros(),
+    monk: 'kicker',
+    monks: 1,
+    kills: 0,
+    achieved: [],
+    dice: 0,
+    gifts: 0,
+    giftDay: 0,
+    firstDay: 0,
+    challenge: '',
+    weeks: [],
+    streak: 0,
+    streakDay: 0,
+    bestStreak: 0,
+    dailyBest: { id: '', waves: 0 },
+    arena: false,
+    arenaBest: { waves: 0, tenths: 0 },
+    arms: {},
+    mastery: newMastery(),
+    forms: newForms(),
+    tester: false,
+    inscriptions: emptySockets(),
+    foes: [],
+    prefs: newPrefs(),
+    dyes: newDyes(),
+    trial: newTrial(),
+    lastDay: 0,
+    back: newBack(),
+    codes: [],
+    event: newProgress(),
+    lamps: 0,
   };
 }
 
@@ -167,7 +231,7 @@ function int(v: unknown, min: number, max: number, fallback: number): number {
 
 function ints(v: unknown, min: number, max: number): number[] {
   const out = new Array<number>(BALANCE.chapters).fill(0);
-  if (Array.isArray(v)) for (let i = 0; i < out.length; i++) out[i] = int(v[i], min, max, 0);
+  if (Array.isArray(v)) { for (let i = 0; i < out.length; i++) out[i] = int(v[i], min, max, 0); }
   return out;
 }
 
@@ -179,7 +243,7 @@ function bits(v: unknown, width: number, fallback: number): number {
 /** Bit fields per chapter, as `ints`. */
 function bitsPer(v: unknown, width: number): number[] {
   const out = new Array<number>(BALANCE.chapters).fill(0);
-  if (Array.isArray(v)) for (let i = 0; i < out.length; i++) out[i] = bits(v[i], width, 0);
+  if (Array.isArray(v)) { for (let i = 0; i < out.length; i++) out[i] = bits(v[i], width, 0); }
   return out;
 }
 
@@ -195,7 +259,7 @@ function inventory(v: unknown): Inventory {
   const raw = v as Record<string, unknown>;
   for (const id of ITEM_IDS) {
     const counts = raw[id];
-    if (Array.isArray(counts)) for (let t = 0; t < TIERS; t++) out[id][t] = int(counts[t], 0, Number.MAX_SAFE_INTEGER, 0);
+    if (Array.isArray(counts)) { for (let t = 0; t < TIERS; t++) out[id][t] = int(counts[t], 0, Number.MAX_SAFE_INTEGER, 0); }
   }
   return out;
 }
@@ -214,7 +278,9 @@ function achievedOf(v: unknown): number[] {
 
 function dailyBestOf(v: unknown): { id: string; waves: number } {
   const raw = (v !== null && typeof v === 'object' ? v : {}) as Record<string, unknown>;
-  return typeof raw.id === 'string' && CHALLENGE_ID.test(raw.id) ? { id: raw.id, waves: int(raw.waves, 0, BALANCE.waves, 0) } : { id: '', waves: 0 };
+  return typeof raw.id === 'string' && CHALLENGE_ID.test(raw.id)
+    ? { id: raw.id, waves: int(raw.waves, 0, BALANCE.waves, 0) }
+    : { id: '', waves: 0 };
 }
 
 function arenaScoreOf(v: unknown): ArenaScore {
@@ -295,8 +361,10 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
   const best = ints(raw.best, 0, BALANCE.waves);
   const hardBest = ints(raw.hardBest, 0, BALANCE.waves);
   // a cleared chapter has at least its one star, an uncleared one none
-  const stars = ints(raw.stars, 0, 3).map((s, i) => (i >= cleared ? 0 : old && cleared >= OLD_CHAPTERS && i < OLD_CHAPTERS ? 3 : Math.max(1, s)));
-  if (old) for (let i = 0; i < int(raw.hardCleared, 0, OLD_CHAPTERS, 0) && cleared >= OLD_CHAPTERS; i++) hardBest[i] = BALANCE.waves;
+  const stars = ints(raw.stars, 0, 3).map((s,
+    i) => (i >= cleared ? 0 : old && cleared >= OLD_CHAPTERS && i < OLD_CHAPTERS ? 3 : Math.max(1, s))
+  );
+  if (old) { for (let i = 0; i < int(raw.hardCleared, 0, OLD_CHAPTERS, 0) && cleared >= OLD_CHAPTERS; i++) hardBest[i] = BALANCE.waves; }
   // hard mode only where its three stars are
   for (let i = 0; i < hardBest.length; i++) if (stars[i] < 3) hardBest[i] = 0;
   const hardStars = ints(raw.hardStars, 0, 3).map((s, i) => (hardBest[i] >= BALANCE.waves ? Math.max(1, s) : 0));

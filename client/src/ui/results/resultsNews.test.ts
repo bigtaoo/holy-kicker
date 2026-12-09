@@ -9,7 +9,8 @@ import { carriedName, newsChips } from './resultsNews';
 // The results' news chips (resultsNews.ts): an ended lantern fair's steps that a run's first
 // lanterns for the next fair paid are told there, not paid silently.
 
-const { reward } = settleRun({ ...newSave(), cleared: 3, chapter: 4 }, { chapter: 3, hard: false, waves: 12, length: 50, offerings: 0, evolved: [], foes: [], kills: 100, revived: false, lowest: 1, relic: 'ball' });
+const { reward } = settleRun({ ...newSave(), cleared: 3, chapter: 4 }, { chapter: 3, hard: false, waves: 12, length: 50, offerings: 0,
+  evolved: [], foes: [], kills: 100, revived: false, lowest: 1, relic: 'ball' });
 const texts = (r: typeof reward) => newsChips(r, false, new Map()).map((c) => c.text);
 
 describe('the news chips', () => {

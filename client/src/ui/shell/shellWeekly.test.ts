@@ -19,7 +19,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 const WEEK: Challenge = weeklyOf(Date.now());
 /** Three players' runs this week, the longest first: ticks played, and their dice names. */
-const TOPS = [{ ticks: 1500, dice: packDice(1, 2, 31) }, { ticks: 900, dice: packDice(3, 4, 42) }, { ticks: 450, dice: packDice(5, 6, 53) }];
+const TOPS = [{ ticks: 1500, dice: packDice(1, 2, 31) }, { ticks: 900, dice: packDice(3, 4, 42) }, { ticks: 450,
+  dice: packDice(5, 6, 53) }];
 let replays: { board: string; ticks: number }[] = [];
 
 /** The week's server with the three top runs on it (re-simulated, so watchable). */
@@ -47,7 +48,9 @@ async function weeklyBoard(): Promise<ShellRig> {
 /** Taps the top run's Watch button (the first row's). */
 async function watchTop(rig: ShellRig): Promise<void> {
   const label = t('weekly.watch');
-  const buttons = findAll(rig.app.stage, (c) => c.eventMode === 'static' && textsIn(c).includes(label) && !c.children.some((k) => k instanceof Container && textsIn(k).includes(label) && k.eventMode === 'static'));
+  const buttons = findAll(rig.app.stage, (c) =>
+    c.eventMode === 'static' && textsIn(c).includes(label) &&
+    !c.children.some((k) => k instanceof Container && textsIn(k).includes(label) && k.eventMode === 'static'));
   tap(buttons[0]);
   await rig.until(() => rig.texts().includes(t('weekly.replayOf', { name: diceName(TOPS[0].dice) })));
 }
@@ -68,8 +71,8 @@ beforeAll(() => {
   expect(WEEK.loadout).toBeTruthy();
 });
 
-describe("the weekly board", { timeout: 30000 }, () => {
-  it('lists the top runs with a Watch button each and the first one\'s picks; a tap on a top row shows its picks', async () => {
+describe('the weekly board', { timeout: 30000 }, () => {
+  it("lists the top runs with a Watch button each and the first one's picks; a tap on a top row shows its picks", async () => {
     const srv = await week();
     srv.marks.set(srv.tag('player-top-1'), 3);
     const rig = await weeklyBoard();
@@ -96,7 +99,7 @@ describe("the weekly board", { timeout: 30000 }, () => {
     expect(rig.shell.place()).toBe('lobby');
   });
 
-  it("watches a top run: whose it is, the wave, pause and play, the speeds, a wave on and back, through to its end and again, then Back", async () => {
+  it('watches a top run: whose it is, the wave, pause and play, the speeds, a wave on and back, through to its end and again, then Back', async () => {
     await week();
     const rig = await weeklyBoard();
     await watchTop(rig);
@@ -126,7 +129,7 @@ describe("the weekly board", { timeout: 30000 }, () => {
     expect(rig.faults).toEqual([]);
   });
 
-  it("a tap on a pick under the board watches that run from there, every pick before it reached", async () => {
+  it('a tap on a pick under the board watches that run from there, every pick before it reached', async () => {
     const srv = await week();
     const rig = await weeklyBoard();
     const top = (await srv.store.challengeBoard(replays[0].board, 10, null)).top!;

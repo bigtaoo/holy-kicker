@@ -14,5 +14,17 @@ export function statLines(stats: Partial<Record<TrainStat, number>>): string[] {
 }
 
 const STAT_ORDER: readonly TrainStat[] = [
-  'attack', 'maxHp', 'crit', 'regen', 'speed', 'magnet', 'xp', 'cooldown', 'area', 'duration', 'guard', 'copper', 'revive',
+  'attack',
+  'maxHp',
+  'crit',
+  'regen',
+  'speed',
+  'magnet',
+  'xp',
+  'cooldown',
+  'area',
+  'duration',
+  'guard',
+  'copper',
+  'revive',
 ];

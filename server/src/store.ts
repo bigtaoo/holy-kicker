@@ -1,13 +1,18 @@
 import { randomBytes } from 'node:crypto';
 import type { Audience } from './audience';
 import { counted, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
-import { ahead, challengeUpdate, freshDoc, jobOf, settleDoc, standing, topRuns, waiting, type Best, type ChallengeDoc, type ChallengeEntry } from './challengeDocs';
-import { boardJob, boardStanding, boardUpdate, boardWaiting, holdsPlace, newBest, ownState, provisionalRank, settleBoardDoc, shown, type BoardDoc } from './boardDocs';
-import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type BoardRow, type ChallengeBoardReply, type ChallengeRunReply, type EventBatch, type Game, type GateRule, type Host, type PickWire, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
+import { ahead, challengeUpdate, freshDoc, jobOf, settleDoc, standing, topRuns, waiting, type Best, type ChallengeDoc,
+  type ChallengeEntry } from './challengeDocs';
+import { boardJob, boardStanding, boardUpdate, boardWaiting, holdsPlace, newBest, ownState, provisionalRank, settleBoardDoc, shown,
+  type BoardDoc } from './boardDocs';
+import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type BoardRow, type ChallengeBoardReply,
+  type ChallengeRunReply, type EventBatch, type Game, type GateRule, type Host, type PickWire, type ReplayWire, type Report,
+  type ReportSummary, type RunEntry } from './protocol';
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
 import { tallyLive, type LiveTally } from './liveStats';
-import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
+import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount,
+  type Stats } from './stats';
 
 // Where the backend keeps things. The routes only see this interface: mongoStore.ts is the real
 // one, MemoryStore below serves the tests and a local run without a database.
@@ -15,7 +20,10 @@ import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type B
 export interface Store {
   /** Keeps a checked batch received at `now` (ms); `aud` is kept on a new install. */
   addEvents(batch: EventBatch, now: number, aud?: Audience): Promise<void>;
-  /** Counts one anonymous load checkpoint for its day, host, build and game, and its load-time bucket (protocol loadBucket) if it has one. */
+  /**
+   * Counts one anonymous load checkpoint for its day, host, build and game, and its load-time bucket
+   * (protocol loadBucket) if it has one.
+   */
   beacon(host: Host, step: Beacon, build: string, now: number, bucket: string | null, game?: Game): Promise<void>;
   /**
    * Takes a run for its chapter board (boardDocs.ts boardUpdate). A new best with a replay the
@@ -138,10 +146,13 @@ export interface ResimLoad {
 }
 
 /** The references to a challenge row's and a board row's waiting runs. */
-export function resimRefs(challenges: Iterable<Pick<ChallengeDoc, 'board' | 'tag' | 'at' | 'state' | 'next'>>, boards: Iterable<Pick<BoardDoc, 'board' | 'tag' | 'at' | 'state' | 'next'>>): ResimRef[] {
+export function resimRefs(challenges: Iterable<Pick<ChallengeDoc, 'board' | 'tag' | 'at' | 'state' | 'next'>>,
+  boards: Iterable<Pick<BoardDoc, 'board' | 'tag' | 'at' | 'state' | 'next'>>): ResimRef[] {
   const refs: ResimRef[] = [];
-  for (const d of challenges) if (d.next || d.state === 'pending') refs.push({ kind: 'challenge', board: d.board, tag: d.tag, at: d.next?.at ?? d.at });
-  for (const d of boards) if (d.next || d.state === 'pending') refs.push({ kind: 'board', board: d.board, tag: d.tag, at: d.next?.at ?? d.at });
+  for (const d of challenges)
+    if (d.next || d.state === 'pending') refs.push({ kind: 'challenge', board: d.board, tag: d.tag, at: d.next?.at ?? d.at });
+  for (const d of boards)
+    if (d.next || d.state === 'pending') refs.push({ kind: 'board', board: d.board, tag: d.tag, at: d.next?.at ?? d.at });
   return refs;
 }
 
@@ -174,7 +185,8 @@ export function runName(run: RunEntry): BoardName | null {
 export function rowOf(b: Best, rank: number, names: Map<string, BoardName>): BoardRow {
   const r = b.run;
   const n = names.get(b.tag);
-  return { rank, tag: b.tag, name: n && 'name' in n ? n.name : '', dice: n && 'dice' in n ? n.dice : 0, won: r.won, wave: r.wave, tenths: r.tenths, level: r.level, monk: r.monk, relic: r.relic };
+  return { rank, tag: b.tag, name: n && 'name' in n ? n.name : '', dice: n && 'dice' in n ? n.dice : 0, won: r.won, wave: r.wave,
+    tenths: r.tenths, level: r.level, monk: r.monk, relic: r.relic };
 }
 
 /** In memory, for the tests and `npm run dev -w server` without HK_MONGO_URI. */
@@ -218,7 +230,9 @@ export class MemoryStore implements Store {
     const batch = { ...sent, events };
     this.events.push({ ...batch, at: now });
     const day = dayOf(now);
-    const p = this.players.get(batch.install) ?? { _id: batch.install, first: day, host: batch.host, ...(batch.game ? { game: batch.game } : {}), build: batch.build, ...(aud ? { aud } : {}), back: [], d0: emptyDayZero() };
+    const p = this.players.get(batch.install) ??
+      { _id: batch.install, first: day, host: batch.host, ...(batch.game ? { game: batch.game } : {}), build: batch.build,
+        ...(aud ? { aud } : {}), back: [], d0: emptyDayZero() };
     if (p.first === day) p.d0 = foldDayZero(p.d0, batch.events);
     const key = `${day}/${batch.install}`;
     const offset = dayOffset(p.first, day);
@@ -276,7 +290,8 @@ export class MemoryStore implements Store {
     this.names.set(tag, name);
   }
 
-  async stats(days: number, now: number, host: Host | null, to?: string, game: Game = 'monk', cohort: Cohort = ALL_INSTALLS): Promise<Stats> {
+  async stats(days: number, now: number, host: Host | null, to?: string, game: Game = 'monk',
+    cohort: Cohort = ALL_INSTALLS): Promise<Stats> {
     const today = dayOf(now);
     const list = windowOf(days, today, to);
     const fold = new StatsFold(list, today);
@@ -302,20 +317,24 @@ export class MemoryStore implements Store {
       if (!mine(b.host, b.game) || day < list[0] || day > last) continue;
       const aud = this.players.get(b.install)?.aud;
       for (const e of b.events) {
-        if (e.e === 'perf') snaps.push({ day, host: b.host, build: b.build, device: aud?.device ?? 'unknown', os: aud?.os ?? 'unknown', ...sessionDevice(launches.get(b.session)), p: e.p ?? {} });
+        if (e.e === 'perf')
+          snaps.push({ day, host: b.host, build: b.build, device: aud?.device ?? 'unknown', os: aud?.os ?? 'unknown',
+            ...sessionDevice(launches.get(b.session)), p: e.p ?? {} });
         if (e.e === 'anomaly') anomalies.push({ ...anomalyKey(day, b.build, e.p ?? {}), n: 1 });
         tallyLive(live, e.e, e.p);
         if (e.e === 'run_start') inc(counts.runs, day);
         if (e.e !== 'run_end') continue;
         inc(counts.ended, day);
         const p = e.p ?? {};
-        ends.push({ chapter: Number(p.chapter) || 0, hard: p.hard === true, won: p.won === true, gaveUp: p.gaveUp === true, wave: Number(p.wave) || 0, short: shortRun(p.waves), arena: arenaEnd(p.waves), trial: p.trial === true, n: 1 });
+        ends.push({ chapter: Number(p.chapter) || 0, hard: p.hard === true, won: p.won === true, gaveUp: p.gaveUp === true,
+          wave: Number(p.wave) || 0, short: shortRun(p.waves), arena: arenaEnd(p.waves), trial: p.trial === true, n: 1 });
       }
     }
     const beacons: BeaconCount[] = [];
     for (const [key, { n, t }] of this.beacons) {
       const [day, h, build, step, of] = key.split('/');
-      if (day >= list[0] && day <= last && mine(h as Host, (of || undefined) as Game | undefined)) beacons.push({ day, build, step, n, ...(Object.keys(t).length ? { t: { ...t } } : {}) });
+      if (day >= list[0] && day <= last && mine(h as Host, (of || undefined) as Game | undefined))
+        beacons.push({ day, build, step, n, ...(Object.keys(t).length ? { t: { ...t } } : {}) });
     }
     return fold.result(host, game, cohort, counts, ends, beacons, snaps, anomalies, live);
   }
@@ -367,7 +386,8 @@ export class MemoryStore implements Store {
     const own = tag ? this.challenges.get(`${board}/${tag}`) : undefined;
     const rows = entered.slice(0, limit).map((d, k) => rowOf(d, k + 1, this.names));
     const total = entered.length + (own?.state === 'pending' ? 1 : 0);
-    return { board, total, rows, mine: own ? rowOf(own, this.place(own).rank, this.names) : null, pending: own ? waiting(own) : false, top: topRuns(board, entered) };
+    return { board, total, rows, mine: own ? rowOf(own, this.place(own).rank, this.names) : null, pending: own ? waiting(own) : false,
+      top: topRuns(board, entered) };
   }
 
   async challengeReplay(board: string, tag: string): Promise<ReplayWire | null> {
@@ -398,9 +418,24 @@ export class MemoryStore implements Store {
     }
     drop(this.events, (b) => b.install === install);
     n.installs = this.players.delete(install) ? 1 : 0;
-    for (const key of this.active) if (key.endsWith(`/${install}`)) this.active.delete(key), n.active++;
-    for (const [key, d] of this.best) if (d.tag === tag) this.best.delete(key), n.boards++;
-    for (const [key, d] of this.challenges) if (d.tag === tag) this.challenges.delete(key), n.challenges++;
+    for (const key of this.active) {
+      if (key.endsWith(`/${install}`)) {
+        this.active.delete(key);
+        n.active++;
+      }
+    }
+    for (const [key, d] of this.best) {
+      if (d.tag === tag) {
+        this.best.delete(key);
+        n.boards++;
+      }
+    }
+    for (const [key, d] of this.challenges) {
+      if (d.tag === tag) {
+        this.challenges.delete(key);
+        n.challenges++;
+      }
+    }
     n.names = this.names.delete(tag) ? 1 : 0;
     n.reports = drop(this.reportList, (r) => r.install === install);
     return n;

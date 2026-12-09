@@ -4,8 +4,8 @@ import type { SaveData } from './save';
 
 // Training (docs/design.md "Meta progression"): a single fixed line of nodes, bought in order
 // with copper; node n opens at player level n + unlocks.trainLevel - 1 (the first one right
-// after the first run). Plain stats on a repeating cycle, with an extra free revive on a few nodes. `copper` (more copper from runs) and `revive` act outside
-// the engine; the rest are engine stats.
+// after the first run). Plain stats on a repeating cycle, with an extra free revive on a few nodes. `copper`
+// (more copper from runs) and `revive` act outside the engine; the rest are engine stats.
 
 export type TrainStat = Stat | 'copper' | 'revive';
 
@@ -43,7 +43,8 @@ export function valueTimes(n: number): number {
 export function trainNode(n: number): TrainNode {
   const [stat, base]: [TrainStat, number] = TRAIN.reviveNodes.includes(n) ? ['revive', 1] : TRAIN.cycle[(n - 1) % TRAIN.cycle.length];
   const value = stat === 'revive' ? base : base * valueTimes(n);
-  return { n, stat, value, cost: TRAIN.introCosts[n - 1] ?? TRAIN.costBase + TRAIN.costStep * (n - 1), level: n + BALANCE.unlocks.trainLevel - 1 };
+  return { n, stat, value, cost: TRAIN.introCosts[n - 1] ?? TRAIN.costBase + TRAIN.costStep * (n - 1),
+    level: n + BALANCE.unlocks.trainLevel - 1 };
 }
 
 /** The next node to buy, or null once the line is done. */

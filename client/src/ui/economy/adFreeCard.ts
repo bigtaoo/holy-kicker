@@ -58,10 +58,13 @@ export function adFreeCard(store: Store, busy: boolean, w: number, h: number, a:
   const price = store.price();
   const ok = price !== null && !busy;
   const buy = button(busy ? '…' : price ?? '…', 300, 130, () => (price === null ? a.toast(t('shop.storeOffline')) : a.buy()), {
-    fill: ok ? COLORS.saffron : COLORS.panelLocked, textFill: ok ? COLORS.text : COLORS.dim, size: 48,
+    fill: ok ? COLORS.saffron : COLORS.panelLocked,
+    textFill: ok ? COLORS.text : COLORS.dim,
+    size: 48,
   });
   buy.position.set(320, -50);
-  const restore = button(t('shop.restore'), 300, 90, () => a.restore(), { fill: COLORS.panelLocked, textFill: busy ? COLORS.dim : COLORS.text, size: 48 });
+  const restore = button(t('shop.restore'), 300, 90, () => a.restore(), { fill: COLORS.panelLocked,
+    textFill: busy ? COLORS.dim : COLORS.text, size: 48 });
   restore.position.set(320, 85);
   if (busy) buy.eventMode = restore.eventMode = 'none';
   card.addChild(buy, restore);

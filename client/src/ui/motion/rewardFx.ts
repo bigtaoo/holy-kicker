@@ -24,7 +24,8 @@ export function rays(n: number, r: number, color: number, alpha = 1): Graphics {
 }
 
 /** A soft halo `w` x `h` around the middle (a circle when `round`): `steps` bands, each wider and fainter. */
-export function glow(w: number, h: number, color: number, o: { steps?: number; spread?: number; alpha?: number; round?: boolean } = {}): Graphics {
+export function glow(w: number, h: number, color: number,
+  o: { steps?: number; spread?: number; alpha?: number; round?: boolean } = {}): Graphics {
   const steps = o.steps ?? 4;
   const spread = o.spread ?? 26;
   const a = o.alpha ?? 0.5;

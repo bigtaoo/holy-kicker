@@ -1,4 +1,4 @@
-import { Text, type Container } from 'pixi.js';
+import { Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../meta/balance';
 import { seasonOf } from '../../meta/merit';
@@ -9,7 +9,7 @@ import type { ShellRig } from '../../testkit/testShell';
 
 /** What the badges on screen add up to: a plain one counts 1, a numbered one its number. */
 function badged(rig: ShellRig): number[] {
-  return (named(rig.app.stage, 'badge') as Container[]).filter(shown).map((b) => {
+  return (named(rig.app.stage, 'badge')).filter(shown).map((b) => {
     const n = b.children.find((c): c is Text => c instanceof Text);
     return n ? Number(n.text) : 1;
   });
@@ -24,7 +24,9 @@ describe('the lobby badges', () => {
       // two merit steps (the Tasks button), two chests on chapter 1, copper for training,
       // a monk to buy (a dot of its own), today's free chest still in the Shop
       merit: { season: seasonOf(now), points: BALANCE.merit.steps[2].at, claimed: 1 },
-      chests: [0b111], opened: [0b1], copper: 1e7,
+      chests: [0b111],
+      opened: [0b1],
+      copper: 1e7,
     });
     const w = lobbyWaiting(rig.store.load(), Date.now());
     expect(w.merit).toBe(2);

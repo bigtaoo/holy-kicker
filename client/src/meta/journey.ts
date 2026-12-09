@@ -94,7 +94,10 @@ export interface Journey {
 }
 
 /** What came in over a day (a step that spends adds nothing). */
-interface Tally { jade: number; copper: number }
+interface Tally {
+  jade: number;
+  copper: number;
+}
 function gained(t: Tally, before: SaveData, after: SaveData): SaveData {
   t.jade += Math.max(0, after.jade - before.jade);
   t.copper += Math.max(0, after.copper - before.copper);
@@ -127,7 +130,10 @@ function mulberry(seed: number): () => number {
   };
 }
 
-/** The item a targeted jade chest is opened on, as a player would pick: the lowest-tier one it can raise (undefined before the chapter 20 clear). */
+/**
+ * The item a targeted jade chest is opened on, as a player would pick: the lowest-tier one it can raise
+ * (undefined before the chapter 20 clear).
+ */
 function jadePick(s: SaveData): ItemId | undefined {
   if (!jadeTargeted(s)) return undefined;
   const items = targetItems(s);
@@ -149,7 +155,7 @@ function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number):
   s = buyDyes(s, now);
   // the lamps take only copper nothing else in the lobby waits on (build/journey.mjs fails a
   // journey that keeps them open two weeks with the gear full and lights none)
-  if (gearFull(s) && trainBlock(s) !== 'copper') for (let lit = lightLamp(s); lit; lit = lightLamp(s)) s = lit.save;
+  if (gearFull(s) && trainBlock(s) !== 'copper') { for (let lit = lightLamp(s); lit; lit = lightLamp(s)) s = lit.save; }
   return s;
 }
 
@@ -219,7 +225,15 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
         if (chapter === null) break;
         const hard = false;
         const st: RunStats = playChapter(
-          plan.seed * 1000 + runs, plan.style, plan.waves ?? BALANCE.waves, 30, s.relic, earnedSutras(s), chapter, loadout(s).bonus, hard,
+          plan.seed * 1000 + runs,
+          plan.style,
+          plan.waves ?? BALANCE.waves,
+          30,
+          s.relic,
+          earnedSutras(s),
+          chapter,
+          loadout(s).bonus,
+          hard,
         );
         const waves = st.outcome === 'won' ? BALANCE.waves : st.wave - 1;
         runs++;
@@ -229,7 +243,9 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
         s = gained(t, s, plan.ads ? doubleCopper(settled.save, settled.reward) : settled.save);
         // the bot's stats have no elite or boss count: an elite every fifth wave, the boss at the end
         const won = st.outcome === 'won';
-        s = noteRun(s, now, runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: settled.reward.stars, relic: s.relic, monk: s.monk }));
+        s = noteRun(s, now,
+          runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: settled.reward.stars,
+            relic: s.relic, monk: s.monk }));
         s = spend(gained(t, s, plan.lobby ? claimAll(s, now, rand) : s), now, plan, rand);
         const { stars } = settled.reward;
         if (settled.reward.firstClear) {
@@ -251,7 +267,11 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
     const dyes = s.dyes.owned.reduce((n, words) => n + words.reduce((m, w) => m + bitCount(w), 0), 0);
     days.push({ day, copper: s.copper, jade: s.jade, jadeIn: t.jade, copperIn: t.copper, gearFull: gearFull(s), dyes, lamps: s.lamps });
     const full = gearFull(s) ? ' gear full' : '';
-    log(`day ${day}: best ch${bestChapter(s)}, ${runs} runs, copper ${s.copper} (+${t.copper}), jade ${s.jade} (+${t.jade}), dyes ${dyes}, lamps ${s.lamps}${full}, trained ${s.trained} | ${d.bonus}`);
+    log(
+      `day ${day}: best ch${
+        bestChapter(s)
+      }, ${runs} runs, copper ${s.copper} (+${t.copper}), jade ${s.jade} (+${t.jade}), dyes ${dyes}, lamps ${s.lamps}${full}, trained ${s.trained} | ${d.bonus}`,
+    );
   }
   return { clears, threeStars, days };
 }
@@ -265,10 +285,12 @@ function bitCount(w: number): number {
 /** The day's trial run: played, recorded, its milestones claimed and the run's tasks noted. */
 function trialDay(s: SaveData, now: number, plan: JourneyPlan, run: number, rand: () => number): SaveData {
   const tr = trialSetup(s, now);
-  const st = playChapter(plan.seed * 1000 + run, plan.style, plan.waves ?? BALANCE.waves, 30, s.relic, earnedSutras(s), tr.chapter, loadout(s).bonus, true);
+  const st = playChapter(plan.seed * 1000 + run, plan.style, plan.waves ?? BALANCE.waves, 30, s.relic, earnedSutras(s), tr.chapter,
+    loadout(s).bonus, true);
   const won = st.outcome === 'won';
   const waves = won ? BALANCE.waves : st.wave - 1;
   s = recordTrial({ ...s, runs: s.runs + 1 }, now, waves);
-  s = noteRun(s, now, runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: 0, relic: s.relic, monk: s.monk }));
+  s = noteRun(s, now,
+    runTally({ waves, kills: st.kills, elites: Math.floor(waves / 5), bosses: won ? 1 : 0, stars: 0, relic: s.relic, monk: s.monk }));
   return plan.lobby ? claimAll(claimTrial(s, now)?.save ?? s, now, rand) : s;
 }

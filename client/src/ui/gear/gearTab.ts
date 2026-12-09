@@ -71,7 +71,8 @@ function statGrid(into: Container, cols: [number, string[], number][], colW: num
     const cells = cols.filter(([, lines]) => lines[i] !== undefined).map(([x, lines, fill]) => {
       // a little too long squeezes as everywhere else; much too long (invincibility) wraps
       const one = label(lines[i], 48, fill);
-      const l = one.width * 0.8 <= colW - 20 ? fit(one, colW - 20)
+      const l = one.width * 0.8 <= colW - 20 ?
+        fit(one, colW - 20)
         : label(lines[i], 48, fill, { wordWrap: true, wordWrapWidth: colW - 20, breakWords: true, lineHeight: 52 });
       if (l !== one) one.destroy();
       l.x = x;
@@ -136,7 +137,8 @@ export function gearTab(save: SaveData, icons: IconSheet, actions: GearActions, 
     all.y = at;
     c.addChild(all);
   } else {
-    const how = label(t('gear.howMerge').replace(/(\d) /g, '$1 '), 48, COLORS.text, { ...CARD_STROKE, wordWrap: true, wordWrapWidth: MERGE_W, breakWords: true, lineHeight: 54 });
+    const how = label(t('gear.howMerge').replace(/(\d) /g, '$1 '), 48, COLORS.text, { ...CARD_STROKE, wordWrap: true,
+      wordWrapWidth: MERGE_W, breakWords: true, lineHeight: 54 });
     how.alpha = 0.8;
     how.y = at;
     c.addChild(how);
@@ -235,7 +237,8 @@ export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: 
 }
 
 /** An item panel's top from y = 0 down, centred on x = 0: its name, badge (and socket), its stats now and at the next tier. */
-function itemTop(save: SaveData, slot: GearSlot, item: ItemId, tier: Tier | -1, icons: IconSheet, actions: GearActions): [Container, number] {
+function itemTop(save: SaveData, slot: GearSlot, item: ItemId, tier: Tier | -1, icons: IconSheet,
+  actions: GearActions): [Container, number] {
   const body = new Container();
   let y = 75;
   const title = fit(label(itemName(item), 64), DETAIL_W - 80);

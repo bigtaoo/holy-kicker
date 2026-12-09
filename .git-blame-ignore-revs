@@ -14,3 +14,18 @@ a40a6f7a22aaf989abc09a689685b655024e0f9e
 
 # 2026-12-08, S4 batch 2
 b5f8029c6c81ff60b4b1d34763cd9a36b2f6a7a4
+
+# 2026-12-09, S4 batch 3 (server: M4 stats, store, routes)
+1df708a0d3e1aa34ef295690b5e51e6ac9e5917d
+
+# 2026-12-09, S4 batch 4 (client/src/meta)
+7aa2de8d58dba7d62fbde848cb79325d652e3b1f
+
+# 2026-12-09, S4 batch 5 (client/src/i18n, all but the language tables)
+e4d609575877c4aff370418179e8d4fe62922014
+
+# 2026-12-09, S4 batch 6a (client/src/ui: widgets, motion, layout, title, share, cards, challenge, gear, train)
+4bd15a8c451af29ce4796ac0cd025654c5aa7f82
+
+# 2026-12-09, S4 batch 6b (client/src/ui: economy, results, panels, hud, lobby, shell)
+451431cc0beccb1d8a53465d616d66c1699598cf

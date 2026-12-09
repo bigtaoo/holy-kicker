@@ -28,8 +28,10 @@ export type CodexView = 'evolutions' | 'enemies';
 const VIEWS: readonly CodexView[] = ['evolutions', 'enemies'];
 
 /** The Codex's title row: Codex n/total (the evolutions) | Enemies n/total, the shown view lit. */
-export function codexSwitch(view: CodexView, evolved: { n: number; total: number }, met: number, width: number, pick: (v: CodexView) => void): Container {
-  const row = choices(VIEWS, (v) => (v === 'evolutions' ? t('codex.title', evolved) : t('foes.title', { n: met, total: FOE_IDS.length })), view, (v) => {
+export function codexSwitch(view: CodexView, evolved: { n: number; total: number }, met: number, width: number,
+  pick: (v: CodexView) => void): Container {
+  const row = choices(VIEWS, (v) => (v === 'evolutions' ? t('codex.title', evolved) : t('foes.title', { n: met, total: FOE_IDS.length })),
+    view, (v) => {
     if (v !== view) pick(v);
   }, width, 96);
   row.children.forEach((b, i) => (b.label = `codex:${VIEWS[i]}`));
@@ -63,7 +65,8 @@ export function foesWidth(wide: boolean): number {
  * The view centred on x = 0 from y = 0 down, at most `room` tall; `head` is the switch to the
  * Evolutions view, drawn in the title row. `set` changes the page or the pick and draws it again.
  */
-export function foesTab(seen: readonly FoeId[], head: Container, view: FoesView, set: (v: FoesView) => void, room = Infinity, wide = false): Container {
+export function foesTab(seen: readonly FoeId[], head: Container, view: FoesView, set: (v: FoesView) => void, room = Infinity,
+  wide = false): Container {
   const c = new Container();
   head.y = HEAD_H / 2 - 10;
   c.addChild(head);
@@ -122,7 +125,8 @@ function foeCell(id: FoeId, selected: boolean, w: number, h: number): Container 
   const cell = new Container();
   const rank = foeRank(id);
   cell.addChild(panel(w, h));
-  if (selected) cell.addChild(new Graphics().roundRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 22).stroke({ color: COLORS.gold, width: 6 }));
+  if (selected)
+    cell.addChild(new Graphics().roundRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 22).stroke({ color: COLORS.gold, width: 6 }));
   const colour = rank === 'boss' ? COLORS.gold : rank === 'elite' ? COLORS.saffron : COLORS.text;
   cell.addChild(fit(label(foeName(id), 48, colour), w - 50));
   cell.label = `foe:${id}`;

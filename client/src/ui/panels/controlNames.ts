@@ -5,9 +5,21 @@ import { t } from '../../i18n';
 // mapping's face letters, or the PlayStation shapes when the pad says it is one. Pure but for t().
 
 const SYMBOLS: Record<string, string> = {
-  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-  Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Backslash: '\\',Minus: '-', Equal: '=',
-  BracketLeft: '[', BracketRight: ']', Quote: "'", Backquote: '`',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  Semicolon: ';',
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+  Backslash: '\\',
+  Minus: '-',
+  Equal: '=',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Quote: "'",
+  Backquote: '`',
 };
 
 const NAMED: Record<string, () => string> = {
@@ -45,16 +57,25 @@ const SONY = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2'];
 
 /** A pad button's name in the standard mapping (w3c Gamepad "standard"), as printed on the pad `padId`. */
 export function buttonName(button: number, padId = ''): string {
-  if (button >= 0 && button < 8) return (isPlayStation(padId) ? SONY : XBOX)[button]!;
+  if (button >= 0 && button < 8) return (isPlayStation(padId) ? SONY : XBOX)[button];
   switch (button) {
-    case 8: return t('controls.pad.select');
-    case 9: return t('controls.pad.start');
-    case 10: return isPlayStation(padId) ? 'L3' : 'LS';
-    case 11: return isPlayStation(padId) ? 'R3' : 'RS';
-    case 12: return '↑';
-    case 13: return '↓';
-    case 14: return '←';
-    case 15: return '→';
-    default: return `#${button}`;
+    case 8:
+      return t('controls.pad.select');
+    case 9:
+      return t('controls.pad.start');
+    case 10:
+      return isPlayStation(padId) ? 'L3' : 'LS';
+    case 11:
+      return isPlayStation(padId) ? 'R3' : 'RS';
+    case 12:
+      return '↑';
+    case 13:
+      return '↓';
+    case 14:
+      return '←';
+    case 15:
+      return '→';
+    default:
+      return `#${button}`;
   }
 }

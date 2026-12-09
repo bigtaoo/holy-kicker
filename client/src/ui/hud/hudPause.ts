@@ -87,21 +87,25 @@ export class HudPause {
       return;
     }
     const r = this.reporting;
-    const report = this.actions.report ? {
-      text: r === 'busy' ? t('report.sending') : t('run.report'),
-      busy: r === 'busy',
-      note: r === 'sent' || r === 'failed' ? { text: t(r === 'sent' ? 'report.sent' : 'report.failed'), ok: r === 'sent' } : null,
-    } : null;
-    overlay.addChild(pausePanel(f.w, f.h, { keys: this.keys, report, confirming: this.giveUpArmed !== null, tabs: !!review }, this.actions.switches, {
-      resume,
-      tab,
-      languages: () => {
-        this.languages = true;
-        this.host.redraw();
-      },
-      report: () => void this.sendReport(),
-      giveUp: () => this.tapGiveUp(),
-    }, () => this.host.redraw(), enter));
+    const report = this.actions.report ?
+      {
+        text: r === 'busy' ? t('report.sending') : t('run.report'),
+        busy: r === 'busy',
+        note: r === 'sent' || r === 'failed' ? { text: t(r === 'sent' ? 'report.sent' : 'report.failed'), ok: r === 'sent' } : null,
+      } :
+      null;
+    overlay.addChild(
+      pausePanel(f.w, f.h, { keys: this.keys, report, confirming: this.giveUpArmed !== null, tabs: !!review }, this.actions.switches, {
+        resume,
+        tab,
+        languages: () => {
+          this.languages = true;
+          this.host.redraw();
+        },
+        report: () => void this.sendReport(),
+        giveUp: () => this.tapGiveUp(),
+      }, () => this.host.redraw(), enter),
+    );
     if (this.languages) {
       overlay.addChild(languagePanel(f.w, f.h, (l) => {
         this.languages = false;

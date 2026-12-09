@@ -6,7 +6,8 @@ import { AD_FREE_ID, AD_FREE_KEY } from '../../platform/ios/storeKit';
 import type { StoreState } from '../../platform/ios/bridge';
 import { fakeIosShell, fakeOta, forSale, iosHost, type FakeIosShell } from '../../testkit/iosHost';
 import { buttonNear, openTab, tapAt } from '../../testkit/lobbyRig';
-import { clearedChapterOne, deviceWith, endRun, findTap, rigShell, tapLabel, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
+import { clearedChapterOne, deviceWith, endRun, findTap, rigShell, tapLabel, tapNamed, tapWhenUp,
+  type ShellRig } from '../../testkit/testShell';
 
 // The iOS app's ad-free card as the player meets it on the Shop tab (docs/ios.md "The ad-free
 // card"): the real Shell, StoreKit and AdMob under adFree over a faked shell bridge, with the

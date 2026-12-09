@@ -34,7 +34,8 @@ export type Part = [Container, number];
  */
 export type RankNote = RunRank | RunMiss | 'guest' | null;
 
-export const MISS = { off: 'results.rankOff', queued: 'results.rankQueued', unverified: 'results.rankUnverified', guest: 'results.rankGuest' } as const;
+export const MISS = { off: 'results.rankOff', queued: 'results.rankQueued', unverified: 'results.rankUnverified',
+  guest: 'results.rankGuest' } as const;
 
 /** One header star's width. */
 export const STAR = 90;
@@ -58,14 +59,17 @@ export type Header = Part & { stars: Container | null; ribbon: Container | null;
 export function headerPart(r: Reward, waves: number, rank: RankNote, width: number): Header {
   const c = new Container();
   let seal: Container | null = null;
-  const out = (h: number, stars: Container | null = null, rib: Container | null = null): Header => Object.assign([c, h] as Part, { stars, ribbon: rib, seal });
+  const out = (h: number, stars: Container | null = null, rib: Container | null = null): Header =>
+    Object.assign([c, h] as Part, { stars, ribbon: rib, seal });
   // a won run (a replay too: it may bring a star) is a clear, gold on the first one
   const won = r.stars > 0;
   const name = r.intro ? t('results.introDone') : won ? t(r.hard ? 'results.hardCleared' : 'results.cleared') : t('results.fallen');
   const title = fit(label(name, 72, r.firstClear || r.intro ? COLORS.saffron : COLORS.text), width);
   title.y = 40;
   // the wave reached, as the HUD, the record banner, the lobby and the boards name it; the save keeps the waves cleared
-  const big = label(String(reachedWave(waves, r.intro ? waves : BALANCE.waves)), 180, r.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
+  const big = label(String(reachedWave(waves, r.intro ? waves : BALANCE.waves)), 180, r.newBest ? COLORS.gold : COLORS.text, {
+    stroke: { color: COLORS.outline, width: 12 },
+  });
   big.y = 180;
   const caption = label(t('results.waves'), 48, COLORS.dim, {}, true);
   caption.y = 310;
@@ -101,7 +105,8 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
     top = 450;
     const next = Math.max(r.stars, r.bestStars) + 1;
     if (next <= 3) {
-      const hint = fit(label(next === 2 ? t('results.starNext2') : t('results.starNext3', { n: BALANCE.stars.lowest }), 48, COLORS.dim), width);
+      const hint = fit(label(next === 2 ? t('results.starNext2') : t('results.starNext3', { n: BALANCE.stars.lowest }), 48, COLORS.dim),
+        width);
       hint.y = 484;
       c.addChild(hint);
       top = 530;
@@ -176,7 +181,8 @@ export function fallPart(fall: DownInfo, waves: number, width: number, icons: Ic
     c.addChild(goal, bar);
     y += 100;
   }
-  const tip = label(t(`run.fall.${fall.cause}.tip`), 48, COLORS.dim, { wordWrap: true, wordWrapWidth: width - 60, breakWords: true, lineHeight: 58 });
+  const tip = label(t(`run.fall.${fall.cause}.tip`), 48, COLORS.dim, { wordWrap: true, wordWrapWidth: width - 60, breakWords: true,
+    lineHeight: 58 });
   tip.anchor.set(0.5, 0);
   tip.y = y + 6;
   c.addChild(tip);
@@ -185,8 +191,12 @@ export function fallPart(fall: DownInfo, waves: number, width: number, icons: Ic
   return [c, y + 10];
 }
 
-/** The gear found, one framed icon per item and tier with a count, the best first, each with its name ("Fine Dog Tag ×2") and tier colour. */
-function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container; name: string; color: number; tier: number; count: Text | null }[] {
+/**
+ * The gear found, one framed icon per item and tier with a count, the best first, each with its name ("Fine
+ * Dog Tag ×2") and tier colour.
+ */
+function gearTiles(drops: readonly Drop[],
+  icons: IconSheet): { tile: Container; name: string; color: number; tier: number; count: Text | null }[] {
   const seen = new Map<string, { d: Drop; n: number }>();
   for (const d of [...drops].sort((a, b) => b.tier - a.tier)) {
     const key = `${d.tier}|${d.item}`;
@@ -213,7 +223,10 @@ function gearTiles(drops: readonly Drop[], icons: IconSheet): { tile: Container;
   });
 }
 
-/** The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles (tier, "×N" count) and the name under them with its ring. */
+/**
+ * The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles (tier,
+ * "×N" count) and the name under them with its ring.
+ */
 export type Rewards = Part & {
   copper: Text;
   chip: Container;
@@ -229,7 +242,8 @@ export type Rewards = Part & {
  */
 export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: number): Rewards {
   const c = new Container();
-  const coin = iconSprite(icons, 'copper', 96) ?? new Graphics().circle(0, 0, 32).fill(COLORS.copper).stroke({ color: COLORS.outline, width: 5 });
+  const coin = iconSprite(icons, 'copper', 96) ??
+    new Graphics().circle(0, 0, 32).fill(COLORS.copper).stroke({ color: COLORS.outline, width: 5 });
   const copper = label(`+${total}`, 64, COLORS.copper, { stroke: { color: COLORS.outline, width: 8 } });
   copper.anchor.set(0, 0.5);
   const chip = new Container();
@@ -291,7 +305,11 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
     y += 84;
   }
   return Object.assign([c, y] as Part, {
-    copper, chip, coin, gearName, ring: gearRing,
+    copper,
+    chip,
+    coin,
+    gearName,
+    ring: gearRing,
     tiles: gear.map(({ tile, tier, count }) => ({ tile, tier, count })),
   });
 }

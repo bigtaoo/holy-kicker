@@ -86,7 +86,9 @@ function move(bar: Container, kind: Kind, to: number): void {
   }
   const spent = spends[kind];
   if (text && spent && entrances.progress(spendKey(kind), SPEND) < 1) {
-    const float = label(`−${formatAmount(spent)}`, 48, kind === 'copper' ? COLORS.copper : COLORS.jade, { stroke: { color: COLORS.outline, width: 8 } });
+    const float = label(`−${formatAmount(spent)}`, 48, kind === 'copper' ? COLORS.copper : COLORS.jade, {
+      stroke: { color: COLORS.outline, width: 8 },
+    });
     float.anchor.set(1, 0.5);
     float.eventMode = 'none';
     // under the lowest counter: the top bar stacks the two for a long name (lobbyBars.ts purse)

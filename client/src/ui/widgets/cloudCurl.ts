@@ -32,6 +32,6 @@ export function cloudCurl(n: number): number[][] {
   }
   // the left arm is the top one mirrored over the diagonal
   const left: number[] = [];
-  for (let i = 0; i < top.length; i += 2) left.push(top[i + 1]!, top[i]!);
+  for (let i = 0; i < top.length; i += 2) left.push(top[i + 1], top[i]);
   return [spiral, top, left];
 }

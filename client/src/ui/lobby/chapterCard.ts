@@ -77,8 +77,8 @@ export function trackSwitch(d: ChapterCardDeps): Container {
     row.addChild(b);
   });
   if (three) {
-    const b = button(t('arena.title'), w, 90, () => void (arena || d.chooseArena()),
-      { fill: arena ? COLORS.jade : COLORS.panelLocked, size: 52, textFill: arena ? COLORS.text : COLORS.dim });
+    const b = button(t('arena.title'), w, 90, () => void (arena || d.chooseArena()), { fill: arena ? COLORS.jade : COLORS.panelLocked,
+      size: 52, textFill: arena ? COLORS.text : COLORS.dim });
     b.x = step;
     row.addChild(b);
   }
@@ -101,7 +101,12 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
   const progress = track(save, hard);
   const name = chapterName(n);
   // one line only: a second would cover the line under it, so a long name shrinks instead
-  const title = fit(label(hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 64, hard ? COLORS.danger : COLORS.text, CARD_STROKE), 640, 100);
+  const title = fit(
+    label(hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 64, hard ? COLORS.danger : COLORS.text,
+      CARD_STROKE),
+    640,
+    100,
+  );
   title.y = 70;
   // a cleared chapter shows its stars; otherwise the wave the best run reached (the save keeps
   // waves cleared, the chests count those; the leaderboard and the HUD name the wave reached)
@@ -112,9 +117,14 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
     card.addChild(stars);
   } else {
     const status = label(
-      !open ? t('lobby.unlockAtChapter', { n: n - 1 })
-        : best > 0 ? t('lobby.best', { wave: reachedWave(best, BALANCE.waves) }) : t('lobby.notPlayed'),
-      48, open ? CARD.quiet : COLORS.danger, open ? {} : CARD_STROKE,
+      !open ?
+        t('lobby.unlockAtChapter', { n: n - 1 })
+        : best > 0
+        ? t('lobby.best', { wave: reachedWave(best, BALANCE.waves) })
+        : t('lobby.notPlayed'),
+      48,
+      open ? CARD.quiet : COLORS.danger,
+      open ? {} : CARD_STROKE,
     );
     status.y = 155;
     card.addChild(status);
@@ -156,19 +166,30 @@ function cardLines(save: SaveData, n: number, open: boolean): [string, number][]
   if (!open) return [];
   const out: [string, number][] = [];
   const grit = gritBonus(save, n);
-  if (Object.keys(grit).length > 0) out.push([t('lobby.grit', { n: save.grit, attack: grit.attack ?? 0, hp: grit.maxHp ?? 0 }), CARD.accent]);
+  if (Object.keys(grit).length > 0)
+    out.push([t('lobby.grit', { n: save.grit, attack: grit.attack ?? 0, hp: grit.maxHp ?? 0 }), CARD.accent]);
   if (save.hard) {
     // the season trial plays on the hard track: which chapter and what twist, this season
-    if (trialOpen(save)) out.push([t('trial.card', { n: trialChapter(save), mutator: t(`mutator.${trialMutator(save, Date.now())}` as Key) }), CARD.quiet]);
+    if (trialOpen(save))
+      out.push([t('trial.card', { n: trialChapter(save), mutator: t(`mutator.${trialMutator(save, Date.now())}` as Key) }), CARD.quiet]);
     return out;
   }
   if (n > save.cleared) {
     const names = clearUnlocks(n).flatMap((u) =>
-      u.kind === 'relic' ? [t(`relic.${u.id}.name`)] : u.kind === 'sutra' ? [sutraName(u.id)] : u.kind === 'monk' ? [t(`monk.${u.id}.name`)] : []);
+      u.kind === 'relic'
+        ? [t(`relic.${u.id}.name`)]
+        : u.kind === 'sutra'
+        ? [sutraName(u.id)]
+        : u.kind === 'monk'
+        ? [t(`monk.${u.id}.name`)]
+        : []
+    );
     if (names.length > 0) out.push([t('lobby.clearFor', { list: names.join(t('common.listSep')) }), CARD.accent]);
   } else if ((save.stars[n - 1] ?? 0) < 3) {
     const b = nextBlessing(save);
-    if (b) out.push([t('lobby.nextBlessing', { have: starTotal(save), need: b.stars, stats: statLines({ [b.stat]: b.n }).join('') }), CARD.accent]);
+    if (b)
+      out.push([t('lobby.nextBlessing', { have: starTotal(save), need: b.stars, stats: statLines({ [b.stat]: b.n }).join('') }),
+        CARD.accent]);
   }
   // the inscriptions its clear and its three stars still hold, from the first clear on (a first
   // lobby has enough to read)

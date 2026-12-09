@@ -9,12 +9,18 @@ import { swashShape } from './swashShape';
 // headings wear it; the wave banner and the results titles can take the same one. swashShape.ts
 // holds the geometry and the timing (swashWipe), so this file only draws.
 
-/** The stroke's body sits a little right of its middle (the tail streaks thin out), so it is drawn this share of its length right of the view's origin to sit under a centred title. */
+/**
+ * The stroke's body sits a little right of its middle (the tail streaks thin out), so it is drawn this share
+ * of its length right of the view's origin to sit under a centred title.
+ */
 const BODY_SHIFT = 0.08;
 /** How much longer than the title the stroke runs, and how thick it is, in title heights. */
 const OVERHANG = 1.4;
 const THICK = 0.8;
-/** The stroke sits this share of its thickness below the view's origin, under the lower part of the letters, so their tops rise above it. */
+/**
+ * The stroke sits this share of its thickness below the view's origin, under the lower part of the letters,
+ * so their tops rise above it.
+ */
 const SINK = 0.125;
 
 export interface BrushSwash {

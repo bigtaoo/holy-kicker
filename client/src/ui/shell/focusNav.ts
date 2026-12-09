@@ -48,7 +48,8 @@ function boxOf(c: Container): Box {
 const isInteractive = (c: Container) => c.eventMode === 'static' || c.eventMode === 'dynamic';
 
 /** The controls the ring may stand on under `root`, those above its topmost full-screen backdrop, in drawing order. */
-export function scanControls(root: Container, w: number, h: number, skip: Container | null = null): { controls: Container[]; blocker: Container | null } {
+export function scanControls(root: Container, w: number, h: number,
+  skip: Container | null = null): { controls: Container[]; blocker: Container | null } {
   let controls: Container[] = [];
   let blocker: Container | null = null;
   const visit = (c: Container) => {
@@ -84,8 +85,16 @@ export function pressControl(c: Container): void {
   const global = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   for (const type of ['pointerdown', 'pointerup', 'pointertap']) {
     const e = {
-      type, global, target: c, currentTarget: c, pointerType: 'mouse', pointerId: -7, button: 0,
-      stopPropagation() {}, stopImmediatePropagation() {}, preventDefault() {},
+      type,
+      global,
+      target: c,
+      currentTarget: c,
+      pointerType: 'mouse',
+      pointerId: -7,
+      button: 0,
+      stopPropagation() {},
+      stopImmediatePropagation() {},
+      preventDefault() {},
       getLocalPosition: (node: Container) => node.toLocal(global),
     };
     c.emit(type as 'pointerdown', e as never);

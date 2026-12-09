@@ -1,6 +1,5 @@
-import {
-  EVOLVE_PAIR, MAX_LEVEL, MAX_PASSIVES, MAX_SPELLS, spellCooldown, TICK_RATE, type PassiveId, type Player, type RelicId, type SpellId,
-} from '@hk/engine';
+import { EVOLVE_PAIR, MAX_LEVEL, MAX_PASSIVES, MAX_SPELLS, spellCooldown, TICK_RATE, type PassiveId, type Player, type RelicId,
+  type SpellId } from '@hk/engine';
 
 // The build strip on the HUD (docs/content.md "Portrait readability": 9 icons at most): the
 // relic, then the spell slots, then the passive slots, empty ones included so the player sees
@@ -40,7 +39,9 @@ export function buildSlots(p: Player): BuildSlot[] {
   const slots: BuildSlot[] = [{ kind: 'relic', icon: p.relicId, level: p.relic, ...evolving(p, p.relicId, p.relic, p.awakened) }];
   for (let i = 0; i < MAX_SPELLS; i++) {
     const sp = p.spells[i];
-    slots.push(sp ? { kind: 'spell', icon: sp.id, level: sp.level, ...evolving(p, sp.id, sp.level, sp.evolved), ...inscribed(sp) } : empty('spell'));
+    slots.push(
+      sp ? { kind: 'spell', icon: sp.id, level: sp.level, ...evolving(p, sp.id, sp.level, sp.evolved), ...inscribed(sp) } : empty('spell'),
+    );
   }
   for (let i = 0; i < MAX_PASSIVES; i++) {
     const ps = p.passives[i];

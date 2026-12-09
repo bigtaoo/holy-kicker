@@ -4,7 +4,8 @@ import { FOE_HOME, FOE_IDS, foeEntries, foeRank, mergeFoes, metBefore, noteFoes,
 
 describe('FOE_HOME', () => {
   it('names every mob, elite and boss of the engine, each once (the puppets are the puppeteer)', () => {
-    const all = new Set<string>([...Object.keys(MOB_KINDS).filter((k) => k !== 'puppet'), ...CHAPTER_ELITES, ...CHAPTER_BOSSES, ...NIGHT_KINDS]);
+    const all = new Set<string>([...Object.keys(MOB_KINDS).filter((k) => k !== 'puppet'), ...CHAPTER_ELITES, ...CHAPTER_BOSSES,
+      ...NIGHT_KINDS]);
     expect(new Set(FOE_IDS)).toEqual(all);
   });
 
@@ -90,7 +91,8 @@ describe('noteFoes', () => {
   const mob = (kind: string, more: object = {}) => ({ kind, t: 0, hp: 10, ...more }) as never;
   it('adds the horde, elites and boss on the field, not an emerger still under the ground or a fallen mob', () => {
     const seen = new Set<FoeId>(['chaser']);
-    noteFoes({ mobs: [mob('chaser'), mob('jar'), mob('emerger', { t: 5 }), mob('rat', { hp: 0 })], elites: [{ kind: 'charger' } as never], boss: { kind: 'abbot' } as never }, seen);
+    noteFoes({ mobs: [mob('chaser'), mob('jar'), mob('emerger', { t: 5 }), mob('rat', { hp: 0 })], elites: [{ kind: 'charger' } as never],
+      boss: { kind: 'abbot' } as never }, seen);
     expect([...seen].sort()).toEqual(['abbot', 'charger', 'chaser', 'jar']);
     noteFoes({ mobs: [mob('emerger')], elites: [], boss: null }, seen);
     expect(seen.has('emerger')).toBe(true);

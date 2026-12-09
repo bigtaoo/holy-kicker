@@ -4,8 +4,16 @@ import type { ClientEvent, EventBatch, PropValue } from './protocol';
 import { MemoryStore, PERF_KEEP_DAYS, PRUNE_EVERY_DAYS } from './store';
 
 const snap = (over: Partial<PerfSnap>, p: Record<string, PropValue>): PerfSnap => ({
-  day: '2026-10-01', host: 'web', build: '1', device: 'mobile', os: 'Android', gpu: 'other', mem: 4, cores: 8,
-  p: { why: 'end', secs: 60, fps: 60, p5: 50, long: 0, lv0: 'high', lvMin: 'high', lv: 'high', mobs: 100, nth: 1, ...p }, ...over,
+  day: '2026-10-01',
+  host: 'web',
+  build: '1',
+  device: 'mobile',
+  os: 'Android',
+  gpu: 'other',
+  mem: 4,
+  cores: 8,
+  p: { why: 'end', secs: 60, fps: 60, p5: 50, long: 0, lv0: 'high', lvMin: 'high', lv: 'high', mobs: 100, nth: 1, ...p },
+  ...over,
 });
 
 describe('perf', () => {
@@ -34,8 +42,10 @@ describe('perf', () => {
       snap({ device: 'desktop' }, { secs: 0, fps: 1, p5: 1 }),
     ]);
     expect(r.byDevice).toEqual([
-      { label: 'mobile', snaps: 3, minutes: 4, fps: 50, p5: 20, longPerMin: 9, low: 2, heap: 200, tex: 320, texMB: 110, nodes: 4000, mids: 1, pacing: null },
-      { label: 'desktop', snaps: 1, minutes: 1, fps: 60, p5: 59, longPerMin: 0, low: 0, heap: null, tex: null, texMB: null, nodes: null, mids: 0, pacing: null },
+      { label: 'mobile', snaps: 3, minutes: 4, fps: 50, p5: 20, longPerMin: 9, low: 2, heap: 200, tex: 320, texMB: 110, nodes: 4000,
+        mids: 1, pacing: null },
+      { label: 'desktop', snaps: 1, minutes: 1, fps: 60, p5: 59, longPerMin: 0, low: 0, heap: null, tex: null, texMB: null, nodes: null,
+        mids: 0, pacing: null },
     ]);
     expect(r.byOs.map((o) => [o.label, o.snaps])).toEqual([['Android', 3], ['Windows', 1]]);
     expect(r.byBuild.map((b) => [b.label, b.snaps])).toEqual([['10', 1], ['2', 1], ['1', 2]]);
@@ -46,7 +56,8 @@ describe('perf', () => {
     expect(pacingOf([snap({}, {})])).toBeNull();
     const r = pacingOf([
       snap({}, pace),
-      snap({}, { ...pace, secs: 120, hz: 120, hitch: 0, miss: 0, hitchWork: 0, hitchBoss: 0, hitchWave: 0, work95: 5, sim95: 2, view95: 1, draw95: 2 }),
+      snap({}, { ...pace, secs: 120, hz: 120, hitch: 0, miss: 0, hitchWork: 0, hitchBoss: 0, hitchWave: 0, work95: 5, sim95: 2, view95: 1,
+        draw95: 2 }),
       snap({}, { ...pace, work95: 14, sim95: 9 }),
       snap({}, { secs: 600 }),
     ]);
@@ -59,7 +70,8 @@ describe('perf', () => {
     const many = Array.from({ length: 14 }, (_, i) => snap({ day: `2026-10-${String(i + 1).padStart(2, '0')}` }, { p5: 40 - i }));
     const r = perfOf([...many, snap({}, { secs: 10, p5: 1 })]);
     expect(r.worst).toHaveLength(10);
-    expect(r.worst[0]).toEqual({ day: '2026-10-14', host: 'web', build: '1', device: 'mobile', os: 'Android', gpu: 'other', mem: 4, cores: 8, secs: 60, fps: 60, p5: 27, lvMin: 'high', mobs: 100, texMB: null, nodes: null, pacing: null });
+    expect(r.worst[0]).toEqual({ day: '2026-10-14', host: 'web', build: '1', device: 'mobile', os: 'Android', gpu: 'other', mem: 4,
+      cores: 8, secs: 60, fps: 60, p5: 27, lvMin: 'high', mobs: 100, texMB: null, nodes: null, pacing: null });
     expect(r.worst.map((w) => w.p5)).toEqual([27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
   });
 
@@ -74,32 +86,44 @@ describe('perf', () => {
       { ...anomalyKey('2026-10-01', '9', { kind: 'webgl_lost', place: 'run' }), n: 1 },
     ]);
     expect(r.days).toEqual([
-      { day: '2026-10-01', kind: 'error', n: 1 }, { day: '2026-10-01', kind: 'webgl_lost', n: 1 },
-      { day: '2026-10-02', kind: 'error', n: 6 }, { day: '2026-10-02', kind: 'memory', n: 3 },
+      { day: '2026-10-01', kind: 'error', n: 1 },
+      { day: '2026-10-01', kind: 'webgl_lost', n: 1 },
+      { day: '2026-10-02', kind: 'error', n: 6 },
+      { day: '2026-10-02', kind: 'memory', n: 3 },
     ]);
     expect(r.builds).toEqual([
-      { build: '10', kind: 'error', n: 3 }, { build: '10', kind: 'memory', n: 3 },
-      { build: '9', kind: 'error', n: 4 }, { build: '9', kind: 'webgl_lost', n: 1 },
+      { build: '10', kind: 'error', n: 3 },
+      { build: '10', kind: 'memory', n: 3 },
+      { build: '9', kind: 'error', n: 4 },
+      { build: '9', kind: 'webgl_lost', n: 1 },
     ]);
     expect(r.errors).toEqual([
-      { msg: 'x is undefined', src: 'index.js:1:20', n: 5 }, { msg: 'boom', src: '', n: 1 }, { msg: 'x is undefined', src: 'index.js:9:9', n: 1 },
+      { msg: 'x is undefined', src: 'index.js:1:20', n: 5 },
+      { msg: 'boom', src: '', n: 1 },
+      { msg: 'x is undefined', src: 'index.js:9:9', n: 1 },
     ]);
     expect(r.memory).toEqual([{ level: 0, n: 2 }, { level: 10, n: 1 }]);
   });
 
-  it('reaches /v1/stats through the store, with the install\'s device, the launch\'s GPU and the host filter', async () => {
+  it("reaches /v1/stats through the store, with the install's device, the launch's GPU and the host filter", async () => {
     const DAY0 = Date.parse('2026-10-01T10:00:00Z');
     const s = new MemoryStore();
     const launch: ClientEvent = { e: 'session', t: DAY0, p: { runs: 0, level: 1, device: 'tablet', mem: 2, cores: 4, gpu: 'weak' } };
-    const perf: ClientEvent = { e: 'perf', t: DAY0, p: { why: 'leave', secs: 90, fps: 55, p5: 33, long: 3, lv0: 'high', lvMin: 'mid', lv: 'mid', mobs: 80, nth: 1, heap: 90, tex: 40, texUp: 2, texMB: 60, nodes: 900, nodesUp: 500 } };
+    const perf: ClientEvent = { e: 'perf', t: DAY0,
+      p: { why: 'leave', secs: 90, fps: 55, p5: 33, long: 3, lv0: 'high', lvMin: 'mid', lv: 'mid', mobs: 80, nth: 1, heap: 90, tex: 40,
+        texUp: 2, texMB: 60, nodes: 900, nodesUp: 500 } };
     const lost: ClientEvent = { e: 'anomaly', t: DAY0, p: { kind: 'webgl_lost', place: 'run', wave: 12 } };
-    const batch = (install: string, session: string, host: EventBatch['host'], events: ClientEvent[]): EventBatch => ({ install, session, host, build: '7', locale: 'en', events });
-    await s.addEvents(batch('install-p', 'session01', 'crazygames', [launch]), DAY0, { device: 'tablet', browser: 'Safari', os: 'iOS', country: 'US' });
+    const batch = (install: string, session: string, host: EventBatch['host'], events: ClientEvent[]): EventBatch => ({ install, session,
+      host, build: '7', locale: 'en', events });
+    await s.addEvents(batch('install-p', 'session01', 'crazygames', [launch]), DAY0, { device: 'tablet', browser: 'Safari', os: 'iOS',
+      country: 'US' });
     await s.addEvents(batch('install-p', 'session01', 'crazygames', [perf, lost]), DAY0);
     await s.addEvents(batch('install-w', 'session02', 'web', [perf]), DAY0);
     const r = await s.stats(1, DAY0, 'crazygames');
-    expect(r.perf.byDevice).toEqual([{ label: 'tablet', snaps: 1, minutes: 1.5, fps: 55, p5: 33, longPerMin: 2, low: 1, heap: 90, tex: 40, texMB: 60, nodes: 900, mids: 0, pacing: null }]);
-    expect(r.perf.worst[0]).toMatchObject({ device: 'tablet', os: 'iOS', gpu: 'weak', mem: 2, cores: 4, lvMin: 'mid', texMB: 60, nodes: 900 });
+    expect(r.perf.byDevice).toEqual([{ label: 'tablet', snaps: 1, minutes: 1.5, fps: 55, p5: 33, longPerMin: 2, low: 1, heap: 90, tex: 40,
+      texMB: 60, nodes: 900, mids: 0, pacing: null }]);
+    expect(r.perf.worst[0]).toMatchObject({ device: 'tablet', os: 'iOS', gpu: 'weak', mem: 2, cores: 4, lvMin: 'mid', texMB: 60,
+      nodes: 900 });
     expect(r.anomalies.days).toEqual([{ day: '2026-10-01', kind: 'webgl_lost', n: 1 }]);
     expect(r.anomalies.builds).toEqual([{ build: '7', kind: 'webgl_lost', n: 1 }]);
     expect(r.diagnosis).toEqual([]);
@@ -112,9 +136,13 @@ describe('perf', () => {
     const DAY = 86_400_000, NOW = Date.parse('2026-10-30T12:00:00Z');
     const s = new MemoryStore();
     const events: ClientEvent[] = [
-      { e: 'session', t: NOW }, { e: 'perf', t: NOW, p: { why: 'end', secs: 60 } }, { e: 'anomaly', t: NOW, p: { kind: 'stall', place: 'run' } }, { e: 'run_end', t: NOW, p: { chapter: 1, wave: 3 } },
+      { e: 'session', t: NOW },
+      { e: 'perf', t: NOW, p: { why: 'end', secs: 60 } },
+      { e: 'anomaly', t: NOW, p: { kind: 'stall', place: 'run' } },
+      { e: 'run_end', t: NOW, p: { chapter: 1, wave: 3 } },
     ];
-    const batch = (): EventBatch => ({ install: 'install-x', session: 'session01', host: 'web', build: '7', locale: 'en', events: [...events] });
+    const batch = (): EventBatch => ({ install: 'install-x', session: 'session01', host: 'web', build: '7', locale: 'en',
+      events: [...events] });
     await s.addEvents(batch(), NOW - (PERF_KEEP_DAYS + 1) * DAY);
     await s.addEvents(batch(), NOW - (PERF_KEEP_DAYS - 1) * DAY);
     expect(await s.prune(NOW)).toBe(2);

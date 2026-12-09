@@ -27,7 +27,9 @@ export function badge(x: number, y: number, n: number): Container {
     return c;
   }
   const r = 34;
-  c.addChild(new Graphics().circle(0, 0, r).fill(COLORS.outline).circle(0, 0, r - 4).fill(0xffffff).circle(0, 0, r - 9).fill(COLORS.danger));
+  c.addChild(
+    new Graphics().circle(0, 0, r).fill(COLORS.outline).circle(0, 0, r - 4).fill(0xffffff).circle(0, 0, r - 9).fill(COLORS.danger),
+  );
   const num = fit(label(n > 99 ? '99+' : String(n), 48, COLORS.text), 2 * r - 14);
   num.y = 1;
   c.addChild(num);

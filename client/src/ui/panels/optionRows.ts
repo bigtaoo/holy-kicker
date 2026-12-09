@@ -10,7 +10,8 @@ import { fit, label } from '../widgets/text';
 // over a backdrop, centred and shrunk on a frame too short for it, with Back at the bottom.
 
 /** A row of choice buttons `width` wide in all (equal, or shared out by `weights`), the current one saffron. */
-export function choices<T>(items: readonly T[], name: (item: T) => string, current: T, pick: (item: T) => void, width: number, h = 110, weights?: readonly number[]): Container {
+export function choices<T>(items: readonly T[], name: (item: T) => string, current: T, pick: (item: T) => void, width: number, h = 110,
+  weights?: readonly number[]): Container {
   const row = new Container();
   const gap = 24;
   const room = width - gap * (items.length - 1);
@@ -47,7 +48,8 @@ export interface PageRows {
  * A settings page `width` wide over a `w` by `h` frame: its title, the rows `build` adds, then Back
  * (named 'back' for the focus ring's Escape, focusNav.ts).
  */
-export function settingsPage(w: number, h: number, width: number, title: string, build: (rows: PageRows) => void, back: () => void): Container {
+export function settingsPage(w: number, h: number, width: number, title: string, build: (rows: PageRows) => void,
+  back: () => void): Container {
   const view = new Container();
   view.addChild(backdrop(w, h));
   const box = new Container();

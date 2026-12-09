@@ -29,7 +29,7 @@ describe('eave shape', () => {
 
   it('thins to a point at the tips', () => {
     const { body } = eaveShape(1000, 40, 60);
-    const tipDepth = body[body.length - 1]! - body[1]!;
+    const tipDepth = body[body.length - 1] - body[1];
     expect(tipDepth).toBeCloseTo(8);
   });
 

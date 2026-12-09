@@ -20,8 +20,8 @@ import { panel } from '../widgets/panel';
 // it shows what opens it. Builders only, like economyPanels.ts.
 
 export interface TrialActions {
-  claimTrial(): void;
-  startTrial(): void;
+  claimTrial: () => void;
+  startTrial: () => void;
 }
 
 const TILE_W = 280;

@@ -33,7 +33,7 @@ function texts(root: Container): string[] {
   const out: string[] = [];
   const walk = (c: Container) => {
     if (c instanceof Text) out.push(c.text);
-    c.children.forEach((k) => walk(k as Container));
+    c.children.forEach((k) => walk(k));
   };
   walk(root);
   return out;
@@ -44,7 +44,7 @@ function rowOf(root: Container, name: string): Container | undefined {
   let found: Container | undefined;
   const walk = (c: Container) => {
     if (c.eventMode === 'static' && c.children.some((k) => k instanceof Text && k.text === name)) found = c;
-    c.children.forEach((k) => walk(k as Container));
+    c.children.forEach((k) => walk(k));
   };
   walk(root);
   return found;

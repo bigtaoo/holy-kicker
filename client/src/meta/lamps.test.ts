@@ -2,9 +2,7 @@ import { MONK_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { dyeIndex, dyePrice, onSale, ownsDye } from './dyes';
-import {
-  lampBlock, lampDye, lampPrice, lampsCost, lampsOpen, lampWaiting, lightLamp, nextTitleAt, titleCount, titleRank,
-} from './lamps';
+import { lampBlock, lampDye, lampPrice, lampsCost, lampsOpen, lampWaiting, lightLamp, nextTitleAt, titleCount, titleRank } from './lamps';
 import { trainCost } from './training';
 import { mergeSaves } from './saveMerge';
 import { newSave, parseSave, type SaveData } from './save';
@@ -152,7 +150,8 @@ describe('lamps in the save', () => {
     // the training nodes the other device bought are paid the same way, together with the lamps
     const trained = player({ runs: 10, lamps: 30, trained: 20 });
     const lead = player({ runs: 40, lamps: 12, trained: 15, copper: 2_000_000 });
-    expect(mergeSaves(lead, trained, NOW)).toMatchObject({ lamps: 30, trained: 20, copper: 2_000_000 - lampsCost(12, 30) - trainCost(15, 20) });
+    expect(mergeSaves(lead, trained, NOW)).toMatchObject({ lamps: 30, trained: 20,
+      copper: 2_000_000 - lampsCost(12, 30) - trainCost(15, 20) });
     expect(trainCost(15, 20)).toBeGreaterThan(0);
     expect(trainCost(20, 20)).toBe(0);
   });

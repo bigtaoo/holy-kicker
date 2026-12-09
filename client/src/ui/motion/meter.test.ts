@@ -11,7 +11,8 @@ const frame = (node: Container, s: number) => {
   (node.onRender as unknown as (() => void) | null)?.();
 };
 /** The meter's fill and trail widths (children: back, trail, fill, glow). */
-const widths = (view: Container) => ({ trail: view.children[1].visible ? view.children[1].scale.x : null, fill: view.children[2].scale.x, glow: view.children[3].alpha });
+const widths = (view: Container) => ({ trail: view.children[1].visible ? view.children[1].scale.x : null, fill: view.children[2].scale.x,
+  glow: view.children[3].alpha });
 
 describe('meter and button motion', () => {
   beforeEach(() => {

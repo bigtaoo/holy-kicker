@@ -4,9 +4,8 @@ import { payHaul, type Haul } from './haul';
 import { earnMerit } from './merit';
 import { bestChapter, unlockedRelics } from './progress';
 import type { SaveData } from './save';
-import {
-  boardBonusReady, boardClaimable, boardState, drawTasks, mergeBoards, parseBoard, parseTasks, type Board, type PoolEntry,
-} from './taskPool';
+import { boardBonusReady, boardClaimable, boardState, drawTasks, mergeBoards, parseBoard, parseTasks, type Board,
+  type PoolEntry } from './taskPool';
 
 // The weekly goals (docs/design.md "Weekly goals"): bigger tasks drawn per local week from their own
 // pool, the board resetting on Monday. Each goal pays copper and jade; claiming all of them opens a
@@ -92,7 +91,8 @@ export function goalsClaimable(save: SaveData, now: number): number {
 export function claimGoal(save: SaveData, now: number, i: number): SaveData {
   const w = thisWeek(save, now);
   if (i < 0 || i >= w.tasks.length || boardState(w, i) !== 'ready') return save;
-  return earnMerit({ ...save, copper: save.copper + GOALS.copper, jade: save.jade + GOALS.jade, weekly: { ...w, claimed: w.claimed | (1 << i) } }, now, 'goal');
+  return earnMerit({ ...save, copper: save.copper + GOALS.copper, jade: save.jade + GOALS.jade,
+    weekly: { ...w, claimed: w.claimed | (1 << i) } }, now, 'goal');
 }
 
 /** Opens the week's chest once every goal is claimed; null before. */

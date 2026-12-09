@@ -83,7 +83,11 @@ export class ChallengeUi {
     return spot('daily', railButton({
       icon: iconSprite(this.icons, 'daily', 100),
       name: t('challenge.tile'),
-      sub: d.state === 'update' ? t('challenge.tileUpdate') : d.state === 'done' ? t('challenge.tileDone') : t('challenge.tileOpen', { h: d.hours }),
+      sub: d.state === 'update'
+        ? t('challenge.tileUpdate')
+        : d.state === 'done'
+        ? t('challenge.tileDone')
+        : t('challenge.tileOpen', { h: d.hours }),
       lit: d.state === 'open',
       dim: d.state !== 'open',
       dot: d.state === 'open' || (lobby.weekly?.state === 'open' && lobby.weekly.best === 0),
@@ -96,7 +100,9 @@ export class ChallengeUi {
     return railButton({
       icon: iconSprite(this.icons, wk.challenge.loadout!.relic, 100),
       name: t('weekly.tab'),
-      sub: open ? (wk.days > 0 ? t('weekly.tileOpen', { d: wk.days, h: wk.hours }) : t('challenge.tileOpen', { h: wk.hours })) : t('challenge.tileUpdate'),
+      sub: open
+        ? (wk.days > 0 ? t('weekly.tileOpen', { d: wk.days, h: wk.hours }) : t('challenge.tileOpen', { h: wk.hours }))
+        : t('challenge.tileUpdate'),
       lit: open && wk.best === 0,
       dim: !open,
       dot: open && wk.best === 0,
@@ -153,7 +159,9 @@ export class ChallengeUi {
       (['daily', 'weekly'] as const).forEach((k, i) => {
         const on = k === tab;
         const b = button(t(k === 'daily' ? 'challenge.tile' : 'weekly.tab'), 400, 100, () => this.show(true, k), {
-          fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.text : COLORS.dim, size: 50,
+          fill: on ? COLORS.saffron : COLORS.panelLocked,
+          textFill: on ? COLORS.text : COLORS.dim,
+          size: 50,
         });
         b.position.set(i === 0 ? -210 : 210, top + 80);
         box.addChild(b);
@@ -187,23 +195,28 @@ export class ChallengeUi {
         this.open = false;
         lobby.play(wk.challenge, chapter);
       },
-      ranks: fetchBoard && (() => this.boards.show(
-        { id: wk.board, title: t('weekly.title'), sub: t('lobby.chapterTitle', { n: chapter, name: chapterName(chapter) }), color: COLORS.saffron },
-        fetchBoard,
-        watch && ((row, topRun, from) => watch(wk.board, topRun, rowName(row), from)),
-      )),
+      ranks: fetchBoard && (() =>
+        this.boards.show(
+          { id: wk.board, title: t('weekly.title'), sub: t('lobby.chapterTitle', { n: chapter, name: chapterName(chapter) }),
+            color: COLORS.saffron },
+          fetchBoard,
+          watch && ((row, topRun, from) => watch(wk.board, topRun, rowName(row), from)),
+        )),
     });
   }
 
   /** The daily's page; everything under `rules` (dailyRules) moves down by their grow. */
-  private daily(box: Container, top: number, add: (text: string, size: number, fill: number, y: number) => void, lobby: ChallengeLobby, d: DailyView, rules: Rules): void {
+  private daily(box: Container, top: number, add: (text: string, size: number, fill: number, y: number) => void, lobby: ChallengeLobby,
+    d: DailyView, rules: Rules): void {
     const grow = rules.grow;
     add(t('lobby.chapterTitle', { n: d.chapter, name: chapterName(d.chapter) }), 48, COLORS.text, 165);
     // the mutator heads the rules block (dailyRules), from where it once stood alone
     rules.view.y = top + (mutatorLine(d.challenge.mutator) ? 203 : 225);
     box.addChild(rules.view);
     add(t('challenge.milestones'), 48, COLORS.text, 470 + grow);
-    BALANCE.challenge.milestones.forEach((m, i) => box.addChild(this.milestoneRow(milestonePay(m, d.chapter), top + grow + 560 + i * 90, d.state === 'done')));
+    BALANCE.challenge.milestones.forEach((m, i) =>
+      box.addChild(this.milestoneRow(milestonePay(m, d.chapter), top + grow + 560 + i * 90, d.state === 'done'))
+    );
     // the streak and what its next day pays, then where the day stands: time left, done (with the
     // board share once known, or the day's best offline), or update
     let y = 920 + grow;
@@ -231,7 +244,8 @@ export class ChallengeUi {
     if (fetchBoard) {
       buttons.push(button(t('board.button'), 360, 140, () => {
         const id = challengeBoardId(d.challenge.id, d.challenge.engine, d.chapter, THEME);
-        this.boards.show({ id, title: t('challenge.title'), sub: t('lobby.chapterTitle', { n: d.chapter, name: chapterName(d.chapter) }), color: COLORS.saffron }, fetchBoard);
+        this.boards.show({ id, title: t('challenge.title'), sub: t('lobby.chapterTitle', { n: d.chapter, name: chapterName(d.chapter) }),
+          color: COLORS.saffron }, fetchBoard);
       }, { fill: COLORS.panelLocked, size: 52 }));
     }
     buttons.forEach((b, i) => {
@@ -246,7 +260,8 @@ export class ChallengeUi {
     row.y = y;
     const text = label(d.streak > 0 ? t('challenge.streak', { n: d.streak }) : t('challenge.streakNone'), 48, COLORS.gold);
     const s = iconSprite(this.icons, 'jade', 56);
-    const pay = label(t(d.state === 'done' ? 'challenge.streakTomorrow' : 'challenge.streakToday', { n: d.nextStreakJade }), 48, COLORS.jade);
+    const pay = label(t(d.state === 'done' ? 'challenge.streakTomorrow' : 'challenge.streakToday', { n: d.nextStreakJade }), 48,
+      COLORS.jade);
     text.anchor.set(0, 0.5);
     pay.anchor.set(0, 0.5);
     const w = text.width + 30 + (s ? 60 : 0) + pay.width;

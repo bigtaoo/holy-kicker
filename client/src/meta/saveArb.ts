@@ -50,8 +50,12 @@ const DYES = BALANCE.dyes.list.length;
 /** Random prefs, changed at some time or never. */
 export function randomPrefs(r: Rand): Prefs {
   return {
-    vision: r.pick(VISIONS), motion: r.pick(MOTIONS), stick: r.pick(STICKS), hand: r.pick(HANDS),
-    keys: r.chance(0.3) ? { pause: [r.pick(['KeyQ', 'KeyO', 'Tab'])] } : {}, pad: r.chance(0.3) ? { kick: [r.int(4)] } : {},
+    vision: r.pick(VISIONS),
+    motion: r.pick(MOTIONS),
+    stick: r.pick(STICKS),
+    hand: r.pick(HANDS),
+    keys: r.chance(0.3) ? { pause: [r.pick(['KeyQ', 'KeyO', 'Tab'])] } : {},
+    pad: r.chance(0.3) ? { kick: [r.int(4)] } : {},
     at: r.chance(0.3) ? 0 : 1796000000000 + r.int(1e9),
   };
 }
@@ -70,36 +74,73 @@ export function randomSave(r: Rand): SaveData {
   const weekTasks: Task[] = BALANCE.goals.pool.filter(() => r.chance(0.5)).map((e) => ({ kind: e.kind, n: 1 + r.int(e.n), id: '' }));
   const dayTasks: Task[] = BALANCE.daily.pool.filter(() => r.chance(0.4)).map((e) => ({ kind: e.kind, n: 1 + r.int(e.n), id: '' }));
   return readSave({
-    version: SAVE_VERSION, firstRunDone: cleared > 0 || r.chance(0.7), level: 1 + r.int(40), xp: r.int(600),
-    copper: r.int(100000), jade: r.int(3000), chapter: 1 + r.int(cleared + 1), cleared, stars,
+    version: SAVE_VERSION,
+    firstRunDone: cleared > 0 || r.chance(0.7),
+    level: 1 + r.int(40),
+    xp: r.int(600),
+    copper: r.int(100000),
+    jade: r.int(3000),
+    chapter: 1 + r.int(cleared + 1),
+    cleared,
+    stars,
     best: per((i) => (i < cleared ? BALANCE.waves : i === cleared ? r.int(BALANCE.waves) : 0)),
-    chests, opened: chests.map((c) => c & r.int(FULL + 1)), runs: cleared * 3 + r.int(60), relic: r.pick(RELIC_IDS),
-    codex: EVOLVE_IDS.filter(() => r.chance(0.3)), gear, sutras: r.int(16), trained: r.int(BALANCE.training.nodes + 1),
+    chests,
+    opened: chests.map((c) => c & r.int(FULL + 1)),
+    runs: cleared * 3 + r.int(60),
+    relic: r.pick(RELIC_IDS),
+    codex: EVOLVE_IDS.filter(() => r.chance(0.3)),
+    gear,
+    sutras: r.int(16),
+    trained: r.int(BALANCE.training.nodes + 1),
     patrol: r.chance(0.5) ? 1792000000000 + r.int(1e9) : 0,
     daily: { ...newDaily(day, dayTasks), free: r.int(3), progress: dayTasks.map(() => r.int(4)), claimed: r.int(8) },
-    weekly: { ...newWeekly(r.pick([20260928, 20261005, 20261012, 20261019]), weekTasks), progress: weekTasks.map(() => r.int(20)), claimed: r.int(16), bonus: r.chance(0.2) },
-    seen: r.int(256), grit: r.int(BALANCE.grit.max + 1), hard: r.chance(0.5), hardBest, hardChests,
-    hardStars: hardBest.map(() => 1 + r.int(3)), hardOpened: hardChests.map((c) => c & r.int(FULL + 1)),
-    fell: per(() => (r.chance(0.2) ? r.int(BALANCE.waves) : 0)), hardFell: per(() => (r.chance(0.1) ? r.int(BALANCE.waves) : 0)),
+    weekly: { ...newWeekly(r.pick([20260928, 20261005, 20261012, 20261019]), weekTasks), progress: weekTasks.map(() => r.int(20)),
+      claimed: r.int(16), bonus: r.chance(0.2) },
+    seen: r.int(256),
+    grit: r.int(BALANCE.grit.max + 1),
+    hard: r.chance(0.5),
+    hardBest,
+    hardChests,
+    hardStars: hardBest.map(() => 1 + r.int(3)),
+    hardOpened: hardChests.map((c) => c & r.int(FULL + 1)),
+    fell: per(() => (r.chance(0.2) ? r.int(BALANCE.waves) : 0)),
+    hardFell: per(() => (r.chance(0.1) ? r.int(BALANCE.waves) : 0)),
     times: per((i) => (i < cleared && r.chance(0.6) ? 3000 + r.int(4000) : 0)),
     hardTimes: hardBest.map((b) => (b >= BALANCE.waves && r.chance(0.6) ? 4000 + r.int(4000) : 0)),
-    monk: r.pick(MONK_IDS), monks: r.int(2 ** MONK_IDS.length), kills: r.int(200000),
+    monk: r.pick(MONK_IDS),
+    monks: r.int(2 ** MONK_IDS.length),
+    kills: r.int(200000),
     achieved: Array.from({ length: Math.ceil(GOALS / ACHIEVED_BITS) }, () => r.int(2 ** ACHIEVED_BITS)),
-    dice: r.chance(0.8) ? 1 + r.int(500) : 0, gifts: r.int(BALANCE.welcome.length + 1), giftDay: r.chance(0.5) ? day : 0,
-    firstDay: r.chance(0.7) ? 20261001 + r.int(10) : 0, challenge: r.chance(0.3) ? `d${day}` : '', weeks: [],
-    streak: r.int(8), streakDay, bestStreak: r.int(10), dailyBest: r.chance(0.5) ? { id: `d${day}`, waves: r.int(BALANCE.waves) } : { id: '', waves: 0 },
-    arena: r.chance(0.2), arenaBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
-    arms: r.chance(0.3) ? { first20: r.pick(['short', 'control', '']) } : {}, tester: r.chance(0.1),
-    lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null, technique: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
+    dice: r.chance(0.8) ? 1 + r.int(500) : 0,
+    gifts: r.int(BALANCE.welcome.length + 1),
+    giftDay: r.chance(0.5) ? day : 0,
+    firstDay: r.chance(0.7) ? 20261001 + r.int(10) : 0,
+    challenge: r.chance(0.3) ? `d${day}` : '',
+    weeks: [],
+    streak: r.int(8),
+    streakDay,
+    bestStreak: r.int(10),
+    dailyBest: r.chance(0.5) ? { id: `d${day}`, waves: r.int(BALANCE.waves) } : { id: '', waves: 0 },
+    arena: r.chance(0.2),
+    arenaBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
+    arms: r.chance(0.3) ? { first20: r.pick(['short', 'control', '']) } : {},
+    tester: r.chance(0.1),
+    lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
+    technique: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
     mastery: Object.fromEntries(RELIC_IDS.map((id) => [id, r.chance(0.5) ? r.int(500) : 0])),
     forms: Object.fromEntries(RELIC_IDS.map((id) => [id, r.int(3)])),
-    foes: FOE_IDS.filter(() => r.chance(0.4)), prefs: randomPrefs(r),
-    dyes: { owned: MONK_IDS.map(() => (r.chance(0.4) ? [1 + r.int(2 ** DYES - 1)] : [])), worn: MONK_IDS.map(() => r.int(DYES + 1)), at: r.chance(0.5) ? 1796000000000 + r.int(1e9) : 0 },
-    trial: { season: r.int(4), best: r.int(BALANCE.waves + 1), claimed: r.int(2 ** BALANCE.trial.steps.length), cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [] },
+    foes: FOE_IDS.filter(() => r.chance(0.4)),
+    prefs: randomPrefs(r),
+    dyes: { owned: MONK_IDS.map(() => (r.chance(0.4) ? [1 + r.int(2 ** DYES - 1)] : [])), worn: MONK_IDS.map(() => r.int(DYES + 1)),
+      at: r.chance(0.5) ? 1796000000000 + r.int(1e9) : 0 },
+    trial: { season: r.int(4), best: r.int(BALANCE.waves + 1), claimed: r.int(2 ** BALANCE.trial.steps.length),
+      cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [] },
     lastDay: r.chance(0.7) ? day + r.int(20) : 0,
     back: r.chance(0.3) ? { day: day - r.int(30), tier: r.int(2), given: r.int(4), giftDay: r.chance(0.5) ? day : 0 } : newBack(),
     codes: Array.from({ length: r.int(4) }, () => r.int(2 ** 32).toString(16).padStart(8, '0')),
-    event: r.chance(0.4) ? { id: r.pick(['lantern2026', 'fair2']), points: r.int(1200), claimed: r.int(1024), day: 20261221 + r.int(10), today: r.int(120) } : newProgress(),
+    event: r.chance(0.4)
+      ? { id: r.pick(['lantern2026', 'fair2']), points: r.int(1200), claimed: r.int(1024), day: 20261221 + r.int(10), today: r.int(120) }
+      : newProgress(),
     lamps: r.chance(0.3) ? r.int(BALANCE.lamps.count + 1) : 0,
   });
 }
@@ -131,7 +172,9 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         break;
       }
       case 2: { // a merge of any mergeable stack, relics' granted copies included
-        const stacks = ITEM_IDS.flatMap((item) => Array.from({ length: TIERS - 1 }, (_, t) => ({ item, t: t as Tier }))).filter((x) => canMerge(s, x.item, x.t));
+        const stacks = ITEM_IDS.flatMap((item) => Array.from({ length: TIERS - 1 }, (_, t) => ({ item, t: t as Tier }))).filter((x) =>
+          canMerge(s, x.item, x.t)
+        );
         if (stacks.length) {
           const x = r.pick(stacks);
           s = merge(s, x.item, x.t);
@@ -170,10 +213,15 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         if (r.chance(0.3)) s = wearDye(s, s.dyes.at + 1 + r.int(1e6), r.pick(MONK_IDS), r.int(DYES + 1));
         break;
       case 7: // today's tasks, the week's goals and the season's merit
-        s.daily = { ...s.daily, progress: s.daily.progress.map((p) => p + r.int(2)), claimed: s.daily.claimed | (s.daily.tasks.length ? 1 << r.int(s.daily.tasks.length) : 0) };
-        s.weekly = { ...s.weekly, progress: s.weekly.progress.map((p) => p + r.int(5)), claimed: s.weekly.claimed | (s.weekly.tasks.length ? 1 << r.int(s.weekly.tasks.length) : 0) };
+        s.daily = { ...s.daily, progress: s.daily.progress.map((p) => p + r.int(2)),
+          claimed: s.daily.claimed | (s.daily.tasks.length ? 1 << r.int(s.daily.tasks.length) : 0) };
+        s.weekly = { ...s.weekly, progress: s.weekly.progress.map((p) => p + r.int(5)),
+          claimed: s.weekly.claimed | (s.weekly.tasks.length ? 1 << r.int(s.weekly.tasks.length) : 0) };
         s.merit = { ...s.merit, points: s.merit.points + r.int(200), claimed: s.merit.claimed | (1 << r.int(BALANCE.merit.steps.length)) };
-        if (r.chance(0.3)) s.trial = { ...s.trial, best: Math.min(BALANCE.waves, s.trial.best + r.int(20)), claimed: s.trial.claimed | (1 << r.int(BALANCE.trial.steps.length)), cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y) };
+        if (r.chance(0.3))
+          s.trial = { ...s.trial, best: Math.min(BALANCE.waves, s.trial.best + r.int(20)),
+            claimed: s.trial.claimed | (1 << r.int(BALANCE.trial.steps.length)),
+            cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y) };
         break;
       case 8: // a daily challenge and a welcome gift
         s.streak++;
@@ -183,7 +231,8 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         break;
       case 9: // a gift code, lanterns, a return gift
         s.codes = keepCodes([...s.codes, r.int(2 ** 32).toString(16).padStart(8, '0')]);
-        s.event = { ...(s.event.id ? s.event : newProgress('lantern2026')), points: s.event.points + r.int(100), claimed: s.event.claimed | (1 << r.int(10)) };
+        s.event = { ...(s.event.id ? s.event : newProgress('lantern2026')), points: s.event.points + r.int(100),
+          claimed: s.event.claimed | (1 << r.int(10)) };
         s.back = s.back.day ? { ...s.back, given: Math.min(3, s.back.given + 1) } : s.back;
         s.lastDay = Math.max(s.lastDay, 20261001 + r.int(60));
         break;
@@ -207,7 +256,10 @@ export function newerBuild(r: Rand, save: SaveData): Record<string, unknown> {
   }
   if (r.chance(0.5)) raw.monks = (raw.monks as number) + 2 ** (MONK_IDS.length + r.int(3));
   if (r.chance(0.5)) raw.seen = (raw.seen as number) + 2 ** (8 + r.int(4));
-  if (r.chance(0.5)) raw.achieved = [...(raw.achieved as number[]), ...Array(3).fill(0)].slice(0, Math.ceil(GOALS / ACHIEVED_BITS)).concat([1 + r.int(7)]);
+  if (r.chance(0.5))
+    raw.achieved = [...(raw.achieved as number[]), ...Array<number>(3).fill(0)].slice(0, Math.ceil(GOALS / ACHIEVED_BITS)).concat([
+      1 + r.int(7),
+    ]);
   if (r.chance(0.5)) raw.codex = [...(raw.codex as string[]), 'someday-evolution'];
   if (r.chance(0.5)) raw.foes = [...(raw.foes as string[]), 'someday-foe'];
   if (r.chance(0.3)) (raw.prefs as Record<string, unknown>).subtitles = r.chance(0.5);

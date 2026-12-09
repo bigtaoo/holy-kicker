@@ -84,11 +84,13 @@ describe('patrol, tapped through', { timeout: 30_000 }, () => {
     expect(rig.faults).toEqual([]);
   });
 
-  it('sells quick patrols for jade once per tap, up to the day\'s limit and never below zero', async () => {
+  it("sells quick patrols for jade once per tap, up to the day's limit and never below zero", async () => {
     const jade = 2 * P.quickJade + 5;
     const rig = await lobbyRig({ jade, patrol: NOW });
     await openRail(rig, t('patrol.title'));
-    const quick = () => buttonNear(rig, t('patrol.quickJade', { jade: P.quickJade, n: P.quickJadePerDay - rig.store.load().daily.quickJade }), t('patrol.quick'));
+    const quick = () =>
+      buttonNear(rig, t('patrol.quickJade', { jade: P.quickJade, n: P.quickJadePerDay - rig.store.load().daily.quickJade }),
+        t('patrol.quick'));
     // the haul panel covers the patrol: the second tap lands on it
     await doubleTap(rig, quick());
     expect(rig.store.load().jade).toBe(jade - P.quickJade);
@@ -112,7 +114,7 @@ describe('patrol, tapped through', { timeout: 30_000 }, () => {
     expect([...rig.faults, ...again.faults]).toEqual([]);
   });
 
-  it('stops quick patrols at the day\'s limit, whatever the jade', async () => {
+  it("stops quick patrols at the day's limit, whatever the jade", async () => {
     const day = { ...newDaily(dayKey(NOW)), quickJade: P.quickJadePerDay, quickAds: P.quickAdsPerDay };
     const ads = fakeAds();
     const rig = await lobbyRig({ jade: 500, patrol: NOW, daily: day }, { ads });

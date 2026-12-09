@@ -13,7 +13,8 @@ import { openTechniques } from './techniques';
 // functions take a save and return a new one. New goals go at the end of the list: a claim is
 // the goal's index in `save.achieved`.
 
-export type AchievementKind = 'runs' | 'kills' | 'clear' | 'hard' | 'codex' | 'level' | 'trained' | 'tier' | 'monks' | 'streak' | 'mastered' | 'inscriptions' | 'techniques';
+export type AchievementKind = 'runs' | 'kills' | 'clear' | 'hard' | 'codex' | 'level' | 'trained' | 'tier' | 'monks' | 'streak' | 'mastered'
+  | 'inscriptions' | 'techniques';
 
 /**
  * Finish `n` runs, defeat `n` enemies, clear chapter `n` (or hard chapter `n`), record `n` Codex

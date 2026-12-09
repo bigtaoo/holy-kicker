@@ -70,7 +70,7 @@ describe('the shell and the host hooks', () => {
     expect(rig.faults).toEqual([]);
   });
 
-  it('holds the sound from an ad\'s start until it ends, paid, unpaid or thrown', async () => {
+  it("holds the sound from an ad's start until it ends, paid, unpaid or thrown", async () => {
     let release: (paid: boolean) => void = () => {};
     let fail: (e: Error) => void = () => {};
     let startAd: () => void = () => {};

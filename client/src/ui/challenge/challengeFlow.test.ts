@@ -9,13 +9,29 @@ import { ChallengeFlow, localDaily } from './challengeFlow';
 const HOUR = 3_600_000;
 const START = 20_379 * 24 * HOUR;
 const daily: Challenge = {
-  id: 'd20261018', kind: 'daily', start: START, end: START + 24 * HOUR, seed: 7, chapter: 'furthest', waves: 50,
-  mutator: null, loadout: null, engine: ENGINE_VERSION,
+  id: 'd20261018',
+  kind: 'daily',
+  start: START,
+  end: START + 24 * HOUR,
+  seed: 7,
+  chapter: 'furthest',
+  waves: 50,
+  mutator: null,
+  loadout: null,
+  engine: ENGINE_VERSION,
 };
 const WEEK = START - 5 * 24 * HOUR; // the Monday before
 const weekly: Challenge = {
-  id: 'w2026-42', kind: 'weekly', start: WEEK, end: WEEK + 7 * 24 * HOUR, seed: 9, chapter: 2, waves: 50, mutator: null,
-  loadout: { relic: 'bowl', monk: 'fat', sutras: ['lotus'], chapter: 2 }, engine: ENGINE_VERSION,
+  id: 'w2026-42',
+  kind: 'weekly',
+  start: WEEK,
+  end: WEEK + 7 * 24 * HOUR,
+  seed: 9,
+  chapter: 2,
+  waves: 50,
+  mutator: null,
+  loadout: { relic: 'bowl', monk: 'fat', sutras: ['lotus'], chapter: 2 },
+  engine: ENGINE_VERSION,
 };
 const BOARD = `w2026-42-e${ENGINE_VERSION}-c2`;
 const player: SaveData = { ...newSave(), level: 3, firstRunDone: true, cleared: 1 };
@@ -60,7 +76,8 @@ describe('challenge flow', () => {
     expect(changed).toHaveBeenCalledOnce();
     // the server's record for the day: the same id, seed, waves and mutator
     expect(a.daily(player)).toMatchObject({ state: 'open', local: true, best: 0, hours: 23, challenge: localDaily(START) });
-    expect(localDaily(START + HOUR)).toMatchObject({ id: `d${ymdOf(START)}`, start: START, end: daily.end, seed: dailySeed(ymdOf(START)), waves: 20 });
+    expect(localDaily(START + HOUR)).toMatchObject({ id: `d${ymdOf(START)}`, start: START, end: daily.end, seed: dailySeed(ymdOf(START)),
+      waves: 20 });
     // no board and no weekly offline
     expect(a.lobby(player, true, vi.fn(), vi.fn(), vi.fn())).toMatchObject({ board: null, watch: null, weekly: null });
     a.refresh();
@@ -165,7 +182,8 @@ describe('weekly challenge flow', () => {
     expect(flow.weekly(player)).toMatchObject({ state: 'open', board: BOARD, best: 0, days: 1, hours: 21 });
     const played = { ...player, weeks: [{ id: weekly.id, board: BOARD, end: weekly.end, best: 17 }] };
     expect(flow.weekly(played)?.best).toBe(17);
-    const later = new ChallengeFlow(fakeNet({ now: START, challenges: [{ ...weekly, engine: ENGINE_VERSION + 1 }] }) as unknown as Backend, () => {}, false, false, () => START);
+    const later = new ChallengeFlow(fakeNet({ now: START, challenges: [{ ...weekly, engine: ENGINE_VERSION + 1 }] }) as unknown as Backend,
+      () => {}, false, false, () => START);
     later.refresh();
     await settle();
     expect(later.weekly(player)?.state).toBe('update');
@@ -223,7 +241,9 @@ describe('weekly challenge flow', () => {
 
   it('pays a closed week once its rank is in, asking once a session', async () => {
     const net = fakeNet(both);
-    net.challengeBoard.mockResolvedValue({ rows: [], total: 40, mine: { rank: 3, tag: 'x' }, pending: false } as unknown as ChallengeBoardReply);
+    net.challengeBoard.mockResolvedValue(
+      { rows: [], total: 40, mine: { rank: 3, tag: 'x' }, pending: false } as unknown as ChallengeBoardReply,
+    );
     const changed = vi.fn();
     const flow = new ChallengeFlow(net as unknown as Backend, changed, false, false, () => START);
     flow.refresh();

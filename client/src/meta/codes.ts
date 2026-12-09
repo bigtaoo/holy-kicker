@@ -11,8 +11,8 @@ import { unlockedRelics } from './unlocks';
 // install had the code already) never pays, whatever the save remembers, since the save keeps
 // only the newest ids; unless it is `recent` (claimed minutes ago: a retry after a lost reply),
 // which pays a save that lacks the id. The save's ids are a second guard (two devices merged, a
-// fresh answer for an id paid already, a recent retry of a reply that did arrive). Rewards are capped again here by balance.json `codes.max`, as the server
-// caps them, so a wrong answer cannot pay more.
+// fresh answer for an id paid already, a recent retry of a reply that did arrive). Rewards are capped again
+// here by balance.json `codes.max`, as the server caps them, so a wrong answer cannot pay more.
 
 /** The most redeemed ids a save keeps, newest last (balance.json `codes.kept`). */
 export const CODES_KEPT = BALANCE.codes.kept;
@@ -29,8 +29,12 @@ export function keepCodes(ids: readonly string[]): string[] {
   return out.slice(-CODES_KEPT);
 }
 
-/** What an answer pays this save, with the ids it keeps after; null when the server says `again` (not `recent`) or `paid` has it already. */
-export function payCode(save: SaveData, paid: readonly string[], a: RedeemAnswer, rand: () => number = Math.random): { codes: string[]; haul: Haul } | null {
+/**
+ * What an answer pays this save, with the ids it keeps after; null when the server says `again` (not
+ * `recent`) or `paid` has it already.
+ */
+export function payCode(save: SaveData, paid: readonly string[], a: RedeemAnswer, rand: () => number = Math.random): { codes: string[];
+  haul: Haul } | null {
   if ((a.again && !a.recent) || !isCodeId(a.id) || paid.includes(a.id)) return null;
   const max = BALANCE.codes.max;
   const n = (v: number | undefined, cap: number): number => Math.max(0, Math.min(cap, Math.floor(v ?? 0)));

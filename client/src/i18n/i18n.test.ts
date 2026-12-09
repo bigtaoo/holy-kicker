@@ -29,7 +29,7 @@ describe('i18n', () => {
   });
   afterEach(() => setLocale('en'));
 
-  it("names every language before its table is fetched, as the table does", () => {
+  it('names every language before its table is fetched, as the table does', () => {
     for (const [l, name] of Object.entries(MORE_NAMES)) expect(name, l).toBe(TABLES[l as keyof typeof TABLES].lang.name);
     expect(Object.keys(MORE_NAMES).sort()).toEqual(LOCALES.filter((l) => l !== 'en' && l !== 'zh').sort());
   });
@@ -41,7 +41,7 @@ describe('i18n', () => {
 
   it('every table has the same keys and no empty strings', () => {
     for (const l of LOCALES) {
-      expect(leaves(TABLES[l]!).sort(), l).toEqual(leaves(en).sort());
+      expect(leaves(TABLES[l]).sort(), l).toEqual(leaves(en).sort());
       setLocale(l);
       for (const key of leaves(en)) expect(t(key as never), `${l} ${key}`).not.toBe('');
     }
@@ -119,10 +119,12 @@ describe('i18n', () => {
     for (const l of LOCALES) {
       setLocale(l);
       // fr/es/it/pt's `many` is for millions only; their `other` serves.
-      const needs = new Intl.PluralRules(l).resolvedOptions().pluralCategories.filter((c) => c !== 'other' && (c !== 'many' || l === 'pl' || l === 'ru'));
+      const needs = new Intl.PluralRules(l).resolvedOptions().pluralCategories.filter((c) =>
+        c !== 'other' && (c !== 'many' || l === 'pl' || l === 'ru')
+      );
       for (const key of leaves(en)) {
         for (const m of t(key as never).matchAll(/\{\w+\|([^{}]+)\}/g)) {
-          const forms = m[1]!.split('|').map((f) => f.split(':')[0]);
+          const forms = m[1].split('|').map((f) => f.split(':')[0]);
           expect(forms, `${l} ${key}`).toContain('other');
           for (const c of needs) expect(forms, `${l} ${key} ${c}`).toContain(c);
         }

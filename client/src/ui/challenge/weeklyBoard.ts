@@ -58,7 +58,8 @@ export function watchButton(top: TopRun, st: WeeklyBoardState, y: number, watch:
 }
 
 /** The chosen top run's timeline under the board, `width` by `height` with its title, top at y 0. */
-export function chosenTimeline(r: ChallengeBoardReply, st: WeeklyBoardState, shown: number, icons: IconSheet, width: number, height: number, name: (row: BoardRow) => string, watch: WatchTop): Container | null {
+export function chosenTimeline(r: ChallengeBoardReply, st: WeeklyBoardState, shown: number, icons: IconSheet, width: number, height: number,
+  name: (row: BoardRow) => string, watch: WatchTop): Container | null {
   const tops = topRows(r, shown);
   const at = tops[Math.min(st.chosen, tops.length - 1)];
   if (!at || at.top.picks.length === 0) return null;
@@ -66,7 +67,8 @@ export function chosenTimeline(r: ChallengeBoardReply, st: WeeklyBoardState, sho
   const title = fit(label(t('weekly.picks', { name: name(at.row) }), 48, COLORS.dim), width);
   title.y = 20;
   c.addChild(title);
-  const tl = pickTimeline(at.top.picks, icons, width, height - 60, { max: 80, tap: at.top.replay ? (i) => void watch(at.row, at.top, at.top.picks[i].tick) : undefined });
+  const tl = pickTimeline(at.top.picks, icons, width, height - 60, { max: 80,
+    tap: at.top.replay ? (i) => void watch(at.row, at.top, at.top.picks[i].tick) : undefined });
   tl.y = 60;
   c.addChild(tl);
   return c;

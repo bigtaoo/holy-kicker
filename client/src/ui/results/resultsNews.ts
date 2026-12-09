@@ -61,7 +61,10 @@ function chipView({ icon, text, rim }: Chip, maxW: number): Container {
   const w = textX + l.width + pad;
   const h = Math.max(78, l.height + 24);
   l.position.set(textX - w / 2, 0);
-  c.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 39)).fill(shade(COLORS.outline, 0.1)).stroke({ color: rim, width: 4, alpha: 0.85 }));
+  c.addChild(
+    new Graphics().roundRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 39)).fill(shade(COLORS.outline, 0.1)).stroke({ color: rim, width: 4,
+      alpha: 0.85 }),
+  );
   if (icon) {
     icon.position.set(-w / 2 + pad + ICON / 2, 0);
     c.addChild(icon);
@@ -93,8 +96,10 @@ export function newsChips(r: Reward, doubled: boolean, icons: IconSheet): Chip[]
   // a running event's share of the run (meta/events.ts), a newcomer's too: the lobby's card counts them
   if (r.lanterns) chips.push({ icon: lanternGlyph(60), text: `+${t('event.lanterns.points', { n: r.lanterns })}`, rim: COLORS.saffron });
   // the steps an ended fair still owed, paid as this run's lanterns went to the new one
-  if (r.carried) chips.push({ icon: lanternGlyph(60), text: t('event.lanterns.carried', { gift: carriedName(r.carried) }), rim: COLORS.gold });
-  if (r.bounty && r.bounty > 100) chips.push({ icon: icon('copper'), text: t('event.bounty.line', { n: r.bounty - 100 }), rim: COLORS.copper });
+  if (r.carried)
+    chips.push({ icon: lanternGlyph(60), text: t('event.lanterns.carried', { gift: carriedName(r.carried) }), rim: COLORS.gold });
+  if (r.bounty && r.bounty > 100)
+    chips.push({ icon: icon('copper'), text: t('event.bounty.line', { n: r.bounty - 100 }), rim: COLORS.copper });
   if (r.newcomer) return chips;
   if (r.hardUnlocked) {
     const stars = starRow(3, 24);

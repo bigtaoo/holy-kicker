@@ -24,24 +24,24 @@ describe('cloudCurl', () => {
   it('runs its arms along the two edges from the spiral', () => {
     const [spiral, top, left] = paths;
     // the top arm starts where the spiral does, on the top edge
-    expect(top![0]).toBeCloseTo(spiral![0]!);
-    expect(top![1]).toBeCloseTo(0);
-    expect(spiral![1]).toBeCloseTo(0);
+    expect(top[0]).toBeCloseTo(spiral[0]);
+    expect(top[1]).toBeCloseTo(0);
+    expect(spiral[1]).toBeCloseTo(0);
     // and reaches along it; the left arm is its mirror down the left edge
-    expect(top![2]).toBeGreaterThan(30);
-    expect(left![0]).toBeCloseTo(0);
-    expect(left![3]).toBeGreaterThan(30);
+    expect(top[2]).toBeGreaterThan(30);
+    expect(left[0]).toBeCloseTo(0);
+    expect(left[3]).toBeGreaterThan(30);
   });
 
   it('winds the spiral inwards', () => {
     const [spiral] = paths;
     const c = 40 * 0.36;
-    const dist = (i: number) => Math.hypot(spiral![i]! - c, spiral![i + 1]! - c);
-    expect(dist(spiral!.length - 2)).toBeLessThan(dist(0) * 0.5);
+    const dist = (i: number) => Math.hypot(spiral[i] - c, spiral[i + 1] - c);
+    expect(dist(spiral.length - 2)).toBeLessThan(dist(0) * 0.5);
   });
 
   it('scales with its reach', () => {
     const big = cloudCurl(80);
-    expect(big[1]![2]).toBeCloseTo(cloudCurl(40)[1]![2]! * 2);
+    expect(big[1][2]).toBeCloseTo(cloudCurl(40)[1][2] * 2);
   });
 });

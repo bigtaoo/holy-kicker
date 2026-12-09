@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RUN, Engine, hashState, quantizeMove, replayEngine, takeReplay, type LocalInputSource, type PlayerCommand } from '@hk/engine';
+import { DEFAULT_RUN, Engine, hashState, quantizeMove, replayEngine, takeReplay, type LocalInputSource,
+  type PlayerCommand } from '@hk/engine';
 import { behind, pickAt, reached, stepToward, timelineLayout } from './replaySeek';
 
 const CONFIG = { ...DEFAULT_RUN, seed: 4242, waves: 50, threats: true };

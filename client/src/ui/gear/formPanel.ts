@@ -39,7 +39,8 @@ function row(W: number, relic: RelicId, c: FormChoice, icons: IconSheet, a: Form
   const view = new Container();
   const textX = -W / 2 + 70;
   const textW = W - 60 - 70 - 300;
-  const name = fit(label(formName(relic, c.form), 56, c.chosen ? COLORS.saffron : c.open ? COLORS.text : COLORS.dim, { align: 'left' }), textW);
+  const name = fit(label(formName(relic, c.form), 56, c.chosen ? COLORS.saffron : c.open ? COLORS.text : COLORS.dim, { align: 'left' }),
+    textW);
   name.anchor.set(0, 0);
   name.position.set(textX, 22);
   const desc = para(formDesc(relic, c.form), c.open ? COLORS.text : COLORS.dim, textW);
@@ -99,7 +100,8 @@ export function formPanel(w: number, h: number, save: SaveData, relic: RelicId, 
     box.addChild(holder);
   }
   const textX = -W / 2 + 240;
-  const rankLine = fit(label(t('mastery.rank', { n: rank }), 52, rank >= MASTERED ? COLORS.gold : COLORS.text, { align: 'left' }), W / 2 - 40 - textX);
+  const rankLine = fit(label(t('mastery.rank', { n: rank }), 52, rank >= MASTERED ? COLORS.gold : COLORS.text, { align: 'left' }),
+    W / 2 - 40 - textX);
   rankLine.anchor.set(0, 0.5);
   rankLine.position.set(textX, top + 142);
   const waves = fit(label(masteryLine(save, relic), TEXT, COLORS.dim, { align: 'left' }), W / 2 - 40 - textX);

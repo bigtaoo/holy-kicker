@@ -39,7 +39,8 @@ describe.each(VERSIONS)('a version %i save', (v) => {
   it('keeps the wallet, the clears, the runs and the selections on the upgrade', () => {
     const scalar = ['firstRunDone', 'level', 'xp', 'copper', 'jade', 'chapter', 'cleared', 'runs', 'relic'] as const;
     for (const k of scalar) expect(s[k], k).toBe(raw[k]);
-    const later = { trained: 0, patrol: 0, seen: 0xff, grit: 0, hard: false, monk: 'kicker', kills: 0, dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '' };
+    const later = { trained: 0, patrol: 0, seen: 0xff, grit: 0, hard: false, monk: 'kicker', kills: 0, dice: 0, gifts: 0, giftDay: 0,
+      firstDay: 0, challenge: '' };
     for (const [k, none] of Object.entries(later)) expect(s[k as keyof SaveData], k).toBe(raw[k] ?? none);
     expect(s.codex).toEqual(raw.codex);
     // copper chests came within version 7: a stored day bought none; a day stored before version 8 keeps the fixed five
@@ -81,7 +82,8 @@ describe.each(VERSIONS)('a version %i save', (v) => {
       const had = gear[id] ?? [];
       if (had.some((n) => n > 0)) expect(s.gear[id], id).toEqual(pad(had, TIERS));
       // an unlocked relic without a copy (a version 1 save has no gear) gets its one
-      else expect(s.gear[id], id).toEqual(pad(RELIC_IDS.includes(id as never) && unlockedRelics(s).includes(id as never) ? [1] : [], TIERS));
+      else
+        expect(s.gear[id], id).toEqual(pad(RELIC_IDS.includes(id as never) && unlockedRelics(s).includes(id as never) ? [1] : [], TIERS));
     }
     for (const r of oldRelics(raw)) expect(unlockedRelics(s), r).toContain(r);
     const monks = (raw.monks as number | undefined) ?? 1;

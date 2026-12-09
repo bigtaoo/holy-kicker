@@ -16,10 +16,19 @@ import { newSave, type SaveData } from './save';
 
 const DAY = 86_400_000;
 const daily: Challenge = {
-  id: 'd20261018', kind: 'daily', start: 20_379 * DAY, end: 20_380 * DAY, seed: 123456, chapter: 'furthest', waves: 50,
-  mutator: null, loadout: null, engine: ENGINE_VERSION,
+  id: 'd20261018',
+  kind: 'daily',
+  start: 20_379 * DAY,
+  end: 20_380 * DAY,
+  seed: 123456,
+  chapter: 'furthest',
+  waves: 50,
+  mutator: null,
+  loadout: null,
+  engine: ENGINE_VERSION,
 };
-const weekly: Challenge = { ...daily, id: 'w20261019', kind: 'weekly', loadout: { relic: 'bowl', monk: 'novice', sutras: ['lotus'], chapter: 2 } };
+const weekly: Challenge = { ...daily, id: 'w20261019', kind: 'weekly',
+  loadout: { relic: 'bowl', monk: 'novice', sutras: ['lotus'], chapter: 2 } };
 
 /** A save past chapter 3 on three stars, every socket slot's item Fine, palm and bolt set. */
 function inscribed(): SaveData {

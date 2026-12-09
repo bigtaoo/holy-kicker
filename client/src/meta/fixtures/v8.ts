@@ -1,6 +1,7 @@
-// A save of version 8 as written at claude/retention-quests-d7d1d5: the version 7 player on a day of drawn tasks, a week of goals and a season of the merit path
-// Made by fixtures/generator.txt at claude/retention-quests-d7d1d5: that build's newSave with a mid-journey
-// player's values over it, read back through that build's parseSave. No player's data.
+// A save of version 8 as written at claude/retention-quests-d7d1d5: the version 7 player on a day of drawn
+// tasks, a week of goals and a season of the merit path. Made by fixtures/generator.txt at
+// claude/retention-quests-d7d1d5: that build's newSave with a mid-journey player's values over it, read back
+// through that build's parseSave. No player's data.
 export const V8 = {
   version: 8,
   firstRunDone: true,
@@ -18,13 +19,19 @@ export const V8 = {
   runs: 42,
   relic: 'fish',
   codex: ['ball', 'staff', 'fish'],
-  gear: {pendant: [1, 0, 1, 1, 0, 0, 0, 0], bracers: [2, 1, 1, 0, 0, 0, 0, 0], robe: [3, 0, 1, 0, 0, 0, 0, 0], sash: [1, 1, 0, 0, 0, 0, 0, 0], sandals: [2, 0, 0, 0, 0, 0, 0, 0], ball: [2, 1, 0, 0, 0, 0, 0, 0], staff: [1, 0, 0, 0, 0, 0, 0, 0], fish: [0, 1, 0, 0, 0, 0, 0, 0], beads: [1, 0, 0, 0, 0, 0, 0, 0], bowl: [1, 1, 0, 0, 0, 0, 0, 0]},
+  gear: { pendant: [1, 0, 1, 1, 0, 0, 0, 0], bracers: [2, 1, 1, 0, 0, 0, 0, 0], robe: [3, 0, 1, 0, 0, 0, 0, 0],
+    sash: [1, 1, 0, 0, 0, 0, 0, 0], sandals: [2, 0, 0, 0, 0, 0, 0, 0], ball: [2, 1, 0, 0, 0, 0, 0, 0], staff: [1, 0, 0, 0, 0, 0, 0, 0],
+    fish: [0, 1, 0, 0, 0, 0, 0, 0], beads: [1, 0, 0, 0, 0, 0, 0, 0], bowl: [1, 1, 0, 0, 0, 0, 0, 0] },
   sutras: 5,
   trained: 7,
   patrol: 1792241537820,
-  daily: {day: 20261017, free: 1, adChests: 0, copperChests: 0, quickAds: 0, quickJade: 0, tasks: [{kind: 'runs', n: 3, id: ''}, {kind: 'elites', n: 3, id: ''}, {kind: 'reach', n: 25, id: ''}, {kind: 'relic', n: 1, id: 'staff'}, {kind: 'patrol', n: 1, id: ''}], progress: [2, 0, 1, 0, 0], claimed: 1, bonus: false},
-  weekly: {week: 20261012, tasks: [{kind: 'runs', n: 15, id: ''}, {kind: 'daily', n: 5, id: ''}, {kind: 'kills', n: 8000, id: ''}, {kind: 'boss', n: 4, id: ''}, {kind: 'monk', n: 3, id: 'kicker'}], progress: [15, 5, 4200, 1, 0], claimed: 3, bonus: false},
-  merit: {season: 0, points: 420, claimed: 5},
+  daily: { day: 20261017, free: 1, adChests: 0, copperChests: 0, quickAds: 0, quickJade: 0,
+    tasks: [{ kind: 'runs', n: 3, id: '' }, { kind: 'elites', n: 3, id: '' }, { kind: 'reach', n: 25, id: '' }, { kind: 'relic', n: 1,
+      id: 'staff' }, { kind: 'patrol', n: 1, id: '' }], progress: [2, 0, 1, 0, 0], claimed: 1, bonus: false },
+  weekly: { week: 20261012,
+    tasks: [{ kind: 'runs', n: 15, id: '' }, { kind: 'daily', n: 5, id: '' }, { kind: 'kills', n: 8000, id: '' }, { kind: 'boss', n: 4,
+      id: '' }, { kind: 'monk', n: 3, id: 'kicker' }], progress: [15, 5, 4200, 1, 0], claimed: 3, bonus: false },
+  merit: { season: 0, points: 420, claimed: 5 },
   seen: 11,
   grit: 2,
   hard: true,
@@ -45,16 +52,16 @@ export const V8 = {
   giftDay: 20261016,
   firstDay: 20261013,
   challenge: 'd20261017',
-  weeks: [{id: 'w2026-42', board: 'w2026-42-e46-c2', end: 1792540800000, best: 31}],
+  weeks: [{ id: 'w2026-42', board: 'w2026-42-e46-c2', end: 1792540800000, best: 31 }],
   streak: 3,
   streakDay: 20378,
   bestStreak: 5,
-  dailyBest: {id: 'd20261017', waves: 33},
+  dailyBest: { id: 'd20261017', waves: 33 },
   arena: false,
-  arenaBest: {waves: 0, tenths: 0},
-  arms: {first20: 'short'},
-  mastery: {ball: 412, staff: 163, fish: 37, beads: 0, bowl: 0},
-  forms: {ball: 2, staff: 1, fish: 0, beads: 0, bowl: 0},
+  arenaBest: { waves: 0, tenths: 0 },
+  arms: { first20: 'short' },
+  mastery: { ball: 412, staff: 163, fish: 37, beads: 0, bowl: 0 },
+  forms: { ball: 2, staff: 1, fish: 0, beads: 0, bowl: 0 },
   tester: false,
   technique: 'bomb',
   lesson: 'bomb',

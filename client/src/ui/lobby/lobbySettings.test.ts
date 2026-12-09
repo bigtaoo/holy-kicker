@@ -4,7 +4,7 @@ import type { SettingsActions } from '../panels/settingsPanel';
 import { lobbySettings, type LobbySettingsHost } from './lobbySettings';
 
 // The panel is stood in for: the test reads the actions lobbySettings hands it.
-const got = vi.hoisted(() => ({ actions: null as any }));
+const got = vi.hoisted((): { actions: unknown } => ({ actions: null }));
 vi.mock('../panels/settingsPanel', () => ({
   settingsPanel: (_w: number, _h: number, actions: unknown) => {
     got.actions = actions;
@@ -14,13 +14,31 @@ vi.mock('../panels/settingsPanel', () => ({
 
 function setup(extra: Partial<SettingsActions> = {}) {
   const set = {
-    setLanguage: vi.fn(), volume: () => 1, setVolume: vi.fn(), music: () => 1, setMusic: vi.fn(),
-    quality: () => 'auto' as never, setQuality: vi.fn(), shake: () => true, setShake: vi.fn(),
-    privacy: null, account: { canSignIn: () => false, signIn: vi.fn() } as never, adPrivacy: {} as never,
-    version: 'test', tester: () => false, markTester: vi.fn(), ...extra,
+    setLanguage: vi.fn(),
+    volume: () => 1,
+    setVolume: vi.fn(),
+    music: () => 1,
+    setMusic: vi.fn(),
+    quality: () => 'auto',
+    setQuality: vi.fn(),
+    shake: () => true,
+    setShake: vi.fn(),
+    privacy: null,
+    account: { canSignIn: () => false, signIn: vi.fn() } as never,
+    adPrivacy: {} as never,
+    version: 'test',
+    tester: () => false,
+    markTester: vi.fn(),
+    ...extra,
   } satisfies Omit<SettingsActions, 'close'>;
   const host = {
-    accountOpen: true, openAccount: vi.fn(), page: null, openPage: vi.fn(), close: vi.fn(), relayout: vi.fn(), toast: vi.fn(),
+    accountOpen: true,
+    openAccount: vi.fn(),
+    page: null,
+    openPage: vi.fn(),
+    close: vi.fn(),
+    relayout: vi.fn(),
+    toast: vi.fn(),
   } satisfies LobbySettingsHost;
   lobbySettings(1080, 1920, set, null, undefined, host);
   return { set, host, a: got.actions as SettingsActions };
@@ -33,7 +51,7 @@ describe('lobbySettings', () => {
     const { set, host, a } = setup();
     a.setVolume(0.5);
     a.setMusic(0.25);
-    a.setQuality('saver' as never);
+    a.setQuality('saver');
     a.setShake(false);
     expect(set.setVolume).toHaveBeenCalledWith(0.5);
     expect(set.setMusic).toHaveBeenCalledWith(0.25);

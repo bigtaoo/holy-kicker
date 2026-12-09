@@ -49,10 +49,13 @@ export interface PausePanelActions {
 }
 
 /** The switches over the stored settings: music and effects come back at the level they had, in this run or a later one. */
-export function runSwitches(kv: KeyValueStore, sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>, shake: { on: boolean }, canVibrate: boolean): PauseSwitches {
+export function runSwitches(kv: KeyValueStore, sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
+  shake: { on: boolean }, canVibrate: boolean): PauseSwitches {
   return {
     list: canVibrate ? ['music', 'effects', 'shake', 'haptics'] : ['music', 'effects', 'shake'],
-    on: (s) => (s === 'music' ? sound.musicLevel > 0 : s === 'effects' ? sound.level > 0 : s === 'shake' ? shake.on : loadSettings(kv).haptics),
+    on: (
+      s,
+    ) => (s === 'music' ? sound.musicLevel > 0 : s === 'effects' ? sound.level > 0 : s === 'shake' ? shake.on : loadSettings(kv).haptics),
     set: (s, on) => {
       if (s === 'music') {
         const keptMusic = sound.musicLevel || loadSettings(kv).keptMusic;
@@ -94,7 +97,8 @@ function switchGrid(sw: PauseSwitches, redraw: () => void): Container {
 }
 
 /** `enter`: the panel just opened, so it pops in over a fading backdrop (a redraw of an open one does not). */
-export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseSwitches | null, a: PausePanelActions, redraw: () => void, enter = false): Container {
+export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseSwitches | null, a: PausePanelActions, redraw: () => void,
+  enter = false): Container {
   const view = new Container();
   const shade = backdrop(w, h);
   view.addChild(shade);
@@ -116,14 +120,16 @@ export function pausePanel(w: number, h: number, st: PausePanelState, sw: PauseS
     holder.addChild(grid);
     items.push([holder, span + 40]);
   }
-  const lang = button(`${t('run.language')} · ${localeName(getLocale())}`, 560, 120, () => a.languages(), { fill: COLORS.panelLocked, size: 48 });
+  const lang = button(`${t('run.language')} · ${localeName(getLocale())}`, 560, 120, () => a.languages(), { fill: COLORS.panelLocked,
+    size: 48 });
   items.push([spot('language', lang), 150]);
   if (st.report) {
     const report = button(st.report.text, 560, 120, () => a.report(), { fill: COLORS.panelLocked, size: 48 });
     if (st.report.busy) report.eventMode = 'none';
     items.push([report, 150]);
     const note = st.report.note;
-    if (note) items.push([label(note.text, 48, note.ok ? COLORS.jade : COLORS.dim, { wordWrap: true, wordWrapWidth: 640, breakWords: true }), 110]);
+    if (note)
+      items.push([label(note.text, 48, note.ok ? COLORS.jade : COLORS.dim, { wordWrap: true, wordWrapWidth: 640, breakWords: true }), 110]);
   }
   const giveUp = spot('giveUp', st.confirming
     ? button(t('run.giveUpConfirm'), 560, 120, () => a.giveUp(), { fill: COLORS.danger, size: 48 })

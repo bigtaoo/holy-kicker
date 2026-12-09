@@ -1,4 +1,4 @@
-import { Matrix, type Container } from 'pixi.js';
+import { Matrix } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Backend } from '../../net/backend';
 import type { PropValue } from '@hk/protocol';
@@ -8,7 +8,7 @@ import type { ShellRig } from '../../testkit/testShell';
 
 /** The monk in the courtyard as the stage shows him: where his feet stand and how tall he is drawn. */
 function figure(rig: ShellRig): { x: number; feet: number; height: number } {
-  const [f] = named(rig.app.stage, 'lobbyFigure') as Container[];
+  const [f] = named(rig.app.stage, 'lobbyFigure');
   expect(f).toBeDefined();
   const m = f.getGlobalTransform(new Matrix(), false);
   return { x: m.tx, feet: m.ty, height: f.getBounds().height };

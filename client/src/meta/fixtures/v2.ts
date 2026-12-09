@@ -16,6 +16,7 @@ export const V2 = {
   runs: 42,
   relic: 'fish',
   codex: ['ball', 'staff', 'fish'],
-  gear: {pendant: [1, 0, 1, 1, 0], bracers: [2, 1, 1, 0, 0], robe: [3, 0, 1, 0, 0], sash: [1, 1, 0, 0, 0], sandals: [2, 0, 0, 0, 0], ball: [2, 1, 0, 0, 0], staff: [1, 0, 0, 0, 0], fish: [0, 1, 0, 0, 0], beads: [1, 0, 0, 0, 0], bowl: [1, 1, 0, 0, 0]},
+  gear: { pendant: [1, 0, 1, 1, 0], bracers: [2, 1, 1, 0, 0], robe: [3, 0, 1, 0, 0], sash: [1, 1, 0, 0, 0], sandals: [2, 0, 0, 0, 0],
+    ball: [2, 1, 0, 0, 0], staff: [1, 0, 0, 0, 0], fish: [0, 1, 0, 0, 0], beads: [1, 0, 0, 0, 0], bowl: [1, 1, 0, 0, 0] },
   trained: 7,
 };

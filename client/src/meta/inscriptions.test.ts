@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { emptyInventory } from './gear';
-import {
-  anySocketOpen, emptySockets, heldInscriptions, inscribe, inscriptionOpen, openInscriptions, parseSockets, socketed, socketOpen, SOCKET_SLOTS,
-} from './inscriptions';
+import { anySocketOpen, emptySockets, heldInscriptions, inscribe, inscriptionOpen, openInscriptions, parseSockets, socketed, socketOpen,
+  SOCKET_SLOTS } from './inscriptions';
 import { newSave, parseSave, type SaveData } from './save';
 import { newUnlocks } from './unlocks';
 
@@ -12,7 +11,7 @@ function save(cleared: number, stars: number[] = [], tier = -1): SaveData {
   const s = newSave();
   const gear = emptyInventory();
   for (const k of Object.keys(s.gear) as (keyof typeof gear)[]) gear[k] = [...s.gear[k]];
-  if (tier >= 0) for (const slot of SOCKET_SLOTS) gear[slot][tier] = 1;
+  if (tier >= 0) { for (const slot of SOCKET_SLOTS) gear[slot][tier] = 1; }
   const all = new Array<number>(BALANCE.chapters).fill(0);
   stars.forEach((n, i) => (all[i] = n));
   return { ...s, cleared, stars: all, gear };

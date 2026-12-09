@@ -27,7 +27,7 @@ function texts(node: Container): string[] {
   const out: string[] = [];
   const walk = (n: Container) => {
     if ('text' in n && typeof (n as Text).text === 'string') out.push((n as Text).text);
-    for (const c of n.children) walk(c as Container);
+    for (const c of n.children) walk(c);
   };
   walk(node);
   return out;
@@ -187,10 +187,11 @@ describe('hudFx and cardDress', () => {
 
 describe('BuildBar', () => {
   const icons = new Map([['bell', Texture.WHITE], ['fish', Texture.WHITE]]);
-  const slot = (o: Partial<BuildSlot>): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o }) as BuildSlot;
+  const slot = (o: Partial<BuildSlot>): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o });
   const empty = [slot({ kind: 'relic' }), slot({}), slot({}), slot({ kind: 'passive' })];
-  const at = (level: number, state: string, needs: string | null = null) =>
-    [empty[0], slot({ icon: 'bell' as never, level, state: state as never, needs: needs as never }), empty[2], empty[3]];
+  const at = (level: number, state: string,
+    needs: string | null = null) => [empty[0], slot({ icon: 'bell', level, state: state as never, needs: needs as never }), empty[2],
+    empty[3]];
 
   it('holds a picked item back until its icon lands, then shows it', () => {
     const bar = new BuildBar(icons);
@@ -242,7 +243,7 @@ describe('BuildBar', () => {
     bar.draw(at(5, 'evolved'));
     // the evolution's burst is over at once under instant: the strip keeps its slots
     expect(bar.view.children.length).toBe(kids);
-    bar.setCharges([{ share: 0.5, secs: 3 } as never, null]);
+    bar.setCharges([{ share: 0.5, secs: 3 }, null]);
   });
 });
 

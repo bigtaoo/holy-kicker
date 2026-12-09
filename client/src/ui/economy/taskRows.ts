@@ -65,7 +65,9 @@ export function boardRows(b: Board, text: BoardText, box: TasksBox, top: number,
     if (state !== 'open') {
       const ready = state === 'ready';
       const claim = button(ready ? t('tasks.claim') : t('tasks.done'), 230, long ? 90 : 110, () => ready && a.claim(i), {
-        fill: ready ? COLORS.saffron : COLORS.panelLocked, textFill: ready ? COLORS.text : COLORS.dim, size: 48,
+        fill: ready ? COLORS.saffron : COLORS.panelLocked,
+        textFill: ready ? COLORS.text : COLORS.dim,
+        size: 48,
       });
       claim.position.set(320, long ? 50 : 0);
       row.addChild(claim);
@@ -74,7 +76,9 @@ export function boardRows(b: Board, text: BoardText, box: TasksBox, top: number,
   });
   const ready = boardBonusReady(b);
   const bonus = button(text.bonus, 760, 130, () => ready && a.bonus(), {
-    fill: ready ? COLORS.jade : COLORS.panelLocked, textFill: ready ? COLORS.outline : COLORS.dim, size: 48,
+    fill: ready ? COLORS.jade : COLORS.panelLocked,
+    textFill: ready ? COLORS.outline : COLORS.dim,
+    size: 48,
   });
   bonus.y = rowsEnd(box, b.tasks.length, top) + 10;
   const resets = fit(label(text.resets, 48, COLORS.dim), 880, 130);

@@ -70,8 +70,15 @@ export function codexWidth(wide = false): number {
  * `head` what the title row shows instead of the count.
  */
 export function codexTab(
-  found: readonly EvolveId[], sutras: readonly SutraId[], icons: IconSheet, selected: EvolveId | null, select: (id: EvolveId) => void,
-  room = Infinity, wide = false, start: CodexStart | null = null, head: Container | null = null,
+  found: readonly EvolveId[],
+  sutras: readonly SutraId[],
+  icons: IconSheet,
+  selected: EvolveId | null,
+  select: (id: EvolveId) => void,
+  room = Infinity,
+  wide = false,
+  start: CodexStart | null = null,
+  head: Container | null = null,
 ): Container {
   const c = new Container();
   const entries = codexEntries(found, sutras);
@@ -106,7 +113,8 @@ export function codexTab(
 function entryCell(e: CodexEntry, icons: IconSheet, selected: boolean, h: number): Container {
   const cell = new Container();
   cell.addChild(panel(CELL_W, h, e.found ? COLORS.panel : COLORS.panelLocked));
-  if (selected) cell.addChild(new Graphics().roundRect(-CELL_W / 2 + 8, -h / 2 + 8, CELL_W - 16, h - 16, 22).stroke({ color: GOLD, width: 6 }));
+  if (selected)
+    cell.addChild(new Graphics().roundRect(-CELL_W / 2 + 8, -h / 2 + 8, CELL_W - 16, h - 16, 22).stroke({ color: GOLD, width: 6 }));
   // the icon and the name keep their sizes; a shorter cell brings them closer together
   const squeeze = (CELL_H - h) / 2;
   const badge = new Container();

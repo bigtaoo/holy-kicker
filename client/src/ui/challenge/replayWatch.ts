@@ -83,7 +83,8 @@ export class ReplayScreen implements Screen {
     this.view.addChild(new Graphics().rect(0, -f.h, f.w, f.h + 170).fill({ color: COLORS.bg, alpha: 0.75 }));
     const who = fit(label(t('weekly.replayOf', { name: this.w.name }), 52, COLORS.saffron), f.w - 80);
     who.position.set(f.w / 2, 60);
-    const wave = label(this.seek ? t('weekly.seeking') : ended ? t('weekly.ended') : t('board.wave', { wave: Math.max(1, s.wave) }), 48, COLORS.text);
+    const wave = label(this.seek ? t('weekly.seeking') : ended ? t('weekly.ended') : t('board.wave', { wave: Math.max(1, s.wave) }), 48,
+      COLORS.text);
     wave.position.set(f.w / 2, 125);
     this.view.addChild(who, wave);
     // bottom: the timeline, and the controls under it

@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { arenaSetup } from './arena';
 import { BALANCE } from './balance';
 import { challengeSetup } from './challenge';
-import {
-  chooseForm, chosenForm, formChoices, formOf, formOpen, mastered, masteryProgress, mergeMastery, newMastery, noteMastery, parseForms, parseMastery, rankFor, rankOf, rankUps, rankWaves,
-} from './mastery';
+import { chooseForm, chosenForm, formChoices, formOf, formOpen, mastered, masteryProgress, mergeMastery, newMastery, noteMastery,
+  parseForms, parseMastery, rankFor, rankOf, rankUps, rankWaves } from './mastery';
 import { settleRun } from './progress';
 import { newSave, parseSave, type SaveData } from './save';
 import { newUnlocks } from './unlocks';
@@ -76,11 +75,13 @@ describe('relic mastery', () => {
   });
 
   it('reads stored counts and forms, anything odd as none, and merges the larger count', () => {
-    expect(parseMastery({ staff: 12.7, ball: -4, fish: 'x', beads: Infinity, bowl: 3, sword: 9 })).toEqual({ ball: 0, staff: 12, fish: 0, beads: 0, bowl: 3 });
+    expect(parseMastery({ staff: 12.7, ball: -4, fish: 'x', beads: Infinity, bowl: 3, sword: 9 })).toEqual({ ball: 0, staff: 12, fish: 0,
+      beads: 0, bowl: 3 });
     expect(parseMastery(null)).toEqual(newMastery());
     expect(parseMastery([4])).toEqual(newMastery());
     expect(parseForms({ staff: 2, ball: 3, fish: '1', bowl: 1 })).toEqual({ ball: 0, staff: 2, fish: 0, beads: 0, bowl: 1 });
-    expect(mergeMastery({ ...newMastery(), staff: 9, ball: 1 }, { ...newMastery(), staff: 4, fish: 7 })).toEqual({ ball: 1, staff: 9, fish: 7, beads: 0, bowl: 0 });
+    expect(mergeMastery({ ...newMastery(), staff: 9, ball: 1 }, { ...newMastery(), staff: 4, fish: 7 })).toEqual({ ball: 1, staff: 9,
+      fish: 7, beads: 0, bowl: 0 });
     // an old save has no mastery and plays every relic in its base form
     const old = JSON.parse(JSON.stringify(newSave())) as Record<string, unknown>;
     delete old.mastery;
@@ -114,7 +115,9 @@ describe('the form picker', () => {
   it('lists the base relic and both forms, the one in play marked', () => {
     const s = chooseForm(played(R1), 'staff', 1);
     expect(formChoices(s, 'staff')).toEqual([
-      { form: 0, open: true, chosen: false }, { form: 1, open: true, chosen: true }, { form: 2, open: false, chosen: false },
+      { form: 0, open: true, chosen: false },
+      { form: 1, open: true, chosen: true },
+      { form: 2, open: false, chosen: false },
     ]);
     expect(formChoices(newSave(), 'staff').map((c) => c.chosen)).toEqual([true, false, false]);
     expect(masteryProgress(s, 'staff')).toEqual({ rank: 1, waves: R1, goal: R2 });

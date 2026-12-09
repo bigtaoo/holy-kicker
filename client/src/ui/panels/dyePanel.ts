@@ -66,7 +66,8 @@ export function dyeDisc(id: string, r: number): Graphics | null {
     .circle(0, 0, r).stroke({ color: COLORS.outline, width: 6 });
 }
 
-function swatch(worn: number, monk: MonkId, icons: IconSheet, o: { picked: boolean; wearing: boolean; owned: boolean; price: 'jade' | 'copper' | null }, onTap: () => void): Container {
+function swatch(worn: number, monk: MonkId, icons: IconSheet,
+  o: { picked: boolean; wearing: boolean; owned: boolean; price: 'jade' | 'copper' | null }, onTap: () => void): Container {
   const c = new Container();
   const disc = worn ? dyeDisc(BALANCE.dyes.list[worn - 1].id, R) : null;
   if (disc) c.addChild(disc);
@@ -126,10 +127,13 @@ function action(save: SaveData, now: number, monk: MonkId, pick: number, a: DyeA
   if (block === 'closed') return new Container();
   const price = dyePrice(d);
   const afford = block === null;
-  const text = price.jade !== undefined ? t('shop.price', { jade: price.jade }) : t('shop.copperPrice', { copper: formatAmount(price.copper ?? 0) });
+  const text = price.jade !== undefined
+    ? t('shop.price', { jade: price.jade })
+    : t('shop.copperPrice', { copper: formatAmount(price.copper ?? 0) });
   return button(text, 440, 100, () => a.buy(d), {
     fill: afford ? (price.jade !== undefined ? COLORS.jade : COLORS.copper) : COLORS.panelLocked,
-    textFill: afford ? COLORS.outline : COLORS.dim, size: 48,
+    textFill: afford ? COLORS.outline : COLORS.dim,
+    size: 48,
   });
 }
 
@@ -145,7 +149,8 @@ export function dyeNote(save: SaveData, now: number, d: number): string | null {
 }
 
 /** The monk wearing the pick on a lit stage, its name and a line on where it comes from, and its action; from y 0. */
-function stage(save: SaveData, now: number, monk: MonkId, pick: number, rig: TaoAsset | null, a: DyeActions): { c: Container; h: number; figure: LobbyFigure | null } {
+function stage(save: SaveData, now: number, monk: MonkId, pick: number, rig: TaoAsset | null,
+  a: DyeActions): { c: Container; h: number; figure: LobbyFigure | null } {
   const c = new Container();
   c.addChild(panel(COL - 120, STAGE_H, 0x231d16, 28)).y = STAGE_H / 2;
   let figure: LobbyFigure | null = null;
@@ -173,7 +178,8 @@ function stage(save: SaveData, now: number, monk: MonkId, pick: number, rig: Tao
 }
 
 /** The dye shop for `monk`, trying on `pick`; `rig` is the pick's preview (null while it is made). Its figure moves with the lobby. */
-export function dyePanel(w: number, h: number, save: SaveData, now: number, monk: MonkId, pick: number, rig: TaoAsset | null, icons: IconSheet, a: DyeActions): { view: Container; figure: LobbyFigure | null } {
+export function dyePanel(w: number, h: number, save: SaveData, now: number, monk: MonkId, pick: number, rig: TaoAsset | null,
+  icons: IconSheet, a: DyeActions): { view: Container; figure: LobbyFigure | null } {
   const view = new Container();
   view.addChild(backdrop(w, h));
   const wide = isWideFrame({ w, h });

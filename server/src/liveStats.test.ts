@@ -10,7 +10,8 @@ import { MemoryStore } from './store';
 
 const NOW = Date.parse('2026-12-22T12:00:00Z');
 const ev = (id: string, o: Partial<LiveEvent> = {}): LiveEvent => ({ id, template: 'lanterns', from: 20261221, to: 20270104, ...o });
-const code = (id: string, o: Partial<CodeDoc> = {}): CodeDoc => ({ id, hash: `h${id}`, group: id, hint: 'HK', reward: { jade: 60 }, uses: 100, used: 3, at: 1, ...o });
+const code = (id: string, o: Partial<CodeDoc> = {}): CodeDoc => ({ id, hash: `h${id}`, group: id, hint: 'HK', reward: { jade: 60 },
+  uses: 100, used: 3, at: 1, ...o });
 
 describe('the live-ops tally', () => {
   it('keys only shares, launches from a card and event claims', () => {
@@ -19,8 +20,12 @@ describe('the live-ops tally', () => {
     expect(liveKeys('claim', { what: 'task' })).toEqual([]);
     expect(liveKeys('run_end', { from: 'card' })).toEqual([]);
     // a share sent without an answer (WeChat's forward) counts as gone; missing fields read '?'
-    expect(liveKeys('share', { to: 'chat', from: 'results' })).toEqual(liveKeys('share', { to: 'chat', from: 'results', kind: '?', ok: true }));
-    expect(liveKeys('claim', { what: 'event', event: 'lanterns26' })).toEqual(liveKeys('claim', { what: 'event', event: 'lanterns26', step: 0 }));
+    expect(liveKeys('share', { to: 'chat', from: 'results' })).toEqual(
+      liveKeys('share', { to: 'chat', from: 'results', kind: '?', ok: true }),
+    );
+    expect(liveKeys('claim', { what: 'event', event: 'lanterns26' })).toEqual(
+      liveKeys('claim', { what: 'event', event: 'lanterns26', step: 0 }),
+    );
   });
 
   it('counts every step one claim paid, as the client sends them', () => {
@@ -54,7 +59,8 @@ describe('the live-ops tally', () => {
     tallyLive(t, 'claim', { what: 'event', event: 'bounty27', step: 3 });
     tallyLive(t, 'claim', { what: 'event', event: 'aaa', step: 1 }, 2);
     expect(liveOf(t)).toEqual({
-      shares: [{ from: 'card', to: 'link', kind: 'chapter', sent: 5, ok: 3 }, { from: 'card', to: 'download', kind: 'arena', sent: 1, ok: 1 }],
+      shares: [{ from: 'card', to: 'link', kind: 'chapter', sent: 5, ok: 3 }, { from: 'card', to: 'download', kind: 'arena', sent: 1,
+        ok: 1 }],
       cardOpens: 4,
       claims: [{ event: 'aaa', steps: [{ step: 1, n: 2 }] }, { event: 'bounty27', steps: [{ step: 3, n: 1 }] }],
     });
@@ -66,7 +72,8 @@ describe("the vault's part", () => {
 
   it("lists the game's codes and events, and which run today", async () => {
     const vault = new MemoryLiveVault();
-    await vault.addCodes([code('00000001', { at: 2 }), code('00000002', { game: 'corgi' }), code('00000003', { game: 'monk', group: 'b1', used: 1 }), code('00000004', { group: 'b1', hash: 'x', used: 2 })]);
+    await vault.addCodes([code('00000001', { at: 2 }), code('00000002', { game: 'corgi' }),
+      code('00000003', { game: 'monk', group: 'b1', used: 1 }), code('00000004', { group: 'b1', hash: 'x', used: 2 })]);
     await vault.putLive(ev('lanterns26'), 40);
     await vault.putLive(ev('bounty27', { template: 'bounty', from: 20270201, to: 20270215 }), 40);
     await vault.putLive(ev('corgionly', { game: 'corgi' }), 40);
@@ -83,8 +90,10 @@ describe("the vault's part", () => {
   it('rides on GET /v1/stats when the server has the vault', async () => {
     const vault = new MemoryLiveVault();
     await vault.putLive(ev('lanterns26'), 40);
-    const req: Req = { method: 'GET', path: '/v1/stats', query: new URLSearchParams('days=1'), headers: { authorization: 'Bearer key' }, body: undefined, ip: '1.2.3.4' };
-    const d: Deps = { store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim: { push: () => {} }, live: { vault } };
+    const req: Req = { method: 'GET', path: '/v1/stats', query: new URLSearchParams('days=1'), headers: { authorization: 'Bearer key' },
+      body: undefined, ip: '1.2.3.4' };
+    const d: Deps = { store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true,
+      resim: { push: () => {} }, live: { vault } };
     const body = (await route(req, d)).body as { live: { events: { id: string }[]; codes: unknown[] } };
     expect(body.live.events.map((e) => e.id)).toEqual(['lanterns26']);
     expect(body.live.codes).toEqual([]);

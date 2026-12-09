@@ -30,7 +30,10 @@ export interface WeekEntry {
 /** Weeks kept at once; an older unpaid one makes room (a player offline for two months). */
 export const WEEKS_KEPT = 8;
 
-/** Where the weekly stands for this player: closed until chapter 1 is cleared (or, opened from a friend's link to it, the first run is over), or on another engine version. */
+/**
+ * Where the weekly stands for this player: closed until chapter 1 is cleared (or, opened from a friend's link
+ * to it, the first run is over), or on another engine version.
+ */
 export type WeeklyState = 'locked' | 'update' | 'open';
 
 export function weeklyState(save: SaveData, c: Challenge, engine = ENGINE_VERSION, invited = false): WeeklyState {
@@ -42,8 +45,17 @@ export function weeklyState(save: SaveData, c: Challenge, engine = ENGINE_VERSIO
 export function weeklySetup(c: Challenge): RunSetup {
   const l = c.loadout!;
   return {
-    chapter: l.chapter, waves: c.waves, revives: 0, relic: l.relic as RelicId, sutras: l.sutras as SutraId[],
-    bonus: {}, hard: false, monk: l.monk as MonkId, firstRun: false, seed: c.seed, mutator: mutatorOf(c.mutator),
+    chapter: l.chapter,
+    waves: c.waves,
+    revives: 0,
+    relic: l.relic as RelicId,
+    sutras: l.sutras as SutraId[],
+    bonus: {},
+    hard: false,
+    monk: l.monk as MonkId,
+    firstRun: false,
+    seed: c.seed,
+    mutator: mutatorOf(c.mutator),
   };
 }
 

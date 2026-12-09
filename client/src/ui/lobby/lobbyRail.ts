@@ -46,7 +46,8 @@ export function railButton(o: RailOptions, onTap: () => void): Rail {
     .circle(0, LIP + 6, RAIL_R).fill({ color: 0x000000, alpha: 0.3 })
     .circle(0, LIP, RAIL_R).fill(shade(fill, -0.35)).stroke({ color: COLORS.outline, width: 7 });
   const top = new Container();
-  const face = new Graphics().circle(0, 0, RAIL_R).fill(fill).stroke({ color: o.lit ? COLORS.saffron : COLORS.outline, width: o.lit ? 9 : 7 });
+  const face = new Graphics().circle(0, 0, RAIL_R).fill(fill).stroke({ color: o.lit ? COLORS.saffron : COLORS.outline,
+    width: o.lit ? 9 : 7 });
   face.circle(0, 0, RAIL_R - 14).stroke({ color: shade(fill, -0.12), width: 3 });
   top.addChild(face);
   if (o.icon) {
@@ -68,7 +69,9 @@ export function railButton(o: RailOptions, onTap: () => void): Rail {
   view.eventMode = 'static';
   view.cursor = 'pointer';
   // the badge's circle, and the labels' band under it (not beside the badge, where a portrait event card stands)
-  view.hitArea = { contains: (x: number, y: number) => x * x + y * y <= RAIL_HIT ** 2 || (Math.abs(x) <= TEXT_W / 2 && y > RAIL_R && y <= sub.y + 28) };
+  view.hitArea = {
+    contains: (x: number, y: number) => x * x + y * y <= RAIL_HIT ** 2 || (Math.abs(x) <= TEXT_W / 2 && y > RAIL_R && y <= sub.y + 28),
+  };
   let down = false;
   const press = (on: boolean) => (top.y = on ? LIP * 0.7 : 0);
   view.on('pointerdown', () => {

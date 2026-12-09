@@ -80,8 +80,10 @@ export function mountainBack(icons: IconSheet, m: MountainSpec): Container {
   g.circle(moon.x, moon.y, mr).fill(TEMPLE.paperLit).stroke({ color: LINE, width: 5 });
   g.circle(moon.x + 12, moon.y + 8, 9).fill({ color: TEMPLE.paperAged, alpha: 0.7 });
   // two cold ridges behind the mountain
-  g.poly([-iw / 2, it + ih * 0.42, -330, it + ih * 0.22, -90, it + ih * 0.5, -90, ib, -iw / 2, ib]).fill(RIDGE).stroke({ color: LINE, width: 5, join: 'round' });
-  g.poly([iw / 2, it + ih * 0.5, 320, it + ih * 0.3, 80, it + ih * 0.56, 80, ib, iw / 2, ib]).fill(RIDGE).stroke({ color: LINE, width: 5, join: 'round' });
+  g.poly([-iw / 2, it + ih * 0.42, -330, it + ih * 0.22, -90, it + ih * 0.5, -90, ib, -iw / 2, ib]).fill(RIDGE).stroke({ color: LINE,
+    width: 5, join: 'round' });
+  g.poly([iw / 2, it + ih * 0.5, 320, it + ih * 0.3, 80, it + ih * 0.56, 80, ib, iw / 2, ib]).fill(RIDGE).stroke({ color: LINE, width: 5,
+    join: 'round' });
   // the mountain: its flat crown under the temple (over the stair's end), or running on up past the foot page's top
   const tx = templeX(m);
   const peakY = m.summit ? m.top - 18 : it - 60;
@@ -123,7 +125,10 @@ function templeScale(m: MountainSpec): number {
   return Math.min(1, (m.top + m.h / 2 - INSET - 16) / TEMPLE_H);
 }
 
-/** What the summit temple and its drum cover on the board (x from left to right, y from top down to its base), or null off the summit page. */
+/**
+ * What the summit temple and its drum cover on the board (x from left to right, y from top down to its base),
+ * or null off the summit page.
+ */
 export function templeBox(m: MountainSpec): { left: number; right: number; top: number; bottom: number } | null {
   if (!m.summit) return null;
   const k = templeScale(m);
@@ -132,7 +137,10 @@ export function templeBox(m: MountainSpec): { left: number; right: number; top: 
   return { left: x - TEMPLE_LEFT * k, right: x + TEMPLE_RIGHT * k, top: base - TEMPLE_H * k, bottom: base };
 }
 
-/** The summit crown's half width; the foot page's mountain going on up past its top, narrower than the flights so the moon has sky beside it. */
+/**
+ * The summit crown's half width; the foot page's mountain going on up past its top, narrower than the flights
+ * so the moon has sky beside it.
+ */
 const CROWN = 170;
 const FOOT_CROWN = 280;
 
@@ -154,7 +162,12 @@ function moonAt(m: MountainSpec): Pt {
 
 /** The pines along the flanks: which side, how far down the board, how big. */
 const PINES: [1 | -1, number, number][] = [
-  [-1, 0.42, 0.9], [-1, 0.66, 1.1], [-1, 0.9, 1.25], [1, 0.52, 1], [1, 0.78, 1.2], [1, 0.97, 1],
+  [-1, 0.42, 0.9],
+  [-1, 0.66, 1.1],
+  [-1, 0.9, 1.25],
+  [1, 0.52, 1],
+  [1, 0.78, 1.2],
+  [1, 0.97, 1],
 ];
 
 /** A pine standing on (x, y): three stacked tiers and a stub of trunk, its right side in shadow. */
@@ -169,7 +182,10 @@ function pine(g: Graphics, x: number, y: number, k: number): void {
   }
 }
 
-/** The summit temple standing on (0, 0): a stone platform, red lacquer walls, a lit door, a dark roof with a gold-leaf ridge; the training drum beside it. */
+/**
+ * The summit temple standing on (0, 0): a stone platform, red lacquer walls, a lit door, a dark roof with a
+ * gold-leaf ridge; the training drum beside it.
+ */
 function temple(icons: IconSheet): Container {
   const c = new Container();
   const g = new Graphics();
@@ -194,7 +210,10 @@ function temple(icons: IconSheet): Container {
   return c;
 }
 
-/** The stone steps of every flight (the top one first, so each lower flight's top face lies over the face of the one above), the lanterns and the gate. */
+/**
+ * The stone steps of every flight (the top one first, so each lower flight's top face lies over the face of
+ * the one above), the lanterns and the gate.
+ */
 export function mountainSteps(m: MountainSpec): Container {
   const c = new Container();
   c.eventMode = 'none';
@@ -268,7 +287,10 @@ function lantern(p: Pt, lit: boolean): Container {
   return g;
 }
 
-/** The shrine gate at a landing: two lacquer posts, a dark top beam curling up, a tie beam and a gold-leaf plaque; `side` is the landing's side. */
+/**
+ * The shrine gate at a landing: two lacquer posts, a dark top beam curling up, a tie beam and a gold-leaf
+ * plaque; `side` is the landing's side.
+ */
 function gate(p: Pt, side: number): Container {
   const g = new Graphics();
   const x = p.x - side * GATE_IN;

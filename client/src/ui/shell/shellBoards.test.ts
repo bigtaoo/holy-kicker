@@ -15,7 +15,10 @@ afterEach(() => vi.unstubAllGlobals());
 /** Dice name `i` of the seeded players, the same one the board shows. */
 const dice = (i: number) => packDice(i % 16, (i * 3) % 16, 10 + i);
 
-/** `n` other players' runs on chapter 2 (the card the lobby shows a player past chapter 1): the first ones clear it (fastest first), the rest fall at lower waves. */
+/**
+ * `n` other players' runs on chapter 2 (the card the lobby shows a player past chapter 1): the first ones
+ * clear it (fastest first), the rest fall at lower waves.
+ */
 async function seed(srv: BoardServer, n: number, clears = 3, hard = false, chapter = 2): Promise<void> {
   for (let i = 0; i < n; i++) {
     const won = i < clears;

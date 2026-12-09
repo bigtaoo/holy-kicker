@@ -29,6 +29,12 @@
     "server/src/**/*.{ts,mts,mjs}",
     "build/**/*.{ts,mts,mjs}"
   ],
-  "excludes": ["**/node_modules", "**/dist*"],
+  // The per-language string tables are data, one key and its string to a line: wrapping a long
+  // string onto a line of its own would only push every table past 500 lines (docs/lint.md).
+  "excludes": [
+    "**/node_modules",
+    "**/dist*",
+    "client/src/i18n/{,monk/,corgi/}{en,zh,de,fr,es,it,pt,pl,ru,ja,ko,vi,tr,th,id}.ts"
+  ],
   "plugins": ["./node_modules/@dprint/typescript/plugin.wasm"]
 }

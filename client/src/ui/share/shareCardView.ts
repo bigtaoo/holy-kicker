@@ -42,7 +42,8 @@ export function shareCardView(card: ShareCard, icons: IconSheet): Container {
     return v;
   };
   const textW = l.frame.w - 140;
-  at(fit(label(t('shareCard.game'), l.title.size, COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } }, true), textW), l.title.x, l.title.y);
+  at(fit(label(t('shareCard.game'), l.title.size, COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } }, true), textW),
+    l.title.x, l.title.y);
   at(fit(label(placeOf(card), l.place.size, COLORS.text), textW), l.place.x, l.place.y);
 
   // the portrait in a gold-rimmed disc
@@ -53,7 +54,12 @@ export function shareCardView(card: ShareCard, icons: IconSheet): Container {
 
   const colW = l.frame.x + l.frame.w - 70 - (p.x + p.d / 2) - 20;
   at(fit(label(verdictOf(card), l.verdict.size, card.won ? COLORS.saffron : COLORS.text, {}, true), colW), l.verdict.x, l.verdict.y);
-  at(label(formatAmount(card.wave), l.wave.size, card.won ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 14 } }, true), l.wave.x, l.wave.y);
+  at(
+    label(formatAmount(card.wave), l.wave.size, card.won ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 14 } },
+      true),
+    l.wave.x,
+    l.wave.y,
+  );
   at(fit(label(t('results.waves'), l.caption.size, COLORS.dim, {}, true), colW), l.caption.x, l.caption.y);
   if (l.stars) at(starRow(card.stars, l.stars.size), l.stars.x, l.stars.y);
 
@@ -64,7 +70,12 @@ export function shareCardView(card: ShareCard, icons: IconSheet): Container {
   card.spells.forEach((s, i) => {
     const spot = l.spells[i];
     // the evolved ones on a gold disc, as the build bar marks them
-    at(new Graphics().circle(0, 0, spot.size * 0.62).fill(shade(COLORS.bg, 0.1)).stroke({ color: s.evolved ? COLORS.gold : COLORS.trim, width: s.evolved ? 9 : 5 }), spot.x, spot.y);
+    at(
+      new Graphics().circle(0, 0, spot.size * 0.62).fill(shade(COLORS.bg, 0.1)).stroke({ color: s.evolved ? COLORS.gold : COLORS.trim,
+        width: s.evolved ? 9 : 5 }),
+      spot.x,
+      spot.y,
+    );
     const icon: Sprite | null = s.evolved ? evolvedIcon(icons, s.id, spot.size) : iconSprite(icons, s.id, spot.size);
     if (icon) at(icon, spot.x, spot.y);
     at(label(`${s.share}%`, 44, s.evolved ? COLORS.gold : COLORS.text), spot.x, spot.labelY);

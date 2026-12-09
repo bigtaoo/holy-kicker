@@ -1,6 +1,7 @@
 import { INSCRIPTION_IDS, RELIC_IDS, SPELL_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
-import { achievementOrder, achievementProgress, achievementState, achievementsClaimed, achievementsReady, claimAchievement, claimAllAchievements, readyJade } from './achievements';
+import { achievementOrder, achievementProgress, achievementState, achievementsClaimed, achievementsReady, claimAchievement,
+  claimAllAchievements, readyJade } from './achievements';
 import { BALANCE } from './balance';
 import { settleRun } from './progress';
 import { newSave, parseSave, type SaveData } from './save';
@@ -45,7 +46,7 @@ describe('achievements', () => {
     expect(order[order.length - 1]).toBe(at('runs', 5));
   });
 
-  it('count every run\'s kills and keep the claims in the save', () => {
+  it("count every run's kills and keep the claims in the save", () => {
     const s = settleRun(settleRun(newSave(), { chapter: 1, waves: 3, kills: 400 }).save, { chapter: 1, waves: 3, kills: 700 }).save;
     expect(s.kills).toBe(1100);
     const claimed = claimAchievement(s, at('kills', 1000));

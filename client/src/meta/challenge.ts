@@ -54,12 +54,25 @@ export function challengeChapter(save: SaveData, c: Challenge): number {
   return c.chapter === 'furthest' ? playableChapters(save) : c.chapter;
 }
 
-/** What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and mutator, no revives, the player's relic, monk, sutras, technique, gear, inscriptions and training (no grit or head start: they are not the same for everyone at a level). */
+/**
+ * What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and
+ * mutator, no revives, the player's relic, monk, sutras, technique, gear, inscriptions and training (no grit
+ * or head start: they are not the same for everyone at a level).
+ */
 export function challengeSetup(save: SaveData, c: Challenge): RunSetup {
   if (c.loadout) return weeklySetup(c);
   return {
-    chapter: challengeChapter(save, c), waves: c.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
-    bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, seed: c.seed, mutator: mutatorOf(c.mutator),
+    chapter: challengeChapter(save, c),
+    waves: c.waves,
+    revives: 0,
+    relic: save.relic,
+    sutras: earnedSutras(save),
+    bonus: challengeBonus(save),
+    hard: false,
+    monk: save.monk,
+    firstRun: false,
+    seed: c.seed,
+    mutator: mutatorOf(c.mutator),
     technique: runTechnique(save),
     ...formOf(save),
     inscriptions: socketed(save),
@@ -132,7 +145,8 @@ export interface ChallengeResult {
  * day done; any run counts as a run (the run and kill totals, the Codex), like a chapter run.
  * Waves, chests, drops and experience stay with the chapters (progress.ts settleRun).
  */
-export function settleChallenge(save: SaveData, c: Challenge, chapter: number, run: ChallengeResult): { save: SaveData; reward: ChallengeReward } {
+export function settleChallenge(save: SaveData, c: Challenge, chapter: number,
+  run: ChallengeResult): { save: SaveData; reward: ChallengeReward } {
   const counted = save.challenge !== c.id;
   const reached = counted ? BALANCE.challenge.milestones.filter((m) => run.waves >= m.wave).map((m) => milestonePay(m, chapter)) : [];
   const copper = reached.reduce((n, m) => n + m.copper, 0);
@@ -143,7 +157,12 @@ export function settleChallenge(save: SaveData, c: Challenge, chapter: number, r
   const streaked = counted ? { streak, streakDay: day, bestStreak: Math.max(save.bestStreak, streak) } : {};
   return {
     save: {
-      ...save, ...streaked, challenge: c.id, dailyBest: { id: c.id, waves: Math.max(dailyBestOf(save, c), Math.floor(run.waves)) }, copper: save.copper + copper, jade: save.jade + jade,
+      ...save,
+      ...streaked,
+      challenge: c.id,
+      dailyBest: { id: c.id, waves: Math.max(dailyBestOf(save, c), Math.floor(run.waves)) },
+      copper: save.copper + copper,
+      jade: save.jade + jade,
       ...countRun(save, run),
     },
     reward: { counted, reached, copper, jade, streak, streakJade: bonus },

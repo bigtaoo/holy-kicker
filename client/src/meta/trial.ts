@@ -146,6 +146,6 @@ export function claimTrial(save: SaveData, now: number): { save: SaveData; haul:
   const claimed = steps.reduce((bits, i) => bits | (1 << i), t.claimed);
   const cleared = clear ? marksOf([...t.cleared, t.season]) : t.cleared;
   let out = payHaul({ ...save, trial: { ...t, claimed, cleared } }, haul);
-  if (dye >= 0) for (const monk of MONK_IDS) out = grantDye(out, monk, dye);
+  if (dye >= 0) { for (const monk of MONK_IDS) out = grantDye(out, monk, dye); }
   return { save: out, haul, dye };
 }

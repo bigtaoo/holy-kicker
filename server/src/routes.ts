@@ -8,7 +8,8 @@ import { LIVEOPS_PATHS, liveopsRoute } from './liveops';
 import { withVault } from './liveStats';
 import { challengeFor, misfit, openChallenges } from './challenge';
 import { marked } from './marks';
-import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Game, type Host, type ReplayWire, type RunEntry } from './protocol';
+import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Host,
+  type ReplayWire, type RunEntry } from './protocol';
 import { REPLAY_NAME, wantsReplays, type CollectPlan, type ReplayShelf } from './replayShelf';
 import { checkBatch, checkChallengeRun, checkNameEntry, checkReport, checkRunPost, checkRunReplay } from './rules';
 import { boardReplay } from './boardDocs';
@@ -41,9 +42,9 @@ export interface Deps {
   tagSalt: string;
   /** Bearer key for the operator's stats; empty turns the route off. */
   adminKey: string;
-  now(): number;
+  now: () => number;
   /** Rate limit: false when `key` asked for `route` too often. */
-  allow(route: string, key: string): boolean;
+  allow: (route: string, key: string) => boolean;
   /** Where pending challenge runs and board bests go to be re-simulated (resimQueue.ts). */
   resim: { push(ref: ResimRef): void };
   /** How a board run's replay is judged before the run is kept (boardDocs.ts boardReplay, the default; the tests take any). */
@@ -98,7 +99,9 @@ export const HEALTH_TIMEOUT_MS = 2000;
 /** Whether the store answers a ping within HEALTH_TIMEOUT_MS: the container's healthcheck and the deploy's wait read it. */
 async function reachable(store: Store): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<false>((done) => { timer = setTimeout(() => done(false), HEALTH_TIMEOUT_MS); });
+  const late = new Promise<false>((done) => {
+    timer = setTimeout(() => done(false), HEALTH_TIMEOUT_MS);
+  });
   try {
     return await Promise.race([store.ping().then(() => true as const), late]);
   } catch {
@@ -122,12 +125,18 @@ export function rateOf(method: string, path: string): keyof typeof RATES | null 
   if (path === '/v1/beacon') return 'beacons';
   if (path === '/v1/gate') return 'gate';
   if (path === '/v1/live') return 'live';
-  if (path === '/v1/challenge' || path === '/v1/replays/wanted' || path.startsWith('/v1/boards/') || path.startsWith('/v1/challenge/boards/')) return 'boards';
+  if (path === '/v1/challenge' || path === '/v1/replays/wanted' || path.startsWith('/v1/boards/') ||
+    path.startsWith('/v1/challenge/boards/')) return 'boards';
   return null;
 }
 
 const POST_RATES: Record<string, keyof typeof RATES | undefined> = {
-  '/v1/events': 'events', '/v1/runs': 'runs', '/v1/name': 'names', '/v1/challenge/runs': 'challenge', '/v1/reports': 'reports', '/v1/replays': 'replays',
+  '/v1/events': 'events',
+  '/v1/runs': 'runs',
+  '/v1/name': 'names',
+  '/v1/challenge/runs': 'challenge',
+  '/v1/reports': 'reports',
+  '/v1/replays': 'replays',
   '/v1/codes/redeem': 'codes',
 };
 
@@ -135,10 +144,12 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   const { method, path } = req;
   const rate = req.rated ? null : rateOf(method, path);
   if (rate && !d.allow(rate, req.ip)) return { status: 429 };
-  if (method === 'GET' && path === '/health') return (await reachable(d.store)) ? { status: 200, body: { ok: true } } : { status: 503, body: { ok: false } };
+  if (method === 'GET' && path === '/health')
+    return (await reachable(d.store)) ? { status: 200, body: { ok: true } } : { status: 503, body: { ok: false } };
   if (path.startsWith('/v1/cloud/')) return cloudRoute(req, d);
   // the kill switch: asked by every web and Playgama launch, its rules set by the operator (gate.ts)
-  if (path === '/v1/gate' || path === '/v1/admin/gate') return gateRoute(req, d.gate ?? bookOf(d.store, d.now), keyMatches(req.headers.authorization, d.adminKey));
+  if (path === '/v1/gate' || path === '/v1/admin/gate')
+    return gateRoute(req, d.gate ?? bookOf(d.store, d.now), keyMatches(req.headers.authorization, d.adminKey));
   if (LIVEOPS_PATHS.has(path)) {
     const admin = keyMatches(req.headers.authorization, d.adminKey);
     return liveopsRoute(req, { live: d.live, salt: d.tagSalt, now: d.now, allow: d.allow, tagOf: (i) => tagOf(i, d.tagSalt), admin });
@@ -165,7 +176,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const game = req.query.get('g');
     if (game !== null && !isGame(game)) return bad('bad game');
     if (automated(req.headers['user-agent'])) return { status: 204 };
-    await d.store.beacon(host as Host, step as Beacon, build, d.now(), ms === null ? null : loadBucket(Number(ms)), keptGame(game ?? undefined));
+    await d.store.beacon(host as Host, step as Beacon, build, d.now(), ms === null ? null : loadBucket(Number(ms)),
+      keptGame(game ?? undefined));
     return { status: 204 };
   }
 
@@ -190,7 +202,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   const board = path.startsWith('/v1/boards/') ? path.slice('/v1/boards/'.length) : null;
   if (method === 'GET' && board !== null) {
     if (Number(BOARD.exec(board)?.[1] ?? 0) > LIMITS.chapters || !BOARD.test(board)) return bad('bad board');
-    return { status: 200, body: marked(await d.store.board(board, BOARD_ROWS, installTag(req, d)), (await d.marks?.current()) ?? new Map()) };
+    return { status: 200,
+      body: marked(await d.store.board(board, BOARD_ROWS, installTag(req, d)), (await d.marks?.current()) ?? new Map()) };
   }
 
   if (method === 'GET' && path === '/v1/challenge') {
@@ -207,7 +220,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const why = misfit(challenge, run, replay);
     if (why) return bad(why);
     const tag = tagOf(run.install, d.tagSalt);
-    const entry = { board: challengeBoardId(challenge.id, challenge.engine, run.chapter, run.game), tag, challenge: challenge.id, run, replay };
+    const entry = { board: challengeBoardId(challenge.id, challenge.engine, run.chapter, run.game), tag, challenge: challenge.id, run,
+      replay };
     const now = d.now();
     const r = await d.store.challengeRun(entry, now);
     if (r.status === 'pending') d.resim.push({ kind: 'challenge', board: entry.board, tag, at: now });
@@ -224,7 +238,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
       const replay = await d.store.challengeReplay(name, tag);
       return replay ? { status: 200, body: replay } : { status: 404 };
     }
-    return { status: 200, body: marked(await d.store.challengeBoard(name, BOARD_ROWS, installTag(req, d)), (await d.marks?.current()) ?? new Map()) };
+    return { status: 200,
+      body: marked(await d.store.challengeBoard(name, BOARD_ROWS, installTag(req, d)), (await d.marks?.current()) ?? new Map()) };
   }
 
   if (method === 'POST' && path === '/v1/reports') {
@@ -242,7 +257,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   // the operator's: the newest reports, and one whole (replay included)
   if (method === 'GET' && (path === '/v1/reports' || REPORT.test(path))) {
     if (!keyMatches(req.headers.authorization, d.adminKey)) return { status: 401 };
-    if (path === '/v1/reports') return { status: 200, body: await d.store.reports(Math.min(200, Math.max(1, Number(req.query.get('limit')) || 50))) };
+    if (path === '/v1/reports')
+      return { status: 200, body: await d.store.reports(Math.min(200, Math.max(1, Number(req.query.get('limit')) || 50))) };
     const r = await d.store.report(path.slice('/v1/reports/'.length));
     return r ? { status: 200, body: r } : { status: 404 };
   }
@@ -267,7 +283,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   if (method === 'GET' && path.startsWith('/v1/replays')) {
     if (!keyMatches(req.headers.authorization, d.adminKey)) return { status: 401 };
     if (!d.replays) return { status: 404 };
-    if (path === '/v1/replays') return { status: 200, body: await d.replays.list(Math.min(1000, Math.max(1, Number(req.query.get('limit')) || 100))) };
+    if (path === '/v1/replays')
+      return { status: 200, body: await d.replays.list(Math.min(1000, Math.max(1, Number(req.query.get('limit')) || 100))) };
     const name = path.slice('/v1/replays/'.length);
     const r = REPLAY_NAME.test(name) ? await d.replays.get(name) : null;
     return r ? { status: 200, body: r } : { status: 404 };
@@ -288,9 +305,9 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const exp = req.query.get('exp') || null;
     if (exp !== null && !/^[a-z0-9_]{1,16}(?::[a-z0-9_]{1,16})?$/.test(exp)) return bad('bad exp');
     const cohort = { exp, testers: req.query.get('testers') === '1' };
-    const stats = await d.store.stats(days, d.now(), host as Host | null, to, game as Game, cohort);
+    const stats = await d.store.stats(days, d.now(), host as Host | null, to, game, cohort);
     // the codes and the schedule are the live vault's, not the store's
-    if (d.live) stats.live = await withVault(stats.live, d.live.vault, game as Game, d.now());
+    if (d.live) stats.live = await withVault(stats.live, d.live.vault, game, d.now());
     return { status: 200, body: stats };
   }
 

@@ -18,7 +18,7 @@ describe('SaveStore keeps what this build cannot read', () => {
     store.save({ ...s, copper: 250, achieved: [1] });
     const back = JSON.parse(kv.getItem(SAVE_KEY)!);
     const achieved = [...(stored.achieved as number[])];
-    achieved[0]! |= 1;
+    achieved[0] |= 1;
     expect(back).toEqual({ ...stored, copper: 250, achieved });
   });
 

@@ -9,14 +9,17 @@ const JADE = BALANCE.shop.jadeChest.jade;
 
 /** The Open button of the chest card named `t('shop.<kind>')`. */
 function chest(rig: ShellRig, kind: 'free' | 'ad' | 'jade' | 'copper') {
-  const text = kind === 'jade' ? t('shop.price', { jade: JADE })
-    : kind === 'copper' ? t('shop.copperPrice', { copper: formatAmount(copperChestPrice(rig.store.load())) }) : t('shop.open');
+  const text = kind === 'jade' ?
+    t('shop.price', { jade: JADE })
+    : kind === 'copper'
+    ? t('shop.copperPrice', { copper: formatAmount(copperChestPrice(rig.store.load())) })
+    : t('shop.open');
   return buttonNear(rig, text, t(`shop.${kind}`));
 }
 
 /** Gear pieces in the bag, counting every tier. */
 function pieces(rig: ShellRig): number {
-  return Object.values(rig.store.load().gear).flat().reduce((sum: number, n) => sum + (n as number), 0);
+  return Object.values(rig.store.load().gear).flat().reduce((sum: number, n) => sum + n, 0);
 }
 
 /** Closes the haul panel a chest opened. */
@@ -53,7 +56,7 @@ describe('the shop, tapped through', { timeout: 30_000 }, () => {
     expect([...rig.faults, ...again.faults]).toEqual([]);
   });
 
-  it('spends the jade chest\'s price once per tap, never below zero', async () => {
+  it("spends the jade chest's price once per tap, never below zero", async () => {
     const rig = await lobbyRig({ jade: JADE + 30, copper: 0 });
     await openTab(rig, 'shop');
     const before = pieces(rig);
@@ -75,7 +78,7 @@ describe('the shop, tapped through', { timeout: 30_000 }, () => {
     expect([...rig.faults, ...again.faults]).toEqual([]);
   });
 
-  it('sells copper chests for copper up to the day\'s limit, a toast when the copper is short', async () => {
+  it("sells copper chests for copper up to the day's limit, a toast when the copper is short", async () => {
     const per = BALANCE.shop.copperChest.perDay;
     const rig = await lobbyRig({ copper: 0 });
     const price = copperChestPrice(rig.store.load());
@@ -142,7 +145,7 @@ describe('the shop, tapped through', { timeout: 30_000 }, () => {
     expect([...rig.faults, ...again.faults]).toEqual([]);
   });
 
-  it('stops the ad chest at the day\'s limit', async () => {
+  it("stops the ad chest at the day's limit", async () => {
     const ads = fakeAds();
     const per = BALANCE.shop.adChest.perDay;
     const rig = await lobbyRig({}, { ads });
