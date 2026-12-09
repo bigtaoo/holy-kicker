@@ -153,6 +153,46 @@ declared as function properties (`close: () => void`) so passing `a.close` as a 
 `unbound-method`, and test mocks typed with the real signatures (`Parameters<typeof pausePanel>`)
 instead of `any`.
 
+## Phase 2, batches 7 and 8 (2026-12-09)
+
+Once the monk mechanics branch (E5, engine 62) had merged, batch 7 formatted and fixed `engine` (7a)
+and `client/src/game` (7b), and batch 8 the 15 ui files E5 had changed, `lobby/lobbySettings.ts` and
+the two `build` scripts, again a format commit (in `.git-blame-ignore-revs`) and then a fix commit
+each. Formatting pushed five files past 500 lines, split in pure moves:
+
+- `engine/relics.ts` takes the relics out of `content.ts` and `engine/shots.ts` the spells' shot types
+  out of `state.ts` (both re-exported, so no importer changed);
+- `client/src/game/Game.ts` lays the map with `stageArt.ts`'s `layStage`, and its dev readout moved
+  to `devReadout.ts`;
+- `ui/shell/runFlow.ts` hands the ends of the challenge, trial and arena runs to `runEnds.ts`;
+- `ui/shell/Shell.ts` builds a replay's run view in `replayRun.ts` (part of the run's chunk,
+  `runKit.ts`) and puts the save's control choices in force with `ui/layout/prefsInForce.ts`.
+
+`engine/math/trigTable.ts` joined the dprint excludes: it is a table copied from daydayup's generator, and formatting it
+put one value to a line, 57 lines to over 600. `server/src/oldEngines.test.ts`, which came in unformatted with
+E5, got a format commit of its own.
+
+The one behaviour-shaped fix: `Shell.withArt` now returns what its callback returns, so the async
+callback that opens a replay is awaited instead of floating (`no-misused-promises`).
+
+After batch 8 every one of the 1,178 linted files is clean of every rule and formatted:
+
+| Directory | Files | Lint | Unformatted files |
+| --- | ---: | ---: | ---: |
+| build | 44 | 0 | 0 |
+| client/src (root, audio, dev, net, platform, testkit) | 165 | 0 | 0 |
+| client/src/game | 187 | 0 | 0 |
+| client/src/i18n | 60 | 0 | 0 |
+| client/src/meta | 112 | 0 | 0 |
+| client/src/ui | 367 | 0 | 0 |
+| engine | 149 | 0 | 0 |
+| server/src | 94 | 0 | 0 |
+| **total** | **1,178** | **0** | **0** |
+
+`no-floating-promises` is the first rule in `ERRORS`: a promise nobody awaits, catches or marks with
+`void` now fails `npm run lint` and the report in `npm run check`. The other rules can follow one at
+a time; new code from open branches may bring findings with it, which the report shows on merging.
+
 ## Why dprint and 140 columns
 
 Measured on the code before any formatting (1,114 files, 137,810 lines): semicolons and single quotes
