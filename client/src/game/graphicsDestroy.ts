@@ -7,7 +7,7 @@ import { Graphics, type DestroyOptions, type GraphicsContext } from 'pixi.js';
 // frees the owned context whatever the options. A shared context (passed in, or after clone())
 // is never owned and stays for its other users.
 
-type Patched = { destroy(options?: DestroyOptions): void; _ownedContext: GraphicsContext | null };
+type Patched = { destroy: (this: Patched, options?: DestroyOptions) => void; _ownedContext: GraphicsContext | null };
 
 let patched = false;
 
@@ -17,7 +17,7 @@ export function patchGraphicsDestroy(): void {
   patched = true;
   const proto = Graphics.prototype as unknown as Patched;
   const destroy = proto.destroy;
-  proto.destroy = function (this: Patched, options?: DestroyOptions) {
+  proto.destroy = function(this: Patched, options?: DestroyOptions) {
     const owned = this._ownedContext;
     destroy.call(this, options);
     if (owned && !owned.destroyed) owned.destroy();

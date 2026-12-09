@@ -63,7 +63,10 @@ export class PadReader {
 
   constructor(public binds: PadBinds) {}
 
-  /** Reads this frame's pad at `now` (ms); returns the keys that went down, in order. `raw` gets each button that went down instead, while the controls page waits for one. */
+  /**
+   * Reads this frame's pad at `now` (ms); returns the keys that went down, in order. `raw` gets each button
+   * that went down instead, while the controls page waits for one.
+   */
   frame(pad: PadSnap | null, now: number, raw?: (button: number) => void): PadKey[] {
     if (!pad) {
       this.reset();

@@ -115,7 +115,8 @@ function volley(s: SimState, b: Boss, target: Player, relic: RelicId, t: number)
   } else if (relic === 'fish') {
     // each wave turned half a gap, so the next one's bullets fly through the last one's gaps
     const n = t / k.waveGap;
-    if (t % k.waveGap === 0 && n < k.waves) ring(s, b.x, b.y, 0, k.waveRing, aimAt(b, target) + Math.trunc((n * BRAD_FULL) / (2 * k.waveRing)));
+    if (t % k.waveGap === 0 && n < k.waves)
+      ring(s, b.x, b.y, 0, k.waveRing, aimAt(b, target) + Math.trunc((n * BRAD_FULL) / (2 * k.waveRing)));
   } else if (relic === 'beads') {
     const n = t / k.spiralGap;
     if (t % k.spiralGap === 0 && n < k.spiral) ring(s, b.x, b.y, 0, k.spiralRing, aimAt(b, target) + n * k.spiralTurn);

@@ -66,7 +66,10 @@ export const MONK_KICK = {
   dashPush: toFp(240),
 };
 
-/** A kicked mob in the air: its look (`kind`), velocity, travel left, the range and pierce its chain flies with, and the target numbers it flew through. */
+/**
+ * A kicked mob in the air: its look (`kind`), velocity, travel left, the range and pierce its chain flies
+ * with, and the target numbers it flew through.
+ */
 export interface Flyer extends Body {
   id: number;
   owner: number;
@@ -107,7 +110,10 @@ export function fillCharge(events: SimEvent[], p: Player, n = 1): void {
   if (p.charge === KICK.full) events.push({ type: 'kickReady', owner: p.owner });
 }
 
-/** What p's kill of a mob at (x, y) fills: a crit kill the kicker's MONK_KICK.critFill, a kill near the fat monk MONK_KICK.nearFill, else one. */
+/**
+ * What p's kill of a mob at (x, y) fills: a crit kill the kicker's MONK_KICK.critFill, a kill near the fat
+ * monk MONK_KICK.nearFill, else one.
+ */
 export function killFill(p: Player, x: number, y: number, crit: boolean): number {
   if (p.monk === 'kicker') return crit ? MONK_KICK.critFill : 1;
   if (p.monk === 'fat') return dist2(x - p.x, y - p.y) <= MONK_KICK.near * MONK_KICK.near ? MONK_KICK.nearFill : 1;

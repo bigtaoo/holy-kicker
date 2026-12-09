@@ -22,13 +22,9 @@ export const HORDE = {
   hpSquare: 85,
 };
 
-export type MobKind =
-  | 'chaser' | 'runner' | 'swarm' | 'emerger' | 'shooter' | 'wolf' | 'caster' | 'skeleton' | 'shard' | 'effigy' | 'scrap' | 'monk'
-  | 'jar' | 'rat' | 'hungry' | 'crow' | 'beast'
-  | 'clam' | 'leech' | 'mosquito' | 'snowball' | 'frostchild' | 'icetomb'
-  | 'wuchang' | 'umbrella' | 'peddler' | 'drum' | 'eyepillar' | 'hook'
-  | 'mask' | 'serpent' | 'fuse'
-  | 'puppet';
+export type MobKind = 'chaser' | 'runner' | 'swarm' | 'emerger' | 'shooter' | 'wolf' | 'caster' | 'skeleton' | 'shard' | 'effigy' |
+  'scrap' | 'monk' | 'jar' | 'rat' | 'hungry' | 'crow' | 'beast' | 'clam' | 'leech' | 'mosquito' | 'snowball' | 'frostchild' | 'icetomb'
+  | 'wuchang' | 'umbrella' | 'peddler' | 'drum' | 'eyepillar' | 'hook' | 'mask' | 'serpent' | 'fuse' | 'puppet';
 
 /**
  * Kinds of horde mob (docs/content.md "Enemies"): how fast each walks and its share of the
@@ -84,7 +80,8 @@ export function extraKind(kind: MobKind): boolean {
 
 /** Mobs that fall for good (lying under the ground until called up again), see extraKind. */
 export function tempKind(kind: MobKind): boolean {
-  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito' || kind === 'wuchang' || kind === 'peddler' || kind === 'puppet' || lateKind(kind);
+  return kind === 'skeleton' || kind === 'shard' || kind === 'scrap' || kind === 'rat' || kind === 'mosquito' || kind === 'wuchang' ||
+    kind === 'peddler' || kind === 'puppet' || lateKind(kind);
 }
 
 /** The late mobs that come for a hero who keeps running (LATE, systems/late.ts). */
@@ -107,25 +104,40 @@ export function lateKind(kind: MobKind): boolean {
  */
 export const CHAPTER_MOBS: readonly (readonly { kind: MobKind; from: number; every: number }[])[] = [
   [
-    { kind: 'hungry', from: 9, every: 45 }, { kind: 'beast', from: 13, every: 24 }, { kind: 'crow', from: 11, every: 11 },
-    { kind: 'jar', from: 7, every: 7 }, { kind: 'runner', from: 3, every: 4 },
+    { kind: 'hungry', from: 9, every: 45 },
+    { kind: 'beast', from: 13, every: 24 },
+    { kind: 'crow', from: 11, every: 11 },
+    { kind: 'jar', from: 7, every: 7 },
+    { kind: 'runner', from: 3, every: 4 },
   ],
   [
-    { kind: 'clam', from: 9, every: 13 }, { kind: 'leech', from: 5, every: 8 },
-    { kind: 'shooter', from: 3, every: 10 }, { kind: 'emerger', from: 2, every: 5 },
+    { kind: 'clam', from: 9, every: 13 },
+    { kind: 'leech', from: 5, every: 8 },
+    { kind: 'shooter', from: 3, every: 10 },
+    { kind: 'emerger', from: 2, every: 5 },
   ],
   [
-    { kind: 'icetomb', from: 12, every: 14 }, { kind: 'snowball', from: 8, every: 9 },
-    { kind: 'frostchild', from: 5, every: 7 }, { kind: 'caster', from: 3, every: 6 },
+    { kind: 'icetomb', from: 12, every: 14 },
+    { kind: 'snowball', from: 8, every: 9 },
+    { kind: 'frostchild', from: 5, every: 7 },
+    { kind: 'caster', from: 3, every: 6 },
   ],
   [
     { kind: 'umbrella', from: 7, every: 8 },
-    { kind: 'shooter', from: 3, every: 9 }, { kind: 'emerger', from: 2, every: 6 }, { kind: 'effigy', from: 2, every: 3 },
+    { kind: 'shooter', from: 3, every: 9 },
+    { kind: 'emerger', from: 2, every: 6 },
+    { kind: 'effigy', from: 2, every: 3 },
   ],
   [
-    { kind: 'eyepillar', from: 12, every: 41 }, { kind: 'hook', from: 9, every: 13 }, { kind: 'drum', from: 6, every: 10 },
-    { kind: 'monk', from: 2, every: 5 }, { kind: 'runner', from: 2, every: 4 }, { kind: 'shooter', from: 4, every: 11 },
-    { kind: 'caster', from: 5, every: 9 }, { kind: 'effigy', from: 3, every: 7 }, { kind: 'emerger', from: 2, every: 6 },
+    { kind: 'eyepillar', from: 12, every: 41 },
+    { kind: 'hook', from: 9, every: 13 },
+    { kind: 'drum', from: 6, every: 10 },
+    { kind: 'monk', from: 2, every: 5 },
+    { kind: 'runner', from: 2, every: 4 },
+    { kind: 'shooter', from: 4, every: 11 },
+    { kind: 'caster', from: 5, every: 9 },
+    { kind: 'effigy', from: 3, every: 7 },
+    { kind: 'emerger', from: 2, every: 6 },
   ],
 ];
 
@@ -174,8 +186,13 @@ export const TEMPLE = {
   rats: { from: 4, every: 3, count: 10, gap: toFp(60), speed: perTick(330), margin: toFp(80), lane: toFp(220), jitter: toFp(24) },
   hungry: { sight: toFp(700), reach: toFp(40), seekSpeed: perTick(140), bonusPercent: 50 },
   crow: {
-    stopDist: toFp(420), range: toFp(700), cooldown: ticks(4), spread: ticks(2), warn: ticks(0.6),
-    diveSpeed: perTick(900), diveTicks: ticks(0.75),
+    stopDist: toFp(420),
+    range: toFp(700),
+    cooldown: ticks(4),
+    spread: ticks(2),
+    warn: ticks(0.6),
+    diveSpeed: perTick(900),
+    diveTicks: ticks(0.75),
   },
   beast: { hurtPercent: 150, gems: 3 },
 };
@@ -238,7 +255,14 @@ export const PEAK = {
   drum: { beat: ticks(4), spread: ticks(1.5), range: toFp(700), radius: toFp(320), haste: ticks(1.5) },
   eyepillar: { plant: toFp(480), length: toFp(600), width: toFp(40), turn: ticks(10), hurtPercent: 150 },
   hook: {
-    stopDist: toFp(360), range: toFp(560), cooldown: ticks(5), spread: ticks(2), warn: ticks(0.8),
-    width: toFp(55), pull: perTick(780), pullTicks: ticks(0.33), near: toFp(110),
+    stopDist: toFp(360),
+    range: toFp(560),
+    cooldown: ticks(5),
+    spread: ticks(2),
+    warn: ticks(0.8),
+    width: toFp(55),
+    pull: perTick(780),
+    pullTicks: ticks(0.33),
+    near: toFp(110),
   },
 };

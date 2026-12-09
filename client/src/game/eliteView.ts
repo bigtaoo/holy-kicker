@@ -22,7 +22,10 @@ const VIOLET = 0xb04cff;
 const OUTLINE = 0x140c18;
 /** Closer to the hero than this (world units), it has stopped walking. */
 const STOP: Record<EliteKind, number> = {
-  charger: ELITE.stopDist / FP, toadKing: TOAD_KING.stopDist / FP, wolfLeader: ELITE.stopDist / FP, doorGod: DOOR_GOD.stopDist / FP,
+  charger: ELITE.stopDist / FP,
+  toadKing: TOAD_KING.stopDist / FP,
+  wolfLeader: ELITE.stopDist / FP,
+  doorGod: DOOR_GOD.stopDist / FP,
 };
 const SHIELD = 0xd8f0ff;
 /** The door god's guarded arc on the ground: its radius (world units), flattened like the shadows. */
@@ -44,7 +47,13 @@ export class EliteView {
 
   /** `onTop` draws it and its ring over the horde, just under `topZ` (the hero). */
   constructor(
-    readonly kind: EliteKind, world: Container, look: MobLook, private readonly ring: Sprite, tint: number, onTop: boolean, topZ: number,
+    readonly kind: EliteKind,
+    world: Container,
+    look: MobLook,
+    private readonly ring: Sprite,
+    tint: number,
+    onTop: boolean,
+    topZ: number,
   ) {
     this.mob = new MobView(look, world);
     this.mob.tint(tint);
@@ -77,10 +86,14 @@ export class EliteView {
     let x = lerpX(e, alpha);
     const y = lerpY(e, alpha);
     let speed = Math.hypot(x - hx, y - hy) > STOP[this.kind] + 5 ? 1 : 0.35;
-    this.mob.swell = e.stun > 0 ? 0
-      : statue && e.phase === 'aim' ? HOWL_SWELL * Math.min(1, (e.t + alpha) / THREATS.warn)
-      : !charger && e.phase === 'aim' ? SWELL * Math.min(1, (e.t + alpha) / TOAD_KING.windup)
-      : e.phase === 'howl' ? HOWL_SWELL * Math.min(1, (e.t + alpha) / WOLF_LEADER.howl)
+    this.mob.swell = e.stun > 0 ?
+      0
+      : statue && e.phase === 'aim' ?
+      HOWL_SWELL * Math.min(1, (e.t + alpha) / THREATS.warn)
+      : !charger && e.phase === 'aim' ?
+      SWELL * Math.min(1, (e.t + alpha) / TOAD_KING.windup)
+      : e.phase === 'howl' ?
+      HOWL_SWELL * Math.min(1, (e.t + alpha) / WOLF_LEADER.howl)
       : 0;
     if (twin) this.mob.swell += TWIN_SWELL;
     if (e.stun > 0 || e.phase === 'howl') speed = 0;
@@ -211,12 +224,24 @@ export function nearestElite(elites: readonly Elite[], x: number, y: number): El
 export function blockFx(fx: FxPool, x: number, y: number, toward: number, lift = 80): void {
   const sx = x + Math.sign(toward || 1) * 50;
   const sy = y - lift;
-  fx.emit({ shape: 'ring', x: sx, y: sy, vx: 0, vy: 0, life: 0.2, size0: 30, size1: 110, rotation: 0, spin: 0, drag: 1, color: SHIELD, alpha: 0.9 });
+  fx.emit({ shape: 'ring', x: sx, y: sy, vx: 0, vy: 0, life: 0.2, size0: 30, size1: 110, rotation: 0, spin: 0, drag: 1, color: SHIELD,
+    alpha: 0.9 });
   for (let k = 0; k < 4; k++) {
     const a = Math.random() * Math.PI * 2;
     fx.emit({
-      shape: 'spark', x: sx, y: sy, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 0.22, size0: 16, size1: 3,
-      rotation: a, spin: 0, drag: 0.1, color: SHIELD, alpha: 1,
+      shape: 'spark',
+      x: sx,
+      y: sy,
+      vx: Math.cos(a) * 260,
+      vy: Math.sin(a) * 260,
+      life: 0.22,
+      size0: 16,
+      size1: 3,
+      rotation: a,
+      spin: 0,
+      drag: 0.1,
+      color: SHIELD,
+      alpha: 1,
     });
   }
 }
@@ -225,8 +250,20 @@ export function blockFx(fx: FxPool, x: number, y: number, toward: number, lift =
 export function howlFx(fx: FxPool, x: number, y: number, r: number): void {
   for (let k = 0; k < 3; k++) {
     fx.emit({
-      shape: 'ring', x, y: y - 40, vx: 0, vy: 0, life: 0.4 + k * 0.12, size0: 60, size1: r * 2 * (0.5 + k * 0.25),
-      rotation: 0, spin: 0, drag: 1, color: k === 1 ? 0xc8d4ec : VIOLET, alpha: 0.8 - k * 0.2, aspect: 0.6,
+      shape: 'ring',
+      x,
+      y: y - 40,
+      vx: 0,
+      vy: 0,
+      life: 0.4 + k * 0.12,
+      size0: 60,
+      size1: r * 2 * (0.5 + k * 0.25),
+      rotation: 0,
+      spin: 0,
+      drag: 1,
+      color: k === 1 ? 0xc8d4ec : VIOLET,
+      alpha: 0.8 - k * 0.2,
+      aspect: 0.6,
     });
   }
 }

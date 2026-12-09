@@ -93,8 +93,26 @@ export interface CardRules {
 }
 
 export const DEFAULT_RUN: RunConfig = {
-  seed: 1, players: 1, mobs: 40, sep: 75, queue: true, heroEase: 379, elite: true, boss: true,
-  threats: false, spells: [], spellRate: 1, drops: 0, waves: 0, revives: 1, relic: 'ball', monk: 'kicker', sutras: [], chapter: 1, bonus: {}, hard: false,
+  seed: 1,
+  players: 1,
+  mobs: 40,
+  sep: 75,
+  queue: true,
+  heroEase: 379,
+  elite: true,
+  boss: true,
+  threats: false,
+  spells: [],
+  spellRate: 1,
+  drops: 0,
+  waves: 0,
+  revives: 1,
+  relic: 'ball',
+  monk: 'kicker',
+  sutras: [],
+  chapter: 1,
+  bonus: {},
+  hard: false,
 };
 
 /** The smooth hero ease, 1 - exp(-tick / 0.07 s), as a constant so no exp runs in the sim. */

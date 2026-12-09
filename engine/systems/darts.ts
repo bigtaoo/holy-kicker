@@ -25,8 +25,21 @@ export interface DartShot {
 /** A dart of p's from (x, y) heading `dir`. */
 export function shootDart(s: SimState, p: Player, x: number, y: number, dir: number, shot: DartShot): void {
   s.darts.push({
-    id: s.nextId++, owner: p.owner, kind: shot.kind, x, y, px: x, py: y, dir: normBrad(dir), speed: shot.speed, turn: shot.turn,
-    radius: shot.radius, damage: shot.damage, age: 0, life: shot.life, hit: [],
+    id: s.nextId++,
+    owner: p.owner,
+    kind: shot.kind,
+    x,
+    y,
+    px: x,
+    py: y,
+    dir: normBrad(dir),
+    speed: shot.speed,
+    turn: shot.turn,
+    radius: shot.radius,
+    damage: shot.damage,
+    age: 0,
+    life: shot.life,
+    hit: [],
   });
 }
 

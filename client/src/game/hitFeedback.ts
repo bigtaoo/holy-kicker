@@ -182,7 +182,12 @@ export class HitFeedback {
     pool.focusX = hx;
     pool.focusY = hy;
     this.v.damage.pool.heat = heat;
-    this.v.balls.heat = this.v.staff.heat = this.v.fish.heat = this.v.beads.heat = this.v.bowls.heat = heat;
+    this.v.balls.heat =
+      this.v.staff.heat =
+      this.v.fish.heat =
+      this.v.beads.heat =
+      this.v.bowls.heat =
+        heat;
     this.punchWait -= dt;
     this.dust -= dt;
     if (moving && heat < DUST_HEAT && this.dust <= 0) {

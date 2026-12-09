@@ -190,7 +190,9 @@ describe('chapter run', () => {
     const p = s.players[0];
     touch(e);
     // the opening crowd hits for its share (openingShare)
-    expect(e.step([still(e)])).toContainEqual(expect.objectContaining({ type: 'hurt', owner: 0, value: Math.trunc((HURT.mob * openingShare(1, 1)) / 100) }));
+    expect(e.step([still(e)])).toContainEqual(
+      expect.objectContaining({ type: 'hurt', owner: 0, value: Math.trunc((HURT.mob * openingShare(1, 1)) / 100) }),
+    );
     p.hp = HERO.hp;
     p.hurtCd = 0;
     // past the opening the full blow, grown once by wave 15 (HURT.mobPerTenWaves)

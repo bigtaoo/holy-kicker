@@ -100,7 +100,7 @@ describe('Wuchang pair', () => {
     expect(chainOf(s.mobs, 2)).toBe(0);
   });
 
-  it("coming back, one brings its partner along just beyond it, off a wide screen too", () => {
+  it('coming back, one brings its partner along just beyond it, off a wide screen too', () => {
     const e = new Engine({ ...MARKET_RUN, wide: true });
     const s = e.state;
     s.mobs = [];

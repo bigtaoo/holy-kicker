@@ -93,8 +93,22 @@ export class FxPool {
   prewarm(n: number): void {
     while (this.free.length + this.live.length < Math.min(n, this.max)) {
       this.free.push({
-        shape: 'spark', x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 0, size0: 0, size1: 0,
-        rotation: 0, spin: 0, drag: 1, color: 0, alpha: 0, aspect: 1, cost: 0,
+        shape: 'spark',
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        age: 0,
+        life: 0,
+        size0: 0,
+        size1: 0,
+        rotation: 0,
+        spin: 0,
+        drag: 1,
+        color: 0,
+        alpha: 0,
+        aspect: 1,
+        cost: 0,
       });
     }
   }
@@ -129,8 +143,10 @@ export class FxPool {
     const r = this.rand;
     const k = byHeat(this.heat, 1.3, 0.7);
     const hero = FX_TIER.hero;
-    this.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.09, size0: 80 * k, size1: 40 * k, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.9 }, hero);
-    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.18, size0: 20, size1: 110 * k, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.9 }, hero);
+    this.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.09, size0: 80 * k, size1: 40 * k, rotation: 0, spin: 0, drag: 1, color: 0xffffff,
+      alpha: 0.9 }, hero);
+    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.18, size0: 20, size1: 110 * k, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0,
+      alpha: 0.9 }, hero);
     const len = Math.hypot(dx, dy);
     const aim = len > 0 ? Math.atan2(dy, dx) : 0;
     const n = Math.round(byHeat(this.heat, 12, 4));
@@ -140,9 +156,19 @@ export class FxPool {
       const a = along ? aim + (r() - 0.5) * 1.6 : (i / n) * Math.PI * 2 + r() * 0.5;
       const v = (along ? 600 : 450) + r() * 450;
       this.emit({
-        shape: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.22 + r() * 0.12,
-        size0: (26 + r() * 14) * k, size1: 4, rotation: r() * Math.PI, spin: (r() - 0.5) * 20, drag: 0.02,
-        color: i % 3 ? 0xffe27a : 0xffffff, alpha: 1,
+        shape: 'spark',
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: 0.22 + r() * 0.12,
+        size0: (26 + r() * 14) * k,
+        size1: 4,
+        rotation: r() * Math.PI,
+        spin: (r() - 0.5) * 20,
+        drag: 0.02,
+        color: i % 3 ? 0xffe27a : 0xffffff,
+        alpha: 1,
       }, i < 4 ? hero : FX_TIER.garnish);
     }
   }
@@ -153,10 +179,19 @@ export class FxPool {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       this.emit({
-        shape: 'puff', x: x + Math.cos(a) * 18, y: y - 20 + Math.sin(a) * 8,
-        vx: Math.cos(a) * (60 + r() * 60), vy: -60 - r() * 90, life: 0.45 + r() * 0.25,
-        size0: 30 + r() * 15, size1: 70 + r() * 30, rotation: r() * Math.PI, spin: (r() - 0.5) * 2, drag: 0.15,
-        color: i % 2 ? 0x8fa6a3 : 0x6f7f8c, alpha: 0.75,
+        shape: 'puff',
+        x: x + Math.cos(a) * 18,
+        y: y - 20 + Math.sin(a) * 8,
+        vx: Math.cos(a) * (60 + r() * 60),
+        vy: -60 - r() * 90,
+        life: 0.45 + r() * 0.25,
+        size0: 30 + r() * 15,
+        size1: 70 + r() * 30,
+        rotation: r() * Math.PI,
+        spin: (r() - 0.5) * 2,
+        drag: 0.15,
+        color: i % 2 ? 0x8fa6a3 : 0x6f7f8c,
+        alpha: 0.75,
       }, true);
     }
   }
@@ -176,15 +211,26 @@ export class FxPool {
     }
     const far = Math.hypot(x - this.focusX, y - this.focusY) > FAR ? byHeat(heat, 1, 0.6) : 1;
     const k = byHeat(heat, 1.25, 0.75) * far;
-    this.emit({ shape: 'ring', x, y: y - 40, vx: 0, vy: 0, life: 0.2, size0: 30, size1: 150 * k, rotation: 0, spin: 0, drag: 1, color: 0xe2f2ee, alpha: 0.85 }, true);
+    this.emit({ shape: 'ring', x, y: y - 40, vx: 0, vy: 0, life: 0.2, size0: 30, size1: 150 * k, rotation: 0, spin: 0, drag: 1,
+      color: 0xe2f2ee, alpha: 0.85 }, true);
     const n = Math.max(1, Math.round(byHeat(heat, 7, 2) * far));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + r() * 0.6;
       const v = 380 + r() * 320;
       this.emit({
-        shape: 'spark', x, y: y - 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.25 + r() * 0.1,
-        size0: (30 + r() * 12) * k, size1: 4, rotation: r() * Math.PI, spin: (r() - 0.5) * 16, drag: 0.03,
-        color: i % 2 ? 0xbfe6ec : 0xffffff, alpha: 1,
+        shape: 'spark',
+        x,
+        y: y - 40,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - 120,
+        life: 0.25 + r() * 0.1,
+        size0: (30 + r() * 12) * k,
+        size1: 4,
+        rotation: r() * Math.PI,
+        spin: (r() - 0.5) * 16,
+        drag: 0.03,
+        color: i % 2 ? 0xbfe6ec : 0xffffff,
+        alpha: 1,
       }, true);
     }
     this.puff(x, y, Math.round(byHeat(heat, 8, 3)));
@@ -198,16 +244,29 @@ export class FxPool {
    */
   beat(x: number, y: number): void {
     const r = this.rand;
-    this.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.16, size0: 260, size1: 90, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 1 });
-    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: 60, size1: 340, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.95 });
-    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.45, size0: 40, size1: 460, rotation: 0, spin: 0, drag: 1, color: 0xffd166, alpha: 0.85 });
+    this.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.16, size0: 260, size1: 90, rotation: 0, spin: 0, drag: 1, color: 0xffffff,
+      alpha: 1 });
+    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: 60, size1: 340, rotation: 0, spin: 0, drag: 1, color: 0xffffff,
+      alpha: 0.95 });
+    this.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.45, size0: 40, size1: 460, rotation: 0, spin: 0, drag: 1, color: 0xffd166,
+      alpha: 0.85 });
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + r() * 0.3;
       const v = 700 + r() * 500;
       this.emit({
-        shape: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3 + r() * 0.15,
-        size0: 40 + r() * 16, size1: 6, rotation: r() * Math.PI, spin: (r() - 0.5) * 20, drag: 0.03,
-        color: i % 3 ? 0xffe27a : 0xffffff, alpha: 1,
+        shape: 'spark',
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: 0.3 + r() * 0.15,
+        size0: 40 + r() * 16,
+        size1: 6,
+        rotation: r() * Math.PI,
+        spin: (r() - 0.5) * 20,
+        drag: 0.03,
+        color: i % 3 ? 0xffe27a : 0xffffff,
+        alpha: 1,
       }, FX_TIER.hero);
     }
   }
@@ -232,9 +291,19 @@ export class FxPool {
     const r = this.rand;
     for (let i = 0; i < 2; i++) {
       this.emit({
-        shape: 'puff', x: x - facing * (10 + r() * 16), y: y - 4, vx: -facing * (40 + r() * 50), vy: -30 - r() * 40,
-        life: 0.35 + r() * 0.15, size0: 18 + r() * 8, size1: 44 + r() * 14, rotation: r() * Math.PI, spin: (r() - 0.5) * 2,
-        drag: 0.2, color: 0xcbbf9e, alpha: 0.4,
+        shape: 'puff',
+        x: x - facing * (10 + r() * 16),
+        y: y - 4,
+        vx: -facing * (40 + r() * 50),
+        vy: -30 - r() * 40,
+        life: 0.35 + r() * 0.15,
+        size0: 18 + r() * 8,
+        size1: 44 + r() * 14,
+        rotation: r() * Math.PI,
+        spin: (r() - 0.5) * 2,
+        drag: 0.2,
+        color: 0xcbbf9e,
+        alpha: 0.4,
       }, FX_TIER.ambient);
     }
   }

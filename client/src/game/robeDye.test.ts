@@ -29,7 +29,8 @@ describe('the robe dye table', () => {
 
 describe('which pixels are robe', () => {
   it('takes each monk his robe and leaves his skin, belt and knots', () => {
-    const robe: [string, Rgb][] = [['kicker', hsv(30, 0.8, 0.9)], ['fat', hsv(354, 0.75, 0.7)], ['fat', hsv(2, 0.75, 0.5)], ['novice', hsv(45, 0.3, 0.9)]];
+    const robe: [string, Rgb][] = [['kicker', hsv(30, 0.8, 0.9)], ['fat', hsv(354, 0.75, 0.7)], ['fat', hsv(2, 0.75, 0.5)], ['novice',
+      hsv(45, 0.3, 0.9)]];
     for (const [m, c] of robe) expect(robeWeight(...c, rule(m as 'kicker')), m).toBe(1);
     const not: [string, Rgb][] = [
       ['kicker', hsv(15, 0.2, 0.9)], // skin

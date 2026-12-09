@@ -107,7 +107,8 @@ export class StaffSwing {
     const alpha = 1.3 * relicAlpha(this.heat) * fade;
     if (!this.ruyi) {
       g.arc(hx, hy - TRAIL_Y, mid, from, to).stroke({ color: TRAIL, width: w, alpha: TRAIL_ALPHA * alpha, cap: 'butt' });
-      g.arc(hx, hy - TRAIL_Y, r + a.reach * 0.2, from, to).stroke({ color: EDGE, width: 12, alpha: 0.9 * relicExtra(this.heat) * fade, cap: 'butt' });
+      g.arc(hx, hy - TRAIL_Y, r + a.reach * 0.2, from, to).stroke({ color: EDGE, width: 12, alpha: 0.9 * relicExtra(this.heat) * fade,
+        cap: 'butt' });
       return;
     }
     g.arc(hx, hy - TRAIL_Y, mid, from, to).stroke({ color: RUYI_TRAIL, width: w, alpha: (TRAIL_ALPHA + 0.1) * alpha, cap: 'butt' });

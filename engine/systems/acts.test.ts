@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTS, AFFIX, BOSS, CARP, affixList, CHAPTER_MOBS, DEFAULT_RUN, type RunConfig } from '../config';
+import { ACTS, AFFIX, BOSS, CARP, affixList, CHAPTER_MOBS, DEFAULT_RUN } from '../config';
 import { Engine } from '../Engine';
 import type { SimEvent } from '../events';
 import { newElite } from '../state';
@@ -10,7 +10,7 @@ import { beginWave, waveSystem } from './waveStep';
 // The acts' rules (acts.ts, docs/design.md "Acts"): the next map's newcomers and paired elites
 // from act 2, affixes from act 3, the boss rush from act 4.
 
-const run = (chapter: number): Engine => new Engine({ ...DEFAULT_RUN, waves: 50, chapter } as RunConfig);
+const run = (chapter: number): Engine => new Engine({ ...DEFAULT_RUN, waves: 50, chapter });
 
 describe('the acts', () => {
   it('mixes the next map in from act 2, ACTS.mixDelay waves after its own start', () => {

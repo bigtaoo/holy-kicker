@@ -41,7 +41,8 @@ describe('evolved arsenal', () => {
       const p = s.players[0];
       // one tough mob to strike and a ring of others close to it
       s.mobs.push(newMob(p.x + toFp(500), p.y, 1e9));
-      for (let i = 0; i < 4; i++) s.mobs.push(newMob(p.x + toFp(500) + toFp(60) * (i % 2 ? 1 : -1), p.y + toFp(60) * (i < 2 ? 1 : -1), 1e9));
+      for (let i = 0; i < 4; i++)
+        s.mobs.push(newMob(p.x + toFp(500) + toFp(60) * (i % 2 ? 1 : -1), p.y + toFp(60) * (i < 2 ? 1 : -1), 1e9));
       learn(p, 'talisman', evolved);
       const events = steps(e, 60);
       const seals = events.filter((ev) => ev.type === 'seal');

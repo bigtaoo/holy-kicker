@@ -28,7 +28,9 @@ export function wallPieces(): Rect[] {
   for (const side of ['top', 'bottom', 'left', 'right'] as const) {
     const horizontal = side === 'top' || side === 'bottom';
     // where the gates on this side open, along the wall
-    const gates = ARENA_GATES.filter((g) => (horizontal ? g.y === (side === 'top' ? -ARENA.half : ARENA.half) : g.x === (side === 'left' ? -ARENA.half : ARENA.half)))
+    const gates = ARENA_GATES.filter((
+      g,
+    ) => (horizontal ? g.y === (side === 'top' ? -ARENA.half : ARENA.half) : g.x === (side === 'left' ? -ARENA.half : ARENA.half)))
       .map((g) => (horizontal ? g.x : g.y) / FP)
       .sort((a, b) => a - b);
     let from = -outer;

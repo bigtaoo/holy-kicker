@@ -34,10 +34,14 @@ export const ARENA_GATES: readonly { x: number; y: number }[] = (() => {
   const h = ARENA.half;
   const o = ARENA.gateOffset;
   return [
-    { x: -o, y: -h }, { x: o, y: -h },
-    { x: h, y: -o }, { x: h, y: o },
-    { x: o, y: h }, { x: -o, y: h },
-    { x: -h, y: o }, { x: -h, y: -o },
+    { x: -o, y: -h },
+    { x: o, y: -h },
+    { x: h, y: -o },
+    { x: h, y: o },
+    { x: o, y: h },
+    { x: -o, y: h },
+    { x: -h, y: o },
+    { x: -h, y: -o },
   ];
 })();
 

@@ -25,8 +25,14 @@ export type DuelPlay = (seed: number, style: BotStyle) => Pick<RunStats, 'outcom
 
 /** Each style's `runs` seeds up to the boss of wave `wave`, as text lines (`play` stands in for the bot in tests). */
 export function duelReport(
-  runs: number, styles: readonly BotStyle[], chapter: number, wave: number, bonus: StatBonus = {}, cards?: CardRules,
-  play: DuelPlay = (seed, style) => playChapter(seed, style, 50, 30, 'ball', [], chapter, bonus, false, 'kicker', false, null, undefined, [], cards, wave),
+  runs: number,
+  styles: readonly BotStyle[],
+  chapter: number,
+  wave: number,
+  bonus: StatBonus = {},
+  cards?: CardRules,
+  play: DuelPlay = (seed, style) =>
+    playChapter(seed, style, 50, 30, 'ball', [], chapter, bonus, false, 'kicker', false, null, undefined, [], cards, wave),
 ): string[] {
   const out: string[] = [];
   const hurtOf: Partial<Record<BotStyle, number>> = {};
@@ -54,7 +60,9 @@ export function duelReport(
     const top = secs.length ? Math.max(...secs) : 0;
     if (top > ANY_MAX) slow.push(style);
     out.push(
-      `-- boss fight seconds: median ${median(secs)}, max ${top}; boss fight damage: median ${hurt} (blows ${median(fights.map((f) => f.blows))}); ` +
+      `-- boss fight seconds: median ${median(secs)}, max ${top}; boss fight damage: median ${hurt} (blows ${
+        median(fights.map((f) => f.blows))
+      }); ` +
         `felled ${felled.length}/${fights.length}${missed ? `, ${missed} never reached it` : ''}`,
     );
     if (style === 'casual') {

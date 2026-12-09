@@ -61,7 +61,8 @@ export interface Altar {
 }
 
 /** A circle hazard. */
-export function circle(kind: HazardKind, x: number, y: number, radius: number, warn: number, life: number, every: number, hurt: number, mobHurt: number): Hazard {
+export function circle(kind: HazardKind, x: number, y: number, radius: number, warn: number, life: number, every: number, hurt: number,
+  mobHurt: number): Hazard {
   return { kind, x, y, radius, age: 0, warn, life, every, hurt, mobHurt, dx: 0, dy: 0, speed: 0, len: 0 };
 }
 

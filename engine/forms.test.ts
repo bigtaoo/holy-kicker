@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, type RunConfig } from './config';
-import { BEADS_LEVELS, BOWL, BOWL_AWAKENED, BOWL_LEVELS, FISH_LEVELS, MAX_LEVEL, RELIC_AWAKENED, RELIC_LEVELS, STAFF_LEVELS, type RelicId } from './content';
+import { BEADS_LEVELS, BOWL, BOWL_AWAKENED, BOWL_LEVELS, FISH_LEVELS, MAX_LEVEL, RELIC_AWAKENED, RELIC_LEVELS, STAFF_LEVELS,
+  type RelicId } from './content';
 import { Engine } from './Engine';
 import type { SimEvent } from './events';
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, FORM, formFlag, STAFF_FORMS } from './forms';

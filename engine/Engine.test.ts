@@ -10,7 +10,8 @@ import { LocalInputSource, ReplayInputSource, quantizeMove, type PlayerCommand }
 // record the new value on purpose.
 
 /** A busy run: horde, elite, boss, enemy attacks and every spell. */
-const BUSY: RunConfig = { ...DEFAULT_RUN, seed: 1234, mobs: 120, threats: true, spells: ['nova', 'meteor', 'field', 'chain'], spellRate: 2, drops: 50 };
+const BUSY: RunConfig = { ...DEFAULT_RUN, seed: 1234, mobs: 120, threats: true, spells: ['nova', 'meteor', 'field', 'chain'], spellRate: 2,
+  drops: 50 };
 
 /** The first waves of a chapter, with enemy attacks, so the hero takes real damage. */
 const CHAPTER: RunConfig = { ...DEFAULT_RUN, seed: 77, waves: 50, threats: true };
@@ -101,7 +102,12 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-09 for ENGINE_VERSION 62 (62: the Holy Kick for every run, every player's charge, chain, stride and flyers hashed, and each monk's own kick, kick.ts MONK_KICK: the kicker's crit kills fill twice, the fat monk's near kills fill twice and he bumps a ring, the novice fills by running and flies himself, in place of Belly Bounce and Light Feet; every run hashes the new fields; and LADDER's mob health from chapter 2 x1.07 rising to x1.30 from chapter 5, which every run past chapter 1 meets; 61: the night bosses, night.ts: the bell, the softshell, the snow ogre and the shadow puppeteer on the mid-boss waves of chapters 6 to 20, and the puppets and their bullets, which no golden run meets; 60: the late ground from act 2, maps.ts: each map's mechanic, hazards and props, and the mask dancers, trail serpents and fuse ghosts that come for a hero who keeps running from act 3, which the act 2, act 3 and late runs meet, and the map's row in the build tally, which every run hashes (with that row dropped, every other run keeps its engine 59 hash); 59: every player's build tally, damage and kills per source, and the level-up hand's reroll, ban and skip counts and banned cards, which every run hashes, and RunConfig.cards, which no golden run plays; 58: RunConfig.technique, a spell the hero starts the run with, RunConfig.form, the relics' forms, and RunConfig.inscriptions, which no golden run plays; 57: the ghost market's Wuchang pairs, paper umbrellas and ghost peddler and the Demon Peak's drum demons, eye pillars and soul hooks, which the ghost and peak runs meet; 56: aimed attacks, the alms bowl's swallow and the kick pass a shut clam over, a snowball bursts only on a hero it can hit, a mosquito ring the cap cuts short closes all round, which the marsh, snow, act 2 and mutated runs meet; 55: the marsh's clams, leeches and mosquito rings and the snow pass's snowballs, frost children and ice tombs, and the marsh's and the snow pass's fallen mobs coming back as the wave's newcomers, which the marsh, snow, act 2 and 3, monk and mutated runs meet; 54: chapter 1's temple mobs, ghost jars, rat tides, hungry ghosts, night crows and tomb beasts, and the temple map's fallen mobs coming back as the wave's newcomers, which the chapter run meets, and every mob's vx, vy and ate, which every run hashes; 53: a first run's opening packs, its talismans as the first hand-picked card, of two, with a blast, which no golden run plays, and the player's `hand` flag for it, which every run hashes; 52: every wave's end sweeps the gems left on the field to the nearest standing hero, which every chapter run meets; 51: a charging elite has super armor, no knockback or stun from its aim to its dash's end, which the sandbox, snow, peak, hard and monk runs meet; 50: a first run deals FIRST_RUN_DEALS, steering to the healing incense, which no golden run plays; 49: run_end's movement counters on the player and fairer evolution pairs (fish to Alms Rice, beads to Calm Mind, halo to Focus), Wrath crit 7, Karma xp 12 / magnet 20; 48: cymbals thrown one after another at the nearest foes and ricochet, the halo's beams shoot needles, a lotus bloom scatters petals that can set off the next seed; 47: the acts' rules, acts.ts: the next map's newcomers and paired elites from act 2, elite and boss affixes from act 3, the boss rush from act 4; every foe holds its affixes and shield; 46: twenty chapters on the five maps in turn, health and hurt by LADDER, hard mode HARD percent more, the hero's lowest health kept for the stars; 45: the talisman, cluster bomb and Blade Circle spells join the pool and the opening deal, with their evolutions; 44: half a second untouchable after a pick, HERO.pickGuard, which the golden runs do; 42: from chapter 3 waves wait for kills and outrun mobs come back ahead, PACE.gate*, PACE.lag*; 43: chapter 4 hurts 150 %, which no golden run reaches).
+    // Recorded 2026-12-09 for ENGINE_VERSION 62: the Holy Kick for every run, every player's charge, chain, stride
+    // and flyers hashed, and each monk's own kick (kick.ts MONK_KICK: the kicker's crit kills fill twice, the fat
+    // monk's near kills fill twice and he bumps a ring, the novice fills by running and flies himself, in place of
+    // Belly Bounce and Light Feet), which every run hashes; and LADDER's mob health from chapter 2 x1.07 rising to
+    // x1.30 from chapter 5, which every run past chapter 1 meets. Earlier versions and what each one changed:
+    // docs/changelog.md and this file's git history.
     // A change here is a rules change: bump the version.
     expect(ENGINE_VERSION).toBe(62);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
@@ -129,7 +135,8 @@ describe('Engine', () => {
   });
 
   it('steps the systems in the documented order', () => {
-    expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
+    expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers',
+      'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
   });
 });
 

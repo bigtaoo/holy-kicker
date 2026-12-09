@@ -26,7 +26,16 @@ export function tap(s: SimState, events: SimEvent[], p: Player): void {
   const stun = p.awakened && p.taps % FISH.stunEvery === 0 ? FISH.stun : 0;
   const bell = flagOf(p) === 'push';
   s.rings.push({
-    id: s.nextId++, owner: p.owner, x: p.x, y: p.y, radius: 0, reach: lv.reach, damage: relicPct(p, lv.damage), stun, hit: [], ...(bell ? { push: FORM.bellPush } : {}),
+    id: s.nextId++,
+    owner: p.owner,
+    x: p.x,
+    y: p.y,
+    radius: 0,
+    reach: lv.reach,
+    damage: relicPct(p, lv.damage),
+    stun,
+    hit: [],
+    ...(bell ? { push: FORM.bellPush } : {}),
   });
   events.push({ type: 'ring', owner: p.owner, x: p.x, y: p.y, reach: lv.reach, stun: stun > 0, ...(bell ? { push: true } : {}) });
 }

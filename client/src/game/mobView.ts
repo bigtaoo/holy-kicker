@@ -2,7 +2,8 @@ import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import { faceSide } from './camera';
 import { makeShadow, sizeShadow, type ShadowBatch } from './shadow';
 import { THREAT_TIME, threatAlpha } from './threat';
-import { RECOIL_TIME, SETTLE, corpseAlpha, corpseRise, corpseScale, recoilTilt, swayTilt, frameAt, greyTint, holdsStill, knockDown, stepClock, stepCorpse, stepPace, type Corpse, type SheetMeta } from './mobAnim';
+import { RECOIL_TIME, SETTLE, corpseAlpha, corpseRise, corpseScale, recoilTilt, swayTilt, frameAt, greyTint, holdsStill, knockDown,
+  stepClock, stepCorpse, stepPace, type Corpse, type SheetMeta } from './mobAnim';
 
 // Draws mobs from their baked sheets: a looping animated sprite over a ground shadow that
 // stays on the ground while the sprite hops. Corpses are separate sprites, so a knocked-down
@@ -201,7 +202,8 @@ export class MobView {
     const held = this.hold > 0 && !Number.isNaN(this.drawX);
     this.hold = Math.max(0, this.hold - dt);
     const settling = walk > 0 && this.pace < SETTLE;
-    if (!held && !(walk > 0 && holdsStill(meta, this.frame, this.pace))) this.time = stepClock(meta, this.time, this.phase, dt * speed, settling);
+    if (!held && !(walk > 0 && holdsStill(meta, this.frame, this.pace)))
+      this.time = stepClock(meta, this.time, this.phase, dt * speed, settling);
     const f = (this.frame = frameAt(meta, this.time, this.phase));
     this.flash = Math.max(0, this.flash - dt);
     this.threat = Math.max(0, this.threat - dt);
@@ -238,8 +240,7 @@ export class MobView {
     const k = 1 - air * 1.5;
     if (this.shadows) {
       if (this.sprite.visible) this.shadows.add(x, y, rx * k, ry * k);
-    }
-    else if (this.shadow) {
+    } else if (this.shadow) {
       this.shadow.position.set(x, y);
       sizeShadow(this.shadow, rx, ry, k);
     }

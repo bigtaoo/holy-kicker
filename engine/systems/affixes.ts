@@ -83,4 +83,3 @@ export function affixSystem(s: SimState, events: SimEvent[]): void {
   for (const e of s.elites) tick(e);
   if (s.boss && s.boss.phase !== 'down') tick(s.boss);
 }
-

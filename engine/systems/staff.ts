@@ -38,7 +38,8 @@ export function sweep(s: SimState, events: SimEvent[], p: Player): void {
       dy = b.y - p.y;
     }
   }
-  events.push({ type: 'sweep', owner: p.owner, x: p.x, y: p.y, brad: atan2B(dy, dx), reach: lv.reach, full, ...(thrust ? { half: FORM.thrustHalf } : {}) });
+  events.push({ type: 'sweep', owner: p.owner, x: p.x, y: p.y, brad: atan2B(dy, dx), reach: lv.reach, full,
+    ...(thrust ? { half: FORM.thrustHalf } : {}) });
   // the jab's way as a unit vector in TRIG_ONE: a target is in it when within its half angle
   const dd = dist(dx, dy) || 1;
   const ux = Math.trunc((dx * TRIG_ONE) / dd);

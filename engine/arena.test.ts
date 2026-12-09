@@ -86,7 +86,8 @@ describe('arena', () => {
   it('holds a hero who keeps running at a wall', () => {
     const e = new Engine(ARENA_RUN);
     const s = e.state;
-    for (let t = 0; t < 10 * TICK_RATE && s.outcome === 'playing'; t++) e.step([{ owner: 0, tick: s.tick + 1, moveBrad: 0, moveMag: 255, pick: 0 }]);
+    for (let t = 0; t < 10 * TICK_RATE && s.outcome === 'playing'; t++)
+      e.step([{ owner: 0, tick: s.tick + 1, moveBrad: 0, moveMag: 255, pick: 0 }]);
     expect(s.players[0].x).toBe(LIM);
   });
 });

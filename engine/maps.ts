@@ -16,7 +16,8 @@ export const RUN = { runPercent: 60, ease: 5 };
  * one joining on the ring while fewer than `cap` stand; each `chaseEvery` ticks a hero has kept
  * running raises every cap by one, up to `chaseMax` more, and their blows on him `chaseHurt`
  * percent, without end). A mask dancer (`cap2` from chapter `cap2From`) seeing a hero run for
- * `run` ticks within `range` marks where he will be in `lead` ticks (a ring of `radius`) and strikes there after `warn`: `hurtPercent` of a mob's blow and a
+ * `run` ticks within `range` marks where he will be in `lead` ticks (a ring of `radius`) and strikes there
+ * after `warn`: `hurtPercent` of a mob's blow and a
  * slow of `slowPercent` for `slow` ticks; it rests `cooldown`. A trail serpent, with a hero running
  * `run` ticks, comes up `ahead` of him and `side` off his line and
  * crosses it at `speed` for `cross` ticks, a trail circle every `drop` ticks behind it (`radius`,
@@ -32,14 +33,40 @@ export const LATE = {
   chaseEvery: ticks(20),
   chaseMax: 3,
   chaseHurt: 25,
-  mask: { from: 11, cap: 1, cap2From: 14, cap2: 2, run: ticks(2), range: toFp(1200), lead: 24, radius: toFp(140), warn: 24, hurtPercent: 150, slow: ticks(0.3), slowPercent: 40, cooldown: ticks(4) },
+  mask: { from: 11, cap: 1, cap2From: 14, cap2: 2, run: ticks(2), range: toFp(1200), lead: 24, radius: toFp(140), warn: 24,
+    hurtPercent: 150, slow: ticks(0.3), slowPercent: 40, cooldown: ticks(4) },
   serpent: {
-    from: 13, cap: 2, run: ticks(2), ahead: toFp(700), side: toFp(400), speed: perTick(600), cross: 40, drop: 2,
-    radius: toFp(60), warn: 8, life: ticks(3), every: 10, hurtPercent: 100, cooldown: ticks(6),
+    from: 13,
+    cap: 2,
+    run: ticks(2),
+    ahead: toFp(700),
+    side: toFp(400),
+    speed: perTick(600),
+    cross: 40,
+    drop: 2,
+    radius: toFp(60),
+    warn: 8,
+    life: ticks(3),
+    every: 10,
+    hurtPercent: 100,
+    cooldown: ticks(6),
   },
   fuse: {
-    from: 16, cap: 3, run: ticks(3), behind: toFp(400), warn: 30, speedPercent: 250, lead: 8, dash: 45, hit: toFp(90),
-    radius: toFp(200), hurtPercent: 250, mobPercent: 60, near: toFp(260), mark: ticks(1.2), nearPercent: 50,
+    from: 16,
+    cap: 3,
+    run: ticks(3),
+    behind: toFp(400),
+    warn: 30,
+    speedPercent: 250,
+    lead: 8,
+    dash: 45,
+    hit: toFp(90),
+    radius: toFp(200),
+    hurtPercent: 250,
+    mobPercent: 60,
+    near: toFp(260),
+    mark: ticks(1.2),
+    nearPercent: 50,
   },
 };
 
@@ -68,11 +95,22 @@ export const MAP_RULES = {
   /** How near a solid prop lets a hero or a mob come, beyond its radius. */
   body: toFp(45),
   altar: { from: 3, every: 5, at: ticks(1), near: toFp(500), radius: toFp(260), need: ticks(8), life: ticks(30) },
-  bubble: { every: ticks(6), max: 4, radius: toFp(50), gas: toFp(220), warn: 15, life: ticks(3), pulse: 10, hurtPercent: 30, mobPercent: 15 },
+  bubble: { every: ticks(6), max: 4, radius: toFp(50), gas: toFp(220), warn: 15, life: ticks(3), pulse: 10, hurtPercent: 30,
+    mobPercent: 15 },
   pillar: { count: 5, every: ticks(6), radius: toFp(60), nova: toFp(250), stun: ticks(2) },
   soldiers: {
-    from: 2, every: 5, at: ticks(3), width: toFp(120), len: toFp(1300), back: toFp(1100), warn: ticks(1.5), march: 132,
-    speed: perTick(500), pulse: 5, hurtPercent: 200, mobPercent: 1000,
+    from: 2,
+    every: 5,
+    at: ticks(3),
+    width: toFp(120),
+    len: toFp(1300),
+    back: toFp(1100),
+    warn: ticks(1.5),
+    march: 132,
+    speed: perTick(500),
+    pulse: 5,
+    hurtPercent: 200,
+    mobPercent: 1000,
   },
   vent: { count: 5, beat: ticks(4), radius: toFp(150), warn: ticks(1), hurtPercent: 150, mobPercent: 50, size: toFp(60) },
 };

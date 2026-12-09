@@ -45,7 +45,12 @@ function near(p: Point, x: number, y: number, r: number): boolean {
  * sees its last hits.
  */
 export function relicSource(
-  relic: RelicId, x: number, y: number, s: RelicBodies, sweep: SweepAt | null, lastRings: readonly RingAt[],
+  relic: RelicId,
+  x: number,
+  y: number,
+  s: RelicBodies,
+  sweep: SweepAt | null,
+  lastRings: readonly RingAt[],
 ): Point | null {
   switch (relic) {
     case 'staff':

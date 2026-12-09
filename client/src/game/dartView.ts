@@ -42,7 +42,8 @@ export class DartView {
       if (d.kind === 'needle') {
         const ny = y - NEEDLE_LIFT;
         g.moveTo(x - c * NEEDLE_LEN, ny - s * NEEDLE_LEN).lineTo(x, ny).stroke({ color: GLOW, width: 14, alpha: 0.3 * fade, cap: 'round' });
-        g.moveTo(x - c * NEEDLE_LEN * 0.7, ny - s * NEEDLE_LEN * 0.7).lineTo(x, ny).stroke({ color: CORE, width: 5, alpha: 0.9 * fade, cap: 'round' });
+        g.moveTo(x - c * NEEDLE_LEN * 0.7, ny - s * NEEDLE_LEN * 0.7).lineTo(x, ny).stroke({ color: CORE, width: 5, alpha: 0.9 * fade,
+          cap: 'round' });
         continue;
       }
       // a petal: pointed both ends, tip forward, with a dark rim like the buds

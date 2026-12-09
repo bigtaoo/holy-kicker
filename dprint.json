@@ -34,7 +34,8 @@
   "excludes": [
     "**/node_modules",
     "**/dist*",
-    "client/src/i18n/{,monk/,corgi/}{en,zh,de,fr,es,it,pt,pl,ru,ja,ko,vi,tr,th,id}.ts"
+    "client/src/i18n/{,monk/,corgi/}{en,zh,de,fr,es,it,pt,pl,ru,ja,ko,vi,tr,th,id}.ts",
+    "engine/math/trigTable.ts"
   ],
   "plugins": ["./node_modules/@dprint/typescript/plugin.wasm"]
 }

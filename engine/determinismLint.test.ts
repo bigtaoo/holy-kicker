@@ -18,21 +18,27 @@ const BANNED: readonly { pattern: RegExp; why: string }[] = [
   // iteration order: each of these is spec'd, but by a history the sim neither hashes nor
   // snapshots (insertion order, key kinds), so a resumed run could walk in another order
   { pattern: /\bfor\s*\(\s*(?:const|let|var)\s+[\w$]+\s+in\b/, why: 'for…in walks keys in insertion order: loop over an array' },
-  { pattern: /\bObject\.(?:keys|values|entries)\s*\(/, why: 'key order is insertion order: loop over an array, or allowlist a fixed table' },
+  { pattern: /\bObject\.(?:keys|values|entries)\s*\(/,
+    why: 'key order is insertion order: loop over an array, or allowlist a fixed table' },
   { pattern: /\.(?:keys|values|entries)\s*\(\s*\)/, why: 'Map/Set iteration is insertion order, which a snapshot does not keep' },
   { pattern: /\.sort\s*\(/, why: 'a sort needs a comparator with a total order (a last tiebreak): allowlist it with the reason' },
 ];
 
 const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
-  { file: 'input.ts', pattern: /\bMath\.(?:hypot|atan2)\s*\(/, why: 'the input edge: the float sample becomes integers here and never enters the sim' },
+  { file: 'input.ts', pattern: /\bMath\.(?:hypot|atan2)\s*\(/,
+    why: 'the input edge: the float sample becomes integers here and never enters the sim' },
   { file: 'math/fixed.ts', pattern: /\bMath\.sqrt\s*\(/, why: 'first guess of isqrt, corrected to the exact integer root' },
-  { file: 'Engine.ts', pattern: /\[\.\.\.cmds\]\.sort\(\(a, b\) => a\.owner - b\.owner\)/, why: 'one command per owner and tick, so owner is a total order' },
+  { file: 'Engine.ts', pattern: /\[\.\.\.cmds\]\.sort\(\(a, b\) => a\.owner - b\.owner\)/,
+    why: 'one command per owner and tick, so owner is a total order' },
   { file: 'systems/talismans.ts', pattern: /found\.sort\(\(a, b\) => a\.d - b\.d \|\| a\.i - b\.i\)/, why: 'ties broken by mob index' },
   { file: 'systems/kickMoves.ts', pattern: /near\.sort\(\(a, b\) => a\.d - b\.d \|\| a\.i - b\.i\)/, why: 'ties broken by mob index' },
   { file: 'hash.ts', pattern: /Object\.keys\(v\)\.sort\(\)/, why: 'the state hash orders the keys itself (string keys, code-unit order)' },
-  { file: 'mutators.ts', pattern: /Object\.entries\(MUTATORS\.glass\.bonus\)/, why: 'a constant table, summed: the order cannot change the result' },
-  { file: 'bot/balance.ts', pattern: /Object\.entries\(bonus\)|\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/, why: 'the balance report (a label, numbers sorted for a median), not the sim' },
-  { file: 'bot/duel.ts', pattern: /\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/, why: 'the boss duel report (numbers sorted for a median), not the sim' },
+  { file: 'mutators.ts', pattern: /Object\.entries\(MUTATORS\.glass\.bonus\)/,
+    why: 'a constant table, summed: the order cannot change the result' },
+  { file: 'bot/balance.ts', pattern: /Object\.entries\(bonus\)|\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/,
+    why: 'the balance report (a label, numbers sorted for a median), not the sim' },
+  { file: 'bot/duel.ts', pattern: /\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/,
+    why: 'the boss duel report (numbers sorted for a median), not the sim' },
 ];
 
 /** Names a file declares as a Map or Set (`x = new Map`, `x: Map<…>`). */
@@ -97,7 +103,8 @@ describe('determinism lint', () => {
 
   it('imports nothing outside the engine (no Pixi, no client code)', () => {
     const outside = files.flatMap((f) =>
-      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !m.startsWith('.')).map((m) => `${f.rel}: ${m}`));
+      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !m.startsWith('.')).map((m) => `${f.rel}: ${m}`)
+    );
     expect(outside).toEqual([]);
   });
 
@@ -109,7 +116,8 @@ describe('determinism lint', () => {
   });
 
   it('spots a walk over a Map or Set but not a lookup', () => {
-    const code = 'const m = new Map<number, X>();\nm.get(1);\nfor (const [k, v] of m) {}\nconst a = [...s.cells];\nm.forEach(f);\nconst mm = 1;';
+    const code =
+      'const m = new Map<number, X>();\nm.get(1);\nfor (const [k, v] of m) {}\nconst a = [...s.cells];\nm.forEach(f);\nconst mm = 1;';
     expect(collections(code + '\ncells: Map<number, Gem>;')).toEqual(['m', 'cells']);
     expect(walksOf(code, ['m', 'cells'])).toEqual(['for (const [k, v] of m) {}', 'const a = [...s.cells];', 'm.forEach(f);']);
   });

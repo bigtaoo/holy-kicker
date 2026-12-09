@@ -52,15 +52,20 @@ export interface Lee {
  * The gale about to blow from (x, y) along the unit (ux, uy), `len` long and `half` to each side,
  * with each pillar's lee (from the pillar to the band's end, `r` to each side) cut out and rimmed white.
  */
-export function galeBand(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, half: number, lees: readonly Lee[], k: number): void {
+export function galeBand(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, half: number, lees: readonly Lee[],
+  k: number): void {
   k = clamp01(k);
   const px = -uy;
   const py = ux;
   const quad = (a: number, b: number, w0: number, w1: number): number[] => [
-    x + ux * a + px * w0, y + uy * a + py * w0,
-    x + ux * b + px * w0, y + uy * b + py * w0,
-    x + ux * b + px * w1, y + uy * b + py * w1,
-    x + ux * a + px * w1, y + uy * a + py * w1,
+    x + ux * a + px * w0,
+    y + uy * a + py * w0,
+    x + ux * b + px * w0,
+    y + uy * b + py * w0,
+    x + ux * b + px * w1,
+    y + uy * b + py * w1,
+    x + ux * a + px * w1,
+    y + uy * a + py * w1,
   ];
   const cuts = lees.map((l) => leeQuad(x, y, ux, uy, len, half, l)).filter((q): q is number[] => q !== null);
   const band = quad(0, len, -half, half);
@@ -95,10 +100,14 @@ export function leeQuad(x: number, y: number, ux: number, uy: number, len: numbe
   const px = -uy;
   const py = ux;
   return [
-    x + ux * a + px * w0, y + uy * a + py * w0,
-    x + ux * len + px * w0, y + uy * len + py * w0,
-    x + ux * len + px * w1, y + uy * len + py * w1,
-    x + ux * a + px * w1, y + uy * a + py * w1,
+    x + ux * a + px * w0,
+    y + uy * a + py * w0,
+    x + ux * len + px * w0,
+    y + uy * len + py * w0,
+    x + ux * len + px * w1,
+    y + uy * len + py * w1,
+    x + ux * a + px * w1,
+    y + uy * a + py * w1,
   ];
 }
 

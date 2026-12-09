@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import { BELL, FP, nightImmune, OGRE, PUPPETEER, TRIG_ONE, TURTLE, leashed, type Boss as BossState, type NightKind, type NightMove, type Prop } from '@hk/engine';
+import { BELL, FP, nightImmune, OGRE, PUPPETEER, TRIG_ONE, TURTLE, leashed, type Boss as BossState, type NightKind, type NightMove,
+  type Prop } from '@hk/engine';
 import { BossBar } from './bossBar';
 import { BossFall, placeFallen } from './bossFall';
 import type { FxPool } from './fx';
@@ -50,7 +51,8 @@ export class NightView {
   private time = 0;
   private spin = 0;
 
-  constructor(readonly kind: NightKind, private readonly sheet: MobSheet, private readonly own: boolean, world: Container, shadowTex: Texture, readonly height: number, private readonly fx: FxPool) {
+  constructor(readonly kind: NightKind, private readonly sheet: MobSheet, private readonly own: boolean, world: Container,
+    shadowTex: Texture, readonly height: number, private readonly fx: FxPool) {
     this.bar = new BossBar(`boss.${kind}`);
     this.base = own ? 0xffffff : STAND_IN_TINT[kind];
     this.hud = this.bar.view;
@@ -91,7 +93,7 @@ export class NightView {
     const n = b.night;
     const s = this.scale;
     const sp = this.sprite;
-    let sx = -this.facing * s;
+    const sx = -this.facing * s;
     let sy = s;
     sp.position.set(0, 0);
     sp.rotation = 0;
@@ -171,7 +173,12 @@ export class NightView {
   }
 
   show(on: boolean): void {
-    this.view.visible = this.shadow.visible = this.hud.visible = this.marks.visible = this.pillars.visible = on;
+    this.view.visible =
+      this.shadow.visible =
+      this.hud.visible =
+      this.marks.visible =
+      this.pillars.visible =
+        on;
   }
 
   /** Its wind-up began; the marks show from the sim state. */
@@ -213,7 +220,8 @@ export class NightView {
   }
 
   private ring(x: number, y: number, r0: number, r1: number, color: number, life: number): void {
-    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life, size0: r0, size1: r1, rotation: 0, spin: 0, drag: 1, color, alpha: 0.9, aspect: 0.5 });
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life, size0: r0, size1: r1, rotation: 0, spin: 0, drag: 1, color, alpha: 0.9,
+      aspect: 0.5 });
   }
 }
 

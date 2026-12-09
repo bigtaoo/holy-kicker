@@ -49,9 +49,22 @@ function launch(s: SimState, p: Player, dx: number, dy: number, flag: FormFlag |
   const near = Math.trunc((lv.reach * FORM.spinNear) / 100);
   const travel = flag === 'spin' && aimed ? Math.min(lv.reach, Math.max(BOWL.speed, near, d)) : lv.reach;
   s.bowls.push({
-    id: s.nextId++, owner: p.owner, x: p.x, y: p.y, px: p.x, py: p.y,
-    vx: Math.trunc((dx * BOWL.speed) / d), vy: Math.trunc((dy * BOWL.speed) / d),
-    travel, back: false, damage: relicPct(p, lv.damage), carry: lv.carry, swallow: p.awakened, swallowed: 0, hit: [], carried: [],
+    id: s.nextId++,
+    owner: p.owner,
+    x: p.x,
+    y: p.y,
+    px: p.x,
+    py: p.y,
+    vx: Math.trunc((dx * BOWL.speed) / d),
+    vy: Math.trunc((dy * BOWL.speed) / d),
+    travel,
+    back: false,
+    damage: relicPct(p, lv.damage),
+    carry: lv.carry,
+    swallow: p.awakened,
+    swallowed: 0,
+    hit: [],
+    carried: [],
     ...(flag === 'spin' ? { spin: FORM.spinTicks } : {}),
   });
 }
@@ -129,7 +142,8 @@ function hit(s: SimState, events: SimEvent[], b: Bowl, by: Player): void {
     damage(s, events, i, by, null, b.damage, false, b);
     // still in reach: it took the blow without going down, so it comes along (not with the Spinning Bowl)
     const m = s.mobs[i];
-    if (mob && !b.back && !b.swallow && b.spin === undefined && b.carried.length < b.carry && dist2(m.x - b.x, m.y - b.y) <= r2) b.carried.push(i);
+    if (mob && !b.back && !b.swallow && b.spin === undefined && b.carried.length < b.carry && dist2(m.x - b.x, m.y - b.y) <= r2)
+      b.carried.push(i);
   }
 }
 

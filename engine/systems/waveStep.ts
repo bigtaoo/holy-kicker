@@ -16,7 +16,8 @@ import { nightDown } from './nightBoss';
 import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 import { resetMob } from './marsh';
 import { ratTide, ratWave } from './temple';
-import { bossOf, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf, mobHp, newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
+import { bossOf, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf, mobHp,
+  newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
 
 /** The boss on the field gives way to a new one: a night boss that never fell takes its puppets and pillars with it. */
 function retire(s: SimState): void {
@@ -74,7 +75,8 @@ export function beginWave(s: SimState, wave: number): void {
     resetMob(s, m);
     // the first wave's start in view (WAVES.openingRing), in a first run as a few packs to mow
     // through (WAVES.openingPacks); the rest from just outside it
-    if (wave === 1 && packed1 >= 0) packPoint(s.ai, p.x, p.y, m, n, packed1, WAVES.openingPacks, WAVES.openingRingMin, WAVES.openingRingMax, WAVES.openingPackSpread);
+    if (wave === 1 && packed1 >= 0)
+      packPoint(s.ai, p.x, p.y, m, n, packed1, WAVES.openingPacks, WAVES.openingRingMin, WAVES.openingRingMax, WAVES.openingPackSpread);
     else if (wave === 1 && !arenaRun(s.config)) ringPoint(s.ai, p.x, p.y, m, WAVES.openingRingMin, WAVES.openingRingMax);
     else comeBack(s, p, m);
     s.mobs.push(m);

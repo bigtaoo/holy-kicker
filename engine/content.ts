@@ -1,7 +1,10 @@
 import { perTick, ticks, toFp } from './math/fixed';
+import type { RelicId, RelicLevel } from './relics';
 
-// The in-run build (docs/content.md "Build in a run"): the relic's levels, the spells and the
-// passives a level-up card can offer, and the experience curve. Table rows are levels
+export * from './relics';
+
+// The in-run build (docs/content.md "Build in a run"): the spells and the
+// passives a level-up card can offer and the experience curve (the relics' levels: relics.ts). Table rows are levels
 // (index 0 is level 1). Percentages are whole numbers; times are ticks.
 
 export const MAX_LEVEL = 5;
@@ -23,147 +26,13 @@ export function xpToNext(level: number): number {
   return l > 0 ? Math.max(LEVELING.least, xp) : xp;
 }
 
-/** The relic a run is played with (docs/content.md "Relics"), chosen in the lobby. */
-export type RelicId = 'ball' | 'staff' | 'fish' | 'beads' | 'bowl';
-export const RELIC_IDS: readonly RelicId[] = ['ball', 'staff', 'fish', 'beads', 'bowl'];
-
-/** The cuju ball (the starter relic): bounces per kick, damage percent, kick cooldown. */
-export interface RelicLevel {
-  hits: number;
-  damage: number;
-  cooldown: number;
-}
-
-export const RELIC_LEVELS: readonly RelicLevel[] = [
-  { hits: 3, damage: 100, cooldown: ticks(0.9) },
-  { hits: 4, damage: 100, cooldown: ticks(0.9) },
-  { hits: 4, damage: 140, cooldown: ticks(0.9) },
-  { hits: 4, damage: 140, cooldown: ticks(0.7) },
-  { hits: 5, damage: 180, cooldown: ticks(0.7) },
-];
-
-/**
- * The staff: a close sweep over a half circle toward the target (a full circle awakened),
- * hitting everything inside `reach` at `damage` percent and knocking mobs back `knockback`.
- */
-export interface StaffLevel {
-  damage: number;
-  cooldown: number;
-  reach: number;
-  knockback: number;
-}
-
-function st(damage: number, cooldown: number, reach: number, knockback: number): StaffLevel {
-  return { damage, cooldown: ticks(cooldown), reach: toFp(reach), knockback: toFp(knockback) };
-}
-
-export const STAFF_LEVELS: readonly StaffLevel[] = [
-  st(220, 0.8, 270, 90), st(220, 0.8, 300, 90), st(300, 0.8, 300, 110), st(300, 0.65, 320, 110), st(400, 0.65, 340, 130),
-];
-
-/** Ruyi Staff: the sweep goes all the way round and reaches further. */
-export const STAFF_AWAKENED: StaffLevel = st(400, 0.65, 440, 150);
-
-export const STAFF = {
-  /** The swing starts when a target is this much further than the reach (it is still closing in). */
-  startPercent: 115,
-};
-
-/**
- * The wooden fish: every tap sends a sound ring out from the hero to `reach`, hitting each
- * enemy it passes once at `damage` percent.
- */
-export interface FishLevel {
-  damage: number;
-  cooldown: number;
-  reach: number;
-}
-
-function fl(damage: number, cooldown: number, reach: number): FishLevel {
-  return { damage, cooldown: ticks(cooldown), reach: toFp(reach) };
-}
-
-export const FISH_LEVELS: readonly FishLevel[] = [
-  fl(150, 1.1, 360), fl(150, 1.1, 400), fl(200, 1.1, 400), fl(200, 0.9, 430), fl(280, 0.9, 460),
-];
-
-/** Stunning Bell: a wider ring, and every `stunEvery`th one stuns what it passes (FISH). */
-export const FISH_AWAKENED: FishLevel = fl(280, 0.9, 520);
-
-export const FISH = {
-  /** The hero taps when a target is this close (a share of the reach): the ring has to reach it. */
-  startPercent: 90,
-  ringSpeed: perTick(1500),
-  /** Stunning Bell: every this many rings stun mobs and the elite (not the boss) this long. */
-  stunEvery: 4,
-  stun: ticks(1),
-};
-
-/**
- * Prayer beads: `count` beads circle the hero at `orbit`, one turn every `turn`, and hit each
- * enemy they touch once per pass at `damage` percent.
- */
-export interface BeadsRing {
-  count: number;
-  damage: number;
-  turn: number;
-  orbit: number;
-}
-
-function br(count: number, damage: number, turn: number, orbit = 150): BeadsRing {
-  return { count, damage, turn: ticks(turn), orbit: toFp(orbit) };
-}
-
-export const BEADS_LEVELS: readonly BeadsRing[] = [
-  br(3, 70, 1.6), br(4, 70, 1.6), br(4, 90, 1.4), br(5, 90, 1.4), br(6, 120, 1.2),
-];
-
-/** 108 Beads: a ring inside and one outside, the outer turning the other way. */
-export const BEADS_AWAKENED: readonly BeadsRing[] = [br(6, 120, 1.2, 115), br(6, 120, 1.2, 250)];
-
-export const BEADS = {
-  /** A bead touches what is this close to it (the horde stands at 70 from the hero, inside it). */
-  radius: toFp(85),
-};
-
-/**
- * The alms bowl: thrown at a target in `reach`, it flies that far and comes back to the hero,
- * hitting each enemy it passes once each way at `damage` percent; on the way out it drags up to
- * `carry` mobs along and leaves them at the far end.
- */
-export interface BowlLevel {
-  damage: number;
-  cooldown: number;
-  reach: number;
-  carry: number;
-}
-
-function bw(damage: number, cooldown: number, reach: number, carry: number): BowlLevel {
-  return { damage, cooldown: ticks(cooldown), reach: toFp(reach), carry };
-}
-
-export const BOWL_LEVELS: readonly BowlLevel[] = [
-  bw(150, 1, 480, 3), bw(150, 1, 520, 4), bw(200, 1, 520, 4), bw(200, 0.85, 560, 5), bw(280, 0.85, 600, 6),
-];
-
-/** Bottomless Bowl: up to `carry` mobs it touches are swallowed, their experience given at once. */
-export const BOWL_AWAKENED: BowlLevel = bw(280, 0.85, 640, 8);
-
-export const BOWL = {
-  speed: perTick(1400),
-  /** The bowl touches what is this close to it. */
-  radius: toFp(80),
-  /** A carried mob further than this from the bowl was knocked away (it respawned): let go. */
-  hold: toFp(200),
-  /** The bowl is caught when it comes this close to the hero. */
-  catch: toFp(60),
-};
-
 export type SpellId = 'palm' | 'bolt' | 'incense' | 'bell' | 'cymbal' | 'lotus' | 'halo' | 'roar' | 'talisman' | 'bomb' | 'knives';
-export const SPELL_IDS: readonly SpellId[] = ['palm', 'bolt', 'incense', 'bell', 'cymbal', 'lotus', 'halo', 'roar', 'talisman', 'bomb', 'knives'];
+export const SPELL_IDS: readonly SpellId[] = ['palm', 'bolt', 'incense', 'bell', 'cymbal', 'lotus', 'halo', 'roar', 'talisman', 'bomb',
+  'knives'];
 
 /**
- * One spell level. `count` is palms (palm), jumps (bolt), cymbals (cymbal) or beams (halo); `radius` the blast, jump range, ring, bell blast,
+ * One spell level. `count` is palms (palm), jumps (bolt), cymbals (cymbal) or beams (halo); `radius` the
+ * blast, jump range, ring, bell blast,
  * cymbal hit radius, lotus bloom, beam length or roar reach; `life` how long the incense ring
  * burns, a cymbal flies or a lotus seed waits, or the halo's time for one turn (0 for the
  * others). The bell's cooldown is its recharge after it breaks; the lotus' is the time
@@ -193,7 +62,8 @@ export const SPELL_LEVELS: Readonly<Record<SpellId, readonly SpellLevel[]>> = {
   // cymbals thrown one after another at the nearest enemies, piercing, ricocheting off the one aimed at
   cymbal: [lv(2.4, 2, 70, 1.2, 80), lv(2.4, 3, 70, 1.2, 80), lv(2, 3, 85, 1.2, 80), lv(2, 4, 85, 1.2, 100), lv(1.6, 4, 100, 1.2, 100)],
   // walking drops lotus seeds that bloom when an enemy steps on one, or at their time with one near (sutra)
-  lotus: [lv(0.6, 0, 180, 2.5, 220), lv(0.5, 0, 180, 2.5, 220), lv(0.5, 0, 210, 2.5, 270), lv(0.4, 0, 210, 3, 270), lv(0.35, 0, 240, 3, 330)],
+  lotus: [lv(0.6, 0, 180, 2.5, 220), lv(0.5, 0, 180, 2.5, 220), lv(0.5, 0, 210, 2.5, 270), lv(0.4, 0, 210, 3, 270),
+    lv(0.35, 0, 240, 3, 330)],
   // a beam turning around the hero, longer while he stands still (sutra)
   halo: [lv(0, 1, 360, 1.6, 200), lv(0, 1, 400, 1.6, 200), lv(0, 1, 400, 1.4, 240), lv(0, 1, 450, 1.4, 240), lv(0, 1, 500, 1.1, 300)],
   // a cone shout at the nearest enemy, pushing the horde back (sutra)
@@ -222,10 +92,17 @@ export const OPENING_DEAL = { deals: 2, spells: ['cymbal', 'bolt', 'palm', 'ince
  * the player picks by hand (FIRST_RUN_PICK): a new spell that homes in, not a passive's number.
  */
 export const FIRST_RUN_DEALS: readonly Card[] = [
-  { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'incense' }, { kind: 'spell', id: 'knives' },
-  { kind: 'spell', id: 'incense' }, { kind: 'passive', id: 'rice' }, { kind: 'spell', id: 'talisman' },
-  { kind: 'spell', id: 'incense' }, { kind: 'spell', id: 'knives' }, { kind: 'spell', id: 'incense' },
-  { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'incense' },
+  { kind: 'spell', id: 'bomb' },
+  { kind: 'spell', id: 'incense' },
+  { kind: 'spell', id: 'knives' },
+  { kind: 'spell', id: 'incense' },
+  { kind: 'passive', id: 'rice' },
+  { kind: 'spell', id: 'talisman' },
+  { kind: 'spell', id: 'incense' },
+  { kind: 'spell', id: 'knives' },
+  { kind: 'spell', id: 'incense' },
+  { kind: 'spell', id: 'bomb' },
+  { kind: 'spell', id: 'incense' },
 ];
 
 /**
@@ -257,7 +134,8 @@ export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
 
 /**
  * The cards each monk's kick leans on (kick.ts MONK_KICK): the kicker's crit kills (Wrath for the
- * crits, Thunder Fire and its Wisdom Eye for many kills at once, the relic), the fat monk's near-field blows (the bell and the palm, the Iron Head that evolves the
+ * crits, Thunder Fire and its Wisdom Eye for many kills at once, the relic), the fat monk's near-field blows
+ * (the bell and the palm, the Iron Head that evolves the
  * bell, the sutras round him), the novice's running and what keeps a frail runner alive (the legs,
  * the lotus he sows as he runs, the incense ring and its rice).
  * The bot wants them a little more (bot.ts MONK_WANT), so a hesitant player's hint points at them,
@@ -293,7 +171,10 @@ export const HALO = {
   movingPercent: 70,
   /** The beam's own sweep deals this share of the spell's damage; the needles the rest. */
   beamPercent: 50,
-  /** A needle leaves along each beam every `needleEvery` (with several beams every other time), flying `needleReach` percent of the beam's length. */
+  /**
+   * A needle leaves along each beam every `needleEvery` (with several beams every other time), flying
+   * `needleReach` percent of the beam's length.
+   */
   needleEvery: ticks(0.12),
   needleSpeed: perTick(1500),
   needleReach: 180,
@@ -373,7 +254,8 @@ export const KNIVES = {
 };
 
 export type Stat = 'cooldown' | 'maxHp' | 'speed' | 'area' | 'regen' | 'crit' | 'xp' | 'magnet' | 'duration' | 'guard' | 'attack';
-export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 'regen', 'crit', 'xp', 'magnet', 'duration', 'guard', 'attack'];
+export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 'regen', 'crit', 'xp', 'magnet', 'duration', 'guard',
+  'attack'];
 
 /**
  * Stats the hero brings into a run from outside it (gear and training, docs/design.md "Meta
@@ -415,8 +297,22 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDef>> = {
  * worth taking for its pairs alone (2026-10-22: the fish to Alms Rice, the beads to Calm Mind, Halo to Focus).
  */
 export const EVOLVE_PAIR: Readonly<Record<SpellId | RelicId, PassiveId>> = {
-  ball: 'legs', staff: 'iron', fish: 'rice', beads: 'calm', bowl: 'karma', palm: 'eye', bolt: 'wrath', incense: 'rice', bell: 'iron', cymbal: 'legs',
-  lotus: 'karma', halo: 'focus', roar: 'focus', talisman: 'calm', bomb: 'eye', knives: 'wrath',
+  ball: 'legs',
+  staff: 'iron',
+  fish: 'rice',
+  beads: 'calm',
+  bowl: 'karma',
+  palm: 'eye',
+  bolt: 'wrath',
+  incense: 'rice',
+  bell: 'iron',
+  cymbal: 'legs',
+  lotus: 'karma',
+  halo: 'focus',
+  roar: 'focus',
+  talisman: 'calm',
+  bomb: 'eye',
+  knives: 'wrath',
 };
 
 /** The awakened cuju (Meteor Ball): every bounce also sends two splinters at other targets. */

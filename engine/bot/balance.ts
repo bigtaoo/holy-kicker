@@ -38,7 +38,10 @@ export interface RunStats {
   /** On the late ground: percent of the run the hero had kept running past 2 s, and the health the late mobs and the map took. */
   running: number;
   late: Record<LateSource, number>;
-  /** Each boss fight (mid-bosses and the chapter's): its kind, wave, seconds (null if it never fell) and the health the hero lost meanwhile. */
+  /**
+   * Each boss fight (mid-bosses and the chapter's): its kind, wave, seconds (null if it never fell) and the
+   * health the hero lost meanwhile.
+   */
   fights: Fight[];
 }
 
@@ -64,19 +67,63 @@ const isLate = (src: string): src is LateSource => (LATE_SOURCES as readonly str
  * once the boss of wave `until` has fallen (bot/duel.ts).
  */
 export function playChapter(
-  seed: number, style: BotStyle, waves = 50, maxMinutes = 30, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, technique: SpellId | null = null, form?: FormId, inscriptions: readonly InscriptionId[] = [], cards?: CardRules,
+  seed: number,
+  style: BotStyle,
+  waves = 50,
+  maxMinutes = 30,
+  relic: RelicId = 'ball',
+  sutras: readonly SutraId[] = [],
+  chapter = 1,
+  bonus: StatBonus = {},
+  hard = false,
+  monk: MonkId = 'kicker',
+  wide = false,
+  technique: SpellId | null = null,
+  form?: FormId,
+  inscriptions: readonly InscriptionId[] = [],
+  cards?: CardRules,
   until = 0,
 ): RunStats {
   const config: RunConfig = {
-    ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(technique ? { technique } : {}), ...(form ? { form } : {}), ...(inscriptions.length ? { inscriptions } : {}), ...(cards ? { cards } : {}),
+    ...DEFAULT_RUN,
+    seed,
+    waves,
+    revives: 0,
+    relic,
+    sutras,
+    chapter,
+    bonus,
+    hard,
+    monk,
+    ...(wide ? { wide } : {}),
+    ...(technique ? { technique } : {}),
+    ...(form ? { form } : {}),
+    ...(inscriptions.length ? { inscriptions } : {}),
+    ...(cards ? { cards } : {}),
   };
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);
   const stats: RunStats = {
-    seed, style, outcome: 'timeout', wave: 1, seconds: 0, level: 1, hpAt: [100], hurt: 0, blocked: 0, kills: 0, dps: 0,
-    elites: [], bosses: [], build: '', lowest: 100, favourite: null, running: 0, late: { mask: 0, serpent: 0, fuse: 0, map: 0 }, fights: [],
+    seed,
+    style,
+    outcome: 'timeout',
+    wave: 1,
+    seconds: 0,
+    level: 1,
+    hpAt: [100],
+    hurt: 0,
+    blocked: 0,
+    kills: 0,
+    dps: 0,
+    elites: [],
+    bosses: [],
+    build: '',
+    lowest: 100,
+    favourite: null,
+    running: 0,
+    late: { mask: 0, serpent: 0, fuse: 0, map: 0 },
+    fights: [],
   };
   let ran = 0;
   // the mid-boss twins count as one mid-boss: from the wave's start until the second falls
@@ -105,8 +152,7 @@ export function playChapter(
           if (!TOUCH.includes(ev.src)) fight!.blows += ev.value;
         }
         if (isLate(ev.src)) stats.late[ev.src] += ev.value;
-      }
-      else if (ev.type === 'bellBreak') stats.blocked++;
+      } else if (ev.type === 'bellBreak') stats.blocked++;
       else if (ev.type === 'mobDown') stats.kills++;
       else if (ev.type === 'hit') stats.dps += ev.value;
       else if (ev.type === 'eliteDown' && s.elites.length === 0) {
@@ -134,7 +180,8 @@ export function playChapter(
   stats.dps = Math.trunc(stats.dps / Math.max(1, stats.seconds));
   stats.level = p.level;
   stats.lowest = p.lowest;
-  stats.favourite = p.spells.reduce<{ id: SpellId; level: number } | null>((best, sp) => (best && best.level >= sp.level ? best : sp), null)?.id ?? null;
+  stats.favourite =
+    p.spells.reduce<{ id: SpellId; level: number } | null>((best, sp) => (best && best.level >= sp.level ? best : sp), null)?.id ?? null;
   stats.build = [
     `${p.relicId}${p.relic}${p.awakened ? '*' : ''}`,
     ...p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '*' : ''}${sp.ins ? '#' : ''}`),
@@ -163,11 +210,23 @@ function median(xs: number[]): number {
  * playing the same seed without one.
  */
 export function balanceReport(
-  runs: number, styles: readonly BotStyle[] = ['skilled', 'casual', 'still'], waves = 50, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
-  bonus: StatBonus = {}, monk: MonkId = 'kicker', wide = false, technique: SpellId | 'fav' | null = null, form?: FormId, inscriptions: readonly InscriptionId[] = [], cards?: CardRules,
+  runs: number,
+  styles: readonly BotStyle[] = ['skilled', 'casual', 'still'],
+  waves = 50,
+  relic: RelicId = 'ball',
+  sutras: readonly SutraId[] = [],
+  chapter = 1,
+  bonus: StatBonus = {},
+  monk: MonkId = 'kicker',
+  wide = false,
+  technique: SpellId | 'fav' | null = null,
+  form?: FormId,
+  inscriptions: readonly InscriptionId[] = [],
+  cards?: CardRules,
 ): string[] {
   // a misspelt spell, or a sutra's without its sutra, would play every run bare under a header naming it
-  if (technique && technique !== 'fav' && !techniqueOf({ ...DEFAULT_RUN, sutras, technique })) throw new Error(`no technique ${technique} here (a spell id, its sutra with it, or fav)`);
+  if (technique && technique !== 'fav' && !techniqueOf({ ...DEFAULT_RUN, sutras, technique }))
+    throw new Error(`no technique ${technique} here (a spell id, its sutra with it, or fav)`);
   const out: string[] = [];
   for (const style of styles) {
     const all: RunStats[] = [];
@@ -175,9 +234,16 @@ export function balanceReport(
     const plain: RunStats[] = [];
     const extra = Object.entries(bonus).map(([k, v]) => `${k} +${v}`).join(' ');
     const tech = technique ? `, technique ${technique}` : '';
-    out.push(`== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${wide ? ', landscape' : ''}${tech}${form ? `, form ${form}` : ''}${inscriptions.length ? `, inscribed ${inscriptions.join(' ')}` : ''}${cards ? '' : ', no card actions'}) ==`);
+    out.push(
+      `== ${style} (chapter ${chapter}, ${monk}, ${relic}${sutras.length ? ', sutras' : ''}${extra ? `, ${extra}` : ''}${
+        wide ? ', landscape' : ''
+      }${tech}${form ? `, form ${form}` : ''}${inscriptions.length ? `, inscribed ${inscriptions.join(' ')}` : ''}${
+        cards ? '' : ', no card actions'
+      }) ==`,
+    );
     for (let seed = 1; seed <= runs; seed++) {
-      const play = (t: SpellId | null) => playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t, form, inscriptions, cards);
+      const play = (t: SpellId | null) =>
+        playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t, form, inscriptions, cards);
       const before = technique === 'fav' ? play(null) : null;
       if (before) plain.push(before);
       const r = play(before ? before.favourite : (technique as SpellId | null));
@@ -186,20 +252,32 @@ export function balanceReport(
       out.push(
         `seed ${String(seed).padStart(2)}  ${r.outcome.padEnd(7)} wave ${String(r.wave).padStart(2)}  ` +
           `${Math.trunc(r.seconds / 60)}:${String(r.seconds % 60).padStart(2, '0')}  lv ${String(r.level).padStart(2)}  ` +
-          `hp ${r.hpAt.join('/')}  dps ${r.dps}  hurt ${r.hurt} bell ${r.blocked}  elites ${t(r.elites)}  bosses ${t(r.bosses)}  | ${r.build}`,
+          `hp ${r.hpAt.join('/')}  dps ${r.dps}  hurt ${r.hurt} bell ${r.blocked}  elites ${t(r.elites)}  bosses ${
+            t(r.bosses)
+          }  | ${r.build}`,
       );
     }
     const won = all.filter((r) => r.outcome === 'won').length;
     if (all.some((r) => r.running > 0 || LATE_SOURCES.some((k) => r.late[k] > 0))) {
       const lateSum = (k: LateSource) => all.reduce((n, r) => n + r.late[k], 0);
-      out.push(`-- late ground: median running ${median(all.map((r) => r.running))}%, hurt by ${LATE_SOURCES.map((k) => `${k} ${lateSum(k)}`).join(' ')} (of ${all.reduce((n, r) => n + r.hurt, 0)})`);
+      out.push(
+        `-- late ground: median running ${median(all.map((r) => r.running))}%, hurt by ${
+          LATE_SOURCES.map((k) => `${k} ${lateSum(k)}`).join(' ')
+        } (of ${all.reduce((n, r) => n + r.hurt, 0)})`,
+      );
     }
     out.push(
       `-- won ${won}/${all.length}, median wave ${median(all.map((r) => r.wave))}, ` +
-        `median level ${median(all.map((r) => r.level))}, median dps ${median(all.map((r) => r.dps))}, median time ${median(all.map((r) => r.seconds))}s`,
+        `median level ${median(all.map((r) => r.level))}, median dps ${median(all.map((r) => r.dps))}, median time ${
+          median(all.map((r) => r.seconds))
+        }s`,
     );
     if (plain.length) {
-      out.push(`-- without: won ${plain.filter((r) => r.outcome === 'won').length}/${plain.length}, median wave ${median(plain.map((r) => r.wave))}, median time ${median(plain.map((r) => r.seconds))}s`);
+      out.push(
+        `-- without: won ${plain.filter((r) => r.outcome === 'won').length}/${plain.length}, median wave ${
+          median(plain.map((r) => r.wave))
+        }, median time ${median(plain.map((r) => r.seconds))}s`,
+      );
     }
   }
   return out;

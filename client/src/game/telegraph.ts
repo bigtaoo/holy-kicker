@@ -46,7 +46,8 @@ function capsule(x0: number, y0: number, x1: number, y1: number, r: number): num
  * capsule with one crisp red rim, a stronger fill growing from the mob end like a timer, and an
  * icon near the far end: a hook (`icon` 'hook', a throw that pulls) or an arrow (a charge).
  */
-export function lane(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, half: number, k: number, icon: 'hook' | 'arrow'): void {
+export function lane(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, half: number, k: number,
+  icon: 'hook' | 'arrow'): void {
   k = Math.max(0, Math.min(1, k));
   // it starts just under the mob's feet, a decal it stands on
   const start = Math.min(half * 0.3, len * 0.1);
@@ -78,7 +79,10 @@ export function lane(g: Graphics, x: number, y: number, ux: number, uy: number, 
   }
 }
 
-/** Slanted stripes across a lane from (x, y) along the unit (ux, uy) for `len`, `r` to each side: the shape cue that does not lean on colour. */
+/**
+ * Slanted stripes across a lane from (x, y) along the unit (ux, uy) for `len`, `r` to each side: the shape
+ * cue that does not lean on colour.
+ */
 function hatch(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, r: number): void {
   const pitch = Math.max(26, r * 0.55);
   const w = r * 0.7, lean = r * 0.35;
@@ -174,8 +178,17 @@ function hookHead(g: Graphics, x: number, y: number, ux: number, uy: number): vo
  * red fan the way it sweeps (`turn` 1 or -1, the beam's angle `a` growing with it).
  */
 export function eyeBeam(
-  g: Graphics, ex: number, ey: number, gx: number, gy: number, half: number,
-  fx: number, fy: number, a: number, turn: number, flicker: number,
+  g: Graphics,
+  ex: number,
+  ey: number,
+  gx: number,
+  gy: number,
+  half: number,
+  fx: number,
+  fy: number,
+  a: number,
+  turn: number,
+  flicker: number,
 ): void {
   const len = Math.hypot(gx - ex, gy - ey);
   if (len < 1) return;

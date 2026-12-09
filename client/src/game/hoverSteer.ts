@@ -61,7 +61,8 @@ function moving(v: Vec2): boolean {
  * keys, else the hovering mouse (`hover` maps its screen point to the move, null when the run
  * cannot place it). Quiets the hover whenever the stick or the keys take over.
  */
-export function steer(stickHeld: boolean, stick: Vec2, keys: Vec2, pointer: HoverPointer | undefined, hover: (at: Vec2) => Vec2 | null): Vec2 {
+export function steer(stickHeld: boolean, stick: Vec2, keys: Vec2, pointer: HoverPointer | undefined,
+  hover: (at: Vec2) => Vec2 | null): Vec2 {
   if (stickHeld || moving(keys)) {
     pointer?.quiet();
     return { x: stick.x + keys.x, y: stick.y + keys.y };

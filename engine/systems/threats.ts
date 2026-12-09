@@ -84,7 +84,8 @@ export function ring(s: SimState, x: number, y: number, r: number, n: number, tu
     const a = turn + Math.trunc((i * BRAD_FULL) / n);
     const bx = x + Math.trunc((cosB(a) * r) / TRIG_ONE);
     const by = y + Math.trunc((sinB(a) * r) / TRIG_ONE);
-    s.bullets.push({ x: bx, y: by, px: bx, py: by, vx: Math.trunc((cosB(a) * v) / TRIG_ONE), vy: Math.trunc((sinB(a) * v) / TRIG_ONE), age: 0 });
+    s.bullets.push({ x: bx, y: by, px: bx, py: by, vx: Math.trunc((cosB(a) * v) / TRIG_ONE), vy: Math.trunc((sinB(a) * v) / TRIG_ONE),
+      age: 0 });
   }
 }
 
@@ -109,6 +110,10 @@ function place(s: SimState): void {
   const a = s.ai.int(65536);
   const r = s.ai.int(p.zoneSpread + 1);
   s.zones.push({
-    x: t.x + Math.trunc((cosB(a) * r) / TRIG_ONE), y: t.y + Math.trunc((sinB(a) * r) / TRIG_ONE), radius: p.zoneRadius, age: 0, hurt: HURT.zone,
+    x: t.x + Math.trunc((cosB(a) * r) / TRIG_ONE),
+    y: t.y + Math.trunc((sinB(a) * r) / TRIG_ONE),
+    radius: p.zoneRadius,
+    age: 0,
+    hurt: HURT.zone,
   });
 }

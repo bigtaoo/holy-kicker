@@ -6,7 +6,8 @@ import { KickView } from './kickView';
 import type { MobLook } from './mobView';
 import { Shake } from './shake';
 
-const look = { sheet: { textures: [Texture.WHITE] }, height: 80, facesLeft: false, shadow: [30, 10], shadowTex: Texture.WHITE } as unknown as MobLook;
+const look = { sheet: { textures: [Texture.WHITE] }, height: 80, facesLeft: false, shadow: [30, 10],
+  shadowTex: Texture.WHITE } as unknown as MobLook;
 
 function setup() {
   const world = new Container();
@@ -15,7 +16,8 @@ function setup() {
   return { world, fx, view };
 }
 
-const body = (id: number, x: number): Flyer => ({ id, owner: 0, kind: 'chaser', x: x * FP, y: 0, px: x * FP, py: 0, vx: 50 * FP, vy: 0, travel: 1, range: 700 * FP, pierce: 4, hit: [] });
+const body = (id: number, x: number): Flyer => ({ id, owner: 0, kind: 'chaser', x: x * FP, y: 0, px: x * FP, py: 0, vx: 50 * FP, vy: 0,
+  travel: 1, range: 700 * FP, pierce: 4, hit: [] });
 
 describe('kick view', () => {
   it('holds the view for the hit-stop after a kick, then lets go', () => {

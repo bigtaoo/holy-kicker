@@ -104,7 +104,8 @@ export class FishTaps {
       this.band(r.g, r.x, r.y, look.radius, (r.stun ? 26 : 18) * size, r.stun ? STUN : GOLD, alpha);
       // the stunning ring is a double band, so it reads apart from the ordinary ones
       if (r.stun && look.radius > 60) this.band(r.g, r.x, r.y, look.radius - 50, 14 * size, STUN, alpha);
-      else if (look.radius > ECHO) r.g.circle(r.x, r.y, look.radius - ECHO).stroke({ color: GOLD, width: 10 * size, alpha: 0.45 * alpha * relicExtra(this.heat) });
+      else if (look.radius > ECHO)
+        r.g.circle(r.x, r.y, look.radius - ECHO).stroke({ color: GOLD, width: 10 * size, alpha: 0.45 * alpha * relicExtra(this.heat) });
     }
     this.fishT += dt;
     const k = fishPop(this.fishT);

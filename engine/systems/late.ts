@@ -32,7 +32,10 @@ export function lateSystem(s: SimState, events: SimEvent[]): void {
   }
 }
 
-/** One of each late kind of the chapter joins on the ring while fewer than its cap stand; the longer a hero keeps running, the higher the caps (the longest runner standing counts, and they join round him). */
+/**
+ * One of each late kind of the chapter joins on the ring while fewer than its cap stand; the longer a hero
+ * keeps running, the higher the caps (the longest runner standing counts, and they join round him).
+ */
 function joinLate(s: SimState): void {
   const c = s.config.chapter;
   let p = leadHero(s);
@@ -91,7 +94,8 @@ function serpent(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   if (m.t < 0) {
     m.x += m.vx;
     m.y += m.vy;
-    if (m.t % k.drop === 0) s.ground!.hazards.push(circle('trail', m.x, m.y, k.radius, k.warn, k.life, k.every, chaseHurt(s, p, k.hurtPercent), 0));
+    if (m.t % k.drop === 0)
+      s.ground!.hazards.push(circle('trail', m.x, m.y, k.radius, k.warn, k.life, k.every, chaseHurt(s, p, k.hurtPercent), 0));
     if (++m.t === 0) {
       m.vx = m.vy = 0;
       m.t = k.cooldown;
@@ -155,7 +159,10 @@ function aim(s: SimState, m: Mob, p: Player): void {
   m.vy = d === 0 ? 0 : Math.trunc((oy * speed) / d);
 }
 
-/** Fuse ghost m blows up where it is, at `pct` percent (harder the longer hero p, its mark, has kept running): heroes and mobs around are hurt (the next maps step), it is gone without a gem. */
+/**
+ * Fuse ghost m blows up where it is, at `pct` percent (harder the longer hero p, its mark, has kept running):
+ * heroes and mobs around are hurt (the next maps step), it is gone without a gem.
+ */
 function blow(s: SimState, m: Mob, pct: number, p?: Player): void {
   const k = LATE.fuse;
   const hurt = Math.trunc(((p ? chaseHurt(s, p, k.hurtPercent) : blowPct(s, k.hurtPercent)) * pct) / 100);

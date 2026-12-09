@@ -54,8 +54,13 @@ export function palmPose(t: number, fall: number, exit: PalmExit = PALM_EXIT): P
     const k = fall > 0 ? t / fall : 1;
     const grow = 0.85 + 0.15 * k;
     return {
-      lift: PALM_DROP * (1 - k * k), scaleX: grow, scaleY: grow, alpha: Math.min(1, t / 0.06),
-      shadow: 0.4 + 0.6 * k, shadowAlpha: 0.5 * k, done: false,
+      lift: PALM_DROP * (1 - k * k),
+      scaleX: grow,
+      scaleY: grow,
+      alpha: Math.min(1, t / 0.06),
+      shadow: 0.4 + 0.6 * k,
+      shadowAlpha: 0.5 * k,
+      done: false,
     };
   }
   const u = t - fall;
@@ -66,8 +71,13 @@ export function palmPose(t: number, fall: number, exit: PalmExit = PALM_EXIT): P
   const sink = exit.depth * (exit.depth > PALM_DEPTH ? k * k : k);
   const gone = exit.depth > PALM_DEPTH ? 2 * k - 1 : k;
   return {
-    lift: 0, scaleX: 1 + 0.12 * squash, scaleY: 1 - 0.18 * squash - sink, alpha: Math.max(0, Math.min(1, 1 - gone)),
-    shadow: 1, shadowAlpha: Math.max(0, 0.5 * (1 - u / 0.1)), done: fade >= 1,
+    lift: 0,
+    scaleX: 1 + 0.12 * squash,
+    scaleY: 1 - 0.18 * squash - sink,
+    alpha: Math.max(0, Math.min(1, 1 - gone)),
+    shadow: 1,
+    shadowAlpha: Math.max(0, 0.5 * (1 - u / 0.1)),
+    done: fade >= 1,
   };
 }
 

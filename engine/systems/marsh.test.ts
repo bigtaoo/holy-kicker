@@ -163,7 +163,8 @@ describe('toad king (elite)', () => {
     const { e, s, k } = king(TOAD_KING.stopDist);
     k.shots = 1;
     let hurt = 0;
-    for (let i = 0; i < TOAD_KING.windup + THREATS.warn + 2; i++) for (const ev of e.step([still(e)])) if (ev.type === 'hurt') hurt += ev.value;
+    for (let i = 0; i < TOAD_KING.windup + THREATS.warn + 2; i++)
+      for (const ev of e.step([still(e)])) if (ev.type === 'hurt') hurt += ev.value;
     expect(s.zones.length).toBe(0);
     expect(hurt).toBe(HURT.pool);
   });

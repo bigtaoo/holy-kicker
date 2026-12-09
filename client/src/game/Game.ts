@@ -1,5 +1,6 @@
-import { Application, BlurFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
-import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type PlayerCommand, type SimEvent, type SimState } from '@hk/engine';
+import { Application, BlurFilter, Container, Graphics, Sprite } from 'pixi.js';
+import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type PlayerCommand,
+  type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -31,10 +32,8 @@ import { SpellView } from './spellView';
 import { ArsenalView } from './arsenalView';
 import { learnSpells } from '../dev/learn';
 import { SutraView } from './sutraView';
-import { SHADOW_Z, makeShadow, shadowTexture } from './shadow';
-import { makeDeco } from './decoView';
-import { arenaWalls } from './arenaView';
-import { Mist } from './mistView';
+import { makeShadow, shadowTexture } from './shadow';
+import type { Mist } from './mistView';
 import type { SceneOptions } from './scene';
 import type { LevelSettings } from './quality';
 import { computeViewport, type Viewport, wideScreen } from './viewport';
@@ -53,7 +52,8 @@ import type { Art } from './artTypes';
 import { wornRig } from './dyedRig';
 import { frameWork } from './frameWork';
 import { openingZoom, SlowMo, type BeatKind } from './slowMo';
-import { drawStick, heroBacking, hurtTint, makeRing, nightTint, sideGround, stageGround, stickSprites } from './stageArt';
+import { drawStick, heroBacking, hurtTint, layStage, makeRing, sideGround, stickSprites } from './stageArt';
+import { DevReadout } from './devReadout';
 import { sortSteadily } from './steadySort';
 import { lateHold } from '../lateArt';
 import { LOCAL, reactTo, type EventViews } from './simEvents';
@@ -101,13 +101,16 @@ export class Game {
   private readonly root = new Container();
   /** The boss and elite bars, laid out in the HUD's units under its rows (and the notch). */
   private readonly bars = new Container();
-  /** The HUD's band with no bar, with an elite's bar, and with the boss's bar and its badges (Game.layout), and the world's transform the numbers fade under it by. */
+  /**
+   * The HUD's band with no bar, with an elite's bar, and with the boss's bar and its badges (Game.layout),
+   * and the world's transform the numbers fade under it by.
+   */
   private hudBands: [HudBand, HudBand, HudBand] | null = null;
   private readonly hudView: HudView = { band: null, x: 0, y: 0, k: 1 };
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
   private readonly playMask = new Graphics();
   private readonly sides: Container;
-  private readonly label = new Text({ text: '', style: { fill: 0xffffff, fontFamily: 'Arial', stroke: { color: 0x000000, width: 4 } } });
+  private readonly label = new DevReadout();
   private readonly hero: HeroView;
   /** World point the camera centres on; trails the hero under the smooth camera. */
   private readonly camPos = { x: 0, y: 0 };
@@ -161,15 +164,14 @@ export class Game {
   onHeartbeat: () => void = () => {};
   private vp: Viewport = computeViewport(1, 1);
   private screenKey = '';
-  private fpsTimer = 0;
-  private levelName = '';
   paused = false; // a paused run neither simulates nor animates; it is still drawn
   /** Watching a replay (ui/challenge/replayWatch.ts) up to this tick: offers do not wait, and it stops there; 0 for a run in play. */
   watchEnd = 0;
   /** Whether the last frame stepped the sim: false while paused, on an open offer or once over. */
   stepping = false;
   speed = 1; // sim time per real time: FAST_SPEED fast-forwards the run (ticks and animations), 1 is normal
-  private readonly onTick = (t: { deltaMS: number }, start = performance.now()) => (this.frame(t.deltaMS), (frameWork.run += performance.now() - start));
+  private readonly onTick = (t: { deltaMS: number },
+    start = performance.now()) => (this.frame(t.deltaMS), (frameWork.run += performance.now() - start));
   /** Dev: the bot playing instead of the stick (?autoplay). */
   private readonly autoplay: Autoplay | null;
 
@@ -188,7 +190,9 @@ export class Game {
     const seed = from?.config.seed ?? runSeed(scene, setup);
     // a new run takes the screen's shape for good: its view and where the horde comes in
     const wide = setup.wide ?? wideScreen(app.screen.width, app.screen.height, platform.sideways === true);
-    this.engine = restored instanceof Engine ? restored : new Engine(from?.config ?? runConfig(scene, seed, { ...setup, wide }), undefined, from);
+    this.engine = restored instanceof Engine
+      ? restored
+      : new Engine(from?.config ?? runConfig(scene, seed, { ...setup, wide }), undefined, from);
     this.resumed = !!restored;
     this.autoplay = scene.autoplay ? new Autoplay(LOCAL, seed, scene.from) : null;
     const chapter = setup.waves > 0;
@@ -199,17 +203,9 @@ export class Game {
     Object.assign(this.camPos, { x: lerpX(s.players[0], 1), y: lerpY(s.players[0], 1) }); // a resumed or sought run opens on its hero
 
     sortSteadily(this.world);
-    const stageNo = Math.min(mapOf(setup.chapter), art.stages.length);
-    const stage = art.stages[stageNo - 1];
-    this.world.addChild(stageGround(stage.ground, this.camPos, setup.chapter));
-    if (stage.deco && scene.deco !== 'none') {
-      const deco = makeDeco(stage.deco, scene.deco === 'props', stage.style, this.camPos, () => this.hero.view.position, nightTint(setup.chapter));
-      this.world.addChild(deco).zIndex = SHADOW_Z - 1;
-    }
-    // the arena's walls lie on the ground, over its props
-    if (s.config.arena) this.world.addChild(arenaWalls()).zIndex = SHADOW_Z - 0.5;
-    this.mist = stage.mist && scene.mist ? new Mist(app.renderer, stage.mist, this.camPos) : null;
-    if (this.mist) this.world.addChild(this.mist.view);
+    const stage = art.stages[Math.min(mapOf(setup.chapter), art.stages.length) - 1];
+    this.mist = layStage(this.world, app.renderer, stage, { chapter: setup.chapter, cam: this.camPos, heroAt: () => this.hero.view.position,
+      deco: scene.deco, mist: scene.mist, arena: !!s.config.arena });
     const shadowTex = shadowTexture(app.renderer);
     const monk = setup.monk ?? 'kicker';
     this.hero = makeHero(wornRig(art, monk, setup.dye ?? null), Math.round((HERO_HEIGHT * MONK_HEIGHT[monk]) / 100));
@@ -245,19 +241,25 @@ export class Game {
     // like the elite, the boss draws over the horde
     if (this.boss && scene.eliteRing) this.boss.setZ(HERO_TOP_Z - 1);
     if (scene.blur) this.fx.view.filters = [new BlurFilter({ strength: 6, quality: 2 })];
-    this.spells = new SpellView(app.renderer, this.world, this.fx.pool, this.groundFx.pool, scene.ringFx, { tex: art.palm, mountain: art.mountain, z: HERO_TOP_Z - 2 });
+    this.spells = new SpellView(app.renderer, this.world, this.fx.pool, this.groundFx.pool, scene.ringFx, { tex: art.palm,
+      mountain: art.mountain, z: HERO_TOP_Z - 2 });
     this.arsenal = new ArsenalView(app.renderer, this.world, this.fx.pool, this.groundFx.pool, scene.ringFx, art.icons);
     this.aura = new AuraStack(scene.stack);
     this.zen = new ZenRing(this.world);
-    this.downCam = new KillCamView(this.world, { hero: this.hero.view, horde: this.horde, elites: this.elites, boss: this.boss }, this.shake);
+    this.downCam = new KillCamView(this.world, { hero: this.hero.view, horde: this.horde, elites: this.elites, boss: this.boss },
+      this.shake);
     this.lowHp = new LowHealthView(app.renderer, () => this.onHeartbeat());
     this.kick = new KickView(this.world, (k) => this.horde.lookOf(k), this.fx.pool, this.shake, HERO_TOP_Z + 10);
     this.taps = stick.taps;
     this.offKey = platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true));
     const { hero, downCam, lowHp, spells, arsenal, sutras, threats, drops, kick } = this;
-    this.views = { hero, feedback: this.feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal, sutras, kick, hurt: () => { this.hurtFlash = HURT_FLASH; this.alarmT = ALARM_TIME; } };
+    this.views = { hero, feedback: this.feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal,
+      sutras, kick, hurt: () => {
+        this.hurtFlash = HURT_FLASH;
+        this.alarmT = ALARM_TIME;
+      } };
 
-    this.root.addChild(this.world, this.label);
+    this.root.addChild(this.world, this.label.view);
     if (this.boss) this.bars.addChild(...this.boss.huds);
     if (this.elites?.bar) this.bars.addChild(this.elites.bar.view);
     this.root.addChild(this.bars);
@@ -266,8 +268,7 @@ export class Game {
     this.sides = sideGround(stage.ground, app.screen, this.root, this.world, setup.chapter);
     app.stage.addChild(this.sides, this.playMask, this.root, this.lowHp.view, this.stickBase, this.stickKnob);
 
-    // the fps / tick readout is for development only
-    this.label.visible = import.meta.env.DEV && !scene.record;
+    this.label.view.visible = import.meta.env.DEV && !scene.record;
     app.ticker.add(this.onTick);
   }
 
@@ -287,7 +288,7 @@ export class Game {
     // an explicit ?fxbudget= in the URL wins, for stress tests
     this.fx.pool.budget = this.groundFx.pool.budget = (this.scene.fxBudget || s.fxBudget) * SCREEN_AREA;
     this.damage.pool.max = s.numbers;
-    this.levelName = s.name;
+    this.label.level = s.name;
   }
 
   /** Re-fit to the screen whenever its size changes (resize, rotation, portal iframe). */
@@ -300,10 +301,7 @@ export class Game {
     this.root.position.set(vp.playX, vp.playY);
     this.playMask.clear().rect(vp.playX, vp.playY, vp.playW, vp.playH).fill(0xffffff);
     this.lowHp.layout(vp);
-    this.label.style.fontSize = Math.max(10, 48 * vp.scale);
-    this.label.style.stroke = { color: 0x000000, width: Math.max(1, 4 * vp.scale) };
-    // dev only, below the HUD strip, the wave counter and the boss bar
-    this.label.position.set(24 * vp.scale, 460 * vp.scale);
+    this.label.layout(vp.scale);
     const f = uiFrame(vp, this.platform.safeInsets());
     // a landscape frame lifts the bars to just under the build strip (hudLayout.ts)
     this.bars.y = f.y - vp.playY + (hudRows(f).bossTop - BOSS_BAR_TOP) * f.scale;
@@ -379,7 +377,8 @@ export class Game {
       this.draw(this.loop.alpha, 0, real);
       return;
     }
-    const speed = (this.rushing ? RUSH_SPEED : this.speed) * this.slow.step(real), steps = this.loop.advance(frameMs, speed), start = performance.now();
+    const speed = (this.rushing ? RUSH_SPEED : this.speed) * this.slow.step(real), steps = this.loop.advance(frameMs, speed),
+      start = performance.now();
     for (let i = 0; i < steps && !(this.watchEnd && s.tick >= this.watchEnd); i++) {
       this.engine.submit(this.command());
       const events = this.engine.advance();
@@ -438,7 +437,8 @@ export class Game {
     this.lowHp.update(real, p.hp, p.maxHp, s.config.waves > 0 && s.outcome === 'playing' && !p.dead);
 
     this.horde.draw(s.mobs, alpha, dt, hx, hy, this.vp);
-    this.elites?.draw(this.horde.routed ? [] : s.elites, alpha, dt, hx, hy, isMidBoss(s.wave, s.config.waves), 2 * twinHp(s.config.chapter, s.wave, s.config.hard), !!s.config.firstRun);
+    this.elites?.draw(this.horde.routed ? [] : s.elites, alpha, dt, hx, hy, isMidBoss(s.wave, s.config.waves),
+      2 * twinHp(s.config.chapter, s.wave, s.config.hard), !!s.config.firstRun);
     this.corpses.update(dt);
     this.mist?.update(dt);
     this.balls.sync(s.balls, alpha, dt);
@@ -467,7 +467,8 @@ export class Game {
     this.boss?.draw(s.boss, alpha, dt, hx, hy, s.ground?.props);
 
     const vp = this.vp; // camera: eases after the hero, on whole pixels; locked on in a paused replay, whose seek passes no view time
-    ease(this.camPos, hx, hy, dt, (this.scene.cam === 'lock' || (this.watchEnd > 0 && this.paused) ? LOCKED_CAMERA : SMOOTH_CAMERA).camEase);
+    ease(this.camPos, hx, hy, dt,
+      (this.scene.cam === 'lock' || (this.watchEnd > 0 && this.paused) ? LOCKED_CAMERA : SMOOTH_CAMERA).camEase);
     const res = this.app.renderer.resolution;
     const sh = this.shake.step(real); // real time, not sim time
     // the kill cam eases in toward the killing blow
@@ -487,12 +488,7 @@ export class Game {
     this.damage.update(fxDt, hx, hy, this.alarm, hud);
 
     drawStick(this.stick, this.stickBase, this.stickKnob, STICK_RADIUS, this.app.screen.width, this.app.screen.height);
-    if (this.watchEnd) this.stickBase.visible = this.stickKnob.visible = this.label.visible = false;
-    this.fpsTimer -= dt;
-    if (this.fpsTimer <= 0) {
-      this.fpsTimer = 0.5;
-      this.label.text = `${Math.round(this.app.ticker.FPS)} fps  ${this.levelName}
-Lv ${p.level}  xp ${p.xp}  gems ${s.gems.length}  tick ${s.tick}`;
-    }
+    if (this.watchEnd) this.stickBase.visible = this.stickKnob.visible = this.label.view.visible = false;
+    this.label.update(dt, this.app.ticker.FPS, s);
   }
 }

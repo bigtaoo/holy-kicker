@@ -93,7 +93,8 @@ function stepHook(s: SimState, m: Mob, events: SimEvent[]): void {
   const along = Math.trunc((rx * m.vx + ry * m.vy) / TRIG_ONE);
   const off = Math.abs(rx * m.vy - ry * m.vx);
   // one hook pulls at a time, and only a hero open to a blow
-  if (p.dead || p.hurtCd > 0 || along < 0 || along > k.range || off > k.width * TRIG_ONE || s.mobs.some((o) => o.kind === 'hook' && o.hp > 0 && o.t < 0)) return;
+  if (p.dead || p.hurtCd > 0 || along < 0 || along > k.range || off > k.width * TRIG_ONE ||
+    s.mobs.some((o) => o.kind === 'hook' && o.hp > 0 && o.t < 0)) return;
   hurtPlayer(s, events, p.owner, mobHurt(s), 'mob', m.x, m.y);
   m.t = -k.pullTicks;
   events.push({ type: 'hooked', x: p.x, y: p.y });

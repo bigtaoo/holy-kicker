@@ -28,10 +28,20 @@ import { stepWitch } from './witch';
 
 export function newBoss(x: number, y: number, hp = BOSS.hp, empowered = false, kind: BossKind = 'abbot'): Boss {
   if (isNight(kind)) {
-    return { ...body(x, y), kind, phase: 'walk', t: 0, cooldown: nightCooldown(kind), zoneX: x, zoneY: y, hp, maxHp: hp, empowered, shots: 0, affixes: 0, guard: 0, guardT: 0, night: newNight() };
+    return { ...body(x, y), kind, phase: 'walk', t: 0, cooldown: nightCooldown(kind), zoneX: x, zoneY: y, hp, maxHp: hp, empowered,
+      shots: 0, affixes: 0, guard: 0, guardT: 0, night: newNight() };
   }
-  const cooldown = kind === 'carp' ? CARP.cooldown : kind === 'witch' ? WITCH.cooldown : kind === 'judge' ? JUDGE.cooldown : kind === 'demon' ? DEMON.cooldown : BOSS.cooldown;
-  return { ...body(x, y), kind, phase: 'walk', t: 0, cooldown, zoneX: x, zoneY: y, hp, maxHp: hp, empowered, shots: 0, affixes: 0, guard: 0, guardT: 0 };
+  const cooldown = kind === 'carp'
+    ? CARP.cooldown
+    : kind === 'witch'
+    ? WITCH.cooldown
+    : kind === 'judge'
+    ? JUDGE.cooldown
+    : kind === 'demon'
+    ? DEMON.cooldown
+    : BOSS.cooldown;
+  return { ...body(x, y), kind, phase: 'walk', t: 0, cooldown, zoneX: x, zoneY: y, hp, maxHp: hp, empowered, shots: 0, affixes: 0, guard: 0,
+    guardT: 0 };
 }
 
 /** Steps the boss; calls `hurt` for every player the slam lands on. */

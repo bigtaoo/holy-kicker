@@ -1,8 +1,10 @@
 import { Container, Graphics, Rectangle, Sprite, TilingSprite, type Renderer, type Texture } from 'pixi.js';
 import { bakeTexture } from './bake';
 import { periodStart, type Vec } from './camera';
-import type { DecoSheet, DecoStyle } from './decoView';
-import type { MistLayer } from './mistView';
+import { makeDeco, type DecoSheet, type DecoStyle } from './decoView';
+import { Mist, type MistLayer } from './mistView';
+import { arenaWalls } from './arenaView';
+import type { DecoMode } from './scene';
 import { fixedStickAt, type DragStick } from './dragStick';
 import { handed, stickMode } from '../ui/layout/hands';
 import { SHADOW_Z } from './shadow';
@@ -37,6 +39,30 @@ export interface StageArt {
 }
 
 /** White at 0, a soft red at 1. */
+/**
+ * Lays a map on the world: its ground, its props (unless `deco` is 'none'; 'props' leaves out the
+ * plants), the arena's walls over the props, and its mist. Returns the mist to update, or null.
+ */
+export function layStage(world: Container, renderer: Renderer, stage: StageArt, o: {
+  chapter: number;
+  cam: Vec;
+  heroAt: () => Vec;
+  deco: DecoMode;
+  mist: boolean;
+  arena: boolean;
+}): Mist | null {
+  world.addChild(stageGround(stage.ground, o.cam, o.chapter));
+  if (stage.deco && o.deco !== 'none') {
+    const deco = makeDeco(stage.deco, o.deco === 'props', stage.style, o.cam, o.heroAt, nightTint(o.chapter));
+    world.addChild(deco).zIndex = SHADOW_Z - 1;
+  }
+  // the arena's walls lie on the ground, over its props
+  if (o.arena) world.addChild(arenaWalls()).zIndex = SHADOW_Z - 0.5;
+  const mist = stage.mist && o.mist ? new Mist(renderer, stage.mist, o.cam) : null;
+  if (mist) world.addChild(mist.view);
+  return mist;
+}
+
 export function hurtTint(k: number): number {
   const gb = Math.round(255 - 130 * k);
   return 0xff0000 | (gb << 8) | gb;
@@ -124,7 +150,8 @@ export function stickSprites(renderer: Renderer, radius: number): [Sprite, Sprit
   const r = radius;
   const k = r * 0.45;
   const res = renderer.resolution;
-  const base = new Graphics().circle(r + 3, r + 3, r).fill({ color: 0xffffff, alpha: 0.12 }).stroke({ color: 0xffffff, alpha: 0.35, width: 3 });
+  const base = new Graphics().circle(r + 3, r + 3, r).fill({ color: 0xffffff, alpha: 0.12 }).stroke({ color: 0xffffff, alpha: 0.35,
+    width: 3 });
   const knob = new Graphics().circle(k + 2, k + 2, k).fill({ color: 0xffffff, alpha: 0.4 });
   return [bake(renderer, base, r * 2 + 6, r * 2 + 6, res), bake(renderer, knob, k * 2 + 4, k * 2 + 4, res)].map((t) => {
     const s = new Sprite(t);

@@ -33,7 +33,8 @@ export function nearestTargets(s: SimState, x: number, y: number, reach: number,
 }
 
 /** Sends p's talismans out, each bursting in a seal of radius `seal` (0 for none); false when no enemy is in reach. */
-export function castTalismans(s: SimState, events: SimEvent[], p: Player, count: number, radius: number, life: number, damagePct: number, seal: number): boolean {
+export function castTalismans(s: SimState, events: SimEvent[], p: Player, count: number, radius: number, life: number, damagePct: number,
+  seal: number): boolean {
   const aims = nearestTargets(s, p.x, p.y, TALISMAN.reach, count);
   if (aims.length === 0) return false;
   const a0 = s.spell.int(BRAD_FULL);
@@ -41,7 +42,8 @@ export function castTalismans(s: SimState, events: SimEvent[], p: Player, count:
     const target = aims[k % aims.length];
     const t = targetAt(s, target)!;
     const dir = normBrad(a0 + Math.trunc((k * BRAD_FULL) / count));
-    s.talismans.push({ id: s.nextId++, owner: p.owner, x: p.x, y: p.y, px: p.x, py: p.y, dir, target, tx: t.x, ty: t.y, radius, damage: damagePct, age: 0, life, seal });
+    s.talismans.push({ id: s.nextId++, owner: p.owner, x: p.x, y: p.y, px: p.x, py: p.y, dir, target, tx: t.x, ty: t.y, radius,
+      damage: damagePct, age: 0, life, seal });
   }
   events.push({ type: 'talismans', owner: p.owner, x: p.x, y: p.y, count });
   return true;

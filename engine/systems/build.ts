@@ -1,8 +1,8 @@
 import { DROPS, HERO, SHRINE, ZEN, type RunConfig } from '../config';
-import {
-  BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE, OPENING_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS,
-  xpToNext, type BeadsRing, type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId,
-} from '../content';
+import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS,
+  MAX_LEVEL, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE, OPENING_DEAL,
+  PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS, xpToNext, type BeadsRing, type Card,
+  type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId } from '../content';
 import type { SimEvent } from '../events';
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, formFlag, formRow, STAFF_FORMS, type FormFlag } from '../forms';
 import { pullGems } from './drops';
@@ -210,7 +210,10 @@ function firstRunCard(s: SimState, p: Player): Card | null {
 
 /** The opening spells not yet owned; the whole pool if they cannot fill an offer. */
 function openingPool(s: SimState, p: Player): Card[] {
-  const pool: Card[] = OPENING_DEAL.spells.filter((id) => !p.spells.some((sp) => sp.id === id) && !p.banned.includes(id)).map((id) => ({ kind: 'spell', id }));
+  const pool: Card[] = OPENING_DEAL.spells.filter((id) => !p.spells.some((sp) => sp.id === id) && !p.banned.includes(id)).map((id) => ({
+    kind: 'spell',
+    id,
+  }));
   return pool.length >= OFFER_SIZE && p.spells.length < MAX_SPELLS ? pool : cardPool(p, s.config.sutras);
 }
 

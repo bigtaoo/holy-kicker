@@ -43,7 +43,8 @@ export class CarpView {
   /** Seconds since it surfaced (it rises out of the water over POP). */
   private popped = POP;
 
-  constructor(private readonly renderer: Renderer, private readonly sheet: MobSheet, world: Container, shadowTex: Texture, readonly height: number, private readonly fx: FxPool) {
+  constructor(private readonly renderer: Renderer, private readonly sheet: MobSheet, world: Container, shadowTex: Texture,
+    readonly height: number, private readonly fx: FxPool) {
     const m = this.sheet.meta;
     this.sprite = new Sprite(this.sheet.textures[0]);
     this.sprite.anchor.set(m.anchor[0] / m.frameW, m.anchor[1] / m.frameH);
@@ -89,7 +90,11 @@ export class CarpView {
   }
 
   show(on: boolean): void {
-    this.view.visible = this.shadow.visible = this.hud.visible = this.wake.visible = on;
+    this.view.visible =
+      this.shadow.visible =
+      this.hud.visible =
+      this.wake.visible =
+        on;
     if (!on) this.zone[0].visible = this.zone[1].visible = false;
   }
 
@@ -122,18 +127,31 @@ export class CarpView {
   /** It surfaced at (x, y), world units: the shockwave over radius r and a burst of water. */
   impact(x: number, y: number, r: number): void {
     this.popped = 0;
-    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: r, size1: r * 2.4, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.9, aspect: 0.5 });
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: r, size1: r * 2.4, rotation: 0, spin: 0, drag: 1, color: VIOLET,
+      alpha: 0.9, aspect: 0.5 });
     this.splash(x, y, r);
   }
 
   private splash(x: number, y: number, r: number): void {
-    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.35, size0: r * 0.5, size1: r * 1.8, rotation: 0, spin: 0, drag: 1, color: SPLASH, alpha: 0.9, aspect: 0.45 });
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.35, size0: r * 0.5, size1: r * 1.8, rotation: 0, spin: 0, drag: 1,
+      color: SPLASH, alpha: 0.9, aspect: 0.45 });
     for (let k = 0; k < 10; k++) {
       const a = (k / 10) * Math.PI * 2 + Math.random() * 0.4;
       const v = 200 + Math.random() * 200;
       this.fx.emit({
-        shape: 'puff', x, y: y - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5 - 260, life: 0.45, size0: 22, size1: 6,
-        rotation: 0, spin: 0, drag: 0.05, color: SPLASH, alpha: 0.95,
+        shape: 'puff',
+        x,
+        y: y - 20,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v * 0.5 - 260,
+        life: 0.45,
+        size0: 22,
+        size1: 6,
+        rotation: 0,
+        spin: 0,
+        drag: 0.05,
+        color: SPLASH,
+        alpha: 0.95,
       });
     }
   }

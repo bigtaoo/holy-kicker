@@ -8,7 +8,8 @@ const fight = (seconds: number | null, hurt: number): Fight => ({ kind: 'bell', 
 
 describe('duelReport', () => {
   it('passes a casual fight of 30-70 s that hurts twice what a skilled one does', () => {
-    const play: DuelPlay = (seed, style) => ({ outcome: 'timeout', wave: 35, fights: [fight(style === 'casual' ? 40 + seed : 35, style === 'casual' ? 80 : 30)] });
+    const play: DuelPlay = (seed, style) => ({ outcome: 'timeout', wave: 35,
+      fights: [fight(style === 'casual' ? 40 + seed : 35, style === 'casual' ? 80 : 30)] });
     const out = duelReport(3, ['casual', 'skilled'], 6, 35, {}, undefined, play);
     expect(out[0]).toBe('== casual duel: chapter 6, the boss of wave 35 ==');
     expect(out).toContain('-- casual median 42s: pass (30-70s)');

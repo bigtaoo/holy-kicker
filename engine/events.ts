@@ -12,9 +12,8 @@ import type { HazardKind, PropKind } from './hazard';
  * rising under him, a bullet, or a ground zone going off; the night bosses' toll, drop, shell
  * spin, ice pillar rising under him, gale and a puppet's bullet (night.ts).
  */
-export type HurtSource =
-  | 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' | 'fuse' | 'map'
-  | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
+export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' |
+  'fuse' | 'map' | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
 
 /** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;
@@ -25,9 +24,15 @@ export type TargetKind = 'mob' | 'elite' | 'boss';
 export type SimEvent =
   /** A player started a kick toward `dir` (-1 left, 1 right). */
   | { type: 'kick'; owner: number; dir: number }
-  /** A player's staff landed: centred on (x, y), a half circle around `brad` (all round if `full`; a jab `half` brads either side for the Thrust form). */
+  /**
+   * A player's staff landed: centred on (x, y), a half circle around `brad` (all round if `full`; a jab
+   * `half` brads either side for the Thrust form).
+   */
   | { type: 'sweep'; owner: number; x: number; y: number; brad: number; reach: number; full: boolean; half?: number }
-  /** A player tapped the wooden fish: a ring grows from (x, y) to `reach`; `stun` for the Stunning Bell's fourth, `push` for the Great Bell form. */
+  /**
+   * A player tapped the wooden fish: a ring grows from (x, y) to `reach`; `stun` for the Stunning Bell's
+   * fourth, `push` for the Great Bell form.
+   */
   | { type: 'ring'; owner: number; x: number; y: number; reach: number; stun: boolean; push?: boolean }
   /** A player took `value` damage (0 in the sandbox, where heroes cannot die) from `src` at (x, y). */
   | { type: 'hurt'; owner: number; value: number; src: HurtSource; x: number; y: number }
@@ -36,7 +41,8 @@ export type SimEvent =
   /** A player stood still long enough to enter Zen (Stillness). */
   | { type: 'zen'; owner: number }
   /** Damage dealt. `ball` is set for a ball hit, at the ball's position. */
-  | { type: 'hit'; kind: TargetKind; index: number; x: number; y: number; value: number; crit: boolean; ball: boolean; bx: number; by: number }
+  | { type: 'hit'; kind: TargetKind; index: number; x: number; y: number; value: number; crit: boolean; ball: boolean; bx: number;
+    by: number }
   /** A mob went down at (x, y), knocked away along (dx, dy), and respawned elsewhere. */
   | { type: 'mobDown'; index: number; x: number; y: number; dx: number; dy: number }
   | { type: 'eliteDown'; id: number; x: number; y: number }
@@ -130,14 +136,23 @@ export type SimEvent =
   | { type: 'kickEnd'; owner: number; n: number }
   /** The fat monk's Belly Bump (systems/kickMoves.ts): `n` bodies flew out from (x, y), all within `radius`. */
   | { type: 'kickRing'; owner: number; x: number; y: number; radius: number; n: number }
-  /** The novice's Flying Kick: he set off from (x, y) at (dx, dy) a tick for `ticks`; he came down at (x, y), `hits` mobs struck, `stopped` by a big foe. */
+  /**
+   * The novice's Flying Kick: he set off from (x, y) at (dx, dy) a tick for `ticks`; he came down at (x, y),
+   * `hits` mobs struck, `stopped` by a big foe.
+   */
   | { type: 'kickDash'; owner: number; x: number; y: number; dx: number; dy: number; ticks: number }
   | { type: 'kickDashEnd'; owner: number; x: number; y: number; hits: number; stopped: boolean }
-  /** Late mobs (systems/late.ts): a mask dancer marked (x, y) to strike there (a 'burst' when it does); a trail serpent came up at (x, y) to cross; a fuse ghost lit at (x, y). */
+  /**
+   * Late mobs (systems/late.ts): a mask dancer marked (x, y) to strike there (a 'burst' when it does); a
+   * trail serpent came up at (x, y) to cross; a fuse ghost lit at (x, y).
+   */
   | { type: 'maskMark'; x: number; y: number }
   | { type: 'serpent'; x: number; y: number }
   | { type: 'fuseLit'; x: number; y: number }
-  /** A hazard struck for the first time at (x, y): a mask dancer's strike, a fuse ghost's blast, a bubble's gas, a vent's eruption (hazard.ts). */
+  /**
+   * A hazard struck for the first time at (x, y): a mask dancer's strike, a fuse ghost's blast, a bubble's
+   * gas, a vent's eruption (hazard.ts).
+   */
   | { type: 'burst'; kind: HazardKind; x: number; y: number; radius: number }
   /** A prop broke at (x, y) (systems/props.ts). */
   | { type: 'propBreak'; kind: PropKind; x: number; y: number }

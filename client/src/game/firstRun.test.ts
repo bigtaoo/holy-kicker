@@ -18,8 +18,14 @@ import { DEFAULT_SCENE } from './scene';
 function firstRun(): Engine {
   const save = newSave();
   const setup: RunSetup = {
-    chapter: 1, waves: BALANCE.waves, revives: BALANCE.revives, relic: save.relic, sutras: [],
-    bonus: loadout(save, 1, false).bonus, monk: save.monk, firstRun: true,
+    chapter: 1,
+    waves: BALANCE.waves,
+    revives: BALANCE.revives,
+    relic: save.relic,
+    sutras: [],
+    bonus: loadout(save, 1, false).bonus,
+    monk: save.monk,
+    firstRun: true,
   };
   return new Engine(runConfig(DEFAULT_SCENE, runSeed(DEFAULT_SCENE, setup), setup));
 }

@@ -19,7 +19,7 @@ describe('the bot and the card actions', () => {
     expect(r.build).not.toMatch(/reroll/);
   });
 
-  it("wants no passive that pairs with the relic or a spell it has", () => {
+  it('wants no passive that pairs with the relic or a spell it has', () => {
     const p = new Engine(DEFAULT_RUN).state.players[0];
     p.relicId = 'ball';
     p.spells = [];

@@ -23,7 +23,7 @@ export function nightDanger(s: SimState, b: Boss, x: number, y: number): number 
     const d = dist(bx - x, by - y);
     if (d < reach) sum += (reach - d) * MARKED;
   };
-  if (b.kind === 'ogre') for (const q of n.pillars) if (!q.solid) add(q.x, q.y, q.radius + MARGIN);
+  if (b.kind === 'ogre') { for (const q of n.pillars) if (!q.solid) add(q.x, q.y, q.radius + MARGIN); }
   if (b.phase === 'act' && b.kind === 'turtle') {
     const lane = shellLane(b, x, y);
     if (lane !== null && lane < TURTLE.radius + MARGIN) sum += (TURTLE.radius + MARGIN - lane) * MARKED;

@@ -122,15 +122,17 @@ describe('Lotus Steps', () => {
     expect(s.darts.filter((d) => d.kind === 'petal').length).toBe(LOTUS.petals);
   });
 
-  it("sets off the armed seeds its petals reach that have an enemy in their bloom", () => {
+  it('sets off the armed seeds its petals reach that have an enemy in their bloom', () => {
     const e = quiet();
     const s = e.state;
     const p = s.players[0];
     learn(p, 'lotus');
     p.spells[0].cd = 1e6;
-    const seed = (id: number, x: number, y: number, radius: number) => ({ id, owner: 0, x, y, radius, damage: 100, age: LOTUS.arm, life: 1000, pull: false });
+    const seed = (id: number, x: number, y: number, radius: number) => ({ id, owner: 0, x, y, radius, damage: 100, age: LOTUS.arm,
+      life: 1000, pull: false });
     // a mob steps on the first; its petals reach the next two, but only the second has the mob in its bloom
-    s.lotuses.push(seed(1, 1_000_000, 0, 200_000), seed(2, 1_100_000, 0, 200_000), seed(3, 1_000_000, -110_000, 100_000), seed(4, 3_000_000, 0, 200_000));
+    s.lotuses.push(seed(1, 1_000_000, 0, 200_000), seed(2, 1_100_000, 0, 200_000), seed(3, 1_000_000, -110_000, 100_000),
+      seed(4, 3_000_000, 0, 200_000));
     post(e, 950_000, 50_000);
     steps(e, LOTUS.petalLife * 2);
     expect(s.lotuses.map((l) => l.id)).toEqual([3, 4]);

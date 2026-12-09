@@ -222,7 +222,10 @@ export function heroClear(x: number, y: number, hx: number, hy: number): number 
  * hudLayout.ts): numbers rising into them fade out first, so they never cover the HUD.
  */
 export interface HudBand {
-  /** The bottom of the rows across the whole width: the experience bar, the build strip, the wave row and run buttons, and a boss or elite bar while one shows. */
+  /**
+   * The bottom of the rows across the whole width: the experience bar, the build strip, the wave row and run
+   * buttons, and a boss or elite bar while one shows.
+   */
   bottom: number;
   /** The wave column's bottom (its dim lines hang under the wave counter), and its right edge. */
   column: number;
@@ -240,7 +243,10 @@ export function hudClear(left: number, top: number, band: HudBand): number {
   return out / band.margin;
 }
 
-/** Under the HUD's rows (UI units, hudLayout.ts): the wave row's and buttons' half height, the column's three dim lines, a bar's name and gauge. */
+/**
+ * Under the HUD's rows (UI units, hudLayout.ts): the wave row's and buttons' half height, the column's three
+ * dim lines, a bar's name and gauge.
+ */
 const BAND_BELOW_WAVE = 70;
 const COLUMN_BELOW_WAVE = 230;
 const COLUMN_W = 680;

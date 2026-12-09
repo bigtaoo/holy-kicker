@@ -35,11 +35,38 @@ import type { Viewport } from './viewport';
 
 /** In-world height by mob kind. */
 export const MOB_HEIGHT: Record<MobKind, number> = {
-  chaser: 80, runner: 76, swarm: 62, emerger: 84, shooter: 66, wolf: 70, caster: 90, skeleton: 84, shard: 50, effigy: 86, scrap: 48, monk: 84,
-  jar: 82, rat: 52, hungry: 86, crow: 78, beast: 112,
-  clam: 84, leech: 80, mosquito: 46, snowball: 84, frostchild: 72, icetomb: 96,
-  wuchang: 104, umbrella: 84, peddler: 84, drum: 100, eyepillar: 130, hook: 92,
-  mask: 108, serpent: 84, fuse: 80,
+  chaser: 80,
+  runner: 76,
+  swarm: 62,
+  emerger: 84,
+  shooter: 66,
+  wolf: 70,
+  caster: 90,
+  skeleton: 84,
+  shard: 50,
+  effigy: 86,
+  scrap: 48,
+  monk: 84,
+  jar: 82,
+  rat: 52,
+  hungry: 86,
+  crow: 78,
+  beast: 112,
+  clam: 84,
+  leech: 80,
+  mosquito: 46,
+  snowball: 84,
+  frostchild: 72,
+  icetomb: 96,
+  wuchang: 104,
+  umbrella: 84,
+  peddler: 84,
+  drum: 100,
+  eyepillar: 130,
+  hook: 92,
+  mask: 108,
+  serpent: 84,
+  fuse: 80,
   // the puppeteer's puppets stand as tall as he does (drawn at the scene's bossSize, cast.ts)
   puppet: BOSS_SIZE * NIGHT_SCALE.puppeteer,
 };
@@ -162,13 +189,25 @@ export class HordeView {
   emerge(x: number, y: number, index = -1): void {
     this.mobs[index]?.threaten();
     const r = EMERGE.grab / FP;
-    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: r * 0.6, size1: r * 2, rotation: 0, spin: 0, drag: 1, color: SPLASH, alpha: 0.9, aspect: 0.45 });
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: r * 0.6, size1: r * 2, rotation: 0, spin: 0, drag: 1, color: SPLASH,
+      alpha: 0.9, aspect: 0.45 });
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * Math.PI * 2 + Math.random() * 0.5;
       const v = 160 + Math.random() * 120;
       this.fx.emit({
-        shape: 'puff', x, y: y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5 - 140, life: 0.35, size0: 14, size1: 4,
-        rotation: 0, spin: 0, drag: 0.05, color: SPLASH, alpha: 0.95,
+        shape: 'puff',
+        x,
+        y: y - 10,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v * 0.5 - 140,
+        life: 0.35,
+        size0: 14,
+        size1: 4,
+        rotation: 0,
+        spin: 0,
+        drag: 0.05,
+        color: SPLASH,
+        alpha: 0.95,
       });
     }
   }
@@ -210,11 +249,16 @@ export class HordeView {
         continue;
       }
       // a snowball grows as it rolls, a toad swells over its wind-up, an ice wraith over its cast
-      v.swell = m.kind === 'snowball' ? (ROLL_SWELL * rolled(m)) / 100
-        : m.stun > 0 ? 0
-        : m.kind === 'shooter' && m.t <= SHOOTER.windup ? SWELL * (1 - (m.t - alpha) / SHOOTER.windup)
-        : m.kind === 'caster' && m.t <= CASTER.windup ? CAST_SWELL * (1 - (m.t - alpha) / CASTER.windup)
-        : m.kind === 'hungry' ? Math.min(GORGED, m.ate * GULP_SWELL)
+      v.swell = m.kind === 'snowball' ?
+        (ROLL_SWELL * rolled(m)) / 100
+        : m.stun > 0 ?
+        0
+        : m.kind === 'shooter' && m.t <= SHOOTER.windup ?
+        SWELL * (1 - (m.t - alpha) / SHOOTER.windup)
+        : m.kind === 'caster' && m.t <= CASTER.windup ?
+        CAST_SWELL * (1 - (m.t - alpha) / CASTER.windup)
+        : m.kind === 'hungry' ?
+        Math.min(GORGED, m.ate * GULP_SWELL)
         : 0;
       let drawX = x;
       if (m.kind === 'clam') v.useAlt(m.t < 0);
@@ -225,7 +269,8 @@ export class HordeView {
       } else if (m.kind === 'frostchild' && v.sprite.visible) this.breath(g, x, y);
       else if (m.kind === 'wuchang') v.useAlt(m.vy === 1);
       // a night crow stares down its line before it dives
-      if (m.kind === 'crow' && m.stun === 0 && m.t > 0 && m.t <= TEMPLE.crow.warn) this.diveLine(g, x, y, m.vx, m.vy, 1 - (m.t - alpha) / TEMPLE.crow.warn);
+      if (m.kind === 'crow' && m.stun === 0 && m.t > 0 && m.t <= TEMPLE.crow.warn)
+        this.diveLine(g, x, y, m.vx, m.vy, 1 - (m.t - alpha) / TEMPLE.crow.warn);
       if (m.haste > 0 && m.stun === 0 && Math.random() < dt * HASTE_PUFFS) this.kick(x, y);
       // a stunned mob (the Stunning Bell) freezes mid-pose
       const walk = this.opts.settle ? settleWalk(m.kind) : 0;
@@ -296,8 +341,19 @@ export class HordeView {
       const a = -Math.PI * (0.15 + 0.7 * Math.random());
       const v = 140 + Math.random() * 160;
       this.fx.emit({
-        shape: 'spark', x, y: y - 40, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5, size0: 18, size1: 8,
-        rotation: Math.random() * Math.PI, spin: 8, drag: 0.08, color: k % 3 ? PAPER : VIOLET, alpha: 0.95,
+        shape: 'spark',
+        x,
+        y: y - 40,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: 0.5,
+        size0: 18,
+        size1: 8,
+        rotation: Math.random() * Math.PI,
+        spin: 8,
+        drag: 0.08,
+        color: k % 3 ? PAPER : VIOLET,
+        alpha: 0.95,
       });
     }
   }
@@ -305,8 +361,19 @@ export class HordeView {
   /** A puff of snow kicked up behind a running mob. */
   private kick(x: number, y: number): void {
     this.fx.emit({
-      shape: 'puff', x: x + (Math.random() - 0.5) * 30, y: y - 6, vx: (Math.random() - 0.5) * 60, vy: -50, life: 0.35, size0: 14, size1: 4,
-      rotation: 0, spin: 0, drag: 0.1, color: SNOW, alpha: 0.8,
+      shape: 'puff',
+      x: x + (Math.random() - 0.5) * 30,
+      y: y - 6,
+      vx: (Math.random() - 0.5) * 60,
+      vy: -50,
+      life: 0.35,
+      size0: 14,
+      size1: 4,
+      rotation: 0,
+      spin: 0,
+      drag: 0.1,
+      color: SNOW,
+      alpha: 0.8,
     });
   }
 
@@ -335,7 +402,8 @@ export class HordeView {
     const flat = 0.45;
     g.ellipse(x, y, r, r * flat).fill({ color: VIOLET, alpha: 0.12 + 0.18 * k });
     g.ellipse(x, y, r * k, r * k * flat).fill({ color: VIOLET, alpha: 0.28 });
-    g.ellipse(x, y, r, r * flat).stroke({ color: OUTLINE, width: 12, alpha: 0.7 }).ellipse(x, y, r, r * flat).stroke({ color: MARK_RING, width: 7 });
+    g.ellipse(x, y, r, r * flat).stroke({ color: OUTLINE, width: 12, alpha: 0.7 }).ellipse(x, y, r, r * flat).stroke({ color: MARK_RING,
+      width: 7 });
     // ripples running in to the middle
     for (let j = 0; j < 2; j++) {
       const q = 1 - ((k * 2 + j * 0.5) % 1);

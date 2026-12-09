@@ -5,7 +5,10 @@ import { FP, MOB_KINDS, TICK_RATE, type MobKind } from '@hk/engine';
 
 export interface SheetMeta {
   frames: number;
-  /** Index of the first white hit-flash copy of the frames; 0 for a sheet baked without them (a boss, which flashes through `whiteFlash`). */
+  /**
+   * Index of the first white hit-flash copy of the frames; 0 for a sheet baked without them (a boss, which
+   * flashes through `whiteFlash`).
+   */
   flash: number;
   cols: number;
   frameW: number;

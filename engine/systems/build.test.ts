@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, HERO, type RunConfig } from '../config';
-import { FIRST_RUN_DEALS, FIRST_RUN_PICK, LEVELING, MAX_LEVEL, MAX_PASSIVES, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS, SPELL_CAST, SPELL_LEVELS, xpToNext } from '../content';
+import { FIRST_RUN_DEALS, FIRST_RUN_PICK, LEVELING, MAX_LEVEL, MAX_PASSIVES, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS, SPELL_CAST,
+  SPELL_LEVELS, xpToNext } from '../content';
 import type { SimEvent } from '../events';
 import { Engine } from '../Engine';
 import { hashState } from '../hash';
@@ -137,7 +138,7 @@ describe('levelling', () => {
     expect(novas(e.step([cmd(e, { pick: 0 })]))).toBe(0);
   });
 
-  it("does not hand-pick or blast outside a first run", () => {
+  it('does not hand-pick or blast outside a first run', () => {
     const e = quiet();
     const p = e.state.players[0];
     while (p.level < FIRST_RUN_PICK.level) {
@@ -210,8 +211,13 @@ describe('card pool', () => {
     p.passives[0].level = 2;
     p.spells = [{ id: 'palm', level: MAX_LEVEL, cd: 1, evolved: false }];
     expect(cardPool(p)).toEqual([
-      { kind: 'spell', id: 'bolt' }, { kind: 'spell', id: 'incense' }, { kind: 'spell', id: 'bell' }, { kind: 'spell', id: 'cymbal' },
-      { kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'knives' },
+      { kind: 'spell', id: 'bolt' },
+      { kind: 'spell', id: 'incense' },
+      { kind: 'spell', id: 'bell' },
+      { kind: 'spell', id: 'cymbal' },
+      { kind: 'spell', id: 'talisman' },
+      { kind: 'spell', id: 'bomb' },
+      { kind: 'spell', id: 'knives' },
       { kind: 'passive', id: 'calm' },
     ]);
   });
@@ -264,7 +270,8 @@ describe('build effects', () => {
     const p = s.players[0];
     p.kickCd = 1e6;
     for (let i = 0; i < 8; i++) s.mobs.push(newMob(p.x + 400_000 + i * 20_000, p.y));
-    p.spells = [{ id: 'bolt', level: 1, cd: 1, evolved: false }, { id: 'palm', level: 1, cd: 1, evolved: false }, { id: 'incense', level: 1, cd: 1, evolved: false }];
+    p.spells = [{ id: 'bolt', level: 1, cd: 1, evolved: false }, { id: 'palm', level: 1, cd: 1, evolved: false }, { id: 'incense', level: 1,
+      cd: 1, evolved: false }];
     const ev = e.step([cmd(e)]);
     const casts = ev.filter((v) => v.type === 'cast').map((v) => v.type === 'cast' && v.kind);
     expect(casts).toEqual(['field']);

@@ -9,7 +9,8 @@ const COLORS = [0xffd24a, 0xfff0b0, 0xff9a3a, 0x9fe0ff, 0xd8a8ff, 0xffffff];
 const TRAIL_EVERY = 1 / 30;
 
 function still(shape: FxParticle['shape'], color: number, size: number, aspect: number, alpha: number): FxParticle {
-  return { shape, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: Infinity, size0: size, size1: size, rotation: 0, spin: 0, drag: 1, color, alpha, aspect, cost: 0 };
+  return { shape, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: Infinity, size0: size, size1: size, rotation: 0, spin: 0, drag: 1, color, alpha,
+    aspect, cost: 0 };
 }
 
 export class AuraStack {
@@ -55,7 +56,8 @@ export class AuraStack {
         p.x = hx + Math.cos(a) * (r + 30);
         p.y = hy - 60 + Math.sin(a) * (r + 30) * 0.5;
         if (emitTrail) {
-          pool.emit({ shape: 'glow', x: p.x, y: p.y, vx: 0, vy: 0, life: 0.3, size0: 34, size1: 6, rotation: 0, spin: 0, drag: 1, color: p.color, alpha: 0.7 }, true);
+          pool.emit({ shape: 'glow', x: p.x, y: p.y, vx: 0, vy: 0, life: 0.3, size0: 34, size1: 6, rotation: 0, spin: 0, drag: 1,
+            color: p.color, alpha: 0.7 }, true);
         }
       }
     }

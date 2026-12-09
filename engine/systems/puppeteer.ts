@@ -113,7 +113,10 @@ function shuffle(s: SimState, b: Boss): void {
   });
 }
 
-/** The leash: a hero further than PUPPETEER.leashDist from him is pulled back to it, but never into a solid prop or past the arena's walls. */
+/**
+ * The leash: a hero further than PUPPETEER.leashDist from him is pulled back to it, but never into a solid
+ * prop or past the arena's walls.
+ */
 function tether(s: SimState, b: Boss, p: Player): void {
   const dx = p.x - b.x;
   const dy = p.y - b.y;

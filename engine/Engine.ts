@@ -38,7 +38,29 @@ import { credit, SRC_OTHER } from './tally';
 export const ENGINE_VERSION = 62;
 
 export const STEP_ORDER = [
-  'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
+  'input',
+  'movePlayers',
+  'horde',
+  'emerge',
+  'elite',
+  'boss',
+  'affixes',
+  'shots',
+  'kicks',
+  'balls',
+  'flyers',
+  'rings',
+  'beads',
+  'bowls',
+  'spells',
+  'threats',
+  'maps',
+  'contact',
+  'drops',
+  'build',
+  'waves',
+  'spawns',
+  'arena',
 ] as const;
 
 export class Engine {

@@ -22,7 +22,9 @@ import { ban, reroll, skip } from './cardActions';
 import { groundMove, groundStill, groundTop } from './running';
 
 // The hero: moves with the stick (easing into and out of a run), auto-kicks the cuju at the
-// nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the wooden fish (systems/fish.ts) or throws the alms bowl (systems/bowl.ts) (prayer beads circle him: systems/beads.ts), and loses health when something reaches him (at most one
+// nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the
+// wooden fish (systems/fish.ts) or throws the alms bowl (systems/bowl.ts) (prayer beads circle him:
+// systems/beads.ts), and loses health when something reaches him (at most one
 // blow per hurt cooldown; a Golden Bell takes the blow instead). Kick and hurt are one-shot actions; hurt interrupts a kick before
 // its foot meets the ball. At 0 health he is down until a revive; the sandbox (waves 0) only
 // flinches. Standing still for ZEN.enter puts him in Zen: relic attacks started then hit harder
@@ -187,7 +189,15 @@ function strike(s: SimState, p: Player): void {
   const target = t >= 0 ? targetAt(s, t)! : null;
   const r = relicLevel(p);
   const b = launchBall(
-    s, p.owner, fx, p.y, target ? target.x : fx + p.facing * 100 * FP, target ? target.y : p.y, r.hits, relicPct(p, r.damage), p.awakened,
+    s,
+    p.owner,
+    fx,
+    p.y,
+    target ? target.x : fx + p.facing * 100 * FP,
+    target ? target.y : p.y,
+    r.hits,
+    relicPct(p, r.damage),
+    p.awakened,
     big >= 0 ? markOf(s, big) : 0,
   );
   if (flagOf(p) === 'heavy') b.heavy = FORM.heavyKnock;
@@ -206,7 +216,9 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     const mob = () => mobHurt(s);
     const value = t < s.mobs.length
       ? mobBlow(s.mobs[t].kind, mob)
-      : t < bossIndex(s) ? HURT.elite : HURT.boss;
+      : t < bossIndex(s)
+      ? HURT.elite
+      : HURT.boss;
     if (t >= s.mobs.length) {
       const big = t < bossIndex(s) ? s.elites[t - s.mobs.length] : s.boss;
       hurtPlayer(s, events, p.owner, value, t < bossIndex(s) ? 'elite' : 'boss', big?.x ?? p.x, big?.y ?? p.y);
@@ -217,17 +229,22 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
     const blow = m.kind === 'snowball' ? snowballBlow(m, value) : value;
     // a snowball bursts on a hero it can hit, not on one still untouchable from the last blow
     const open = p.hurtCd === 0;
-    hurtPlayer(s, events, p.owner, Math.trunc((blow * (100 + HURT.crowdPercent * press)) / 100), press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
+    hurtPlayer(s, events, p.owner, Math.trunc((blow * (100 + HURT.crowdPercent * press)) / 100),
+      press >= HURT.crowdSource ? 'crowd' : 'mob', m.x, m.y);
     if (m.kind === 'snowball' && open) burst(s, m, p, events);
   }
 }
 
 /** A horde mob's blow this wave; a mob of chapter 1's bigger opening horde hits for its share (openingShare). */
 export function mobHurt(s: SimState): number {
-  return Math.max(1, Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
+  return Math.max(1,
+    Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
 }
 
-/** What a horde mob of `kind` hits for: wisps, shards, rats and mosquitoes little, a tomb beast more, the rest `mob()` (a snowball more as it rolls). */
+/**
+ * What a horde mob of `kind` hits for: wisps, shards, rats and mosquitoes little, a tomb beast more, the rest
+ * `mob()` (a snowball more as it rolls).
+ */
 function mobBlow(kind: MobKind, mob: () => number): number {
   if (kind === 'swarm' || kind === 'shard' || kind === 'rat' || kind === 'mosquito') return HURT.swarm;
   return kind === 'beast' ? Math.trunc((mob() * TEMPLE.beast.hurtPercent) / 100) : mob();

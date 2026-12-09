@@ -1,5 +1,6 @@
 // Prototype scene switches, read from the web page's query string (?mobs=300&ground=grass
-// &hero=top|overfx|sort&ring=1&elite=1, plus types/page/mobres for the mob-type stress test) so readability variants can be compared side by side. WeChat and a
+// &hero=top|overfx|sort&ring=1&elite=1, plus types/page/mobres for the mob-type stress test) so readability
+// variants can be compared side by side. WeChat and a
 // bare URL get the defaults.
 
 import { CHAPTERS, MONK_IDS, RELIC_IDS, SPELL_KINDS, type FormId, type MonkId, type RelicId, type SpellKind } from '@hk/engine';
@@ -131,12 +132,33 @@ export const ELITE_COLORS: readonly EliteColor[] = ['red', 'white', 'violet'];
 // Defaults picked from the 300-mob readability comparisons (2026-10-01), checked under a
 // simulated red-blind view too: a red elite ring vanished on grass, gold crits matched the hero.
 export const DEFAULT_SCENE: SceneOptions = {
-  mobs: 40, ground: 'grass', heroOnTop: true, ring: true, heroOverFx: true, eliteRing: true,
-  types: 1, page: 0, mobRes: 1,
-  spells: [], rate: 1, stack: 0, ringFx: 'band', blur: false, fxBudget: 0, quality: null,
-  gem: GEM_PALETTE, drops: 0,
-  threats: false, bullet: 'violet', zone: 'fill', zoneLayer: 'top',
-  crit: 'orange', numFade: true, heroBack: true, eliteColor: 'white', foxTint: true,
+  mobs: 40,
+  ground: 'grass',
+  heroOnTop: true,
+  ring: true,
+  heroOverFx: true,
+  eliteRing: true,
+  types: 1,
+  page: 0,
+  mobRes: 1,
+  spells: [],
+  rate: 1,
+  stack: 0,
+  ringFx: 'band',
+  blur: false,
+  fxBudget: 0,
+  quality: null,
+  gem: GEM_PALETTE,
+  drops: 0,
+  threats: false,
+  bullet: 'violet',
+  zone: 'fill',
+  zoneLayer: 'top',
+  crit: 'orange',
+  numFade: true,
+  heroBack: true,
+  eliteColor: 'white',
+  foxTint: true,
   deco: 'props',
   mist: true,
   cam: 'smooth',

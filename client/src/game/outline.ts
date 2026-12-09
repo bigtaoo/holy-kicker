@@ -51,6 +51,7 @@ export function outlineSheet(renderer: Renderer, sheet: MobSheet, style = ELITE_
     box.addChild(new Sprite({ texture: tex, position: { x, y } }));
   });
   const rows = Math.ceil(textures.length / meta.cols);
-  const page = bakeTexture(renderer, { target: box, frame: new Rectangle(0, 0, meta.cols * out.frameW, rows * out.frameH), resolution: 1, antialias: true });
+  const page = bakeTexture(renderer, { target: box, frame: new Rectangle(0, 0, meta.cols * out.frameW, rows * out.frameH), resolution: 1,
+    antialias: true });
   return sliceSheet(out, page);
 }

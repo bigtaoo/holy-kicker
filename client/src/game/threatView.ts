@@ -144,7 +144,9 @@ export class ThreatLayer {
 
   /** A zone went off at (x, y), world units. */
   blast(x: number, y: number, r: number): void {
-    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.25, size0: r, size1: r * 2.4, rotation: 0, spin: 0, drag: 1, color: this.color, alpha: 0.9 });
-    this.fx.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.2, size0: r * 2, size1: r * 2.2, rotation: 0, spin: 0, drag: 1, color: this.color, alpha: 0.5 });
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.25, size0: r, size1: r * 2.4, rotation: 0, spin: 0, drag: 1,
+      color: this.color, alpha: 0.9 });
+    this.fx.emit({ shape: 'glow', x, y, vx: 0, vy: 0, life: 0.2, size0: r * 2, size1: r * 2.2, rotation: 0, spin: 0, drag: 1,
+      color: this.color, alpha: 0.5 });
   }
 }

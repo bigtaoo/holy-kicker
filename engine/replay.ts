@@ -44,7 +44,8 @@ export function packCommands(history: readonly PlayerCommand[]): number[] {
 
 /** A command's reroll, ad, ban, skip and kick flags (packed above the pick's bits). */
 function cardFlags(c: PlayerCommand): number {
-  return (c.reroll ? 64 : 0) | (c.ad ? 128 : 0) | (c.ban !== undefined ? 256 + 512 * (c.ban & 3) : 0) | (c.skip ? 2048 : 0) | (c.kick ? 4096 : 0);
+  return (c.reroll ? 64 : 0) | (c.ad ? 128 : 0) | (c.ban !== undefined ? 256 + 512 * (c.ban & 3) : 0) | (c.skip ? 2048 : 0) |
+    (c.kick ? 4096 : 0);
 }
 
 export function unpackCommands(cmds: readonly number[]): PlayerCommand[] {
@@ -67,7 +68,8 @@ export function unpackCommands(cmds: readonly number[]): PlayerCommand[] {
 /** The replay of `engine`'s run so far (its input must have kept a history). */
 export function takeReplay(engine: Engine, history: readonly PlayerCommand[], wave = 1): Replay {
   const s = engine.state;
-  return { engine: ENGINE_VERSION, config: s.config, wave, cmds: packCommands(history.filter((c) => c.tick <= s.tick)), tick: s.tick, hash: hashState(s) };
+  return { engine: ENGINE_VERSION, config: s.config, wave, cmds: packCommands(history.filter((c) => c.tick <= s.tick)), tick: s.tick,
+    hash: hashState(s) };
 }
 
 /** A new engine that will play `r` back; step it with advance() up to r.tick. */

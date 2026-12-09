@@ -92,17 +92,30 @@ function beam(g: Graphics, x: number, y: number, a: number, turn: number): void 
 
 /** A Wuchang pair came in around (x, y): a cold smoke ring. */
 export function pairFx(fx: FxPool, x: number, y: number): void {
-  fx.emit({ shape: 'ring', x, y: y - 30, vx: 0, vy: 0, life: 0.45, size0: 60, size1: 300, rotation: 0, spin: 0, drag: 1, color: SMOKE, alpha: 0.7, aspect: 0.5 });
+  fx.emit({ shape: 'ring', x, y: y - 30, vx: 0, vy: 0, life: 0.45, size0: 60, size1: 300, rotation: 0, spin: 0, drag: 1, color: SMOKE,
+    alpha: 0.7, aspect: 0.5 });
 }
 
 /** The peddler turned up at (x, y): a jade glint, so the hero sees his prize. */
 export function peddlerFx(fx: FxPool, x: number, y: number): void {
-  fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.35, size0: 180, size1: 60, rotation: 0, spin: 0, drag: 1, color: JADE, alpha: 0.8 });
+  fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.35, size0: 180, size1: 60, rotation: 0, spin: 0, drag: 1, color: JADE,
+    alpha: 0.8 });
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
     fx.emit({
-      shape: 'spark', x, y: y - 50, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, life: 0.4, size0: 16, size1: 6,
-      rotation: a, spin: 6, drag: 0.08, color: JADE, alpha: 0.95,
+      shape: 'spark',
+      x,
+      y: y - 50,
+      vx: Math.cos(a) * 220,
+      vy: Math.sin(a) * 220,
+      life: 0.4,
+      size0: 16,
+      size1: 6,
+      rotation: a,
+      spin: 6,
+      drag: 0.08,
+      color: JADE,
+      alpha: 0.95,
     });
   }
 }
@@ -113,31 +126,57 @@ export function escapeFx(fx: FxPool, x: number, y: number): void {
     const a = (k / 8) * Math.PI * 2 + Math.random() * 0.4;
     const v = 60 + Math.random() * 80;
     fx.emit({
-      shape: 'puff', x, y: y - 50, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - 60, life: 0.55, size0: 30, size1: 10,
-      rotation: 0, spin: 0, drag: 0.06, color: SMOKE, alpha: 0.8,
+      shape: 'puff',
+      x,
+      y: y - 50,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v * 0.6 - 60,
+      life: 0.55,
+      size0: 30,
+      size1: 10,
+      rotation: 0,
+      spin: 0,
+      drag: 0.06,
+      color: SMOKE,
+      alpha: 0.8,
     });
   }
 }
 
 /** A Wuchang's partner fell at (x, y): a violet flare as it rages. */
 export function rageFx(fx: FxPool, x: number, y: number): void {
-  fx.emit({ shape: 'glow', x, y: y - 60, vx: 0, vy: 0, life: 0.3, size0: 200, size1: 80, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.7 });
-  fx.emit({ shape: 'ring', x, y: y - 20, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 200, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.8, aspect: 0.5 });
+  fx.emit({ shape: 'glow', x, y: y - 60, vx: 0, vy: 0, life: 0.3, size0: 200, size1: 80, rotation: 0, spin: 0, drag: 1, color: VIOLET,
+    alpha: 0.7 });
+  fx.emit({ shape: 'ring', x, y: y - 20, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 200, rotation: 0, spin: 0, drag: 1, color: VIOLET,
+    alpha: 0.8, aspect: 0.5 });
 }
 
 /** A drum demon beat at (x, y): a violet flash off its drum (its ring is the horde's, HordeView.beat). */
 export function drumFx(fx: FxPool, x: number, y: number): void {
-  fx.emit({ shape: 'glow', x, y: y - 60, vx: 0, vy: 0, life: 0.2, size0: 150, size1: 60, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.75 });
+  fx.emit({ shape: 'glow', x, y: y - 60, vx: 0, vy: 0, life: 0.2, size0: 150, size1: 60, rotation: 0, spin: 0, drag: 1, color: VIOLET,
+    alpha: 0.75 });
 }
 
 /** A soul hook bit the hero at (x, y): a violet snap. */
 export function hookedFx(fx: FxPool, x: number, y: number): void {
-  fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.14, size0: 140, size1: 50, rotation: 0, spin: 0, drag: 1, color: SOUL, alpha: 0.9 });
+  fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.14, size0: 140, size1: 50, rotation: 0, spin: 0, drag: 1, color: SOUL,
+    alpha: 0.9 });
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2 + Math.random() * 0.5;
     fx.emit({
-      shape: 'spark', x, y: y - 50, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 0.25, size0: 14, size1: 4,
-      rotation: a, spin: 0, drag: 0.1, color: k % 2 ? SOUL : IRON, alpha: 0.95,
+      shape: 'spark',
+      x,
+      y: y - 50,
+      vx: Math.cos(a) * 260,
+      vy: Math.sin(a) * 260,
+      life: 0.25,
+      size0: 14,
+      size1: 4,
+      rotation: a,
+      spin: 0,
+      drag: 0.1,
+      color: k % 2 ? SOUL : IRON,
+      alpha: 0.95,
     });
   }
 }

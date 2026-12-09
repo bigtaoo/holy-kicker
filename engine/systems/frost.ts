@@ -16,7 +16,10 @@ export function rolled(m: Mob): number {
   return Math.trunc((Math.min(m.t, g) * 100) / g);
 }
 
-/** How fast mob `m` walks: its kind's speed, a snowball faster as it rolls, faster still while hasted (a howl, an ice tomb bursting out). */
+/**
+ * How fast mob `m` walks: its kind's speed, a snowball faster as it rolls, faster still while hasted (a howl,
+ * an ice tomb bursting out).
+ */
 export function mobSpeed(m: Mob): number {
   let v = MOB_KINDS[m.kind].speed;
   if (m.kind === 'snowball') v = Math.trunc((v * (100 + Math.trunc(((FROST.snowball.topPercent - 100) * rolled(m)) / 100))) / 100);

@@ -6,7 +6,8 @@ import { dist, toFp } from '../math/fixed';
 import { newGround, type Prop } from '../hazard';
 import { MAP_RULES } from '../maps';
 import { TRIG_ONE } from '../math/trig';
-import { BELL, inGale, inLee, inToll, isNight, NIGHT_FROM, NIGHT_KINDS, NIGHT_SLOTS, nightSlot, OGRE, PUPPETEER, segmentDistance, TURTLE, type NightKind } from '../night';
+import { BELL, inGale, inLee, inToll, isNight, NIGHT_FROM, NIGHT_KINDS, NIGHT_SLOTS, nightSlot, OGRE, PUPPETEER, segmentDistance, TURTLE,
+  type NightKind } from '../night';
 import { newMob, type SimState } from '../state';
 import { bossSystem, newBoss } from './boss';
 import { downMob } from './combat';
@@ -42,7 +43,8 @@ function run(s: SimState, n: number, hits: string[] = [], events: SimEvent[] = [
 }
 
 /** Steps until `done` (at most `cap` ticks). */
-function until(s: SimState, done: () => boolean, cap = 600, hits: string[] = [], events: SimEvent[] = []): { hits: string[]; events: SimEvent[] } {
+function until(s: SimState, done: () => boolean, cap = 600, hits: string[] = [],
+  events: SimEvent[] = []): { hits: string[]; events: SimEvent[] } {
   const hurt: HurtFn = (_o, _v, src) => hits.push(src);
   for (let i = 0; i < cap && !done(); i++) bossSystem(s, events, hurt);
   expect(done()).toBe(true);

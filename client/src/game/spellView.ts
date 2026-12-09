@@ -263,7 +263,9 @@ export class SpellView {
       s.seen = true;
       const age = (f.age + alpha) / TICK_RATE;
       s.sprite.alpha = Math.max(0, Math.min(1, (life - age) / 0.3, age / 0.15));
-      if (!f.pin) fieldMotes(this.pool, this.rand, f.x / FP, f.y / FP, r, Math.round(dt * 60), MOTES[f.fire ? 'fire' : f.heal > 0 ? 'heal' : 'field']);
+      if (!f.pin)
+        fieldMotes(this.pool, this.rand, f.x / FP, f.y / FP, r, Math.round(dt * 60),
+          MOTES[f.fire ? 'fire' : f.heal > 0 ? 'heal' : 'field']);
     }
     for (const [id, s] of this.sprites) {
       if (s.seen) continue;

@@ -65,7 +65,8 @@ export class BeadsView {
       const left = 1 - k / STREAK_PIECES;
       const a0 = angle - dir * k * step;
       const a1 = a0 - dir * step;
-      g.arc(cx, cy, orbit, Math.min(a0, a1), Math.max(a0, a1)).stroke({ color: STREAK, width: BEAD_D * 0.6 * left, alpha: alpha * left, cap: 'butt' });
+      g.arc(cx, cy, orbit, Math.min(a0, a1), Math.max(a0, a1)).stroke({ color: STREAK, width: BEAD_D * 0.6 * left, alpha: alpha * left,
+        cap: 'butt' });
     }
   }
 
@@ -100,7 +101,9 @@ export class BeadsView {
       v.sprite.position.set(lerpX(b, alpha), y - LIFT);
       v.sprite.zIndex = y > hy ? heroZ + 0.5 : heroZ - 0.5;
       const ring = rings[b.ring];
-      if (ring) this.streak(y > hy ? this.near : this.far, hx, hy - LIFT, ring.orbit / FP, Math.atan2(y - hy, lerpX(b, alpha) - hx), b.ring % 2 ? -1 : 1, turn, fade);
+      if (ring)
+        this.streak(y > hy ? this.near : this.far, hx, hy - LIFT, ring.orbit / FP, Math.atan2(y - hy, lerpX(b, alpha) - hx),
+          b.ring % 2 ? -1 : 1, turn, fade);
     }
     for (const [id, v] of this.sprites) {
       if (v.seen) continue;
