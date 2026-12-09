@@ -12,7 +12,7 @@ import stylistic from '@stylistic/eslint-plugin';
 import tseslint from 'typescript-eslint';
 
 /** Rules that already fail `npm run lint` and `npm run check`; filled in as the batches clean them up. */
-const ERRORS = [];
+const ERRORS = ['@typescript-eslint/no-floating-promises'];
 
 /** The linted roots (package.json's lint, build/lintReport.mjs). */
 const ROOTS = ['engine', 'client/src', 'server/src', 'build'];
