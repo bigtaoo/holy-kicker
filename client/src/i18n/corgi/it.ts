@@ -134,6 +134,10 @@ export const corgiIt: Table<typeof corgiEn> = {
     judgeEmpowered: 'Supermente, Potenziata',
     demon: 'Mecha-Biscuit',
     twins: 'Scarabei Ariete Gemelli',
+    bell: 'Torre sirena',
+    turtle: 'Vecchio Dorso Corazzato',
+    ogre: 'Yeti del gelo',
+    puppeteer: 'Ologabbatore',
   },
   story: {
     monk: 'Commando',
@@ -188,6 +192,12 @@ export const corgiIt: Table<typeof corgiEn> = {
       bossBefore: 'Siamo tornati tutti per te. Uno dopo l’altro.',
       bossAfter: 'Continuano a tornare, uno alla volta. Dev’essere vicino.',
     },
+    night: {
+      bell: 'Ho suonato l\'allarme della base per trecento anni. Stanotte lo suono per te.',
+      turtle: 'Ero già vecchio quando questa palude era un fiume. Bussa pure al mio guscio, cucciolo.',
+      ogre: 'Il passo è chiuso. Lo dice il vento.',
+      puppeteer: 'Qui ogni insetto balla al mio segnale. Trovami, se ci riesci.',
+    },
     finale: {
       bossBefore: 'Ogni insetto che hai fatto saltare, tutti qui insieme. E li guido io.',
       bossAfter: 'Tutti spenti, e anche tu. Ora a casa, a prendere i bocconcini.',
@@ -224,6 +234,7 @@ export const corgiIt: Table<typeof corgiEn> = {
     newSutra: 'Nuovo progetto: {name}!',
     double: 'Raddoppia i bulloni',
     doubled: 'Bulloni raddoppiati!',
+    altar: 'Zone da tenere: bulloni +{n}',
   },
   shop: {
     jade: 'Forziere di gemme',

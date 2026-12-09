@@ -1,0 +1,182 @@
+{
+ "source": "serpent_v2.png",
+ "out": "../../../../client/public/art/ch1/mobs/serpent",
+ "frames": 10,
+ "fps": 12,
+ "height": 168,
+ "sticker": {
+  "drawn": 84,
+  "flat": false
+ },
+ "ground": [
+  336,
+  735
+ ],
+ "pad": [
+  70,
+  60,
+  60,
+  10
+ ],
+ "body": {
+  "dy": 0
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "tail",
+    "parent": "squash",
+    "poly": [
+     [
+      255,
+      715
+     ],
+     [
+      402,
+      715
+     ],
+     [
+      402,
+      822
+     ],
+     [
+      255,
+      822
+     ]
+    ],
+    "pivot": [
+     400,
+     770
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "squash",
+    "rest": true,
+    "pivot": [
+     650,
+     800
+    ]
+   },
+   {
+    "name": "head",
+    "parent": "body",
+    "poly": [
+     [
+      288,
+      70
+     ],
+     [
+      785,
+      70
+     ],
+     [
+      785,
+      300
+     ],
+     [
+      690,
+      420
+     ],
+     [
+      620,
+      470
+     ],
+     [
+      568,
+      470
+     ],
+     [
+      568,
+      518
+     ],
+     [
+      522,
+      518
+     ],
+     [
+      522,
+      470
+     ],
+     [
+      446,
+      470
+     ],
+     [
+      446,
+      568
+     ],
+     [
+      352,
+      568
+     ],
+     [
+      352,
+      470
+     ],
+     [
+      288,
+      470
+     ]
+    ],
+    "pivot": [
+     540,
+     470
+    ]
+   }
+  ],
+  "claim": [
+   "head",
+   "tail",
+   "body"
+  ],
+  "bones": {
+   "squash": {
+    "pivot": [
+     620,
+     820
+    ],
+    "parent": "root"
+   }
+  },
+  "anim": {
+   "squash": {
+    "sy": {
+     "sin": 0.04,
+     "bias": 1,
+     "cycles": 2
+    },
+    "sx": {
+     "sin": -0.03,
+     "bias": 1,
+     "cycles": 2
+    }
+   },
+   "body": {
+    "rot": {
+     "sin": 2,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   },
+   "head": {
+    "rot": {
+     "sin": 6,
+     "cycles": 1
+    },
+    "dx": {
+     "sin": -10,
+     "cycles": 1,
+     "phase": 0.25
+    }
+   },
+   "tail": {
+    "rot": {
+     "sin": 18,
+     "cycles": 1,
+     "phase": 0.5
+    }
+   }
+  }
+ }
+}

@@ -1,5 +1,5 @@
 import type { Container, Renderer, Texture } from 'pixi.js';
-import { chapterBoss, mapOf, rushOf, type BossKind, type EliteKind, type MobKind } from '@hk/engine';
+import { isNight, mapOf, midBossOf, rushOf, WAVES, type BossKind, type EliteKind, type MobKind, type NightKind } from '@hk/engine';
 import { BossBar } from './bossBar';
 import { Boss } from './bossView';
 import { BossStage, type BossViews } from './bossStage';
@@ -9,6 +9,8 @@ import { EliteCrowd, EliteView } from './eliteView';
 import type { FxPool } from './fx';
 import type { Art } from './Game';
 import { MOB_HEIGHT } from './hordeView';
+import { NIGHT_SCALE } from './nightSize';
+import { NightView } from './nightView';
 import { fakeMobTypes } from './mobTypes';
 import type { MobLook, MobSheet } from './mobView';
 import { outlineSheet } from './outline';
@@ -47,6 +49,11 @@ const WITCH_SCALE = 1.1;
 const JUDGE_SCALE = 1.2;
 /** The Inner Demon is the hero's rig half as tall again as him: a boss, still plainly his copy. */
 const DEMON_SCALE = 0.6;
+/** The late mobs' stand-ins wear a cold violet over their borrowed looks (multiply). */
+const LATE_TINT = 0xc8b0f0;
+/** The puppeteer's puppets: a pale lavender, half see-through. */
+const PUPPET_TINT = 0xc8b8f0;
+const PUPPET_ALPHA = 0.55;
 /** Chapter 4's lantern ghost floats a little taller than a toad squats. */
 const LANTERN_HEIGHT = 80;
 
@@ -80,6 +87,7 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
   // chapter 5's walkers are every earlier chapter's in turn, its runners shadows
   const peak = map >= 5 ? art.peak : null;
   const temple = art.temple;
+  const late = art.late;
   const walkers = peak ? [look(art.jiangshi, 'chaser', [27, 9]), look(ghost, 'chaser', [27, 9], true, ghostTint), look(waterGhost, 'chaser', [27, 9], true, art.marsh ? WATER_TINT : undefined)]
     : map === 2 || (market && map >= 4) ? [look(ghost, 'chaser', [27, 9], true, ghostTint)]
       : jiangshi.flatMap((sheet) => (map === 3 ? [FROST_TINT] : JIANGSHI_TINTS).map((t) => look(sheet, 'chaser', [27, 9], true, t)));
@@ -120,7 +128,23 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     drum: [look(art.peak?.drum ?? art.jiangshi, 'drum', [38, 11])],
     eyepillar: [look(art.peak?.eyepillar ?? art.jiangshi, 'eyepillar', [40, 12])],
     hook: [look(art.peak?.hook ?? art.jiangshi, 'hook', [32, 9])],
+    // act 2's late mobs: the masked dancer, trail serpent and fuse ghost (the corgi has none
+    // drawn: earlier kinds stand in, tinted cold)
+    mask: [late ? look(late.mask, 'mask', [30, 9]) : look(market?.wuchang ?? art.jiangshi, 'mask', [28, 9], true, LATE_TINT)],
+    serpent: [late ? look(late.serpent, 'serpent', [34, 10]) : look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
+    fuse: [late ? look(late.fuse, 'fuse', [30, 9]) : look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
+    // the puppeteer's puppets: his own sheet, see-through lavender, casting no shadow
+    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT, scene.bossSize * NIGHT_SCALE.puppeteer), alpha: PUPPET_ALPHA }],
   };
+}
+
+/**
+ * A night boss's own sheet (chapterArt.ts), or, in the corgi's builds, which have none drawn, the
+ * jiangshi standing in under the boss's cold tint (nightView.ts STAND_IN_TINT).
+ */
+function nightSheet(art: Art, k: NightKind): { sheet: MobSheet; own: boolean } {
+  const own = art.bosses[k];
+  return own ? { sheet: own, own: true } : { sheet: art.jiangshi, own: false };
 }
 
 /** The elites' views; the mid-boss twins share a bar in a chapter. */
@@ -164,7 +188,8 @@ export function makeBosses(renderer: Renderer, world: Container, art: Art, scene
   const kinds = new Set<BossKind>();
   if (chapter > 0) {
     for (const k of rushOf(chapter)) kinds.add(k);
-    if (chapter >= 2) kinds.add(chapterBoss(chapter - 1));
+    // the mid-bosses: the last chapter's boss, or a night boss (engine night.ts)
+    for (const w of WAVES.midBosses) if (chapter >= 2) kinds.add(midBossOf(chapter, w));
   } else if (sandboxBoss) kinds.add('abbot');
   const views: BossViews = {};
   if (kinds.has('abbot') && art.boss) views.abbot = new Boss(renderer, world, art.boss, shadowTex, scene.bossSize, fx);
@@ -172,5 +197,10 @@ export function makeBosses(renderer: Renderer, world: Container, art: Art, scene
   if (kinds.has('witch') && art.bosses.witch) views.witch = new StaffBossView(renderer, art.bosses.witch, world, shadowTex, scene.bossSize * WITCH_SCALE, fx, WITCH_STYLE);
   if (kinds.has('judge') && art.bosses.judge) views.judge = new StaffBossView(renderer, art.bosses.judge, world, shadowTex, scene.bossSize * JUDGE_SCALE, fx, JUDGE_STYLE);
   if (kinds.has('demon') && art.peak) views.demon = new DemonView(renderer, world, art.peak.demon, shadowTex, scene.bossSize * DEMON_SCALE, fx);
+  for (const k of kinds) {
+    if (!isNight(k)) continue;
+    const { sheet, own } = nightSheet(art, k);
+    views[k] = new NightView(k, sheet, own, world, shadowTex, scene.bossSize * NIGHT_SCALE[k], fx);
+  }
   return Object.keys(views).length > 0 ? new BossStage(views) : null;
 }

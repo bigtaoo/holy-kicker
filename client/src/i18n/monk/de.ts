@@ -134,6 +134,10 @@ export const monkDe: Table<typeof monkEn> = {
     judgeEmpowered: 'Richter der Unterwelt, gestärkt',
     demon: 'Innerer Dämon',
     twins: 'Jiangshi-Zwillinge',
+    bell: 'Seelenfressende Glocke',
+    turtle: 'Alter Weichpanzer',
+    ogre: 'Schnee-Oger',
+    puppeteer: 'Schattenspieler',
   },
   story: {
     monk: 'Kleiner Mönch',
@@ -188,6 +192,12 @@ export const monkDe: Table<typeof monkEn> = {
       bossBefore: 'Wir sind alle für dich zurückgekommen. Einer nach dem anderen.',
       bossAfter: 'Sie kommen immer wieder, einer nach dem anderen. Er muss nah sein.',
     },
+    night: {
+      bell: 'Dreihundert Jahre läutete ich zum Morgengebet. Heute Nacht läute ich für dich.',
+      turtle: 'Ich war schon alt, als dieser Sumpf ein Fluss war. Klopf ruhig an meinen Panzer, kleiner Mönch.',
+      ogre: 'Der Pass ist geschlossen. Der Wind sagt es.',
+      puppeteer: 'Auf diesem Markt tanzt jeder an meinen Fäden. Finde mich, wenn du kannst.',
+    },
     finale: {
       bossBefore: 'Jeder Feind, den du je getreten hast, hier auf einmal. Und ich führe sie an.',
       bossAfter: 'Alle ruhen sie, und du auch. Jetzt kann ich endlich den Tempel fegen.',
@@ -224,6 +234,7 @@ export const monkDe: Table<typeof monkEn> = {
     newSutra: 'Neuer Zauber: {name}!',
     double: 'Kupfer verdoppeln',
     doubled: 'Kupfer verdoppelt!',
+    altar: 'Räucheraltäre: Kupfer +{n}',
   },
   shop: {
     jade: 'Jadetruhe',

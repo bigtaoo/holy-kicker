@@ -91,7 +91,7 @@ export async function loadArt(
       { ground: groundTex, deco: decoSheet, style: TEMPLE_DECO, mist: null },
     ], monks: {}, boss, lobby: null, patrol: null,
     icons: new Map([...icons.frames, ...monkIcons.frames, ...seals.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null,
-    marsh: null, snow: null, ghost: null, peak: null, bosses: {} };
+    marsh: null, snow: null, ghost: null, peak: null, late: null, bosses: {} };
 }
 
 /**

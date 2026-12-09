@@ -1,16 +1,16 @@
-import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MOB_KINDS, WAVES } from '@hk/engine';
+import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MOB_KINDS, NIGHT_KINDS, WAVES } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { FOE_HOME, FOE_IDS, foeEntries, foeRank, mergeFoes, metBefore, noteFoes, type FoeId } from './foes';
 
 describe('FOE_HOME', () => {
-  it('names every mob, elite and boss of the engine, each once', () => {
-    const all = new Set<string>([...Object.keys(MOB_KINDS), ...CHAPTER_ELITES, ...CHAPTER_BOSSES]);
+  it('names every mob, elite and boss of the engine, each once (the puppets are the puppeteer)', () => {
+    const all = new Set<string>([...Object.keys(MOB_KINDS).filter((k) => k !== 'puppet'), ...CHAPTER_ELITES, ...CHAPTER_BOSSES, ...NIGHT_KINDS]);
     expect(new Set(FOE_IDS)).toEqual(all);
   });
 
   it('puts each enemy on a map no later than the first one it walks', () => {
-    CHAPTER_MOBS.forEach((mobs, m) => mobs.forEach((k) => expect(FOE_HOME[k.kind], k.kind).toBeLessThanOrEqual(m + 1)));
-    CHAPTER_PACKS.forEach((p, m) => expect(FOE_HOME[p.kind], p.kind).toBeLessThanOrEqual(m + 1));
+    CHAPTER_MOBS.forEach((mobs, m) => mobs.forEach((k) => expect(FOE_HOME[k.kind as FoeId], k.kind).toBeLessThanOrEqual(m + 1)));
+    CHAPTER_PACKS.forEach((p, m) => expect(FOE_HOME[p.kind as FoeId], p.kind).toBeLessThanOrEqual(m + 1));
     CHAPTER_ELITES.forEach((e, m) => expect(FOE_HOME[e], e).toBeLessThanOrEqual(m + 1));
     CHAPTER_BOSSES.forEach((b, m) => expect(FOE_HOME[b], b).toBe(m + 1));
   });
@@ -26,6 +26,7 @@ describe('foeRank and foeEntries', () => {
     expect(foeRank('chaser')).toBe('mob');
     expect(foeRank('doorGod')).toBe('elite');
     expect(foeRank('demon')).toBe('boss');
+    expect(foeRank('puppeteer')).toBe('boss');
   });
 
   it('gives every entry with whether it was met', () => {
@@ -59,9 +60,21 @@ describe('metBefore', () => {
 
   it('gives a cleared map every enemy at home there', () => {
     const one = metBefore(1, best(50, 3));
-    expect(one).toEqual(expect.arrayContaining(FOE_IDS.filter((id) => FOE_HOME[id] === 1)));
+    // no old save met a late mob before its chapter, nor any night boss
+    const late = ['mask', 'fuse', 'serpent', 'bell'];
+    expect(one).toEqual(expect.arrayContaining(FOE_IDS.filter((id) => FOE_HOME[id] === 1 && !late.includes(id))));
     expect(one).toContain('emerger');
     expect(one).not.toContain('clam');
+    expect(one).not.toContain('mask');
+    expect(metBefore(20, best(...new Array<number>(20).fill(50)))).not.toContain('puppeteer');
+  });
+
+  it('gives a late mob only once its first chapter is cleared', () => {
+    const fifty = (n: number) => best(...new Array<number>(n).fill(50));
+    expect(metBefore(11, fifty(11))).toContain('mask');
+    expect(metBefore(11, fifty(11))).not.toContain('fuse');
+    expect(metBefore(12, fifty(12))).not.toContain('serpent');
+    expect(metBefore(16, fifty(16))).toEqual(expect.arrayContaining(['mask', 'serpent', 'fuse']));
   });
 
   it('takes the further of two chapters on one map, and no elite on map 5', () => {

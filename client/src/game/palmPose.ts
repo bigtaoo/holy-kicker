@@ -70,3 +70,12 @@ export function palmPose(t: number, fall: number, exit: PalmExit = PALM_EXIT): P
     shadow: 1, shadowAlpha: Math.max(0, 0.5 * (1 - u / 0.1)), done: fade >= 1,
   };
 }
+
+/**
+ * Whether the hand shows: never while the run is paused. Frozen over the horde, the golden hand is
+ * the size of the pause panel and reads as a pointer on it (U5); its shadow or print stays, and
+ * the hand is back where it was on resume.
+ */
+export function palmShown(paused: boolean): boolean {
+  return !paused;
+}

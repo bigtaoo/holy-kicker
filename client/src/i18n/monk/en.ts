@@ -133,6 +133,10 @@ export const monkEn = {
     judgeEmpowered: 'Underworld Judge, Empowered',
     demon: 'Inner Demon',
     twins: 'Twin Jiangshi',
+    bell: 'Soul-Eating Bell',
+    turtle: 'Old Softshell',
+    ogre: 'Snow Ogre',
+    puppeteer: 'Shadow Puppeteer',
   },
   story: {
     monk: 'Little monk',
@@ -187,6 +191,12 @@ export const monkEn = {
       bossBefore: 'We all came back for you. One after another.',
       bossAfter: 'They keep coming back, one by one. He must be close.',
     },
+    night: {
+      bell: 'I tolled the dawn prayers for three hundred years. Tonight I toll for you.',
+      turtle: 'I was old when this marsh was a river. Knock on my shell, little monk.',
+      ogre: 'The pass is closed. The wind says so.',
+      puppeteer: 'Everyone in this market dances on my strings. Find me, if you can.',
+    },
     finale: {
       bossBefore: 'Every foe you ever kicked, here at once. And I lead them.',
       bossAfter: 'All of them at rest, and you too. Now I can finally sweep the temple.',
@@ -223,6 +233,7 @@ export const monkEn = {
     newSutra: 'New spell: {name}!',
     double: 'Double copper',
     doubled: 'Copper doubled!',
+    altar: 'Incense altars: copper +{n}',
   },
   shop: {
     jade: 'Jade chest',

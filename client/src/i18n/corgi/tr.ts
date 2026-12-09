@@ -135,6 +135,10 @@ export const corgiTr: Table<typeof corgiEn> = {
     judgeEmpowered: 'Üst Zihin, Güçlenmiş',
     demon: 'Mekanik Bisküvi',
     twins: 'İkiz Koç Böcekleri',
+    bell: 'Siren Kulesi',
+    turtle: 'Yaşlı Zırhsırt',
+    ogre: 'Ayaz Yetisi',
+    puppeteer: 'Holo Düzenbaz',
   },
   story: {
     monk: 'Komando',
@@ -189,6 +193,12 @@ export const corgiTr: Table<typeof corgiEn> = {
       bossBefore: 'Hepimiz senin için geri döndük. Birbiri ardına.',
       bossAfter: 'Birer birer geri gelmeye devam ediyorlar. Yakında olmalı.',
     },
+    night: {
+      bell: 'Üç yüz yıl üssün alarmını çaldım. Bu gece senin için çalıyorum.',
+      turtle: 'Bu bataklık bir nehirken ben zaten yaşlıydım. Kabuğumu çal bakalım, yavru.',
+      ogre: 'Geçit kapandı. Rüzgâr öyle diyor.',
+      puppeteer: 'Burada her böcek benim sinyalimle dans eder. Bulabilirsen bul beni.',
+    },
     finale: {
       bossBefore: 'Patlattığın her böcek, hepsi bir arada. Ve onlara ben önderlik ediyorum.',
       bossAfter: 'Hepsi kapandı, sen de. Eve ikram yemeye dönme vakti.',
@@ -225,6 +235,7 @@ export const corgiTr: Table<typeof corgiEn> = {
     newSutra: 'Yeni şema: {name}!',
     double: 'Cıvatayı ikiye katla',
     doubled: 'Cıvata ikiye katlandı!',
+    altar: 'Tutma bölgeleri: cıvata +{n}',
   },
   shop: {
     jade: 'Elmas sandık',

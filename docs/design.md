@@ -103,7 +103,7 @@ is recorded.
 | 1–9 | Regular hordes, ramping up |
 | 5, then every 10th (15, 25, …) | **Shrine**: pick one — heal, an extra skill, or an Offering (more copper if he lives to the next shrine or the end) |
 | Every 5th but the boss waves (5 / 10 / 15 / 25 / 30 / 40 / 45) | **Elite wave**: 1–3 elites that force movement |
-| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered) |
+| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered; from chapter 6 mostly a night boss, docs/content.md "Night bosses") |
 | 50 | **Chapter boss** (chapter 1: the fallen abbot) |
 
 - In-run levelling: XP orbs, pick 1 of 3 on level-up (relic upgrade / spell / passive).
@@ -143,7 +143,9 @@ the same rules.
   comes out as light as the target's in the same act (each theme's ground light:
   `python tools/ground_light.py`). Without that the street under the act 4 night was near black.
   The corgi's map 1 was lightened later (81 → 133) for a brighter first look; its target stays 81. The next map's newcomers join the horde `ACTS.mixDelay` waves after their own start, and the
-  map's elite comes as a pair, each at full health (the ladder carries the cost).
+  map's elite comes as a pair, each at full health (the ladder carries the cost). Each map
+  also gets a mechanic of its own (content.md "Map mechanics"): the incense altar, marsh gas,
+  ice pillars, the ghost soldiers' march, ghost-fire vents.
 - **Act 3 (11–15), affixes** (`AFFIX`, `systems/affixes.ts`): elites carry one, bosses and
   mid-bosses two, drawn as they arrive: **shield** (blocks whole hits, 3, one back every 2 s),
   **haste** (cooldowns 1.5× and a wolf-leader howl every 5 s), **split** (bone crawlers at every
@@ -152,6 +154,9 @@ the same rules.
 - **Act 4 (16–20), boss rush**: the last wave brings the next map's boss at half health (the
   abbot instead of the Inner Demon), then the map's own, each 1.5 s after the one before falls;
   chapter 20 brings all five, the Inner Demon last.
+- **Night bosses** (engine 61, docs/content.md "Night bosses"): four bosses of their own (the bell,
+  the softshell, the snow ogre, the puppeteer) take most of acts 2–4's mid-boss waves, so every act
+  from 2 meets new faces. Each has one attack to read and an opening after it.
 - **The story moves with them**: an opening line per act and the act's own mid-boss and boss
   lines (`story.a{act}.*`, docs/content.md "Story").
 
@@ -232,6 +237,22 @@ plain clock):
   chapters harder for a player who fights.
 
 The bots' before and after, and the time it costs: playtests.md "Pace from chapter 3".
+
+### Running is not a plan
+
+From act 3 the late mobs (content.md "Late mobs") answer the long circle: the mask dancer
+strikes where a running hero will be, the trail serpent crosses his way and leaves a trail, the
+fuse ghost lights behind him and dashes after him. They watch only a hero who keeps running
+(60 % of his top speed, eased over about a second, for 2–3 s), so a hero who fights where he
+stands, steps aside and stops meets them as plain mobs, and the fuse ghost next to him is a bomb
+for the horde. The longer the run goes on, the more of them come (one more of each kind every
+20 s, up to three) and the harder they hit (a quarter more every 20 s, without end), so a run
+that never stops ends. Every warning is long enough to step out of; the cost of running is that
+you have to stop running.
+
+- What it must not do: change the chapters for a player who fights (the casual and skilled
+  bots' wins), or chapters 1–5 at all.
+- The bots' before and after: playtests.md "Late mobs and map mechanics".
 ### Hard mode
 
 Advanced play beside the climb: each chapter has a hard mode of its own, open once the normal
@@ -1341,12 +1362,14 @@ Enemies n/total (`ui/lobby/foesTab.ts`). Enemies shows only those met: one page 
 enemy, turned with ‹ and › (no scrolling, so a pad reaches every cell), a cell per enemy with its
 name (elites in saffron, bosses in gold), and the tapped one's name, rank, one line and map below
 the grid (beside it in landscape). The names and lines are world words, in both themes' tables
-(`i18n/monk/foes.ts`, `i18n/corgi/foes.ts`).
+(`i18n/monk/foes.ts`, `i18n/corgi/foes.ts`). The late mobs (docs/content.md "Late mobs") stand on
+the page of the map their first chapter replays: the mask dancer and the fuse ghost on map 1, the
+trail serpent on map 3.
 
 A run notes who it meets once a second (`ui/shell/runWatch.ts`, `meta/foes.ts noteFoes`): field
 mobs above ground, elites and the boss. The list goes into the save's `foes` when the run is
 settled, for chapter, arena and challenge runs alike. Save v9's migration fills `foes` from the
-progress an old save already shows (`metBefore`: every enemy of a cleared map, and those of the
+progress an old save already shows (`metBefore`: every enemy of a cleared map, a late mob once its first chapter is cleared, and those of the
 next map up to the wave reached), so a returning player does not start from an empty codex.
 
 ## Pacing targets

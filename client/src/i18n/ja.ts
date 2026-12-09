@@ -85,6 +85,7 @@ export const ja: Table<typeof en> = {
       slam: { cause: '叩きつけを食らった', tip: '地面に円が光ったら、外へ歩こう' },
       bullet: { cause: '撃ち倒された', tip: '弾はまっすぐ飛ぶ：横へずれてかわそう' },
       zone: { cause: '危険地帯に立っていた', tip: '地面に円が光ったら、外へ歩こう' },
+      chase: { cause: '走りすぎた', tip: '走り続けるほど強くなる攻撃がある：立ち止まって戦おう' },
     },
     goal: {
       record: '新記録：ウェーブ {wave}！',
@@ -178,6 +179,7 @@ export const ja: Table<typeof en> = {
     evolved: '進化済み',
     passives: 'パッシブ',
     other: 'その他',
+    map: '地形',
   },
   card: {
     act: {

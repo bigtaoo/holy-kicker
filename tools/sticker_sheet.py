@@ -52,8 +52,12 @@ ITEM_PX = 2.5
 def deco_sizes(style):
     """name -> world units, read from the chapter's DecoStyle in decoView.ts."""
     ts = (ROOT / "client/src/game/decoView.ts").read_text(encoding="utf-8")
-    block = re.search(rf"export const {style}_DECO: DecoStyle = {{\s*kinds: \[(.*?)\]", ts, re.S).group(1)
-    return {n: int(v) for n, v in re.findall(r"name: '(\w+)'.*?size: (\d+)", block)}
+    block = re.search(rf"export const {style}_DECO: DecoStyle = {{\s*kinds: \[(.*?)\n  \],", ts, re.S).group(1)
+    # the first entry of a name wins: a later one (the monk's loose papers) is the same frame drawn smaller
+    sizes = {}
+    for n, v in re.findall(r"name: '(\w+)'.*?size: (\d+)", block):
+        sizes.setdefault(n, int(v))
+    return sizes
 
 
 def outline(im, units, speck=SPECK):

@@ -1,18 +1,20 @@
-import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, MAPS, WAVES, mapOf, underground, type BossKind, type EliteKind, type MobKind, type SimState } from '@hk/engine';
+import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, LATE, MAPS, WAVES, mapOf, underground, type BossKind, type EliteKind, type MobKind, type SimState, isNight } from '@hk/engine';
 
 // The Codex's enemies (docs/design.md "Monster codex"): every horde mob, elite and boss the player
 // has met at least once, each on the map it first walks (its home). The save keeps their ids in
 // this order; a run samples who is on the field (runWatch) and the new ones are recorded when it
-// is settled. Pure, so it is tested without Pixi.
+// is settled. The late mobs (chapter 11 on, docs/content.md "Late mobs") live on the map of their
+// first chapter; the night bosses (docs/content.md "Night bosses") on the map they come from, after its
+// boss (the puppeteer's puppets are him, not foes of their own). Pure, so it is tested without Pixi.
 
-export type FoeId = MobKind | EliteKind | BossKind;
+export type FoeId = Exclude<MobKind, 'puppet'> | EliteKind | BossKind;
 
 /** Each enemy's home map, in Codex order: map by map, the horde, then its elite, then its boss. */
 export const FOE_HOME: Readonly<Record<FoeId, number>> = {
-  chaser: 1, runner: 1, jar: 1, swarm: 1, rat: 1, hungry: 1, crow: 1, beast: 1, charger: 1, abbot: 1,
-  clam: 2, leech: 2, mosquito: 2, shooter: 2, emerger: 2, toadKing: 2, carp: 2,
-  wolf: 3, caster: 3, frostchild: 3, snowball: 3, icetomb: 3, skeleton: 3, shard: 3, wolfLeader: 3, witch: 3,
-  effigy: 4, scrap: 4, umbrella: 4, wuchang: 4, peddler: 4, doorGod: 4, judge: 4,
+  chaser: 1, runner: 1, jar: 1, swarm: 1, rat: 1, hungry: 1, crow: 1, beast: 1, mask: 1, fuse: 1, charger: 1, abbot: 1, bell: 1,
+  clam: 2, leech: 2, mosquito: 2, shooter: 2, emerger: 2, toadKing: 2, carp: 2, turtle: 2,
+  wolf: 3, caster: 3, frostchild: 3, snowball: 3, icetomb: 3, serpent: 3, skeleton: 3, shard: 3, wolfLeader: 3, witch: 3, ogre: 3,
+  effigy: 4, scrap: 4, umbrella: 4, wuchang: 4, peddler: 4, doorGod: 4, judge: 4, puppeteer: 4,
   monk: 5, drum: 5, eyepillar: 5, hook: 5, demon: 5,
 };
 
@@ -21,8 +23,10 @@ export const FOE_IDS = Object.keys(FOE_HOME) as FoeId[];
 export type FoeRank = 'mob' | 'elite' | 'boss';
 
 export function foeRank(id: FoeId): FoeRank {
-  return (CHAPTER_BOSSES as readonly string[]).includes(id) ? 'boss' : (CHAPTER_ELITES as readonly string[]).includes(id) ? 'elite' : 'mob';
+  return (CHAPTER_BOSSES as readonly string[]).includes(id) || isNight(id) ? 'boss' : (CHAPTER_ELITES as readonly string[]).includes(id) ? 'elite' : 'mob';
 }
+
+const isLate = (id: FoeId): id is 'mask' | 'serpent' | 'fuse' => id === 'mask' || id === 'serpent' || id === 'fuse';
 
 const isFoe = (v: unknown): v is FoeId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(FOE_HOME, v);
 
@@ -64,9 +68,10 @@ export function metBefore(cleared: number, best: readonly number[]): FoeId[] {
     if (i < cleared) done[m] = true;
     reach[m] = Math.max(reach[m], b);
   });
-  const out: FoeId[] = [];
+  const out: string[] = [];
   for (let m = 0; m < MAPS; m++) {
-    if (done[m]) out.push(...FOE_IDS.filter((id) => FOE_HOME[id] === m + 1));
+    // a late mob (chapter 11 on) only once its first chapter is cleared; no old save met a night boss
+    if (done[m]) out.push(...FOE_IDS.filter((id) => FOE_HOME[id] === m + 1 && !isNight(id) && (!isLate(id) || LATE[id].from <= cleared)));
     else if (reach[m] > 0) {
       for (const k of CHAPTER_MOBS[m]) if (k.from <= reach[m]) out.push(k.kind);
       if (CHAPTER_PACKS[m].from <= reach[m]) out.push(CHAPTER_PACKS[m].kind);

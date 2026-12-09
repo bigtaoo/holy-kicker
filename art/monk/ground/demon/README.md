@@ -46,3 +46,19 @@ python tools/make_tile.py art/monk/ground/demon/cave2c_src.png client/public/art
 `--quad` blends four shifted copies instead of two: with the old half-shift blend the big
 plates showed straight seam lines where the copies' own seams met. Mean RGB 99,109,115 (cold);
 `GROUND_LIGHT` for map 5 is now 107 (`tools/ground_light.py`).
+
+## The broken pagoda (U5, 2026-12-08)
+
+Demon Peak's landmark, a pagoda on a spill of its own rubble (`broken_pagoda.txt`; the original
+is `broken_pagoda_raw.png`), placed like the other maps' landmarks (`landmark` in `decoView.ts`,
+`placeLandmarks` in `deco.ts`). Text-to-image drew its fire violet and its windows red; violet is
+the enemies' attacks (art direction §3) and warm is the monk's, so `--violet` grades both to a
+cold ghost-fire blue, as `cool_glow.py` did for the braziers:
+
+```
+python tools/cool_prop.py demon/broken_pagoda_raw.png demon/broken_pagoda.png --violet --keep 300
+python tools/add_deco.py ch5/ground/cave_deco art/monk/ground/demon/broken_pagoda.png@340
+```
+
+Its size (360 units) is its height, so the narrow tower stands about 2.4 times the small stupas.
+Props are not depth sorted, so mobs walk over its rubble and roofs as over any prop.

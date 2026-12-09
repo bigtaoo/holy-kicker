@@ -81,3 +81,16 @@ export function pageLang(query: URLSearchParams, accept: string | undefined): 'e
   if (q === 'en' || q === 'zh') return q;
   return accept?.trim().toLowerCase().startsWith('zh') ? 'zh' : 'en';
 }
+
+/**
+ * Whether a client's Accept-Encoding takes gzip: `gzip` or `x-gzip` named with no q, or a q above 0
+ * (`gzip;q=0` refuses it). A bare `*` is not taken as a yes: a reply goes gzipped only when gzip is asked for by name.
+ */
+export function takesGzip(accept: string | undefined): boolean {
+  return (accept ?? '').split(',').some((part) => {
+    const [name, ...params] = part.split(';').map((s) => s.trim().toLowerCase());
+    if (name !== 'gzip' && name !== 'x-gzip') return false;
+    const q = params.find((p) => p.startsWith('q='));
+    return q === undefined || Number(q.slice(2)) > 0;
+  });
+}

@@ -582,34 +582,92 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   a revive, a pick or the bell) shows as a soft 3 Hz pulse of the hero's alpha down to 55 %
   (`client/src/game/guardPulse.ts`), not a hard strobe. Bot runs: playtests.md "Enemies".
 
-### Proposal: three late-chapter kinds (not built)
+### Late mobs (chapters 11–20, ENGINE_VERSION 60)
 
-Recorded 10-29 after comparing the CrazyGames horde-survival field (Ninja Tide and the like):
-from chapter 6 on our chapters replay the five maps with the same mobs, only tougher, and the
-one strategy that clears everything is still circling the horde (memory: the kiting player).
-Three new mechanics would make the later acts read as new places and punish a long circle
-without punishing standing your ground. One joins at a time from chapter 11 (11, 13, 16),
-mixed into the replayed map's horde as every 8th–10th newcomer:
+From chapter 6 the chapters replay the five maps with the same mobs, only tougher, and the one
+strategy that cleared everything was a long circle round the horde (memory: the kiting player;
+10-29 proposal). Three kinds now come for a hero who **keeps running** and leave alone one who
+fights where he stands (docs/design.md "Running is not a plan"; tuning in `LATE`, engine/maps.ts;
+code in `systems/late.ts`).
 
-| Kind | Behaviour | Answers |
+- **Running** (`RUN`, `systems/running.ts`): each hero's own step, eased by 1/32 a tick; while
+  that average keeps at least 60 % of his top speed his running clock counts up, else it is 0.
+  It counts a balance bot's normal play about 1–3 % of a run past 2 s, a circling or straight
+  bot 92–99 %.
+- **They join on the ring** once a second while fewer than their cap stand, never in the arena
+  or the sandbox. Each 20 s a hero has kept running raises every cap by one, up to three more
+  (`LATE.chaseEvery`, `chaseMax`), and their blows on him by 25 % of their own, without end
+  (`chaseHurt`: twice as hard after 80 s): the long circle draws more of them and ends; the
+  fight never does.
+- While one acts (its clock `t` is not 0 and it is not resting) the horde step leaves it be
+  (`still.ts lateStill`); otherwise it walks at the hero like any chaser.
+
+| Kind | From | Cap | Behaviour |
+|---|---|---|---|
+| Mask dancer (傩面鬼) | 11 (2 from 14) | 1 | Seeing a hero run 2 s within 1200, marks where he will be in 0.8 s (a ring of 140) and strikes there 0.8 s later: 150 % of a mob's blow and a 40 % slow for 0.3 s (a stun does not hold the mark: the dancer still lands with its strike); rests 4 s |
+| Trail serpent (血迹蛇) | 13 | 2 | With a hero running 2 s, comes up 700 ahead and 400 off his line and crosses it at 600/s for 1.3 s, a trail circle (60) every 2 ticks behind it: 0.27 s warning, 3 s, 100 % of a blow every 10 ticks; rests 6 s |
+| Fuse ghost (引火鬼) | 16 | 3 | Within 400 behind a hero running 3 s it lights (1 s), then dashes at 250 % of his speed along the line to where he will be, up to 1.5 s, and blows up on him or at the end: a circle of 200, 250 % of a blow, and the mobs inside lose 60 % of a mob's health. Next to a hero who stands (within 260) it marks him 1.2 s and blows up where it stands for half of that: a kill tool for the player who baits it |
+
+- **Hurt** goes through `hurtPlayer` like any blow (scaled by the chapter, the guard after a hit
+  applies); its source is the kind (`mask`, `serpent`, `fuse` in the tally), and a fuse ghost's
+  blast on the horde is the map's (`map`, "Terrain" in the build review). The death card names
+  them a zone.
+- **Art** (`art/monk/mobs/late/`): a baked sheet each, loaded from chapter 6 with the map
+  props (`chapterNeeds` piece `late`, `Art.late`). The marks follow the telegraph rule (a red
+  decal for what is coming, a cold glow for what hurts now; `game/hazardView.ts drawLateMark`):
+  a marking mask dancer beats a violet ring round himself, a lit or counting fuse ghost lays a
+  filling red disc of its blast, a dashing one an arrow lane to where it blows up and the disc
+  there; the strike itself is a burst of rings and sparks (`game/groundFx.ts`), the serpent's
+  trail a violet slick. Sounds: `soundCues.ts` (wind-up, splash, slam, boom). The corgi theme
+  (frozen) keeps the jiangshi, leech and lantern sprites tinted cold violet (`cast.ts LATE_TINT`).
+
+### Night bosses (mid-boss waves of chapters 6–20, ENGINE_VERSION 61)
+
+Acts 2–4 replayed the old bosses, empowered, on their mid-boss waves, so from chapter 6 on there was
+no new face to meet. Four bosses of the night now take most of those waves (tuning in
+`engine/night.ts`; code in `systems/bell.ts`, `turtle.ts`, `ogre.ts`, `puppeteer.ts`, with shared parts
+in `nightBoss.ts` and `bossHurt.ts`). Each has **one attack to read** and **a moment after it when it is
+open**: its bar pulses while blows count more and goes grey with a padlock while none get through.
+Every attack draws a warning on the ground first (`client/src/game/nightDecals.ts`).
+
+| Boss | Home | Health | Its turn (in turn, every 2.4–2.8 s) | The opening |
+|---|---|---|---|---|
+| Soul-Eating Bell (噬魂钟) | 1 | 2600 | **Toll** (1 s warning): a ring from 200 to 1100 around it hurts (16), the horde in it too; safe right under the bell or far out. **Drop** (0.8 s): lifts and falls on where the hero stood, a circle of 220 (22) | Stuck 1.5 s after a drop: 150 % damage |
+| Old Softshell (老鳖精) | 2 | 2100 | **Spin**: withdraws (0.8 s, untouchable from then on) and rolls 2 legs along lanes aimed at the hero (0.4 s aim each, 1300/s, radius 120, 20), throwing the horde aside (not a foe that holds its ground, such as a lit fuse). **Breath**: a fan of 5 slow bubbles | Lies flipped 2 s after a spin: 200 % damage |
+| Snow Ogre (雪魈) | 3 | 2800 | **Ice**: 3 pillars come up 260–380 around the hero (0.5 s mark, then solid; 8 if one comes up under him; at most 6, each 18 s). **Gale** (1.4 s): a band 900 wide and 1600 long down its way to the hero hurts (18) everyone in it but those in a standing pillar's lee, and pushes the horde | Winded 1.5 s after a gale: 150 % damage |
+| Shadow Puppeteer (影戏师) | 4 | 1900 | **Play** (1 s): up to 3 puppets of himself stand up around him and all shuffle for 1 s, then each throws a fan (his 5 bullets, theirs 3 weaker ones, 4). **Leash** (0.6 s): for 4 s the hero cannot get further than 600 from him (never into a solid prop, nor out of the arena); hits on him in 3 different ticks cut it, so one area blow counts once | While a puppet stands the relic does not lock onto him (the player has to find him); a torn puppet pays no kill, gem or kick charge; the puppets tear when he falls, or when the next boss comes in before he fell |
+
+- **Which wave brings which** (`NIGHT_SLOTS`, [wave 20, wave 35]): every act from 2 meets all four;
+  the old empowered boss keeps the other slot in acts 2 and 4. Map 5 has no night boss of its own,
+  so its chapters bring one of the others.
+
+| Chapters | Wave 20 | Wave 35 |
 |---|---|---|
-| Trail serpent (血迹蛇) | A fast slithering mob that leaves a hurting trail behind it for 3 s | Circling: the loop the hero runs fills with trail |
-| Fuse ghost (引火鬼) | Walks at the hero; within 260 it stops, marks a circle (radius 200, 1.2 s) and bursts, hurting the hero and every mob inside | Standing in a crowd; a kill tool for the player who baits it |
-| Mask dancer (傩面鬼) | Keeps 600 off; every 5 s marks a spot 200 ahead of the hero's heading (0.8 s), then blinks there | Running one way; the mark gives a step aside |
+| 6–10 (act 2) | old | bell, softshell, ogre, puppeteer, bell |
+| 11–15 (act 3) | softshell, bell, softshell, ogre, puppeteer | bell, softshell, ogre, puppeteer, softshell |
+| 16–20 (act 4) | bell, softshell, ogre, puppeteer, ogre | old |
 
-- **Engine.** New `MobKind`s and per-chapter `CHAPTER_MOBS` entries, an ENGINE_VERSION bump
-  (52 when written), shipped on a Monday: weekly boards are keyed by the engine version and a
-  bump mid-week splits them. The fuse ghost's burst hurting mobs is the first friendly-fire
-  zone; zones today only test the hero.
-- **Art.** Baked frame loops (`tools/bake_mob.py`) for both themes: the corgi set needs its own
-  three (`client/themes/corgi.json`), cold palette, red eyes. Trail and fuse circle use the
-  attack violet, never warm colours.
-- **Proof.** `npm run balance` on chapters 11–20 with every bot style: the moving bots' win rate
-  must not fall more than a few runs (10-21's flanking test cost the moving bot 20–30 % of its
-  kills and was dropped, memory: kiting and play time); the `straight` and circling bots should
-  lose more. Journeys (`npm run journey`) keep the day-60 clear.
-- **Open.** Whether the codex gets three entries (yes, likely: it is a reason to reach act
-  three) and whether hard mode brings them earlier.
+- **Health** grows with the wave and the chapter like every mid-boss's (`waveFoeHp`, `LADDER`), and
+  act 3's two affixes ride on them too. The horde's 40 % hold while a boss stands applies.
+- **Hurt** goes through `hurtPlayer` (scaled by the chapter, the guard after a hit applies). Its
+  sources are `toll`, `drop`, `shell`, `ice`, `gale` and `puppet` in the tally; the death card calls
+  a toll, an ice pillar or a gale a zone, a drop a slam, the shell a charge and a puppet's fan a bullet.
+- **Story**: each speaks one line on wave 35 (`story.night.*`); on wave 20 it speaks the act's
+  mid-boss line (story.ts), even on the temple map, whose old mid-boss is mute.
+- **Codex**: each is filed as a boss on its home map, after that map's boss (`meta/foes.ts`); the
+  puppets are the puppeteer, not foes of their own. An old save's back-fill (`metBefore`) never
+  counts a night boss as met.
+- **Art**: each is a baked cutout-rig sheet like the carp's, in its home map's pack
+  (`art/ch1/mobs/bell`, `ch2/mobs/softshell`, `ch3/mobs/ogre`, `ch4/mobs/puppeteer`; drawings, specs and
+  notes in `art/monk/mobs/night/`), loaded with that map's piece (`chapterArt.ts` `nightPiece`,
+  `chapterNeeds.ts` names each a piece of its own) and drawn untinted facing left by
+  `game/nightView.ts`; his puppets are the puppeteer's sheet, see-through lavender (`cast.ts`). The
+  corgi theme has none drawn and tints the jiangshi each boss's cold colour (frozen).
+- **Bot**: the balance bot reads each attack (`bot/nightSense.ts`): it walks under the bell or out
+  of its ring, steps off the drop's circle and the shell's lane and gets into a pillar's lee before
+  a gale; the puppeteer's bullets and puppets it takes as any bullets and mobs.
+  `npm run balance -- 16 casual skilled ch=14 from=35` plays each run up to that wave's boss and
+  then fights it (`bot/duel.ts`). Bot runs: playtests.md "Night bosses".
 
 ## Maps (5)
 
@@ -621,16 +679,45 @@ mobs (lesson from the readability test: grass works best).
 
 | # | Ground | Mobs | Elites | Mid-boss (20, 35) | Boss (50) |
 |---|---|---|---|---|---|
-| 1 | **Ruined Temple** / 荒寺: grass and broken stones | Jiangshi, the hopping vampire (chaser), fox spirit (runner), ghost wisp (swarm), ghost jar, rat tide, hungry ghost, night crow, tomb beast (implemented) | Big jiangshi (charger, implemented) | Two big jiangshi (implemented) | **Fallen Abbot** / 堕落方丈 (implemented): slam |
-| 2 | **Misty Marsh** / 雾沼: reeds, shallow water (implemented: tile, props and drifting low mist) | Water ghost (emerger), toad (shooter), wisp, clam, leech, mosquito ring (implemented) | Toad king (shooter + zone, implemented) | Fallen Abbot, empowered (implemented) | **Black Carp King** / 黑鱼精 (implemented): dives, surfaces with a shockwave |
-| 3 | **Snow Pass** / 雪岭: snow, pines (implemented: tile and props) | Snow wolf (runner pack), ice wraith (zone), jiangshi recolour, frost child, snowball, ice tomb (implemented) | Wolf leader (charger + howl buffs, implemented) | Black Carp, empowered (implemented) | **Bone Witch** / 白骨精 (implemented): summons skeletons (splitters) |
-| 4 | **Ghost Market** / 鬼市: night street, blue lanterns (implemented: tile and props) | Paper effigy (splitter), lantern ghost (shooter), long-tongue ghost (emerger), Wuchang pair, paper umbrella, ghost peddler (implemented) | Door god statue (shielder, implemented) | Bone Witch, empowered (implemented) | **Underworld Judge** / 判官 (implemented): writes zones in lines, crosses them below half health |
-| 5 | **Demon Peak** / 魔窟: dark rock, purple fire (implemented: tile and props) | Fallen monk (shielder), shadow (runner), every earlier type, drum demon, eye pillar, soul hook (implemented) | Two elites at once (implemented) | Underworld Judge, empowered (implemented) | **Inner Demon** / 心魔 (implemented): a cold-coloured copy of the hero, uses the player's own relic |
+| 1 | **Ruined Temple** / 荒寺: cold grey moss and the temple's ruins: roof tiles, a stone lantern, steps, a fallen bell | Jiangshi, the hopping vampire (chaser), fox spirit (runner), ghost wisp (swarm), ghost jar, rat tide, hungry ghost, night crow, tomb beast (implemented) | Big jiangshi (charger, implemented) | Two big jiangshi (implemented) | **Fallen Abbot** / 堕落方丈 (implemented): slam |
+| 2 | **Misty Marsh** / 雾沼: reeds, shallow water, a stilt shrine (implemented: tile, props and drifting low mist) | Water ghost (emerger), toad (shooter), wisp, clam, leech, mosquito ring (implemented) | Toad king (shooter + zone, implemented) | Fallen Abbot, empowered (implemented) | **Black Carp King** / 黑鱼精 (implemented): dives, surfaces with a shockwave |
+| 3 | **Snow Pass** / 雪岭: snow, pines, a mountain gate (implemented: tile and props) | Snow wolf (runner pack), ice wraith (zone), jiangshi recolour, frost child, snowball, ice tomb (implemented) | Wolf leader (charger + howl buffs, implemented) | Black Carp, empowered (implemented) | **Bone Witch** / 白骨精 (implemented): summons skeletons (splitters) |
+| 4 | **Ghost Market** / 鬼市: night street, blue lanterns, an effigy stall (implemented: tile and props) | Paper effigy (splitter), lantern ghost (shooter), long-tongue ghost (emerger), Wuchang pair, paper umbrella, ghost peddler (implemented) | Door god statue (shielder, implemented) | Bone Witch, empowered (implemented) | **Underworld Judge** / 判官 (implemented): writes zones in lines, crosses them below half health |
+| 5 | **Demon Peak** / 魔窟: dark rock, purple fire, a broken pagoda in ghost fire (implemented: tile and props) | Fallen monk (shielder), shadow (runner), every earlier type, drum demon, eye pillar, soul hook (implemented) | Two elites at once (implemented) | Underworld Judge, empowered (implemented) | **Inner Demon** / 心魔 (implemented): a cold-coloured copy of the hero, uses the player's own relic |
 
 - The Inner Demon reuses the hero rig with a cold recolour, which saves a full boss rig and
   is the story beat: the last enemy is yourself.
 - Elite waves (every 5th that is not a boss wave: 5/10/15/25/30/40/45) use the chapter's elites; on maps 2–4 the last before each boss wave (15, 30, 45) adds the previous map's, and map 5 brings two earlier ones at once (`ELITE_PAIRS`) (implemented).
 - Art budget at launch: about 12 new mob images, 5 elites, 4 new boss rigs.
+
+### Map mechanics (act 2 on, ENGINE_VERSION 60)
+
+Each map has a mechanic of its own from chapter 6, never in the arena (`MAP_RULES`, engine/maps.ts;
+`systems/props.ts`, `systems/hazards.ts`). Hazards warn as a ring, then strike; props are things
+on the field, not foes (no aim, spell or kill count touches them): a hero touching one for 6 ticks
+breaks it, and so does a hazard that hurts mobs. Props keep 450–1000 from the hero and come back
+there once 1600 behind.
+
+| Map | Mechanic | What it asks |
+|---|---|---|
+| 1 Ruined Temple | **Incense altar**: on wave 3 and every 5th after, a ring of 260 lights 500 from the hero; standing in it 8 s (it burns back down outside) before 30 s run out pays the copper of 3 waves (`balance.json altarWaves`) | Hold a spot for a reward |
+| 2 Misty Marsh | **Gas bubbles**: one every 6 s, at most 4; kicked, gas of 220 round after 0.5 s for 3 s, every 10 ticks 30 % of a blow to heroes and 15 % of a mob's health to the horde | Kick it among the horde, then step out |
+| 3 Snow Pass | **Ice pillars**: 5 solid pillars (heroes and mobs walk round them); broken, every mob within 250 freezes 2 s | A wall to fight behind, a freeze to spend |
+| 4 Ghost Market | **Ghost soldiers**: on wave 2 and every 5th after, a column 240 wide and 2600 long marches through the hero's spot one of four ways after a 1.5 s warning: 200 % of a blow every 5 ticks, and the horde inside falls (10× a mob's health) | Step aside, let it mow the horde |
+| 5 Demon Peak | **Ghost-fire vents**: 5 vents round the hero erupt every 4 s, staggered, each a circle of 150 after 1 s: 150 % of a blow, half a mob's health; a new vent's first eruption is at least 2 s off (no glow before it), and a vent left behind stays over its eruption until it has died down | Read the beat |
+
+- The balance bot (`bot/groundSense.ts`) reads warning and striking hazards, a lit fuse
+  ghost's dash and a crossing serpent's way as danger; a calm seeking bot steps into a lit altar
+  near it and breaks props within 300. Circling bots ignore props and altars.
+- Bot runs: playtests.md "Late mobs and map mechanics".
+- **Look** (`art/monk/ground/late/`, one sheet `art/ch1/ground/late`): `game/groundView.ts` owns
+  one floor Graphics under the horde and splits the drawing: `propView.ts` the props as sprites
+  (an altar burning, bubbles and pillars shrinking as a kick wears them, a vent flat on the
+  ground that glows teal through its beat, the ghost soldiers standing faint through the warning,
+  then marching solid in two ranks), `hazardView.ts` the decals (a red disc filling as a timer
+  for every ring, a red arrow lane for the soldiers' column; stripes in the colour-blind mode),
+  the gas cloud with its pulse and the altar's gold ring and progress arc (the only warm thing:
+  it is the hero's reward), `groundFx.ts` the one-tick strikes and breaks. No full-screen effect.
 
 ## Story (light)
 
@@ -651,7 +738,9 @@ funny outside, serious threat (as agreed for the art).
   foes at night (the night tint); in act 3 its fragments corrupt them (the affixes); in act 4 it
   calls them all back one by one (the boss rush, whose leader speaks first). Chapter 20's boss
   lines are their own (`story.finale`): the demon leads every old foe into the final battle. The
-  corgi tells the same arc with Mecha-Biscuit's signal and chips.
+  corgi tells the same arc with Mecha-Biscuit's signal and chips. A night boss (engine 61, "Night
+  bosses" above) speaks the act's mid-boss line on wave 20 and a line of its own on wave 35
+  (`story.night.*`).
 
 ## International players
 

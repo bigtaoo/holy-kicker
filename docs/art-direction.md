@@ -241,11 +241,16 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
 
 - The night must show and the hero must carry the warmth: the ground stays cold and low in
   contrast (the cyan mobs must read, docs/content.md "Maps"), and the only warm things in the
-  field are the hero, his attacks, the pickups and the temple's own remains.
-- **Each map tells its place by its props, not its grass.** The Ruined Temple today reads as grass
-  and stumps; it needs broken roof tiles, toppled stone lanterns, steps and a fallen bell. The
-  marsh gets a stilt shrine, the snow pass a mountain gate, the ghost market its effigy stalls, and
-  Demon Peak a broken pagoda in purple fire.
+  field are the hero, his attacks and the pickups; the temple's own remains are cold stone too.
+- **Each map tells its place by its props, not its grass.** The Ruined Temple's grass is a cold
+  grey moss, and among its stumps lie broken roof tiles, a toppled stone lantern, steps and a fallen
+  bell. Each other map has one landmark, drawn about three props wide, one per 2000-unit cell at
+  most: the marsh a stilt shrine, the snow pass a mountain gate, the ghost market an effigy stall,
+  and Demon Peak a broken pagoda in ghost fire (`decoView.ts`, `deco.ts`; built 2026-12-08, the
+  effigy stall 2026-12-09, `art/monk/ground/ghost/README.md`; a sheet without a landmark's frame
+  leaves it out).
+  Their red and brown wood, the pagoda's violet fire and the temple's old sand and wood props are
+  graded to a cold blue-grey (`tools/cool_prop.py`): violet stays the enemies' attacks.
 - No full-screen effects in a run (docs/design.md "Ambient life").
 
 ## 12. The kick
@@ -330,4 +335,4 @@ to do.
 7. The cloud and eave frame atlas, beads, the Train stair (clouds, eaves, the XP beads, the kick
    ring, the logo and the title screen built 2026-12-08; the moon gates, the chapter box's beads and
    lanterns and the results' seal too; the stair comes with the Train page's redo).
-8. The world's props (section 11).
+8. The world's props (section 11) (built 2026-12-08).

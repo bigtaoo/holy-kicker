@@ -24,6 +24,8 @@ const PEAK: RunConfig = { ...MARSH, chapter: 5 };
 const ACT2: RunConfig = { ...MARSH, chapter: 7 };
 /** Chapter 12: the marsh in act 3, its elites with an affix (acts.ts). */
 const ACT3: RunConfig = { ...MARSH, chapter: 12 };
+/** Chapter 16: the temple in act 4, with its incense altar and all three late mobs (maps.ts). */
+const LATE: RunConfig = { ...MARSH, chapter: 16 };
 /** Hard mode on chapter 5: HARD's health and hurt, and three elites on wave 10. */
 const HARD_PEAK: RunConfig = { ...PEAK, hard: true };
 /** The other monks: their stats and passives (systems/monks.ts). */
@@ -99,9 +101,9 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-07 for ENGINE_VERSION 59 (59: every player's build tally, damage and kills per source, and the level-up hand's reroll, ban and skip counts and banned cards, which every run hashes, and RunConfig.cards, which no golden run plays; 58: RunConfig.technique, a spell the hero starts the run with, RunConfig.form, the relics' forms, and RunConfig.inscriptions, which no golden run plays; 57: the ghost market's Wuchang pairs, paper umbrellas and ghost peddler and the Demon Peak's drum demons, eye pillars and soul hooks, which the ghost and peak runs meet; 56: aimed attacks, the alms bowl's swallow and the kick pass a shut clam over, a snowball bursts only on a hero it can hit, a mosquito ring the cap cuts short closes all round, which the marsh, snow, act 2 and mutated runs meet; 55: the marsh's clams, leeches and mosquito rings and the snow pass's snowballs, frost children and ice tombs, and the marsh's and the snow pass's fallen mobs coming back as the wave's newcomers, which the marsh, snow, act 2 and 3, monk and mutated runs meet; 54: chapter 1's temple mobs, ghost jars, rat tides, hungry ghosts, night crows and tomb beasts, and the temple map's fallen mobs coming back as the wave's newcomers, which the chapter run meets, and every mob's vx, vy and ate, which every run hashes; 53: a first run's opening packs, its talismans as the first hand-picked card, of two, with a blast, which no golden run plays, and the player's `hand` flag for it, which every run hashes; 52: every wave's end sweeps the gems left on the field to the nearest standing hero, which every chapter run meets; 51: a charging elite has super armor, no knockback or stun from its aim to its dash's end, which the sandbox, snow, peak, hard and monk runs meet; 50: a first run deals FIRST_RUN_DEALS, steering to the healing incense, which no golden run plays; 49: run_end's movement counters on the player and fairer evolution pairs (fish to Alms Rice, beads to Calm Mind, halo to Focus), Wrath crit 7, Karma xp 12 / magnet 20; 48: cymbals thrown one after another at the nearest foes and ricochet, the halo's beams shoot needles, a lotus bloom scatters petals that can set off the next seed; 47: the acts' rules, acts.ts: the next map's newcomers and paired elites from act 2, elite and boss affixes from act 3, the boss rush from act 4; every foe holds its affixes and shield; 46: twenty chapters on the five maps in turn, health and hurt by LADDER, hard mode HARD percent more, the hero's lowest health kept for the stars; 45: the talisman, cluster bomb and Blade Circle spells join the pool and the opening deal, with their evolutions; 44: half a second untouchable after a pick, HERO.pickGuard, which the golden runs do; 42: from chapter 3 waves wait for kills and outrun mobs come back ahead, PACE.gate*, PACE.lag*; 43: chapter 4 hurts 150 %, which no golden run reaches).
+    // Recorded 2026-12-07 for ENGINE_VERSION 61 (61: the night bosses, night.ts: the bell, the softshell, the snow ogre and the shadow puppeteer on the mid-boss waves of chapters 6 to 20, and the puppets and their bullets, which no golden run meets; 60: the late ground from act 2, maps.ts: each map's mechanic, hazards and props, and the mask dancers, trail serpents and fuse ghosts that come for a hero who keeps running from act 3, which the act 2, act 3 and late runs meet, and the map's row in the build tally, which every run hashes (with that row dropped, every other run keeps its engine 59 hash); 59: every player's build tally, damage and kills per source, and the level-up hand's reroll, ban and skip counts and banned cards, which every run hashes, and RunConfig.cards, which no golden run plays; 58: RunConfig.technique, a spell the hero starts the run with, RunConfig.form, the relics' forms, and RunConfig.inscriptions, which no golden run plays; 57: the ghost market's Wuchang pairs, paper umbrellas and ghost peddler and the Demon Peak's drum demons, eye pillars and soul hooks, which the ghost and peak runs meet; 56: aimed attacks, the alms bowl's swallow and the kick pass a shut clam over, a snowball bursts only on a hero it can hit, a mosquito ring the cap cuts short closes all round, which the marsh, snow, act 2 and mutated runs meet; 55: the marsh's clams, leeches and mosquito rings and the snow pass's snowballs, frost children and ice tombs, and the marsh's and the snow pass's fallen mobs coming back as the wave's newcomers, which the marsh, snow, act 2 and 3, monk and mutated runs meet; 54: chapter 1's temple mobs, ghost jars, rat tides, hungry ghosts, night crows and tomb beasts, and the temple map's fallen mobs coming back as the wave's newcomers, which the chapter run meets, and every mob's vx, vy and ate, which every run hashes; 53: a first run's opening packs, its talismans as the first hand-picked card, of two, with a blast, which no golden run plays, and the player's `hand` flag for it, which every run hashes; 52: every wave's end sweeps the gems left on the field to the nearest standing hero, which every chapter run meets; 51: a charging elite has super armor, no knockback or stun from its aim to its dash's end, which the sandbox, snow, peak, hard and monk runs meet; 50: a first run deals FIRST_RUN_DEALS, steering to the healing incense, which no golden run plays; 49: run_end's movement counters on the player and fairer evolution pairs (fish to Alms Rice, beads to Calm Mind, halo to Focus), Wrath crit 7, Karma xp 12 / magnet 20; 48: cymbals thrown one after another at the nearest foes and ricochet, the halo's beams shoot needles, a lotus bloom scatters petals that can set off the next seed; 47: the acts' rules, acts.ts: the next map's newcomers and paired elites from act 2, elite and boss affixes from act 3, the boss rush from act 4; every foe holds its affixes and shield; 46: twenty chapters on the five maps in turn, health and hurt by LADDER, hard mode HARD percent more, the hero's lowest health kept for the stars; 45: the talisman, cluster bomb and Blade Circle spells join the pool and the opening deal, with their evolutions; 44: half a second untouchable after a pick, HERO.pickGuard, which the golden runs do; 42: from chapter 3 waves wait for kills and outrun mobs come back ahead, PACE.gate*, PACE.lag*; 43: chapter 4 hurts 150 %, which no golden run reaches).
     // A change here is a rules change: bump the version.
-    expect(ENGINE_VERSION).toBe(59);
+    expect(ENGINE_VERSION).toBe(61);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
     expect(run(CHAPTER, 1800, 1800).hashes[0]).toBe(GOLDEN_CHAPTER);
     expect(run(MARSH, 4800, 4800).hashes[0]).toBe(GOLDEN_MARSH);
@@ -110,6 +112,7 @@ describe('Engine', () => {
     expect(run(PEAK, 4800, 4800).hashes[0]).toBe(GOLDEN_PEAK);
     expect(run(ACT2, 4800, 4800).hashes[0]).toBe(GOLDEN_ACT2);
     expect(run(ACT3, 4800, 4800).hashes[0]).toBe(GOLDEN_ACT3);
+    expect(run(LATE, 4800, 4800).hashes[0]).toBe(GOLDEN_LATE);
     expect(run(HARD_PEAK, 4800, 4800).hashes[0]).toBe(GOLDEN_HARD);
     expect(GOLDEN_HARD).not.toBe(GOLDEN_PEAK);
     expect(run(FAT, 4800, 4800).hashes[0]).toBe(GOLDEN_FAT);
@@ -126,19 +129,20 @@ describe('Engine', () => {
   });
 
   it('steps the systems in the documented order', () => {
-    expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
+    expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
   });
 });
 
-const GOLDEN = 3761235290;
-const GOLDEN_CHAPTER = 2772396578;
-const GOLDEN_MARSH = 3034839190;
-const GOLDEN_SNOW = 1273130312;
-const GOLDEN_GHOST = 733998346;
-const GOLDEN_PEAK = 4185133536;
-const GOLDEN_ACT2 = 2041710089;
-const GOLDEN_ACT3 = 1156308962;
-const GOLDEN_HARD = 1631125986;
-const GOLDEN_FAT = 1693244061;
-const GOLDEN_NOVICE = 1903301679;
-const GOLDEN_MUTATED = [2340705008, 2818686, 1796677696];
+const GOLDEN = 18247786;
+const GOLDEN_CHAPTER = 146358486;
+const GOLDEN_MARSH = 1577553734;
+const GOLDEN_SNOW = 572986272;
+const GOLDEN_GHOST = 2909092366;
+const GOLDEN_PEAK = 3230033620;
+const GOLDEN_ACT2 = 284798400;
+const GOLDEN_ACT3 = 2266881926;
+const GOLDEN_LATE = 1449837252;
+const GOLDEN_HARD = 4283342362;
+const GOLDEN_FAT = 596409917;
+const GOLDEN_NOVICE = 1682273255;
+const GOLDEN_MUTATED = [209507488, 2199299786, 45124300];

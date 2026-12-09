@@ -50,7 +50,9 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   colours on enemies.
 - Theme and UI look: `docs/art-direction.md` (the theme bible: warm temple UI against a cold night,
   palette tokens, materials, motifs, icons, sounds); check a screen against it before styling it.
-- Hero and bosses use cutout skeletal animation; mobs use baked frame sequences.
+- The hero and the abbot (and the Inner Demon, the hero's rig) use cutout skeletal animation at runtime;
+  mobs and the other bosses (carp, witch, judge, the night bosses) are cutout rigs baked to frame
+  sequences (`tools/bake_mob.py`).
 - Buffs are a data-driven modifier stack.
 
 ## Layout

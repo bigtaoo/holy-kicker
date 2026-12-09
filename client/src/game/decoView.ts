@@ -36,7 +36,8 @@ export interface DecoStyle {
   fill?: number;
 }
 
-/** Chapter 1, the ruined temple's grass; tufts carry most of the variety. */
+/** Chapter 1, the ruined temple's cold moss; tufts carry most of the variety. Each map's landmark
+ * (`landmark: true`) is drawn on the monk's sheets only; a sheet without the frame leaves it out. */
 export const TEMPLE_DECO: DecoStyle = {
   kinds: [
     { name: 'grass_tuft', weight: 5, size: 95 },
@@ -45,11 +46,17 @@ export const TEMPLE_DECO: DecoStyle = {
     { name: 'dirt_patch', weight: 2, size: 190 },
     { name: 'stump', weight: 1, size: 105 },
     { name: 'gravestone', weight: 1, size: 100 },
+    // the temple's own ruin: roof tiles shaken loose, a toppled lantern, steps to nowhere, its bell
+    { name: 'broken_tiles', weight: 1, size: 115 },
+    { name: 'stone_lantern', weight: 1, size: 130 },
+    { name: 'steps', weight: 1, size: 150 },
+    { name: 'fallen_bell', weight: 1, size: 140 },
   ],
-  tint: 0xf0f0ea,
-  decal: { dirt_patch: { tint: 0xb0a47a, alpha: 0.75 } },
-  dark: { tint: 0x2a4a14, alpha: 0.3 },
-  light: { tint: 0xe0e890, alpha: 0.18 },
+  tint: 0xe4e8e4,
+  decal: { dirt_patch: { tint: 0x9aa4a4, alpha: 0.6 } },
+  // cold moss and moonlit grey, not the old yellow-green: the night is cold, the monk is warm
+  dark: { tint: 0x203a30, alpha: 0.3 },
+  light: { tint: 0xc8dcd0, alpha: 0.14 },
 };
 
 /** Chapter 2, the misty marsh: reeds most of all, puddles and lily pads lying flat in the mud,
@@ -62,6 +69,7 @@ export const MARSH_DECO: DecoStyle = {
     { name: 'mossrock', weight: 2, size: 110 },
     { name: 'log', weight: 1, size: 120 },
     { name: 'lantern', weight: 1, size: 110 },
+    { name: 'stilt_shrine', weight: 1, size: 330, landmark: true },
   ],
   ...(CORGI
     ? {
@@ -88,6 +96,7 @@ export const SNOW_DECO: DecoStyle = {
     { name: 'ice', weight: 2, size: 190 },
     { name: 'stump', weight: 1, size: 100 },
     { name: 'cairn', weight: 1, size: 110 },
+    { name: 'mountain_gate', weight: 1, size: 360, landmark: true },
   ],
   ...(CORGI
     ? {
@@ -119,6 +128,7 @@ export const GHOST_DECO: DecoStyle = {
     { name: 'burner', weight: 1, size: 105 },
     // the monk's street is busier: a few spirit papers blown loose between the props
     ...(CORGI ? [] : [{ name: 'papers', weight: 3, size: 85 }]),
+    { name: 'effigy_stall', weight: 1, size: 330, landmark: true },
   ],
   ...(CORGI
     ? {
@@ -146,6 +156,7 @@ export const PEAK_DECO: DecoStyle = {
     { name: 'crystals', weight: 2, size: 110 },
     { name: 'brazier', weight: 2, size: 115 },
     { name: 'stupa', weight: 1, size: 150 },
+    { name: 'broken_pagoda', weight: 1, size: 360, landmark: true },
   ],
   ...(CORGI
     ? {

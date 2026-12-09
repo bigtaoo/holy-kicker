@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import { MOUNTAIN_EXIT, PALM_EXIT, palmPose, palmSinks, type PalmExit } from './palmPose';
+import { MOUNTAIN_EXIT, PALM_EXIT, palmPose, palmShown, palmSinks, type PalmExit } from './palmPose';
 import { SHADOW_Z } from './shadow';
 import { ViewPool } from './viewPool';
 
@@ -39,6 +39,8 @@ interface Falling {
 
 export class PalmFalls {
   private readonly palms: Falling[] = [];
+  /** The run is paused: the hands hide (palmShown). */
+  private paused = false;
   private readonly hands = new ViewPool(() => new Sprite(), (s) => this.layer.addChild(s));
   private readonly shadows = new ViewPool(() => new Graphics(), (g) => this.layer.addChild(g));
 
@@ -69,7 +71,8 @@ export class PalmFalls {
     this.pose(this.palms[this.palms.length - 1]);
   }
 
-  update(dt: number): void {
+  update(dt: number, paused = false): void {
+    this.paused = paused;
     for (let i = this.palms.length - 1; i >= 0; i--) {
       const p = this.palms[i];
       p.t += dt;
@@ -92,6 +95,7 @@ export class PalmFalls {
     p.hand.scale.set(size * o.scaleX, size * o.scaleY);
     p.hand.position.set(p.x, p.y - o.lift);
     p.hand.alpha = o.alpha * (p.mountain && p.t >= p.fall ? MOUNTAIN_ALPHA : 1);
+    p.hand.visible = palmShown(this.paused);
     p.shadow.scale.set(o.shadow);
     p.shadow.alpha = o.shadowAlpha;
     return true;

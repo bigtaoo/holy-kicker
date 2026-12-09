@@ -1,6 +1,8 @@
 import { ELITE, type BossKind, type EliteKind, type MobKind, type RunConfig } from './config';
 import { Prng } from './math/prng';
 import { SRC_OTHER } from './tally';
+import type { Ground, Prop } from './hazard';
+import type { NightMove } from './night';
 import type { Flyer } from './kick';
 import type { Player } from './player';
 
@@ -85,8 +87,28 @@ export interface Elite extends Body {
 /** Still going, the chapter boss fell (won) or every hero is down (lost, until a revive). */
 export type Outcome = 'playing' | 'won' | 'lost';
 
-/** The carp adds 'dive' (under water, swimming after the hero) and 'rise' (its circle locked). */
-export type BossPhase = 'walk' | 'windup' | 'recover' | 'down' | 'dive' | 'rise';
+/**
+ * The carp adds 'dive' (under water, swimming after the hero) and 'rise' (its circle locked); a
+ * night boss 'act', an attack that holds on after its wind-up (night.ts).
+ */
+export type BossPhase = 'walk' | 'windup' | 'recover' | 'down' | 'dive' | 'rise' | 'act';
+
+/** A night boss's own state (night.ts); only they have one, so older runs hash as before. */
+export interface Night {
+  move: NightMove;
+  /** The turtle's legs of spin left. */
+  legs: number;
+  /** The way of the turtle's leg or the ogre's gale, a unit vector in TRIG_ONE. */
+  dx: number;
+  dy: number;
+  /** Ticks left open to weakPct percent damage (stuck, flipped, winded). */
+  weak: number;
+  /** Hits taken while the puppeteer's leash holds (one a tick at most), and the leash tick (b.t) of the last. */
+  cuts: number;
+  cutAt: number;
+  /** The ogre's ice pillars, marked (not yet solid, `t` ticks to rise) or standing (`t` their age). */
+  pillars: Prop[];
+}
 
 export interface Boss extends Body {
   kind: BossKind;
@@ -106,6 +128,7 @@ export interface Boss extends Body {
   affixes: number;
   guard: number;
   guardT: number;
+  night?: Night;
 }
 
 /** An elite or the boss: what the affixes work on. */
@@ -143,6 +166,8 @@ export interface Bullet extends Body {
   vx: number;
   vy: number;
   age: number;
+  /** A puppet's (the Shadow Puppeteer's decoys): it hurts less. */
+  puppet?: boolean;
 }
 
 export interface Zone {
@@ -395,6 +420,8 @@ export interface SimState {
   lotuses: Lotus[];
   /** Kick runs only (kick.ts): the kicked bodies in the air. */
   flyers?: Flyer[];
+  /** From act 2, outside the arena and the sandbox (hazard.ts): hazards, props, the altar, the heroes' running. */
+  ground?: Ground;
   volleyT: number;
   zoneT: number;
   spellT: number;
