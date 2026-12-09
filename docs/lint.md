@@ -17,18 +17,21 @@ Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
 
 | Script | What it does |
 | --- | --- |
-| `npm run lint` | ESLint over the four roots (`--concurrency auto`) |
+| `npm run check:lint` | `build/checkLint.mjs`: ESLint and `dprint check` side by side; fails on any finding or unformatted file |
+| `npm run lint` | ESLint alone over the four roots (4 threads); `npx eslint --fix <files>` fixes what it can |
+| `npm run format` | `dprint fmt`: formats every file dprint covers |
 | `npm run format:check` | `dprint check`: lists the files the formatter would change, and how |
-| `npm run lint:report` | `build/lintReport.mjs`: both, counted per directory and per rule; `-- --json <file>` saves the counts |
-| `npx dprint fmt <paths>` | formats those files (a fix batch only; see below) |
 
-`npm run check` runs `lint:report` at the same time as the release builds (`build/together.mjs`, which
-stops the report as soon as a build fails, so a red check is not held up by it). With cores to spare it
-adds no wall time; pinned to 4 busy cores it added about 90 s (builds 175 s alone, 267 s with the
-report). If CI's check job grows by more than about 30 s, give the report its own CI job instead. A warning never fails the report. It fails on a finding of a rule already in `ERRORS` (so a rule
-once made an error stays enforced by `check` too), and when ESLint cannot parse a file or dprint crashes,
-since the counts would then be wrong. An `eslint-disable` comment that no longer silences anything is
-counted as `unused-disable-directive`.
+Every rule on is an error, and the code has none: a finding, or a file dprint would reformat, fails
+`npm run check`. It runs `check:lint` at the same time as the release builds (`build/together.mjs`,
+which stops it as soon as a build fails). ESLint gets half the cores, at most 4 threads, each with its
+own TypeScript program: on 22 cores one thread took 239 s, 4 took 54 s and `--concurrency auto` no
+faster (and ran out of room once). `check:lint` also fails when ESLint cannot parse a file, when dprint
+crashes, and on an `eslint-disable` comment that no longer silences anything.
+
+Before committing, `npm run format` (or `npx dprint fmt <files>` for just yours), then `npm run lint`.
+A rule that is wrong for a line gets an `// eslint-disable-next-line <rule> -- <why>`, not a change to
+the config; a rule wrong for the whole code goes off in `eslint.config.mjs` with the reason beside it.
 
 ## Phase 1 (2026-12-08): report only
 
@@ -190,8 +193,16 @@ After batch 8 every one of the 1,178 linted files is clean of every rule and for
 | **total** | **1,178** | **0** | **0** |
 
 `no-floating-promises` is the first rule in `ERRORS`: a promise nobody awaits, catches or marks with
-`void` now fails `npm run lint` and the report in `npm run check`. The other rules can follow one at
-a time; new code from open branches may bring findings with it, which the report shows on merging.
+`void` now fails `npm run lint` and the report in `npm run check`.
+
+## Phase 3 (2026-12-09): every rule an error, check fails on lint
+
+With no finding of any rule anywhere, the rules moved into `ERRORS` in four commits (the promise
+rules; `max-len`, `no-unnecessary-type-assertion` and `unbound-method`; the untyped-value rules:
+`no-explicit-any`, the `no-unsafe-*` family, `restrict-template-expressions`, `no-base-to-string` and
+the rest; then the recommended correctness rules), after which `ERRORS` and `warnOnly` went: each of
+the 91 rules on runs at the level its config gives, an error. The report (`build/lintReport.mjs`) gave
+way to `build/checkLint.mjs`, which fails on any finding and on any unformatted file.
 
 ## Why dprint and 140 columns
 
@@ -212,7 +223,7 @@ Prettier puts every argument on its own line once a call wraps, so it adds four 
 dprint does (+18,365 against +8,679 at 140). dprint at 140 keeps the diff smallest; 140 is also where
 `max-len` sits, so formatter and linter agree.
 
-## Fixing, one batch at a time
+## Fixing, one batch at a time (how S4 went)
 
 A batch is one directory from the table (a `client/src/<dir>`, `server/src`, `build`, `engine`), done
 in one commit when no open branch is changing it:
@@ -228,9 +239,5 @@ files → `net` → `server/src` → `platform` → `meta` → `i18n` (every fea
 hour) → `game` and `ui` (after the in-run visual and monk branches land) → `engine` last, on a Monday,
 since engine changes ship only then.
 
-When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`; from then
-on a finding of it fails both `npm run lint` and `npm run check`. At the
-end every rule now on is an error: the promise rules, `max-len` 140, `no-unnecessary-type-assertion`,
-`unbound-method`, the `no-unsafe-*` family, `restrict-template-expressions`,
-`no-base-to-string`, `no-explicit-any` and the recommended correctness rules. Then `check` runs
-`npm run lint` and `npm run format:check` as failing steps instead of the report.
+When every directory was clean of a rule, the rule moved into `ERRORS`; once all were there, every
+rule became an error and `check` started failing on findings and formatting (Phase 3).
