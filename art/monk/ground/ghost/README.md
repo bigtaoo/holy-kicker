@@ -50,18 +50,22 @@ python tools/make_tile.py raw.png client/public/art/ch4/ground/street.png whole 
 The monk's street also scatters more props (`GHOST_DECO.fill` 0.85, and small loose spirit
 papers besides the big piles); the corgi's keeps the shared density.
 
-## The effigy stall (U5, 2026-12-08): still to draw
+## The effigy stall (U5, 2026-12-09)
 
-The ghost market's landmark is a stall of paper effigies (prompt `effigy_stall.txt`). On
-2026-12-08 the image service rate-limited every key for six tries in about three hours, so it is
-not drawn yet. The code is ready: `decoView.ts` lists `effigy_stall` (size 330, `landmark: true`)
-and leaves it out while `ch4/ground/street_deco` has no such frame. To finish it:
+The ghost market's landmark is a stall of paper effigies (prompt `effigy_stall.txt`, key G on the
+seventh try; the image service rate-limited every key through 2026-12-08). `decoView.ts` lists
+`effigy_stall` (size 330, `landmark: true`). The raw image came with brown wood, a red house, a
+lavender shadow under the table and a teal cast shadow beside it, so `cool_prop.py` grades it cold,
+dims the white paper a little so it does not glow at night, keeps only the stall's body, turns the
+lavender a slate and clears what was left of the cast shadow beside the legs:
 
 ```
-MISTRAL_KEY=<key> bash tools/generate_image.sh art/monk/ground/ghost/effigy_stall_raw.png art/monk/ground/ghost/effigy_stall.txt
-python tools/cool_prop.py art/monk/ground/ghost/effigy_stall_raw.png art/monk/ground/ghost/effigy_stall.png --keep 300
+MISTRAL_KEY=G bash tools/generate_image.sh art/monk/ground/ghost/effigy_stall_raw.png art/monk/ground/ghost/effigy_stall.txt
+python tools/cool_prop.py art/monk/ground/ghost/effigy_stall_raw.png art/monk/ground/ghost/effigy_stall.png --keep 300 --loose --violet --pale 0.8 --body 4 --lilac --foot 0.82,24,18
 python tools/add_deco.py ch4/ground/street_deco art/monk/ground/ghost/effigy_stall.png@320
 ```
 
-The street sheet has no WebP twin. Props are not depth-sorted, so mobs walk over a landmark's
-roof, as on the other maps.
+A second try that asked for four big effigies and no clutter came out without the sticker outline,
+with its awning cut off and a cast shadow, so the first stands. The small grey goods on its table read
+as goods, not as particular offerings. The street sheet has no WebP twin. Props are not depth-sorted,
+so mobs walk over a landmark's roof, as on the other maps.
