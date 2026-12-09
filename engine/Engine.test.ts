@@ -102,14 +102,13 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-09 for ENGINE_VERSION 62: the Holy Kick for every run, every player's charge, chain, stride
-    // and flyers hashed, and each monk's own kick (kick.ts MONK_KICK: the kicker's crit kills fill twice, the fat
-    // monk's near kills fill twice and he bumps a ring, the novice fills by running and flies himself, in place of
-    // Belly Bounce and Light Feet), which every run hashes; and LADDER's mob health from chapter 2 x1.07 rising to
-    // x1.30 from chapter 5, which every run past chapter 1 meets. Earlier versions and what each one changed:
+    // Recorded 2026-12-09 for ENGINE_VERSION 63: the kicker's own crit chance (MONK_STATS +20), which every
+    // kicker run hashes; the novice's flying kick at twice the line kick's damage (MONK_KICK.dashDamage) and the
+    // fat monk's Golden Bell among the opening deals (build.ts openingSpells); mob health from chapter 2
+    // up (chapters.ts LADDER.hp x1.0625 to x1.25). Earlier versions and what each one changed:
     // docs/changelog.md and this file's git history.
     // A change here is a rules change: bump the version.
-    expect(ENGINE_VERSION).toBe(62);
+    expect(ENGINE_VERSION).toBe(63);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
     expect(run(CHAPTER, 1800, 1800).hashes[0]).toBe(GOLDEN_CHAPTER);
     expect(run(MARSH, 4800, 4800).hashes[0]).toBe(GOLDEN_MARSH);
@@ -140,16 +139,16 @@ describe('Engine', () => {
   });
 });
 
-const GOLDEN = 980397724;
-const GOLDEN_CHAPTER = 4282005762;
-const GOLDEN_MARSH = 2129373271;
-const GOLDEN_SNOW = 2980876675;
-const GOLDEN_GHOST = 1882087198;
-const GOLDEN_PEAK = 1263399057;
-const GOLDEN_ACT2 = 2894369444;
-const GOLDEN_ACT3 = 232881619;
-const GOLDEN_LATE = 1311426336;
-const GOLDEN_HARD = 953909198;
-const GOLDEN_FAT = 1207032971;
-const GOLDEN_NOVICE = 1695808885;
-const GOLDEN_MUTATED = [1008541240, 886966488, 1667172899];
+const GOLDEN = 2566631534;
+const GOLDEN_CHAPTER = 1843387086;
+const GOLDEN_MARSH = 2883466469;
+const GOLDEN_SNOW = 3523180607;
+const GOLDEN_GHOST = 3389558815;
+const GOLDEN_PEAK = 2510571202;
+const GOLDEN_ACT2 = 483339068;
+const GOLDEN_ACT3 = 2978758294;
+const GOLDEN_LATE = 4261967591;
+const GOLDEN_HARD = 308559239;
+const GOLDEN_FAT = 3579680684;
+const GOLDEN_NOVICE = 1162489201;
+const GOLDEN_MUTATED = [3320442926, 1010219528, 2733249689];

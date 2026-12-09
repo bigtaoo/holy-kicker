@@ -126,8 +126,12 @@ export const FIRST_RUN_PICK = { level: 7, offer: 2, blastPct: 1000 };
 export type MonkId = 'kicker' | 'fat' | 'novice';
 export const MONK_IDS: readonly MonkId[] = ['kicker', 'fat', 'novice'];
 
+/**
+ * The kicker's crit chance (engine 63) feeds his Clean Strike and his Wrath lean; without it he won
+ * fewest of the three from chapter 8 on (docs/kick-prototype.md "Engine 63").
+ */
 export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
-  kicker: {},
+  kicker: { crit: 20 },
   fat: { maxHp: 50, speed: -15 },
   novice: { maxHp: -20, speed: 20, xp: 15 },
 };

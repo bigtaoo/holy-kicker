@@ -164,6 +164,8 @@ describe('chapter run', () => {
       // the twins in chapter 1, the previous chapter's boss empowered after it; never the chapter boss
       if (chapter === 1) expect([s.elites.length, s.boss]).toEqual([2, null]);
       else expect(s.boss).toMatchObject({ empowered: true, kind: 'abbot' });
+      // they outlive the hero's spells meanwhile (the kicker's crit could fell the twins)
+      for (const foe of [...s.elites, ...(s.boss ? [s.boss] : [])]) foe.hp = 1e9;
       idle(e, WAVES.ticks * 2);
       expect(s.outcome).toBe('playing');
       s.elites.length = 0;

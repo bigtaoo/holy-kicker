@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, HERO, type RunConfig } from '../config';
-import { FIRST_RUN_DEALS, FIRST_RUN_PICK, LEVELING, MAX_LEVEL, MAX_PASSIVES, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS, SPELL_CAST,
-  SPELL_LEVELS, xpToNext } from '../content';
+import { FIRST_RUN_DEALS, FIRST_RUN_PICK, LEVELING, MAX_LEVEL, MAX_PASSIVES, MONK_STATS, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS,
+  SPELL_CAST, SPELL_LEVELS, xpToNext } from '../content';
 import type { SimEvent } from '../events';
 import { Engine } from '../Engine';
 import { hashState } from '../hash';
@@ -229,7 +229,7 @@ describe('build effects', () => {
     const p = e.state.players[0];
     p.passives = [{ id: 'legs', level: 2 }];
     expect(stat(p, 'speed')).toBe(PASSIVES.legs.perLevel * 2);
-    expect(stat(p, 'crit')).toBe(0);
+    expect(stat(p, 'crit')).toBe(MONK_STATS.kicker.crit);
     p.hp = 50;
     p.offer = [{ kind: 'passive', id: 'iron' }];
     e.step([cmd(e, { pick: 0 })]);
@@ -377,9 +377,10 @@ describe('stats from outside the run', () => {
     const p = e.state.players[0];
     expect(p.maxHp).toBe(Math.trunc((HERO.hp * 120) / 100));
     expect(p.hp).toBe(p.maxHp);
-    expect(stat(p, 'crit')).toBe(3);
+    const kicker = MONK_STATS.kicker.crit ?? 0;
+    expect(stat(p, 'crit')).toBe(3 + kicker);
     p.passives.push({ id: 'wrath', level: 2 });
-    expect(stat(p, 'crit')).toBe(3 + 2 * PASSIVES.wrath.perLevel);
+    expect(stat(p, 'crit')).toBe(3 + kicker + 2 * PASSIVES.wrath.perLevel);
   });
 
   it('grow every hit by the attack bonus', () => {

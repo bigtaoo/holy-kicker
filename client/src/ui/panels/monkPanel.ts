@@ -38,7 +38,7 @@ const PORTRAIT: Record<MonkId, number> = { kicker: 310, fat: 310, novice: 270 };
 /** The numbers a monk's stats line shows, all as positive amounts (the text carries the sign). */
 export function statArgs(id: MonkId): Record<string, number> {
   const s = MONK_STATS[id];
-  return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0 };
+  return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0, crit: s.crit ?? 0 };
 }
 
 /** The favoured cards' icons, this big and this far apart, in a row under the portrait. */
@@ -97,7 +97,8 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions, W: nu
   // an owned monk's robe dyes, beside his button: dimmed until the shop opens (a tap says when)
   if (owned && a.dye) {
     const open = dyeShopOpen(save);
-    const d = button(t('dye.button'), 200, 96, () => a.dye?.(id), { size: 48, fill: open ? COLORS.saffron : COLORS.panelLocked, textFill: open ? undefined : COLORS.dim });
+    const d = button(t('dye.button'), 200, 96, () => a.dye?.(id), { size: 48, fill: open ? COLORS.saffron : COLORS.panelLocked,
+      textFill: open ? undefined : COLORS.dim });
     d.position.set(bx + 290, by);
     c.addChild(d);
   }
@@ -120,7 +121,9 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions, W: nu
   } else {
     const afford = save.jade >= monkPrice(id);
     const b = button(t('shop.price', { jade: monkPrice(id) }), 340, 96, () => a.buy(id), {
-      fill: afford ? COLORS.jade : COLORS.panelLocked, textFill: afford ? COLORS.outline : COLORS.dim, size: 48,
+      fill: afford ? COLORS.jade : COLORS.panelLocked,
+      textFill: afford ? COLORS.outline : COLORS.dim,
+      size: 48,
     });
     b.position.set(bx, by);
     c.addChild(b);

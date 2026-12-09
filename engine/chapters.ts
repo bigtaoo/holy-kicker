@@ -25,9 +25,11 @@ export function actOf(chapter: number): number {
  * (`npm run journey -- casual days=70`: with the acts a casual player clears all 20 around day 60).
  * Engine 62 gave back the Holy Kick's speed-up in mob health: hp from chapter 2 on is that ladder
  * x1.07, x1.15, x1.22, then x1.30 from chapter 5 (journey median day 44 back to about 59.5).
+ * Engine 63 gave back the kicker's crit chance (content.ts MONK_STATS) the same way: that hp again
+ * x1.0625, x1.125, x1.1875 on chapters 2-4, then x1.25 from chapter 5 (docs/kick-prototype.md "Engine 63").
  */
 export const LADDER = {
-  hp: [100, 128, 165, 212, 271, 522, 392, 471, 566, 681, 1310, 984, 1183, 1422, 1709, 3287, 2470, 2969, 3568, 4290],
+  hp: [100, 136, 186, 252, 339, 652, 490, 589, 708, 851, 1638, 1230, 1479, 1778, 2136, 4109, 3088, 3711, 4460, 5362],
   hurt: [100, 104, 108, 112, 116, 133, 126, 131, 136, 141, 161, 152, 158, 164, 171, 195, 184, 191, 199, 206],
   foe: [100, 105, 111, 117, 123, 148, 137, 144, 152, 160, 193, 178, 187, 197, 208, 250, 231, 243, 256, 270],
 };

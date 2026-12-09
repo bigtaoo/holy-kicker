@@ -1,8 +1,8 @@
 import { DROPS, HERO, SHRINE, ZEN, type RunConfig } from '../config';
 import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS,
-  MAX_LEVEL, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE, OPENING_DEAL,
-  PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS, xpToNext, type BeadsRing, type Card,
-  type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId } from '../content';
+  MAX_LEVEL, MONK_LEAN, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE,
+  OPENING_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS, xpToNext, type BeadsRing,
+  type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId } from '../content';
 import type { SimEvent } from '../events';
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, formFlag, formRow, STAFF_FORMS, type FormFlag } from '../forms';
 import { pullGems } from './drops';
@@ -208,9 +208,21 @@ function firstRunCard(s: SimState, p: Player): Card | null {
   return cardPool(p, s.config.sutras).some((c) => c.kind === card.kind && c.id === card.id) ? card : null;
 }
 
+/**
+ * The spells the opening deals from: OPENING_DEAL's, then the monk's lean spells outside the sutras
+ * (content.ts MONK_LEAN), so his lean comes before his slots fill: without it the fat monk's bot took
+ * the Golden Bell in 40 % of runs against 32 % for the others. The sutras' spells stay out: the
+ * novice's Lotus Steps in the opening cost him wins (docs/kick-prototype.md "Engine 63").
+ */
+export function openingSpells(p: Player): SpellId[] {
+  const lean = MONK_LEAN[p.monk].filter((id): id is SpellId => SPELL_IDS.includes(id as SpellId) && !SUTRA_IDS.includes(id as SutraId));
+  return [...OPENING_DEAL.spells, ...lean.filter((id) => !OPENING_DEAL.spells.includes(id))];
+}
+
 /** The opening spells not yet owned; the whole pool if they cannot fill an offer. */
 function openingPool(s: SimState, p: Player): Card[] {
-  const pool: Card[] = OPENING_DEAL.spells.filter((id) => !p.spells.some((sp) => sp.id === id) && !p.banned.includes(id)).map((id) => ({
+  const spells = openingSpells(p);
+  const pool: Card[] = spells.filter((id) => !p.spells.some((sp) => sp.id === id) && !p.banned.includes(id)).map((id) => ({
     kind: 'spell',
     id,
   }));

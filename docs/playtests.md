@@ -89,6 +89,11 @@ Engine 62 (one kick per monk, each with his lean, 2026-12-09; numbers in kick-pr
 "Engine 62"): chapter 8 casual, wins of 24, kicker 9, fat 11, novice 11 (engine 61: 5 / 11 / 11);
 chapter 3: 19 / 19 / 23 (15 / 16 / 17).
 
+Engine 63 (kicker crit +20 %, the fat monk's Golden Bell in his opening, the novice's flying kick
+x2; kick-prototype.md "Engine 63"). All seven chapters together, wins of 7 x 24, casual / skilled,
+same gear, on engine 62's ladder: kicker 58 / 95 → 81 / 113, fat 78 / 106 → 106 / 121, novice
+68 / 115 → 65 / 120.
+
 ## Spells
 
 - **The 2026-10-22 reworks** (cymbals, Halo Beam, lotus; history.md "Spells and passives"). Total
@@ -366,6 +371,10 @@ back, chapter 1 untouched: x1.20 from chapter 2 gave day 54, x1.27 day 56.5 (14 
 not by day 75), x1.35 about 65; shipped x1.07, x1.15, x1.22 on chapters 2–4 and x1.30 from
 chapter 5, day 59.5 (10 seeds, 48–68). Without the kick, engine 62 fell far behind (chapters
 14–19); without the monks' leans it ran about as fast as with them.
+
+Engine 63 (2026-12-09): the kicker's crit chance +20 % took it to day 48 (10 seeds, 37–54). Mob
+health took it back again, chapter 1 untouched: `LADDER.hp` x1.0625, x1.125 and x1.1875 on
+chapters 2–4, then x1.25 from chapter 5: day 59.5 (10 seeds, 47–68; kick-prototype.md "Engine 63").
 
 ## Gear and training
 

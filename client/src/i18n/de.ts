@@ -45,7 +45,7 @@ export const de: Table<typeof en> = {
   monk: {
     playing: 'Im Einsatz',
     joined: '{name} ist dabei!',
-    kicker: { stats: 'Ausgewogen' },
+    kicker: { stats: 'Krit-Chance +{crit}%' },
     fat: { stats: 'Leben +{hp}%, Tempo −{speed}%' },
     novice: { stats: 'Leben −{hp}%, Tempo +{speed}%, EP +{xp}%' },
   },

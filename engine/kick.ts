@@ -55,7 +55,8 @@ export const MONK_KICK = {
   runStep: toFp(150),
   /**
    * His kick: he flies dashRange in dashTicks, untouchable (and dashGuard after); every mob within
-   * dashRadius of him takes KICK.damage and is pushed dashPush aside. The guard is long because he
+   * dashRadius of him takes dashDamage percent of a hit (twice the line kick's: at KICK.damage his kick
+   * dealt 2-5 % of his damage, engine 63) and is pushed dashPush aside. The guard is long because he
    * lands inside the horde: with 0.2 s, 41 % of the blows he took came in the 1.5 s after a landing
    * and the bot won chapter 1 casual 0/24 (1 s: 15/24; docs/kick-prototype.md "Engine 62").
    */
@@ -63,6 +64,7 @@ export const MONK_KICK = {
   dashTicks: ticks(0.4),
   dashGuard: ticks(1),
   dashRadius: toFp(110),
+  dashDamage: 600,
   dashPush: toFp(240),
 };
 

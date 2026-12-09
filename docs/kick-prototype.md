@@ -185,3 +185,74 @@ to −20 % with his kick (he takes the horde's blows going through it).
   48–68; playtests.md "Twenty chapters"). The bot numbers above are from before that change.
 - Scratch tools, not in the repository: jobs run by a copy of `build/balance.mjs`'s runner with
   `MONK_LEAN`, `MONK_KICK` and `KICK` overrides per job; 24 seeds, 3 monks, 7 chapters, 2 styles.
+
+## Engine 63: monk balance
+
+Three fixes after engine 62, numbers before code (2026-12-09):
+
+- **Kicker: crit chance +20 %** (`MONK_STATS.kicker`). He won fewest of the three from chapter 8
+  on. Crit feeds both his Clean Strike (crit kills fill 2) and his Wrath lean. Tried at chapters
+  8 / 12 / 16 / 20, casual / skilled, against 4/10, 4/10, 6/15 and 7/9 before:
+
+  | variant | ch 8 | ch 12 | ch 16 | ch 20 |
+  | --- | --- | --- | --- | --- |
+  | crit +10 | 6/14 | 5/11 | 6/12 | 7/10 |
+  | crit +15 | 5/14 | 8/12 | 10/11 | 6/9 |
+  | attack +15 | 2/12 | 7/10 | 7/11 | 7/9 |
+  | `critFill` 3 | 6/13 | 3/11 | 7/13 | 4/7 |
+  | health +25 | 7/10 | 5/11 | 8/14 | 8/11 |
+  | crit +15, health +15 | 6/15 | 8/12 | 11/12 | 6/11 |
+  | **crit +20** | 6/15 | 8/11 | 8/14 | 8/13 |
+
+- **Fat monk: the Golden Bell in his opening.** The opening deals from `OPENING_DEAL.spells`, then
+  the monk's lean spells outside the sutras (`openingSpells`, systems/build.ts). Only the fat
+  monk's Bell was missing from the deal. His bot now takes it in 60 % of runs, against 32 % for the
+  other two (40 % / 32 % before). With the novice's Lotus Steps also in his opening, the novice lost
+  wins, so the sutras' spells stay out. The Bell made the fat monk stronger, and cutting his health
+  to +35 % or +25 % did not take that back: chapters 3 / 8 / 12 / 16 / 20 casual went
+  12 / 7 / 18 / 18 / 17 at +50 %, 11 / 5 / 18 / 18 / 17 at +35 % and 11 / 4 / 15 / 17 / 17 at +25 %.
+  He keeps +50 %.
+- **Novice: the flying kick deals 600 % of a hit** (`MONK_KICK.dashDamage`, twice the line kick's
+  `KICK.damage`). Its share of his damage, chapters 1 / 8 / 16 / 20 casual, went from
+  10.5 / 4.7 / 6.6 / 1.7 % to 14.2 / 7.1 / 11.3 / 2.9 %. The kicker's is 14.4 / 8.6 / 11.2 / 2.9 %.
+  1000 % (17 / 8.5 / 17 / 4.4 %) or 600 % with a radius of 150 (19 / 9.4 / 16.1 / 4.1 %) would have
+  made the novice's kick the strongest of the three.
+
+### Bot numbers (wins of 24, casual / skilled, same gear templates as "Engine 62")
+
+| chapter | engine 62 (k / f / n) | monk changes on engine 62's ladder | engine 63 (with the ladder below) |
+| --- | --- | --- | --- |
+| 1 | 17/18 · 18/22 · 18/22 | 21/23 · 21/22 · 17/22 | 21/23 · 21/22 · 17/22 |
+| 3 | 8/17 · 10/13 · 10/18 | 16/20 · 12/16 · 7/19 | 11/22 · 8/15 · 4/17 |
+| 5 | 12/16 · 9/13 · 9/15 | 14/17 · 13/15 · 6/17 | 7/14 · 10/12 · 2/16 |
+| 8 | 4/10 · 4/12 · 1/8 | 6/15 · 7/14 · 2/13 | 7/10 · 4/12 · 1/9 |
+| 12 | 4/10 · 12/15 · 9/16 | 8/11 · 18/21 · 9/15 | 2/8 · 15/17 · 6/13 |
+| 16 | 6/15 · 14/17 · 7/18 | 8/14 · 18/19 · 10/18 | 6/13 · 18/20 · 12/16 |
+| 20 | 7/9 · 11/14 · 14/18 | 8/13 · 17/14 · 14/18 | 6/8 · 12/14 · 13/18 |
+| all, casual | 58 · 78 · 68 | 81 · 106 · 65 | 60 · 88 · 55 |
+| all, skilled | 95 · 106 · 115 | 113 · 121 · 120 | 98 · 112 · 111 |
+
+The engine 62 column is engine 62 as shipped, with its ladder. It is not the same as the table in
+"Engine 62", which was measured before that ladder.
+
+The middle column shows what the monk changes did on their own. The kicker gained most and the fat
+monk more than planned; the novice's wins hardly moved, since his kick deals more but his wins
+depend on surviving. The last column adds the mob health that gives the speed-up back, so every
+monk wins less at the same gear. In the journey, a player reaches each chapter later and with more
+gear.
+
+- **Builds still differ**, and more than before (casual, chapters 1 / 8 / 16 / 20). Total
+  variation distance of the picks:
+  - kicker–fat 0.181 → 0.280;
+  - kicker–novice 0.229 → 0.223 (inside the noise between runs: "Engine 62" measured 0.25);
+  - fat–novice 0.195 → 0.274.
+
+  Of the final builds: 0.173 → 0.270, 0.220 → 0.227 and 0.178 → 0.273. Each monk takes his lean
+  cards more often than the other two do, by 31 (kicker), 26 (fat) and 33 (novice) points.
+- **The journey** (`npm run journey -- casual days=75`, 10 seeds, median chapter-20 clear): engine
+  62 day 59.5. With the kicker's crit on engine 62's ladder it was day 48 (37–54). Engine 62 had
+  given the kick's speed-up back in mob health, and the crit's goes back the same way: `LADDER.hp`
+  again ×1.0625, ×1.125 and ×1.1875 on chapters 2–4, then ×1.25 from chapter 5. Result: day 59.5
+  (47–68).
+  The journey plays only the kicker, so the other two monks' changes do not reach it.
+- Scratch tools as in "Engine 62", with `LADDER` added to the overrides.

@@ -29,9 +29,9 @@ Names are working names; every name ships through the string table (en / zh-CN s
 - Level-up: pick 1 of 3. Cards for full slots and maxed items stop appearing.
 - **The opening.** Most new players who leave do so during their first run, most on waves 1–2,
   so the first minute is busy and safe. The first two level-ups deal only attack spells
-  (`OPENING_DEAL`: cymbals, bolt, palm, incense, talisman, bomb, knives), so the first picks show
-  on screen. The first level costs 5 experience, the next ones at least 10 (`LEVELING.least`),
-  about one card every 8 s in the first minute. Chapter 1 opens with a horde of 50
+  (`OPENING_DEAL`: cymbals, bolt, palm, incense, talisman, bomb, knives; for the fat monk also his
+  Golden Bell, "Monks"), so the first picks show on screen. The first level costs 5 experience,
+  the next ones at least 10 (`LEVELING.least`), about one card every 8 s in the first minute. Chapter 1 opens with a horde of 50
   (`WAVES.openingHorde`, the usual size from wave 14 on), the first wave's mobs starting 560–1200
   from the hero, partly in view; while the opening horde is bigger than the wave's own, only that
   share of the kills leaves a gem (`gemPercent`), so the crowd is as strong in all as the wave's
@@ -228,11 +228,11 @@ Chosen and bought in the lobby's monk panel (the avatar at the top left, `client
 The kicker is free; the others are bought once with jade (`balance.json` "monks"), which gives
 jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `unlocks.monks`). A red dot on the avatar says one is affordable.
 
-| Monk | Price | Stats (`MONK_STATS`) | His Holy Kick (engine 62, `MONK_KICK` in `engine/kick.ts`, `systems/kickMoves.ts`) | Lean (`MONK_LEAN`) |
+| Monk | Price | Stats (`MONK_STATS`) | His Holy Kick (engine 62–63, `MONK_KICK` in `engine/kick.ts`, `systems/kickMoves.ts`) | Lean (`MONK_LEAN`) |
 |---|---|---|---|---|
-| Kicker Monk 蹴鞠僧 | free | none | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit | Wrath, Thunder Fire, Wisdom Eye, the relic |
+| Kicker Monk 蹴鞠僧 | free | crit chance +20 % (engine 63) | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit | Wrath, Thunder Fire, Wisdom Eye, the relic |
 | Fat Monk 胖和尚 | 500 jade | health +50 %, speed −15 % | **Belly Bump** 肚撞: a kill within 320 of him fills 2; his kick throws every mob within 360 (the 12 nearest) straight out from him, 700 far, each through 4 mobs, as kicked bodies | Golden Bell, Buddha Palm, Iron Head, Halo Beam, Lion's Roar |
-| Little Novice 小沙弥 | 300 jade | health −20 %, speed +20 %, XP +15 % | **Flying Kick** 飞踢: every 150 of ground he runs fills 1; his kick flies *him* 900 along the aim in 0.4 s, untouchable (1 s more after: he lands in the horde), each mob within 110 of his path takes the kick's damage and is pushed 240 aside; an elite or the boss stops him (big damage, stun) | Arhat Legs, Lotus Steps, Incense Ring, Alms Rice |
+| Little Novice 小沙弥 | 300 jade | health −20 %, speed +20 %, XP +15 % | **Flying Kick** 飞踢: every 150 of ground he runs fills 1; his kick flies *him* 900 along the aim in 0.4 s, untouchable (1 s more after: he lands in the horde), each mob within 110 of his path takes twice the kick's damage (engine 63) and is pushed 240 aside; an elite or the boss stops him (big damage, stun) | Arhat Legs, Lotus Steps, Incense Ring, Alms Rice |
 
 - The kick is the same button for all (Space, X, a quick tap; `KICK.full` 40, one point a kill);
   the monk changes what fills it and what it does. Belly Bounce and Light Feet were dropped for it
@@ -241,6 +241,9 @@ jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `un
   noise, so the card hint points a player at them too, and the monk panel shows them under his
   kick line. Each card sits in one lean only (the relic and the sutras aside), so the three builds
   differ; the numbers behind the lists are in kick-prototype.md "Engine 62".
+  The first two level-ups deal from the opening spells (`OPENING_DEAL`) and the monk's lean spells
+  outside the sutras, which adds the fat monk's Golden Bell (engine 63; `openingSpells` in
+  `systems/build.ts`).
 
 - The monk's stats join the gear's and training's at the bottom of the stat stack (`monkBonus`),
   so a −20 % health monk with +20 % health from gear has none left over.

@@ -20,6 +20,24 @@ week (`docs/design.md` "Challenge records and engine versions"). The rule matter
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
+## Engine 63 — 2026-12-09 (ships in the big update aimed at Monday 2026-12-14)
+
+Balancing the three monks after the kick (E6; docs/kick-prototype.md "Engine 63").
+
+- **Gameplay**
+  - The kicker gets +20 % crit chance (`MONK_STATS`). It feeds his Clean Strike and his Wrath
+    lean; before this he won fewest of the three from chapter 8 on.
+  - The fat monk's opening level-ups also deal his Golden Bell (`openingSpells`: the deal's
+    spells, then the monk's lean spells outside the sutras). His bot now takes it in 60 % of runs,
+    against 40 % before and 32 % for the other two monks.
+  - The novice's flying kick hits for 600 % of a hit instead of 300 % (`MONK_KICK.dashDamage`).
+    Its share of his damage goes from 2–10 % to 3–14 %, about the same as the kicker's kick.
+  - Mob health from chapter 2 up (`LADDER.hp` x1.0625, x1.125, x1.1875, then x1.25 from chapter
+    5; hard mode with it) takes back the crit's speed-up. The casual journey clears chapter 20 on
+    median day 59.5 (10 seeds, 47–68); it was day 48 with engine 62's ladder and 59.5 on engine 62.
+- **UI**
+  - The monk panel shows the kicker's crit chance on his stats line.
+
 ## Engine 62 — 2026-12-09 (ships in the big update aimed at Monday 2026-12-14)
 
 The Holy Kick for everyone, one kick per monk (E5; docs/kick-prototype.md "Engine 62").
@@ -42,6 +60,61 @@ The Holy Kick for everyone, one kick per monk (E5; docs/kick-prototype.md "Engin
 - **Fixes**
   - A replay keeps the kick (flag 4096 in `packCommands`): without it every run with a kick
     re-simulated to another hash, so boards and weekly runs would have refused it.
+
+## Engine 61 — 2026-12-07 (ships in the big update aimed at Monday 2026-12-14)
+
+Four night bosses for the middle and late chapters (E4; docs/content.md "Night bosses",
+docs/playtests.md "Night bosses"). Built on E3's engine 60 and merged with it, so the two ship
+together.
+
+- **Gameplay**
+  - Chapters 6–20 take their wave-20 and wave-35 mid-bosses from four new ones (`NIGHT_SLOTS`):
+    the Soul-Eating Bell (a toll ring, then a drop that sticks), the Old Softshell (untouchable
+    spins along lanes, then flipped open), the Snow Ogre (ice pillars, then a gale only their lee
+    escapes) and the Shadow Puppeteer (decoy puppets and a leash that hits cut). Each warns with
+    decals before it strikes.
+  - The puppeteer's leash counts hits on different ticks (one area blow is one cut) and never pulls
+    the hero into a solid prop or out of the arena; a torn puppet pays no kill, gem or kick charge;
+    the softshell's spin leaves foes that hold their ground in place; a night boss that never fell
+    takes its puppets and pillars with it when the next boss comes in.
+  - The ogre's rising pillar hurts as its own source (`ice`), which the death card reads as a zone.
+  - The casual journey still clears chapter 20 on a median day 57 (seeds 1–7), as on engine 60.
+- **UI**
+  - The four bosses drawn and rigged (baked like the other bosses), a boss bar that shows when blows
+    get through, a codex entry, death info and a one-line story each; the bell's drop draws its
+    landing once.
+- **Tools**
+  - The bots read the bosses' marks; `npm run balance -- … from=W` plays a duel up to one wave's
+    boss (`engine/bot/duel.ts`); engine 60 is kept as a replay fixture.
+
+## Engine 60 — 2026-12-07 (ships in the big update aimed at Monday 2026-12-14)
+
+Late mobs and one mechanic per map, so that running round the horde is no plan in the late
+chapters (E3; docs/content.md "Late mobs", "Map mechanics"; docs/design.md "Running is not a
+plan"; docs/playtests.md "Late mobs and map mechanics").
+
+- **Gameplay**
+  - Three late mobs from chapter 11: the mask dancer marks the floor and strikes it (it sees a
+    runner from 1200), the trail serpent crosses with a cold trail, the fuse ghost lights and
+    dashes. More of them join the longer a hero keeps running, and their blows on a hero who keeps
+    running grow by a quarter each 20 s (`LATE.chaseHurt`): bots that kite won 3 of the late
+    chapters' runs instead of 14, every run that runs in a loop or a line ends, and casual and
+    skilled stayed within seed noise.
+  - One mechanic per map from chapter 6: the incense altar (copper on the results), gas bubbles,
+    ice pillars, the ghost soldiers' column and the market vents. Every hazard's first strike
+    breaks the props it covers; map mechanics and the late caps follow a living hero.
+  - Chapters 1–5 play exactly as before (an optional `s.ground`); the casual journey's median
+    chapter-20 clear moved from day 53 to 52.5 (14 seeds).
+- **UI**
+  - The late mobs and the map's props drawn in the cold sticker style with readable warnings: red
+    decals for what is coming, cold glows for what hurts now, warm gold only for the altar; the fuse
+    ghost's countdown fills its blast ring.
+  - Late-mob deaths have their own cause and tip (ran too long: stand and fight); the build page has
+    a row for the map; the results show the altars' copper.
+- **Fixes** (review)
+  - A new vent's first eruption is at least two warnings off, and a vent left behind stays over its
+    pending eruption until it has blown; a stunned mask dancer lands with its strike instead of
+    after it.
 
 ## Engine 59 — 2026-12-07
 

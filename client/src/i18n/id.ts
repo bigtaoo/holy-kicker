@@ -45,7 +45,7 @@ export const id: Table<typeof en> = {
   monk: {
     playing: 'Dimainkan',
     joined: '{name} bergabung!',
-    kicker: { stats: 'Seimbang' },
+    kicker: { stats: 'Peluang kritis +{crit}%' },
     fat: { stats: 'Darah +{hp}%, kecepatan −{speed}%' },
     novice: { stats: 'Darah −{hp}%, kecepatan +{speed}%, XP +{xp}%' },
   },

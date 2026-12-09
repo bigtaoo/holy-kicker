@@ -16,7 +16,7 @@ describe('hard mode', () => {
     expect(chapterHp(1, 1, true)).toBe(100);
     expect(chapterHp(1, 50, true)).toBeGreaterThan(HARD.hp);
     expect(chapterHp(7, 50, true)).toBeGreaterThan(chapterHp(7, 50));
-    expect(mobHp(30, 'chaser', 1, true)).toBeGreaterThan(mobHp(30, 'chaser', 4));
+    expect(mobHp(30, 'chaser', 1, true)).toBeGreaterThan(mobHp(30, 'chaser', 3));
     expect(mobHp(30, 'chaser', 1)).toBe(mobHp(30, 'chaser', 1, false));
   });
 

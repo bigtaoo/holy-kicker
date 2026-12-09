@@ -116,7 +116,7 @@ function strike(s: SimState, events: SimEvent[], p: Player, d: NonNullable<Playe
     const m = s.mobs[i];
     const x0 = m.x;
     const y0 = m.y;
-    hurt(s, events, i, p, KICK.damage, false, from);
+    hurt(s, events, i, p, MONK_KICK.dashDamage, false, from);
     // one still standing where it was is pushed aside, to the side of the line it stands on
     if (m.hp <= 0 || m.x !== x0 || m.y !== y0 || mobStill(m)) continue;
     const side = d.vx * (m.y - p.y) - d.vy * (m.x - p.x) < 0 ? -1 : 1;
