@@ -15,8 +15,12 @@ const W = 96;
 const H = 128;
 /** The flame's foot in frame px: where it would touch the ground. */
 const FOOT_Y = 118;
-const BODY = 0x9fe8e0;
-const CORE = 0xe6fffb;
+/** A muted teal, the core only a little lighter: a swarm of them must not outshine the monk (art-direction.md). */
+const BODY = 0x5f9e9c;
+const CORE = 0x8cc4bc;
+/** The flame's body radius and its tip's top in frame px: a little smaller than the other swarm mobs. */
+const BODY_R = 24;
+const TIP_Y = 26;
 const OUTLINE = 0x163038;
 const EYE = 0xff3048;
 
@@ -24,8 +28,8 @@ const EYE = 0xff3048;
 function flame(g: Graphics, ox: number, oy: number, sway: number, k: number, white: boolean): void {
   const cx = ox + W / 2;
   const by = oy + FOOT_Y - 30;
-  const r = 28 * k;
-  const tip = { x: cx + sway, y: oy + 14 };
+  const r = BODY_R * k;
+  const tip = { x: cx + sway, y: oy + TIP_Y };
   const fill = white ? 0xffffff : BODY;
   g.moveTo(tip.x, tip.y)
     .bezierCurveTo(cx + r * 0.9 + sway * 0.3, by - r * 1.2, cx + r * 1.15, by - r * 0.2, cx + r, by + r * 0.35)
