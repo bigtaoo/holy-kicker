@@ -144,6 +144,8 @@ export interface SaveData {
   codes: string[];
   /** The lantern track of the latest event played (events.ts). */
   event: EventProgress;
+  /** Offering lamps lit (lamps.ts). */
+  lamps: number;
 }
 
 export function newSave(): SaveData {
@@ -155,7 +157,7 @@ export function newSave(): SaveData {
     hard: false, hardBest: zeros(), hardStars: zeros(), hardChests: zeros(), hardOpened: zeros(), fell: zeros(), hardFell: zeros(), times: zeros(), hardTimes: zeros(), monk: 'kicker', monks: 1,
     kills: 0, achieved: [], dice: 0, gifts: 0, giftDay: 0, firstDay: 0, challenge: '', weeks: [], streak: 0, streakDay: 0, bestStreak: 0, dailyBest: { id: '', waves: 0 },
     arena: false, arenaBest: { waves: 0, tenths: 0 }, arms: {}, mastery: newMastery(), forms: newForms(), tester: false, inscriptions: emptySockets(),
-    foes: [], prefs: newPrefs(), dyes: newDyes(), trial: newTrial(), lastDay: 0, back: newBack(), codes: [], event: newProgress(),
+    foes: [], prefs: newPrefs(), dyes: newDyes(), trial: newTrial(), lastDay: 0, back: newBack(), codes: [], event: newProgress(), lamps: 0,
   };
 }
 
@@ -249,7 +251,8 @@ function owned(monks: number, id: unknown): boolean {
  * A save without mastery has played no relic towards it and picked no form (mastery.ts).
  * A save without experiment arms was offered none (experiments.ts enrolls it only while its first
  * run is still to come) and is no tester's. A save without the last lobby day starts no return gift
- * (back.ts), and one without codes or an event has redeemed none and played none. They came without a version: an added field changes
+ * (back.ts), one without codes or an event has redeemed none and played none, and one without lamps has lit none. They came
+ * without a version: an added field changes
  * no field's meaning, and an older build keeps them (saveKeep.ts).
  */
 export function parseSave(text: string | null): SaveData {
@@ -371,6 +374,7 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     back: parseBack(raw.back),
     codes: Array.isArray(raw.codes) ? keepCodes(raw.codes) : [],
     event: parseProgress(raw.event),
+    lamps: int(raw.lamps, 0, BALANCE.lamps.count, 0),
   };
   const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);
   return { ...kept, technique: techniqueOf(raw.technique, openTechniques(kept)) };

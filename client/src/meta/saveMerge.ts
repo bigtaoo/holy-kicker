@@ -110,6 +110,8 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     back: mergeBack(lead.back, trail.back),
     // a code either save was paid is paid: the lead's in order, then the other's it lacks
     codes: keepCodes([...lead.codes, ...trail.codes]),
+    // a lamp lit on either device stays lit (the copper each paid stays spent)
+    lamps: Math.max(lead.lamps, trail.lamps),
   };
   // an ended track one save drops is paid its steps still waiting (and remembered as paid)
   const withEvent = mergeEvents(merged, lead.event, trail.event, schedule(), now);

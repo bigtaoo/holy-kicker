@@ -134,6 +134,18 @@
     "lantern": [
       "#ee6a2c",
       "#a63c1a"
+    ],
+    "butter": [
+      "#f6dc7a",
+      "#c9a043"
+    ],
+    "flame": [
+      "#f0901e",
+      "#a8560f"
+    ],
+    "radiance": [
+      "#fff4d6",
+      "#e0b85a"
     ]
   }
 }

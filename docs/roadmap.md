@@ -152,7 +152,9 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   - training, gear and the jade chest (docs/unlocks.md);
   - daily tasks, weekly goals and the free 28-day merit path (docs/design.md "Retention");
   - the mastery tracks (engine 58, docs/mastery.md);
-  - the iOS ad-free card.
+  - the iOS ad-free card;
+  - the robe dyes and the season trial (jade and copper), and the offering lamps for the late
+    game's copper (docs/design.md "Offering lamps").
 - Planned:
   - a late-game sink for jade, cosmetic only (robe colours or skins);
   - a rebirth or season goal after all 20 chapters are cleared.

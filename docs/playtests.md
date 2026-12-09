@@ -390,8 +390,8 @@ three cloth ones, the three mineral ones and one gold one; at about 70 jade a da
 a player with all three monks has three times the jade dyes to buy. Copper is another matter: the
 kicker's three cloth dyes (300 000) are bought by about day 70, and from then copper piles up
 again (1.3 to 1.7 million on day 100, some 48 000 a day with nothing to buy). A player with all
-three monks has 600 000 more of cloth dyes, about two weeks' copper. A copper sink for the late
-game is open ("Copper in the late game" below).
+three monks has 600 000 more of cloth dyes, about two weeks' copper. The offering lamps now take
+the late game's copper ("Copper in the late game" below).
 
 ### Copper in the late game
 
@@ -408,7 +408,21 @@ the day; spent is the day's stock before plus what came in, less the stock after
 
 Copper runs out every day until gear is full (day 53–66) and the cloth dyes are bought (around
 day 70); from then on about 48k comes in a day (49k between days 71 and 100) and nothing takes it.
-Before the run, `npm run journey` stopped at `__HK_THEME__` (the Lantern Fair's dye reads the
+With the offering lamps (docs/design.md "Offering lamps"; measured 2026-12-09, the same journeys,
+seeds 1–3, the runs stopped between days 88 and 96): from about day 60 the bot lights lamps with
+whatever copper gear, training and the dyes leave, and the stock no longer piles up.
+
+| Day | Lamps lit | Copper held |
+|---|---|---|
+| 70 | 6–16 | 7–46k |
+| 80 | 14–19 | 40–69k |
+| 88–90 | 19–22 | 0–84k |
+
+About one lamp every two days by day 90 (lamp 20 costs 96 000), so the 12 titles stretch over
+well past a year of play, and the first offering dye (lamp 36, 2.1 million more from lamp 20)
+comes around day 130.
+
+Before the first run, `npm run journey` stopped at `__HK_THEME__` (the Lantern Fair's dye reads the
 theme since 2026-12-07); `build/journey.mjs` now builds the journey as the monk's.
 
 ## Journeys

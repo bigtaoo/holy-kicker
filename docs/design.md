@@ -471,7 +471,7 @@ Two currencies only:
 
 | Currency | Sources | Sinks |
 |---|---|---|
-| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, the season trial, patrol (small) | Gear merges, training, copper chests, cloth dyes |
+| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, the season trial, patrol (small) | Gear merges, training, copper chests, cloth dyes, the offering lamps |
 | **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, the season trial, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500), mineral and gold dyes |
 
 **Copper is deliberately scarce, so players replay cleared chapters.**
@@ -511,6 +511,9 @@ Two currencies only:
   Checked by the journey bot (`npm run journey -- casual ads days=60 seed=N`, its last lines): over
   60 days the jade held never exceeds the dearest dye (1200) plus the last seven days' income,
   and the shop opens no jade chest once gear is full (`chestBlock`; docs/playtests.md "Dyes and the trial").
+  Copper outran the dyes: once gear is full and the cloth dyes are bought (around day 70) about
+  48 000 a day came in with nothing to take it. The offering lamps ("Offering lamps" below) take it
+  from chapter 10 on, for the rest of a long player's life.
 
 ### Robe dyes
 
@@ -526,6 +529,8 @@ A cosmetic sink: a dye recolours a monk's robe and nothing else (no stats, in th
   is its prize; a trial dye returns to the shop for 1 200 jade 13 seasons later (`returnAfter`), so
   it stays a mark of having been there for a year. An event dye (tier `event`, no price) is never
   sold: a limited-time event gives it to every monk, as the Lantern Fair's last step gives Lantern.
+  An offering dye (tier `offering`, no price: butter, flame, radiance) is never sold either: the
+  offering lamps 36, 72 and 108 give it to every monk.
 - **The shop** shows the monk live in the chosen dye: tapping a swatch tries it on, the price
   button buys and wears it, Wear switches between dyes owned, Original colours takes it off. A
   dye owned and this season's trial prize show too (the prize to try, not to buy). The lobby marks
@@ -568,6 +573,35 @@ in place of a rebirth.
 - **Season** 28 UTC days from the merit epoch; a new season keeps the marks and starts the best
   and claims again. Merging two saves keeps the better best of one season and every claim.
 - The chapter card on the hard track names this season's trial once it is open.
+
+### Offering lamps
+
+`meta/lamps.ts`, `ui/economy/lampPanel.ts`, `balance.json` `lamps`. The late game's copper sink
+(docs/playtests.md "Copper in the late game"): copper offered as light in the temple, for status
+and nothing a run reads (no stats, no jade, no engine).
+
+- **Opens** with the chapter 10 clear (`lamps.opens`): the tasks panel gains a Lamps page after
+  Achievements (the corgi's Beacons); before that it is not shown. Its tab carries the dot while
+  the next lamp is affordable; the lobby rail's tasks dot stays for rewards.
+- **The ladder**: 108 lamps (a mala's count), lit one at a time in order; lamp k costs
+  20 000 + 4 000 × (k − 1) copper (`base`, `step`), so lamp 1 is 20 000, lamp 25 116 000 (about
+  2.5 days of late copper) and all 108 25.3 million, about 520 days of the 48 000 a day a full
+  player earns. Nothing is ever lost or reset.
+- **Titles**: every 9 lamps (`titleEvery`) a title, 12 in all, from Lamp Bearer to Master of
+  108 Lamps (the corgi: ranks, Recruit to Keeper of 108 Beacons). The page shows the title held, a 12-tile
+  track (6 × 2 in landscape, 4 × 3 in portrait; a tile shows the lamp that earns its title and names the title in a toast when tapped),
+  a meter to the next title and the Light button with the next lamp's price. A new title is
+  toasted. Showing it on the monk's plate in the lobby is for the monk panel (E5).
+- **Dyes**: lamps 36, 72 and 108 (`lamps.dyes`) give the offering dyes butter, flame and radiance
+  to every monk, shown as the claim haul's dye line; the corgi build, which has no dyes, gives none.
+- **Art**: the lamps on the page are a drawn placeholder (`lampGlyph`); the hall's glow in the
+  lobby growing with the count is the art line's (U5) to draw.
+- **Save**: `lamps`, the count lit (no version bump: an older save reads 0). Merging two saves
+  keeps the higher count; the copper follows the leading save's wallet, as every purchase.
+- **Analytics**: `buy` with `item: 'lamp'`, `n` (the lamp lit), `spent`, and `title` (the rank,
+  1–12) or `dye` when it earned one (docs/events.md "buy").
+- **The journey bot** lights lamps once gear is full and training is not waiting on copper,
+  after the dyes (`meta/journey.ts` `spend`).
 
 ## Retention
 
