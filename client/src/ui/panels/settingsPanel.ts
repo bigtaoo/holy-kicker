@@ -141,10 +141,10 @@ export function storedSettings(
   };
 }
 
-/** The build, dim and small; TESTER_TAPS taps on it mark the install a tester, which the line then says. */
+/** The build, dim; TESTER_TAPS taps on it mark the install a tester, which the line then says. */
 function versionLine(a: SettingsActions): Container {
   const text = () => (a.tester() ? t('settings.versionTester', { v: a.version }) : t('settings.version', { v: a.version }));
-  const line = label(text(), 42, COLORS.dim);
+  const line = label(text(), 48, COLORS.dim);
   let taps = 0;
   line.eventMode = 'static';
   line.cursor = 'default';
@@ -156,8 +156,8 @@ function versionLine(a: SettingsActions): Container {
   return line;
 }
 
-const W = 860;
-const ROW = 600;
+const W = 960;
+const ROW = 700;
 /** A landscape panel's width, for the two volume rows side by side, and the gap between them. */
 const PAIR_GAP = 100;
 const W_WIDE = 2 * (ROW + 160) + PAIR_GAP + 100;
@@ -203,6 +203,16 @@ function volumeRow(name: string, volume: number, set: (v: number) => void): Cont
   return row;
 }
 
+/** A row's heading in a column `width` wide, on a second line where one is too short (a long language's). */
+function columnHead(text: string, width: number): Container {
+  return fit(label(text, 48, COLORS.dim, { wordWrap: true, wordWrapWidth: width, lineHeight: 54, breakWords: /^(zh|ja|ko|th)/.test(getLocale()) }), width);
+}
+
+/** The step for a row of headings: one line's, or as many as its tallest needs. */
+function headStep(heads: Container): number {
+  return Math.max(HEAD, heads.height + 26);
+}
+
 /** A heading over a switch (or over nothing). */
 type Switch = { name: string; head: string; on: boolean | null; set: (on: boolean) => void };
 
@@ -224,7 +234,7 @@ function switchRows(a: SettingsActions, add: (c: Container, step: number) => voi
   const bw = (ROW + 160 - 24 * (items.length - 1)) / items.length;
   items.forEach((s, i) => {
     const x = (i - (items.length - 1) / 2) * (bw + 24);
-    const head = fit(label(s.head, 48, COLORS.dim), bw);
+    const head = columnHead(s.head, bw);
     head.x = x;
     heads.addChild(head);
     if (s.on === null) return;
@@ -233,7 +243,7 @@ function switchRows(a: SettingsActions, add: (c: Container, step: number) => voi
     sw.x = x;
     row.addChild(sw);
   });
-  add(heads, HEAD);
+  add(heads, headStep(heads));
   if (row.children.length) add(row, STEP);
 }
 
@@ -245,8 +255,8 @@ function topRow(view: Container, w: number, h: number, a: SettingsActions): { he
   const bw = (ROW + 160 - 24) / 2;
   const half = (bw + 24) / 2;
   const on = a.shake();
-  const left = fit(label(t('settings.language'), 48, COLORS.dim), bw);
-  const right = fit(label(on ? t('settings.shakeOn') : t('settings.shakeOff'), 48, COLORS.dim), bw);
+  const left = columnHead(t('settings.language'), bw);
+  const right = columnHead(on ? t('settings.shakeOn') : t('settings.shakeOff'), bw);
   left.x = -half;
   right.x = half;
   heads.addChild(left, right);
@@ -346,7 +356,7 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
   y += 20;
   add(label(t('settings.title'), 64), 100);
   const top = topRow(view, w, h, a);
-  add(top.heads, HEAD);
+  add(top.heads, headStep(top.heads));
   add(top.row, STEP);
 
   const volume = a.volume();
