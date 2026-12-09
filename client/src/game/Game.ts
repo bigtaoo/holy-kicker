@@ -1,4 +1,4 @@
-import { Application, BlurFilter, Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Application, BlurFilter, Container, Graphics, Sprite } from 'pixi.js';
 import { beadsRings, Engine, inZen, isMidBoss, mapOf, twinHp, quantizeMove, startAt, TICK_RATE, type MonkId, type PlayerCommand,
   type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
@@ -32,10 +32,8 @@ import { SpellView } from './spellView';
 import { ArsenalView } from './arsenalView';
 import { learnSpells } from '../dev/learn';
 import { SutraView } from './sutraView';
-import { SHADOW_Z, makeShadow, shadowTexture } from './shadow';
-import { makeDeco } from './decoView';
-import { arenaWalls } from './arenaView';
-import { Mist } from './mistView';
+import { makeShadow, shadowTexture } from './shadow';
+import type { Mist } from './mistView';
 import type { SceneOptions } from './scene';
 import type { LevelSettings } from './quality';
 import { computeViewport, type Viewport, wideScreen } from './viewport';
@@ -54,7 +52,8 @@ import type { Art } from './artTypes';
 import { wornRig } from './dyedRig';
 import { frameWork } from './frameWork';
 import { openingZoom, SlowMo, type BeatKind } from './slowMo';
-import { drawStick, heroBacking, hurtTint, makeRing, nightTint, sideGround, stageGround, stickSprites } from './stageArt';
+import { drawStick, heroBacking, hurtTint, layStage, makeRing, sideGround, stickSprites } from './stageArt';
+import { DevReadout } from './devReadout';
 import { sortSteadily } from './steadySort';
 import { lateHold } from '../lateArt';
 import { LOCAL, reactTo, type EventViews } from './simEvents';
@@ -111,7 +110,7 @@ export class Game {
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
   private readonly playMask = new Graphics();
   private readonly sides: Container;
-  private readonly label = new Text({ text: '', style: { fill: 0xffffff, fontFamily: 'Arial', stroke: { color: 0x000000, width: 4 } } });
+  private readonly label = new DevReadout();
   private readonly hero: HeroView;
   /** World point the camera centres on; trails the hero under the smooth camera. */
   private readonly camPos = { x: 0, y: 0 };
@@ -165,8 +164,6 @@ export class Game {
   onHeartbeat: () => void = () => {};
   private vp: Viewport = computeViewport(1, 1);
   private screenKey = '';
-  private fpsTimer = 0;
-  private levelName = '';
   paused = false; // a paused run neither simulates nor animates; it is still drawn
   /** Watching a replay (ui/challenge/replayWatch.ts) up to this tick: offers do not wait, and it stops there; 0 for a run in play. */
   watchEnd = 0;
@@ -206,18 +203,9 @@ export class Game {
     Object.assign(this.camPos, { x: lerpX(s.players[0], 1), y: lerpY(s.players[0], 1) }); // a resumed or sought run opens on its hero
 
     sortSteadily(this.world);
-    const stageNo = Math.min(mapOf(setup.chapter), art.stages.length);
-    const stage = art.stages[stageNo - 1];
-    this.world.addChild(stageGround(stage.ground, this.camPos, setup.chapter));
-    if (stage.deco && scene.deco !== 'none') {
-      const deco = makeDeco(stage.deco, scene.deco === 'props', stage.style, this.camPos, () => this.hero.view.position,
-        nightTint(setup.chapter));
-      this.world.addChild(deco).zIndex = SHADOW_Z - 1;
-    }
-    // the arena's walls lie on the ground, over its props
-    if (s.config.arena) this.world.addChild(arenaWalls()).zIndex = SHADOW_Z - 0.5;
-    this.mist = stage.mist && scene.mist ? new Mist(app.renderer, stage.mist, this.camPos) : null;
-    if (this.mist) this.world.addChild(this.mist.view);
+    const stage = art.stages[Math.min(mapOf(setup.chapter), art.stages.length) - 1];
+    this.mist = layStage(this.world, app.renderer, stage, { chapter: setup.chapter, cam: this.camPos, heroAt: () => this.hero.view.position,
+      deco: scene.deco, mist: scene.mist, arena: !!s.config.arena });
     const shadowTex = shadowTexture(app.renderer);
     const monk = setup.monk ?? 'kicker';
     this.hero = makeHero(wornRig(art, monk, setup.dye ?? null), Math.round((HERO_HEIGHT * MONK_HEIGHT[monk]) / 100));
@@ -271,7 +259,7 @@ export class Game {
         this.alarmT = ALARM_TIME;
       } };
 
-    this.root.addChild(this.world, this.label);
+    this.root.addChild(this.world, this.label.view);
     if (this.boss) this.bars.addChild(...this.boss.huds);
     if (this.elites?.bar) this.bars.addChild(this.elites.bar.view);
     this.root.addChild(this.bars);
@@ -280,8 +268,7 @@ export class Game {
     this.sides = sideGround(stage.ground, app.screen, this.root, this.world, setup.chapter);
     app.stage.addChild(this.sides, this.playMask, this.root, this.lowHp.view, this.stickBase, this.stickKnob);
 
-    // the fps / tick readout is for development only
-    this.label.visible = import.meta.env.DEV && !scene.record;
+    this.label.view.visible = import.meta.env.DEV && !scene.record;
     app.ticker.add(this.onTick);
   }
 
@@ -301,7 +288,7 @@ export class Game {
     // an explicit ?fxbudget= in the URL wins, for stress tests
     this.fx.pool.budget = this.groundFx.pool.budget = (this.scene.fxBudget || s.fxBudget) * SCREEN_AREA;
     this.damage.pool.max = s.numbers;
-    this.levelName = s.name;
+    this.label.level = s.name;
   }
 
   /** Re-fit to the screen whenever its size changes (resize, rotation, portal iframe). */
@@ -314,10 +301,7 @@ export class Game {
     this.root.position.set(vp.playX, vp.playY);
     this.playMask.clear().rect(vp.playX, vp.playY, vp.playW, vp.playH).fill(0xffffff);
     this.lowHp.layout(vp);
-    this.label.style.fontSize = Math.max(10, 48 * vp.scale);
-    this.label.style.stroke = { color: 0x000000, width: Math.max(1, 4 * vp.scale) };
-    // dev only, below the HUD strip, the wave counter and the boss bar
-    this.label.position.set(24 * vp.scale, 460 * vp.scale);
+    this.label.layout(vp.scale);
     const f = uiFrame(vp, this.platform.safeInsets());
     // a landscape frame lifts the bars to just under the build strip (hudLayout.ts)
     this.bars.y = f.y - vp.playY + (hudRows(f).bossTop - BOSS_BAR_TOP) * f.scale;
@@ -504,12 +488,7 @@ export class Game {
     this.damage.update(fxDt, hx, hy, this.alarm, hud);
 
     drawStick(this.stick, this.stickBase, this.stickKnob, STICK_RADIUS, this.app.screen.width, this.app.screen.height);
-    if (this.watchEnd) this.stickBase.visible = this.stickKnob.visible = this.label.visible = false;
-    this.fpsTimer -= dt;
-    if (this.fpsTimer <= 0) {
-      this.fpsTimer = 0.5;
-      this.label.text = `${Math.round(this.app.ticker.FPS)} fps  ${this.levelName}
-Lv ${p.level}  xp ${p.xp}  gems ${s.gems.length}  tick ${s.tick}`;
-    }
+    if (this.watchEnd) this.stickBase.visible = this.stickKnob.visible = this.label.view.visible = false;
+    this.label.update(dt, this.app.ticker.FPS, s);
   }
 }
