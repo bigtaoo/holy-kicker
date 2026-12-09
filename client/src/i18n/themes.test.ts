@@ -36,14 +36,14 @@ const each = () =>
 
 /** Each string of `table` with a word from `words`, placeholders aside. */
 const naming = (table: object, words: RegExp) =>
-  leaves(table).map((k) => `${k}: ${at(table, k)}`).filter((line) => words.test(line.split(': ')[1]!.replace(/\{\w+\}/g, '')));
+  leaves(table).map((k) => `${k}: ${at(table, k)}`).filter((line) => words.test(line.split(': ')[1].replace(/\{\w+\}/g, '')));
 const MONK_EN = /monk|relic|copper|jade|chapter|sutra|temple|demon|shrine|kick|training/i;
 const MONK_ZH = /和尚|僧|法器|法宝|法术|铜钱|玉|章|经文|寺|修炼|神龛|巡山|妖|魔|踢|鞠/;
 
 describe('theme words', () => {
   beforeAll(async () => {
     for (const [theme, { more }] of Object.entries(THEMES)) {
-      for (const [l, load] of Object.entries(more)) TABLES[theme]![l] = await load!();
+      for (const [l, load] of Object.entries(more)) TABLES[theme][l] = await load();
     }
   });
 
