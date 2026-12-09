@@ -12,16 +12,25 @@ function batch(install: string, events: ClientEvent[], host: Host = 'crazygames'
 }
 
 const session: ClientEvent = { e: 'session', t: DAY0 };
-const end = (wave: number, won = false, chapter = 1, gaveUp = false): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter, hard: false, won, wave, gaveUp } });
+const end = (wave: number, won = false, chapter = 1, gaveUp = false): ClientEvent => ({ e: 'run_end', t: DAY0,
+  p: { chapter, hard: false, won, wave, gaveUp } });
 
 describe('day 0', () => {
   it('folds the first day into a profile', () => {
     const z = foldDayZero(undefined, [
-      session, { e: 'run_start', t: DAY0 }, { e: 'tutorial', t: DAY0, p: { step: 'move', secs: 0 } }, { e: 'tutorial', t: DAY0 }, end(7), { e: 'run_start', t: DAY0 }, end(12),
-      { e: 'buy', t: DAY0, p: { item: 'train' } }, { e: 'leave', t: DAY0, p: { place: 'run', secs: 300, chapter: 1, wave: 4 } },
+      session,
+      { e: 'run_start', t: DAY0 },
+      { e: 'tutorial', t: DAY0, p: { step: 'move', secs: 0 } },
+      { e: 'tutorial', t: DAY0 },
+      end(7),
+      { e: 'run_start', t: DAY0 },
+      end(12),
+      { e: 'buy', t: DAY0, p: { item: 'train' } },
+      { e: 'leave', t: DAY0, p: { place: 'run', secs: 300, chapter: 1, wave: 4 } },
       { e: 'leave', t: DAY0, p: { place: 'nowhere', secs: 60 } },
     ]);
-    expect(z).toMatchObject({ sessions: 1, starts: 2, ends: 2, best: 12, firstWave: 7, tutorial: true, buys: 1, secs: 360, left: 'other', leftWave: 0 });
+    expect(z).toMatchObject({ sessions: 1, starts: 2, ends: 2, best: 12, firstWave: 7, tutorial: true, buys: 1, secs: 360, left: 'other',
+      leftWave: 0 });
   });
 
   it('keeps the title screen seen, and a leave from it', () => {
@@ -37,7 +46,11 @@ describe('day 0', () => {
   });
 
   it('keeps a run whose page died with no leave as left in the run, at its last beat', () => {
-    const z = foldDayZero(undefined, [session, { e: 'run_start', t: DAY0 }, { e: 'alive', t: DAY0, p: { chapter: 1, wave: 3 } }, { e: 'alive', t: DAY0, p: { chapter: 1, wave: 6 } }]);
+    const z = foldDayZero(undefined, [session, { e: 'run_start', t: DAY0 }, { e: 'alive', t: DAY0, p: { chapter: 1, wave: 3 } }, {
+      e: 'alive',
+      t: DAY0,
+      p: { chapter: 1, wave: 6 },
+    }]);
     expect(z).toMatchObject({ starts: 1, secs: 0, left: 'run', leftWave: 6 });
   });
 
@@ -52,8 +65,12 @@ describe('stats', () => {
     const s = new MemoryStore();
     // a: plays three runs on day 0, comes back on days 1 and 7; b: one short run, never back;
     // c: opens the game, never plays, comes back on day 1; w: the operator on the web build
-    await s.addEvents(batch('a', [session, { e: 'run_start', t: DAY0 }, end(8), { e: 'run_start', t: DAY0 }, end(15), end(50, true)]), at(0));
-    await s.addEvents(batch('b', [session, { e: 'run_start', t: DAY0 }, end(3), { e: 'leave', t: DAY0, p: { place: 'results', secs: 90 } }]), at(0));
+    await s.addEvents(batch('a', [session, { e: 'run_start', t: DAY0 }, end(8), { e: 'run_start', t: DAY0 }, end(15), end(50, true)]),
+      at(0));
+    await s.addEvents(
+      batch('b', [session, { e: 'run_start', t: DAY0 }, end(3), { e: 'leave', t: DAY0, p: { place: 'results', secs: 90 } }]),
+      at(0),
+    );
     await s.addEvents(batch('c', [session]), at(0));
     await s.addEvents(batch('w', [session], 'web'), at(0));
     await s.addEvents(batch('a', [session]), at(1));
@@ -97,15 +114,19 @@ describe('stats', () => {
   it('says what day 0 looked like for who came back', async () => {
     const r = await (await store()).stats(10, at(8), 'crazygames');
     const funnel = Object.fromEntries(r.funnel.map((f) => [f.step, f.n]));
-    expect(funnel).toMatchObject({ 'opened the game': 3, 'started a run': 2, 'finished a run': 2, 'reached wave 10': 1, 'cleared a chapter': 1, 'finished 3+ runs': 1 });
+    expect(funnel).toMatchObject({ 'opened the game': 3, 'started a run': 2, 'finished a run': 2, 'reached wave 10': 1,
+      'cleared a chapter': 1, 'finished 3+ runs': 1 });
     const runs = r.drivers.find((d) => d.name === 'runs finished on day 0')!.groups;
-    expect(runs).toEqual(expect.arrayContaining([{ label: '0', n: 1, back: 1 }, { label: '1', n: 1, back: 0 }, { label: '2-3', n: 1, back: 1 }]));
+    expect(runs).toEqual(
+      expect.arrayContaining([{ label: '0', n: 1, back: 1 }, { label: '1', n: 1, back: 0 }, { label: '2-3', n: 1, back: 1 }]),
+    );
     expect(r.drivers.find((d) => d.name === 'last left the game from')!.groups).toEqual(
       expect.arrayContaining([{ label: 'results', n: 1, back: 0 }, { label: 'unknown', n: 2, back: 2 }]),
     );
     expect(r.drivers.find((d) => d.name === 'first build played')!.groups).toEqual([{ label: '1', n: 3, back: 2 }]);
     expect(r.firstRun).toEqual([{ wave: 3, n: 1, back: 0 }, { wave: 8, n: 1, back: 1 }]);
-    expect(r.boards).toEqual([{ board: 'c1', runs: 4, won: 1, medianLostWave: 8, lost: [{ wave: 3, died: 1, quit: 0 }, { wave: 8, died: 1, quit: 0 }, { wave: 15, died: 1, quit: 0 }] }]);
+    expect(r.boards).toEqual([{ board: 'c1', runs: 4, won: 1, medianLostWave: 8,
+      lost: [{ wave: 3, died: 1, quit: 0 }, { wave: 8, died: 1, quit: 0 }, { wave: 15, died: 1, quit: 0 }] }]);
     expect(r.clears).toEqual([{ board: 'c1', tried: 2, cleared: 1, medianDays: 0, medianTries: 3 }]);
   });
 
@@ -125,7 +146,8 @@ describe('stats', () => {
       { label: 'AR', n: 1, tutorial: 0, ran: 0, known: 1, back: 0 },
       { label: 'unknown', n: 1, tutorial: 0, ran: 0, known: 0, back: 0 },
     ]);
-    expect(r.audience.find((a) => a.name === 'device')!.groups[0]).toEqual({ label: 'mobile', n: 3, tutorial: 1, ran: 1, known: 2, back: 1 });
+    expect(r.audience.find((a) => a.name === 'device')!.groups[0]).toEqual({ label: 'mobile', n: 3, tutorial: 1, ran: 1, known: 2,
+      back: 1 });
   });
 
   it('leaves installs whose next day is not over out of the drivers', async () => {
@@ -143,20 +165,26 @@ describe('stats', () => {
       { chapter: 2, hard: true, won: false, gaveUp: false, wave: 30, n: 1 },
       { chapter: 2, hard: true, won: true, gaveUp: false, wave: 50, n: 2 },
     ]);
-    expect(rows).toEqual([{ board: 'c2h', runs: 7, won: 2, medianLostWave: 10, lost: [{ wave: 10, died: 3, quit: 1 }, { wave: 30, died: 1, quit: 0 }] }]);
+    expect(rows).toEqual([{ board: 'c2h', runs: 7, won: 2, medianLostWave: 10,
+      lost: [{ wave: 10, died: 3, quit: 1 }, { wave: 30, died: 1, quit: 0 }] }]);
   });
 
   it('keeps runs shorter than the chapter (the first run, a daily) on a row of their own', async () => {
     expect([shortRun(20), shortRun(LIMITS.waves), shortRun(undefined), shortRun(0)]).toEqual([true, false, false, false]);
     const s = new MemoryStore();
-    await s.addEvents(batch('d', [session, { e: 'run_end', t: DAY0, p: { chapter: 1, won: true, wave: 20, waves: 20 } }, { e: 'run_end', t: DAY0, p: { chapter: 1, won: false, wave: 30, waves: LIMITS.waves } }]), at(0));
+    await s.addEvents(
+      batch('d', [session, { e: 'run_end', t: DAY0, p: { chapter: 1, won: true, wave: 20, waves: 20 } }, { e: 'run_end', t: DAY0,
+        p: { chapter: 1, won: false, wave: 30, waves: LIMITS.waves } }]),
+      at(0),
+    );
     const r = await s.stats(3, at(1), null);
     expect(r.boards.map((b) => [b.board, b.runs, b.won])).toEqual([['c1', 1, 0], ['c1 short', 1, 1]]);
   });
 
   it('keeps season trial runs off the hard chapter row and out of its clears', async () => {
     const s = new MemoryStore();
-    const hard = (won: boolean, wave: number, trial?: true): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter: 20, hard: true, won, wave, waves: LIMITS.waves, ...(trial && { trial }) } });
+    const hard = (won: boolean, wave: number, trial?: true): ClientEvent => ({ e: 'run_end', t: DAY0,
+      p: { chapter: 20, hard: true, won, wave, waves: LIMITS.waves, ...(trial && { trial }) } });
     await s.addEvents(batch('t', [session, hard(true, 50, true), hard(false, 12, true), hard(false, 30)]), at(0));
     const r = await s.stats(3, at(1), null);
     expect(r.boards.map((b) => [b.board, b.runs, b.won])).toEqual([['c20h', 1, 0], ['c20h trial', 2, 1]]);
@@ -179,11 +207,19 @@ describe('stats', () => {
       { board: 'c4', tried: 2, cleared: 1, medianDays: 3, medianTries: 4 },
       { board: 'c5', tried: 1, cleared: 0, medianDays: 0, medianTries: 0 },
     ]);
-    expect(r.boards.find((b) => b.board === 'c4')!.lost).toEqual([{ wave: 12, died: 0, quit: 1 }, { wave: 20, died: 1, quit: 0 }, { wave: 30, died: 1, quit: 0 }, { wave: 50, died: 2, quit: 0 }]);
+    expect(r.boards.find((b) => b.board === 'c4')!.lost).toEqual([{ wave: 12, died: 0, quit: 1 }, { wave: 20, died: 1, quit: 0 }, {
+      wave: 30,
+      died: 1,
+      quit: 0,
+    }, { wave: 50, died: 2, quit: 0 }]);
   });
 
   it('keeps progress only for real chapters', () => {
-    const odd: ClientEvent[] = [{ e: 'run_end', t: DAY0, p: { chapter: 21, won: true } }, { e: 'run_end', t: DAY0, p: { chapter: '$x' } }, { e: 'run_end', t: DAY0, p: { chapter: 2, hard: true, won: true } }];
+    const odd: ClientEvent[] = [{ e: 'run_end', t: DAY0, p: { chapter: 21, won: true } }, { e: 'run_end', t: DAY0, p: { chapter: '$x' } }, {
+      e: 'run_end',
+      t: DAY0,
+      p: { chapter: 2, hard: true, won: true },
+    }];
     expect(foldProgress(undefined, odd, 5)).toEqual({ c2h: { tries: 1, day: 5 } });
   });
 });

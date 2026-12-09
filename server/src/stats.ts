@@ -168,9 +168,12 @@ const band = (v: number, bounds: [number, string][], rest: string) => bounds.fin
 const DRIVERS: [string, (z: DayZero, build: string) => string][] = [
   ['first build played', (_, build) => build || 'unknown'],
   ['runs finished on day 0', (z) => band(z.ends, [[1, '0'], [2, '1'], [4, '2-3'], [7, '4-6']], '7+')],
-  ['furthest wave on day 0', (z) => (z.wins > 0 ? 'cleared' : band(z.best, [[1, 'none'], [10, '1-9'], [20, '10-19'], [30, '20-29']], '30+'))],
-  ['first run ended on wave', (z) => (z.ends === 0 ? 'no run' : band(z.firstWave, [[5, '1-4'], [10, '5-9'], [20, '10-19'], [30, '20-29']], '30+'))],
-  ['minutes on screen on day 0', (z) => (z.left === '' ? 'unknown' : band(z.secs / 60, [[2, '<2'], [5, '2-5'], [15, '5-15'], [30, '15-30']], '30+'))],
+  ['furthest wave on day 0',
+    (z) => (z.wins > 0 ? 'cleared' : band(z.best, [[1, 'none'], [10, '1-9'], [20, '10-19'], [30, '20-29']], '30+'))],
+  ['first run ended on wave',
+    (z) => (z.ends === 0 ? 'no run' : band(z.firstWave, [[5, '1-4'], [10, '5-9'], [20, '10-19'], [30, '20-29']], '30+'))],
+  ['minutes on screen on day 0',
+    (z) => (z.left === '' ? 'unknown' : band(z.secs / 60, [[2, '<2'], [5, '2-5'], [15, '5-15'], [30, '15-30']], '30+'))],
   ['launches on day 0', (z) => band(z.sessions, [[2, '1'], [3, '2']], '3+')],
   ['finished the tutorial', (z) => (z.tutorial ? 'yes' : 'no')],
   ['bought in the lobby', (z) => (z.buys > 0 ? 'yes' : 'no')],
@@ -179,7 +182,13 @@ const DRIVERS: [string, (z: DayZero, build: string) => string][] = [
   ['rewarded offers with no ad on day 0', (z) => band(z.nofill ?? 0, [[1, '0'], [3, '1-2']], '3+')],
   ['bought ad-free on day 0', (z) => ((z.iaps ?? 0) > 0 ? 'yes' : 'no')],
   ['gave up a run', (z) => (z.quits > 0 ? 'yes' : 'no')],
-  ['last left the game from', (z) => (z.left === '' ? 'unknown' : z.left === 'run' ? `run, wave ${band(z.leftWave, [[5, '1-4'], [10, '5-9'], [20, '10-19']], '20+')}` : z.left)],
+  ['last left the game from', (
+    z,
+  ) => (z.left === ''
+    ? 'unknown'
+    : z.left === 'run'
+    ? `run, wave ${band(z.leftWave, [[5, '1-4'], [10, '5-9'], [20, '10-19']], '20+')}`
+    : z.left)],
 ];
 
 export class StatsFold {
@@ -188,7 +197,9 @@ export class StatsFold {
   private readonly funnel = FUNNEL.map(() => 0);
   private readonly drivers = DRIVERS.map(() => new Map<string, { n: number; back: number }>());
   private readonly firstRun = new Map<number, { n: number; back: number }>();
-  private readonly audience = AUDIENCE_KEYS.map(() => new Map<string, { n: number; tutorial: number; ran: number; known: number; back: number }>());
+  private readonly audience = AUDIENCE_KEYS.map(() =>
+    new Map<string, { n: number; tutorial: number; ran: number; known: number; back: number }>()
+  );
   /** Per board: installs that tried it, and [days, tries] of those that cleared it. */
   private readonly clears = new Map<string, { tried: number; days: [number, number][]; tries: [number, number][] }>();
   private readonly arms = new Map<string, ArmRow>();
@@ -251,7 +262,8 @@ export class StatsFold {
     if (z.ends > 0) bump(this.firstRun, z.firstWave, d1);
   }
 
-  result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [], snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map()): Stats {
+  result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [],
+    snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map()): Stats {
     const at = (m: Map<string, number>, day: string) => m.get(day) ?? 0;
     return {
       today: this.today,
@@ -259,7 +271,9 @@ export class StatsFold {
       game,
       cohort,
       arms: [...this.arms.values()].sort((a, b) => a.arm.localeCompare(b.arm)),
-      days: this.days.map((day) => ({ day, active: at(counts.active, day), fresh: at(this.fresh, day), runs: at(counts.runs, day), ended: at(counts.ended, day) })),
+      days: this.days.map((day) => ({ day, active: at(counts.active, day), fresh: at(this.fresh, day), runs: at(counts.runs, day),
+        ended: at(counts.ended, day) })
+      ),
       boards: boardsOf(ends),
       returnDays: [...RETURN_DAYS],
       cohorts: this.days.map((day) => {
@@ -268,7 +282,9 @@ export class StatsFold {
       }),
       funnel: FUNNEL.map(([step], i) => ({ step, n: this.funnel[i] })),
       drivers: DRIVERS.map(([name], i) => ({ name, groups: [...this.drivers[i]].map(([label, g]) => ({ label, ...g })) })),
-      audience: AUDIENCE_KEYS.map((name, i) => ({ name, groups: [...this.audience[i]].sort(([a, x], [b, y]) => y.n - x.n || a.localeCompare(b)).map(([label, g]) => ({ label, ...g })) })),
+      audience: AUDIENCE_KEYS.map((name, i) => ({ name,
+        groups: [...this.audience[i]].sort(([a, x], [b, y]) => y.n - x.n || a.localeCompare(b)).map(([label, g]) => ({ label, ...g })) })
+      ),
       beacons: [...beacons].sort((a, b) => a.day.localeCompare(b.day) || a.build.localeCompare(b.build) || a.step.localeCompare(b.step)),
       firstRun: [...this.firstRun].sort(([a], [b]) => a - b).map(([wave, g]) => ({ wave, ...g })),
       clears: [...this.clears]
@@ -313,7 +329,10 @@ export function boardsOf(ends: EndCount[]): Stats['boards'] {
   return [...boards]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([board, r]) => ({
-      board, runs: r.runs, won: r.won, medianLostWave: median(r.lost),
+      board,
+      runs: r.runs,
+      won: r.won,
+      medianLostWave: median(r.lost),
       lost: [...r.at].sort(([a], [b]) => a - b).map(([wave, w]) => ({ wave, ...w })),
     }));
 }

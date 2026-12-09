@@ -39,7 +39,7 @@ describe('the stat caps', () => {
     expect(FIRST_CHAPTER_CAPS).toEqual(want);
   });
 
-  it('give the novice\'s head start to chapter 1 in normal mode only', () => {
+  it("give the novice's head start to chapter 1 in normal mode only", () => {
     expect(chapterCaps(1, false)).toBe(FIRST_CHAPTER_CAPS);
     expect(chapterCaps(1, true)).toBe(CHAPTER_CAPS);
     expect(chapterCaps(7, false)).toBe(CHAPTER_CAPS);
@@ -63,11 +63,11 @@ describe('the stat caps', () => {
 });
 
 describe('a run with the most a save can carry', () => {
-  const config = (bonus: StatBonus, o: Partial<RunConfig> = {}): RunConfig =>
-    ({ ...DEFAULT_RUN, seed: 4242, waves: LIMITS.waves, revives: 1, firstRun: false, mutator: null, chapter: 1, bonus, ...o });
+  const config = (bonus: StatBonus, o: Partial<RunConfig> = {}): RunConfig => ({ ...DEFAULT_RUN, seed: 4242, waves: LIMITS.waves,
+    revives: 1, firstRun: false, mutator: null, chapter: 1, bonus, ...o });
   const MAXED = play(config(asBonus(FIRST_CHAPTER_CAPS)), 1800);
 
-  it('passes the chapter board\'s re-simulation', () => {
+  it("passes the chapter board's re-simulation", () => {
     expect(resimulate(MAXED.replay, MAXED.run, CURRENT_ENGINE, chapterConfig).ok).toBe(true);
   });
 
@@ -79,7 +79,7 @@ describe('a run with the most a save can carry', () => {
     }
   });
 
-  it('is refused the novice\'s head start in hard mode or on a later chapter', () => {
+  it("is refused the novice's head start in hard mode or on a later chapter", () => {
     const c = MAXED.replay.config as unknown as Record<string, unknown>;
     expect(chapterConfig({ ...c, hard: true }, { ...MAXED.run, hard: true })).toBeNull();
     expect(chapterConfig({ ...c, chapter: 2 }, { ...MAXED.run, chapter: 2 })).toBeNull();

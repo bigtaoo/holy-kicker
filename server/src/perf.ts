@@ -225,9 +225,22 @@ export function perfOf(all: PerfSnap[]): PerfStats {
       .sort((a, b) => num(a.p.p5) - num(b.p.p5) || num(a.p.fps) - num(b.p.fps))
       .slice(0, WORST)
       .map((s) => ({
-        day: s.day, host: s.host, build: s.build, device: s.device, os: s.os, gpu: s.gpu, mem: s.mem, cores: s.cores,
-        secs: num(s.p.secs), fps: num(s.p.fps), p5: num(s.p.p5), lvMin: str(s.p.lvMin), mobs: num(s.p.mobs),
-        texMB: has(s.p.texMB) ? s.p.texMB : null, nodes: has(s.p.nodes) ? s.p.nodes : null, pacing: pacingOf([s]),
+        day: s.day,
+        host: s.host,
+        build: s.build,
+        device: s.device,
+        os: s.os,
+        gpu: s.gpu,
+        mem: s.mem,
+        cores: s.cores,
+        secs: num(s.p.secs),
+        fps: num(s.p.fps),
+        p5: num(s.p.p5),
+        lvMin: str(s.p.lvMin),
+        mobs: num(s.p.mobs),
+        texMB: has(s.p.texMB) ? s.p.texMB : null,
+        nodes: has(s.p.nodes) ? s.p.nodes : null,
+        pacing: pacingOf([s]),
       })),
   };
 }
@@ -257,7 +270,9 @@ export function anomaliesOf(counts: AnomalyCount[]): AnomalyStats {
     days: [...days]
       .map(([k, n]) => ({ day: k.slice(0, 10), kind: k.slice(11), n }))
       .sort((a, b) => a.day.localeCompare(b.day) || a.kind.localeCompare(b.kind)),
-    builds: [...builds].map(([k, n]) => ({ build: pair(k)[0], kind: pair(k)[1], n })).sort((a, b) => newestFirst(a.build, b.build) || a.kind.localeCompare(b.kind)),
+    builds: [...builds].map(([k, n]) => ({ build: pair(k)[0], kind: pair(k)[1], n })).sort((a, b) =>
+      newestFirst(a.build, b.build) || a.kind.localeCompare(b.kind)
+    ),
     errors: [...errors]
       .map(([k, n]) => ({ msg: pair(k)[0], src: pair(k)[1], n }))
       .sort((a, b) => b.n - a.n || a.msg.localeCompare(b.msg) || a.src.localeCompare(b.src))

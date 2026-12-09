@@ -85,5 +85,9 @@ export function withinCap(caps: StatCaps, stat: string, n: unknown): boolean {
 
 /** A run's level-up card actions as balance.json "cards" sets them (client runSetup.ts cardRulesOf): the only rules a ranked run may carry. */
 export const CARD_RULES = {
-  rerolls: balance.cards.rerolls, adRerolls: balance.cards.adRerolls, bans: balance.cards.bans, skips: balance.cards.skips, skipHeal: balance.cards.skipHealPercent,
+  rerolls: balance.cards.rerolls,
+  adRerolls: balance.cards.adRerolls,
+  bans: balance.cards.bans,
+  skips: balance.cards.skips,
+  skipHeal: balance.cards.skipHealPercent,
 } as const;

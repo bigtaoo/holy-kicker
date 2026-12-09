@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CloudVault } from './cloudVault';
-import { RESIM_TOP, WATCH_TOP, boardId, challengeBoardId, type EventBatch, type Game, type PickWire, type ReplayWire, type Report, type RunEntry } from './protocol';
+import { RESIM_TOP, WATCH_TOP, boardId, challengeBoardId, type EventBatch, type Game, type PickWire, type ReplayWire, type Report,
+  type RunEntry } from './protocol';
 import { PERF_KEEP_DAYS, PRUNE_EVERY_DAYS, type ChallengeEntry, type Store } from './store';
 
 // What every Store (and CloudVault) must do, whichever keeps the data: storeParity.test.ts runs
@@ -14,7 +15,8 @@ const DAY = 86_400_000;
 const PICKS: PickWire[] = [{ tick: 30, wave: 1, offered: ['spell:nova', 'spell:bell'], took: 0 }];
 const REPLAY: ReplayWire = { engine: 1, config: { seed: 1 }, wave: 1, cmds: [1, 2, 3], tick: 300, hash: 7 };
 
-const run = (o: Partial<RunEntry> = {}): RunEntry => ({ install: 'install00001', host: 'web', build: '1.0', chapter: 1, hard: false, won: false, wave: 10, tenths: 900, level: 5, kills: 0, monk: 'novice', relic: 'staff', ...o });
+const run = (o: Partial<RunEntry> = {}): RunEntry => ({ install: 'install00001', host: 'web', build: '1.0', chapter: 1, hard: false,
+  won: false, wave: 10, tenths: 900, level: 5, kills: 0, monk: 'novice', relic: 'staff', ...o });
 
 /** A fresh store per test, closed (and its data dropped) after it. */
 function fresh<T>(open: Open<T>): () => T {
@@ -39,9 +41,10 @@ export function storeContract(name: string, open: Open<Store>): void {
       return t;
     };
 
-    it('keep each install\'s best, a better run waiting beside it until verified', async () => {
+    it("keep each install's best, a better run waiting beside it until verified", async () => {
       await shown('a', run({ wave: 10 }), NOW);
-      expect(await store().submitRun(run({ wave: 5 }), 'a', REPLAY, NOW + 1)).toEqual({ board: 'c1', rank: 1, best: false, status: 'lower', at: NOW + 1 });
+      expect(await store().submitRun(run({ wave: 5 }), 'a', REPLAY, NOW + 1)).toEqual({ board: 'c1', rank: 1, best: false, status: 'lower',
+        at: NOW + 1 });
       expect(await store().submitRun(run({ wave: 12 }), 'a', REPLAY, NOW + 2)).toMatchObject({ rank: 1, best: true, status: 'pending' });
       // no better than the one waiting
       expect(await store().submitRun(run({ wave: 11 }), 'a', REPLAY, NOW + 3)).toMatchObject({ status: 'lower' });
@@ -99,7 +102,8 @@ export function storeContract(name: string, open: Open<Store>): void {
       // the limit cuts the rows, never the total or the asker's own rank
       const top = await store().board('c1', 2, 'w30late');
       expect(top.rows.map((r) => r.tag)).toEqual(['c8000', 'c9000']);
-      expect(top).toMatchObject({ total: 7, mine: { rank: 5, tag: 'w30late', won: false, wave: 30, tenths: 5000, level: 5, monk: 'novice', relic: 'staff' } });
+      expect(top).toMatchObject({ total: 7,
+        mine: { rank: 5, tag: 'w30late', won: false, wave: 30, tenths: 5000, level: 5, monk: 'novice', relic: 'staff' } });
       // a new run's provisional rank among the shown rows, its own aside
       expect(await store().submitRun(run({ wave: 40 }), 'w8', REPLAY, NOW + 9)).toMatchObject({ rank: 4, status: 'pending' });
       expect(await store().submitRun(run({ wave: 40 }), 'new', REPLAY, NOW + 9)).toMatchObject({ rank: 4 });
@@ -112,7 +116,8 @@ export function storeContract(name: string, open: Open<Store>): void {
       await shown('a', run({ wave: 11, hard: true }), NOW);
       await shown('a', run({ wave: 12, game: 'corgi' }), NOW);
       await shown('a', run({ wave: 13, chapter: 2 }), NOW);
-      for (const [b, wave] of [[boardId(1, false), 10], [boardId(1, true), 11], [boardId(1, false, 'corgi'), 12], [boardId(2, false), 13]] as const) {
+      for (const [b, wave] of [[boardId(1, false), 10], [boardId(1, true), 11], [boardId(1, false, 'corgi'), 12], [boardId(2, false),
+        13]] as const) {
         const reply = await store().board(b, 10, 'a');
         expect(reply.rows.map((r) => r.wave)).toEqual([wave]);
         expect(reply.total).toBe(1);
@@ -151,7 +156,8 @@ export function storeContract(name: string, open: Open<Store>): void {
     const WEEK = 'w2026-43';
     const dailyBoard = challengeBoardId(DAILY, 50, 1);
     const weekBoard = challengeBoardId(WEEK, 50, 2);
-    const entry = (board: string, tag: string, r: Partial<RunEntry> = {}, game?: Game): ChallengeEntry => ({ board, tag, challenge: board.split('-e')[0], run: run({ ...r, ...(game ? { game } : {}) }), replay: REPLAY });
+    const entry = (board: string, tag: string, r: Partial<RunEntry> = {}, game?: Game): ChallengeEntry => ({ board, tag,
+      challenge: board.split('-e')[0], run: run({ ...r, ...(game ? { game } : {}) }), replay: REPLAY });
     /** A run sent and passed by the re-simulation. */
     const entered = async (e: ChallengeEntry, at: number) => {
       const r = await store().challengeRun(e, at);
@@ -159,9 +165,10 @@ export function storeContract(name: string, open: Open<Store>): void {
       return r;
     };
 
-    it('keep a daily\'s first run only', async () => {
+    it("keep a daily's first run only", async () => {
       expect(await store().challengeRun(entry(dailyBoard, 'a'), NOW)).toEqual({ board: dailyBoard, status: 'pending', rank: 1, total: 1 });
-      expect(await store().challengeRun(entry(dailyBoard, 'a', { wave: 30 }), NOW + 1)).toEqual({ board: dailyBoard, status: 'repeat', rank: 1, total: 1 });
+      expect(await store().challengeRun(entry(dailyBoard, 'a', { wave: 30 }), NOW + 1)).toEqual({ board: dailyBoard, status: 'repeat',
+        rank: 1, total: 1 });
       await store().settleChallengeRun(dailyBoard, 'a', NOW, []);
       const b = await store().challengeBoard(dailyBoard, 10, 'a');
       expect(b).toMatchObject({ total: 1, pending: false, mine: { rank: 1, wave: 10 } });
@@ -171,14 +178,17 @@ export function storeContract(name: string, open: Open<Store>): void {
       expect(await store().challengeReplay(dailyBoard, 'a')).toBeNull();
     });
 
-    it('keep a weekly\'s best, a better run waiting beside it until checked', async () => {
+    it("keep a weekly's best, a better run waiting beside it until checked", async () => {
       await entered(entry(weekBoard, 'a', { wave: 10 }), NOW);
-      expect(await store().challengeRun(entry(weekBoard, 'a', { wave: 9 }), NOW + 1)).toEqual({ board: weekBoard, status: 'lower', rank: 1, total: 1 });
-      expect(await store().challengeRun(entry(weekBoard, 'a', { wave: 20 }), NOW + 2)).toEqual({ board: weekBoard, status: 'pending', rank: 1, total: 1 });
+      expect(await store().challengeRun(entry(weekBoard, 'a', { wave: 9 }), NOW + 1)).toEqual({ board: weekBoard, status: 'lower', rank: 1,
+        total: 1 });
+      expect(await store().challengeRun(entry(weekBoard, 'a', { wave: 20 }), NOW + 2)).toEqual({ board: weekBoard, status: 'pending',
+        rank: 1, total: 1 });
       const meanwhile = await store().challengeBoard(weekBoard, 10, 'a');
       expect(meanwhile).toMatchObject({ pending: true, total: 1, mine: { wave: 10 } });
       expect(await store().pendingResims()).toEqual([{ kind: 'challenge', board: weekBoard, tag: 'a', at: NOW + 2 }]);
-      expect(await store().resimJob({ kind: 'challenge', board: weekBoard, tag: 'a', at: NOW + 2 })).toEqual({ run: run({ wave: 20 }), replay: REPLAY, what: `challenge ${WEEK}` });
+      expect(await store().resimJob({ kind: 'challenge', board: weekBoard, tag: 'a', at: NOW + 2 })).toEqual({ run: run({ wave: 20 }),
+        replay: REPLAY, what: `challenge ${WEEK}` });
       // refused: the best stands
       await store().settleChallengeRun(weekBoard, 'a', NOW + 2, null);
       expect((await store().challengeBoard(weekBoard, 10, 'a')).rows.map((r) => r.wave)).toEqual([10]);
@@ -220,12 +230,13 @@ export function storeContract(name: string, open: Open<Store>): void {
 
     it('enter a run outside the top at once, unverified', async () => {
       for (let k = 0; k < RESIM_TOP; k++) await entered(entry(dailyBoard, `t${k}`, { wave: 40 }), NOW);
-      expect(await store().challengeRun(entry(dailyBoard, 'low', { wave: 3 }), NOW + 1)).toEqual({ board: dailyBoard, status: 'ranked', rank: RESIM_TOP + 1, total: RESIM_TOP + 1 });
+      expect(await store().challengeRun(entry(dailyBoard, 'low', { wave: 3 }), NOW + 1)).toEqual({ board: dailyBoard, status: 'ranked',
+        rank: RESIM_TOP + 1, total: RESIM_TOP + 1 });
       expect(await store().pendingResims()).toEqual([]);
       expect((await store().challengeBoard(dailyBoard, 1, 'low')).mine).toMatchObject({ rank: RESIM_TOP + 1 });
     }, 30_000);
 
-    it('keep each engine\'s and game\'s board apart, and rank a week\'s boards', async () => {
+    it("keep each engine's and game's board apart, and rank a week's boards", async () => {
       const other = challengeBoardId(WEEK, 51, 2);
       const corgi = challengeBoardId(WEEK, 50, 2, 'corgi');
       await entered(entry(weekBoard, 'a', { wave: 10 }), NOW);
@@ -245,8 +256,10 @@ export function storeContract(name: string, open: Open<Store>): void {
 
   describe(`${name}: reports, events and upkeep`, () => {
     const store = fresh(open);
-    const report = (text: string, replay: ReplayWire | null = REPLAY): Report => ({ install: 'install00001', host: 'web', build: '1.0', locale: 'en', text, device: 'test', chapter: 1, wave: 3, replay });
-    const batch = (events: EventBatch['events'], o: Partial<EventBatch> = {}): EventBatch => ({ install: 'install00001', session: 's1', host: 'web', build: '1.0', locale: 'en', events, ...o });
+    const report = (text: string, replay: ReplayWire | null = REPLAY): Report => ({ install: 'install00001', host: 'web', build: '1.0',
+      locale: 'en', text, device: 'test', chapter: 1, wave: 3, replay });
+    const batch = (events: EventBatch['events'], o: Partial<EventBatch> = {}): EventBatch => ({ install: 'install00001', session: 's1',
+      host: 'web', build: '1.0', locale: 'en', events, ...o });
 
     it('keep reports, list the newest first without their replays, and answer one whole', async () => {
       const a = await store().addReport(report('first'), NOW);
@@ -265,7 +278,8 @@ export function storeContract(name: string, open: Open<Store>): void {
       await store().addEvents(batch(events), NOW);
       await store().addEvents(batch(events), NOW + 1);
       // one sent twice within a batch, and one without a number (never deduplicated)
-      await store().addEvents(batch([{ e: 'run_start', t: NOW, n: 3 }, { e: 'run_start', t: NOW, n: 3 }, { e: 'run_start', t: NOW }]), NOW + 2);
+      await store().addEvents(batch([{ e: 'run_start', t: NOW, n: 3 }, { e: 'run_start', t: NOW, n: 3 }, { e: 'run_start', t: NOW }]),
+        NOW + 2);
       const s = await store().stats(1, NOW, null);
       expect(s.days).toEqual([{ day: '2026-10-22', active: 1, fresh: 1, runs: 3, ended: 0 }]);
     });
@@ -275,8 +289,10 @@ export function storeContract(name: string, open: Open<Store>): void {
       await store().beacon('web', 'open_desktop', '1.0', NOW, null);
       await store().beacon('ios', 'open_desktop', '1.0', NOW, null);
       await store().beacon('web', 'open_desktop', '1.0', NOW, null, 'corgi');
-      expect((await store().stats(1, NOW, 'web')).beacons).toEqual([{ day: '2026-10-22', build: '1.0', step: 'open_desktop', n: 2, t: { '0-1s': 1 } }]);
-      expect((await store().stats(1, NOW, 'web', undefined, 'corgi')).beacons).toEqual([{ day: '2026-10-22', build: '1.0', step: 'open_desktop', n: 1 }]);
+      expect((await store().stats(1, NOW, 'web')).beacons).toEqual([{ day: '2026-10-22', build: '1.0', step: 'open_desktop', n: 2,
+        t: { '0-1s': 1 } }]);
+      expect((await store().stats(1, NOW, 'web', undefined, 'corgi')).beacons).toEqual([{ day: '2026-10-22', build: '1.0',
+        step: 'open_desktop', n: 1 }]);
     });
 
     it('count the live-ops events: shares, launches from a share card and event claims', async () => {
@@ -292,9 +308,16 @@ export function storeContract(name: string, open: Open<Store>): void {
         // not live ops: a daily task, and a plain launch
         { e: 'claim', t: NOW, n: 7, p: { what: 'task', task: 'kills' } },
       ]), NOW);
-      await store().addEvents(batch([{ e: 'session', t: NOW, n: 1 }, { e: 'claim', t: NOW, n: 2, p: { what: 'event', event: 'lanterns26', step: 1 } }], { install: 'install00002', session: 's2' }), NOW);
+      await store().addEvents(
+        batch([{ e: 'session', t: NOW, n: 1 }, { e: 'claim', t: NOW, n: 2, p: { what: 'event', event: 'lanterns26', step: 1 } }], {
+          install: 'install00002',
+          session: 's2',
+        }),
+        NOW,
+      );
       expect((await store().stats(1, NOW, null)).live).toEqual({
-        shares: [{ from: 'card', to: 'system', kind: 'chapter', sent: 2, ok: 1 }, { from: 'weekly', to: 'link', kind: '?', sent: 1, ok: 1 }],
+        shares: [{ from: 'card', to: 'system', kind: 'chapter', sent: 2, ok: 1 }, { from: 'weekly', to: 'link', kind: '?', sent: 1,
+          ok: 1 }],
         cardOpens: 1,
         claims: [{ event: 'lanterns26', steps: [{ step: 0, n: 1 }, { step: 1, n: 3 }, { step: 2, n: 1 }, { step: 3, n: 1 }] }],
       });
@@ -303,7 +326,10 @@ export function storeContract(name: string, open: Open<Store>): void {
 
     it('prune old perf and anomaly events weekly, and nothing else', async () => {
       const old = NOW - (PERF_KEEP_DAYS + 1) * DAY;
-      await store().addEvents(batch([{ e: 'perf', t: old, p: { fps: 60 } }, { e: 'anomaly', t: old, p: { kind: 'x' } }, { e: 'run_start', t: old }]), old);
+      await store().addEvents(
+        batch([{ e: 'perf', t: old, p: { fps: 60 } }, { e: 'anomaly', t: old, p: { kind: 'x' } }, { e: 'run_start', t: old }]),
+        old,
+      );
       await store().addEvents(batch([{ e: 'perf', t: NOW, p: { fps: 50 } }], { session: 's2' }), NOW);
       expect(await store().prune(NOW)).toBe(2);
       expect(await store().prune(NOW + DAY)).toBeNull();
@@ -315,7 +341,8 @@ export function storeContract(name: string, open: Open<Store>): void {
     it('forget one install: its events, records, board and challenge rows, name and reports', async () => {
       const daily = challengeBoardId('d20261022', 50, 1);
       for (const [install, tag] of [['install00001', 'a'], ['install00002', 'b']]) {
-        await store().addEvents(batch([{ e: 'session', t: NOW, n: 1 }, { e: 'run_start', t: NOW, n: 2 }], { install, session: `s-${tag}` }), NOW);
+        await store().addEvents(batch([{ e: 'session', t: NOW, n: 1 }, { e: 'run_start', t: NOW, n: 2 }], { install, session: `s-${tag}` }),
+          NOW);
         const t = await store().submitRun(run({ install }), tag, REPLAY, NOW);
         await store().settleBoardRun(t.board, tag, NOW, true);
         await store().challengeRun({ board: daily, tag, challenge: 'd20261022', run: run({ install }), replay: REPLAY }, NOW);
@@ -324,7 +351,8 @@ export function storeContract(name: string, open: Open<Store>): void {
         await store().addReport({ ...report(tag), install }, NOW);
       }
       const gone = await store().addReport(report('second of a'), NOW + 1);
-      expect(await store().forget('install00001', 'a')).toEqual({ events: 2, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 2 });
+      expect(await store().forget('install00001', 'a')).toEqual({ events: 2, installs: 1, active: 1, boards: 1, challenges: 1, names: 1,
+        reports: 2 });
       // the other install keeps everything
       expect((await store().board('c1', 10, 'a')).rows.map((r) => [r.tag, r.name])).toEqual([['b', 'name b']]);
       expect((await store().challengeBoard(daily, 10, 'a')).rows.map((r) => r.tag)).toEqual(['b']);
@@ -333,7 +361,8 @@ export function storeContract(name: string, open: Open<Store>): void {
       expect(await store().report(gone)).toBeNull();
       expect((await store().stats(1, NOW, null)).days).toEqual([{ day: '2026-10-22', active: 1, fresh: 1, runs: 1, ended: 0 }]);
       // nothing left the second time
-      expect(await store().forget('install00001', 'a')).toEqual({ events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0, reports: 0 });
+      expect(await store().forget('install00001', 'a')).toEqual({ events: 0, installs: 0, active: 0, boards: 0, challenges: 0, names: 0,
+        reports: 0 });
     });
 
     it('answer a ping', async () => {

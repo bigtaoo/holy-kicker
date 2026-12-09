@@ -106,8 +106,16 @@ export interface RunStats {
 }
 
 interface WaveAcc {
-  wave: number; from: number; kills: number; damage: number; hpMin: number; samples: number;
-  onScreen: number; near: number; clump: number; sectors: number;
+  wave: number;
+  from: number;
+  kills: number;
+  damage: number;
+  hpMin: number;
+  samples: number;
+  onScreen: number;
+  near: number;
+  clump: number;
+  sectors: number;
 }
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((100 * part) / whole) : 0);
@@ -148,8 +156,22 @@ export function hordeAround(s: SimState, hx: number, hy: number, vx: number, vy:
 export function analyzeRun(engine: Stepper, endTick: number): RunStats {
   const s = engine.state;
   const out: RunStats = {
-    ticks: 0, seconds: 0, outcome: '', wave: 0, level: 1, kills: 0, downSeconds: 0, revives: 0, damage: {},
-    idle: 0, low: 0, circling: 0, leading: 0, waves: [], deaths: [], picks: [],
+    ticks: 0,
+    seconds: 0,
+    outcome: '',
+    wave: 0,
+    level: 1,
+    kills: 0,
+    downSeconds: 0,
+    revives: 0,
+    damage: {},
+    idle: 0,
+    low: 0,
+    circling: 0,
+    leading: 0,
+    waves: [],
+    deaths: [],
+    picks: [],
     build: { relic: '', relicLv: 1, awakened: false, spells: [], passives: [] },
   };
   let downTicks = 0, liveTicks = 0, idleTicks = 0, lowTicks = 0, movingSamples = 0, ledSamples = 0;
@@ -164,9 +186,18 @@ export function analyzeRun(engine: Stepper, endTick: number): RunStats {
     const p = s.players[0];
     const n = Math.max(1, acc.samples);
     out.waves.push({
-      wave: acc.wave, at: r1(acc.from / TICK_RATE), seconds: r1((s.tick - acc.from) / TICK_RATE), kills: acc.kills, damage: acc.damage,
-      hpEnd: pct(p.hp, p.maxHp), hpMin: acc.hpMin, level: p.level, onScreen: Math.round(acc.onScreen / n), near: r1(acc.near / n),
-      clump: Math.round(acc.clump / n), sectors: r1(acc.sectors / n),
+      wave: acc.wave,
+      at: r1(acc.from / TICK_RATE),
+      seconds: r1((s.tick - acc.from) / TICK_RATE),
+      kills: acc.kills,
+      damage: acc.damage,
+      hpEnd: pct(p.hp, p.maxHp),
+      hpMin: acc.hpMin,
+      level: p.level,
+      onScreen: Math.round(acc.onScreen / n),
+      near: r1(acc.near / n),
+      clump: Math.round(acc.clump / n),
+      sectors: r1(acc.sectors / n),
     });
   };
   const newWave = () => {
@@ -183,8 +214,10 @@ export function analyzeRun(engine: Stepper, endTick: number): RunStats {
     const a = acc!;
     const menu = s.players.some((q) => q.offer.length > 0);
     for (const ev of events) {
-      if (ev.type === 'mobDown' || ev.type === 'eliteDown' || ev.type === 'bossDown') { a.kills++; out.kills++; }
-      else if (ev.type === 'hurt' && ev.value > 0) {
+      if (ev.type === 'mobDown' || ev.type === 'eliteDown' || ev.type === 'bossDown') {
+        a.kills++;
+        out.kills++;
+      } else if (ev.type === 'hurt' && ev.value > 0) {
         const src = (ev as { src?: string }).src ?? 'unknown';
         out.damage[src] = (out.damage[src] ?? 0) + ev.value;
         a.damage += ev.value;
@@ -196,8 +229,13 @@ export function analyzeRun(engine: Stepper, endTick: number): RunStats {
         const around = hordeAround(s, p.x, p.y, 0, 0);
         const moved = movedLog.slice(-LAST);
         out.deaths.push({
-          at: r1(s.tick / TICK_RATE), wave: s.wave, blow: recent.at(-1)?.src ?? 'unknown', last, near: around.near,
-          sectors: around.sectors, moving: pct(moved.filter(Boolean).length, moved.length),
+          at: r1(s.tick / TICK_RATE),
+          wave: s.wave,
+          blow: recent.at(-1)?.src ?? 'unknown',
+          last,
+          near: around.near,
+          sectors: around.sectors,
+          moving: pct(moved.filter(Boolean).length, moved.length),
         });
       } else if (ev.type === 'revive') out.revives++;
       else if (ev.type === 'pick' && open) {
@@ -209,7 +247,10 @@ export function analyzeRun(engine: Stepper, endTick: number): RunStats {
     if (menu && !open) open = { at: r1(s.tick / TICK_RATE), wave: s.wave, level: p.level, offered: p.offer.map(cardName), took: '' };
     if (p.maxHp > 0) a.hpMin = Math.min(a.hpMin, pct(p.hp, p.maxHp));
     if (menu) continue;
-    if (p.dead) { downTicks++; continue; }
+    if (p.dead) {
+      downTicks++;
+      continue;
+    }
     if (s.outcome !== 'playing') continue;
     liveTicks++;
     const moving = p.moveMag > 0;
@@ -246,11 +287,20 @@ export function analyzeRun(engine: Stepper, endTick: number): RunStats {
   closeWave();
   const p = s.players[0];
   Object.assign(out, {
-    ticks: s.tick, seconds: r1(s.tick / TICK_RATE), outcome: s.outcome, wave: s.wave, level: p.level,
-    downSeconds: r1(downTicks / TICK_RATE), idle: pct(idleTicks, liveTicks), low: pct(lowTicks, liveTicks),
-    circling: pct(circlingWindows, windows), leading: pct(ledSamples, movingSamples),
+    ticks: s.tick,
+    seconds: r1(s.tick / TICK_RATE),
+    outcome: s.outcome,
+    wave: s.wave,
+    level: p.level,
+    downSeconds: r1(downTicks / TICK_RATE),
+    idle: pct(idleTicks, liveTicks),
+    low: pct(lowTicks, liveTicks),
+    circling: pct(circlingWindows, windows),
+    leading: pct(ledSamples, movingSamples),
     build: {
-      relic: p.relicId, relicLv: p.relic, awakened: p.awakened,
+      relic: p.relicId,
+      relicLv: p.relic,
+      awakened: p.awakened,
       spells: p.spells.map((sp) => ({ id: sp.id, level: sp.level, evolved: sp.evolved })),
       passives: p.passives.map((ps) => ({ id: ps.id, level: ps.level })),
     },

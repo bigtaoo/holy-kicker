@@ -89,7 +89,8 @@ export interface Progress {
 }
 
 export function emptyDayZero(): DayZero {
-  return { sessions: 0, starts: 0, ends: 0, wins: 0, quits: 0, best: 0, firstWave: 0, tutorial: false, buys: 0, ads: 0, inters: 0, offers: 0, nofill: 0, iaps: 0, secs: 0, left: '', leftWave: 0 };
+  return { sessions: 0, starts: 0, ends: 0, wins: 0, quits: 0, best: 0, firstWave: 0, tutorial: false, buys: 0, ads: 0, inters: 0,
+    offers: 0, nofill: 0, iaps: 0, secs: 0, left: '', leftWave: 0 };
 }
 
 /** Whole days from `first` to `day` (both YYYY-MM-DD). */
@@ -169,7 +170,8 @@ export function foldDayZero(d: DayZero | undefined, events: readonly ClientEvent
 }
 
 /** The boards' progress after a batch that arrived `offset` days after the install's first. */
-export function foldProgress(progress: Record<string, Progress> | undefined, events: readonly ClientEvent[], offset: number): Record<string, Progress> {
+export function foldProgress(progress: Record<string, Progress> | undefined, events: readonly ClientEvent[],
+  offset: number): Record<string, Progress> {
   const out = { ...progress };
   for (const ev of events) {
     if (ev.e !== 'run_end') continue;

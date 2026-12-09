@@ -80,9 +80,13 @@ export function liveOf(t: LiveTally): LiveStats {
     }
   }
   return {
-    shares: [...shares.values()].sort((a, b) => b.sent - a.sent || `${a.from}/${a.to}/${a.kind}`.localeCompare(`${b.from}/${b.to}/${b.kind}`)),
+    shares: [...shares.values()].sort((a, b) =>
+      b.sent - a.sent || `${a.from}/${a.to}/${a.kind}`.localeCompare(`${b.from}/${b.to}/${b.kind}`)
+    ),
     cardOpens,
-    claims: [...claims].sort(([a], [b]) => a.localeCompare(b)).map(([event, s]) => ({ event, steps: [...s].sort(([a], [b]) => a - b).map(([step, n]) => ({ step, n })) })),
+    claims: [...claims].sort(([a], [b]) => a.localeCompare(b)).map(([event, s]) => ({ event,
+      steps: [...s].sort(([a], [b]) => a - b).map(([step, n]) => ({ step, n })) })
+    ),
   };
 }
 

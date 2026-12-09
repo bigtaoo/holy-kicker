@@ -3,11 +3,13 @@ import type { Audience } from './audience';
 import { counted, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { challengeUpdate, freshDoc, settleDoc, standing, topRuns, waiting } from './challengeDocs';
 import { boardStanding, boardUpdate, holdsPlace, newBest, ownState, settleBoardDoc, shown, type BoardDoc } from './boardDocs';
-import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch, type Game, type GateRule, type PickWire, type Host, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
+import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch,
+  type Game, type GateRule, type PickWire, type Host, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { dayOf } from './rules';
 import { mongoStats, type ActiveDoc, type BeaconDoc, type EventDoc } from './mongoStats';
 import { ALL_INSTALLS, type Cohort, type Stats } from './stats';
-import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summaryOf, resimLoad, resimRefs, type ChallengeDoc, type ChallengeEntry, type Forgotten, type ResimLoad, type ResimRef, type RunTaken, type Store } from './store';
+import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summaryOf, resimLoad, resimRefs, type ChallengeDoc,
+  type ChallengeEntry, type Forgotten, type ResimLoad, type ResimRef, type RunTaken, type Store } from './store';
 
 // The MongoDB Atlas store (the cluster daydayup uses, its own database and user; server/README.md).
 // Collections:
@@ -74,7 +76,8 @@ export class MongoStore implements Store {
     const client = new MongoClient(uri, { maxPoolSize: 10, appName: 'holykicker' });
     await client.connect();
     const db: Db = client.db(dbName);
-    const s = new MongoStore(client, db.collection('events'), db.collection('installs'), db.collection('active'), db.collection('best'), db.collection('reports'), db.collection('names'), db.collection('beacons'), db.collection('meta'), db.collection('challenge'));
+    const s = new MongoStore(client, db.collection('events'), db.collection('installs'), db.collection('active'), db.collection('best'),
+      db.collection('reports'), db.collection('names'), db.collection('beacons'), db.collection('meta'), db.collection('challenge'));
     await Promise.all([
       s.events.createIndex({ at: 1 }, { expireAfterSeconds: EVENTS_DAYS * 86_400 }),
       s.events.createIndex({ e: 1, day: 1 }),
@@ -110,7 +113,17 @@ export class MongoStore implements Store {
     const game = sent.game ? { game: sent.game } : {};
     const docs = sent.events.map((e): EventDoc => ({
       ...(e.n !== undefined ? { _id: `${sent.session}/${e.n}` } : {}),
-      at, day, install: sent.install, session: sent.session, host: sent.host, build: sent.build, locale: sent.locale, ...game, e: e.e, t: new Date(e.t), p: e.p ?? {},
+      at,
+      day,
+      install: sent.install,
+      session: sent.session,
+      host: sent.host,
+      build: sent.build,
+      locale: sent.locale,
+      ...game,
+      e: e.e,
+      t: new Date(e.t),
+      p: e.p ?? {},
     }));
     const dupes = new Set<number>();
     try {
@@ -126,8 +139,12 @@ export class MongoStore implements Store {
     const b = { ...sent, events: sent.events.filter((_, i) => !dupes.has(i)) };
     if (b.events.length === 0) return;
     const [p, seen] = await Promise.all([
-      this.installs.findOneAndUpdate({ _id: b.install }, { $setOnInsert: { first: day, host: b.host, ...game, build: b.build, ...(aud ? { aud } : {}), back: [], d0: emptyDayZero() } }, { upsert: true, returnDocument: 'after' }),
-      this.active.updateOne({ _id: `${day}/${b.install}` }, { $setOnInsert: { day, install: b.install, host: b.host, ...game } }, { upsert: true }),
+      this.installs.findOneAndUpdate({ _id: b.install }, {
+        $setOnInsert: { first: day, host: b.host, ...game, build: b.build, ...(aud ? { aud } : {}), back: [], d0: emptyDayZero() },
+      }, { upsert: true, returnDocument: 'after' }),
+      this.active.updateOne({ _id: `${day}/${b.install}` }, { $setOnInsert: { day, install: b.install, host: b.host, ...game } }, {
+        upsert: true,
+      }),
     ]);
     if (!p) return;
     const offset = dayOffset(p.first, day);
@@ -135,19 +152,25 @@ export class MongoStore implements Store {
     const ran = b.events.some((e) => e.e === 'run_end');
     const tags = retag(p, b);
     if (p.first !== day && !fresh && !ran && !tags) return;
-    const set = { ...(p.first === day ? { d0: foldDayZero(p.d0, b.events) } : {}), ...(ran ? { progress: foldProgress(p.progress, b.events, offset) } : {}), ...tags };
-    await this.installs.updateOne({ _id: b.install }, { ...(Object.keys(set).length ? { $set: set } : {}), ...(fresh ? { $addToSet: { back: offset } } : {}) });
+    const set = { ...(p.first === day ? { d0: foldDayZero(p.d0, b.events) } : {}),
+      ...(ran ? { progress: foldProgress(p.progress, b.events, offset) } : {}), ...tags };
+    await this.installs.updateOne({ _id: b.install }, { ...(Object.keys(set).length ? { $set: set } : {}),
+      ...(fresh ? { $addToSet: { back: offset } } : {}) });
   }
 
   async beacon(host: Host, step: Beacon, build: string, now: number, bucket: string | null, game?: Game): Promise<void> {
     const day = dayOf(now);
     const g = keptGame(game);
-    await this.beacons.updateOne({ _id: `${day}/${host}/${build}/${step}${g ? `/${g}` : ''}` }, { $setOnInsert: { day, host, build, step, ...(g ? { game: g } : {}) }, $inc: { n: 1, ...(bucket ? { [`t.${bucket}`]: 1 } : {}) } }, { upsert: true });
+    await this.beacons.updateOne({ _id: `${day}/${host}/${build}/${step}${g ? `/${g}` : ''}` }, {
+      $setOnInsert: { day, host, build, step, ...(g ? { game: g } : {}) },
+      $inc: { n: 1, ...(bucket ? { [`t.${bucket}`]: 1 } : {}) },
+    }, { upsert: true });
   }
 
   /** Where `doc` places among its board's shown rows, the install's own row aside. */
   private async rankOf(doc: Omit<BestDoc, '_id'>): Promise<number> {
-    const ahead = await this.best.countDocuments({ board: doc.board, ...SHOWN, tag: { $ne: doc.tag }, $or: [{ score: { $gt: doc.score } }, { score: doc.score, at: { $lt: doc.at } }] });
+    const ahead = await this.best.countDocuments({ board: doc.board, ...SHOWN, tag: { $ne: doc.tag },
+      $or: [{ score: { $gt: doc.score } }, { score: doc.score, at: { $lt: doc.at } }] });
     return ahead + 1;
   }
 
@@ -203,7 +226,8 @@ export class MongoStore implements Store {
     const tags = [...new Set([...top.map((b) => b.tag), ...(own ? [own.tag] : [])])];
     const docs = await this.names.find({ _id: { $in: tags } }).toArray();
     const names = new Map(docs.map((n): [string, BoardName] => [n._id, n.name ? { name: n.name } : { dice: n.dice ?? 0 }]));
-    return { board, total, rows: top.map((b, k) => rowOf(b, k + 1, names)), mine: own ? rowOf(own, await this.rankOf(own), names) : null, ...(state ? { own: state } : {}) };
+    return { board, total, rows: top.map((b, k) => rowOf(b, k + 1, names)), mine: own ? rowOf(own, await this.rankOf(own), names) : null,
+      ...(state ? { own: state } : {}) };
   }
 
   private async place(doc: ChallengeDoc): Promise<{ rank: number; total: number }> {
@@ -247,17 +271,24 @@ export class MongoStore implements Store {
       this.challenges.find({ board, state: 'entered' }, noBulk).sort({ score: -1, at: 1 }).limit(limit).toArray(),
       tag ? this.challenges.findOne({ _id: `${board}/${tag}` }, { projection: { replay: 0, picks: 0, 'next.replay': 0 } }) : null,
       // the weekly's top runs publish their pick timeline and whether their replay is kept
-      board.startsWith('w') ? this.challenges.find({ board, state: 'entered' }, { projection: { next: 0, 'replay.cmds': 0 } }).sort({ score: -1, at: 1 }).limit(WATCH_TOP).toArray() : [],
+      board.startsWith('w')
+        ? this.challenges.find({ board, state: 'entered' }, { projection: { next: 0, 'replay.cmds': 0 } }).sort({ score: -1, at: 1 }).limit(
+          WATCH_TOP,
+        ).toArray()
+        : [],
     ]);
     const tags = [...new Set([...top.map((b) => b.tag), ...(own ? [own.tag] : [])])];
     const docs = await this.names.find({ _id: { $in: tags } }).toArray();
     const names = new Map(docs.map((n): [string, BoardName] => [n._id, n.name ? { name: n.name } : { dice: n.dice ?? 0 }]));
     const placed = own ? await this.place(own) : { rank: 0, total: await this.challenges.countDocuments({ board, state: 'entered' }) };
-    return { board, total: placed.total, rows: top.map((b, k) => rowOf(b, k + 1, names)), mine: own ? rowOf(own, placed.rank, names) : null, pending: own ? waiting(own) : false, top: topRuns(board, best) };
+    return { board, total: placed.total, rows: top.map((b, k) => rowOf(b, k + 1, names)), mine: own ? rowOf(own, placed.rank, names) : null,
+      pending: own ? waiting(own) : false, top: topRuns(board, best) };
   }
 
   async challengeReplay(board: string, tag: string): Promise<ReplayWire | null> {
-    const doc = await this.challenges.findOne({ _id: `${board}/${tag}`, state: 'entered', verified: true }, { projection: { next: 0, picks: 0 } });
+    const doc = await this.challenges.findOne({ _id: `${board}/${tag}`, state: 'entered', verified: true }, {
+      projection: { next: 0, picks: 0 },
+    });
     if (!doc?.replay) return null;
     return (await this.place(doc)).rank <= WATCH_TOP ? doc.replay : null;
   }
@@ -278,7 +309,8 @@ export class MongoStore implements Store {
   }
 
   stats(days: number, now: number, host: Host | null, to?: string, game: Game = 'monk', cohort: Cohort = ALL_INSTALLS): Promise<Stats> {
-    return mongoStats({ events: this.events, installs: this.installs, active: this.active, beacons: this.beacons }, days, now, host, to, game, cohort);
+    return mongoStats({ events: this.events, installs: this.installs, active: this.active, beacons: this.beacons }, days, now, host, to,
+      game, cohort);
   }
 
   async addReport(report: Report, now: number): Promise<string> {
@@ -288,7 +320,8 @@ export class MongoStore implements Store {
   }
 
   async reports(limit: number): Promise<ReportSummary[]> {
-    const docs = await this.reportDocs.find({}, { projection: { 'replay.cmds': 0, 'replay.config': 0 } }).sort({ at: -1 }).limit(limit).toArray();
+    const docs = await this.reportDocs.find({}, { projection: { 'replay.cmds': 0, 'replay.config': 0 } }).sort({ at: -1 }).limit(limit)
+      .toArray();
     return docs.map(({ _id, at, ...r }) => summaryOf(r, _id, at.getTime()));
   }
 
@@ -311,8 +344,13 @@ export class MongoStore implements Store {
       this.reportDocs.deleteMany({ install }),
     ]);
     return {
-      events: events.deletedCount, installs: installs.deletedCount, active: active.deletedCount, boards: boards.deletedCount,
-      challenges: challenges.deletedCount, names: names.deletedCount, reports: reports.deletedCount,
+      events: events.deletedCount,
+      installs: installs.deletedCount,
+      active: active.deletedCount,
+      boards: boards.deletedCount,
+      challenges: challenges.deletedCount,
+      names: names.deletedCount,
+      reports: reports.deletedCount,
     };
   }
 
@@ -346,7 +384,9 @@ export class MongoStore implements Store {
   }
 
   async removeGateRule(id: string): Promise<GateRule[] | null> {
-    const doc = await this.meta.findOneAndUpdate({ _id: 'gate', 'rules.id': id }, { $pull: { rules: { id } } }, { returnDocument: 'after' });
+    const doc = await this.meta.findOneAndUpdate({ _id: 'gate', 'rules.id': id }, { $pull: { rules: { id } } }, {
+      returnDocument: 'after',
+    });
     return doc ? doc.rules ?? [] : null;
   }
 
