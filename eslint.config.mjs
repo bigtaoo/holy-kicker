@@ -2,7 +2,7 @@
 // package's tsconfig (build/tsconfig.json for the .mjs scripts). Formatting is dprint's (dprint.json);
 // the only layout rule here is the line width, for what dprint cannot wrap (comments).
 //
-// Every rule on is an error: a finding fails `npm run lint` and `npm run check` (build/lintReport.mjs).
+// Every rule on is an error: a finding fails `npm run lint` and `npm run check` (build/checkLint.mjs).
 // S4 (docs/lint.md) brought the code to zero findings directory by directory with the rules at warn,
 // then made them errors.
 import { existsSync, readdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import tseslint from 'typescript-eslint';
 
-/** The linted roots (package.json's lint, build/lintReport.mjs). */
+/** The linted roots (package.json's lint, build/checkLint.mjs). */
 const ROOTS = ['engine', 'client/src', 'server/src', 'build'];
 
 /** Every file under a root, skipping installed and built folders. */
