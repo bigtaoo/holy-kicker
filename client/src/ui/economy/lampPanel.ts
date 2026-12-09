@@ -65,7 +65,7 @@ export function lampRows(save: SaveData, box: TasksBox, top: number, a: LampActi
     [t('lamps.lit', { n: save.lamps, total: L.count }), 56, COLORS.saffron],
     [rank ? t('lamps.rank', { title: lampTitle(rank) }) : t('lamps.none'), 48, COLORS.text],
     [t('lamps.about', { every: L.titleEvery }), 48, COLORS.dim],
-    ...(dyes ? [[t('lamps.dyes', { list: L.dyes.map((d) => d.at).join(', ') }), 48, COLORS.dim] as [string, number, number]] : []),
+    ...(dyes ? [[t('lamps.dyes', { list: L.dyes.map((d) => d.at).join(t('common.listSep')) }), 48, COLORS.dim] as [string, number, number]] : []),
   ];
   // a wide box is too short for four lines down: two columns of two
   lines.forEach(([text, size, color], i) => {

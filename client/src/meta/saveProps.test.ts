@@ -4,7 +4,9 @@ import { MONK_IDS } from '@hk/engine';
 import { newerBuild, play, rand, randomSave, type Rand } from './saveArb';
 import { readSave, type SaveData } from './save';
 import { keep } from './saveKeep';
+import { lampsCost } from './lamps';
 import { leaderOf, mergeSaves } from './saveMerge';
+import { trainCost } from './training';
 import { MemoryStore, SAVE_KEY, SaveStore } from './saveStore';
 import { earnedSutras, unlockedRelics } from './unlocks';
 
@@ -81,6 +83,11 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   for (const [id, n] of Object.entries(x.mastery)) expect(m.mastery[id as never], `mastery ${id}`).toBeGreaterThanOrEqual(n);
 }
 
+/** The copper the leader's wallet holds after paying for the lamps and nodes only `trail` had (docs/cloud-save.md). */
+function ledCopper(lead: SaveData, trail: SaveData): number {
+  return Math.max(0, lead.copper - lampsCost(lead.lamps, trail.lamps) - trainCost(lead.trained, trail.trained));
+}
+
 /** The fields the leader decides (docs/cloud-save.md): the wallet, the gear, the selections. */
 const LED = ['copper', 'jade', 'relic', 'chapter', 'monk', 'hard', 'patrol', 'grit', 'challenge', 'weeks', 'forms'] as const;
 
@@ -99,9 +106,10 @@ describe('mergeSaves, over random pairs', () => {
       const { a, b } = pair(r);
       const m = mergeSaves(a, b);
       const lead = leaderOf(a, b) === 'mine' ? a : b;
+      expect(m.copper).toBe(ledCopper(lead, lead === a ? b : a));
       for (const k of LED) {
-        // a selection the merged progress no longer allows is checked again, as on load
-        if (k === 'chapter' || k === 'hard' || k === 'relic') continue;
+        // a selection the merged progress no longer allows is checked again, as on load; the copper pays for the trail's lamps and nodes
+        if (k === 'chapter' || k === 'hard' || k === 'relic' || k === 'copper') continue;
         expect(m[k], k).toEqual(lead[k]);
       }
       expect(m.chapter).toBe(Math.min(lead.chapter, m.cleared + 1));
@@ -136,8 +144,10 @@ describe('mergeSaves, over random pairs', () => {
         return;
       }
       // a tie: each device keeps its own wallet and selections; all the progress agrees
+      expect(ab.copper).toBe(ledCopper(a, b));
+      expect(ba.copper).toBe(ledCopper(b, a));
       for (const k of LED) {
-        if (k === 'chapter' || k === 'hard') continue;
+        if (k === 'chapter' || k === 'hard' || k === 'copper') continue;
         expect(ab[k], k).toEqual(a[k]);
         expect(ba[k], k).toEqual(b[k]);
       }

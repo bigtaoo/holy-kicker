@@ -4,6 +4,7 @@ import { claimable, dayKey, tasksOpen } from './daily';
 import { eventWaiting, lanternTrack, newProgress } from './events';
 import { mergeAll } from './gear';
 import { goalsClaimable } from './goals';
+import { lampWaiting } from './lamps';
 import { BALANCE } from './balance';
 import { meritClaimable } from './merit';
 import { trialClaimable } from './trial';
@@ -33,6 +34,8 @@ export interface Waiting {
   achievements: number;
   /** Season trial milestones reached and not yet paid. */
   trial: number;
+  /** The next offering lamp is affordable and earns a title (lamps.ts lampWaiting). */
+  lamps: boolean;
   /** The next training node can be bought now. */
   train: boolean;
   /** The Shop's free chest of the day is still there (and the Shop is open). */
@@ -54,6 +57,7 @@ export function lobbyWaiting(save: SaveData, now: number): Waiting {
     merit: tasks ? meritClaimable(save, now) : 0,
     achievements: tasks ? achievementsReady(save).length : 0,
     trial: tasks ? trialClaimable(save, now) : 0,
+    lamps: tasks && lampWaiting(save),
     train: canTrain(save),
     shop: !tabLock(save, 'shop') && chestsLeft(save, now, 'free') === 1,
     gift: save.firstRunDone && (nextGift(save) !== null ? giftReady(save, now) : backWaiting(save.back, dayKey(now)) !== null),
@@ -62,9 +66,9 @@ export function lobbyWaiting(save: SaveData, now: number): Waiting {
   };
 }
 
-/** The things waiting on the Tasks button: its panel's five pages. */
+/** The things waiting on the Tasks button: its panel's six pages. */
 export function tasksWaiting(w: Waiting): number {
-  return w.tasks + w.goals + w.merit + w.achievements + w.trial;
+  return w.tasks + w.goals + w.merit + w.achievements + w.trial + (w.lamps ? 1 : 0);
 }
 
 /** The things waiting behind a tab, the number on its badge: the Play tab holds the chests and the rails. */

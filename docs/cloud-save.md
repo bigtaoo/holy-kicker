@@ -129,7 +129,9 @@ is never lost to "the last write wins":
   `giftDay`); the bit fields `chests`, `opened`, `hardChests`, `hardOpened`, `monks`, `achieved`,
   `seen`, `sutras` (OR, `achieved` word by word to the longer of the two); `firstRunDone` (OR);
   the codex (union); `firstDay` (the earliest set one); `bestStreak` (the higher); `lamps` (the
-  higher).
+  higher). The lamps and training nodes only the trailing save had were paid from its wallet,
+  which the merge drops, so the leading wallet pays for them (`lampsCost`, `trainCost`; to 0 at
+  most): taken for free, buying them on the second device and merging would make them free.
 - **The daily streak follows the save that played a daily last**: `streak` with its `streakDay`
   (the later day; the same day keeps the longer streak). `dailyBest` is the later daily's best
   (its id sorts by date; the same daily keeps the more waves).

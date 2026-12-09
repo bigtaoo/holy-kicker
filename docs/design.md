@@ -581,8 +581,10 @@ in place of a rebirth.
 and nothing a run reads (no stats, no jade, no engine).
 
 - **Opens** with the chapter 10 clear (`lamps.opens`): the tasks panel gains a Lamps page after
-  Achievements (the corgi's Beacons); before that it is not shown. Its tab carries the dot while
-  the next lamp is affordable; the lobby rail's tasks dot stays for rewards.
+  Achievements (the corgi's Beacons); before that it is not shown. Its tab carries the dot, and
+  the lobby rail's Tasks button counts one more, only while the copper covers every lamp up to the
+  next title (`lampWaiting`; the dye lamps are title lamps): once every 9 lamps, not every day a
+  single lamp is affordable.
 - **The ladder**: 108 lamps (a mala's count), lit one at a time in order; lamp k costs
   20 000 + 4 000 × (k − 1) copper (`base`, `step`), so lamp 1 is 20 000, lamp 25 116 000 (about
   2.5 days of late copper) and all 108 25.3 million, about 520 days of the 48 000 a day a full
@@ -597,11 +599,15 @@ and nothing a run reads (no stats, no jade, no engine).
 - **Art**: the lamps on the page are a drawn placeholder (`lampGlyph`); the hall's glow in the
   lobby growing with the count is the art line's (U5) to draw.
 - **Save**: `lamps`, the count lit (no version bump: an older save reads 0). Merging two saves
-  keeps the higher count; the copper follows the leading save's wallet, as every purchase.
+  keeps the higher count; the copper follows the leading save's wallet, which pays for the lamps
+  (and the training nodes) only the other save had (to 0 at most), so they are not free
+  (docs/cloud-save.md "Merging two saves").
 - **Analytics**: `buy` with `item: 'lamp'`, `n` (the lamp lit), `spent`, and `title` (the rank,
   1–12) or `dye` when it earned one (docs/events.md "buy").
 - **The journey bot** lights lamps once gear is full and training is not waiting on copper,
-  after the dyes (`meta/journey.ts` `spend`).
+  after the dyes (`meta/journey.ts` `spend`). Since that waits on the training line,
+  `npm run journey` fails (the "lamp check" line) when two weeks with the lamps open and the gear
+  full light none.
 
 ## Retention
 

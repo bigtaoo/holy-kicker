@@ -61,6 +61,13 @@ export function trainBlock(save: SaveData): TrainBlock {
   return save.copper < node.cost ? 'copper' : null;
 }
 
+/** The copper nodes `from`+1 to `to` cost together (a merge charges the nodes one save bought and the other did not). */
+export function trainCost(from: number, to: number): number {
+  let sum = 0;
+  for (let n = from + 1; n <= to; n++) sum += trainNode(n).cost;
+  return sum;
+}
+
 export function train(save: SaveData): SaveData {
   const node = nextNode(save);
   if (!node || trainBlock(save)) return save;

@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { dyeIndex, dyePrice, onSale, ownsDye } from './dyes';
 import {
-  lampBlock, lampDye, lampPrice, lampsCost, lampsOpen, lightLamp, nextTitleAt, titleCount, titleRank,
+  lampBlock, lampDye, lampPrice, lampsCost, lampsOpen, lampWaiting, lightLamp, nextTitleAt, titleCount, titleRank,
 } from './lamps';
+import { trainCost } from './training';
 import { mergeSaves } from './saveMerge';
 import { newSave, parseSave, type SaveData } from './save';
 
@@ -26,6 +27,8 @@ describe('the lamp ladder', () => {
     expect(titleCount()).toBe(12);
     expect(L.dyes.map((d) => d.at)).toEqual([36, 72, 108]);
     for (const d of L.dyes) {
+      // a dye lamp is a title lamp, so the dot that waits for a title waits for the dyes too (lampWaiting)
+      expect(d.at % L.titleEvery, d.dye).toBe(0);
       const i = dyeIndex(d.dye);
       expect(i, d.dye).toBeGreaterThanOrEqual(0);
       expect(BALANCE.dyes.list[i].tier).toBe('offering');
@@ -88,6 +91,24 @@ describe('the lamp ladder', () => {
     expect(lampBlock(last.save)).toBe('done');
   });
 
+  it('waits on the player only when the copper reaches the next title, not for every affordable lamp', () => {
+    // lamp 1 alone is affordable, but the first title is lamp 9
+    expect(lampBlock(player({ copper: lampPrice(1) }))).toBeNull();
+    expect(lampWaiting(player({ copper: lampPrice(1) }))).toBe(false);
+    expect(lampWaiting(player({ copper: lampsCost(0, 9) - 1 }))).toBe(false);
+    expect(lampWaiting(player({ copper: lampsCost(0, 9) }))).toBe(true);
+    // halfway up a step the rest of the step is what counts
+    expect(lampWaiting(player({ lamps: 13, copper: lampsCost(13, 18) }))).toBe(true);
+    expect(lampWaiting(player({ lamps: 13, copper: lampsCost(13, 18) - 1 }))).toBe(false);
+    // lit up to the title, the dot goes until the next step's copper is there
+    let s = player({ copper: lampsCost(0, 9) + lampPrice(10) });
+    for (let k = 1; k <= 9; k++) s = lightLamp(s)!.save;
+    expect(lampBlock(s)).toBeNull();
+    expect(lampWaiting(s)).toBe(false);
+    expect(lampWaiting(player({ cleared: L.opens - 1 }))).toBe(false);
+    expect(lampWaiting(player({ lamps: L.count }))).toBe(false);
+  });
+
   it('lights all 108 for the ladder price, no more', () => {
     let s = player({ copper: lampsCost(0, L.count) });
     let titles = 0;
@@ -114,10 +135,25 @@ describe('lamps in the save', () => {
     expect(parseSave(JSON.stringify({ ...player(), lamps: 'x' })).lamps).toBe(0);
   });
 
-  it('keeps the most lamps of two devices', () => {
-    const a = player({ lamps: 30 });
-    const b = player({ lamps: 12 });
-    expect(mergeSaves(a, b, NOW).lamps).toBe(30);
-    expect(mergeSaves(b, a, NOW).lamps).toBe(30);
+  it('keeps the most lamps of two devices, and the leading wallet pays for the ones it lacks', () => {
+    // the phone played more, so the merged wallet is its own; the browser lit 18 lamps more with its copper
+    const phone = player({ runs: 40, lamps: 12, copper: 2_000_000 });
+    const browser = player({ runs: 10, lamps: 30, copper: 5_000 });
+    for (const m of [mergeSaves(phone, browser, NOW), mergeSaves(browser, phone, NOW)]) {
+      expect(m.lamps).toBe(30);
+      expect(m.copper).toBe(2_000_000 - lampsCost(12, 30));
+    }
+    // the leader lit the most: nothing to charge
+    const ahead = player({ runs: 40, lamps: 30, copper: 7_000 });
+    expect(mergeSaves(ahead, player({ runs: 10, lamps: 12 }), NOW)).toMatchObject({ lamps: 30, copper: 7_000 });
+    // more than the wallet holds: the lamps stay lit, the copper goes to 0, never below
+    const poor = player({ runs: 40, lamps: 12, copper: 100_000 });
+    expect(mergeSaves(poor, browser, NOW)).toMatchObject({ lamps: 30, copper: 0 });
+    // the training nodes the other device bought are paid the same way, together with the lamps
+    const trained = player({ runs: 10, lamps: 30, trained: 20 });
+    const lead = player({ runs: 40, lamps: 12, trained: 15, copper: 2_000_000 });
+    expect(mergeSaves(lead, trained, NOW)).toMatchObject({ lamps: 30, trained: 20, copper: 2_000_000 - lampsCost(12, 30) - trainCost(15, 20) });
+    expect(trainCost(15, 20)).toBeGreaterThan(0);
+    expect(trainCost(20, 20)).toBe(0);
   });
 });

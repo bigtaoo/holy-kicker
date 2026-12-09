@@ -22,7 +22,9 @@ const plan = {
   stars: num('stars', 1),
 };
 
-const BALANCE_PRICES = () => JSON.parse(readFileSync(new URL('../client/src/meta/balance.json', import.meta.url), 'utf8')).dyes.prices;
+const BALANCE = JSON.parse(readFileSync(new URL('../client/src/meta/balance.json', import.meta.url), 'utf8'));
+const BALANCE_PRICES = () => BALANCE.dyes.prices;
+const LAMP_DAYS = 14;
 const engine = fileURLToPath(new URL('../engine', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'hk-journey-'));
 const out = join(dir, 'journey.mjs');
@@ -57,6 +59,15 @@ try {
     }`,
   );
   console.log(`gear full from day ${full}; dyes owned at the end: ${days.at(-1)?.dyes ?? 0}`);
+  // the lamps' check: two weeks with the lamps open and the gear full must light one (the bot's
+  // lamp rule waits on training, so a longer training line could starve the late game's copper sink)
+  const opened = clears.find((c) => !c.hard && c.chapter >= BALANCE.lamps.opens)?.day ?? Infinity;
+  const from = Math.max(opened, days.find((d) => d.gearFull)?.day ?? Infinity);
+  const lit = days.at(-1)?.lamps ?? 0;
+  if (from + LAMP_DAYS <= (days.at(-1)?.day ?? 0)) {
+    console.log(`lamp check: ${lit} lit from day ${from}: ${lit > 0 ? 'ok' : `none in ${LAMP_DAYS} days or more`}`);
+    if (lit === 0) process.exitCode = 1;
+  }
   for (const c of clears) {
     console.log(`== ch${c.chapter}: day ${c.day}, run ${c.runs}, ${c.stars} stars, trained ${c.trained}\n   ${c.bonus}\n   ${c.gear}`);
   }

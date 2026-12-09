@@ -164,8 +164,9 @@ export class EconomyUi {
     const merit = w.merit > 0;
     const achieve = w.achievements > 0;
     const trial = w.trial > 0;
+    const lamps = w.lamps;
     return railButton({ icon: iconSprite(this.host.icons, 'tasks', 100), name: t('tasks.button'), count: tasksWaiting(w) }, () => {
-      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : 'daily');
+      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : lamps ? 'lamps' : 'daily');
     }).view;
   }
 

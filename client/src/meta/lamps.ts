@@ -49,6 +49,16 @@ export function lampBlock(save: SaveData): 'closed' | 'done' | 'copper' | null {
   return save.copper < lampPrice(save.lamps + 1) ? 'copper' : null;
 }
 
+/**
+ * Whether the lamps wait on the player (the Lamps tab's dot and a count on the Tasks button): the
+ * copper covers every lamp up to the next title (the dye lamps are title lamps), so the dot comes
+ * when a visit can earn something, once every `titleEvery` lamps, not whenever the next lamp is affordable.
+ */
+export function lampWaiting(save: SaveData): boolean {
+  const at = nextTitleAt(save.lamps);
+  return lampsOpen(save) && at !== null && save.copper >= lampsCost(save.lamps, at);
+}
+
 /** The title `lamps` lit earn, 1 for the first, 0 for none yet. */
 export function titleRank(lamps: number): number {
   return Math.floor(Math.min(lamps, L.count) / L.titleEvery);

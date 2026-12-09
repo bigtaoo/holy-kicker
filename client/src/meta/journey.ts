@@ -147,7 +147,8 @@ function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number):
   s = mergeAll(s).save;
   if (!plan.lobby) return s;
   s = buyDyes(s, now);
-  // the lamps take only copper nothing else in the lobby waits on
+  // the lamps take only copper nothing else in the lobby waits on (build/journey.mjs fails a
+  // journey that keeps them open two weeks with the gear full and lights none)
   if (gearFull(s) && trainBlock(s) !== 'copper') for (let lit = lightLamp(s); lit; lit = lightLamp(s)) s = lit.save;
   return s;
 }

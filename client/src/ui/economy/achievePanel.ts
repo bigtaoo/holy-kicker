@@ -4,7 +4,7 @@ import { achievementOrder, achievementProgress, achievementState, achievementsCl
 import { BALANCE } from '../../meta/balance';
 import { claimable } from '../../meta/daily';
 import { goalsClaimable } from '../../meta/goals';
-import { lampBlock, lampsOpen } from '../../meta/lamps';
+import { lampWaiting, lampsOpen } from '../../meta/lamps';
 import { meritClaimable } from '../../meta/merit';
 import type { Tier } from '../../meta/gear';
 import type { SaveData } from '../../meta/save';
@@ -64,7 +64,7 @@ export function rowsEnd(b: TasksBox, count: number, top: number): number {
 
 /**
  * The Daily / Weekly / Merit / Trial / Achievements (/ Lamps) switch across the box, centred on x = 0, each
- * with a dot when something waits (a lamp the copper can light): one line on a wide box, two lines of
+ * with a dot when something waits (a title lamp the copper can light: meta/lamps.ts lampWaiting): one line on a wide box, two lines of
  * three on a portrait one.
  */
 export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: TasksBox, pick: (v: TasksView) => void): Container {
@@ -76,7 +76,7 @@ export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: T
     ['trial', 'trial.tab', trialClaimable(save, now) > 0],
     ['achieve', 'achieve.title', achievementsReady(save).length > 0],
   ];
-  if (lampsOpen(save)) tabs.push(['lamps', 'lamps.tab', lampBlock(save) === null]);
+  if (lampsOpen(save)) tabs.push(['lamps', 'lamps.tab', lampWaiting(save)]);
   const perLine = box.head > 0 ? 3 : tabs.length;
   const tabH = box.head > 0 ? 100 : 120;
   for (let first = 0; first < tabs.length; first += perLine) {
