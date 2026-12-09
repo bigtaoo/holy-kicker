@@ -18,12 +18,14 @@ import { eventDaysLine, lanternGlyph } from './eventPanel';
 // says what it pays and for how long. Null while no event shows or before the first run.
 
 export interface EventCardActions {
-  open(): void;
+  open: () => void;
   toast(text: string): void;
 }
 
 /** The card `w` wide for `save` at `now`, centred on its origin; null while none shows. */
-export function eventCard(save: SaveData, list: readonly EventDef[], now: number, w: number, icons: IconSheet, a: EventCardActions): Container | null {
+export function eventCard(save: SaveData, list: readonly EventDef[], now: number, w: number, icons: IconSheet, a: EventCardActions):
+  | Container
+  | null {
   if (!save.firstRunDone) return null;
   const track = lanternTrack(save, now, list);
   if (track) {
@@ -34,13 +36,15 @@ export function eventCard(save: SaveData, list: readonly EventDef[], now: number
     const steps = BALANCE.events.templates.lanterns.steps;
     const n = daysLeft(track.e, now);
     const line = on
-      ? t('event.card', { lanterns: `${formatAmount(track.p.points)}/${formatAmount(steps[steps.length - 1].at)}`, days: n > 0 ? t('event.left', { n }) : t('event.lastShort') })
+      ? t('event.card', { lanterns: `${formatAmount(track.p.points)}/${formatAmount(steps[steps.length - 1].at)}`,
+        days: n > 0 ? t('event.left', { n }) : t('event.lastShort') })
       : t('event.claimShort');
     return card(w, lanternGlyph(96), t('event.lanterns.name'), line, waiting, a.open);
   }
   const bounty = eventNow(list, now, 'bounty');
   if (!bounty) return null;
-  return card(w, iconSprite(icons, 'copper', 84), t('event.bounty.name'), t('event.bounty.line', { n: bountyPercent(list, now, 'copper') - 100 }), 0, () => a.toast(eventDaysLine(bounty, now)));
+  return card(w, iconSprite(icons, 'copper', 84), t('event.bounty.name'),
+    t('event.bounty.line', { n: bountyPercent(list, now, 'copper') - 100 }), 0, () => a.toast(eventDaysLine(bounty, now)));
 }
 
 /** The lacquer strip: the picture on the left, the name over the line, a badge with what waits. */

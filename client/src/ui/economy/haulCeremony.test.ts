@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  chestPose, HAUL, haulBurstAt, haulChest, haulCuesBetween, haulPlan, jiggleAt, lidPose, rowPose,
-} from './haulCeremony';
+import { chestPose, HAUL, haulBurstAt, haulChest, haulCuesBetween, haulPlan, jiggleAt, lidPose, rowPose } from './haulCeremony';
 import { REVEALED } from '../results/resultsReveal';
 
 const chest = haulPlan({ chest: true, lines: 2, tiers: [4, 1] });
@@ -12,9 +10,9 @@ describe('haulPlan', () => {
     expect(chest.pop).toBeCloseTo(HAUL.drop + HAUL.shake);
     expect(chest.box).toBeGreaterThan(chest.pop ?? 0);
     expect(chest.rows).toHaveLength(4);
-    expect(chest.rows[1]! - chest.rows[0]!).toBeCloseTo(HAUL.step);
+    expect(chest.rows[1] - chest.rows[0]).toBeCloseTo(HAUL.step);
     expect(chest.flips).toHaveLength(2);
-    expect(chest.flips[0]).toBeGreaterThan(chest.rows[2]!);
+    expect(chest.flips[0]).toBeGreaterThan(chest.rows[2]);
     expect(chest.end).toBeLessThan(2);
     expect(chest.end).toBeLessThan(REVEALED);
   });
@@ -27,7 +25,7 @@ describe('haulPlan', () => {
 
   it('keeps a long haul within the cap', () => {
     const big = haulPlan({ chest: true, lines: 3, tiers: Array(30).fill(0) });
-    expect(big.rows.at(-1)! - big.rows[0]!).toBeLessThanOrEqual(HAUL.cap + 1e-9);
+    expect(big.rows.at(-1)! - big.rows[0]).toBeLessThanOrEqual(HAUL.cap + 1e-9);
   });
 });
 

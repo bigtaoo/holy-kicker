@@ -12,9 +12,12 @@ import { trainBlock } from '../../meta/training';
 /** The tab with the new player's next step, wherever they are; the tab bar keeps only its dot. */
 export function nextStep(save: SaveData, now: number): Tab | null {
   if (!save.firstRunDone || save.cleared > 0) return null;
-  return giftReady(save, now) ? 'play'
-    : save.trained === 0 && trainBlock(save) === null ? 'train'
-    : chestsLeft(save, now, 'free') === 1 ? 'shop'
+  return giftReady(save, now) ?
+    'play'
+    : save.trained === 0 && trainBlock(save) === null ?
+    'train'
+    : chestsLeft(save, now, 'free') === 1 ?
+    'shop'
     : null;
 }
 

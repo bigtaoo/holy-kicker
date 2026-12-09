@@ -28,7 +28,14 @@ export function reachedWave(cleared: number, last: number): number {
 export function runSummary(s: SimState, chapter: number, hard: boolean, kills: number) {
   const p = s.players[0];
   return {
-    chapter, hard, won: s.outcome === 'won', wave: Math.max(1, s.wave), tenths: tenthsOf(s.tick),
-    level: p.level, kills, monk: p.monk, relic: p.relicId,
+    chapter,
+    hard,
+    won: s.outcome === 'won',
+    wave: Math.max(1, s.wave),
+    tenths: tenthsOf(s.tick),
+    level: p.level,
+    kills,
+    monk: p.monk,
+    relic: p.relicId,
   };
 }

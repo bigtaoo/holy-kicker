@@ -12,7 +12,8 @@ describe('deathCause', () => {
     expect(deathCause('boss', 20, 20)).toBe('touch');
     for (const src of ['charge', 'slam', 'emerge', 'bullet', 'zone'] as const) expect(deathCause(src, 20, 20)).toBe(src);
     // the night bosses' blows read as the marks that warned of them
-    expect([deathCause('toll', 20, 20), deathCause('ice', 20, 20), deathCause('gale', 20, 20), deathCause('drop', 20, 20), deathCause('shell', 20, 20), deathCause('puppet', 20, 20)]).toEqual(['zone', 'zone', 'zone', 'slam', 'charge', 'bullet']);
+    expect([deathCause('toll', 20, 20), deathCause('ice', 20, 20), deathCause('gale', 20, 20), deathCause('drop', 20, 20),
+      deathCause('shell', 20, 20), deathCause('puppet', 20, 20)]).toEqual(['zone', 'zone', 'zone', 'slam', 'charge', 'bullet']);
     expect(deathCause(null, 20, 20)).toBe('crowd');
     // the late mobs punish running, the map's hazards are marked ground
     for (const src of ['mask', 'serpent', 'fuse'] as const) expect(deathCause(src, 20, 20)).toBe('chase');
@@ -50,7 +51,7 @@ describe('nearestGoal', () => {
     expect(nearestGoal(9, 50, past())).toEqual({ kind: 'chest', wave: 10, n: 2 });
   });
 
-  it("points the short first run at its first chest on BALANCE.firstRun.chestWave", () => {
+  it('points the short first run at its first chest on BALANCE.firstRun.chestWave', () => {
     const at = BALANCE.firstRun.chestWave;
     // fell on its chest's own wave: one wave short of it, not of the usual first chest
     expect(nearestGoal(at, BALANCE.firstRun.waves, past(), true)).toEqual({ kind: 'chest', wave: at, n: 1 });

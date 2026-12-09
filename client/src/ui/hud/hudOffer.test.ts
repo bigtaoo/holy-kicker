@@ -1,5 +1,6 @@
 import type { Container } from 'pixi.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { cardPanel } from '../cards/cardPanel';
 import type { CardText } from '../cards/cardText';
 import type { UiFrame } from '../layout/uiLayout';
 import type { ActTaps } from './cardActionRow';
@@ -9,11 +10,19 @@ import type { RerollAd } from './runActions';
 
 // The card panel and the action row are stood in for: the test reads what HudOffer hands them and
 // taps their callbacks, the way a player's tap would.
-const drawn = vi.hoisted(() => ({ panels: [] as any[], rows: [] as any[] }));
+interface Row {
+  bottom: number;
+  acts: HandActs;
+  ad: AdState;
+  banning: boolean;
+  taps: ActTaps;
+}
+const drawn = vi.hoisted(() => ({ panels: [] as { args: Parameters<typeof cardPanel> }[], rows: [] as Row[] }));
 vi.mock('../cards/cardPanel', () => ({
   PICK_TIME: 0.5,
-  cardPanel: (...args: any[]) => {
-    const panel = { view: { kind: 'panel' }, bottom: 1400, update: vi.fn(), key: vi.fn(), pick: vi.fn(), iconSpot: () => null, hideIcon: vi.fn(), args };
+  cardPanel: (...args: Parameters<typeof cardPanel>) => {
+    const panel = { view: { kind: 'panel' }, bottom: 1400, update: vi.fn(), key: vi.fn(), pick: vi.fn(), iconSpot: () => null,
+      hideIcon: vi.fn(), args };
     drawn.panels.push(panel);
     return panel;
   },
@@ -36,7 +45,8 @@ function setup(adReroll: RerollAd | null = null) {
   const pick = vi.fn();
   const overlay = { addChild: vi.fn() } as unknown as Container;
   const layers = { fx: { addChild: vi.fn() } as unknown as Container, top: { addChild: vi.fn() } as unknown as Container };
-  const offer: HudOffer = new HudOffer(layers, {} as never, () => false, () => null, pick, { act, adReroll, redraw: () => offer.draw(frame, overlay) });
+  const offer: HudOffer = new HudOffer(layers, {} as never, () => false, () => null, pick, { act, adReroll,
+    redraw: () => offer.draw(frame, overlay) });
   const row = () => drawn.rows[drawn.rows.length - 1];
   const panel = () => drawn.panels[drawn.panels.length - 1];
   return { offer, act, pick, overlay, row, panel };

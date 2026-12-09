@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
 import { loadSettings } from '../../meta/settings';
-import { clearedChapterOne, deviceWith, findTap, rigShell, tap, tapNamed, tapWhenUp, type RigOptions, type ShellRig } from '../../testkit/testShell';
+import { clearedChapterOne, deviceWith, findTap, rigShell, tap, tapNamed, tapWhenUp, type RigOptions,
+  type ShellRig } from '../../testkit/testShell';
 
 /** A player past the first run, on the lobby's settings panel. */
 async function settings(o: RigOptions = {}): Promise<ShellRig> {

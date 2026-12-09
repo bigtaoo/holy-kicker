@@ -10,8 +10,9 @@ import { label } from '../widgets/text';
 
 // Settings' second panel, "Account & data", opened from the main one (settingsPanel.ts): play
 // data sharing on or off beside the privacy policy (and the ad network's privacy options where
-// they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the install's play ID, which copies itself
-// when tapped (players quote it in a problem report). The cloud save has no rows: it syncs by
+// they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the
+// install's play ID, which copies itself when tapped (players quote it in a problem report). The cloud save
+// has no rows: it syncs by
 // itself (docs/cloud-save.md). When the device has lost the network on a build that has a backend,
 // a paper slip says so: the progress stays on the device and syncs once the game is back online. A
 // build with no backend at all (development, WeChat, GameDistribution) has nothing to sync, so it
@@ -73,7 +74,8 @@ export function accountPanel(w: number, h: number, a: AccountActions, back: () =
     }));
     row.addChild(button(t('settings.policy'), bw, 110, () => p.openPolicy(), { fill: COLORS.panelLocked, size: 48 }));
   }
-  if (a.adPrivacy.offered()) row.addChild(button(t('settings.adPrivacy'), bw, 110, () => a.adPrivacy.open(), { fill: COLORS.panelLocked, size: 48 }));
+  if (a.adPrivacy.offered())
+    row.addChild(button(t('settings.adPrivacy'), bw, 110, () => a.adPrivacy.open(), { fill: COLORS.panelLocked, size: 48 }));
   row.children.forEach((b, i) => (b.x = (i - (n - 1) / 2) * (bw + 24)));
   // a backend brings the two privacy buttons, and without one the panel is offered only with
   // the ad network's (accountOffered; gift codes need the backend too), so the row is never empty
@@ -132,7 +134,8 @@ function offlineSlip(w: number): Container {
   const c = new Container();
   const pad = 36;
   const cloud = 96;
-  const text = label(t('settings.offlineNotice'), 48, TEMPLE.ink, { wordWrap: true, wordWrapWidth: w - cloud - pad * 3, breakWords: true, align: 'left' });
+  const text = label(t('settings.offlineNotice'), 48, TEMPLE.ink, { wordWrap: true, wordWrapWidth: w - cloud - pad * 3, breakWords: true,
+    align: 'left' });
   const h = Math.max(text.height, cloud) + pad * 2;
   c.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, 22).fill(TEMPLE.paper).stroke({ width: 6, color: TEMPLE.outline }));
   // a cloud of three puffs, drawn muted: nothing is wrong, the sync only waits

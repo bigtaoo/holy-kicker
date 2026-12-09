@@ -72,7 +72,8 @@ export class StepReveal {
 
   /** When the last beat is over. */
   get end(): number {
-    return Math.max(0, ...this.rises.map((r) => r.at + STEP.fade), ...this.stamps.map((s) => s.land + 0.12), ...this.counts.map((c) => c.at + STEP.count));
+    return Math.max(0, ...this.rises.map((r) => r.at + STEP.fade), ...this.stamps.map((s) => s.land + 0.12),
+      ...this.counts.map((c) => c.at + STEP.count));
   }
 
   /** Whether every beat is over (a key then acts; before, it shows the end first). */

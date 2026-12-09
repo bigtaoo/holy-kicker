@@ -62,7 +62,8 @@ const CASES: Case[] = [
   { what: "an experiment's short first run won", setup: chapterSetup(1, false, 20), outcome: 'won', wave: 20, seconds: 400 },
   { what: 'a dev switch', setup: chapterSetup(3), outcome: 'won', wave: 50, seconds: 900, input: { ranked: false } },
   { what: 'a portal guest', setup: chapterSetup(3), outcome: 'lost', wave: 9, seconds: 160, input: { name: null, named: false } },
-  { what: 'a portal guest offline', setup: chapterSetup(3), outcome: 'lost', wave: 9, seconds: 160, input: { name: null, named: false, online: false } },
+  { what: 'a portal guest offline', setup: chapterSetup(3), outcome: 'lost', wave: 9, seconds: 160,
+    input: { name: null, named: false, online: false } },
   { what: 'a portal account', setup: chapterSetup(3), outcome: 'lost', wave: 9, seconds: 160, input: { name: { name: 'Kicker99' } } },
   { what: 'daily won on its last wave', setup: daily(), outcome: 'won', wave: DAILY_WAVES, seconds: 330, challenge: DAILY },
   { what: 'daily lost', setup: daily(), outcome: 'lost', wave: 6, seconds: 100, challenge: DAILY },
@@ -76,8 +77,18 @@ const CASES: Case[] = [
 function inputOf(c: Case, engine = ended(c.setup, c.outcome, c.wave, c.seconds)): RunEndInput {
   const s = engine.state;
   return {
-    s, chapter: s.config.chapter, hard: s.config.hard, kills: 321, ranked: true, challenge: c.challenge ?? null,
-    name: DICE, named: true, online: true, cause: null, build: runBuild(s, 321), ...c.input,
+    s,
+    chapter: s.config.chapter,
+    hard: s.config.hard,
+    kills: 321,
+    ranked: true,
+    challenge: c.challenge ?? null,
+    name: DICE,
+    named: true,
+    online: true,
+    cause: null,
+    build: runBuild(s, 321),
+    ...c.input,
   };
 }
 
@@ -87,7 +98,8 @@ describe('runEnd', () => {
   it('enters a full chapter run on its board with the name, won, lost or given up', () => {
     const won = of('chapter won');
     expect(won.counted).toBe(true);
-    expect(won.board).toEqual({ chapter: 3, hard: false, won: true, wave: 50, tenths: 9000, level: 1, kills: 321, monk: 'kicker', relic: 'ball', ...DICE });
+    expect(won.board).toEqual({ chapter: 3, hard: false, won: true, wave: 50, tenths: 9000, level: 1, kills: 321, monk: 'kicker',
+      relic: 'ball', ...DICE });
     expect(won.waves).toBe(50);
     expect(won.challenge).toBeNull();
     expect(won.track).toMatchObject({ chapter: 3, won: true, waves: 50, gaveUp: false });
@@ -126,7 +138,8 @@ describe('runEnd', () => {
 
   it('sends nothing a dev switch bent', () => {
     expect(of('a dev switch')).toMatchObject({ counted: false, board: null, note: null });
-    expect(of('daily under a dev switch').challenge).toEqual({ run: expect.not.objectContaining({ dice: expect.anything() }), ranked: false });
+    expect(of('daily under a dev switch').challenge).toEqual({ run: expect.not.objectContaining({ dice: expect.anything() }),
+      ranked: false });
   });
 
   it('tells a portal guest why the run is on no board, online only', () => {
@@ -138,7 +151,10 @@ describe('runEnd', () => {
   it("hands a daily's run to its settle with the name, won on its last wave, lost or given up", () => {
     const won = of('daily won on its last wave');
     expect(won).toMatchObject({ counted: false, board: null, note: null, waves: DAILY_WAVES });
-    expect(won.challenge).toEqual({ run: expect.objectContaining({ won: true, wave: DAILY_WAVES, chapter: challengeChapter(player, DAILY), ...DICE }), ranked: true });
+    expect(won.challenge).toEqual({
+      run: expect.objectContaining({ won: true, wave: DAILY_WAVES, chapter: challengeChapter(player, DAILY), ...DICE }),
+      ranked: true,
+    });
     expect(won.track).toMatchObject({ challenge: DAILY.id, waves: DAILY_WAVES });
     expect(of('daily lost').challenge).toMatchObject({ run: { won: false, wave: 6 }, ranked: true });
     expect(of('daily given up').challenge).toMatchObject({ run: { won: false, wave: 3 }, ranked: true });
@@ -175,7 +191,11 @@ function server() {
     if (net.down) throw new TypeError('Failed to fetch');
     const path = url.slice(API.length);
     if (init.method === 'POST') posts.push({ path, body: JSON.parse(init.body as string) });
-    const reply = path === '/v1/runs' ? { board: 'c3', rank: 4, best: true } : path === '/v1/challenge/runs' ? { board: 'b', rank: 2, total: 9, status: 'pending', tag: 1 } : {};
+    const reply = path === '/v1/runs'
+      ? { board: 'c3', rank: 4, best: true }
+      : path === '/v1/challenge/runs'
+      ? { board: 'b', rank: 2, total: 9, status: 'pending', tag: 1 }
+      : {};
     return { ok: true, status: 200, json: async () => reply };
   });
   return { posts, net, of: (path: string) => posts.filter((p) => p.path === path).map((p) => p.body) };

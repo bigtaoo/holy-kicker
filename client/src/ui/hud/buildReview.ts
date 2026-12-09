@@ -35,11 +35,12 @@ const SRC = (name: (typeof SOURCES)[number]) => SOURCES.indexOf(name);
 
 /** The build page for player `p` as the run stands now. */
 export function buildReview(p: Player): BuildReview {
-  const row = (kind: ReviewKind, id: ReviewRow['id'], level: number, evolved: boolean, src: number): ReviewRow =>
-    ({ kind, id, level, evolved, dealt: p.dealt[src] ?? 0, share: 0, kills: p.kills[src] ?? 0 });
+  const row = (kind: ReviewKind, id: ReviewRow['id'], level: number, evolved: boolean, src: number): ReviewRow => ({ kind, id, level,
+    evolved, dealt: p.dealt[src] ?? 0, share: 0, kills: p.kills[src] ?? 0 });
   const rows: ReviewRow[] = [row('relic', p.relicId, p.relic, p.awakened, SRC('relic'))];
   for (const sp of p.spells) rows.push(row('spell', sp.id, sp.level, sp.evolved, spellSource(sp.id)));
-  const extras: [ReviewKind, ReviewRow['id'], number][] = [['monk', p.monk, SRC('monk')], ['kick', null, SRC('kick')], ['other', null, SRC('other')], ['map', null, SRC('map')]];
+  const extras: [ReviewKind, ReviewRow['id'], number][] = [['monk', p.monk, SRC('monk')], ['kick', null, SRC('kick')], ['other', null,
+    SRC('other')], ['map', null, SRC('map')]];
   for (const [kind, id, src] of extras) if ((p.dealt[src] ?? 0) > 0 || (p.kills[src] ?? 0) > 0) rows.push(row(kind, id, 0, false, src));
   const total = totalDealt(p);
   shares(rows, total);

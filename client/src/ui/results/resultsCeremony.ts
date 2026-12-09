@@ -6,8 +6,9 @@ import { STAMP_DROP, STAMP_END } from '../widgets/sealTimeline';
 // sparks and a flash of rays as each lands), a clear or a new best is sealed in red beside the wave
 // (sealStamp.ts), a new best unfurls its ribbon, coins fly from the rewards
 // into the copper total (which shows once the first lands and steps up as each one does), and the gear
-// found flips over from its back, the rarer pieces with a glow, its name fading in with the first face. Everything is a function of the screen's age, so a relayout
-// mid-ceremony redraws the same moment, and a tap (age jumps to REVEALED) shows the end. Pure maths.
+// found flips over from its back, the rarer pieces with a glow, its name fading in with the first face.
+// Everything is a function of the screen's age, so a relayout mid-ceremony redraws the same moment, and a tap
+// (age jumps to REVEALED) shows the end. Pure maths.
 
 export const CEREMONY = {
   /** When the first star lands, and the seconds between landings. */

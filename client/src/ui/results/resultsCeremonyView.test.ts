@@ -23,7 +23,18 @@ function setup(sealed = false) {
   const gearName = part.addChild(new Container());
   const seal = sealed ? new Container() : null;
   const view = new ResultsCeremonyView(plan, {
-    stars, starSize: 120, ribbon: null, seal, part, chip, coin, copper, tiles, total: 60, gearName, ring: null,
+    stars,
+    starSize: 120,
+    ribbon: null,
+    seal,
+    part,
+    chip,
+    coin,
+    copper,
+    tiles,
+    total: 60,
+    gearName,
+    ring: null,
   }, new Map());
   return { plan, view, lit, copper, count, gearName, seal };
 }

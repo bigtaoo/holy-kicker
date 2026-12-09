@@ -60,7 +60,9 @@ export class HudXp {
     const beads = THEME === 'corgi' ? null : beadRow(w, BEAD_D).map((b) => ({ ...b, x: b.x + 40, y: XP_Y }));
     const gauge = (this.gauge = meter(w, this.share, COLORS.trim, beads ? BEAD_D : XP_H));
     gauge.view.position.set(40 + w / 2, XP_Y);
-    const flash = (this.flash = beads ? strung(beads, 5, COLORS.gold) : new Graphics().roundRect(34, XP_Y - XP_H / 2 - 6, w + 12, XP_H + 12, (XP_H + 12) / 2).fill(COLORS.gold));
+    const flash = (this.flash = beads
+      ? strung(beads, 5, COLORS.gold)
+      : new Graphics().roundRect(34, XP_Y - XP_H / 2 - 6, w + 12, XP_H + 12, (XP_H + 12) / 2).fill(COLORS.gold));
     flash.alpha = 0;
     flash.blendMode = 'add';
     if (beads) {
@@ -103,7 +105,7 @@ export class HudXp {
     this.share = Math.max(0, Math.min(1, share));
     this.gauge?.set(this.share, { wrap: gained });
     if (!this.levelText || level === this.shown) return;
-    this.levelText.text = t('run.level', { level: (this.shown = level) });
+    this.levelText.text = t('run.level', { level: this.shown = level });
     if (!up) return;
     uiSound('levelUp');
     bump(this.levelText, 0.45, 0.34);

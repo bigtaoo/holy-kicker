@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInventory, ITEM_IDS } from '../../meta/gear';
-import { BURST, bumpAt, FLIGHT, flightLength, gainOf, landingsBetween, landsAt, MAX_COINS, MAX_GEAR, piecesOf, poseAt, ROLL, shownAt, type Wallet } from './rewardFlight';
+import { BURST, bumpAt, FLIGHT, flightLength, gainOf, landingsBetween, landsAt, MAX_COINS, MAX_GEAR, piecesOf, poseAt, ROLL, shownAt,
+  type Wallet } from './rewardFlight';
 
 const wallet = (copper: number, jade: number, gear = emptyInventory()): Wallet => ({ copper, jade, gear });
 const [first, second] = ITEM_IDS;

@@ -60,7 +60,8 @@ export class TechniqueUi {
       const stroke = { stroke: { color: COLORS.outline, width: 10 } };
       const head = fit(label(t('technique.label'), 48, COLORS.text, stroke), NAME_W);
       head.y = -half - 44;
-      const name = fit(label(chosen ? t(`spell.${chosen}.name`) : t('technique.none'), 48, chosen ? COLORS.gold : COLORS.dim, stroke), NAME_W);
+      const name = fit(label(chosen ? t(`spell.${chosen}.name`) : t('technique.none'), 48, chosen ? COLORS.gold : COLORS.dim, stroke),
+        NAME_W);
       name.y = half + 44;
       c.addChild(head, name);
       hit = new Rectangle(-NAME_W / 2, head.y - 30, NAME_W, name.y - head.y + 60);
@@ -100,7 +101,8 @@ export class TechniqueUi {
       const tile = this.tile(id, id === chosen);
       const r = Math.floor(i / cols), k = i % cols;
       const inRow = Math.min(cols, ids.length - r * cols);
-      tile.position.set((k - (inRow - 1) / 2) * (TILE_W + TILE_GAP), -boxH / 2 + 230 + r * (TECHNIQUE_CARD_H + TILE_GAP) + TECHNIQUE_CARD_H / 2);
+      tile.position.set((k - (inRow - 1) / 2) * (TILE_W + TILE_GAP),
+        -boxH / 2 + 230 + r * (TECHNIQUE_CARD_H + TILE_GAP) + TECHNIQUE_CARD_H / 2);
       box.addChild(tile);
     });
     const back = button(t('common.back'), 400, 110, () => this.close(), { fill: COLORS.panelLocked });

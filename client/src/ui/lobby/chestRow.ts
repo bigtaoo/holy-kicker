@@ -43,7 +43,10 @@ export function chestRow(save: SaveData, chapter: number, icons: IconSheet, open
     const x = (i - 2) * SPACING;
     const ready = (waiting & (1 << i)) !== 0;
     const got = !ready && (reached & (1 << i)) !== 0;
-    if (ready) row.addChild(new Graphics().circle(x, 50, 70).fill({ color: COLORS.saffron, alpha: 0.35 }).stroke({ color: COLORS.saffron, width: 6 }));
+    if (ready)
+      row.addChild(
+        new Graphics().circle(x, 50, 70).fill({ color: COLORS.saffron, alpha: 0.35 }).stroke({ color: COLORS.saffron, width: 6 }),
+      );
     const chest = iconSprite(icons, 'chest', ready ? 112 : 96);
     if (chest) {
       chest.position.set(x, 50);

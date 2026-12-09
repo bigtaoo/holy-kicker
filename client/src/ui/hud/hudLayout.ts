@@ -49,11 +49,13 @@ export function cardWidth(f: Pick<UiFrame, 'w' | 'h'>, count: number, cardW: num
  * The middle of each of `count` cards `cardW` x `cardH` with `gap` between them, the stack's top
  * edge at `top`: down the middle on a portrait frame, in a row on a landscape one that fits it.
  */
-export function cardSpots(f: Pick<UiFrame, 'w' | 'h'>, count: number, cardW: number, cardH: number, gap: number, top: number): { x: number; y: number }[] {
+export function cardSpots(f: Pick<UiFrame, 'w' | 'h'>, count: number, cardW: number, cardH: number, gap: number,
+  top: number): { x: number; y: number }[] {
   const row = cardsInRow(f, count, cardW, gap);
-  return Array.from({ length: count }, (_, i) => row
-    ? { x: f.w / 2 + (i - (count - 1) / 2) * (cardW + gap), y: top + cardH / 2 }
-    : { x: f.w / 2, y: top + cardH / 2 + i * (cardH + gap) });
+  return Array.from({ length: count }, (_, i) =>
+    row
+      ? { x: f.w / 2 + (i - (count - 1) / 2) * (cardW + gap), y: top + cardH / 2 }
+      : { x: f.w / 2, y: top + cardH / 2 + i * (cardH + gap) });
 }
 
 /**

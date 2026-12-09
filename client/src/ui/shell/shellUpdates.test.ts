@@ -11,7 +11,8 @@ import { clearedChapterOne, deviceWith, endRun, rigShell, tapLabel, tapNamed, ta
 // that restarts the game; Later and a failure leave the running bundle in play.
 
 /** A player past chapter 1 in the lobby; reminders already on, so no card is offered after a run. */
-async function lobby(ota: FakeOta, storage: MemoryStore = deviceWith(clearedChapterOne()), shell = fakeIosShell({ notify: 'on' })): Promise<ShellRig> {
+async function lobby(ota: FakeOta, storage: MemoryStore = deviceWith(clearedChapterOne()),
+  shell = fakeIosShell({ notify: 'on' })): Promise<ShellRig> {
   const rig = await rigShell({ storage, ...iosHost(shell, ota, storage) });
   await rig.shell.start();
   await rig.until(() => rig.shell.place() === 'lobby');

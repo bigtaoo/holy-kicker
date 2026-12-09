@@ -93,11 +93,16 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
   }
   const c = chestContents(save, kind);
   const left = chestsLeft(save, now, kind);
-  const info = kind === 'free' ? t('shop.freeInfo', { copper: formatAmount(c.copper), n: c.drops })
-    : kind === 'ad' ? t('shop.adInfo', { jade: c.jade, n: c.drops })
+  const info = kind === 'free' ?
+    t('shop.freeInfo', { copper: formatAmount(c.copper), n: c.drops })
+    : kind === 'ad' ?
+    t('shop.adInfo', { jade: c.jade, n: c.drops })
     // the copper chest's gear too; a newcomer on planet 1 reads "the next planet", not a number he has not met
-    : kind === 'jade' && jadeTargeted(save) ? t('shop.pickInfo', { n: c.drops })
-    : c.chapter === save.cleared + 2 ? t('shop.jadeAhead', { n: c.drops }) : t('shop.jadeInfo', { n: c.drops, chapter: c.chapter });
+    : kind === 'jade' && jadeTargeted(save) ?
+    t('shop.pickInfo', { n: c.drops })
+    : c.chapter === save.cleared + 2
+    ? t('shop.jadeAhead', { n: c.drops })
+    : t('shop.jadeInfo', { n: c.drops, chapter: c.chapter });
   // a wrapped line keeps a number with its word ("1 gear", "chapter 20")
   const keep = (text: string) => text.replace(/(\d) /g, '$1 ').replace(/ (\d)/g, ' $1');
   const block = chestBlock(save, now, kind);
@@ -106,11 +111,16 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
   // "come back tomorrow" in red, outlined like the other red words on a dark card
   const out = left === 0;
   // the name, what is inside (up to two lines) and today's count, stacked down the middle of the card
-  const lines: [string, number, number, boolean][] = [[t(`shop.${kind}`), 56, COLORS.text, false], [info, 48, COLORS.dim, false], [status, 48, out ? COLORS.danger : COLORS.dim, out]];
+  const lines: [string, number, number, boolean][] = [[t(`shop.${kind}`), 56, COLORS.text, false], [info, 48, COLORS.dim, false], [status,
+    48, out ? COLORS.danger : COLORS.dim, out]];
   const textW = tall ? w - 80 : TEXT_W;
   const views: Text[] = lines.filter(([text]) => text).map(([text, size, fill, stroke]) => {
     const l = label(keep(text), size, fill, {
-      align: tall ? 'center' : 'left', wordWrap: true, wordWrapWidth: textW, breakWords: true, lineHeight: size + 6,
+      align: tall ? 'center' : 'left',
+      wordWrap: true,
+      wordWrapWidth: textW,
+      breakWords: true,
+      lineHeight: size + 6,
       ...(stroke ? { stroke: { color: COLORS.outline, width: 6 } } : {}),
     });
     if (l.height > 2 * (size + 6)) l.scale.set(2 * (size + 6) / l.height);
@@ -127,12 +137,18 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
     card.addChild(l);
   }
   const playing = kind === 'ad' && d.playing;
-  const text = playing ? '…' : kind === 'jade' ? t('shop.price', { jade: BALANCE.shop.jadeChest.jade })
-    : kind === 'copper' ? t('shop.copperPrice', { copper: formatAmount(copperChestPrice(save)) }) : t('shop.open');
+  const text = playing ? '…' : kind === 'jade' ?
+    t('shop.price', { jade: BALANCE.shop.jadeChest.jade })
+    : kind === 'copper'
+    ? t('shop.copperPrice', { copper: formatAmount(copperChestPrice(save)) })
+    : t('shop.open');
   const ok = !block && !d.playing;
   const fill = !ok ? COLORS.panelLocked : kind === 'jade' ? COLORS.jade : kind === 'copper' ? COLORS.copper : COLORS.saffron;
   const b = button(text, tall ? w - 120 : 300, 130, () => d.open(kind), {
-    fill, textFill: !ok ? COLORS.dim : kind === 'jade' || kind === 'copper' ? COLORS.outline : COLORS.text, video: kind === 'ad' && !playing, size: 48,
+    fill,
+    textFill: !ok ? COLORS.dim : kind === 'jade' || kind === 'copper' ? COLORS.outline : COLORS.text,
+    video: kind === 'ad' && !playing,
+    size: 48,
   });
   if (tall) b.y = h / 2 - 110;
   else b.x = 320;

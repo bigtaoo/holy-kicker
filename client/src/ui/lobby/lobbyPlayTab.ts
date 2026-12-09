@@ -47,9 +47,12 @@ export interface PlayTab {
 export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): PlayTab {
   const n = d.save.chapter, open = n <= playableChapters(d.save);
   const deps: ChapterCardDeps = {
-    save: d.save, icons: d.icons, boards: d.boards,
+    save: d.save,
+    icons: d.icons,
+    boards: d.boards,
     selectChapter: (c) => d.actions.selectChapter(c),
-    chooseTrack: (on) => d.actions.chooseTrack(on), chooseArena: () => d.actions.chooseArena(),
+    chooseTrack: (on) => d.actions.chooseTrack(on),
+    chooseArena: () => d.actions.chooseArena(),
     progressChest: (c, hard, i) => d.econ.progressChest(c, hard, i),
     toast: (text) => d.toast(text),
   };

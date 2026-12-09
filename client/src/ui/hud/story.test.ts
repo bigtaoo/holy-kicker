@@ -55,8 +55,8 @@ describe('story', () => {
       for (let c = 1; c <= 20; c++) {
         for (const line of [waveLine(c, 1, 50), waveLine(c, 20, 50), waveLine(c, 21, 50), waveLine(c, 50, 50), clearLine(c, 50, 50)]) {
           if (!line) continue;
-          expect(t(line!.say)).not.toBe(line!.say);
-          expect(t(line!.who)).not.toBe(line!.who);
+          expect(t(line.say)).not.toBe(line.say);
+          expect(t(line.who)).not.toBe(line.who);
         }
       }
     }

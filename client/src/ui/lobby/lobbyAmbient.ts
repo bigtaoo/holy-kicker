@@ -25,28 +25,63 @@ export interface DriftStyle {
 }
 
 export const LEAVES: DriftStyle = {
-  count: 7, dir: 1, speed: [70, 120], sway: 60, swayPeriod: 3.2, size: [26, 40], spin: 0.5,
-  colors: [0xe0702a, 0xf0a020, 0xc8452a], shape: 'leaf',
+  count: 7,
+  dir: 1,
+  speed: [70, 120],
+  sway: 60,
+  swayPeriod: 3.2,
+  size: [26, 40],
+  spin: 0.5,
+  colors: [0xe0702a, 0xf0a020, 0xc8452a],
+  shape: 'leaf',
 };
 
 export const MOTES: DriftStyle = {
-  count: 14, dir: -1, speed: [30, 60], sway: 24, swayPeriod: 4, size: [20, 32], spin: 0,
-  colors: [0x6fd8e0, 0xa8e8f0, 0xffffff], shape: 'mote',
+  count: 14,
+  dir: -1,
+  speed: [30, 60],
+  sway: 24,
+  swayPeriod: 4,
+  size: [20, 32],
+  spin: 0,
+  colors: [0x6fd8e0, 0xa8e8f0, 0xffffff],
+  shape: 'mote',
 };
 
 const FIREFLIES: DriftStyle = {
-  count: 12, dir: -1, speed: [18, 40], sway: 70, swayPeriod: 5, size: [24, 34], spin: 0,
-  colors: [0xd8f060, 0xf0f090, 0xb0e040], shape: 'mote',
+  count: 12,
+  dir: -1,
+  speed: [18, 40],
+  sway: 70,
+  swayPeriod: 5,
+  size: [24, 34],
+  spin: 0,
+  colors: [0xd8f060, 0xf0f090, 0xb0e040],
+  shape: 'mote',
 };
 
 const SNOW: DriftStyle = {
-  count: 16, dir: 1, speed: [40, 80], sway: 40, swayPeriod: 4.5, size: [22, 36], spin: 0.15,
-  colors: [0xffffff, 0xe8f4ff, 0xd0e6f8], shape: 'flake',
+  count: 16,
+  dir: 1,
+  speed: [40, 80],
+  sway: 40,
+  swayPeriod: 4.5,
+  size: [22, 36],
+  spin: 0.15,
+  colors: [0xffffff, 0xe8f4ff, 0xd0e6f8],
+  shape: 'flake',
 };
 
 const PETALS: DriftStyle = {
-  count: 10, dir: 1, speed: [60, 100], sway: 70, swayPeriod: 3.6, size: [24, 36], spin: 0.4,
-  colors: [0xf6c640, 0xffe08a, 0xf2a0b0], shape: 'leaf',
+  count: 10,
+  dir: 1,
+  speed: [60, 100],
+  sway: 70,
+  swayPeriod: 3.6,
+  size: [24, 36],
+  spin: 0.4,
+  colors: [0xf6c640, 0xffe08a, 0xf2a0b0],
+  shape: 'leaf',
 };
 
 const SPORES: DriftStyle = { ...FIREFLIES, colors: [0x8ef0a0, 0x60d890, 0xc8ffd0] };

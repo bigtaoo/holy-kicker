@@ -31,7 +31,8 @@ export function languagePanel(w: number, h: number, pick: (locale: Locale) => vo
   const top = -boxH / 2 + 190;
   LOCALES.forEach((l, i) => {
     const on = l === current;
-    const b = button(localeName(l), BW, BH, () => pick(l), { fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.outline : COLORS.text, size: 48 });
+    const b = button(localeName(l), BW, BH, () => pick(l), { fill: on ? COLORS.saffron : COLORS.panelLocked,
+      textFill: on ? COLORS.outline : COLORS.text, size: 48 });
     const col = i % COLS;
     // an odd one out sits in the middle of the last row
     const alone = i === LOCALES.length - 1 && col === 0;

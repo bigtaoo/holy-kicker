@@ -1,4 +1,5 @@
-import { BlurFilter, Color, ColorMatrixFilter, Container, FillGradient, Graphics, Rectangle, Sprite, type Renderer, type Texture } from 'pixi.js';
+import { BlurFilter, Color, ColorMatrixFilter, Container, FillGradient, Graphics, Rectangle, Sprite, type Renderer,
+  type Texture } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import { seeTab, TABS, tabLock, tabNew, type Lock, type Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
@@ -33,14 +34,19 @@ const TAB_ICONS: Record<Tab, string> = { shop: 'shop', gear: 'robe', play: 'ball
  * dusk painting is quiet already, so it only steps back a little and its lantern light stays warm;
  * the frozen corgi's daylight courtyard keeps its old, stronger step back.
  */
-const STAGE_TONE = THEME === 'corgi' ? { saturate: -0.4, contrast: -0.18, brightness: 1.04 } : { saturate: -0.08, contrast: -0.04, brightness: 1.0 };
+const STAGE_TONE = THEME === 'corgi'
+  ? { saturate: -0.4, contrast: -0.18, brightness: 1.04 }
+  : { saturate: -0.08, contrast: -0.04, brightness: 1.0 };
 /**
  * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and loses most of its
- * colour (the dusk indigo and a hint of lantern warmth stay), then lies under a veil of the night and a deeper night rim (docs/art-direction.md section 5: the
- * blur is tinted towards the night, not grey), so it reads as the cold side with a hint of the
- * place rather than a muddy photograph, and the lacquer panels sit on it warm. The corgi keeps its old, greyer tones.
+ * colour (the dusk indigo and a hint of lantern warmth stay), then lies under a veil of the night and a
+ * deeper night rim (docs/art-direction.md section 5: the blur is tinted towards the night, not grey), so it
+ * reads as the cold side with a hint of the place rather than a muddy photograph, and the lacquer panels sit
+ * on it warm. The corgi keeps its old, greyer tones.
  */
-const MENU_TONE = THEME === 'corgi' ? { saturate: -0.85, contrast: -0.25, brightness: 0.9, blur: 16 } : { saturate: -0.3, contrast: -0.2, brightness: 0.85, blur: 16 };
+const MENU_TONE = THEME === 'corgi'
+  ? { saturate: -0.85, contrast: -0.25, brightness: 0.9, blur: 16 }
+  : { saturate: -0.3, contrast: -0.2, brightness: 0.85, blur: 16 };
 /** How much of the night lies over the blurred courtyard, and how deep the rim gets. */
 const MENU_VEIL = 0.55;
 const MENU_RIM = 0.6;
@@ -53,7 +59,10 @@ function toned(k: typeof STAGE_TONE): ColorMatrixFilter {
   return tone;
 }
 
-/** The last baked menu courtyards, portrait and landscape, and the painting each came from: they outlive the painting, which a run frees. */
+/**
+ * The last baked menu courtyards, portrait and landscape, and the painting each came from: they outlive the
+ * painting, which a run frees.
+ */
 const baked: [{ from: Texture; out: Texture } | null, { from: Texture; out: Texture } | null] = [null, null];
 
 /**
@@ -84,8 +93,13 @@ export function menuBackdrop(renderer: Renderer, tex: Texture | null, wide = fal
   blur.repeatEdgePixels = true;
   pics.filters = [blur, toned(MENU_TONE)];
   const rim = new FillGradient({
-    type: 'radial', center: { x: 0.5, y: 0.45 }, innerRadius: 0, outerCenter: { x: 0.5, y: 0.45 }, outerRadius: 0.75,
-    colorStops: [{ offset: 0, color: 'rgba(20,26,51,0)' }, { offset: 0.55, color: 'rgba(20,26,51,0)' }, { offset: 1, color: new Color(TEMPLE.nightDeep).setAlpha(MENU_RIM).toRgbaString() }],
+    type: 'radial',
+    center: { x: 0.5, y: 0.45 },
+    innerRadius: 0,
+    outerCenter: { x: 0.5, y: 0.45 },
+    outerRadius: 0.75,
+    colorStops: [{ offset: 0, color: 'rgba(20,26,51,0)' }, { offset: 0.55, color: 'rgba(20,26,51,0)' }, { offset: 1,
+      color: new Color(TEMPLE.nightDeep).setAlpha(MENU_RIM).toRgbaString() }],
     textureSpace: 'local',
   });
   scene.addChild(pics, new Graphics().rect(0, 0, w, tex.height).fill({ color: COLORS.bg, alpha: MENU_VEIL })
@@ -227,8 +241,8 @@ function bar(w: number, y: number, h: number, edge: number, trimBelow: boolean):
 }
 
 export interface TopBarActions {
-  monks(): void;
-  settings(): void;
+  monks: () => void;
+  settings: () => void;
   /** Rolls a new dice name; null when a portal account names the player. */
   reroll: (() => void) | null;
 }
@@ -245,7 +259,8 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
   avatar.position.set(90, TOP_H / 2);
   // the monk's portrait in a moon gate (docs/art-direction.md section 6); the corgi keeps its saffron disc
   const temple = THEME !== 'corgi';
-  avatar.addChild(temple ? moonGateBack(AVATAR_R, { ring: 10, glow: 0 })
+  avatar.addChild(temple ?
+    moonGateBack(AVATAR_R, { ring: 10, glow: 0 })
     : new Graphics().circle(0, 0, 58).fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 6 }));
   // the portrait's head and shoulders, cut to the circle
   const face = iconSprite(icons, `monk_${save.monk}`, 230);
@@ -319,13 +334,16 @@ function purse(c: Container, w: number, save: SaveData, icons: IconSheet, nameEn
   let x = right;
   let edge = right;
   amounts.forEach(([, id, color], i) => {
-    const text = texts[i]!;
+    const text = texts[i];
     const y = stack ? TOP_H / 2 + (i === 0 ? -1 : 1) * STACK_DY : TOP_H / 2;
     const h = stack ? 56 : 60;
     text.anchor.set(1, 0.5);
     text.position.set(x - 18, y);
     const left = x - (stack ? pillW : text.width + 70);
-    const pill = new Graphics().roundRect(left, y - h / 2, x - left, h, h / 2).fill(shade(COLORS.outline, 0.08)).stroke({ color: shade(COLORS.panel, 0.2), width: 3 });
+    const pill = new Graphics().roundRect(left, y - h / 2, x - left, h, h / 2).fill(shade(COLORS.outline, 0.08)).stroke({
+      color: shade(COLORS.panel, 0.2),
+      width: 3,
+    });
     const size = stack ? 64 : 76;
     const coin = iconSprite(icons, id, size) ?? new Graphics().circle(0, 0, 24).fill(color).stroke({ color: COLORS.outline, width: 5 });
     coin.position.set(left + 8, y);
@@ -356,7 +374,8 @@ export interface TabBarActions {
  * results screen sends the player here with; a tab with only something new to see has a dot,
  * and while a new player's arrow points somewhere (`hint`), only that tab keeps its dot.
  */
-export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons: IconSheet, a: TabBarActions, hint: Tab | null = null): Container {
+export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons: IconSheet, a: TabBarActions,
+  hint: Tab | null = null): Container {
   const c = new Container();
   const { x0, tw } = tabCells(w, h, TABS.length);
   c.addChild(bar(w, h - TAB_H, TAB_H + BLEED, h - TAB_H + 3, true));
@@ -369,7 +388,8 @@ export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons
     if (active) {
       // the raised highlight is the bar's, under every cell, so it can spring across to the next tab (lobbyMotion.ts)
       const glow = c.addChildAt(new Graphics()
-        .roundRect(-tw / 2 + 8, -TAB_H / 2 + 6, tw - 16, TAB_H - 20, 26).fill(TEMPLE.lacquerDeep).stroke({ color: COLORS.outline, width: 6 })
+        .roundRect(-tw / 2 + 8, -TAB_H / 2 + 6, tw - 16, TAB_H - 20, 26).fill(TEMPLE.lacquerDeep).stroke({ color: COLORS.outline,
+          width: 6 })
         .roundRect(-tw / 2 + 12, -TAB_H / 2 + 10, tw - 24, TAB_H - 40, 22).fill(TEMPLE.lacquerLit)
         .stroke({ color: COLORS.trim, width: 4, alignment: 1 }), 1);
       glow.position.copyFrom(cell.position);
@@ -415,7 +435,8 @@ export function hintArrow(w: number, h: number, tab: Tab): Container {
   const { x0, tw } = tabCells(w, h, TABS.length);
   c.position.set(x0 + tw * TABS.indexOf(tab), h - TAB_H + 15);
   c.addChild(new Graphics()
-    .poly([-24, -95, 24, -95, 24, -50, 52, -50, 0, 5, -52, -50, -24, -50]).fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 7 }));
+    .poly([-24, -95, 24, -95, 24, -50, 52, -50, 0, 5, -52, -50, -24, -50]).fill(COLORS.saffron).stroke({ color: COLORS.outline,
+      width: 7 }));
   c.eventMode = 'none';
   return c;
 }

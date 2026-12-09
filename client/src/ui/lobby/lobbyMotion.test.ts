@@ -102,14 +102,16 @@ describe('lobby motion', () => {
     const motion = new LobbyMotion();
     const money = { copper: 500, jade: 20 };
     const first = lobby('play', money);
-    motion.after(first.view, { f, scene: first.scene, tabs: first.tabs, content: [first.content], tab: 'play', purse: { bar: first.bar, ...money, flying: () => false } });
+    motion.after(first.view, { f, scene: first.scene, tabs: first.tabs, content: [first.content], tab: 'play',
+      purse: { bar: first.bar, ...money, flying: () => false } });
     // a lobby that opens on its tab plays no switch
     expect(first.content.x).toBe(100);
     expect(cues).toEqual([]);
 
     motion.before();
     const next = lobby('shop', money);
-    motion.after(next.view, { f, scene: next.scene, tabs: next.tabs, content: [next.content], tab: 'shop', purse: { bar: next.bar, ...money, flying: () => false } });
+    motion.after(next.view, { f, scene: next.scene, tabs: next.tabs, content: [next.content], tab: 'shop',
+      purse: { bar: next.bar, ...money, flying: () => false } });
     expect(cues).toEqual(['uiTab']);
     // shop is left of play: the content comes in from the left, the glow starts at play's x
     expect(next.content.x).toBe(100 - TAB_DX);
@@ -144,7 +146,8 @@ describe('lobby motion', () => {
     // a rebuild on the same tab drops the last layout's nodes at once
     motion.before();
     const again = lobby('shop', money);
-    motion.after(again.view, { f, scene: again.scene, tabs: again.tabs, content: [again.content], tab: 'shop', purse: { bar: again.bar, ...money, flying: () => false } });
+    motion.after(again.view, { f, scene: again.scene, tabs: again.tabs, content: [again.content], tab: 'shop',
+      purse: { bar: again.bar, ...money, flying: () => false } });
     expect(next.scene.destroyed).toBe(true);
     expect(next.content.destroyed).toBe(true);
     expect(again.view.children).not.toContain(next.content);
@@ -159,7 +162,8 @@ describe('lobby motion', () => {
       const l = lobby('play', money, (view) => {
         if (open) root = view.addChild(motion.panel('settings', panelNode()));
       });
-      motion.after(l.view, { f, scene: l.scene, tabs: l.tabs, content: [l.content], tab: 'play', purse: { bar: l.bar, ...money, flying: () => false } });
+      motion.after(l.view, { f, scene: l.scene, tabs: l.tabs, content: [l.content], tab: 'play',
+        purse: { bar: l.bar, ...money, flying: () => false } });
       return { ...l, root: root as Container | null };
     };
     const a = build(true);
@@ -208,7 +212,8 @@ describe('lobby motion', () => {
       const l = lobby('play', money, (view) => {
         root = view.addChild(motion.panel(key, panelNode()));
       });
-      motion.after(l.view, { f, scene: l.scene, tabs: l.tabs, content: [l.content], tab: 'play', purse: { bar: l.bar, ...money, flying: () => false } });
+      motion.after(l.view, { f, scene: l.scene, tabs: l.tabs, content: [l.content], tab: 'play',
+        purse: { bar: l.bar, ...money, flying: () => false } });
       return { ...l, root: root as unknown as Container };
     };
     const a = build('settings');
@@ -226,7 +231,8 @@ describe('lobby motion', () => {
     const motion = new LobbyMotion();
     const money = { copper: 500, jade: 20 };
     const a = lobby('play', money);
-    motion.after(a.view, { f, scene: a.scene, tabs: a.tabs, content: [a.content], tab: 'play', purse: { bar: a.bar, ...money, flying: () => false } });
+    motion.after(a.view, { f, scene: a.scene, tabs: a.tabs, content: [a.content], tab: 'play',
+      purse: { bar: a.bar, ...money, flying: () => false } });
     frame(a.view, 0.8);
     expect(a.dot.scale.x).toBeGreaterThan(1.05);
     expect(a.play.scale.x).toBeGreaterThan(1);
@@ -235,7 +241,8 @@ describe('lobby motion', () => {
     motion.before();
     const b = lobby('play', money, () => {});
     (b.badge.children[0] as Text).text = '3';
-    motion.after(b.view, { f, scene: b.scene, tabs: b.tabs, content: [b.content], tab: 'play', purse: { bar: b.bar, ...money, flying: () => false } });
+    motion.after(b.view, { f, scene: b.scene, tabs: b.tabs, content: [b.content], tab: 'play',
+      purse: { bar: b.bar, ...money, flying: () => false } });
     frame(b.view, 0.15);
     expect(b.badge.scale.x).toBeGreaterThan(1.1);
     settle(b.view);

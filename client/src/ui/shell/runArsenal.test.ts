@@ -11,7 +11,8 @@ describe('a full build on a live run', { timeout: 30_000 }, () => {
     undying(run);
     const s0 = run.sim();
     expect(s0.config.sutras.length).toBe(4);
-    expect(s0.players[0].spells.filter((sp) => sp.evolved).map((sp) => sp.id).sort()).toEqual(['bomb', 'halo', 'knives', 'lotus', 'roar', 'talisman']);
+    expect(s0.players[0].spells.filter((sp) => sp.evolved).map((sp) => sp.id).sort()).toEqual(['bomb', 'halo', 'knives', 'lotus', 'roar',
+      'talisman']);
     const seen = new Set<string>();
     await playUntil(run, (s) => {
       for (const k of ['talismans', 'bombs', 'knives', 'lotuses', 'darts'] as const) if (s[k].length > 0) seen.add(k);

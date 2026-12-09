@@ -23,7 +23,9 @@ describe('hud layout', () => {
   it('stacks the cards down the middle of a portrait frame', () => {
     const f = { w: 1080, h: 1920 };
     expect(cardSpots(f, 3, 960, 330, 44, 600)).toEqual([
-      { x: 540, y: 765 }, { x: 540, y: 1139 }, { x: 540, y: 1513 },
+      { x: 540, y: 765 },
+      { x: 540, y: 1139 },
+      { x: 540, y: 1513 },
     ]);
   });
 

@@ -1,10 +1,8 @@
 import { Container, Graphics, type Text } from 'pixi.js';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { TIER_COLORS } from '../gear/gearText';
-import {
-  burstAt, CEREMONY, coinAt, coinPulseAt, copperAt, copperShownAt, flipAt, gearNameAt, glowAt, ribbonAt, stampAt,
-  type CeremonyPlan,
-} from './resultsCeremony';
+import { burstAt, CEREMONY, coinAt, coinPulseAt, copperAt, copperShownAt, flipAt, gearNameAt, glowAt, ribbonAt, stampAt,
+  type CeremonyPlan } from './resultsCeremony';
 import { Burst, tileBack, tileHalo } from '../motion/rewardFx';
 import { COLORS } from '../widgets/colors';
 import { sealStamp, type Seal } from '../widgets/sealStamp';
@@ -23,7 +21,10 @@ export interface CeremonyHooks {
   ribbon: Container | null;
   /** Where the header's seal goes (a clear or a new best, the monk's results); null for none. */
   seal: Container | null;
-  /** The rewards part, its copper chip and coin icon, the count, the gear tiles with their tiers and "×N" counts, and the name under them. */
+  /**
+   * The rewards part, its copper chip and coin icon, the count, the gear tiles with their tiers and "×N"
+   * counts, and the name under them.
+   */
   part: Container;
   chip: Container;
   coin: Container;
@@ -60,14 +61,15 @@ export class ResultsCeremonyView {
     const flock = new Container();
     flock.eventMode = 'none';
     for (let i = 0; i < plan.coins.length; i++) {
-      const c = iconSprite(icons, 'copper', 60) ?? new Graphics().circle(0, 0, 22).fill(COLORS.copper).stroke({ color: COLORS.outline, width: 4 });
+      const c = iconSprite(icons, 'copper', 60) ??
+        new Graphics().circle(0, 0, 22).fill(COLORS.copper).stroke({ color: COLORS.outline, width: 4 });
       flock.addChild(c);
       this.coins.push({ c, base: c.scale.x });
     }
     h.part.addChild(flock);
     h.tiles.forEach(({ tile, tier, count }, i) => {
       const back = tile.addChild(tileBack(124));
-      const halo = tileHalo(124, tier, TIER_COLORS[tier]!);
+      const halo = tileHalo(124, tier, TIER_COLORS[tier]);
       if (halo) {
         halo.position.copyFrom(tile.position);
         h.part.addChildAt(halo, h.part.getChildIndex(tile));
@@ -91,7 +93,9 @@ export class ResultsCeremonyView {
       const ray = new Burst({ rays: { n: 12, r: size * 1.35, color: COLORS.gold, peak: 0.55 } });
       ray.view.position.copyFrom(star.position);
       // gold sparks flung from the landing (grey puffs read as smudges on the dark panel)
-      const sparks = new Burst({ sparks: { n: 7, reach: size * 0.95, colors: [COLORS.gold, 0xffffff, COLORS.saffron], size: Math.max(12, size * 0.16) } });
+      const sparks = new Burst({
+        sparks: { n: 7, reach: size * 0.95, colors: [COLORS.gold, 0xffffff, COLORS.saffron], size: Math.max(12, size * 0.16) },
+      });
       sparks.view.position.copyFrom(star.position);
       row.addChildAt(hollow, 0);
       row.addChildAt(ray.view, 0);

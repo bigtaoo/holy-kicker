@@ -26,8 +26,8 @@ import { StepReveal } from './stepReveal';
 export interface ArenaResultsActions {
   double(): Promise<boolean>;
   /** Back to the lobby. */
-  next(): void;
-  again(): void;
+  next: () => void;
+  again: () => void;
   /** The run's share card (ui/share/), behind a button on the card's top right corner. */
   share?: ShareOffer | null;
 }
@@ -145,7 +145,8 @@ export class ArenaResultsScreen implements Screen {
     // the best (or a new one) and the board's place, side by side
     const badges: Container[] = [];
     if (reward.newBest) badges.push(ribbon(t('results.newBest')));
-    else if (reward.before.waves > 0) badges.push(pill(t('arena.best', { wave: reward.before.waves, time: clockTenths(reward.before.tenths) }), COLORS.dim));
+    else if (reward.before.waves > 0)
+      badges.push(pill(t('arena.best', { wave: reward.before.waves, time: clockTenths(reward.before.tenths) }), COLORS.dim));
     const rank = this.rank;
     if (rank && typeof rank === 'object') badges.push(rankPill(rank));
     if (badges.length > 0) {

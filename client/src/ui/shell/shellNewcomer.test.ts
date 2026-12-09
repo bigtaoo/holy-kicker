@@ -8,7 +8,7 @@ import { clearedChapterOne, deviceWith, endRun, rigShell, tapNamed, type ShellRi
 
 /** The part of `key`'s text before its `{name}`-style blank: what every line of that kind starts with. */
 function head(key: string, blank: string): string {
-  return t(key as never, { [blank]: '\u0000' } as never).split('\u0000')[0];
+  return t(key as never, { [blank]: '\u0000' }).split('\u0000')[0];
 }
 
 /** The texts on screen that start like `key`'s. */
@@ -16,7 +16,7 @@ function linesLike(rig: ShellRig, key: string, blank: string): string[] {
   return words(rig).filter((s) => s.startsWith(head(key, blank)));
 }
 
-describe('a newcomer\'s results, tapped through', { timeout: 30_000 }, () => {
+describe("a newcomer's results, tapped through", { timeout: 30_000 }, () => {
   it('keeps the first clear to the essentials: stars, rewards, one unlock, the way on', async () => {
     // past the short first run (docs/retention.md), chapter 1 not yet cleared
     const best = newSave().best;

@@ -34,7 +34,8 @@ const SETTLED = 2;
  * The banner for a frame `w` wide; with `record` the second line is the new-record burst, `age`
  * seconds in; `boss` turns the ink and the last line red-purple.
  */
-export function waveBanner(w: number, lines: readonly [string, number][], story: StoryLine | null, record: boolean, age: number, boss = false): WaveBanner {
+export function waveBanner(w: number, lines: readonly [string, number][], story: StoryLine | null, record: boolean, age: number,
+  boss = false): WaveBanner {
   const box = new Container();
   const ink = new Graphics();
   box.addChild(ink);

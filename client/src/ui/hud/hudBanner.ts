@@ -63,8 +63,9 @@ export class HudBanner {
   }
 
   /**
-   * The wave number, for elite and boss waves a warning (by kind, never by its words, which a language can share), and around a boss its line of the story;
-   * `cheer` (passing the last run's fall) under the number, and `chest` that the wave cleared earned one.
+   * The wave number, for elite and boss waves a warning (by kind, never by its words, which a language can
+   * share), and around a boss its line of the story; `cheer` (passing the last run's fall) under the number,
+   * and `chest` that the wave cleared earned one.
    */
   announce(wave: number, warning: WaveWarning, story: StoryLine | null, cheer: string | null, record: boolean, chest: boolean): void {
     const lines: [string, number][] = [[t('run.waveStart', { wave }), 96]];

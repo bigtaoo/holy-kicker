@@ -138,7 +138,7 @@ describe('revives on a live run', { timeout: 30_000 }, () => {
     expect(run.faults).toEqual([]);
   });
 
-  it("asks no ad when the host has none to play: the fall goes to the results", async () => {
+  it('asks no ad when the host has none to play: the fall goes to the results', async () => {
     const ads = { ...fakeAds(), rewardedAvailable: async () => false };
     const run = await liveRun({ ads });
     await run.ticks(5);

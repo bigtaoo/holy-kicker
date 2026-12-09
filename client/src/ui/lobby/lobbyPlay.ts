@@ -19,7 +19,7 @@ export interface PlayButton {
 
 export function playButton(text: string, w: number, h: number, onTap: () => void): PlayButton {
   const view = button(text, w, h, onTap, { size: 96, fill: GOLD[1] });
-  const top = view.children[1] as Container;
+  const top = view.children[1];
   // the face's shape, as buttonFace draws it
   const fx = -w / 2 + 4;
   const fy = -h / 2 + 4 + LIP / 2;

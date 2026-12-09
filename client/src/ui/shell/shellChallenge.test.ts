@@ -3,7 +3,6 @@ import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { clearedChapterOne, deviceWith, endRun, rigShell, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 
-
 /** A player past chapter 1 in the lobby, with the challenges made up on the device (?challenge). */
 async function lobby(): Promise<ShellRig> {
   const rig = await rigShell({ storage: deviceWith(clearedChapterOne()), query: '?challenge' });
@@ -28,7 +27,8 @@ describe('challenge run', () => {
     await tapWhenUp(rig, 'challenge.tile');
     await tapWhenUp(rig, 'lobby.play');
     await rig.until(() => rig.shell.place() === 'run');
-    const chestLines = () => rig.texts().filter((s) => s === t('run.chestEarned') || BALANCE.chests.some((c) => s === t('run.nextChest', { wave: c.wave })));
+    const chestLines = () =>
+      rig.texts().filter((s) => s === t('run.chestEarned') || BALANCE.chests.some((c) => s === t('run.nextChest', { wave: c.wave })));
     await rig.tick(5);
     expect(chestLines()).toEqual([]);
     rig.shell.run!.engine.state.wave = BALANCE.chests[0].wave + 1;

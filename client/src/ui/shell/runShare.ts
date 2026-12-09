@@ -37,7 +37,10 @@ export interface RunFacts {
   review: BuildReview | null;
 }
 
-/** The share offer for the run that ended in `s`; `invite` the weekly dare that goes with it instead of the game's link. Null where the host can send none. */
+/**
+ * The share offer for the run that ended in `s`; `invite` the weekly dare that goes with it instead of the
+ * game's link. Null where the host can send none.
+ */
 export function runShare(h: ShareHost, s: SimState, run: RunFacts, invite: WeeklyLink | null = null): ShareOffer | null {
   const link = invite?.url ?? h.platform.cardLink?.() ?? null;
   const said = invite ? t('weekly.shareText', { ...invite }) : `${t('shareCard.text', { wave: run.wave })}${link ? ` ${link}` : ''}`;
@@ -67,7 +70,8 @@ export interface WeeklyLink {
 }
 
 /** A weekly run's invite link and the wave it names; null for a daily or where the host makes no links. */
-export function weeklyLink(platform: Pick<Platform, 'inviteLink'>, done: Pick<ChallengeSettled, 'weekly' | 'waves' | 'last'>, won: boolean, tenths: number): WeeklyLink | null {
+export function weeklyLink(platform: Pick<Platform, 'inviteLink'>, done: Pick<ChallengeSettled, 'weekly' | 'waves' | 'last'>, won: boolean,
+  tenths: number): WeeklyLink | null {
   const w = done.weekly;
   const best = Math.max(w?.before ?? 0, done.waves);
   const url = w && platform.inviteLink?.(inviteCode(inviteOf(w.id, best, won && done.waves >= best ? tenths : null)));

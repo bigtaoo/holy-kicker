@@ -21,16 +21,24 @@ export function draftReport(game: Game, scene: SceneOptions, text: string, devic
   // history), still sends its note
   const fits = replay.cmds.length <= LIMITS.replayNumbers && !game.resumed;
   return {
-    text, device, chapter: s.config.chapter, wave: s.wave,
+    text,
+    device,
+    chapter: s.config.chapter,
+    wave: s.wave,
     replay: fits ? { ...replay, config: { ...replay.config } } : null,
   };
 }
 
 /** Asks, then sends; `game` is read after the text box closes (the run stays paused meanwhile). */
-export async function reportProblem(platform: Platform, net: Backend, game: () => Game | null, scene: SceneOptions): Promise<ReportOutcome> {
+export async function reportProblem(platform: Platform, net: Backend, game: () => Game | null,
+  scene: SceneOptions): Promise<ReportOutcome> {
   const text = await platform.askText({
-    title: t('report.title'), prompt: t('report.prompt'), placeholder: t('report.placeholder'),
-    send: t('report.send'), cancel: t('report.cancel'), max: LIMITS.reportText,
+    title: t('report.title'),
+    prompt: t('report.prompt'),
+    placeholder: t('report.placeholder'),
+    send: t('report.send'),
+    cancel: t('report.cancel'),
+    max: LIMITS.reportText,
   });
   const run = game();
   if (text === null || !run) return 'cancelled';

@@ -39,7 +39,10 @@ describe('the gift code row', () => {
   it('says why the server refused, or that it could not be reached', async () => {
     expect(await redeemCode(ask('lantern'), server(null), newSave)).toBe(t('codes.offline'));
     const lines: Record<RedeemError, string> = {
-      unknown: t('codes.unknown'), expired: t('codes.expired'), 'used up': t('codes.usedUp'), host: t('codes.host'),
+      unknown: t('codes.unknown'),
+      expired: t('codes.expired'),
+      'used up': t('codes.usedUp'),
+      host: t('codes.host'),
     };
     for (const [e, line] of Object.entries(lines)) expect(await redeemCode(ask('lantern'), server(e as RedeemError), newSave)).toBe(line);
   });
@@ -57,7 +60,9 @@ describe('the gift code row', () => {
     expect(out.save.copper).toBe(400);
     expect(out.save.codes).toEqual(['a1b2c3d4']);
     // the same code again, on a save that has it: nothing more
-    expect(await redeemCode(ask('LANTERN26'), server({ id: 'a1b2c3d4', reward: { jade: 20 }, again: true }), () => out.save)).toBe(t('codes.again'));
+    expect(await redeemCode(ask('LANTERN26'), server({ id: 'a1b2c3d4', reward: { jade: 20 }, again: true }), () => out.save)).toBe(
+      t('codes.again'),
+    );
   });
 
   it('never pays an "already redeemed" answer, though the save forgot the code', async () => {

@@ -90,7 +90,8 @@ export function previewPart(look: ChapterLook, width: number): Part {
   if (look.foe) disc.addChild(head(look.foe, look.chapter));
   disc.addChild(moonGateLip(HEAD_R));
   const nameX = -width / 2 + 60 + 2 * (HEAD_R + GATE_W);
-  const name = fit(label(t('lobby.chapterTitle', { n: look.chapter, name: chapterName(look.chapter) }), 56, COLORS.text), width / 2 - nameX - 24);
+  const name = fit(label(t('lobby.chapterTitle', { n: look.chapter, name: chapterName(look.chapter) }), 56, COLORS.text),
+    width / 2 - nameX - 24);
   name.anchor.set(0, 0.5);
   name.position.set(nameX, STRIP_H / 2);
   strip.addChild(disc, name);

@@ -21,19 +21,22 @@ const BELOW = 30 + BTN_H / 2;
 
 export interface ActTaps {
   reroll(ad: boolean): void;
-  ban(): void;
-  cancel(): void;
-  skip(): void;
+  ban: () => void;
+  cancel: () => void;
+  skip: () => void;
 }
 
 /** The row under cards ending at `bottom`, or null when the hand allows nothing; the spinner turns while an ad plays. */
-export function cardActionRow(f: UiFrame, bottom: number, acts: HandActs, ad: AdState, banning: boolean, taps: ActTaps): { view: Container; spinner: Graphics | null } | null {
+export function cardActionRow(f: UiFrame, bottom: number, acts: HandActs, ad: AdState, banning: boolean, taps: ActTaps): { view: Container;
+  spinner: Graphics | null } | null {
   const buttons = actButtons(acts, ad, banning);
   if (buttons.length === 0) return null;
   const view = new Container();
   const room = Math.min(f.w - 80, 1400);
   // the hint takes the room the other buttons would
-  const widths = banning ? buttons.map((b) => (b.key === 'hint' ? room - GAP - BTN_W : BTN_W)) : rowWidths(buttons.map((b) => need(b, acts)), room - (buttons.length - 1) * GAP);
+  const widths = banning
+    ? buttons.map((b) => (b.key === 'hint' ? room - GAP - BTN_W : BTN_W))
+    : rowWidths(buttons.map((b) => need(b, acts)), room - (buttons.length - 1) * GAP);
   const total = widths.reduce((a, b) => a + b, 0) + (buttons.length - 1) * GAP;
   view.position.set(f.w / 2, Math.min(bottom + BELOW, f.h - 20 - BTN_H / 2));
   let x = -total / 2;
@@ -51,7 +54,10 @@ export function cardActionRow(f: UiFrame, bottom: number, acts: HandActs, ad: Ad
   return { view, spinner: wait };
 }
 
-/** Each button as wide as the others where the row has room for that, else as wide as its label needs (a long Skip on a phone) with the room left shared out. */
+/**
+ * Each button as wide as the others where the row has room for that, else as wide as its label needs (a long
+ * Skip on a phone) with the room left shared out.
+ */
 export function rowWidths(needs: readonly number[], room: number): number[] {
   const even = Math.min(BTN_W, Math.floor(room / needs.length));
   if (needs.every((n) => n <= even)) return needs.map(() => even);
@@ -69,8 +75,13 @@ function need(b: ActButton, acts: HandActs): number {
 }
 
 function actText(b: ActButton, acts: HandActs): string {
-  return b.key === 'skip' ? t('card.act.skip', { n: acts.heal })
-    : b.key === 'ban' ? t('card.act.ban') : b.key === 'cancel' ? t('card.act.cancel') : t('card.act.reroll');
+  return b.key === 'skip' ?
+    t('card.act.skip', { n: acts.heal })
+    : b.key === 'ban'
+    ? t('card.act.ban')
+    : b.key === 'cancel'
+    ? t('card.act.cancel')
+    : t('card.act.reroll');
 }
 
 function hint(w: number): Container {
@@ -83,8 +94,13 @@ function hint(w: number): Container {
 function actButton(b: ActButton, w: number, acts: HandActs, wait: Graphics | null, taps: ActTaps): Container {
   const playing = wait !== null;
   const text = actText(b, acts);
-  const tap = b.key === 'reroll' ? () => taps.reroll(false) : b.key === 'adReroll' ? () => taps.reroll(true)
-    : b.key === 'ban' ? taps.ban : b.key === 'cancel' ? taps.cancel : taps.skip;
+  const tap = b.key === 'reroll' ? () => taps.reroll(false) : b.key === 'adReroll' ?
+    () => taps.reroll(true)
+    : b.key === 'ban'
+    ? taps.ban
+    : b.key === 'cancel'
+    ? taps.cancel
+    : taps.skip;
   const c = button(text, w, BTN_H, tap, { fill: COLORS.panelLocked, size: 48, video: b.key === 'adReroll' && !playing, icon: wait });
   if (playing) c.eventMode = 'none';
   if (b.count > 0) c.addChild(countDisc(b.count, w));

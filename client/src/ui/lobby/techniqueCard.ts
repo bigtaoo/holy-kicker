@@ -94,15 +94,20 @@ export function techniqueCard(icons: IconSheet, id: SpellId | null, w: number, o
   const c = new Container();
   const top = -h / 2 + SLIP_H / 2;
   if (o.chosen) {
-    c.addChild(new Graphics().roundRect(-w / 2 - HALO_GAP, top - SLIP_H / 2 - HALO_GAP, w + 2 * HALO_GAP, SLIP_H + 2 * HALO_GAP, RADIUS + HALO_GAP)
-      .stroke({ color: COLORS.saffron, width: HALO_W }));
+    c.addChild(
+      new Graphics().roundRect(-w / 2 - HALO_GAP, top - SLIP_H / 2 - HALO_GAP, w + 2 * HALO_GAP, SLIP_H + 2 * HALO_GAP, RADIUS + HALO_GAP)
+        .stroke({ color: COLORS.saffron, width: HALO_W }),
+    );
   }
   const slip = techniqueSlip(icons, id, w, o.chosen ? (o.stamp ? 'stamp' : 'pose') : 'none', o.chosen);
   slip.y = top;
   c.addChild(slip);
   // a name too long for the card wraps at full size rather than shrinking under the UI's minimum
-  const name = label(id ? t(`spell.${id}.name`) : t('technique.none'), 48, o.chosen ? COLORS.gold : COLORS.text,
-    { stroke: { color: COLORS.outline, width: 8 }, wordWrap: true, wordWrapWidth: w + 20 });
+  const name = label(id ? t(`spell.${id}.name`) : t('technique.none'), 48, o.chosen ? COLORS.gold : COLORS.text, {
+    stroke: { color: COLORS.outline, width: 8 },
+    wordWrap: true,
+    wordWrapWidth: w + 20,
+  });
   name.anchor.set(0.5, 0);
   fit(name, w + 20);
   name.y = top + SLIP_H / 2 + NAME_GAP;

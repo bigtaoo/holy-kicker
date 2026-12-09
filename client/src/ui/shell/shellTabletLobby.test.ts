@@ -10,7 +10,7 @@ function arrow(root: Container, glyph: string): Text {
   const found: Text[] = [];
   const walk = (c: Container) => {
     if (c instanceof Text && c.text === glyph) found.push(c);
-    c.children.forEach((k) => walk(k as Container));
+    c.children.forEach((k) => walk(k));
   };
   walk(root);
   expect(found).toHaveLength(1);

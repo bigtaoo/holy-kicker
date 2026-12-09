@@ -24,20 +24,21 @@ export type Sheet = 'monks' | 'forms' | 'dyes';
 export interface SheetDeps {
   save: SaveData;
   icons: IconSheet;
-  change(save: SaveData): void;
+  change: (save: SaveData) => void;
   toast(text: string): void;
   track: LobbyTrack;
   /** The dye shop's state; null where there is none (the corgi build). */
   dyes: DyeSheet | null;
   /** Shows another sheet (the dye shop and back). */
-  open(sheet: Sheet): void;
-  close(): void;
+  open: (sheet: Sheet) => void;
+  close: () => void;
 }
 
 export function lobbySheet(sheet: Sheet, f: UiFrame, d: SheetDeps): Container {
   const s = d.save;
   if (sheet === 'dyes' && d.dyes) return dyeSheet(f, d, d.dyes);
-  if (sheet === 'forms') return formPanel(f.w, f.h, s, s.relic, d.icons, { choose: (form) => d.change(chooseForm(s, s.relic, form)), close: d.close });
+  if (sheet === 'forms')
+    return formPanel(f.w, f.h, s, s.relic, d.icons, { choose: (form) => d.change(chooseForm(s, s.relic, form)), close: d.close });
   return monkPanel(f.w, f.h, s, d.icons, {
     choose: (id) => d.change(chooseMonk(s, id)),
     // buying a monk plays him at once
@@ -48,11 +49,13 @@ export function lobbySheet(sheet: Sheet, f: UiFrame, d: SheetDeps): Container {
       d.track('buy', { item: 'monk', monk: id, spent: monkPrice(id) });
       d.toast(t('monk.joined', { name: t(`monk.${id}.name`) }));
     },
-    dye: d.dyes ? (id) => {
-      if (!dyeShopOpen(s)) return d.toast(t('dye.opens', { n: BALANCE.dyes.opens }));
-      d.dyes!.open(id, s.dyes.worn[MONK_IDS.indexOf(id)] ?? 0);
-      d.open('dyes');
-    } : undefined,
+    dye: d.dyes ?
+      (id) => {
+        if (!dyeShopOpen(s)) return d.toast(t('dye.opens', { n: BALANCE.dyes.opens }));
+        d.dyes!.open(id, s.dyes.worn[MONK_IDS.indexOf(id)] ?? 0);
+        d.open('dyes');
+      } :
+      undefined,
     close: d.close,
   });
 }

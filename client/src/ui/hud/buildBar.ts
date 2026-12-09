@@ -13,8 +13,8 @@ import { label } from '../widgets/text';
 // The build strip under the experience bar: one round badge per slot with the item icon and
 // its level as pips. An evolved item gets a gold rim and gold pips; a ready one pulses gold
 // (its evolution comes on the next level-up); a maxed one still missing its passive shows that
-// passive small on its corner; an inscribed one wears its seal on the other. A spell recharging is darkened by a clock sweep that opens from
-// twelve o'clock, with the seconds left on the bell and the incense.
+// passive small on its corner; an inscribed one wears its seal on the other. A spell recharging is darkened
+// by a clock sweep that opens from twelve o'clock, with the seconds left on the bell and the incense.
 // Each slot is redrawn on its own when it changes: a new item pops in, a level's new pips light
 // one after another, an evolution turns the rim gold with a burst. While a picked card's icon is
 // on its way (expect), that slot's change waits for it to land (land), or HOLD_MAX seconds at most.
@@ -30,7 +30,9 @@ const PIP_STEP = 16;
 const GOLD = COLORS.gold;
 
 export const KIND_RIM: Record<BuildSlot['kind'], number> = {
-  relic: COLORS.saffron, spell: THEME === 'corgi' ? COLORS.slate : RIBBON.spell, passive: COLORS.jade,
+  relic: COLORS.saffron,
+  spell: THEME === 'corgi' ? COLORS.slate : RIBBON.spell,
+  passive: COLORS.jade,
 };
 
 /** The icon of `id` scaled to fit `size`, or null if the sheet lacks it. */
@@ -53,7 +55,10 @@ export function evolvedIcon(icons: IconSheet, id: string, size: number): Sprite 
 export function lockIcon(icons: IconSheet, size: number): Container {
   const icon = iconSprite(icons, 'lock', size);
   if (icon) return icon;
-  const g = new Graphics().roundRect(-size * 0.3, -size * 0.05, size * 0.6, size * 0.45, 6).fill(COLORS.trim).stroke({ color: COLORS.outline, width: 4 });
+  const g = new Graphics().roundRect(-size * 0.3, -size * 0.05, size * 0.6, size * 0.45, 6).fill(COLORS.trim).stroke({
+    color: COLORS.outline,
+    width: 4,
+  });
   return g.arc(0, -size * 0.05, size * 0.2, Math.PI, 0).stroke({ color: COLORS.outline, width: 6 });
 }
 
@@ -90,7 +95,9 @@ function sweepShape(step: number): GraphicsContext {
     g = sweepShapes[step] = new GraphicsContext();
     // the dark part is what is still to wait; the bright part grows clockwise from the top
     const share = step / SWEEP_STEPS;
-    if (step > 0) g.moveTo(0, 0).arc(0, 0, R - 6, -Math.PI / 2 + (1 - share) * Math.PI * 2, Math.PI * 1.5).closePath().fill({ color: COLORS.outline, alpha: 0.62 });
+    if (step > 0)
+      g.moveTo(0, 0).arc(0, 0, R - 6, -Math.PI / 2 + (1 - share) * Math.PI * 2, Math.PI * 1.5).closePath().fill({ color: COLORS.outline,
+        alpha: 0.62 });
   }
   return g;
 }
@@ -212,7 +219,7 @@ export class BuildBar {
       const w = s.sweep;
       if (!w) continue;
       const step = c ? Math.round(c.share * SWEEP_STEPS) : 0;
-      if (step !== w.step) w.dark.context = sweepShape((w.step = step));
+      if (step !== w.step) w.dark.context = sweepShape(w.step = step);
       const secs = c ? c.secs : 0;
       if (secs !== w.shown) w.secs.text = (w.shown = secs) > 0 ? String(secs) : '';
     }
@@ -262,7 +269,10 @@ export class BuildBar {
     }
     const icon = slot.icon && (slot.state === 'evolved' ? evolvedIcon : iconSprite)(this.icons, slot.icon, R * 1.6);
     if (icon) c.addChild(icon);
-    const sweep = slot.kind === 'spell' ? { dark: new Graphics(sweepShape(0)), secs: label('', 48, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } }), step: 0, shown: 0 } : null;
+    const sweep = slot.kind === 'spell'
+      ? { dark: new Graphics(sweepShape(0)), secs: label('', 48, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } }), step: 0,
+        shown: 0 }
+      : null;
     if (sweep) {
       sv.sweep = sweep;
       c.addChild(sweep.dark);

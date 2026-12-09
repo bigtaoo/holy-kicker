@@ -63,8 +63,8 @@ export class UpdatePrompt {
 }
 
 interface UpdateActions {
-  update(): void;
-  later(): void;
+  update: () => void;
+  later: () => void;
 }
 
 function updatePanel(s: Exclude<UpdateStep, { step: 'none' }>, w: number, h: number, a: UpdateActions): Container {
@@ -75,8 +75,11 @@ function updatePanel(s: Exclude<UpdateStep, { step: 'none' }>, w: number, h: num
   const boxH = 640;
   const top = -boxH / 2;
   box.addChild(panel(BOX_W, boxH));
-  const title = s.step === 'offer' ? t('update.title') : s.step === 'failed' ? t('update.failedTitle')
-    : s.f >= 1 ? t('update.restarting') : t('update.downloading');
+  const title = s.step === 'offer' ? t('update.title') : s.step === 'failed' ?
+    t('update.failedTitle')
+    : s.f >= 1
+    ? t('update.restarting')
+    : t('update.downloading');
   const head = fit(label(title, 64, s.step === 'failed' ? COLORS.danger : COLORS.saffron), BOX_W - 80);
   head.y = top + 90;
   box.addChild(head);
@@ -114,7 +117,9 @@ function progressBar(f: number): Container {
     const fw = Math.max(BAR_H, BAR_W * fill);
     c.addChild(new Graphics().roundRect(-BAR_W / 2, -BAR_H / 2, fw, BAR_H, BAR_H / 2).fill(COLORS.saffron));
   }
-  const pct = label(t('update.percent', { n: formatAmount(Math.round(fill * 100)) }), 48, COLORS.text, { stroke: { color: COLORS.outline, width: 8 } });
+  const pct = label(t('update.percent', { n: formatAmount(Math.round(fill * 100)) }), 48, COLORS.text, {
+    stroke: { color: COLORS.outline, width: 8 },
+  });
   c.addChild(pct);
   return c;
 }
