@@ -25,6 +25,20 @@ const ERRORS = [
   // type assertions and method references: a cast that changes nothing, a method passed on without its `this`
   '@typescript-eslint/no-unnecessary-type-assertion',
   '@typescript-eslint/unbound-method',
+  // untyped values: `any` coming in, flowing on, or turned into text without a look at what it is
+  '@typescript-eslint/no-explicit-any',
+  '@typescript-eslint/no-unsafe-argument',
+  '@typescript-eslint/no-unsafe-assignment',
+  '@typescript-eslint/no-unsafe-call',
+  '@typescript-eslint/no-unsafe-member-access',
+  '@typescript-eslint/no-unsafe-return',
+  '@typescript-eslint/no-unsafe-enum-comparison',
+  '@typescript-eslint/no-unsafe-unary-minus',
+  '@typescript-eslint/no-base-to-string',
+  '@typescript-eslint/restrict-template-expressions',
+  '@typescript-eslint/restrict-plus-operands',
+  '@typescript-eslint/no-redundant-type-constituents',
+  '@typescript-eslint/no-duplicate-type-constituents',
 ];
 
 /** The linted roots (package.json's lint, build/lintReport.mjs). */
