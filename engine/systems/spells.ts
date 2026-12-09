@@ -68,7 +68,15 @@ interface FieldMods {
 }
 
 function placeField(
-  s: SimState, events: SimEvent[], p: Player, x: number, y: number, radius: number, life: number, damagePct: number, mods: FieldMods = {},
+  s: SimState,
+  events: SimEvent[],
+  p: Player,
+  x: number,
+  y: number,
+  radius: number,
+  life: number,
+  damagePct: number,
+  mods: FieldMods = {},
 ): void {
   const pin = mods.pin ?? false;
   s.fields.push({ id: s.nextId++, owner: p.owner, x, y, radius, life, damage: damagePct, age: 0, next: 0, pin, heal: mods.heal ?? 0 });
@@ -177,13 +185,15 @@ function cast(s: SimState, events: SimEvent[], p: Player, slot: SpellSlot): bool
     for (let i = 0; i < l.count; i++) {
       const at = crowd(s, p, r, cast);
       if (!at) break;
-      const palm = { owner: p.owner, x: at[0], y: at[1], radius: r, damage: l.damage, t: SPELL_CAST.palmFall + i * SPELL_CAST.palmStagger, print: slot.evolved ? life : 0 };
+      const palm = { owner: p.owner, x: at[0], y: at[1], radius: r, damage: l.damage, t: SPELL_CAST.palmFall + i * SPELL_CAST.palmStagger,
+        print: slot.evolved ? life : 0 };
       cast.push(palm);
       s.palms.push(palm);
       events.push({ type: 'palm', owner: p.owner, x: palm.x, y: palm.y, radius: r, fall: palm.t, print: palm.print });
       // the inscribed palm slams the same ground again, weaker and with no print of its own
       if (slot.ins) {
-        const echo = { ...palm, damage: Math.trunc((l.damage * INSCRIPTION.palmEchoPercent) / 100), t: palm.t + INSCRIPTION.palmEcho, print: 0 };
+        const echo = { ...palm, damage: Math.trunc((l.damage * INSCRIPTION.palmEchoPercent) / 100), t: palm.t + INSCRIPTION.palmEcho,
+          print: 0 };
         s.palms.push(echo);
         events.push({ type: 'palm', owner: p.owner, x: echo.x, y: echo.y, radius: r, fall: echo.t, print: 0 });
       }
@@ -191,7 +201,10 @@ function cast(s: SimState, events: SimEvent[], p: Player, slot: SpellSlot): bool
     return cast.length > 0;
   }
   if (id === 'bolt') return chain(s, events, p, l.count, r, l.damage, slot.evolved);
-  if (id === 'cymbal') return slot.evolved ? spinWheel(s, p, l.count, r, l.damage) || flingCymbal(s, p, r, lasting(p, SPELL_LEVELS.cymbal[4].life), l.damage) : throwCymbals(s, p, l.count, r, life, l.damage);
+  if (id === 'cymbal')
+    return slot.evolved
+      ? spinWheel(s, p, l.count, r, l.damage) || flingCymbal(s, p, r, lasting(p, SPELL_LEVELS.cymbal[4].life), l.damage)
+      : throwCymbals(s, p, l.count, r, life, l.damage);
   if (id === 'bell') {
     p.bell = true;
     events.push({ type: 'bellUp', owner: p.owner });
@@ -253,7 +266,8 @@ function palmSystem(s: SimState, events: SimEvent[]): void {
     }
     const by = s.players.find((o) => o.owner === q.owner) ?? s.players[0];
     blast(s, events, by, q.x, q.y, q.radius, q.damage);
-    if (q.print > 0) placeField(s, events, by, q.x, q.y, q.radius, q.print, Math.trunc((q.damage * EVOLVE.palmBurnPercent) / 100), { pin: true });
+    if (q.print > 0)
+      placeField(s, events, by, q.x, q.y, q.radius, q.print, Math.trunc((q.damage * EVOLVE.palmBurnPercent) / 100), { pin: true });
   }
   s.palms.length = w;
 }

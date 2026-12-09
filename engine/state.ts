@@ -456,10 +456,45 @@ export function teleport(b: Body, x: number, y: number): void {
 export function createState(config: RunConfig): SimState {
   const s = config.seed;
   return {
-    config, tick: 0, nextId: 1, players: [], mobs: [], elites: [], boss: null, rush: [], balls: [], bullets: [], zones: [], spawns: [],
-    gems: [], gemCells: new Map(), resting: 0, fields: [], palms: [], cymbals: [], darts: [], talismans: [], bombs: [], knives: [], rings: [], beads: [], bowls: [], lotuses: [],
-    volleyT: 0, zoneT: 0, spellT: 0, spellNext: 0, wave: 0, waveT: 0, waveKills: 0, outcome: 'playing', credit: SRC_OTHER,
-    ai: new Prng(s ^ 0x1a2b3c4d), combat: new Prng(s ^ 0x5e6f7081), drop: new Prng(s ^ 0x92a3b4c5), spell: new Prng(s ^ 0xd6e7f809),
+    config,
+    tick: 0,
+    nextId: 1,
+    players: [],
+    mobs: [],
+    elites: [],
+    boss: null,
+    rush: [],
+    balls: [],
+    bullets: [],
+    zones: [],
+    spawns: [],
+    gems: [],
+    gemCells: new Map(),
+    resting: 0,
+    fields: [],
+    palms: [],
+    cymbals: [],
+    darts: [],
+    talismans: [],
+    bombs: [],
+    knives: [],
+    rings: [],
+    beads: [],
+    bowls: [],
+    lotuses: [],
+    volleyT: 0,
+    zoneT: 0,
+    spellT: 0,
+    spellNext: 0,
+    wave: 0,
+    waveT: 0,
+    waveKills: 0,
+    outcome: 'playing',
+    credit: SRC_OTHER,
+    ai: new Prng(s ^ 0x1a2b3c4d),
+    combat: new Prng(s ^ 0x5e6f7081),
+    drop: new Prng(s ^ 0x92a3b4c5),
+    spell: new Prng(s ^ 0xd6e7f809),
     cards: new Prng(s ^ 0x3c5a7e91),
     flyers: [],
   };
@@ -469,7 +504,7 @@ export function newMob(x: number, y: number, hp = 1, kind: MobKind = 'chaser', t
   return { ...body(x, y), kind, hp, stun: 0, t, haste: 0, lag: 0, gap: 0, vx: 0, vy: 0, ate: 0 };
 }
 
-
 export function newElite(x: number, y: number, id = 0, hp = ELITE.hp, cd = ELITE.cooldown, kind: EliteKind = 'charger'): Elite {
-  return { ...body(x, y), id, kind, hp, maxHp: hp, stun: 0, phase: 'walk', shots: 0, t: 0, cd, vx: 0, vy: 0, affixes: 0, guard: 0, guardT: 0 };
+  return { ...body(x, y), id, kind, hp, maxHp: hp, stun: 0, phase: 'walk', shots: 0, t: 0, cd, vx: 0, vy: 0, affixes: 0, guard: 0,
+    guardT: 0 };
 }

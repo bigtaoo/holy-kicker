@@ -71,7 +71,9 @@ function breakProp(s: SimState, events: SimEvent[], q: Prop): void {
   events.push({ type: 'propBreak', kind: q.kind, x: q.x, y: q.y });
   if (q.kind === 'bubble') {
     const b = MAP_RULES.bubble;
-    s.ground!.hazards.push(circle('gas', q.x, q.y, b.gas, b.warn, b.warn + b.life, b.pulse, blowPct(s, b.hurtPercent), hpPct(s, b.mobPercent)));
+    s.ground!.hazards.push(
+      circle('gas', q.x, q.y, b.gas, b.warn, b.warn + b.life, b.pulse, blowPct(s, b.hurtPercent), hpPct(s, b.mobPercent)),
+    );
   } else if (q.kind === 'pillar') {
     const k = MAP_RULES.pillar;
     for (const m of s.mobs) {
@@ -125,8 +127,20 @@ function soldiers(s: SimState, events: SimEvent[], p: Player): void {
   const x = p.x - Math.trunc((dx * (k.back + k.len)) / TRIG_ONE);
   const y = p.y - Math.trunc((dy * (k.back + k.len)) / TRIG_ONE);
   s.ground!.hazards.push({
-    kind: 'soldiers', x, y, radius: k.width, age: 0, warn: k.warn, life: k.warn + k.march, every: k.pulse,
-    hurt: blowPct(s, k.hurtPercent), mobHurt: hpPct(s, k.mobPercent), dx, dy, speed: k.speed, len: k.len,
+    kind: 'soldiers',
+    x,
+    y,
+    radius: k.width,
+    age: 0,
+    warn: k.warn,
+    life: k.warn + k.march,
+    every: k.pulse,
+    hurt: blowPct(s, k.hurtPercent),
+    mobHurt: hpPct(s, k.mobPercent),
+    dx,
+    dy,
+    speed: k.speed,
+    len: k.len,
   });
   events.push({ type: 'mapEvent', kind: 'soldiers', x, y });
 }

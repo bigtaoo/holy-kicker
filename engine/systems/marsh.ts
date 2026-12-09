@@ -105,6 +105,7 @@ function pools(s: SimState, x: number, y: number): void {
   for (let i = 0; i < k.pools; i++) {
     const a = s.ai.int(65536);
     const r = i === 0 ? 0 : s.ai.range(k.poolRadius, k.poolSpread);
-    s.zones.push({ x: x + Math.trunc((cosB(a) * r) / TRIG_ONE), y: y + Math.trunc((sinB(a) * r) / TRIG_ONE), radius: k.poolRadius, age: 0, hurt: HURT.pool });
+    s.zones.push({ x: x + Math.trunc((cosB(a) * r) / TRIG_ONE), y: y + Math.trunc((sinB(a) * r) / TRIG_ONE), radius: k.poolRadius, age: 0,
+      hurt: HURT.pool });
   }
 }

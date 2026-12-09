@@ -34,7 +34,8 @@ function grown(p: Player, radius: number): number {
 /** Drops a lotus seed where p stands; false while he stands still. */
 export function dropLotus(s: SimState, p: Player, radius: number, life: number, damagePct: number, pull: boolean): boolean {
   if (!p.moving) return false;
-  s.lotuses.push({ id: s.nextId++, owner: p.owner, x: p.x, y: p.y, radius: grown(p, radius), damage: damagePct, age: 0, life: lasting(p, life), pull });
+  s.lotuses.push({ id: s.nextId++, owner: p.owner, x: p.x, y: p.y, radius: grown(p, radius), damage: damagePct, age: 0,
+    life: lasting(p, life), pull });
   return true;
 }
 
@@ -47,8 +48,12 @@ function bloom(s: SimState, events: SimEvent[], l: Lotus): void {
   const by = s.players.find((q) => q.owner === l.owner) ?? s.players[0];
   events.push({ type: 'bloom', x: l.x, y: l.y, radius: l.radius });
   const petal = {
-    kind: 'petal' as const, speed: LOTUS.petalSpeed, life: LOTUS.petalLife, radius: LOTUS.petalRadius,
-    damage: Math.trunc((l.damage * LOTUS.petalPercent) / 100), turn: l.pull ? LOTUS.petalTurn : 0,
+    kind: 'petal' as const,
+    speed: LOTUS.petalSpeed,
+    life: LOTUS.petalLife,
+    radius: LOTUS.petalRadius,
+    damage: Math.trunc((l.damage * LOTUS.petalPercent) / 100),
+    turn: l.pull ? LOTUS.petalTurn : 0,
   };
   const a0 = s.spell.int(BRAD_FULL);
   for (let k = 0; k < LOTUS.petals; k++) shootDart(s, by, l.x, l.y, a0 + Math.trunc((k * BRAD_FULL) / LOTUS.petals), petal);
@@ -102,8 +107,12 @@ export function haloLength(p: Player, radius: number): number {
 function needles(s: SimState, p: Player, count: number, len: number, damagePct: number): void {
   const speed = p.moving ? Math.trunc((HALO.needleSpeed * HALO.movingPercent) / 100) : HALO.needleSpeed;
   const shot = {
-    kind: 'needle' as const, speed, life: Math.max(1, Math.trunc((len * HALO.needleReach) / 100 / speed)), radius: HALO.needleRadius,
-    damage: Math.trunc((damagePct * HALO.needlePercent) / 100), turn: 0,
+    kind: 'needle' as const,
+    speed,
+    life: Math.max(1, Math.trunc((len * HALO.needleReach) / 100 / speed)),
+    radius: HALO.needleRadius,
+    damage: Math.trunc((damagePct * HALO.needlePercent) / 100),
+    turn: 0,
   };
   for (let k = 0; k < count; k++) shootDart(s, p, p.x, p.y, p.halo + Math.trunc((k * BRAD_FULL) / count), shot);
 }

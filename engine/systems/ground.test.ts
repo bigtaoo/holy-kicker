@@ -211,7 +211,8 @@ describe('map 4, the ghost soldiers', () => {
     expect(events.some((v) => v.type === 'mapEvent' && v.kind === 'soldiers')).toBe(true);
     const band = s.ground!.hazards.find((h) => h.kind === 'soldiers')!;
     // a mob standing just past the hero on the band's way
-    const mob = newMob(p.x + Math.trunc((band.dx * 300_000) / TRIG_ONE), p.y + Math.trunc((band.dy * 300_000) / TRIG_ONE), band.mobHurt, 'chaser');
+    const mob = newMob(p.x + Math.trunc((band.dx * 300_000) / TRIG_ONE), p.y + Math.trunc((band.dy * 300_000) / TRIG_ONE), band.mobHurt,
+      'chaser');
     s.mobs = [mob];
     const hp0 = p.hp;
     const march = steps(e, MAP_RULES.soldiers.warn + MAP_RULES.soldiers.march, still, [mob]);

@@ -10,7 +10,8 @@ import { LocalInputSource, ReplayInputSource, quantizeMove, type PlayerCommand }
 // record the new value on purpose.
 
 /** A busy run: horde, elite, boss, enemy attacks and every spell. */
-const BUSY: RunConfig = { ...DEFAULT_RUN, seed: 1234, mobs: 120, threats: true, spells: ['nova', 'meteor', 'field', 'chain'], spellRate: 2, drops: 50 };
+const BUSY: RunConfig = { ...DEFAULT_RUN, seed: 1234, mobs: 120, threats: true, spells: ['nova', 'meteor', 'field', 'chain'], spellRate: 2,
+  drops: 50 };
 
 /** The first waves of a chapter, with enemy attacks, so the hero takes real damage. */
 const CHAPTER: RunConfig = { ...DEFAULT_RUN, seed: 77, waves: 50, threats: true };
@@ -129,7 +130,8 @@ describe('Engine', () => {
   });
 
   it('steps the systems in the documented order', () => {
-    expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
+    expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers',
+      'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
   });
 });
 

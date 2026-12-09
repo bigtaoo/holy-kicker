@@ -12,9 +12,8 @@ import type { HazardKind, PropKind } from './hazard';
  * rising under him, a bullet, or a ground zone going off; the night bosses' toll, drop, shell
  * spin, ice pillar rising under him, gale and a puppet's bullet (night.ts).
  */
-export type HurtSource =
-  | 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' | 'fuse' | 'map'
-  | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
+export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' |
+  'fuse' | 'map' | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
 
 /** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;
@@ -36,7 +35,8 @@ export type SimEvent =
   /** A player stood still long enough to enter Zen (Stillness). */
   | { type: 'zen'; owner: number }
   /** Damage dealt. `ball` is set for a ball hit, at the ball's position. */
-  | { type: 'hit'; kind: TargetKind; index: number; x: number; y: number; value: number; crit: boolean; ball: boolean; bx: number; by: number }
+  | { type: 'hit'; kind: TargetKind; index: number; x: number; y: number; value: number; crit: boolean; ball: boolean; bx: number;
+    by: number }
   /** A mob went down at (x, y), knocked away along (dx, dy), and respawned elsewhere. */
   | { type: 'mobDown'; index: number; x: number; y: number; dx: number; dy: number }
   | { type: 'eliteDown'; id: number; x: number; y: number }

@@ -129,7 +129,14 @@ export function kickTarget(s: SimState, p: Player, range: number): number {
  * but a shut clam turns every hit.
  */
 export function damage(
-  s: SimState, events: SimEvent[], i: number, by: Player, ball: Body | null, pct = 100, knock = true, from: { x: number; y: number } | null = null,
+  s: SimState,
+  events: SimEvent[],
+  i: number,
+  by: Player,
+  ball: Body | null,
+  pct = 100,
+  knock = true,
+  from: { x: number; y: number } | null = null,
 ): void {
   const t = targetAt(s, i);
   if (!t) return;
@@ -185,7 +192,13 @@ export function damage(
     }
     if (!knock || superArmor(e)) return;
     const d = dist(t.x - by.x, t.y - by.y) || 1;
-    const push = e.kind === 'toadKing' ? TOAD_KING.knockback : e.kind === 'wolfLeader' ? WOLF_LEADER.knockback : e.kind === 'doorGod' ? DOOR_GOD.knockback : ELITE.knockback;
+    const push = e.kind === 'toadKing'
+      ? TOAD_KING.knockback
+      : e.kind === 'wolfLeader'
+      ? WOLF_LEADER.knockback
+      : e.kind === 'doorGod'
+      ? DOOR_GOD.knockback
+      : ELITE.knockback;
     t.x += Math.trunc(((t.x - by.x) * push) / d);
     t.y += Math.trunc(((t.y - by.y) * push) / d);
   } else {
@@ -204,7 +217,16 @@ export function damage(
  * boss stands.
  */
 export function shoveHit(
-  s: SimState, events: SimEvent[], i: number, by: Player, ball: Body | null, pct: number, push: number, ox: number, oy: number, from: { x: number; y: number } | null = null,
+  s: SimState,
+  events: SimEvent[],
+  i: number,
+  by: Player,
+  ball: Body | null,
+  pct: number,
+  push: number,
+  ox: number,
+  oy: number,
+  from: { x: number; y: number } | null = null,
 ): void {
   const t = targetAt(s, i);
   const x0 = t?.x;
@@ -304,11 +326,33 @@ function aim(b: Ball, tx: number, ty: number): void {
  * fly at that boss or elite through the horde.
  */
 export function launchBall(
-  s: SimState, owner: number, x: number, y: number, tx: number, ty: number, maxHits: number, damagePct: number, split = false, mark = 0,
+  s: SimState,
+  owner: number,
+  x: number,
+  y: number,
+  tx: number,
+  ty: number,
+  maxHits: number,
+  damagePct: number,
+  split = false,
+  mark = 0,
 ): Ball {
   const b: Ball = {
-    id: s.nextId++, owner, x, y, px: x, py: y, vx: 0, vy: 0, hits: 0, maxHits, damage: damagePct, last: -1,
-    travel: mark !== 0 ? BALL.lockRange : BALL.maxTravel, split, mark,
+    id: s.nextId++,
+    owner,
+    x,
+    y,
+    px: x,
+    py: y,
+    vx: 0,
+    vy: 0,
+    hits: 0,
+    maxHits,
+    damage: damagePct,
+    last: -1,
+    travel: mark !== 0 ? BALL.lockRange : BALL.maxTravel,
+    split,
+    mark,
   };
   aim(b, tx, ty);
   s.balls.push(b);

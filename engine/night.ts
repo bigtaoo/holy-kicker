@@ -156,9 +156,21 @@ type Slot = NightKind | null;
  * night boss of its own: its chapters bring one of the others, by act.
  */
 export const NIGHT_SLOTS: readonly (readonly [Slot, Slot])[] = [
-  [null, 'bell'], [null, 'turtle'], [null, 'ogre'], [null, 'puppeteer'], [null, 'bell'],
-  ['turtle', 'bell'], ['bell', 'turtle'], ['turtle', 'ogre'], ['ogre', 'puppeteer'], ['puppeteer', 'turtle'],
-  ['bell', null], ['turtle', null], ['ogre', null], ['puppeteer', null], ['ogre', null],
+  [null, 'bell'],
+  [null, 'turtle'],
+  [null, 'ogre'],
+  [null, 'puppeteer'],
+  [null, 'bell'],
+  ['turtle', 'bell'],
+  ['bell', 'turtle'],
+  ['turtle', 'ogre'],
+  ['ogre', 'puppeteer'],
+  ['puppeteer', 'turtle'],
+  ['bell', null],
+  ['turtle', null],
+  ['ogre', null],
+  ['puppeteer', null],
+  ['ogre', null],
 ];
 
 /** The first chapter of NIGHT_SLOTS. */

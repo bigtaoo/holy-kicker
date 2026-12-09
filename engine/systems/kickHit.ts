@@ -12,8 +12,17 @@ import { dist2 } from '../math/fixed';
 
 /** A body of `kind` flies from (x, y) at (vx, vy) a tick, `range` far and through `pierce` mobs; `from` is the mob it was. */
 export function launch(
-  s: SimState, events: SimEvent[], p: Player, kind: MobKind, x: number, y: number, vx: number, vy: number, from: number,
-  range = KICK.range, pierce = KICK.pierce,
+  s: SimState,
+  events: SimEvent[],
+  p: Player,
+  kind: MobKind,
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  from: number,
+  range = KICK.range,
+  pierce = KICK.pierce,
 ): Flyer {
   const f: Flyer = { id: s.nextId++, owner: p.owner, kind, x, y, px: x, py: y, vx, vy, travel: range, range, pierce, hit: [from] };
   s.flyers.push(f);
@@ -23,7 +32,8 @@ export function launch(
 }
 
 /** A hit by the kick (combat.ts damage), its damage tallied on the kicker. */
-export function hurt(s: SimState, events: SimEvent[], i: number, p: Player, pct: number, knock: boolean, src: { x: number; y: number }): void {
+export function hurt(s: SimState, events: SimEvent[], i: number, p: Player, pct: number, knock: boolean,
+  src: { x: number; y: number }): void {
   const before = events.length;
   damage(s, events, i, p, null, pct, knock, src);
   for (let k = before; k < events.length; k++) {

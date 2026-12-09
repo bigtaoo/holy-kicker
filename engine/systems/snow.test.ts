@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CASTER, CHAPTER_PACKS, DEFAULT_RUN, ELITE, EMPOWERED_CARP, EMPOWERED_WITCH, HURT, MOB_KINDS, THREATS, WITCH, WOLF_LEADER, WAVES, type RunConfig } from '../config';
+import { CASTER, CHAPTER_PACKS, DEFAULT_RUN, ELITE, EMPOWERED_CARP, EMPOWERED_WITCH, HURT, MOB_KINDS, THREATS, WITCH, WOLF_LEADER, WAVES,
+  type RunConfig } from '../config';
 import { Engine } from '../Engine';
 import type { PlayerCommand } from '../input';
 import { dist } from '../math/fixed';

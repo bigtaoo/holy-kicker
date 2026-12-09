@@ -52,7 +52,9 @@ describe('wide run', () => {
     for (let i = 0; i < 200; i++) {
       respawnPoint(rand, p, m, true, true);
       expect(offWideScreen(m.x, m.y)).toBe(true);
-      expect(Math.abs(m.x) <= WIDE_RING.backW + WAVES.openingBackDepth && Math.abs(m.y) <= WIDE_RING.backH + WAVES.openingBackDepth).toBe(true);
+      expect(Math.abs(m.x) <= WIDE_RING.backW + WAVES.openingBackDepth && Math.abs(m.y) <= WIDE_RING.backH + WAVES.openingBackDepth).toBe(
+        true,
+      );
     }
   });
 

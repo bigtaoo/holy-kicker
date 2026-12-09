@@ -35,7 +35,3 @@ export function hookLine(m: Mob): { dx: number; dy: number; pulling: boolean } |
   if (m.kind !== 'hook' || m.hp <= 0 || !peakStill(m)) return null;
   return { dx: m.vx, dy: m.vy, pulling: m.t < 0 };
 }
-
-
-
-

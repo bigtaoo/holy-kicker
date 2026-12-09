@@ -116,4 +116,3 @@ export function sweepGems(s: SimState): void {
     if (to) launch(s, g, to);
   }
 }
-

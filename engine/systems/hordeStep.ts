@@ -56,7 +56,8 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   const stopOf = (i: number) => stopDist(s.mobs[i]);
   const still = (i: number) => mobStill(s.mobs[i]);
   const heavy = (i: number) => s.mobs[i].kind === 'beast' || s.mobs[i].kind === 'eyepillar';
-  stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell, queue: c.queue }, grid);
+  stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell,
+    queue: c.queue }, grid);
   templeSystem(s, events);
   bogSystem(s, events);
   frostSystem(s, events);
@@ -66,7 +67,7 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   pin(s);
   stunned(s);
   // ice pillars stand in the way (systems/props.ts)
-  if (s.ground?.props.length) for (const m of s.mobs) if (m.hp > 0) pushOut(s.ground.props, m);
+  if (s.ground?.props.length) { for (const m of s.mobs) if (m.hp > 0) pushOut(s.ground.props, m); }
   // walls keep every mob near: nothing is left behind or outrun
   if (arenaRun(c)) return;
   const far = HORDE.respawnDist * HORDE.respawnDist;

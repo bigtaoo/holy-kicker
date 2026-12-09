@@ -91,7 +91,8 @@ function serpent(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   if (m.t < 0) {
     m.x += m.vx;
     m.y += m.vy;
-    if (m.t % k.drop === 0) s.ground!.hazards.push(circle('trail', m.x, m.y, k.radius, k.warn, k.life, k.every, chaseHurt(s, p, k.hurtPercent), 0));
+    if (m.t % k.drop === 0)
+      s.ground!.hazards.push(circle('trail', m.x, m.y, k.radius, k.warn, k.life, k.every, chaseHurt(s, p, k.hurtPercent), 0));
     if (++m.t === 0) {
       m.vx = m.vy = 0;
       m.t = k.cooldown;

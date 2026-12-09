@@ -75,7 +75,8 @@ export function hazardSystem(s: SimState, events: SimEvent[], breakProp: (p: Pro
 function strike(s: SimState, events: SimEvent[], h: Hazard, breakProp: (p: Prop) => void): void {
   const g = s.ground!;
   // a one-off going off (a mask's strike, a blast, gas, an eruption) shows as a burst; trails and the march just are
-  if (h.age === h.warn && h.kind !== 'trail' && h.kind !== 'soldiers') events.push({ type: 'burst', kind: h.kind, x: h.x, y: h.y, radius: h.radius });
+  if (h.age === h.warn && h.kind !== 'trail' && h.kind !== 'soldiers')
+    events.push({ type: 'burst', kind: h.kind, x: h.x, y: h.y, radius: h.radius });
   for (const p of s.players) {
     if (p.dead || !inHazard(h, p.x, p.y, MAP_RULES.body)) continue;
     const was = p.hp;
@@ -83,7 +84,7 @@ function strike(s: SimState, events: SimEvent[], h: Hazard, breakProp: (p: Prop)
     if (h.kind === 'mask' && p.hp < was) g.runs[p.owner].slow = LATE.mask.slow;
   }
   // every hazard's first strike breaks the props it covers, the late mobs' too (they spare the horde)
-  if (h.age === h.warn) for (const p of g.props) if (p.kind !== 'vent' && p.hp > 0 && inHazard(h, p.x, p.y, p.radius)) breakProp(p);
+  if (h.age === h.warn) { for (const p of g.props) if (p.kind !== 'vent' && p.hp > 0 && inHazard(h, p.x, p.y, p.radius)) breakProp(p); }
   if (h.mobHurt <= 0) return;
   credit(s, SRC_MAP);
   for (let i = 0; i < s.mobs.length; i++) {

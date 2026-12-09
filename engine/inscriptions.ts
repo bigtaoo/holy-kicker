@@ -11,7 +11,8 @@ import type { Player } from './player';
 export type InscriptionId = 'cymbal' | 'incense' | 'bolt' | 'karma' | 'bell' | 'palm' | 'talisman' | 'knives' | 'bomb' | 'wrath';
 
 /** Every inscription, in the order the chapters open them (two each, chapters 1 to 5). */
-export const INSCRIPTION_IDS: readonly InscriptionId[] = ['cymbal', 'incense', 'bolt', 'karma', 'bell', 'palm', 'talisman', 'knives', 'bomb', 'wrath'];
+export const INSCRIPTION_IDS: readonly InscriptionId[] = ['cymbal', 'incense', 'bolt', 'karma', 'bell', 'palm', 'talisman', 'knives',
+  'bomb', 'wrath'];
 
 /** A run takes at most this many: one per socket of the five gear slots besides the relic. */
 export const MAX_INSCRIPTIONS = 5;

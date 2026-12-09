@@ -1,7 +1,7 @@
-import {
-  ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS, EMPOWERED_JUDGE, DOOR_GOD, EMPOWERED_WITCH, JUDGE, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED,
-  EMPOWERED_CARP, HARD, HORDE, isNight, BELL, TURTLE, OGRE, PUPPETEER, nightSlot, ladder, LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, type BossKind, type EliteKind, type MobKind, type Pack,
-} from '../config';
+import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS, EMPOWERED_JUDGE, DOOR_GOD, EMPOWERED_WITCH, JUDGE,
+  CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED, EMPOWERED_CARP, HARD, HORDE, isNight, BELL, TURTLE, OGRE, PUPPETEER,
+  nightSlot, ladder, LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, type BossKind,
+  type EliteKind, type MobKind, type Pack } from '../config';
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
 
@@ -121,7 +121,7 @@ export function eliteKinds(chapter: number, wave: number, last: number, hard = f
   }
   if (actRule(chapter, ACTS.pairs)) kinds.push(kinds[0]);
   if (hard) kinds.push(kinds[0]);
-  if (mutator === 'elites') for (let i = 0; i < MUTATORS.elites.more; i++) kinds.push(kinds[0]);
+  if (mutator === 'elites') { for (let i = 0; i < MUTATORS.elites.more; i++) kinds.push(kinds[0]); }
   return kinds;
 }
 
@@ -184,7 +184,8 @@ export function rushOf(chapter: number): BossKind[] {
 export function bossUp(s: SimState): boolean {
   const last = s.config.waves;
   if (!isBossWave(s.wave, last)) return false;
-  return (s.boss !== null && s.boss.phase !== 'down') || (s.wave === last && s.rush.length > 0) || (isMidBoss(s.wave, last) && s.elites.length > 0);
+  return (s.boss !== null && s.boss.phase !== 'down') || (s.wave === last && s.rush.length > 0) ||
+    (isMidBoss(s.wave, last) && s.elites.length > 0);
 }
 
 /** A boss stands and the standing horde is still above WAVES.bossHordePercent of the wave's. */

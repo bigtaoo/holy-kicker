@@ -43,8 +43,12 @@ describe('demon peak horde', () => {
     const s = e.state;
     const count = (k: string) => s.mobs.filter((m) => m.kind === k).length;
     for (let w = 2; w <= 20; w++) beginWave(s, w);
-    for (const k of ['monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'chaser', 'drum', 'hook']) expect(count(k)).toBeGreaterThan(0);
-    const horde = ['chaser', 'monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'drum', 'eyepillar', 'hook'].reduce((n, k) => n + count(k), 0);
+    for (const k of ['monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'chaser', 'drum', 'hook'])
+      expect(count(k)).toBeGreaterThan(0);
+    const horde = ['chaser', 'monk', 'runner', 'shooter', 'caster', 'effigy', 'emerger', 'drum', 'eyepillar', 'hook'].reduce(
+      (n, k) => n + count(k),
+      0,
+    );
     expect(horde).toBe(hordeSize(20));
     expect(count('wolf')).toBeGreaterThan(0);
     expect(CHAPTER_PACKS[4].kind).toBe('wolf');
@@ -128,7 +132,8 @@ describe('inner demon (boss)', () => {
   });
 
   it('sends rings like the wooden fish, spirals like the beads and a wide fan like the bowl', () => {
-    for (const [relic, n] of [['fish', DEMON.waves * DEMON.waveRing], ['beads', DEMON.spiral * DEMON.spiralRing], ['bowl', DEMON.bowlFan]] as const) {
+    for (const [relic, n] of [['fish', DEMON.waves * DEMON.waveRing], ['beads', DEMON.spiral * DEMON.spiralRing], ['bowl',
+      DEMON.bowlFan]] as const) {
       const { e, s, p } = demon(relic);
       steps(e, 1 + DEMON.windup);
       // out of the way, so no bullet meets him

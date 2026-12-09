@@ -1,7 +1,5 @@
-import {
-  BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, FISH_AWAKENED, FISH_LEVELS, RELIC_AWAKENED, RELIC_LEVELS, STAFF_AWAKENED, STAFF_LEVELS,
-  type BeadsRing, type BowlLevel, type FishLevel, type RelicId, type RelicLevel, type StaffLevel,
-} from './content';
+import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, FISH_AWAKENED, FISH_LEVELS, RELIC_AWAKENED, RELIC_LEVELS, STAFF_AWAKENED,
+  STAFF_LEVELS, type BeadsRing, type BowlLevel, type FishLevel, type RelicId, type RelicLevel, type StaffLevel } from './content';
 import { perTick, ticks, toFp } from './math/fixed';
 
 // Relic forms (docs/mastery.md Part 2, docs/content.md "Relics"): each relic has two forms
@@ -90,7 +88,8 @@ export const FISH_FORMS: readonly [FormTable<FishLevel>, FormTable<FishLevel>] =
   table(FISH_LEVELS, FISH_AWAKENED, (r) => ({ ...r, cooldown: pc(r.cooldown, 200), reach: pc(r.reach, 120) })),
 ];
 
-const wide = (r: BeadsRing): BeadsRing => ({ ...r, count: Math.max(1, r.count - 1), damage: pc(r.damage, 120), orbit: Math.trunc((r.orbit * 230) / 150) });
+const wide = (r: BeadsRing): BeadsRing => ({ ...r, count: Math.max(1, r.count - 1), damage: pc(r.damage, 120),
+  orbit: Math.trunc((r.orbit * 230) / 150) });
 
 /** Wide Ring: the ring at 230 with one bead fewer, each 120 %; Flung Bead: the base ring, a bead thrown now and then. */
 export const BEADS_FORMS: readonly [FormTable<readonly BeadsRing[]>, FormTable<readonly BeadsRing[]>] = [
@@ -100,7 +99,9 @@ export const BEADS_FORMS: readonly [FormTable<readonly BeadsRing[]>, FormTable<r
 
 /** Twin Bowls: two bowls at 50 % and 70 % reach, each dragging half as many, thrown 1.6 x as far apart; Spinning Bowl: the base bowl, stopping on its target to spin. */
 export const BOWL_FORMS: readonly [FormTable<BowlLevel>, FormTable<BowlLevel>] = [
-  table(BOWL_LEVELS, BOWL_AWAKENED, (r) => ({ ...r, damage: pc(r.damage, 50), reach: pc(r.reach, 70), cooldown: pc(r.cooldown, 160), carry: Math.max(1, Math.trunc(r.carry / 2)) })),
+  table(BOWL_LEVELS, BOWL_AWAKENED,
+    (r) => ({ ...r, damage: pc(r.damage, 50), reach: pc(r.reach, 70), cooldown: pc(r.cooldown, 160),
+      carry: Math.max(1, Math.trunc(r.carry / 2)) })),
   table(BOWL_LEVELS, BOWL_AWAKENED, (r) => r),
 ];
 

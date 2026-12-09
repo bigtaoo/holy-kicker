@@ -116,4 +116,3 @@ export function unlink(m: Mob, events: SimEvent[] | null): void {
   m.vx = -1;
   events?.push({ type: 'rage', x: m.x, y: m.y });
 }
-

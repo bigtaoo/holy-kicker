@@ -28,14 +28,30 @@ function aimAt(s: SimState, c: Cymbal, i: number): void {
 }
 
 /** Throws `count` cymbals from (x, y), each at one of the nearest enemies (round again when there are fewer); false when none is in reach. */
-export function throwCymbals(s: SimState, p: Player, count: number, radius: number, life: number, damagePct: number, x = p.x, y = p.y): boolean {
+export function throwCymbals(s: SimState, p: Player, count: number, radius: number, life: number, damagePct: number, x = p.x,
+  y = p.y): boolean {
   const aims = nearestTargets(s, x, y, SPELL_CAST.cymbalReach, count);
   if (aims.length === 0) return false;
   const bounces = SPELL_CAST.cymbalBounces + (inscribed(p, 'cymbal') ? INSCRIPTION.cymbalBounces : 0);
   for (let k = 0; k < count; k++) {
     const c: Cymbal = {
-      id: s.nextId++, owner: p.owner, x, y, px: x, py: y, vx: 0, vy: 0,
-      radius, damage: damagePct, age: -k * SPELL_CAST.cymbalStagger, life, hit: [], orbit: 0, angle: 0, aim: -1, bounces,
+      id: s.nextId++,
+      owner: p.owner,
+      x,
+      y,
+      px: x,
+      py: y,
+      vx: 0,
+      vy: 0,
+      radius,
+      damage: damagePct,
+      age: -k * SPELL_CAST.cymbalStagger,
+      life,
+      hit: [],
+      orbit: 0,
+      angle: 0,
+      aim: -1,
+      bounces,
     };
     aimAt(s, c, aims[k % aims.length]);
     s.cymbals.push(c);
@@ -49,7 +65,8 @@ export function flingCymbal(s: SimState, p: Player, radius: number, life: number
   if (i < 0) return false;
   const t = targetAt(s, i)!;
   let from: Cymbal | null = null;
-  for (const c of s.cymbals) if (c.owner === p.owner && c.orbit > 0 && (!from || dist2(t.x - c.x, t.y - c.y) < dist2(t.x - from.x, t.y - from.y))) from = c;
+  for (const c of s.cymbals)
+    if (c.owner === p.owner && c.orbit > 0 && (!from || dist2(t.x - c.x, t.y - c.y) < dist2(t.x - from.x, t.y - from.y))) from = c;
   return throwCymbals(s, p, 1, radius, life, damagePct, from?.x ?? p.x, from?.y ?? p.y);
 }
 
@@ -68,8 +85,23 @@ export function spinWheel(s: SimState, p: Player, count: number, radius: number,
   s.cymbals = s.cymbals.filter((c) => !(c.owner === p.owner && c.orbit > 0));
   for (let k = 0; k < count; k++) {
     const c: Cymbal = {
-      id: s.nextId++, owner: p.owner, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0,
-      radius, damage: damagePct, age: 0, life: 0, hit: [], orbit: EVOLVE.wheelOrbit, angle: Math.trunc((k * BRAD_FULL) / count), aim: -1, bounces: 0,
+      id: s.nextId++,
+      owner: p.owner,
+      x: 0,
+      y: 0,
+      px: 0,
+      py: 0,
+      vx: 0,
+      vy: 0,
+      radius,
+      damage: damagePct,
+      age: 0,
+      life: 0,
+      hit: [],
+      orbit: EVOLVE.wheelOrbit,
+      angle: Math.trunc((k * BRAD_FULL) / count),
+      aim: -1,
+      bounces: 0,
     };
     orbitAt(c, p);
     c.px = c.x;

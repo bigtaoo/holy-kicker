@@ -16,7 +16,8 @@ import { credit, spellSource } from '../tally';
 // different one each while there are enough.
 
 /** Throws `n` of p's bombs; false when no enemy is in reach. */
-export function throwBombs(s: SimState, events: SimEvent[], p: Player, n: number, split: number, radius: number, damagePct: number): boolean {
+export function throwBombs(s: SimState, events: SimEvent[], p: Player, n: number, split: number, radius: number,
+  damagePct: number): boolean {
   const aims = nearestTargets(s, p.x, p.y, BOMB.reach, n);
   for (const i of aims) {
     const t = targetAt(s, i)!;
@@ -51,7 +52,8 @@ function explode(s: SimState, events: SimEvent[], b: Bomb, small: boolean): void
   // the inscribed bomb's big blast leaves its ground burning, from the next field tick
   if (inscribed(by, 'bomb')) {
     const damage = Math.trunc((b.damage * INSCRIPTION.bombFirePercent) / 100);
-    s.fields.push({ id: s.nextId++, owner: b.owner, x: b.x, y: b.y, radius: b.radius, life: INSCRIPTION.bombFire, damage, age: 0, next: SPELL_CAST.fieldTick, pin: false, heal: 0, fire: true });
+    s.fields.push({ id: s.nextId++, owner: b.owner, x: b.x, y: b.y, radius: b.radius, life: INSCRIPTION.bombFire, damage, age: 0,
+      next: SPELL_CAST.fieldTick, pin: false, heal: 0, fire: true });
   }
   const a0 = s.spell.int(BRAD_FULL);
   const radius = Math.trunc((b.radius * BOMB.bombletRadiusPercent) / 100);

@@ -130,11 +130,21 @@ function blocked(mobs: Body[], i: number, dx: number, dy: number, d: number, r: 
  * turn, and `b` within `spread` of that centre.
  */
 export function packPoint(
-  rand: Prng, cx: number, cy: number, b: Body, n: number, a0: number, packs: number, min: number, max: number, spread: number,
+  rand: Prng,
+  cx: number,
+  cy: number,
+  b: Body,
+  n: number,
+  a0: number,
+  packs: number,
+  min: number,
+  max: number,
+  spread: number,
 ): void {
   const a = (a0 + Math.trunc(((n % packs) * 65536) / packs)) & 65535;
   const r = (min + max) >> 1;
-  teleport(b, cx + Math.trunc((cosB(a) * r) / TRIG_ONE) + rand.range(-spread, spread), cy + Math.trunc((sinB(a) * r) / TRIG_ONE) + rand.range(-spread, spread));
+  teleport(b, cx + Math.trunc((cosB(a) * r) / TRIG_ONE) + rand.range(-spread, spread),
+    cy + Math.trunc((sinB(a) * r) / TRIG_ONE) + rand.range(-spread, spread));
 }
 
 /** Puts `b` on a random point of the ring between `min` and `max` around (cx, cy). */
@@ -207,4 +217,3 @@ export function stopDist(m: Mob): number {
   if (m.kind === 'hook') return PEAK.hook.stopDist;
   return m.kind === 'shooter' ? SHOOTER.stopDist : m.kind === 'caster' ? CASTER.stopDist : HORDE.stopDist;
 }
-

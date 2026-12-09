@@ -44,7 +44,10 @@ function learn(p: Player, id: SpellId, ins: boolean, level = 1): void {
 /** Steps until the player's offer holds card `id`, then takes it. */
 function take(e: Engine, id: string): void {
   const p = e.state.players[0];
-  p.offer = [{ kind: INSCRIPTION_IDS.includes(id as InscriptionId) && (id === 'karma' || id === 'wrath') ? 'passive' : 'spell', id } as Player['offer'][number]];
+  p.offer = [
+    { kind: INSCRIPTION_IDS.includes(id as InscriptionId) && (id === 'karma' || id === 'wrath') ? 'passive' : 'spell',
+      id } as Player['offer'][number],
+  ];
   steps(e, 1, 0);
 }
 
@@ -101,7 +104,9 @@ describe('inscriptions', () => {
     expect(row('bell', true).cooldown).toBe(Math.trunc((row('bell', false).cooldown * INSCRIPTION.bellCooldownPercent) / 100));
     expect(row('palm', true)).toEqual(row('palm', false));
     // the evolved row too
-    expect(slotStats({ id: 'bolt', level: 5, cd: 0, evolved: true, ins: true }).count).toBe(slotStats({ id: 'bolt', level: 5, cd: 0, evolved: true }).count + INSCRIPTION.boltJumps);
+    expect(slotStats({ id: 'bolt', level: 5, cd: 0, evolved: true, ins: true }).count).toBe(
+      slotStats({ id: 'bolt', level: 5, cd: 0, evolved: true }).count + INSCRIPTION.boltJumps,
+    );
   });
 
   it('lets the cymbals ricochet once more', () => {

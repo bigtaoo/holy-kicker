@@ -28,7 +28,7 @@ describe('balance bots', () => {
     expect(suggestCard(p)).toBe(1);
   });
 
-  it("steers a new player to the healing incense, its rice once, and healing when hurt", () => {
+  it('steers a new player to the healing incense, its rice once, and healing when hurt', () => {
     const p = newPlayer(0, 0, 0);
     p.spells.push({ id: 'palm', level: 2, cd: 0, evolved: false }, { id: 'incense', level: 1, cd: 0, evolved: false });
     p.offer = [{ kind: 'spell', id: 'cymbal' }, { kind: 'passive', id: 'rice' }, { kind: 'spell', id: 'incense' }];
@@ -47,9 +47,10 @@ describe('balance bots', () => {
     expect(steerScore(p, { kind: 'evolve', id: 'palm' })).toBe(120);
   });
 
-  it("leans each monk to the cards his kick rides on", () => {
+  it('leans each monk to the cards his kick rides on', () => {
     const p = newPlayer(0, 0, 0);
-    p.offer = [{ kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'bell' }, { kind: 'spell', id: 'incense' }];
+    p.offer = [{ kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'bell' }, { kind: 'spell',
+      id: 'incense' }];
     expect(suggestCard(p)).toBe(1);
     p.monk = 'fat';
     expect(suggestCard(p)).toBe(2);

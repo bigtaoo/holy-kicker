@@ -39,11 +39,13 @@ function place(s: SimState, k: Knife, p: Player, count: number): void {
  * Adds a knife to p's circle, or volleys the full circle (knives that `come back` when evolved);
  * false when it is full with nothing in reach, or still waiting for knives on their way back.
  */
-export function castKnives(s: SimState, events: SimEvent[], p: Player, count: number, radius: number, damagePct: number, comeBack: boolean): boolean {
+export function castKnives(s: SimState, events: SimEvent[], p: Player, count: number, radius: number, damagePct: number,
+  comeBack: boolean): boolean {
   const mine = circling(s, p.owner);
   const away = returning(s, p.owner);
   if (mine.length + away < count) {
-    const k: Knife = { id: s.nextId++, owner: p.owner, x: 0, y: 0, px: 0, py: 0, slot: mine.length, vx: 0, vy: 0, flying: false, returns: false, radius, damage: damagePct, age: 0, hit: [] };
+    const k: Knife = { id: s.nextId++, owner: p.owner, x: 0, y: 0, px: 0, py: 0, slot: mine.length, vx: 0, vy: 0, flying: false,
+      returns: false, radius, damage: damagePct, age: 0, hit: [] };
     place(s, k, p, count);
     k.px = k.x;
     k.py = k.y;

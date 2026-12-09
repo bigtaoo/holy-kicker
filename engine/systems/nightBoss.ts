@@ -86,7 +86,8 @@ export function strikeMobs(s: SimState, events: SimEvent[], pct: number, inside:
 }
 
 /** A fan of `n` bullets `step` brads apart at `speed` from (x, y) toward (tx, ty); `puppet` ones hurt less. */
-export function slowFan(s: SimState, x: number, y: number, tx: number, ty: number, n: number, step: number, speed: number, puppet = false): void {
+export function slowFan(s: SimState, x: number, y: number, tx: number, ty: number, n: number, step: number, speed: number,
+  puppet = false): void {
   const aim = atan2B(ty - y, tx - x);
   for (let i = 0; i < n; i++) {
     const a = aim + Math.trunc(((2 * i - (n - 1)) * step) / 2);

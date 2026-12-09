@@ -29,7 +29,8 @@ function lay(s: SimState, p: Player, rings: readonly BeadsRing[]): void {
   rings.forEach((r, k) => {
     const a0 = mine.find((b) => b.ring === k)?.angle ?? Math.trunc((k * BRAD_FULL) / (2 * r.count));
     for (let i = 0; i < r.count; i++) {
-      const b: Bead = { id: s.nextId++, owner: p.owner, ring: k, angle: (a0 + Math.trunc((i * BRAD_FULL) / r.count)) % BRAD_FULL, touching: [], x: 0, y: 0, px: 0, py: 0 };
+      const b: Bead = { id: s.nextId++, owner: p.owner, ring: k, angle: (a0 + Math.trunc((i * BRAD_FULL) / r.count)) % BRAD_FULL,
+        touching: [], x: 0, y: 0, px: 0, py: 0 };
       place(b, p, r.orbit);
       b.px = b.x;
       b.py = b.y;
