@@ -2,7 +2,7 @@ import { GPU_CLASSES, PERF_MID_MAX, PERF_MID_SECS, type PerfProps } from '@hk/pr
 import type { BattleFrame } from './frameWork';
 import { LEVELS, SOFTWARE_GPU, WEAK_GPU } from './quality';
 
-// Measures a run's battle frames for the `perf` event (server/src/protocol.ts PerfProps). Frame
+// Measures a run's battle frames for the `perf` event (server/src/perfWire.ts PerfProps). Frame
 // rates go into whole-fps buckets rather than a list of frames, so an hour's run costs the same
 // 121 counters as a minute's, and the median and 5th percentile still come out to the frame;
 // work times go into quarter-ms buckets the same way. Nothing is allocated per frame.

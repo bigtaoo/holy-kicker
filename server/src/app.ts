@@ -1,12 +1,13 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { gzipSync } from 'node:zlib';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { MemoryVault, MongoVault } from './cloudVault';
 import { MemoryLiveVault } from './liveVault';
 import { MongoLiveVault } from './mongoLiveVault';
 import { engineFor } from './engines';
 import { appleKeys } from './gameCenter';
 import { GateBook } from './gate';
-import { BodyGate, ipOf, MAX_BODY, maxBody, pageLang, readBody } from './http';
+import { BodyGate, ipOf, MAX_BODY, maxBody, pageLang, readBody, takesGzip } from './http';
 import { WeekMarks } from './marks';
 import { MongoStore } from './mongoStore';
 import { pageGame, privacyPage } from './privacyPage';
@@ -23,6 +24,8 @@ import { MemoryStore, type Store } from './store';
 
 /** Replies longer than this (bytes of JSON) go gzipped to a client that takes it. */
 const GZIP_FROM = 4096;
+/** Off the event loop: a replay can be megabytes, and every other request would wait for it. */
+const gzipAsync = promisify(gzip);
 
 /** Any page may call the API: it is anonymous and sets no cookies (the game runs in portal iframes). */
 const CORS = {
@@ -146,10 +149,12 @@ export async function openApp(
     else {
       // replays and boards with their pick timelines are big and compress well
       const json = JSON.stringify(reply.body);
-      const zip = json.length > GZIP_FROM && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
+      const zip = json.length > GZIP_FROM && takesGzip(req.headers['accept-encoding']);
       const head = { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'accept-encoding' };
-      if (zip) res.writeHead(reply.status, { ...head, 'content-encoding': 'gzip' }).end(gzipSync(json));
-      else res.writeHead(reply.status, head).end(json);
+      if (zip) {
+        const packed = await gzipAsync(json);
+        res.writeHead(reply.status, { ...head, 'content-encoding': 'gzip' }).end(packed);
+      } else res.writeHead(reply.status, head).end(json);
     }
   }
 

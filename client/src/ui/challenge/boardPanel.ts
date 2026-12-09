@@ -50,7 +50,7 @@ const WEEKLY_ROW_H = 74;
 const WIDE_H = 1120;
 const WIDE_WEEKLY_H = 1280;
 
-/** A dice name (protocol.ts packDice) in the player's language: "{adj} {noun} {n}" from the string table; '' for none. */
+/** A dice name (server/src/boardWire.ts packDice) in the player's language: "{adj} {noun} {n}" from the string table; '' for none. */
 export function diceName(dice: number): string {
   const d = unpackDice(dice);
   if (!d) return '';

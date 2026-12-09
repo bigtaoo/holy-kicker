@@ -89,7 +89,8 @@ describe('the server wiring', () => {
     const whole = JSON.parse(gunzipSync(zipped.body).toString()) as { replay: { cmds: number[] } };
     expect(whole.replay.cmds).toEqual(replay.cmds);
 
-    for (const headers of [admin, { ...admin, 'accept-encoding': 'identity' }, { ...admin, 'accept-encoding': 'xgzip' }]) {
+    for (const headers of [admin, { ...admin, 'accept-encoding': 'identity' }, { ...admin, 'accept-encoding': 'xgzip' }, { ...admin,
+      'accept-encoding': 'gzip;q=0' }]) {
       const plain = await rawGet(url, headers);
       expect(plain.encoding).toBeUndefined();
       expect((JSON.parse(plain.body.toString()) as { replay: { cmds: number[] } }).replay.cmds).toEqual(replay.cmds);
