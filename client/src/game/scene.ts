@@ -104,8 +104,6 @@ export interface SceneOptions {
   hard: boolean;
   /** Dev: with ?direct, the first screen is an arena run (meta/arena.ts) instead of a chapter's (?arena). */
   arena: boolean;
-  /** Dev: the Holy Kick prototype in every run (?kick; engine kick.ts, docs/kick-prototype.md). */
-  kick: boolean;
   /** Dev: the first screen is the title screen a new save opens on, whatever the save says (?title; ui/title/TitleScreen.ts). */
   title: boolean;
   /** Dev: offline, the lobby shows a daily and a weekly challenge made up on the device (?challenge; online the server's records win). */
@@ -161,7 +159,6 @@ export const DEFAULT_SCENE: SceneOptions = {
   bare: false,
   hard: false,
   arena: false,
-  kick: false,
   title: false,
   challenge: false,
   settleWeeks: false,
@@ -234,7 +231,6 @@ export function parseScene(query: string): SceneOptions {
     bare: q.has('bare'),
     hard: q.has('hard'),
     arena: q.has('arena'),
-    kick: q.has('kick'),
     title: q.has('title'),
     challenge: q.has('challenge'),
     settleWeeks: q.get('challenge') === 'settle',

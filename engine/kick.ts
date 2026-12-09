@@ -1,15 +1,17 @@
 import type { MobKind } from './config';
-import { perTick, ticks, toFp } from './math/fixed';
+import { dist2, perTick, ticks, toFp } from './math/fixed';
 import { BRAD_FULL } from './math/trig';
 import type { SimEvent } from './events';
 import type { Player } from './player';
 import type { Body } from './state';
 
-// The Holy Kick prototype (docs/kick-prototype.md): kills fill a charge; a full one lets the hero
-// kick the nearest mob so hard that it flies off as a body that bowls through the horde, and a
-// mob it fells flies on in turn. Only in runs with RunConfig.kick, whose state alone carries the
-// charge (Player.charge) and the bodies in the air (SimState.flyers), so every other run hashes
-// and replays as before. The rules are in systems/holyKick.ts.
+// The Holy Kick (docs/kick-prototype.md): kills fill a charge (Player.charge); a full one lets the
+// hero kick. Each monk kicks his own way (docs/content.md "Monks"), and his charge also fills his
+// own way: the kicker kicks the nearest mob so hard that it flies off as a body that bowls through
+// the horde, a mob it fells flying on in turn, and a crit kill fills him twice (Clean Strike); the
+// fat monk bumps every mob around him out in a ring, and a kill near him fills him twice (Belly
+// Bump); the novice flies through the horde himself, and running fills him too (Flying Kick). The
+// rules are in systems/holyKick.ts and systems/kickMoves.ts.
 
 export const KICK = {
   /** Kills that fill the charge (the kick's own kills do not count). */
@@ -37,7 +39,34 @@ export const KICK = {
   burstRadius: toFp(280),
 };
 
-/** A kicked mob in the air: its look (`kind`), velocity, travel left, mobs flown through and their target numbers. */
+/** The monks' own kicks and charge sources (systems/kickMoves.ts). */
+export const MONK_KICK = {
+  /** Clean Strike: a crit kill fills the kicker's charge this much. */
+  critFill: 2,
+  /** Belly Bump: a kill this near the fat monk fills his charge nearFill. */
+  near: toFp(320),
+  nearFill: 2,
+  /** His kick: every mob this near (up to ringBodies, nearest first) flies straight out from him, ringRange and through ringPierce mobs. */
+  ringReach: toFp(360),
+  ringBodies: 12,
+  ringRange: toFp(700),
+  ringPierce: 4,
+  /** Flying Kick: every runStep of ground the running novice covers fills one point. */
+  runStep: toFp(150),
+  /**
+   * His kick: he flies dashRange in dashTicks, untouchable (and dashGuard after); every mob within
+   * dashRadius of him takes KICK.damage and is pushed dashPush aside. The guard is long because he
+   * lands inside the horde: with 0.2 s, 41 % of the blows he took came in the 1.5 s after a landing
+   * and the bot won chapter 1 casual 0/24 (1 s: 15/24; docs/kick-prototype.md "Engine 62").
+   */
+  dashRange: toFp(900),
+  dashTicks: ticks(0.4),
+  dashGuard: ticks(1),
+  dashRadius: toFp(110),
+  dashPush: toFp(240),
+};
+
+/** A kicked mob in the air: its look (`kind`), velocity, travel left, the range and pierce its chain flies with, and the target numbers it flew through. */
 export interface Flyer extends Body {
   id: number;
   owner: number;
@@ -45,6 +74,16 @@ export interface Flyer extends Body {
   vx: number;
   vy: number;
   travel: number;
+  range: number;
+  pierce: number;
+  hit: number[];
+}
+
+/** The novice in his Flying Kick: velocity per tick, ticks left and the target numbers he struck. */
+export interface Dash {
+  vx: number;
+  vy: number;
+  left: number;
   hit: number[];
 }
 
@@ -61,8 +100,26 @@ export function asKick<T>(fn: () => T): T {
   }
 }
 
-/** A kill by p (combat.ts downMob) fills one point of a kick run's charge. */
-export function fillCharge(events: SimEvent[], p: Player): void {
-  if (flying || p.charge === undefined || p.charge >= KICK.full) return;
-  if (++p.charge === KICK.full) events.push({ type: 'kickReady', owner: p.owner });
+/** p's charge fills by n points (a kill by combat.ts downMob, the novice's running), never by the kick's own doing. */
+export function fillCharge(events: SimEvent[], p: Player, n = 1): void {
+  if (flying || p.charge >= KICK.full) return;
+  p.charge = Math.min(KICK.full, p.charge + n);
+  if (p.charge === KICK.full) events.push({ type: 'kickReady', owner: p.owner });
+}
+
+/** What p's kill of a mob at (x, y) fills: a crit kill the kicker's MONK_KICK.critFill, a kill near the fat monk MONK_KICK.nearFill, else one. */
+export function killFill(p: Player, x: number, y: number, crit: boolean): number {
+  if (p.monk === 'kicker') return crit ? MONK_KICK.critFill : 1;
+  if (p.monk === 'fat') return dist2(x - p.x, y - p.y) <= MONK_KICK.near * MONK_KICK.near ? MONK_KICK.nearFill : 1;
+  return 1;
+}
+
+/** The running novice's charge: one point for every MONK_KICK.runStep of ground covered (`step`, FP). */
+export function runFill(events: SimEvent[], p: Player, step: number): void {
+  if (p.monk !== 'novice') return;
+  p.stride += step;
+  while (p.stride >= MONK_KICK.runStep) {
+    p.stride -= MONK_KICK.runStep;
+    fillCharge(events, p);
+  }
 }

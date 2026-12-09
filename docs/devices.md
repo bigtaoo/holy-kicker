@@ -37,7 +37,7 @@ Nothing in CI can catch these. Test them by hand on the devices named.
 | --- | --- | --- |
 | Frame pacing and hitches in late waves; the quality governor (`client/src/game/quality.ts`: `saver`, and `slow` / `crawl` under it); low-power mode capping the display at 30 Hz | a mid and a low-end Android phone, an older iPhone, an iPhone in low-power mode | headless Chrome has no real GPU, and a CI runner's frames take seconds |
 | Heat and battery: auto quality dropping to saver on a low battery | a phone played for 20 minutes | — |
-| Touch: the floating stick, taps on cards, a two-finger touch, the Holy Kick tap (`?kick`) | a phone and a tablet | smoke taps by script |
+| Touch: the floating stick, taps on cards, a two-finger touch, the Holy Kick tap and its first-run hint | a phone and a tablet | smoke taps by script |
 | Desktop hover steering (`client/src/game/hoverSteer.ts`) and a touch laptop | a desktop with a mouse; a touch-screen laptop (untested) | — |
 | Sound: the first tap unlocking audio, the iOS audio session (`ambient`), music crossfades, sound after an ad | iPhone Safari, the iOS app, Android Chrome | headless Chrome plays nothing |
 | Vibration (`Platform.vibrate`) | Android Chrome; the iOS app has no haptics in the bridge yet | — |

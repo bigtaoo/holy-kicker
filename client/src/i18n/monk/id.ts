@@ -13,9 +13,9 @@ export const monkId: Table<typeof monkEn> = {
   monk: {
     title: 'Biksu',
     play: 'Mainkan dia',
-    kicker: { name: 'Biksu Penendang' },
-    fat: { name: 'Biksu Gendut', role: 'Perut Pantul: tiap pukulan yang diterima memantulkan musuh di dekatnya' },
-    novice: { name: 'Biksu Cilik', role: 'Kaki Ringan: saat berlari, 1 dari {n} pukulan meleset' },
+    kicker: { name: 'Biksu Penendang', role: 'Tendangan Bersih: kill kritis mengisi tendangannya dua kali; musuh yang ditendang menerjang gerombolan' },
+    fat: { name: 'Biksu Gendut', role: 'Sundul Perut: kill di dekatnya mengisi tendangannya dua kali; semua musuh di sekitarnya terpental' },
+    novice: { name: 'Biksu Cilik', role: 'Tendangan Terbang: berlari juga mengisi tendangannya; ia terbang menembus gerombolan, menendang yang dilewati' },
   },
   tab: {
     train: 'Latihan',
@@ -55,6 +55,8 @@ export const monkId: Table<typeof monkEn> = {
     rule1: 'Semua main permainan yang sama: musuh, biksu, pusaka, dan jurus sama', rule2: 'Tanpa perlengkapan, latihan, atau bangkit',
   },
   tutorial: {
+    kickKey: 'Terisi! Tekan {key}: Tendangan Suci',
+    kickTap: 'Terisi! Ketuk: Tendangan Suci',
     auto: 'Tendanganmu otomatis',
     gems: 'Ambil permata untuk naik level',
     gather: 'Banyak permata! Jalan ke sana untuk ambil',

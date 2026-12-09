@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { MONK_IDS, MONK_PASSIVE, MONK_STATS, type MonkId } from '@hk/engine';
+import { MONK_IDS, MONK_LEAN, MONK_STATS, type MonkId } from '@hk/engine';
 import { t } from '../../i18n';
 import { dyeShopOpen } from '../../meta/dyes';
 import { monkPrice, ownsMonk } from '../../meta/monks';
@@ -14,8 +14,9 @@ import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
 // The monk panel, opened from the lobby's avatar (docs/content.md "Monks"): one row per monk
-// with his portrait (art/icons/monks), his passive and stats, and a button to play as him or
-// to buy him with jade, or the chapter that puts him on sale. Changes go to the lobby, which stores them and redraws.
+// with his portrait (art/icons/monks), his kick (the move and how his charge fills), his stats,
+// the cards his kick rides on (engine MONK_LEAN; the bot and the hint hand favour them), and a
+// button to play as him or to buy him with jade, or the chapter that puts him on sale. Changes go to the lobby, which stores them and redraws.
 
 export interface MonkActions {
   choose(id: MonkId): void;
@@ -26,7 +27,7 @@ export interface MonkActions {
 }
 
 const W = 940;
-/** A row's least height; a row grows when its passive wraps past the button (long translations). */
+/** A row's least height; a row grows when its kick line wraps past the button (long translations). */
 const ROW_H = 380;
 const ROW_GAP = 20;
 /** The novice is drawn smaller, as in the run (Game.ts MONK_HEIGHT). */
@@ -35,8 +36,12 @@ const PORTRAIT: Record<MonkId, number> = { kicker: 310, fat: 310, novice: 270 };
 /** The numbers a monk's stats line shows, all as positive amounts (the text carries the sign). */
 export function statArgs(id: MonkId): Record<string, number> {
   const s = MONK_STATS[id];
-  return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0, n: MONK_PASSIVE.dodgeEvery };
+  return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0 };
 }
+
+/** The favoured cards' icons, this big and this far apart. */
+const LEAN = 64;
+const LEAN_GAP = 12;
 
 /** A monk's row with its top edge at y 0, and its height. */
 function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c: Container; h: number } {
@@ -47,7 +52,7 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c:
   const textW = W / 2 - 50 - textX;
   const line = (text: string, size: number, fill: number, y: number, wrap = false) => {
     const l = label(text, size, fill, { align: 'left' });
-    // the stats break after a comma, never inside "speed +20%"; the passive wraps freely
+    // the stats break after a comma, never inside "speed +20%"; the kick line wraps freely
     if (wrap && l.width > textW && !breakAtPause(l, text, textW)) {
       Object.assign(l.style, { wordWrap: true, breakWords: true, wordWrapWidth: textW });
     }
@@ -60,9 +65,18 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c:
   const name = line(t(`monk.${id}.name`), 60, chosen ? COLORS.saffron : COLORS.text, 20);
   const role = line(t(`monk.${id}.role`, statArgs(id)), 48, COLORS.text, name.y + name.height + 8, true);
   const stats = line(t(`monk.${id}.stats`, statArgs(id)), 48, COLORS.dim, role.y + role.height + 10, true);
+  // his favoured cards in a row under the stats ('relic' is the relic he takes into the next run)
+  const leanY = stats.y + stats.height + 14 + LEAN / 2;
+  MONK_LEAN[id].forEach((card, k) => {
+    const icon = iconSprite(icons, card === 'relic' ? save.relic : card, LEAN);
+    if (!icon) return;
+    icon.position.set(textX + LEAN / 2 + k * (LEAN + LEAN_GAP), leanY);
+    if (!owned) icon.alpha = 0.6;
+    c.addChild(icon);
+  });
   // the button (96 high) sits under the text, at the row's foot unless the text runs lower
   const bx = textX + 170;
-  const by = Math.max(ROW_H - 62, stats.y + stats.height + 16 + 48);
+  const by = Math.max(ROW_H - 62, leanY + LEAN / 2 + 16 + 48);
   const h = Math.max(ROW_H, by + 48 + 14);
   const back = panel(W - 60, h, chosen ? 0x3a3326 : COLORS.panelLocked, 28, chosen ? 'card_evolve' : undefined);
   back.y = h / 2;

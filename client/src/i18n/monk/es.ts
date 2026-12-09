@@ -13,9 +13,9 @@ export const monkEs: Table<typeof monkEn> = {
   monk: {
     title: 'Monjes',
     play: 'Jugar con él',
-    kicker: { name: 'Monje Pateador' },
-    fat: { name: 'Monje Gordo', role: 'Barrigazo: cada golpe que recibe aparta a los enemigos cercanos' },
-    novice: { name: 'Pequeño Novicio', role: 'Pies ligeros: al correr, 1 de cada {n} golpes le falla' },
+    kicker: { name: 'Monje Pateador', role: 'Golpe limpio: las bajas críticas cargan su patada el doble; el enemigo pateado arrolla a la horda' },
+    fat: { name: 'Monje Gordo', role: 'Panzazo: las bajas cerca de él cargan su patada el doble; aparta a todos los enemigos a su alrededor' },
+    novice: { name: 'Pequeño Novicio', role: 'Patada voladora: correr también carga su patada; vuela a través de la horda pateando a su paso' },
   },
   tab: {
     train: 'Entrenar',
@@ -55,6 +55,8 @@ export const monkEs: Table<typeof monkEn> = {
     rule1: 'Todos juegan la misma partida: mismos enemigos, monje, reliquia y hechizos', rule2: 'Sin equipo, sin entrenamiento, sin revivir',
   },
   tutorial: {
+    kickKey: '¡Cargado! Pulsa {key}: Patada sagrada',
+    kickTap: '¡Cargado! Toca: Patada sagrada',
     auto: 'Tus patadas son automáticas',
     gems: 'Recoge las gemas para subir de nivel',
     gather: '¡Gemas por el suelo! Pasa por encima',

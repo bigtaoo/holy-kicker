@@ -1,4 +1,4 @@
-import type { Card, RelicId } from '../content';
+import { MONK_LEAN, type Card, type RelicId, type SpellId } from '../content';
 import { inscriptionOf, type InscriptionId } from '../inscriptions';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, toFp } from '../math/fixed';
@@ -9,7 +9,7 @@ import { rising, underground, type Elite, type Player, type SimState } from '../
 import { laneDistance } from '../systems/elite';
 import { cardHabit } from './cardHabit';
 import { groundDanger, groundGoal } from './groundSense';
-import { wantsKick, type KickHabit } from './kickAim';
+import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { nightDanger } from './nightSense';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -152,6 +152,12 @@ export class Bot {
       cmd.moveBrad = atan2B(dy, dx) & 65535;
       cmd.moveMag = MAG_FULL;
     }
+    const aim = cmd.kick ? dashAim(s, p) : null;
+    if (aim !== null) {
+      // the novice flies the way he runs: at the mob he kicks
+      cmd.moveBrad = aim;
+      cmd.moveMag = MAG_FULL;
+    }
     return cmd;
   }
 
@@ -257,6 +263,20 @@ export class Bot {
 export const INSCRIBED_WANT = 3;
 
 /**
+ * What a card of the run's monk's lean (content.ts MONK_LEAN) adds to its want: a tilt against
+ * choose's 0-24 noise, not an override. At 20 the lean beat the bot's sense of a good card, and a
+ * weak lean cost its monk up to 9 wins in 24 (docs/kick-prototype.md "Engine 62").
+ */
+export const MONK_WANT = 12;
+
+/** MONK_WANT when card `c` is one `p`'s monk's kick leans on, else 0. */
+function leanWant(p: Player, c: Card): number {
+  const lean = MONK_LEAN[p.monk];
+  if (c.kind === 'relic') return lean.includes('relic') ? MONK_WANT : 0;
+  return (c.kind === 'spell' || c.kind === 'passive') && lean.includes(c.id as SpellId) ? MONK_WANT : 0;
+}
+
+/**
  * How much the bot wants card `c`: evolutions, then spells (new ones first), relic levels,
  * passives; a spell or passive the run's inscriptions `ins` name a little more.
  */
@@ -264,9 +284,9 @@ export function cardScore(p: Player, c: Card, ins: readonly InscriptionId[] = []
   // at a shrine: heal when hurt, else the free pick (the bot never bets)
   if (c.kind === 'shrine') return c.id === 'heal' ? (p.hp * 100 < p.maxHp * 60 ? 100 : 0) : c.id === 'insight' ? 60 : -100;
   if (c.kind === 'evolve') return 120;
-  if (c.kind === 'relic') return 70;
+  if (c.kind === 'relic') return 70 + leanWant(p, c);
   const named = c.kind === 'spell' || c.kind === 'passive' ? inscriptionOf(c.id as Parameters<typeof inscriptionOf>[0]) : null;
-  const want = named !== null && ins.includes(named) ? INSCRIBED_WANT : 0;
+  const want = (named !== null && ins.includes(named) ? INSCRIBED_WANT : 0) + leanWant(p, c);
   if (c.kind === 'spell') return want + (p.spells.some((sp) => sp.id === c.id) ? 80 : 90);
   return want + (p.passives.some((ps) => ps.id === c.id) ? 50 : 40);
 }

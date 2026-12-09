@@ -13,9 +13,9 @@ export const monkKo: Table<typeof monkEn> = {
   monk: {
     title: '무승',
     play: '출전시키기',
-    kicker: { name: '축국승' },
-    fat: { name: '뚱보 스님', role: '배치기: 맞을 때마다 주변 적을 튕겨 냄' },
-    novice: { name: '꼬마 사미', role: '경공: 달리는 동안 공격 {n}번 중 1번을 피함' },
+    kicker: { name: '축국승', role: '정타: 치명타 처치는 발차기를 두 배로 채움. 걷어찬 적이 무리를 쓸어 버림' },
+    fat: { name: '뚱보 스님', role: '배 밀치기: 가까이서 처치하면 발차기를 두 배로 채움. 주변 적을 모두 튕겨 냄' },
+    novice: { name: '꼬마 사미', role: '날아차기: 달리기만 해도 발차기가 참. 무리를 날아 지나가며 길목의 적을 걷어참' },
   },
   tab: {
     train: '수련',
@@ -55,6 +55,8 @@ export const monkKo: Table<typeof monkEn> = {
     rule1: '모두 같은 판: 같은 적, 무승, 법구, 술법', rule2: '장비, 수련, 부활 없음',
   },
   tutorial: {
+    kickKey: '충전 완료! {key}: 성스러운 발차기',
+    kickTap: '충전 완료! 탭: 성스러운 발차기',
     auto: '발차기는 자동이에요',
     gems: '보석을 주워 레벨 업',
     gather: '보석이 쌓였어요! 걸어가서 주워요',

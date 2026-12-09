@@ -23,8 +23,6 @@ const TABS: readonly ControlsTab[] = ['keyboard', 'gamepad'];
 export interface ControlsActions {
   prefs: { get(): Prefs; set(patch: Partial<Prefs>): void };
   input: Pick<InputHub, 'padUsed' | 'padId' | 'capture'>;
-  /** The Holy Kick prototype's key is listed (?kick). */
-  kick: boolean;
   toast(text: string): void;
   back(): void;
 }
@@ -49,7 +47,6 @@ export function controlsPanel(w: number, h: number, a: ControlsActions): Contain
     cancel = null;
     waiting = null;
   };
-  const actions = ACTIONS.filter((x) => x !== 'kick' || a.kick);
 
   const view = redrawing((again) => {
     const pad = tab === 'gamepad';
@@ -78,7 +75,7 @@ export function controlsPanel(w: number, h: number, a: ControlsActions): Contain
       again();
     };
     const swappedToast = <T>(before: Record<Action, T[]>, after: Record<Action, T[]>, own: Action) => {
-      const other = actions.find((x) => x !== own && before[x].join() !== after[x].join());
+      const other = ACTIONS.find((x) => x !== own && before[x].join() !== after[x].join());
       if (other) a.toast(t('controls.swapped', { action: actionName(other) }));
     };
 
@@ -127,10 +124,10 @@ export function controlsPanel(w: number, h: number, a: ControlsActions): Contain
       rows.add(fit(label(status, 48, waiting ? COLORS.gold : COLORS.dim), width - 80), 80);
       if (wide) {
         // two columns: a landscape frame (1440 tall) has the width and not the height
-        const half = Math.ceil(actions.length / 2);
+        const half = Math.ceil(ACTIONS.length / 2);
         for (let i = 0; i < half; i++) {
           const line = new Container();
-          [actions[i], actions[i + half]].forEach((action, col) => {
+          [ACTIONS[i], ACTIONS[i + half]].forEach((action, col) => {
             if (!action) return;
             const r = bindRow(action);
             r.x = (col - 0.5) * (ROW_W + GAP);
@@ -139,7 +136,7 @@ export function controlsPanel(w: number, h: number, a: ControlsActions): Contain
           rows.add(line, 120);
         }
       } else {
-        for (const action of actions) rows.add(bindRow(action), 120);
+        for (const action of ACTIONS) rows.add(bindRow(action), 120);
       }
       rows.gap(20);
       const reset = button(t('controls.reset'), 500, 100, () => {

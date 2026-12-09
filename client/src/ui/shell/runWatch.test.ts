@@ -188,11 +188,12 @@ describe('RunWatch', () => {
   });
 
   it("suggests the healing incense to a new player, the bot's card to anyone else", () => {
-    const offer = () => [{ kind: 'spell', id: 'palm' }, { kind: 'spell', id: 'bolt' }, { kind: 'spell', id: 'incense' }];
-    for (const [steer, card] of [[true, 2], [false, 0]] as const) {
+    const offer = () => [{ kind: 'spell', id: 'palm' }, { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'incense' }];
+    // the bot's card: the kicker's own Thunder Fire (engine MONK_LEAN) over the palm and the incense
+    for (const [steer, card] of [[true, 2], [false, 1]] as const) {
       const { game, hud, w } = watch(false, undefined, undefined, undefined, steer);
       const p = game.engine.state.players[0];
-      p.spells.push({ id: 'incense', level: 1, cd: 0, evolved: false }, { id: 'bolt', level: 1, cd: 0, evolved: false });
+      p.spells.push({ id: 'incense', level: 1, cd: 0, evolved: false }, { id: 'bomb', level: 1, cd: 0, evolved: false });
       p.offer = offer() as typeof p.offer;
       w.update(1 / 30);
       expect(hud.calls.showOffer[0][2]).toBe(card);
@@ -205,6 +206,32 @@ describe('RunWatch', () => {
     expect(w.tutorial).toBeNull();
     expect(hud.calls.setTutorial).toBeUndefined();
     expect(game.paused).toBe(false);
+  });
+
+  it('shows the kick hint at the first charge until the hero kicks, and only while the device is due one', () => {
+    const { game, hud } = watch(false);
+    const told = { due: true, done: 0 };
+    const kickHint = { due: () => told.due, done: () => void (told.done++, (told.due = false)), key: 'KeyK' };
+    const d = { chapter: 1, portal: { gameplayStart: vi.fn() } as unknown as Portal, ads: {} as Ads, net: { track: vi.fn() } as unknown as Backend, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint };
+    const w = new RunWatch(game, hud, d, false);
+    expect(hud.kickKey).toBe('KeyK');
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial).toBeUndefined();
+    w.see([{ type: 'kickReady', owner: 1 }]);
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial).toBeUndefined();
+    w.see([{ type: 'kickReady', owner: 0 }]);
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial?.at(-1)?.[0]).toBe('kick');
+    w.see([{ type: 'kickRing', owner: 0, x: 0, y: 0, radius: 1, n: 2 }]);
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial?.at(-1)?.[0]).toBe('done');
+    expect(told.done).toBe(1);
+    // a device that has kicked is never shown it again
+    const again = new RunWatch(game, fakeHud(), d, false);
+    again.see([{ type: 'kickReady', owner: 0 }]);
+    again.update(1 / 30);
+    expect(told.done).toBe(1);
   });
 
   /** Fells the hero on `wave` at `level`, with no revive left unless `revives` says so. */

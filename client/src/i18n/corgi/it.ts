@@ -13,9 +13,9 @@ export const corgiIt: Table<typeof corgiEn> = {
   monk: {
     title: 'Squadra',
     play: 'Schiera',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Pancia Elastica: ogni colpo subito respinge gli insetti vicini' },
-    novice: { name: 'Ginger', role: 'Piedi Leggeri: mentre corre, 1 colpo su {n} la manca' },
+    kicker: { name: 'Biscuit', role: 'Colpo pulito: le uccisioni critiche caricano il balzo il doppio; l’insetto colpito travolge lo sciame' },
+    fat: { name: 'Brick', role: 'Pancione: le uccisioni vicino a lui caricano il balzo il doppio; respinge tutti gli insetti attorno' },
+    novice: { name: 'Ginger', role: 'Balzo volante: anche correre carica il balzo; vola attraverso lo sciame spazzando via gli insetti' },
   },
   tab: {
     train: 'Campo',
@@ -55,6 +55,8 @@ export const corgiIt: Table<typeof corgiEn> = {
     rule1: 'Tutti giocano con lo stesso eroe, la stessa arma e gli stessi progetti', rule2: 'Niente equipaggiamento, campo o rinascite',
   },
   tutorial: {
+    kickKey: 'Carico! Premi {key}: Superbalzo',
+    kickTap: 'Carico! Tocca: Superbalzo',
     auto: 'La tua arma spara da sola',
     gems: 'Raccogli i bocconcini per salire di livello',
     gather: 'Bocconcini ovunque! Passaci sopra',

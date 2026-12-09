@@ -98,7 +98,7 @@ describe('settings pages', () => {
     await rig.until(() => rig.texts().includes(t('controls.title')));
     // a pad was used: its tab is the first shown, with the PlayStation shapes
     await rig.until(() => rig.texts().includes('✕'));
-    expect(findTap(rig.app.stage, 'bind:kick:0')).toBeNull(); // no kick row without ?kick
+    expect(findTap(rig.app.stage, 'bind:kick:0')).not.toBeNull(); // the Holy Kick has its row
     await press(rig, 'bind:pause:1');
     hub.padFrame(ps([3]), 20);
     hub.padFrame(ps([]), 40);

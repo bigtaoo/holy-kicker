@@ -65,8 +65,6 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     ...(setup.inscriptions?.length ? { inscriptions: [...setup.inscriptions] } : {}),
     // the level-up card actions (the engine allows none on a first run)
     cards: cardRulesOf(BALANCE.cards),
-    // dev: the Holy Kick prototype (?kick); left off otherwise, so every other config stays as it was
-    ...(scene.kick ? { kick: true } : {}),
   };
 }
 

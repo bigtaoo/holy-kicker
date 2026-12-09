@@ -1300,7 +1300,7 @@ frame (`WebPlatform.ts`); iOS and WeChat have no pad.
 
 - **The run.** WASD and the arrows move the hero; so does a pad's left stick (dead zone 0.2,
   scaled to full beyond it) or its D-pad, added to the keys and capped at unit length. Start
-  (or Select) and P pause, B and Escape resume; on a Holy Kick run (`?kick`) X and Space kick.
+  (or Select) and P pause, B and Escape resume; X and Space throw the Holy Kick (every run, engine 62).
   On the cards, left and right walk the focus and A or Enter takes the card; once a pad or key
   was used, the cards show their key caps even on a touch screen.
 - **Menus.** The first D-pad, stick or arrow press shows a gold ring on the screen's first control

@@ -4,6 +4,7 @@ import type { Dir8 } from './gatherNudge';
 import type { TutorialStep } from './tutorial';
 import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
+import { keyName } from '../panels/controlNames';
 
 // The first run's hint, drawn low on the screen under the fight (tutorial.ts says which step).
 // The move step shows how to move on this device: on a touch screen a finger tracing a sideways
@@ -13,10 +14,11 @@ import { fit, label } from '../widgets/text';
 // keys asks for that click and the keys stand dimmed. The gather step is no tutorial step but a
 // nudge for a hero standing still among gems (gatherNudge.ts), on the same line, showing the
 // way to the most of them: the key or two for that way pressed again and again, or the finger
-// dragging that way.
+// dragging that way. The kick step (kickHint.ts) is no tutorial step either: once the Holy Kick
+// is charged, its key (Space unless rebound) pressed again and again, or a finger tapping.
 
-/** A line the HUD shows low on the screen: a tutorial step, or the gather nudge. */
-export type HintStep = TutorialStep | 'gather';
+/** A line the HUD shows low on the screen: a tutorial step, the gather nudge or the kick's hint. */
+export type HintStep = TutorialStep | 'gather' | 'kick';
 
 /** The arrow keys in the order the hint presses them, and how long each stays down. */
 export const KEY_ORDER = ['up', 'right', 'down', 'left'] as const;
@@ -59,10 +61,11 @@ export interface TutorialHint {
   update(clock: number): void;
 }
 
-/** The hint for `step` (not 'done'), `width` wide; on a desktop `keys` says whether the keys reach the game now; `dir` is the gather nudge's way. */
-export function tutorialHint(step: HintStep, width: number, keys: (() => boolean) | null, dir: Dir8 = 2): TutorialHint {
+/** The hint for `step` (not 'done'), `width` wide; on a desktop `keys` says whether the keys reach the game now; `dir` is the gather nudge's way, `kickKey` the kick's key code. */
+export function tutorialHint(step: HintStep, width: number, keys: (() => boolean) | null, dir: Dir8 = 2, kickKey = 'Space'): TutorialHint {
   const view = new Container();
   view.eventMode = 'none';
+  if (step === 'kick') return kickHint(view, width, keys ? kickKey : null);
   const move = step === 'move';
   const lines = !move ? [t(step === 'auto' ? 'tutorial.auto' : step === 'gather' ? 'tutorial.gather' : 'tutorial.gems')] : keys ? [t('tutorial.keys'), t('tutorial.mouse')] : [t('tutorial.move')];
   lines.forEach((text, i) => {
@@ -76,6 +79,50 @@ export function tutorialHint(step: HintStep, width: number, keys: (() => boolean
   }
   if (!move) return { view, update() {} };
   return keys ? arrowKeys(view, width, keys, (clock) => [litKey(clock)]) : swayingFinger(view);
+}
+
+/** The kick's line over its key, pressed again and again (`key` null on a touch screen: a finger tapping). */
+function kickHint(view: Container, width: number, key: string | null): TutorialHint {
+  const l = fit(label(key ? t('tutorial.kickKey', { key: keyName(key) }) : t('tutorial.kickTap'), 60, COLORS.text, { stroke: { color: COLORS.outline, width: 10 } }), width - 80);
+  view.addChild(l);
+  if (!key) {
+    const pad = new Container();
+    pad.y = -150;
+    const ring = new Graphics().circle(0, 0, 60).stroke({ color: COLORS.saffron, width: 8 });
+    const hand = new Graphics().circle(0, 0, 46).fill({ color: COLORS.text, alpha: 0.85 }).stroke({ color: COLORS.outline, width: 8 });
+    pad.addChild(ring, hand);
+    view.addChild(pad);
+    const update = (clock: number) => {
+      const k = (clock % 0.9) / 0.9;
+      hand.scale.set(k < 0.2 ? 1 - k : 0.8 + Math.min(0.2, k - 0.2));
+      ring.scale.set(1 + k * 0.9);
+      ring.alpha = k < 0.2 ? 0 : 1 - k;
+    };
+    update(0);
+    return { view, update };
+  }
+  const name = keyName(key);
+  const w = Math.max(KEY * 3, name.length * 34 + 80);
+  const cap = (pressed: boolean) => {
+    const c = new Container();
+    if (!pressed) c.addChild(new Graphics().roundRect(-w / 2, -KEY / 2 + 10, w, KEY, 20).fill(COLORS.outline));
+    c.addChild(new Graphics().roundRect(-w / 2, -KEY / 2, w, KEY, 20).fill(pressed ? COLORS.saffron : COLORS.panel).stroke({ color: COLORS.outline, width: 8 }));
+    const n = label(name, 48, pressed ? COLORS.outline : COLORS.text);
+    c.addChild(n);
+    return c;
+  };
+  const up = cap(false);
+  const down = cap(true);
+  up.y = -110 - KEY / 2;
+  down.y = up.y + 8;
+  view.addChild(up, down);
+  const update = (clock: number) => {
+    const pressed = Math.floor(clock / KEY_HOLD) % 2 === 1;
+    up.visible = !pressed;
+    down.visible = pressed;
+  };
+  update(0);
+  return { view, update };
 }
 
 /** A finger dragging from the track's middle out the way `dir` points, again and again. */

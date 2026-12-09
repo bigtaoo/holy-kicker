@@ -45,7 +45,7 @@ export const tr: Table<typeof en> = {
   monk: {
     playing: 'Oynuyor',
     joined: '{name} sana katıldı!',
-    kicker: { role: 'Her işi yapar: ne güçlü ne zayıf yanı var', stats: 'Dengeli' },
+    kicker: { stats: 'Dengeli' },
     fat: { stats: 'Can +%{hp}, hız −%{speed}' },
     novice: { stats: 'Can −%{hp}, hız +%{speed}, TP +%{xp}' },
   },

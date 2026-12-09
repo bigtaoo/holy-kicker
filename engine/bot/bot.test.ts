@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newPlayer } from '../state';
 import { playChapter } from './balance';
-import { steerScore, suggestCard } from './bot';
+import { MONK_WANT, cardScore, steerScore, suggestCard } from './bot';
 
 // The balance bots: they must play through the real rules (picking cards, dying, winning)
 // and do so reproducibly, or the report (npm run balance) means nothing.
@@ -18,10 +18,10 @@ describe('balance bots', () => {
 
   it('suggests a spell over a passive, the lower level on a tie', () => {
     const p = newPlayer(0, 0, 0);
-    p.spells.push({ id: 'bolt', level: 2, cd: 0, evolved: false }, { id: 'cymbal', level: 1, cd: 0, evolved: false });
-    p.offer = [{ kind: 'passive', id: 'calm' }, { kind: 'spell', id: 'bolt' }, { kind: 'spell', id: 'cymbal' }];
+    p.spells.push({ id: 'palm', level: 2, cd: 0, evolved: false }, { id: 'cymbal', level: 1, cd: 0, evolved: false });
+    p.offer = [{ kind: 'passive', id: 'calm' }, { kind: 'spell', id: 'palm' }, { kind: 'spell', id: 'cymbal' }];
     expect(suggestCard(p)).toBe(2);
-    p.offer = [{ kind: 'spell', id: 'bolt' }, { kind: 'evolve', id: 'bolt' }];
+    p.offer = [{ kind: 'spell', id: 'palm' }, { kind: 'evolve', id: 'palm' }];
     expect(suggestCard(p)).toBe(1);
     p.hp = 10;
     p.offer = [{ kind: 'shrine', id: 'insight' }, { kind: 'shrine', id: 'heal' }];
@@ -30,11 +30,11 @@ describe('balance bots', () => {
 
   it("steers a new player to the healing incense, its rice once, and healing when hurt", () => {
     const p = newPlayer(0, 0, 0);
-    p.spells.push({ id: 'bolt', level: 2, cd: 0, evolved: false }, { id: 'incense', level: 1, cd: 0, evolved: false });
+    p.spells.push({ id: 'palm', level: 2, cd: 0, evolved: false }, { id: 'incense', level: 1, cd: 0, evolved: false });
     p.offer = [{ kind: 'spell', id: 'cymbal' }, { kind: 'passive', id: 'rice' }, { kind: 'spell', id: 'incense' }];
     expect(suggestCard(p)).toBe(0);
     expect(suggestCard(p, true)).toBe(2);
-    p.offer = [{ kind: 'spell', id: 'cymbal' }, { kind: 'passive', id: 'rice' }, { kind: 'spell', id: 'bolt' }];
+    p.offer = [{ kind: 'spell', id: 'cymbal' }, { kind: 'passive', id: 'rice' }, { kind: 'spell', id: 'palm' }];
     expect(suggestCard(p, true)).toBe(1);
     // the rice once: owned, it is a passive like any other
     p.passives.push({ id: 'rice', level: 1 });
@@ -42,8 +42,19 @@ describe('balance bots', () => {
     // below half health whatever heals comes first
     p.hp = Math.trunc(p.maxHp / 2) - 1;
     expect(suggestCard(p, true)).toBe(1);
-    p.offer = [{ kind: 'passive', id: 'rice' }, { kind: 'evolve', id: 'incense' }, { kind: 'evolve', id: 'bolt' }];
+    p.offer = [{ kind: 'passive', id: 'rice' }, { kind: 'evolve', id: 'incense' }, { kind: 'evolve', id: 'palm' }];
     expect(suggestCard(p, true)).toBe(1);
-    expect(steerScore(p, { kind: 'evolve', id: 'bolt' })).toBe(120);
+    expect(steerScore(p, { kind: 'evolve', id: 'palm' })).toBe(120);
+  });
+
+  it("leans each monk to the cards his kick rides on", () => {
+    const p = newPlayer(0, 0, 0);
+    p.offer = [{ kind: 'spell', id: 'talisman' }, { kind: 'spell', id: 'bomb' }, { kind: 'spell', id: 'bell' }, { kind: 'spell', id: 'incense' }];
+    expect(suggestCard(p)).toBe(1);
+    p.monk = 'fat';
+    expect(suggestCard(p)).toBe(2);
+    p.monk = 'novice';
+    expect(suggestCard(p)).toBe(3);
+    expect(cardScore(p, { kind: 'passive', id: 'legs' }) - cardScore(p, { kind: 'passive', id: 'iron' })).toBe(MONK_WANT);
   });
 });

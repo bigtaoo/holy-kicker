@@ -13,9 +13,9 @@ export const monkVi: Table<typeof monkEn> = {
   monk: {
     title: 'Nhà sư',
     play: 'Chọn sư này',
-    kicker: { name: 'Sư Thần Cước' },
-    fat: { name: 'Sư Béo', role: 'Bụng Bật: mỗi đòn trúng người đều hất văng kẻ địch xung quanh' },
-    novice: { name: 'Chú Tiểu', role: 'Khinh Công: khi chạy, cứ {n} đòn thì né được 1' },
+    kicker: { name: 'Sư Thần Cước', role: 'Cú Đá Chuẩn: hạ gục bằng chí mạng nạp cú đá gấp đôi; kẻ bị đá lao xuyên bầy' },
+    fat: { name: 'Sư Béo', role: 'Bụng Húc: hạ gục gần sư nạp cú đá gấp đôi; húc văng mọi kẻ địch xung quanh' },
+    novice: { name: 'Chú Tiểu', role: 'Phi Cước: chạy cũng nạp cú đá; bay xuyên qua bầy, đá văng kẻ cản đường' },
   },
   tab: {
     train: 'Tu luyện',
@@ -55,6 +55,8 @@ export const monkVi: Table<typeof monkEn> = {
     rule1: 'Mọi người chơi cùng một trận: cùng kẻ địch, nhà sư, pháp khí và phép', rule2: 'Không trang bị, không tu luyện, không hồi sinh',
   },
   tutorial: {
+    kickKey: 'Đã nạp! Nhấn {key}: Cú đá thánh',
+    kickTap: 'Đã nạp! Chạm: Cú đá thánh',
     auto: 'Cú đá của bạn là tự động',
     gems: 'Nhặt đá quý để lên cấp',
     gather: 'Đá quý đầy đất! Đi nhặt đi',

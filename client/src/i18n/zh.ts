@@ -45,7 +45,7 @@ export const zh: Table<typeof en> = {
   monk: {
     playing: '出战中',
     joined: '{name}加入了！',
-    kicker: { role: '均衡：没有长处，也没有短板', stats: '均衡' },
+    kicker: { stats: '均衡' },
     fat: { stats: '生命 +{hp}%，移速 −{speed}%' },
     novice: { stats: '生命 −{hp}%，移速 +{speed}%，经验 +{xp}%' },
   },

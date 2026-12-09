@@ -11,7 +11,8 @@ import { bowlInAir, throwBowl } from './bowl';
 import { bigTarget, bossIndex, kickTarget, launchBall, markOf, nearestTarget, targetAt } from './combat';
 import { spawnPoint } from './horde';
 import { arenaRun, keepIn } from '../arena';
-import { bellyBounce, dodged } from './monks';
+import { dashStep } from './kickMoves';
+import { runFill } from '../kick';
 import { breakBell, pickBlast } from './spells';
 import { fishStart, tap } from './fish';
 import { openingShare } from './waves';
@@ -70,6 +71,17 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
       if (s.ground) groundStill(s, p);
       continue;
     }
+    if (p.dash) {
+      // the novice's Flying Kick carries him instead of his legs
+      dashStep(s, events, p);
+      if (arenaRun(s.config)) keepIn(p);
+      p.moving = true;
+      p.live++;
+      p.moved++;
+      p.travel += dist(p.vx, p.vy);
+      p.still = 0;
+      continue;
+    }
     // a frost child's breath slows him (systems/frost.ts), a mask dancer's strike too (systems/running.ts)
     let top = Math.trunc((Math.trunc((HERO.speed * (100 + stat(p, 'speed'))) / 100) * chill(s, p)) / 100);
     if (s.ground) top = groundTop(s, p, top);
@@ -86,7 +98,9 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     p.moving = p.moveMag > HERO.moveMag;
     p.live++;
     if (p.moving) p.moved++;
-    p.travel += dist(p.vx, p.vy);
+    const step = dist(p.vx, p.vy);
+    p.travel += step;
+    if (p.moving) runFill(events, p, step);
     // Stillness: standing still charges the relic, moving drops it at once
     const was = p.still;
     p.still = p.moving ? 0 : Math.min(ZEN.enter, p.still + 1);
@@ -105,7 +119,6 @@ export function hurtPlayer(s: SimState, events: SimEvent[], owner: number, value
   const p = s.players.find((q) => q.owner === owner);
   if (!p || p.dead || p.hurtCd > 0) return;
   if (breakBell(s, events, p)) return;
-  if (dodged(events, p)) return;
   // Focus keeps the hero untouchable a little longer
   p.hurtCd = Math.trunc((HERO.hurtCooldown * (100 + stat(p, 'guard'))) / 100);
   p.action = 'hurt';
@@ -114,7 +127,7 @@ export function hurtPlayer(s: SimState, events: SimEvent[], owner: number, value
   p.hp -= dealt;
   p.lowest = Math.min(p.lowest, Math.trunc((p.hp * 100) / p.maxHp));
   events.push({ type: 'hurt', owner, value: dealt, src, x, y });
-  if (p.hp > 0) return bellyBounce(s, events, p);
+  if (p.hp > 0) return;
   p.dead = true;
   p.action = 'none';
   events.push({ type: 'heroDown', owner });

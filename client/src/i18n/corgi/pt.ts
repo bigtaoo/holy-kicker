@@ -14,9 +14,9 @@ export const corgiPt: Table<typeof corgiEn> = {
   monk: {
     title: 'Esquadrão',
     play: 'Mobilizar',
-    kicker: { name: 'Biscoito' },
-    fat: { name: 'Tijolo', role: 'Barriga Elástica: cada golpe que ele leva empurra os insetos próximos' },
-    novice: { name: 'Gengibre', role: 'Pés Leves: correndo, 1 em cada {n} golpes erra ela' },
+    kicker: { name: 'Biscoito', role: 'Golpe limpo: abates críticos carregam o bote em dobro; o inseto atingido atropela o enxame' },
+    fat: { name: 'Tijolo', role: 'Barrigada: abates perto dele carregam o bote em dobro; empurra todos os insetos ao redor' },
+    novice: { name: 'Gengibre', role: 'Bote voador: correr também carrega o bote; ela voa pelo enxame tirando os insetos do caminho' },
   },
   tab: {
     train: 'Campo',
@@ -56,6 +56,8 @@ export const corgiPt: Table<typeof corgiEn> = {
     rule1: 'Todos jogam com o mesmo herói, arma e projetos', rule2: 'Sem equipamento, sem Campo de Treino, sem reviver',
   },
   tutorial: {
+    kickKey: 'Carregado! Aperte {key}: Superbote',
+    kickTap: 'Carregado! Toque: Superbote',
     auto: 'Sua arma dispara sozinha',
     gems: 'Pegue os petiscos para subir de nível',
     gather: 'Petiscos por toda parte! Vá pegá-los',

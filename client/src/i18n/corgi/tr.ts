@@ -14,9 +14,9 @@ export const corgiTr: Table<typeof corgiEn> = {
   monk: {
     title: 'Takım',
     play: 'Savaşa',
-    kicker: { name: 'Bisküvi' },
-    fat: { name: 'Tuğla', role: 'Göbek Zıplatma: yediği her darbe yakındaki böcekleri savurur' },
-    novice: { name: 'Zencefil', role: 'Hafif Ayak: koşarken her {n} darbeden biri onu ıskalar' },
+    kicker: { name: 'Bisküvi', role: 'Temiz Vuruş: kritik öldürmeler atılışı iki kat doldurur; vurulan böcek sürüyü yarar' },
+    fat: { name: 'Tuğla', role: 'Göbek Darbesi: yakınındaki öldürmeler atılışı iki kat doldurur; etrafındaki tüm böcekleri savurur' },
+    novice: { name: 'Zencefil', role: 'Uçan Atılış: koşmak da atılışı doldurur; sürünün içinden uçarak böcekleri savurur' },
   },
   tab: {
     train: 'Kamp',
@@ -56,6 +56,8 @@ export const corgiTr: Table<typeof corgiEn> = {
     rule1: 'Herkes aynı kahraman, silah ve şemalarla oynar', rule2: 'Ekipman, kamp ve diriliş yok',
   },
   tutorial: {
+    kickKey: 'Doldu! {key} tuşuna bas: Süper Atılış',
+    kickTap: 'Doldu! Dokun: Süper Atılış',
     auto: 'Silahın kendiliğinden ateş eder',
     gems: 'Seviye atlamak için ikramları topla',
     gather: 'İkramlar birikti! Üzerinden geç',

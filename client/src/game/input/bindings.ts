@@ -5,7 +5,7 @@
 
 export type Action = 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'pause' | 'kick';
 
-/** In the order the controls page lists them; the kick only shows on runs with the Holy Kick prototype (?kick). */
+/** In the order the controls page lists them. */
 export const ACTIONS: readonly Action[] = ['up', 'down', 'left', 'right', 'ok', 'back', 'pause', 'kick'];
 
 /** The four that move the hero (and the focus over a menu). */

@@ -8,7 +8,7 @@ import { atan2B, BRAD_FULL, normBrad } from '../math/trig';
 import { newMob, type Mob } from '../state';
 import { clamShut, latched, mosquitoRing, mosquitoWave } from './bog';
 import { aimTarget, damage, downMob, nearestTarget } from './combat';
-import { kickable } from './holyKick';
+import { kickable } from './kickHit';
 import { standing } from './ghost';
 
 // Chapter 2's marsh mobs (docs/content.md "Enemies"): clams, leeches and mosquito rings.

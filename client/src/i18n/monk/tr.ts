@@ -13,9 +13,9 @@ export const monkTr: Table<typeof monkEn> = {
   monk: {
     title: 'Keşişler',
     play: 'Onunla oyna',
-    kicker: { name: 'Tekmeci Keşiş' },
-    fat: { name: 'Şişko Keşiş', role: 'Göbek Zıplatma: yediği her darbe yakındaki düşmanları savurur' },
-    novice: { name: 'Küçük Çırak', role: 'Hafif Ayak: koşarken her {n} darbeden biri onu ıskalar' },
+    kicker: { name: 'Tekmeci Keşiş', role: 'Temiz Vuruş: kritik öldürmeler tekmeyi iki kat doldurur; tekmelenen düşman sürüyü yarar' },
+    fat: { name: 'Şişko Keşiş', role: 'Göbek Darbesi: yakınındaki öldürmeler tekmeyi iki kat doldurur; etrafındaki tüm düşmanları savurur' },
+    novice: { name: 'Küçük Çırak', role: 'Uçan Tekme: koşmak da tekmeyi doldurur; sürünün içinden uçarak yolundakileri tekmeler' },
   },
   tab: {
     train: 'Talim',
@@ -55,6 +55,8 @@ export const monkTr: Table<typeof monkEn> = {
     rule1: 'Herkes aynı turu oynar: aynı düşmanlar, keşiş, emanet ve büyüler', rule2: 'Ekipman, talim ve diriliş yok',
   },
   tutorial: {
+    kickKey: 'Doldu! {key} tuşuna bas: Kutsal Tekme',
+    kickTap: 'Doldu! Dokun: Kutsal Tekme',
     auto: 'Tekmelerin otomatik',
     gems: 'Seviye atlamak için mücevherleri topla',
     gather: 'Mücevherler birikti! Üzerinden geç',

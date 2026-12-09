@@ -2,7 +2,7 @@ import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TO
 import { EVOLVE } from '../content';
 import { inscribed, INSCRIPTION } from '../inscriptions';
 import type { SimEvent } from '../events';
-import { fillCharge } from '../kick';
+import { fillCharge, killFill } from '../kick';
 import { booked, credit, felled, SRC_RELIC } from '../tally';
 import { dist, dist2 } from '../math/fixed';
 import { submerged, underground, type Ball, type Body, type Elite, type Mob, type Player, type SimState } from '../state';
@@ -192,7 +192,7 @@ export function damage(
     const m = s.mobs[i];
     booked(s, by, Math.min(value, m.hp));
     m.hp -= value;
-    if (m.hp <= 0) downMob(s, events, i, by, true);
+    if (m.hp <= 0) downMob(s, events, i, by, true, crit);
     else if (crit && inscribed(by, 'wrath')) wrathPush(m, by);
   }
 }
@@ -237,9 +237,10 @@ function wrathPush(m: Mob, by: Player): void {
  * wave's newcomer of its place, so the opening's crowd takes in the new kinds as it is felled);
  * a paper effigy tears into scraps as it goes, a ghost jar breaks into wisps. A skeleton, a shard or a scrap falls
  * for good, a skeleton splitting into shards. In a boss fight with the horde thinned enough
- * (WAVES.bossHordePercent) it rests at health 0 until the next wave.
+ * (WAVES.bossHordePercent) it rests at health 0 until the next wave. `crit`: the felling hit was a
+ * crit (what it fills of the Holy Kick's charge: kick.ts killFill).
  */
-export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, gem: boolean): void {
+export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, gem: boolean, crit = false): void {
   const m = s.mobs[i];
   events.push({ type: 'mobDown', index: i, x: m.x, y: m.y, dx: m.x - by.x, dy: m.y - by.y });
   if (m.kind === 'puppet') {
@@ -249,7 +250,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
     return;
   }
   felled(s, by);
-  fillCharge(events, by);
+  fillCharge(events, by, killFill(by, m.x, m.y, crit));
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
   if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
   if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));

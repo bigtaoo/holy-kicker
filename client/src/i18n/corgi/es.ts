@@ -13,9 +13,9 @@ export const corgiEs: Table<typeof corgiEn> = {
   monk: {
     title: 'Escuadrón',
     play: 'Desplegar',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Barrigazo: cada golpe que recibe aparta a los bichos cercanos' },
-    novice: { name: 'Ginger', role: 'Pies ligeros: al correr, 1 de cada {n} golpes le falla' },
+    kicker: { name: 'Biscuit', role: 'Golpe limpio: las bajas críticas cargan su asalto el doble; el bicho golpeado arrolla al enjambre' },
+    fat: { name: 'Brick', role: 'Panzazo: las bajas cerca de él cargan su asalto el doble; aparta a todos los bichos a su alrededor' },
+    novice: { name: 'Ginger', role: 'Asalto volador: correr también carga su asalto; cruza el enjambre volando y aparta a los bichos' },
   },
   tab: {
     train: 'Campamento',
@@ -55,6 +55,8 @@ export const corgiEs: Table<typeof corgiEn> = {
     rule1: 'Todos juegan con el mismo héroe, arma y planos', rule2: 'Sin equipo, sin campamento, sin revivir',
   },
   tutorial: {
+    kickKey: '¡Cargado! Pulsa {key}: Superasalto',
+    kickTap: '¡Cargado! Toca: Superasalto',
     auto: 'Tu arma dispara sola',
     gems: 'Recoge las golosinas para subir de nivel',
     gather: '¡Golosinas por el suelo! Pasa por encima',

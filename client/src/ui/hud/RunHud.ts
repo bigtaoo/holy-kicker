@@ -44,7 +44,7 @@ export class RunHud implements Screen {
   private readonly top = new Container();
   private readonly banners = new HudBanner(this.fx);
   private readonly xp = new HudXp();
-  /** The Holy Kick's ring of beads, drawn only in a run with the kick. */
+  /** The Holy Kick's ring of beads. */
   private readonly kick = new HudKick();
   private buttons: { pause: Container; fast: Container } | null = null;
   private frame: UiFrame | null = null;
@@ -69,6 +69,8 @@ export class RunHud implements Screen {
   private slotsKey = '';
   /** The first run's hint, and its animated view. */
   private tutorial: HintStep = 'done';
+  /** The key code the kick's hint shows (the player's binding). */
+  kickKey = 'Space';
   private gatherDir: Dir8 = 2;
   private hint: TutorialHint | null = null;
   private clock = 0;
@@ -208,7 +210,7 @@ export class RunHud implements Screen {
     this.xp.set(level, share);
   }
 
-  /** The Holy Kick's charge out of `full`, every frame; undefined, a run without the kick, shows no ring. */
+  /** The Holy Kick's charge out of `full`, every frame; undefined shows no ring. */
   setKick(charge: number | undefined, full: number): void {
     this.kick.set(charge, full);
   }
@@ -358,8 +360,8 @@ export class RunHud implements Screen {
 
   /** The hint low on the screen, under the fight (tutorialHint.ts). */
   private drawTutorial(f: UiFrame): void {
-    const hint = (this.hint = tutorialHint(this.tutorial, f.w, this.keys ? this.keysReach : null, this.gatherDir));
-    hint.view.position.set(f.w / 2, f.h * (this.tutorial === 'move' || this.tutorial === 'gather' ? 0.78 : 0.88));
+    const hint = (this.hint = tutorialHint(this.tutorial, f.w, this.keys ? this.keysReach : null, this.gatherDir, this.kickKey));
+    hint.view.position.set(f.w / 2, f.h * (this.tutorial === 'move' || this.tutorial === 'gather' || this.tutorial === 'kick' ? 0.78 : 0.88));
     hint.update(this.clock);
     this.overlay.addChild(hint.view);
   }

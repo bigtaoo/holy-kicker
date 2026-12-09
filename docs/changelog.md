@@ -20,7 +20,24 @@ week (`docs/design.md` "Challenge records and engine versions"). The rule matter
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
-## Engine 59 — 2026-12-07 (current; ships on the next Monday)
+## Engine 62 — 2026-12-09 (ships in the big update aimed at Monday 2026-12-14)
+
+The Holy Kick for everyone, one kick per monk (E5; docs/kick-prototype.md "Engine 62").
+
+- **Gameplay**
+  - The kick is in every run; `?kick` and `RunConfig.kick` are gone.
+  - The kicker's crit kills fill his kick twice; the fat monk's near kills fill it twice and his
+    kick throws a ring of mobs out from him; the novice fills it by running and flies himself
+    through the horde, untouchable, with 1 s of guard after landing. Belly Bounce and Light Feet
+    are gone.
+  - Each monk's lean (`MONK_LEAN`): the bot, and so the card hint, wants his cards a little more
+    (`MONK_WANT` 12). The novice's health −30 % → −20 %.
+- **UI**
+  - The monk panel shows each monk's kick and his lean cards; the controls and settings name the
+    kick; a hint the first time it is charged ("Charged! Press Space for a Holy Kick",
+    or a tapping finger), until the device's first kick.
+
+## Engine 59 — 2026-12-07
 
 The in-run feedback and build branch (E2): what a run's picks did, and a little say over the hand.
 

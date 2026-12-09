@@ -140,8 +140,8 @@ export class Game {
   private readonly sutras: SutraView;
   private readonly aura: AuraStack;
   private readonly zen: ZenRing;
-  /** The Holy Kick prototype (?kick): its look, the taps seen so far, a Space press to send, and the key hook to drop. */
-  private readonly kick: KickView | null;
+  /** The Holy Kick: its look, the taps seen so far, a Space press to send, and the key hook to drop. */
+  private readonly kick: KickView;
   private taps = 0;
   private kickKey = false;
   private readonly offKey: (() => void) | undefined;
@@ -251,9 +251,9 @@ export class Game {
     this.zen = new ZenRing(this.world);
     this.downCam = new KillCamView(this.world, { hero: this.hero.view, horde: this.horde, elites: this.elites, boss: this.boss }, this.shake);
     this.lowHp = new LowHealthView(app.renderer, () => this.onHeartbeat());
-    this.kick = s.config.kick ? new KickView(this.world, (k) => this.horde.lookOf(k), this.fx.pool, this.shake, HERO_TOP_Z + 10) : null;
+    this.kick = new KickView(this.world, (k) => this.horde.lookOf(k), this.fx.pool, this.shake, HERO_TOP_Z + 10);
     this.taps = stick.taps;
-    this.offKey = this.kick ? platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true)) : undefined;
+    this.offKey = platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true));
     const { hero, downCam, lowHp, spells, arsenal, sutras, threats, drops, kick } = this;
     this.views = { hero, feedback: this.feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal, sutras, kick, hurt: () => { this.hurtFlash = HURT_FLASH; this.alarmT = ALARM_TIME; } };
 
@@ -277,7 +277,7 @@ export class Game {
     this.app.ticker.remove(this.onTick);
     this.stick.fixed = null;
     this.offKey?.();
-    this.kick?.destroy();
+    this.kick.destroy();
     for (const c of [this.sides, this.playMask, this.root, this.lowHp.view, this.stickBase, this.stickKnob]) c.destroy({ children: true });
     releaseBaked(this.app.renderer);
   }
@@ -375,7 +375,7 @@ export class Game {
       return;
     }
     // the Holy Kick's hit-stop: a beat with the sim and the view held
-    if (this.kick?.hold(real)) {
+    if (this.kick.hold(real)) {
       this.draw(this.loop.alpha, 0, real);
       return;
     }
@@ -409,7 +409,7 @@ export class Game {
     this.acting = null;
     const move = this.autoplay ? this.autoplay.move(this.engine.state) : quantizeMove(m.x, m.y);
     // a quick tap (or click) or Space asks for the Holy Kick; the engine ignores it until charged
-    const kick = this.kick !== null && (this.kickKey || this.stick.taps !== this.taps);
+    const kick = this.kickKey || this.stick.taps !== this.taps;
     this.taps = this.stick.taps;
     this.kickKey = false;
     return { owner: LOCAL, tick: this.engine.nextTick, ...move, revive, pick, ...act, ...(kick ? { kick } : {}) };
@@ -452,7 +452,7 @@ export class Game {
     this.sutras.draw(s.lotuses, s.darts, p, alpha, dt, hx, hy);
     this.spells.drawBell(p.bell && !p.dead, hx, hy, this.hero.view.zIndex, dt);
     this.zen.update(dt, inZen(p) && !p.dead, hx, hy);
-    if (this.kick && s.flyers) this.kick.draw(s.flyers, alpha, dt, hx, hy);
+    this.kick.draw(s.flyers, alpha, dt, hx, hy);
     this.aura.update(dt, hx, hy, this.fx.pool);
     // just after a blow the effects round the hero fade, so the mobs biting him show through
     this.alarmT = Math.max(0, this.alarmT - dt);

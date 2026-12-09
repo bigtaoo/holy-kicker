@@ -35,7 +35,7 @@ import { credit, SRC_OTHER } from './tally';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 61;
+export const ENGINE_VERSION = 62;
 
 export const STEP_ORDER = [
   'input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers', 'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena',
@@ -124,7 +124,6 @@ function setup(s: SimState): void {
   for (let i = 0; i < c.players; i++) {
     const p = newPlayer(i, i * toFp(120), 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);
-    if (c.kick) p.charge = p.chain = p.kickDealt = 0;
     startTechnique(p, c);
     if (c.form) p.form = c.form;
     if (formFlag(c.relic, c.form) === 'fling') p.fling = FORM.flingEvery;

@@ -11,9 +11,9 @@ import { toFp } from './math/fixed';
 import { newMob } from './state';
 import { downMob } from './systems/combat';
 
-// The Holy Kick prototype (kick.ts, systems/holyKick.ts): the charge, the kick, the chain, the wall.
+// The Holy Kick (kick.ts, systems/holyKick.ts): the charge, the kicker's line kick, the chain, the wall.
 
-const SANDBOX: RunConfig = { ...DEFAULT_RUN, seed: 5, mobs: 0, elite: false, boss: false, kick: true };
+const SANDBOX: RunConfig = { ...DEFAULT_RUN, seed: 5, mobs: 0, elite: false, boss: false };
 const cmd = (tick: number, kick = false): PlayerCommand => ({ owner: 0, tick, moveBrad: 0, moveMag: 0, ...(kick ? { kick } : {}) });
 
 /** A sandbox kick run with mobs of health 1 at these x (units) on the hero's line, and a full charge. */
@@ -27,15 +27,15 @@ function lineUp(xs: number[], config: RunConfig = SANDBOX): Engine {
 /** Steps until the kick's last body is down; every event on the way. */
 function play(e: Engine, kick = true): SimEvent[] {
   const all = [...e.step([cmd(e.nextTick, kick)])];
-  for (let k = 0; k < 120 && (e.state.flyers!.length > 0 || e.state.players[0].chain); k++) all.push(...e.step([cmd(e.nextTick)]));
+  for (let k = 0; k < 120 && (e.state.flyers.length > 0 || e.state.players[0].chain); k++) all.push(...e.step([cmd(e.nextTick)]));
   return all;
 }
 
 describe('holy kick', () => {
-  it('leaves every other run as it was', () => {
-    const s = new Engine({ ...SANDBOX, kick: undefined }).state;
-    expect('flyers' in s).toBe(false);
-    expect('charge' in s.players[0]).toBe(false);
+  it('gives every run an empty charge', () => {
+    const s = new Engine({ ...DEFAULT_RUN, seed: 5 }).state;
+    expect(s.flyers).toEqual([]);
+    expect(s.players[0].charge).toBe(0);
   });
 
   it('fills the charge with kills and says so once, but not with kills by the kick', () => {
@@ -91,7 +91,7 @@ describe('holy kick', () => {
   });
 
   it('replays a run with kicks bit for bit', () => {
-    const config: RunConfig = { ...DEFAULT_RUN, seed: 9, waves: ARENA.waves, chapter: ARENA.chapter, revives: 0, arena: true, kick: true };
+    const config: RunConfig = { ...DEFAULT_RUN, seed: 9, waves: ARENA.waves, chapter: ARENA.chapter, revives: 0, arena: true };
     const input = new LocalInputSource();
     const live = new Engine(config, input);
     const bot = new Bot(0, 'skilled', 3);

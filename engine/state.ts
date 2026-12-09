@@ -418,8 +418,8 @@ export interface SimState {
   beads: Bead[];
   bowls: Bowl[];
   lotuses: Lotus[];
-  /** Kick runs only (kick.ts): the kicked bodies in the air. */
-  flyers?: Flyer[];
+  /** The Holy Kick (kick.ts): the kicked bodies in the air. */
+  flyers: Flyer[];
   /** From act 2, outside the arena and the sandbox (hazard.ts): hazards, props, the altar, the heroes' running. */
   ground?: Ground;
   volleyT: number;
@@ -461,7 +461,7 @@ export function createState(config: RunConfig): SimState {
     volleyT: 0, zoneT: 0, spellT: 0, spellNext: 0, wave: 0, waveT: 0, waveKills: 0, outcome: 'playing', credit: SRC_OTHER,
     ai: new Prng(s ^ 0x1a2b3c4d), combat: new Prng(s ^ 0x5e6f7081), drop: new Prng(s ^ 0x92a3b4c5), spell: new Prng(s ^ 0xd6e7f809),
     cards: new Prng(s ^ 0x3c5a7e91),
-    ...(config.kick ? { flyers: [] } : {}),
+    flyers: [],
   };
 }
 

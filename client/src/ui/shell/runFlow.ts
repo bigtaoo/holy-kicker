@@ -28,7 +28,7 @@ import { recordTrial } from '../../meta/trial';
 import { isTrialRun, trialRun } from '../../meta/trialRun';
 import { countRun } from '../../meta/codex';
 import { eventRun } from '../../meta/events';
-import { loadSettings, updateSettings } from '../../meta/settings';
+import { loadSettings, toldOnce } from '../../meta/settings';
 import type { Platform, Portal } from '../../platform/types';
 import type { PacedAds } from '../../platform/adPacing';
 import { within } from '../../platform/adTimeout';
@@ -212,7 +212,7 @@ export class RunFlow {
       past: c || arena || trialing ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
-      pairHint: { due: () => !loadSettings(h.platform.storage).pairsTold, done: () => updateSettings(h.platform.storage, { pairsTold: true }) },
+      pairHint: toldOnce(h.platform.storage, 'pairsTold'), kickHint: { ...toldOnce(h.platform.storage, 'kickTold'), key: h.platform.input?.keyBinds.kick[0] ?? 'Space' },
       keepRun: () => this.keep(), end: () => this.end(), cheer: () => h.sound.play('cleared'),
       // a desktop first run, or one back from a revive's ad, waits for the keys; a pause panel opened meanwhile keeps it until Resume
       hold: h.device === 'desktop' && h.platform.keysReach ? { reach: () => h.platform.keysReach!(), start: () => void (hud.pauseShown || this.setPaused(false)) } : undefined,

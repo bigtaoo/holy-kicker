@@ -255,16 +255,14 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
 
 ## 12. The kick
 
-The game is called Holy Kicker, so the title promises a kick. Today the kick is only the starter
-relic's attack, and the move of its own is a prototype (`?kick`, docs/kick-prototype.md, not yet
-played by hand).
+The game is called Holy Kicker, so the title promises a kick. Since engine 62 every run has the
+Holy Kick, and each monk kicks his own way (docs/kick-prototype.md "Engine 62: one kick per monk").
 
 **Decided 2026-12-07: it stays.** Built so far (2026-12-08): the logo (`art/logo/logo.py`: HOLY
 KICKER in gold, the cuju ball as the O, a vermilion brush swash), the title screen (below), PLAY
 carrying the ball, and the HUD's charge ring: twelve beads round the ball in the lower corner on
 the thumb's side (`hud/hudKick.ts`), lit gold as the charge fills, the ring glowing cinnabar and
-breathing when the kick is ready. It shows only in a run with the kick (`RunConfig.kick`, `?kick`),
-and it is the charge's only gauge: the prototype's ring at the monk's feet was dropped (2026-12-08),
+breathing when the kick is ready. Every run shows it (engine 62), and it is the charge's only gauge: the prototype's ring at the monk's feet was dropped (2026-12-08),
 as its pulse sat under his health bar and among the damage numbers. The cover and the store video are still
 to do.
 

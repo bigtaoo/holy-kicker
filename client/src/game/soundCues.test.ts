@@ -56,7 +56,11 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'cleared' }, 1)).toBe('cleared');
     expect(eventCue({ type: 'pickup', owner: 0, tier: 1 }, 0)).toBe('gem');
     expect(eventCue({ type: 'pickup', owner: 0, tier: 1 }, 1)).toBeNull();
-    expect(eventCue({ type: 'dodge', owner: 0 }, 1)).toBeNull();
+    expect(eventCue({ type: 'kickDash', owner: 0, x: 0, y: 0, dx: 1, dy: 0, ticks: 12 }, 1)).toBeNull();
+    expect(eventCue({ type: 'kickDash', owner: 0, x: 0, y: 0, dx: 1, dy: 0, ticks: 12 }, 0)).toBe('swish');
+    expect(eventCue({ type: 'kickDashEnd', owner: 0, x: 0, y: 0, hits: 3, stopped: true }, 0)).toBe('slam');
+    expect(eventCue({ type: 'kickDashEnd', owner: 0, x: 0, y: 0, hits: 3, stopped: false }, 0)).toBeNull();
+    expect(eventCue({ type: 'kickRing', owner: 0, x: 0, y: 0, radius: 1, n: 4 }, 0)).toBe('slam');
     expect(eventCue({ type: 'bellUp', owner: 1 }, 1)).toBe('bell');
   });
   it('sounds the late ground: wind-ups, bursts by kind, breaking props, map mechanics', () => {

@@ -13,9 +13,9 @@ export const monkPl: Table<typeof monkEn> = {
   monk: {
     title: 'Mnisi',
     play: 'Graj nim',
-    kicker: { name: 'Mnich Kopacz' },
-    fat: { name: 'Gruby Mnich', role: 'Sprężysty Brzuch: każdy otrzymany cios odrzuca pobliskich wrogów' },
-    novice: { name: 'Mały Nowicjusz', role: 'Lekkie Stopy: w biegu co {n}. cios go omija' },
+    kicker: { name: 'Mnich Kopacz', role: 'Czysty Cios: krytyczne zabójstwa ładują kopniak podwójnie; kopnięty wróg tnie przez hordę' },
+    fat: { name: 'Gruby Mnich', role: 'Cios Brzuchem: zabójstwa blisko niego ładują kopniak podwójnie; odrzuca wszystkich wrogów wokół' },
+    novice: { name: 'Mały Nowicjusz', role: 'Kopniak z Lotu: bieganie też ładuje kopniak; przelatuje przez hordę, kopiąc wszystko na drodze' },
   },
   tab: {
     train: 'Trening',
@@ -55,6 +55,8 @@ export const monkPl: Table<typeof monkEn> = {
     rule1: 'Wszyscy grają tę samą rozgrywkę: ci sami wrogowie, mnich, relikwia i zaklęcia', rule2: 'Bez ekwipunku, treningu i wskrzeszeń',
   },
   tutorial: {
+    kickKey: 'Naładowane! Naciśnij {key}: Święty kopniak',
+    kickTap: 'Naładowane! Stuknij: Święty kopniak',
     auto: 'Twoje kopnięcia są automatyczne',
     gems: 'Zbieraj klejnoty, by awansować',
     gather: 'Pełno klejnotów! Podejdź i zbierz',

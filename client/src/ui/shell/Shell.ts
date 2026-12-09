@@ -291,7 +291,7 @@ export class Shell {
       privacy: this.privacy, reminders: this.reminders, save: () => this.save, commit: (save) => this.commit(save),
       relobby: (save) => this.relobby(save), play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       settingsAgain: () => this.showLobby('settings'), setQuality: (quality) => this.onQualityMode(quality),
-      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at), kick: !!this.scene.kick,
+      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at),
     }), this.art.icons, this.app.renderer, this.art.lobby, () => ({ rig: wornRig(this.art, this.save.monk, wornDye(this.save, this.save.monk)?.id ?? null), art: this.art.patrol, icons: this.art.icons }));
     if (open === 'settings') lobby.openSettings();
     else if (open === 'trial') lobby.openTrial();

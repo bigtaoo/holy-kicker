@@ -73,8 +73,6 @@ export interface SettingsActions {
   prefs?: { get(): Prefs; set(patch: Partial<Prefs>): void };
   /** The keys and pad, for the controls page; unset on hosts without them (WeChat). */
   input?: Pick<InputHub, 'padUsed' | 'keyUsed' | 'padId' | 'capture'>;
-  /** The Holy Kick prototype's key is listed (?kick). */
-  kick?: boolean;
   /** A touch screen with no mouse: the joystick and hand rows show, and the controls only once a key or pad was used. */
   touch?: boolean;
   /** The device's own reduce-motion wish. */
@@ -101,7 +99,7 @@ export function storedSettings(
   kv: KeyValueStore,
   sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
   o: Pick<SettingsActions, 'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
-    | 'prefs' | 'input' | 'kick' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork'> & { canVibrate: boolean },
+    | 'prefs' | 'input' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork'> & { canVibrate: boolean },
 ): Omit<SettingsActions, 'close'> {
   return {
     setLanguage: (locale) => void keepLanguage(kv, locale).then(() => o.setLanguage(locale)),
@@ -133,7 +131,6 @@ export function storedSettings(
     markTester: o.markTester,
     prefs: o.prefs,
     input: o.input,
-    kick: o.kick,
     touch: o.touch,
     systemReduced: o.systemReduced,
     offline: o.offline,
@@ -315,7 +312,7 @@ function subPage(w: number, h: number, a: SettingsActions): Container | null {
   const prefs = a.prefs;
   switch (a.page) {
     case 'controls':
-      if (prefs && a.input) return controlsPanel(w, h, { prefs, input: a.input, kick: !!a.kick, toast: (s) => a.toast?.(s), back });
+      if (prefs && a.input) return controlsPanel(w, h, { prefs, input: a.input, toast: (s) => a.toast?.(s), back });
       return null;
     case 'access':
       if (prefs) return accessPanel(w, h, { prefs, systemReduced: () => a.systemReduced?.() ?? false, touch: !!a.touch, back });

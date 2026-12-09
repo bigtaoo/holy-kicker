@@ -85,6 +85,10 @@ staff: kicker 8 / 10, fat (health +60 then) 9 / 13, novice 10 / 12; chapter 2 wi
 (`bonus=attack:20,maxHp:20`): kicker 15, fat 19, novice 16. A side step, a little ahead of the
 free kicker; the fat monk's health was cut to +50 % after this run.
 
+Engine 62 (one kick per monk, each with his lean, 2026-12-09; numbers in kick-prototype.md
+"Engine 62"): chapter 8 casual, wins of 24, kicker 9, fat 11, novice 11 (engine 61: 5 / 11 / 11);
+chapter 3: 19 / 19 / 23 (15 / 16 / 17).
+
 ## Spells
 
 - **The 2026-10-22 reworks** (cymbals, Halo Beam, lotus; history.md "Spells and passives"). Total

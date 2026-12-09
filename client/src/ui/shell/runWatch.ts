@@ -16,6 +16,7 @@ import { GATHER, GatherNudge, gatherDir } from '../hud/gatherNudge';
 import { CLEAR_LINE_TIME, clearLine, waveLine } from '../hud/story';
 import type { HintStep } from '../hud/tutorialHint';
 import { newTutorial, stepTutorial, type Tutorial, type TutorialStep } from '../hud/tutorial';
+import { newKickHint, seeKick, stepKickHint, type KickHint } from '../hud/kickHint';
 import { noteFoes, type FoeId } from '../../meta/foes';
 
 // One run as the shell sees it, frame by frame: it watches the engine's state for a new wave (a
@@ -99,6 +100,8 @@ export interface RunWatchDeps {
   end(): void;
   /** Whether the evolution badge is still to be explained on a card, once per device. */
   pairHint?: { due(): boolean; done(): void };
+  /** Whether the Holy Kick's hint is still to be shown (until the first kick, once per device). */
+  kickHint?: { due(): boolean; done(): void; key: string };
   /** Plays the new-record fanfare. */
   cheer?(): void;
   /** A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or one back from a revive's ad). */
@@ -145,6 +148,8 @@ export class RunWatch {
   private readonly gather = new GatherNudge();
   /** The line low on the screen the HUD was last told to show. */
   private hint: HintStep = 'done';
+  /** The Holy Kick's hint (kickHint.ts); never armed once the device has kicked. */
+  private kick: KickHint = newKickHint();
   /** What the build strip was last drawn from (buildChanged), and the recharges filled in place every frame. */
   private readonly buildSeen: unknown[] = [];
   private readonly charges: (Charge | null)[] = [];
@@ -168,6 +173,7 @@ export class RunWatch {
     this.held = teach && !!d.hold && !d.hold.reach();
     if (this.held) game.paused = true;
     if (teach) hud.setTutorial((this.hint = 'move'));
+    if (d.kickHint) hud.kickKey = d.kickHint.key;
   }
 
   /** The run's events (Shell feeds them in from Game.onEvents): remembers the last blow that hurt. */
@@ -175,6 +181,11 @@ export class RunWatch {
     for (const e of events) {
       if (e.type === 'hurt' && e.owner === 0 && e.value > 0) this.lastBlow = e.src;
       if (e.type === 'pickup' && e.owner === 0) this.hud.gemSpark(e.tier);
+      if (e.type === 'kickReady' && e.owner === 0 && this.d.kickHint?.due()) this.kick = seeKick(this.kick, 'ready');
+      if ((e.type === 'holyKick' || e.type === 'kickRing' || e.type === 'kickDash') && e.owner === 0 && this.kick.phase !== 'done') {
+        this.kick = seeKick(this.kick, 'kicked');
+        this.d.kickHint?.done();
+      }
       // the first run's hand-picked card, taken however it was (a tap, the bot, a card that took
       // itself) and even when the next level's offer came in the same tick: slow motion and its name
       if (e.type === 'pick' && e.owner === 0 && this.handUp) {
@@ -247,8 +258,10 @@ export class RunWatch {
     }
     const teaching = this.tutorial !== null && this.tutorial.step !== 'done';
     const nudge = !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing' && this.gather.step(dt, p.moving, p.moving ? 1 : lyingShare(s, p));
+    // the kick's hint takes the line when nothing else does, and stays until a kick or its time is up
+    this.kick = stepKickHint(this.kick, dt, !this.held && !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing');
     // a held run shows the keys and asks for the click
-    const hint = this.held ? 'move' : teaching ? this.tutorial!.step : nudge ? 'gather' : 'done';
+    const hint = this.held ? 'move' : teaching ? this.tutorial!.step : this.kick.phase === 'up' ? 'kick' : nudge ? 'gather' : 'done';
     if (hint !== this.hint) hud.setTutorial((this.hint = hint), hint === 'gather' ? gatherDir(s.gems.filter((g) => !g.flying), p.x, p.y, GATHER.reach * FP) : 2);
     // each step as it is reached, so a funnel shows which one first runs end on, and how long in
     if (this.tutorial && this.tutorial.step !== this.toldStep) {

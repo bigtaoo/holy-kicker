@@ -47,8 +47,6 @@ export interface ShellLobbyHost {
   setQuality(mode: QualityMode): void;
   watchReplay(v: ReplayView): void;
   rewarded(at: OfferPlace): Promise<boolean>;
-  /** The run has the Holy Kick prototype (?kick), so the controls page lists its key. */
-  kick: boolean;
 }
 
 export function lobbyActions(h: ShellLobbyHost): LobbyActions {
@@ -73,7 +71,7 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
         get: () => h.save().prefs,
         set: (patch) => h.commit({ ...h.save(), prefs: { ...h.save().prefs, ...patch, at: Date.now() } }),
       },
-      input: platform.input, kick: h.kick, touch: touchOnly(), systemReduced: systemReducedMotion,
+      input: platform.input, touch: touchOnly(), systemReduced: systemReducedMotion,
       // the slip promises a catch-up, so only where a backend syncs (not on a backend-blocked host)
       offline: net.online ? deviceOffline : undefined,
       onNetwork: net.online ? watchNetwork : undefined,

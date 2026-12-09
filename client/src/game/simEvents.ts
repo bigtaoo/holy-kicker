@@ -44,8 +44,8 @@ export interface EventViews {
   spells: SpellView;
   arsenal: ArsenalView;
   sutras: SutraView;
-  /** The Holy Kick prototype's look, in a run with the kick. */
-  kick: KickView | null;
+  /** The Holy Kick's look. */
+  kick: KickView;
   hurt(): void;
 }
 
@@ -197,14 +197,8 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         break;
       case 'bloom':
       case 'roar':
-      case 'bounce':
         v.sutras.react(e);
         break;
-      case 'dodge': {
-        const p = s.players.find((q) => q.owner === e.owner);
-        if (p) v.sutras.dodge(p.x / FP, p.y / FP);
-        break;
-      }
       case 'pick':
         if (e.owner === LOCAL) v.hero.cheer?.('happy');
         break;
@@ -218,7 +212,10 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       case 'holyKick':
       case 'kickChain':
       case 'kickBurst':
-        v.kick?.on(e);
+      case 'kickRing':
+      case 'kickDash':
+      case 'kickDashEnd':
+        v.kick.on(e);
         break;
       case 'bellBreak':
         if (e.owner === LOCAL && s.players[0].spells.some((sp) => sp.id === 'bell' && sp.evolved)) {

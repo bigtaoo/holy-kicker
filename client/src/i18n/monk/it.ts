@@ -13,9 +13,9 @@ export const monkIt: Table<typeof monkEn> = {
   monk: {
     title: 'Monaci',
     play: 'Gioca con lui',
-    kicker: { name: 'Monaco Calciatore' },
-    fat: { name: 'Monaco Panciuto', role: 'Pancia Elastica: ogni colpo subito respinge i nemici vicini' },
-    novice: { name: 'Piccolo Novizio', role: 'Piedi Leggeri: mentre corre, 1 colpo su {n} lo manca' },
+    kicker: { name: 'Monaco Calciatore', role: 'Colpo pulito: le uccisioni critiche caricano il calcio il doppio; il nemico calciato travolge l’orda' },
+    fat: { name: 'Monaco Panciuto', role: 'Pancione: le uccisioni vicino a lui caricano il calcio il doppio; respinge tutti i nemici attorno' },
+    novice: { name: 'Piccolo Novizio', role: 'Calcio volante: anche correre carica il calcio; vola attraverso l’orda colpendo chi incontra' },
   },
   tab: {
     train: 'Allenati',
@@ -55,6 +55,8 @@ export const monkIt: Table<typeof monkEn> = {
     rule1: 'Tutti giocano la stessa partita: stessi nemici, stesso monaco, stessa reliquia, stessi incantesimi', rule2: 'Niente equipaggiamento, allenamento o rinascite',
   },
   tutorial: {
+    kickKey: 'Carico! Premi {key}: Calcio sacro',
+    kickTap: 'Carico! Tocca: Calcio sacro',
     auto: 'I tuoi calci sono automatici',
     gems: 'Raccogli le gemme per salire di livello',
     gather: 'Gemme ovunque! Passaci sopra',

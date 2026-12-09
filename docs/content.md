@@ -147,7 +147,7 @@ each counted per run:
 
 Engine 59 (`engine/tally.ts`). Every point of health a hit takes off a mob, an elite or the boss,
 and every foe felled, is credited to one source of the hitter's build: the relic, each of the 11
-spells, the fat monk's belly (`monk`), the Holy Kick (`kick`) and the rest (`other`: shrine
+spells, the monk (`monk`, unused since engine 62 dropped Belly Bounce; kept so the order holds), the Holy Kick (`kick`, every monk's) and the rest (`other`: shrine
 blasts, thorns and the like), in the fixed order `SOURCES`. A system says whose hits come next
 (`credit`) before it deals them, and `combat.ts` books them in `Player.dealt` and `Player.kills`
 (integers, hashed with the state). Only health actually taken counts: a blow past a mob's last
@@ -228,14 +228,22 @@ Chosen and bought in the lobby's monk panel (the avatar at the top left, `client
 The kicker is free; the others are bought once with jade (`balance.json` "monks"), which gives
 jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `unlocks.monks`). A red dot on the avatar says one is affordable.
 
-| Monk | Price | Stats (`MONK_STATS`) | Passive (`MONK_PASSIVE`, `engine/systems/monks.ts`) |
-|---|---|---|---|
-| Kicker Monk 蹴鞠僧 | free | none | none: the all-rounder |
-| Fat Monk 胖和尚 | 500 jade | health +50 %, speed −15 % | Belly Bounce: every blow he takes hits everything within 300 for 150 % (the elite and the boss half) and throws the horde back 240 |
-| Little Novice 小沙弥 | 300 jade | health −30 %, speed +20 %, XP +15 % | Light Feet: while he runs, every 3rd blow misses him (and leaves him untouchable for the hurt cooldown, as a blow would) |
+| Monk | Price | Stats (`MONK_STATS`) | His Holy Kick (engine 62, `MONK_KICK` in `engine/kick.ts`, `systems/kickMoves.ts`) | Lean (`MONK_LEAN`) |
+|---|---|---|---|---|
+| Kicker Monk 蹴鞠僧 | free | none | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit | Wrath, Thunder Fire, Wisdom Eye, the relic |
+| Fat Monk 胖和尚 | 500 jade | health +50 %, speed −15 % | **Belly Bump** 肚撞: a kill within 320 of him fills 2; his kick throws every mob within 360 (the 12 nearest) straight out from him, 700 far, each through 4 mobs, as kicked bodies | Golden Bell, Buddha Palm, Iron Head, Halo Beam, Lion's Roar |
+| Little Novice 小沙弥 | 300 jade | health −20 %, speed +20 %, XP +15 % | **Flying Kick** 飞踢: every 150 of ground he runs fills 1; his kick flies *him* 900 along the aim in 0.4 s, untouchable (1 s more after: he lands in the horde), each mob within 110 of his path takes the kick's damage and is pushed 240 aside; an elite or the boss stops him (big damage, stun) | Arhat Legs, Lotus Steps, Incense Ring, Alms Rice |
+
+- The kick is the same button for all (Space, X, a quick tap; `KICK.full` 40, one point a kill);
+  the monk changes what fills it and what it does. Belly Bounce and Light Feet were dropped for it
+  (2026-12-08): they hardly fired (a fat monk bot took 4–27 blows a run). The lean is the cards
+  each kick feeds or keeps alive: the bot adds `MONK_WANT` (12) to them, a tilt within its 0–24
+  noise, so the card hint points a player at them too, and the monk panel shows them under his
+  kick line. Each card sits in one lean only (the relic and the sutras aside), so the three builds
+  differ; the numbers behind the lists are in kick-prototype.md "Engine 62".
 
 - The monk's stats join the gear's and training's at the bottom of the stat stack (`monkBonus`),
-  so a −30 % health monk with +30 % health from gear has none left over.
+  so a −20 % health monk with +20 % health from gear has none left over.
 - A side step, a little ahead of the free kicker (balance runs: playtests.md "Monks").
 - Art (`art/monk/monks/README.md`): both are edit_image redraws of the hero's A-pose, split on
   the hero's bones so they play his clips; the novice is drawn at 88 % of the hero's height.

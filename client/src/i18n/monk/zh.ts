@@ -13,9 +13,9 @@ export const monkZh: Table<typeof monkEn> = {
   monk: {
     title: '武僧',
     play: '出战',
-    kicker: { name: '蹴鞠僧' },
-    fat: { name: '胖和尚', role: '肚皮弹：每次挨打，都把身边的敌人弹开' },
-    novice: { name: '小沙弥', role: '轻功：移动时，敌人每 {n} 次攻击有 1 次打不中他' },
+    kicker: { name: '蹴鞠僧', role: '正踢：暴击击杀为圣踢充能双倍；踢飞一个敌人撞穿怪群' },
+    fat: { name: '胖和尚', role: '肚撞：身边的击杀为圣踢充能双倍；把周围的敌人全部撞飞' },
+    novice: { name: '小沙弥', role: '飞踢：奔跑也为圣踢充能；圣踢时飞身穿过怪群，踢开沿途敌人' },
   },
   tab: {
     train: '修炼',
@@ -55,6 +55,8 @@ export const monkZh: Table<typeof monkEn> = {
     rule1: '所有人打同一局：敌人、武僧、法器和法术都一样', rule2: '不带装备，没有修炼加成，不能复活',
   },
   tutorial: {
+    kickKey: '充能完毕！按 {key} 使出圣踢',
+    kickTap: '充能完毕！轻点屏幕使出圣踢',
     auto: '踢球是自动的',
     gems: '捡起宝石来升级',
     gather: '宝石堆满了，走过去捡！',

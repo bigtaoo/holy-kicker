@@ -45,7 +45,7 @@ export const ja: Table<typeof en> = {
   monk: {
     playing: '出陣中',
     joined: '{name}が仲間になった！',
-    kicker: { role: 'バランス型：長所も短所もなし', stats: 'バランス' },
+    kicker: { stats: 'バランス' },
     fat: { stats: 'HP +{hp}%、移動速度 −{speed}%' },
     novice: { stats: 'HP −{hp}%、移動速度 +{speed}%、経験値 +{xp}%' },
   },

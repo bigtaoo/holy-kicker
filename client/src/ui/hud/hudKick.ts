@@ -10,9 +10,9 @@ import { bump } from './hudFx';
 
 // The Holy Kick's charge on the HUD (docs/art-direction.md section 12, docs/kick-prototype.md): a
 // ring of twelve prayer beads round the cuju in the bottom corner, lit one by one as kills fill
-// the charge; full, every bead turns gold and a lantern's warm light breathes behind the ball. Only
-// a run with the kick (RunConfig.kick) has a charge: without one the ring is never drawn. It shows,
-// it takes no taps: a tap anywhere is the kick.
+// the charge; full, every bead turns gold and a lantern's warm light breathes behind the ball. Every
+// run has the kick (engine 62); each monk fills and spends it his own way (engine kick.ts MONK_KICK).
+// It shows, it takes no taps: a tap anywhere is the kick.
 
 export const KICK_BEADS = 12;
 const RING_R = 74;
@@ -66,7 +66,7 @@ export class HudKick {
     return v;
   }
 
-  /** The player's charge out of `full`, every frame; undefined (a run without the kick) hides the ring. */
+  /** The player's charge out of `full`, every frame; undefined (no hero to show) hides the ring. */
   set(charge: number | undefined, full: number): void {
     this.charge = charge;
     this.full = Math.max(1, full);

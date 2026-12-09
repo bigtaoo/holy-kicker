@@ -14,9 +14,9 @@ export const corgiZh: Table<typeof corgiEn> = {
   monk: {
     title: '小队',
     play: '出战',
-    kicker: { name: '饼干' },
-    fat: { name: '砖头', role: '肚皮弹：每次挨打，都把身边的虫子弹开' },
-    novice: { name: '姜糖', role: '轻盈步法：跑动时，每 {n} 次攻击闪开 1 次' },
+    kicker: { name: '饼干', role: '正扑：暴击击杀为超级飞扑充能双倍；扑飞一只虫子撞穿虫群' },
+    fat: { name: '砖头', role: '肚撞：身边的击杀为超级飞扑充能双倍；把周围的虫子全部撞飞' },
+    novice: { name: '姜糖', role: '飞身扑：奔跑也为超级飞扑充能；飞扑时穿过虫群，撞开沿途虫子' },
   },
   tab: {
     train: '训练营',
@@ -56,6 +56,8 @@ export const corgiZh: Table<typeof corgiEn> = {
     rule1: '所有人用同样的英雄、武器和蓝图', rule2: '不带装备，没有训练营加成，不能复活',
   },
   tutorial: {
+    kickKey: '充能完毕！按 {key} 使出超级飞扑',
+    kickTap: '充能完毕！轻点屏幕使出超级飞扑',
     auto: '武器会自动开火',
     gems: '捡起零食来升级',
     gather: '零食堆满了，走过去捡！',

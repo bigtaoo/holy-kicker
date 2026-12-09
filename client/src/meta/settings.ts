@@ -41,9 +41,11 @@ export interface Settings {
   remindAsked: boolean;
   /** A level-up card has explained the badge of what an item evolves with (ui/shell/runWatch.ts). */
   pairsTold: boolean;
+  /** The hero has sent a Holy Kick, so its hint is no longer shown (ui/hud/kickHint.ts). */
+  kickTold: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { locale: null, volume: VOLUME_STEPS, music: VOLUME_STEPS, keptVolume: VOLUME_STEPS, keptMusic: VOLUME_STEPS, quality: 'auto', shake: true, haptics: true, dataSharing: 'ask', boards: true, noticeSeen: false, reminders: true, remindAsked: false, pairsTold: false };
+export const DEFAULT_SETTINGS: Settings = { locale: null, volume: VOLUME_STEPS, music: VOLUME_STEPS, keptVolume: VOLUME_STEPS, keptMusic: VOLUME_STEPS, quality: 'auto', shake: true, haptics: true, dataSharing: 'ask', boards: true, noticeSeen: false, reminders: true, remindAsked: false, pairsTold: false, kickTold: false };
 
 function isStep(v: unknown): v is number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= VOLUME_STEPS;
@@ -52,7 +54,7 @@ function isStep(v: unknown): v is number {
 export function loadSettings(kv: KeyValueStore): Settings {
   try {
     const raw: unknown = JSON.parse(kv.getItem(SETTINGS_KEY) ?? '{}');
-    const r = raw as { locale?: unknown; sound?: unknown; volume?: unknown; music?: unknown; keptVolume?: unknown; keptMusic?: unknown; quality?: unknown; shake?: unknown; haptics?: unknown; dataSharing?: unknown; boards?: unknown; noticeSeen?: unknown; reminders?: unknown; remindAsked?: unknown; pairsTold?: unknown } | null;
+    const r = raw as { locale?: unknown; sound?: unknown; volume?: unknown; music?: unknown; keptVolume?: unknown; keptMusic?: unknown; quality?: unknown; shake?: unknown; haptics?: unknown; dataSharing?: unknown; boards?: unknown; noticeSeen?: unknown; reminders?: unknown; remindAsked?: unknown; pairsTold?: unknown; kickTold?: unknown } | null;
     // files from before the volume steps only had sound on or off
     const v = r?.volume;
     const m = r?.music;
@@ -76,6 +78,7 @@ export function loadSettings(kv: KeyValueStore): Settings {
       reminders: r?.reminders !== false,
       remindAsked: r?.remindAsked === true,
       pairsTold: r?.pairsTold === true,
+      kickTold: r?.kickTold === true,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -87,6 +90,11 @@ export function saveSettings(kv: KeyValueStore, s: Settings): void {
 }
 
 /** Changes some settings and stores the result. */
+/** A once-per-device flag of the settings, as a hint uses it: due until it is done. */
+export function toldOnce(kv: KeyValueStore, key: 'pairsTold' | 'kickTold'): { due(): boolean; done(): void } {
+  return { due: () => !loadSettings(kv)[key], done: () => void updateSettings(kv, { [key]: true }) };
+}
+
 export function updateSettings(kv: KeyValueStore, change: Partial<Settings>): Settings {
   const s = { ...loadSettings(kv), ...change };
   saveSettings(kv, s);

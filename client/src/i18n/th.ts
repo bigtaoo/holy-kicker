@@ -45,7 +45,7 @@ export const th: Table<typeof en> = {
   monk: {
     playing: 'กำลังเล่น',
     joined: '{name} มาร่วมทีมแล้ว!',
-    kicker: { role: 'สายสมดุล: ไม่มีจุดเด่น ไม่มีจุดด้อย', stats: 'สมดุล' },
+    kicker: { stats: 'สมดุล' },
     fat: { stats: 'พลังชีวิต +{hp}%, ความเร็ว −{speed}%' },
     novice: { stats: 'พลังชีวิต −{hp}%, ความเร็ว +{speed}%, XP +{xp}%' },
   },

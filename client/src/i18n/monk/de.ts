@@ -13,9 +13,9 @@ export const monkDe: Table<typeof monkEn> = {
   monk: {
     title: 'Mönche',
     play: 'Mit ihm spielen',
-    kicker: { name: 'Kickermönch' },
-    fat: { name: 'Dicker Mönch', role: 'Bauchprall: Jeder Treffer, den er einsteckt, stößt nahe Feinde weg' },
-    novice: { name: 'Kleiner Novize', role: 'Leichtfuß: In Bewegung verfehlt ihn 1 von {n} Treffern' },
+    kicker: { name: 'Kickermönch', role: 'Sauberer Tritt: Krit-Kills laden seinen Tritt doppelt; der Getretene kegelt durch die Horde' },
+    fat: { name: 'Dicker Mönch', role: 'Bauchstoß: Kills nah bei ihm laden seinen Tritt doppelt; er stößt alle Feinde um sich weg' },
+    novice: { name: 'Kleiner Novize', role: 'Flugtritt: Laufen lädt seinen Tritt auch; er fliegt durch die Horde und tritt alles beiseite' },
   },
   tab: {
     train: 'Training',
@@ -55,6 +55,8 @@ export const monkDe: Table<typeof monkEn> = {
     rule1: 'Alle spielen denselben Lauf: gleiche Feinde, gleicher Mönch, gleiche Reliquie und Zauber', rule2: 'Keine Ausrüstung, kein Training, keine Wiederbelebung',
   },
   tutorial: {
+    kickKey: 'Aufgeladen! {key} drücken: Heiliger Tritt',
+    kickTap: 'Aufgeladen! Tippen: Heiliger Tritt',
     auto: 'Deine Tritte gehen automatisch',
     gems: 'Sammle die Edelsteine zum Aufsteigen',
     gather: 'Edelsteine liegen herum! Lauf drüber',

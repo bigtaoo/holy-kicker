@@ -61,8 +61,8 @@ async function padRun(query: string): Promise<PadRun> {
 
 describe('a run by gamepad', { timeout: 60_000 }, () => {
   it('starts, steers, picks cards, pauses, kicks and ends the run, then walks the results back to the lobby', async () => {
-    // a short boss run with the Holy Kick prototype on: wave 49 of the chapter after the cleared one
-    const run = await padRun('?wave=49&kick');
+    // a short boss run with the Holy Kick: wave 49 of the chapter after the cleared one
+    const run = await padRun('?wave=49');
     await run.press(DOWN);
     expect(run.shell.nav.current?.label).toBe('play');
     await run.press(A);

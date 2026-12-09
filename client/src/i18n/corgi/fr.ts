@@ -13,9 +13,9 @@ export const corgiFr: Table<typeof corgiEn> = {
   monk: {
     title: 'Escouade',
     play: 'Déployer',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Coup de bide : chaque coup reçu repousse les bestioles proches' },
-    novice: { name: 'Ginger', role: 'Pied léger : en mouvement, 1 coup sur {n} la rate' },
+    kicker: { name: 'Biscuit', role: 'Frappe nette : les kills critiques chargent son bond double ; la bestiole frappée fauche l’essaim' },
+    fat: { name: 'Brick', role: 'Coup de bedaine : les kills près de lui chargent son bond double ; il repousse toutes les bestioles autour' },
+    novice: { name: 'Ginger', role: 'Bond volant : courir charge aussi son bond ; elle traverse l’essaim et bouscule les bestioles' },
   },
   tab: {
     train: 'Camp',
@@ -55,6 +55,8 @@ export const corgiFr: Table<typeof corgiEn> = {
     rule1: 'Tout le monde joue le même héros, la même arme et les mêmes plans', rule2: 'Pas d’équipement, pas de camp, pas de réanimation',
   },
   tutorial: {
+    kickKey: 'Chargé ! Appuie sur {key} : Super bond',
+    kickTap: 'Chargé ! Touche l’écran : Super bond',
     auto: 'Ton arme tire toute seule',
     gems: 'Ramasse les friandises pour monter de niveau',
     gather: 'Des friandises partout ! Va les ramasser',

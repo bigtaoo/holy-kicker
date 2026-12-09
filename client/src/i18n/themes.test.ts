@@ -78,7 +78,7 @@ describe('theme words', () => {
     const corgi = overlay(en, CORGI.en);
     expect(corgi.chapter[1]).toBe('Frost Moon');
     expect(corgi.monk.kicker.name).toBe('Biscuit');
-    expect(corgi.monk.kicker.role).toBe(en.monk.kicker.role);
+    expect(corgi.monk.kicker.stats).toBe(en.monk.kicker.stats);
     expect(corgi.lobby.play).toBe(en.lobby.play);
     expect(overlay(en, MONK.en).chapter[1]).toBe('Ruined Temple');
     expect('chapter' in en).toBe(false);

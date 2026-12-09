@@ -38,7 +38,7 @@ export interface RunConfig {
   revives: number;
   /** The relic every hero plays the run with. */
   relic: RelicId;
-  /** The monk every hero plays the run as (MONK_STATS, MONK_PASSIVE). */
+  /** The monk every hero plays the run as (MONK_STATS; his Holy Kick, kick.ts MONK_KICK). */
   monk: MonkId;
   /** Sutras the player has: their spells and passives join the level-up pool. */
   sutras: readonly SutraId[];
@@ -62,8 +62,6 @@ export interface RunConfig {
    * no last wave. Missing on chapter runs.
    */
   arena?: boolean;
-  /** The Holy Kick prototype (kick.ts) is on. Missing on every other run. */
-  kick?: boolean;
   /**
    * The technique (docs/mastery.md "Techniques"): a spell every hero starts the run with at
    * level 1, raised by later level-ups as usual. Never on a first run; a sutra's spell only with
@@ -131,18 +129,6 @@ export const HERO = {
 export const ZEN = {
   enter: ticks(0.5),
   damage: 125,
-};
-
-/**
- * The monks' passives (systems/monks.ts). Fat monk, Belly Bounce: every blow he takes bounces
- * the enemies within `radius` back by `knockback` and hits them for `damage` percent. Novice,
- * Light Feet: while he runs, every `dodgeEvery`th blow misses him.
- */
-export const MONK_PASSIVE = {
-  radius: toFp(300),
-  knockback: toFp(240),
-  damage: 150,
-  dodgeEvery: 3,
 };
 
 /** Health the hero loses per blow, by source (at most one blow per HERO.hurtCooldown). */

@@ -45,7 +45,7 @@ export const vi: Table<typeof en> = {
   monk: {
     playing: 'Đang chọn',
     joined: '{name} đã gia nhập!',
-    kicker: { role: 'Toàn diện: không mạnh, không yếu', stats: 'Cân bằng' },
+    kicker: { stats: 'Cân bằng' },
     fat: { stats: 'Máu +{hp}%, tốc độ −{speed}%' },
     novice: { stats: 'Máu −{hp}%, tốc độ +{speed}%, EXP +{xp}%' },
   },

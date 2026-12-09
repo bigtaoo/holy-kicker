@@ -9,9 +9,11 @@ import type { MobLook } from './mobView';
 import type { Shake } from './shake';
 import { LOCAL } from './simEvents';
 
-// The Holy Kick prototype's look (engine kick.ts, docs/kick-prototype.md): the kicked bodies
+// The Holy Kick's look (engine kick.ts, docs/kick-prototype.md): the kicked bodies
 // spinning through the horde with a short trail, a "×7" over the monk as the chain grows, a beat of
-// hit-stop on the kick and a gold burst where a body meets a wall, an elite or the boss. The charge
+// hit-stop on the kick and a gold burst where a body meets a wall, an elite or the boss. The fat
+// monk's belly bump rolls saffron rings out over the ground; the novice's flying kick leaves a
+// trail of dust and white streaks behind him, and a gold ring where he comes down. The charge
 // shows on the HUD's bead ring alone (ui/hud/hudKick.ts); a ring at the monk's feet as well was
 // dropped, as it sat under his health bar and the horde's numbers (docs/art-direction.md section 12).
 
@@ -22,12 +24,17 @@ const HIT_STOP = 0.06;
 /** How long the chain counter stays up after its last step. */
 const COUNTER_TIME = 0.9;
 const GOLD = COLORS.gold;
+const SAFFRON = 0xffb030;
+/** Ground rings are drawn squashed like the spell fields (spellView.ts). */
+const GROUND = 0.45;
 
 export class KickView {
   private readonly bodies = new Map<number, Sprite>();
   private readonly counter: Text;
   private counterT = 0;
   private stop = 0;
+  /** The local novice's flying kick while he is in the air: its direction (unit vector). */
+  private dash: { x: number; y: number } | null = null;
 
   constructor(
     private readonly world: Container,
@@ -52,6 +59,34 @@ export class KickView {
         this.fx.emit({ shape: 'glow', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.14, size0: 170, size1: 60, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.95 }, true);
         this.fx.emit({ shape: 'ring', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.25, size0: 40, size1: 260, rotation: 0, spin: 0, drag: 1, color: GOLD, alpha: 0.9 }, true);
         break;
+      case 'kickRing': {
+        if (e.owner !== LOCAL) break;
+        this.stop = HIT_STOP;
+        this.shake.blow(12);
+        const x = e.x / FP, y = e.y / FP, r = e.radius / FP;
+        for (let k = 0; k < 2; k++) {
+          this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3 + k * 0.1, size0: 60, size1: r * 2 * (1 - k * 0.2), rotation: 0, spin: 0, drag: 1, color: k ? 0xffffff : SAFFRON, alpha: 0.9 - k * 0.2, aspect: GROUND }, true);
+        }
+        this.fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.16, size0: 220, size1: 80, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.9 }, true);
+        break;
+      }
+      case 'kickDash': {
+        if (e.owner !== LOCAL) break;
+        const n = Math.hypot(e.dx, e.dy) || 1;
+        this.dash = { x: e.dx / n, y: e.dy / n };
+        this.shake.punch(e.dx, e.dy, 14);
+        this.fx.emit({ shape: 'glow', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.14, size0: 150, size1: 50, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.9 }, true);
+        break;
+      }
+      case 'kickDashEnd': {
+        if (e.owner !== LOCAL) break;
+        this.dash = null;
+        if (!e.stopped && e.hits === 0) break;
+        this.stop = HIT_STOP;
+        this.shake.blow(e.stopped ? 14 : 8);
+        this.fx.emit({ shape: 'ring', x: e.x / FP, y: e.y / FP, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 300, rotation: 0, spin: 0, drag: 1, color: GOLD, alpha: 0.9, aspect: GROUND }, true);
+        break;
+      }
       case 'kickChain':
         if (e.owner !== LOCAL || e.n < 2) break;
         this.counter.text = t('gear.count', { n: e.n });
@@ -79,6 +114,7 @@ export class KickView {
 
   draw(flyers: readonly Flyer[], alpha: number, dt: number, hx: number, hy: number): void {
     this.drawBodies(flyers, alpha, dt);
+    if (this.dash && dt > 0) this.trail(this.dash, hx, hy);
     this.counterT = Math.max(0, this.counterT - dt);
     this.counter.visible = this.counterT > 0;
     if (!this.counter.visible) return;
@@ -87,6 +123,15 @@ export class KickView {
     this.counter.scale.set(s + (1 - s) * Math.min(1, dt * 12));
     this.counter.alpha = Math.min(1, this.counterT / 0.25);
     this.counter.position.set(hx, hy - 200);
+  }
+
+  /** Dust at the flying novice's feet and white streaks thrown back from his chest. */
+  private trail(d: { x: number; y: number }, hx: number, hy: number): void {
+    this.fx.emit({ shape: 'puff', x: hx, y: hy - 10, vx: 0, vy: 0, life: 0.3, size0: 70, size1: 20, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.6 });
+    for (const side of [-1, 1]) {
+      const ox = -d.y * side * 40, oy = d.x * side * 40;
+      this.fx.emit({ shape: 'band', x: hx + ox - d.x * 60, y: hy - 60 + oy - d.y * 60, vx: -d.x * 300, vy: -d.y * 300, life: 0.16, size0: 90, size1: 30, rotation: Math.atan2(d.y, d.x), spin: 0, drag: 1, color: 0xffffff, alpha: 0.85, aspect: 0.14 });
+    }
   }
 
   private drawBodies(flyers: readonly Flyer[], alpha: number, dt: number): void {

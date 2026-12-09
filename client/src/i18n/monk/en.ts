@@ -12,9 +12,9 @@ export const monkEn = {
   monk: {
     title: 'Monks',
     play: 'Play as him',
-    kicker: { name: 'Kicker Monk' },
-    fat: { name: 'Fat Monk', role: 'Belly Bounce: every blow he takes bounces nearby enemies away' },
-    novice: { name: 'Little Novice', role: 'Light Feet: while moving, 1 in {n} enemy hits misses him' },
+    kicker: { name: 'Kicker Monk', role: 'Clean Strike: crit kills count double toward his kick, which sends one enemy bowling through the horde' },
+    fat: { name: 'Fat Monk', role: 'Belly Bump: kills close to him count double toward his kick, which bumps every enemy around him away' },
+    novice: { name: 'Little Novice', role: 'Flying Kick: running charges his kick too; he flies through the horde, kicking all in his path' },
   },
   tab: {
     train: 'Train',
@@ -54,6 +54,8 @@ export const monkEn = {
     rule1: 'Everyone plays the same run: same enemies, monk, relic and spells', rule2: 'No gear, no training, no revives',
   },
   tutorial: {
+    kickKey: 'Charged! Press {key} for a Holy Kick',
+    kickTap: 'Charged! Tap for a Holy Kick',
     auto: 'Your kicks are automatic',
     gems: 'Grab the gems to level up',
     gather: 'Gems piling up! Walk over them',

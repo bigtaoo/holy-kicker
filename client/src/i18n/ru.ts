@@ -45,7 +45,7 @@ export const ru: Table<typeof en> = {
   monk: {
     playing: 'В игре',
     joined: '{name} с тобой!',
-    kicker: { role: 'Универсал: без сильных и слабых сторон', stats: 'Сбалансирован' },
+    kicker: { stats: 'Сбалансирован' },
     fat: { stats: 'Здоровье +{hp}%, скорость −{speed}%' },
     novice: { stats: 'Здоровье −{hp}%, скорость +{speed}%, опыт +{xp}%' },
   },

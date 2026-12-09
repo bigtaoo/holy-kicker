@@ -13,9 +13,9 @@ export const monkJa: Table<typeof monkEn> = {
   monk: {
     title: '武僧',
     play: '出陣させる',
-    kicker: { name: '蹴鞠僧' },
-    fat: { name: '太っちょ和尚', role: '腹太鼓：攻撃を受けるたび周りの敵を弾き飛ばす' },
-    novice: { name: '小沙弥', role: '軽功：走っている間、攻撃を{n}回に1回かわす' },
+    kicker: { name: '蹴鞠僧', role: '正蹴り：会心で倒すと蹴りが2倍たまる。蹴った敵が群れをなぎ倒す' },
+    fat: { name: '太っちょ和尚', role: '腹当て：近くで倒すと蹴りが2倍たまる。周りの敵をまとめて弾き飛ばす' },
+    novice: { name: '小沙弥', role: '飛び蹴り：走るだけでも蹴りがたまる。群れを飛び抜けて道中の敵を蹴散らす' },
   },
   tab: {
     train: '修行',
@@ -55,6 +55,8 @@ export const monkJa: Table<typeof monkEn> = {
     rule1: '全員が同じ条件：同じ敵、同じ武僧・法具・術', rule2: '装備・修行・復活なし',
   },
   tutorial: {
+    kickKey: 'チャージ完了！{key}で聖なる蹴り',
+    kickTap: 'チャージ完了！タップで聖なる蹴り',
     auto: 'キックは自動で出る',
     gems: 'ジェムを拾ってレベルアップ',
     gather: 'ジェムがたまってる！歩いて拾おう',

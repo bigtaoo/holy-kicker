@@ -29,10 +29,9 @@ art is drawn for the monk only, but new world words still go into both themes' s
 
 ## The decision that comes first: the Holy Kick
 
-The kick is built as a dev-only prototype (`?kick`, docs/kick-prototype.md). Nobody has played it
-by hand yet. Its bot numbers in the arena: the kick deals about 14 % of the damage and the bot
-lasts about 6 more waves. The owner plays it (`?direct&kick` in a chapter, `?direct&arena&kick`
-in the arena) and decides whether it stays.
+**Decided 2026-12-07: it stays**, and since engine 62 (E5, ships in the big update aimed at Monday 2026-12-14) every run has
+it, each monk with a kick of his own (docs/kick-prototype.md "Engine 62: one kick per monk"). The
+table below is what the decision settled.
 
 | What it decides | If the kick stays | If it goes | Where |
 | --- | --- | --- | --- |
@@ -102,12 +101,10 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
 
 ### E5 — monk mechanics
 
-- One mechanic per monk that changes how a run plays, designed after the Holy Kick decision.
-  Today the three monks differ in stats and one passive each, for example the Fat Monk's Belly
-  Bounce (docs/content.md, the monk table). The kick prototype's open question (one kick for all,
-  or a belly bump and a staff sweep) is one starting point.
-- Scope: `engine/`, the monk picker panel.
-- Done when the bot's build distributions for the three monks clearly differ.
+- Built (engine 62, ships in the big update aimed at Monday 2026-12-14): the kick for every run, and one kick mechanic per
+  monk in place of Belly Bounce and Light Feet (docs/content.md "Monks", docs/kick-prototype.md
+  "Engine 62"), a lean of cards the bot and the card hint follow, the first-run kick hint.
+- Done when the bot's build distributions for the three monks clearly differ (playtests.md "Monks").
 
 ### U3 — icons and motifs
 

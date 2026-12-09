@@ -66,8 +66,8 @@ rigs").
 | Monk | Hero | Look | Stats / passive |
 |---|---|---|---|
 | kicker | **Biscuit**, corgi | chubby, big grin, ears up, twin blaster pistols | baseline |
-| fat | **Brick**, bulldog | heavy plates, round belly plate, grumpy-friendly | HP +50%, speed −15%; *Belly Bounce* knocks back what hits him |
-| novice | **Ginger**, tabby cat | light armour, scarf, sly smile | HP −30%, speed +20%, XP +15%; *Light Feet* dodges while moving |
+| fat | **Brick**, bulldog | heavy plates, round belly plate, grumpy-friendly | HP +50%, speed −15%; *Belly Bump*: near kills charge his pounce, which bumps every bug around him away |
+| novice | **Ginger**, tabby cat | light armour, scarf, sly smile | HP −30%, speed +20%, XP +15%; *Flying Kick*: running charges his pounce, and he flies through the swarm |
 
 ## Weapons (relics)
 
@@ -229,7 +229,7 @@ motion read as alive. All of it is view-side; the engine is untouched.
   swing, ground pound (pulse), throw (disc) mapped from today's swing, knock and throw.
 - **Hurt**: a hit layers `hurt` on top (the body squashes, the head tips, a small rebound) in
   0.3 s, whatever the hero is doing.
-- **New clips**: spawn (drop-pod landing), dash/dodge (the cat's *Light Feet*), belly bounce
+- **New clips**: spawn (drop-pod landing), dash (the cat's *Flying Kick*), belly bump
   (bulldog), a helmet wobble on hurt, death (flops over, helmet rolls off), level-up cheer,
   victory, and lobby idles (scratch an ear, wag, yawn, check the gun).
 

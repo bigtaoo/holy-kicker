@@ -13,9 +13,9 @@ export const monkFr: Table<typeof monkEn> = {
   monk: {
     title: 'Moines',
     play: 'Jouer avec lui',
-    kicker: { name: 'Moine Botteur' },
-    fat: { name: 'Gros Moine', role: 'Coup de bide : chaque coup reçu repousse les ennemis proches' },
-    novice: { name: 'Petit Novice', role: 'Pied léger : en mouvement, 1 coup sur {n} le rate' },
+    kicker: { name: 'Moine Botteur', role: 'Frappe nette : les kills critiques chargent son coup double ; l’ennemi frappé fauche la horde' },
+    fat: { name: 'Gros Moine', role: 'Coup de bedaine : les kills près de lui chargent son coup double ; il repousse tous les ennemis autour' },
+    novice: { name: 'Petit Novice', role: 'Coup volant : courir charge aussi son coup ; il traverse la horde en frappant tout sur son passage' },
   },
   tab: {
     train: 'Entraîn.',
@@ -55,6 +55,8 @@ export const monkFr: Table<typeof monkEn> = {
     rule1: 'Une même partie pour tous : mêmes ennemis, même moine, même relique, mêmes sorts', rule2: "Pas d’équipement, pas d’entraînement, pas de réanimation",
   },
   tutorial: {
+    kickKey: 'Chargé ! Appuie sur {key} : Coup de pied sacré',
+    kickTap: 'Chargé ! Touche l’écran : Coup de pied sacré',
     auto: 'Tes coups de pied sont automatiques',
     gems: 'Ramasse les gemmes pour monter de niveau',
     gather: 'Des gemmes partout ! Va les ramasser',

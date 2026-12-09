@@ -1,9 +1,10 @@
 # Holy Kick: prototype plan
 
-Status: prototype built (2026-11-18), dev only: `?kick` (`?direct&arena&kick` for the walled arena) turns
-it on; no release reads the switch, and runs without it hash and replay as before (`ENGINE_VERSION`
-unchanged). Not yet played by hand (step 3). The goal is one move no other horde survivor has,
-which the player triggers and gets better at, and which the cover and the video can show.
+Status: **in every run since engine 62** (E5, ships in the big update aimed at Monday 2026-12-14; kept 2026-12-07). The
+`?kick` switch and `RunConfig.kick` are gone, and each monk fills and throws it his own way (the
+last section). Below is the prototype's plan and record (2026-11-18), kept as written. The goal is
+one move no other horde survivor has, which the player triggers and gets better at, and which the
+cover and the video can show.
 
 The sections up to "Steps" are the plan. Where they differ from "As built" (no `ENGINE_VERSION`
 bump, the event names, full at 40, no left click yet, the charge on the HUD's bead ring), "As built" wins.
@@ -125,6 +126,58 @@ the spells) gives those waves back, rather than the kick going weak.
 ## Open questions
 
 - Should the kick also cancel the auto-kick's cooldown, or stay separate? Separate is easier to read.
-- The fat monk and the novice: the same kick with a different look, or one each (a belly bump that
-  rolls, a staff sweep that bats)? Start with one kick for all.
+- The fat monk and the novice: the same kick with a different look, or one each? Answered in
+  engine 62: one each (below).
 - Corgi theme: the same mechanic as a tackle. The look decides.
+
+## Engine 62: one kick per monk
+
+The kick is in every run (`RunConfig.kick` is gone), and each monk fills and throws it his own way
+(`engine/kick.ts` `MONK_KICK`, docs/content.md "Monks"). Belly Bounce and Light Feet were dropped
+for it: they hardly fired (a fat monk bot took 4–27 blows a run).
+
+- **Kicker, Clean Strike**: a crit kill fills 2 (`critFill`); the line kick, which can crit.
+- **Fat monk, Belly Bump**: a kill within 320 of him fills 2 (`near`, `nearFill`); his kick throws
+  the 12 nearest mobs within 360 straight out from him, 700 far, each through 4, as kicked bodies.
+- **Novice, Flying Kick**: every 150 of ground run fills 1 (`runStep`); his kick flies him 900 along
+  the aim in 0.4 s, untouchable, pushing aside and hitting each mob within 110 of his path; an elite
+  or the boss stops him. He stays untouchable 1 s after landing (`dashGuard`): with 0.2 s, 41 % of
+  the blows he took came within 1.5 s of a landing (he lands inside the horde) and chapter 1 casual
+  was 0/24 (1 s: 15/24).
+
+Each monk's **lean** (`MONK_LEAN`, content.ts) is the cards his kick feeds or that keep him alive,
+one lean per card: the kicker Wrath, Thunder Fire, Wisdom Eye and the relic (crit kills, many at
+once); the fat monk Golden Bell, Buddha Palm, Iron Head, Halo Beam and Lion's Roar (blows near
+him); the novice Arhat Legs, Lotus Steps, Incense Ring and Alms Rice (running, and healing for a
+frail runner). The bot adds `MONK_WANT` (12) to them, a tilt within its 0–24 pick noise: at 20 the
+lean beat the bot's sense of a good card, and a weak lean cost its monk up to 9 wins in 24. The
+card hint follows the bot, so it points a player at them too. The novice's health went from −30 %
+to −20 % with his kick (he takes the horde's blows going through it).
+
+### Bot numbers (wins of 24, casual / skilled, chapter gear from the journey's templates)
+
+| chapter | kicker | fat | novice | engine 61, casual (k / f / n) |
+| --- | --- | --- | --- | --- |
+| 1 | 17 / 18 | 18 / 22 | 18 / 22 | 12 / 15 / 9 |
+| 3 | 19 / 24 | 19 / 22 | 23 / 24 | 15 / 16 / 17 |
+| 5 | 18 / 22 | 21 / 21 | 22 / 23 | |
+| 8 | 9 / 20 | 11 / 14 | 11 / 20 | 5 / 11 / 11 |
+| 12 | 2 / 3 | 4 / 8 | 1 / 9 | |
+| 16 | 10 / 16 | 14 / 21 | 17 / 23 | |
+| 20 | 1 / 2 | 6 / 6 | 5 / 12 | |
+
+- **Kick share of the damage** (casual, chapters 1 / 3 / 8 / 16 / 20): kicker 16 / 9 / 8 / 12 / 4 %,
+  fat 13 / 11 / 12 / 15 / 6 %, novice 11 / 5 / 4 / 7 / 2 %. The novice's flight deals little; its
+  worth is the escape and the guard.
+- **Never kicking** (chapter 1 casual): kicker 6, fat 13, novice 4 wins of 24 (against 17 / 18 / 18):
+  the kick matters most to the novice and the kicker.
+- **Builds differ**: each monk takes his lean cards more often than the other two do, by 33 (kicker),
+  21 (fat) and 40 (novice) points on average (the fat monk's Golden Bell hardly: 42 % against 38 %;
+  his Iron Head 57 % against 25 %); total variation distance of the picks kicker–fat 0.17,
+  kicker–novice 0.25, fat–novice 0.19, of the final builds 0.16 / 0.22 / 0.16.
+- **Lean against lean** (chapter 8 casual, a monk playing another's lean): fat 11 own, 19 the
+  kicker's, 12 the novice's; novice 11 own, 12 / 12; kicker 9 own, 5 the fat's, 2 the novice's,
+  8 with no lean. The kicker's lean is the strongest set for anyone (Thunder Fire and Wisdom Eye);
+  it went to the weakest monk, who had been 5 / 24 in chapter 8 since before engine 62.
+- Scratch tools, not in the repository: jobs run by a copy of `build/balance.mjs`'s runner with
+  `MONK_LEAN`, `MONK_KICK` and `KICK` overrides per job; 24 seeds, 3 monks, 7 chapters, 2 styles.

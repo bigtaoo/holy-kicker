@@ -15,7 +15,7 @@ function setup() {
   return { world, fx, view };
 }
 
-const body = (id: number, x: number): Flyer => ({ id, owner: 0, kind: 'chaser', x: x * FP, y: 0, px: x * FP, py: 0, vx: 50 * FP, vy: 0, travel: 1, hit: [] });
+const body = (id: number, x: number): Flyer => ({ id, owner: 0, kind: 'chaser', x: x * FP, y: 0, px: x * FP, py: 0, vx: 50 * FP, vy: 0, travel: 1, range: 700 * FP, pierce: 4, hit: [] });
 
 describe('kick view', () => {
   it('holds the view for the hit-stop after a kick, then lets go', () => {

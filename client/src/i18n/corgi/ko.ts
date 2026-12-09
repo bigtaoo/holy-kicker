@@ -14,9 +14,9 @@ export const corgiKo: Table<typeof corgiEn> = {
   monk: {
     title: '분대',
     play: '출격시키기',
-    kicker: { name: '비스킷' },
-    fat: { name: '브릭', role: '배 튕기기: 맞을 때마다 주변 벌레를 튕겨 냄' },
-    novice: { name: '진저', role: '가벼운 발: 달리는 동안 공격 {n}번 중 1번을 피함' },
+    kicker: { name: '비스킷', role: '정타: 치명타 처치는 덮치기를 두 배로 채움. 날린 벌레가 무리를 쓸어 버림' },
+    fat: { name: '브릭', role: '배 밀치기: 가까이서 처치하면 덮치기를 두 배로 채움. 주변 벌레를 모두 튕겨 냄' },
+    novice: { name: '진저', role: '날아 덮치기: 달리기만 해도 덮치기가 참. 무리를 날아 지나가며 벌레를 쳐 냄' },
   },
   tab: {
     train: '훈련',
@@ -56,6 +56,8 @@ export const corgiKo: Table<typeof corgiEn> = {
     rule1: '모두 같은 영웅, 무기, 설계도로 플레이', rule2: '장비, 부트캠프, 부활 없음',
   },
   tutorial: {
+    kickKey: '충전 완료! {key}: 슈퍼 덮치기',
+    kickTap: '충전 완료! 탭: 슈퍼 덮치기',
     auto: '무기는 자동으로 발사돼요',
     gems: '간식을 주워 레벨 업',
     gather: '간식이 쌓였어요! 걸어가서 주워요',

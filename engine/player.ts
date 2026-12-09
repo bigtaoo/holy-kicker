@@ -1,6 +1,7 @@
 import { HERO } from './config';
 import type { Card, MonkId, PassiveId, RelicId, SpellId, StatBonus } from './content';
 import type { FormId } from './forms';
+import type { Dash } from './kick';
 import type { Body } from './state';
 import { emptyTally } from './tally';
 
@@ -64,17 +65,19 @@ export interface Player extends Body {
   /** Stats brought from outside the run (RunConfig.bonus, and the monk's), under the passives in the stack. */
   bonus: StatBonus;
   monk: MonkId;
-  /** Blows taken while running, for the novice's dodge (MONK_PASSIVE.dodgeEvery). */
-  dodge: number;
   /** Ticks up so far, those of them moving, and the ground covered (FP): how the run was played (run_end's kiting signal). */
   live: number;
   moved: number;
   travel: number;
-  /** Kick runs only (kick.ts): kills toward the Holy Kick, up to KICK.full, and bodies launched by the last kick. */
-  charge?: number;
-  chain?: number;
-  /** Kick runs only: the damage the kick's bodies and bursts dealt so far (for the bot's balance numbers and run_end). */
-  kickDealt?: number;
+  /** The Holy Kick (kick.ts): its charge, up to KICK.full, and the bodies launched by the last kick. */
+  charge: number;
+  chain: number;
+  /** The damage the kick dealt so far (for the bot's balance numbers and run_end). */
+  kickDealt: number;
+  /** The novice's ground run toward his next point of charge (kick.ts runFill), FP. */
+  stride: number;
+  /** The novice's Flying Kick while he flies (systems/kickMoves.ts). */
+  dash?: Dash;
   /** The relic's form (forms.ts), set only when the run plays one. */
   form?: FormId;
   /** Flung Bead only: ticks to the next throw. */
@@ -113,7 +116,7 @@ export function newPlayer(owner: number, x: number, y: number, hp = HERO.hp, rev
     x, y, px: x, py: y, owner, vx: 0, vy: 0, facing: -1, moving: false, still: 0, moveBrad: 0, moveMag: 0,
     action: 'none', actionT: 0, struck: false, kickCd: 0, hurtCd: 0, level: 1, xp: 0, xpPart: 0,
     hp, maxHp: hp, dead: false, revives, lowest: 100, regen: 0, relicId, relic: 1, awakened: false, spells: [], passives: [], bell: false, offer: [], hand: false,
-    bet: false, offerings: 0, taps: 0, halo: 0, bonus, monk, dodge: 0,
+    bet: false, offerings: 0, taps: 0, halo: 0, bonus, monk, charge: 0, chain: 0, kickDealt: 0, stride: 0,
     live: 0, moved: 0, travel: 0, dealt: emptyTally(), kills: emptyTally(), rerolls: 0, adRerolls: 0, bans: 0, skips: 0, banned: [],
   };
 }

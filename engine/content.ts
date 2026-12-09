@@ -243,8 +243,8 @@ export const FIRST_RUN_PICK = { level: 7, offer: 2, blastPct: 1000 };
  */
 /**
  * The monk a run is played as (docs/content.md "Monks"), chosen in the lobby: his stats sit
- * with the gear's at the bottom of the stat stack, and the fat monk and the novice each have a
- * passive of their own (MONK_PASSIVE, systems/monks.ts).
+ * with the gear's at the bottom of the stat stack, and each kicks the Holy Kick his own way
+ * (kick.ts MONK_KICK, systems/kickMoves.ts).
  */
 export type MonkId = 'kicker' | 'fat' | 'novice';
 export const MONK_IDS: readonly MonkId[] = ['kicker', 'fat', 'novice'];
@@ -252,7 +252,21 @@ export const MONK_IDS: readonly MonkId[] = ['kicker', 'fat', 'novice'];
 export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
   kicker: {},
   fat: { maxHp: 50, speed: -15 },
-  novice: { maxHp: -30, speed: 20, xp: 15 },
+  novice: { maxHp: -20, speed: 20, xp: 15 },
+};
+
+/**
+ * The cards each monk's kick leans on (kick.ts MONK_KICK): the kicker's crit kills (Wrath for the
+ * crits, Thunder Fire and its Wisdom Eye for many kills at once, the relic), the fat monk's near-field blows (the bell and the palm, the Iron Head that evolves the
+ * bell, the sutras round him), the novice's running and what keeps a frail runner alive (the legs,
+ * the lotus he sows as he runs, the incense ring and its rice).
+ * The bot wants them a little more (bot.ts MONK_WANT), so a hesitant player's hint points at them,
+ * and the monk panel shows them.
+ */
+export const MONK_LEAN: Readonly<Record<MonkId, readonly (SpellId | PassiveId | 'relic')[]>> = {
+  kicker: ['wrath', 'bomb', 'eye', 'relic'],
+  fat: ['bell', 'palm', 'iron', 'halo', 'roar'],
+  novice: ['legs', 'lotus', 'incense', 'rice'],
 };
 
 export type SutraId = 'lotus' | 'halo' | 'roar' | 'focus';

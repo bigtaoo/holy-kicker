@@ -11,9 +11,7 @@ import { ViewPool } from './viewPool';
 // Beam: the hero's beams drawn from his chest out to their length, over the horde, turning
 // with the sim's angle, the wedges they just swept lying on the ground under the horde and the gems; the Boundless Light also rings his head with a gold nimbus. Lion's Roar: three sound waves rolling out through the cone (all the
 // way round for the Thunder Roar, under a golden lion's head that rears up over the hero and
-// fades). The monks' passives (engine systems/monks.ts) use the same
-// bursts: the fat monk's Belly Bounce rolls saffron rings out over the ground, and the
-// novice's dodge leaves white speed streaks either side of him. The corgi's (corgiFx.ts): mines
+// fades). The monks' kicks are drawn by kickView.ts. The corgi's (corgiFx.ts): mines
 // that blow in orange, a red laser, the Sonic Bark's waves white.
 
 const TAU = Math.PI * 2;
@@ -35,9 +33,6 @@ const ROAR_LIFE = 0.4;
 const LION_H = 230;
 const LION_Y = 250;
 const LION_LIFE = 0.6;
-const BOUNCE = 0xffb030;
-const BOUNCE_LIFE = 0.35;
-const DODGE_LIFE = 0.3;
 /** Ground effects are drawn squashed like the spell fields (spellView.ts). */
 const GROUND = 0.45;
 /** The halo's wedges: over the ground effects (fxView.ts GROUND_FX_Z), under the resting gems. */
@@ -93,11 +88,10 @@ export class SutraView {
     this.darts = new DartView(world, overZ);
   }
 
-  /** A sutra event from the sim: a bloom, a roar or a bounce (positions in FP). */
+  /** A sutra event from the sim: a bloom or a roar (positions in FP). */
   react(e: SimEvent): void {
     if (e.type === 'bloom') this.bloom(e.x / FP, e.y / FP, e.radius / FP);
     else if (e.type === 'roar') this.roar(e.x / FP, e.y / FP, e.brad, e.radius / FP, e.full);
-    else if (e.type === 'bounce') this.bounce(e.x / FP, e.y / FP, e.radius / FP);
   }
 
   /** A seed bloomed at (x, y) with radius r, world units: petals open over the ground. */
@@ -132,32 +126,6 @@ export class SutraView {
     }, this.overZ);
   }
 
-  /** Belly Bounce: two saffron rings out to `r` on the ground around (x, y). */
-  bounce(x: number, y: number, r: number): void {
-    this.burst(x, y, BOUNCE_LIFE, (g, k) => {
-      g.scale.y = GROUND;
-      for (let w = 0; w < 2; w++) {
-        const kk = k * 1.2 - w * 0.2;
-        if (kk <= 0 || kk >= 1) continue;
-        g.circle(0, 0, r * kk).stroke({ color: BOUNCE, width: 26 - w * 8, alpha: 0.9 * (1 - kk) });
-      }
-    }, SHADOW_Z + 1);
-  }
-
-  /** A dodge: speed streaks on both sides of the hero at (x, y), fading as they slide back. */
-  dodge(x: number, y: number): void {
-    this.burst(x, y - CHEST, DODGE_LIFE, (g, k) => {
-      const a = 0.9 * (1 - k);
-      for (const side of [-1, 1]) {
-        for (let i = 0; i < 3; i++) {
-          const sx = side * (55 + 30 * k + i * 6);
-          const sy = -30 + i * 30;
-          g.moveTo(sx, sy).lineTo(sx + side * (40 - i * 8), sy).stroke({ color: 0xffffff, width: 10, alpha: a, cap: 'round' });
-        }
-      }
-    }, this.overZ);
-  }
-
   /** The Thunder Roar's lion head over the hero standing at (x, y). */
   private lion(x: number, y: number): void {
     const sprite = this.lionPool.take();
@@ -181,7 +149,6 @@ export class SutraView {
   private burst(x: number, y: number, life: number, draw: (g: Graphics, k: number) => void, z: number): void {
     const g = this.burstPool.take();
     g.position.set(x, y);
-    // a bounce flattens its burst onto the ground
     g.scale.set(1);
     g.zIndex = z;
     this.bursts.push({ g, t: 0, life, draw });

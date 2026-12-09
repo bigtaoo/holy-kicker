@@ -28,6 +28,7 @@ const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
   { file: 'math/fixed.ts', pattern: /\bMath\.sqrt\s*\(/, why: 'first guess of isqrt, corrected to the exact integer root' },
   { file: 'Engine.ts', pattern: /\[\.\.\.cmds\]\.sort\(\(a, b\) => a\.owner - b\.owner\)/, why: 'one command per owner and tick, so owner is a total order' },
   { file: 'systems/talismans.ts', pattern: /found\.sort\(\(a, b\) => a\.d - b\.d \|\| a\.i - b\.i\)/, why: 'ties broken by mob index' },
+  { file: 'systems/kickMoves.ts', pattern: /near\.sort\(\(a, b\) => a\.d - b\.d \|\| a\.i - b\.i\)/, why: 'ties broken by mob index' },
   { file: 'hash.ts', pattern: /Object\.keys\(v\)\.sort\(\)/, why: 'the state hash orders the keys itself (string keys, code-unit order)' },
   { file: 'mutators.ts', pattern: /Object\.entries\(MUTATORS\.glass\.bonus\)/, why: 'a constant table, summed: the order cannot change the result' },
   { file: 'bot/balance.ts', pattern: /Object\.entries\(bonus\)|\[\.\.\.xs\]\.sort\(\(a, b\) => a - b\)/, why: 'the balance report (a label, numbers sorted for a median), not the sim' },

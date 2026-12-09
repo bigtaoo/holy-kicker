@@ -14,9 +14,9 @@ export const corgiId: Table<typeof corgiEn> = {
   monk: {
     title: 'Regu',
     play: 'Terjunkan',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Perut Pantul: tiap pukulan yang diterima memantulkan serangga di dekatnya' },
-    novice: { name: 'Ginger', role: 'Kaki Ringan: saat berlari, 1 dari {n} pukulan meleset' },
+    kicker: { name: 'Biscuit', role: 'Terkaman Bersih: kill kritis mengisi terkamannya dua kali; serangga yang diterkam menerjang kawanannya' },
+    fat: { name: 'Brick', role: 'Sundul Perut: kill di dekatnya mengisi terkamannya dua kali; semua serangga di sekitarnya terpental' },
+    novice: { name: 'Ginger', role: 'Terkaman Terbang: berlari juga mengisi terkamannya; ia terbang menembus kawanan serangga' },
   },
   tab: {
     train: 'Kamp',
@@ -56,6 +56,8 @@ export const corgiId: Table<typeof corgiEn> = {
     rule1: 'Semua main dengan pahlawan, senjata, dan cetak biru yang sama', rule2: 'Tanpa perlengkapan, kamp latihan, atau bangkit',
   },
   tutorial: {
+    kickKey: 'Terisi! Tekan {key}: Terkaman Super',
+    kickTap: 'Terisi! Ketuk: Terkaman Super',
     auto: 'Senjatamu menembak otomatis',
     gems: 'Ambil camilan untuk naik level',
     gather: 'Banyak camilan! Jalan ke sana untuk ambil',

@@ -79,10 +79,6 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'blades';
     case 'roar':
       return 'roar';
-    case 'bounce':
-      return 'thump';
-    case 'dodge':
-      return e.owner === local ? 'swish' : null;
     case 'bellUp':
       return e.owner === local ? 'bell' : null;
     case 'bellBreak':
@@ -95,7 +91,8 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'wave';
     case 'cleared':
       return 'cleared';
-    // the Holy Kick prototype (engine kick.ts): a heavy kick, a thump per body sent on, a boom on a burst
+    // the Holy Kick (engine kick.ts): a heavy kick, a thump per body sent on, a boom on a burst;
+    // the fat monk's belly bump slams, the novice's flying kick swishes off and slams if a big foe stops it
     case 'kickReady':
       return e.owner === local ? 'bell' : null;
     case 'holyKick':
@@ -104,6 +101,12 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'thump';
     case 'kickBurst':
       return 'boom';
+    case 'kickRing':
+      return e.owner === local ? 'slam' : null;
+    case 'kickDash':
+      return e.owner === local ? 'swish' : null;
+    case 'kickDashEnd':
+      return e.owner === local && e.stopped ? 'slam' : null;
     case 'kickEnd':
       return null;
     // chapter 1's temple mobs: a rat tide's scurry, a hungry ghost's gulp, a night crow's dive

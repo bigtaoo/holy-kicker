@@ -14,9 +14,9 @@ export const corgiVi: Table<typeof corgiEn> = {
   monk: {
     title: 'Biệt đội',
     play: 'Xuất trận',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Bụng Nảy: mỗi đòn trúng người đều hất văng lũ bọ xung quanh' },
-    novice: { name: 'Ginger', role: 'Chân Nhẹ: khi chạy, cứ {n} đòn thì né được 1' },
+    kicker: { name: 'Biscuit', role: 'Cú Vồ Chuẩn: hạ gục bằng chí mạng nạp cú vồ gấp đôi; con bọ bị vồ lao xuyên bầy' },
+    fat: { name: 'Brick', role: 'Bụng Húc: hạ gục ở gần nạp cú vồ gấp đôi; húc văng mọi con bọ xung quanh' },
+    novice: { name: 'Ginger', role: 'Vồ Bay: chạy cũng nạp cú vồ; bay xuyên qua bầy, hất văng lũ bọ' },
   },
   tab: {
     train: 'Huấn luyện',
@@ -56,6 +56,8 @@ export const corgiVi: Table<typeof corgiEn> = {
     rule1: 'Mọi người cùng chơi một anh hùng, vũ khí và bản thiết kế', rule2: 'Không trang bị, không huấn luyện, không hồi sinh',
   },
   tutorial: {
+    kickKey: 'Đã nạp! Nhấn {key}: Cú vồ siêu cấp',
+    kickTap: 'Đã nạp! Chạm: Cú vồ siêu cấp',
     auto: 'Vũ khí tự động nổ súng',
     gems: 'Nhặt đồ ăn vặt để lên cấp',
     gather: 'Đồ ăn vặt đầy đất! Đi nhặt đi',

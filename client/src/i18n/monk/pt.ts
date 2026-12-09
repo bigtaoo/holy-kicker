@@ -13,9 +13,9 @@ export const monkPt: Table<typeof monkEn> = {
   monk: {
     title: 'Monges',
     play: 'Jogar com ele',
-    kicker: { name: 'Monge Chutador' },
-    fat: { name: 'Monge Gordo', role: 'Barriga Elástica: cada golpe que ele leva empurra os inimigos próximos' },
-    novice: { name: 'Pequeno Noviço', role: 'Pés Leves: correndo, 1 em cada {n} golpes erra ele' },
+    kicker: { name: 'Monge Chutador', role: 'Golpe limpo: abates críticos carregam o chute em dobro; o inimigo chutado atropela a horda' },
+    fat: { name: 'Monge Gordo', role: 'Barrigada: abates perto dele carregam o chute em dobro; empurra todos os inimigos ao redor' },
+    novice: { name: 'Pequeno Noviço', role: 'Chute voador: correr também carrega o chute; voa pela horda chutando tudo no caminho' },
   },
   tab: {
     train: 'Treinar',
@@ -55,6 +55,8 @@ export const monkPt: Table<typeof monkEn> = {
     rule1: 'Todos jogam a mesma partida: mesmos inimigos, monge, relíquia e magias', rule2: 'Sem equipamento, sem treino, sem reviver',
   },
   tutorial: {
+    kickKey: 'Carregado! Aperte {key}: Chute sagrado',
+    kickTap: 'Carregado! Toque: Chute sagrado',
     auto: 'Seus chutes são automáticos',
     gems: 'Pegue as gemas para subir de nível',
     gather: 'Gemas por toda parte! Vá pegá-las',

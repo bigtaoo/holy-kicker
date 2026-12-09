@@ -32,10 +32,6 @@ export type SimEvent =
   /** A player took `value` damage (0 in the sandbox, where heroes cannot die) from `src` at (x, y). */
   | { type: 'hurt'; owner: number; value: number; src: HurtSource; x: number; y: number }
   | { type: 'heroDown'; owner: number }
-  /** The fat monk's belly bounced the enemies within `radius` of (x, y) back. */
-  | { type: 'bounce'; owner: number; x: number; y: number; radius: number }
-  /** A blow missed the running novice. */
-  | { type: 'dodge'; owner: number }
   | { type: 'revive'; owner: number }
   /** A player stood still long enough to enter Zen (Stillness). */
   | { type: 'zen'; owner: number }
@@ -132,6 +128,11 @@ export type SimEvent =
   | { type: 'kickChain'; owner: number; n: number; x: number; y: number }
   | { type: 'kickBurst'; owner: number; x: number; y: number; radius: number; wall: boolean }
   | { type: 'kickEnd'; owner: number; n: number }
+  /** The fat monk's Belly Bump (systems/kickMoves.ts): `n` bodies flew out from (x, y), all within `radius`. */
+  | { type: 'kickRing'; owner: number; x: number; y: number; radius: number; n: number }
+  /** The novice's Flying Kick: he set off from (x, y) at (dx, dy) a tick for `ticks`; he came down at (x, y), `hits` mobs struck, `stopped` by a big foe. */
+  | { type: 'kickDash'; owner: number; x: number; y: number; dx: number; dy: number; ticks: number }
+  | { type: 'kickDashEnd'; owner: number; x: number; y: number; hits: number; stopped: boolean }
   /** Late mobs (systems/late.ts): a mask dancer marked (x, y) to strike there (a 'burst' when it does); a trail serpent came up at (x, y) to cross; a fuse ghost lit at (x, y). */
   | { type: 'maskMark'; x: number; y: number }
   | { type: 'serpent'; x: number; y: number }

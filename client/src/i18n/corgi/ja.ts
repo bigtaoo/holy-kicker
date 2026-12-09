@@ -14,9 +14,9 @@ export const corgiJa: Table<typeof corgiEn> = {
   monk: {
     title: '分隊',
     play: '出撃させる',
-    kicker: { name: 'ビスケット' },
-    fat: { name: 'ブリック', role: '腹バウンド：攻撃を受けるたび周りの虫を弾き飛ばす' },
-    novice: { name: 'ジンジャー', role: '軽やかな足：走っている間、攻撃を{n}回に1回かわす' },
+    kicker: { name: 'ビスケット', role: '正ダイブ：会心で倒すとダイブが2倍たまる。飛ばした虫が群れをなぎ倒す' },
+    fat: { name: 'ブリック', role: '腹当て：近くで倒すとダイブが2倍たまる。周りの虫をまとめて弾き飛ばす' },
+    novice: { name: 'ジンジャー', role: '飛びダイブ：走るだけでもダイブがたまる。群れを飛び抜けて虫を蹴散らす' },
   },
   tab: {
     train: '訓練',
@@ -56,6 +56,8 @@ export const corgiJa: Table<typeof corgiEn> = {
     rule1: '全員が同じヒーロー・武器・設計図で挑む', rule2: '装備・ブートキャンプ・復活なし',
   },
   tutorial: {
+    kickKey: 'チャージ完了！{key}でスーパーダイブ',
+    kickTap: 'チャージ完了！タップでスーパーダイブ',
     auto: '武器は自動で撃つ',
     gems: 'おやつを拾ってレベルアップ',
     gather: 'おやつがたまってる！歩いて拾おう',

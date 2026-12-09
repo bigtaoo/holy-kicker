@@ -17,9 +17,9 @@ export const corgiEn: Table<typeof monkEn> = {
   monk: {
     title: 'Squad',
     play: 'Deploy',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Belly Bounce: every blow he takes bounces nearby bugs away' },
-    novice: { name: 'Ginger', role: 'Light Feet: on the move, 1 in {n} blows misses her' },
+    kicker: { name: 'Biscuit', role: 'Clean Strike: crit kills count double toward his pounce, which sends one bug bowling through the rest' },
+    fat: { name: 'Brick', role: 'Belly Bump: kills close to him count double toward his pounce, which bumps every bug around him away' },
+    novice: { name: 'Ginger', role: 'Flying Pounce: running charges her pounce too; she flies through the swarm, knocking bugs aside' },
   },
   tab: {
     train: 'Camp',
@@ -59,6 +59,8 @@ export const corgiEn: Table<typeof monkEn> = {
     rule1: 'Everyone plays the same hero, weapon and blueprints', rule2: 'No gear, no Boot Camp, no revives',
   },
   tutorial: {
+    kickKey: 'Charged! Press {key} for a Super Pounce',
+    kickTap: 'Charged! Tap for a Super Pounce',
     auto: 'Your weapon fires on its own',
     gems: 'Grab the treats to level up',
     gather: 'Treats piling up! Walk over them',

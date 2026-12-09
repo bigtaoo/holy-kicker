@@ -13,9 +13,9 @@ export const corgiDe: Table<typeof corgiEn> = {
   monk: {
     title: 'Trupp',
     play: 'Ausrücken',
-    kicker: { name: 'Biscuit' },
-    fat: { name: 'Brick', role: 'Bauchprall: Jeder Treffer, den er einsteckt, stößt nahe Käfer weg' },
-    novice: { name: 'Ginger', role: 'Leichtfuß: In Bewegung verfehlt sie 1 von {n} Treffern' },
+    kicker: { name: 'Biscuit', role: 'Sauberer Sprung: Krit-Kills laden seinen Sprung doppelt; der Käfer kegelt durch den Schwarm' },
+    fat: { name: 'Brick', role: 'Bauchstoß: Kills nah bei ihm laden seinen Sprung doppelt; er stößt alle Käfer um sich weg' },
+    novice: { name: 'Ginger', role: 'Flugsprung: Laufen lädt ihren Sprung auch; sie fliegt durch den Schwarm und stößt Käfer beiseite' },
   },
   tab: {
     train: 'Camp',
@@ -55,6 +55,8 @@ export const corgiDe: Table<typeof corgiEn> = {
     rule1: 'Alle spielen denselben Helden, dieselbe Waffe und dieselben Baupläne', rule2: 'Keine Ausrüstung, kein Camp, keine Wiederbelebung',
   },
   tutorial: {
+    kickKey: 'Aufgeladen! {key} drücken: Supersprung',
+    kickTap: 'Aufgeladen! Tippen: Supersprung',
     auto: 'Deine Waffe feuert automatisch',
     gems: 'Sammle die Leckerli zum Aufsteigen',
     gather: 'Leckerli liegen herum! Lauf drüber',

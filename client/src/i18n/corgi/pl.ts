@@ -14,9 +14,9 @@ export const corgiPl: Table<typeof corgiEn> = {
   monk: {
     title: 'Oddział',
     play: 'Do akcji',
-    kicker: { name: 'Herbatnik' },
-    fat: { name: 'Cegła', role: 'Sprężysty Brzuch: każdy otrzymany cios odrzuca pobliskie robale' },
-    novice: { name: 'Imbir', role: 'Lekkie Łapki: w biegu co {n}. cios ją omija' },
+    kicker: { name: 'Herbatnik', role: 'Czysty Cios: krytyczne zabójstwa ładują skok podwójnie; trafiony robal tnie przez rój' },
+    fat: { name: 'Cegła', role: 'Cios Brzuchem: zabójstwa blisko niego ładują skok podwójnie; odrzuca wszystkie robale wokół' },
+    novice: { name: 'Imbir', role: 'Skok z Lotu: bieganie też ładuje skok; przelatuje przez rój, rozrzucając robale' },
   },
   tab: {
     train: 'Obóz',
@@ -56,6 +56,8 @@ export const corgiPl: Table<typeof corgiEn> = {
     rule1: 'Wszyscy grają tym samym bohaterem, bronią i schematami', rule2: 'Bez ekwipunku, obozu i wskrzeszeń',
   },
   tutorial: {
+    kickKey: 'Naładowane! Naciśnij {key}: Superskok',
+    kickTap: 'Naładowane! Stuknij: Superskok',
     auto: 'Twoja broń strzela sama',
     gems: 'Zbieraj smakołyki, by awansować',
     gather: 'Pełno smakołyków! Podejdź i zbierz',
