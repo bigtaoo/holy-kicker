@@ -29,7 +29,10 @@ export interface DayZero {
   title?: boolean;
   buys: number;
   ads: number;
-  /** Interstitials shown, rewarded offers drawn with an ad ready and drawn with none (`offer`), ad-free cards bought (iOS). Missing before they were kept. */
+  /**
+   * Interstitials shown, rewarded offers drawn with an ad ready and drawn with none (`offer`), ad-free cards
+   * bought (iOS). Missing before they were kept.
+   */
   inters?: number;
   offers?: number;
   nofill?: number;
@@ -69,7 +72,10 @@ export function tagsOf(b: Pick<EventBatch, 'exp' | 'tester'>): Pick<Player, 'exp
   return { ...(exp.length > 0 && { exp }), ...(b.tester && { tester: true as const }) };
 }
 
-/** The install's tags to change after batch `b` (a newer arm list, the tester mark), or null when they stand. A batch from an older build, with no `exp`, leaves the arms kept; the mark is never taken back. */
+/**
+ * The install's tags to change after batch `b` (a newer arm list, the tester mark), or null when they stand.
+ * A batch from an older build, with no `exp`, leaves the arms kept; the mark is never taken back.
+ */
 export function retag(p: Pick<Player, 'exp' | 'tester'>, b: Pick<EventBatch, 'exp' | 'tester'>): Pick<Player, 'exp' | 'tester'> | null {
   const t = tagsOf(b);
   const exp = t.exp && t.exp.join(',') !== (p.exp ?? []).join(',') ? { exp: t.exp } : {};
@@ -89,7 +95,8 @@ export interface Progress {
 }
 
 export function emptyDayZero(): DayZero {
-  return { sessions: 0, starts: 0, ends: 0, wins: 0, quits: 0, best: 0, firstWave: 0, tutorial: false, buys: 0, ads: 0, inters: 0, offers: 0, nofill: 0, iaps: 0, secs: 0, left: '', leftWave: 0 };
+  return { sessions: 0, starts: 0, ends: 0, wins: 0, quits: 0, best: 0, firstWave: 0, tutorial: false, buys: 0, ads: 0, inters: 0,
+    offers: 0, nofill: 0, iaps: 0, secs: 0, left: '', leftWave: 0 };
 }
 
 /** Whole days from `first` to `day` (both YYYY-MM-DD). */
@@ -169,13 +176,15 @@ export function foldDayZero(d: DayZero | undefined, events: readonly ClientEvent
 }
 
 /** The boards' progress after a batch that arrived `offset` days after the install's first. */
-export function foldProgress(progress: Record<string, Progress> | undefined, events: readonly ClientEvent[], offset: number): Record<string, Progress> {
+export function foldProgress(progress: Record<string, Progress> | undefined, events: readonly ClientEvent[],
+  offset: number): Record<string, Progress> {
   const out = { ...progress };
   for (const ev of events) {
     if (ev.e !== 'run_end') continue;
     const p = ev.p ?? {};
     const chapter = num(p.chapter);
-    // an arena run (its waves past a chapter's) is no step through the chapters, nor a season trial (a hard chapter replayed with a mutator)
+    // an arena run (its waves past a chapter's) is no step through the chapters, nor a season trial (a hard
+    // chapter replayed with a mutator)
     if (chapter < 1 || chapter > LIMITS.chapters || Number(p.waves) > LIMITS.waves || p.trial === true) continue;
     const board = boardId(chapter, p.hard === true);
     const g = out[board] ?? { tries: 0, day: -1 };

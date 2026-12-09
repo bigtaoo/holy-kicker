@@ -20,7 +20,8 @@ function botRun(ticks: number) {
       else if (ev.type === 'hurt') damage += ev.value;
     }
   }
-  return { replay: takeReplay(engine, (engine.input as LocalInputSource).history), kills, picks, damage, level: engine.state.players[0].level };
+  return { replay: takeReplay(engine, (engine.input as LocalInputSource).history), kills, picks, damage,
+    level: engine.state.players[0].level };
 }
 
 describe('replay stats', () => {
@@ -58,8 +59,10 @@ describe('replay stats', () => {
     expect(r.build.spells).toEqual(p.spells.map((sp) => ({ id: sp.id, level: sp.level, evolved: sp.evolved })));
     expect(r.build.relicLv).toBe(p.relic);
     const m = { id: 'test', tags: [], chapter: 1, relic: 'ball', monk: 'kicker', engine: 0, hashOk: true, note: '' };
-    const won = { ...r, outcome: 'won', build: { ...r.build, spells: [{ id: 'palm', level: 5, evolved: true }], passives: [{ id: 'eye', level: 2 }] } };
-    const lost = { ...r, outcome: 'lost', wave: 10, build: { ...r.build, spells: [{ id: 'bolt', level: 3, evolved: false }], passives: [] } };
+    const won = { ...r, outcome: 'won',
+      build: { ...r.build, spells: [{ id: 'palm', level: 5, evolved: true }], passives: [{ id: 'eye', level: 2 }] } };
+    const lost = { ...r, outcome: 'lost', wave: 10,
+      build: { ...r.build, spells: [{ id: 'bolt', level: 3, evolved: false }], passives: [] } };
     const rows = formatBuilds([{ m, r: won }, { m, r: lost }]);
     expect(rows.find((l) => l.includes('evolve:palm'))).toMatch(/evolve:palm\s+1\s+1\s+100%/);
     expect(rows.find((l) => l.includes('spell:bolt'))).toMatch(/spell:bolt\s+1\s+0\s+0%\s+10 \|\s+1\s+100%/);
@@ -81,7 +84,10 @@ describe('the horde around the hero', () => {
   });
 
   it('counts the sides of the hero mobs stand on, and those behind him as he runs', () => {
-    const ring = state(Array.from({ length: 8 }, (_, i) => [Math.round(200 * Math.cos((i + 0.5) * Math.PI / 4)), Math.round(200 * Math.sin((i + 0.5) * Math.PI / 4))]));
+    const ring = state(
+      Array.from({ length: 8 },
+        (_, i) => [Math.round(200 * Math.cos((i + 0.5) * Math.PI / 4)), Math.round(200 * Math.sin((i + 0.5) * Math.PI / 4))]),
+    );
     const h = hordeAround(ring, 0, 0, 1000, 0);
     expect(h.sectors).toBe(8);
     expect(h.near).toBe(8);

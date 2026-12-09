@@ -11,7 +11,8 @@ const INSTALL = 'abcdefgh1234';
 function deps(over: Partial<Deps> = {}): Deps & { store: MemoryStore } {
   const store = new MemoryStore();
   const resim = { push: (r: ResimRef) => void store.settleBoardRun(r.board, r.tag, r.at, true) };
-  return { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_r, p) => p, ...over } as Deps & { store: MemoryStore };
+  return { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_r, p) => p, ...over } as Deps
+    & { store: MemoryStore };
 }
 
 function req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Req {
@@ -20,19 +21,45 @@ function req(method: string, path: string, body?: unknown, headers: Record<strin
 }
 
 const batch = (over: object = {}) => ({
-  install: INSTALL, session: 'session01', host: 'web', build: '0.0.1', locale: 'zh-CN',
-  events: [{ e: 'run_start', t: NOW - 1000, p: { chapter: 2, hard: false } }], ...over,
+  install: INSTALL,
+  session: 'session01',
+  host: 'web',
+  build: '0.0.1',
+  locale: 'zh-CN',
+  events: [{ e: 'run_start', t: NOW - 1000, p: { chapter: 2, hard: false } }],
+  ...over,
 });
 
 const run = (over: Partial<RunEntry> = {}): RunEntry => ({
-  install: INSTALL, host: 'crazygames', build: '0.0.1', chapter: 1, hard: false, won: false, wave: 20,
-  tenths: 3000, level: 12, kills: 900, monk: 'kicker', relic: 'ball', ...over,
+  install: INSTALL,
+  host: 'crazygames',
+  build: '0.0.1',
+  chapter: 1,
+  hard: false,
+  won: false,
+  wave: 20,
+  tenths: 3000,
+  level: 12,
+  kills: 900,
+  monk: 'kicker',
+  relic: 'ball',
+  ...over,
 });
 
-const replay = { engine: 31, config: { seed: 5, waves: 50 }, wave: 1, cmds: [1, 0, 16384, 255, 0, 31, 0, 0, 0, 6], tick: 900, hash: 123456 };
+const replay = { engine: 31, config: { seed: 5, waves: 50 }, wave: 1, cmds: [1, 0, 16384, 255, 0, 31, 0, 0, 0, 6], tick: 900,
+  hash: 123456 };
 const post = (over: Partial<RunEntry> = {}) => ({ ...run(over), replay });
 const report = (over: object = {}) => ({
-  install: INSTALL, host: 'web', build: '0.0.1', locale: 'de', text: 'The boss got stuck', device: 'Mozilla/5.0', chapter: 1, wave: 12, replay, ...over,
+  install: INSTALL,
+  host: 'web',
+  build: '0.0.1',
+  locale: 'de',
+  text: 'The boss got stuck',
+  device: 'Mozilla/5.0',
+  chapter: 1,
+  wave: 12,
+  replay,
+  ...over,
 });
 
 describe('checks', () => {
@@ -44,17 +71,23 @@ describe('checks', () => {
     expect(checkBatch(batch({ events: [{ e: 'hack', t: NOW }] }), NOW).ok).toBe(false);
     expect(checkBatch(batch({ events: [{ e: 'session', t: NOW - LIMITS.late - 1 }] }), NOW).ok).toBe(false);
     expect(checkBatch(batch({ events: [{ e: 'session', t: NOW, p: { x: { y: 1 } } }] }), NOW).ok).toBe(false);
-    expect(checkBatch(batch({ events: Array.from({ length: LIMITS.batchEvents + 1 }, () => ({ e: 'session', t: NOW })) }), NOW).ok).toBe(false);
+    expect(checkBatch(batch({ events: Array.from({ length: LIMITS.batchEvents + 1 }, () => ({ e: 'session', t: NOW })) }), NOW).ok).toBe(
+      false,
+    );
     expect(checkBatch(batch({ events: [{ e: 'session', t: NOW, n: 0 }] }), NOW).ok).toBe(false);
     expect(checkBatch(batch({ events: [{ e: 'session', t: NOW, n: 1.5 }] }), NOW).ok).toBe(false);
   });
 
   it('take a full perf snapshot and an anomaly', () => {
-    const p = { why: 'end', secs: 240, fps: 58, p5: 41, long: 3, lv0: 'high', lvMin: 'phone', lv: 'high', mobs: 210, nth: 2, heap: 96, heapUp: 12, tex: 140, texUp: 4, texMB: 88, nodes: 2400, nodesUp: 1900 };
+    const p = { why: 'end', secs: 240, fps: 58, p5: 41, long: 3, lv0: 'high', lvMin: 'phone', lv: 'high', mobs: 210, nth: 2, heap: 96,
+      heapUp: 12, tex: 140, texUp: 4, texMB: 88, nodes: 2400, nodesUp: 1900 };
     expect(Object.keys(p).length).toBeLessThanOrEqual(LIMITS.props);
     const lost = { kind: 'webgl_lost', place: 'run', wave: 9, heap: 300, tex: 180, texMB: 210, nodes: 3000 };
     const error = { kind: 'error', place: 'run', msg: 'x is undefined', src: 'index-abc.js:1:2345', wave: 9 };
-    expect(checkBatch(batch({ events: [{ e: 'perf', t: NOW, p }, { e: 'anomaly', t: NOW, p: lost }, { e: 'anomaly', t: NOW, p: error }] }), NOW).ok).toBe(true);
+    expect(
+      checkBatch(batch({ events: [{ e: 'perf', t: NOW, p }, { e: 'anomaly', t: NOW, p: lost }, { e: 'anomaly', t: NOW, p: error }] }), NOW)
+        .ok,
+    ).toBe(true);
     const tooMany = Object.fromEntries(Array.from({ length: LIMITS.props + 1 }, (_, i) => [`k${i}`, i]));
     expect(checkBatch(batch({ events: [{ e: 'perf', t: NOW, p: tooMany }] }), NOW).ok).toBe(false);
   });
@@ -103,7 +136,8 @@ describe('routes', () => {
 
   it('keeps a numbered event once when its batch comes again, and counts the run once', async () => {
     const d = deps();
-    const end = { e: 'run_end', t: NOW - 500, n: 2, p: { chapter: 1, hard: false, won: true, wave: 50, tenths: 9000, kills: 900, level: 30 } };
+    const end = { e: 'run_end', t: NOW - 500, n: 2,
+      p: { chapter: 1, hard: false, won: true, wave: 50, tenths: 9000, kills: 900, level: 30 } };
     const first = batch({ events: [{ e: 'run_start', t: NOW - 1000, n: 1, p: { chapter: 1, hard: false } }, end] });
     await route(req('POST', '/v1/events', first), d);
     const progress = structuredClone(d.store.players.get(INSTALL)!.progress);
@@ -121,7 +155,8 @@ describe('routes', () => {
     const ua = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36';
     await route(req('POST', '/v1/events', batch(), { 'user-agent': ua, 'cf-ipcountry': 'EG' }), d);
     await route(req('POST', '/v1/events', batch(), { 'cf-ipcountry': 'DE' }), d);
-    expect(d.store.players.get(INSTALL)!.aud).toEqual({ device: 'mobile', browser: 'Chrome', os: 'Android', country: 'EG', app: 'browser' });
+    expect(d.store.players.get(INSTALL)!.aud).toEqual({ device: 'mobile', browser: 'Chrome', os: 'Android', country: 'EG',
+      app: 'browser' });
   });
 
   it('drops what a headless browser sends', async () => {
@@ -134,7 +169,7 @@ describe('routes', () => {
     expect((await d.store.stats(1, NOW, 'web')).beacons).toEqual([]);
   });
 
-  it('keeps each install\'s best run per board and ranks it', async () => {
+  it("keeps each install's best run per board and ranks it", async () => {
     const d = deps();
     const first = await route(req('POST', '/v1/runs', post()), d);
     expect(first.body).toMatchObject({ board: 'c1', rank: 1, best: true, tag: tagOf(INSTALL, 'salt') });
@@ -165,12 +200,18 @@ describe('routes', () => {
     expect((await route(req('POST', '/v1/name', { install: INSTALL, host: 'crazygames', name: 'Sh1t head' }), d)).status).toBe(400);
     // a run whose name is refused still counts, under the name kept before
     expect((await route(req('POST', '/v1/runs', post({ wave: 25, tenths: 4000, host: 'poki', name: 'Iron Head' })), d)).status).toBe(200);
-    const b = (await route(req('GET', '/v1/boards/c1', undefined, { 'x-hk-install': INSTALL }), d)).body as { rows: { name: string; dice: number }[]; mine: { dice: number } };
+    const b = (await route(req('GET', '/v1/boards/c1', undefined, { 'x-hk-install': INSTALL }), d)).body as {
+      rows: { name: string; dice: number }[];
+      mine: { dice: number };
+    };
     expect(b.rows.map((r) => [r.name, r.dice])).toEqual([['kicker42', 0], ['', dice]]);
     expect(b.mine.dice).toBe(dice);
     // signing in to the portal later swaps the dice name for the account's
     await route(req('POST', '/v1/name', { install: INSTALL, host: 'crazygames', name: 'IronHead' }), d);
-    expect(((await route(req('GET', '/v1/boards/c1'), d)).body as { rows: { name: string; dice: number }[] }).rows[1]).toMatchObject({ name: 'IronHead', dice: 0 });
+    expect(((await route(req('GET', '/v1/boards/c1'), d)).body as { rows: { name: string; dice: number }[] }).rows[1]).toMatchObject({
+      name: 'IronHead',
+      dice: 0,
+    });
     // and so does Game Center's nickname on iOS
     expect((await route(req('POST', '/v1/name', { install: INSTALL, host: 'ios', name: 'Sh1t head' }), d)).status).toBe(400);
     await route(req('POST', '/v1/name', { install: INSTALL, host: 'ios', name: 'KickerGC' }), d);
@@ -187,12 +228,14 @@ describe('routes', () => {
   });
 
   it('takes portal names in any script and refuses rude or staff ones however spelt', () => {
-    for (const ok of ['小和尚', 'Kicker Monk', 'Сергей_7', '김민수', 'glass', 'Computer', 'Rick Tracy', 'Shotgun', 'Slot 2024', 'Bob 1987']) expect(checkName(ok)).toMatchObject({ ok: true });
+    for (const ok of ['小和尚', 'Kicker Monk', 'Сергей_7', '김민수', 'glass', 'Computer', 'Rick Tracy', 'Shotgun', 'Slot 2024', 'Bob 1987'])
+      expect(checkName(ok)).toMatchObject({ ok: true });
     expect(checkName('a')).toEqual({ ok: false, why: 'length' });
     expect(checkName('x'.repeat(LIMITS.nameMax + 1))).toEqual({ ok: false, why: 'length' });
     expect(checkName('<b>hi</b>')).toEqual({ ok: false, why: 'chars' });
     expect(checkName('😀😀')).toEqual({ ok: false, why: 'chars' });
-    for (const rude of ['F u c k', 'F4ck off', 'sh1t', 'b1tch', '5lut', 'f4ggot', 'a55', 'D1ck', 'big ass', '傻逼玩家', 'Admin', 'ＡＤＭＩＮ', 'kurwa_mac']) expect(checkName(rude)).toEqual({ ok: false, why: 'rude' });
+    for (const rude of ['F u c k', 'F4ck off', 'sh1t', 'b1tch', '5lut', 'f4ggot', 'a55', 'D1ck', 'big ass', '傻逼玩家', 'Admin',
+      'ＡＤＭＩＮ', 'kurwa_mac']) expect(checkName(rude)).toEqual({ ok: false, why: 'rude' });
   });
 
   it('guards the stats with the admin key and limits each caller', async () => {
@@ -201,8 +244,11 @@ describe('routes', () => {
     expect((await route(req('GET', '/v1/stats?days=7', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(200);
     expect((await route(req('GET', '/v1/stats?host=poki', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(200);
     expect((await route(req('GET', '/v1/stats?host=steam', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(400);
-    expect((await route(req('GET', '/v1/stats?days=1&to=2026-10-09', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(200);
-    expect((await route(req('GET', '/v1/stats?exp=first20:short&testers=1', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(200);
+    expect((await route(req('GET', '/v1/stats?days=1&to=2026-10-09', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(
+      200,
+    );
+    expect((await route(req('GET', '/v1/stats?exp=first20:short&testers=1', undefined, { authorization: 'Bearer key' }), deps())).status)
+      .toBe(200);
     expect((await route(req('GET', '/v1/stats?exp=first20', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(200);
     expect((await route(req('GET', '/v1/stats?exp=First$', undefined, { authorization: 'Bearer key' }), deps())).status).toBe(400);
     for (const to of ['2026-13-01', '2026-02-30', 'yesterday', '2026-1-9']) {
@@ -218,7 +264,8 @@ describe('routes', () => {
     const limiter = new Limiter(RATES, () => t);
     const d = deps({ allow: limiter.allow.bind(limiter), now: () => t });
     // each from a new address: the address buckets never fill, the install's does
-    const send = (n: number, install = INSTALL) => route({ ...req('POST', '/v1/runs', post({ install, wave: 20 + (n % 10) })), ip: `10.0.0.${n}` }, d);
+    const send = (n: number, install = INSTALL) =>
+      route({ ...req('POST', '/v1/runs', post({ install, wave: 20 + (n % 10) })), ip: `10.0.0.${n}` }, d);
     for (let n = 0; n < RATES.install.burst; n++) expect((await send(n)).status).toBe(200);
     expect(await send(99)).toEqual(INSTALL_LIMITED);
     expect(INSTALL_LIMITED).toEqual({ status: 429, body: { error: 'install rate' } });
@@ -282,7 +329,9 @@ describe('routes', () => {
     const d = deps({ now: () => t++ });
     for (const text of ['a', 'b', 'c']) await route(req('POST', '/v1/reports', report({ text })), d);
     const admin = { authorization: 'Bearer key' };
-    const list = async (q: string) => ((await route(req('GET', `/v1/reports${q}`, undefined, admin), d)).body as { text: string; at: number }[]);
+    const list = async (
+      q: string,
+    ) => ((await route(req('GET', `/v1/reports${q}`, undefined, admin), d)).body as { text: string; at: number }[]);
     expect((await list('')).map((r) => r.text)).toEqual(['c', 'b', 'a']);
     expect((await list('?limit=2')).map((r) => r.text)).toEqual(['c', 'b']);
     // a nonsense limit falls back to the default rather than to nothing
@@ -309,7 +358,7 @@ describe('routes', () => {
     expect(checkReport(report({ replay: { ...replay, config: { pad: 'x'.repeat(LIMITS.replayConfig) } } })).ok).toBe(false);
   });
 
-  it('refills each caller\'s bucket over time', () => {
+  it("refills each caller's bucket over time", () => {
     let t = 0;
     const l = new Limiter({ runs: { burst: 2, perMinute: 6 } }, () => t);
     expect([l.allow('runs', 'a'), l.allow('runs', 'a'), l.allow('runs', 'a')]).toEqual([true, true, false]);
