@@ -23,14 +23,20 @@ const SLOT_R = 66;
 const SEAL_R = 32;
 /** From one slot's badge centre to the next one's down a side. */
 const SLOT_STEP = 318;
-/** A side's centre from the middle; its labels' width, clear of the hero and the screen's edge. */
-const SIDE_X = 382;
-const TEXT_W = 284;
-/** A landscape tab's labels: wider, so an English name keeps to one line and the doll fits a short window. */
-const WIDE_TEXT_W = 340;
+/**
+ * A side's centre from the middle and its labels' width, clear of the hero and the screen's edge:
+ * wide enough for an English name, and "Not found yet", on one line at full size (48).
+ */
+const SIDE_X = 342;
+const TEXT_W = 360;
+/** A landscape tab's: the doll stands beside the stats card, with room to spread out. */
+const WIDE_SIDE_X = 382;
+const WIDE_TEXT_W = 370;
+/** How far a landscape doll's labels reach from its middle (the stats card stands beyond them, gearTab.ts). */
+export const WIDE_REACH = WIDE_SIDE_X + WIDE_TEXT_W / 2;
 const NAME_SIZE = 48;
 const NAME_LINE = 52;
-const TIER_SIZE = 40;
+const TIER_SIZE = 48;
 const LIP = 9;
 const READY = 0x4fd1a0;
 const STROKE = { stroke: { color: COLORS.outline, width: 7 } };
@@ -57,6 +63,7 @@ export interface DollSlot {
  */
 export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], open: (slot: GearSlot) => void, wide = false, pick?: (i: number) => void): Container {
   const textW = wide ? WIDE_TEXT_W : TEXT_W;
+  const sideX = wide ? WIDE_SIDE_X : SIDE_X;
   const c = new Container();
   const seals: Container[] = [];
   const place = (side: readonly GearSlot[], x: number) => side.forEach((slot, i) => {
@@ -73,8 +80,8 @@ export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], op
       seals.push(seal);
     }
   });
-  place(LEFT, -SIDE_X);
-  place(RIGHT, SIDE_X);
+  place(LEFT, -sideX);
+  place(RIGHT, sideX);
   for (const seal of seals) c.addChild(seal);
   return c;
 }
@@ -114,7 +121,8 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   }
   const name = label(itemName(item), NAME_SIZE, found ? COLORS.text : COLORS.dim, {
     // Chinese and Japanese names have no spaces: they may break between any two characters
-    ...STROKE, wordWrap: true, wordWrapWidth: textW, lineHeight: NAME_LINE, breakWords: CJK.test(itemName(item)),
+    // (the wrap measures the letters without their outline, so it wraps a little short of the column)
+    ...STROKE, wordWrap: true, wordWrapWidth: textW - 8, lineHeight: NAME_LINE, breakWords: CJK.test(itemName(item)),
   });
   name.anchor.set(0.5, 0);
   // it wraps between words; only a single word wider than the column, or a third line (which would
@@ -122,10 +130,16 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   const k = Math.min(1, textW / name.width, (2 * NAME_LINE + 8) / name.height);
   name.scale.set(k);
   name.y = SLOT_R + LIP + 12;
-  const sub = label(found ? tierName(tier as Tier) : t('gear.none'), TIER_SIZE, found ? TIER_COLORS[tier] : COLORS.dim, STROKE);
+  const subText = found ? tierName(tier as Tier) : t('gear.none');
+  const sub = label(subText, TIER_SIZE, found ? TIER_COLORS[tier] : COLORS.dim, {
+    ...STROKE, wordWrap: true, wordWrapWidth: textW - 8, lineHeight: NAME_LINE, breakWords: CJK.test(subText),
+  });
   sub.anchor.set(0.5, 0);
-  if (sub.width > textW) sub.scale.set(textW / sub.width);
   sub.y = name.y + name.height + 2;
+  // a long line (de "Noch nicht gefunden") takes a second line when the name left room for it; it
+  // shrinks only where that would run into the slot below
+  const room = SLOT_STEP - SLOT_R - sub.y - 6;
+  sub.scale.set(Math.min(1, textW / sub.width, room / sub.height));
   view.addChild(base, top, name, sub);
   view.eventMode = 'static';
   view.cursor = 'pointer';
