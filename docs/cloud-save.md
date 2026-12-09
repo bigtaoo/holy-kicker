@@ -128,7 +128,8 @@ is never lost to "the last write wins":
   `best`, `stars`, `hardBest`, `hardStars`; `runs`, `kills`, `trained`, `gifts` (with its
   `giftDay`); the bit fields `chests`, `opened`, `hardChests`, `hardOpened`, `monks`, `achieved`,
   `seen`, `sutras` (OR, `achieved` word by word to the longer of the two); `firstRunDone` (OR);
-  the codex (union); `firstDay` (the earliest set one); `bestStreak` (the higher).
+  the codex (union); `firstDay` (the earliest set one); `bestStreak` (the higher); `lamps` (the
+  higher).
 - **The daily streak follows the save that played a daily last**: `streak` with its `streakDay`
   (the later day; the same day keeps the longer streak). `dailyBest` is the later daily's best
   (its id sorts by date; the same daily keeps the more waves).

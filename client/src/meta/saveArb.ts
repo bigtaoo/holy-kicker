@@ -100,6 +100,7 @@ export function randomSave(r: Rand): SaveData {
     back: r.chance(0.3) ? { day: day - r.int(30), tier: r.int(2), given: r.int(4), giftDay: r.chance(0.5) ? day : 0 } : newBack(),
     codes: Array.from({ length: r.int(4) }, () => r.int(2 ** 32).toString(16).padStart(8, '0')),
     event: r.chance(0.4) ? { id: r.pick(['lantern2026', 'fair2']), points: r.int(1200), claimed: r.int(1024), day: 20261221 + r.int(10), today: r.int(120) } : newProgress(),
+    lamps: r.chance(0.3) ? r.int(BALANCE.lamps.count + 1) : 0,
   });
 }
 

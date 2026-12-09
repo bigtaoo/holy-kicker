@@ -43,11 +43,15 @@ const PANELS: Record<string, (s: Lobby) => void> = {
   'challenge.daily': (s) => { s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'; },
   'challenge.weekly': (s) => { s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'; },
   'gear.detail': (s) => { s.openTab('gear'); s.gearOpen = 'robe'; },
+  // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
+  // a late player 40 lamps in with copper for the next
+  lamps: (s) => { s.save = { ...s.save, cleared: 10, lamps: 40, copper: 90000 }; s.openTab('play'); s.econ.tasksView = 'lamps'; s.econ.modal = 'tasks'; },
 };
 
 /** The lobby's fields the sweep reaches into, as the page sees them. */
 interface Lobby {
   view: Container;
+  save: SaveData;
   figure: { view: Container } | null;
   drift: { view: Container } | null;
   econ: { modal: string | null; tasksView: string };

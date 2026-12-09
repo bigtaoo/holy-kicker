@@ -14,6 +14,7 @@ import type { MasteryBalance } from './mastery';
 import type { LowHealthBalance } from '../game/lowHealth';
 import type { GearBalance } from './gear';
 import type { InscriptionBalance } from './inscriptions';
+import type { LampBalance } from './lamps';
 import type { PatrolBalance } from './patrol';
 import type { ReminderBalance } from './reminders';
 import type { ShopBalance } from './shop';
@@ -91,6 +92,8 @@ export interface Balance {
   dyes: DyeBalance;
   /** The season trial (trial.ts): the mutators by season and the milestones. */
   trial: TrialBalance;
+  /** The offering lamps (lamps.ts): where they open, their prices, titles and dyes. */
+  lamps: LampBalance;
   fall: FallBalance;
   firstRun: FirstRunBalance;
   /** The daily challenge (challenge.ts): the player level it opens at and its milestones. */

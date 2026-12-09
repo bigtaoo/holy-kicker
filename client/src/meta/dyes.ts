@@ -9,10 +9,13 @@ import type { SaveData } from './save';
 // mineral and gold ones jade; a gold dye with a `season` goes on sale in that season (one new a
 // season), and a season dye is the season trial's prize (trial.ts) that comes to the shop
 // `returnAfter` seasons later. An event dye is never on sale: a limited-time event pays it (the
-// Lantern Fair's last step, events.ts). The list only ever grows at its end: a save keeps its bits by
+// Lantern Fair's last step, events.ts); nor is an offering dye, which a milestone lamp gives (lamps.ts). The list only ever grows at its end: a save keeps its bits by
 // index. Nothing here reaches the engine, a replay or a board. Pure: (save, now) in, save out.
 
-export type DyeTier = 'cloth' | 'mineral' | 'gold' | 'season' | 'event';
+export type DyeTier = 'cloth' | 'mineral' | 'gold' | 'season' | 'event' | 'offering';
+/** The tiers never on sale. */
+type Given = 'event' | 'offering';
+const given = (tier: DyeTier): tier is Given => tier === 'event' || tier === 'offering';
 
 export interface DyeEntry {
   id: string;
@@ -24,8 +27,8 @@ export interface DyeEntry {
 export interface DyeBalance {
   /** The chapter whose clear opens the dye shop. */
   opens: number;
-  /** One dye for one monk, in copper or jade, by tier (none for the event tier, never sold). */
-  prices: Record<Exclude<DyeTier, 'event'>, { copper?: number; jade?: number }>;
+  /** One dye for one monk, in copper or jade, by tier (none for the event and offering tiers, never sold). */
+  prices: Record<Exclude<DyeTier, Given>, { copper?: number; jade?: number }>;
   /** Seasons after its own that a season dye goes on sale. */
   returnAfter: number;
   list: DyeEntry[];
@@ -118,13 +121,13 @@ export function dyeShopOpen(save: SaveData): boolean {
 
 export function dyePrice(d: number): { copper?: number; jade?: number } {
   const tier = D.list[d].tier;
-  return tier === 'event' ? {} : D.prices[tier];
+  return given(tier) ? {} : D.prices[tier];
 }
 
 /** Whether dye `d` is on sale in the season `now` falls in. */
 export function onSale(d: number, now: number): boolean {
   const e = D.list[d];
-  if (e.tier === 'event') return false;
+  if (given(e.tier)) return false;
   const season = seasonOf(now);
   if (e.tier === 'season') return season >= (e.season ?? 0) + D.returnAfter;
   return season >= (e.season ?? 0);

@@ -425,16 +425,19 @@ Something bought with copper, jade or an ad in the lobby, or by the results' pow
 | `monk` | `client/src/ui/lobby/lobbySheets.ts:37` | `monk`, `spent` |
 | `train` (results) | `client/src/ui/shell/runFlow.ts:453` | `node`, `spent`, `from: 'results'` |
 | `merge` (results) | `client/src/ui/shell/runFlow.ts:454` | `n`, `spent`, `from: 'results'` |
+| `lamp` | `client/src/ui/economy/lobbyEconomy.ts:406` | `n`, `spent`, `title`, `dye` |
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
-| `item` | `patrol`, `chest`, `train`, `monk`, `merge` | What was bought. | always |
-| `spent` | number | `patrol` and `chest`: the jade paid beyond what the haul paid in (a copper chest reports 0). `train`: copper. `monk`: its jade price (`monkPrice`). `merge`: what the step spent. | always |
+| `item` | `patrol`, `chest`, `train`, `monk`, `merge`, `lamp` | What was bought. | always |
+| `spent` | number | `patrol` and `chest`: the jade paid beyond what the haul paid in (a copper chest reports 0). `train`: copper. `monk`: its jade price (`monkPrice`). `merge`: what the step spent. `lamp`: its copper price. | always |
 | `pay` | `ad`, `jade` | How a quick patrol was paid. | `patrol` |
 | `kind` | `free`, `ad`, `copper`, `jade` | How a chest was opened. | `chest` |
 | `node` | string | The training node. | `train` |
 | `monk` | string | The monk bought. | `monk` |
-| `n` | number | Merges done. | `merge` |
+| `n` | number | Merges done; the lamp lit (1–108). | `merge`, `lamp` |
+| `title` | number | The title the lamp earned (1–12). | `lamp`, every 9th |
+| `dye` | string | The offering dye the lamp gave. | `lamp` 36, 72, 108 (monk build) |
 | `copper`, `jade` | number | The haul paid out. | `patrol`, `chest` |
 | `drops` | number | Gear drops in the haul (a count). | `patrol`, `chest` |
 | `from` | `results` | Bought by the results' "Power up and play again". | results buys |

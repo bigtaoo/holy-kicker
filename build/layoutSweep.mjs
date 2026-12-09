@@ -67,6 +67,9 @@ const PANELS = {
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
   'gear.detail': `s.openTab('gear'); s.gearOpen = 'robe'`,
   technique: `s.openTab('play'); s.techniques.open = true`,
+  // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
+  // a late player 40 lamps in with copper for the next
+  lamps: `s.techniques.open = false; s.save = { ...s.save, cleared: 10, lamps: 40, copper: 90000 }; s.openTab('play'); s.econ.tasksView = 'lamps'; s.econ.modal = 'tasks'`,
 };
 /** The runs judged: chapter 6's wave 6, played by the bot on a fixed seed so its level-ups offer the same cards each sweep. */
 const RUN_QUERY = 'direct&autoplay&wave=11&seed=7&ads=fake';
