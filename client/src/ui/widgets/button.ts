@@ -152,6 +152,6 @@ export function videoBadge(h: number, color: number): Graphics {
 
 /** A button's label, for callers that change it later. */
 export function buttonLabel(b: Container): Text {
-  const top = b.children[1] as Container;
+  const top = b.children[1];
   return top.children.find((c): c is Text => c instanceof Text)!;
 }

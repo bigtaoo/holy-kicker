@@ -112,7 +112,8 @@ export function drawFrame(g: Graphics, name: FrameName, x: number, y: number, w:
       const color = grainColor(Number(frame.fill), o.tint ?? 0xffffff, ATLAS.grain);
       // a FillPattern as `fill` would force the colour to white; its texture and transform keep the tint
       const p = pattern(name, grain);
-      g.roundRect(b.x, b.y, b.w, b.h, Math.min(b.r, b.w / 2, b.h / 2)).fill({ texture: p.texture, matrix: p.transform, textureSpace: 'global', color });
+      g.roundRect(b.x, b.y, b.w, b.h, Math.min(b.r, b.w / 2, b.h / 2)).fill({ texture: p.texture, matrix: p.transform,
+        textureSpace: 'global', color });
     }
   }
   return true;

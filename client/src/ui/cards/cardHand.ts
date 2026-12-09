@@ -52,7 +52,8 @@ export function cardHand(): CardHand {
     const base = hand.texture.height > 1 ? HEIGHT / hand.texture.height : 1;
     hand.scale.set(base * (1 - 0.08 * (1 - lift)));
     ring.clear();
-    if (ripple >= 0) ring.circle(0, 0, 36 + ripple * 110).stroke({ color: COLORS.gold, width: 14 * (1 - ripple) + 4, alpha: 1 - ripple * 0.8 });
+    if (ripple >= 0)
+      ring.circle(0, 0, 36 + ripple * 110).stroke({ color: COLORS.gold, width: 14 * (1 - ripple) + 4, alpha: 1 - ripple * 0.8 });
   };
   update(0);
   return { view, update };

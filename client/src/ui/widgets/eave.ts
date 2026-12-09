@@ -31,8 +31,8 @@ export function drawEave(g: Graphics, x: number, y: number, w: number, depth: nu
   if (line > 0) g.poly(body).stroke({ color: COLORS.outline, width: line, join: 'round' });
   const gold = o.trim === undefined ? COLORS.trim : o.trim;
   if (gold !== null && trim.length >= 4) {
-    g.moveTo(trim[0]!, trim[1]!);
-    for (let i = 2; i < trim.length; i += 2) g.lineTo(trim[i]!, trim[i + 1]!);
+    g.moveTo(trim[0], trim[1]);
+    for (let i = 2; i < trim.length; i += 2) g.lineTo(trim[i], trim[i + 1]);
     g.stroke({ color: gold, width: Math.max(3, depth * 0.08), cap: 'round', join: 'round' });
   }
   return g;

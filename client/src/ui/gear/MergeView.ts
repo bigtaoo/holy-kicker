@@ -142,7 +142,8 @@ export class MergeView {
       this.burst = true;
       this.pop(color, 26, 1100);
       this.pop(0xffffff, 10, 800);
-      this.fx.pool.emit({ shape: 'ring', x: 0, y: 0, vx: 0, vy: 0, life: 0.45, size0: 60, size1: 700, rotation: 0, spin: 0, drag: 1, color, alpha: 1 });
+      this.fx.pool.emit({ shape: 'ring', x: 0, y: 0, vx: 0, vy: 0, life: 0.45, size0: 60, size1: 700, rotation: 0, spin: 0, drag: 1, color,
+        alpha: 1 });
     }
     this.item.visible = !!f.item;
     if (f.item) {
@@ -173,9 +174,20 @@ export class MergeView {
       const v = speed * (0.6 + Math.random() * 0.6);
       const ray = i % 3 === 0;
       this.fx.pool.emit({
-        shape: ray ? 'band' : 'spark', x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35 + Math.random() * 0.25,
-        size0: ray ? 70 : 40, size1: 6, rotation: ray ? a : Math.random() * Math.PI, spin: ray ? 0 : 8, drag: 0.05,
-        color: i % 4 ? color : 0xffffff, alpha: 1, aspect: ray ? 0.25 : 1,
+        shape: ray ? 'band' : 'spark',
+        x: 0,
+        y: 0,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: 0.35 + Math.random() * 0.25,
+        size0: ray ? 70 : 40,
+        size1: 6,
+        rotation: ray ? a : Math.random() * Math.PI,
+        spin: ray ? 0 : 8,
+        drag: 0.05,
+        color: i % 4 ? color : 0xffffff,
+        alpha: 1,
+        aspect: ray ? 0.25 : 1,
       });
     }
   }
@@ -185,8 +197,19 @@ export class MergeView {
     const a = Math.random() * Math.PI * 2;
     const r = 320;
     this.fx.pool.emit({
-      shape: 'glow', x: Math.cos(a) * r, y: Math.sin(a) * r, vx: -Math.cos(a) * r * 2.5, vy: -Math.sin(a) * r * 2.5, life: 0.4,
-      size0: 34, size1: 8, rotation: 0, spin: 0, drag: 1, color, alpha: 0.9,
+      shape: 'glow',
+      x: Math.cos(a) * r,
+      y: Math.sin(a) * r,
+      vx: -Math.cos(a) * r * 2.5,
+      vy: -Math.sin(a) * r * 2.5,
+      life: 0.4,
+      size0: 34,
+      size1: 8,
+      rotation: 0,
+      spin: 0,
+      drag: 1,
+      color,
+      alpha: 0.9,
     });
   }
 

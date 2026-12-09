@@ -10,11 +10,11 @@ import { timelineLayout } from './replaySeek';
 import { COLORS } from '../widgets/colors';
 import { label } from '../widgets/text';
 
-// A weekly top run's picks in order (docs/design.md "Challenges"): each card taken as a disc in
-// its kind's colour (on paper the card's aged paper disc ringed in it) with the item's icon (an evolution with a gold rim, a shrine blessing with its
-// own, SHRINE_ICON), the wave it came on under it. Under the board for the top rows, and under the
-// replay, where the pick at the replay's tick is ringed, the ones still to come are dimmed, and a
-// tap on one jumps the replay there.
+// A weekly top run's picks in order (docs/design.md "Challenges"): each card taken as a disc in its kind's
+// colour (on paper the card's aged paper disc ringed in it) with the item's icon (an evolution with a gold
+// rim, a shrine blessing with its own, SHRINE_ICON), the wave it came on under it. Under the board for the
+// top rows, and under the replay, where the pick at the replay's tick is ringed, the ones still to come are
+// dimmed, and a tap on one jumps the replay there.
 
 export interface TimelineOptions {
   /** The pick to ring (the replay's), -1 for none; the ones after it are dimmed. */
@@ -28,7 +28,8 @@ export interface TimelineOptions {
 const GOLD_RIM = COLORS.gold;
 
 /** The timeline in a box `width` by `height`, centred on x 0 with its top at y 0. */
-export function pickTimeline(picks: readonly PickWire[], icons: IconSheet, width: number, height: number, o: TimelineOptions = {}): Container {
+export function pickTimeline(picks: readonly PickWire[], icons: IconSheet, width: number, height: number,
+  o: TimelineOptions = {}): Container {
   const root = new Container();
   const g = timelineLayout(picks.length, width, height, o.max ?? 96);
   const cols = Math.min(g.cols, Math.max(1, picks.length));
@@ -63,16 +64,22 @@ function pickCell(p: PickWire, icons: IconSheet, cell: number, ringed: boolean):
       .circle(0, 0, r - bezel).fill(kind === 'evolve' ? TEMPLE.paperLit : TEMPLE.paperAged)
       .stroke({ color: kind === 'evolve' ? TEMPLE.goldLeaf : KIND_COLOR[kind] ?? COLORS.dim, width: Math.max(2, Math.round(r * 0.1)) });
   } else {
-    disc.circle(0, 0, r).fill(KIND_COLOR[kind] ?? COLORS.dim).stroke({ color: kind === 'evolve' ? GOLD_RIM : COLORS.outline, width: kind === 'evolve' ? 6 : 4 });
+    disc.circle(0, 0, r).fill(KIND_COLOR[kind] ?? COLORS.dim).stroke({ color: kind === 'evolve' ? GOLD_RIM : COLORS.outline,
+      width: kind === 'evolve' ? 6 : 4 });
   }
   c.addChild(disc);
   const shrine = kind === 'shrine' ? SHRINE_ICON[id as keyof typeof SHRINE_ICON] : undefined;
-  const icon = kind === 'shrine' ? (shrine ? iconSprite(icons, shrine, r * 1.5) : null) : (kind === 'evolve' ? evolvedIcon : iconSprite)(icons, id, r * 1.5);
+  const icon = kind === 'shrine'
+    ? (shrine ? iconSprite(icons, shrine, r * 1.5) : null)
+    : (kind === 'evolve' ? evolvedIcon : iconSprite)(icons, id, r * 1.5);
   if (icon) c.addChild(icon);
   else {
     // an incense flame, as on a shrine card drawn without its icon
     const f = r * 0.6;
-    c.addChild(new Graphics().poly([0, -f, f * 0.55, f * 0.15, 0, f * 0.7, -f * 0.55, f * 0.15]).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 3 }));
+    c.addChild(
+      new Graphics().poly([0, -f, f * 0.55, f * 0.15, 0, f * 0.7, -f * 0.55, f * 0.15]).fill(0xfff2d8).stroke({ color: COLORS.outline,
+        width: 3 }),
+    );
   }
   const wave = label(String(p.wave), Math.round(cell * 0.5), ringed ? COLORS.saffron : COLORS.dim);
   wave.y = r + cell * 0.3;

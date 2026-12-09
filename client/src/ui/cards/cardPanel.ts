@@ -25,17 +25,18 @@ import { backdrop, isFramed, panel } from '../widgets/panel';
 import { fit, label } from '../widgets/text';
 
 // The level-up or shrine choice: three large cards stacked down the middle of the portrait screen, one
-// thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's icon on a disc (aged paper on the monk's, its kind's colour on the corgi's; with what it
-// evolves with small on the corner), the name, "New!" or the level step, and its effect lines.
-// Shrine blessings wear an icon of their own (SHRINE_ICON); a card whose sheet lacks its icon keeps a drawn shape. The cards rise in grey and only take taps
-// once a gold line has run round their rims (cardGate.ts). On a desktop the keys pick too
-// (cardKeys.ts): each card wears its number, and a gold ring shows the one Enter takes. A player
-// who does nothing for a while is shown a hand tapping the suggested card (cardNudge.ts); in a new
-// player's first runs that card also wears a "Top pick" tag from the start. The shade, the heading
-// and then the cards come in as one choreography, each card lighting up on its own (cardGate.ts); each wears its kind's
-// colour behind the icon and the name, and an evolution a gold sheen (cardDress.ts). The keys, the
-// focus and the tag are drawn in cardFocus.ts; the card taken is sealed while the others fall away
-// (cardPick.ts), and its icon flies off to the build strip (RunHud).
+// thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's
+// icon on a disc (aged paper on the monk's, its kind's colour on the corgi's; with what it evolves with small
+// on the corner), the name, "New!" or the level step, and its effect lines.
+// Shrine blessings wear an icon of their own (SHRINE_ICON); a card whose sheet lacks its icon keeps a drawn
+// shape. The cards rise in grey and only take taps once a gold line has run round their rims (cardGate.ts).
+// On a desktop the keys pick too (cardKeys.ts): each card wears its number, and a gold ring shows the one
+// Enter takes. A player who does nothing for a while is shown a hand tapping the suggested card
+// (cardNudge.ts); in a new player's first runs that card also wears a "Top pick" tag from the start. The
+// shade, the heading and then the cards come in as one choreography, each card lighting up on its own
+// (cardGate.ts); each wears its kind's colour behind the icon and the name, and an evolution a gold sheen
+// (cardDress.ts). The keys, the focus and the tag are drawn in cardFocus.ts; the card taken is sealed while
+// the others fall away (cardPick.ts), and its icon flies off to the build strip (RunHud).
 
 const CARD_W = 960;
 const CARD_H = 330;
@@ -58,14 +59,22 @@ const SHRINE_RED = 0xb04a42;
 
 /** Each kind's colour: the monk's ribbons (palette.ts), the corgi's discs as they were. */
 export const KIND_COLOR: Record<CardKind, number> = PAPER_CARDS ? RIBBON : {
-  relic: COLORS.saffron, spell: COLORS.slate, passive: COLORS.jade, shrine: SHRINE_RED, evolve: COLORS.gold,
+  relic: COLORS.saffron,
+  spell: COLORS.slate,
+  passive: COLORS.jade,
+  shrine: SHRINE_RED,
+  evolve: COLORS.gold,
 };
 /** An evolution is a gold card: a warm panel with a bright rim. */
 const GOLD_PANEL = 0x5a4216;
 /** Each kind's lacquer frame (frames.ts): only an evolution has one (the monk's cards are paper,
  *  the corgi loads no frames); the others keep the plain panel. */
 const KIND_FRAME: Record<CardKind, FrameName | undefined> = {
-  relic: undefined, spell: undefined, passive: undefined, shrine: undefined, evolve: 'card_evolve',
+  relic: undefined,
+  spell: undefined,
+  passive: undefined,
+  shrine: undefined,
+  evolve: 'card_evolve',
 };
 const GOLD_RIM = COLORS.gold;
 
@@ -82,7 +91,8 @@ function shape(kind: CardKind): Graphics {
     // a rising arrow over a burst
     const r = ICON_R * 0.62;
     g.star(0, 0, 8, r, r * 0.62).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 6 });
-    g.poly([0, -r * 0.7, r * 0.42, -r * 0.1, r * 0.16, -r * 0.1, r * 0.16, r * 0.55, -r * 0.16, r * 0.55, -r * 0.16, -r * 0.1, -r * 0.42, -r * 0.1])
+    g.poly([0, -r * 0.7, r * 0.42, -r * 0.1, r * 0.16, -r * 0.1, r * 0.16, r * 0.55, -r * 0.16, r * 0.55, -r * 0.16, -r * 0.1, -r * 0.42,
+      -r * 0.1])
       .fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 5 });
   } else if (kind === 'shrine') {
     // an incense flame
@@ -184,11 +194,15 @@ function cardHead(text: CardText, w: number, under = false): { name: Text; tag: 
   return { name, tag, below, linesTop: LINES_TOP + (below ? TAG_ROW : 0) };
 }
 
-function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet, onTap: () => void, locked: () => boolean, small: boolean): { c: Container; art: Container } {
+function card(text: CardText, head: ReturnType<typeof cardHead>, lines: Container, w: number, h: number, icons: IconSheet,
+  onTap: () => void, locked: () => boolean, small: boolean): { c: Container; art: Container } {
   const c = new Container();
   const gold = text.kind === 'evolve';
-  const back = PAPER_CARDS ? paperFace(text.kind, w, h, CARD_RADIUS, iconX(w), small) : panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
-  if (gold && !PAPER_CARDS && !isFramed(back)) back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
+  const back = PAPER_CARDS
+    ? paperFace(text.kind, w, h, CARD_RADIUS, iconX(w), small)
+    : panel(w, h, gold ? GOLD_PANEL : COLORS.panel, CARD_RADIUS, KIND_FRAME[text.kind]);
+  if (gold && !PAPER_CARDS && !isFramed(back))
+    back.roundRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 20).stroke({ color: GOLD_RIM, width: 6 });
   const art = icon(text, icons);
   art.position.set(iconX(w), 0);
   const x = textX(w);
@@ -273,8 +287,14 @@ export interface CardNudgeState {
  * `nudge` the hand's state (cardNudge.ts), null for no hand; `room` is kept free under the cards.
  */
 export function cardPanel(
-  f: UiFrame, title: string, texts: readonly CardText[], icons: IconSheet, onPick: (index: number) => void,
-  keys: { focus: number } | null = null, nudge: CardNudgeState | null = null, room = 0,
+  f: UiFrame,
+  title: string,
+  texts: readonly CardText[],
+  icons: IconSheet,
+  onPick: (index: number) => void,
+  keys: { focus: number } | null = null,
+  nudge: CardNudgeState | null = null,
+  room = 0,
 ): CardPanel {
   const view = new Container();
   const shade = backdrop(f.w, f.h, PAPER_CARDS ? 0.78 : 0.7, PAPER_CARDS ? TEMPLE.nightDeep : 0x000000);
@@ -319,7 +339,8 @@ export function cardPanel(
   if (keys && keys.focus >= texts.length) keys.focus = 0;
   const spots = cardSpots(f, texts.length, cardW, cardH, GAP, top);
   const cards = texts.map((text, i) => {
-    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locks[i], smallCard(cardW, f.scale));
+    const { c: body, art } = card(text, heads[i], blocks[i].block, cardW, cardH, icons, () => onPick(i), () => locks[i],
+      smallCard(cardW, f.scale));
     const sheen = text.kind === 'evolve' ? cardSheen(cardW, cardH) : null;
     if (sheen) body.addChild(sheen.view);
     const rim = new Graphics();

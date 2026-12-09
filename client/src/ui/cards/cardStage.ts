@@ -31,7 +31,8 @@ export interface CardStage {
  * `want` (never less than `minH`), on a frame `h` tall, in a row or a column; a row stands
  * tall and centred when `tall`.
  */
-export function cardStage(h: number, row: boolean, count: number, cardW: number, want: number, minH: number, gap: number, tall = true): CardStage {
+export function cardStage(h: number, row: boolean, count: number, cardW: number, want: number, minH: number, gap: number,
+  tall = true): CardStage {
   if (row && tall) {
     const roomH = h - ROW_TOP - BOTTOM;
     const cardH = Math.max(minH, Math.min(Math.max(want, Math.round(ROW_TALL * cardW)), roomH));

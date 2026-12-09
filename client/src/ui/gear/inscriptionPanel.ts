@@ -39,7 +39,8 @@ const HEAD_H = 210;
 const FOOT_H = 180;
 
 /** The picker for socket SOCKET_SLOTS[i] over a w x h frame. */
-export function inscriptionPicker(save: SaveData, i: number, icons: IconSheet, w: number, h: number, actions: InscriptionActions): Container {
+export function inscriptionPicker(save: SaveData, i: number, icons: IconSheet, w: number, h: number,
+  actions: InscriptionActions): Container {
   const root = new Container();
   root.addChild(backdrop(w, h));
   const slot = SOCKET_SLOTS[i];
@@ -51,7 +52,10 @@ export function inscriptionPicker(save: SaveData, i: number, icons: IconSheet, w
   title.anchor.set(0.5, 0);
   title.y = 50;
   const { item } = worn(save).find((s) => s.slot === slot)!;
-  const sub = fit(label(open ? itemName(item) : t('inscription.shut', { tier: tierName(BALANCE.inscriptions.socketTier as Tier) }), 48, COLORS.dim), boxW - 80);
+  const sub = fit(
+    label(open ? itemName(item) : t('inscription.shut', { tier: tierName(BALANCE.inscriptions.socketTier as Tier) }), 48, COLORS.dim),
+    boxW - 80,
+  );
   sub.anchor.set(0.5, 0);
   sub.y = 130;
   body.addChild(title, sub);
@@ -72,7 +76,8 @@ export function inscriptionPicker(save: SaveData, i: number, icons: IconSheet, w
     const unlocked = inscriptionOpen(save, id);
     const where = save.inscriptions.findIndex((v, j) => v === id && j !== i);
     const other: GearSlot | null = where >= 0 ? SOCKET_SLOTS[where] : null;
-    const v = row(icons, id, held === id, unlocked, COL_W, ROW_H, open && unlocked && held !== id ? () => pick(id) : null, other && worn(save).find((s) => s.slot === other)!.item);
+    const v = row(icons, id, held === id, unlocked, COL_W, ROW_H, open && unlocked && held !== id ? () => pick(id) : null,
+      other && worn(save).find((s) => s.slot === other)!.item);
     v.position.set((c - (cols - 1) / 2) * (COL_W + COL_GAP), top + r * (ROW_H + ROW_GAP) + ROW_H / 2);
     body.addChild(v);
   });
@@ -93,7 +98,13 @@ export function inscriptionPicker(save: SaveData, i: number, icons: IconSheet, w
 
 /** One choice, centred on x = 0: its seal, name and line (or goal); gold when it is this slot's. */
 function row(
-  icons: IconSheet, id: InscriptionId | null, here: boolean, unlocked: boolean, w: number, rh: number, onTap: (() => void) | null,
+  icons: IconSheet,
+  id: InscriptionId | null,
+  here: boolean,
+  unlocked: boolean,
+  w: number,
+  rh: number,
+  onTap: (() => void) | null,
   otherItem?: ItemId | null,
 ): Container {
   const v = new Container();

@@ -73,7 +73,10 @@ export function mergeFrame(t: number, m: MergeTiming): MergeFrame {
     item = { fall: easeIn(clamp(k / 0.3)), sx: 1 + squash, sy: 1 - squash };
   }
   return {
-    copies, charge, flash, item,
+    copies,
+    charge,
+    flash,
+    item,
     card: clamp((t - mk.dropped) / m.card),
     count: clamp((t - mk.carded) / m.count),
   };
