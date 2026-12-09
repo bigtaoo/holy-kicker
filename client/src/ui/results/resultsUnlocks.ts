@@ -57,7 +57,7 @@ function content(u: Unlock, icons: IconSheet): { icon: Container; title: string;
       return { icon: gem, title: t('results.newTier', { tier: tierName(u.tier as Tier) }), color, line: t('results.tierMore') };
     }
     case 'blessing': {
-      const star = starRow(1, 96).getChildAt(0) as Container;
+      const star = starRow(1, 96).getChildAt<Container>(0);
       star.x = 0;
       const holder = new Container();
       holder.addChild(star);

@@ -19,7 +19,7 @@ function chest(rig: ShellRig, kind: 'free' | 'ad' | 'jade' | 'copper') {
 
 /** Gear pieces in the bag, counting every tier. */
 function pieces(rig: ShellRig): number {
-  return Object.values(rig.store.load().gear).flat().reduce((sum: number, n) => sum + (n as number), 0);
+  return Object.values(rig.store.load().gear).flat().reduce((sum: number, n) => sum + n, 0);
 }
 
 /** Closes the haul panel a chest opened. */

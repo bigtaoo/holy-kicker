@@ -18,7 +18,7 @@ import { eventDaysLine, lanternGlyph } from './eventPanel';
 // says what it pays and for how long. Null while no event shows or before the first run.
 
 export interface EventCardActions {
-  open(): void;
+  open: () => void;
   toast(text: string): void;
 }
 

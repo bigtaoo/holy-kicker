@@ -39,9 +39,10 @@ const STAGE_TONE = THEME === 'corgi'
   : { saturate: -0.08, contrast: -0.04, brightness: 1.0 };
 /**
  * Behind the menu tabs (Shop, Train, Codex) the courtyard goes out of focus and loses most of its
- * colour (the dusk indigo and a hint of lantern warmth stay), then lies under a veil of the night and a deeper night rim (docs/art-direction.md section 5: the
- * blur is tinted towards the night, not grey), so it reads as the cold side with a hint of the
- * place rather than a muddy photograph, and the lacquer panels sit on it warm. The corgi keeps its old, greyer tones.
+ * colour (the dusk indigo and a hint of lantern warmth stay), then lies under a veil of the night and a
+ * deeper night rim (docs/art-direction.md section 5: the blur is tinted towards the night, not grey), so it
+ * reads as the cold side with a hint of the place rather than a muddy photograph, and the lacquer panels sit
+ * on it warm. The corgi keeps its old, greyer tones.
  */
 const MENU_TONE = THEME === 'corgi'
   ? { saturate: -0.85, contrast: -0.25, brightness: 0.9, blur: 16 }
@@ -58,7 +59,10 @@ function toned(k: typeof STAGE_TONE): ColorMatrixFilter {
   return tone;
 }
 
-/** The last baked menu courtyards, portrait and landscape, and the painting each came from: they outlive the painting, which a run frees. */
+/**
+ * The last baked menu courtyards, portrait and landscape, and the painting each came from: they outlive the
+ * painting, which a run frees.
+ */
 const baked: [{ from: Texture; out: Texture } | null, { from: Texture; out: Texture } | null] = [null, null];
 
 /**
@@ -237,8 +241,8 @@ function bar(w: number, y: number, h: number, edge: number, trimBelow: boolean):
 }
 
 export interface TopBarActions {
-  monks(): void;
-  settings(): void;
+  monks: () => void;
+  settings: () => void;
   /** Rolls a new dice name; null when a portal account names the player. */
   reroll: (() => void) | null;
 }
@@ -330,7 +334,7 @@ function purse(c: Container, w: number, save: SaveData, icons: IconSheet, nameEn
   let x = right;
   let edge = right;
   amounts.forEach(([, id, color], i) => {
-    const text = texts[i]!;
+    const text = texts[i];
     const y = stack ? TOP_H / 2 + (i === 0 ? -1 : 1) * STACK_DY : TOP_H / 2;
     const h = stack ? 56 : 60;
     text.anchor.set(1, 0.5);

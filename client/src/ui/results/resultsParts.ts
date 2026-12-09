@@ -191,7 +191,10 @@ export function fallPart(fall: DownInfo, waves: number, width: number, icons: Ic
   return [c, y + 10];
 }
 
-/** The gear found, one framed icon per item and tier with a count, the best first, each with its name ("Fine Dog Tag ×2") and tier colour. */
+/**
+ * The gear found, one framed icon per item and tier with a count, the best first, each with its name ("Fine
+ * Dog Tag ×2") and tier colour.
+ */
 function gearTiles(drops: readonly Drop[],
   icons: IconSheet): { tile: Container; name: string; color: number; tier: number; count: Text | null }[] {
   const seen = new Map<string, { d: Drop; n: number }>();
@@ -220,7 +223,10 @@ function gearTiles(drops: readonly Drop[],
   });
 }
 
-/** The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles (tier, "×N" count) and the name under them with its ring. */
+/**
+ * The rewards part with what its ceremony moves: the copper chip, its coin and count, the gear tiles (tier,
+ * "×N" count) and the name under them with its ring.
+ */
 export type Rewards = Part & {
   copper: Text;
   chip: Container;

@@ -18,7 +18,7 @@ export interface AccessActions {
   systemReduced(): boolean;
   /** A touch screen: the joystick and hand rows show. */
   touch: boolean;
-  back(): void;
+  back: () => void;
 }
 
 const ROW_W = 760;

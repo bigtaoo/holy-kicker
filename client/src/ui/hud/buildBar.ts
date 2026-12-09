@@ -13,8 +13,8 @@ import { label } from '../widgets/text';
 // The build strip under the experience bar: one round badge per slot with the item icon and
 // its level as pips. An evolved item gets a gold rim and gold pips; a ready one pulses gold
 // (its evolution comes on the next level-up); a maxed one still missing its passive shows that
-// passive small on its corner; an inscribed one wears its seal on the other. A spell recharging is darkened by a clock sweep that opens from
-// twelve o'clock, with the seconds left on the bell and the incense.
+// passive small on its corner; an inscribed one wears its seal on the other. A spell recharging is darkened
+// by a clock sweep that opens from twelve o'clock, with the seconds left on the bell and the incense.
 // Each slot is redrawn on its own when it changes: a new item pops in, a level's new pips light
 // one after another, an evolution turns the rim gold with a burst. While a picked card's icon is
 // on its way (expect), that slot's change waits for it to land (land), or HOLD_MAX seconds at most.

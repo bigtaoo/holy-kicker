@@ -63,8 +63,8 @@ export class UpdatePrompt {
 }
 
 interface UpdateActions {
-  update(): void;
-  later(): void;
+  update: () => void;
+  later: () => void;
 }
 
 function updatePanel(s: Exclude<UpdateStep, { step: 'none' }>, w: number, h: number, a: UpdateActions): Container {

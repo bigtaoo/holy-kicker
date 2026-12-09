@@ -149,7 +149,10 @@ export class HudColumn {
     goalText.text = this.goalLine ?? t('run.nextChest', { wave: this.nextChest });
     // the last seconds burn saffron, from whatever number the line starts on and over a relayout
     const hot = this.goalSecs !== null && countdownPulses(this.goalSecs);
-    if (hot !== this.hot) goalText.style.fill = (this.hot = hot) ? COLORS.saffron : COLORS.gold;
+    if (hot !== this.hot) {
+      this.hot = hot;
+      goalText.style.fill = hot ? COLORS.saffron : COLORS.gold;
+    }
     let y = this.top + FIRST_DOWN;
     for (const l of [timerText, lastFallText, goalText]) {
       l.y = y;

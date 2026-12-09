@@ -54,7 +54,7 @@ export function haulPlan(o: HaulInput): HaulPlan {
   const box = pop === null ? 0 : pop + HAUL.box;
   const n = o.lines + o.tiers.length;
   const rows = Array.from({ length: n }, (_, i) => box + HAUL.first + Math.min(HAUL.cap, i * HAUL.step));
-  const flips = o.tiers.map((_, i) => rows[o.lines + i]! + HAUL.fly * 0.7);
+  const flips = o.tiers.map((_, i) => rows[o.lines + i] + HAUL.fly * 0.7);
   const end = Math.max(box + HAUL.first, ...rows.map((r) => r + HAUL.fly), ...flips.map((f) => f + CEREMONY.flip),
     pop === null ? 0 : pop + HAUL.burst);
   return { chest: o.chest, pop, box, rows, flips, tiers: o.tiers, lines: o.lines, end };

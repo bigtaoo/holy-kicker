@@ -17,7 +17,7 @@ import { meter } from '../widgets/meter';
 // the next one and the button that lights the next lamp. Builders only, like economyPanels.ts.
 
 export interface LampActions {
-  lightLamp(): void;
+  lightLamp: () => void;
   /** Says a line over the lobby (a title tile's name). */
   toast(text: string): void;
 }

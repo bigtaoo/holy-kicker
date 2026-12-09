@@ -10,8 +10,9 @@ import { label } from '../widgets/text';
 
 // Settings' second panel, "Account & data", opened from the main one (settingsPanel.ts): play
 // data sharing on or off beside the privacy policy (and the ad network's privacy options where
-// they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the install's play ID, which copies itself
-// when tapped (players quote it in a problem report). The cloud save has no rows: it syncs by
+// they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the
+// install's play ID, which copies itself when tapped (players quote it in a problem report). The cloud save
+// has no rows: it syncs by
 // itself (docs/cloud-save.md). When the device has lost the network on a build that has a backend,
 // a paper slip says so: the progress stays on the device and syncs once the game is back online. A
 // build with no backend at all (development, WeChat, GameDistribution) has nothing to sync, so it

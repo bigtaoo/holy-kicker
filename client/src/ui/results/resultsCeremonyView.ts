@@ -21,7 +21,10 @@ export interface CeremonyHooks {
   ribbon: Container | null;
   /** Where the header's seal goes (a clear or a new best, the monk's results); null for none. */
   seal: Container | null;
-  /** The rewards part, its copper chip and coin icon, the count, the gear tiles with their tiers and "×N" counts, and the name under them. */
+  /**
+   * The rewards part, its copper chip and coin icon, the count, the gear tiles with their tiers and "×N"
+   * counts, and the name under them.
+   */
   part: Container;
   chip: Container;
   coin: Container;
@@ -66,7 +69,7 @@ export class ResultsCeremonyView {
     h.part.addChild(flock);
     h.tiles.forEach(({ tile, tier, count }, i) => {
       const back = tile.addChild(tileBack(124));
-      const halo = tileHalo(124, tier, TIER_COLORS[tier]!);
+      const halo = tileHalo(124, tier, TIER_COLORS[tier]);
       if (halo) {
         halo.position.copyFrom(tile.position);
         h.part.addChildAt(halo, h.part.getChildIndex(tile));

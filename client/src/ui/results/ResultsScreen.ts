@@ -34,7 +34,8 @@ import type { ShareOffer } from '../share/shareOffer';
 // a lost run a strip with what felled the hero, how near the next goal came and one short tip,
 // then the one step in the lobby that makes the next run go further (training the copper buys,
 // else gear to merge) with a quiet button to its tab, and the rewards as icons (the copper counting up,
-// the gear in tier-coloured frames, the name of the best or the one pointed at under them), what the run unlocked as strips (resultsUnlocks.ts), the rarer news (chests, the welcome gift) in
+// the gear in tier-coloured frames, the name of the best or the one pointed at under them), what the run
+// unlocked as strips (resultsUnlocks.ts), the rarer news (chests, the welcome gift) in
 // short lines under them, and after a first clear the chapter it opened. The parts come in one
 // after another (resultsReveal.ts); a tap shows them all. Under the card two buttons: with
 // something waiting in the lobby (the count its red badges add up to, lobbyWaiting), Collect in the lobby
@@ -384,7 +385,10 @@ export class ResultsScreen implements Screen {
     if (this.plan && dt > 0 && age === this.age) { for (const cue of cuesBetween(this.plan, from, this.age)) uiSound(cue); }
   }
 
-  /** Enter: the first key press while the parts or the ceremony come in shows them all, the next takes the first button; Escape goes to the lobby. */
+  /**
+   * Enter: the first key press while the parts or the ceremony come in shows them all, the next takes the
+   * first button; Escape goes to the lobby.
+   */
   key(code: string, repeat: boolean): void {
     if (this.share.key(code, repeat)) return;
     const k = panelKey(code, repeat);

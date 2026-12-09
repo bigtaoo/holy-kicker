@@ -24,7 +24,7 @@ function texts(c: Container): string[] {
   const walk = (n: Container) => {
     const s = (n as unknown as { text?: unknown }).text;
     if (typeof s === 'string') out.push(s);
-    n.children.forEach((k) => walk(k as Container));
+    n.children.forEach((k) => walk(k));
   };
   walk(c);
   return out;
@@ -91,7 +91,7 @@ describe('the lantern track panel', () => {
     const rowOf = (n: Container): Container | null => {
       if (n.children.some((k) => (k as unknown as { text?: unknown }).text === t('dye.got', { name: dyeName(id) }))) return n;
       for (const k of n.children) {
-        const found = rowOf(k as Container);
+        const found = rowOf(k);
         if (found) return found;
       }
       return null;

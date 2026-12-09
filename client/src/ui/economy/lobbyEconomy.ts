@@ -42,8 +42,9 @@ import { fit, label } from '../widgets/text';
 
 // The lobby's economy (docs/design.md "Retention", "Ads and monetization"): the Shop tab's
 // chests (and on iOS the ad-free card, adFreeCard.ts), the patrol and daily-task buttons on
-// the Play tab's left rail, a new player's welcome gift, and their panels. Holds what is open and whether an ad or a purchase is under way; the save
-// changes themselves are pure (meta/shop.ts, meta/patrol.ts, meta/daily.ts) and go back to the
+// the Play tab's left rail, a new player's welcome gift, and their panels. Holds what is open and whether an
+// ad or a purchase is under way; the save changes themselves are pure (meta/shop.ts, meta/patrol.ts,
+// meta/daily.ts) and go back to the
 // lobby to store. Each one that went through is reported to analytics: a chest or a quick patrol
 // as `buy`, anything paid out as `claim`, every ad-free buy or restore as `iap`.
 //

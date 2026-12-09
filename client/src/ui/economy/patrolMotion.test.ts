@@ -38,7 +38,7 @@ describe('patrol motion', () => {
     for (let seed = 0; seed < 200; seed++) {
       for (const [length, gap] of [[3600, 330], [4000, 300], [1000, 300]]) {
         const road = roadProps(kinds, length, gap, seed);
-        expect(noTwins(road), `seed ${seed}, ${length}/${gap}: ${road.map((p) => p.kind)}`).toBe(true);
+        expect(noTwins(road), `seed ${seed}, ${length}/${gap}: ${road.map((p) => p.kind).join(',')}`).toBe(true);
         // every kind still shows up as often as the rounds allow
         const counts = kinds.map((k) => road.filter((p) => p.kind === k).length);
         expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);

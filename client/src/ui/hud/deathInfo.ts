@@ -49,9 +49,8 @@ function causeOf(src: HurtSource | null): Exclude<DeathCause, 'level'> {
     case 'serpent':
     case 'fuse':
       return 'chase';
-    // the map's hazards land as marked ground
+    // the map's hazards land as marked ground, and the night bosses' blows (engine night.ts) as the marks that warned of them
     case 'map':
-    // the night bosses' blows (engine night.ts), as the marks that warned of them
     case 'toll':
     case 'ice':
     case 'gale':

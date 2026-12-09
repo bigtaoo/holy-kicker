@@ -4,7 +4,7 @@ import type { SettingsActions } from '../panels/settingsPanel';
 import { lobbySettings, type LobbySettingsHost } from './lobbySettings';
 
 // The panel is stood in for: the test reads the actions lobbySettings hands it.
-const got = vi.hoisted(() => ({ actions: null as any }));
+const got = vi.hoisted((): { actions: unknown } => ({ actions: null }));
 vi.mock('../panels/settingsPanel', () => ({
   settingsPanel: (_w: number, _h: number, actions: unknown) => {
     got.actions = actions;
@@ -19,7 +19,7 @@ function setup(extra: Partial<SettingsActions> = {}) {
     setVolume: vi.fn(),
     music: () => 1,
     setMusic: vi.fn(),
-    quality: () => 'auto' as never,
+    quality: () => 'auto',
     setQuality: vi.fn(),
     shake: () => true,
     setShake: vi.fn(),
@@ -51,7 +51,7 @@ describe('lobbySettings', () => {
     const { set, host, a } = setup();
     a.setVolume(0.5);
     a.setMusic(0.25);
-    a.setQuality('saver' as never);
+    a.setQuality('saver');
     a.setShake(false);
     expect(set.setVolume).toHaveBeenCalledWith(0.5);
     expect(set.setMusic).toHaveBeenCalledWith(0.25);

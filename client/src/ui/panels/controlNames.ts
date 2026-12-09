@@ -57,7 +57,7 @@ const SONY = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2'];
 
 /** A pad button's name in the standard mapping (w3c Gamepad "standard"), as printed on the pad `padId`. */
 export function buttonName(button: number, padId = ''): string {
-  if (button >= 0 && button < 8) return (isPlayStation(padId) ? SONY : XBOX)[button]!;
+  if (button >= 0 && button < 8) return (isPlayStation(padId) ? SONY : XBOX)[button];
   switch (button) {
     case 8:
       return t('controls.pad.select');

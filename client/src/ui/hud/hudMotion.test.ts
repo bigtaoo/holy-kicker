@@ -50,15 +50,15 @@ describe('sparkPose', () => {
 describe('slotChange', () => {
   const slot = (
     o: Partial<BuildSlot>,
-  ): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o } as BuildSlot);
-  const lit = slot({ icon: 'bell' as BuildSlot['icon'], level: 1, state: 'owned' as BuildSlot['state'] });
+  ): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o });
+  const lit = slot({ icon: 'bell', level: 1, state: 'owned' as BuildSlot['state'] });
 
   it('tells a new item, a level, an evolution and anything else', () => {
     expect(slotChange(lit, lit)).toBe('none');
     expect(slotChange(slot({}), lit)).toBe('new');
     expect(slotChange(lit, { ...lit, level: 2 })).toBe('level');
     expect(slotChange(lit, { ...lit, state: 'evolved' })).toBe('evolve');
-    expect(slotChange(lit, { ...lit, icon: 'fish' as BuildSlot['icon'] })).toBe('redraw');
+    expect(slotChange(lit, { ...lit, icon: 'fish' })).toBe('redraw');
     expect(slotChange(lit, { ...lit, needs: 'fish' as BuildSlot['needs'] })).toBe('redraw');
     expect(slotChange(lit, { ...lit, ins: true })).toBe('redraw');
   });

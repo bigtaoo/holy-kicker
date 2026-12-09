@@ -21,9 +21,9 @@ const BELOW = 30 + BTN_H / 2;
 
 export interface ActTaps {
   reroll(ad: boolean): void;
-  ban(): void;
-  cancel(): void;
-  skip(): void;
+  ban: () => void;
+  cancel: () => void;
+  skip: () => void;
 }
 
 /** The row under cards ending at `bottom`, or null when the hand allows nothing; the spinner turns while an ad plays. */
@@ -54,7 +54,10 @@ export function cardActionRow(f: UiFrame, bottom: number, acts: HandActs, ad: Ad
   return { view, spinner: wait };
 }
 
-/** Each button as wide as the others where the row has room for that, else as wide as its label needs (a long Skip on a phone) with the room left shared out. */
+/**
+ * Each button as wide as the others where the row has room for that, else as wide as its label needs (a long
+ * Skip on a phone) with the room left shared out.
+ */
 export function rowWidths(needs: readonly number[], room: number): number[] {
   const even = Math.min(BTN_W, Math.floor(room / needs.length));
   if (needs.every((n) => n <= even)) return needs.map(() => even);

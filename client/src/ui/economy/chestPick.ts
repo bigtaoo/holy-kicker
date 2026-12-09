@@ -19,7 +19,7 @@ import { fit, label } from '../widgets/text';
 
 export interface ChestPickActions {
   pick(item: ItemId): void;
-  close(): void;
+  close: () => void;
 }
 
 const TILE_W = 290;
@@ -81,7 +81,7 @@ export function chestPick(save: SaveData, w: number, h: number, icons: IconSheet
 function pickTile(save: SaveData, item: ItemId, icons: IconSheet, onTap: () => void): Container {
   const c = new Container();
   const tier = bestTier(save.gear, item);
-  const color = tier === -1 ? COLORS.dim : TIER_COLORS[tier]!;
+  const color = tier === -1 ? COLORS.dim : TIER_COLORS[tier];
   c.addChild(new Graphics().roundRect(-TILE_W / 2, -TILE_H / 2, TILE_W, TILE_H, 26).fill(shade(color, -0.6)).stroke({ color, width: 7 }));
   const icon = iconSprite(icons, item, 130);
   if (icon) {

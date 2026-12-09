@@ -54,7 +54,7 @@ export function hoursText(hours: number): string {
 export interface PatrolPanelActions {
   collect(double: boolean): void;
   quick(pay: 'ad' | 'jade'): void;
-  close(): void;
+  close: () => void;
   toast(text: string): void;
 }
 
@@ -169,13 +169,13 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
 }
 
 export interface TasksPanelActions extends AchievePanelActions, TrialActions, LampActions {
-  claimTask(i: number): void;
-  bonus(): void;
-  claimGoal(i: number): void;
-  weekBonus(): void;
-  claimMerit(): void;
-  view(v: TasksView): void;
-  close(): void;
+  claimTask: (i: number) => void;
+  bonus: () => void;
+  claimGoal: (i: number) => void;
+  weekBonus: () => void;
+  claimMerit: () => void;
+  view: (v: TasksView) => void;
+  close: () => void;
 }
 
 /** The tasks panel: the Daily / Weekly / Merit / Trial / Achievements / Lamps switch over the page it picks. */

@@ -19,8 +19,8 @@ import { fit, label } from '../widgets/text';
 // claiming lives in the lobby.
 
 export interface EventPanelActions {
-  claim(): void;
-  close(): void;
+  claim: () => void;
+  close: () => void;
 }
 
 const TILE_H = 180;

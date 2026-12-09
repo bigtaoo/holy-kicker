@@ -22,8 +22,8 @@ import { fit, label } from '../widgets/text';
 export type GiftState = 'claimed' | 'ready' | 'later';
 
 export interface GiftPanelActions {
-  claim(): void;
-  close(): void;
+  claim: () => void;
+  close: () => void;
 }
 
 const BOX_W = 960;
@@ -106,7 +106,7 @@ export function giftCell(day: number, haul: Haul, monk: string | undefined, stat
     : owned ?
     iconSprite(icons, `monk_${monk}`, 130)
     : haul.drops[0]
-    ? gearTiles(haul.drops, icons)[0]!
+    ? gearTiles(haul.drops, icons)[0]
     : null;
   if (art) {
     art.y = owned ? -40 : coins.length > 0 ? -10 : 20;

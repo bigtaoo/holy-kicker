@@ -24,14 +24,14 @@ export type Sheet = 'monks' | 'forms' | 'dyes';
 export interface SheetDeps {
   save: SaveData;
   icons: IconSheet;
-  change(save: SaveData): void;
+  change: (save: SaveData) => void;
   toast(text: string): void;
   track: LobbyTrack;
   /** The dye shop's state; null where there is none (the corgi build). */
   dyes: DyeSheet | null;
   /** Shows another sheet (the dye shop and back). */
-  open(sheet: Sheet): void;
-  close(): void;
+  open: (sheet: Sheet) => void;
+  close: () => void;
 }
 
 export function lobbySheet(sheet: Sheet, f: UiFrame, d: SheetDeps): Container {

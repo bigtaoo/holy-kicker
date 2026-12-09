@@ -41,7 +41,10 @@ export interface LobbyActions {
   dyeLook: DyeLook | null;
 }
 
-/** Monk `monk` in dye `dye` (a dye id, null for his own colours) for the dye shop's preview, his art loaded first (game/dyedRig.ts previewRig); `free` lets it go. */
+/**
+ * Monk `monk` in dye `dye` (a dye id, null for his own colours) for the dye shop's preview, his art loaded
+ * first (game/dyedRig.ts previewRig); `free` lets it go.
+ */
 export interface DyeLook {
   rig(monk: MonkId, dye: string | null): Promise<TaoAsset>;
   free(monk: MonkId, rig: TaoAsset): void;

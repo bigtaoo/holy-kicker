@@ -17,14 +17,15 @@ import { dot } from '../widgets/badges';
 import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
 
-// The achievements page of the tasks panel (meta/achievements.ts), and the Daily / Weekly /
-// Merit / Trial / Achievements (and, from the chapter 10 clear, Lamps) switch the pages share at the top. Builders only, like economyPanels.ts.
+// The achievements page of the tasks panel (meta/achievements.ts), and the Daily / Weekly / Merit / Trial /
+// Achievements (and, from the chapter 10 clear, Lamps) switch the pages share at the top. Builders only, like
+// economyPanels.ts.
 
 export type TasksView = 'daily' | 'week' | 'merit' | 'trial' | 'achieve' | 'lamps';
 
 export interface AchievePanelActions {
-  claim(i: number): void;
-  claimAll(): void;
+  claim: (i: number) => void;
+  claimAll: () => void;
   page(n: number): void;
 }
 

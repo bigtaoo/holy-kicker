@@ -25,7 +25,7 @@ function texts(c: Container): string[] {
   const walk = (n: Container) => {
     const s = (n as unknown as { text?: unknown }).text;
     if (typeof s === 'string') out.push(s);
-    n.children.forEach((k) => walk(k as Container));
+    n.children.forEach((k) => walk(k));
   };
   walk(c);
   return out;

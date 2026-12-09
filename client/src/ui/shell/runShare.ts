@@ -37,7 +37,10 @@ export interface RunFacts {
   review: BuildReview | null;
 }
 
-/** The share offer for the run that ended in `s`; `invite` the weekly dare that goes with it instead of the game's link. Null where the host can send none. */
+/**
+ * The share offer for the run that ended in `s`; `invite` the weekly dare that goes with it instead of the
+ * game's link. Null where the host can send none.
+ */
 export function runShare(h: ShareHost, s: SimState, run: RunFacts, invite: WeeklyLink | null = null): ShareOffer | null {
   const link = invite?.url ?? h.platform.cardLink?.() ?? null;
   const said = invite ? t('weekly.shareText', { ...invite }) : `${t('shareCard.text', { wave: run.wave })}${link ? ` ${link}` : ''}`;

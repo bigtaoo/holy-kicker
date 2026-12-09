@@ -44,8 +44,9 @@ import type { LobbyActions } from './lobbyActions';
 
 // The lobby (docs/design.md "Lobby layout"): top bar, the chapter card with its progress
 // chests, the monk on stage with the relic to play with at his feet and PLAY under them, round
-// buttons down both sides (patrol, tasks, the challenge, the gift), and five bottom tabs. Gear merges, training and the economy (lobbyEconomy.ts: shop, patrol, tasks)
-// are pure save changes made here and handed to the shell to store.
+// buttons down both sides (patrol, tasks, the challenge, the gift), and five bottom tabs. Gear merges,
+// training and the economy (lobbyEconomy.ts: shop, patrol, tasks) are pure save changes made here and handed
+// to the shell to store.
 
 export type { LobbyActions } from './lobbyActions';
 

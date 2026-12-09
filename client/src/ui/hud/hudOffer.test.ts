@@ -1,5 +1,6 @@
 import type { Container } from 'pixi.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { cardPanel } from '../cards/cardPanel';
 import type { CardText } from '../cards/cardText';
 import type { UiFrame } from '../layout/uiLayout';
 import type { ActTaps } from './cardActionRow';
@@ -9,10 +10,17 @@ import type { RerollAd } from './runActions';
 
 // The card panel and the action row are stood in for: the test reads what HudOffer hands them and
 // taps their callbacks, the way a player's tap would.
-const drawn = vi.hoisted(() => ({ panels: [] as any[], rows: [] as any[] }));
+interface Row {
+  bottom: number;
+  acts: HandActs;
+  ad: AdState;
+  banning: boolean;
+  taps: ActTaps;
+}
+const drawn = vi.hoisted(() => ({ panels: [] as { args: Parameters<typeof cardPanel> }[], rows: [] as Row[] }));
 vi.mock('../cards/cardPanel', () => ({
   PICK_TIME: 0.5,
-  cardPanel: (...args: any[]) => {
+  cardPanel: (...args: Parameters<typeof cardPanel>) => {
     const panel = { view: { kind: 'panel' }, bottom: 1400, update: vi.fn(), key: vi.fn(), pick: vi.fn(), iconSpot: () => null,
       hideIcon: vi.fn(), args };
     drawn.panels.push(panel);

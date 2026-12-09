@@ -1,4 +1,4 @@
-import { Text, type Container } from 'pixi.js';
+import { Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../meta/balance';
 import { seasonOf } from '../../meta/merit';
@@ -9,7 +9,7 @@ import type { ShellRig } from '../../testkit/testShell';
 
 /** What the badges on screen add up to: a plain one counts 1, a numbered one its number. */
 function badged(rig: ShellRig): number[] {
-  return (named(rig.app.stage, 'badge') as Container[]).filter(shown).map((b) => {
+  return (named(rig.app.stage, 'badge')).filter(shown).map((b) => {
     const n = b.children.find((c): c is Text => c instanceof Text);
     return n ? Number(n.text) : 1;
   });
