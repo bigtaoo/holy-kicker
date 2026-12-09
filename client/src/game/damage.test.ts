@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DAMAGE_LIFE, DamagePool, HEAT_CUTOFF, HEAT_TAPER, KEY_MERGE_GAP, MERGE_AGE, MERGE_CELL, PLAIN_PUNCH,
-  damageAlpha, damageScale, digitsOf, heroClear, plainFade, plainSize,
+  damageAlpha, damageScale, digitsOf, heroClear, hudBand, hudClear, plainFade, plainSize,
 } from './damage';
 
 describe('digitsOf', () => {
@@ -156,5 +156,32 @@ describe('heroClear', () => {
     const edge = heroClear(90, -60, 0, 0);
     expect(edge).toBeGreaterThan(0.3);
     expect(edge).toBeLessThan(1);
+  });
+});
+
+describe('hudClear', () => {
+  // a portrait frame at half scale, 100 px down the play area: the wave row on 300, no bar
+  const band = hudBand(0, 100, 0.5, 300, 0, 0);
+
+  it('places the band under the wave row, deeper under the column, and lower while a bar shows', () => {
+    expect(band.bottom).toBe(100 + 370 * 0.5);
+    expect(band.column).toBe(100 + 530 * 0.5);
+    expect(band.columnRight).toBe(680 * 0.5);
+    expect(hudBand(0, 100, 0.5, 300, 600, 0).bottom).toBe(100 + 600 * 0.5);
+    expect(hudBand(20, 0, 1, 150, 0, 280).columnRight).toBe(20 + 960);
+  });
+
+  it('shows a number well under the band and hides one that reaches it', () => {
+    expect(hudClear(500, band.bottom + band.margin + 1, band)).toBe(1);
+    expect(hudClear(500, band.bottom, band)).toBe(0);
+    expect(hudClear(500, band.bottom - 50, band)).toBe(0);
+    expect(hudClear(500, band.bottom + band.margin / 2, band)).toBeCloseTo(0.5);
+  });
+
+  it('fades a number under the wave column earlier than one beside it', () => {
+    const top = band.bottom + band.margin + 10;
+    expect(hudClear(500, top, band)).toBe(1);
+    expect(hudClear(100, top, band)).toBe(0);
+    expect(hudClear(100, band.column + band.margin, band)).toBe(1);
   });
 });

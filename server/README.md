@@ -15,7 +15,7 @@ neither shows them nor enters its runs. Everyone else (the web, WeChat, hosts wi
 goes by a dice name, an adjective, a noun and a number from the string tables' lists
 (`board.adjs` / `board.nouns`), rolled on the first launch and rolled again with the die next
 to the name in the lobby (`client/src/ui/challenge/playerName.ts`). The server keeps the dice name as one
-integer (`packDice` in `src/protocol.ts`), so each viewer reads it in their own language. It
+integer (`packDice` in `src/boardWire.ts`), so each viewer reads it in their own language. It
 takes a text name from `crazygames` and `ios` only, checked by `checkName` (length, letters, a blocklist)
 as a guard against a client that sends something else as one. A row without either (runs from
 before names) goes by a dice name made from its tag.
@@ -25,7 +25,7 @@ before names) goes by a dice name made from its tag.
 | Route | What |
 |---|---|
 | `GET /health` | `{ ok: true }` once the database answers a ping within 2 s (`HEALTH_TIMEOUT_MS`), else 503 `{ ok: false }`: the container's healthcheck, the deploy's wait and the uptime monitor read it |
-| `POST /v1/events` | an `EventBatch` (src/protocol.ts): up to 50 events, names from `EVENT_NAMES`; an event numbered `n` is kept once per session (`_id` `session/n`), so a batch sent again is not counted twice → 204; a batch from an automated user agent (src/audience.ts `automated`) is dropped, also with 204 |
+| `POST /v1/events` | an `EventBatch` (src/eventWire.ts): up to 50 events, names from `EVENT_NAMES`; an event numbered `n` is kept once per session (`_id` `session/n`), so a batch sent again is not counted twice → 204; a batch from an automated user agent (src/audience.ts `automated`) is dropped, also with 204 |
 | `GET /v1/beacon?h=crazygames&s=open_touch&b=<build>` | an anonymous load checkpoint (`BEACONS`: `open_*` from the CrazyGames page before the SDK, `loaded_*` from the game's first screen): counted per day, host, build and step, no id, whatever the privacy answer → 204 (dropped, still 204, from an automated user agent) |
 | `POST /v1/runs` | a `RunPost`: a `RunEntry` and its replay (up to 3 MB). A new best for the install on its board is kept only with a replay the server can check (src/boardDocs.ts `boardReplay`: an engine the server has, from wave 1, as long as the run, a config the run could have had, src/resim.ts `chapterConfig`) and shows once re-simulated → `{ board, rank, best, status: pending \| lower \| unverified, tag }`, the rank provisional (where it would place among the shown rows); `best` only for a run kept (`pending`), never for one `unverified` (rank 0), and the client shows a pending rank as still being checked (`results.rankPending`); its `name` or `dice`, if the rules take it, becomes the install's name |
 | `POST /v1/name` | a `NameEntry` `{ install, host, name \| dice }`: the install's name on every board → `{ ok: true }`, or 400 `bad name` |

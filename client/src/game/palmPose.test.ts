@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOUNTAIN_EXIT, MOUNTAIN_HOLD, MOUNTAIN_SINK, PALM_DROP, PALM_FADE, PALM_HOLD, PALM_SQUASH, palmPose, palmSinks } from './palmPose';
+import { MOUNTAIN_EXIT, MOUNTAIN_HOLD, MOUNTAIN_SINK, PALM_DROP, PALM_FADE, PALM_HOLD, PALM_SQUASH, palmPose, palmShown, palmSinks } from './palmPose';
 
 describe('palmPose', () => {
   it('drops from the sky, faster and faster, while its shadow grows', () => {
@@ -37,5 +37,10 @@ describe('palmPose', () => {
     expect(palmPose(sinks + MOUNTAIN_SINK + 0.001, fall, MOUNTAIN_EXIT)).toMatchObject({ alpha: 0, done: true });
     // the evolved print pins for 2 s
     expect(palmSinks(MOUNTAIN_EXIT) + MOUNTAIN_SINK).toBeLessThan(1);
+  });
+
+  it('hides the hand while the run is paused', () => {
+    expect(palmShown(false)).toBe(true);
+    expect(palmShown(true)).toBe(false);
   });
 });

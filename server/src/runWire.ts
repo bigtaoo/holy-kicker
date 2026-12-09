@@ -1,5 +1,5 @@
 // Event fields for the run's shape, the ad funnel and the experiments (docs/experiments.md),
-// beside protocol.ts's event list.
+// beside eventWire.ts's event list.
 
 /**
  * The build a `run_end` carries (builds from engine 49 on): `spells` and `passives` as

@@ -6,7 +6,7 @@ import type { Backend } from './backend';
 import { AnomalyStash } from './anomalyStash';
 import type { EarlyError } from './earlyErrors';
 
-// The `anomaly` event (server/src/protocol.ts AnomalyProps): something gone wrong on the device,
+// The `anomaly` event (server/src/perfWire.ts AnomalyProps): something gone wrong on the device,
 // sent as it happens. A broken device can repeat the same thing every frame, so each kind is
 // capped per session. Every hook is feature-detected: WeChat has no window (its host reports the
 // uncaught errors, Platform.onScriptError), and its canvas may not take event listeners.

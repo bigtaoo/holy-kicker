@@ -1,5 +1,5 @@
 // Hidden source maps for every release build, kept off the package and archived per build, so an
-// error a player's device reports (`src` on an `anomaly` event, server/src/protocol.ts: the top
+// error a player's device reports (`src` on an `anomaly` event, server/src/perfWire.ts: the top
 // frame's `index-abc123.js:1:2345`) can be mapped back to the source offline (build/symbolicate.mjs).
 //
 // Each build writes its maps with `sourcemap: 'hidden'` (no sourceMappingURL comment, so the shipped

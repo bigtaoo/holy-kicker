@@ -307,7 +307,7 @@ wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts 
   grit or best waves; it counts as a run (tasks, ad pacing).
 - **Best and board.** The best is further waves, then longer survived (`save.arenaBest`).
   The run goes on the board `arena` (`arena-corgi` for the corgi), scored wave·10⁶ + tenths
-  (`server/src/protocol.ts` `runScore`), re-simulated like chapter runs (`resim.ts`
+  (`server/src/boardWire.ts` `runScore`), re-simulated like chapter runs (`resim.ts`
   `arenaConfig`). Server stats keep arena runs off chapter 1's numbers (`waves` over
   `LIMITS.waves`).
 - **Results.** `ui/results/ArenaResultsScreen.ts`: the wave reached, the time survived, a new best or

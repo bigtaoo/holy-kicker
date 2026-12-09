@@ -1,7 +1,7 @@
 import { Container, Particle, ParticleContainer, Rectangle, Text, Texture, type Renderer } from 'pixi.js';
 import { digitFont } from '../ui/widgets/fonts';
 import { bakeTexture, keepForSession } from './bake';
-import { DamagePool, damageAlpha, damageScale, heroClear, type CritLook } from './damage';
+import { DamagePool, damageAlpha, damageScale, heroClear, hudClear, type CritLook, type HudBand } from './damage';
 import { alarmFade, type Alarm } from './threat';
 
 // Draws the DamagePool through one ParticleContainer, one particle per digit. The ten digit
@@ -17,6 +17,14 @@ const PREWARM = 300;
 const HEIGHT = 52;
 const NORMAL = 0xffffff;
 const CRIT: Record<CritLook, number> = { gold: 0xffc83a, red: 0xff3b3b, orange: 0xff7a1a };
+
+/** The HUD's band and the world's transform onto the play area (its position, its scale), so numbers fade under the HUD. */
+export interface HudView {
+  band: HudBand | null;
+  x: number;
+  y: number;
+  k: number;
+}
 
 interface Glyphs {
   textures: Texture[];
@@ -77,8 +85,8 @@ export class DamageLayer {
     }
   }
 
-  /** `alarm` fades the numbers round the hero just after a blow (threat.ts). */
-  update(dt: number, hx: number, hy: number, alarm?: Alarm): void {
+  /** `alarm` fades the numbers round the hero just after a blow (threat.ts); `hud`, those rising into the HUD. */
+  update(dt: number, hx: number, hy: number, alarm?: Alarm, hud?: HudView): void {
     this.pool.step(dt);
     const live = this.pool.live;
     let count = 0;
@@ -100,7 +108,9 @@ export class DamageLayer {
       for (let j = 0; j < n; j++) width += advances[d.digits[j]];
       let x = d.x - (width * s) / 2;
       const tint = d.crit ? this.crit : NORMAL;
-      const alpha = damageAlpha(d) * (this.clearHero ? heroClear(d.x, d.y, hx, hy) : 1) * (alarm ? alarmFade(alarm.level, d.x - alarm.x, d.y - alarm.y) : 1);
+      const band = hud?.band;
+      const under = band ? hudClear(hud.x + (d.x - (width * s) / 2) * hud.k, hud.y + (d.y - height * s) * hud.k, band) : 1;
+      const alpha = under * damageAlpha(d) * (this.clearHero ? heroClear(d.x, d.y, hx, hy) : 1) * (alarm ? alarmFade(alarm.level, d.x - alarm.x, d.y - alarm.y) : 1);
       for (let j = 0; j < n; j++) {
         const p = this.particles[k++];
         const a = advances[d.digits[j]] * s;
