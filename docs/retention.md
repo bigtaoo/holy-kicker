@@ -319,7 +319,7 @@ and after it shipped rather than the gift's claims, which count only those alrea
 ## Performance
 
 A device that stutters loses players before any design lever matters, so the dash also shows how
-battles run (builds from 2026-10-15 on; contract in `server/src/protocol.ts` `PerfProps`,
+battles run (builds from 2026-10-15 on; contract in `server/src/perfWire.ts` `PerfProps`,
 `SessionDeviceProps` and `AnomalyProps`, numbers in `server/src/perf.ts`, findings in
 `server/src/diagnose.ts`).
 
