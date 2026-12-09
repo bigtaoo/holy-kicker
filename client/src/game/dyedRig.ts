@@ -23,7 +23,7 @@ export function wornRig(art: Art, monk: MonkId, dye: string | null): TaoAsset {
   const base = baseRig(art, monk);
   if (!base) return own;
   let rigs = worn.get(base);
-  if (!rigs) worn.set(base, rigs = new Map());
+  if (!rigs) worn.set(base, rigs = new Map<string, TaoAsset>());
   let rig = rigs.get(dye);
   if (!rig) {
     const made = dyeRig(base, monk, dye);

@@ -9,7 +9,9 @@ import { ViewPool } from './viewPool';
 // The sutra spells (engine systems/sutras.ts). Lotus Steps: the sim's seeds as small lotus buds
 // on the ground (gold for the Lotus Path) and a ring of petals opening where one blooms. Halo
 // Beam: the hero's beams drawn from his chest out to their length, over the horde, turning
-// with the sim's angle, the wedges they just swept lying on the ground under the horde and the gems; the Boundless Light also rings his head with a gold nimbus. Lion's Roar: three sound waves rolling out through the cone (all the
+// with the sim's angle, the wedges they just swept lying on the ground under the horde and the gems; the
+// Boundless Light also rings his head with a gold nimbus. Lion's Roar: three sound waves rolling out through
+// the cone (all the
 // way round for the Thunder Roar, under a golden lion's head that rears up over the hero and
 // fades). The monks' kicks are drawn by kickView.ts. The corgi's (corgiFx.ts): mines
 // that blow in orange, a red laser, the Sonic Bark's waves white.

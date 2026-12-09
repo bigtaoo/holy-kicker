@@ -93,7 +93,7 @@ export class NightView {
     const n = b.night;
     const s = this.scale;
     const sp = this.sprite;
-    let sx = -this.facing * s;
+    const sx = -this.facing * s;
     let sy = s;
     sp.position.set(0, 0);
     sp.rotation = 0;

@@ -8,7 +8,10 @@ import { BALANCE } from '../meta/balance';
 /** Seconds the rim takes to fade once the third star is lost. */
 export const RIM_FADE = 0.5;
 
-/** The three-star threshold for a run (BALANCE.stars.lowest), percent, or null for a run that wins no stars (hard mode, a challenge, the sandbox). */
+/**
+ * The three-star threshold for a run (BALANCE.stars.lowest), percent, or null for a run that wins no stars
+ * (hard mode, a challenge, the sandbox).
+ */
 export function starMarkAt(run: { waves: number; hard?: boolean; mutator?: unknown }): number | null {
   return run.waves > 0 && !run.hard && !run.mutator ? BALANCE.stars.lowest : null;
 }

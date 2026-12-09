@@ -45,11 +45,11 @@ function view(kind: NightKind, own = true) {
   const fx = fxPool();
   const v = new NightView(kind, SHEET, own, world, Texture.WHITE, 200, fx);
   const marks = world.children[world.children.length - 1];
-  const pillars = world.children[1] as Container;
+  const pillars = world.children[1];
   return { v, fx, marked: () => marks.getLocalBounds().width, pillars };
 }
 
-const pillar = (solid: boolean): Prop => ({ kind: 'pillar', x: 300 * FP, y: 0, radius: OGRE.radius, hp: 1, solid, t: 3 }) as Prop;
+const pillar = (solid: boolean): Prop => ({ kind: 'pillar', x: 300 * FP, y: 0, radius: OGRE.radius, hp: 1, solid, t: 3 });
 
 describe('NightView', () => {
   it('marks the toll ring, then the drop, and lifts the bell before it falls', () => {

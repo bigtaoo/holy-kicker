@@ -79,7 +79,10 @@ export function lane(g: Graphics, x: number, y: number, ux: number, uy: number, 
   }
 }
 
-/** Slanted stripes across a lane from (x, y) along the unit (ux, uy) for `len`, `r` to each side: the shape cue that does not lean on colour. */
+/**
+ * Slanted stripes across a lane from (x, y) along the unit (ux, uy) for `len`, `r` to each side: the shape
+ * cue that does not lean on colour.
+ */
 function hatch(g: Graphics, x: number, y: number, ux: number, uy: number, len: number, r: number): void {
   const pitch = Math.max(26, r * 0.55);
   const w = r * 0.7, lean = r * 0.35;

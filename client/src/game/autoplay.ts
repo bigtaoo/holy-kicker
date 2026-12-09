@@ -31,7 +31,10 @@ export class Autoplay {
     return { moveBrad: c.moveBrad, moveMag: c.moveMag, ...(c.kick ? { kick: true } : {}) };
   }
 
-  /** While an offer is open: the card to take (or the card action to send, a reroll or a ban) once it has been shown long enough, else undefined. */
+  /**
+   * While an offer is open: the card to take (or the card action to send, a reroll or a ban) once it has been
+   * shown long enough, else undefined.
+   */
   pick(s: SimState, frameMs: number): Pick<PlayerCommand, 'pick' | 'reroll' | 'ad' | 'ban' | 'skip'> | undefined {
     this.offerMs += frameMs;
     if (this.offerMs < (this.rushing(s) ? 0 : OFFER_MS)) return undefined;

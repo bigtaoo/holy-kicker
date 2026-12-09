@@ -109,7 +109,10 @@ export class StaffBossView {
     if (this.tint > 0) this.tint = Math.max(0, this.tint - dt);
     this.sprite.texture = this.sheet.textures[frame + (this.tint > 0 ? m.flash : 0)];
     const white = !m.flash && this.tint > 0;
-    if (white !== this.flashing) this.sprite.filters = (this.flashing = white) ? this.white : null;
+    if (white !== this.flashing) {
+      this.flashing = white;
+      this.sprite.filters = white ? this.white : null;
+    }
     const k = b.phase === 'windup' ? Math.min(1, (b.t + alpha) / this.style.windup) : 0;
     const s = this.scale * (1 + this.style.swell * k);
     this.sprite.scale.set(-this.facing * s, s);

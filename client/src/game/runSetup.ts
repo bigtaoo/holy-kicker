@@ -7,7 +7,10 @@ import type { SceneOptions } from './scene';
 
 // What a run is set up with, and the engine config it becomes.
 
-/** What the shell sets a run up with: the chapter, hard mode and its length (0 for the sandbox), revives, the relic, the sutras and the stats from gear and training. */
+/**
+ * What the shell sets a run up with: the chapter, hard mode and its length (0 for the sandbox), revives, the
+ * relic, the sutras and the stats from gear and training.
+ */
 export interface RunSetup {
   chapter: number;
   waves: number;

@@ -193,7 +193,8 @@ export function makeElites(renderer: Renderer, world: Container, art: Art, scene
 
 /**
  * The boss views a run needs: its map's boss (every boss of its rush from act 4, engine rushOf) and, from chapter 2 on, the last chapter's
- * as the mid-boss (empowered, but the Inner Demon on the temple map from chapter 6); the abbot alone in the sandbox (if it has a boss). Null for none.
+ * as the mid-boss (empowered, but the Inner Demon on the temple map from chapter 6); the abbot alone in the
+ * sandbox (if it has a boss). Null for none.
  */
 export function makeBosses(renderer: Renderer, world: Container, art: Art, scene: SceneOptions, chapter: number, sandboxBoss: boolean,
   shadowTex: Texture, fx: FxPool): BossStage | null {

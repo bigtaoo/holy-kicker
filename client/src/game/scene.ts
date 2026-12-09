@@ -1,5 +1,6 @@
 // Prototype scene switches, read from the web page's query string (?mobs=300&ground=grass
-// &hero=top|overfx|sort&ring=1&elite=1, plus types/page/mobres for the mob-type stress test) so readability variants can be compared side by side. WeChat and a
+// &hero=top|overfx|sort&ring=1&elite=1, plus types/page/mobres for the mob-type stress test) so readability
+// variants can be compared side by side. WeChat and a
 // bare URL get the defaults.
 
 import { CHAPTERS, MONK_IDS, RELIC_IDS, SPELL_KINDS, type FormId, type MonkId, type RelicId, type SpellKind } from '@hk/engine';

@@ -102,7 +102,10 @@ export class Game {
   private readonly root = new Container();
   /** The boss and elite bars, laid out in the HUD's units under its rows (and the notch). */
   private readonly bars = new Container();
-  /** The HUD's band with no bar, with an elite's bar, and with the boss's bar and its badges (Game.layout), and the world's transform the numbers fade under it by. */
+  /**
+   * The HUD's band with no bar, with an elite's bar, and with the boss's bar and its badges (Game.layout),
+   * and the world's transform the numbers fade under it by.
+   */
   private hudBands: [HudBand, HudBand, HudBand] | null = null;
   private readonly hudView: HudView = { band: null, x: 0, y: 0, k: 1 };
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
