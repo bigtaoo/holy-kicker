@@ -31,7 +31,8 @@ const SWAPS = {
   corgi: [
     ['<title>Holy Kicker</title>', '<title>Corgi Commando</title>'],
     ['background: #10142a; touch-action: none;', 'background: #10122a; touch-action: none;'],
-    ['radial-gradient(circle at 50% 42%, #2e3566 0, #1b2140 38%, #10142a 72%)', 'radial-gradient(circle at 50% 42%, #33305a 0, #1c1d3c 38%, #10122a 72%)'],
+    ['radial-gradient(circle at 50% 42%, #2e3566 0, #1b2140 38%, #10142a 72%)',
+      'radial-gradient(circle at 50% 42%, #33305a 0, #1c1d3c 38%, #10122a 72%)'],
     ['repeating-conic-gradient(rgba(242, 182, 50, 0.07)', 'repeating-conic-gradient(rgba(160, 180, 255, 0.07)'],
     ['background: #2b2440; overflow: hidden;', 'background: #262a48; overflow: hidden;'],
     [/<svg viewBox="0 0 120 140" aria-hidden="true">[\s\S]*?<\/svg>/, CORGI_HEAD],

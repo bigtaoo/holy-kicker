@@ -2,3 +2,4 @@ Seamless tileable top-down game ground texture, square. Dark olive-green meadow 
 
 Regraded 2026-11-18 (brighter, for mob readability): python tools/make_tile.py art/monk/ground/grass.png client/public/art/ground/grass.png 260,130,780,650 --value 0.46 --sat 0.7 --contrast 0.75
 Calmed 2026-11-19 (same brightness, quieter flowers and dirt spots): python tools/make_tile.py art/monk/ground/grass.png client/public/art/ground/grass.png 260,130,780,650 --value 0.46 --sat 0.7 --contrast 0.5 --highlight 0.5 --sat-spread 0.5
+Colder 2026-12-08 (U5, art-direction §11: cold, low contrast; moss grey-green, not teal, so the cyan mobs still read): python tools/make_tile.py art/monk/ground/grass.png client/public/art/ground/grass.png 260,130,780,650 --value 0.44 --sat 0.36 --hue-shift 35 --contrast 0.35 --highlight 0.4 --sat-spread 0.4

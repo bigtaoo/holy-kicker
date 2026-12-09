@@ -65,7 +65,8 @@ export function keptReplay(doc: ChallengeDoc): ChallengeDoc {
 
 /** A new run of `e` as a row of its own: pending, before the store knows where it ranks. */
 export function freshDoc(e: ChallengeEntry, now: number): ChallengeDoc {
-  return { board: e.board, tag: e.tag, challenge: e.challenge, score: runScore(e.run), run: e.run, at: now, state: 'pending', verified: false };
+  return { board: e.board, tag: e.tag, challenge: e.challenge, score: runScore(e.run), run: e.run, at: now, state: 'pending',
+    verified: false };
 }
 
 /**
@@ -109,7 +110,8 @@ export function settleDoc(doc: ChallengeDoc, at: number, picks: PickWire[] | nul
   const { next, ...best } = doc;
   if (picks === 'stale') return { ...best, stale: next };
   if (!picks) return best;
-  return keptReplay({ ...best, score: next.score, run: next.run, at: next.at, replay: next.replay, state: 'entered', verified: true, picks });
+  return keptReplay({ ...best, score: next.score, run: next.run, at: next.at, replay: next.replay, state: 'entered', verified: true,
+    picks });
 }
 
 /** The re-simulation job of a row's waiting run (after a restart). */
@@ -122,5 +124,7 @@ export function jobOf(d: ChallengeDoc): ResimJob | null {
 /** A weekly board's top runs that publish their pick timeline, from its rows in rank order. */
 export function topRuns(board: string, ranked: readonly ChallengeDoc[]): TopRun[] | undefined {
   if (!bestOf(board)) return undefined;
-  return ranked.slice(0, WATCH_TOP).filter((d) => d.verified && d.picks).map((d) => ({ tag: d.tag, picks: d.picks!, replay: d.replay !== undefined }));
+  return ranked.slice(0, WATCH_TOP).filter((d) => d.verified && d.picks).map((d) => ({ tag: d.tag, picks: d.picks!,
+    replay: d.replay !== undefined })
+  );
 }

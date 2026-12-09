@@ -8,10 +8,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  Application, Assets, Container, DOMAdapter, Rectangle, RenderTexture, Texture, TextureSource, Ticker,
-  type GenerateTextureOptions, type Renderer,
-} from 'pixi.js';
+import { Application, Assets, Container, DOMAdapter, Rectangle, RenderTexture, Texture, TextureSource, Ticker, type GenerateTextureOptions,
+  type Renderer } from 'pixi.js';
 import { THEME } from '../theme';
 import corgiFiles from '../../themes/corgi.json';
 
@@ -87,9 +85,31 @@ class FakeContext2D {
   }
 }
 for (const name of [
-  'fillText', 'strokeText', 'fillRect', 'clearRect', 'strokeRect', 'save', 'restore', 'scale', 'translate', 'rotate',
-  'setTransform', 'resetTransform', 'beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'rect', 'fill', 'stroke',
-  'drawImage', 'putImageData', 'clip', 'quadraticCurveTo', 'bezierCurveTo',
+  'fillText',
+  'strokeText',
+  'fillRect',
+  'clearRect',
+  'strokeRect',
+  'save',
+  'restore',
+  'scale',
+  'translate',
+  'rotate',
+  'setTransform',
+  'resetTransform',
+  'beginPath',
+  'closePath',
+  'moveTo',
+  'lineTo',
+  'arc',
+  'rect',
+  'fill',
+  'stroke',
+  'drawImage',
+  'putImageData',
+  'clip',
+  'quadraticCurveTo',
+  'bezierCurveTo',
 ]) {
   (FakeContext2D.prototype as unknown as Record<string, () => void>)[name] = () => {};
 }
@@ -140,7 +160,8 @@ export function fakeRenderer(): Renderer {
     extract: {
       canvas(o: { frame?: Rectangle }) {
         const f = o.frame ?? new Rectangle(0, 0, 1, 1);
-        return { width: f.width, height: f.height, convertToBlob: async () => new Blob([`png ${f.width}x${f.height}`], { type: 'image/png' }) };
+        return { width: f.width, height: f.height,
+          convertToBlob: async () => new Blob([`png ${f.width}x${f.height}`], { type: 'image/png' }) };
       },
     },
     resize() {},
@@ -186,12 +207,13 @@ export function installHeadless(): void {
   delete (globalThis as { OffscreenCanvas?: unknown }).OffscreenCanvas;
   const cache = new Map<string, Texture>();
   const load = async (what: unknown): Promise<unknown> => {
-    if (Array.isArray(what)) return Object.fromEntries(await Promise.all(what.map(async (u) => [u, await load(u)])));
+    if (Array.isArray(what))
+      return Object.fromEntries(await Promise.all(what.map(async (u: string): Promise<[string, unknown]> => [u, await load(u)])));
     const url = typeof what === 'string' ? what : (what as { src: string }).src;
     let tex = cache.get(url);
     if (!tex) {
       const [w, h] = picSize(url);
-      cache.set(url, (tex = blank(w, h, url)));
+      cache.set(url, tex = blank(w, h, url));
     }
     return tex;
   };

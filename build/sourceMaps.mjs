@@ -1,5 +1,5 @@
 // Hidden source maps for every release build, kept off the package and archived per build, so an
-// error a player's device reports (`src` on an `anomaly` event, server/src/protocol.ts: the top
+// error a player's device reports (`src` on an `anomaly` event, server/src/perfWire.ts: the top
 // frame's `index-abc123.js:1:2345`) can be mapped back to the source offline (build/symbolicate.mjs).
 //
 // Each build writes its maps with `sourcemap: 'hidden'` (no sourceMappingURL comment, so the shipped
@@ -34,7 +34,8 @@ export function archiveRoot() {
   if (process.env.HK_SOURCEMAPS) return resolve(process.env.HK_SOURCEMAPS);
   let common = '';
   try {
-    common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    common = execSync('git rev-parse --path-format=absolute --git-common-dir', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString().trim();
   } catch {
     // not a git checkout (a source zip): next to the sources
   }
@@ -101,7 +102,8 @@ export function sourceMaps(target, theme = 'monk') {
         unlinkSync(path);
         files[file.split('/').pop().slice(0, -'.map'.length)] = relative(ROOT, dirname(path)).split(sep).join('/');
       }
-      writeFileSync(join(dir, 'build.json'), `${JSON.stringify({ build, engine, target, theme, at: new Date().toISOString(), files }, null, 2)}\n`);
+      writeFileSync(join(dir, 'build.json'),
+        `${JSON.stringify({ build, engine, target, theme, at: new Date().toISOString(), files }, null, 2)}\n`);
       prune(root, KEEP, folder);
       console.log(`  ${Object.keys(files).length} source maps -> ${dir}`);
     },

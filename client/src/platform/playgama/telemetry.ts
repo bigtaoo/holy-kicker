@@ -35,7 +35,8 @@ export function progressionEvent(e: EventName, p: Props = {}): [string, Props] |
   const build = { monk: String(p.monk ?? ''), relic: String(p.relic ?? '') };
   if (e === 'run_start') return ['progression_started', { ...step(p), ...build }];
   if (e !== 'run_end') return null;
-  const result = { ...step(p), ...build, wave: Number(p.wave) || 0, duration_sec: Math.round((Number(p.tenths) || 0) / 10), hero_level: Number(p.level) || 0, kills: Number(p.kills) || 0 };
+  const result = { ...step(p), ...build, wave: Number(p.wave) || 0, duration_sec: Math.round((Number(p.tenths) || 0) / 10),
+    hero_level: Number(p.level) || 0, kills: Number(p.kills) || 0 };
   if (p.won) return ['progression_completed', result];
   return ['progression_failed', { ...result, reason: p.gaveUp ? 'gave_up' : String(p.cause ?? 'unknown') }];
 }
@@ -59,9 +60,12 @@ export function armFields(exp: string): Props {
  */
 export function deviceFields(ua: string, touchPoints: number, bridgeType: string | null): Props {
   const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
-  const device = ipad || /iPhone|iPod/.test(ua) ? 'ios'
-    : /Android/.test(ua) ? 'android'
-    : /Windows|Macintosh|Linux|CrOS/.test(ua) ? 'desktop'
+  const device = ipad || /iPhone|iPod/.test(ua) ?
+    'ios'
+    : /Android/.test(ua) ?
+    'android'
+    : /Windows|Macintosh|Linux|CrOS/.test(ua) ?
+    'desktop'
     : 'other';
   const form = bridgeType === 'mobile' || bridgeType === 'tablet' || bridgeType === 'desktop' ? bridgeType : 'unknown';
   return { device, form, touch: touchPoints > 0 };

@@ -33,3 +33,18 @@ The grey-green mud shared a hue with the water ghosts (now tinted blue-green, `c
 ```
 python tools/make_tile.py <client/public/art/ch2/ground/marsh.png as of d75c1eb> client/public/art/ch2/ground/marsh.png whole --value 0.47 --sat 0.85 --contrast 0.7 --hue-shift -28
 ```
+
+## The stilt shrine (U5, 2026-12-08)
+
+The marsh's landmark, a little shrine on stilts (`stilt_shrine.txt`; the original is
+`stilt_shrine_raw.png`). Landmarks stand one per 2000-unit cell with a 50 % chance, clear the
+small props round them and are drawn about three props wide (`landmark` in `decoView.ts`,
+`placeLandmarks` in `deco.ts`). Its red walls and brown wood were graded cold, the pale ground
+round its foot cut out with it, and its white plaster darkened so it sits back on the mud:
+
+```
+python tools/cool_prop.py marsh/stilt_shrine_raw.png marsh/stilt_shrine.png --loose --pale 0.72 --keep 400
+python tools/add_deco.py ch2/ground/marsh_deco art/monk/ground/marsh/stilt_shrine.png@320
+```
+
+Props are not depth sorted, so mobs walk over its roof as over any prop.

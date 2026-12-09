@@ -72,7 +72,11 @@ export class MemoryLiveVault implements LiveVault {
 
   async stopGroup(group: string): Promise<boolean> {
     let any = false;
-    for (const d of this.docs.values()) if (d.group === group) (d.stopped = true), (any = true);
+    for (const d of this.docs.values())
+      if (d.group === group) {
+        d.stopped = true;
+        any = true;
+      }
     return any;
   }
 
@@ -100,7 +104,11 @@ export class MemoryLiveVault implements LiveVault {
 
   async forgetTag(tag: string): Promise<number> {
     let n = 0;
-    for (const k of [...this.claims.keys()]) if (k.endsWith(`:${tag}`)) this.claims.delete(k), n++;
+    for (const k of [...this.claims.keys()])
+      if (k.endsWith(`:${tag}`)) {
+        this.claims.delete(k);
+        n++;
+      }
     return n;
   }
 

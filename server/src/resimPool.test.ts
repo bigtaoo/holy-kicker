@@ -29,8 +29,14 @@ beforeAll(async () => {
   // in dist/ beside the real bundle, so the bundle finds mongodb as the image does
   await build({
     entryPoints: [fileURLToPath(new URL('./index.ts', import.meta.url))],
-    outfile: BUNDLE, bundle: true, platform: 'node', format: 'esm', target: 'node22',
-    external: ['mongodb'], loader: { '.html': 'text' }, logLevel: 'silent',
+    outfile: BUNDLE,
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node22',
+    external: ['mongodb'],
+    loader: { '.html': 'text' },
+    logLevel: 'silent',
   });
 }, 60_000);
 
@@ -61,7 +67,7 @@ describe('a re-simulation worker', () => {
   });
 });
 
-describe('the worker pool, on the server\'s bundle', () => {
+describe("the worker pool, on the server's bundle", () => {
   it('verifies a run, refuses a forged one, and runs the jobs it has slots for', async () => {
     const pool = new ResimPool(BUNDLE, onThread(), 2);
     try {
@@ -102,7 +108,8 @@ describe('the worker pool, on the server\'s bundle', () => {
     const lines: string[] = [];
     let spawned = 0;
     const fallback = onThread();
-    const pool = new ResimPool(new URL('data:text/javascript,process.exit(3)'), { slots: 1, verify: (...a) => fallback.verify(...a), close: async () => {} }, 1, (l) => {
+    const pool = new ResimPool(new URL('data:text/javascript,process.exit(3)'), { slots: 1, verify: (...a) => fallback.verify(...a),
+      close: async () => {} }, 1, (l) => {
       lines.push(l);
       if (l.includes('before it was ready')) spawned++;
     });
@@ -112,7 +119,8 @@ describe('the worker pool, on the server\'s bundle', () => {
       expect(spawned).toBe(MAX_START_FAILURES);
       expect(lines.filter((l) => l.includes('failed to start'))).toHaveLength(1);
       // and later runs go straight to the fallback, starting no worker
-      expect((await pool.verify('board', { ...PLAYED.replay, hash: PLAYED.replay.hash ^ 1 }, PLAYED.run))).toEqual({ ok: false, why: 'hash' });
+      expect(await pool.verify('board', { ...PLAYED.replay, hash: PLAYED.replay.hash ^ 1 }, PLAYED.run)).toEqual({ ok: false,
+        why: 'hash' });
       expect(spawned).toBe(MAX_START_FAILURES);
     } finally {
       await pool.close();
@@ -165,7 +173,8 @@ describe('the API thread while a long run replays', () => {
     await app.resim.idle();
 
     const lag = monitorEventLoopDelay({ resolution: 5 });
-    const sent = await fetch(`${url}/v1/runs`, { method: 'POST', body: JSON.stringify({ ...LONG.run, install: 'longrun00001', replay: LONG.replay }) });
+    const sent = await fetch(`${url}/v1/runs`, { method: 'POST',
+      body: JSON.stringify({ ...LONG.run, install: 'longrun00001', replay: LONG.replay }) });
     expect(sent.status).toBe(200);
     expect(app.resim.length).toBe(1);
     lag.enable();
@@ -179,7 +188,11 @@ describe('the API thread while a long run replays', () => {
     const busy = performance.now() - t1;
     lag.disable();
     const worst = Math.max(...answers);
-    console.log(`resim inline ${inline.toFixed(0)} ms; in a worker ${busy.toFixed(0)} ms, ${answers.length} health checks meanwhile, slowest ${worst.toFixed(1)} ms, event loop delay max ${(lag.max / 1e6).toFixed(1)} ms`);
+    console.log(
+      `resim inline ${inline.toFixed(0)} ms; in a worker ${busy.toFixed(0)} ms, ${answers.length} health checks meanwhile, slowest ${
+        worst.toFixed(1)
+      } ms, event loop delay max ${(lag.max / 1e6).toFixed(1)} ms`,
+    );
     expect(answers.length).toBeGreaterThan(3);
     // the replay is a real stall on this thread, and none in the worker
     expect(inline).toBeGreaterThan(100);

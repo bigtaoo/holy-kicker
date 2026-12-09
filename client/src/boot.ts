@@ -117,9 +117,16 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   };
   let shell: Shell | null = null;
   // the cloud save where the host keeps none of its own (docs/cloud-save.md "The cloud save")
-  const cloud = base && (platform.host === 'web' || platform.host === 'ios') ? new CloudSync({
-    base, game: THEME, kv: platform.storage, store, reload: () => shell?.reloadSave(), playing: () => shell?.place() === 'run',
-  }) : null;
+  const cloud = base && (platform.host === 'web' || platform.host === 'ios') ?
+    new CloudSync({
+      base,
+      game: THEME,
+      kv: platform.storage,
+      store,
+      reload: () => shell?.reloadSave(),
+      playing: () => shell?.place() === 'run',
+    }) :
+    null;
   // a save about to be put in an experiment's arm is merged with the cloud first, so the arm is the
   // merged save's (docs/experiments.md): the pass runs behind the art once the gate says play (a
   // stopped build never touches the cloud), the shell waits on both at most CLOUD_WAIT_MS
@@ -152,8 +159,10 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   await merged;
   // the events this device goes by (meta/events.ts): the last schedule the server sent, then its fresh one
   setSchedule(scheduleOf(cachedLive(platform.storage), THEME));
-  shell = new Shell(app, platform, art, scene, store, net, device.tablet ? 'tablet' : device.mobile ? 'mobile' : 'desktop', privacy, sessionDevice(device));
-  const quality = new QualityRuntime(app, levelRange(mode, device), (s) => shell.applyQuality(s), () => !shell.run?.stepping, () => shell.place() !== 'run', platform.density?.bind(platform));
+  shell = new Shell(app, platform, art, scene, store, net, device.tablet ? 'tablet' : device.mobile ? 'mobile' : 'desktop', privacy,
+    sessionDevice(device));
+  const quality = new QualityRuntime(app, levelRange(mode, device), (s) => shell.applyQuality(s), () => !shell.run?.stepping,
+    () => shell.place() !== 'run', platform.density?.bind(platform));
   // frame rates and things gone wrong on the device (the `perf` and `anomaly` events)
   const probe = memProbe(app);
   const perf = (shell.perf = new PerfReport(net, probe));
@@ -174,7 +183,7 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
     platform.analytics?.frame(f.ms);
   };
   // a ?quality= dev switch pins the mode for the session
-  if (!scene.quality) shell.onQualityMode = (m) => quality.setRange(levelRange((mode = m), device, low));
+  if (!scene.quality) shell.onQualityMode = (m) => quality.setRange(levelRange(mode = m, device, low));
   platform.onBattery((b) => {
     if (lowBattery(b, low) === low) return;
     low = !low;

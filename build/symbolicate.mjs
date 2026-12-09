@@ -115,7 +115,8 @@ function indexArchive(root) {
         if (!f.endsWith('.map.gz')) continue;
         const file = f.slice(0, -'.map.gz'.length);
         const list = index.get(file) ?? [];
-        list.push({ path: join(base, target, f), build: info.build, target: info.target, theme: info.theme, dir: info.files?.[file] ?? '' });
+        list.push({ path: join(base, target, f), build: info.build, target: info.target, theme: info.theme,
+          dir: info.files?.[file] ?? '' });
         index.set(file, list);
       }
     }
@@ -134,7 +135,9 @@ function download(build, root) {
   let got = false;
   try {
     const sha = execSync(`git rev-parse ${short}^{commit}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-    const runs = JSON.parse(execSync(`gh run list --commit ${sha} --json databaseId --limit 20`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+    const runs = JSON.parse(
+      execSync(`gh run list --commit ${sha} --json databaseId --limit 20`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString(),
+    );
     for (const { databaseId } of runs) {
       const tmp = mkdtempSync(join(tmpdir(), 'hk-maps-'));
       try {
@@ -169,7 +172,10 @@ function loadMap(path) {
 export function symbolicate(frame, index, build) {
   let found = index.get(frame.file) ?? [];
   if (build) found = found.filter((f) => f.build === build || f.build === `${build}-dirty`);
-  if (!found.length) return { frame, error: build ? `no map for ${frame.file} of ${build}` : `no map for ${frame.file}${frame.file === 'game.js' ? ' (WeChat: pass --build)' : ''}` };
+  if (!found.length)
+    return { frame, error: build
+      ? `no map for ${frame.file} of ${build}`
+      : `no map for ${frame.file}${frame.file === 'game.js' ? ' (WeChat: pass --build)' : ''}` };
   const [hit] = found;
   const { map, decoded } = loadMap(hit.path);
   const pos = originalPosition(map, decoded, frame.line, frame.column);
@@ -182,13 +188,17 @@ export function symbolicate(frame, index, build) {
 const show = (r) => {
   const at = `${r.frame.file}:${r.frame.line}:${r.frame.column}`;
   if (r.error) return `${at}\n  ${r.error}`;
-  return `${at}  (${r.build}, ${r.target})\n  ${r.source}:${r.line}:${r.column}${r.name ? `  in ${r.name}` : ''}${r.code !== undefined ? `\n  | ${r.code.trim().slice(0, 160)}` : ''}`;
+  return `${at}  (${r.build}, ${r.target})\n  ${r.source}:${r.line}:${r.column}${r.name ? `  in ${r.name}` : ''}${
+    r.code !== undefined ? `\n  | ${r.code.trim().slice(0, 160)}` : ''
+  }`;
 };
 
 async function live(days, host) {
   const key = process.env.HK_ADMIN_KEY;
   if (!key) throw new Error('--live needs HK_ADMIN_KEY');
-  const stats = await (await fetch(`${API}/v1/stats?days=${days}${host ? `&host=${host}` : ''}`, { headers: { authorization: `Bearer ${key}` } })).json();
+  const stats =
+    await (await fetch(`${API}/v1/stats?days=${days}${host ? `&host=${host}` : ''}`, { headers: { authorization: `Bearer ${key}` } }))
+      .json();
   return stats.anomalies;
 }
 
@@ -204,7 +214,13 @@ if (isMain(import.meta.url)) {
     const anomalies = await live(Number(liveArg.split('=')[1]) || 7, valueOf('host'));
     const errors = anomalies.errors ?? [];
     // fetch the maps of the builds on the board that this machine never built
-    const builds = [...new Set((anomalies.builds ?? []).filter((b) => b.kind === 'error').map((b) => b.build).filter((b) => typeof b === 'string' && b.includes('+')))];
+    const builds = [
+      ...new Set(
+        (anomalies.builds ?? []).filter((b) => b.kind === 'error').map((b) => b.build).filter((b) =>
+          typeof b === 'string' && b.includes('+')
+        ),
+      ),
+    ];
     let fetched = false;
     for (const b of builds) if (![...index.values()].flat().some((f) => f.build === b)) fetched = download(b, root) || fetched;
     if (fetched) index = indexArchive(root);

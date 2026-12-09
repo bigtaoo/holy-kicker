@@ -9,18 +9,60 @@
 
 export type Cue =
   // the hero and his relics
-  | 'kick' | 'thump' | 'swish' | 'woodfish' | 'zen' | 'hurt' | 'heroDown' | 'revive' | 'heartbeat'
+  | 'kick' |
+  'thump' |
+  'swish' |
+  'woodfish' |
+  'zen' |
+  'hurt' |
+  'heroDown' |
+  'revive' |
+  'heartbeat'
   // hits and kills
-  | 'hit' | 'crit' | 'pop' | 'eliteDown' | 'clang'
+  | 'hit' |
+  'crit' |
+  'pop' |
+  'eliteDown' |
+  'clang'
   // spells and sutras
-  | 'nova' | 'meteor' | 'field' | 'zap' | 'bloom' | 'roar' | 'bell' | 'bellBreak'
-  | 'toss' | 'boom' | 'bomblet' | 'talisman' | 'seal' | 'blades'
+  | 'nova' |
+  'meteor' |
+  'field' |
+  'zap' |
+  'bloom' |
+  'roar' |
+  'bell' |
+  'bellBreak'
+  | 'toss' |
+  'boom' |
+  'bomblet' |
+  'talisman' |
+  'seal' |
+  'blades'
   // enemies and bosses
-  | 'splash' | 'howl' | 'summon' | 'bossCast' | 'windup' | 'slam' | 'bossDown' | 'blast'
+  | 'splash' |
+  'howl' |
+  'summon' |
+  'bossCast' |
+  'windup' |
+  'slam' |
+  'bossDown' |
+  'blast'
   // the run
-  | 'gem' | 'levelUp' | 'pick' | 'wave' | 'cleared'
+  | 'gem' |
+  'levelUp' |
+  'pick' |
+  'wave' |
+  'cleared'
   // screens: a click, panels opening and closing, tabs, cards dealt, a stamp, coins counted, a chest
-  | 'tap' | 'uiOpen' | 'uiClose' | 'uiTab' | 'deal' | 'stamp' | 'coin' | 'chest';
+  | 'tap' |
+  'uiOpen' |
+  'uiClose' |
+  'uiTab' |
+  'deal' |
+  'stamp' |
+  'coin' |
+  'chest';
 
 export interface CueDef {
   priority: number;

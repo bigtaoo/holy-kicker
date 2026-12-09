@@ -10,11 +10,13 @@ const NOW = Date.parse('2026-10-21T12:00:00Z');
 const DAY = 24 * 3600_000;
 const INSTALL = 'abcdefgh1234';
 const replay = { engine: 44, config: { seed: 5, waves: 50 }, wave: 1, cmds: [1, 0, 16384, 255, 0], tick: 900, hash: 123456 };
-const body = (over: object = {}) => ({ install: INSTALL, host: 'web', build: '0.0.1', locale: 'zh-CN', run: 'run0000001', end: 'lost', replay, ...over });
+const body = (over: object = {}) => ({ install: INSTALL, host: 'web', build: '0.0.1', locale: 'zh-CN', run: 'run0000001', end: 'lost',
+  replay, ...over });
 const ALL = { percent: 100, until: '2026-12-31' };
 
 function deps(over: Partial<Deps> = {}): Deps & { replays: MemoryShelf } {
-  return { store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim: { push() {} }, replays: new MemoryShelf(), collect: ALL, ...over } as Deps & { replays: MemoryShelf };
+  return { store: new MemoryStore(), tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim: { push() {} },
+    replays: new MemoryShelf(), collect: ALL, ...over } as Deps & { replays: MemoryShelf };
 }
 
 function req(method: string, path: string, b?: unknown, headers: Record<string, string> = {}): Req {
@@ -40,7 +42,8 @@ describe('collected replays over the API', () => {
     const d = deps();
     expect((await route(req('GET', '/v1/replays/wanted', undefined, { 'x-hk-install': INSTALL }), d)).body).toEqual({ want: true });
     expect((await route(req('GET', '/v1/replays/wanted'), d)).body).toEqual({ want: false });
-    expect((await route(req('GET', '/v1/replays/wanted', undefined, { 'x-hk-install': INSTALL }), deps({ replays: undefined }))).body).toEqual({ want: false });
+    expect((await route(req('GET', '/v1/replays/wanted', undefined, { 'x-hk-install': INSTALL }), deps({ replays: undefined }))).body)
+      .toEqual({ want: false });
   });
 
   it('keeps a run under the install tag and its id, the later send over the earlier', async () => {

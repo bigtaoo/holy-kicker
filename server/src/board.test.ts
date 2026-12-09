@@ -25,10 +25,12 @@ function req(method: string, path: string, body?: unknown, headers: Record<strin
   return { method, path, query: new URLSearchParams(), headers, body, ip: '1.2.3.4' };
 }
 
-const send = (d: Deps, played: { run: RunEntry; replay: ReplayWire | null }) => route(req('POST', '/v1/runs', { ...played.run, replay: played.replay }), d);
-const board = async (d: Deps, install = INSTALL) => (await route(req('GET', '/v1/boards/c1', undefined, { 'x-hk-install': install }), d)).body as BoardReply;
+const send = (d: Deps, played: { run: RunEntry; replay: ReplayWire | null }) =>
+  route(req('POST', '/v1/runs', { ...played.run, replay: played.replay }), d);
+const board = async (d: Deps, install = INSTALL) =>
+  (await route(req('GET', '/v1/boards/c1', undefined, { 'x-hk-install': install }), d)).body as BoardReply;
 
-describe('a chapter run\'s replay', () => {
+describe("a chapter run's replay", () => {
   it('passes the re-simulation as played', () => {
     expect(resimulate(PLAYED.replay, PLAYED.run, CURRENT_ENGINE, chapterConfig).ok).toBe(true);
   });
@@ -152,7 +154,9 @@ describe('the chapter boards', () => {
   it('keep no run from an older engine or with no replay', async () => {
     const { deps, resim } = setup();
     expect((await send(deps, { run: PLAYED.run, replay: null })).body).toMatchObject({ status: 'unverified', best: false, rank: 0 });
-    expect((await send(deps, { run: PLAYED.run, replay: { ...PLAYED.replay, engine: ENGINE_VERSION - 1 } })).body).toMatchObject({ status: 'unverified' });
+    expect((await send(deps, { run: PLAYED.run, replay: { ...PLAYED.replay, engine: ENGINE_VERSION - 1 } })).body).toMatchObject({
+      status: 'unverified',
+    });
     expect(resim.length).toBe(0);
     expect((await board(deps)).total).toBe(0);
   });
@@ -161,7 +165,8 @@ describe('the chapter boards', () => {
     const store = new MemoryStore();
     const logs: string[] = [];
     const resim = new ResimQueue(store, async () => null, () => NOW, (l) => logs.push(l), (fn) => setTimeout(fn, 0));
-    const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_run, replay) => replay };
+    const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim,
+      boardReplay: (_run, replay) => replay };
     expect((await send(deps, PLAYED)).body).toMatchObject({ status: 'pending', best: true });
     await resim.idle();
     expect(store.reportList.length).toBe(0);

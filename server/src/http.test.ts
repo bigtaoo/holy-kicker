@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import type { IncomingMessage } from 'node:http';
 import { describe, expect, it } from 'vitest';
-import { BodyGate, ipOf, MAX_BODY, maxBody, pageLang, readBody } from './http';
+import { BodyGate, ipOf, MAX_BODY, maxBody, pageLang, readBody, takesGzip } from './http';
 import { LIMITS } from './protocol';
 
 /** A request that delivers `chunks` once read; `destroyed` tells whether it was cut off. */
@@ -38,7 +38,9 @@ describe('readBody', () => {
   });
 
   it('cuts off a body that is too slow to arrive', async () => {
-    const req = Object.assign(new EventEmitter(), { headers: {}, destroyed: false, destroy() { req.destroyed = true; } });
+    const req = Object.assign(new EventEmitter(), { headers: {}, destroyed: false, destroy() {
+      req.destroyed = true;
+    } });
     await expect(readBody(req as typeof req & IncomingMessage, 100, 10)).rejects.toThrow('too slow');
     expect(req.destroyed).toBe(true);
   });
@@ -52,7 +54,7 @@ describe('readBody', () => {
 });
 
 describe('ipOf', () => {
-  it('takes the tunnel\'s client address first, then the first forwarded one, then the socket', () => {
+  it("takes the tunnel's client address first, then the first forwarded one, then the socket", () => {
     expect(ipOf(request([], { 'cf-connecting-ip': '1.1.1.1', 'x-forwarded-for': '2.2.2.2' }))).toBe('1.1.1.1');
     expect(ipOf(request([], { 'x-forwarded-for': ' 2.2.2.2 , 3.3.3.3' }))).toBe('2.2.2.2');
     expect(ipOf(request([], { 'x-forwarded-for': ['4.4.4.4, 5.5.5.5'] }))).toBe('4.4.4.4');
@@ -77,5 +79,17 @@ describe('BodyGate', () => {
     expect([g.take(), g.take(), g.take()]).toEqual([true, true, false]);
     g.give();
     expect(g.take()).toBe(true);
+  });
+});
+
+describe('takesGzip', () => {
+  it('takes gzip named with no q or a q above 0, and nothing else', () => {
+    for (const yes of ['gzip', 'gzip, deflate, br', 'deflate, gzip;q=0.8', 'GZIP', 'x-gzip', 'br;q=1, gzip ; q=0.001']) {
+      expect(takesGzip(yes), yes).toBe(true);
+    }
+    for (const no of [undefined, '', 'identity', 'xgzip', 'deflate, br', '*', 'gzip;q=0', 'gzip;q=0.0', 'identity, gzip;q=0', 'gzip;q=',
+      'gzip;q=abc']) {
+      expect(takesGzip(no), String(no)).toBe(false);
+    }
   });
 });

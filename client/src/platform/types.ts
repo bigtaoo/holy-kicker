@@ -16,23 +16,38 @@ export interface Platform {
   probe(): Promise<DeviceInfo>;
   /** MSAA is fixed for the context's lifetime, so it is chosen here. */
   createApp(msaa: boolean): Promise<Application>;
-  /** The canvas's full density now, where it can change after launch (browser zoom, the window moved to another screen): the web hosts; unset where createApp's density holds. */
+  /**
+   * The canvas's full density now, where it can change after launch (browser zoom, the window moved to
+   * another screen): the web hosts; unset where createApp's density holds.
+   */
   density?(): number;
   /** Route touches (and on web, mouse drags) into the stick. Called once. */
   bindStick(app: Application, stick: DragStick): void;
-  /** A desktop mouse hovering over the canvas, which steers the hero when nothing else does (bindStick feeds it); unset on touch-only hosts. */
+  /**
+   * A desktop mouse hovering over the canvas, which steers the hero when nothing else does (bindStick feeds
+   * it); unset on touch-only hosts.
+   */
   readonly hover?: HoverPointer;
   /** Extra movement source such as the keyboard; a zero vector when idle. */
   readKeys(): Vec2;
-  /** The keyboard and the gamepad with the player's bindings, which readKeys and onKey read from; unset where there are neither (WeChat). */
+  /**
+   * The keyboard and the gamepad with the player's bindings, which readKeys and onKey read from; unset where
+   * there are neither (WeChat).
+   */
   readonly input?: InputHub;
   /** Calls `cb` on every key that goes down, until the returned function is called. */
   onKey?(cb: (code: string, repeat: boolean) => void): () => void;
   /** Whether key presses reach the game now (a portal's iframe keeps them until a click in it); unset where they always do. */
   keysReach?(): boolean;
-  /** Since launch: whether the game ever had the keys (`focus`) and whether any key or pointer went down in it (`input`); unset where the keys always reach it. */
+  /**
+   * Since launch: whether the game ever had the keys (`focus`) and whether any key or pointer went down in it
+   * (`input`); unset where the keys always reach it.
+   */
   attention?(): Attention;
-  /** Whether a run on a sideways screen plays in landscape (viewport.ts wideScreen): the web hosts; unset where the game stays portrait (WeChat, the iOS app). */
+  /**
+   * Whether a run on a sideways screen plays in landscape (viewport.ts wideScreen): the web hosts; unset
+   * where the game stays portrait (WeChat, the iOS app).
+   */
   readonly sideways?: boolean;
   /** A short buzz, `strong` for a hit; unset where the device has none (desktops, iOS's web view). */
   vibrate?(strong: boolean): void;
@@ -86,9 +101,15 @@ export interface Platform {
   openUrl(url: string): void;
   /** Puts `text` on the clipboard, from a tap; false when the host refused. Unset where there is none. */
   copyText?(text: string): Promise<boolean>;
-  /** The address that opens this game with a friend's weekly invite code (meta/invite.ts) handed in; null where the host has none (a portal's own page we cannot name, the iOS app). */
+  /**
+   * The address that opens this game with a friend's weekly invite code (meta/invite.ts) handed in; null
+   * where the host has none (a portal's own page we cannot name, the iOS app).
+   */
   inviteLink?(code: string): string | null;
-  /** Hands a run's share card (ui/share/) to the system's share sheet with `text`; unset where the host has none that takes a picture. Resolves false when the player closed it. */
+  /**
+   * Hands a run's share card (ui/share/) to the system's share sheet with `text`; unset where the host has
+   * none that takes a picture. Resolves false when the player closed it.
+   */
   shareImage?(png: Blob, name: string, text: string): Promise<boolean>;
   /** Saves a run's share card as a file; unset where the host cannot (an app, a mini-game). */
   downloadImage?(png: Blob, name: string): Promise<boolean>;
@@ -322,7 +343,7 @@ export function fakeNotifier(): Notifier {
   let status: 'unknown' | 'on' | 'off' = 'unknown';
   return {
     status: () => status,
-    ask: () => new Promise((r) => setTimeout(() => r((status = 'on')), 400)),
+    ask: () => new Promise((r) => setTimeout(() => r(status = 'on'), 400)),
     schedule: (id, at, title, body) => console.info('reminder', id, new Date(at).toString(), title, body),
     cancel: (id) => console.info('reminder off', id),
   };

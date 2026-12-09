@@ -11,7 +11,10 @@ function setup(available = true) {
     clear: (id) => void calls.push(`clear ${id}`),
   };
   const host = new BannerHost(fill, () => ({ setVisible: (v) => void shown.push(v) }), () => t);
-  return { host, calls, shown, advance: (ms: number) => { t += ms; vi.advanceTimersByTime(ms); } };
+  return { host, calls, shown, advance: (ms: number) => {
+    t += ms;
+    vi.advanceTimersByTime(ms);
+  } };
 }
 
 afterEach(() => vi.useRealTimers());

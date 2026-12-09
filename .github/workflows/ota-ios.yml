@@ -73,8 +73,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -123,7 +123,7 @@ jobs:
           HK_BUNDLE_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run "$BUILD_SCRIPT"
       # the bundle's hidden source maps (build/sourceMaps.mjs), for build/symbolicate.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.action == 'publish'
         with:
           name: sourcemaps-ota-${{ inputs.theme }}-${{ github.sha }}-${{ github.run_attempt }}

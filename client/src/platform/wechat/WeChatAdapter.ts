@@ -41,7 +41,7 @@ export const WeChatAdapter: Adapter = {
   getWebGLRenderingContext: () => getWebGL1Constructor(),
   getNavigator: () => ({
     userAgent: 'wechat-minigame',
-    gpu: null as unknown as GPU | null,
+    gpu: null,
   }),
   getBaseUrl: () => '',
   getFontFaceSet: () => null,

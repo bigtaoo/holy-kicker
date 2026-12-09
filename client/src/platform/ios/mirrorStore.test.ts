@@ -27,8 +27,14 @@ describe('MirrorStore', () => {
   });
 
   it('keeps working when either side throws', () => {
-    const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('quota'); } };
-    const store = new MirrorStore({ a: '1' }, () => { throw new Error('gone'); }, broken);
+    const broken = { getItem: () => {
+      throw new Error('blocked');
+    }, setItem: () => {
+      throw new Error('quota');
+    } };
+    const store = new MirrorStore({ a: '1' }, () => {
+      throw new Error('gone');
+    }, broken);
     expect(store.getItem('a')).toBe('1');
     expect(() => store.setItem('b', '2')).toThrow('quota');
     expect(store.getItem('b')).toBe('2');

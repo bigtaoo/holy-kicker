@@ -140,5 +140,5 @@ export interface GameCenterIdentity {
 /** The shell's bridge, or null in a browser. Members may be missing on an older shell. */
 export function hkNative(scope: object = globalThis): Partial<HKNative> | null {
   const n = (scope as { HKNative?: unknown }).HKNative;
-  return n && typeof n === 'object' ? (n as Partial<HKNative>) : null;
+  return n && typeof n === 'object' ? n : null;
 }

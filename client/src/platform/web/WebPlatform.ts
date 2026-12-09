@@ -8,7 +8,9 @@ import { snapOf, type PadSnap } from '../../game/input/pad';
 import { MAX_RESOLUTION, type Battery, type DeviceInfo } from '../../game/quality';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
 import { themedStore } from '../../theme';
-import { FAKE_ADS, NO_ADS, fakeNotifier, fakeStore, fakeUpdates, NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type Attention, type AudioHost, type Banner, type Insets, type Notifier, type Platform, type Portal, type Store, type TextAsk } from '../types';
+import { FAKE_ADS, NO_ADS, fakeNotifier, fakeStore, fakeUpdates, NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads,
+  type AppUpdates, type Attention, type AudioHost, type Banner, type Insets, type Notifier, type Platform, type Portal, type Store,
+  type TextAsk } from '../types';
 import { BannerHost, FAKE_BANNER_FILL } from './banner';
 import { cardUrl, downloadFile, fromCard, sharesFiles, shareFile } from './cardShare';
 import { inviteParam, inviteUrl } from './inviteUrl';
@@ -47,14 +49,23 @@ export class WebPlatform implements Platform {
   readonly banner: Banner = this.ads === FAKE_ADS ? new BannerHost(FAKE_BANNER_FILL) : NO_BANNER;
   readonly adPrivacy: AdPrivacy = NO_AD_PRIVACY;
   readonly store: Store | null = import.meta.env.DEV && new URLSearchParams(location.search).get('store') === 'fake' ? fakeStore() : null;
-  readonly notify?: Notifier = import.meta.env.DEV && new URLSearchParams(location.search).get('notify') === 'fake' ? fakeNotifier() : undefined;
-  readonly updates?: AppUpdates = import.meta.env.DEV && /^(fake|fail)$/.test(new URLSearchParams(location.search).get('ota') ?? '') ? fakeUpdates(new URLSearchParams(location.search).get('ota') === 'fail') : undefined;
+  readonly notify?: Notifier = import.meta.env.DEV && new URLSearchParams(location.search).get('notify') === 'fake'
+    ? fakeNotifier()
+    : undefined;
+  readonly updates?: AppUpdates = import.meta.env.DEV && /^(fake|fail)$/.test(new URLSearchParams(location.search).get('ota') ?? '')
+    ? fakeUpdates(new URLSearchParams(location.search).get('ota') === 'fail')
+    : undefined;
   readonly audio: AudioHost | null = webAudioHost();
   /** The share sheet, where this browser's takes a picture. */
-  readonly shareImage?: (png: Blob, name: string, text: string) => Promise<boolean> = sharesFiles(navigator) ? (png: Blob, name: string, text: string) => shareFile(navigator, png, name, text) : undefined;
-  readonly downloadImage?: (png: Blob, name: string) => Promise<boolean> = async (png: Blob, name: string): Promise<boolean> => downloadFile(png, name);
+  readonly shareImage?: (png: Blob, name: string, text: string) => Promise<boolean> = sharesFiles(navigator)
+    ? (png: Blob, name: string, text: string) => shareFile(navigator, png, name, text)
+    : undefined;
+  readonly downloadImage?: (png: Blob, name: string) => Promise<boolean> = async (png: Blob, name: string): Promise<boolean> =>
+    downloadFile(png, name);
   // a phone's browser; desktop Chrome has the call too but nothing to buzz
-  readonly vibrate = typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0 ? (strong: boolean) => void navigator.vibrate(strong ? 40 : 15) : undefined;
+  readonly vibrate = typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0
+    ? (strong: boolean) => void navigator.vibrate(strong ? 40 : 15)
+    : undefined;
 
   askText(o: TextAsk): Promise<string | null> {
     return askTextDom(o);
@@ -155,7 +166,8 @@ export class WebPlatform implements Platform {
     const mobile = nav.userAgentData?.mobile ?? (/Android|iPhone|iPod|Mobile/i.test(ua) || ipad);
     const tablet = ipad || /Tablet/i.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua));
     const apple = ipad || /iPhone|iPod/.test(ua);
-    return { mobile: mobile || tablet, tablet, apple, cores: nav.hardwareConcurrency || 0, memoryGB: nav.deviceMemory || 0, gpu: '', modelLevel: 0 };
+    return { mobile: mobile || tablet, tablet, apple, cores: nav.hardwareConcurrency || 0, memoryGB: nav.deviceMemory || 0, gpu: '',
+      modelLevel: 0 };
   }
 
   /** The most pixels per logical pixel this host's canvas gets. */
@@ -228,7 +240,8 @@ export class WebPlatform implements Platform {
       if (!this.hover || e.pointerType !== 'mouse' || e.buttons !== 0) return;
       // in app.screen units, also where the canvas is scaled by CSS (dev ?record)
       const r = canvas.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) this.hover.move(((e.clientX - r.left) * app.screen.width) / r.width, ((e.clientY - r.top) * app.screen.height) / r.height);
+      if (r.width > 0 && r.height > 0)
+        this.hover.move(((e.clientX - r.left) * app.screen.width) / r.width, ((e.clientY - r.top) * app.screen.height) / r.height);
     });
     canvas.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && this.hover?.leave());
     const end = (e: PointerEvent) => stick.up(e.pointerId);

@@ -49,7 +49,10 @@ export class CloudSync {
     return this.working;
   }
 
-  /** A sync in the background (launch, the game going away): at most once a minute. Settles with the pass, `skipped` when there was none. */
+  /**
+   * A sync in the background (launch, the game going away): at most once a minute. Settles with the pass,
+   * `skipped` when there was none.
+   */
   auto(): Promise<SyncResult> {
     const now = (this.h.now ?? Date.now)();
     if (this.working || now - this.last < SYNC_EVERY_MS) return Promise.resolve('skipped');
@@ -100,7 +103,7 @@ export class CloudSync {
           const own = await this.sync(code);
           if (own !== 'synced' && own !== 'noSlot') return own;
         }
-        this.h.kv.setItem(CLOUD_KEY, (code = found));
+        this.h.kv.setItem(CLOUD_KEY, code = found);
         this.h.kv.setItem(CLOUD_GC_KEY, identity.player);
       }
     }

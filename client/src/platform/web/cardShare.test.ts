@@ -19,7 +19,9 @@ describe('the share sheet', () => {
     expect(sharesFiles({ share: async () => {}, canShare: () => false }, file)).toBe(false);
     expect(sharesFiles({ share: async () => {}, canShare: () => true }, file)).toBe(true);
     expect(sharesFiles({ share: async () => {}, canShare: () => true }, () => null)).toBe(false);
-    const throws: ShareNavigator = { share: async () => {}, canShare: () => { throw new TypeError('files'); } };
+    const throws: ShareNavigator = { share: async () => {}, canShare: () => {
+      throw new TypeError('files');
+    } };
     expect(sharesFiles(throws, file)).toBe(false);
   });
 
@@ -29,7 +31,9 @@ describe('the share sheet', () => {
     expect(await shareFile(nav, png, 'holy-kicker-20261207.png', 'wave 9')).toBe(true);
     expect(shared[0].text).toBe('wave 9');
     expect(shared[0].files?.[0].name).toBe('holy-kicker-20261207.png');
-    expect(await shareFile({ share: async () => { throw new DOMException('closed', 'AbortError'); } }, png, 'a.png', '')).toBe(false);
+    expect(await shareFile({ share: async () => {
+      throw new DOMException('closed', 'AbortError');
+    } }, png, 'a.png', '')).toBe(false);
   });
 });
 
@@ -47,7 +51,9 @@ describe('the download', () => {
     expect(revoke).not.toHaveBeenCalled();
     vi.advanceTimersByTime(10_000);
     expect(revoke).toHaveBeenCalledWith('blob:card');
-    a.click.mockImplementation(() => { throw new Error('blocked'); });
+    a.click.mockImplementation(() => {
+      throw new Error('blocked');
+    });
     expect(downloadFile(png, 'a.png', doc)).toBe(false);
   });
 });

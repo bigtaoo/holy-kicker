@@ -14,7 +14,7 @@ const CORGI = 'corgi0000001';
 function deps(): Deps & { store: MemoryStore } {
   const store = new MemoryStore();
   const resim = { push: (r: ResimRef) => void store.settleBoardRun(r.board, r.tag, r.at, true) };
-  return { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_r, p) => p } as Deps & { store: MemoryStore };
+  return { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim, boardReplay: (_r, p) => p };
 }
 
 function req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Req {
@@ -23,13 +23,29 @@ function req(method: string, path: string, body?: unknown, headers: Record<strin
 }
 
 const batch = (over: object = {}) => ({
-  install: MONK, session: 'session01', host: 'web', build: '0.0.1', locale: 'en',
-  events: [{ e: 'run_start', t: NOW - 1000, p: { chapter: 1, hard: false } }], ...over,
+  install: MONK,
+  session: 'session01',
+  host: 'web',
+  build: '0.0.1',
+  locale: 'en',
+  events: [{ e: 'run_start', t: NOW - 1000, p: { chapter: 1, hard: false } }],
+  ...over,
 });
 
 const run = (over: Partial<RunEntry> = {}): RunEntry => ({
-  install: MONK, host: 'web', build: '0.0.1', chapter: 1, hard: false, won: false, wave: 20,
-  tenths: 3000, level: 12, kills: 900, monk: 'kicker', relic: 'ball', ...over,
+  install: MONK,
+  host: 'web',
+  build: '0.0.1',
+  chapter: 1,
+  hard: false,
+  won: false,
+  wave: 20,
+  tenths: 3000,
+  level: 12,
+  kills: 900,
+  monk: 'kicker',
+  relic: 'ball',
+  ...over,
 });
 
 const replay = { engine: 1, config: {}, wave: 1, cmds: [], tick: 0, hash: 0 };
@@ -48,21 +64,24 @@ describe('games', () => {
     expect(CHALLENGE_BOARD.test('w2026-43-e39-c1-dog')).toBe(false);
   });
 
-  it('keep the corgi tag, drop the first game\'s and refuse an unknown one', () => {
+  it("keep the corgi tag, drop the first game's and refuse an unknown one", () => {
     expect(checkBatch(batch({ game: 'corgi' }), NOW)).toMatchObject({ ok: true, value: { game: 'corgi' } });
     const monk = checkBatch(batch({ game: 'monk' }), NOW);
     expect(monk.ok && monk.value).not.toHaveProperty('game');
     expect(checkBatch(batch({ game: 'dog' }), NOW)).toMatchObject({ ok: false, reason: 'bad game' });
     expect(checkRun(run({ game: 'corgi' }))).toMatchObject({ ok: true, value: { game: 'corgi' } });
-    expect(checkRun({ ...run(), game: 7 } as unknown as RunEntry)).toMatchObject({ ok: false, reason: 'bad game' });
+    expect(checkRun({ ...run(), game: 7 })).toMatchObject({ ok: false, reason: 'bad game' });
     const report = { install: MONK, host: 'web', build: '0.0.1', locale: 'de', text: 'Stuck', device: 'Mozilla/5.0', chapter: 1, wave: 12 };
     expect(checkReport({ ...report, game: 'dog' })).toMatchObject({ ok: false, reason: 'bad game' });
   });
 
-  it('rank each game\'s runs on its own boards', async () => {
+  it("rank each game's runs on its own boards", async () => {
     const d = deps();
     expect((await route(req('POST', '/v1/runs', post()), d)).body).toMatchObject({ board: 'c1', rank: 1 });
-    expect((await route(req('POST', '/v1/runs', post({ install: CORGI, game: 'corgi', wave: 40 })), d)).body).toMatchObject({ board: 'c1-corgi', rank: 1 });
+    expect((await route(req('POST', '/v1/runs', post({ install: CORGI, game: 'corgi', wave: 40 })), d)).body).toMatchObject({
+      board: 'c1-corgi',
+      rank: 1,
+    });
     const monk = (await route(req('GET', '/v1/boards/c1'), d)).body as { total: number; rows: { wave: number }[] };
     expect(monk.total).toBe(1);
     expect(monk.rows[0].wave).toBe(20);
@@ -70,7 +89,7 @@ describe('games', () => {
     expect((await route(req('GET', '/v1/boards/c1-dog'), d)).status).toBe(400);
   });
 
-  it('count each game\'s players and load checkpoints apart', async () => {
+  it("count each game's players and load checkpoints apart", async () => {
     const d = deps();
     await route(req('POST', '/v1/events', batch()), d);
     await route(req('POST', '/v1/events', batch({ install: CORGI, game: 'corgi' })), d);
@@ -79,7 +98,9 @@ describe('games', () => {
       expect((await route(req('GET', `/v1/beacon?h=web&s=open_touch&b=abc1234${g}`), d)).status).toBe(204);
     }
     expect((await route(req('GET', '/v1/beacon?h=web&s=open_touch&b=abc1234&g=dog'), d)).status).toBe(400);
-    const stats = async (q: string) => (await route(req('GET', `/v1/stats?days=1${q}`, undefined, admin), d)).body as { game: string; days: { fresh: number }[]; beacons: { n: number }[] };
+    const stats = async (q: string) =>
+      (await route(req('GET', `/v1/stats?days=1${q}`, undefined, admin), d)).body as { game: string; days: { fresh: number }[];
+        beacons: { n: number }[] };
     const monk = await stats('');
     expect(monk.game).toBe('monk');
     expect(monk.days.at(-1)!.fresh).toBe(1);

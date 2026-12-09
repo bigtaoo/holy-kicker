@@ -59,8 +59,8 @@ jobs:
     env:
       HK_TEST_MONGO_URL: mongodb://localhost:27017
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -71,8 +71,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -90,7 +90,7 @@ jobs:
       # their hidden source maps (build/sourceMaps.mjs), kept off the dists: what this commit's web,
       # CrazyGames, Playgama and iOS builds map back to, byte for byte the deployed and uploaded ones,
       # for build/symbolicate.mjs to fetch (the repo is public, so the storage is free)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sourcemaps-${{ github.sha }}
           path: release/sourcemaps/
@@ -100,7 +100,7 @@ jobs:
       - run: npm run smoke
       # what a failed build's page last showed (build/smoke.mjs writes smoke-<build>.png there)
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: smoke-shots
           path: /tmp/smoke-*.png
@@ -114,8 +114,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -143,7 +143,7 @@ jobs:
       - name: WebGL context loss
         run: node build/contextLoss.mjs
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: webkit-smoke-shots
           path: /tmp/smoke-*.png
@@ -158,10 +158,10 @@ jobs:
       cancel-in-progress: false
     steps:
       # the whole history: the bundle carries the last few engines from git (server/build.mjs)
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -204,8 +204,8 @@ jobs:
       group: web-deploy
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -236,8 +236,8 @@ jobs:
       group: new-deploy
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

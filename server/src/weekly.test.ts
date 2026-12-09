@@ -20,7 +20,8 @@ const LONG = playRun(WEEKLY, 3000);
 
 describe('the weekly', () => {
   it('runs Monday 00:00 UTC to Monday, named by its ISO week', () => {
-    expect(WEEKLY).toMatchObject({ id: 'w2026-42', kind: 'weekly', start: Date.parse('2026-10-12T00:00:00Z'), end: Date.parse('2026-10-19T00:00:00Z'), waves: 50, mutator: null, engine: ENGINE_VERSION });
+    expect(WEEKLY).toMatchObject({ id: 'w2026-42', kind: 'weekly', start: Date.parse('2026-10-12T00:00:00Z'),
+      end: Date.parse('2026-10-19T00:00:00Z'), waves: 50, mutator: null, engine: ENGINE_VERSION });
     expect(weeklyOf(WEEKLY.end - 1).id).toBe(WEEKLY.id);
     expect(weeklyOf(WEEKLY.end).id).toBe('w2026-43');
     expect(weekIdOf(Date.parse('2027-01-01T12:00:00Z'))).toBe('w2026-53');
@@ -87,13 +88,19 @@ describe('the weekly', () => {
     expect(weekTier(500, 1000)).toBe(1);
     expect(weekTier(501, 1000)).toBe(0);
     expect(weekTier(0, 10)).toBe(0);
-    expect(weekMarks([['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], ['h']])).toEqual(new Map([['a', 3], ['b', 3], ['c', 3], ['d', 1], ['h', 3]]));
+    expect(weekMarks([['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], ['h']])).toEqual(
+      new Map([['a', 3], ['b', 3], ['c', 3], ['d', 1], ['h', 3]]),
+    );
   });
 });
 
 describe('a weekly row', () => {
   const entry = (played: typeof SHORT): ChallengeEntry => ({ board: BOARD, tag: 'tag1', challenge: WEEKLY.id, ...played });
-  const entered = (played: typeof SHORT, at: number): ChallengeDoc => ({ ...(challengeUpdate(null, entry(played), at, false) as ChallengeDoc), verified: true, picks: [] });
+  const entered = (played: typeof SHORT, at: number): ChallengeDoc => ({
+    ...(challengeUpdate(null, entry(played), at, false) as ChallengeDoc),
+    verified: true,
+    picks: [],
+  });
 
   it('keeps the best run, a better one waiting beside it until checked', () => {
     const best = entered(SHORT, 1);
@@ -110,7 +117,8 @@ describe('a weekly row', () => {
 
   it('ranks clears by time, then unfinished runs by furthest wave, then by time to it', () => {
     const run = (won: boolean, wave: number, tenths: number) => ({ ...SHORT, run: { ...SHORT.run, won, wave, tenths } });
-    const runs = [run(false, 8, 900), run(true, 50, 9000), run(false, 30, 6000), run(true, 50, 8000), run(false, 30, 5000), run(false, 49, 12000)];
+    const runs = [run(false, 8, 900), run(true, 50, 9000), run(false, 30, 6000), run(true, 50, 8000), run(false, 30, 5000),
+      run(false, 49, 12000)];
     const docs = runs.map((r, k) => ({ ...entered(r, k), tag: `t${k}` }));
     const order = [...docs].sort((a, b) => (ahead(a, b) ? -1 : 1)).map((d) => [d.run.won, d.run.wave, d.run.tenths]);
     expect(order).toEqual([[true, 50, 8000], [true, 50, 9000], [false, 49, 12000], [false, 30, 5000], [false, 30, 6000], [false, 8, 900]]);
@@ -140,13 +148,17 @@ describe('a weekly row', () => {
 function setup(now = NOW) {
   const store = new MemoryStore();
   const resim = new ResimQueue(store, engineFor, () => now, () => {}, (fn) => setTimeout(fn, 0));
-  const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim, marks: new WeekMarks(store, () => now) };
+  const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim,
+    marks: new WeekMarks(store, () => now) };
   return { store, resim, deps };
 }
 
-const req = (method: string, path: string, body?: unknown, install = INSTALL): Req => ({ method, path, query: new URLSearchParams(), headers: { 'x-hk-install': install }, body, ip: '1.2.3.4' });
-const send = (d: Deps, played: typeof SHORT) => route(req('POST', '/v1/challenge/runs', { challenge: WEEKLY.id, ...played }, played.run.install), d);
-const board = async (d: Deps, install = INSTALL) => (await route(req('GET', `/v1/challenge/boards/${BOARD}`, undefined, install), d)).body as ChallengeBoardReply;
+const req = (method: string, path: string, body?: unknown, install = INSTALL): Req => ({ method, path, query: new URLSearchParams(),
+  headers: { 'x-hk-install': install }, body, ip: '1.2.3.4' });
+const send = (d: Deps, played: typeof SHORT) =>
+  route(req('POST', '/v1/challenge/runs', { challenge: WEEKLY.id, ...played }, played.run.install), d);
+const board = async (d: Deps, install = INSTALL) =>
+  (await route(req('GET', `/v1/challenge/boards/${BOARD}`, undefined, install), d)).body as ChallengeBoardReply;
 
 describe('weekly routes', () => {
   it('take the best of many runs, re-simulating the better one', async () => {

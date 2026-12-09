@@ -27,7 +27,8 @@ const hostArg = valueOf('host');
 const buildArg = valueOf('build');
 const expArg = valueOf('exp');
 /** Whether a replay's install is in `--exp`: an arm is one of its `id:arm` pairs, an experiment any arm of it. */
-const inExp = (rep) => !expArg || String(rep.exp ?? '').split(',').some((pair) => (expArg.includes(':') ? pair === expArg : pair.startsWith(`${expArg}:`)));
+const inExp = (rep) =>
+  !expArg || String(rep.exp ?? '').split(',').some((pair) => (expArg.includes(':') ? pair === expArg : pair.startsWith(`${expArg}:`)));
 const files = args.filter((a) => !a.startsWith('--'));
 
 async function adminGet(path) {
@@ -38,7 +39,9 @@ async function adminGet(path) {
 
 async function fetchReports(n) {
   const list = await adminGet(`/v1/reports?limit=${n}`);
-  return Promise.all((list.reports ?? list).filter((r) => r.ticks > 0).map(async (r) => ({ id: r.id, ...(await adminGet(`/v1/reports/${r.id}`)) })));
+  return Promise.all(
+    (list.reports ?? list).filter((r) => r.ticks > 0).map(async (r) => ({ id: r.id, ...(await adminGet(`/v1/reports/${r.id}`)) })),
+  );
 }
 
 /** Collected replays, each a run of its own (a run's sends replace each other on the server). */
@@ -62,9 +65,14 @@ async function analyzerFor(v) {
       contents: `export { replayEngine, hashState, ENGINE_VERSION } from '@hk/engine';
         export { analyzeRun } from './server/src/replayStats.ts';
         export { formatBuilds, formatPicks, formatRun, formatTable } from './server/src/replayReport.ts';`,
-      resolveDir: ROOT, loader: 'ts',
+      resolveDir: ROOT,
+      loader: 'ts',
     },
-    bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error',
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: out,
+    logLevel: 'error',
     plugins: [{ name: 'engine', setup: (b) => b.onResolve({ filter: /^@hk\/engine$/ }, () => ({ path: engineIndex })) }],
   });
   const mod = await import(pathToFileURL(out).href);
@@ -99,8 +107,14 @@ for (const rep of reports) {
   const stats = mod.analyzeRun(engine, r.tick);
   const c = r.config;
   const m = {
-    id: String(rep.id).slice(0, 16), tags: [rep.host, rep.game, rep.locale, rep.end].filter(Boolean), chapter: c.chapter ?? 1, relic: c.relic ?? '?',
-    monk: c.monk ?? 'kicker', engine: r.engine, hashOk: mod.hashState(engine.state) === r.hash, note: rep.text ?? '',
+    id: String(rep.id).slice(0, 16),
+    tags: [rep.host, rep.game, rep.locale, rep.end].filter(Boolean),
+    chapter: c.chapter ?? 1,
+    relic: c.relic ?? '?',
+    monk: c.monk ?? 'kicker',
+    engine: r.engine,
+    hashOk: mod.hashState(engine.state) === r.hash,
+    note: rep.text ?? '',
     earlier: r.tick < longest.get(runOf(rep)),
   };
   rows.push({ m, r: stats });

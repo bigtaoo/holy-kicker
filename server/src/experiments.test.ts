@@ -50,7 +50,8 @@ describe('the experiment folds', () => {
     expect(cleared({ won: true, waves: 50 })).toBe(true);
     expect(cleared({ won: true, waves: 20 })).toBe(false);
     expect(cleared({ won: false, waves: 50 })).toBe(false);
-    const won = (waves?: number): ClientEvent => ({ e: 'run_end', t: DAY0, p: { chapter: 1, won: true, wave: waves ?? 50, ...(waves && { waves }) } });
+    const won = (waves?: number): ClientEvent => ({ e: 'run_end', t: DAY0,
+      p: { chapter: 1, won: true, wave: waves ?? 50, ...(waves && { waves }) } });
     expect(foldDayZero(undefined, [session, won(20)]).wins).toBe(0);
     expect(foldDayZero(undefined, [session, won()]).wins).toBe(1);
   });

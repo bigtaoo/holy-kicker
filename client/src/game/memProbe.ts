@@ -1,4 +1,4 @@
-// What the game holds in memory, for the `perf` and `anomaly` events (server/src/protocol.ts
+// What the game holds in memory, for the `perf` and `anomaly` events (server/src/perfWire.ts
 // PerfProps): display objects on stage and GPU textures, besides the JS heap where the host shows
 // it. A leak that keeps sprites shows as nodes climbing; one that bakes or loads textures and
 // never destroys them, as textures climbing; heap climbing with both flat points at plain JS

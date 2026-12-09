@@ -18,7 +18,8 @@ function host(country: string | null, name: Platform['host'] = 'web') {
 function make(country: string | null, timeZone: string | null = null, h = host(country)) {
   const sent: Sharing[] = [];
   const boards: boolean[] = [];
-  const choice = new PrivacyChoice({ setSharing: (s) => void sent.push(s), setBoards: (on) => void boards.push(on) }, h, 'https://hk.test', timeZone);
+  const choice = new PrivacyChoice({ setSharing: (s) => void sent.push(s), setBoards: (on) => void boards.push(on) }, h, 'https://hk.test',
+    timeZone);
   return { choice, sent, boards, h };
 }
 

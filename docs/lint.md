@@ -1,0 +1,162 @@
+# Lint and format
+
+Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
+
+- **ESLint** (`eslint.config.mjs`): `@eslint/js` recommended plus typescript-eslint's
+  `recommendedTypeChecked` (type-aware, through the TypeScript project service), with
+  `no-floating-promises`, `no-misused-promises` and a line-width limit (`@stylistic/max-len`, 140
+  columns; long strings, template literals, URLs and regexes are exempt). `no-unused-vars` is off: tsc's
+  `noUnusedLocals` already catches those. The `.mjs` scripts skip the `no-unsafe-*` rules, which only
+  report untyped JavaScript. `build/tsconfig.json` exists only to give ESLint types for `build/*.mjs`
+  and the scripts beside a `.d.mts`.
+- **dprint** (`dprint.json`, TypeScript plugin): the formatter. Settings follow the code as it is:
+  140 columns, 2 spaces, single quotes, semicolons, trailing commas on multi-line lists, `(x) =>`,
+  braces on the same line, imports left in their order, hanging indents.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run lint` | ESLint over the four roots (`--concurrency auto`) |
+| `npm run format:check` | `dprint check`: lists the files the formatter would change, and how |
+| `npm run lint:report` | `build/lintReport.mjs`: both, counted per directory and per rule; `-- --json <file>` saves the counts |
+| `npx dprint fmt <paths>` | formats those files (a fix batch only; see below) |
+
+`npm run check` runs `lint:report` at the same time as the release builds (`build/together.mjs`, which
+stops the report as soon as a build fails, so a red check is not held up by it). With cores to spare it
+adds no wall time; pinned to 4 busy cores it added about 90 s (builds 175 s alone, 267 s with the
+report). If CI's check job grows by more than about 30 s, give the report its own CI job instead. A warning never fails the report. It fails on a finding of a rule already in `ERRORS` (so a rule
+once made an error stays enforced by `check` too), and when ESLint cannot parse a file or dprint crashes,
+since the counts would then be wrong. An `eslint-disable` comment that no longer silences anything is
+counted as `unused-disable-directive`.
+
+## Phase 1 (2026-12-08): report only
+
+Nothing is fixed or formatted yet: other branches were changing most of the code. Every rule warns
+(`warnOnly` in `eslint.config.mjs`). The first report, 1,121 files:
+
+| Directory | Files | Lint | Unformatted files | Lines dprint changes |
+| --- | ---: | ---: | ---: | ---: |
+| build | 43 | 14 | 25 | 129 |
+| client/src (root) | 19 | 16 | 8 | 50 |
+| client/src/audio | 11 | 3 | 3 | 15 |
+| client/src/dev | 5 | 8 | 3 | 15 |
+| client/src/game | 173 | 66 | 70 | 313 |
+| client/src/i18n | 60 | 9 | 50 | 463 |
+| client/src/meta | 110 | 120 | 71 | 303 |
+| client/src/net | 30 | 74 | 15 | 40 |
+| client/src/platform | 86 | 121 | 40 | 146 |
+| client/src/testkit | 14 | 34 | 9 | 31 |
+| client/src/ui | 359 | 496 | 179 | 774 |
+| engine | 122 | 65 | 59 | 227 |
+| server/src | 89 | 212 | 63 | 488 |
+| **total** | **1,121** | **1,238** | **595** | **2,994** |
+
+By rule: max-len 547, require-await 211, no-unnecessary-type-assertion 150, no-unsafe-member-access 104,
+unbound-method 66, no-unsafe-assignment 48, no-unsafe-call 35, no-unsafe-argument 14, no-unsafe-return 13,
+no-explicit-any 10, restrict-template-expressions 9, no-floating-promises 9, no-unused-expressions 7,
+no-misused-promises 3, no-base-to-string 3, a handful of single ones.
+
+## Phase 2, batch 1 (2026-12-08)
+
+Formatted and fixed: `build`, `client/src` net, platform, audio, dev, testkit and the root files, and
+`server/src` except the files M4 (the copper sink and its dashboard stats) is changing: `stats`,
+`liveStats`, `statCaps`, `replayStats`, `perf`, `dash`, `players`, `store`, `mongoStore`,
+`storeContract`, `storeParity` and `routes` (which serves `/v1/stats` and `/dash`). `server/src/protocol.ts`
+waited too (formatted it was 510 lines) until batch 2 split it. The format commits are listed in
+`.git-blame-ignore-revs`. After the batch, 1,122 files:
+
+| Directory | Files | Lint | Unformatted files | Lines dprint changes |
+| --- | ---: | ---: | ---: | ---: |
+| build | 44 | 0 | 0 | 0 |
+| client/src (root) | 19 | 0 | 0 | 0 |
+| client/src/audio | 11 | 0 | 0 | 0 |
+| client/src/dev | 5 | 0 | 0 | 0 |
+| client/src/game | 173 | 64 | 70 | 313 |
+| client/src/i18n | 60 | 7 | 50 | 463 |
+| client/src/meta | 110 | 101 | 71 | 303 |
+| client/src/net | 30 | 0 | 0 | 0 |
+| client/src/platform | 86 | 0 | 0 | 0 |
+| client/src/testkit | 14 | 0 | 0 | 0 |
+| client/src/ui | 359 | 345 | 179 | 774 |
+| engine | 122 | 65 | 59 | 227 |
+| server/src | 89 | 64 | 18 | 201 |
+| **total** | **1,122** | **646** | **447** | **2,281** |
+
+By rule: max-len 453, no-unnecessary-type-assertion 121, unbound-method 37, no-unsafe-assignment 10,
+no-explicit-any 10, no-unused-expressions 3, a handful of single ones. (The first table's 1,238 also
+counted the rules switched off below.)
+
+Rule changes made on the way (each a judgement, not a mechanical fix):
+
+- `require-await` is off (211 findings). An `async` function without an `await` here implements a
+  Promise-returning interface, and `async` turns a synchronous throw (a storage or file read) into a
+  rejection the caller handles; removing it would change how those calls fail.
+- Tests (`*.test.ts`) skip the `no-unsafe-*` rules and `unbound-method`: they read saves back with
+  `JSON.parse`, stub with loose objects and check spies with `expect(o.method)`, where the rules only ask
+  for casts that check nothing.
+- `prefer-promise-reject-errors` allows rejecting with `unknown`: a promise wrapper passes on whatever
+  its inner promise rejected with.
+- Disabled in place, with the reason beside each: `no-base-to-string` where an unknown thrown value is
+  reported as it prints (`net/anomaly.ts`, `platform/wechat/bootReport.ts`, `audio/samples.ts`),
+  `no-this-alias` for the fake event's walk up its parents (`testkit/fakeBrowser.ts`) and
+  `no-implied-eval` for the panel code `build/layoutSweep.mjs` runs in the page.
+
+The one finding that was a bug, `server/src/app.ts`'s gzip check holding two literal backspace bytes
+where `\b` was meant (`no-control-regex`), is fixed in a commit of its own: until then the server never
+compressed a reply, so gzip went live in production only with that fix.
+
+`no-floating-promises` now has no finding anywhere and can move to `ERRORS`; it waits until the open
+engine, in-run and economy branches have merged, so none of them turns red on merging.
+
+## Phase 2, batch 2 (2026-12-08)
+
+The gzip fix above, then `server/src/protocol.ts` split by subject in a pure move: `protocol.ts` keeps
+the hosts, `LIMITS` and `ReplayWire` and re-exports the rest, so `@hk/protocol` exports the same names
+and no importer changed. The new modules are `eventWire.ts` (the analytics events and batches),
+`perfWire.ts` (frame-rate snapshots and anomalies), `boardWire.ts` (run posts, boards, names and the
+dice) and `reportWire.ts` (problem reports and run replays). After that they were formatted, and
+`server/src` (93 files) is down to 52 lint findings, 17 unformatted files and 198 lines dprint
+would change, all in the files M4 holds.
+
+## Why dprint and 140 columns
+
+Measured on the code before any formatting (1,114 files, 137,810 lines): semicolons and single quotes
+almost everywhere, 2 spaces, multi-line trailing commas 3:1, `(x) =>` 14:1. Line widths: median 35,
+p90 94, p99 145; 1,642 lines over 140, 3,777 over 120, 8,723 over 100. The code is dense: many short
+statements share a line and long calls wrap with a hanging indent.
+
+Lines the first format would rewrite (deletions in the diff; files touched):
+
+| Formatter | 100 | 120 | 130 | 140 |
+| --- | ---: | ---: | ---: | ---: |
+| Prettier | 8,777 (928) | 5,990 (804) | 5,113 (737) | 4,510 (683) |
+| dprint, hanging indents | | 4,661 (766) | | 2,998 (595) |
+| dprint, no hanging | | 4,763 | | 3,134 |
+
+Prettier puts every argument on its own line once a call wraps, so it adds four times the lines
+dprint does (+18,365 against +8,679 at 140). dprint at 140 keeps the diff smallest; 140 is also where
+`max-len` sits, so formatter and linter agree.
+
+## Fixing, one batch at a time
+
+A batch is one directory from the table (a `client/src/<dir>`, `server/src`, `build`, `engine`), done
+in one commit when no open branch is changing it:
+
+1. `npx dprint fmt <dir>` and commit that alone ("Format <dir>"), so blame can skip it
+   (add the commit to `.git-blame-ignore-revs`). Watch `check:filelength`: formatting can push a file
+   over 500 lines.
+2. Fix the ESLint findings in `<dir>` (`npx eslint <dir>`), by hand; behaviour stays the same.
+3. `npm run check`, merge.
+
+Order, smallest and least contended first: `build` → `client/src` audio, dev, testkit and the root
+files → `net` → `server/src` → `platform` → `meta` → `i18n` (every feature adds strings: pick a quiet
+hour) → `game` and `ui` (after the in-run visual and monk branches land) → `engine` last, on a Monday,
+since engine changes ship only then.
+
+When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`; from then
+on a finding of it fails both `npm run lint` and `npm run check`. At the
+end every rule now on is an error: the promise rules, `max-len` 140, `no-unnecessary-type-assertion`,
+`unbound-method`, the `no-unsafe-*` family, `restrict-template-expressions`,
+`no-base-to-string`, `no-explicit-any` and the recommended correctness rules. Then `check` runs
+`npm run lint` and `npm run format:check` as failing steps instead of the report.

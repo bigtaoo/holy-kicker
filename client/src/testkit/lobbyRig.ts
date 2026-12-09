@@ -78,7 +78,7 @@ export function tapAt(stage: Container, at: Container | Point): void {
     const e = { type, global: { x, y }, target, stopPropagation: () => (stopped = true), preventDefault() {}, currentTarget: target };
     for (let n: Container | null = target; n && !stopped; n = n.parent) {
       e.currentTarget = n;
-      n.emit(type as never, e as never);
+      n.emit(type as never, e);
     }
   }
 }
@@ -109,7 +109,7 @@ function local(c: Container, at: Point): [number, number] {
 
 /** Finds the button reading `t(key)`; throws, listing what is on screen, when there is none. */
 export function button(rig: ShellRig, key: string, vars?: Record<string, string | number>): Container {
-  const text = t(key as never, vars as never);
+  const text = t(key as never, vars);
   const c = findTap(rig.app.stage, text);
   if (!c) throw new Error(`no button "${text}" on screen: ${JSON.stringify(rig.texts())}`);
   return c;
@@ -197,7 +197,7 @@ export async function openTab(rig: ShellRig, tab: string): Promise<void> {
 
 /** Every text on screen with its no-break spaces as plain ones (the shop keeps "3 gear" on one line with them). */
 export function words(rig: ShellRig): string[] {
-  return rig.texts().map((s) => s.replace(/ /g, ' '));
+  return rig.texts().map((s) => s.replace(/\u00a0/g, ' '));
 }
 
 /** Opens the monk panel from the portrait in the top bar's corner. */

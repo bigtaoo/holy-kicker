@@ -102,7 +102,7 @@ export function fakeOta(o: { running?: string; native?: string; manifest?: Parti
     /** What a manifest read waits on before it answers. */
     gate: Promise.resolve(),
     /** Holds the next manifest reads until the returned release is called (a slow network). */
-    hold: (): (() => void) => {
+    hold: (): () => void => {
       let release = () => {};
       ota.gate = new Promise<void>((r) => (release = r));
       return release;
@@ -129,11 +129,12 @@ export type FakeOta = ReturnType<typeof fakeOta>;
 export function iosHost(shell: FakeIosShell, ota: FakeOta, storage: MemoryStore, running = '1.0.22.1'): FakeHost & { storeKit: StoreKit } {
   const storeKit = new StoreKit(shell.native, storage);
   const notify = nativeNotifier(shell.native) ?? undefined;
-  const find = () => findOta(running, true, ota.updater, async () => {
-    ota.checks++;
-    await ota.gate;
-    return ota.manifest;
-  }, storage, shell.native.v ?? 0);
+  const find = () =>
+    findOta(running, true, ota.updater, async () => {
+      ota.checks++;
+      await ota.gate;
+      return ota.manifest;
+    }, storage, shell.native.v ?? 0);
   return {
     storeKit,
     store: storeKit.available() ? storeKit : null,

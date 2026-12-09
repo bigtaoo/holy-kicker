@@ -28,3 +28,14 @@ with less contrast and every pixel's saturation pulled toward the mean (`GROUND_
 ```
 python tools/make_tile.py <client/public/art/ch3/ground/snow.png as of d75c1eb> client/public/art/ch3/ground/snow.png whole --value 0.74 --sat 0.55 --contrast 0.4 --sat-spread 0.7
 ```
+
+## The mountain gate (U5, 2026-12-08)
+
+The pass's landmark, a snowed-in gate (`mountain_gate.txt`; the original is
+`mountain_gate_raw.png`; landmarks: `../marsh/README.md`). Its red eaves were graded cold and
+the white seen through the doorway cut out:
+
+```
+python tools/cool_prop.py snow/mountain_gate_raw.png snow/mountain_gate.png --hole 0.5,0.52
+python tools/add_deco.py ch3/ground/snow_deco art/monk/ground/snow/mountain_gate.png@340
+```

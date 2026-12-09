@@ -102,7 +102,8 @@ async function lose(kind) {
   });
   const browser = kind === 'webkit'
     ? await webkit.launch({ headless: true, proxy: { server: tunnel.server, bypass: '<-loopback>' } })
-    : await chromium.launch({ channel: 'chrome', headless: true, proxy: { server: tunnel.server }, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    : await chromium.launch({ channel: 'chrome', headless: true, proxy: { server: tunnel.server },
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const context = await browser.newContext({ viewport: { width: 405, height: 720 }, locale: 'en-US', ignoreHTTPSErrors: true });
   await context.addInitScript(WATCH);
   const page = await context.newPage();
@@ -135,15 +136,25 @@ async function lose(kind) {
     await until(page, () => window.__loss.restored && !window.__loss.renderer.gl.isContextLost(), 10_000, 'restored context');
     // frames on a runner's software GL can take a second each (WebKit on Linux), so the wait is for
     // frames, not for a fixed time
-    await until(page, ([from, n]) => window.__loss.frames - from >= n, 30_000, `${FRAMES} frames after the restore`, [lostState.frames, FRAMES]).catch((e) => problems.push(e.message));
-    const after = await page.evaluate(() => ({ rebakes: window.__loss.rebakes, frames: window.__loss.frames, screen: document.documentElement.dataset.hkScreen }));
+    await until(page, ([from, n]) => window.__loss.frames - from >= n, 30_000, `${FRAMES} frames after the restore`, [lostState.frames,
+      FRAMES]).catch((e) => problems.push(e.message));
+    const after = await page.evaluate(() => ({ rebakes: window.__loss.rebakes, frames: window.__loss.frames,
+      screen: document.documentElement.dataset.hkScreen })
+    );
     const now = new Map((await page.evaluate(readBakes)).map((b) => [b.id, b]));
     const kept = before.filter((b) => now.has(b.id));
     const blank = kept.filter((b) => !now.get(b.id).hash);
     const changed = kept.filter((b) => now.get(b.id).hash && now.get(b.id).hash !== b.hash);
-    if (after.rebakes < kept.length) problems.push(`${after.rebakes} textures were drawn again after the restore, ${kept.length} bakes live`);
-    if (blank.length) problems.push(`${blank.length}/${kept.length} bakes are blank after the restore: ${blank.slice(0, 5).map((b) => b.size).join(', ')}`);
-    if (changed.length) problems.push(`${changed.length}/${kept.length} bakes read back differently after the restore: ${changed.slice(0, 5).map((b) => b.size).join(', ')}`);
+    if (after.rebakes < kept.length)
+      problems.push(`${after.rebakes} textures were drawn again after the restore, ${kept.length} bakes live`);
+    if (blank.length)
+      problems.push(`${blank.length}/${kept.length} bakes are blank after the restore: ${blank.slice(0, 5).map((b) => b.size).join(', ')}`);
+    if (changed.length)
+      problems.push(
+        `${changed.length}/${kept.length} bakes read back differently after the restore: ${
+          changed.slice(0, 5).map((b) => b.size).join(', ')
+        }`,
+      );
     if (after.screen !== 'run') problems.push(`the screen is ${after.screen} after the restore, not the run`);
     const a = await page.locator('canvas').first().screenshot();
     let still = true;
@@ -152,8 +163,12 @@ async function lose(kind) {
       still = a.equals(await page.locator('canvas').first().screenshot());
     }
     if (still) problems.push('the canvas stopped moving after the restore');
-    if (a.length < shotBefore.length / 3) problems.push(`the canvas looks blank after the restore (${a.length} bytes of PNG, ${shotBefore.length} before)`);
-    return { kind, problems, line: `${before.length} bakes, ${kept.length} still live redrawn ${after.rebakes} times, ${after.frames - lostState.frames} frames after the restore`, ms: Date.now() - t0 };
+    if (a.length < shotBefore.length / 3)
+      problems.push(`the canvas looks blank after the restore (${a.length} bytes of PNG, ${shotBefore.length} before)`);
+    return { kind, problems,
+      line: `${before.length} bakes, ${kept.length} still live redrawn ${after.rebakes} times, ${
+        after.frames - lostState.frames
+      } frames after the restore`, ms: Date.now() - t0 };
   } catch (err) {
     problems.push(err.message);
     return { kind, problems, line: '', ms: Date.now() - t0 };

@@ -48,3 +48,46 @@ describe('scatterDeco', () => {
     expect(scatterDeco([]).every((d) => d.kind < 0)).toBe(true);
   });
 });
+
+describe('scatterDeco landmarks', () => {
+  const WITH: DecoKind[] = [...KINDS, { name: 'shrine', weight: 1, size: 340, landmark: true }];
+  const items = scatterDeco(WITH);
+  const marks = items.filter((d) => d.kind === 2);
+  const props = items.filter((d) => d.kind === 0 || d.kind === 1);
+  const period = DECO.field * 2;
+  const gap = (a: number, b: number) => {
+    const d = Math.abs(a - b) % period;
+    return Math.min(d, period - d);
+  };
+
+  it('places a few, on their own coarse grid, apart from each other and the start', () => {
+    const cells = (period / DECO.landmarkCell) ** 2;
+    expect(marks.length).toBeGreaterThan(cells * DECO.landmarkFill * 0.4);
+    expect(marks.length).toBeLessThanOrEqual(cells);
+    for (const a of marks) {
+      expect(Math.hypot(a.x, a.y)).toBeGreaterThanOrEqual(250 + a.size);
+      for (const b of marks) {
+        if (a !== b) expect(Math.hypot(gap(a.x, b.x), gap(a.y, b.y))).toBeGreaterThanOrEqual(DECO.landmarkCell / 2);
+      }
+    }
+  });
+
+  it('never picks a landmark for a small prop cell, and draws landmarks last', () => {
+    expect(items.slice(items.length - marks.length).every((d) => d.kind === 2)).toBe(true);
+    for (const d of marks) expect(d.size / 340).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('clears the small props round each landmark, across the wrap too', () => {
+    for (const l of marks) {
+      for (const d of props) expect(Math.hypot(gap(d.x, l.x), gap(d.y, l.y))).toBeGreaterThanOrEqual((l.size + d.size) / 2);
+    }
+  });
+
+  it('leaves the rest of the field where it was without landmarks', () => {
+    const plain = scatterDeco(KINDS);
+    const key = (d: { x: number; y: number }) => `${d.x},${d.y}`;
+    const before = new Set(plain.map(key));
+    expect(items.filter((d) => d.kind !== 2).every((d) => before.has(key(d)))).toBe(true);
+    expect(props.length).toBeGreaterThan(plain.filter((d) => d.kind >= 0).length * 0.85);
+  });
+});

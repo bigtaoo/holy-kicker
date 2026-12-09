@@ -19,23 +19,31 @@ export function describe(viewport, screen, f) {
   const r = (x) => `(${Math.round(x.x)},${Math.round(x.y)} ${Math.round(x.w)}x${Math.round(x.h)})`;
   const where = `${viewport} ${screen}`;
   switch (f.kind) {
-    case 'offscreen': return `${where}: offscreen "${f.a}" ${r(f.rectA)}`;
-    case 'tiny': return `${where}: under the design minimum "${f.a}" ${f.frac} units, ${f.b} ${r(f.rectA)}`;
-    case 'small': return `${where}: under the CSS floor "${f.a}" ${f.frac} px, ${f.b} ${r(f.rectA)}`;
-    case 'placeholder': return `${where}: placeholder text "${f.a}" ${r(f.rectA)}`;
-    case 'covered': return `${where}: covered ${Math.round(f.frac * 100)}% "${f.a}" ${r(f.rectA)} by ${r(f.rectB)}`;
-    case 'overflow': return `${where}: overflow "${f.a}" ${r(f.rectA)} out of ${r(f.rectB)}`;
-    default: return `${where}: overlap ${Math.round(f.frac * 100)}% "${f.a}" ${r(f.rectA)} x "${f.b}" ${r(f.rectB)}`;
+    case 'offscreen':
+      return `${where}: offscreen "${f.a}" ${r(f.rectA)}`;
+    case 'tiny':
+      return `${where}: under the design minimum "${f.a}" ${f.frac} units, ${f.b} ${r(f.rectA)}`;
+    case 'small':
+      return `${where}: under the CSS floor "${f.a}" ${f.frac} px, ${f.b} ${r(f.rectA)}`;
+    case 'placeholder':
+      return `${where}: placeholder text "${f.a}" ${r(f.rectA)}`;
+    case 'covered':
+      return `${where}: covered ${Math.round(f.frac * 100)}% "${f.a}" ${r(f.rectA)} by ${r(f.rectB)}`;
+    case 'overflow':
+      return `${where}: overflow "${f.a}" ${r(f.rectA)} out of ${r(f.rectB)}`;
+    default:
+      return `${where}: overlap ${Math.round(f.frac * 100)}% "${f.a}" ${r(f.rectA)} x "${f.b}" ${r(f.rectB)}`;
   }
 }
 
 /** Key -> count over the reports `[{ viewport, screen, findings }]`. */
 export function tally(reports) {
   const counts = {};
-  for (const r of reports) for (const f of r.findings) {
-    const k = keyOf(r.viewport, r.screen, f);
-    counts[k] = (counts[k] ?? 0) + 1;
-  }
+  for (const r of reports)
+    for (const f of r.findings) {
+      const k = keyOf(r.viewport, r.screen, f);
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
   return counts;
 }
 
@@ -50,7 +58,8 @@ export function readBaseline(file) {
 export function writeBaseline(file, counts, walked) {
   const kept = Object.entries(readBaseline(file)).filter(([k]) => !walked.has(k.split(' ').slice(0, 2).join(' ')));
   const all = Object.fromEntries([...kept, ...Object.entries(counts)].sort(([a], [b]) => a.localeCompare(b)));
-  const note = 'Layout findings accepted today (build/layoutSweep.mjs, docs/layout-sweep.md). The sweep fails on any key not here or seen more often; fix, then `npm run sweep:layout -- --update`.';
+  const note =
+    'Layout findings accepted today (build/layoutSweep.mjs, docs/layout-sweep.md). The sweep fails on any key not here or seen more often; fix, then `npm run sweep:layout -- --update`.';
   writeFileSync(file, JSON.stringify({ note, findings: all }, null, 2) + '\n');
   return Object.keys(all).length;
 }
@@ -63,7 +72,8 @@ export function writeBaseline(file, counts, walked) {
 export function compare(counts, baseline, walked) {
   const added = [];
   const gone = [];
-  for (const [k, n] of Object.entries(counts)) if (n > (baseline[k] ?? 0)) added.push(`${k}${n > 1 ? ` (x${n}, baseline ${baseline[k] ?? 0})` : ''}`);
+  for (const [k, n] of Object.entries(counts))
+    if (n > (baseline[k] ?? 0)) added.push(`${k}${n > 1 ? ` (x${n}, baseline ${baseline[k] ?? 0})` : ''}`);
   for (const [k, n] of Object.entries(baseline)) {
     if (walked.has(k.split(' ').slice(0, 2).join(' ')) && (counts[k] ?? 0) < n) gone.push(k);
   }

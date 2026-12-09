@@ -8,7 +8,8 @@ import { hitchContext, PerfReport } from './perfReport';
 function setup() {
   const sent: Record<string, PropValue>[] = [];
   let hidden = () => {};
-  const net = { track: (_e: string, p: Record<string, PropValue>) => sent.push(p), onHidden: (cb: () => void) => (hidden = cb) } as unknown as Backend;
+  const net = { track: (_e: string, p: Record<string, PropValue>) => sent.push(p),
+    onHidden: (cb: () => void) => (hidden = cb) } as unknown as Backend;
   const mem: MemSample = { tex: 100, texMB: 50, nodes: 2000 };
   const report = new PerfReport(net, () => ({ ...mem }));
   return { sent, mem, report, hide: () => hidden() };

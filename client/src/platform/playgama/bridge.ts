@@ -262,7 +262,7 @@ export class PlaygamaBridge {
 
   private stray(event: string): StrayAd {
     let s = this.strays.get(event);
-    if (!s) this.strays.set(event, (s = new StrayAd(this.timer)));
+    if (!s) this.strays.set(event, s = new StrayAd(this.timer));
     return s;
   }
 
@@ -285,7 +285,8 @@ export class BridgeStore {
     private readonly later: (fn: () => void) => void,
   ) {}
 
-  static async create(bridge: PlaygamaBridge, keys: string[], later: (fn: () => void) => void = (fn) => setTimeout(fn, 0)): Promise<BridgeStore> {
+  static async create(bridge: PlaygamaBridge, keys: string[],
+    later: (fn: () => void) => void = (fn) => setTimeout(fn, 0)): Promise<BridgeStore> {
     return new BridgeStore(bridge, await bridge.load(keys), later);
   }
 

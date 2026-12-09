@@ -9,9 +9,11 @@ import { WebPlatform } from './platform/web/WebPlatform';
 const scene = import.meta.env.DEV ? parseScene(location.search) : DEFAULT_SCENE;
 boot(new WebPlatform(), scene, { direct: import.meta.env.DEV && new URLSearchParams(location.search).has('direct') })
   .then((hooks) => {
-    if (import.meta.env.DEV && scene.record) recordCanvas(hooks.app.canvas, scene.record, () => !!hooks.shell.run && !hooks.shell.run.rushing);
+    if (import.meta.env.DEV && scene.record)
+      recordCanvas(hooks.app.canvas, scene.record, () => !!hooks.shell.run && !hooks.shell.run.rushing);
     // dev hook for soak tests and screenshots driven from the console
-    if (import.meta.env.DEV) Object.assign(window, { __app: hooks.app, __shell: hooks.shell, __quality: hooks.quality, __device: hooks.device });
+    if (import.meta.env.DEV)
+      Object.assign(window, { __app: hooks.app, __shell: hooks.shell, __quality: hooks.quality, __device: hooks.device });
   })
   .catch((err) => {
     console.error(err);
