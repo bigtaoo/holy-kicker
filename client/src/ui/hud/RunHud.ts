@@ -332,7 +332,10 @@ export class RunHud implements Screen {
     return b;
   }
 
-  /** The menu focus (ui/shell/focusNav.ts): the cards take the keys themselves, the pause and death panels are menus, a run in play keeps the keys. */
+  /**
+   * The menu focus (ui/shell/focusNav.ts): the cards take the keys themselves, the pause and death panels are
+   * menus, a run in play keeps the keys.
+   */
   nav(): 'menu' | 'own' | 'off' {
     if (this.offer.open && !this.pause.shown && !this.down) return 'own';
     return this.pause.shown || (this.down && this.down !== 'playing') ? 'menu' : 'off';

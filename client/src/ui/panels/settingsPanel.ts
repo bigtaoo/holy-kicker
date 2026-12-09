@@ -42,7 +42,7 @@ export interface SettingsActions {
   shake(): boolean;
   setShake(on: boolean): void;
   /** Vibration on level-ups and hits; unset where the device cannot buzz. */
-  haptics?: { on(): boolean; set(on: boolean): void };
+  haptics?: { on: () => boolean; set: (on: boolean) => void };
   /** Where the game talks to its backend, the player's privacy answer (net/privacyChoice.ts); null offline. */
   privacy: PrivacyUi | null;
   /** Signing in to the host's account from here (Game Center); never offered elsewhere. */

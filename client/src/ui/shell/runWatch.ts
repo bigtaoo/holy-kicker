@@ -47,7 +47,10 @@ export function lyingShare(s: SimState, p: Player): number {
   return xp / Math.max(1, xpToNext(p.level) - p.xp);
 }
 
-/** The wave of the next chest (BALANCE.chests) a run on `wave` can still earn, `claimed` a bit per chest, `first` the short first run's (chestWaves); 0 for none. */
+/**
+ * The wave of the next chest (BALANCE.chests) a run on `wave` can still earn, `claimed` a bit per chest,
+ * `first` the short first run's (chestWaves); 0 for none.
+ */
 export function nextChest(wave: number, claimed: number, first = false): number {
   const cleared = Math.max(0, wave - 1);
   return chestWaves(first).find((w, k) => !(claimed & (1 << k)) && w > cleared) ?? 0;
@@ -108,7 +111,10 @@ export interface RunWatchDeps {
   kickHint?: { due(): boolean; done(): void; key: string };
   /** Plays the new-record fanfare. */
   cheer?(): void;
-  /** A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or one back from a revive's ad). */
+  /**
+   * A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or
+   * one back from a revive's ad).
+   */
   hold?: { reach(): boolean; start(): void };
 }
 
@@ -123,7 +129,10 @@ export function autoPick(offer: readonly Card[]): number {
 export class RunWatch {
   /** The wave of the chest the run was last heading for (0 for none). */
   private chestAhead = 0;
-  /** The short first run: its earlier first chest, its countdowns and its first elite's beat (the hand pick's is the engine's Player.hand). */
+  /**
+   * The short first run: its earlier first chest, its countdowns and its first elite's beat (the hand pick's
+   * is the engine's Player.hand).
+   */
   private readonly first: boolean;
   /** The first run's hand-picked offer (the engine's Player.hand) is up, waiting for its pick event; whether its first elite fell. */
   private handUp = false;

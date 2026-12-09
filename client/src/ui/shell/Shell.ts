@@ -13,10 +13,7 @@ import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
-import type { Prefs } from '../../meta/prefs';
-import { setMotionChoice, touchOnly } from '../layout/media';
-import { setTouchChoice } from '../layout/hands';
-import { setVision } from '../layout/vision';
+import { prefsInForce } from '../layout/prefsInForce';
 import type { SaveStore } from '../../meta/saveStore';
 import { loadSettings } from '../../meta/settings';
 import { pacedAds, type PacedAds } from '../../platform/adPacing';
@@ -121,11 +118,12 @@ export class Shell {
     this.names = new PlayerName(net, platform.storage, platform.portal);
     this.lobbyArt = new LobbyArtLoad(platform, art, this.app.renderer);
     this.replays = new RunReplays(net);
-    this.challenge = new ChallengeFlow(net, () => this.screens.relayout(), scene.challenge, scene.settleWeeks); // the lobby is drawn again when the record comes
+    // the lobby is drawn again when the record comes
+    this.challenge = new ChallengeFlow(net, () => this.screens.relayout(), scene.challenge, scene.settleWeeks);
     this.challenge.invite = parseInvite(platform.invitedWith?.());
     this.save = this.enrolled(this.names.withDice(store.load()));
     store.save(this.save);
-    this.applyPrefs(this.save.prefs);
+    prefsInForce(this.platform, this.save.prefs);
     const settings = loadSettings(platform.storage);
     this.sound = new Sound(platform, settings.volume, settings.music);
     // none on the first day of a return gift (meta/back.ts)
@@ -232,18 +230,8 @@ export class Shell {
     const loaded = this.names.withDice(this.store.load());
     this.save = this.enrolled(loaded);
     if (this.save.arms !== loaded.arms) this.store.save(this.save);
-    this.applyPrefs(this.save.prefs);
+    prefsInForce(this.platform, this.save.prefs);
     if (this.screen instanceof LobbyScreen) this.showLobby();
-  }
-
-  /** The save's control and accessibility choices put in force: the bindings, the palette, the motion. */
-  private applyPrefs(p: Prefs): void {
-    this.platform.input?.bind(p.keys, p.pad);
-    setVision(p.vision);
-    setMotionChoice(p.motion);
-    // the stick and the hand are a touch screen's (the page shows them there alone)
-    if (touchOnly()) setTouchChoice(p.stick, p.hand);
-    else setTouchChoice('float', 'right');
   }
 
   /** Redraws the lobby on the tab the player is on, a buy or restore's toast kept (the ad-free card's price or ownership changed). */
@@ -272,14 +260,17 @@ export class Shell {
     if (save.tester !== this.save.tester) this.net.tag(experimentTag(save), save.tester);
     // a monk bought or chosen in the lobby: his rig loads, and the lobby's figure steps in once it is there
     if (save.monk !== this.save.monk) loadMonkArt(this.platform, this.art, save.monk).catch(() => undefined);
-    if (save.prefs !== this.save.prefs) this.applyPrefs(save.prefs);
+    if (save.prefs !== this.save.prefs) prefsInForce(this.platform, save.prefs);
     this.save = save;
     this.store.save(save);
     // a rolled name reaches the boards from here
     this.names.sync(save);
   }
 
-  /** `open` opens the lobby on its settings panel (after a language change), on a tab (the results' next step) or on the trial's page (after a trial run). */
+  /**
+   * `open` opens the lobby on its settings panel (after a language change), on a tab (the results' next step)
+   * or on the trial's page (after a trial run).
+   */
   private showLobby(open: 'settings' | 'trial' | Tab | null = null): void {
     if (!this.lobbyArt.in) {
       void this.lobbyArt.ready().then(() => this.showLobby(open));
@@ -355,7 +346,10 @@ export class Shell {
     );
   }
 
-  /** Starts a run of `chapter` (or goes on with `left`; `from` the results' Play again or Next chapter) once its art is in (a later chapter's pack or a monk's rig may need fetching). */
+  /**
+   * Starts a run of `chapter` (or goes on with `left`; `from` the results' Play again or Next chapter) once
+   * its art is in (a later chapter's pack or a monk's rig may need fetching).
+   */
   private play(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, c: RunPick = null): Promise<void> {
     // the tap starts the perf event's ready time
     this.perf?.tapped();
@@ -402,12 +396,13 @@ export class Shell {
   }
 
   /** Runs `then` once `chapter`'s art, `monk`'s rig and the run's code are in; on a failure, the lobby (the next tap tries again). */
-  private withArt(chapter: number, monk: MonkId, then: () => void): Promise<void> {
+  private withArt(chapter: number, monk: MonkId, then: () => void | Promise<void>): Promise<void> {
     if (this.loading) return Promise.resolve();
     this.loading = true;
     return Promise.all([loadRunArt(this.app.renderer, this.platform, this.scene, this.art, chapter, monk), this.runFlow()]).then(() => {
       this.loading = false;
-      then();
+      // what `then` throws or rejects with rejects the returned promise, the same for a sync or an async one
+      return then();
     }, (err: unknown) => {
       this.loading = false;
       console.error(err);
@@ -418,20 +413,19 @@ export class Shell {
   /** Watches a weekly's top run in the run view (ui/challenge/replayWatch.ts), with its sounds; Back goes to the lobby. */
   private watchReplay(v: ReplayView): void {
     void this.withArt(v.replay.config.chapter, v.replay.config.monk, async () => {
-      const { Game, ReplayScreen, eventCue, setupOf } = await import('./runKit');
-      this.setScreen(new ReplayScreen(v, { back: () => this.showLobby(), game: (engine) => {
-        const g = new Game(this.app, this.platform, this.art, { ...this.scene, autoplay: false, record: 0 }, this.stick,
-          setupOf(engine.state.config), engine);
-        if (this.quality) g.applyQuality(this.quality);
-        g.onEvents = (events) => events.map((e) => eventCue(e, 0)).forEach((cue) => cue && this.sound.play(cue));
-        this.app.stage.addChild(this.screens.ui);
-        return g;
-      } }, this.art.icons));
+      const { replayScreen } = await import('./runKit');
+      const { app, platform, art, scene, stick, sound, quality } = this;
+      this.setScreen(
+        replayScreen(v, { app, platform, art, scene, stick, sound, quality, ui: this.screens.ui, back: () => this.showLobby() }),
+      );
       this.lobbyArt.free();
     });
   }
 
-  /** A rewarded ad, counted when it paid (`at` says where it was offered), and the offer as taken or failed. A host that throws paid nothing: the screen waiting on it must get its answer. */
+  /**
+   * A rewarded ad, counted when it paid (`at` says where it was offered), and the offer as taken or failed. A
+   * host that throws paid nothing: the screen waiting on it must get its answer.
+   */
   private async rewarded(at: OfferPlace): Promise<boolean> {
     const paid = await this.ads.rewarded().catch(() => false);
     if (paid) this.net.track('ad', this.ads.adFree() ? { at, free: true } : { at });
@@ -439,12 +433,18 @@ export class Shell {
     return paid;
   }
 
-  /** A frame threw (here or anywhere in the ticker, qualityRuntime.ts): reported, then the run or the screen is put up afresh (ui/shell/faultGuard.ts). Never throws. */
+  /**
+   * A frame threw (here or anywhere in the ticker, qualityRuntime.ts): reported, then the run or the screen
+   * is put up afresh (ui/shell/faultGuard.ts). Never throws.
+   */
   fault(err: unknown): void {
     settleFault(this.faults, err, (e) => this.onFault(e), () => this.recover());
   }
 
-  /** A run goes to the resume offer (settled like a give-up when it faulted once already, or is never kept); anything else to a fresh lobby. */
+  /**
+   * A run goes to the resume offer (settled like a give-up when it faulted once already, or is never kept);
+   * anything else to a fresh lobby.
+   */
   private recover(): void {
     const runs = this.runs;
     if (runs?.game) {

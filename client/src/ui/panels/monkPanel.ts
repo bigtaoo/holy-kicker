@@ -16,7 +16,8 @@ import { fit, label } from '../widgets/text';
 // The monk panel, opened from the lobby's avatar (docs/content.md "Monks"): one row per monk
 // with his portrait (art/icons/monks), his kick (the move and how his charge fills), his stats,
 // the cards his kick rides on (engine MONK_LEAN; the bot and the hint hand favour them), and a
-// button to play as him or to buy him with jade, or the chapter that puts him on sale. Changes go to the lobby, which stores them and redraws.
+// button to play as him or to buy him with jade, or the chapter that puts him on sale. Changes go to the
+// lobby, which stores them and redraws.
 
 export interface MonkActions {
   choose(id: MonkId): void;

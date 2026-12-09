@@ -61,7 +61,10 @@ export interface TutorialHint {
   update(clock: number): void;
 }
 
-/** The hint for `step` (not 'done'), `width` wide; on a desktop `keys` says whether the keys reach the game now; `dir` is the gather nudge's way, `kickKey` the kick's key code. */
+/**
+ * The hint for `step` (not 'done'), `width` wide; on a desktop `keys` says whether the keys reach the game
+ * now; `dir` is the gather nudge's way, `kickKey` the kick's key code.
+ */
 export function tutorialHint(step: HintStep, width: number, keys: (() => boolean) | null, dir: Dir8 = 2, kickKey = 'Space'): TutorialHint {
   const view = new Container();
   view.eventMode = 'none';

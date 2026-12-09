@@ -1,5 +1,5 @@
 import type { Application } from 'pixi.js';
-import { ARENA, SUTRA_IDS, TICK_RATE, WAVES, techniqueOf, type SimState, type SpellId } from '@hk/engine';
+import { SUTRA_IDS, techniqueOf, type SimState, type SpellId } from '@hk/engine';
 import { FAST_SPEED, Game, type Art } from '../../game/Game';
 import type { DragStick } from '../../game/dragStick';
 import type { LevelSettings } from '../../game/quality';
@@ -8,25 +8,22 @@ import { setupOf, withDye } from '../../game/runSetup';
 import { eventCue } from '../../game/soundCues';
 import { chapterLook } from '../../chapterArt';
 import { BALANCE } from '../../meta/balance';
-import { arenaSetup, settleArena } from '../../meta/arena';
+import { arenaSetup } from '../../meta/arena';
 import { challengeSetup } from '../../meta/challenge';
 import { evolvedIn } from '../../meta/codex';
 import { bestTime, noteTime } from '../../meta/clearTimes';
 import { noteFall, runPast } from '../../meta/falls';
 import { loadout } from '../../meta/loadout';
-import { formOf, noteMastery, rankUps } from '../../meta/mastery';
+import { formOf } from '../../meta/mastery';
 import { doubleCopper, earnedSutras, isCleared, runWaves, settleRun, type Reward, type Tab } from '../../meta/progress';
 import { dropRun, keepRun, loadRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
 import { lessonCards, runTechnique, takeLesson } from '../../meta/techniques';
 import { trainNode } from '../../meta/training';
 import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../../meta/waiting';
-import { tomorrowOf, type Tomorrow } from '../../meta/tomorrow';
 import { runTally, type RunTally } from '../../meta/taskPool';
 import { afterRun } from '../../meta/welcome';
-import { recordTrial } from '../../meta/trial';
 import { isTrialRun, trialRun } from '../../meta/trialRun';
-import { countRun } from '../../meta/codex';
 import { eventRun } from '../../meta/events';
 import { loadSettings, toldOnce } from '../../meta/settings';
 import type { Platform, Portal } from '../../platform/types';
@@ -42,9 +39,7 @@ import type { Challenge, Device, InterPlace, OfferPlace, PropValue, ReplayWire }
 import { timerShown } from '../hud/clearTime';
 import { menuBackdrop } from '../lobby/lobbyBars';
 import type { ChallengeFlow } from '../challenge/challengeFlow';
-import { ArenaResultsScreen } from '../results/ArenaResultsScreen';
-import { ChallengeResultsScreen } from '../results/ChallengeResultsScreen';
-import { ResultsScreen, type ResultsActions } from '../results/ResultsScreen';
+import { ResultsScreen } from '../results/ResultsScreen';
 import type { RankNote } from '../results/resultsParts';
 import { RunHud } from '../hud/RunHud';
 import { runSwitches } from '../hud/pausePanel';
@@ -55,12 +50,13 @@ import type { DownInfo } from '../hud/deathInfo';
 import { DOWN_AD_WAIT_MS, RunWatch } from './runWatch';
 import { keepable, reachedWave } from './runSummary';
 import { runEnd } from './runEnd';
-import { runShare, weeklyInvite, weeklyLink, type WeeklyLink } from './runShare';
+import { runShare, type WeeklyLink } from './runShare';
+import { settleArena, settleChallenge, settleTrial, tomorrowFor, dailyOffer, type SettleKit } from './runEnds';
 import type { CardKind } from '../share/shareCard';
 import type { ShareOffer } from '../share/shareOffer';
 import type { Screen } from '../layout/uiLayout';
 import { reducedMotion } from '../layout/media';
-import { mergeFoes, noteFoes, type FoeId } from '../../meta/foes';
+import { noteFoes, type FoeId } from '../../meta/foes';
 import { buildReview, type BuildReview } from '../hud/buildReview';
 
 // A run's life (docs/design.md "Flow"), the shell's other half: the run started from the lobby, a
@@ -363,7 +359,8 @@ export class RunFlow {
   }
 
   // Pays out the run that ended in `s` (`waves` fully cleared), tells the backend, enters it on its board when no dev switch
-  // bent the rules, with its replay for the server to check (the results show the rank once it comes), and shows the results, with what felled the hero (`fall`).
+  // bent the rules, with its replay for the server to check (the results show the rank once it comes), and
+  // shows the results, with what felled the hero (`fall`).
   private settle(s: SimState, fall: DownInfo | null = null, replay: ReplayWire | null = null): void {
     const h = this.host;
     const cause = fall?.cause;
@@ -391,9 +388,9 @@ export class RunFlow {
     h.net.track('run_end', end.track);
     const rank: Promise<RankNote> = end.board ? h.net.submitRun(end.board, replay) : Promise.resolve(end.note);
     void h.net.flush();
-    if (end.challenge) return this.settleChallenge(s, end.challenge.run, waves, end.challenge.ranked, foes);
-    if (s.config.arena) return this.settleArena(s, run, waves, rank, foes);
-    if (isTrialRun(s.config)) return this.settleTrial(s, waves, foes);
+    if (end.challenge) return settleChallenge(this.kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
+    if (s.config.arena) return settleArena(this.kit, s, run, waves, rank, foes);
+    if (isTrialRun(s.config)) return settleTrial(this.kit, s, waves, foes);
     const won = s.outcome === 'won';
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
@@ -415,80 +412,24 @@ export class RunFlow {
     if (events.carried) h.net.track('claim', events.carried.track);
     if (paid.firstClear || paid.intro) h.portal.celebrate();
     const share = this.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
-    this.showResults({ ...paid, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards,
+    this.showResults({ ...paid, gift, time, tomorrow: tomorrowFor(h, save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards,
       buildReview(p), share);
   }
 
-  /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */
-  private settleChallenge(s: SimState, run: RunResult, waves: number, ranked: boolean, foes: FoeId[]): void {
-    const h = this.host;
-    const settled = h.challenge.settle(h.save(), s, run, waves, this.kills, ranked);
-    // the Codex keeps the enemies a challenge run met too
-    const done = { ...settled, save: { ...settled.save, foes: mergeFoes(settled.save.foes, foes) } };
-    // a weekly run goes on the host's own weekly board too (Playgama's)
-    if (done.weekly && ranked && h.net.boardsOn) h.platform.boards?.weekly(done.weekly.id, run);
-    // a daily's waves count towards the relic's mastery, a weekly's (its own loadout) not
-    const mastered = done.weekly ? done.save : noteMastery(done.save, s.players[0].relicId, waves);
-    const save = afterRun(mastered, Date.now(), this.tally(s, waves, 0, done.weekly ? 0 : waves)).save;
-    h.commit(save);
-    if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
-    const tomorrow = !done.weekly && done.reward.counted ? this.tomorrow(save) : null;
-    const dare = weeklyLink(h.platform, done, run.won, run.tenths);
-    h.setScreen(
-      new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
-        double: async () => {
-          const paid = await h.rewarded('challenge_double');
-          if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });
-          return paid;
-        },
-        next: () => void h.ads.midgame(this.inter('challenge_next')).then(() => h.showLobby()),
-        invite: weeklyInvite(h, dare),
-        share: this.share(s, run, done.weekly ? 'weekly' : 'daily', reachedWave(done.waves, done.last), 0, dare),
-      }, offered(this.track, 'challenge_double', h.ads.rewardedAvailable(), done.reward.copper > 0), h.art.icons, h.device === 'desktop',
-        menuBackdrop(h.app.renderer, h.art.lobby)),
-    );
-  }
-
-  /** A season trial run's end (meta/trial.ts): its best this season kept, and on to the trial's page, where what it reached waits to be claimed. */
-  private settleTrial(s: SimState, waves: number, foes: FoeId[]): void {
-    const h = this.host;
-    const now = Date.now();
-    const save = h.save();
-    const run = { kills: this.kills, evolved: evolvedIn(s.players[0]), foes };
-    h.commit(afterRun(recordTrial({ ...save, ...countRun(save, run) }, now, waves), now, this.tally(s, waves, 0)).save);
-    void h.ads.midgame(this.inter('results_lobby')).then(() => h.showLobby('trial'));
-  }
-
-  /** What tomorrow holds once today's daily is played, else null. */
-  private tomorrow(save: SaveData): Tomorrow | null {
-    const d = this.host.challenge.daily(save);
-    return d ? tomorrowOf(save, Date.now(), d.state === 'done', d.streak) : null;
-  }
-
-  /** An arena run's end: copper for the minutes survived, the best kept, and its own results. */
-  private settleArena(s: SimState, run: RunResult, waves: number, rank: Promise<RankNote>, foes: FoeId[]): void {
-    const h = this.host;
-    const { save, reward } = settleArena(h.save(), { waves: run.wave, tenths: run.tenths, kills: this.kills,
-      evolved: evolvedIn(s.players[0]), foes });
-    h.commit(afterRun(save, Date.now(), this.tally(s, waves, 0)).save);
-    h.setScreen(new ArenaResultsScreen({ wave: run.wave, tenths: run.tenths, reward }, { double: async () => {
-      const paid = await h.rewarded('double');
-      if (paid) h.commit({ ...h.save(), copper: h.save().copper + reward.copper });
-      return paid;
-    }, next: () => void h.ads.midgame(this.inter('results_lobby')).then(() => h.showLobby()),
-      again: () => h.play(ARENA.chapter, undefined, 'again', 'arena'), share: this.share(s, run, 'arena', run.wave) },
-      offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, h.art.icons, h.device === 'desktop',
-      menuBackdrop(h.app.renderer, h.art.lobby)));
-  }
-
-  /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached and `stars` won, with `invite` the weekly dare. */
+  /**
+   * What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached and `stars` won,
+   * with `invite` the weekly dare.
+   */
   private share(s: SimState, run: RunResult, kind: CardKind, wave: number, stars = 0, invite: WeeklyLink | null = null): ShareOffer | null {
     const review = buildReview(s.players[0]);
     return runShare(this.host, s, { kind, chapter: this.chapter, hard: this.hard && kind === 'chapter', wave, tenths: run.tenths,
       kills: this.kills, stars, review }, invite);
   }
 
-  /** What the run that ended in `s` adds to the task boards (meta/taskPool.ts): `mastery` the waves its relic's mastery counted, `chapter` a chapter run's. */
+  /**
+   * What the run that ended in `s` adds to the task boards (meta/taskPool.ts): `mastery` the waves its
+   * relic's mastery counted, `chapter` a chapter run's.
+   */
   private tally(s: SimState, waves: number, stars: number, mastery = 0, chapter = 0): RunTally {
     const { relic, monk, hard } = s.config;
     const evolved = evolvedIn(s.players[0]);
@@ -497,21 +438,18 @@ export class RunFlow {
       technique: technique !== null && evolved.includes(technique), chapter });
   }
 
+  /** What the settling of a challenge's, the arena's or a trial's run needs from this one (runEnds.ts). */
+  private get kit(): SettleKit {
+    return { host: this.host, kills: this.kills, track: this.track, inter: (at) => this.inter(at), tally: (...a) => this.tally(...a),
+      share: (...a) => this.share(...a) };
+  }
+
   /** Reports an offer to analytics. */
   private readonly track = (e: 'offer', p: Record<string, PropValue>) => this.host.net.track(e, p);
 
   /** Reports the interstitial that started after the button at `at`. */
   private inter(at: InterPlace): () => void {
     return () => this.host.net.track('ad', { kind: 'inter', at });
-  }
-
-  /** Today's daily challenge, offered after a lost chapter run while it is still to play today. */
-  private dailyOffer(leave: (then: () => void, at: InterPlace | null) => void): ResultsActions['daily'] {
-    const h = this.host;
-    const d = h.challenge.daily(h.save());
-    if (!d || d.state !== 'open') return null;
-    const minutes = Math.ceil((d.challenge.waves * WAVES.ticks) / TICK_RATE / 60);
-    return { minutes, go: () => leave(() => h.play(d.chapter, undefined, null, d.challenge), null) };
   }
 
   private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null,
@@ -550,7 +488,7 @@ export class RunFlow {
           if (step.tab === 'gear') h.net.track('buy', { item: 'merge', n: step.n, spent: done.spent, from: 'results' });
           h.play(this.chapter, undefined, 'again');
         }, null),
-      daily: fall ? this.dailyOffer(leave) : null,
+      daily: fall ? dailyOffer(h, leave) : null,
       // the opened chapter's art, loaded now for its preview and the run Next chapter starts
       preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
       lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
