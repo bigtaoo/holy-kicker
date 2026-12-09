@@ -124,7 +124,8 @@ export function stickSprites(renderer: Renderer, radius: number): [Sprite, Sprit
   const r = radius;
   const k = r * 0.45;
   const res = renderer.resolution;
-  const base = new Graphics().circle(r + 3, r + 3, r).fill({ color: 0xffffff, alpha: 0.12 }).stroke({ color: 0xffffff, alpha: 0.35, width: 3 });
+  const base = new Graphics().circle(r + 3, r + 3, r).fill({ color: 0xffffff, alpha: 0.12 }).stroke({ color: 0xffffff, alpha: 0.35,
+    width: 3 });
   const knob = new Graphics().circle(k + 2, k + 2, k).fill({ color: 0xffffff, alpha: 0.4 });
   return [bake(renderer, base, r * 2 + 6, r * 2 + 6, res), bake(renderer, knob, k * 2 + 4, k * 2 + 4, res)].map((t) => {
     const s = new Sprite(t);

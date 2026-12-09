@@ -76,7 +76,8 @@ export function arenaWalls(): Container {
     const w = side ? WALL + 200 : GATE_OPEN;
     const h = side ? GATE_OPEN : WALL + 200;
     // a soft falloff in a few steps, brightest at the threshold, and a thin ring round its heart
-    for (const [k, a] of [[1, 0.1], [0.8, 0.1], [0.6, 0.12], [0.4, 0.14]] as const) glow.ellipse(gx, gy, (w / 2) * k, (h / 2) * k).fill({ color: GATE_GLOW, alpha: a });
+    for (const [k, a] of [[1, 0.1], [0.8, 0.1], [0.6, 0.12], [0.4, 0.14]] as const)
+      glow.ellipse(gx, gy, (w / 2) * k, (h / 2) * k).fill({ color: GATE_GLOW, alpha: a });
     glow.ellipse(gx, gy, (w / 2) * 0.55, (h / 2) * 0.55).stroke({ color: GATE_RING, width: 5, alpha: 0.45 });
   }
 

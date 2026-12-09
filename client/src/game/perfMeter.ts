@@ -37,7 +37,8 @@ export const CTX_WAVE = 2;
 /** The frame-rate half of PerfProps; the memory half and `nth` come from PerfReport. */
 export type PerfSnapshot = Pick<
   PerfProps,
-  'why' | 'secs' | 'fps' | 'p5' | 'long' | 'lv0' | 'lvMin' | 'lv' | 'mobs' | 'hz' | 'miss' | 'hitch' | 'hitchWork' | 'hitchBoss' | 'hitchWave' | 'work95' | 'workMax' | 'sim95' | 'view95' | 'draw95'
+  'why' | 'secs' | 'fps' | 'p5' | 'long' | 'lv0' | 'lvMin' | 'lv' | 'mobs' | 'hz' | 'miss' | 'hitch' | 'hitchWork' | 'hitchBoss'
+    | 'hitchWave' | 'work95' | 'workMax' | 'sim95' | 'view95' | 'draw95'
 >;
 
 const tenth = (x: number) => Math.round(x * 10) / 10;
@@ -138,10 +139,26 @@ export class PerfMeter {
     if (this.secs < PERF_MIN_SECS) return null;
     if (!keep) this.settle(0, 0);
     const snap: PerfSnapshot = {
-      why, secs: Math.round(this.secs), fps: this.rate(0.5), p5: this.rate(0.05), long: this.long,
-      lv0: LEVELS[this.lv0].name, lvMin: LEVELS[this.lvMin].name, lv: LEVELS[this.lv].name, mobs: this.mobs,
-      hz: this.vsync > 0 ? Math.round(1000 / this.vsync) : 0, miss: this.miss, hitch: this.hitch, hitchWork: this.hitchWork, hitchBoss: this.hitchBoss, hitchWave: this.hitchWave,
-      work95: percentile(this.work, 0.95), workMax: tenth(this.workMax), sim95: percentile(this.sim, 0.95), view95: percentile(this.view, 0.95), draw95: percentile(this.draw, 0.95),
+      why,
+      secs: Math.round(this.secs),
+      fps: this.rate(0.5),
+      p5: this.rate(0.05),
+      long: this.long,
+      lv0: LEVELS[this.lv0].name,
+      lvMin: LEVELS[this.lvMin].name,
+      lv: LEVELS[this.lv].name,
+      mobs: this.mobs,
+      hz: this.vsync > 0 ? Math.round(1000 / this.vsync) : 0,
+      miss: this.miss,
+      hitch: this.hitch,
+      hitchWork: this.hitchWork,
+      hitchBoss: this.hitchBoss,
+      hitchWave: this.hitchWave,
+      work95: percentile(this.work, 0.95),
+      workMax: tenth(this.workMax),
+      sim95: percentile(this.sim, 0.95),
+      view95: percentile(this.view, 0.95),
+      draw95: percentile(this.draw, 0.95),
     };
     if (!keep) this.reset();
     return snap;
@@ -150,8 +167,18 @@ export class PerfMeter {
   /** Starts the next snapshot's measure afresh. */
   reset(): void {
     for (const h of [this.hist, this.work, this.sim, this.view, this.draw]) h.fill(0);
-    this.frames = this.long = this.ms = this.workMax = 0;
-    this.miss = this.hitch = this.hitchWork = this.hitchBoss = this.hitchWave = this.pendMs = 0;
+    this.frames =
+      this.long =
+      this.ms =
+      this.workMax =
+        0;
+    this.miss =
+      this.hitch =
+      this.hitchWork =
+      this.hitchBoss =
+      this.hitchWave =
+      this.pendMs =
+        0;
   }
 
   /** The fps the slowest `share` of frames are at or under. */

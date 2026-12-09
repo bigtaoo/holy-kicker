@@ -37,11 +37,23 @@ export interface StaffBossStyle {
 }
 
 export const WITCH_STYLE: StaffBossStyle = {
-  name: 'boss.witch', empoweredName: 'boss.witchEmpowered', windup: WITCH.windup, swell: 0.12, staff: [0.3, 0.85], glow: VIOLET, spark: 0xd8dce8,
+  name: 'boss.witch',
+  empoweredName: 'boss.witchEmpowered',
+  windup: WITCH.windup,
+  swell: 0.12,
+  staff: [0.3, 0.85],
+  glow: VIOLET,
+  spark: 0xd8dce8,
 };
 
 export const JUDGE_STYLE: StaffBossStyle = {
-  name: 'boss.judge', empoweredName: 'boss.judgeEmpowered', windup: JUDGE.windup, swell: 0.08, staff: [0.43, 0.75], glow: VIOLET, spark: 0x2a2440,
+  name: 'boss.judge',
+  empoweredName: 'boss.judgeEmpowered',
+  windup: JUDGE.windup,
+  swell: 0.08,
+  staff: [0.43, 0.75],
+  glow: VIOLET,
+  spark: 0x2a2440,
 };
 
 /** The empowered boss's multiply tint, and the enraged judge's at the top of its throb. */
@@ -66,8 +78,13 @@ export class StaffBossView {
   private flashing = false;
 
   constructor(
-    private readonly renderer: Renderer, private readonly sheet: MobSheet, world: Container, shadowTex: Texture, readonly height: number,
-    private readonly fx: FxPool, private readonly style: StaffBossStyle,
+    private readonly renderer: Renderer,
+    private readonly sheet: MobSheet,
+    world: Container,
+    shadowTex: Texture,
+    readonly height: number,
+    private readonly fx: FxPool,
+    private readonly style: StaffBossStyle,
   ) {
     this.bar = new BossBar(style.name);
     this.hud = this.bar.view;
@@ -96,7 +113,11 @@ export class StaffBossView {
     const k = b.phase === 'windup' ? Math.min(1, (b.t + alpha) / this.style.windup) : 0;
     const s = this.scale * (1 + this.style.swell * k);
     this.sprite.scale.set(-this.facing * s, s);
-    this.sprite.tint = b.empowered ? EMPOWERED_TINT : b.kind === 'judge' && b.hp * 100 <= b.maxHp * JUDGE.ragePercent ? rage(this.time) : 0xffffff;
+    this.sprite.tint = b.empowered
+      ? EMPOWERED_TINT
+      : b.kind === 'judge' && b.hp * 100 <= b.maxHp * JUDGE.ragePercent
+      ? rage(this.time)
+      : 0xffffff;
     if (b.empowered && !this.aura) {
       this.aura = new DarkAura(this.renderer, this.height);
       this.view.addChildAt(this.aura.view, 0);
@@ -125,14 +146,27 @@ export class StaffBossView {
   cast(x: number, y: number): void {
     const [sx, sy] = this.staff(x, y);
     const { glow, spark } = this.style;
-    this.fx.emit({ shape: 'ring', x: sx, y: sy, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 220, rotation: 0, spin: 0, drag: 1, color: glow, alpha: 0.9 });
-    this.fx.emit({ shape: 'glow', x: sx, y: sy, vx: 0, vy: 0, life: 0.25, size0: 160, size1: 60, rotation: 0, spin: 0, drag: 1, color: glow, alpha: 0.7 });
+    this.fx.emit({ shape: 'ring', x: sx, y: sy, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 220, rotation: 0, spin: 0, drag: 1, color: glow,
+      alpha: 0.9 });
+    this.fx.emit({ shape: 'glow', x: sx, y: sy, vx: 0, vy: 0, life: 0.25, size0: 160, size1: 60, rotation: 0, spin: 0, drag: 1, color: glow,
+      alpha: 0.7 });
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + Math.random() * 0.3;
       const v = 220 + Math.random() * 160;
       this.fx.emit({
-        shape: 'spark', x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35, size0: 22, size1: 4,
-        rotation: Math.random() * Math.PI, spin: 6, drag: 0.05, color: i % 2 ? spark : glow, alpha: 1,
+        shape: 'spark',
+        x: sx,
+        y: sy,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: 0.35,
+        size0: 22,
+        size1: 4,
+        rotation: Math.random() * Math.PI,
+        spin: 6,
+        drag: 0.05,
+        color: i % 2 ? spark : glow,
+        alpha: 1,
       });
     }
   }
@@ -164,8 +198,19 @@ export class StaffBossView {
       const a = Math.random() * Math.PI * 2;
       const r = 120 + Math.random() * 60;
       this.fx.emit({
-        shape: 'glow', x: sx + Math.cos(a) * r, y: sy + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.6, vy: -Math.sin(a) * r * 2.6, life: 0.35,
-        size0: 26, size1: 8, rotation: 0, spin: 0, drag: 1, color: this.style.glow, alpha: 0.9,
+        shape: 'glow',
+        x: sx + Math.cos(a) * r,
+        y: sy + Math.sin(a) * r,
+        vx: -Math.cos(a) * r * 2.6,
+        vy: -Math.sin(a) * r * 2.6,
+        life: 0.35,
+        size0: 26,
+        size1: 8,
+        rotation: 0,
+        spin: 0,
+        drag: 1,
+        color: this.style.glow,
+        alpha: 0.9,
       });
     }
   }
@@ -184,13 +229,25 @@ function rage(time: number): number {
 
 /** A skeleton called up out of the ground at (x, y), world units: dust and a cold ring. */
 export function summonFx(fx: FxPool, x: number, y: number): void {
-  fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.35, size0: 30, size1: 130, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.85, aspect: 0.45 });
+  fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.35, size0: 30, size1: 130, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.85,
+    aspect: 0.45 });
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * Math.PI * 2 + Math.random() * 0.5;
     const v = 120 + Math.random() * 100;
     fx.emit({
-      shape: 'puff', x, y: y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.4 - 120, life: 0.4, size0: 18, size1: 5,
-      rotation: 0, spin: 0, drag: 0.05, color: 0xd8dce8, alpha: 0.8,
+      shape: 'puff',
+      x,
+      y: y - 10,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v * 0.4 - 120,
+      life: 0.4,
+      size0: 18,
+      size1: 5,
+      rotation: 0,
+      spin: 0,
+      drag: 0.05,
+      color: 0xd8dce8,
+      alpha: 0.8,
     });
   }
 }

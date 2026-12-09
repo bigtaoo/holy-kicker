@@ -33,7 +33,7 @@ describe('eye recolour', () => {
     }
   });
 
-  it('bakes a look\'s copy only when the sheet is first read, and once', () => {
+  it("bakes a look's copy only when the sheet is first read, and once", () => {
     const sheet = { meta: {}, textures: [] } as unknown as MobSheet;
     const copy = { meta: {}, textures: [] } as unknown as MobSheet;
     let baked = 0;

@@ -38,4 +38,3 @@ describe('staff swing', () => {
     expect(jabOut(1)).toBe(0);
   });
 });
-

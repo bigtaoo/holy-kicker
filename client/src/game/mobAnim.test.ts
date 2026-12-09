@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RECOIL, recoilTilt, swayTilt, CORPSE_LIFE, corpseAlpha, corpseRise, corpseScale, frameAt, knockDown, stepCorpse, type SheetMeta, holdsStill, SETTLE, stepPace, depthShade, greyTint, DEPTH_SHADE, settleWalk, stepClock, swaysOnFeet } from './mobAnim';
+import { RECOIL, recoilTilt, swayTilt, CORPSE_LIFE, corpseAlpha, corpseRise, corpseScale, frameAt, knockDown, stepCorpse, type SheetMeta,
+  holdsStill, SETTLE, stepPace, depthShade, greyTint, DEPTH_SHADE, settleWalk, stepClock, swaysOnFeet } from './mobAnim';
 import fox from '../../public/art/mobs/fox.json';
 import jiangshi from '../../public/art/mobs/jiangshi.json';
 

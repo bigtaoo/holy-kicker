@@ -53,7 +53,8 @@ function drawAtlas(renderer: Renderer): Map<FxShape, Texture> {
   const bx = x0(4) - 1;
   g.rect(bx, 2, CELL + 1, CELL - 4).fill({ color: 0xffffff, alpha: 0.35 });
   g.rect(bx, CELL * 0.22, CELL + 1, CELL * 0.56).fill({ color: 0xffffff, alpha: 1 });
-  const atlas = bakeTexture(renderer, { target: g, frame: new Rectangle(0, 0, x0(SHAPES.length - 1) + CELL, CELL), resolution: 1, antialias: true });
+  const atlas = bakeTexture(renderer, { target: g, frame: new Rectangle(0, 0, x0(SHAPES.length - 1) + CELL, CELL), resolution: 1,
+    antialias: true });
   const out = new Map<FxShape, Texture>();
   SHAPES.forEach((s, i) => out.set(s, new Texture({ source: atlas.source, frame: new Rectangle(x0(i), 0, CELL, CELL) })));
   return out;

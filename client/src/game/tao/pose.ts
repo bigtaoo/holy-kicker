@@ -41,7 +41,7 @@ export function computeWorld(sk: TaoSkeleton, poses: Map<string, BonePose>, out:
     const lx = bone.x + (p?.x ?? 0);
     const ly = bone.y + (p?.y ?? 0);
     let m = out.get(bone.id);
-    if (!m) out.set(bone.id, (m = identity()));
+    if (!m) out.set(bone.id, m = identity());
     const par = bone.parent ? out.get(bone.parent) : undefined;
     if (!par) {
       m.a = la;
@@ -105,7 +105,8 @@ export function chainOf(sk: TaoSkeleton, bone: string, tip: string): Chain {
  * whatever the clip did to it and its parents, and recomputes `world` to match. `weight` below 1
  * mixes back toward the clip's pose, to let go of the aim without a snap.
  */
-export function aimChain(sk: TaoSkeleton, poses: Map<string, BonePose>, world: Map<string, Affine>, chain: Chain, angle: number, weight = 1): void {
+export function aimChain(sk: TaoSkeleton, poses: Map<string, BonePose>, world: Map<string, Affine>, chain: Chain, angle: number,
+  weight = 1): void {
   for (const id of chain.bends) poses.get(id)!.rotate *= 1 - weight;
   computeWorld(sk, poses, world);
   const par = chain.parent ? world.get(chain.parent)! : identity();

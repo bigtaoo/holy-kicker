@@ -39,7 +39,8 @@ export class ShadowBatch {
   private count = 0;
 
   constructor(private readonly tex: Texture) {
-    this.view = new ParticleContainer({ texture: tex, dynamicProperties: { position: true, vertex: true, rotation: false, uvs: false, color: false } });
+    this.view = new ParticleContainer({ texture: tex,
+      dynamicProperties: { position: true, vertex: true, rotation: false, uvs: false, color: false } });
   }
 
   begin(): void {

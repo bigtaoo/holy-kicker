@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DAMAGE_LIFE, DamagePool, HEAT_CUTOFF, HEAT_TAPER, KEY_MERGE_GAP, MERGE_AGE, MERGE_CELL, PLAIN_PUNCH,
-  damageAlpha, damageScale, digitsOf, heroClear, hudBand, hudClear, plainFade, plainSize,
-} from './damage';
+import { DAMAGE_LIFE, DamagePool, HEAT_CUTOFF, HEAT_TAPER, KEY_MERGE_GAP, MERGE_AGE, MERGE_CELL, PLAIN_PUNCH, damageAlpha, damageScale,
+  digitsOf, heroClear, hudBand, hudClear, plainFade, plainSize } from './damage';
 
 describe('digitsOf', () => {
   it('splits a rounded value into digits', () => {

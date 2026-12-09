@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOUNTAIN_EXIT, MOUNTAIN_HOLD, MOUNTAIN_SINK, PALM_DROP, PALM_FADE, PALM_HOLD, PALM_SQUASH, palmPose, palmShown, palmSinks } from './palmPose';
+import { MOUNTAIN_EXIT, MOUNTAIN_HOLD, MOUNTAIN_SINK, PALM_DROP, PALM_FADE, PALM_HOLD, PALM_SQUASH, palmPose, palmShown,
+  palmSinks } from './palmPose';
 
 describe('palmPose', () => {
   it('drops from the sky, faster and faster, while its shadow grows', () => {

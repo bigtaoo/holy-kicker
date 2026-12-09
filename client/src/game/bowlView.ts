@@ -110,7 +110,8 @@ export class BowlView {
         sprite.texture = this.textures[b.swallow ? 1 : 0];
         const streak = this.streaks.take();
         streak.hist.clear();
-        f = { sprite, shadow: this.shadows.take(), streak, rings: this.rings.take().clear(), color: STREAK[b.swallow ? 1 : 0], seen: false, fromX: hand.x, fromY: hand.y + LIFT, from: 1 };
+        f = { sprite, shadow: this.shadows.take(), streak, rings: this.rings.take().clear(), color: STREAK[b.swallow ? 1 : 0], seen: false,
+          fromX: hand.x, fromY: hand.y + LIFT, from: 1 };
         this.live.set(b.id, f);
       }
       f.seen = true;
@@ -143,9 +144,11 @@ export class BowlView {
     g.clear();
     if (k === null) return;
     g.zIndex = z;
-    g.circle(x, y, SPIN_RADIUS).stroke({ color: OUTLINE, width: 12, alpha: 0.55 }).circle(x, y, SPIN_RADIUS).stroke({ color: SPIN_GOLD, width: 6, alpha: 0.8 });
+    g.circle(x, y, SPIN_RADIUS).stroke({ color: OUTLINE, width: 12, alpha: 0.55 }).circle(x, y, SPIN_RADIUS).stroke({ color: SPIN_GOLD,
+      width: 6, alpha: 0.8 });
     const p = pulseRing(k, SIZE / 2);
-    g.circle(x, y, p.r).stroke({ color: OUTLINE, width: 14, alpha: 0.6 * p.alpha }).circle(x, y, p.r).stroke({ color: SPIN_GOLD, width: 8, alpha: p.alpha });
+    g.circle(x, y, p.r).stroke({ color: OUTLINE, width: 14, alpha: 0.6 * p.alpha }).circle(x, y, p.r).stroke({ color: SPIN_GOLD, width: 8,
+      alpha: p.alpha });
   }
 
   /** The streak through the bowl's last places, tapering to a point. */

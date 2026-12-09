@@ -31,7 +31,7 @@ describe('telegraphs', () => {
     expect(bounds((g) => soulChain(g, 5, 5, 5, 5, true)).width).toBe(0);
   });
 
-  it("runs a beam from the eye to the ground with the fan it sweeps into, either way it turns", () => {
+  it('runs a beam from the eye to the ground with the fan it sweeps into, either way it turns', () => {
     for (const turn of [1, -1]) {
       const b = bounds((g) => eyeBeam(g, 0, -70, 600, 0, 40, 0, 0, 0, turn, 1));
       expect(b.x + b.width).toBeGreaterThanOrEqual(600);

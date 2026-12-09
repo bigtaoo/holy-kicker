@@ -35,7 +35,10 @@ interface Glyphs {
 
 function drawGlyphs(renderer: Renderer): Glyphs {
   const style = {
-    fontFamily: digitFont(), fontWeight: 'bold' as const, fontSize: FONT_SIZE, fill: 0xffffff,
+    fontFamily: digitFont(),
+    fontWeight: 'bold' as const,
+    fontSize: FONT_SIZE,
+    fill: 0xffffff,
     stroke: { color: 0x1a1424, width: STROKE, join: 'round' as const },
   };
   const glyphs = Array.from('0123456789', (c) => new Text({ text: c, style, resolution: 1 }));
@@ -110,7 +113,8 @@ export class DamageLayer {
       const tint = d.crit ? this.crit : NORMAL;
       const band = hud?.band;
       const under = band ? hudClear(hud.x + (d.x - (width * s) / 2) * hud.k, hud.y + (d.y - height * s) * hud.k, band) : 1;
-      const alpha = under * damageAlpha(d) * (this.clearHero ? heroClear(d.x, d.y, hx, hy) : 1) * (alarm ? alarmFade(alarm.level, d.x - alarm.x, d.y - alarm.y) : 1);
+      const alpha = under * damageAlpha(d) * (this.clearHero ? heroClear(d.x, d.y, hx, hy) : 1) *
+        (alarm ? alarmFade(alarm.level, d.x - alarm.x, d.y - alarm.y) : 1);
       for (let j = 0; j < n; j++) {
         const p = this.particles[k++];
         const a = advances[d.digits[j]] * s;

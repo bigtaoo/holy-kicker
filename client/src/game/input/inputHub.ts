@@ -76,11 +76,13 @@ export class InputHub {
   padFrame(snap: PadSnap | null, now: number): void {
     if (snap) this.padId = snap.id;
     const capture = this.capturing;
-    const keys = this.pad.frame(snap, now, capture ? (button) => {
-      if (this.capturing !== capture) return;
-      this.capturing = null;
-      capture({ button });
-    } : undefined);
+    const keys = this.pad.frame(snap, now, capture ?
+      (button) => {
+        if (this.capturing !== capture) return;
+        this.capturing = null;
+        capture({ button });
+      } :
+      undefined);
     for (const k of keys) for (const cb of [...this.listeners]) cb(k.code, k.repeat);
   }
 

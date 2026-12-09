@@ -28,7 +28,7 @@ describe('relicSource', () => {
     expect(relicSource('fish', 0, 500 * FP, s, null, [])).toBeNull();
   });
 
-  it('finds the ring that finished this tick in the last tick\'s rings, grown one step', () => {
+  it("finds the ring that finished this tick in the last tick's rings, grown one step", () => {
     const last = { x: 0, y: 0, radius: 400 * FP - FISH.ringSpeed / 2, reach: 400 * FP };
     expect(relicSource('fish', 395 * FP, 0, none, null, [last])).toBe(last);
   });
@@ -45,7 +45,7 @@ describe('relicSource', () => {
 });
 
 describe('impactPoint', () => {
-  it('sits on the struck target\'s near side, in world units', () => {
+  it("sits on the struck target's near side, in world units", () => {
     expect(impactPoint({ x: 0, y: 0 }, 300 * FP, 0, 40)).toEqual({ x: 260, y: 0 });
     // closer than twice the step back: halfway
     expect(impactPoint({ x: 0, y: 0 }, 0, 60 * FP, 40)).toEqual({ x: 0, y: 30 });
@@ -67,7 +67,7 @@ describe('relic heat looks', () => {
 });
 
 describe('ribbonQuad', () => {
-  it('spans each end\'s width across the segment', () => {
+  it("spans each end's width across the segment", () => {
     const out: number[] = [];
     expect(ribbonQuad(0, 0, 10, 0, 4, 2, out)).toBe(true);
     expect(out).toEqual([0, 2, 10, 1, 10, -1, 0, -2]);

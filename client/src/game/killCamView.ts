@@ -119,7 +119,8 @@ export class KillCamView {
     words.anchor.set(0.5);
     const w = words.width + 48;
     this.tag.addChild(
-      new Graphics().roundRect(-w / 2, -TAG_H / 2, w, TAG_H, TAG_H / 2).fill({ color: 0x1a1020, alpha: 0.85 }).stroke({ color: RED, width: 6 }),
+      new Graphics().roundRect(-w / 2, -TAG_H / 2, w, TAG_H, TAG_H / 2).fill({ color: 0x1a1020, alpha: 0.85 }).stroke({ color: RED,
+        width: 6 }),
       words,
     );
     this.cam.start();

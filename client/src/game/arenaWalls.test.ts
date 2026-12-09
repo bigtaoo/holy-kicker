@@ -24,7 +24,9 @@ describe('arena walls', () => {
     for (const g of ARENA_GATES) {
       const side = Math.abs(g.x) === ARENA.half;
       // a point in the band at the gate's middle
-      const p = side ? { x: (g.x / FP) + Math.sign(g.x) * WALL / 2, y: g.y / FP } : { x: g.x / FP, y: (g.y / FP) + Math.sign(g.y) * WALL / 2 };
+      const p = side
+        ? { x: (g.x / FP) + Math.sign(g.x) * WALL / 2, y: g.y / FP }
+        : { x: g.x / FP, y: (g.y / FP) + Math.sign(g.y) * WALL / 2 };
       for (const r of wallPieces()) expect(overlaps(p, r)).toBe(false);
     }
   });

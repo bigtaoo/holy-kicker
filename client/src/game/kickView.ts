@@ -56,8 +56,10 @@ export class KickView {
         if (e.owner !== LOCAL) break;
         this.stop = HIT_STOP;
         this.shake.punch(e.dx, e.dy, 26);
-        this.fx.emit({ shape: 'glow', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.14, size0: 170, size1: 60, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.95 }, true);
-        this.fx.emit({ shape: 'ring', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.25, size0: 40, size1: 260, rotation: 0, spin: 0, drag: 1, color: GOLD, alpha: 0.9 }, true);
+        this.fx.emit({ shape: 'glow', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.14, size0: 170, size1: 60, rotation: 0, spin: 0,
+          drag: 1, color: 0xffffff, alpha: 0.95 }, true);
+        this.fx.emit({ shape: 'ring', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.25, size0: 40, size1: 260, rotation: 0, spin: 0,
+          drag: 1, color: GOLD, alpha: 0.9 }, true);
         break;
       case 'kickRing': {
         if (e.owner !== LOCAL) break;
@@ -65,9 +67,11 @@ export class KickView {
         this.shake.blow(12);
         const x = e.x / FP, y = e.y / FP, r = e.radius / FP;
         for (let k = 0; k < 2; k++) {
-          this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3 + k * 0.1, size0: 60, size1: r * 2 * (1 - k * 0.2), rotation: 0, spin: 0, drag: 1, color: k ? 0xffffff : SAFFRON, alpha: 0.9 - k * 0.2, aspect: GROUND }, true);
+          this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3 + k * 0.1, size0: 60, size1: r * 2 * (1 - k * 0.2), rotation: 0,
+            spin: 0, drag: 1, color: k ? 0xffffff : SAFFRON, alpha: 0.9 - k * 0.2, aspect: GROUND }, true);
         }
-        this.fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.16, size0: 220, size1: 80, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.9 }, true);
+        this.fx.emit({ shape: 'glow', x, y: y - 50, vx: 0, vy: 0, life: 0.16, size0: 220, size1: 80, rotation: 0, spin: 0, drag: 1,
+          color: 0xfff4c0, alpha: 0.9 }, true);
         break;
       }
       case 'kickDash': {
@@ -75,7 +79,8 @@ export class KickView {
         const n = Math.hypot(e.dx, e.dy) || 1;
         this.dash = { x: e.dx / n, y: e.dy / n };
         this.shake.punch(e.dx, e.dy, 14);
-        this.fx.emit({ shape: 'glow', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.14, size0: 150, size1: 50, rotation: 0, spin: 0, drag: 1, color: 0xffffff, alpha: 0.9 }, true);
+        this.fx.emit({ shape: 'glow', x: e.x / FP, y: e.y / FP - 50, vx: 0, vy: 0, life: 0.14, size0: 150, size1: 50, rotation: 0, spin: 0,
+          drag: 1, color: 0xffffff, alpha: 0.9 }, true);
         break;
       }
       case 'kickDashEnd': {
@@ -84,7 +89,8 @@ export class KickView {
         if (!e.stopped && e.hits === 0) break;
         this.stop = HIT_STOP;
         this.shake.blow(e.stopped ? 14 : 8);
-        this.fx.emit({ shape: 'ring', x: e.x / FP, y: e.y / FP, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 300, rotation: 0, spin: 0, drag: 1, color: GOLD, alpha: 0.9, aspect: GROUND }, true);
+        this.fx.emit({ shape: 'ring', x: e.x / FP, y: e.y / FP, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 300, rotation: 0, spin: 0,
+          drag: 1, color: GOLD, alpha: 0.9, aspect: GROUND }, true);
         break;
       }
       case 'kickChain':
@@ -97,9 +103,11 @@ export class KickView {
         this.shake.blow(e.wall ? 16 : 10);
         const x = e.x / FP, y = e.y / FP, r = e.radius / FP;
         for (let k = 0; k < 3; k++) {
-          this.fx.emit({ shape: 'ring', x, y: y - 30, vx: 0, vy: 0, life: 0.3 + k * 0.1, size0: 40, size1: r * 2 * (0.6 + k * 0.25), rotation: 0, spin: 0, drag: 1, color: k === 1 ? 0xffffff : GOLD, alpha: 0.9 - k * 0.2, aspect: 0.6 }, true);
+          this.fx.emit({ shape: 'ring', x, y: y - 30, vx: 0, vy: 0, life: 0.3 + k * 0.1, size0: 40, size1: r * 2 * (0.6 + k * 0.25),
+            rotation: 0, spin: 0, drag: 1, color: k === 1 ? 0xffffff : GOLD, alpha: 0.9 - k * 0.2, aspect: 0.6 }, true);
         }
-        this.fx.emit({ shape: 'glow', x, y: y - 30, vx: 0, vy: 0, life: 0.2, size0: r * 1.4, size1: r * 0.4, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.8 }, true);
+        this.fx.emit({ shape: 'glow', x, y: y - 30, vx: 0, vy: 0, life: 0.2, size0: r * 1.4, size1: r * 0.4, rotation: 0, spin: 0, drag: 1,
+          color: 0xfff4c0, alpha: 0.8 }, true);
         break;
       }
     }
@@ -127,10 +135,12 @@ export class KickView {
 
   /** Dust at the flying novice's feet and white streaks thrown back from his chest. */
   private trail(d: { x: number; y: number }, hx: number, hy: number): void {
-    this.fx.emit({ shape: 'puff', x: hx, y: hy - 10, vx: 0, vy: 0, life: 0.3, size0: 70, size1: 20, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.6 });
+    this.fx.emit({ shape: 'puff', x: hx, y: hy - 10, vx: 0, vy: 0, life: 0.3, size0: 70, size1: 20, rotation: 0, spin: 0, drag: 1,
+      color: 0xfff4c0, alpha: 0.6 });
     for (const side of [-1, 1]) {
       const ox = -d.y * side * 40, oy = d.x * side * 40;
-      this.fx.emit({ shape: 'band', x: hx + ox - d.x * 60, y: hy - 60 + oy - d.y * 60, vx: -d.x * 300, vy: -d.y * 300, life: 0.16, size0: 90, size1: 30, rotation: Math.atan2(d.y, d.x), spin: 0, drag: 1, color: 0xffffff, alpha: 0.85, aspect: 0.14 });
+      this.fx.emit({ shape: 'band', x: hx + ox - d.x * 60, y: hy - 60 + oy - d.y * 60, vx: -d.x * 300, vy: -d.y * 300, life: 0.16,
+        size0: 90, size1: 30, rotation: Math.atan2(d.y, d.x), spin: 0, drag: 1, color: 0xffffff, alpha: 0.85, aspect: 0.14 });
     }
   }
 
@@ -153,7 +163,8 @@ export class KickView {
       s.position.set(x, y);
       s.rotation += (f.vx >= 0 ? 1 : -1) * SPIN * 2 * Math.PI * dt;
       s.zIndex = y + 60;
-      this.fx.emit({ shape: 'puff', x, y, vx: 0, vy: 0, life: 0.22, size0: 46, size1: 12, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0, alpha: 0.55 });
+      this.fx.emit({ shape: 'puff', x, y, vx: 0, vy: 0, life: 0.22, size0: 46, size1: 12, rotation: 0, spin: 0, drag: 1, color: 0xfff4c0,
+        alpha: 0.55 });
     }
     for (const [id, s] of this.bodies) {
       if (seen.has(id)) continue;

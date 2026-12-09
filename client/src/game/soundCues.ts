@@ -6,7 +6,8 @@ import type { Cue } from '../audio/cues';
 
 const SPELL_CUES = { nova: 'nova', meteor: 'meteor', field: 'field', chain: 'zap' } as const;
 /** A night boss's blows (engine night.ts): the bell's drop is heard as its slam. */
-const NIGHT_CUES = { toll: 'bell', drop: null, spin: 'swish', breath: 'bossCast', ice: 'clang', gale: 'howl', play: 'summon', leash: 'clang' } as const;
+const NIGHT_CUES = { toll: 'bell', drop: null, spin: 'swish', breath: 'bossCast', ice: 'clang', gale: 'howl', play: 'summon',
+  leash: 'clang' } as const;
 
 export function eventCue(e: SimEvent, local: number): Cue | null {
   switch (e.type) {

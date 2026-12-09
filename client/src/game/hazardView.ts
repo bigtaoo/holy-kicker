@@ -105,5 +105,7 @@ export function drawAltar(g: Graphics, a: Altar): void {
   const life = Math.min(1, a.life / (k.life / 4));
   g.circle(x, y, r).fill({ color: ALTAR, alpha: 0.12 * life }).stroke({ color: ALTAR, width: 8, alpha: 0.4 + 0.5 * life });
   // moveTo first: an arc continues the path it is added to, and a stroke's path would run a line from its last point
-  if (a.t > 0) g.moveTo(x, y - (r - 14)).arc(x, y, r - 14, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * a.t) / k.need).stroke({ color: ALTAR_LIT, width: 14, alpha: 0.9 });
+  if (a.t > 0)
+    g.moveTo(x, y - (r - 14)).arc(x, y, r - 14, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * a.t) / k.need).stroke({ color: ALTAR_LIT,
+      width: 14, alpha: 0.9 });
 }

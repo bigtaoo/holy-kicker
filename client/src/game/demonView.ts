@@ -35,7 +35,8 @@ export class DemonView {
   private time = 0;
   private glow = 0;
 
-  constructor(renderer: Renderer, world: Container, asset: TaoAsset, shadowTex: Texture, readonly height: number, private readonly fx: FxPool) {
+  constructor(renderer: Renderer, world: Container, asset: TaoAsset, shadowTex: Texture, readonly height: number,
+    private readonly fx: FxPool) {
     this.actor = new TaoActor(asset);
     this.actor.view.scale.set(height / this.actor.height);
     this.actor.skeletonOutline(height);
@@ -86,14 +87,17 @@ export class DemonView {
   cast(x: number, y: number): void {
     this.actor.play('kick', true);
     const cy = y - this.height * 0.45;
-    this.fx.emit({ shape: 'ring', x, y: cy, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 200, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.85 });
-    this.fx.emit({ shape: 'glow', x, y: cy, vx: 0, vy: 0, life: 0.25, size0: 150, size1: 60, rotation: 0, spin: 0, drag: 1, color: GATHER, alpha: 0.6 });
+    this.fx.emit({ shape: 'ring', x, y: cy, vx: 0, vy: 0, life: 0.3, size0: 40, size1: 200, rotation: 0, spin: 0, drag: 1, color: VIOLET,
+      alpha: 0.85 });
+    this.fx.emit({ shape: 'glow', x, y: cy, vx: 0, vy: 0, life: 0.25, size0: 150, size1: 60, rotation: 0, spin: 0, drag: 1, color: GATHER,
+      alpha: 0.6 });
   }
 
   /** It came down from a leap at (x, y): the slam's ring and dust. */
   impact(x: number, y: number, r: number): void {
     this.actor.play('kick', true);
-    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: r, size1: r * 2.2, rotation: 0, spin: 0, drag: 1, color: VIOLET, alpha: 0.9 });
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.3, size0: r, size1: r * 2.2, rotation: 0, spin: 0, drag: 1, color: VIOLET,
+      alpha: 0.9 });
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       this.fx.puff(x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7);
@@ -118,8 +122,19 @@ export class DemonView {
       const a = Math.random() * Math.PI * 2;
       const r = 110 + Math.random() * 60;
       this.fx.emit({
-        shape: 'glow', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.6, vy: -Math.sin(a) * r * 2.6, life: 0.35,
-        size0: 24, size1: 8, rotation: 0, spin: 0, drag: 1, color: GATHER, alpha: 0.9,
+        shape: 'glow',
+        x: x + Math.cos(a) * r,
+        y: y + Math.sin(a) * r,
+        vx: -Math.cos(a) * r * 2.6,
+        vy: -Math.sin(a) * r * 2.6,
+        life: 0.35,
+        size0: 24,
+        size1: 8,
+        rotation: 0,
+        spin: 0,
+        drag: 1,
+        color: GATHER,
+        alpha: 0.9,
       });
     }
   }

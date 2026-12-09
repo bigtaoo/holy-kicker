@@ -111,7 +111,8 @@ export class ArsenalView {
     shadow.rotation = 0;
     shadow.scale.set(e.small ? 0.6 : 1.1);
     shadow.zIndex = SHADOW_Z + 1;
-    this.bombs.push({ sprite, shadow, x0: e.x0 / FP, y0: e.y0 / FP, x1: e.x1 / FP, y1: e.y1 / FP, t: 0, dur: e.flight / TICK_RATE, small: e.small });
+    this.bombs.push({ sprite, shadow, x0: e.x0 / FP, y0: e.y0 / FP, x1: e.x1 / FP, y1: e.y1 / FP, t: 0, dur: e.flight / TICK_RATE,
+      small: e.small });
   }
 
   /** A bomb went off, or a Heavenly Seal burst. */
@@ -137,7 +138,8 @@ export class ArsenalView {
   draw(talismans: readonly Talisman[], knives: readonly Knife[], alpha: number, dt: number, hx: number, hy: number): void {
     this.flyBombs(dt);
     this.fadeStamps(dt);
-    this.sync(this.talismans, talismans, this.talismanTex, alpha, (q) => (q.dir / 65536) * Math.PI * 2 + TALISMAN_TURN, (q) => TALISMAN_SCALE * (q.seal > 0 ? SEAL_SCALE : 1));
+    this.sync(this.talismans, talismans, this.talismanTex, alpha, (q) => (q.dir / 65536) * Math.PI * 2 + TALISMAN_TURN,
+      (q) => TALISMAN_SCALE * (q.seal > 0 ? SEAL_SCALE : 1));
     // a circling knife points along the circle (brads grow toward +y), a flying one along its flight;
     // the corgi's stars spin, each a little out of step with the next
     this.spin = (this.spin + dt * KNIFE_SPIN) % (Math.PI * 2);
@@ -145,7 +147,8 @@ export class ArsenalView {
       ? (k: Knife) => this.spin + k.id
       : (k: Knife, x: number, y: number) => (k.flying ? Math.atan2(k.vy, k.vx) : Math.atan2(y - hy, x - hx) + Math.PI / 2) + KNIFE_TURN;
     this.sync(this.knives, knives, this.knifeTex, alpha, knifeAngle, () => KNIFE_SCALE);
-    for (const k of knives) if (k.flying && k.returns) bladeTrail(this.pool, lerpX(k, alpha), lerpY(k, alpha) - LIFT, Math.atan2(k.vy, k.vx));
+    for (const k of knives)
+      if (k.flying && k.returns) bladeTrail(this.pool, lerpX(k, alpha), lerpY(k, alpha) - LIFT, Math.atan2(k.vy, k.vx));
   }
 
   private fadeStamps(dt: number): void {
@@ -184,7 +187,12 @@ export class ArsenalView {
   }
 
   private sync<T extends Talisman | Knife>(
-    views: Map<number, Seen>, list: readonly T[], tex: Texture, alpha: number, angle: (q: T, x: number, y: number) => number, scale: (q: T) => number,
+    views: Map<number, Seen>,
+    list: readonly T[],
+    tex: Texture,
+    alpha: number,
+    angle: (q: T, x: number, y: number) => number,
+    scale: (q: T) => number,
   ): void {
     for (const v of views.values()) v.seen = false;
     for (const q of list) {

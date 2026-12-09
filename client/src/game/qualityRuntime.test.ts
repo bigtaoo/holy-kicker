@@ -15,8 +15,9 @@ function rig(start = MID, density = 3) {
   let loop: (now: number) => void = () => {};
   vi.stubGlobal('requestAnimationFrame', (cb: (now: number) => void) => ((loop = cb), 1));
   const resizes: number[] = [];
-  const renderer = { resolution: density, resize: (_w: number, _h: number, res: number) => void resizes.push((renderer.resolution = res)) };
-  const app = { renderer, screen: { width: 1080, height: 1920 }, ticker: { autoStart: true, stop() {}, update() {} } } as unknown as Application;
+  const renderer = { resolution: density, resize: (_w: number, _h: number, res: number) => void resizes.push(renderer.resolution = res) };
+  const app = { renderer, screen: { width: 1080, height: 1920 },
+    ticker: { autoStart: true, stop() {}, update() {} } } as unknown as Application;
   const state = { calm: true, sharp: true, to: -1, density };
   const rt = new QualityRuntime(app, { min: 0, max: MID, start }, () => {}, () => state.calm, () => state.sharp, () => state.density);
   const governor = {
@@ -30,7 +31,7 @@ function rig(start = MID, density = 3) {
   rt.governor = governor as unknown as QualityRuntime['governor'];
   let now = 0;
   const frames = (n: number) => {
-    for (let i = 0; i < n; i++) loop((now += 1000 / 60));
+    for (let i = 0; i < n; i++) loop(now += 1000 / 60);
   };
   const battle = () => {
     state.sharp = state.calm = false;

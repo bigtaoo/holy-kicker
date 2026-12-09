@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BATTLE_FPS, CALM_FPS, FrameGate, FrameGovernor, frameResolution, LEVELS, levelRange, lowBattery, refreshCap, SAVER, SLOW_FPS, startLevel, targetFps, useMsaa, type DeviceInfo } from './quality';
+import { BATTLE_FPS, CALM_FPS, FrameGate, FrameGovernor, frameResolution, LEVELS, levelRange, lowBattery, refreshCap, SAVER, SLOW_FPS,
+  startLevel, targetFps, useMsaa, type DeviceInfo } from './quality';
 
 const PC: DeviceInfo = { mobile: false, cores: 8, memoryGB: 8, gpu: 'ANGLE (Intel, Intel(R) Arc(TM) Graphics)', modelLevel: 0 };
 const PHONE: DeviceInfo = { mobile: true, cores: 8, memoryGB: 8, gpu: 'Adreno (TM) 740', modelLevel: 0 };

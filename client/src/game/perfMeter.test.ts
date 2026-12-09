@@ -91,7 +91,8 @@ describe('PerfMeter pacing', () => {
     for (let i = 0; i < 600; i++) m.frame(fr(i % 100 === 0 ? 2000 / 60 : i % 100 === 50 ? 3000 / 60 : 1000 / 60), 0);
     // the same frames on a 120 Hz screen drawing every other refresh
     const fast = new PerfMeter();
-    for (let i = 0; i < 600; i++) fast.frame(fr(i % 100 === 0 ? 2000 / 60 : i % 100 === 50 ? 3000 / 60 : 1000 / 60, L('high'), { vsync: 1000 / 120 }), 0);
+    for (let i = 0; i < 600; i++)
+      fast.frame(fr(i % 100 === 0 ? 2000 / 60 : i % 100 === 50 ? 3000 / 60 : 1000 / 60, L('high'), { vsync: 1000 / 120 }), 0);
     const a = m.snapshot('end')!, b = fast.snapshot('end')!;
     expect(a).toMatchObject({ hz: 60, hitch: 12, miss: 18, long: 6 });
     expect(b).toMatchObject({ hz: 120, hitch: 12, miss: 18 });

@@ -43,7 +43,8 @@ export class BossBar {
   private share = 0;
   private sinceHit = FLASH_GAP;
   private readonly lock = padlock();
-  private readonly rim = new Graphics().roundRect(-BAR_W / 2 - 8, -BAR_H / 2 - 8, BAR_W + 16, BAR_H + 16, 16).stroke({ color: 0xffffff, width: 6 });
+  private readonly rim = new Graphics().roundRect(-BAR_W / 2 - 8, -BAR_H / 2 - 8, BAR_W + 16, BAR_H + 16, 16).stroke({ color: 0xffffff,
+    width: 6 });
   private pulse = 0;
 
   constructor(key: Key) {

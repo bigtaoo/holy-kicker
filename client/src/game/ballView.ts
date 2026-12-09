@@ -299,8 +299,15 @@ export class Balls {
       }
       trail.addChild(...glow, ...core);
       f = {
-        sprite, shadow: makeShadow(this.shadowTex, SIZE * 0.4, SIZE * 0.15), trail, glow, core,
-        hist: new TrailHistory(), time: 0, width: 0, seen: false,
+        sprite,
+        shadow: makeShadow(this.shadowTex, SIZE * 0.4, SIZE * 0.15),
+        trail,
+        glow,
+        core,
+        hist: new TrailHistory(),
+        time: 0,
+        width: 0,
+        seen: false,
       };
       this.layer.addChild(f.shadow, f.trail, f.sprite);
     }

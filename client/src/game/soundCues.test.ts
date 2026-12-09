@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { eventCue } from './soundCues';
 
 describe('eventCue', () => {
-  it('plays the local hero\'s own actions and silences another player\'s', () => {
+  it("plays the local hero's own actions and silences another player's", () => {
     expect(eventCue({ type: 'kick', owner: 0, dir: 1 }, 0)).toBe('kick');
     expect(eventCue({ type: 'kick', owner: 1, dir: 1 }, 0)).toBeNull();
     expect(eventCue({ type: 'levelUp', owner: 1, level: 3 }, 0)).toBeNull();
@@ -17,7 +17,7 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'cards', owner: 1, action: 'ban' }, 0)).toBeNull();
   });
 
-  it('keeps the sandbox\'s harmless hurts quiet', () => {
+  it("keeps the sandbox's harmless hurts quiet", () => {
     expect(eventCue({ type: 'hurt', owner: 0, value: 0, src: 'mob', x: 0, y: 0 }, 0)).toBeNull();
     expect(eventCue({ type: 'hurt', owner: 0, value: 5, src: 'mob', x: 0, y: 0 }, 0)).toBe('hurt');
   });
@@ -46,7 +46,7 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'volley', owner: 0, x: 0, y: 0, count: 3 }, 0)).toBe('blades');
   });
 
-  it('plays the world\'s sounds whoever caused them, and mutes another player\'s pickups', () => {
+  it("plays the world's sounds whoever caused them, and mutes another player's pickups", () => {
     expect(eventCue({ type: 'mobDown', index: 0, x: 0, y: 0, dx: 0, dy: 0 }, 1)).toBe('pop');
     expect(eventCue({ type: 'bossWindup' }, 1)).toBe('windup');
     expect(eventCue({ type: 'bossDown' }, 1)).toBe('bossDown');

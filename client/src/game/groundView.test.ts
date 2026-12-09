@@ -12,11 +12,32 @@ import { SHADOW_Z } from './shadow';
 // the ghost soldiers in their column, and fall back to flat shapes without the art (the corgi's).
 
 const hazard = (kind: Hazard['kind'], more: Partial<Hazard> = {}): Hazard => ({
-  kind, x: 0, y: 0, radius: 100_000, age: 0, warn: 10, life: 40, every: 5, hurt: 1, mobHurt: 1, dx: 0, dy: 0, speed: 0, len: 0, ...more,
+  kind,
+  x: 0,
+  y: 0,
+  radius: 100_000,
+  age: 0,
+  warn: 10,
+  life: 40,
+  every: 5,
+  hurt: 1,
+  mobHurt: 1,
+  dx: 0,
+  dy: 0,
+  speed: 0,
+  len: 0,
+  ...more,
 });
-const prop = (kind: Prop['kind'], hp = MAP_RULES.kick, t = 0): Prop => ({ kind, x: 100_000, y: 200_000, radius: 50_000, hp, solid: kind === 'pillar', t });
+const prop = (kind: Prop['kind'], hp = MAP_RULES.kick, t = 0): Prop => ({ kind, x: 100_000, y: 200_000, radius: 50_000, hp,
+  solid: kind === 'pillar', t });
 const column = (more: Partial<Hazard> = {}): Hazard => hazard('soldiers', {
-  radius: MAP_RULES.soldiers.width, len: MAP_RULES.soldiers.len, speed: MAP_RULES.soldiers.speed, warn: 45, life: 177, dx: TRIG_ONE, ...more,
+  radius: MAP_RULES.soldiers.width,
+  len: MAP_RULES.soldiers.len,
+  speed: MAP_RULES.soldiers.speed,
+  warn: 45,
+  life: 177,
+  dx: TRIG_ONE,
+  ...more,
 });
 
 function ground(more: Partial<Ground> = {}): Ground {

@@ -58,10 +58,12 @@ const PUPPET_ALPHA = 0.55;
 const LANTERN_HEIGHT = 80;
 
 /** The looks of every mob kind in chapter `chapter` (0 for the sandbox). */
-export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, chapter: number, shadowTex: Texture): Record<MobKind, MobLook[]> {
+export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, chapter: number,
+  shadowTex: Texture): Record<MobKind, MobLook[]> {
   // under a red–green palette the red eyes turn to its danger colour, each sheet baked when its kind first comes (eyeSheet.ts)
   const recolor = eyeRecolor(renderer, vision());
-  const look = (sheet: MobSheet, kind: MobKind, shadow: [number, number], facesLeft = true, tint?: number, height = MOB_HEIGHT[kind]): MobLook => {
+  const look = (sheet: MobSheet, kind: MobKind, shadow: [number, number], facesLeft = true, tint?: number,
+    height = MOB_HEIGHT[kind]): MobLook => {
     const l: MobLook = { sheet, height, facesLeft, shadow, shadowTex, tint };
     return recolor ? lazyRecolor(l, 'sheet', recolor) : l;
   };
@@ -88,16 +90,23 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
   const peak = map >= 5 ? art.peak : null;
   const temple = art.temple;
   const late = art.late;
-  const walkers = peak ? [look(art.jiangshi, 'chaser', [27, 9]), look(ghost, 'chaser', [27, 9], true, ghostTint), look(waterGhost, 'chaser', [27, 9], true, art.marsh ? WATER_TINT : undefined)]
-    : map === 2 || (market && map >= 4) ? [look(ghost, 'chaser', [27, 9], true, ghostTint)]
-      : jiangshi.flatMap((sheet) => (map === 3 ? [FROST_TINT] : JIANGSHI_TINTS).map((t) => look(sheet, 'chaser', [27, 9], true, t)));
+  const walkers = peak ?
+    [look(art.jiangshi, 'chaser', [27, 9]), look(ghost, 'chaser', [27, 9], true, ghostTint),
+      look(waterGhost, 'chaser', [27, 9], true, art.marsh ? WATER_TINT : undefined)]
+    : map === 2 || (market && map >= 4) ?
+    [look(ghost, 'chaser', [27, 9], true, ghostTint)]
+    : jiangshi.flatMap((sheet) => (map === 3 ? [FROST_TINT] : JIANGSHI_TINTS).map((t) => look(sheet, 'chaser', [27, 9], true, t)));
   return {
     chaser: walkers,
     // a white tint: the shadow is drawn in its own colours, not the fox's lavender
     runner: [peak ? look(peak.shadow, 'runner', [36, 9], true, 0xffffff) : look(art.fox, 'runner', [36, 9], false)],
     swarm: [look(wispSheet(renderer), 'swarm', [18, 6])],
     emerger: [look(ghost, 'emerger', [27, 9], true, ghostTint)],
-    shooter: [market && map >= 4 ? look(market.lantern, 'shooter', [26, 8], true, undefined, LANTERN_HEIGHT) : look(art.marsh?.toad ?? art.jiangshi, 'shooter', [34, 10])],
+    shooter: [
+      market && map >= 4
+        ? look(market.lantern, 'shooter', [26, 8], true, undefined, LANTERN_HEIGHT)
+        : look(art.marsh?.toad ?? art.jiangshi, 'shooter', [34, 10]),
+    ],
     // chapter 3's kinds only spawn once its pack is loaded; the fox stands in before that
     wolf: [look(snow?.wolf ?? art.fox, 'wolf', [38, 10])],
     caster: [look(snow?.wraith ?? art.jiangshi, 'caster', [26, 8])],
@@ -134,7 +143,8 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     serpent: [late ? look(late.serpent, 'serpent', [34, 10]) : look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
     fuse: [late ? look(late.fuse, 'fuse', [30, 9]) : look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
     // the puppeteer's puppets: his own sheet, see-through lavender, casting no shadow
-    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT, scene.bossSize * NIGHT_SCALE.puppeteer), alpha: PUPPET_ALPHA }],
+    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT, scene.bossSize * NIGHT_SCALE.puppeteer),
+      alpha: PUPPET_ALPHA }],
   };
 }
 
@@ -148,7 +158,8 @@ function nightSheet(art: Art, k: NightKind): { sheet: MobSheet; own: boolean } {
 }
 
 /** The elites' views; the mid-boss twins share a bar in a chapter. */
-export function makeElites(renderer: Renderer, world: Container, art: Art, scene: SceneOptions, chapter: boolean, shadowTex: Texture, topZ: number): EliteCrowd {
+export function makeElites(renderer: Renderer, world: Container, art: Art, scene: SceneOptions, chapter: boolean, shadowTex: Texture,
+  topZ: number): EliteCrowd {
   const looks: Record<EliteKind, MobLook> = {
     charger: { sheet: art.elites?.general ?? art.jiangshi, height: ELITE_HEIGHT, facesLeft: true, shadow: [46, 14], shadowTex },
     toadKing: { sheet: art.marsh?.toadKing ?? art.jiangshi, height: TOAD_KING_HEIGHT, facesLeft: true, shadow: [70, 20], shadowTex },
@@ -184,7 +195,8 @@ export function makeElites(renderer: Renderer, world: Container, art: Art, scene
  * The boss views a run needs: its map's boss (every boss of its rush from act 4, engine rushOf) and, from chapter 2 on, the last chapter's
  * as the mid-boss (empowered, but the Inner Demon on the temple map from chapter 6); the abbot alone in the sandbox (if it has a boss). Null for none.
  */
-export function makeBosses(renderer: Renderer, world: Container, art: Art, scene: SceneOptions, chapter: number, sandboxBoss: boolean, shadowTex: Texture, fx: FxPool): BossStage | null {
+export function makeBosses(renderer: Renderer, world: Container, art: Art, scene: SceneOptions, chapter: number, sandboxBoss: boolean,
+  shadowTex: Texture, fx: FxPool): BossStage | null {
   const kinds = new Set<BossKind>();
   if (chapter > 0) {
     for (const k of rushOf(chapter)) kinds.add(k);
@@ -194,9 +206,12 @@ export function makeBosses(renderer: Renderer, world: Container, art: Art, scene
   const views: BossViews = {};
   if (kinds.has('abbot') && art.boss) views.abbot = new Boss(renderer, world, art.boss, shadowTex, scene.bossSize, fx);
   if (kinds.has('carp') && art.bosses.carp) views.carp = new CarpView(renderer, art.bosses.carp, world, shadowTex, scene.bossSize, fx);
-  if (kinds.has('witch') && art.bosses.witch) views.witch = new StaffBossView(renderer, art.bosses.witch, world, shadowTex, scene.bossSize * WITCH_SCALE, fx, WITCH_STYLE);
-  if (kinds.has('judge') && art.bosses.judge) views.judge = new StaffBossView(renderer, art.bosses.judge, world, shadowTex, scene.bossSize * JUDGE_SCALE, fx, JUDGE_STYLE);
-  if (kinds.has('demon') && art.peak) views.demon = new DemonView(renderer, world, art.peak.demon, shadowTex, scene.bossSize * DEMON_SCALE, fx);
+  if (kinds.has('witch') && art.bosses.witch)
+    views.witch = new StaffBossView(renderer, art.bosses.witch, world, shadowTex, scene.bossSize * WITCH_SCALE, fx, WITCH_STYLE);
+  if (kinds.has('judge') && art.bosses.judge)
+    views.judge = new StaffBossView(renderer, art.bosses.judge, world, shadowTex, scene.bossSize * JUDGE_SCALE, fx, JUDGE_STYLE);
+  if (kinds.has('demon') && art.peak)
+    views.demon = new DemonView(renderer, world, art.peak.demon, shadowTex, scene.bossSize * DEMON_SCALE, fx);
   for (const k of kinds) {
     if (!isNight(k)) continue;
     const { sheet, own } = nightSheet(art, k);

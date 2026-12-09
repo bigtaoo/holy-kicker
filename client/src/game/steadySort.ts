@@ -36,7 +36,7 @@ export function sortByZ(a: { zIndex: number }[]): void {
 /** Makes `c` keep its children sorted by zIndex with sortByZ instead of Pixi's own sort. */
 export function sortSteadily(c: Sortable): void {
   c.sortableChildren = true;
-  c.sortChildren = function (this: Sortable) {
+  c.sortChildren = function(this: Sortable) {
     if (!this.sortDirty) return;
     this.sortDirty = false;
     sortByZ(this.children);

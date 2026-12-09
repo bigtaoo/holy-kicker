@@ -24,7 +24,7 @@ export function countNodes(root: Node): number {
     const node = stack.pop()!;
     n++;
     const kids = node.children;
-    if (kids) for (let i = 0; i < kids.length; i++) stack.push(kids[i]);
+    if (kids) { for (let i = 0; i < kids.length; i++) stack.push(kids[i]); }
   }
   return n;
 }
@@ -33,7 +33,9 @@ export function countNodes(root: Node): number {
  * Texture count and size in MB (4 bytes a pixel, mipmaps left out) of a renderer's managed texture
  * sources. Pixi leaves a null where it unloaded one (GCManagedHash), so those are skipped.
  */
-export function textureStats(sources: readonly ({ pixelWidth: number; pixelHeight: number } | null | undefined)[]): { tex: number; texMB: number } {
+export function textureStats(
+  sources: readonly ({ pixelWidth: number; pixelHeight: number } | null | undefined)[],
+): { tex: number; texMB: number } {
   let bytes = 0;
   let tex = 0;
   for (const s of sources) {

@@ -145,8 +145,19 @@ export class DropLayer {
   /** Gems reached the hero this tick; one flash however many arrived together. */
   pickup(hx: number, hy: number, tier: number): void {
     this.fx.emit({
-      shape: 'ring', x: hx, y: hy - 60, vx: 0, vy: 0, life: 0.2, size0: 30, size1: 90 + tier * 30,
-      rotation: 0, spin: 0, drag: 1, color: this.colors[tier], alpha: 0.8,
+      shape: 'ring',
+      x: hx,
+      y: hy - 60,
+      vx: 0,
+      vy: 0,
+      life: 0.2,
+      size0: 30,
+      size1: 90 + tier * 30,
+      rotation: 0,
+      spin: 0,
+      drag: 1,
+      color: this.colors[tier],
+      alpha: 0.8,
     }, true);
   }
 }

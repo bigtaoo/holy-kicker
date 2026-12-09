@@ -1,4 +1,5 @@
-import { BELL, FP, OGRE, PUPPETEER, TRIG_ONE, TURTLE, type Boss, type BossPhase, type NightKind, type NightMove, type Prop } from '@hk/engine';
+import { BELL, FP, OGRE, PUPPETEER, TRIG_ONE, TURTLE, type Boss, type BossPhase, type NightKind, type NightMove,
+  type Prop } from '@hk/engine';
 import { Container, Texture, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { installHeadless } from '../testkit/headless';
@@ -12,7 +13,8 @@ import { NightView } from './nightView';
 
 installHeadless();
 
-const SHEET = { meta: { anchor: [50, 90], frameW: 100, frameH: 100, height: 100, fps: 10, frames: 2, eyes: [[-0.586, -0.533]] }, textures: [Texture.WHITE, Texture.WHITE] } as unknown as MobSheet;
+const SHEET = { meta: { anchor: [50, 90], frameW: 100, frameH: 100, height: 100, fps: 10, frames: 2, eyes: [[-0.586, -0.533]] },
+  textures: [Texture.WHITE, Texture.WHITE] } as unknown as MobSheet;
 
 function fxPool(): FxPool & { n: number } {
   const fx = { n: 0, puff: () => void fx.n++, emit: () => void fx.n++ };
@@ -21,7 +23,19 @@ function fxPool(): FxPool & { n: number } {
 
 function boss(kind: NightKind, phase: BossPhase, move: NightMove, more: Partial<NonNullable<Boss['night']>> = {}, t = 5): Boss {
   return {
-    kind, phase, t, x: 600 * FP, y: 0, px: 600 * FP, py: 0, hp: 50, maxHp: 100, zoneX: 0, zoneY: 0, cooldown: 0, shots: 0,
+    kind,
+    phase,
+    t,
+    x: 600 * FP,
+    y: 0,
+    px: 600 * FP,
+    py: 0,
+    hp: 50,
+    maxHp: 100,
+    zoneX: 0,
+    zoneY: 0,
+    cooldown: 0,
+    shots: 0,
     night: { move, legs: 0, dx: TRIG_ONE, dy: 0, weak: 0, cuts: 0, pillars: [], ...more },
   } as unknown as Boss;
 }

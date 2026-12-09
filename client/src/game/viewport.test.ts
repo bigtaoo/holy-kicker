@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeViewport, DESIGN_H, DESIGN_W, wantsUpright, WIDE_MAX_ASPECT, WIDE_MIN_ASPECT, WIDE_VIEW_H, wideScreen, ZOOM_AT_WIDEST } from './viewport';
+import { computeViewport, DESIGN_H, DESIGN_W, wantsUpright, WIDE_MAX_ASPECT, WIDE_MIN_ASPECT, WIDE_VIEW_H, wideScreen,
+  ZOOM_AT_WIDEST } from './viewport';
 
 describe('computeViewport', () => {
   it('shows exactly the design size on a 9:16 phone', () => {

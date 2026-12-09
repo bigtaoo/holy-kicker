@@ -11,8 +11,8 @@ describe('corgi gadget shapes', () => {
   });
 
   it('draws every other gadget with some area', () => {
-    for (const g of [corgiCrater(60), corgiSaw(40), corgiBubble(50), corgiDrone(30, false), corgiDrone(30, true),
-      corgiDisc(40, false), corgiDisc(40, true), corgiMine(30, false), corgiMine(30, true)]) {
+    for (const g of [corgiCrater(60), corgiSaw(40), corgiBubble(50), corgiDrone(30, false), corgiDrone(30, true), corgiDisc(40, false),
+      corgiDisc(40, true), corgiMine(30, false), corgiMine(30, true)]) {
       const b = g.getLocalBounds();
       expect(b.width * b.height).toBeGreaterThan(0);
     }

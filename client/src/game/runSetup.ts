@@ -1,4 +1,5 @@
-import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type CardRules, type FormId, type InscriptionId, type MonkId, type MutatorId, type RelicId, type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
+import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type CardRules, type FormId, type InscriptionId, type MonkId, type MutatorId, type RelicId,
+  type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import { wornDye } from '../meta/dyes';
 import type { SaveData } from '../meta/save';
@@ -50,11 +51,27 @@ export function runSeed(scene: SceneOptions, setup: RunSetup, random = Math.rand
 /** The run a scene sets up: what the engine simulates. */
 export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): RunConfig {
   return {
-    seed, players: 1, mobs: scene.mobs, sep: scene.sep, queue: scene.queue,
+    seed,
+    players: 1,
+    mobs: scene.mobs,
+    sep: scene.sep,
+    queue: scene.queue,
     heroEase: scene.cam === 'lock' ? HERO_EASE_LOCKED : HERO_EASE_SMOOTH,
-    elite: true, boss: scene.boss, threats: scene.threats, spells: scene.spells, spellRate: scene.rate, drops: scene.drops,
-    waves: setup.waves, revives: setup.revives, relic: setup.relic, sutras: setup.sutras, chapter: setup.chapter,
-    bonus: setup.bonus ?? {}, hard: setup.hard ?? false, monk: setup.monk ?? 'kicker', firstRun: setup.firstRun ?? false,
+    elite: true,
+    boss: scene.boss,
+    threats: scene.threats,
+    spells: scene.spells,
+    spellRate: scene.rate,
+    drops: scene.drops,
+    waves: setup.waves,
+    revives: setup.revives,
+    relic: setup.relic,
+    sutras: setup.sutras,
+    chapter: setup.chapter,
+    bonus: setup.bonus ?? {},
+    hard: setup.hard ?? false,
+    monk: setup.monk ?? 'kicker',
+    firstRun: setup.firstRun ?? false,
     mutator: setup.mutator ?? null,
     // left off a portrait run, so its config stays as it was
     ...(setup.wide ? { wide: true } : {}),
@@ -75,5 +92,7 @@ export function cardRulesOf(c: typeof BALANCE.cards): CardRules {
 
 /** The setup a run's config was made from (a resumed run's, meta/resume.ts). */
 export function setupOf(c: RunConfig): RunSetup {
-  return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard, monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, technique: c.technique, form: c.form, inscriptions: c.inscriptions };
+  return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard,
+    monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, technique: c.technique, form: c.form,
+    inscriptions: c.inscriptions };
 }

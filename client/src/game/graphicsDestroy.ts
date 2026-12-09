@@ -17,7 +17,7 @@ export function patchGraphicsDestroy(): void {
   patched = true;
   const proto = Graphics.prototype as unknown as Patched;
   const destroy = proto.destroy;
-  proto.destroy = function (this: Patched, options?: DestroyOptions) {
+  proto.destroy = function(this: Patched, options?: DestroyOptions) {
     const owned = this._ownedContext;
     destroy.call(this, options);
     if (owned && !owned.destroyed) owned.destroy();

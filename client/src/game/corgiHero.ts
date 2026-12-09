@@ -65,7 +65,8 @@ export class CorgiHero {
   /** The head variants this rig carries (the corgi's; the bulldog and the cat have none yet). */
   private readonly faces: ReadonlySet<string>;
   private shown: string | null = null;
-  private readonly flash = new Graphics().star(0, 0, 7, FLASH_SIZE, FLASH_SIZE * 0.4).fill({ color: 0xfff27a }).circle(0, 0, FLASH_SIZE * 0.35).fill({ color: 0xffffff });
+  private readonly flash = new Graphics().star(0, 0, 7, FLASH_SIZE, FLASH_SIZE * 0.4).fill({ color: 0xfff27a }).circle(0, 0,
+    FLASH_SIZE * 0.35).fill({ color: 0xffffff });
   private aimX = -IDLE_AIM.x;
   private aimY = IDLE_AIM.y;
   private target = -1;

@@ -60,7 +60,8 @@ export function eyeSheet(renderer: Renderer, sheet: MobSheet, target: number): M
   });
   box.filters = [eyeFilter(target)];
   const rows = Math.ceil(textures.length / meta.cols);
-  const page = bakeTexture(renderer, { target: box, frame: new Rectangle(0, 0, meta.cols * meta.frameW, rows * meta.frameH), resolution: 1 });
+  const page = bakeTexture(renderer, { target: box, frame: new Rectangle(0, 0, meta.cols * meta.frameW, rows * meta.frameH),
+    resolution: 1 });
   return sliceSheet(meta, page);
 }
 
@@ -74,7 +75,7 @@ export function eyeRecolor(renderer: Renderer, v: Vision): ((sheet: MobSheet) =>
   const copies = new Map<MobSheet, MobSheet>();
   return (sheet) => {
     let copy = copies.get(sheet);
-    if (!copy) copies.set(sheet, (copy = eyeSheet(renderer, sheet, target)));
+    if (!copy) copies.set(sheet, copy = eyeSheet(renderer, sheet, target));
     return copy;
   };
 }

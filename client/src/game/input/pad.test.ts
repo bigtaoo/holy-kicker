@@ -7,7 +7,8 @@ const codes = (keys: { code: string; repeat: boolean }[]) => keys.map((k) => (k.
 
 describe('snapOf', () => {
   it('copies a Gamepad, an analog trigger pressed past half way', () => {
-    const gp = { id: 'p', connected: true, axes: [0.5, -1], buttons: [{ pressed: true, value: 1 }, { pressed: false, value: 0.7 }, { pressed: false, value: 0.1 }] };
+    const gp = { id: 'p', connected: true, axes: [0.5, -1],
+      buttons: [{ pressed: true, value: 1 }, { pressed: false, value: 0.7 }, { pressed: false, value: 0.1 }] };
     expect(snapOf(gp as unknown as Gamepad)).toEqual({ id: 'p', buttons: [true, true, false], axes: [0.5, -1] });
     expect(snapOf(null)).toBeNull();
     expect(snapOf({ ...gp, connected: false } as unknown as Gamepad)).toBeNull();
