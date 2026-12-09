@@ -19,17 +19,20 @@ Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
 | --- | --- |
 | `npm run check:lint` | `build/checkLint.mjs`: ESLint and `dprint check` side by side; fails on any finding or unformatted file |
 | `npm run lint` | ESLint alone over the four roots (4 threads); `npx eslint --fix <files>` fixes what it can |
-| `npm run format` | `dprint fmt`: formats every file dprint covers |
+| `npm run format` | `dprint fmt`: formats every file dprint covers (not in the shared checkout while other sessions edit there) |
 | `npm run format:check` | `dprint check`: lists the files the formatter would change, and how |
 
 Every rule on is an error, and the code has none: a finding, or a file dprint would reformat, fails
 `npm run check`. It runs `check:lint` at the same time as the release builds (`build/together.mjs`,
 which stops it as soon as a build fails). ESLint gets half the cores, at most 4 threads, each with its
-own TypeScript program: on 22 cores one thread took 239 s, 4 took 54 s and `--concurrency auto` no
-faster (and ran out of room once). `check:lint` also fails when ESLint cannot parse a file, when dprint
-crashes, and on an `eslint-disable` comment that no longer silences anything.
+own TypeScript program: on 22 cores one thread took 239 s, 4 took 54 s and `--concurrency auto` (11)
+52 s; auto once exited 2, cause not kept, and passed on a rerun. `check:lint` also fails when ESLint cannot parse a file, when dprint
+crashes, when ESLint lints fewer than 1,000 files (a root or an ignore gone wrong), and on an
+`eslint-disable` comment that no longer silences anything (`reportUnusedDisableDirectives: 'error'`, so
+`npm run lint` fails on it too).
 
-Before committing, `npm run format` (or `npx dprint fmt <files>` for just yours), then `npm run lint`.
+Before committing, `npx dprint fmt <your files>`, then `npm run lint`. Several sessions share the
+`D:\standing` checkout: the whole-tree `npm run format` there would rewrite their uncommitted files.
 A rule that is wrong for a line gets an `// eslint-disable-next-line <rule> -- <why>`, not a change to
 the config; a rule wrong for the whole code goes off in `eslint.config.mjs` with the reason beside it.
 

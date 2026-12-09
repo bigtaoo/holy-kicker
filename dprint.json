@@ -1,8 +1,8 @@
 {
-  // The formatter (`npm run format:check`, `npx dprint fmt <paths>`). dprint rather than Prettier: with
+  // The formatter (`npx dprint fmt <files>`, `npm run format:check`). dprint rather than Prettier: with
   // hanging indents it keeps the code's dense style (several arguments or properties to a line) and
   // rewrites about half as many lines as Prettier at the same width (docs/lint.md).
-  // The code is not formatted yet: the S4 batches format it directory by directory.
+  // Every file it covers is formatted: check:lint (build/checkLint.mjs) fails on one it would change.
   "lineWidth": 140,
   "indentWidth": 2,
   "useTabs": false,
