@@ -1,13 +1,12 @@
-import { MongoBulkWriteError, MongoClient, MongoServerError, type Collection, type Db, type ObjectId } from 'mongodb';
+import { MongoBulkWriteError, MongoClient, MongoServerError, type Collection, type Db } from 'mongodb';
 import type { Audience } from './audience';
-import { counted, dayAfter, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
+import { counted, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { challengeUpdate, freshDoc, settleDoc, standing, topRuns, waiting } from './challengeDocs';
 import { boardStanding, boardUpdate, holdsPlace, newBest, ownState, settleBoardDoc, shown, type BoardDoc } from './boardDocs';
-import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch, type Game, type GateRule, type PickWire, type Host, type PropValue, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
-import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
+import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch, type Game, type GateRule, type PickWire, type Host, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { dayOf } from './rules';
-import { LIVE_PROPS, tallyLive, type LiveTally } from './liveStats';
-import { ALL_INSTALLS, StatsFold, arenaEnd, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount, type Stats } from './stats';
+import { mongoStats, type ActiveDoc, type BeaconDoc, type EventDoc } from './mongoStats';
+import { ALL_INSTALLS, type Cohort, type Stats } from './stats';
 import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summaryOf, resimLoad, resimRefs, type ChallengeDoc, type ChallengeEntry, type Forgotten, type ResimLoad, type ResimRef, type RunTaken, type Store } from './store';
 
 // The MongoDB Atlas store (the cluster daydayup uses, its own database and user; server/README.md).
@@ -33,22 +32,6 @@ import { PRUNED_EVENTS, pruneDue, pruneKeepFrom, reportId, rowOf, runName, summa
 
 const EVENTS_DAYS = 90;
 const REPORTS_DAYS = 180;
-
-interface EventDoc {
-  /** `session/n` for a numbered event (ClientEvent.n), so a batch sent twice is kept once. */
-  _id?: string | ObjectId;
-  at: Date;
-  day: string;
-  install: string;
-  session: string;
-  host: string;
-  build: string;
-  locale: string;
-  game?: Game;
-  e: string;
-  t: Date;
-  p: Record<string, PropValue>;
-}
 
 interface ReportDoc extends Report {
   _id: string;
@@ -78,11 +61,11 @@ export class MongoStore implements Store {
     private readonly client: MongoClient,
     private readonly events: Collection<EventDoc>,
     private readonly installs: Collection<Player>,
-    private readonly active: Collection<{ _id: string; day: string; install: string; host: Host; game?: Game }>,
+    private readonly active: Collection<ActiveDoc>,
     private readonly best: Collection<BestDoc>,
     private readonly reportDocs: Collection<ReportDoc>,
     private readonly names: Collection<{ _id: string; name?: string; dice?: number; at: Date }>,
-    private readonly beacons: Collection<{ _id: string; day: string; host: string; build: string; step: string; game?: Game; n: number; t?: Record<string, number> }>,
+    private readonly beacons: Collection<BeaconDoc>,
     private readonly meta: Collection<{ _id: string; at: Date; rules?: GateRule[] }>,
     private readonly challenges: Collection<ChallengeRow>,
   ) {}
@@ -294,68 +277,8 @@ export class MongoStore implements Store {
     await this.names.replaceOne({ _id: tag }, { ...name, at: new Date(now) }, { upsert: true });
   }
 
-  async stats(days: number, now: number, host: Host | null, to?: string, game: Game = 'monk', cohort: Cohort = ALL_INSTALLS): Promise<Stats> {
-    const today = dayOf(now);
-    const list = windowOf(days, today, to);
-    const window = { $gte: list[0], $lte: list[list.length - 1] };
-    // the first game's documents carry no `game` (game.ts keptGame)
-    const g = keptGame(game);
-    const mine = { ...(host ? { host } : {}), game: g ?? { $exists: false } };
-    const fold = new StatsFold(list, today);
-    // one small document per new install, streamed: memory stays flat however many there are
-    // the same rule as stats.ts inCohort: an arm is one element of `exp`, an experiment any arm of it
-    const exp = cohort.exp === null ? {} : { exp: cohort.exp.includes(':') ? cohort.exp : { $regex: `^${cohort.exp}:` } };
-    const testers = cohort.testers ? {} : { tester: { $exists: false } };
-    for await (const p of this.installs.find({ first: window, ...mine, ...exp, ...testers }, { projection: { first: 1, build: 1, aud: 1, exp: 1, back: 1, d0: 1, progress: 1 } })) fold.add(p);
-    type Count = { _id: string; n: number };
-    type Outcome = { _id: { chapter: unknown; hard: unknown; won: unknown; gaveUp: unknown; wave: unknown; waves: unknown; trial: unknown }; n: number };
-    type Trouble = { _id: { day: string; build: string; kind: unknown; msg: unknown; src: unknown; level: unknown }; n: number };
-    type LiveRow = { _id: { e: string } & Record<string, PropValue>; n: number };
-    const [active, runs, [ends], beacons, perfDocs, trouble, liveRows] = await Promise.all([
-      this.active.aggregate<Count>([{ $match: { day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }]).toArray(),
-      this.events.aggregate<Count>([{ $match: { e: 'run_start', day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }]).toArray(),
-      this.events.aggregate<{ days: Count[]; outcomes: Outcome[] }>([
-        { $match: { e: 'run_end', day: window, ...mine } },
-        {
-          $facet: {
-            days: [{ $group: { _id: '$day', n: { $sum: 1 } } }],
-            outcomes: [{ $group: { _id: { chapter: '$p.chapter', hard: '$p.hard', won: '$p.won', gaveUp: '$p.gaveUp', wave: '$p.wave', waves: '$p.waves', trial: '$p.trial' }, n: { $sum: 1 } } }],
-          },
-        },
-      ]).toArray(),
-      this.beacons.find({ day: window, ...mine }).toArray(),
-      this.events.find({ e: 'perf', day: window, ...mine }, { projection: { _id: 0, day: 1, host: 1, build: 1, install: 1, session: 1, p: 1 } }).toArray(),
-      this.events.aggregate<Trouble>([
-        { $match: { e: 'anomaly', day: window, ...mine } },
-        { $group: { _id: { day: '$day', build: '$build', kind: '$p.kind', msg: '$p.msg', src: '$p.src', level: '$p.level' }, n: { $sum: 1 } } },
-      ]).toArray(),
-      // the live-ops events, grouped on every prop liveStats.ts liveKeys reads
-      this.events.aggregate<LiveRow>([
-        { $match: { day: window, ...mine, $or: [{ e: 'share' }, { e: 'claim', 'p.what': 'event' }, { e: 'session', 'p.via': 'card' }] } },
-        { $group: { _id: { e: '$e', ...Object.fromEntries(LIVE_PROPS.map((k) => [k, `$p.${k}`])) }, n: { $sum: 1 } } },
-      ]).toArray(),
-    ]);
-    const map = (rows: Count[]) => new Map(rows.map((r) => [r._id, r.n]));
-    const counts: DayCounts = { active: map(active), runs: map(runs), ended: map(ends?.days ?? []) };
-    const outcomes: EndCount[] = (ends?.outcomes ?? []).map(({ _id: o, n }) => ({ chapter: Number(o.chapter) || 0, hard: o.hard === true, won: o.won === true, gaveUp: o.gaveUp === true, wave: Number(o.wave) || 0, short: shortRun(o.waves), arena: arenaEnd(o.waves), trial: o.trial === true, n }));
-    const loads: BeaconCount[] = beacons.map(({ day, build, step, n, t }) => ({ day, build, step, n, ...(t ? { t } : {}) }));
-    // the device and system are the sending install's, kept once on its first batch
-    // and the GPU class, memory and cores the launch's `session` event (the same day, or the one before for a run past midnight)
-    const ids = [...new Set(perfDocs.map((d) => d.install))];
-    const sessions = [...new Set(perfDocs.map((d) => d.session))];
-    const [installs, launches] = await Promise.all([
-      this.installs.find({ _id: { $in: ids } }, { projection: { aud: 1 } }).toArray(),
-      this.events.find({ e: 'session', day: { $gte: dayAfter(list[0], -1), $lte: list[list.length - 1] }, session: { $in: sessions } }, { projection: { _id: 0, session: 1, 'p.mem': 1, 'p.cores': 1, 'p.gpu': 1 } }).toArray(),
-    ]);
-    const auds = new Map(installs.map((p) => [p._id, p.aud]));
-    const devices = new Map(launches.map((l) => [l.session, sessionDevice(l.p)]));
-    const snaps: PerfSnap[] = perfDocs.map((d) => ({
-      day: d.day, host: d.host, build: d.build, device: auds.get(d.install)?.device ?? 'unknown', os: auds.get(d.install)?.os ?? 'unknown', ...(devices.get(d.session) ?? sessionDevice(undefined)), p: d.p ?? {},
-    }));
-    const anomalies: AnomalyCount[] = trouble.map(({ _id: { day, build, ...p }, n }) => ({ ...anomalyKey(day, build ?? 'unknown', p as Record<string, PropValue>), n }));
-    const live: LiveTally = new Map();
-    for (const { _id: { e, ...p }, n } of liveRows) tallyLive(live, e, p, n);
-    return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies, live);
+  stats(days: number, now: number, host: Host | null, to?: string, game: Game = 'monk', cohort: Cohort = ALL_INSTALLS): Promise<Stats> {
+    return mongoStats({ events: this.events, installs: this.installs, active: this.active, beacons: this.beacons }, days, now, host, to, game, cohort);
   }
 
   async addReport(report: Report, now: number): Promise<string> {

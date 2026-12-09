@@ -169,7 +169,7 @@ A launch's first event, sent once the shell is up.
 - `audienceOf` (`server/src/audience.ts`) takes `device` and `app` for "Who the new players are".
 - `sessionDevice` (`server/src/perf.ts`) takes `mem`, `cores` and `gpu` and joins them to the
   launch's `perf` snapshots (`Store.stats` in `server/src/store.ts` and
-  `server/src/mongoStore.ts`). They show in "Performance (battle frames)" (worst snapshots)
+  `server/src/mongoStats.ts`). They show in "Performance (battle frames)" (worst snapshots)
   and in `diagnose` (`slowDevices`).
 - Not read: `runs`, `level`, `langs`, `navLangs`, `sdk`, `sdkMs`, `basic`, `invite`.
 
@@ -278,7 +278,7 @@ resume).
 
 **Read by**:
 
-- `Store.stats` (`server/src/store.ts`, `server/src/mongoStore.ts`) counts runs per day for
+- `Store.stats` (`server/src/store.ts`, `server/src/mongoStats.ts`) counts runs per day for
   the "Daily" section.
 - `foldDayZero` (`server/src/players.ts`) counts `starts`. They feed the funnel step "started
   a run" and the "Experiments" column for a second run (`ArmRow.second`).
@@ -320,7 +320,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 
 **Read by**:
 
-- `Store.stats` (`server/src/store.ts`, `server/src/mongoStore.ts`):
+- `Store.stats` (`server/src/store.ts`, `server/src/mongoStats.ts`):
   - counts ended runs per day for "Daily";
   - folds `chapter`, `hard`, `won`, `gaveUp`, `wave` and `waves` into `EndCount` (with
     `shortRun` and `arenaEnd`, `server/src/stats.ts`), which `boardsOf` turns into "Boards".
@@ -553,7 +553,7 @@ come from `PerfReport.props`.
 
 **Read by**:
 
-- `Store.stats` (`server/src/store.ts`, `server/src/mongoStore.ts`) builds `PerfSnap` and joins
+- `Store.stats` (`server/src/store.ts`, `server/src/mongoStats.ts`) builds `PerfSnap` and joins
   it to the launch's `session` device fields.
 - `perfOf`, `rowOf` and `pacingOf` (`server/src/perf.ts`) read `secs`, `fps`, `p5`, `long`,
   `lvMin`, `mobs`, `heap`, `tex`, `texMB`, `nodes`, `why`, and the pacing fields `hz`, `miss`,
