@@ -18,6 +18,8 @@ export const RAIL_TEXT_W = 290;
 /** The rail buttons' distance from a portrait screen's sides (half a label and a margin), and their radius and step (lobbyRail.ts). */
 const RAIL_X = RAIL_TEXT_W / 2 + 12;
 export const RAIL_R = 72;
+/** A rail button's tap circle: a little past its badge, clear of a portrait event card beside it. */
+export const RAIL_HIT = RAIL_R + 8;
 /** From a rail button's centre to the next one's. */
 export const RAIL_STEP = 300;
 /** The monk's height when the chapter card leaves room for him: portrait, and on a landscape stage. */
