@@ -49,14 +49,15 @@ const styles = rest.filter((a) =>
 const dir = mkdtempSync(join(tmpdir(), 'hk-balance-'));
 const out = join(dir, 'balance.mjs');
 try {
-  await build({ entryPoints: ['engine/bot/balance.ts', 'engine/bot/duel.ts'], outdir: dir, outExtension: { '.js': '.mjs' }, bundle: true, platform: 'node', format: 'esm', logLevel: 'error' });
+  await build({ entryPoints: ['engine/bot/balance.ts', 'engine/bot/duel.ts'], outdir: dir, outExtension: { '.js': '.mjs' }, bundle: true,
+    platform: 'node', format: 'esm', logLevel: 'error' });
   const { balanceReport } = await import(pathToFileURL(out).href);
   const { duelReport } = await import(pathToFileURL(join(dir, 'duel.mjs')).href);
   const started = Date.now();
   const lines = from
     ? duelReport(Number(runs), styles.length ? styles : ['casual', 'skilled'], chapter, from, bonus, cards)
-    : balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide,
-      technique, form, inscriptions, cards);
+    : balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide, technique, form,
+      inscriptions, cards);
   for (const line of lines) console.log(line);
   console.log(`(${((Date.now() - started) / 1000).toFixed(1)}s)`);
 } finally {

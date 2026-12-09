@@ -146,7 +146,8 @@ export class RunHud implements Screen {
     if (paused) this.pause.draw(f, this.overlay, enter);
     this.downSpinner = null;
     if (this.down) {
-      const panel = downPanel(f, this.down, this.downInfo, this.wave, { revive: () => void this.playRevive(), giveUp: () => this.actions.giveUp() }, this.icons, this.keys, enter);
+      const panel = downPanel(f, this.down, this.downInfo, this.wave, { revive: () => void this.playRevive(),
+        giveUp: () => this.actions.giveUp() }, this.icons, this.keys, enter);
       this.downSpinner = panel.spinner;
       this.overlay.addChild(panel.view);
     }
@@ -240,7 +241,8 @@ export class RunHud implements Screen {
 
   /** A banner across the middle: the wave, a boss or elite warning, around a boss its line of the story;
    * `cheer` (passing the last run's fall) under the number, `chest` that the wave just cleared earned a chest. */
-  announce(wave: number, warning: WaveWarning, story: StoryLine | null = null, cheer: string | null = null, record = false, chest = false): void {
+  announce(wave: number, warning: WaveWarning, story: StoryLine | null = null, cheer: string | null = null, record = false,
+    chest = false): void {
     this.banners.announce(wave, warning, story, cheer, record, chest);
   }
 
@@ -361,7 +363,8 @@ export class RunHud implements Screen {
   /** The hint low on the screen, under the fight (tutorialHint.ts). */
   private drawTutorial(f: UiFrame): void {
     const hint = (this.hint = tutorialHint(this.tutorial, f.w, this.keys ? this.keysReach : null, this.gatherDir, this.kickKey));
-    hint.view.position.set(f.w / 2, f.h * (this.tutorial === 'move' || this.tutorial === 'gather' || this.tutorial === 'kick' ? 0.78 : 0.88));
+    hint.view.position.set(f.w / 2,
+      f.h * (this.tutorial === 'move' || this.tutorial === 'gather' || this.tutorial === 'kick' ? 0.78 : 0.88));
     hint.update(this.clock);
     this.overlay.addChild(hint.view);
   }

@@ -1,8 +1,6 @@
 import { Container } from 'pixi.js';
 import { t } from '../../i18n';
-import {
-  ACTIONS, DEFAULT_KEYS, DEFAULT_PAD, changedOnly, keyBinds, padBinds, rebind, type Action,
-} from '../../game/input/bindings';
+import { ACTIONS, DEFAULT_KEYS, DEFAULT_PAD, changedOnly, keyBinds, padBinds, rebind, type Action } from '../../game/input/bindings';
 import type { Captured, InputHub } from '../../game/input/inputHub';
 import type { Prefs } from '../../meta/prefs';
 import { COLORS } from '../widgets/colors';
@@ -120,7 +118,9 @@ export function controlsPanel(w: number, h: number, a: ControlsActions): Contain
       }, wide ? 2 * ROW_W + GAP : ROW_W), 140);
       const status = waiting
         ? t(pad ? 'controls.pressPad' : 'controls.pressKey', { cancel: cancelName() })
-        : pad && !a.input.padUsed ? t('controls.noPad') : '';
+        : pad && !a.input.padUsed
+        ? t('controls.noPad')
+        : '';
       rows.add(fit(label(status, 48, waiting ? COLORS.gold : COLORS.dim), width - 80), 80);
       if (wide) {
         // two columns: a landscape frame (1440 tall) has the width and not the height

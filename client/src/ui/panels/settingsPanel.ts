@@ -98,8 +98,9 @@ export async function keepLanguage(kv: KeyValueStore, locale: Locale): Promise<v
 export function storedSettings(
   kv: KeyValueStore,
   sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
-  o: Pick<SettingsActions, 'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
-    | 'prefs' | 'input' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork'> & { canVibrate: boolean },
+  o: Pick<SettingsActions,
+    'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
+      | 'prefs' | 'input' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork'> & { canVibrate: boolean },
 ): Omit<SettingsActions, 'close'> {
   return {
     setLanguage: (locale) => void keepLanguage(kv, locale).then(() => o.setLanguage(locale)),
@@ -202,7 +203,10 @@ function volumeRow(name: string, volume: number, set: (v: number) => void): Cont
 
 /** A row's heading in a column `width` wide, on a second line where one is too short (a long language's). */
 function columnHead(text: string, width: number): Container {
-  return fit(label(text, 48, COLORS.dim, { wordWrap: true, wordWrapWidth: width, lineHeight: 54, breakWords: /^(zh|ja|ko|th)/.test(getLocale()) }), width);
+  return fit(
+    label(text, 48, COLORS.dim, { wordWrap: true, wordWrapWidth: width, lineHeight: 54, breakWords: /^(zh|ja|ko|th)/.test(getLocale()) }),
+    width,
+  );
 }
 
 /** The step for a row of headings: one line's, or as many as its tallest needs. */
@@ -221,10 +225,12 @@ function switchRows(a: SettingsActions, add: (c: Container, step: number) => voi
   const r = a.reminders;
   if (r) {
     const state = r.state();
-    items.push({ name: 'reminders', head: t(`remind.${state}`), on: state === 'blocked' ? null : state === 'on', set: (on) => void r.set(on) });
+    items.push({ name: 'reminders', head: t(`remind.${state}`), on: state === 'blocked' ? null : state === 'on',
+      set: (on) => void r.set(on) });
   }
   const v = a.haptics;
-  if (v) items.push({ name: 'haptics', head: t(v.on() ? 'settings.hapticsOn' : 'settings.hapticsOff'), on: v.on(), set: (on) => v.set(on) });
+  if (v)
+    items.push({ name: 'haptics', head: t(v.on() ? 'settings.hapticsOn' : 'settings.hapticsOff'), on: v.on(), set: (on) => v.set(on) });
   if (!items.length) return;
   const heads = new Container();
   const row = new Container();
@@ -275,7 +281,8 @@ function topRow(view: Container, w: number, h: number, a: SettingsActions): { he
 export function settingsPages(a: SettingsActions): [string, () => void][] {
   const items: [string, () => void][] = [];
   const open = (p: SettingsPage) => () => a.openPage?.(p);
-  if (a.openPage && a.input && a.prefs && (!a.touch || a.input.padUsed || a.input.keyUsed)) items.push([t('options.controls'), open('controls')]);
+  if (a.openPage && a.input && a.prefs && (!a.touch || a.input.padUsed || a.input.keyUsed))
+    items.push([t('options.controls'), open('controls')]);
   if (a.openPage && a.prefs) items.push([t('options.access'), open('access')]);
   if (a.openAccount && accountOffered(a)) items.push([t('settings.account'), () => a.openAccount!(true)]);
   if (a.openPage) items.push([t('options.credits'), open('credits')]);
@@ -359,8 +366,10 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
   const volume = a.volume();
   const music = a.music();
   const sliders: [string, Container][] = [
-    [volume === 0 ? t('settings.off') : t('settings.level', { n: Math.round((100 * volume) / VOLUME_STEPS) }), volumeRow('volume', volume, (v) => a.setVolume(v))],
-    [music === 0 ? t('settings.musicOff') : t('settings.musicLevel', { n: Math.round((100 * music) / VOLUME_STEPS) }), volumeRow('music', music, (v) => a.setMusic(v))],
+    [volume === 0 ? t('settings.off') : t('settings.level', { n: Math.round((100 * volume) / VOLUME_STEPS) }),
+      volumeRow('volume', volume, (v) => a.setVolume(v))],
+    [music === 0 ? t('settings.musicOff') : t('settings.musicLevel', { n: Math.round((100 * music) / VOLUME_STEPS) }),
+      volumeRow('music', music, (v) => a.setMusic(v))],
   ];
   if (wide) {
     // a landscape frame (1440 tall) has the width to set the two side by side, and not the height to stack them

@@ -146,20 +146,24 @@ export class RunFlow {
     const { bonus, freeRevives, inscriptions } = loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena || trial ? 0 : freeRevives;
-    const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, withDye(save, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : trial ?? {
-      chapter,
-      waves,
-      revives: BALANCE.revives + freeRevives,
-      relic: h.scene.relic ?? save.relic, ...(h.scene.form ? { form: h.scene.form } : formOf(save, h.scene.relic ?? save.relic)),
-      sutras: h.scene.sutras ? SUTRA_IDS : earnedSutras(save),
-      bonus: h.scene.bare ? {} : bonus,
-      inscriptions: h.scene.bare ? [] : inscriptions,
-      hard: this.hard,
-      // the engine's first run (its packs, magnet, dealt cards and hand pick) is the short one only,
-      // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
-      monk: h.scene.monk ?? save.monk, firstRun: !save.firstRunDone && waves > 0 && waves < BALANCE.waves,
-      technique: runTechnique(save),
-    }), left?.state));
+    const game =
+      (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick,
+        withDye(save, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : trial ?? {
+          chapter,
+          waves,
+          revives: BALANCE.revives + freeRevives,
+          relic: h.scene.relic ?? save.relic,
+          ...(h.scene.form ? { form: h.scene.form } : formOf(save, h.scene.relic ?? save.relic)),
+          sutras: h.scene.sutras ? SUTRA_IDS : earnedSutras(save),
+          bonus: h.scene.bare ? {} : bonus,
+          inscriptions: h.scene.bare ? [] : inscriptions,
+          hard: this.hard,
+          // the engine's first run (its packs, magnet, dealt cards and hand pick) is the short one only,
+          // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
+          monk: h.scene.monk ?? save.monk,
+          firstRun: !save.firstRunDone && waves > 0 && waves < BALANCE.waves,
+          technique: runTechnique(save),
+        }), left?.state));
     h.replays.begin(game, rankedRun(h.scene) && !h.scene.record);
     this.kills = left?.kills ?? 0;
     this.downs = { elites: left?.elites ?? 0, bosses: left?.bosses ?? 0 };
@@ -192,7 +196,9 @@ export class RunFlow {
       pick: (index) => this.game?.pick(index),
       cardAct: (a) => this.game?.act(a),
       // a reroll by ad only online and where ads play (docs/content.md "Card actions")
-      adReroll: h.net.online && !h.ads.adFree() ? { ready: () => offered(this.track, 'reroll', h.ads.rewardedAvailable()), play: () => h.rewarded('reroll') } : null,
+      adReroll: h.net.online && !h.ads.adFree()
+        ? { ready: () => offered(this.track, 'reroll', h.ads.rewardedAvailable()), play: () => h.rewarded('reroll') }
+        : null,
       setLanguage: (locale) => keepLanguage(h.platform.storage, locale),
       switches: runSwitches(h.platform.storage, h.sound, game.shake, !!h.platform.vibrate),
       review: () => (this.game ? buildReview(this.game.engine.state.players[0]) : null),
@@ -205,27 +211,59 @@ export class RunFlow {
     // the first run teaches moving; a replayed first chapter, a resumed run or a dev bot's does not
     const teach = !save.firstRunDone && h.scene.waves && !left && !h.scene.autoplay && !h.scene.record;
     this.watch = new RunWatch(game, hud, {
-      chapter, novice: save.runs < BALANCE.novice.runs, steer: save.cleared === 0, portal: h.portal, net: h.net,
+      chapter,
+      novice: save.runs < BALANCE.novice.runs,
+      steer: save.cleared === 0,
+      portal: h.portal,
+      net: h.net,
       // the death panel asks the host only when it would offer the ad's revive, and waits on its answer only briefly
-      ads: { ...h.ads, rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
+      ads: { ...h.ads,
+        rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
       // a challenge earns none of the chapter's chests and leaves its best and its last fall alone
       past: c || arena || trialing ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
-      pairHint: toldOnce(h.platform.storage, 'pairsTold'), kickHint: { ...toldOnce(h.platform.storage, 'kickTold'), key: h.platform.input?.keyBinds.kick[0] ?? 'Space' },
-      keepRun: () => this.keep(), end: () => this.end(), cheer: () => h.sound.play('cleared'),
+      pairHint: toldOnce(h.platform.storage, 'pairsTold'),
+      kickHint: { ...toldOnce(h.platform.storage, 'kickTold'), key: h.platform.input?.keyBinds.kick[0] ?? 'Space' },
+      keepRun: () => this.keep(),
+      end: () => this.end(),
+      cheer: () => h.sound.play('cleared'),
       // a desktop first run, or one back from a revive's ad, waits for the keys; a pause panel opened meanwhile keeps it until Resume
-      hold: h.device === 'desktop' && h.platform.keysReach ? { reach: () => h.platform.keysReach!(), start: () => void (hud.pauseShown || this.setPaused(false)) } : undefined,
+      hold: h.device === 'desktop' && h.platform.keysReach
+        ? { reach: () => h.platform.keysReach!(), start: () => void (hud.pauseShown || this.setPaused(false)) }
+        : undefined,
     }, !!teach);
     // the clock only where time already matters: a chapter cleared before on this track (against its best), or a challenge
     // the arena's against its best's time
-    hud.setTimer(arena ? save.arenaBest.tenths : trialing ? null : timerShown(isCleared(save, chapter, this.hard), !!c) ? (c ? 0 : bestTime(save, chapter, this.hard)) : null);
+    hud.setTimer(
+      arena
+        ? save.arenaBest.tenths
+        : trialing
+        ? null
+        : timerShown(isCleared(save, chapter, this.hard), !!c)
+        ? (c ? 0 : bestTime(save, chapter, this.hard))
+        : null,
+    );
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
     // the technique the hero did start with: none on a first run, nor a sutra's spell without its sutra
     const technique = techniqueOf(s.config);
-    if (!left) h.net.track('run_start', { chapter, hard: this.hard, waves: s.config.waves, monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk, relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic, ...(s.config.form && { form: s.config.form }), ...(from && { [from]: true }), ...(c && { challenge: c.id }), ...(arena && { arena }), ...(trialing && { trial: true }), ...(technique && { technique }), ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}) });
+    if (!left)
+      h.net.track('run_start', {
+        chapter,
+        hard: this.hard,
+        waves: s.config.waves,
+        monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk,
+        relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic,
+        ...(s.config.form && { form: s.config.form }),
+        ...(from && { [from]: true }),
+        ...(c && { challenge: c.id }),
+        ...(arena && { arena }),
+        ...(trialing && { trial: true }),
+        ...(technique && { technique }),
+        ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}),
+      });
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
@@ -336,8 +374,17 @@ export class RunFlow {
     const foes = [...seen];
     this.met = [];
     const end = runEnd({
-      s, chapter: this.chapter, hard: this.hard, kills: this.kills, ranked: rankedRun(h.scene), challenge: h.challenge.run,
-      name: h.names.board(h.save()), named: h.names.ranked(), online: h.net.online, cause, build: runBuild(s, this.kills),
+      s,
+      chapter: this.chapter,
+      hard: this.hard,
+      kills: this.kills,
+      ranked: rankedRun(h.scene),
+      challenge: h.challenge.run,
+      name: h.names.board(h.save()),
+      named: h.names.ranked(),
+      online: h.net.online,
+      cause,
+      build: runBuild(s, this.kills),
     });
     const { run, waves, counted } = end;
     h.perf()?.end();
@@ -350,12 +397,15 @@ export class RunFlow {
     const won = s.outcome === 'won';
     const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), this.chapter, this.hard) } : null;
     const timed = won && counted ? noteTime(h.save(), this.chapter, this.hard, run.tenths) : h.save();
-    const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves, length: s.config.waves, offerings: p.offerings, altars: s.ground?.altars ?? 0, evolved: evolvedIn(p), foes, kills: this.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
+    const { reward, save: played } = settleRun(noteFall(timed, this.chapter, this.hard, s), { chapter: this.chapter, hard: this.hard, waves,
+      length: s.config.waves, offerings: p.offerings, altars: s.ground?.altars ?? 0, evolved: evolvedIn(p), foes, kills: this.kills,
+      revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
     const after = afterRun(played, Date.now(), this.tally(s, waves, reward.stars, waves, this.chapter));
     const { gift } = after;
     // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid
     const events = eventRun(after.save, Date.now(), { waves, hard: this.hard, won, copper: reward.copper });
-    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent, carried: events.carried?.haul };
+    const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent,
+      carried: events.carried?.haul };
     // the first run's lesson: its two technique cards, the first one taken until the player taps the other
     const cards = s.config.firstRun ? lessonCards(p.spells) : null;
     const save = cards ? takeLesson(events.save, cards[0]) : events.save;
@@ -365,7 +415,8 @@ export class RunFlow {
     if (events.carried) h.net.track('claim', events.carried.track);
     if (paid.firstClear || paid.intro) h.portal.celebrate();
     const share = this.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
-    this.showResults({ ...paid, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards, buildReview(p), share);
+    this.showResults({ ...paid, gift, time, tomorrow: this.tomorrow(save) }, waves, rank, s.outcome === 'lost' ? fall : null, cards,
+      buildReview(p), share);
   }
 
   /** A challenge run's end: its milestones paid (the day's first run only), sent with its replay, and its own results. */
@@ -383,16 +434,19 @@ export class RunFlow {
     if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
     const tomorrow = !done.weekly && done.reward.counted ? this.tomorrow(save) : null;
     const dare = weeklyLink(h.platform, done, run.won, run.tenths);
-    h.setScreen(new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
-      double: async () => {
-        const paid = await h.rewarded('challenge_double');
-        if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });
-        return paid;
-      },
-      next: () => void h.ads.midgame(this.inter('challenge_next')).then(() => h.showLobby()),
-      invite: weeklyInvite(h, dare),
-      share: this.share(s, run, done.weekly ? 'weekly' : 'daily', reachedWave(done.waves, done.last), 0, dare),
-    }, offered(this.track, 'challenge_double', h.ads.rewardedAvailable(), done.reward.copper > 0), h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
+    h.setScreen(
+      new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
+        double: async () => {
+          const paid = await h.rewarded('challenge_double');
+          if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });
+          return paid;
+        },
+        next: () => void h.ads.midgame(this.inter('challenge_next')).then(() => h.showLobby()),
+        invite: weeklyInvite(h, dare),
+        share: this.share(s, run, done.weekly ? 'weekly' : 'daily', reachedWave(done.waves, done.last), 0, dare),
+      }, offered(this.track, 'challenge_double', h.ads.rewardedAvailable(), done.reward.copper > 0), h.art.icons, h.device === 'desktop',
+        menuBackdrop(h.app.renderer, h.art.lobby)),
+    );
   }
 
   /** A season trial run's end (meta/trial.ts): its best this season kept, and on to the trial's page, where what it reached waits to be claimed. */
@@ -414,24 +468,24 @@ export class RunFlow {
   /** An arena run's end: copper for the minutes survived, the best kept, and its own results. */
   private settleArena(s: SimState, run: RunResult, waves: number, rank: Promise<RankNote>, foes: FoeId[]): void {
     const h = this.host;
-    const { save, reward } = settleArena(h.save(), { waves: run.wave, tenths: run.tenths, kills: this.kills, evolved: evolvedIn(s.players[0]), foes });
+    const { save, reward } = settleArena(h.save(), { waves: run.wave, tenths: run.tenths, kills: this.kills,
+      evolved: evolvedIn(s.players[0]), foes });
     h.commit(afterRun(save, Date.now(), this.tally(s, waves, 0)).save);
-    h.setScreen(new ArenaResultsScreen({ wave: run.wave, tenths: run.tenths, reward }, {
-      double: async () => {
-        const paid = await h.rewarded('double');
-        if (paid) h.commit({ ...h.save(), copper: h.save().copper + reward.copper });
-        return paid;
-      },
-      next: () => void h.ads.midgame(this.inter('results_lobby')).then(() => h.showLobby()),
-      again: () => h.play(ARENA.chapter, undefined, 'again', 'arena'),
-      share: this.share(s, run, 'arena', run.wave),
-    }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
+    h.setScreen(new ArenaResultsScreen({ wave: run.wave, tenths: run.tenths, reward }, { double: async () => {
+      const paid = await h.rewarded('double');
+      if (paid) h.commit({ ...h.save(), copper: h.save().copper + reward.copper });
+      return paid;
+    }, next: () => void h.ads.midgame(this.inter('results_lobby')).then(() => h.showLobby()),
+      again: () => h.play(ARENA.chapter, undefined, 'again', 'arena'), share: this.share(s, run, 'arena', run.wave) },
+      offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, h.art.icons, h.device === 'desktop',
+      menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 
   /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached and `stars` won, with `invite` the weekly dare. */
   private share(s: SimState, run: RunResult, kind: CardKind, wave: number, stars = 0, invite: WeeklyLink | null = null): ShareOffer | null {
     const review = buildReview(s.players[0]);
-    return runShare(this.host, s, { kind, chapter: this.chapter, hard: this.hard && kind === 'chapter', wave, tenths: run.tenths, kills: this.kills, stars, review }, invite);
+    return runShare(this.host, s, { kind, chapter: this.chapter, hard: this.hard && kind === 'chapter', wave, tenths: run.tenths,
+      kills: this.kills, stars, review }, invite);
   }
 
   /** What the run that ended in `s` adds to the task boards (meta/taskPool.ts): `mastery` the waves its relic's mastery counted, `chapter` a chapter run's. */
@@ -439,7 +493,8 @@ export class RunFlow {
     const { relic, monk, hard } = s.config;
     const evolved = evolvedIn(s.players[0]);
     const technique = techniqueOf(s.config);
-    return runTally({ waves, kills: this.kills, ...this.downs, evolved: evolved.length, stars, relic, monk, hard, mastery, technique: technique !== null && evolved.includes(technique), chapter });
+    return runTally({ waves, kills: this.kills, ...this.downs, evolved: evolved.length, stars, relic, monk, hard, mastery,
+      technique: technique !== null && evolved.includes(technique), chapter });
   }
 
   /** Reports an offer to analytics. */
@@ -459,7 +514,8 @@ export class RunFlow {
     return { minutes, go: () => leave(() => h.play(d.chapter, undefined, null, d.challenge), null) };
   }
 
-  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null, cards: [SpellId, SpellId] | null = null, review: BuildReview | null = null, share: ShareOffer | null = null): void {
+  private showResults(reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null,
+    cards: [SpellId, SpellId] | null = null, review: BuildReview | null = null, share: ShareOffer | null = null): void {
     const h = this.host;
     let leaving = false;
     // the interstitial sits on the break after the results (adPacing.ts: at most one every few minutes of play), never
@@ -479,21 +535,28 @@ export class RunFlow {
         return paid;
       },
       next: (tab) => leave(() => h.showLobby(tab), 'results_lobby'),
-      again: !reward.firstClear ? () => leave(() => h.play(this.chapter, undefined, 'again'), null) : opened ? () => leave(() => h.play(h.save().chapter, undefined, 'next'), 'results_next') : null,
-      waiting: () => waitingCount(lobbyWaiting(h.save(), Date.now())), step: () => (reward.firstClear ? null : lossStep(h.save())),
-      upgrade: (step) => leave(() => {
-        const done = takeStep(h.save(), step);
-        h.commit(done.save);
-        for (const node of done.trained) h.net.track('buy', { item: 'train', node, spent: trainNode(node).cost, from: 'results' });
-        if (step.tab === 'gear') h.net.track('buy', { item: 'merge', n: step.n, spent: done.spent, from: 'results' });
-        h.play(this.chapter, undefined, 'again');
-      }, null),
+      again: !reward.firstClear
+        ? () => leave(() => h.play(this.chapter, undefined, 'again'), null)
+        : opened
+        ? () => leave(() => h.play(h.save().chapter, undefined, 'next'), 'results_next')
+        : null,
+      waiting: () => waitingCount(lobbyWaiting(h.save(), Date.now())),
+      step: () => (reward.firstClear ? null : lossStep(h.save())),
+      upgrade: (step) =>
+        leave(() => {
+          const done = takeStep(h.save(), step);
+          h.commit(done.save);
+          for (const node of done.trained) h.net.track('buy', { item: 'train', node, spent: trainNode(node).cost, from: 'results' });
+          if (step.tab === 'gear') h.net.track('buy', { item: 'merge', n: step.n, spent: done.spent, from: 'results' });
+          h.play(this.chapter, undefined, 'again');
+        }, null),
       daily: fall ? this.dailyOffer(leave) : null,
       // the opened chapter's art, loaded now for its preview and the run Next chapter starts
       preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
       lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
       review,
       share,
-    }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop', menuBackdrop(h.app.renderer, h.art.lobby)));
+    }, offered(this.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop',
+      menuBackdrop(h.app.renderer, h.art.lobby)));
   }
 }

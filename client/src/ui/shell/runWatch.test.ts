@@ -20,14 +20,17 @@ function fakeHud(): RunHud & { calls: Record<string, unknown[][]> } {
   }) as unknown as RunHud & { calls: Record<string, unknown[][]> };
 }
 
-function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false, hold?: { reach(): boolean; start(): void }, waves = 50) {
-  const game = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(), slowMo: vi.fn() } as unknown as Game;
+function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false,
+  hold?: { reach(): boolean; start(): void }, waves = 50) {
+  const game = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(),
+    slowMo: vi.fn() } as unknown as Game;
   const hud = fakeHud();
   const portal = { gameplayStart: vi.fn(), gameplayStop: vi.fn() } as unknown as Portal;
   const net = { track: vi.fn() } as unknown as Backend;
   const ads = { rewardedAvailable: () => Promise.resolve(offer.ad) } as unknown as Ads;
   const end = vi.fn();
-  const w = new RunWatch(game, hud, { chapter: 1, portal, ads, net, past, freeRevives: () => offer.free, kills: () => 9, keepRun: vi.fn(), end, steer, hold }, teach);
+  const w = new RunWatch(game, hud, { chapter: 1, portal, ads, net, past, freeRevives: () => offer.free, kills: () => 9, keepRun: vi.fn(),
+    end, steer, hold }, teach);
   return { game, hud, net, w, end };
 }
 
@@ -56,7 +59,10 @@ describe('RunWatch', () => {
   it('holds a desktop first run still while the keys cannot reach the game, and starts it once they can', () => {
     let reach = false;
     const start = vi.fn();
-    const { game, net, w } = watch(true, undefined, undefined, undefined, false, { reach: () => reach, start: () => { start(); game.paused = false; } });
+    const { game, net, w } = watch(true, undefined, undefined, undefined, false, { reach: () => reach, start: () => {
+      start();
+      game.paused = false;
+    } });
     expect(w.held).toBe(true);
     expect(game.paused).toBe(true);
     for (let i = 0; i < 30 * 10; i++) w.update(1 / 30);
@@ -212,7 +218,8 @@ describe('RunWatch', () => {
     const { game, hud } = watch(false);
     const told = { due: true, done: 0 };
     const kickHint = { due: () => told.due, done: () => void (told.done++, (told.due = false)), key: 'KeyK' };
-    const d = { chapter: 1, portal: { gameplayStart: vi.fn() } as unknown as Portal, ads: {} as Ads, net: { track: vi.fn() } as unknown as Backend, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint };
+    const d = { chapter: 1, portal: { gameplayStart: vi.fn() } as unknown as Portal, ads: {} as Ads,
+      net: { track: vi.fn() } as unknown as Backend, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint };
     const w = new RunWatch(game, hud, d, false);
     expect(hud.kickKey).toBe('KeyK');
     w.update(1 / 30);
@@ -284,7 +291,10 @@ describe('RunWatch', () => {
   it('holds a run back from the revive on the click hint while the keys stayed with the portal page', () => {
     let reach = false;
     const start = vi.fn();
-    const { game, hud, w } = watch(false, undefined, undefined, { free: 0, ad: true }, false, { reach: () => reach, start: () => { start(); game.paused = false; } });
+    const { game, hud, w } = watch(false, undefined, undefined, { free: 0, ad: true }, false, { reach: () => reach, start: () => {
+      start();
+      game.paused = false;
+    } });
     expect(w.held).toBe(false);
     fell(game, 3, 1, 1);
     w.update(1 / 30);
@@ -350,7 +360,12 @@ describe('RunWatch', () => {
       w.update(1 / 30);
     }
     expect(hud.calls.announce?.map((c) => [c[3], c[4]])).toEqual([
-      [null, false], [null, false], [t('run.brokeThrough'), false], [null, false], [t('run.newRecord'), true], [null, false],
+      [null, false],
+      [null, false],
+      [t('run.brokeThrough'), false],
+      [null, false],
+      [t('run.newRecord'), true],
+      [null, false],
     ]);
   });
 
