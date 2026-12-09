@@ -25,7 +25,8 @@ export class ScreenHost {
   private bannerUp = false; // the lobby's banner is up: its band is kept clear like a safe-area inset
 
   constructor(private readonly app: Application, private readonly platform: Platform) {
-    this.wipe = new ScreenWipe(this.ui, () => this.app.screen, (s) => s instanceof LobbyScreen || s?.results === true || s instanceof ResumeScreen);
+    this.wipe = new ScreenWipe(this.ui, () => this.app.screen,
+      (s) => s instanceof LobbyScreen || s?.results === true || s instanceof ResumeScreen);
   }
 
   /** The screen on show; only set() changes it, with the banner, the layout and the wipe. */

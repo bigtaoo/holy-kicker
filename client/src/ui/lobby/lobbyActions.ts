@@ -13,7 +13,8 @@ import type { SettingsActions } from '../panels/settingsPanel';
 
 export interface LobbyActions {
   play(chapter: number): void;
-  playArena(): void; chooseArena(): void; // the arena (meta/arena.ts): its run; the card shows it
+  playArena(): void;
+  chooseArena(): void; // the arena (meta/arena.ts): its run; the card shows it
   /** This season's trial run (meta/trial.ts), from the tasks panel's Trial page. */
   playTrial(): void;
   selectChapter(chapter: number): void; // a cleared chapter or the first uncleared one, on the card

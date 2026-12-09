@@ -2,7 +2,8 @@ import { Container, Graphics, Sprite, TilingSprite, type Texture } from 'pixi.js
 import { t } from '../../i18n';
 import { TaoActor, type TaoAsset } from '../../game/tao/TaoActor';
 import type { IconSheet } from '../hud/buildBar';
-import { FAR_SHARE, FLY_TIME, WALK_SPEED, arc, coinStep, dropFlies, patrolPose, propX, roadProps, sackScale, settle, stepPace, wrap, type PatrolPose } from './patrolMotion';
+import { FAR_SHARE, FLY_TIME, WALK_SPEED, arc, coinStep, dropFlies, patrolPose, propX, roadProps, sackScale, settle, stepPace, wrap,
+  type PatrolPose } from './patrolMotion';
 import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 
@@ -58,7 +59,8 @@ export class PatrolScene {
   private sackSize = 1;
   private bob = 0;
 
-  constructor(private readonly w: number, private readonly h: number, rig: TaoAsset, art: PatrolArt | null, private readonly icons: IconSheet) {
+  constructor(private readonly w: number, private readonly h: number, rig: TaoAsset, art: PatrolArt | null,
+    private readonly icons: IconSheet) {
     const top = h - ROAD_H;
     this.far = new TilingSprite({ texture: art?.far, width: w, height: h });
     if (art) this.far.tileScale.set(h / art.far.height);

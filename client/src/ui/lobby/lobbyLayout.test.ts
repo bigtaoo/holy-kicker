@@ -54,7 +54,8 @@ describe('lobby layout', () => {
   });
 
   it('fits the event card under the chapter card, clear of the rails, the monk and PLAY', () => {
-    for (const [w, h, wide] of [[390, 844, false], [1600, 900, false], [1600, 900, true], [1440, 900, true], [1100, 574, true], [1024, 768, true]] as const) {
+    for (const [w, h, wide] of [[390, 844, false], [1600, 900, false], [1600, 900, true], [1440, 900, true], [1100, 574, true], [1024, 768,
+      true]] as const) {
       const f = uiFrame(computeViewport(w, h, wide));
       for (const switched of [false, true]) {
         const at = playSpots(f.w, f.h, CARD_H, switched, true);

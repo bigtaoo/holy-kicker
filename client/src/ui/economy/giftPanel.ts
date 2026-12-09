@@ -67,7 +67,9 @@ export function giftPanel(save: SaveData, now: number, w: number, h: number, ico
   note.y = top + 170 + rows * (CELL_H + GAP) + 20 + note.height / 2;
   box.addChild(note);
   const claim = button(ready ? t('gift.claimNow') : t('gift.later'), 520, 130, () => ready && a.claim(), {
-    fill: ready ? COLORS.saffron : COLORS.panelLocked, textFill: ready ? COLORS.text : COLORS.dim, size: 52,
+    fill: ready ? COLORS.saffron : COLORS.panelLocked,
+    textFill: ready ? COLORS.text : COLORS.dim,
+    size: 52,
   });
   claim.y = top + boxH - 280;
   const back = button(t('common.back'), 400, 110, a.close, { fill: COLORS.panelLocked });
@@ -83,7 +85,8 @@ export function giftPanel(save: SaveData, now: number, w: number, h: number, ico
  * smaller and tagged Owned, so the jade under it reads as him and the last day is not a blank cell.
  * `picture` draws in place of the monk or the gear tile (the return gift's, backPanel.ts, whose drops are not rolled yet).
  */
-export function giftCell(day: number, haul: Haul, monk: string | undefined, state: GiftState, cw: number, icons: IconSheet, picture?: Container | null): Container {
+export function giftCell(day: number, haul: Haul, monk: string | undefined, state: GiftState, cw: number, icons: IconSheet,
+  picture?: Container | null): Container {
   const c = new Container();
   const lit = state === 'ready';
   c.addChild(panel(cw, CELL_H, lit ? 0x6a4a14 : state === 'claimed' ? COLORS.panelLocked : COLORS.panel, 22));
@@ -96,10 +99,15 @@ export function giftCell(day: number, haul: Haul, monk: string | undefined, stat
     ...(haul.copper > 0 ? [['copper', haul.copper, COLORS.copper] as const] : []),
   ];
   const owned = monk !== undefined && !haul.monk;
-  const art = picture !== undefined ? picture
-    : haul.monk ? iconSprite(icons, `monk_${haul.monk}`, 170)
-    : owned ? iconSprite(icons, `monk_${monk}`, 130)
-    : haul.drops[0] ? gearTiles(haul.drops, icons)[0]! : null;
+  const art = picture !== undefined ?
+    picture
+    : haul.monk ?
+    iconSprite(icons, `monk_${haul.monk}`, 170)
+    : owned ?
+    iconSprite(icons, `monk_${monk}`, 130)
+    : haul.drops[0]
+    ? gearTiles(haul.drops, icons)[0]!
+    : null;
   if (art) {
     art.y = owned ? -40 : coins.length > 0 ? -10 : 20;
     c.addChild(art);

@@ -309,7 +309,8 @@ describe('faults that keep coming', { timeout: 30_000 }, () => {
     const reload = vi.fn();
     const session = new Map<string, string>();
     vi.stubGlobal('location', { reload });
-    vi.stubGlobal('sessionStorage', { getItem: (k: string) => session.get(k) ?? null, setItem: (k: string, v: string) => void session.set(k, v) });
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => session.get(k) ?? null,
+      setItem: (k: string, v: string) => void session.set(k, v) });
     return { reload, session };
   }
 

@@ -62,7 +62,8 @@ export interface PatrolPanelActions {
  * The patrol: the monk on the road (patrolScene.ts), time piled up, what it pays so far,
  * collect (and ×2 with an ad), quick patrols.
  */
-export function patrolPanel(save: SaveData, now: () => number, w: number, h: number, adOk: boolean, playing: boolean, a: PatrolPanelActions, look: PatrolLook, live: Live[], ticks: Tick[]): Container {
+export function patrolPanel(save: SaveData, now: () => number, w: number, h: number, adOk: boolean, playing: boolean, a: PatrolPanelActions,
+  look: PatrolLook, live: Live[], ticks: Tick[]): Container {
   const P = BALANCE.patrol;
   const root = new Container();
   root.addChild(backdrop(w, h));
@@ -109,14 +110,16 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
   const ready = canCollect(save, now());
   if (adOk && canDouble(save, now())) {
     const twice = button(playing ? '…' : t('patrol.double'), 640, 140, () => a.collect(true), {
-      fill: playing ? COLORS.panelLocked : COLORS.saffron, video: !playing,
+      fill: playing ? COLORS.panelLocked : COLORS.saffron,
+      video: !playing,
     });
     twice.position.set(R, y);
     box.addChild(twice);
     y += 160;
   }
   const collect = button(t('patrol.collect'), 640, 140, () => (ready ? a.collect(false) : a.toast(t('patrol.tooSoon'))), {
-    fill: ready ? COLORS.saffron : COLORS.panelLocked, textFill: ready ? COLORS.text : COLORS.dim,
+    fill: ready ? COLORS.saffron : COLORS.panelLocked,
+    textFill: ready ? COLORS.text : COLORS.dim,
   });
   collect.position.set(R, y);
   box.addChild(collect);
@@ -124,7 +127,11 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
   y = rTop + 960 + shift;
   const quick = label(t('patrol.quick'), 56);
   quick.position.set(R, y - 100);
-  const info = fit(label(t('patrol.quickInfo', { copper: formatAmount(Math.floor(copperPerHour(save) * P.quickHours)), n: P.quickDrops }), 48, COLORS.dim), 840, 70);
+  const info = fit(
+    label(t('patrol.quickInfo', { copper: formatAmount(Math.floor(copperPerHour(save) * P.quickHours)), n: P.quickDrops }), 48, COLORS.dim),
+    840,
+    70,
+  );
   info.position.set(R, y - 35);
   box.addChild(new Graphics().rect(R - 400, y - 160, 800, 4).fill(COLORS.panelLocked), quick, info);
   const adsLeft = quickLeft(save, now(), 'ad');
@@ -132,9 +139,15 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
   const buttons: Container[] = [];
   if (adOk) {
     const ok = adsLeft > 0 && !playing;
-    buttons.push(button(playing ? '…' : t('patrol.quickAd', { n: adsLeft }), 400, 130, () => (adsLeft > 0 ? a.quick('ad') : a.toast(t('patrol.noneLeft'))), {
-      fill: ok ? COLORS.saffron : COLORS.panelLocked, textFill: ok ? COLORS.text : COLORS.dim, video: !playing, size: 48,
-    }));
+    buttons.push(
+      button(playing ? '…' : t('patrol.quickAd', { n: adsLeft }), 400, 130,
+        () => (adsLeft > 0 ? a.quick('ad') : a.toast(t('patrol.noneLeft'))), {
+        fill: ok ? COLORS.saffron : COLORS.panelLocked,
+        textFill: ok ? COLORS.text : COLORS.dim,
+        video: !playing,
+        size: 48,
+      }),
+    );
   }
   const jadeOk = jadeLeft > 0 && save.jade >= P.quickJade;
   buttons.push(button(t('patrol.quickJade', { jade: P.quickJade, n: jadeLeft }), 400, 130, () => {
@@ -166,7 +179,8 @@ export interface TasksPanelActions extends AchievePanelActions, TrialActions, La
 }
 
 /** The tasks panel: the Daily / Weekly / Merit / Trial / Achievements / Lamps switch over the page it picks. */
-export function tasksPanel(save: SaveData, now: number, w: number, h: number, view: TasksView, page: number, icons: IconSheet, a: TasksPanelActions): Container {
+export function tasksPanel(save: SaveData, now: number, w: number, h: number, view: TasksView, page: number, icons: IconSheet,
+  a: TasksPanelActions): Container {
   const root = new Container();
   root.addChild(backdrop(w, h));
   const box = new Container();
@@ -176,11 +190,16 @@ export function tasksPanel(save: SaveData, now: number, w: number, h: number, vi
   box.addChild(panel(b.w, b.h));
   const pick = tasksSwitch(save, now, view, b, a.view);
   pick.y = top + 85;
-  const rows = view === 'daily' ? dailyRows(save, now, b, top, a)
-    : view === 'week' ? weekRows(save, now, b, top, a)
-    : view === 'merit' ? meritRows(save, now, b, top, icons, a.claimMerit)
-    : view === 'trial' ? trialRows(save, now, b, top, icons, a)
-    : view === 'lamps' ? lampRows(save, b, top, a)
+  const rows = view === 'daily' ?
+    dailyRows(save, now, b, top, a)
+    : view === 'week' ?
+    weekRows(save, now, b, top, a)
+    : view === 'merit' ?
+    meritRows(save, now, b, top, icons, a.claimMerit)
+    : view === 'trial' ?
+    trialRows(save, now, b, top, icons, a)
+    : view === 'lamps' ?
+    lampRows(save, b, top, a)
     : achieveRows(save, page, b, top, a);
   box.addChild(pick, rows);
   const back = button(t('common.back'), 400, 110, a.close, { fill: COLORS.panelLocked });
@@ -193,13 +212,15 @@ export function tasksPanel(save: SaveData, now: number, w: number, h: number, vi
 /** Today's tasks with their progress and Claim, the bonus for claiming them all, from the box top `top`. */
 function dailyRows(save: SaveData, now: number, box: TasksBox, top: number, a: TasksPanelActions): Container {
   const D = BALANCE.daily;
-  const text = { reward: t('tasks.reward', { copper: D.copper, jade: D.jade }), bonus: t('tasks.bonus', { jade: D.bonusJade }), resets: t('tasks.resets') };
+  const text = { reward: t('tasks.reward', { copper: D.copper, jade: D.jade }), bonus: t('tasks.bonus', { jade: D.bonusJade }),
+    resets: t('tasks.resets') };
   return boardRows(today(save, now), text, box, top, { claim: a.claimTask, bonus: a.bonus });
 }
 
 /** This week's goals, their pay and the chest for claiming them all, from the box top `top`. */
 function weekRows(save: SaveData, now: number, box: TasksBox, top: number, a: TasksPanelActions): Container {
   const G = BALANCE.goals;
-  const text = { reward: t('tasks.reward', { copper: G.copper, jade: G.jade }), bonus: t('tasks.weekBonus', { chest: t('shop.jade') }), resets: t('tasks.weekResets') };
+  const text = { reward: t('tasks.reward', { copper: G.copper, jade: G.jade }), bonus: t('tasks.weekBonus', { chest: t('shop.jade') }),
+    resets: t('tasks.weekResets') };
   return boardRows(thisWeek(save, now), text, box, top, { claim: a.claimGoal, bonus: a.weekBonus });
 }

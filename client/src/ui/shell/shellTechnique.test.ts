@@ -60,7 +60,8 @@ describe('techniques', { timeout: 30000 }, () => {
   });
 
   it("takes one from a Codex entry's detail", async () => {
-    const rig = await lobbyRig({ ...clearedChapterOne(), cleared: BALANCE.unlocks.codexChapter, chapter: BALANCE.unlocks.codexChapter + 1, codex: ['palm', 'staff'] });
+    const rig = await lobbyRig({ ...clearedChapterOne(), cleared: BALANCE.unlocks.codexChapter, chapter: BALANCE.unlocks.codexChapter + 1,
+      codex: ['palm', 'staff'] });
     await openTab(rig, 'codex');
     await tapWhenUp(rig, 'evolve.palm.name');
     await rig.tick(2);

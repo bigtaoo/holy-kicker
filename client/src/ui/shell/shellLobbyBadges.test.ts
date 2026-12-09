@@ -24,7 +24,9 @@ describe('the lobby badges', () => {
       // two merit steps (the Tasks button), two chests on chapter 1, copper for training,
       // a monk to buy (a dot of its own), today's free chest still in the Shop
       merit: { season: seasonOf(now), points: BALANCE.merit.steps[2].at, claimed: 1 },
-      chests: [0b111], opened: [0b1], copper: 1e7,
+      chests: [0b111],
+      opened: [0b1],
+      copper: 1e7,
     });
     const w = lobbyWaiting(rig.store.load(), Date.now());
     expect(w.merit).toBe(2);

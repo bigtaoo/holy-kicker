@@ -48,7 +48,8 @@ export function eventDaysLine(e: EventDef, now: number): string {
   return n > 0 ? t('event.claimFor', { n }) : t('event.claimLast');
 }
 
-export function eventPanel(save: SaveData, e: EventDef, p: EventProgress, now: number, w: number, h: number, icons: IconSheet, a: EventPanelActions): Container {
+export function eventPanel(save: SaveData, e: EventDef, p: EventProgress, now: number, w: number, h: number, icons: IconSheet,
+  a: EventPanelActions): Container {
   const L = BALANCE.events.templates.lanterns;
   const root = new Container();
   root.addChild(backdrop(w, h));
@@ -145,7 +146,8 @@ export function lanternGlyph(size: number): Graphics {
   g.ellipse(-6 * s, -4 * s, 40 * s, 36 * s).fill(TEMPLE.vermilion);
   g.ellipse(0, 0, 50 * s, 42 * s).stroke(ink);
   g.ellipse(0, 0, 22 * s, 42 * s).stroke({ color: TEMPLE.inkRed, width: 5 * s });
-  for (const cy of [-46, 40]) g.roundRect(-26 * s, cy * s, 52 * s, 12 * s, 4 * s).fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 5 * s });
+  for (const cy of [-46, 40])
+    g.roundRect(-26 * s, cy * s, 52 * s, 12 * s, 4 * s).fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 5 * s });
   g.moveTo(0, 52 * s).lineTo(0, 70 * s).stroke({ color: TEMPLE.goldLeaf, width: 8 * s, cap: 'round' });
   return g;
 }

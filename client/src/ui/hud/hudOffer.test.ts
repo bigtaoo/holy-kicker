@@ -13,7 +13,8 @@ const drawn = vi.hoisted(() => ({ panels: [] as any[], rows: [] as any[] }));
 vi.mock('../cards/cardPanel', () => ({
   PICK_TIME: 0.5,
   cardPanel: (...args: any[]) => {
-    const panel = { view: { kind: 'panel' }, bottom: 1400, update: vi.fn(), key: vi.fn(), pick: vi.fn(), iconSpot: () => null, hideIcon: vi.fn(), args };
+    const panel = { view: { kind: 'panel' }, bottom: 1400, update: vi.fn(), key: vi.fn(), pick: vi.fn(), iconSpot: () => null,
+      hideIcon: vi.fn(), args };
     drawn.panels.push(panel);
     return panel;
   },
@@ -36,7 +37,8 @@ function setup(adReroll: RerollAd | null = null) {
   const pick = vi.fn();
   const overlay = { addChild: vi.fn() } as unknown as Container;
   const layers = { fx: { addChild: vi.fn() } as unknown as Container, top: { addChild: vi.fn() } as unknown as Container };
-  const offer: HudOffer = new HudOffer(layers, {} as never, () => false, () => null, pick, { act, adReroll, redraw: () => offer.draw(frame, overlay) });
+  const offer: HudOffer = new HudOffer(layers, {} as never, () => false, () => null, pick, { act, adReroll,
+    redraw: () => offer.draw(frame, overlay) });
   const row = () => drawn.rows[drawn.rows.length - 1];
   const panel = () => drawn.panels[drawn.panels.length - 1];
   return { offer, act, pick, overlay, row, panel };

@@ -20,9 +20,9 @@ let padClock = 0;
 /** Presses and lets go of pad button `b`, a frame each, as the host's poll would see it. */
 async function pad(rig: ShellRig, b: number): Promise<void> {
   const hub = rig.platform.input;
-  hub.padFrame(padSnap([b]), (padClock += 16));
+  hub.padFrame(padSnap([b]), padClock += 16);
   await rig.tick();
-  hub.padFrame(padSnap([]), (padClock += 16));
+  hub.padFrame(padSnap([]), padClock += 16);
   await rig.tick();
 }
 

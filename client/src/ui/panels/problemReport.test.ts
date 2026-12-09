@@ -91,7 +91,7 @@ describe('draftReport', () => {
 });
 
 describe('reportProblem', () => {
-  it('asks in the current language, with the server\'s length cap', async () => {
+  it("asks in the current language, with the server's length cap", async () => {
     const p = host(null);
     await reportProblem(p, backend(true), () => played(1), DEFAULT_SCENE);
     expect(p.asked).toHaveLength(1);
@@ -115,7 +115,9 @@ describe('reportProblem', () => {
 
   it('saves a file instead when offline in development', async () => {
     const clicked: string[] = [];
-    vi.stubGlobal('document', { createElement: () => ({ click(this: { download: string }) { clicked.push(this.download); } }) });
+    vi.stubGlobal('document', { createElement: () => ({ click(this: { download: string }) {
+      clicked.push(this.download);
+    } }) });
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} });
     const net = backend(false);
     expect(await reportProblem(host('offline'), net, () => played(1), DEFAULT_SCENE)).toBe('sent');

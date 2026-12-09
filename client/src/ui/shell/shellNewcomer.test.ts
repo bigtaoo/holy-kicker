@@ -16,7 +16,7 @@ function linesLike(rig: ShellRig, key: string, blank: string): string[] {
   return words(rig).filter((s) => s.startsWith(head(key, blank)));
 }
 
-describe('a newcomer\'s results, tapped through', { timeout: 30_000 }, () => {
+describe("a newcomer's results, tapped through", { timeout: 30_000 }, () => {
   it('keeps the first clear to the essentials: stars, rewards, one unlock, the way on', async () => {
     // past the short first run (docs/retention.md), chapter 1 not yet cleared
     const best = newSave().best;

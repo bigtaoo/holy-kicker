@@ -136,8 +136,10 @@ export class HudColumn {
     waveText.visible = on;
     const lines = on && !this.hushed;
     // an arena run (no last wave) counts up alone
-    waveText.text = this.total === 0 ? t('arena.wave', { wave: this.wave })
-      : this.hard === 'trial' ? t('trial.run', { n: this.wave })
+    waveText.text = this.total === 0 ?
+      t('arena.wave', { wave: this.wave })
+      : this.hard === 'trial' ?
+      t('trial.run', { n: this.wave })
       : t(this.hard ? 'run.hardWave' : 'run.wave', { wave: this.wave, total: this.total });
     timerText.visible = lines && this.best !== null;
     if (timerText.visible && this.second < 0) this.timerLabel();

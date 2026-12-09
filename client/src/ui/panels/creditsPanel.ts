@@ -67,32 +67,34 @@ export function creditsPanel(w: number, h: number, back: () => void): Container 
   const perPage = wide ? 2 : 1;
   const total = Math.ceil(columns.length / perPage);
   let page = 0;
-  return redrawing((again) => settingsPage(w, h, width, t('credits.title'), (rows) => {
-    const shown = columns.slice(page * perPage, page * perPage + perPage);
-    const body = new Container();
-    let height = 0;
-    shown.forEach((lines, i) => {
-      const col = column(lines, ROW_W);
-      col.view.x = wide ? (i - 0.5) * (ROW_W + GAP) : 0;
-      body.addChild(col.view);
-      height = Math.max(height, col.height);
-    });
-    // every page as tall as the tallest, so the arrows stay put as the pages turn
-    const full = Math.max(...columns.map((lines) => linesHeight(lines, ROW_W)));
-    rows.add(body, 0);
-    rows.gap(Math.max(height, full) + 20);
-    const nav = new Container();
-    const turn = (d: number) => () => {
-      page = (page + d + total) % total;
-      again();
-    };
-    const prev = button('‹', 140, 110, turn(-1), { fill: COLORS.panelLocked });
-    const next = button('›', 140, 110, turn(1), { fill: COLORS.panelLocked });
-    prev.label = 'prev';
-    next.label = 'next';
-    prev.x = -220;
-    next.x = 220;
-    nav.addChild(prev, label(t('credits.page', { n: page + 1, total }), 48, COLORS.dim), next);
-    rows.add(nav, 120);
-  }, back));
+  return redrawing((again) =>
+    settingsPage(w, h, width, t('credits.title'), (rows) => {
+      const shown = columns.slice(page * perPage, page * perPage + perPage);
+      const body = new Container();
+      let height = 0;
+      shown.forEach((lines, i) => {
+        const col = column(lines, ROW_W);
+        col.view.x = wide ? (i - 0.5) * (ROW_W + GAP) : 0;
+        body.addChild(col.view);
+        height = Math.max(height, col.height);
+      });
+      // every page as tall as the tallest, so the arrows stay put as the pages turn
+      const full = Math.max(...columns.map((lines) => linesHeight(lines, ROW_W)));
+      rows.add(body, 0);
+      rows.gap(Math.max(height, full) + 20);
+      const nav = new Container();
+      const turn = (d: number) => () => {
+        page = (page + d + total) % total;
+        again();
+      };
+      const prev = button('‹', 140, 110, turn(-1), { fill: COLORS.panelLocked });
+      const next = button('›', 140, 110, turn(1), { fill: COLORS.panelLocked });
+      prev.label = 'prev';
+      next.label = 'next';
+      prev.x = -220;
+      next.x = 220;
+      nav.addChild(prev, label(t('credits.page', { n: page + 1, total }), 48, COLORS.dim), next);
+      rows.add(nav, 120);
+    }, back)
+  );
 }

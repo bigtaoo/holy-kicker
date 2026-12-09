@@ -59,7 +59,9 @@ describe('the lantern track panel', () => {
   it('shows the next step while it runs and an end line once it is over', () => {
     const save = newSave();
     const p = { ...newProgress(FAIR.id), points: 10 };
-    const running = texts(eventPanel(save, FAIR, p, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }));
+    const running = texts(
+      eventPanel(save, FAIR, p, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }),
+    );
     expect(running).toContain(t('merit.next', { n: String(L.steps[0].at) }));
     const over = texts(eventPanel(save, FAIR, p, at(20270105), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }));
     expect(over).toContain(t('event.over'));
@@ -71,14 +73,18 @@ describe('the lantern track panel', () => {
     const id = L.steps[last].dye!;
     const save = newSave();
     expect(stepPay(save, last)).toEqual([`dye:${id}`, dyeName(id)]);
-    const v = eventPanel(save, FAIR, { ...newProgress(FAIR.id), points: L.steps[last].at }, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined });
+    const v = eventPanel(save, FAIR, { ...newProgress(FAIR.id), points: L.steps[last].at }, at(20261222), 1080, 1920, new Map(), {
+      claim: () => undefined,
+      close: () => undefined,
+    });
     expect(texts(v)).toContain(dyeName(id));
     const owned = MONK_IDS.reduce((s, monk) => grantDye(s, monk, dyeIndex(id)), save);
     expect(stepPay(owned, last)).toEqual(['jade', String(L.steps[last].jade)]);
     // once claimed (the claim gave every monk the dye), the tile keeps the dye
     expect(stepPay(owned, last, true)).toEqual([`dye:${id}`, dyeName(id)]);
     const paid = { ...newProgress(FAIR.id), points: L.steps[last].at, claimed: (1 << L.steps.length) - 1 };
-    expect(texts(eventPanel(owned, FAIR, paid, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined }))).toContain(dyeName(id));
+    expect(texts(eventPanel(owned, FAIR, paid, at(20261222), 1080, 1920, new Map(), { claim: () => undefined, close: () => undefined })))
+      .toContain(dyeName(id));
     const haul = haulPanel({ copper: 0, jade: 0, drops: [], dyes: [dyeIndex(id)] }, new Map(), 1080, 1920, () => undefined);
     expect(texts(haul.view)).toContain(t('dye.got', { name: dyeName(id) }));
     // the dye line carries its colour's disc beside it, as the coins carry theirs

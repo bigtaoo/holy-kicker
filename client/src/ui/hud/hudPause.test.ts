@@ -32,8 +32,18 @@ const frame = { w: 1080, h: 1920 } as UiFrame;
 
 function setup(report: RunActions['report'] = null, review?: RunActions['review']) {
   const actions = {
-    pause: vi.fn(), resume: vi.fn(), setFast: vi.fn(), giveUp: vi.fn(), revive: vi.fn(), pick: vi.fn(), cardAct: vi.fn(), adReroll: null,
-    setLanguage: vi.fn(() => Promise.resolve()), report, switches: null, review,
+    pause: vi.fn(),
+    resume: vi.fn(),
+    setFast: vi.fn(),
+    giveUp: vi.fn(),
+    revive: vi.fn(),
+    pick: vi.fn(),
+    cardAct: vi.fn(),
+    adReroll: null,
+    setLanguage: vi.fn(() => Promise.resolve()),
+    report,
+    switches: null,
+    review,
   } satisfies RunActions;
   let alive = true;
   const host = { redraw: vi.fn(), rebuild: vi.fn(), alive: () => alive } satisfies PauseHost;

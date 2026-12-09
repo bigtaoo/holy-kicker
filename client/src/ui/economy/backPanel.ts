@@ -41,7 +41,9 @@ export function backPanel(back: Back, today: number, w: number, h: number, icons
   note.y = top + 170 + CELL_H + 40 + note.height / 2;
   box.addChild(note);
   const claim = button(ready ? t('gift.claimNow') : t('gift.later'), 520, 130, () => ready && a.claim(), {
-    fill: ready ? COLORS.saffron : COLORS.panelLocked, textFill: ready ? COLORS.text : COLORS.dim, size: 52,
+    fill: ready ? COLORS.saffron : COLORS.panelLocked,
+    textFill: ready ? COLORS.text : COLORS.dim,
+    size: 52,
   });
   claim.y = top + BOX_H - 280;
   const close = button(t('common.back'), 400, 110, a.close, { fill: COLORS.panelLocked });

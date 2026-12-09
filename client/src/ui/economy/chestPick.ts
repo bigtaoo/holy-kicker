@@ -40,7 +40,10 @@ export function chestPick(save: SaveData, w: number, h: number, icons: IconSheet
   const rows = Math.ceil(items.length / per);
   const boxW = Math.max(960, per * TILE_W + (per - 1) * GAP + 120);
   const note = label(`${t('shop.pickNote')} · ${t('shop.price', { jade: BALANCE.shop.jadeChest.jade })}`, 48, COLORS.dim, {
-    align: 'center', wordWrap: true, wordWrapWidth: boxW - 100, breakWords: true,
+    align: 'center',
+    wordWrap: true,
+    wordWrapWidth: boxW - 100,
+    breakWords: true,
   });
   // title and note, the grid, then the back button: the box is as tall as they are
   const head = 160 + Math.max(note.height, 110) + 40;
@@ -86,7 +89,8 @@ function pickTile(save: SaveData, item: ItemId, icons: IconSheet, onTap: () => v
     c.addChild(icon);
   }
   // a long name wraps onto a second line rather than shrinking under the UI's 48
-  const name = fit(label(itemName(item), 48, COLORS.text, { wordWrap: true, wordWrapWidth: TILE_W - 24, lineHeight: 52 }), TILE_W - 24, 108);
+  const name = fit(label(itemName(item), 48, COLORS.text, { wordWrap: true, wordWrapWidth: TILE_W - 24, lineHeight: 52 }), TILE_W - 24,
+    108);
   name.y = 25;
   c.addChild(name);
   // an item not owned yet shows no tier

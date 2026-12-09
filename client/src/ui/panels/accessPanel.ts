@@ -25,7 +25,8 @@ const ROW_W = 760;
 /** A portrait page's rows: wider than a landscape column, so the three vision names stay full size. */
 const PORTRAIT_W = 860;
 const GAP = 100;
-const MOTION_KEY: Record<Motion, 'access.system' | 'access.on' | 'access.off'> = { system: 'access.system', reduce: 'access.on', full: 'access.off' };
+const MOTION_KEY: Record<Motion, 'access.system' | 'access.on' | 'access.off'> = { system: 'access.system', reduce: 'access.on',
+  full: 'access.off' };
 
 /** The things the vision changes, drawn in its colours: eyes, a rim, a decal, the gear tiers. */
 export function visionSample(v: Vision, width: number): Container {
@@ -44,7 +45,9 @@ export function visionSample(v: Vision, width: number): Container {
   x += 140;
   // a ground decal, striped where the vision asks for a shape cue
   g.ellipse(x, 0, 60, 34).fill({ color: danger, alpha: 0.35 }).stroke({ color: danger, width: 6 });
-  if (shapes) for (let i = -2; i <= 2; i++) g.moveTo(x + i * 20 - 12, 22).lineTo(x + i * 20 + 12, -22).stroke({ color: danger, width: 5 });
+  if (shapes) {
+    for (let i = -2; i <= 2; i++) g.moveTo(x + i * 20 - 12, 22).lineTo(x + i * 20 + 12, -22).stroke({ color: danger, width: 5 });
+  }
   x += 100;
   // the gear tiers, common to legendary
   const tiers = TIER_PALETTES[v];
@@ -87,9 +90,11 @@ export function accessPanel(w: number, h: number, a: AccessActions): Container {
       if (!wide) {
         vision(rows, PORTRAIT_W);
         motion(rows, PORTRAIT_W);
-        if (a.touch) for (const [head, row] of touchPair(PORTRAIT_W)) {
-          rows.add(head, 90);
-          rows.add(row, 140);
+        if (a.touch) {
+          for (const [head, row] of touchPair(PORTRAIT_W)) {
+            rows.add(head, 90);
+            rows.add(row, 140);
+          }
         }
         return;
       }
@@ -99,7 +104,11 @@ export function accessPanel(w: number, h: number, a: AccessActions): Container {
       const right = new Container();
       const column = (box: Container): PageRows => {
         let y = 0;
-        return { add: (c, step) => { c.y = y + step / 2; box.addChild(c); y += step; }, gap: (step) => (y += step) };
+        return { add: (c, step) => {
+          c.y = y + step / 2;
+          box.addChild(c);
+          y += step;
+        }, gap: (step) => (y += step) };
       };
       motion(column(left), ROW_W);
       if (a.touch) {

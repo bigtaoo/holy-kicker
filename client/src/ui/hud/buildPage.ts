@@ -100,8 +100,12 @@ function rowView(r: ReviewRow, icons: IconSheet, c: Cols): Container {
   row.addChild(left(fit(label(rowName(r), 48), c.nameW, 60), c.nameX, level ? -28 : 0));
   if (level) row.addChild(left(fit(label(level, 48, r.evolved ? COLORS.gold : COLORS.dim), c.nameW, 56), c.nameX, 30));
   row.addChild(left(fit(label(`${r.share}%`, 48), c.shareW, 56), c.shareX, -24));
-  const bar = new Graphics().roundRect(c.shareX, 30 - BAR_H / 2, c.shareW, BAR_H, BAR_H / 2).fill(SLOT).stroke({ color: COLORS.outline, width: 4 });
-  if (r.share > 0) bar.roundRect(c.shareX, 30 - BAR_H / 2, Math.max(BAR_H, (c.shareW * r.share) / 100), BAR_H, BAR_H / 2).fill(r.evolved ? COLORS.gold : COLORS.saffron);
+  const bar = new Graphics().roundRect(c.shareX, 30 - BAR_H / 2, c.shareW, BAR_H, BAR_H / 2).fill(SLOT).stroke({ color: COLORS.outline,
+    width: 4 });
+  if (r.share > 0)
+    bar.roundRect(c.shareX, 30 - BAR_H / 2, Math.max(BAR_H, (c.shareW * r.share) / 100), BAR_H, BAR_H / 2).fill(
+      r.evolved ? COLORS.gold : COLORS.saffron,
+    );
   row.addChild(bar);
   const kills = fit(label(String(r.kills), 48), 160, 60);
   kills.x = c.killsX;

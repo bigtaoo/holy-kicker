@@ -18,10 +18,12 @@ afterEach(() => vi.unstubAllGlobals());
 const CORGI_AD_FREE = 'com.gamestao.corgi.adfree';
 
 describe('the corgi app', () => {
-  it('sells its own ad-free card, and the monk app\'s purchase does not count', async () => {
+  it("sells its own ad-free card, and the monk app's purchase does not count", async () => {
     expect(AD_FREE_ID).toBe(CORGI_AD_FREE);
     const storage = deviceWith(clearedChapterOne());
-    const shell = fakeIosShell({ notify: 'on', store: { products: [{ id: monk.adFree, price: 'US$2.99' }, { id: CORGI_AD_FREE, price: 'US$3.99' }], owned: [monk.adFree], canPay: true } });
+    const shell = fakeIosShell({ notify: 'on',
+      store: { products: [{ id: monk.adFree, price: 'US$2.99' }, { id: CORGI_AD_FREE, price: 'US$3.99' }], owned: [monk.adFree],
+        canPay: true } });
     const host = iosHost(shell, fakeOta({ manifest: null }), storage);
     const rig = await rigShell({ storage, ...host });
     host.storeKit.onChange = () => rig.shell.redrawLobby();

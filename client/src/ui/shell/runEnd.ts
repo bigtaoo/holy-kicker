@@ -60,8 +60,13 @@ export function runEnd(i: RunEndInput): RunEnd {
   // a season trial's (meta/trialRun.ts) is on no board, nor timed
   const trial = isTrialRun(s.config);
   const track = {
-    ...run, waves: s.config.waves, ...i.build, gaveUp: s.outcome === 'playing',
-    ...(s.outcome === 'lost' && i.cause ? { cause: i.cause } : {}), ...(c && { challenge: c.id }), ...(trial && { trial }),
+    ...run,
+    waves: s.config.waves,
+    ...i.build,
+    gaveUp: s.outcome === 'playing',
+    ...(s.outcome === 'lost' && i.cause ? { cause: i.cause } : {}),
+    ...(c && { challenge: c.id }),
+    ...(trial && { trial }),
   };
   // a run shorter than the chapter (an experiment's first run) is never on a board, nor timed;
   // a challenge's is on its own (a daily's 20 waves)
@@ -73,7 +78,11 @@ export function runEnd(i: RunEndInput): RunEnd {
   // a portal guest is told why the run is on no board
   const note = boarded && i.online && !i.named ? 'guest' : null;
   return {
-    run: arena ? { ...run, arena } : run, track: arena ? { ...track, arena } : track, waves: clearedWaves(s), counted, note,
+    run: arena ? { ...run, arena } : run,
+    track: arena ? { ...track, arena } : track,
+    waves: clearedWaves(s),
+    counted,
+    note,
     board: boarded && name ? { ...run, ...name, ...(arena && { arena }) } : null,
     challenge: c ? { run: { ...run, ...name }, ranked: !!name } : null,
   };

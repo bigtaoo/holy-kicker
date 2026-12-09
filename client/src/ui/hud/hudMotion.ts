@@ -57,7 +57,8 @@ export type SlotChange = 'none' | 'new' | 'level' | 'evolve' | 'redraw';
 
 /** What happened to a build slot between two looks of it, to pick its animation. */
 export function slotChange(prev: BuildSlot, next: BuildSlot): SlotChange {
-  if (prev.icon === next.icon && prev.level === next.level && prev.state === next.state && prev.needs === next.needs && prev.ins === next.ins) return 'none';
+  if (prev.icon === next.icon && prev.level === next.level && prev.state === next.state && prev.needs === next.needs &&
+    prev.ins === next.ins) return 'none';
   if (prev.icon !== next.icon) return prev.state === 'empty' && next.state !== 'empty' ? 'new' : 'redraw';
   if (next.state === 'evolved' && prev.state !== 'evolved') return 'evolve';
   if (next.level > prev.level) return 'level';
@@ -125,10 +126,15 @@ export function sheenPoly(t: number, w: number, h: number, inset: number): numbe
 /** Clips a convex polygon to a box (Sutherland–Hodgman, one box edge at a time). */
 export function clipBox(poly: readonly number[], x0: number, y0: number, x1: number, y1: number): number[] {
   type Edge = [(x: number, y: number) => boolean, (ax: number, ay: number, bx: number, by: number) => [number, number]];
-  const atX = (x: number) => (ax: number, ay: number, bx: number, by: number): [number, number] => [x, ay + ((by - ay) * (x - ax)) / (bx - ax)];
-  const atY = (y: number) => (ax: number, ay: number, bx: number, by: number): [number, number] => [ax + ((bx - ax) * (y - ay)) / (by - ay), y];
+  const atX =
+    (x: number) => (ax: number, ay: number, bx: number, by: number): [number, number] => [x, ay + ((by - ay) * (x - ax)) / (bx - ax)];
+  const atY =
+    (y: number) => (ax: number, ay: number, bx: number, by: number): [number, number] => [ax + ((bx - ax) * (y - ay)) / (by - ay), y];
   const edges: Edge[] = [
-    [(x) => x >= x0, atX(x0)], [(x) => x <= x1, atX(x1)], [(_, y) => y >= y0, atY(y0)], [(_, y) => y <= y1, atY(y1)],
+    [(x) => x >= x0, atX(x0)],
+    [(x) => x <= x1, atX(x1)],
+    [(_, y) => y >= y0, atY(y0)],
+    [(_, y) => y <= y1, atY(y1)],
   ];
   let pts = [...poly];
   for (const [inside, cross] of edges) {

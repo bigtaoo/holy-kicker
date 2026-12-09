@@ -94,7 +94,8 @@ export class ChallengeResultsScreen implements Screen {
     private readonly backdrop: Texture | null = null,
   ) {
     this.shareSpot = new ShareSpot(actions.share, () => this.relayout());
-    ({ reward: this.reward, chapter: this.chapter, waves: this.waves, last: this.last, hours: this.hours, weekly: this.weekly, local: this.local } = run);
+    ({ reward: this.reward, chapter: this.chapter, waves: this.waves, last: this.last, hours: this.hours, weekly: this.weekly,
+      local: this.local } = run);
     this.time = run.time ?? null;
     this.tomorrow = run.tomorrow ?? null;
     this.ranks = run.ranks ?? [];
@@ -285,7 +286,9 @@ export class ChallengeResultsScreen implements Screen {
       const lit = this.waves >= m.wave;
       const b = new Container();
       b.x = (i - (list.length - 1) / 2) * 200;
-      b.addChild(new Graphics().circle(0, 0, BADGE_R).fill(lit ? COLORS.jade : COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 }));
+      b.addChild(
+        new Graphics().circle(0, 0, BADGE_R).fill(lit ? COLORS.jade : COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 }),
+      );
       const n = label(String(m.wave), 60, lit ? COLORS.outline : COLORS.dim);
       const pay = label(`+${milestonePay(m, this.chapter).copper}`, 48, lit ? COLORS.copper : COLORS.dim);
       pay.y = BADGE_R + 36;
@@ -359,7 +362,9 @@ export class ChallengeResultsScreen implements Screen {
   /** "Challenge a friend" (its label says once the link is copied) beside Continue. */
   private inviteButtons(x: number, y: number): void {
     const w = 450;
-    const text = this.link === 'copying' ? '…' : t(this.link === 'copied' ? 'weekly.linkCopied' : this.link === 'failed' ? 'weekly.linkFailed' : 'weekly.inviteButton');
+    const text = this.link === 'copying'
+      ? '…'
+      : t(this.link === 'copied' ? 'weekly.linkCopied' : this.link === 'failed' ? 'weekly.linkFailed' : 'weekly.inviteButton');
     const probe = button(text, w, 140, () => {});
     const other = button(t('common.continue'), w, 140, () => {});
     const size = 52 * Math.min(buttonLabel(probe).scale.x, buttonLabel(other).scale.x);
@@ -369,7 +374,8 @@ export class ChallengeResultsScreen implements Screen {
     next.position.set(x + w / 2 + 10, y);
     if (this.keys) keyCap(next, w, 140, t('common.keyEnter'));
     this.view.addChild(spot('next', next));
-    const share = button(text, w, 140, () => void this.copyInvite(), { fill: this.link === 'copied' ? COLORS.panelLocked : COLORS.jade, size });
+    const share = button(text, w, 140, () => void this.copyInvite(), { fill: this.link === 'copied' ? COLORS.panelLocked : COLORS.jade,
+      size });
     share.position.set(x - w / 2 - 10, y);
     if (this.link === 'copying') share.eventMode = 'none';
     this.view.addChild(spot('invite', share));

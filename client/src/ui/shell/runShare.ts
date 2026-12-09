@@ -67,7 +67,8 @@ export interface WeeklyLink {
 }
 
 /** A weekly run's invite link and the wave it names; null for a daily or where the host makes no links. */
-export function weeklyLink(platform: Pick<Platform, 'inviteLink'>, done: Pick<ChallengeSettled, 'weekly' | 'waves' | 'last'>, won: boolean, tenths: number): WeeklyLink | null {
+export function weeklyLink(platform: Pick<Platform, 'inviteLink'>, done: Pick<ChallengeSettled, 'weekly' | 'waves' | 'last'>, won: boolean,
+  tenths: number): WeeklyLink | null {
   const w = done.weekly;
   const best = Math.max(w?.before ?? 0, done.waves);
   const url = w && platform.inviteLink?.(inviteCode(inviteOf(w.id, best, won && done.waves >= best ? tenths : null)));

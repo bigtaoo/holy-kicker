@@ -203,7 +203,8 @@ export class ResultsScreen implements Screen {
       copper: r.copper,
       gear: rewards.tiles.length,
     });
-    this.ceremony = new ResultsCeremonyView(this.plan, { ...rewards, part: rewards[0], stars: header.stars, starSize: STAR, ribbon: header.ribbon, seal: header.seal, total }, this.icons);
+    this.ceremony = new ResultsCeremonyView(this.plan, { ...rewards, part: rewards[0], stars: header.stars, starSize: STAR,
+      ribbon: header.ribbon, seal: header.seal, total }, this.icons);
     this.share.addTo(this.view, f);
     this.update(0);
   }
@@ -311,7 +312,8 @@ export class ResultsScreen implements Screen {
     const upgrade = this.actions.upgrade;
     const replay = again && (step && upgrade
       ? { text: t('results.powerAgain'), act: () => upgrade(step) }
-      : { text: this.reward.intro ? t('results.introGo', { n: 1 }) : t(this.reward.firstClear ? 'results.nextChapter' : 'results.again'), act: again });
+      : { text: this.reward.intro ? t('results.introGo', { n: 1 }) : t(this.reward.firstClear ? 'results.nextChapter' : 'results.again'),
+        act: again });
     // a first clear goes on, as does a power-up; a loss with something else to collect leads there, else straight back in
     const rows = !replay ? [lobby] : this.reward.firstClear || n === 0 || step ? [replay, lobby] : [lobby, replay];
     this.primary = rows[0].act;
@@ -348,7 +350,8 @@ export class ResultsScreen implements Screen {
     second.position.set(pair ? x + w / 2 + 10 : x, y);
     if (busy) second.eventMode = 'none';
     // Escape is the lobby's key; Play again under Collect has none
-    else if (this.keys && (rows.length === 1 || last === lobby)) keyCap(second, w, 140, t(rows.length === 1 ? 'common.keyEnter' : 'common.keyEsc'));
+    else if (this.keys && (rows.length === 1 || last === lobby))
+      keyCap(second, w, 140, t(rows.length === 1 ? 'common.keyEnter' : 'common.keyEsc'));
     c.addChild(last === lobby ? spot('lobby', second) : second);
     if (pair) {
       // the same size, font and colour as its neighbour (CrazyGames' rewarded-ad rules)
@@ -378,7 +381,7 @@ export class ResultsScreen implements Screen {
     }
     this.ceremony?.set(age);
     // a skip jumps the age between frames, so the beats it passes stay silent
-    if (this.plan && dt > 0 && age === this.age) for (const cue of cuesBetween(this.plan, from, this.age)) uiSound(cue);
+    if (this.plan && dt > 0 && age === this.age) { for (const cue of cuesBetween(this.plan, from, this.age)) uiSound(cue); }
   }
 
   /** Enter: the first key press while the parts or the ceremony come in shows them all, the next takes the first button; Escape goes to the lobby. */
@@ -386,7 +389,8 @@ export class ResultsScreen implements Screen {
     if (this.share.key(code, repeat)) return;
     const k = panelKey(code, repeat);
     if (!this.keys || !k || k === 'pause' || this.offer === 'playing') return;
-    if (k === 'ok' && this.age < REVEALED && (partIn(this.age, this.parts.length - 1) < 1 || this.age < (this.plan?.end ?? 0))) return this.skip();
+    if (k === 'ok' && this.age < REVEALED && (partIn(this.age, this.parts.length - 1) < 1 || this.age < (this.plan?.end ?? 0)))
+      return this.skip();
     playTap();
     if (k === 'ok') this.primary();
     else this.actions.next();

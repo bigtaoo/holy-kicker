@@ -96,7 +96,8 @@ export class HudOffer {
   draw(f: UiFrame, overlay: Container): void {
     this.panel = null;
     if (this.cards && !this.picked) {
-      this.panel = cardPanel(f, this.title, this.cards, this.icons, (i) => this.pick(i), this.keys() ? this.focus : null, this.nudge, this.hand ? ACT_ROOM : 0);
+      this.panel = cardPanel(f, this.title, this.cards, this.icons, (i) => this.pick(i), this.keys() ? this.focus : null, this.nudge,
+        this.hand ? ACT_ROOM : 0);
       this.panel.update(this.age);
       overlay.addChild(this.panel.view);
       const row = this.hand && cardActionRow(f, this.panel.bottom, this.hand, this.ad, this.banning, {

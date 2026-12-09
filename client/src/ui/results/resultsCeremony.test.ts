@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  burstAt, CEREMONY, ceremonyPlan, coinAt, coinPulseAt, copperAt, copperShownAt, cuesBetween, flipAt, gearNameAt, glowAt, ribbonAt, stampAt,
-} from './resultsCeremony';
+import { burstAt, CEREMONY, ceremonyPlan, coinAt, coinPulseAt, copperAt, copperShownAt, cuesBetween, flipAt, gearNameAt, glowAt, ribbonAt,
+  stampAt } from './resultsCeremony';
 import { REVEALED } from './resultsReveal';
 
 const won = ceremonyPlan({ stars: 3, record: true, rewardsAt: 0.3, copper: 240, gear: 4 });

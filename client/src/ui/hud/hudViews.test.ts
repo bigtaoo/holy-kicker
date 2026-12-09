@@ -187,10 +187,12 @@ describe('hudFx and cardDress', () => {
 
 describe('BuildBar', () => {
   const icons = new Map([['bell', Texture.WHITE], ['fish', Texture.WHITE]]);
-  const slot = (o: Partial<BuildSlot>): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o }) as BuildSlot;
+  const slot = (o: Partial<BuildSlot>): BuildSlot =>
+    ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o }) as BuildSlot;
   const empty = [slot({ kind: 'relic' }), slot({}), slot({}), slot({ kind: 'passive' })];
-  const at = (level: number, state: string, needs: string | null = null) =>
-    [empty[0], slot({ icon: 'bell' as never, level, state: state as never, needs: needs as never }), empty[2], empty[3]];
+  const at = (level: number, state: string,
+    needs: string | null = null) => [empty[0], slot({ icon: 'bell' as never, level, state: state as never, needs: needs as never }),
+    empty[2], empty[3]];
 
   it('holds a picked item back until its icon lands, then shows it', () => {
     const bar = new BuildBar(icons);

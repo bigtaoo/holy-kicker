@@ -29,20 +29,26 @@ const GAP = 16;
 function content(u: Unlock, icons: IconSheet): { icon: Container; title: string; color: number; line: string } {
   switch (u.kind) {
     case 'relic':
-      return { icon: iconOr(icons, u.id), title: t('results.newRelic', { name: t(`relic.${u.id}.name`) }), color: COLORS.gold, line: t(`relic.${u.id}.desc`) };
+      return { icon: iconOr(icons, u.id), title: t('results.newRelic', { name: t(`relic.${u.id}.name`) }), color: COLORS.gold,
+        line: t(`relic.${u.id}.desc`) };
     case 'sutra':
-      return { icon: iconOr(icons, u.id), title: t('results.newSutra', { name: sutraName(u.id) }), color: COLORS.gold, line: t('results.sutraCards') };
+      return { icon: iconOr(icons, u.id), title: t('results.newSutra', { name: sutraName(u.id) }), color: COLORS.gold,
+        line: t('results.sutraCards') };
     case 'monk':
-      return { icon: iconOr(icons, `monk_${u.id}`, 1.2), title: t('results.newMonk', { name: t(`monk.${u.id}.name`) }), color: COLORS.gold, line: t(`monk.${u.id}.role`, statArgs(u.id)) };
+      return { icon: iconOr(icons, `monk_${u.id}`, 1.2), title: t('results.newMonk', { name: t(`monk.${u.id}.name`) }), color: COLORS.gold,
+        line: t(`monk.${u.id}.role`, statArgs(u.id)) };
     case 'rank': {
       const top = u.rank >= MASTERED;
       return {
-        icon: rimmed(iconOr(icons, u.relic), 64, top), title: t('results.rank', { relic: t(`relic.${u.relic}.name`), n: u.rank }),
-        color: top ? MASTERED_RIM : COLORS.gold, line: rankUpLine(u.relic, u.rank),
+        icon: rimmed(iconOr(icons, u.relic), 64, top),
+        title: t('results.rank', { relic: t(`relic.${u.relic}.name`), n: u.rank }),
+        color: top ? MASTERED_RIM : COLORS.gold,
+        line: rankUpLine(u.relic, u.rank),
       };
     }
     case 'inscription':
-      return { icon: iconOr(icons, `ins_${u.id}`), title: t('inscribe.unlocked', { name: inscriptionName(u.id) }), color: COLORS.gold, line: inscriptionLine(u.id) };
+      return { icon: iconOr(icons, `ins_${u.id}`), title: t('inscribe.unlocked', { name: inscriptionName(u.id) }), color: COLORS.gold,
+        line: inscriptionLine(u.id) };
     case 'tier': {
       const color = TIER_COLORS[u.tier];
       const gem = new Graphics()
@@ -55,7 +61,8 @@ function content(u: Unlock, icons: IconSheet): { icon: Container; title: string;
       star.x = 0;
       const holder = new Container();
       holder.addChild(star);
-      return { icon: holder, title: t('results.blessing'), color: COLORS.gold, line: t('results.blessingStat', { stats: statLines({ [u.stat]: u.n }).join('  ·  ') }) };
+      return { icon: holder, title: t('results.blessing'), color: COLORS.gold,
+        line: t('results.blessingStat', { stats: statLines({ [u.stat]: u.n }).join('  ·  ') }) };
     }
   }
 }
@@ -95,7 +102,8 @@ export function unlocksPart(unlocks: readonly Unlock[], icons: IconSheet, width:
     sub.position.set(textX, y + SUB_TOP);
     const h = Math.max(STRIP_H, SUB_TOP + sub.height + 18);
     icon.position.set(-width / 2 + 85, y + h / 2);
-    const strip = new Graphics().roundRect(-width / 2, y, width, h, 28).fill({ color: COLORS.outline, alpha: 0.35 }).stroke({ color, width: 4 });
+    const strip = new Graphics().roundRect(-width / 2, y, width, h, 28).fill({ color: COLORS.outline, alpha: 0.35 }).stroke({ color,
+      width: 4 });
     c.addChild(strip, icon, head, sub);
     y += h + GAP;
   }

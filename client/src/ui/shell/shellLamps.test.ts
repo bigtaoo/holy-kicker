@@ -19,7 +19,8 @@ const L = BALANCE.lamps;
 
 function late(cleared: number, patch: Partial<SaveData> = {}): Partial<SaveData> {
   const best = newSave().best.map((b, i) => (i < cleared ? BALANCE.waves : b));
-  return { firstRunDone: true, cleared, chapter: Math.min(cleared + 1, BALANCE.chapters), runs: 120, level: 30, best, stars: best.map((b) => (b ? 1 : 0)), ...patch };
+  return { firstRunDone: true, cleared, chapter: Math.min(cleared + 1, BALANCE.chapters), runs: 120, level: 30, best,
+    stars: best.map((b) => (b ? 1 : 0)), ...patch };
 }
 
 async function openTasks(rig: ShellRig): Promise<void> {

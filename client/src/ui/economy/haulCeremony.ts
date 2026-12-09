@@ -55,7 +55,8 @@ export function haulPlan(o: HaulInput): HaulPlan {
   const n = o.lines + o.tiers.length;
   const rows = Array.from({ length: n }, (_, i) => box + HAUL.first + Math.min(HAUL.cap, i * HAUL.step));
   const flips = o.tiers.map((_, i) => rows[o.lines + i]! + HAUL.fly * 0.7);
-  const end = Math.max(box + HAUL.first, ...rows.map((r) => r + HAUL.fly), ...flips.map((f) => f + CEREMONY.flip), pop === null ? 0 : pop + HAUL.burst);
+  const end = Math.max(box + HAUL.first, ...rows.map((r) => r + HAUL.fly), ...flips.map((f) => f + CEREMONY.flip),
+    pop === null ? 0 : pop + HAUL.burst);
   return { chest: o.chest, pop, box, rows, flips, tiers: o.tiers, lines: o.lines, end };
 }
 
@@ -79,7 +80,8 @@ export function chestPose(age: number, plan: HaulPlan): ChestPose {
     const u = (age - HAUL.drop) / HAUL.shake;
     const amp = 0.04 + 0.12 * u;
     const squash = clamp01((u - 0.8) / 0.2);
-    return { sx: 1 + 0.1 * squash, sy: 1 - 0.18 * squash, rot: amp * Math.sin(u * HAUL.kicks * 2 * Math.PI) * (1 - squash), lift: 0, alpha: 1 };
+    return { sx: 1 + 0.1 * squash, sy: 1 - 0.18 * squash, rot: amp * Math.sin(u * HAUL.kicks * 2 * Math.PI) * (1 - squash), lift: 0,
+      alpha: 1 };
   }
   const p = clamp01((age - pop) / 0.16);
   const stretch = 0.2 * (1 - outCubic(p));

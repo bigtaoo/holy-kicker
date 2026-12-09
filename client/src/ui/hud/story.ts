@@ -56,7 +56,8 @@ export function waveLine(chapter: number, wave: number, last: number): StoryLine
   const midLines = c > 1 || chapter <= 1;
   const night = isMidBoss(wave, last) ? midBossOf(chapter, wave) : null;
   const nightWho: Key | null = night && isNight(night) ? `boss.${night}` : null;
-  if (wave === mid && isMidBoss(wave, last)) return !midLines && !nightWho ? null : { who: nightWho ?? MID_SPEAKER[c - 1], say: say(chapter, 'midBefore') };
+  if (wave === mid && isMidBoss(wave, last))
+    return !midLines && !nightWho ? null : { who: nightWho ?? MID_SPEAKER[c - 1], say: say(chapter, 'midBefore') };
   if (night && isNight(night)) return { who: `boss.${night}`, say: `story.night.${night}` };
   if (wave === last) return isMidBoss(wave, last) ? null : { who: bossSpeaker(chapter), say: say(chapter, 'bossBefore') };
   if (wave === mid + 1 && isMidBoss(mid, last) && midLines) return { who: MONK, say: say(chapter, 'midAfter') };

@@ -71,7 +71,10 @@ export interface EconomyHost {
 /** Reports a lobby purchase, payout or rewarded offer to analytics (Backend.track). */
 export type LobbyTrack = (e: 'buy' | 'claim' | 'iap' | 'offer', p: Record<string, PropValue>) => void;
 
-const CHEST_TOASTS = { jade: 'shop.noJade', copper: 'gear.noCopper', used: 'shop.tomorrow', full: 'shop.full' } as const satisfies Record<string, Key>;
+const CHEST_TOASTS = { jade: 'shop.noJade', copper: 'gear.noCopper', used: 'shop.tomorrow', full: 'shop.full' } as const satisfies Record<
+  string,
+  Key
+>;
 
 type Modal = 'patrol' | 'tasks' | 'gift' | 'pick' | 'back' | 'event' | null;
 
@@ -80,7 +83,6 @@ const AD_FREE_TOASTS: Record<'buy' | 'restore', Record<string, Key>> = {
   buy: { owned: 'shop.bought', pending: 'shop.waiting', failed: 'shop.buyFailed' },
   restore: { owned: 'shop.restored', none: 'shop.nothingToRestore', failed: 'shop.storeOffline' },
 };
-
 
 export class EconomyUi {
   private modal: Modal = null;
@@ -243,7 +245,8 @@ export class EconomyUi {
     if ((chestsLeft(this.host.save(), this.now(), 'ad') ?? 0) > 0) this.offers.place('lobby_chest');
     const store = this.host.store;
     const at = shopSpots(kinds.length + (store ? 1 : 0), room, frameW, row && !store);
-    const deps = { save: this.host.save(), now: this.now(), icons: this.host.icons, playing: this.playing, open: (kind: ChestKind) => void this.open(kind) };
+    const deps = { save: this.host.save(), now: this.now(), icons: this.host.icons, playing: this.playing,
+      open: (kind: ChestKind) => void this.open(kind) };
     kinds.forEach((kind, i) => {
       const card = chestCard(deps, kind, at.w, at.h, at.row);
       card.position.set(at.at[i].x, at.at[i].y);
@@ -297,9 +300,13 @@ export class EconomyUi {
       }, this.host.patrolLook(), this.live, this.ticks));
     } else if (this.modal === 'tasks') {
       c.addChild(tasksPanel(save, this.now(), w, h, this.tasksView, this.achievePage, this.host.icons, {
-        claimTask: (i) => this.claim(claimTask(this.host.save(), this.now(), i), [{ what: 'task', task: i, kind: today(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
+        claimTask: (i) =>
+          this.claim(claimTask(this.host.save(), this.now(), i), [{ what: 'task', task: i,
+            kind: today(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
         bonus: () => this.claim(claimBonus(this.host.save(), this.now()), [{ what: 'bonus' }]),
-        claimGoal: (i) => this.claim(claimGoal(this.host.save(), this.now(), i), [{ what: 'goal', goal: i, kind: thisWeek(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
+        claimGoal: (i) =>
+          this.claim(claimGoal(this.host.save(), this.now(), i), [{ what: 'goal', goal: i,
+            kind: thisWeek(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
         weekBonus: () => this.pay(claimWeekBonus(this.host.save(), this.now()), 'claim', { what: 'weekBonus' }),
         claimMerit: () => this.pay(claimMerit(this.host.save(), this.now()), 'claim', { what: 'merit' }),
         claimTrial: () => {
@@ -341,7 +348,9 @@ export class EconomyUi {
         claim: () => {
           const s = this.host.save();
           const r = claimBack(s, s.back, dayKey(this.now()));
-          if (r) this.pay({ save: { ...payHaul(s, r.haul), back: r.back }, haul: r.haul }, 'claim', { what: 'back', n: s.back.given, tier: s.back.tier });
+          if (r)
+            this.pay({ save: { ...payHaul(s, r.haul), back: r.back }, haul: r.haul }, 'claim', { what: 'back', n: s.back.given,
+              tier: s.back.tier });
         },
         close: () => this.show(null),
       }));
@@ -354,7 +363,9 @@ export class EconomyUi {
             const cur = lanternTrack(s, this.now());
             const steps = cur ? eventWaiting(cur.p) : [];
             const r = cur && claimEvent(s, cur.p);
-            if (r) this.pay({ save: { ...payHaul(s, r.haul), event: r.progress }, haul: r.haul }, 'claim', { what: 'event', event: cur.e.id, steps: steps.join(',') });
+            if (r)
+              this.pay({ save: { ...payHaul(s, r.haul), event: r.progress }, haul: r.haul }, 'claim', { what: 'event', event: cur.e.id,
+                steps: steps.join(',') });
           },
           close: () => this.show(null),
         }));
@@ -404,7 +415,8 @@ export class EconomyUi {
       this.haulChest = null;
     }
     this.host.change(r.save);
-    this.host.track('buy', { item: 'lamp', n: r.lamp, spent: lampPrice(r.lamp), ...(r.title ? { title: r.title } : {}), ...(dye ? { dye } : {}) });
+    this.host.track('buy', { item: 'lamp', n: r.lamp, spent: lampPrice(r.lamp), ...(r.title ? { title: r.title } : {}),
+      ...(dye ? { dye } : {}) });
     if (r.title) this.host.toast(t('lamps.newTitle', { title: lampTitle(r.title) }));
   }
 

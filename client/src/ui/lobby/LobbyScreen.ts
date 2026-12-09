@@ -89,7 +89,8 @@ export class LobbyScreen implements Screen {
   private readonly econ: EconomyUi;
   private readonly boards: BoardUi;
   private readonly challenge: ChallengeUi;
-  private readonly techniques = new TechniqueUi({ save: () => this.save, change: (s) => this.change(s), relayout: () => this.relayout(), icons: () => this.icons });
+  private readonly techniques = new TechniqueUi({ save: () => this.save, change: (s) => this.change(s), relayout: () => this.relayout(),
+    icons: () => this.icons });
   private hint: Container | null = null;
   /** No panel, card or first-steps arrow is up: a prompt from outside may show (ui/panels/updatePrompt.ts). */
   idle = false;
@@ -199,7 +200,8 @@ export class LobbyScreen implements Screen {
     const reminders = this.actions.settings.reminders && redrawn(this.actions.settings.reminders, () => this.relayout());
     if (privacy?.asking()) this.view.addChild(consentCard(f.w, f.h - TAB_H - 200, privacy));
     else if (reminders?.offering()) this.view.addChild(reminderCard(f.w, f.h - TAB_H - 200, reminders));
-    if (this.tab === 'gear' && this.gearOpen) this.view.addChild(this.motion.panel('gear', gearOverlay(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
+    if (this.tab === 'gear' && this.gearOpen)
+      this.view.addChild(this.motion.panel('gear', gearOverlay(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
     const overlay = this.econ.overlay(f.w, f.h);
     if (overlay) this.view.addChild(this.motion.panel(this.econ.panelKey, overlay, overlay.children[0]));
     const daily = this.tab === 'play' ? this.challenge.overlay(f.w, f.h) : null;
@@ -210,30 +212,34 @@ export class LobbyScreen implements Screen {
     if (board) this.view.addChild(this.motion.panel('board', board));
     if (this.settingsOpen) {
       // its account page is a panel of its own, so going there and back pops like opening one
-      this.view.addChild(this.motion.panel(this.accountOpen ? 'account' : this.settingsPage ?? 'settings', lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
-        accountOpen: this.accountOpen,
-        openAccount: (open) => {
-          this.accountOpen = open;
-          this.relayout();
-        },
-        page: this.settingsPage,
-        openPage: (page) => {
-          this.settingsPage = page;
-          this.relayout();
-        },
-        close: () => {
-          this.settingsOpen = this.accountOpen = false;
-          this.settingsPage = null;
-          this.relayout();
-        },
-        relayout: () => this.relayout(),
-        toast: (text) => this.showToast(text),
-        redeem: this.actions.redeem && (() => void this.actions.redeem!().then((out) => this.redeemed(out))),
-      })));
+      this.view.addChild(
+        this.motion.panel(this.accountOpen ? 'account' : this.settingsPage ?? 'settings',
+          lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
+            accountOpen: this.accountOpen,
+            openAccount: (open) => {
+              this.accountOpen = open;
+              this.relayout();
+            },
+            page: this.settingsPage,
+            openPage: (page) => {
+              this.settingsPage = page;
+              this.relayout();
+            },
+            close: () => {
+              this.settingsOpen = this.accountOpen = false;
+              this.settingsPage = null;
+              this.relayout();
+            },
+            relayout: () => this.relayout(),
+            toast: (text) => this.showToast(text),
+            redeem: this.actions.redeem && (() => void this.actions.redeem!().then((out) => this.redeemed(out))),
+          })),
+      );
     }
     if (this.sheet) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(this.sheet, f)));
     if (this.merging) this.view.addChild(this.merging.view);
-    this.motion.after(this.view, { f, scene, tabs, content, tab: this.tab, purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
+    this.motion.after(this.view, { f, scene, tabs, content, tab: this.tab,
+      purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
     this.flight.attach(this.view, bar, f);
     this.toasts.restore(this.view, f);
     this.idle = !nextStep(this.save, Date.now()) && !privacy?.asking() && !reminders?.offering() && !(this.tab === 'gear' && this.gearOpen)
@@ -247,7 +253,12 @@ export class LobbyScreen implements Screen {
       this.relayout();
     };
     return lobbySheet(sheet, f, {
-      save: this.save, icons: this.icons, change: redraw, toast: (text) => this.showToast(text), track: this.actions.track, dyes: this.dyes,
+      save: this.save,
+      icons: this.icons,
+      change: redraw,
+      toast: (text) => this.showToast(text),
+      track: this.actions.track,
+      dyes: this.dyes,
       open: (next) => {
         this.sheet = next;
         this.relayout();
@@ -337,25 +348,22 @@ export class LobbyScreen implements Screen {
   }
 
   private trainTab(f: UiFrame, top: number): void {
-    const tab = trainTab(this.save, this.icons, this.trainPick, {
-      train: () => {
-        const now = Date.now();
-        if (now - this.trainedAt < TRAIN_GAP_MS) return;
-        const next = train(this.save);
-        if (next !== this.save) {
-          this.trainedAt = now;
-          this.actions.track('buy', { item: 'train', node: next.trained, spent: this.save.copper - next.copper });
-        }
-        this.change(next);
-        this.trainPick = null;
-        this.relayout();
-      },
+    const tab = trainTab(this.save, this.icons, this.trainPick, { train: () => {
+      const now = Date.now();
+      if (now - this.trainedAt < TRAIN_GAP_MS) return;
+      const next = train(this.save);
+      if (next !== this.save) {
+        this.trainedAt = now;
+        this.actions.track('buy', { item: 'train', node: next.trained, spent: this.save.copper - next.copper });
+      }
+      this.change(next);
+      this.trainPick = null;
+      this.relayout();
+    },
       pick: (n) => {
         this.trainPick = n;
         this.relayout();
-      },
-      toast: (text) => this.showToast(text),
-    }, { room: f.h - TAB_H - top, frameW: f.w, wide: isWide(f.w, f.h) });
+      }, toast: (text) => this.showToast(text) }, { room: f.h - TAB_H - top, frameW: f.w, wide: isWide(f.w, f.h) });
     tab.position.set(f.w / 2, top);
     this.view.addChild(tab);
   }
@@ -365,7 +373,9 @@ export class LobbyScreen implements Screen {
     this.settingsOpen = true;
   }
 
-  get shownTab(): Tab { return this.tab; }
+  get shownTab(): Tab {
+    return this.tab;
+  }
 
   /** Opens the tasks panel on the season trial's page (after a trial run). */
   openTrial(): void {
@@ -385,8 +395,15 @@ export class LobbyScreen implements Screen {
 
   private playTab(w: number, h: number): void {
     const tab = playTab(this.view, w, h, {
-      save: this.save, icons: this.icons, actions: this.actions, boards: this.boards, challenge: this.challenge,
-      econ: this.econ, techniques: this.techniques, patrolLook: () => this.patrolLook(), toast: (text) => this.showToast(text),
+      save: this.save,
+      icons: this.icons,
+      actions: this.actions,
+      boards: this.boards,
+      challenge: this.challenge,
+      econ: this.econ,
+      techniques: this.techniques,
+      patrolLook: () => this.patrolLook(),
+      toast: (text) => this.showToast(text),
       forms: () => {
         this.sheet = 'forms';
         this.relayout();

@@ -73,7 +73,8 @@ describe('the account panel', () => {
       changed = f;
       return () => (changed = null);
     };
-    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => lost, onNetwork }, () => undefined);
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => lost, onNetwork },
+      () => undefined);
     expect(textsIn(view)).not.toContain(slip);
     lost = true;
     changed!();

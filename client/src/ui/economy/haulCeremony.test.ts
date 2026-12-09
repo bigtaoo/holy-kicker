@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  chestPose, HAUL, haulBurstAt, haulChest, haulCuesBetween, haulPlan, jiggleAt, lidPose, rowPose,
-} from './haulCeremony';
+import { chestPose, HAUL, haulBurstAt, haulChest, haulCuesBetween, haulPlan, jiggleAt, lidPose, rowPose } from './haulCeremony';
 import { REVEALED } from '../results/resultsReveal';
 
 const chest = haulPlan({ chest: true, lines: 2, tiers: [4, 1] });

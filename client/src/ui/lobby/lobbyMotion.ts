@@ -4,10 +4,8 @@ import { entrances } from '../motion/clock';
 import { clamp01, inOutSine } from '../motion/ease';
 import { drive } from '../motion/nodeTween';
 import { motionInstant } from '../motion/policy';
-import {
-  badgeHop, BADGE_HOP, breatheAt, GLOW, glowX, HOP, hopY, rowIn, rowsEnd, SCENE_FADE,
-  TAB_OUT, TAB_SLIDE, tabOut, tabSlide,
-} from './lobbyMotionTiming';
+import { badgeHop, BADGE_HOP, breatheAt, GLOW, glowX, HOP, hopY, rowIn, rowsEnd, SCENE_FADE, TAB_OUT, TAB_SLIDE, tabOut,
+  tabSlide } from './lobbyMotionTiming';
 import { purse, type Purse } from './lobbyPurse';
 import { fadeAway, popFrames } from '../motion/panelMotion';
 import type { UiFrame } from '../layout/uiLayout';
@@ -165,11 +163,12 @@ export class LobbyMotion {
     this.glowAt = at;
     if (!this.switched) return turned;
     const from = this.glowFrom, dir = this.dir;
-    if (glow) play(glow, () => {
-      const p = entrances.progress(TAB, GLOW);
-      glow.x = glowX(from, at, p);
-      return p >= 1;
-    });
+    if (glow)
+      play(glow, () => {
+        const p = entrances.progress(TAB, GLOW);
+        glow.x = glowX(from, at, p);
+        return p >= 1;
+      });
     const pic = m.tabs.getChildByLabel('tabPic', true);
     if (pic) {
       const y = pic.y;

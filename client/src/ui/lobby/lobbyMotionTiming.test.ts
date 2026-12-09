@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  badgeHop, BADGE_HOP, breatheAt, glowX, hopY, PANEL_FADE, PANEL_FROM, PANEL_POP, panelOpen, rowIn, rowsEnd, spendFloat, TAB_DX, tabOut, tabSlide, toastLook, TOAST_IN, TOAST_OUT,
-} from './lobbyMotionTiming';
+import { badgeHop, BADGE_HOP, breatheAt, glowX, hopY, PANEL_FADE, PANEL_FROM, PANEL_POP, panelOpen, rowIn, rowsEnd, spendFloat, TAB_DX,
+  tabOut, tabSlide, toastLook, TOAST_IN, TOAST_OUT } from './lobbyMotionTiming';
 
 describe('lobby motion timing', () => {
   it('slides a tab in from the side of travel and lands it in place', () => {

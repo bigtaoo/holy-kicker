@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildSlot } from './buildSlots';
-import {
-  COUNTDOWN_PULSE, PLATE_TIME, SHEEN_EVERY, SHEEN_SWEEP, SLAM, SLAM_FROM, SPARK_LIFE,
-  bannerPose, clipBox, countdownPulses, dealsBetween, flightPoint, plateOffset, sheenPoly, slotChange, sparkPose,
-} from './hudMotion';
+import { COUNTDOWN_PULSE, PLATE_TIME, SHEEN_EVERY, SHEEN_SWEEP, SLAM, SLAM_FROM, SPARK_LIFE, bannerPose, clipBox, countdownPulses,
+  dealsBetween, flightPoint, plateOffset, sheenPoly, slotChange, sparkPose } from './hudMotion';
 
 describe('bannerPose', () => {
   it('slams in from big and settles at its size with the ink drawn', () => {
@@ -50,7 +48,9 @@ describe('sparkPose', () => {
 });
 
 describe('slotChange', () => {
-  const slot = (o: Partial<BuildSlot>): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o } as BuildSlot);
+  const slot = (
+    o: Partial<BuildSlot>,
+  ): BuildSlot => ({ kind: 'spell', icon: null, level: 0, state: 'empty', needs: null, ...o } as BuildSlot);
   const lit = slot({ icon: 'bell' as BuildSlot['icon'], level: 1, state: 'owned' as BuildSlot['state'] });
 
   it('tells a new item, a level, an evolution and anything else', () => {

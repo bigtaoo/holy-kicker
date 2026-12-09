@@ -26,7 +26,8 @@ export function arenaCard(d: ChapterCardDeps): Container {
   const title = fit(label(t('arena.title'), 64, COLORS.jade, CARD_STROKE), 640, 100);
   title.y = 70;
   const best = save.arenaBest;
-  const status = label(best.waves > 0 ? t('arena.best', { wave: best.waves, time: clockTenths(best.tenths) }) : t('lobby.notPlayed'), 48, CARD.quiet);
+  const status = label(best.waves > 0 ? t('arena.best', { wave: best.waves, time: clockTenths(best.tenths) }) : t('lobby.notPlayed'), 48,
+    CARD.quiet);
   status.y = 155;
   card.addChild(title, status);
   const ranks = d.boards.arenaButton();

@@ -48,12 +48,13 @@ function disc(x: number, y: number, r: number, fill: number, eyes: boolean): Gra
   g.circle(x, y, r).fill(fill);
   g.moveTo(x, y).arc(x, y, r, -0.15 * Math.PI, 0.85 * Math.PI).closePath().fill(shade(fill, -0.3));
   g.circle(x, y, r).stroke({ color: COLORS.outline, width: LINE });
-  if (eyes) for (const sx of [-1, 1]) g.circle(x + sx * r * 0.32, y - r * 0.15, Math.max(3, r * 0.14)).fill(EYE);
+  if (eyes) { for (const sx of [-1, 1]) g.circle(x + sx * r * 0.32, y - r * 0.15, Math.max(3, r * 0.14)).fill(EYE); }
   return g;
 }
 
 /** A figure `h` tall standing at (x, y), with a dark ground shadow `w` wide. */
-function figure(st: Stage, tex: Texture | undefined, x: number, y: number, h: number, w: number, flip = false, tint = 0xffffff, fallback = 0): void {
+function figure(st: Stage, tex: Texture | undefined, x: number, y: number, h: number, w: number, flip = false, tint = 0xffffff,
+  fallback = 0): void {
   const c = new Container();
   if (tex) {
     c.addChild(new Graphics().ellipse(x, y, w / 2, w / 7).fill({ color: COLORS.outline, alpha: 0.4 }));
@@ -160,7 +161,8 @@ function emerge(st: Stage): void {
     st.g.moveTo(-60, 58).arc(-30, 58, 30, Math.PI, 0).closePath().fill(FOE).stroke({ color: COLORS.outline, width: LINE });
     for (const sx of [-1, 1]) st.g.circle(-30 + sx * 10, 44, 5).fill(EYE);
   }
-  st.g.moveTo(-95, 60).lineTo(-80, 52).lineTo(-66, 64).moveTo(8, 64).lineTo(24, 52).lineTo(40, 62).stroke({ color: COLORS.outline, width: 6, join: 'miter' });
+  st.g.moveTo(-95, 60).lineTo(-80, 52).lineTo(-66, 64).moveTo(8, 64).lineTo(24, 52).lineTo(40, 62).stroke({ color: COLORS.outline, width: 6,
+    join: 'miter' });
   arrow(st.g, 30, 30, 70, 0);
   hero(st, 95, 40, 80);
 }

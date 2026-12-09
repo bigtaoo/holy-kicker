@@ -5,7 +5,9 @@ import { clearedWaves, keepable, reachedWave, runSummary } from './runSummary';
 /** The few fields these read, on a run of 40 waves. */
 function ended(outcome: SimState['outcome'], wave: number, waves = 40): SimState {
   return {
-    outcome, wave, tick: 95 * TICK_RATE + 2,
+    outcome,
+    wave,
+    tick: 95 * TICK_RATE + 2,
     config: { waves },
     players: [{ level: 12, monk: 'fat', relicId: 'staff' }],
   } as unknown as SimState;
@@ -42,7 +44,15 @@ describe('runSummary', () => {
 
   it('sums the run up for the backend', () => {
     expect(runSummary(ended('lost', 0), 3, true, 812)).toEqual({
-      chapter: 3, hard: true, won: false, wave: 1, tenths: 951, level: 12, kills: 812, monk: 'fat', relic: 'staff',
+      chapter: 3,
+      hard: true,
+      won: false,
+      wave: 1,
+      tenths: 951,
+      level: 12,
+      kills: 812,
+      monk: 'fat',
+      relic: 'staff',
     });
     expect(runSummary(ended('won', 40), 1, false, 0).won).toBe(true);
   });

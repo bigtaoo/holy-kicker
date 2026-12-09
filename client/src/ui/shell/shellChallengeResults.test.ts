@@ -47,7 +47,7 @@ describe('challenge results', { timeout: 30000 }, () => {
     expect(texts).toContain(t('challenge.checking'));
     expect(texts).toContain(t('weekly.after'));
     expect(srv.calls).toContain('POST /v1/challenge/runs');
-    expect(rig.store.load().weeks[0]).toMatchObject({ id: WEEK.id, best: 1 }) // waves cleared;
+    expect(rig.store.load().weeks[0]).toMatchObject({ id: WEEK.id, best: 1 }); // waves cleared;
     await tapWhenUp(rig, 'common.continue');
     await rig.until(() => rig.shell.place() === 'lobby');
     expect(rig.faults).toEqual([]);

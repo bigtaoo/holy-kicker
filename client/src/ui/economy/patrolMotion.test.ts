@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COIN_EVERY, arc, coinStep, dropFlies, noTwins, patrolPose, propX, roadProps, sackScale, settle, stepPace, wrap } from './patrolMotion';
+import { COIN_EVERY, arc, coinStep, dropFlies, noTwins, patrolPose, propX, roadProps, sackScale, settle, stepPace,
+  wrap } from './patrolMotion';
 
 describe('patrol motion', () => {
   it('walks until the patrol is full, then rests', () => {

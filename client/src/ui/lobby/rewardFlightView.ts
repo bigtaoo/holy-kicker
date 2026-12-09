@@ -3,7 +3,8 @@ import { formatAmount } from '../../i18n';
 import { TABS } from '../../meta/progress';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { TAB_H, tabCells } from './lobbyLayout';
-import { bumpAt, flightLength, gainOf, landingsBetween, piecesOf, poseAt, ROLL, shownAt, type Gain, type Piece, type Wallet } from './rewardFlight';
+import { bumpAt, flightLength, gainOf, landingsBetween, piecesOf, poseAt, ROLL, shownAt, type Gain, type Piece,
+  type Wallet } from './rewardFlight';
 import { uiSound } from '../widgets/uiSound';
 import type { UiFrame } from '../layout/uiLayout';
 import { COLORS } from '../widgets/colors';
@@ -62,7 +63,9 @@ export class RewardFlight {
     this.layer = view.addChild(new Container());
     this.layer.eventMode = 'none';
     this.sprites = this.pieces.map((p) => {
-      const s = p.kind === 'gear' ? this.gearPiece(p.icon) : iconSprite(this.icons, p.icon, 76) ?? new Graphics().circle(0, 0, 24).fill(p.kind === 'jade' ? COLORS.jade : COLORS.copper);
+      const s = p.kind === 'gear'
+        ? this.gearPiece(p.icon)
+        : iconSprite(this.icons, p.icon, 76) ?? new Graphics().circle(0, 0, 24).fill(p.kind === 'jade' ? COLORS.jade : COLORS.copper);
       s.visible = false;
       return this.layer!.addChild(s);
     });

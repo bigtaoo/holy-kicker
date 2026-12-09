@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { actButtons, adRerollDue, type HandActs } from './cardActs';
 
 const all: HandActs = { rerolls: 2, adRerolls: 2, bans: 2, skips: 3, heal: 10 };
-const keys = (acts: HandActs, ad: Parameters<typeof actButtons>[1], banning = false) => actButtons(acts, ad, banning).map((b) => `${b.key}${b.count}`);
+const keys = (acts: HandActs, ad: Parameters<typeof actButtons>[1], banning = false) =>
+  actButtons(acts, ad, banning).map((b) => `${b.key}${b.count}`);
 
 describe('the card action row', () => {
   it('offers a free reroll, a ban and a skip with their counts', () => {

@@ -21,7 +21,8 @@ export interface PauseBuildActions {
 }
 
 /** `enter`: the panel just opened, so it pops in over a fading backdrop. */
-export function pauseBuild(w: number, h: number, review: BuildReview, icons: IconSheet, keys: boolean, a: PauseBuildActions, enter = false): Container {
+export function pauseBuild(w: number, h: number, review: BuildReview, icons: IconSheet, keys: boolean, a: PauseBuildActions,
+  enter = false): Container {
   const view = new Container();
   const shade = backdrop(w, h);
   view.addChild(shade);

@@ -72,8 +72,16 @@ export class ResumeScreen implements Screen {
     const lines: [Container, number][] = [
       [fit(label(t('run.unfinished'), 72), 760), -320],
       // hard mode's red wears the outline red always has on the dark card
-      [fit(label(trial ? t('trial.title') : hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 56, hard ? COLORS.danger : COLORS.saffron, hard ? CARD_STROKE : {}), 760), -200],
-      [fit(label(trial ? t('trial.run', { n: wave }) : t(hard ? 'run.hardWave' : 'run.wave', { wave, total: waves }), 48, COLORS.dim), 760), -120],
+      [
+        fit(
+          label(trial ? t('trial.title') : hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 56,
+            hard ? COLORS.danger : COLORS.saffron, hard ? CARD_STROKE : {}),
+          760,
+        ),
+        -200,
+      ],
+      [fit(label(trial ? t('trial.run', { n: wave }) : t(hard ? 'run.hardWave' : 'run.wave', { wave, total: waves }), 48, COLORS.dim), 760),
+        -120],
       [label(t('run.unfinishedAsk'), 48, COLORS.text, { wordWrap: true, wordWrapWidth: 720, breakWords: true, align: 'center' }), -10],
     ];
     for (const [view, y] of lines) {

@@ -47,10 +47,12 @@ export function fallLines(info: DownInfo, wave: number, width: number, icons: Ic
   icon.scale.set(iconScale);
   const items: [Container, number][] = [[icon, 200 * iconScale]];
   items.push([fit(label(t(`run.fall.${info.cause}.cause`, { wave }), 56, COLORS.saffron), width), 80]);
-  const tip = label(t(`run.fall.${info.cause}.tip`), 48, COLORS.text, { wordWrap: true, wordWrapWidth: width, breakWords: true, lineHeight: 60 });
+  const tip = label(t(`run.fall.${info.cause}.tip`), 48, COLORS.text, { wordWrap: true, wordWrapWidth: width, breakWords: true,
+    lineHeight: 60 });
   items.push([tip, tip.height + 30]);
   if (info.goal) {
-    const goal = label(goalText(info.goal), 48, info.goal.kind === 'record' ? COLORS.jade : COLORS.trim, { wordWrap: true, wordWrapWidth: width, breakWords: true });
+    const goal = label(goalText(info.goal), 48, info.goal.kind === 'record' ? COLORS.jade : COLORS.trim, { wordWrap: true,
+      wordWrapWidth: width, breakWords: true });
     items.push([goal, goal.height + 40]);
   }
   return items;
@@ -60,7 +62,8 @@ export function fallLines(info: DownInfo, wave: number, width: number, icons: Ic
  * `keys`: a desktop, where the buttons wear their keys (Enter revives, Escape gives up; RunHud.key);
  * `enter`: the panel just opened, so it pops in over a fading backdrop. A revive on offer beats like a heart.
  */
-export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: number, actions: DownActions, icons: IconSheet, keys = false, enter = false): DownPanel {
+export function downPanel(f: UiFrame, down: Down, info: DownInfo | null, wave: number, actions: DownActions, icons: IconSheet, keys = false,
+  enter = false): DownPanel {
   const layer = new Container();
   let wait: Graphics | null = null;
   const shade = backdrop(f.w, f.h);

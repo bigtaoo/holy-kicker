@@ -47,7 +47,9 @@ export function lampGlyph(size: number, lit: boolean): Graphics {
   g.roundRect(-34 * s, 56 * s, 68 * s, 14 * s, 6 * s).fill(TEMPLE.bronze).stroke(ink);
   // the bowl, its lower right a step darker for the cel shadow
   g.moveTo(-50 * s, 0).lineTo(50 * s, 0).arc(0, 0, 50 * s, 0, Math.PI).closePath().fill(lit ? TEMPLE.goldLeaf : TEMPLE.creamMuted);
-  g.moveTo(8 * s, 6 * s).lineTo(46 * s, 6 * s).arc(8 * s, 6 * s, 38 * s, 0, Math.PI / 2).closePath().fill(lit ? TEMPLE.bronze : TEMPLE.inkMuted);
+  g.moveTo(8 * s, 6 * s).lineTo(46 * s, 6 * s).arc(8 * s, 6 * s, 38 * s, 0, Math.PI / 2).closePath().fill(
+    lit ? TEMPLE.bronze : TEMPLE.inkMuted,
+  );
   g.moveTo(-50 * s, 0).lineTo(50 * s, 0).arc(0, 0, 50 * s, 0, Math.PI).closePath().stroke(ink);
   return g;
 }
@@ -65,7 +67,9 @@ export function lampRows(save: SaveData, box: TasksBox, top: number, a: LampActi
     [t('lamps.lit', { n: save.lamps, total: L.count }), 56, COLORS.saffron],
     [rank ? t('lamps.rank', { title: lampTitle(rank) }) : t('lamps.none'), 48, COLORS.text],
     [t('lamps.about', { every: L.titleEvery }), 48, COLORS.dim],
-    ...(dyes ? [[t('lamps.dyes', { list: L.dyes.map((d) => d.at).join(t('common.listSep')) }), 48, COLORS.dim] as [string, number, number]] : []),
+    ...(dyes
+      ? [[t('lamps.dyes', { list: L.dyes.map((d) => d.at).join(t('common.listSep')) }), 48, COLORS.dim] as [string, number, number]]
+      : []),
   ];
   // a wide box is too short for four lines down: two columns of two
   lines.forEach(([text, size, color], i) => {
@@ -111,7 +115,10 @@ export function lampRows(save: SaveData, box: TasksBox, top: number, a: LampActi
   if (save.lamps < L.count) {
     const short = lampBlock(save) === 'copper';
     const price = formatAmount(lampPrice(save.lamps + 1));
-    const b = button(t('lamps.light', { n: save.lamps + 1, copper: price }), 820, 120, a.lightLamp, { fill: short ? COLORS.panelLocked : COLORS.saffron, size: 48 });
+    const b = button(t('lamps.light', { n: save.lamps + 1, copper: price }), 820, 120, a.lightLamp, {
+      fill: short ? COLORS.panelLocked : COLORS.saffron,
+      size: 48,
+    });
     b.y = y;
     c.addChild(b);
   } else {

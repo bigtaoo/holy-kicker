@@ -111,7 +111,9 @@ describe('a season trial closed mid-run', { timeout: 60_000 }, () => {
   /** No clock, no last fall, no chest ahead: what a trial run's HUD leaves out. */
   function recordShown(texts: string[]): string[] {
     const chest = t('run.nextChest', { wave: 999 }).replace('999', '');
-    return texts.filter((s) => /^\d+:\d\d/.test(s) || s === t('run.lastFall', { wave: 12 }) || (chest.trim() !== '' && s.includes(chest.trim())));
+    return texts.filter((s) =>
+      /^\d+:\d\d/.test(s) || s === t('run.lastFall', { wave: 12 }) || (chest.trim() !== '' && s.includes(chest.trim()))
+    );
   }
 
   it("resumes looking as a fresh one: none of the hard chapter's best, chests, last fall or clock", async () => {
@@ -119,8 +121,12 @@ describe('a season trial closed mid-run', { timeout: 60_000 }, () => {
     const zeros = newSave().best.map(() => 0);
     const save = veteran();
     const rig = await lobbyRig({
-      ...save, hardStars: save.stars!.map(() => 3), hardBest: save.best!.map(() => BALANCE.waves),
-      hardChests: zeros.map(() => 1), hardFell: zeros.map(() => 12), hardTimes: zeros.map(() => 9000),
+      ...save,
+      hardStars: save.stars!.map(() => 3),
+      hardBest: save.best!.map(() => BALANCE.waves),
+      hardChests: zeros.map(() => 1),
+      hardFell: zeros.map(() => 12),
+      hardTimes: zeros.map(() => 9000),
     });
     await openTrial(rig);
     await tapWhenUp(rig, 'trial.start');
@@ -163,7 +169,8 @@ describe('the chapter card on the hard track', { timeout: 30_000 }, () => {
   it("names this season's trial once it is open", async () => {
     const save = veteran();
     const rig = await lobbyRig({ ...save, hard: true, chapter: 1, stars: save.stars!.map(() => 3) });
-    const line = t('trial.card', { n: trialChapter(rig.store.load()), mutator: t(`mutator.${trialMutator(rig.store.load(), NOW)}` as Key) });
+    const line = t('trial.card', { n: trialChapter(rig.store.load()),
+      mutator: t(`mutator.${trialMutator(rig.store.load(), NOW)}` as Key) });
     await rig.until(() => words(rig).includes(line));
     expect(rig.faults).toEqual([]);
   });

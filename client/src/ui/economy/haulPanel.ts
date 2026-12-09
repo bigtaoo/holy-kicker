@@ -72,7 +72,7 @@ function chestParts(icons: IconSheet, id: string | null): { body: Sprite; lid: S
   if (!cut) {
     const seam = Math.round(f.height * LID);
     const slice = (y: number, h: number) => new Texture({ source: tex.source, frame: new Rectangle(f.x, f.y + y, f.width, h) });
-    halves.set(tex, (cut = { body: slice(seam, f.height - seam), lid: slice(0, seam) }));
+    halves.set(tex, cut = { body: slice(seam, f.height - seam), lid: slice(0, seam) });
   }
   const part = (piece: Texture, ay: number) => {
     const s = new Sprite(piece);
@@ -89,7 +89,8 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
   if (haul.copper > 0) lines.push([t('haul.copper', { n: formatAmount(haul.copper) }), 56, COLORS.copper, 'copper']);
   if (haul.jade > 0) lines.push([t('haul.jade', { n: formatAmount(haul.jade) }), 56, COLORS.jade, 'jade']);
   if (haul.monk) lines.push([t('haul.monk', { name: t(`monk.${haul.monk}.name`) }), 56, COLORS.gold, `monk_${haul.monk}`]);
-  for (const d of haul.dyes ?? []) lines.push([t('dye.got', { name: dyeName(BALANCE.dyes.list[d].id) }), 56, COLORS.gold, `dye:${BALANCE.dyes.list[d].id}`]);
+  for (const d of haul.dyes ?? [])
+    lines.push([t('dye.got', { name: dyeName(BALANCE.dyes.list[d].id) }), 56, COLORS.gold, `dye:${BALANCE.dyes.list[d].id}`]);
   // the tiles and their names come grouped and ordered alike (best first)
   const tiles = gearTiles(haul.drops, icons);
   const names = dropLines(haul.drops);
@@ -241,7 +242,7 @@ export function haulPanel(haul: Haul, icons: IconSheet, w: number, h: number, cl
     pop(age) {
       if (box.destroyed) return;
       const instant = motionInstant() || state.skipped;
-      if (!instant && age > state.last) for (const cue of haulCuesBetween(plan, state.last, age)) uiSound(cue);
+      if (!instant && age > state.last) { for (const cue of haulCuesBetween(plan, state.last, age)) uiSound(cue); }
       state.last = Math.max(state.last, age);
       pose(instant ? REVEALED : age);
     },

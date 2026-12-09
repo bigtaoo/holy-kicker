@@ -1,6 +1,7 @@
 import { Container } from 'pixi.js';
 import { formatAmount, t, type Key } from '../../i18n';
-import { achievementOrder, achievementProgress, achievementState, achievementsClaimed, achievementsReady, readyJade, type AchievementGoal } from '../../meta/achievements';
+import { achievementOrder, achievementProgress, achievementState, achievementsClaimed, achievementsReady, readyJade,
+  type AchievementGoal } from '../../meta/achievements';
 import { BALANCE } from '../../meta/balance';
 import { claimable } from '../../meta/daily';
 import { goalsClaimable } from '../../meta/goals';
@@ -87,7 +88,9 @@ export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: T
       const on = v === view;
       const tabW = widths[i] - 20;
       const b = button(t(key), tabW, tabH, () => !on && pick(v), {
-        fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.text : COLORS.dim, size: 48,
+        fill: on ? COLORS.saffron : COLORS.panelLocked,
+        textFill: on ? COLORS.text : COLORS.dim,
+        size: 48,
       });
       b.position.set(x + widths[i] / 2, box.head > 0 ? (first / perLine) * 110 - 10 : 0);
       x += widths[i];
@@ -132,7 +135,8 @@ export function achieveRows(save: SaveData, page: number, box: TasksBox, top: nu
 
   const ready = achievementsReady(save).length;
   if (ready > 0) {
-    const all = button(t('achieve.claimAll', { jade: readyJade(save) }), 760, 100, a.claimAll, { fill: COLORS.jade, textFill: COLORS.outline, size: 48 });
+    const all = button(t('achieve.claimAll', { jade: readyJade(save) }), 760, 100, a.claimAll, { fill: COLORS.jade,
+      textFill: COLORS.outline, size: 48 });
     all.y = top + box.head + 215;
     c.addChild(all);
   } else {
@@ -169,7 +173,9 @@ export function achieveRows(save: SaveData, page: number, box: TasksBox, top: nu
     } else {
       const on = state === 'ready';
       const b = button(on ? t('achieve.claim', { jade: g.jade }) : t('tasks.done'), 270, 110, () => on && a.claim(i), {
-        fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.text : COLORS.dim, size: 48,
+        fill: on ? COLORS.saffron : COLORS.panelLocked,
+        textFill: on ? COLORS.text : COLORS.dim,
+        size: 48,
       });
       b.x = 305;
       row.addChild(b);
@@ -185,7 +191,9 @@ export function achieveRows(save: SaveData, page: number, box: TasksBox, top: nu
     const target = p + dir;
     const ok = target >= 0 && target < pages;
     const b = button(dir < 0 ? '‹' : '›', 140, 110, () => ok && a.page(target), {
-      fill: ok ? COLORS.panel : COLORS.panelLocked, textFill: ok ? COLORS.text : COLORS.dim, size: 72,
+      fill: ok ? COLORS.panel : COLORS.panelLocked,
+      textFill: ok ? COLORS.text : COLORS.dim,
+      size: 72,
     });
     b.position.set(dir * 260, y);
     // a dead end reads as one: the arrow fades rather than only darkening a shade
