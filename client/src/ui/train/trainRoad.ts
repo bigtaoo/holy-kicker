@@ -119,7 +119,8 @@ export function roadLights(s: RoadSpec, next: number | null, nodes: ReadonlyMap<
   c.eventMode = 'none';
   const road = under.addChild(new Graphics());
   const dots = new Graphics();
-  const big = new Burst({ rays: { n: 10, r: 120, color: COLORS.gold, peak: 0.55 }, sparks: { n: 10, reach: 150, colors: [COLORS.gold, COLORS.saffron, 0xffffff], size: 18 } });
+  const big = new Burst({ rays: { n: 10, r: 120, color: COLORS.gold, peak: 0.55 },
+    sparks: { n: 10, reach: 150, colors: [COLORS.gold, COLORS.saffron, 0xffffff], size: 18 } });
   const small = new Burst({ sparks: { n: 8, reach: 110, colors: [COLORS.gold, COLORS.saffron], size: 14 } });
   c.addChild(big.view, small.view, dots);
   const node = s.trained;

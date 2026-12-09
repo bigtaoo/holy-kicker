@@ -18,7 +18,8 @@ export class ScreenWipe {
   /** A screen has been shown: the first one comes in without a wipe. */
   private shown = false;
 
-  constructor(private readonly layer: Container, private readonly size: () => { width: number; height: number }, private readonly safe: (s: Screen) => boolean) {
+  constructor(private readonly layer: Container, private readonly size: () => { width: number; height: number },
+    private readonly safe: (s: Screen) => boolean) {
     this.ink.eventMode = 'none';
     this.ink.visible = false;
   }

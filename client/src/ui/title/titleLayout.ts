@@ -49,7 +49,10 @@ export function titleLayout(w: number, h: number): TitleLayout {
     const heroFeet = playY - playH / 2 - 110;
     const heroH = Math.min(600, heroFeet - taglineY - 80);
     return {
-      wide, eave: EAVE, lanterns, lantern: LANTERN,
+      wide,
+      eave: EAVE,
+      lanterns,
+      lantern: LANTERN,
       logo: { x: w / 2, y: logoY, w: logoW },
       tagline: { x: w / 2, y: taglineY, maxW: w - 160 },
       play: { x: w / 2, y: playY, w: 640, h: playH },
@@ -66,7 +69,10 @@ export function titleLayout(w: number, h: number): TitleLayout {
   const heroFeet = h * 0.86;
   const heroH = Math.min(760, heroFeet - EAVE.depth - 140);
   return {
-    wide, eave: EAVE, lanterns, lantern: LANTERN,
+    wide,
+    eave: EAVE,
+    lanterns,
+    lantern: LANTERN,
     logo: { x: colX, y: logoY, w: logoW },
     tagline: { x: colX, y: taglineY, maxW: logoW },
     play: { x: colX, y: Math.min(h - playH, taglineY + 90 + playH / 2 + 60), w: 680, h: playH },

@@ -50,7 +50,7 @@ export function ruleLines(keys: readonly string[], width: number): Container {
       Object.assign(l.style, { wordWrap: true, breakWords: true, wordWrapWidth: width });
       const h = l.height;
       // the lines evened out, so no word (or character) is left alone on the last, as long as that adds no line
-      for (let w = one / Math.round(h / lineH) + size; ; w += size) {
+      for (let w = one / Math.round(h / lineH) + size;; w += size) {
         l.style.wordWrapWidth = Math.min(w, width);
         if (w >= width || l.height <= h) break;
       }
@@ -66,7 +66,9 @@ export function ruleLines(keys: readonly string[], width: number): Container {
 /** Breaks `l` (showing `text`) into two lines after the colon or comma nearest its middle, if both then fit `width`
  *  (also the monk panel's stats). */
 export function breakAtPause(l: Text, text: string, width: number): boolean {
-  const cuts = [...text.matchAll(/[:：,，]/g)].map((m) => m.index + 1).sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2));
+  const cuts = [...text.matchAll(/[:：,，]/g)].map((m) => m.index + 1).sort((a, b) =>
+    Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2)
+  );
   for (const at of cuts) {
     l.text = `${text.slice(0, at).trimEnd()}
 ${text.slice(at).trimStart()}`;
@@ -92,7 +94,8 @@ export interface WeeklyPageActions {
  * The weekly page's parts, drawn into the panel `box` (`width` wide, its top edge at `top`), from y 165 on;
  * everything under `rules` (weeklyRules) moves down by their grow.
  */
-export function weeklyPage(box: Container, top: number, width: number, w: WeeklyView, icons: IconSheet, rules: Rules, actions: WeeklyPageActions): void {
+export function weeklyPage(box: Container, top: number, width: number, w: WeeklyView, icons: IconSheet, rules: Rules,
+  actions: WeeklyPageActions): void {
   const add = (text: string, size: number, fill: number, y: number) => {
     const l = fit(label(text, size, fill), width - 100);
     l.y = top + (y > 600 ? y + rules.grow : y); // what lies under the rules moves down
@@ -118,7 +121,9 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
   weeklyTiers().forEach((tier, i) => box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + 740 + i * 68, icons)));
   if (w.state === 'update') add(t('weekly.update'), 48, COLORS.danger, 1025);
   else if (w.invite) add(inviteLine(w.invite.waves, w.best, w.challenge.waves), 48, COLORS.gold, 1025);
-  else add(w.best > 0 ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) }) : t('weekly.noBest'), 48, w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
+  else
+    add(w.best > 0 ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) }) : t('weekly.noBest'), 48,
+      w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
   let y = 1080;
   if (w.reply && w.state === 'open') {
     add(t('weekly.rank', { rank: w.reply.rank, total: w.reply.total }), 48, COLORS.text, y);
@@ -188,7 +193,8 @@ export function claimCard(w: number, h: number, c: WeekClaim, icons: IconSheet, 
     medal.y = top + 230;
     box.addChild(medal);
   }
-  const line = fit(label(c.rank > 0 ? t('weekly.claimRank', { rank: c.rank, total: c.total }) : t('weekly.claimNoRank'), 48, COLORS.text), CLAIM_W - 80);
+  const line = fit(label(c.rank > 0 ? t('weekly.claimRank', { rank: c.rank, total: c.total }) : t('weekly.claimNoRank'), 48, COLORS.text),
+    CLAIM_W - 80);
   line.y = top + (medal ? 360 : 260);
   box.addChild(line);
   const gain = new Container();

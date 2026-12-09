@@ -1,5 +1,6 @@
 import { Container, type Text } from 'pixi.js';
-import { boardId, DICE, packDice, topPercent, unpackDice, type BoardReply, type BoardRow, type ChallengeBoardReply, type TopRun } from '@hk/protocol';
+import { boardId, DICE, packDice, topPercent, unpackDice, type BoardReply, type BoardRow, type ChallengeBoardReply,
+  type TopRun } from '@hk/protocol';
 import { ARENA } from '@hk/engine';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
@@ -93,13 +94,15 @@ export class BoardUi {
   private watch: WatchTop | null = null;
   private weekly: WeeklyBoardState = { chosen: 0, busy: null, failed: null };
 
-  constructor(private readonly fetchBoard: FetchBoard | null, private readonly relayout: () => void, private readonly icons: IconSheet = new Map()) {}
+  constructor(private readonly fetchBoard: FetchBoard | null, private readonly relayout: () => void,
+    private readonly icons: IconSheet = new Map()) {}
 
   /** The button that opens chapter `chapter`'s board, or null offline. */
   button(chapter: number, hard: boolean): Container | null {
     if (!this.fetchBoard) return null;
     const name = chapterName(chapter);
-    const view = { id: boardId(chapter, hard, THEME), title: t('board.title', { n: chapter, name }), sub: hard ? t('lobby.hard') : t('lobby.normal'), color: hard ? COLORS.danger : COLORS.text };
+    const view = { id: boardId(chapter, hard, THEME), title: t('board.title', { n: chapter, name }),
+      sub: hard ? t('lobby.hard') : t('lobby.normal'), color: hard ? COLORS.danger : COLORS.text };
     return button(t('board.button'), 200, 80, () => this.show(view), { fill: COLORS.panelLocked, size: 48 });
   }
 
@@ -191,7 +194,8 @@ export class BoardUi {
     const shown = r.rows.slice(0, n).some((row) => row.tag === mineTag);
     const footY = y0 + perCol * rh + 40;
     if (weekly) {
-      const tl = chosenTimeline(weekly, this.weekly, n, this.icons, BOX_W - 100, 360, rowName, (row, top, from) => this.watchTop(row, top, from));
+      const tl = chosenTimeline(weekly, this.weekly, n, this.icons, BOX_W - 100, 360, rowName,
+        (row, top, from) => this.watchTop(row, top, from));
       if (tl) {
         tl.position.set(colX(1), wide ? y0 : footY + 140);
         c.addChild(tl);
@@ -216,7 +220,11 @@ export class BoardUi {
       return c;
     }
     if (r.mine && !shown && !challenge) return c;
-    const text = pending ? t('challenge.checking') : challenge && r.mine ? t('challenge.top', { n: topPercent(r.mine.rank, r.total) }) : t('board.total', { n: r.total });
+    const text = pending
+      ? t('challenge.checking')
+      : challenge && r.mine
+      ? t('challenge.top', { n: topPercent(r.mine.rank, r.total) })
+      : t('board.total', { n: r.total });
     const foot = label(text, 48, challenge && r.mine ? COLORS.saffron : COLORS.dim);
     foot.y = footAt;
     c.addChild(foot);

@@ -61,7 +61,8 @@ export interface DollSlot {
  * The six slots around x = 0 from y = 0 down, room for the hero between them; `wide` widens their
  * labels. Once sockets show, each slot but the relic carries its socket's seal, which `pick` opens.
  */
-export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], open: (slot: GearSlot) => void, wide = false, pick?: (i: number) => void): Container {
+export function gearDoll(save: SaveData, icons: IconSheet, slots: DollSlot[], open: (slot: GearSlot) => void, wide = false,
+  pick?: (i: number) => void): Container {
   const textW = wide ? WIDE_TEXT_W : TEXT_W;
   const sideX = wide ? WIDE_SIDE_X : SIDE_X;
   const c = new Container();
@@ -106,7 +107,9 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   const top = new Container();
   // the tier's colour is the rim: a ring between two outlines, so pale tiers still read on the light face
   const face = new Graphics().circle(0, 0, SLOT_R).fill(fill).stroke({ color: COLORS.outline, width: 7 });
-  if (found) face.circle(0, 0, SLOT_R - 9).stroke({ color: TIER_COLORS[tier], width: 10 }).circle(0, 0, SLOT_R - 15).stroke({ color: COLORS.outline, width: 3 });
+  if (found)
+    face.circle(0, 0, SLOT_R - 9).stroke({ color: TIER_COLORS[tier], width: 10 }).circle(0, 0, SLOT_R - 15).stroke({ color: COLORS.outline,
+      width: 3 });
   if (found && dangerShapes(vision())) tierPips(face, tier);
   else face.circle(0, 0, SLOT_R - 14).stroke({ color: shade(fill, -0.12), width: 3 });
   top.addChild(face);
@@ -122,7 +125,11 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   const name = label(itemName(item), NAME_SIZE, found ? COLORS.text : COLORS.dim, {
     // Chinese and Japanese names have no spaces: they may break between any two characters
     // (the wrap measures the letters without their outline, so it wraps a little short of the column)
-    ...STROKE, wordWrap: true, wordWrapWidth: textW - 8, lineHeight: NAME_LINE, breakWords: CJK.test(itemName(item)),
+    ...STROKE,
+    wordWrap: true,
+    wordWrapWidth: textW - 8,
+    lineHeight: NAME_LINE,
+    breakWords: CJK.test(itemName(item)),
   });
   name.anchor.set(0.5, 0);
   // it wraps between words; only a single word wider than the column, or a third line (which would
@@ -132,7 +139,11 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   name.y = SLOT_R + LIP + 12;
   const subText = found ? tierName(tier as Tier) : t('gear.none');
   const sub = label(subText, TIER_SIZE, found ? TIER_COLORS[tier] : COLORS.dim, {
-    ...STROKE, wordWrap: true, wordWrapWidth: textW - 8, lineHeight: NAME_LINE, breakWords: CJK.test(subText),
+    ...STROKE,
+    wordWrap: true,
+    wordWrapWidth: textW - 8,
+    lineHeight: NAME_LINE,
+    breakWords: CJK.test(subText),
   });
   sub.anchor.set(0.5, 0);
   sub.y = name.y + name.height + 2;
@@ -149,7 +160,10 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   view.addChild(base, top, name, sub);
   view.eventMode = 'static';
   view.cursor = 'pointer';
-  view.hitArea = { contains: (x: number, y: number) => x * x + y * y <= (SLOT_R + 16) ** 2 || (Math.abs(x) <= textW / 2 && y > 0 && y <= sub.y + sub.height) };
+  view.hitArea = {
+    contains: (x: number, y: number) =>
+      x * x + y * y <= (SLOT_R + 16) ** 2 || (Math.abs(x) <= textW / 2 && y > 0 && y <= sub.y + sub.height),
+  };
   let down = false;
   const press = (on: boolean) => (top.y = on ? LIP * 0.7 : 0);
   view.on('pointerdown', () => {

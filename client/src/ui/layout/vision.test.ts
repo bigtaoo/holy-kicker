@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { VISIONS } from '../../meta/prefs';
-import { DANGER_MAGENTA, DANGER_RED, SIMULATED, TIER_PALETTES, dangerColor, dangerShapes, deltaE, onVision, setVision, simulate, vision } from './vision';
+import { DANGER_MAGENTA, DANGER_RED, SIMULATED, TIER_PALETTES, dangerColor, dangerShapes, deltaE, onVision, setVision, simulate,
+  vision } from './vision';
 
 /** Smallest ΔE between neighbouring tiers, and between any two, as `kind` sees the palette. */
 function gaps(p: readonly number[], kind: Parameters<typeof deltaE>[2]) {

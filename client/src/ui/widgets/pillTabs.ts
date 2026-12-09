@@ -24,7 +24,11 @@ export function pillTabs(names: readonly string[], on: number, pick: (i: number)
     const lit = i === on;
     l.anchor.set(0.5);
     const tab = new Container();
-    tab.addChild(new Graphics().roundRect(-w / 2, -H / 2, w, H, H / 2).fill(lit ? COLORS.saffron : SLOT).stroke({ color: lit ? COLORS.outline : RIM, width: 5 }), l);
+    tab.addChild(
+      new Graphics().roundRect(-w / 2, -H / 2, w, H, H / 2).fill(lit ? COLORS.saffron : SLOT).stroke({ color: lit ? COLORS.outline : RIM,
+        width: 5 }),
+      l,
+    );
     tab.x = -total / 2 + w / 2 + i * (w + GAP);
     if (!lit) {
       tab.eventMode = 'static';

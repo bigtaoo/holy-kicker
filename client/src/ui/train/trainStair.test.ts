@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOARD_COLS, BOARD_ROW, BOARD_STEP, MIN_ROW } from './trainBoard';
-import { flightDir, flightEnds, flightK, flightLit, gateRows, K_FOOT, K_PEAK, landingAt, nodeScale, riseOf, stairLink, stairPos, starsIn, TURN_GAP, TURN_X, type StairSpec } from './trainStair';
+import { flightDir, flightEnds, flightK, flightLit, gateRows, K_FOOT, K_PEAK, landingAt, nodeScale, riseOf, stairLink, stairPos, starsIn,
+  TURN_GAP, TURN_X, type StairSpec } from './trainStair';
 
 const whole: StairSpec = { rows: 10, row: BOARD_ROW, flight0: 0, flights: 10 };
 const summit: StairSpec = { rows: 5, row: BOARD_ROW, flight0: 5, flights: 10 };

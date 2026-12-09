@@ -57,15 +57,24 @@ const CORNER_SHADE: readonly (readonly [number, number, number])[] = [[4, 40, 0.
 const gradients = new Map<string, FillGradient>();
 function gradient(key: string, make: () => FillGradient): FillGradient {
   let g = gradients.get(key);
-  if (!g || g.colorStops.length === 0) gradients.set(key, (g = make()));
+  if (!g || g.colorStops.length === 0) gradients.set(key, g = make());
   return g;
 }
 const stops = (colours: readonly number[]) => colours.map((c, i) => ({ offset: i / (colours.length - 1), color: new Color(c).toHex() }));
 const paperFill = (lit: boolean) => gradient(lit ? 'lit' : 'plain', () => new FillGradient({
-  type: 'linear', start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, colorStops: stops(PAPER_SHADES[lit ? 'lit' : 'plain']), textureSpace: 'local',
+  type: 'linear',
+  start: { x: 0, y: 0 },
+  end: { x: 0, y: 1 },
+  colorStops: stops(PAPER_SHADES[lit ? 'lit' : 'plain']),
+  textureSpace: 'local',
 }));
 const discFill = (lit: boolean) => gradient(lit ? 'disc-lit' : 'disc', () => new FillGradient({
-  type: 'radial', center: { x: 0.5, y: 0.5 }, innerRadius: 0, outerCenter: { x: 0.5, y: 0.5 }, outerRadius: 0.5, textureSpace: 'local',
+  type: 'radial',
+  center: { x: 0.5, y: 0.5 },
+  innerRadius: 0,
+  outerCenter: { x: 0.5, y: 0.5 },
+  outerRadius: 0.5,
+  textureSpace: 'local',
   colorStops: stops(lit ? [0xffffff, TEMPLE.paperLit] : [mixColor(TEMPLE.paperAged, TEMPLE.paperLit, 0.5), TEMPLE.paperAged]),
 }));
 
@@ -86,7 +95,8 @@ function fibreRandom(seed: number): () => number {
  * (a Graphics fill); its drop shadow is `cardShadow`, apart, so a tap just below never picks it.
  * The ribbon's tail is at `tail` (y from the card's middle), by default just above the bottom border.
  */
-export function paperFace(kind: CardKind, w: number, h: number, radius: number, ribbonX: number, small = false, tail = h / 2 - INK_IN - 18): Graphics {
+export function paperFace(kind: CardKind, w: number, h: number, radius: number, ribbonX: number, small = false,
+  tail = h / 2 - INK_IN - 18): Graphics {
   const g = new Graphics().roundRect(-w / 2, -h / 2, w, h, radius).fill(paperFill(kind === 'evolve'));
   // handled paper: darker towards the corners, in a few quiet steps
   for (const [d, r, alpha] of CORNER_SHADE) {

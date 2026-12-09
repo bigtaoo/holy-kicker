@@ -14,8 +14,13 @@ import { TEMPLE } from './palette';
 const SURFACES = THEME === 'corgi'
   ? { bg: 0x1b2026, panel: 0x2b333b, panelLocked: 0x22282e, outline: 0x0a0d10, text: 0xffffff, dim: 0x9ba6b0, trim: 0x9db8c9 }
   : {
-    bg: TEMPLE.night, panel: TEMPLE.lacquer, panelLocked: TEMPLE.lacquerUnlit, outline: TEMPLE.outline,
-    text: TEMPLE.cream, dim: TEMPLE.creamMuted, trim: TEMPLE.goldLeaf,
+    bg: TEMPLE.night,
+    panel: TEMPLE.lacquer,
+    panelLocked: TEMPLE.lacquerUnlit,
+    outline: TEMPLE.outline,
+    text: TEMPLE.cream,
+    dim: TEMPLE.creamMuted,
+    trim: TEMPLE.goldLeaf,
   };
 
 export const COLORS = {

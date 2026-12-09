@@ -63,7 +63,8 @@ export type Inner = readonly number[];
  * (x, y, w, h), in logical units: scaled as nineSlices scales the corners, so the area stays inside
  * the rim at every size.
  */
-export function innerBox(frame: AtlasFrame, inner: Inner, texels: number, x: number, y: number, w: number, h: number, corner = 1): { x: number; y: number; w: number; h: number; r: number } {
+export function innerBox(frame: AtlasFrame, inner: Inner, texels: number, x: number, y: number, w: number, h: number,
+  corner = 1): { x: number; y: number; w: number; h: number; r: number } {
   const [l, t, r, b] = frame.insets;
   const unit = corner / texels;
   const k = Math.min(1, w / ((l + r) * unit), h / ((t + b) * unit));

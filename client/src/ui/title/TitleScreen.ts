@@ -12,7 +12,8 @@ import { mixColor, TEMPLE } from '../widgets/palette';
 import { panelKey } from '../widgets/panelKeys';
 import { paperLantern } from '../widgets/paperLantern';
 import { fit, label } from '../widgets/text';
-import { BALL_FLIGHT, ballFlight, KICK_CONTACT, KICK_EVERY, logoBox, overlaps, taglineBox, titleLayout, titleStars, twinkle, type TitleLayout } from './titleLayout';
+import { BALL_FLIGHT, ballFlight, KICK_CONTACT, KICK_EVERY, logoBox, overlaps, taglineBox, titleLayout, titleStars, twinkle,
+  type TitleLayout } from './titleLayout';
 
 // The title screen a new save opens on (docs/art-direction.md section 15, step 7): the temple's
 // eave across the top of a cold night with two red lanterns hanging from it, the logo, a line
@@ -129,7 +130,8 @@ export class TitleScreen implements Screen {
     if (!ball) return;
     const at = this.kickAt < 0 ? null : ballFlight(this.clock - this.kickAt - KICK_CONTACT, this.ballFrom.reach);
     // before the foot meets it the ball waits at his toe; after its flight a new one is there again
-    const resting = this.kickAt < 0 || this.clock - this.kickAt < KICK_CONTACT || this.clock - this.kickAt - KICK_CONTACT > BALL_FLIGHT + 0.4;
+    const resting = this.kickAt < 0 || this.clock - this.kickAt < KICK_CONTACT ||
+      this.clock - this.kickAt - KICK_CONTACT > BALL_FLIGHT + 0.4;
     ball.visible = resting || at !== null;
     ball.alpha = at ? at.alpha : 1;
     ball.position.set(this.ballFrom.x + (at?.x ?? 0), this.ballFrom.y + (at?.y ?? 0));
@@ -230,13 +232,15 @@ function halls(f: UiFrame, l: TitleLayout): Container {
     const walls = new Graphics().rect(cx - w * 0.36, base - wallH, w * 0.72, wallH).fill(HALL);
     const roof = eave(w, 28, 34, { fill: HALL, trim: null, outline: 0 });
     roof.position.set(cx - w / 2, base - wallH - 28);
-    const ridge = new Graphics().poly([cx - w * 0.38, base - wallH - 26, cx + w * 0.38, base - wallH - 26, cx + w * 0.22, base - wallH - 70, cx - w * 0.22, base - wallH - 70]).fill(HALL);
+    const ridge = new Graphics().poly([cx - w * 0.38, base - wallH - 26, cx + w * 0.38, base - wallH - 26, cx + w * 0.22, base - wallH - 70,
+      cx - w * 0.22, base - wallH - 70]).fill(HALL);
     c.addChild(walls, ridge, roof);
     if (wallH > 140) {
       // the upper tier
       const top = eave(w * 0.58, 22, 28, { fill: HALL, trim: null, outline: 0 });
       top.position.set(cx - w * 0.29, base - wallH - 92);
-      const roofTop = new Graphics().poly([cx - w * 0.2, base - wallH - 90, cx + w * 0.2, base - wallH - 90, cx + w * 0.08, base - wallH - 128, cx - w * 0.08, base - wallH - 128]).fill(HALL);
+      const roofTop = new Graphics().poly([cx - w * 0.2, base - wallH - 90, cx + w * 0.2, base - wallH - 90, cx + w * 0.08,
+        base - wallH - 128, cx - w * 0.08, base - wallH - 128]).fill(HALL);
       c.addChild(roofTop, top);
     }
     // a lit window or two: someone is still up

@@ -136,7 +136,8 @@ export function shareCardLayout(card: ShareCard): CardLayout {
   const icon = 120;
   const gap = 90;
   const rowW = n * icon + (n - 1) * gap;
-  const spells = Array.from({ length: n }, (_, i) => ({ x: mid - rowW / 2 + icon / 2 + i * (icon + gap), y: 1075, size: icon, labelY: 1170 }));
+  const spells = Array.from({ length: n },
+    (_, i) => ({ x: mid - rowW / 2 + icon / 2 + i * (icon + gap), y: 1075, size: icon, labelY: 1170 }));
   const footY = frame.y + frame.h - 60;
   return {
     frame,

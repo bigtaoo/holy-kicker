@@ -32,7 +32,8 @@ function shown(view: Container, stage: Container): boolean {
 }
 
 /** The shown spots' centres in page pixels, given the canvas's rect and the stage's size. */
-export function spotCentres(stage: Container, rect: { left: number; top: number; width: number; height: number }, stageW: number, stageH: number): Record<string, [number, number]> {
+export function spotCentres(stage: Container, rect: { left: number; top: number; width: number; height: number }, stageW: number,
+  stageH: number): Record<string, [number, number]> {
   const out: Record<string, [number, number]> = {};
   for (const [name, view] of spots) {
     if (!shown(view, stage)) {
@@ -40,7 +41,8 @@ export function spotCentres(stage: Container, rect: { left: number; top: number;
       continue;
     }
     const b = view.getBounds();
-    out[name] = [Math.round(rect.left + ((b.x + b.width / 2) * rect.width) / stageW), Math.round(rect.top + ((b.y + b.height / 2) * rect.height) / stageH)];
+    out[name] = [Math.round(rect.left + ((b.x + b.width / 2) * rect.width) / stageW),
+      Math.round(rect.top + ((b.y + b.height / 2) * rect.height) / stageH)];
   }
   return out;
 }
@@ -48,7 +50,8 @@ export function spotCentres(stage: Container, rect: { left: number; top: number;
 let last = 0;
 
 /** Writes the place and the spots onto <html>, at most four times a second. */
-export function publishSpots(place: string, stage: Container, canvas: HTMLCanvasElement, stageW: number, stageH: number, now: number): void {
+export function publishSpots(place: string, stage: Container, canvas: HTMLCanvasElement, stageW: number, stageH: number,
+  now: number): void {
   if (typeof document === 'undefined' || !document.documentElement?.dataset || now - last < 250) return;
   last = now;
   const html = document.documentElement;

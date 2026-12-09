@@ -42,7 +42,7 @@ describe('temple palette', () => {
       ['muted ink on paper', TEMPLE.inkMuted, TEMPLE.paper],
       ["ink on aged paper (a card's foot)", TEMPLE.ink, TEMPLE.paperAged],
       ['muted ink on aged paper', TEMPLE.inkMuted, TEMPLE.paperAged],
-      ['a new item\'s vermilion tag on paper', TEMPLE.vermilion, TEMPLE.paper],
+      ["a new item's vermilion tag on paper", TEMPLE.vermilion, TEMPLE.paper],
       ['cream on lacquer', TEMPLE.cream, TEMPLE.lacquer],
       ['cream on the night', TEMPLE.cream, TEMPLE.nightDeep],
       ['gold leaf on deep lacquer', TEMPLE.goldLeaf, TEMPLE.lacquerDeep],

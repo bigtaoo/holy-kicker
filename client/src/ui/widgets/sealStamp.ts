@@ -77,10 +77,12 @@ export function sealContext(): GraphicsContext {
   const f = half - 9;
   const t = 4;
   const bars: [number, number, number, number][] = [
-    [-f + 3, -f, 20 + f - 3, t], [24, -f, f - 3 - 24, t], // top, broken at x 20..24
+    [-f + 3, -f, 20 + f - 3, t],
+    [24, -f, f - 3 - 24, t], // top, broken at x 20..24
     [-f + 3, f - t, 2 * f - 6, t], // bottom
     [-f, -f + 7, t, 2 * f - 14], // left
-    [f - t, -f + 7, t, 22 + f - 7], [f - t, 26, t, f - 7 - 26], // right, broken at y 22..26
+    [f - t, -f + 7, t, 22 + f - 7],
+    [f - t, 26, t, f - 7 - 26], // right, broken at y 22..26
   ];
   for (const [x, y, w, h] of bars) g.rect(x, y, w, h);
   // the lotus: a tall petal, a leaning one either side, a bud above, two lines of water below
@@ -90,11 +92,13 @@ export function sealContext(): GraphicsContext {
   g.circle(0, -31, 2.6);
   g.roundRect(-23, 15, 46, 4.5, 2.2).roundRect(-14, 23.5, 28, 4, 2);
   // a few specks of the worn ink, in the band outside the frame
-  for (const [x, y, r] of [[-44, -20, 1.3], [-30, 44.5, 1], [12, -44.5, 1], [44.5, 8, 0.9], [44, 40, 1.1], [-44.5, 30, 0.8]] as const) g.circle(x, y, r);
+  for (const [x, y, r] of [[-44, -20, 1.3], [-30, 44.5, 1], [12, -44.5, 1], [44.5, 8, 0.9], [44, 40, 1.1], [-44.5, 30, 0.8]] as const)
+    g.circle(x, y, r);
   // where the ink ran dry: a starved streak down the lightly pressed lower left, flecks in the field
   g.poly([-46, 12, -44.2, 10, -43, 24, -43.6, 38, -45.6, 36, -46.4, 24]);
   g.poly([-30, 45.5, -12, 44.2, -4, 45, -12, 46.6]);
-  for (const [x, y, r] of [[-32, 24, 1.6], [-28, 31, 1], [-34, -30, 1.1], [31, -27, 1.3], [33, 30, 0.9], [-20, 33, 0.8], [26, 34, 1.2]] as const) g.circle(x, y, r);
+  for (const [x, y, r] of [[-32, 24, 1.6], [-28, 31, 1], [-34, -30, 1.1], [31, -27, 1.3], [33, 30, 0.9], [-20, 33, 0.8], [26, 34,
+    1.2]] as const) g.circle(x, y, r);
   g.cut();
   shared = g;
   return g;

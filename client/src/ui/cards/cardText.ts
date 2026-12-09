@@ -1,8 +1,7 @@
-import {
-  BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS, type FormId,
-  BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE, FISH, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, PASSIVES, RELIC_IDS, RELIC_LEVELS, SHRINE, SPELL_CAST, SPELL_EVOLVED, SPELL_LEVELS, STAFF_AWAKENED, STAFF_LEVELS, TICK_RATE,
-  type Card, type CardKind, type InscriptionId, type PassiveId, type Stat, type Player, type RelicId, type SpellId, type SutraId,
-} from '@hk/engine';
+import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS, type FormId, BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED,
+  BOWL_LEVELS, EVOLVE, FISH, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, PASSIVES, RELIC_IDS, RELIC_LEVELS, SHRINE, SPELL_CAST, SPELL_EVOLVED,
+  SPELL_LEVELS, STAFF_AWAKENED, STAFF_LEVELS, TICK_RATE, type Card, type CardKind, type InscriptionId, type PassiveId, type Stat,
+  type Player, type RelicId, type SpellId, type SutraId } from '@hk/engine';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { sutraGoal } from '../../meta/unlocks';
@@ -94,7 +93,8 @@ function relicLines(id: RelicId, level: number, form: FormId | undefined): strin
 function spellDesc(id: SpellId): string {
   const l = SPELL_LEVELS[id][0];
   if (id === 'palm') return t('spell.palm.desc');
-  if (id === 'bolt' || id === 'cymbal' || id === 'talisman' || id === 'bomb' || id === 'knives') return t(`spell.${id}.desc`, { n: l.count });
+  if (id === 'bolt' || id === 'cymbal' || id === 'talisman' || id === 'bomb' || id === 'knives')
+    return t(`spell.${id}.desc`, { n: l.count });
   if (id === 'bell') return t('spell.bell.desc', { s: seconds(l.cooldown) });
   if (id === 'lotus' || id === 'halo' || id === 'roar') return t(`spell.${id}.desc`);
   return t('spell.incense.desc', { s: seconds(l.life) });
@@ -105,7 +105,8 @@ function spellLines(id: SpellId, level: number): string[] {
   const b = SPELL_LEVELS[id][level];
   const lines: string[] = [];
   // the bell, the incense, the lotus and the roar have no count
-  if (b.count !== a.count) lines.push(t(`spell.${id as 'palm' | 'bolt' | 'cymbal' | 'halo' | 'talisman' | 'bomb' | 'knives'}.count`, { a: a.count, b: b.count }));
+  if (b.count !== a.count)
+    lines.push(t(`spell.${id as 'palm' | 'bolt' | 'cymbal' | 'halo' | 'talisman' | 'bomb' | 'knives'}.count`, { a: a.count, b: b.count }));
   if (b.radius !== a.radius) lines.push(t('card.area', { n: gain(a.radius, b.radius) }));
   // the halo's life is its time for a turn: shorter spins faster
   if (b.life !== a.life && id === 'halo') lines.push(t('card.spin', { n: gain(b.life, a.life) }));
@@ -133,7 +134,7 @@ function statValue(stat: Stat, perLevel: number, level: number): string {
 function passiveLines(id: PassiveId, level: number): string[] {
   const def = PASSIVES[id];
   return [def, ...(def.also ? [def.also] : [])].map(({ stat, perLevel }) =>
-    t(`card.step.${stat as StepStat}`, { a: statValue(stat, perLevel, level), b: statValue(stat, perLevel, level + 1) }),
+    t(`card.step.${stat as StepStat}`, { a: statValue(stat, perLevel, level), b: statValue(stat, perLevel, level + 1) })
   );
 }
 
@@ -143,7 +144,11 @@ function passiveLines(id: PassiveId, level: number): string[] {
  */
 export function pairsLine(text: CardText): string {
   const id = text.pairs[0];
-  const name = isRelic(id) ? t(`relic.${id}.name`) : id in SPELL_LEVELS ? t(`spell.${id as SpellId}.name`) : t(`passive.${id as PassiveId}.name`);
+  const name = isRelic(id)
+    ? t(`relic.${id}.name`)
+    : id in SPELL_LEVELS
+    ? t(`spell.${id as SpellId}.name`)
+    : t(`passive.${id as PassiveId}.name`);
   return t('card.pairs', { name });
 }
 
@@ -192,8 +197,7 @@ function evolveText(id: SpellId | RelicId, form: FormId | undefined): CardText {
     const rows = form ? BEADS_FORMS[form - 1] : { levels: BEADS_LEVELS.map((r) => [r]), awakened: BEADS_AWAKENED };
     const total = rows.awakened.reduce((n, r) => n + r.count, 0);
     lines.push(t('card.beads', { a: rows.levels[MAX_LEVEL - 1][0].count, b: total }));
-  }
-  else if (id === 'bowl') lines.push(t('card.reach', { n: gain(BOWL_LEVELS[MAX_LEVEL - 1].reach, BOWL_AWAKENED.reach) }));
+  } else if (id === 'bowl') lines.push(t('card.reach', { n: gain(BOWL_LEVELS[MAX_LEVEL - 1].reach, BOWL_AWAKENED.reach) }));
   else if (!isRelic(id) && id !== 'cymbal') {
     const a = SPELL_LEVELS[id][MAX_LEVEL - 1];
     const b = SPELL_EVOLVED[id];
@@ -218,7 +222,8 @@ export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = 
     ins.includes(id as InscriptionId) ? { note: t('inscribe.card', { line: inscriptionLine(id as InscriptionId) }) } : {};
   if (card.kind === 'relic') {
     const id = card.id as RelicId;
-    return { kind: 'relic', name: t(`relic.${id}.name`), tag: levelTag(p.relic), fresh: false, lines: relicLines(id, p.relic, p.form), ...item };
+    return { kind: 'relic', name: t(`relic.${id}.name`), tag: levelTag(p.relic), fresh: false, lines: relicLines(id, p.relic, p.form),
+      ...item };
   }
   if (card.kind === 'spell') {
     const id = card.id as SpellId;
@@ -230,9 +235,13 @@ export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = 
   const id = card.id as PassiveId;
   const slot = p.passives.find((s) => s.id === id);
   return {
-    kind: 'passive', name: t(`passive.${id}.name`), tag: slot ? levelTag(slot.level) : t('card.new'), fresh: !slot,
+    kind: 'passive',
+    name: t(`passive.${id}.name`),
+    tag: slot ? levelTag(slot.level) : t('card.new'),
+    fresh: !slot,
     // a new passive says in words what it is for before its number, which alone means little to a new player
-    lines: slot ? passiveLines(id, slot.level) : [t(`passive.${id}.blurb`), passiveDesc(id)], ...item,
+    lines: slot ? passiveLines(id, slot.level) : [t(`passive.${id}.blurb`), passiveDesc(id)],
+    ...item,
     ...(slot ? {} : inscribed(id)),
   };
 }
@@ -243,9 +252,10 @@ export type ShrineIcon = (typeof SHRINE_ICON)[keyof typeof SHRINE_ICON];
 
 function shrineText(id: string): CardText {
   const name = t(`shrine.${id as 'heal' | 'insight' | 'offering'}.name`);
-  const lines =
-    id === 'heal' ? [t('shrine.heal.desc', { n: SHRINE.healPercent })]
-    : id === 'insight' ? [t('shrine.insight.desc')]
+  const lines = id === 'heal' ?
+    [t('shrine.heal.desc', { n: SHRINE.healPercent })]
+    : id === 'insight' ?
+    [t('shrine.insight.desc')]
     : [t('shrine.offering.desc'), t('shrine.offering.more', { n: BALANCE.offeringPercent })];
   const icon = id === 'heal' || id === 'insight' || id === 'offering' ? SHRINE_ICON[id] : null;
   return { kind: 'shrine', name, tag: '', fresh: false, lines, icon, pairs: [] };

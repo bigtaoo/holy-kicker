@@ -15,8 +15,18 @@ import { TAB_H, TOP_H } from '../lobby/lobbyLayout';
 
 /** A mid-game player, as the sweep's SAVE_PATCH (chapters 1-5 cleared, coin to spend, nothing new to show), with Train's totals to show. */
 const SAVE: Partial<SaveData> = {
-  firstRunDone: true, level: 18, xp: 0, copper: 12000, jade: 450, chapter: 6, cleared: 5,
-  stars: [3, 3, 3, 2, 2], runs: 46, seen: 31, kills: 25000, trained: 63,
+  firstRunDone: true,
+  level: 18,
+  xp: 0,
+  copper: 12000,
+  jade: 450,
+  chapter: 6,
+  cleared: 5,
+  stars: [3, 3, 3, 2, 2],
+  runs: 46,
+  seen: 31,
+  kills: 25000,
+  trained: 63,
 };
 
 const VIEWPORTS: [number, number][] = [[1280, 575], [1920, 1080], [1024, 768], [390, 844]];
@@ -29,23 +39,77 @@ const TAB_NAME_CLEAR = 12;
 
 /** The lobby panels the sweep opens alone (its PANELS), by the lobby's own fields. */
 const PANELS: Record<string, (s: Lobby) => void> = {
-  tasks: (s) => { s.openTab('play'); s.econ.tasksView = 'daily'; s.econ.modal = 'tasks'; },
-  goals: (s) => { s.openTab('play'); s.econ.tasksView = 'week'; s.econ.modal = 'tasks'; },
-  merit: (s) => { s.openTab('play'); s.econ.tasksView = 'merit'; s.econ.modal = 'tasks'; },
-  achievements: (s) => { s.openTab('play'); s.econ.tasksView = 'achieve'; s.econ.modal = 'tasks'; },
-  patrol: (s) => { s.openTab('play'); s.econ.modal = 'patrol'; },
-  gift: (s) => { s.openTab('play'); s.econ.modal = 'gift'; },
-  pick: (s) => { s.openTab('shop'); s.econ.modal = 'pick'; },
-  monks: (s) => { s.openTab('play'); s.sheet = 'monks'; },
-  forms: (s) => { s.openTab('play'); s.sheet = 'forms'; },
-  settings: (s) => { s.openTab('play'); s.openSettings(); },
-  account: (s) => { s.openTab('play'); s.settingsOpen = true; s.accountOpen = true; },
-  'challenge.daily': (s) => { s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'; },
-  'challenge.weekly': (s) => { s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'; },
-  'gear.detail': (s) => { s.openTab('gear'); s.gearOpen = 'robe'; },
+  tasks: (s) => {
+    s.openTab('play');
+    s.econ.tasksView = 'daily';
+    s.econ.modal = 'tasks';
+  },
+  goals: (s) => {
+    s.openTab('play');
+    s.econ.tasksView = 'week';
+    s.econ.modal = 'tasks';
+  },
+  merit: (s) => {
+    s.openTab('play');
+    s.econ.tasksView = 'merit';
+    s.econ.modal = 'tasks';
+  },
+  achievements: (s) => {
+    s.openTab('play');
+    s.econ.tasksView = 'achieve';
+    s.econ.modal = 'tasks';
+  },
+  patrol: (s) => {
+    s.openTab('play');
+    s.econ.modal = 'patrol';
+  },
+  gift: (s) => {
+    s.openTab('play');
+    s.econ.modal = 'gift';
+  },
+  pick: (s) => {
+    s.openTab('shop');
+    s.econ.modal = 'pick';
+  },
+  monks: (s) => {
+    s.openTab('play');
+    s.sheet = 'monks';
+  },
+  forms: (s) => {
+    s.openTab('play');
+    s.sheet = 'forms';
+  },
+  settings: (s) => {
+    s.openTab('play');
+    s.openSettings();
+  },
+  account: (s) => {
+    s.openTab('play');
+    s.settingsOpen = true;
+    s.accountOpen = true;
+  },
+  'challenge.daily': (s) => {
+    s.openTab('play');
+    s.challenge.open = true;
+    s.challenge.tab = 'daily';
+  },
+  'challenge.weekly': (s) => {
+    s.openTab('play');
+    s.challenge.open = true;
+    s.challenge.tab = 'weekly';
+  },
+  'gear.detail': (s) => {
+    s.openTab('gear');
+    s.gearOpen = 'robe';
+  },
   // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
   // a late player 40 lamps in with copper for the next
-  lamps: (s) => { s.save = { ...s.save, cleared: 10, lamps: 40, copper: 90000 }; s.openTab('play'); s.econ.tasksView = 'lamps'; s.econ.modal = 'tasks'; },
+  lamps: (s) => {
+    s.save = { ...s.save, cleared: 10, lamps: 40, copper: 90000 };
+    s.openTab('play');
+    s.econ.tasksView = 'lamps';
+    s.econ.modal = 'tasks';
+  },
 };
 
 /** The lobby's fields the sweep reaches into, as the page sees them. */
@@ -163,7 +227,9 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     // the stats card and the slots' faces: opaque fills drawn on the tab, not the monk's own parts
     const own = new Set(leaves(s.figure!.view));
     const panels = tabContent(s).flatMap((c) => leaves(c))
-      .filter((n): n is Graphics => n instanceof Graphics && !own.has(n) && n.getBounds().width * n.getBounds().height > 0.05 * monk.width * monk.height);
+      .filter((n): n is Graphics =>
+        n instanceof Graphics && !own.has(n) && n.getBounds().width * n.getBounds().height > 0.05 * monk.width * monk.height
+      );
     const worst = Math.max(0, ...panels.map((p) => overlap(monk, p.getBounds())));
     expect(worst, 'the monk covered by a panel').toBeLessThan(0.15);
   });

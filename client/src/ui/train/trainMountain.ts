@@ -80,8 +80,10 @@ export function mountainBack(icons: IconSheet, m: MountainSpec): Container {
   g.circle(moon.x, moon.y, mr).fill(TEMPLE.paperLit).stroke({ color: LINE, width: 5 });
   g.circle(moon.x + 12, moon.y + 8, 9).fill({ color: TEMPLE.paperAged, alpha: 0.7 });
   // two cold ridges behind the mountain
-  g.poly([-iw / 2, it + ih * 0.42, -330, it + ih * 0.22, -90, it + ih * 0.5, -90, ib, -iw / 2, ib]).fill(RIDGE).stroke({ color: LINE, width: 5, join: 'round' });
-  g.poly([iw / 2, it + ih * 0.5, 320, it + ih * 0.3, 80, it + ih * 0.56, 80, ib, iw / 2, ib]).fill(RIDGE).stroke({ color: LINE, width: 5, join: 'round' });
+  g.poly([-iw / 2, it + ih * 0.42, -330, it + ih * 0.22, -90, it + ih * 0.5, -90, ib, -iw / 2, ib]).fill(RIDGE).stroke({ color: LINE,
+    width: 5, join: 'round' });
+  g.poly([iw / 2, it + ih * 0.5, 320, it + ih * 0.3, 80, it + ih * 0.56, 80, ib, iw / 2, ib]).fill(RIDGE).stroke({ color: LINE, width: 5,
+    join: 'round' });
   // the mountain: its flat crown under the temple (over the stair's end), or running on up past the foot page's top
   const tx = templeX(m);
   const peakY = m.summit ? m.top - 18 : it - 60;
@@ -154,7 +156,12 @@ function moonAt(m: MountainSpec): Pt {
 
 /** The pines along the flanks: which side, how far down the board, how big. */
 const PINES: [1 | -1, number, number][] = [
-  [-1, 0.42, 0.9], [-1, 0.66, 1.1], [-1, 0.9, 1.25], [1, 0.52, 1], [1, 0.78, 1.2], [1, 0.97, 1],
+  [-1, 0.42, 0.9],
+  [-1, 0.66, 1.1],
+  [-1, 0.9, 1.25],
+  [1, 0.52, 1],
+  [1, 0.78, 1.2],
+  [1, 0.97, 1],
 ];
 
 /** A pine standing on (x, y): three stacked tiers and a stub of trunk, its right side in shadow. */

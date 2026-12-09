@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PICK_DROP, PICK_HOLD, PICK_OUT, PICK_TIME, STAMP_DROP, STAMP_IMPACT, STAMP_END, STAMP_FROM, STAMP_SETTLED,
-  landsBetween, pickPose, stampPose,
-} from './sealTimeline';
+import { PICK_DROP, PICK_HOLD, PICK_OUT, PICK_TIME, STAMP_DROP, STAMP_IMPACT, STAMP_END, STAMP_FROM, STAMP_SETTLED, landsBetween, pickPose,
+  stampPose } from './sealTimeline';
 
 describe('the seal stamp', () => {
   it('falls from 1.6 times its size, unseen at first, and lands at its own size', () => {

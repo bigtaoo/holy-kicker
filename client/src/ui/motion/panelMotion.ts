@@ -40,7 +40,7 @@ export function popIn<T extends Container>(root: T, w: number, h: number): T {
   if (motionInstant()) return root;
   const at = popFrames(root, w / 2, h / 2);
   let t = 0;
-  if (!at(0)) drive(root, (dt) => at((t += dt)));
+  if (!at(0)) drive(root, (dt) => at(t += dt));
   return root;
 }
 

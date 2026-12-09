@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { BuildReview, ReviewRow } from '../hud/buildReview';
 import { CARD_H, CARD_W, cardDay, cardFile, dayLabel, shareCardLayout, shareWays, siteOf, topSpells, type ShareCard } from './shareCard';
 
-const row = (kind: ReviewRow['kind'], id: ReviewRow['id'], dealt: number, share: number, evolved = false): ReviewRow =>
-  ({ kind, id, level: 1, evolved, dealt, share, kills: 0 });
+const row = (kind: ReviewRow['kind'], id: ReviewRow['id'], dealt: number, share: number, evolved = false): ReviewRow => ({ kind, id,
+  level: 1, evolved, dealt, share, kills: 0 });
 
 const card = (over: Partial<ShareCard> = {}): ShareCard => ({
   kind: 'chapter',
