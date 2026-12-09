@@ -52,7 +52,17 @@ ITEM_PX = 2.5
 def deco_sizes(style):
     """name -> world units, read from the chapter's DecoStyle in decoView.ts."""
     ts = (ROOT / "client/src/game/decoView.ts").read_text(encoding="utf-8")
-    block = re.search(rf"export const {style}_DECO: DecoStyle = {{\s*kinds: \[(.*?)\n  \],", ts, re.S).group(1)
+    m = re.search(rf"export const {style}_DECO: DecoStyle = {{\s*kinds: \[", ts)
+    if not m:
+        sys.exit(f"deco_sizes: no {style}_DECO with a kinds list in decoView.ts")
+    # the list runs to its own closing bracket, past any [] inside it (the corgi spread's)
+    depth, end = 1, m.end()
+    while depth and end < len(ts):
+        depth += {"[": 1, "]": -1}.get(ts[end], 0)
+        end += 1
+    if depth:
+        sys.exit(f"deco_sizes: {style}_DECO's kinds list never closes in decoView.ts")
+    block = ts[m.end() : end - 1]
     # the first entry of a name wins: a later one (the monk's loose papers) is the same frame drawn smaller
     sizes = {}
     for n, v in re.findall(r"name: '(\w+)'.*?size: (\d+)", block):

@@ -12,7 +12,8 @@ usage: python tools/cool_prop.py <raw.png> <out.png> [options]
   --hole FX,FY   also cut out the white enclosed at that point (fractions; a doorway)
   --keep N       drop opaque specks under N pixels (crumbs round the foot)
   --body R       keep only the biggest piece, its strands thinner than 2R pixels cut off (cast shadow)
-  --lilac        turn the low-saturation lavender shade a cold slate (violet is the enemies')
+  --lilac        turn the lavender shade a cold slate (violet is the enemies'): every hue from blue-violet
+                 through magenta to pink (224-340 degrees) with a little saturation, so a pink part turns too
   --foot FY,L,R  clear L and R pixels at the left and right edges below FY (a fraction of the height):
                  the last of a cast shadow beside the legs
 or, for frames already on a shipped sheet (their outline and alpha stay; then python tools/webp.py):
@@ -108,6 +109,8 @@ def main():
 
 def crop(arr):
     ys, xs = np.nonzero(arr[..., 3])
+    if not len(ys):
+        sys.exit("cool_prop: nothing is left of the image (try a smaller --body R or --foot edges)")
     return np.ascontiguousarray(arr[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1])
 
 
@@ -115,7 +118,9 @@ def body(arr, r):
     # open away thin strands, keep the biggest piece, then let it regrow over its own outline
     a = (arr[..., 3] > 0).astype(np.uint8)
     core = cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
-    _, lab, st, _ = cv2.connectedComponentsWithStats(core, 8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(core, 8)
+    if n < 2:
+        sys.exit(f"cool_prop: --body {r} opens the whole image away; try a smaller R")
     big = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
     big = cv2.dilate(big, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 3, 2 * r + 3))) & a
     arr[big == 0, 3] = 0
