@@ -416,10 +416,7 @@ export class RunFlow {
       buildReview(p), share);
   }
 
-  /**
-   * What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached and `stars` won,
-   * with `invite` the weekly dare.
-   */
+  /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached, `stars` won, `invite` the weekly dare. */
   private share(s: SimState, run: RunResult, kind: CardKind, wave: number, stars = 0, invite: WeeklyLink | null = null): ShareOffer | null {
     const review = buildReview(s.players[0]);
     return runShare(this.host, s, { kind, chapter: this.chapter, hard: this.hard && kind === 'chapter', wave, tenths: run.tenths,
