@@ -20,6 +20,11 @@ const ERRORS = [
   '@typescript-eslint/only-throw-error',
   '@typescript-eslint/prefer-promise-reject-errors',
   'no-async-promise-executor',
+  // the line width, for what dprint cannot wrap (comments)
+  '@stylistic/max-len',
+  // type assertions and method references: a cast that changes nothing, a method passed on without its `this`
+  '@typescript-eslint/no-unnecessary-type-assertion',
+  '@typescript-eslint/unbound-method',
 ];
 
 /** The linted roots (package.json's lint, build/lintReport.mjs). */
