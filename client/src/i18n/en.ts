@@ -83,6 +83,7 @@ export const en = {
       slam: { cause: 'Caught in a slam', tip: 'When a circle lights up on the ground, walk out of it' },
       bullet: { cause: 'Shot down', tip: 'Bullets fly straight: step sideways out of their line' },
       zone: { cause: 'Stood in danger', tip: 'When a circle lights up on the ground, walk out of it' },
+      chase: { cause: 'Ran too long', tip: 'Some blows land harder the longer you keep running: stand and fight' },
     },
     goal: {
       record: 'New best: wave {wave}!',
@@ -178,6 +179,7 @@ export const en = {
     evolved: 'Evolved',
     passives: 'Passives',
     other: 'Other',
+    map: 'Terrain',
   },
   card: {
     act: {
@@ -233,9 +235,7 @@ export const en = {
     wrath: { desc: 'Crit chance +{n}%', blurb: 'Land critical hits more often' },
     karma: { desc: 'XP +{n}%, pickup range +{m}%', blurb: 'Level up faster' },
   },
-  story: {
-    quote: '"{text}"',
-  },
+  story: { quote: '"{text}"' },
   codex: {
     title: 'Codex {n}/{total}',
     unknown: '???',

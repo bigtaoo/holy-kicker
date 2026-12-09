@@ -85,6 +85,7 @@ export const fr: Table<typeof en> = {
       slam: { cause: 'Pris dans un écrasement', tip: 'Quand un cercle s’allume au sol, sors-en' },
       bullet: { cause: 'Abattu', tip: 'Les tirs vont tout droit : écarte-toi de leur trajectoire' },
       zone: { cause: 'Resté en zone dangereuse', tip: 'Quand un cercle s’allume au sol, sors-en' },
+      chase: { cause: 'Couru trop longtemps', tip: 'Certains coups frappent plus fort à force de courir : arrête-toi et bats-toi' },
     },
     goal: {
       record: 'Nouveau record : vague {wave} !',
@@ -181,6 +182,7 @@ export const fr: Table<typeof en> = {
     evolved: 'Évolué',
     passives: 'Passifs',
     other: 'Autres',
+    map: 'Terrain',
   },
   card: {
     act: {

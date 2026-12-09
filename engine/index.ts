@@ -12,6 +12,7 @@ export { INSCRIPTION, INSCRIPTION_IDS, MAX_INSCRIPTIONS, inscribed, inscriptionO
 export { MUTATOR_IDS, MUTATORS, mutatorOf, type MutatorId } from './mutators';
 export { ARENA, ARENA_GATES, arenaRun } from './arena';
 export { KICK, type Flyer } from './kick';
+export type { Altar, Ground, Hazard, HazardKind, Prop, PropKind } from './hazard';
 export { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, FORM, FORM_FLAGS, formFlag, STAFF_FORMS, type FormFlag, type FormId } from './forms';
 export { checkReplay, packCommands, replayEngine, takeReplay, unpackCommands, type Replay } from './replay';
 export { restoreState, resumeEngine, takeSnapshot, type Snapshot } from './snapshot';
@@ -29,4 +30,5 @@ export { actionable, actionsLeft, bannable, cardRules } from './systems/cardActi
 export { SOURCES, spellSource, totalDealt, type Source } from './tally';
 export { DASH_TICKS } from './systems/elite';
 export { haloLength, haloSpin } from './systems/sutras';
-export { chapterBoss, chapterElite, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isShrineWave, twinHp, waveFoeHp, chapterPack, isPackWave, mobHp, startAt, rushOf } from './systems/waves';
+export { nightImmune, leashed } from './systems/bossHurt';
+export { chapterBoss, midBossOf, chapterElite, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isShrineWave, twinHp, waveFoeHp, chapterPack, isPackWave, mobHp, startAt, rushOf } from './systems/waves';

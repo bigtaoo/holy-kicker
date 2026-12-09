@@ -1,14 +1,16 @@
 import type { Container } from 'pixi.js';
 import { AffixBadges } from './affixBadge';
 import { BOSS_BAR_H, BOSS_BAR_TOP } from './bossBar';
-import { FP, type Boss as BossState, type BossKind, type SimEvent } from '@hk/engine';
+import { FP, type Boss as BossState, type BossKind, type Prop, type SimEvent } from '@hk/engine';
 import type { Boss } from './bossView';
 import type { CarpView } from './carpView';
 import type { DemonView } from './demonView';
+import type { NightView } from './nightView';
 import type { StaffBossView } from './witchView';
 
 // The chapter's boss views by kind: the abbot's rig, the Black Carp King, the Bone Witch, the
-// Underworld Judge and the Inner Demon, each the boss of its chapter and, empowered, the mid-boss of the next.
+// Underworld Judge and the Inner Demon, each the boss of its chapter and, empowered, the mid-boss of the next,
+// and the four night bosses (nightView.ts), mid-bosses of acts 2 to 4.
 // The sim has one boss at a time; the stage sends its events and drawing to that kind's view
 // and keeps the others hidden.
 
@@ -18,9 +20,13 @@ export interface BossViews {
   witch?: StaffBossView;
   judge?: StaffBossView;
   demon?: DemonView;
+  bell?: NightView;
+  turtle?: NightView;
+  ogre?: NightView;
+  puppeteer?: NightView;
 }
 
-type BossLike = Boss | CarpView | StaffBossView | DemonView;
+type BossLike = Boss | CarpView | StaffBossView | DemonView | NightView;
 
 export class BossStage {
   private readonly all: BossLike[];
@@ -48,10 +54,14 @@ export class BossStage {
     this.badges.view.position.set(playW / 2, (BOSS_BAR_TOP + BOSS_BAR_H + 52) * scale);
   }
 
-  /** Shows the sim's boss (if any) and hides the rest, then draws it. */
-  draw(b: BossState | null, alpha: number, dt: number, hx: number): void {
+  /** Shows the sim's boss (if any) and hides the rest, then draws it; a night boss also reads the hero's y and the map's props. */
+  draw(b: BossState | null, alpha: number, dt: number, hx: number, hy = 0, props: readonly Prop[] = []): void {
     for (const [kind, v] of Object.entries(this.views) as [BossKind, BossLike][]) v.show(!!b && b.kind === kind);
-    if (b) this.views[b.kind]?.draw(b, alpha, dt, hx);
+    const v = b ? this.views[b.kind] : undefined;
+    if (b && v) {
+      if ('struck' in v) v.draw(b, alpha, dt, hx, hy, props);
+      else v.draw(b, alpha, dt, hx);
+    }
     this.badges.set(b && b.phase !== 'down' ? b.affixes : 0, b?.guard ?? 0);
   }
 
@@ -81,7 +91,14 @@ export class BossStage {
       case 'bossBack':
       case 'bossNext':
         return this.back(b);
+      case 'night':
+        return this.night(b)?.struck(e.move, e.x / FP, e.y / FP);
     }
+  }
+
+  /** Boss b's view when it is a night boss. */
+  private night(b: BossState): NightView | undefined {
+    return b.kind === 'bell' || b.kind === 'turtle' || b.kind === 'ogre' || b.kind === 'puppeteer' ? this.views[b.kind] : undefined;
   }
 
   dive(b: BossState, x: number, y: number): void {

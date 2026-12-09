@@ -1,0 +1,267 @@
+{
+ "source": "fuse_v2.png",
+ "out": "../../../../client/public/art/ch1/mobs/fuse",
+ "frames": 10,
+ "fps": 16,
+ "height": 160,
+ "sticker": {
+  "drawn": 80,
+  "flat": false
+ },
+ "ground": [
+  274,
+  766
+ ],
+ "pad": [
+  80,
+  70,
+  60,
+  10
+ ],
+ "body": {
+  "dy": {
+   "sin": 12,
+   "bias": -12,
+   "cycles": 2,
+   "phase": 0.25
+  }
+ },
+ "rig": {
+  "parts": [
+   {
+    "name": "leg_b",
+    "parent": "body",
+    "poly": [
+     [
+      640,
+      702
+     ],
+     [
+      792,
+      702
+     ],
+     [
+      792,
+      812
+     ],
+     [
+      640,
+      812
+     ]
+    ],
+    "pivot": [
+     680,
+     712
+    ]
+   },
+   {
+    "name": "tail",
+    "parent": "body",
+    "poly": [
+     [
+      800,
+      606
+     ],
+     [
+      910,
+      606
+     ],
+     [
+      910,
+      672
+     ],
+     [
+      800,
+      672
+     ]
+    ],
+    "pivot": [
+     812,
+     640
+    ]
+   },
+   {
+    "name": "body",
+    "parent": "root",
+    "rest": true,
+    "pivot": [
+     600,
+     700
+    ]
+   },
+   {
+    "name": "flame",
+    "parent": "body",
+    "poly": [
+     [
+      688,
+      38
+     ],
+     [
+      812,
+      38
+     ],
+     [
+      812,
+      196
+     ],
+     [
+      688,
+      196
+     ]
+    ],
+    "pivot": [
+     725,
+     196
+    ]
+   },
+   {
+    "name": "leg_f",
+    "parent": "body",
+    "poly": [
+     [
+      352,
+      690
+     ],
+     [
+      482,
+      690
+     ],
+     [
+      482,
+      822
+     ],
+     [
+      352,
+      822
+     ]
+    ],
+    "pivot": [
+     455,
+     700
+    ]
+   },
+   {
+    "name": "arm_f",
+    "parent": "body",
+    "poly": [
+     [
+      292,
+      533
+     ],
+     [
+      402,
+      533
+     ],
+     [
+      410,
+      612
+     ],
+     [
+      292,
+      612
+     ]
+    ],
+    "pivot": [
+     398,
+     570
+    ]
+   },
+   {
+    "name": "arm_b",
+    "parent": "body",
+    "poly": [
+     [
+      555,
+      548
+     ],
+     [
+      638,
+      548
+     ],
+     [
+      638,
+      622
+     ],
+     [
+      555,
+      622
+     ]
+    ],
+    "pivot": [
+     630,
+     580
+    ]
+   }
+  ],
+  "claim": [
+   "flame",
+   "arm_f",
+   "arm_b",
+   "leg_f",
+   "leg_b",
+   "tail",
+   "body"
+  ],
+  "anim": {
+   "body": {
+    "rot": {
+     "sin": 3,
+     "bias": -3,
+     "cycles": 2
+    }
+   },
+   "flame": {
+    "rot": {
+     "sin": 8,
+     "cycles": 2
+    },
+    "sy": {
+     "sin": 0.12,
+     "bias": 1,
+     "cycles": 3
+    }
+   },
+   "arm_f": {
+    "rot": {
+     "sin": 18,
+     "cycles": 1
+    }
+   },
+   "arm_b": {
+    "rot": {
+     "sin": -14,
+     "cycles": 1
+    }
+   },
+   "tail": {
+    "rot": {
+     "sin": 10,
+     "cycles": 2
+    }
+   },
+   "leg_f": {
+    "dx": {
+     "sin": 20,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -8,
+     "bias": -8,
+     "phase": 0.25
+    }
+   },
+   "leg_b": {
+    "dx": {
+     "sin": -20,
+     "cycles": 1
+    },
+    "dy": {
+     "sin": -8,
+     "bias": -8,
+     "phase": 0.75
+    }
+   }
+  }
+ }
+}

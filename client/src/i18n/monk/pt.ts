@@ -134,6 +134,10 @@ export const monkPt: Table<typeof monkEn> = {
     judgeEmpowered: 'Juiz do Submundo, Fortalecido',
     demon: 'Demônio Interior',
     twins: 'Jiangshi Gêmeos',
+    bell: 'Sino devorador de almas',
+    turtle: 'Velha Casco-Mole',
+    ogre: 'Ogro da neve',
+    puppeteer: 'Titereiro das sombras',
   },
   story: {
     monk: 'Monginho',
@@ -188,6 +192,12 @@ export const monkPt: Table<typeof monkEn> = {
       bossBefore: 'Todos nós voltamos por você. Um atrás do outro.',
       bossAfter: 'Eles continuam voltando, um por um. Ele deve estar perto.',
     },
+    night: {
+      bell: 'Toquei as orações da alvorada por trezentos anos. Esta noite, toco por você.',
+      turtle: 'Eu já era velha quando este pântano era um rio. Bata no meu casco, monginho.',
+      ogre: 'A passagem está fechada. O vento disse.',
+      puppeteer: 'Neste mercado todos dançam nos meus fios. Me encontre, se puder.',
+    },
     finale: {
       bossBefore: 'Todo inimigo que você já chutou, aqui de uma vez. E eu os lidero.',
       bossAfter: 'Todos em paz, e você também. Agora enfim posso varrer o templo.',
@@ -224,6 +234,7 @@ export const monkPt: Table<typeof monkEn> = {
     newSutra: 'Nova magia: {name}!',
     double: 'Dobrar cobre',
     doubled: 'Cobre dobrado!',
+    altar: 'Altares de incenso: cobre +{n}',
   },
   shop: {
     jade: 'Baú de jade',

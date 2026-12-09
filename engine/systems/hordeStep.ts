@@ -14,7 +14,9 @@ import { comeBack, inView, nearestPlayer, stepHorde, stopDist } from './horde';
 import { cameBack } from './market';
 import { marketSystem } from './marketStep';
 import { peakSystem } from './peakStep';
-import { mobStill } from './still';
+import { lateSystem } from './late';
+import { pushOut } from './running';
+import { lateStill, mobStill } from './still';
 import { templeSystem } from './temple';
 
 /** Mobs inside a pinning field (the Mountain Palm's print) stay where they were. */
@@ -45,7 +47,7 @@ function stunned(s: SimState): void {
 /**
  * The horde step (each kind at its own speed, shooters, casters and night crows stopping at
  * their range, those under the ground staying put, tomb beasts and eye pillars shoving through), the
- * temple, marsh, snow, market and peak mobs' own steps (temple.ts, bog.ts, frost.ts, marketStep.ts, peakStep.ts), then mobs left far behind come back around their player
+ * temple, marsh, snow, market, peak and late mobs' own steps (temple.ts, bog.ts, frost.ts, marketStep.ts, peakStep.ts, late.ts), solid props in the way, then mobs left far behind come back around their player
  * (ahead of him while he runs, respawnPoint), and from chapter PACE.from those outrun too.
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
@@ -60,16 +62,19 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   frostSystem(s, events);
   marketSystem(s, events);
   peakSystem(s, events);
+  lateSystem(s, events);
   pin(s);
   stunned(s);
+  // ice pillars stand in the way (systems/props.ts)
+  if (s.ground?.props.length) for (const m of s.mobs) if (m.hp > 0) pushOut(s.ground.props, m);
   // walls keep every mob near: nothing is left behind or outrun
   if (arenaRun(c)) return;
   const far = HORDE.respawnDist * HORDE.respawnDist;
   const lagging = c.chapter >= PACE.from;
   let back = lagging && s.tick % PACE.lagEvery === 0;
   for (const m of s.mobs) {
-    // a rat runs its course and is gone, a peddler gets away or not
-    if (underground(m) || m.kind === 'rat' || m.kind === 'peddler') continue;
+    // a rat runs its course and is gone, a peddler gets away or not, a late mob on its move keeps to it
+    if (underground(m) || m.kind === 'rat' || m.kind === 'peddler' || lateStill(m)) continue;
     const t = nearestPlayer(s.players, m.x, m.y);
     if (dist2(m.x - t.x, m.y - t.y) > far) {
       comeBack(s, t, m);

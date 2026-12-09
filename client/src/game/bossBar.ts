@@ -10,6 +10,8 @@ import { meter } from '../ui/widgets/meter';
 // the name over a violet fill, drawn as the lobby's meter. The chapter boss has one; the mid-boss
 // twins share one. A boss that comes in at full health fills the bar up from empty; a hit flashes
 // it white (FLASH_GAP frames apart at least) and the lost health drains behind the fill as a white trail.
+// A night boss's bar (engine night.ts) also says when blows cannot get through (grey, a padlock at its
+// left end: the softshell in its shell) and when they count double (a pulsing white rim: stuck, flipped, winded).
 
 /** A cold violet, the enemies' side of the palette. */
 const VIOLET = 0xa064f0;
@@ -24,6 +26,9 @@ const NAME_W = 960;
 const FLASH = 0.45;
 const FLASH_FADE = 0.09;
 const FLASH_GAP = 6;
+/** The grey a locked bar turns, and how fast an open one's rim pulses (per second). */
+const LOCKED_TINT = 0x8a8a96;
+const PULSE = 5;
 
 export class BossBar {
   /** Screen-space, placed by the game in play-area units. */
@@ -37,6 +42,9 @@ export class BossBar {
   /** The share shown last (0 before any, so the first fills up from empty), and frames since the last flash. */
   private share = 0;
   private sinceHit = FLASH_GAP;
+  private readonly lock = padlock();
+  private readonly rim = new Graphics().roundRect(-BAR_W / 2 - 8, -BAR_H / 2 - 8, BAR_W + 16, BAR_H + 16, 16).stroke({ color: 0xffffff, width: 6 });
+  private pulse = 0;
 
   constructor(key: Key) {
     this.key = key;
@@ -45,7 +53,18 @@ export class BossBar {
     title.y = -BAR_H / 2 - 10;
     fit(title, NAME_W);
     this.hit.alpha = 0;
-    this.view.addChild(this.gauge.view, title, this.hit);
+    this.lock.position.set(-BAR_W / 2 - 34, 0);
+    this.lock.visible = false;
+    this.rim.alpha = 0;
+    this.view.addChild(this.gauge.view, title, this.hit, this.rim, this.lock);
+  }
+
+  /** A night boss's state: `locked` while no blow gets through, `open` while blows count more; `dt` in seconds. */
+  state(locked: boolean, open: boolean, dt: number): void {
+    this.gauge.view.tint = locked ? LOCKED_TINT : 0xffffff;
+    this.lock.visible = locked;
+    this.pulse = open ? this.pulse + dt : 0;
+    this.rim.alpha = open ? (motionInstant() ? 0.8 : 0.45 + 0.45 * Math.abs(Math.sin(this.pulse * PULSE))) : 0;
   }
 
   rename(key: Key): void {
@@ -79,4 +98,14 @@ export class BossBar {
     this.view.scale.set(scale);
     this.view.position.set(playW / 2, (BOSS_BAR_TOP + BAR_H / 2) * scale);
   }
+}
+
+/** A small padlock, drawn flat with the HUD's outline, centred on (0, 0). */
+function padlock(): Graphics {
+  const g = new Graphics();
+  g.roundRect(-11, -24, 22, 26, 11).stroke({ color: COLORS.outline, width: 12 });
+  g.roundRect(-11, -24, 22, 26, 11).stroke({ color: 0xd8d8e0, width: 5 });
+  g.roundRect(-20, -6, 40, 30, 6).fill(0xd8d8e0).stroke({ color: COLORS.outline, width: 5 });
+  g.circle(0, 8, 4).fill(COLORS.outline);
+  return g;
 }

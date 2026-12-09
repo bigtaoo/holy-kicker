@@ -175,6 +175,181 @@ chapter 1 is unchanged.
 
 (These are five-chapter runs; the hurt by chapter has since become the 20 chapters' `LADDER.hurt`.)
 
+## Late mobs and map mechanics
+
+Engine 60 (content.md "Late mobs", "Map mechanics"; design.md "Running is not a plan"). Balance
+bots on 16 seeds per chapter, with each chapter's journey bonuses, no revives, and the engine 59
+build as "before". Four more styles join casual and skilled:
+- `kite` keeps away from the horde, running about 92 % of the run.
+- `kitewide` and `circle` keep running round one big loop.
+- `straight` runs one way.
+
+Each cell is wins and median wave before → after. The two running styles show their median run
+time in game minutes, where 30 min is the time limit:
+
+| Chapter | Casual | Skilled | Kite | Kite wide | Straight |
+|---|---|---|---|---|---|
+| 6 | 6, 48 → 5, 43 | 7, 50 → 6, 48 | 0, 27 → 0, 27 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
+| 7 | 4, 40 → 3, 38 | 4, 43 → 4, 41 | 0, 30 → 0, 28 | 2, 24 min → 2, 26 min | 0, 30 min → 0, 30 min |
+| 8 | 7, 49 → 7, 47 | 8, 50 → 9, 50 | 1, 34 → 1, 33 | 1, 11 min → 0, 12 min | 0, 9 min → 0, 9 min |
+| 9 | 5, 42 → 3, 41 | 6, 43 → 6, 47 | 1, 29 → 0, 30 | 0, 27 min → 0, 29 min | 0, 30 min → 0, 30 min |
+| 10 | 2, 39 → 2, 38 | 4, 41 → 3, 40 | 0, 24 → 0, 26 | 0, 19 min → 0, 16 min | 0, 30 min → 0, 30 min |
+| 11 | 9, 50 → 8, 50 | 10, 50 → 9, 50 | 1, 31 → 1, 30 | 0, 30 min → 0, 13 min | 0, 30 min → 0, 12 min |
+| 12 | 3, 37 → 2, 40 | 4, 43 → 4, 42 | 0, 29 → 0, 29 | 1, 30 min → 1, 9 min | 0, 30 min → 0, 14 min |
+| 13 | 3, 43 → 3, 44 | 8, 50 → 8, 50 | 1, 31 → 0, 30 | 1, 14 min → 0, 8 min | 0, 9 min → 0, 2 min |
+| 14 | 7, 48 → 4, 43 | 4, 49 → 7, 50 | 1, 30 → 2, 29 | 0, 30 min → 0, 12 min | 0, 30 min → 0, 2 min |
+| 15 | 4, 40 → 5, 40 | 8, 50 → 7, 50 | 1, 28 → 0, 28 | 0, 30 min → 0, 10 min | 0, 30 min → 0, 3 min |
+| 16 | 7, 47 → 5, 33 | 8, 50 → 8, 50 | 2, 30 → 0, 24 | 0, 30 min → 0, 10 min | 0, 30 min → 0, 2 min |
+| 17 | 1, 32 → 1, 31 | 1, 41 → 3, 34 | 0, 30 → 0, 26 | 0, 30 min → 0, 8 min | 0, 30 min → 0, 3 min |
+| 18 | 2, 44 → 6, 41 | 8, 50 → 8, 50 | 4, 32 → 0, 30 | 1, 30 min → 1, 8 min | 0, 9 min → 0, 3 min |
+| 19 | 1, 37 → 1, 42 | 2, 41 → 2, 42 | 1, 30 → 0, 27 | 0, 30 min → 0, 9 min | 0, 30 min → 0, 3 min |
+| 20 | 3, 41 → 3, 41 | 5, 50 → 4, 44 | 3, 31 → 0, 27 | 0, 30 min → 0, 9 min | 0, 30 min → 0, 4 min |
+
+Chapters 1–5 play the same as before, run for run: the late ground is off there, so their states
+and hashes are unchanged, as the tests check. Chapters 6–10 have the map mechanics only.
+
+- **Chapters 11–20:**
+  - casual 40 → 38 wins and skilled 58 → 60, within seed noise. Neither runs (1–3 % of a
+    run), and late mobs deal under 1 % of the damage they take. Single chapters swing by up to
+    four wins either way (casual chapter 14 7 → 4, chapter 18 2 → 6), as 16 seeds do: one
+    sd is about 1.8 wins. Where casual wins half its runs and loses the rest at the wave-30
+    wall, one seed changing sides moves the median wave by 10 or more (chapter 16 47 → 33,
+    wins 7 → 5).
+  - kite 14 → 3, its median wave 1–6 earlier. Late mobs deal it 3.6 times what they deal
+    casual (7973 against 2216 over the ten chapters).
+  - kitewide 3 → 2 and straight 0 → 0, and every run ends. Kitewide's median falls from the
+    30-minute limit to 8–13 minutes, and straight dies in 2–4 minutes from chapter 13 on (12–14
+    in chapters 11–12, where only the mask dancer comes).
+  - circle stays at 0, its median wave within a wave or three of before. Its loop is tight
+    enough that a mask dancer's mark falls behind it.
+- **Tuning, in three passes:**
+  - **No chase (first pass):** the first pass had a fixed cap. It cut kite to 10, but
+    kitewide and straight ran to the time limit in most chapters.
+  - **Caps rise:** the caps then rose by one with each 20 s of running. Running styles still
+    stalled at wave 20 to the time limit in chapters 11, 12, 15 and 20, healing faster than
+    the late mobs hurt them.
+  - **Blows grow (third pass):** late blows on a hero who keeps running now also grow by a
+    quarter each 20 s, without end (`chaseHurt`).
+  - **Sight range:** on a wide loop, chapter 11's mask dancers stayed out of their 900 sight
+    range, so they now see 1200.
+  - **Gas bubble:** its warning went from 0.2 s to 0.5 s in the second pass.
+
+The casual journey (`npm run journey -- casual days=70`, seeds 1–14) reaches the 20th clear on
+days 44, 54, 55, 61, 42, 50, 58, 62, 50, 49, 63, 51, 57, 35 (median 52.5). On engine 59 it took
+59, 60, 48, 58, 51, 52, 62, 48, 53, 47, after 70 days, 53, 55, 44 (median 53). Chapters 1–5 match
+day for day on every seed. From chapter 6 the seeds part, and one seed's day can move ten days
+either way, so the two engines play the journey alike. Both mostly miss the 54–64 target, on the
+fast side: 7 seeds of 14 land in it on the new engine, 5 on the base.
+- **Tries to clear:** the per-chapter median is within 2–3 of the base everywhere but chapter
+  18 (13 against 22) and chapter 16 (8 against 4). The most is 28 for chapter 18 (base 38).
+- **Altar copper:** the journey does not count it (nor offerings), so a real player's copper
+  in chapters 6, 11 and 16 runs up to 60 % ahead of the journey's (ten altars at most, each
+  three waves' copper).
+- **If the second act plays too easy:** lower the ghost soldiers' `mobPercent` first, then
+  `altarWaves`.
+
+## Night bosses
+
+Engine 61 (content.md "Night bosses"), against engine 60 as "before": E3's final engine-60 build
+(608714bf, its review fixes in), and engine 61 is that build with the night bosses merged on top.
+Each chapter's runs use the stats the casual journey (seed 1) had on the day it cleared that
+chapter, on 16 seeds, no revives.
+
+**Duels** (`npm run balance -- 32 casual skilled ch=N bonus=… from=W`, engine/bot/duel.ts): each run
+plays up to that wave's boss, then fights it. The targets: casual fells it in 30–70 s (median), no
+fight takes over 180 s, and casual takes at least twice the damage skilled does (reading the attacks
+pays).
+
+| Chapter | Wave | Boss | Casual fight | Skilled fight | Hurt, casual / skilled | Misses |
+|---|---|---|---|---|---|---|
+| 6 | 35 | Bell | 44 s (max 93) | 39 s (max 108) | 85 / 22 | – |
+| 7 | 35 | Softshell | 40 s (max 94) | 34 s (max 69) | 77 / 24 | – |
+| 8 | 35 | Ogre | 44 s (max 95) | 48 s (max 77) | 80 / 24 | – |
+| 9 | 35 | Puppeteer | 33 s (max 87) | 38 s (max 111) | 52 / 42 | at least 2x |
+| 10 | 35 | Bell | 35 s (max 82) | 32 s (max 53) | 121 / 66 | at least 2x |
+| 11 | 20 | Softshell | 49 s (max 175) | 45 s (max 96) | 62 / 8 | – |
+| 11 | 35 | Bell | 36 s (max 41) | 42 s (max 81) | 134 / 64 | – |
+| 12 | 20 | Bell | 56 s (max 120) | 44 s (max 112) | 105 / 48 | – |
+| 12 | 35 | Softshell | 46 s (max 49) | 35 s (max 70) | 144 / 102 | at least 2x |
+| 13 | 20 | Softshell | 43 s (max 92) | 48 s (max 92) | 32 / 16 | – |
+| 13 | 35 | Ogre | 45 s (max 102) | 46 s (max 125) | 185 / 92 | – |
+| 14 | 20 | Ogre | 64 s (max 111) | 65 s (max 173) | 92 / 51 | at least 2x |
+| 14 | 35 | Puppeteer | 54 s (max 209) | 75 s (max 258) | 201 / 137 | casual skilled; at least 2x |
+| 15 | 20 | Puppeteer | 30 s (max 83) | 37 s (max 75) | 17 / 5 | – |
+| 15 | 35 | Softshell | 26 s (max 41) | 40 s (max 70) | 112 / 84 | 30-70s; at least 2x |
+| 16 | 20 | Bell | 33 s (max 60) | 31 s (max 87) | 100 / 62 | at least 2x |
+| 17 | 20 | Softshell | 35 s (max 75) | 41 s (max 82) | 70 / 27 | – |
+| 18 | 20 | Ogre | 38 s (max 88) | 36 s (max 69) | 76 / 48 | at least 2x |
+| 19 | 20 | Puppeteer | 44 s (max 112) | 46 s (max 138) | 100 / 45 | – |
+| 20 | 20 | Ogre | 44 s (max 93) | 49 s (max 132) | 116 / 60 | at least 2x |
+
+- **Fight length:** every casual median is 30–64 s but one: chapter 15's wave-35 softshell falls in
+  26 s (32 s before E3's review fixes were merged in; the runs reach it a little stronger now).
+- **Long tails:** only the puppeteer of chapter 14's wave 35 runs past 180 s, to 209 s (casual) and
+  258 s (skilled) in its slowest seeds. They are the runs that reach the boss weak and kite it with
+  the horde around. Chapter 13's ogre, which had one casual fight of 340 s, now ends by 102 s.
+- **Reading pays:** skilled takes half or less of casual's damage in 11 of 20 fights. Where it
+  misses, the damage in the fight is mostly the horde's (the hold leaves 40 % of it), not the
+  boss's blows.
+- **Review fixes** (same engine 61): the leash counts one cut a tick and never pulls the hero into a
+  prop, and torn puppets pay no kills; the softshell and puppeteer rows were rerun for them.
+
+**Chapters 6–20**, wins and median wave before → after; the two running styles show their median
+run time in game minutes (30 min is the time limit):
+
+| Chapter | Casual | Skilled | Kite | Kite wide | Straight |
+|---|---|---|---|---|---|
+| 6 | 6, 46 → 6, 43 | 8, 50 → 8, 47 | 1, 28 → 1, 28 | 0, 30 min → 0, 30 min | 0, 30 min → 0, 30 min |
+| 7 | 3, 41 → 2, 42 | 5, 44 → 7, 49 | 0, 31 → 0, 31 | 4, 22 min → 5, 20 min | 0, 30 min → 0, 30 min |
+| 8 | 4, 41 → 5, 42 | 6, 46 → 7, 46 | 0, 28 → 0, 28 | 0, 9 min → 0, 9 min | 0, 9 min → 0, 9 min |
+| 9 | 3, 43 → 4, 41 | 7, 48 → 8, 50 | 1, 29 → 1, 29 | 0, 22 min → 0, 27 min | 0, 30 min → 0, 30 min |
+| 10 | 4, 40 → 4, 40 | 5, 46 → 6, 45 | 0, 26 → 0, 26 | 0, 21 min → 0, 21 min | 0, 30 min → 0, 30 min |
+| 11 | 6, 40 → 3, 30 | 8, 46 → 6, 33 | 0, 23 → 0, 23 | 0, 7 min → 0, 7 min | 0, 6 min → 0, 8 min |
+| 12 | 0, 30 → 0, 30 | 1, 32 → 0, 34 | 0, 24 → 0, 23 | 0, 7 min → 0, 6 min | 0, 5 min → 0, 6 min |
+| 13 | 3, 35 → 3, 31 | 6, 42 → 4, 41 | 0, 26 → 0, 24 | 0, 7 min → 0, 6 min | 0, 3 min → 0, 3 min |
+| 14 | 3, 32 → 3, 33 | 4, 42 → 5, 45 | 1, 25 → 0, 24 | 0, 11 min → 0, 8 min | 0, 3 min → 0, 3 min |
+| 15 | 4, 36 → 4, 32 | 5, 42 → 5, 41 | 0, 26 → 0, 24 | 0, 10 min → 0, 7 min | 0, 3 min → 0, 3 min |
+| 16 | 3, 30 → 3, 29 | 7, 40 → 4, 32 | 0, 23 → 0, 22 | 0, 6 min → 0, 5 min | 0, 3 min → 0, 3 min |
+| 17 | 2, 39 → 1, 40 | 4, 44 → 2, 41 | 0, 30 → 0, 28 | 0, 14 min → 1, 7 min | 0, 3 min → 0, 3 min |
+| 18 | 2, 41 → 2, 33 | 4, 42 → 5, 42 | 0, 26 → 0, 25 | 0, 8 min → 0, 9 min | 0, 3 min → 0, 3 min |
+| 19 | 1, 30 → 1, 31 | 3, 38 → 2, 40 | 0, 25 → 0, 24 | 0, 8 min → 0, 7 min | 0, 3 min → 0, 3 min |
+| 20 | 5, 40 → 3, 40 | 5, 47 → 5, 47 | 0, 27 → 0, 27 | 0, 10 min → 0, 9 min | 0, 3 min → 0, 3 min |
+
+Chapters 1–5 and the arena play the same as before, run for run: no night boss comes there, so
+their states and hashes are unchanged (the replay fixture of engine 60 still replays).
+
+- **Casual and skilled wins by act:** act 2 51 → 57 (+12 %), act 3 40 → 33 (−18 %), act 4 36 → 28
+  (−22 %). Acts 3 and 4 miss the ±15 % target, as they did before E3's review fixes came in (then
+  −18 % and −23 %). Chapter 16 (bell on wave 20) skilled 7 → 4 and chapter 17 (softshell) 4 → 2
+  make up most of act 4's loss. The runs do not die at the boss (they fell it in about half a
+  minute) but between waves 24 and 34, at a lower level (chapter 16 skilled median level 34 → 28).
+  A night boss falls sooner than the empowered old boss it replaces, so a run likely reaches the
+  wave-30 wall having farmed less. The difference of two act sums has an sd of about 7 wins, so −8
+  is about one sd.
+- **Chapter 12** had a single win before (skilled) and none now; chapter 14's kite lost its single
+  win. Both are one seed.
+- **Chapter 11** lost the most: casual 6 → 3 and median wave 40 → 30. Its runs too die after the
+  softshell of wave 20, at waves 28–34 and a lower level (casual 36 → 29).
+- **Chapter 9's kite wide** runs to the time limit once more than before (8 of 16, was 7), which
+  tips its median from 22 to 27 min: some runs stall at the puppeteer of wave 35, kiting him without felling him.
+  Act 2 has no late ground, so running is not punished there yet.
+- **Running styles** still end: from chapter 11 on the kite wide and straight medians stay at 3–9
+  minutes. Two straight runs of chapter 11 stall at the softshell on wave 20 to the time limit:
+  straight never fights, and the softshell's spins miss a hero who keeps running one way. One kite
+  wide run of chapter 17 now wins.
+
+The casual journey (`npm run journey -- casual days=70`, seeds 1–7) reaches the 20th clear on days
+55, 54, 58, not within 70 days, 38, 57 and not within 70 days (seeds 4 and 7 stand at chapter 19 on
+day 70; median 57, counting those two as past 70). On engine 60 it took 48, 57, 61, 61, 46, 51, 62
+(median 57). The target is 54–64: four seeds land in it against five on engine 60, one falls short
+(38 days) and two run past. The most tries for one chapter is 37 (engine 60: 31). Both engines run
+the same journey script, with main's dyes and season trial in it, which is why engine 60's days are
+not the 44–61 written in "Late mobs and map mechanics" above. (`build/journey.mjs` now gives its
+bundle the build constants, `__HK_THEME__` and the rest: since the dyes it stopped at load.)
+
+- **If act 4 plays too hard:** lower the act-4 wave-20 slots first (the bell in chapter 16, the
+  softshell in chapter 17), or their health (`engine/night.ts`).
+
 ## Twenty chapters
 
 The `twenty-chapters` experiment (2026-10-21, design.md "Chapters (the run)"): with the acts a casual

@@ -1,4 +1,4 @@
-import { HURT, THREATS } from '../config';
+import { HURT, NIGHT_HURT, THREATS } from '../config';
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2, FP } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
@@ -23,7 +23,8 @@ export function bulletSystem(s: SimState, hurt: HurtFn): void {
     let hit = false;
     for (const pl of s.players) {
       if (dist2(b.x - pl.x, b.y - pl.y) < hit2) {
-        hurt(pl.owner, HURT.bullet, 'bullet', b.x, b.y);
+        if (b.puppet) hurt(pl.owner, NIGHT_HURT.puppet, 'puppet', b.x, b.y);
+        else hurt(pl.owner, HURT.bullet, 'bullet', b.x, b.y);
         hit = true;
       }
     }

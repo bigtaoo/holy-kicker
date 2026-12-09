@@ -85,6 +85,7 @@ export const pt: Table<typeof en> = {
       slam: { cause: 'Pego por um golpe', tip: 'Quando um círculo acender no chão, saia dele' },
       bullet: { cause: 'Abatido', tip: 'Os tiros vão em linha reta: desvie para o lado' },
       zone: { cause: 'Ficou na zona de perigo', tip: 'Quando um círculo acender no chão, saia dele' },
+      chase: { cause: 'Correu demais', tip: 'Alguns golpes doem mais quanto mais você corre: pare e lute' },
     },
     goal: {
       record: 'Novo recorde: onda {wave}!',
@@ -180,6 +181,7 @@ export const pt: Table<typeof en> = {
     evolved: 'Evoluído',
     passives: 'Passivas',
     other: 'Outros',
+    map: 'Terreno',
   },
   card: {
     act: {

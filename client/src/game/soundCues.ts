@@ -5,6 +5,8 @@ import type { Cue } from '../audio/cues';
 // are silent, so a future online match does not play everyone's feedback on every screen.
 
 const SPELL_CUES = { nova: 'nova', meteor: 'meteor', field: 'field', chain: 'zap' } as const;
+/** A night boss's blows (engine night.ts): the bell's drop is heard as its slam. */
+const NIGHT_CUES = { toll: 'bell', drop: null, spin: 'swish', breath: 'bossCast', ice: 'clang', gale: 'howl', play: 'summon', leash: 'clang' } as const;
 
 export function eventCue(e: SimEvent, local: number): Cue | null {
   switch (e.type) {
@@ -45,6 +47,8 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'slam';
     case 'bossDown':
       return 'bossDown';
+    case 'night':
+      return NIGHT_CUES[e.move];
     case 'bossBack':
     case 'bossNext':
       return 'splash';
@@ -137,5 +141,18 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
     // a level-up hand's actions: a reroll's new hand deals itself with its own sound, a ban stamps, a skip takes as a pick does
     case 'cards':
       return e.owner !== local ? null : e.action === 'ban' ? 'stamp' : e.action === 'skip' ? 'pick' : null;
+    // the late ground (engine late.ts, props.ts): a mark's wind-up, a serpent surfacing, a fuse lit,
+    // a hazard going off, a prop breaking; the altar and the soldiers have their own cues
+    case 'maskMark':
+    case 'fuseLit':
+      return 'windup';
+    case 'serpent':
+      return 'splash';
+    case 'burst':
+      return e.kind === 'fuse' ? 'boom' : e.kind === 'mask' ? 'slam' : 'thump';
+    case 'propBreak':
+      return e.kind === 'pillar' ? 'clang' : 'thump';
+    case 'mapEvent':
+      return e.kind === 'altarDone' ? 'bell' : e.kind === 'soldiers' ? 'howl' : 'woodfish';
   }
 }
