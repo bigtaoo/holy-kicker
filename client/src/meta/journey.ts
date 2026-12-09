@@ -130,7 +130,10 @@ function mulberry(seed: number): () => number {
   };
 }
 
-/** The item a targeted jade chest is opened on, as a player would pick: the lowest-tier one it can raise (undefined before the chapter 20 clear). */
+/**
+ * The item a targeted jade chest is opened on, as a player would pick: the lowest-tier one it can raise
+ * (undefined before the chapter 20 clear).
+ */
 function jadePick(s: SaveData): ItemId | undefined {
   if (!jadeTargeted(s)) return undefined;
   const items = targetItems(s);

@@ -9,8 +9,9 @@ import type { SaveData } from './save';
 // mineral and gold ones jade; a gold dye with a `season` goes on sale in that season (one new a
 // season), and a season dye is the season trial's prize (trial.ts) that comes to the shop
 // `returnAfter` seasons later. An event dye is never on sale: a limited-time event pays it (the
-// Lantern Fair's last step, events.ts); nor is an offering dye, which a milestone lamp gives (lamps.ts). The list only ever grows at its end: a save keeps its bits by
-// index. Nothing here reaches the engine, a replay or a board. Pure: (save, now) in, save out.
+// Lantern Fair's last step, events.ts); nor is an offering dye, which a milestone lamp gives (lamps.ts). The
+// list only ever grows at its end: a save keeps its bits by index. Nothing here reaches the engine, a replay
+// or a board. Pure: (save, now) in, save out.
 
 export type DyeTier = 'cloth' | 'mineral' | 'gold' | 'season' | 'event' | 'offering';
 /** The tiers never on sale. */
@@ -66,7 +67,7 @@ function withBit(words: readonly number[], d: number): number[] {
 
 /** Owned words as stored: dyes this build does not know are cut off, empty words at the end dropped. */
 function wordsOf(v: unknown): number[] {
-  const raw = Array.isArray(v) ? v : [];
+  const raw: unknown[] = Array.isArray(v) ? v : [];
   const out: number[] = [];
   for (let w = 0; w * WORD < D.list.length; w++) {
     const width = Math.min(WORD, D.list.length - w * WORD);
@@ -82,8 +83,8 @@ export function parseDyes(v: unknown): Dyes {
   const raw = (v !== null && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, unknown>;
   const owned = MONK_IDS.map((_, m) => wordsOf(Array.isArray(raw.owned) ? raw.owned[m] : null));
   const worn = MONK_IDS.map((_, m) => {
-    const x = Array.isArray(raw.worn) ? raw.worn[m] : 0;
-    return Number.isInteger(x) && x > 0 && x <= D.list.length && has(owned[m], x - 1) ? x : 0;
+    const x: unknown = Array.isArray(raw.worn) ? raw.worn[m] : 0;
+    return typeof x === 'number' && Number.isInteger(x) && x > 0 && x <= D.list.length && has(owned[m], x - 1) ? x : 0;
   });
   const at = typeof raw.at === 'number' && Number.isSafeInteger(raw.at) && raw.at > 0 ? raw.at : 0;
   return { owned, worn, at };

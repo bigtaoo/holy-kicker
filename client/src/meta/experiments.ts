@@ -19,7 +19,7 @@ export interface Experiment {
 
 export type Experiments = Record<string, Experiment>;
 
-export const EXPERIMENTS: Experiments = table as Experiments;
+export const EXPERIMENTS: Experiments = table;
 
 /** `arms` weighted, picked by `random()` in [0, 1); '' when no arm has a weight. */
 export function pickArm(arms: Record<string, number>, random: () => number): string {

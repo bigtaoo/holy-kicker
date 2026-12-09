@@ -93,7 +93,11 @@ export function setSchedule(list: readonly EventDef[]): void {
   current = [...list];
 }
 
-/** The lantern track shown on the day of `now` and this save's progress in it; null while none is. An ended track the save holds steps of to claim comes first, through its grace days, so a new event never hides them. */
+/**
+ * The lantern track shown on the day of `now` and this save's progress in it; null while none is. An ended
+ * track the save holds steps of to claim comes first, through its grace days, so a new event never hides
+ * them.
+ */
 export function lanternTrack(save: SaveData, now: number, list: readonly EventDef[] = current): { e: EventDef; p: EventProgress } | null {
   const held = heldInGrace(save.event, list, now);
   if (held) return { e: held, p: save.event };
@@ -257,7 +261,7 @@ export function parseProgress(v: unknown): EventProgress {
   if (!id) return newProgress();
   const p: EventProgress = { id, points: count(r.points, 999999), claimed: count(r.claimed, 2 ** L.steps.length - 1),
     day: count(r.day, 21001231), today: count(r.today, L.dayCap) };
-  const past = r.past !== null && typeof r.past === 'object' ? parseProgress({ ...(r.past as object), past: undefined }) : null;
+  const past = r.past !== null && typeof r.past === 'object' ? parseProgress({ ...r.past, past: undefined }) : null;
   return past?.id && past.id !== id ? { ...p, past: { id: past.id, claimed: past.claimed } } : p;
 }
 

@@ -1,6 +1,7 @@
-// A save of version 8 as written at claude/retention-quests-d7d1d5: the version 7 player on a day of drawn tasks, a week of goals and a season of the merit path
-// Made by fixtures/generator.txt at claude/retention-quests-d7d1d5: that build's newSave with a mid-journey
-// player's values over it, read back through that build's parseSave. No player's data.
+// A save of version 8 as written at claude/retention-quests-d7d1d5: the version 7 player on a day of drawn
+// tasks, a week of goals and a season of the merit path. Made by fixtures/generator.txt at
+// claude/retention-quests-d7d1d5: that build's newSave with a mid-journey player's values over it, read back
+// through that build's parseSave. No player's data.
 export const V8 = {
   version: 8,
   firstRunDone: true,

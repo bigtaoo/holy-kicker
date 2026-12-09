@@ -257,7 +257,9 @@ export function newerBuild(r: Rand, save: SaveData): Record<string, unknown> {
   if (r.chance(0.5)) raw.monks = (raw.monks as number) + 2 ** (MONK_IDS.length + r.int(3));
   if (r.chance(0.5)) raw.seen = (raw.seen as number) + 2 ** (8 + r.int(4));
   if (r.chance(0.5))
-    raw.achieved = [...(raw.achieved as number[]), ...Array(3).fill(0)].slice(0, Math.ceil(GOALS / ACHIEVED_BITS)).concat([1 + r.int(7)]);
+    raw.achieved = [...(raw.achieved as number[]), ...Array<number>(3).fill(0)].slice(0, Math.ceil(GOALS / ACHIEVED_BITS)).concat([
+      1 + r.int(7),
+    ]);
   if (r.chance(0.5)) raw.codex = [...(raw.codex as string[]), 'someday-evolution'];
   if (r.chance(0.5)) raw.foes = [...(raw.foes as string[]), 'someday-foe'];
   if (r.chance(0.3)) (raw.prefs as Record<string, unknown>).subtitles = r.chance(0.5);

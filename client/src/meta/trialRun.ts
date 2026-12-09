@@ -33,7 +33,10 @@ export function trialRun(save: SaveData, now: number): RunSetup {
   };
 }
 
-/** Whether a run's config is a trial's: hard mode with a mutator (a challenge's mutator plays on the normal track, no chapter run has one). */
+/**
+ * Whether a run's config is a trial's: hard mode with a mutator (a challenge's mutator plays on the normal
+ * track, no chapter run has one).
+ */
 export function isTrialRun(c: Pick<RunConfig, 'hard' | 'mutator' | 'arena'>): boolean {
   return c.hard && !!c.mutator && !c.arena && BALANCE.trial.mutators.includes(c.mutator);
 }

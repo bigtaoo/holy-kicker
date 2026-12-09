@@ -107,7 +107,7 @@ describe('mergeSaves', () => {
       for (const k of PROGRESS) expect(a[k]).toBeGreaterThanOrEqual(s[k]);
       for (const k of PER_CHAPTER) a[k].forEach((v, i) => expect(v).toBeGreaterThanOrEqual(s[k][i]));
       for (const k of ['monks', 'seen'] as const) expect(a[k] & s[k]).toBe(s[k]);
-      s.achieved.forEach((w, i) => expect(a.achieved[i]! & w).toBe(w));
+      s.achieved.forEach((w, i) => expect(a.achieved[i] & w).toBe(w));
     }
   });
 

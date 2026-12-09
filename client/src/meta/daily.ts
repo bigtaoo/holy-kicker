@@ -7,7 +7,8 @@ import { boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, merg
 
 // The day's counters (docs/design.md "Retention"): daily tasks (drawn per day, taskPool.ts; this week's
 // goals in goals.ts count along, and each claim earns merit, merit.ts), the shop's free and ad
-// chests, quick patrols. All of them reset when the device's local date changes; a clock moved back a day simply starts another day. Pure: functions take a save and `now` (ms) and return a new save.
+// chests, quick patrols. All of them reset when the device's local date changes; a clock moved back a day
+// simply starts another day. Pure: functions take a save and `now` (ms) and return a new save.
 
 export type { TaskKind, TaskState } from './taskPool';
 
@@ -94,7 +95,10 @@ export function parseDaily(v: unknown, firstDay = 0): Daily {
   };
 }
 
-/** Two saves' counters merged (saveMerge.ts): the same day keeps the most of every counter, the most progress and every claim, so a chest or a task is never paid twice; another day keeps the later. */
+/**
+ * Two saves' counters merged (saveMerge.ts): the same day keeps the most of every counter, the most progress
+ * and every claim, so a chest or a task is never paid twice; another day keeps the later.
+ */
 export function mergeDaily(lead: Daily, other: Daily): Daily {
   if (lead.day !== other.day) return other.day > lead.day ? other : lead;
   return {

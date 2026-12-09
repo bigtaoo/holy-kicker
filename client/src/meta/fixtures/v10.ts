@@ -1,6 +1,7 @@
 // A save of the current version 10 as written at claude/m2-economy-8445c4: the version 9 player with robe dyes
-// (the kicker owns ochre and gold and wears gold, the fat monk owns tea) and a season trial (season 1 at wave 37, the first step paid, season 0's mark).
-// Made from v9.ts through that build's parseSave with fixtures/generator.txt's version 10 values over it. No player's data.
+// (the kicker owns ochre and gold and wears gold, the fat monk owns tea) and a season trial (season 1 at wave
+// 37, the first step paid, season 0's mark). Made from v9.ts through that build's parseSave with
+// fixtures/generator.txt's version 10 values over it. No player's data.
 export const V10 = {
   version: 10,
   firstRunDone: true,

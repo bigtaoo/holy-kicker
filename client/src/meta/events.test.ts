@@ -231,8 +231,8 @@ describe('a bounty', () => {
     const bounty: EventDef = { id: 'bounty1', template: 'bounty', from: 20270101, to: 20270103 };
     const B = E.templates.bounty;
     const other = B.what === 'copper' ? 'patrol' : 'copper';
-    expect(bountyPercent([bounty], at('2027-01-02'), B.what as 'copper' | 'patrol')).toBe(Math.min(B.percent, E.bountyMax));
+    expect(bountyPercent([bounty], at('2027-01-02'), B.what)).toBe(Math.min(B.percent, E.bountyMax));
     expect(bountyPercent([bounty], at('2027-01-02'), other)).toBe(100);
-    expect(bountyPercent([bounty], at('2027-01-04'), B.what as 'copper' | 'patrol')).toBe(100);
+    expect(bountyPercent([bounty], at('2027-01-04'), B.what)).toBe(100);
   });
 });

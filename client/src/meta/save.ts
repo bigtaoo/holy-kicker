@@ -81,7 +81,10 @@ export interface SaveData {
   grit: number;
   /** The lobby shows `chapter` in hard mode (open with its three stars). */
   hard: boolean;
-  /** Hard mode's own best waves, stars and chests per chapter, as `best`, `stars`, `chests` and `opened`; a best of BALANCE.waves is a clear. */
+  /**
+   * Hard mode's own best waves, stars and chests per chapter, as `best`, `stars`, `chests` and `opened`; a
+   * best of BALANCE.waves is a clear.
+   */
   hardBest: number[];
   hardStars: number[];
   hardChests: number[];
@@ -114,7 +117,10 @@ export interface SaveData {
   streak: number;
   streakDay: number;
   bestStreak: number;
-  /** The best waves of a daily's runs, counted or practice, and which daily ('' for none): offline it has no board, so this is the score. */
+  /**
+   * The best waves of a daily's runs, counted or practice, and which daily ('' for none): offline it has no
+   * board, so this is the score.
+   */
   dailyBest: { id: string; waves: number };
   /** The lobby's card shows the arena (arena.ts) instead of a chapter. */
   arena: boolean;

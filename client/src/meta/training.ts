@@ -4,8 +4,8 @@ import type { SaveData } from './save';
 
 // Training (docs/design.md "Meta progression"): a single fixed line of nodes, bought in order
 // with copper; node n opens at player level n + unlocks.trainLevel - 1 (the first one right
-// after the first run). Plain stats on a repeating cycle, with an extra free revive on a few nodes. `copper` (more copper from runs) and `revive` act outside
-// the engine; the rest are engine stats.
+// after the first run). Plain stats on a repeating cycle, with an extra free revive on a few nodes. `copper`
+// (more copper from runs) and `revive` act outside the engine; the rest are engine stats.
 
 export type TrainStat = Stat | 'copper' | 'revive';
 

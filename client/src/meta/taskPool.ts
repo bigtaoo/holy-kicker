@@ -29,7 +29,10 @@ export type TaskKind =
   'hard'
   /** Weekly only: days whose daily bonus was claimed. */
   | 'daily'
-  /** Waves towards a relic's mastery (id: the relic), a run with the technique evolved, a run on a chapter holding an inscription (id: the chapter). */
+  /**
+   * Waves towards a relic's mastery (id: the relic), a run with the technique evolved, a run on a chapter
+   * holding an inscription (id: the chapter).
+   */
   | 'mastery' |
   'technique' |
   'inscription';
@@ -119,7 +122,10 @@ function inscriptionTargets(save: SaveData): string[] {
   return out;
 }
 
-/** The ids a task of `kind` may name, none when it names nothing. A relic or monk task names one the player can take besides the one in use (none when there is no choice). */
+/**
+ * The ids a task of `kind` may name, none when it names nothing. A relic or monk task names one the player
+ * can take besides the one in use (none when there is no choice).
+ */
 function targets(save: SaveData, kind: TaskKind): string[] {
   if (kind === 'mastery') return masteryTargets(save);
   if (kind === 'inscription') return inscriptionTargets(save);
