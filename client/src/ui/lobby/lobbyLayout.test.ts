@@ -16,13 +16,14 @@ describe('lobby layout', () => {
       const at = playSpots(f.w, f.h, CARD_H, true);
       expect(at.card).toEqual({ x: f.w / 2, y: TOP_H + 140 });
       expect(at.figureH).toBeLessThanOrEqual(440);
-      expect(at.rails[0].map((s) => s.x)).toEqual([130, 130]);
-      expect(at.rails[1].map((s) => s.x)).toEqual([f.w - 130, f.w - 130]);
+      expect(at.rails[0].map((s) => s.x)).toEqual([157, 157]);
+      expect(at.rails[1].map((s) => s.x)).toEqual([f.w - 157, f.w - 157]);
       expect(at.rails[0][0].y).toBe(TOP_H + 140 + CARD_H + 50 + RAIL_R);
       // the relic head stays clear of the rails' labels (the gift's 'Tomorrow' sat on 'Relic: ...')
       expect(at.feet.x - at.relicW / 2).toBeGreaterThan(at.rails[0][0].x + RAIL_TEXT_W / 2);
       expect(at.feet.x + at.relicW / 2).toBeLessThan(at.rails[1][0].x - RAIL_TEXT_W / 2);
-      expect(at.relicW).toBeGreaterThan(500);
+      // room for 'Relic: Cuju Ball' at 48 between the rails' labels
+      expect(at.relicW).toBeGreaterThan(440);
     }
   });
 
