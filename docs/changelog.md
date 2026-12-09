@@ -32,10 +32,16 @@ The Holy Kick for everyone, one kick per monk (E5; docs/kick-prototype.md "Engin
     are gone.
   - Each monk's lean (`MONK_LEAN`): the bot, and so the card hint, wants his cards a little more
     (`MONK_WANT` 12). The novice's health −30 % → −20 %.
+  - Mob health from chapter 2 up (`LADDER.hp` x1.07, x1.15, x1.22, then x1.30 from chapter 5;
+    hard mode with it) gives back the kick's speed-up: the casual journey clears chapter 20 on a
+    median day 59.5 (day 44 with the old ladder, 57 on engine 61).
 - **UI**
   - The monk panel shows each monk's kick and his lean cards; the controls and settings name the
     kick; a hint the first time it is charged ("Charged! Press Space for a Holy Kick",
     or a tapping finger), until the device's first kick.
+- **Fixes**
+  - A replay keeps the kick (flag 4096 in `packCommands`): without it every run with a kick
+    re-simulated to another hash, so boards and weekly runs would have refused it.
 
 ## Engine 59 — 2026-12-07
 

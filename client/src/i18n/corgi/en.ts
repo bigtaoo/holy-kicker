@@ -17,8 +17,8 @@ export const corgiEn: Table<typeof monkEn> = {
   monk: {
     title: 'Squad',
     play: 'Deploy',
-    kicker: { name: 'Biscuit', role: 'Clean Strike: crit kills count double toward his pounce, which sends one bug bowling through the rest' },
-    fat: { name: 'Brick', role: 'Belly Bump: kills close to him count double toward his pounce, which bumps every bug around him away' },
+    kicker: { name: 'Biscuit', role: 'Clean Strike: crit kills count double toward his pounce; it bowls one bug through the rest' },
+    fat: { name: 'Brick', role: 'Belly Bump: kills near him count double toward his pounce; it bumps every bug around him away' },
     novice: { name: 'Ginger', role: 'Flying Pounce: running charges her pounce too; she flies through the swarm, knocking bugs aside' },
   },
   tab: {

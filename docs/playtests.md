@@ -360,6 +360,13 @@ The `twenty-chapters` experiment (2026-10-21, design.md "Chapters (the run)"): w
 player clears chapter 20 around day 60 (`npm run journey -- casual days=70`), most chapters in
 2–16 tries.
 
+Engine 62 (2026-12-09): the Holy Kick in every run took the casual journey's chapter-20 clear
+from a median day 57 (engine 61) to day 44 (7 seeds, 38–48). Mob health (`LADDER.hp`) took it
+back, chapter 1 untouched: x1.20 from chapter 2 gave day 54, x1.27 day 56.5 (14 seeds, 44 to one
+not by day 75), x1.35 about 65; shipped x1.07, x1.15, x1.22 on chapters 2–4 and x1.30 from
+chapter 5, day 59.5 (10 seeds, 48–68). Without the kick, engine 62 fell far behind (chapters
+14–19); without the monks' leans it ran about as fast as with them.
+
 ## Gear and training
 
 Balance check (balance bots, 40 runs, chapter 2 casual, no revives): 24/40 bare; 36/40 with

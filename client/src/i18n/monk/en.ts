@@ -12,8 +12,8 @@ export const monkEn = {
   monk: {
     title: 'Monks',
     play: 'Play as him',
-    kicker: { name: 'Kicker Monk', role: 'Clean Strike: crit kills count double toward his kick, which sends one enemy bowling through the horde' },
-    fat: { name: 'Fat Monk', role: 'Belly Bump: kills close to him count double toward his kick, which bumps every enemy around him away' },
+    kicker: { name: 'Kicker Monk', role: 'Clean Strike: crit kills count double toward his kick; it bowls one enemy through the horde' },
+    fat: { name: 'Fat Monk', role: 'Belly Bump: kills near him count double toward his kick; it bumps every enemy around him away' },
     novice: { name: 'Little Novice', role: 'Flying Kick: running charges his kick too; he flies through the horde, kicking all in his path' },
   },
   tab: {

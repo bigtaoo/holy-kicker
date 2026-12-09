@@ -26,7 +26,9 @@ export interface MonkActions {
   close(): void;
 }
 
-const W = 940;
+/** A row's width: wider in a landscape frame's two columns, so a kick line wraps less. */
+const W_TALL = 1000;
+const W_WIDE = 1180;
 /** A row's least height; a row grows when its kick line wraps past the button (long translations). */
 const ROW_H = 380;
 const ROW_GAP = 20;
@@ -39,12 +41,14 @@ export function statArgs(id: MonkId): Record<string, number> {
   return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0 };
 }
 
-/** The favoured cards' icons, this big and this far apart. */
-const LEAN = 64;
-const LEAN_GAP = 12;
+/** The favoured cards' icons, this big and this far apart, in a row under the portrait. */
+const LEAN = 50;
+const LEAN_GAP = 4;
+/** The portrait column's centre, from the row's left edge. */
+const PORTRAIT_X = 185;
 
 /** A monk's row with its top edge at y 0, and its height. */
-function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c: Container; h: number } {
+function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions, W: number): { c: Container; h: number } {
   const c = new Container();
   const chosen = save.monk === id;
   const owned = ownsMonk(save, id);
@@ -65,29 +69,31 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c:
   const name = line(t(`monk.${id}.name`), 60, chosen ? COLORS.saffron : COLORS.text, 20);
   const role = line(t(`monk.${id}.role`, statArgs(id)), 48, COLORS.text, name.y + name.height + 8, true);
   const stats = line(t(`monk.${id}.stats`, statArgs(id)), 48, COLORS.dim, role.y + role.height + 10, true);
-  // his favoured cards in a row under the stats ('relic' is the relic he takes into the next run)
-  const leanY = stats.y + stats.height + 14 + LEAN / 2;
-  MONK_LEAN[id].forEach((card, k) => {
-    const icon = iconSprite(icons, card === 'relic' ? save.relic : card, LEAN);
-    if (!icon) return;
-    icon.position.set(textX + LEAN / 2 + k * (LEAN + LEAN_GAP), leanY);
-    if (!owned) icon.alpha = 0.6;
-    c.addChild(icon);
-  });
   // the button (96 high) sits under the text, at the row's foot unless the text runs lower
   const bx = textX + 170;
-  const by = Math.max(ROW_H - 62, leanY + LEAN / 2 + 16 + 48);
-  const h = Math.max(ROW_H, by + 48 + 14);
+  const by = Math.max(ROW_H - 62, stats.y + stats.height + 16 + 48);
+  const h = Math.max(ROW_H, by + 48 + 14, PORTRAIT.kicker + LEAN + 60);
   const back = panel(W - 60, h, chosen ? 0x3a3326 : COLORS.panelLocked, 28, chosen ? 'card_evolve' : undefined);
   back.y = h / 2;
   c.addChildAt(back, 0);
   if (chosen) c.addChildAt(new Graphics().roundRect(-(W - 60) / 2, 0, W - 60, h, 28).stroke({ color: COLORS.saffron, width: 8 }), 1);
+  // the portrait and, under it, his favoured cards ('relic' is the relic he takes into the next run)
+  const top = (h - PORTRAIT.kicker - LEAN - 14) / 2;
   const portrait = iconSprite(icons, `monk_${id}`, PORTRAIT[id]);
   if (portrait) {
-    portrait.position.set(-W / 2 + 185, h / 2 + (310 - PORTRAIT[id]) / 2);
+    portrait.position.set(-W / 2 + PORTRAIT_X, top + PORTRAIT.kicker / 2 + (PORTRAIT.kicker - PORTRAIT[id]) / 2);
     if (!owned) portrait.alpha = 0.6;
     c.addChild(portrait);
   }
+  const lean = MONK_LEAN[id];
+  const leanX = -W / 2 + PORTRAIT_X - ((lean.length - 1) * (LEAN + LEAN_GAP)) / 2;
+  lean.forEach((card, k) => {
+    const icon = iconSprite(icons, card === 'relic' ? save.relic : card, LEAN);
+    if (!icon) return;
+    icon.position.set(leanX + k * (LEAN + LEAN_GAP), top + PORTRAIT.kicker + 14 + LEAN / 2);
+    if (!owned) icon.alpha = 0.6;
+    c.addChild(icon);
+  });
   // an owned monk's robe dyes, beside his button: dimmed until the shop opens (a tap says when)
   if (owned && a.dye) {
     const open = dyeShopOpen(save);
@@ -125,9 +131,10 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions): { c:
 export function monkPanel(w: number, h: number, save: SaveData, icons: IconSheet, a: MonkActions): Container {
   const view = new Container();
   view.addChild(backdrop(w, h));
-  const rows = MONK_IDS.map((id) => row(save, id, icons, a));
   // a landscape frame is too short for the column: the rows in two, the first column filled first
   const cols = isWideFrame({ w, h }) ? 2 : 1;
+  const W = cols === 2 ? W_WIDE : W_TALL;
+  const rows = MONK_IDS.map((id) => row(save, id, icons, a, W));
   const perCol = Math.ceil(rows.length / cols);
   const columns = Array.from({ length: cols }, (_, k) => rows.slice(k * perCol, (k + 1) * perCol));
   const boxH = 140 + Math.max(...columns.map((col) => col.reduce((sum, r) => sum + r.h + ROW_GAP, 0))) + 150;

@@ -16,6 +16,16 @@ describe('card actions in a replay', () => {
     expect(unpackCommands(packCommands(cmds))).toEqual(cmds);
   });
 
+  it('keeps a Holy Kick, which is the only thing a held move then changes', () => {
+    // every run kicks since engine 62: a replay that dropped them ended somewhere else
+    const cmds: PlayerCommand[] = [
+      { owner: 0, tick: 1, moveBrad: 10, moveMag: 200 },
+      { owner: 0, tick: 2, moveBrad: 10, moveMag: 200, kick: true },
+      { owner: 0, tick: 3, moveBrad: 10, moveMag: 200, kick: true, pick: 1 },
+    ];
+    expect(unpackCommands(packCommands(cmds))).toEqual(cmds);
+  });
+
   it('reads replays packed before the card actions as they were', () => {
     // engine 58 packed flags 1 revive and 2 + 4 * pick, nothing above
     const old = [5, 0, 100, 255, 2 + 4 * 1, 6, 0, 100, 255, 1, 7, 0, 100, 255, 2];

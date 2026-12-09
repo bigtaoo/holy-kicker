@@ -17,7 +17,7 @@ export interface Replay {
   wave: number;
   /**
    * Per kept command: tick, owner, moveBrad, moveMag and flags (1 revive, 2 + 4 * card picked,
-   * 64 reroll, 128 by ad, 256 + 512 * card banned, 2048 skip).
+   * 64 reroll, 128 by ad, 256 + 512 * card banned, 2048 skip, 4096 Holy Kick).
    */
   cmds: number[];
   /** The tick it was taken on, and hashState then, to check a playback. */
@@ -28,7 +28,7 @@ export interface Replay {
 /** Numbers per packed command. */
 export const PACKED = 5;
 
-/** The commands that change something: a new move, a revive, a pick or another card action. */
+/** The commands that change something: a new move, a revive, a kick, a pick or another card action. */
 export function packCommands(history: readonly PlayerCommand[]): number[] {
   const out: number[] = [];
   const last = new Map<number, [number, number]>();
@@ -42,9 +42,9 @@ export function packCommands(history: readonly PlayerCommand[]): number[] {
   return out;
 }
 
-/** A command's reroll, ad, ban and skip flags (packed above the pick's bits). */
+/** A command's reroll, ad, ban, skip and kick flags (packed above the pick's bits). */
 function cardFlags(c: PlayerCommand): number {
-  return (c.reroll ? 64 : 0) | (c.ad ? 128 : 0) | (c.ban !== undefined ? 256 + 512 * (c.ban & 3) : 0) | (c.skip ? 2048 : 0);
+  return (c.reroll ? 64 : 0) | (c.ad ? 128 : 0) | (c.ban !== undefined ? 256 + 512 * (c.ban & 3) : 0) | (c.skip ? 2048 : 0) | (c.kick ? 4096 : 0);
 }
 
 export function unpackCommands(cmds: readonly number[]): PlayerCommand[] {
@@ -58,6 +58,7 @@ export function unpackCommands(cmds: readonly number[]): PlayerCommand[] {
     if (flags & 128) c.ad = true;
     if (flags & 256) c.ban = (flags >> 9) & 3;
     if (flags & 2048) c.skip = true;
+    if (flags & 4096) c.kick = true;
     out.push(c);
   }
   return out;

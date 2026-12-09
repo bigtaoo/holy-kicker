@@ -179,5 +179,9 @@ to −20 % with his kick (he takes the horde's blows going through it).
   kicker's, 12 the novice's; novice 11 own, 12 / 12; kicker 9 own, 5 the fat's, 2 the novice's,
   8 with no lean. The kicker's lean is the strongest set for anyone (Thunder Fire and Wisdom Eye);
   it went to the weakest monk, who had been 5 / 24 in chapter 8 since before engine 62.
+- **The journey** (`npm run journey -- casual days=75`, median chapter-20 clear): engine 61 day 57,
+  engine 62 with the old ladder day 44; the speed-up went back into mob health, not the kick
+  (`LADDER.hp` x1.07 / x1.15 / x1.22 on chapters 2–4, x1.30 from chapter 5): day 59.5 (10 seeds,
+  48–68; playtests.md "Twenty chapters"). The bot numbers above are from before that change.
 - Scratch tools, not in the repository: jobs run by a copy of `build/balance.mjs`'s runner with
   `MONK_LEAN`, `MONK_KICK` and `KICK` overrides per job; 24 seeds, 3 monks, 7 chapters, 2 styles.
