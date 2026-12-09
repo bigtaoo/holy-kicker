@@ -37,6 +37,8 @@ export interface MobLook {
   tint?: number;
   /** A second state's sheet, baked at the same pixels per unit (a clam open, an ice tomb's freed jiangshi): see useAlt. */
   alt?: MobSheet;
+  /** See-through (the puppeteer's puppets); opaque when left out. */
+  alpha?: number;
 }
 
 /** Cuts the frames out of a sheet, which may sit at (x0, y0) inside a larger atlas page. */
@@ -107,6 +109,7 @@ export class MobView {
     this.tone = vary ? 0.9 + Math.random() * 0.1 : 1;
     this.sprite = new Sprite(textures[0]);
     this.sprite.anchor.set(meta.anchor[0] / meta.frameW, meta.anchor[1] / meta.frameH);
+    if (look.alpha !== undefined) this.sprite.alpha = look.alpha;
     this.shadow = shadows ? null : layer.addChild(makeShadow(look.shadowTex, ...look.shadow));
     layer.addChild(this.sprite);
   }

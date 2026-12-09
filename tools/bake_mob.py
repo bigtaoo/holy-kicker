@@ -21,6 +21,9 @@ spec.json (coordinates in pixels of the cut-out source, times are loop phase 0..
                                     # the world units the game draws the cut-out's height at
     "height": 160,                  # px of the source cut-out's height in the sheet
     "ground": [x, y],               # the feet; the sheet's anchor
+    "eyes": [[x, y]],               # optional: eye centres, written to the meta as offsets from
+                                    # the anchor in drawing heights (the client marks them, e.g.
+                                    # the flipped softshell's crossed-out eye, nightView.ts)
     "pad": [left, top, right, bottom],
     "fit": {"frame": [w, h], "anchor": [x, y], "height": h},  # optional, in place of "pad": bake
                                     # into exactly this frame (rim included) with the ground at
@@ -194,7 +197,11 @@ def bake(spec, base):
         lift = [round(-value(body.get("dy", 0), i / spec["frames"]) * scale, 1) for i in range(spec["frames"])]
     else:
         frames, lift = warp_frames(spec, canvas, body, deform, (gx, gy), (W, H), (fw, fh), scale)
-    return finish(spec, frames, lift, fw, fh, pad, ol, fit, gx * scale, gy * scale)
+    sheet, meta = finish(spec, frames, lift, fw, fh, pad, ol, fit, gx * scale, gy * scale)
+    if "eyes" in spec:
+        g = spec["ground"]
+        meta["eyes"] = [[round((x - g[0]) * scale / spec["height"], 3), round((y - g[1]) * scale / spec["height"], 3)] for x, y in spec["eyes"]]
+    return sheet, meta
 
 
 def warp_frames(spec, canvas, body, deform, ground, size, out, scale):

@@ -1,4 +1,4 @@
-import { DEFAULT_RUN, type CardRules, type RunConfig } from '../config';
+import { DEFAULT_RUN, type BossKind, type CardRules, type RunConfig } from '../config';
 import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from '../content';
 import { Engine } from '../Engine';
 import type { FormId } from '../forms';
@@ -35,12 +35,38 @@ export interface RunStats {
   lowest: number;
   /** The spell raised highest, the earlier one on a tie (the technique the bot favours), or null. */
   favourite: SpellId | null;
+  /** On the late ground: percent of the run the hero had kept running past 2 s, and the health the late mobs and the map took. */
+  running: number;
+  late: Record<LateSource, number>;
+  /** Each boss fight (mid-bosses and the chapter's): its kind, wave, seconds (null if it never fell) and the health the hero lost meanwhile. */
+  fights: Fight[];
 }
 
-/** Plays one chapter with a bot; stops at the first death or after `maxMinutes`. */
+export interface Fight {
+  kind: BossKind;
+  wave: number;
+  seconds: number | null;
+  hurt: number;
+  /** The part of `hurt` that was not the horde's touch (the boss's blows, bullets, zones). */
+  blows: number;
+}
+
+/** The touch of the horde, which a boss fight's `blows` leave out. */
+const TOUCH = ['mob', 'crowd', 'elite'];
+
+/** The hurt sources the late ground adds (docs/content.md "Late mobs", "Map mechanics"). */
+export const LATE_SOURCES = ['mask', 'serpent', 'fuse', 'map'] as const;
+export type LateSource = (typeof LATE_SOURCES)[number];
+const isLate = (src: string): src is LateSource => (LATE_SOURCES as readonly string[]).includes(src);
+
+/**
+ * Plays one chapter with a bot; stops at the first death or after `maxMinutes`, or (with `until`)
+ * once the boss of wave `until` has fallen (bot/duel.ts).
+ */
 export function playChapter(
   seed: number, style: BotStyle, waves = 50, maxMinutes = 30, relic: RelicId = 'ball', sutras: readonly SutraId[] = [], chapter = 1,
   bonus: StatBonus = {}, hard = false, monk: MonkId = 'kicker', wide = false, technique: SpellId | null = null, form?: FormId, inscriptions: readonly InscriptionId[] = [], cards?: CardRules,
+  until = 0,
 ): RunStats {
   const config: RunConfig = {
     ...DEFAULT_RUN, seed, waves, revives: 0, relic, sutras, chapter, bonus, hard, monk, ...(wide ? { wide } : {}), ...(technique ? { technique } : {}), ...(form ? { form } : {}), ...(inscriptions.length ? { inscriptions } : {}), ...(cards ? { cards } : {}),
@@ -50,21 +76,36 @@ export function playChapter(
   const bot = new Bot(0, style, seed);
   const stats: RunStats = {
     seed, style, outcome: 'timeout', wave: 1, seconds: 0, level: 1, hpAt: [100], hurt: 0, blocked: 0, kills: 0, dps: 0,
-    elites: [], bosses: [], build: '', lowest: 100, favourite: null,
+    elites: [], bosses: [], build: '', lowest: 100, favourite: null, running: 0, late: { mask: 0, serpent: 0, fuse: 0, map: 0 }, fights: [],
   };
+  let ran = 0;
   // the mid-boss twins count as one mid-boss: from the wave's start until the second falls
   let eliteFrom = -1;
   let mid = false;
   let bossFrom = -1;
+  let fight: Fight | null = null;
   const limit = maxMinutes * 60 * TICK_RATE;
-  while (s.outcome === 'playing' && s.tick < limit) {
+  let done = false;
+  while (s.outcome === 'playing' && s.tick < limit && !done) {
     if (s.elites.length > 0 && eliteFrom < 0) {
       eliteFrom = s.tick;
       mid = isMidBoss(s.wave, waves);
     }
-    if (s.boss && s.boss.phase !== 'down' && bossFrom < 0) bossFrom = s.tick;
+    if (s.boss && s.boss.phase !== 'down' && bossFrom < 0) {
+      bossFrom = s.tick;
+      fight = { kind: s.boss.kind, wave: s.wave, seconds: null, hurt: 0, blows: 0 };
+      stats.fights.push(fight);
+    }
+    if (s.ground && s.ground.runs[0].t > RUN_TICKS) ran++;
     for (const ev of e.step([bot.command(s)])) {
-      if (ev.type === 'hurt') stats.hurt += ev.value;
+      if (ev.type === 'hurt') {
+        stats.hurt += ev.value;
+        if (bossFrom >= 0) {
+          fight!.hurt += ev.value;
+          if (!TOUCH.includes(ev.src)) fight!.blows += ev.value;
+        }
+        if (isLate(ev.src)) stats.late[ev.src] += ev.value;
+      }
       else if (ev.type === 'bellBreak') stats.blocked++;
       else if (ev.type === 'mobDown') stats.kills++;
       else if (ev.type === 'hit') stats.dps += ev.value;
@@ -73,7 +114,9 @@ export function playChapter(
         eliteFrom = -1;
       } else if (ev.type === 'bossDown') {
         stats.bosses.push(secs(s.tick - bossFrom));
+        fight!.seconds = secs(s.tick - bossFrom);
         bossFrom = -1;
+        if (until > 0 && fight!.wave >= until) done = true;
       } else if (ev.type === 'wave' && ev.wave % 10 === 1) {
         const p = s.players[0];
         stats.hpAt.push(Math.trunc((p.hp * 100) / p.maxHp));
@@ -87,6 +130,7 @@ export function playChapter(
   stats.outcome = s.outcome === 'playing' ? 'timeout' : s.outcome;
   stats.wave = s.wave;
   stats.seconds = secs(s.tick);
+  stats.running = Math.trunc((ran * 100) / Math.max(1, s.tick));
   stats.dps = Math.trunc(stats.dps / Math.max(1, stats.seconds));
   stats.level = p.level;
   stats.lowest = p.lowest;
@@ -99,6 +143,9 @@ export function playChapter(
   ].join(' ');
   return stats;
 }
+
+/** Running past this many ticks counts as running (the late mobs' own threshold). */
+const RUN_TICKS = 2 * TICK_RATE;
 
 function secs(t: number): number {
   return Math.trunc(t / TICK_RATE);
@@ -143,6 +190,10 @@ export function balanceReport(
       );
     }
     const won = all.filter((r) => r.outcome === 'won').length;
+    if (all.some((r) => r.running > 0 || LATE_SOURCES.some((k) => r.late[k] > 0))) {
+      const lateSum = (k: LateSource) => all.reduce((n, r) => n + r.late[k], 0);
+      out.push(`-- late ground: median running ${median(all.map((r) => r.running))}%, hurt by ${LATE_SOURCES.map((k) => `${k} ${lateSum(k)}`).join(' ')} (of ${all.reduce((n, r) => n + r.hurt, 0)})`);
+    }
     out.push(
       `-- won ${won}/${all.length}, median wave ${median(all.map((r) => r.wave))}, ` +
         `median level ${median(all.map((r) => r.level))}, median dps ${median(all.map((r) => r.dps))}, median time ${median(all.map((r) => r.seconds))}s`,

@@ -134,6 +134,10 @@ export const monkId: Table<typeof monkEn> = {
     judgeEmpowered: 'Hakim Alam Baka, Diperkuat',
     demon: 'Iblis Batin',
     twins: 'Jiangshi Kembar',
+    bell: 'Lonceng Pemakan Jiwa',
+    turtle: 'Labi-labi Tua',
+    ogre: 'Raksasa Salju',
+    puppeteer: 'Dalang Bayangan',
   },
   story: {
     monk: 'Biksu cilik',
@@ -188,6 +192,12 @@ export const monkId: Table<typeof monkEn> = {
       bossBefore: 'Kami semua kembali demi kau. Satu demi satu.',
       bossAfter: 'Mereka terus kembali, satu per satu. Dia pasti sudah dekat.',
     },
+    night: {
+      bell: 'Tiga ratus tahun aku berdentang untuk doa subuh. Malam ini aku berdentang untukmu.',
+      turtle: 'Aku sudah tua saat rawa ini masih sungai. Ketuk saja tempurungku, biksu kecil.',
+      ogre: 'Celahnya sudah tertutup. Kata angin begitu.',
+      puppeteer: 'Di pasar ini semua menari di taliku. Temukan aku, kalau bisa.',
+    },
     finale: {
       bossBefore: 'Semua musuh yang pernah kau tendang, di sini sekaligus. Dan akulah pemimpinnya.',
       bossAfter: 'Semuanya sudah beristirahat, kau juga. Akhirnya aku bisa menyapu kuil.',
@@ -224,6 +234,7 @@ export const monkId: Table<typeof monkEn> = {
     newSutra: 'Jurus baru: {name}!',
     double: 'Tembaga ganda',
     doubled: 'Tembaga digandakan!',
+    altar: 'Altar dupa: tembaga +{n}',
   },
   shop: {
     jade: 'Peti giok',

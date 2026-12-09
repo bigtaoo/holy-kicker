@@ -11,6 +11,7 @@ import type { HitFeedback } from './hitFeedback';
 import type { HordeView } from './hordeView';
 import type { KickView } from './kickView';
 import type { KillCamView } from './killCamView';
+import { altarFx, burstFx, lateMobFx, propBreakFx, soldiersFx } from './groundFx';
 import { drumFx, escapeFx, hookedFx, pairFx, peddlerFx, rageFx } from './marketPeakFx';
 import type { LowHealthView } from './lowHealthView';
 import type { Shake } from './shake';
@@ -122,6 +123,22 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       case 'thaw':
         thawFx(v.fx.pool, e.x / FP, e.y / FP);
         break;
+      // the late ground (groundFx.ts): its blows, props breaking, the map's moments, the late mobs winding up
+      case 'burst':
+        burstFx(v.fx.pool, e.kind, e.x / FP, e.y / FP, e.radius / FP);
+        break;
+      case 'propBreak':
+        propBreakFx(v.fx.pool, e.kind, e.x / FP, e.y / FP);
+        break;
+      case 'mapEvent':
+        if (e.kind === 'soldiers') soldiersFx(v.fx.pool, e.x / FP, e.y / FP);
+        else altarFx(v.fx.pool, e.kind === 'altarDone', e.x / FP, e.y / FP);
+        break;
+      case 'maskMark':
+      case 'fuseLit':
+      case 'serpent':
+        lateMobFx(v.fx.pool, e.type, e.x / FP, e.y / FP);
+        break;
       case 'pair':
         pairFx(v.fx.pool, e.x / FP, e.y / FP);
         break;
@@ -148,6 +165,7 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       case 'bossDown':
       case 'bossBack':
       case 'bossNext': // the rush's next boss enters as a boss coming back
+      case 'night': // a night boss's attack struck (nightView.ts)
         if (e.type === 'bossDown') {
           v.shake.blow();
           v.hero.cheer?.('proud');

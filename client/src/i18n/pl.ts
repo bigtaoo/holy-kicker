@@ -85,6 +85,7 @@ export const pl: Table<typeof en> = {
       slam: { cause: 'Trafiony uderzeniem', tip: 'Gdy na ziemi rozbłyśnie krąg, wyjdź z niego' },
       bullet: { cause: 'Zestrzelony', tip: 'Pociski lecą prosto: uskocz w bok z ich toru' },
       zone: { cause: 'Stałeś w strefie', tip: 'Gdy na ziemi rozbłyśnie krąg, wyjdź z niego' },
+      chase: { cause: 'Za długo biegłeś', tip: 'Niektóre ciosy bolą tym mocniej, im dłużej biegniesz: stań i walcz' },
     },
     goal: {
       record: 'Nowy rekord: fala {wave}!',
@@ -180,6 +181,7 @@ export const pl: Table<typeof en> = {
     evolved: 'Ewoluowane',
     passives: 'Pasywne',
     other: 'Inne',
+    map: 'Teren',
   },
   card: {
     act: {

@@ -1,4 +1,4 @@
-import { actOf, CHAPTERS, isMidBoss, mapOf, rushOf, WAVES } from '@hk/engine';
+import { actOf, CHAPTERS, isMidBoss, isNight, mapOf, midBossOf, rushOf, WAVES } from '@hk/engine';
 import type { Key } from '../../i18n';
 
 // The light story (docs/content.md "Story"): one line before each boss and one after it. The
@@ -9,7 +9,8 @@ import type { Key } from '../../i18n';
 // map's foes (chapter 7's are the marsh's), with an opening line on wave 1: the demon's shadows
 // possess them at night (act 2), its fragments corrupt them (act 3), it calls them all back one by
 // one (act 4, the rush's leader speaking before it), and the last chapter is the final battle. The
-// temple map's mid-boss from chapter 6, the Inner Demon, has no lines.
+// temple map's mid-boss from chapter 6, the Inner Demon, has no lines. A night boss (docs/content.md
+// "Night bosses") speaks the act's line on wave 20 and its own one-liner on wave 35.
 
 /** A line of the story: the i18n keys of who speaks and what they say. */
 export interface StoryLine {
@@ -53,7 +54,10 @@ export function waveLine(chapter: number, wave: number, last: number): StoryLine
   // the first mid-boss has the story's lines, also when it ends the run (a 20-wave challenge)
   const mid = WAVES.midBosses[0];
   const midLines = c > 1 || chapter <= 1;
-  if (wave === mid && isMidBoss(wave, last)) return !midLines ? null : { who: MID_SPEAKER[c - 1], say: say(chapter, 'midBefore') };
+  const night = isMidBoss(wave, last) ? midBossOf(chapter, wave) : null;
+  const nightWho: Key | null = night && isNight(night) ? `boss.${night}` : null;
+  if (wave === mid && isMidBoss(wave, last)) return !midLines && !nightWho ? null : { who: nightWho ?? MID_SPEAKER[c - 1], say: say(chapter, 'midBefore') };
+  if (night && isNight(night)) return { who: `boss.${night}`, say: `story.night.${night}` };
   if (wave === last) return isMidBoss(wave, last) ? null : { who: bossSpeaker(chapter), say: say(chapter, 'bossBefore') };
   if (wave === mid + 1 && isMidBoss(mid, last) && midLines) return { who: MONK, say: say(chapter, 'midAfter') };
   return null;

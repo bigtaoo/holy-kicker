@@ -135,6 +135,10 @@ export const corgiVi: Table<typeof corgiEn> = {
     judgeEmpowered: 'Siêu Trí Tuệ, Cuồng Hóa',
     demon: 'Biscuit Cơ Khí',
     twins: 'Bọ Húc Song Sinh',
+    bell: 'Tháp Còi Báo',
+    turtle: 'Lão Mai Cứng',
+    ogre: 'Yeti Băng Giá',
+    puppeteer: 'Kẻ Lừa Ảo Ảnh',
   },
   story: {
     monk: 'Biệt kích',
@@ -189,6 +193,12 @@ export const corgiVi: Table<typeof corgiEn> = {
       bossBefore: 'Bọn ta đều quay lại vì ngươi. Hết kẻ này đến kẻ khác.',
       bossAfter: 'Chúng cứ lần lượt quay lại. Hắn chắc ở gần đây.',
     },
+    night: {
+      bell: 'Ta đã hú còi báo động căn cứ suốt ba trăm năm. Đêm nay, ta hú cho ngươi.',
+      turtle: 'Ta đã già từ khi đầm lầy này còn là dòng sông. Gõ thử mai ta xem, cún con.',
+      ogre: 'Đèo đã đóng. Gió bảo thế.',
+      puppeteer: 'Ở đây con bọ nào cũng nhảy theo tín hiệu của ta. Tìm được ta thì tìm đi.',
+    },
     finale: {
       bossBefore: 'Mọi con bọ ngươi từng bắn tan, có mặt cùng lúc. Và ta dẫn đầu chúng.',
       bossAfter: 'Tất cả đã tắt, cả ngươi nữa. Đến giờ bay về nhà ăn vặt thôi.',
@@ -225,6 +235,7 @@ export const corgiVi: Table<typeof corgiEn> = {
     newSutra: 'Bản thiết kế mới: {name}!',
     double: 'Nhân đôi ốc vít',
     doubled: 'Đã nhân đôi ốc vít!',
+    altar: 'Vùng giữ: ốc vít +{n}',
   },
   shop: {
     jade: 'Rương ngọc',

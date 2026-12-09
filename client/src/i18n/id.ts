@@ -85,6 +85,7 @@ export const id: Table<typeof en> = {
       slam: { cause: 'Kena hantaman', tip: 'Saat lingkaran menyala di tanah, keluar darinya' },
       bullet: { cause: 'Tertembak', tip: 'Tembakan melaju lurus: geser keluar dari jalurnya' },
       zone: { cause: 'Berdiri di zona bahaya', tip: 'Saat lingkaran menyala di tanah, keluar darinya' },
+      chase: { cause: 'Berlari terlalu lama', tip: 'Beberapa serangan makin keras makin lama kamu berlari: berhenti dan bertarunglah' },
     },
     goal: {
       record: 'Rekor baru: gelombang {wave}!',
@@ -180,6 +181,7 @@ export const id: Table<typeof en> = {
     evolved: 'Berevolusi',
     passives: 'Pasif',
     other: 'Lainnya',
+    map: 'Medan',
   },
   card: {
     act: {

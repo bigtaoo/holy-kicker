@@ -135,6 +135,10 @@ export const corgiId: Table<typeof corgiEn> = {
     judgeEmpowered: 'Overmind, Mengamuk',
     demon: 'Mecha-Biscuit',
     twins: 'Kumbang Tanduk Kembar',
+    bell: 'Menara Sirene',
+    turtle: 'Punggung Baja Tua',
+    ogre: 'Yeti Beku',
+    puppeteer: 'Penipu Holo',
   },
   story: {
     monk: 'Komando',
@@ -189,6 +193,12 @@ export const corgiId: Table<typeof corgiEn> = {
       bossBefore: 'Kami semua kembali demi kau. Satu demi satu.',
       bossAfter: 'Mereka terus kembali, satu per satu. Dia pasti sudah dekat.',
     },
+    night: {
+      bell: 'Tiga ratus tahun aku membunyikan alarm markas. Malam ini aku membunyikannya untukmu.',
+      turtle: 'Aku sudah tua saat rawa ini masih sungai. Ketuk saja tempurungku, anak anjing.',
+      ogre: 'Celahnya sudah tertutup. Kata angin begitu.',
+      puppeteer: 'Di sini setiap serangga menari mengikuti sinyalku. Temukan aku, kalau bisa.',
+    },
     finale: {
       bossBefore: 'Setiap serangga yang pernah kau tembak hancur, ada di sini sekaligus. Dan aku memimpin mereka.',
       bossAfter: 'Semuanya mati, kau juga. Saatnya terbang pulang untuk camilan.',
@@ -225,6 +235,7 @@ export const corgiId: Table<typeof corgiEn> = {
     newSutra: 'Cetak biru baru: {name}!',
     double: 'Baut ganda',
     doubled: 'Baut digandakan!',
+    altar: 'Zona bertahan: baut +{n}',
   },
   shop: {
     jade: 'Peti permata',

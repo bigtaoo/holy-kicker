@@ -135,6 +135,10 @@ export const corgiPl: Table<typeof corgiEn> = {
     judgeEmpowered: 'Nadumysł, Wzmocniony',
     demon: 'Mecha-Herbatnik',
     twins: 'Bliźniacze Żuki Taranowe',
+    bell: 'Wieża syreny',
+    turtle: 'Stary Pancernik',
+    ogre: 'Mroźny yeti',
+    puppeteer: 'Holo-kuglarz',
   },
   story: {
     monk: 'Komandos',
@@ -189,6 +193,12 @@ export const corgiPl: Table<typeof corgiEn> = {
       bossBefore: 'Wszyscy wróciliśmy po ciebie. Jeden po drugim.',
       bossAfter: 'Wracają raz za razem, jeden po drugim. Musi być blisko.',
     },
+    night: {
+      bell: 'Przez trzysta lat wszczynałem alarm w bazie. Dziś wszczynam go dla ciebie.',
+      turtle: 'Byłem stary, gdy te bagna były rzeką. Zapukaj w moją skorupę, szczeniaku.',
+      ogre: 'Przełęcz zamknięta. Tak mówi wiatr.',
+      puppeteer: 'Tu każdy robal tańczy w rytm mojego sygnału. Znajdź mnie, jeśli zdołasz.',
+    },
     finale: {
       bossBefore: 'Każdy robal, którego rozwaliłeś, tu naraz. A ja im przewodzę.',
       bossAfter: 'Wszyscy wyłączeni, ty też. Czas lecieć do domu po smakołyki.',
@@ -225,6 +235,7 @@ export const corgiPl: Table<typeof corgiEn> = {
     newSutra: 'Nowy schemat: {name}!',
     double: 'Podwój śrubki',
     doubled: 'Śrubki podwojone!',
+    altar: 'Strefy do utrzymania: śrubki +{n}',
   },
   shop: {
     jade: 'Skrzynia klejnotów',

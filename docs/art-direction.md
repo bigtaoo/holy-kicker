@@ -246,9 +246,9 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
   grey moss, and among its stumps lie broken roof tiles, a toppled stone lantern, steps and a fallen
   bell. Each other map has one landmark, drawn about three props wide, one per 2000-unit cell at
   most: the marsh a stilt shrine, the snow pass a mountain gate, the ghost market an effigy stall,
-  and Demon Peak a broken pagoda in ghost fire (`decoView.ts`, `deco.ts`; built 2026-12-08; the
-  effigy stall's art is still to draw, `art/monk/ground/ghost/README.md`, and a sheet without a
-  landmark's frame leaves it out).
+  and Demon Peak a broken pagoda in ghost fire (`decoView.ts`, `deco.ts`; built 2026-12-08, the
+  effigy stall 2026-12-09, `art/monk/ground/ghost/README.md`; a sheet without a landmark's frame
+  leaves it out).
   Their red and brown wood, the pagoda's violet fire and the temple's old sand and wood props are
   graded to a cold blue-grey (`tools/cool_prop.py`): violet stays the enemies' attacks.
 - No full-screen effects in a run (docs/design.md "Ambient life").

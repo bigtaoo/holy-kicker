@@ -8,7 +8,9 @@ import { EMERGE } from '../config';
 import { rising, underground, type Elite, type Player, type SimState } from '../state';
 import { laneDistance } from '../systems/elite';
 import { cardHabit } from './cardHabit';
+import { groundDanger, groundGoal } from './groundSense';
 import { wantsKick, type KickHabit } from './kickAim';
+import { nightDanger } from './nightSense';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
 // demo or a stand-in teammate. It reads the sim state like a player reads the screen and
@@ -23,12 +25,16 @@ import { wantsKick, type KickHabit } from './kickAim';
 // between; `still` never moves: the floor of what a build alone survives; `straight` holds
 // on one way the whole run (swerving at most 60 degrees round what is in the way), the player
 // who outruns the horde instead of fighting it; `circle` runs round and round where the run
-// began, whatever is in the way, the player who kites the whole horde in one loop.
+// began, whatever is in the way, the player who kites the whole horde in one loop; `kite` (and
+// `kitewide`, on a loop of 1500) keeps to that loop but steps round what is in the way (within
+// 45 degrees of it), the player who kites well. On the late ground (bot/groundSense.ts) every
+// style that looks steps out of hazards, and `skilled` and `casual` stand in a lit altar and break
+// the props near them when calm.
 
-export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle';
+export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle' | 'kite' | 'kitewide';
 
 /** Ticks between a style's decisions: a skilled player reacts at once, a casual one late. */
-const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 0, straight: 3, circle: 3 };
+const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 0, straight: 3, circle: 3, kite: 3, kitewide: 3 };
 
 /** How far ahead a step is judged, and the reach of each kind of danger. */
 const LOOK = toFp(260);
@@ -38,6 +44,8 @@ const NEAR_BOSS = toFp(500);
 /** The `circle` style's loop round the start: its radius, and how far ahead on it the bot aims. */
 const LOOP = toFp(900);
 const LOOP_AHEAD = BRAD_FULL / 12;
+/** The `kitewide` style's loop. */
+const LOOP_WIDE = toFp(1500);
 /**
  * A close relic lets the big ones come `near`, inside its reach; being further than `chase`
  * from one counts as danger too (the bot goes after it). null: keep away (the cuju).
@@ -65,9 +73,9 @@ const DIRS = 16;
 /** Danger the hero shrugs off: below it he goes for gems or stands and lets the build work. */
 const CALM = toFp(120);
 
-/** How bad standing at (x, y) is: every enemy in reach counts, the closer the more. */
-function danger(s: SimState, x: number, y: number, close: CloseIn | null): number {
-  let sum = 0;
+/** How bad standing at (x, y) is: every enemy in reach counts, the closer the more; `seek` adds a lit altar's pull. */
+function danger(s: SimState, x: number, y: number, close: CloseIn | null, seek = false): number {
+  let sum = groundDanger(s, x, y, seek);
   const add = (bx: number, by: number, reach: number, weight: number) => {
     const d = dist(bx - x, by - y);
     if (d < reach) sum += (reach - d) * weight;
@@ -105,7 +113,11 @@ function danger(s: SimState, x: number, y: number, close: CloseIn | null): numbe
   if (boss && boss.phase === 'rise') add(boss.zoneX, boss.zoneY, toFp(460), 40);
   else if (boss && boss.phase !== 'dive') {
     add(boss.x, boss.y, close ? close.near : NEAR_BOSS, 6);
-    if (boss.phase === 'windup') add(boss.zoneX, boss.zoneY, toFp(480), 40);
+    if (boss.night) {
+      // a night boss's attack (bot/nightSense.ts); a close-in relic goes in while it walks or lies open
+      sum += nightDanger(s, boss, x, y);
+      if (boss.phase === 'walk' || boss.phase === 'recover') chase(boss.x, boss.y);
+    } else if (boss.phase === 'windup') add(boss.zoneX, boss.zoneY, toFp(480), 40);
     else chase(boss.x, boss.y);
   }
   return sum;
@@ -152,8 +164,9 @@ export class Bot {
     const close = CLOSE_IN[p.relicId];
     if (this.style === 'straight') return this.onward(s, p, close);
     if (this.style === 'circle') return loop(p);
-    const here = danger(s, p.x, p.y, close);
-    if (here < CALM) return this.toGem(s, p);
+    if (this.style === 'kite' || this.style === 'kitewide') return this.kite(s, p, close, this.style === 'kite' ? LOOP : LOOP_WIDE);
+    const here = danger(s, p.x, p.y, close, true);
+    if (here < CALM) return groundGoal(s, p) ?? this.toGem(s, p);
     let best = here * 2;
     let bx = 0;
     let by = 0;
@@ -161,7 +174,7 @@ export class Bot {
       const a = (k * BRAD_FULL) / DIRS;
       const dx = Math.trunc((cosB(a) * LOOK) / TRIG_ONE);
       const dy = Math.trunc((sinB(a) * LOOK) / TRIG_ONE);
-      let d = danger(s, p.x + dx, p.y + dy, close) + danger(s, p.x + (dx >> 1), p.y + (dy >> 1), close);
+      let d = danger(s, p.x + dx, p.y + dy, close, true) + danger(s, p.x + (dx >> 1), p.y + (dy >> 1), close, true);
       if (k === this.lastDir) d -= d >> 3;
       if (d < best) {
         best = d;
@@ -176,7 +189,19 @@ export class Bot {
 
   /** The `straight` style: of the steps within 60 degrees of its one way, the least dangerous. */
   private onward(s: SimState, p: Player, close: CloseIn | null): [number, number] {
-    const way = 2 + (this.owner << 2);
+    return this.around(s, p, close, 2 + (this.owner << 2));
+  }
+
+  /** The `kite` styles: round the loop of radius `r` about the start, stepping round what is in the way. */
+  private kite(s: SimState, p: Player, close: CloseIn | null, r: number): [number, number] {
+    const a = (atan2B(p.y, p.x) + LOOP_AHEAD) & 65535;
+    const tx = Math.trunc((cosB(a) * r) / TRIG_ONE) - p.x;
+    const ty = Math.trunc((sinB(a) * r) / TRIG_ONE) - p.y;
+    return this.around(s, p, close, Math.trunc(((atan2B(ty, tx) & 65535) * DIRS + (BRAD_FULL >> 1)) / BRAD_FULL) % DIRS);
+  }
+
+  /** Of the steps within two of the 16 ways round `way`, the least dangerous, `way` itself winning a tie and a little more. */
+  private around(s: SimState, p: Player, close: CloseIn | null, way: number): [number, number] {
     let best = -1;
     let out: [number, number] = [0, 0];
     for (let k = way - 2; k <= way + 2; k++) {

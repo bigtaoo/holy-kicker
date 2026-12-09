@@ -134,6 +134,10 @@ export const monkKo: Table<typeof monkEn> = {
     judgeEmpowered: '저승 판관·광폭',
     demon: '심마',
     twins: '쌍둥이 강시',
+    bell: '영혼을 삼키는 종',
+    turtle: '늙은 자라',
+    ogre: '설산 오거',
+    puppeteer: '그림자 인형사',
   },
   story: {
     monk: '꼬마 스님',
@@ -188,6 +192,12 @@ export const monkKo: Table<typeof monkEn> = {
       bossBefore: '우리 모두 너를 위해 돌아왔다. 하나, 또 하나.',
       bossAfter: '하나씩 계속 돌아오네. 그놈이 가까이 있어.',
     },
+    night: {
+      bell: '삼백 년 동안 새벽 예불의 종을 울렸다. 오늘 밤은 너를 위해 울리마.',
+      turtle: '이 늪이 강이던 시절에도 난 늙었지. 내 등딱지를 두드려 보거라, 꼬마 스님.',
+      ogre: '고개는 막혔다. 바람이 그렇게 말한다.',
+      puppeteer: '이 시장에선 모두가 내 줄에 매달려 춤춘다. 찾을 수 있으면 찾아 봐라.',
+    },
     finale: {
       bossBefore: '네가 걷어찬 모든 적이 여기 한꺼번에 모였다. 그리고 내가 이끈다.',
       bossAfter: '모두 잠들었어, 너도. 이제야 절 마당을 쓸 수 있겠다.',
@@ -224,6 +234,7 @@ export const monkKo: Table<typeof monkEn> = {
     newSutra: '새 술법: {name}!',
     double: '동전 2배',
     doubled: '동전 2배 획득!',
+    altar: '향 제단: 동전 +{n}',
   },
   shop: {
     jade: '옥 상자',

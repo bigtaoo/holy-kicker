@@ -135,6 +135,10 @@ export const corgiPt: Table<typeof corgiEn> = {
     judgeEmpowered: 'Mente Suprema, Fortalecida',
     demon: 'Mecha-Biscoito',
     twins: 'Besouros Aríete Gêmeos',
+    bell: 'Torre-sirene',
+    turtle: 'Velho Casco-Duro',
+    ogre: 'Yeti do gelo',
+    puppeteer: 'Holotrapaceiro',
   },
   story: {
     monk: 'Comando',
@@ -189,6 +193,12 @@ export const corgiPt: Table<typeof corgiEn> = {
       bossBefore: 'Todos nós voltamos por você. Um atrás do outro.',
       bossAfter: 'Eles continuam voltando, um por um. Ele deve estar perto.',
     },
+    night: {
+      bell: 'Toquei o alarme da base por trezentos anos. Esta noite, toco por você.',
+      turtle: 'Eu já era velho quando este pântano era um rio. Bata no meu casco, filhote.',
+      ogre: 'A passagem está fechada. O vento disse.',
+      puppeteer: 'Aqui todo inseto dança no meu sinal. Me encontre, se puder.',
+    },
     finale: {
       bossBefore: 'Todo inseto que você já detonou, aqui de uma vez. E eu os comando.',
       bossAfter: 'Todos desligados, e você também. Hora de voltar para casa e ganhar petiscos.',
@@ -225,6 +235,7 @@ export const corgiPt: Table<typeof corgiEn> = {
     newSutra: 'Novo projeto: {name}!',
     double: 'Dobrar parafusos',
     doubled: 'Parafusos dobrados!',
+    altar: 'Zonas de controle: parafusos +{n}',
   },
   shop: {
     jade: 'Baú de gemas',
