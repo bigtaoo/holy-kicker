@@ -85,6 +85,7 @@ export const tr: Table<typeof en> = {
       slam: { cause: 'Bir darbeye yakalandın', tip: 'Yerde bir daire parlayınca dışına çık' },
       bullet: { cause: 'Vuruldun', tip: 'Mermiler düz gider: yolundan yana çekil' },
       zone: { cause: 'Tehlikede durdun', tip: 'Yerde bir daire parlayınca dışına çık' },
+      chase: { cause: 'Fazla uzun koştun', tip: 'Bazı darbeler ne kadar uzun koşarsan o kadar sert vurur: dur ve savaş' },
     },
     goal: {
       record: 'Yeni rekor: {wave}. dalga!',
@@ -180,6 +181,7 @@ export const tr: Table<typeof en> = {
     evolved: 'Evrimleşti',
     passives: 'Pasifler',
     other: 'Diğer',
+    map: 'Arazi',
   },
   card: {
     act: {

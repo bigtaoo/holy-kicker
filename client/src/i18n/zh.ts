@@ -85,6 +85,7 @@ export const zh: Table<typeof en> = {
       slam: { cause: '被重击砸中', tip: '地上亮起圆圈时，赶紧走出去' },
       bullet: { cause: '被射倒', tip: '子弹直线飞行：横着走出它的路线' },
       zone: { cause: '站在了危险区里', tip: '地上亮起圆圈时，赶紧走出去' },
+      chase: { cause: '跑得太久了', tip: '有些攻击你跑得越久就打得越重：停下来就地战斗' },
     },
     goal: {
       record: '新纪录：第 {wave} 波！',
@@ -178,6 +179,7 @@ export const zh: Table<typeof en> = {
     evolved: '已进化',
     passives: '被动',
     other: '其他',
+    map: '地形',
   },
   card: {
     act: {

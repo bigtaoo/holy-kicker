@@ -134,6 +134,10 @@ export const monkPl: Table<typeof monkEn> = {
     judgeEmpowered: 'Sędzia Zaświatów, Wzmocniony',
     demon: 'Wewnętrzny Demon',
     twins: 'Bliźniacze Jiangshi',
+    bell: 'Dzwon pożeracz dusz',
+    turtle: 'Stara Miękkoskorupa',
+    ogre: 'Śnieżny ogr',
+    puppeteer: 'Cienisty lalkarz',
   },
   story: {
     monk: 'Mały mnich',
@@ -188,6 +192,12 @@ export const monkPl: Table<typeof monkEn> = {
       bossBefore: 'Wszyscy wróciliśmy po ciebie. Jeden po drugim.',
       bossAfter: 'Wciąż wracają, jeden po drugim. On musi być blisko.',
     },
+    night: {
+      bell: 'Przez trzysta lat dzwoniłem na poranne modły. Dziś zadzwonię dla ciebie.',
+      turtle: 'Byłam stara, gdy te bagna były rzeką. Zapukaj w moją skorupę, mnichu.',
+      ogre: 'Przełęcz zamknięta. Tak mówi wiatr.',
+      puppeteer: 'Na tym targu każdy tańczy na moich sznurkach. Znajdź mnie, jeśli zdołasz.',
+    },
     finale: {
       bossBefore: 'Każdy wróg, którego kiedykolwiek kopnąłeś, tu naraz. A ja ich prowadzę.',
       bossAfter: 'Wszyscy odpoczywają, ty też. Teraz w końcu mogę pozamiatać świątynię.',
@@ -224,6 +234,7 @@ export const monkPl: Table<typeof monkEn> = {
     newSutra: 'Nowe zaklęcie: {name}!',
     double: 'Podwój miedź',
     doubled: 'Miedź podwojona!',
+    altar: 'Ołtarze kadzidła: miedź +{n}',
   },
   shop: {
     jade: 'Skrzynia jadeitowa',

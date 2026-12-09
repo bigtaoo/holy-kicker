@@ -19,6 +19,8 @@ export interface SheetMeta {
   lift: number[];
   /** Width of the sticker rim baked round every frame (bake_mob.py "outline"), if any. */
   outline?: number;
+  /** Eye centres as offsets from the anchor, in drawing heights, as baked (bake_mob.py "eyes"), if any. */
+  eyes?: [number, number][];
 }
 
 /** Frame shown `time` seconds into the loop, for a mob whose cycle starts at `phase` (0..1). */

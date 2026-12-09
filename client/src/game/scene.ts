@@ -8,6 +8,7 @@ import { QUALITY_MODES, type QualityMode } from './quality';
 import { GEM_PALETTE, GEM_PALETTES, type GemPalette } from './dropView';
 import { CRIT_LOOKS, type CritLook } from './damage';
 import { BULLET_LOOKS, type BulletLook, type ZoneLayer, type ZoneLook } from './threatView';
+import { BOSS_SIZE } from './nightSize';
 
 export type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';
 export const GROUNDS: readonly GroundKind[] = ['earth', 'earth_soft', 'grass', 'flat'];
@@ -148,7 +149,7 @@ export const DEFAULT_SCENE: SceneOptions = {
   softFace: true,
   sway: true,
   boss: true,
-  bossSize: 300,
+  bossSize: BOSS_SIZE,
   seed: 0,
   waves: true,
   wave: 1,

@@ -59,4 +59,23 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'dodge', owner: 0 }, 1)).toBeNull();
     expect(eventCue({ type: 'bellUp', owner: 1 }, 1)).toBe('bell');
   });
+  it('sounds the late ground: wind-ups, bursts by kind, breaking props, map mechanics', () => {
+    expect(eventCue({ type: 'maskMark', x: 0, y: 0 }, 0)).toBe('windup');
+    expect(eventCue({ type: 'fuseLit', x: 0, y: 0 }, 0)).toBe('windup');
+    expect(eventCue({ type: 'serpent', x: 0, y: 0 }, 0)).toBe('splash');
+    expect(eventCue({ type: 'burst', kind: 'fuse', x: 0, y: 0, radius: 1 }, 0)).toBe('boom');
+    expect(eventCue({ type: 'burst', kind: 'mask', x: 0, y: 0, radius: 1 }, 0)).toBe('slam');
+    expect(eventCue({ type: 'burst', kind: 'gas', x: 0, y: 0, radius: 1 }, 0)).toBe('thump');
+    expect(eventCue({ type: 'propBreak', kind: 'pillar', x: 0, y: 0 }, 0)).toBe('clang');
+    expect(eventCue({ type: 'propBreak', kind: 'bubble', x: 0, y: 0 }, 0)).toBe('thump');
+    expect(eventCue({ type: 'mapEvent', kind: 'altarDone', x: 0, y: 0 }, 0)).toBe('bell');
+    expect(eventCue({ type: 'mapEvent', kind: 'soldiers', x: 0, y: 0 }, 0)).toBe('howl');
+    expect(eventCue({ type: 'mapEvent', kind: 'altar', x: 0, y: 0 }, 0)).toBe('woodfish');
+  });
+  it("sounds the night bosses' blows, the bell's drop as its slam", () => {
+    expect(eventCue({ type: 'night', move: 'toll', x: 0, y: 0 }, 0)).toBe('bell');
+    expect(eventCue({ type: 'night', move: 'drop', x: 0, y: 0 }, 0)).toBeNull();
+    expect(eventCue({ type: 'night', move: 'gale', x: 0, y: 0 }, 0)).toBe('howl');
+    expect(eventCue({ type: 'night', move: 'leash', x: 0, y: 0 }, 0)).toBe('clang');
+  });
 });

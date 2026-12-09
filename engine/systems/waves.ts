@@ -1,6 +1,6 @@
 import {
   ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS, EMPOWERED_JUDGE, DOOR_GOD, EMPOWERED_WITCH, JUDGE, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED,
-  EMPOWERED_CARP, HARD, HORDE, ladder, LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, type BossKind, type EliteKind, type MobKind, type Pack,
+  EMPOWERED_CARP, HARD, HORDE, isNight, BELL, TURTLE, OGRE, PUPPETEER, nightSlot, ladder, LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, type BossKind, type EliteKind, type MobKind, type Pack,
 } from '../config';
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
@@ -100,6 +100,11 @@ export function chapterBoss(chapter: number): BossKind {
   return CHAPTER_BOSSES[mapOf(chapter) - 1];
 }
 
+/** The mid-boss of wave `wave` of chapter `chapter`: its night boss (NIGHT_SLOTS) or the previous chapter's boss. */
+export function midBossOf(chapter: number, wave: number): BossKind {
+  return nightSlot(chapter, wave, WAVES.midBosses) ?? chapterBoss(chapter - 1);
+}
+
 /**
  * The elites coming on elite wave `wave`: the map's, and on the last one the previous
  * map's too; hard mode adds a second of the first, the elites mutator more of it.
@@ -137,6 +142,7 @@ export function bossOf(kind: BossKind, empowered: boolean): { hp: number } {
   if (kind === 'witch') return empowered ? EMPOWERED_WITCH : WITCH;
   if (kind === 'judge') return empowered ? EMPOWERED_JUDGE : JUDGE;
   if (kind === 'demon') return DEMON;
+  if (isNight(kind)) return kind === 'bell' ? BELL : kind === 'turtle' ? TURTLE : kind === 'ogre' ? OGRE : PUPPETEER;
   return empowered ? EMPOWERED : BOSS;
 }
 

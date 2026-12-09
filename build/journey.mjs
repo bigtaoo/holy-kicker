@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildDefine } from './buildId.mjs';
 
 // Prints a whole player journey through the meta game (client/src/meta/journey.ts): bots play
 // every run with the stats their save gives them, and the lobby is used between runs.
@@ -27,7 +28,7 @@ const out = join(dir, 'journey.mjs');
 try {
   await build({
     entryPoints: ['client/src/meta/journey.ts'], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'error',
-    alias: { '@hk/engine': engine },
+    alias: { '@hk/engine': engine }, define: buildDefine(),
   });
   const { journey } = await import(pathToFileURL(out).href);
   console.log(JSON.stringify(plan));

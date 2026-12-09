@@ -173,6 +173,14 @@ function bullet(st: Stage): void {
   st.figs.push([999, arrowLayer((g) => arrow(g, 60, 50, 60, 8))]);
 }
 
+function chase(st: Stage): void {
+  // the run ends on the red mark where the late foe waits; the hero who stopped short stands clear
+  for (let x = -100; x < 30; x += 32) st.g.moveTo(x, 70).lineTo(x + 18, 70).stroke({ color: DANGER, width: 8, cap: 'round' });
+  groundMark(st.g, 70, 70, 52, 20);
+  foe(st, 92, 74, 92);
+  hero(st, -70, 66, 84);
+}
+
 function level(st: Stage): void {
   const gem = [-20, -75, 45, -10, -20, 70, -85, -10];
   const g = st.g;
@@ -184,7 +192,7 @@ function level(st: Stage): void {
   arrow(g, 95, 60, 95, -60, COLORS.jade, 16);
 }
 
-const DRAW: Record<DeathCause, (st: Stage) => void> = { crowd, touch, charge, slam, zone: slam, emerge, bullet, level };
+const DRAW: Record<DeathCause, (st: Stage) => void> = { crowd, touch, charge, slam, zone: slam, emerge, bullet, chase, level };
 
 /** The picture for a cause, staged with `figs` (fallFigures). */
 export function fallIcon(cause: DeathCause, figs: FallFigures = {}): Container {
