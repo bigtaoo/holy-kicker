@@ -166,12 +166,13 @@ export async function doubleTap(rig: ShellRig, c: Container): Promise<void> {
 
 /** The top bar's jade and copper as it shows them: the two amounts right of the player's name. */
 export function wallet(rig: ShellRig): { jade: string; copper: string } {
-  const top = rig.app.screen.height * 0.08;
-  const amounts = all(rig.app.stage)
-    .filter((c): c is Text => c instanceof Text && /^\d[\d.,]*[kKmM]?$/.test(c.text) && c.getBounds().y < top)
-    .sort((a, b) => b.getBounds().x - a.getBounds().x);
-  if (amounts.length < 2) throw new Error(`no currencies in the top bar: ${JSON.stringify(rig.texts())}`);
-  return { jade: amounts[0].text, copper: amounts[1].text };
+  // by name: a long player name stacks the two pills, one over the other (lobbyBars.ts purse)
+  const shown = all(rig.app.stage);
+  const amount = (kind: string) => shown.find((c): c is Text => c instanceof Text && c.label === `amount_${kind}`);
+  const jade = amount('jade');
+  const copper = amount('copper');
+  if (!jade || !copper) throw new Error(`no currencies in the top bar: ${JSON.stringify(rig.texts())}`);
+  return { jade: jade.text, copper: copper.text };
 }
 
 /**

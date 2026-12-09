@@ -4,6 +4,7 @@ import { MONK_IDS } from '@hk/engine';
 import { BALANCE } from './balance';
 import { claimBonus, claimTask, noteRun, rollDay } from './daily';
 import { buyDye, dyePrice } from './dyes';
+import { lightLamp } from './lamps';
 import { runTally } from './taskPool';
 import { bestTier, mergeAll, type ItemId } from './gear';
 import { claimGoal, claimWeekBonus, thisWeek } from './goals';
@@ -12,7 +13,7 @@ import { collectPatrol, patrolOpen, quickLeft, quickPatrol, startPatrol } from '
 import { bestChapter, doubleCopper, earnedSutras, frontier, settleRun } from './progress';
 import { newSave, type SaveData } from './save';
 import { chestBlock, chestsLeft, gearFull, jadeTargeted, openChest, targetItems } from './shop';
-import { train } from './training';
+import { train, trainBlock } from './training';
 import { claimTrial, recordTrial, trialOpen, trialSetup } from './trial';
 
 // A dev tool, not shipped: a whole player journey through the meta game (`npm run journey`,
@@ -26,7 +27,8 @@ import { claimTrial, recordTrial, trialOpen, trialSetup } from './trial';
 // Once chapter 20 is cleared it plays the season trial as a day's first run (hard, the trial's
 // chapter; the bot has no mutator, so it plays the hard chapter without it), and with gear full
 // it spends on the dye shop: copper dyes first, then jade dyes cheapest first, for every monk it
-// owns (it never buys a monk, so only the kicker's dyes are for sale to it).
+// owns (it never buys a monk, so only the kicker's dyes are for sale to it). Once training no longer
+// waits on copper either, the copper left lights the offering lamps (lamps.ts), one at a time.
 // Each day's line carries the jade ledger the economy is checked against (docs/design.md "Economy").
 
 export interface JourneyPlan {
@@ -81,6 +83,8 @@ export interface DayLedger {
   gearFull: boolean;
   /** Dyes owned over every monk. */
   dyes: number;
+  /** Offering lamps lit. */
+  lamps: number;
 }
 
 export interface Journey {
@@ -132,7 +136,7 @@ function jadePick(s: SaveData): ItemId | undefined {
 
 /**
  * Spends what the lobby lets spend: merges first, then training, then the copper left over on
- * the copper chests, then jade on the jade chest.
+ * the copper chests, then jade on the jade chest; then the dye shop and the offering lamps.
  */
 function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number): SaveData {
   s = mergeAll(s).save;
@@ -141,7 +145,12 @@ function spend(s: SaveData, now: number, plan: JourneyPlan, rand: () => number):
   // full gear closes both chests (chestBlock; shopFull.test.ts)
   while (plan.lobby && patrolOpen(s) && !chestBlock(s, now, 'jade')) s = openChest(s, now, 'jade', rand, jadePick(s))!.save;
   s = mergeAll(s).save;
-  return plan.lobby ? buyDyes(s, now) : s;
+  if (!plan.lobby) return s;
+  s = buyDyes(s, now);
+  // the lamps take only copper nothing else in the lobby waits on (build/journey.mjs fails a
+  // journey that keeps them open two weeks with the gear full and lights none)
+  if (gearFull(s) && trainBlock(s) !== 'copper') for (let lit = lightLamp(s); lit; lit = lightLamp(s)) s = lit.save;
+  return s;
 }
 
 /** The lobby between runs at the start of a session: patrol, chests, quick patrols. */
@@ -240,9 +249,9 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
     }
     const d = describe(s);
     const dyes = s.dyes.owned.reduce((n, words) => n + words.reduce((m, w) => m + bitCount(w), 0), 0);
-    days.push({ day, copper: s.copper, jade: s.jade, jadeIn: t.jade, copperIn: t.copper, gearFull: gearFull(s), dyes });
+    days.push({ day, copper: s.copper, jade: s.jade, jadeIn: t.jade, copperIn: t.copper, gearFull: gearFull(s), dyes, lamps: s.lamps });
     const full = gearFull(s) ? ' gear full' : '';
-    log(`day ${day}: best ch${bestChapter(s)}, ${runs} runs, copper ${s.copper} (+${t.copper}), jade ${s.jade} (+${t.jade}), dyes ${dyes}${full}, trained ${s.trained} | ${d.bonus}`);
+    log(`day ${day}: best ch${bestChapter(s)}, ${runs} runs, copper ${s.copper} (+${t.copper}), jade ${s.jade} (+${t.jade}), dyes ${dyes}, lamps ${s.lamps}${full}, trained ${s.trained} | ${d.bonus}`);
   }
   return { clears, threeStars, days };
 }

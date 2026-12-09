@@ -131,6 +131,6 @@ describe('the current version save', () => {
   it('reads exactly as stored', () => {
     const raw = SAVES[SAVE_VERSION];
     // fields added without a version (save.ts parseSave) read as their defaults when the save has none
-    expect(parseSave(JSON.stringify(raw))).toEqual({ lastDay: 0, back: newBack(), codes: [], event: newProgress(), ...raw });
+    expect(parseSave(JSON.stringify(raw))).toEqual({ lastDay: 0, back: newBack(), codes: [], event: newProgress(), lamps: 0, ...raw });
   });
 });

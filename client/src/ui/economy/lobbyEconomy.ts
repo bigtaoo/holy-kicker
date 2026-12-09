@@ -6,6 +6,7 @@ import { BALANCE } from '../../meta/balance';
 import { claimBonus, claimTask, tasksOpen, today, untilNextDay } from '../../meta/daily';
 import { claimGoal, claimWeekBonus, thisWeek } from '../../meta/goals';
 import { claimMerit } from '../../meta/merit';
+import { lampBlock, lampPrice, lightLamp } from '../../meta/lamps';
 import { claimTrial } from '../../meta/trial';
 import { dyeName } from '../panels/dyePanel';
 import type { Haul } from '../../meta/haul';
@@ -30,6 +31,7 @@ import { chestPick } from './chestPick';
 import { CARD_W, chestCard, shopSpots } from './shopCards';
 import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
+import { lampTitle } from './lampPanel';
 import { iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
 import { hoursText, patrolPanel, tasksPanel, type Live, type PatrolLook, type Tick } from './economyPanels';
 import { haulChest } from './haulCeremony';
@@ -162,8 +164,9 @@ export class EconomyUi {
     const merit = w.merit > 0;
     const achieve = w.achievements > 0;
     const trial = w.trial > 0;
+    const lamps = w.lamps;
     return railButton({ icon: iconSprite(this.host.icons, 'tasks', 100), name: t('tasks.button'), count: tasksWaiting(w) }, () => {
-      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : 'daily');
+      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : lamps ? 'lamps' : 'daily');
     }).view;
   }
 
@@ -305,6 +308,8 @@ export class EconomyUi {
           if (r && r.dye >= 0) this.host.toast(t('dye.got', { name: dyeName(BALANCE.dyes.list[r.dye].id) }));
         },
         startTrial: () => this.host.playTrial(),
+        lightLamp: () => this.lamp(),
+        toast: (text) => this.host.toast(text),
         claim: (i) => this.claim(claimAchievement(this.host.save(), i), [{ what: 'achievement', goal: i }]),
         claimAll: () => {
           const goals = achievementsReady(this.host.save()).map((i) => ({ what: 'achievement', goal: i, all: true }));
@@ -382,6 +387,25 @@ export class EconomyUi {
   /** A gift code paid (giftCode.ts): its haul shown as any claim's. */
   paidCode(r: { save: SaveData; haul: Haul; id: string }): void {
     this.pay(r, 'claim', { what: 'code', code: r.id });
+  }
+
+  /** Lights the next offering lamp: a milestone's dye shows as a haul, a new title as a toast. */
+  private lamp(): void {
+    const s = this.host.save();
+    const r = lightLamp(s);
+    if (!r) {
+      if (lampBlock(s) === 'copper') this.host.toast(t('gear.noCopper'));
+      return;
+    }
+    const dye = r.dye >= 0 ? BALANCE.dyes.list[r.dye].id : null;
+    if (r.dye >= 0) {
+      this.haul = { copper: 0, jade: 0, drops: [], dyes: [r.dye] };
+      this.haulAge = 0;
+      this.haulChest = null;
+    }
+    this.host.change(r.save);
+    this.host.track('buy', { item: 'lamp', n: r.lamp, spent: lampPrice(r.lamp), ...(r.title ? { title: r.title } : {}), ...(dye ? { dye } : {}) });
+    if (r.title) this.host.toast(t('lamps.newTitle', { title: lampTitle(r.title) }));
   }
 
   private pay(r: { save: SaveData; haul: Haul } | null, e: 'buy' | 'claim', p: Record<string, PropValue>): void {

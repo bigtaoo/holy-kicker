@@ -22,5 +22,7 @@ describe('the journey bot', () => {
     expect(day.jade).toBeLessThan(5_000);
     expect(day.copperIn).toBeGreaterThan(0);
     expect(lines.some((l) => l.startsWith('day 1:') && l.includes('dyes'))).toBe(true);
+    // the copper the dyes leave lights offering lamps (training waits on the level, not the copper)
+    expect(day.lamps).toBeGreaterThan(0);
   });
 });

@@ -291,8 +291,15 @@
       { "id": "sand", "tier": "season", "season": 3 },
       { "id": "mahogany", "tier": "gold", "season": 4 },
       { "id": "peach", "tier": "season", "season": 4 },
-      { "id": "lantern", "tier": "event" }
+      { "id": "lantern", "tier": "event" },
+      { "id": "butter", "tier": "offering" },
+      { "id": "flame", "tier": "offering" },
+      { "id": "radiance", "tier": "offering" }
     ]
+  },
+  "lamps": {
+    "opens": 10, "count": 108, "base": 20000, "step": 4000, "titleEvery": 9,
+    "dyes": [{ "at": 36, "dye": "butter" }, { "at": 72, "dye": "flame" }, { "at": 108, "dye": "radiance" }]
   },
   "firstRun": {
     "seed": 146, "autoPicks": 5, "waves": 20, "chestWave": 5,

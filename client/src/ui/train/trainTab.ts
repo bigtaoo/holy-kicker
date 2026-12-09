@@ -93,6 +93,9 @@ function statsH(lines: number, lineH = LINE_H): number {
   return 110 + Math.max(1, Math.ceil(lines / 2)) * lineH + 40;
 }
 
+/** A page tab's gap from its range to its ×2 chip. */
+const TAB_CHIP_GAP = 10;
+
 /** The totals' rows at their closest, under a whole line's board (48-unit text). */
 const TIGHT_LINE_H = 54;
 
@@ -278,16 +281,19 @@ function pageTabs(save: SaveData, page: number, pages: number, actions: TrainAct
     const on = p === page;
     const l = label(t('train.page', { from: first, to: last }), 48, on ? COLORS.outline : COLORS.text);
     l.anchor.set(0.5);
-    const w = l.width + 56;
+    // a later page's ×2 inside its tab, after the range
+    const chip = valueTimes(first) > 1 ? timesChip(valueTimes(first), 48) : null;
+    const inner = l.width + (chip ? TAB_CHIP_GAP + chip.width : 0);
+    const w = inner + 44;
     const tab = new Container();
     tab.addChild(new Graphics().roundRect(-w / 2, -42, w, 84, 42).fill(on ? COLORS.saffron : SLOT).stroke({ color: on ? COLORS.outline : ROAD, width: 5 }), l);
-    if (valueTimes(first) > 1) {
-      const chip = timesChip(valueTimes(first), 30);
-      chip.position.set(w / 2 - 10, -42);
+    l.x = (l.width - inner) / 2;
+    if (chip) {
+      chip.x = (inner - chip.width) / 2;
       tab.addChild(chip);
     }
     tab.x = x + w / 2;
-    x += w + 18;
+    x += w + 12;
     // a page's tab shows the next node when the line is on that page, else the page's first
     tab.eventMode = 'static';
     tab.cursor = 'pointer';
@@ -343,23 +349,23 @@ function nodeCard(save: SaveData, icons: IconSheet, n: number | null, actions: T
   const node = trainNode(n);
   const bought = n <= save.trained;
   const isNext = n === save.trained + 1;
-  const what = fit(label(statText(node.stat, node.value), 64, STAT_COLOR[node.stat] ?? COLORS.text), 760);
+  // past the first stretch a node adds that many times more: its ×2 by the stat
+  const times = valueTimes(n);
+  const chip = times > 1 && node.stat !== 'revive' ? timesChip(times, 48) : null;
+  const what = fit(label(statText(node.stat, node.value), 64, STAT_COLOR[node.stat] ?? COLORS.text), 760 - (chip ? chip.width + 24 : 0));
   what.y = -110;
   const icon = statIcon(icons, node.stat, 96);
   if (icon) {
-    // the icon and the stat as one centred line
-    const w = 96 + 24 + what.width;
+    // the icon, the stat and its ×2 as one centred line
+    const w = 96 + 24 + what.width + (chip ? 24 + chip.width : 0);
     icon.position.set(-w / 2 + 48, -110);
     what.x = -w / 2 + 120 + what.width / 2;
     c.addChild(icon);
-  }
+  } else if (chip) what.x = -(24 + chip.width) / 2;
   const sub = label(`#${n} · ${t('lobby.level', { level: node.level })}`, 48, COLORS.dim);
   sub.y = -30;
   c.addChild(what, sub);
-  // past the first stretch a node adds that many times more: its ×2 by the stat
-  const times = valueTimes(n);
-  if (times > 1 && node.stat !== 'revive') {
-    const chip = timesChip(times, 40);
+  if (chip) {
     chip.position.set(what.x + what.width / 2 + 24 + chip.width / 2, -110);
     c.addChild(chip);
   }

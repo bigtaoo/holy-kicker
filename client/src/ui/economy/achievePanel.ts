@@ -4,6 +4,7 @@ import { achievementOrder, achievementProgress, achievementState, achievementsCl
 import { BALANCE } from '../../meta/balance';
 import { claimable } from '../../meta/daily';
 import { goalsClaimable } from '../../meta/goals';
+import { lampWaiting, lampsOpen } from '../../meta/lamps';
 import { meritClaimable } from '../../meta/merit';
 import type { Tier } from '../../meta/gear';
 import type { SaveData } from '../../meta/save';
@@ -16,9 +17,9 @@ import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
 
 // The achievements page of the tasks panel (meta/achievements.ts), and the Daily / Weekly /
-// Merit / Trial / Achievements switch the pages share at the top. Builders only, like economyPanels.ts.
+// Merit / Trial / Achievements (and, from the chapter 10 clear, Lamps) switch the pages share at the top. Builders only, like economyPanels.ts.
 
-export type TasksView = 'daily' | 'week' | 'merit' | 'trial' | 'achieve';
+export type TasksView = 'daily' | 'week' | 'merit' | 'trial' | 'achieve' | 'lamps';
 
 export interface AchievePanelActions {
   claim(i: number): void;
@@ -62,8 +63,9 @@ export function rowsEnd(b: TasksBox, count: number, top: number): number {
 }
 
 /**
- * The Daily / Weekly / Merit / Trial / Achievements switch across the box, centred on x = 0, each with a
- * dot when something waits: one line on a wide box, two lines (three, then two) on a portrait one.
+ * The Daily / Weekly / Merit / Trial / Achievements (/ Lamps) switch across the box, centred on x = 0, each
+ * with a dot when something waits (a title lamp the copper can light: meta/lamps.ts lampWaiting): one line on a wide box, two lines of
+ * three on a portrait one.
  */
 export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: TasksBox, pick: (v: TasksView) => void): Container {
   const c = new Container();
@@ -74,23 +76,40 @@ export function tasksSwitch(save: SaveData, now: number, view: TasksView, box: T
     ['trial', 'trial.tab', trialClaimable(save, now) > 0],
     ['achieve', 'achieve.title', achievementsReady(save).length > 0],
   ];
+  if (lampsOpen(save)) tabs.push(['lamps', 'lamps.tab', lampWaiting(save)]);
   const perLine = box.head > 0 ? 3 : tabs.length;
   const tabH = box.head > 0 ? 100 : 120;
-  tabs.forEach(([v, key, waiting], i) => {
-    const on = v === view;
-    // a shorter line spreads its tabs wider, so the long Achievements label keeps its size
-    const line = Math.floor(i / perLine);
-    const inLine = Math.min(perLine, tabs.length - line * perLine);
-    const pitch = Math.min(440, (box.w - 40) / inLine);
-    const tabW = pitch - 20;
-    const b = button(t(key), tabW, tabH, () => !on && pick(v), {
-      fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.text : COLORS.dim, size: 48,
+  for (let first = 0; first < tabs.length; first += perLine) {
+    const line = tabs.slice(first, first + perLine);
+    const widths = tabWidths(line.map(([, key]) => t(key)), box.w - 40);
+    let x = -widths.reduce((s, w) => s + w, 0) / 2;
+    line.forEach(([v, key, waiting], i) => {
+      const on = v === view;
+      const tabW = widths[i] - 20;
+      const b = button(t(key), tabW, tabH, () => !on && pick(v), {
+        fill: on ? COLORS.saffron : COLORS.panelLocked, textFill: on ? COLORS.text : COLORS.dim, size: 48,
+      });
+      b.position.set(x + widths[i] / 2, box.head > 0 ? (first / perLine) * 110 - 10 : 0);
+      x += widths[i];
+      if (waiting && !on) b.addChild(dot(tabW / 2 - 20, 15 - tabH / 2));
+      c.addChild(b);
     });
-    b.position.set((i % perLine - (inLine - 1) / 2) * pitch, box.head > 0 ? line * 110 - 10 : 0);
-    if (waiting && !on) b.addChild(dot(tabW / 2 - 20, 15 - tabH / 2));
-    c.addChild(b);
-  });
+  }
   return c;
+}
+
+/**
+ * The widths of one line of tabs within `room`: equal (at most 440 each) while every label fits
+ * its share, else shared out by what each label needs, so the long Achievements keeps its size
+ * when the Lamps page makes the line one tab longer.
+ */
+function tabWidths(names: string[], room: number): number[] {
+  const equal = Math.min(440, room / names.length);
+  // a button's label keeps about 70 units of its width clear (widgets/button.ts)
+  const need = names.map((n) => label(n, 48).width + 90);
+  if (need.every((w) => w <= equal)) return names.map(() => equal);
+  const total = need.reduce((s, w) => s + w, 0);
+  return need.map((w) => (w * Math.min(room, total)) / total);
 }
 
 export function achievePages(): number {

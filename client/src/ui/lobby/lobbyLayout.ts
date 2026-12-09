@@ -12,11 +12,14 @@ export const PLAY_W = 820;
 export const PLAY_H = 210;
 /** The relic row's height under the monk's feet (playCard.ts relicRow). */
 export const RELIC_ROW_H = 250;
-/** The rail buttons' distance from a portrait screen's sides, and their radius and step (lobbyRail.ts). */
-const RAIL_X = 130;
+/** The rail labels' width (lobbyRail.ts): they run past the badge, wide enough for a short line
+ * like "Just set out" at UI size, never off the screen. */
+export const RAIL_TEXT_W = 290;
+/** The rail buttons' distance from a portrait screen's sides (half a label and a margin), and their radius and step (lobbyRail.ts). */
+const RAIL_X = RAIL_TEXT_W / 2 + 12;
 export const RAIL_R = 72;
-/** The rail labels' width (lobbyRail.ts): they may run a little past the badge, never off the screen. */
-export const RAIL_TEXT_W = 230;
+/** A rail button's tap circle: a little past its badge, clear of a portrait event card beside it. */
+export const RAIL_HIT = RAIL_R + 8;
 /** From a rail button's centre to the next one's. */
 export const RAIL_STEP = 300;
 /** The monk's height when the chapter card leaves room for him: portrait, and on a landscape stage. */

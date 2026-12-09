@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newWeekly, weekKey } from './goals';
 import { BALANCE } from './balance';
 import { seasonOf } from './merit';
+import { lampsCost } from './lamps';
 import { newSave } from './save';
 import { trainNode } from './training';
 import { openChest } from './shop';
@@ -16,7 +17,7 @@ const played = { ...newSave(), firstRunDone: true, level: 5 };
 describe('lobby waiting', () => {
   it('counts only the Shop\'s free chest on a fresh save', () => {
     const w = lobbyWaiting(newSave(), 0);
-    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, trial: 0, train: false, shop: true, gift: false, event: 0, patrol: false });
+    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, trial: 0, lamps: false, train: false, shop: true, gift: false, event: 0, patrol: false });
     expect(waitingCount(w)).toBe(1);
     const taken = openChest(newSave(), 0, 'free', () => 0.5)!.save;
     expect(waitingCount(lobbyWaiting(taken, 0))).toBe(0);
@@ -51,6 +52,18 @@ describe('lobby waiting', () => {
     expect(lobbyWaiting(full, now).patrol).toBe(true);
     expect(lobbyWaiting({ ...full, patrol: now - HOUR }, now).patrol).toBe(false);
     expect(lobbyWaiting({ ...full, firstRunDone: false }, now).patrol).toBe(false);
+  });
+
+  it('counts the lamps on the Tasks button only when the copper reaches the next title', () => {
+    const now = new Date(2026, 9, 5, 12).getTime();
+    const L = BALANCE.lamps;
+    const open = { ...played, level: 30, cleared: L.opens, copper: lampsCost(0, L.titleEvery) };
+    const w = lobbyWaiting(open, now);
+    expect(w.lamps).toBe(true);
+    expect(tasksWaiting(w)).toBe(tasksWaiting({ ...w, lamps: false }) + 1);
+    // one lamp affordable is not enough, and closed lamps never count
+    expect(lobbyWaiting({ ...open, copper: lampsCost(0, 1) }, now).lamps).toBe(false);
+    expect(lobbyWaiting({ ...open, cleared: L.opens - 1 }, now).lamps).toBe(false);
   });
 
   it("adds the tabs' badges up to the count the results screen names", () => {

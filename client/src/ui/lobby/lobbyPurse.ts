@@ -58,6 +58,12 @@ export function purse(p: Purse): void {
   last = { copper: p.copper, jade: p.jade };
 }
 
+/** The lowest of the bar's counters' centres (`fallback` when it has none). */
+function lowestAmount(bar: Container, fallback: number): number {
+  const ys = (['copper', 'jade'] as const).map((k) => bar.getChildByLabel(`amount_${k}`)?.y ?? fallback);
+  return Math.max(fallback, ...ys);
+}
+
 function move(bar: Container, kind: Kind, to: number): void {
   const text = bar.getChildByLabel(`amount_${kind}`) as Text | null;
   const roll = rolls[kind];
@@ -83,7 +89,8 @@ function move(bar: Container, kind: Kind, to: number): void {
     const float = label(`−${formatAmount(spent)}`, 48, kind === 'copper' ? COLORS.copper : COLORS.jade, { stroke: { color: COLORS.outline, width: 8 } });
     float.anchor.set(1, 0.5);
     float.eventMode = 'none';
-    const x = text.x, y = text.y + 60;
+    // under the lowest counter: the top bar stacks the two for a long name (lobbyBars.ts purse)
+    const x = text.x, y = lowestAmount(bar, text.y) + 60;
     bar.addChild(float);
     const step = (): boolean => {
       const p = entrances.progress(spendKey(kind), SPEND);

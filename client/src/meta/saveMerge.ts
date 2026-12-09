@@ -14,6 +14,8 @@ import { mergeTrial } from './trial';
 import { mergeBack } from './back';
 import { keepCodes } from './codes';
 import { mergeEvents, schedule } from './events';
+import { lampsCost } from './lamps';
+import { trainCost } from './training';
 
 // Two saves of the same player into one (docs/cloud-save.md "Merging two saves"): the cloud
 // save's copy and this device's. Progress takes the furthest of the two field by field, so a
@@ -72,6 +74,7 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     hardTimes: fastest(lead.hardTimes, trail.hardTimes),
     runs: Math.max(lead.runs, trail.runs),
     kills: Math.max(lead.kills, trail.kills),
+    // a node trained on either device stays (charged with the lamps below)
     trained: Math.max(lead.trained, trail.trained),
     codex: mergeCodex(lead.codex, trail.codex),
     // the technique is a selection (as the relic, from the save that played more); the first run's lesson is kept from either
@@ -110,6 +113,12 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     back: mergeBack(lead.back, trail.back),
     // a code either save was paid is paid: the lead's in order, then the other's it lacks
     codes: keepCodes([...lead.codes, ...trail.codes]),
+    // a lamp lit on either device stays lit (charged below when the lead lacks it)
+    lamps: Math.max(lead.lamps, trail.lamps),
+    // the wallet is the lead's, so what the other save paid for lamps and nodes the lead lacks is
+    // paid again from it (to 0 at most): the other device's copper is not kept, and taking those
+    // from it for free would make them free
+    copper: Math.max(0, lead.copper - lampsCost(lead.lamps, trail.lamps) - trainCost(lead.trained, trail.trained)),
   };
   // an ended track one save drops is paid its steps still waiting (and remembered as paid)
   const withEvent = mergeEvents(merged, lead.event, trail.event, schedule(), now);

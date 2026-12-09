@@ -26,8 +26,9 @@ export type Device = (typeof DEVICES)[number];
  * milliseconds), `basic` (ads held for Basic Launch) and `app` (the SDK's applicationType: `web`,
  * `google_play_store` and `apple_store` for CrazyGames' own apps, `pwa`). `buy` has `item` (`chest` with
  * `kind`, `patrol` with `pay`, `monk` with `monk`, `dye` with `monk`
- * and `dye`, `train` with `node`, `merge` with `n` merges) and `spent` (copper for training, merges and cloth
- * dyes, jade otherwise), and `from: 'results'`
+ * and `dye`, `train` with `node`, `merge` with `n` merges, `lamp` with `n`, the lamp lit, and `title` and
+ * `dye` when it earns one) and `spent` (copper for training, merges, cloth dyes and lamps, jade otherwise),
+ * and `from: 'results'`
  * when the results' "Power up and play again" bought it. `ad` has `at` (`lobby`, `revive` or
  * `double`) and `free` when the ad-free card paid the reward with no ad. `claim` has `what` (`task`
  * with `task` and its `kind`, `bonus`, `goal` (a weekly goal) with `goal` and its `kind`, `weekBonus` (the

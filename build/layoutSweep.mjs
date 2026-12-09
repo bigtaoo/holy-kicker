@@ -8,6 +8,7 @@
 //   npm run sweep:layout -- --update              record what it saw as the new baseline
 //   npm run sweep:layout -- --url http://localhost:5174/   a dev server already running
 //   npm run sweep:layout -- --now 2026-11-06T12:00Z   another day's goals and challenges (not for --update)
+//   npm run sweep:layout -- --locale de          the browser in another language (not for --update)
 //   npm run sweep:layout -- --headless            no window (slower: a hidden page barely ticks)
 // It opens the system Chrome in a window of its own, as tools/record_video.mjs does: a hidden or
 // throttled page stops drawing. Screenshots and report.json go to layout-report/ (not committed).
@@ -67,6 +68,9 @@ const PANELS = {
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
   'gear.detail': `s.openTab('gear'); s.gearOpen = 'robe'`,
   technique: `s.openTab('play'); s.techniques.open = true`,
+  // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
+  // a late player 40 lamps in with copper for the next
+  lamps: `s.techniques.open = false; s.save = { ...s.save, cleared: 10, lamps: 40, copper: 90000 }; s.openTab('play'); s.econ.tasksView = 'lamps'; s.econ.modal = 'tasks'`,
 };
 /** The runs judged: chapter 6's wave 6, played by the bot on a fixed seed so its level-ups offer the same cards each sweep. */
 const RUN_QUERY = 'direct&autoplay&wave=11&seed=7&ads=fake';
@@ -81,6 +85,9 @@ const update = args.includes('--update');
 const headless = args.includes('--headless');
 const out = join(ROOT, opt('out') ?? 'layout-report');
 if (update && opt('now')) throw new Error('--now sweeps another day: its findings are not the baseline (drop --update)');
+/** The browser's language (navigator.languages), which a save without a chosen one follows; the baseline is English. */
+const locale = opt('locale');
+if (update && locale) throw new Error('--locale sweeps another language: its findings are not the baseline (drop --update)');
 
 /**
  * A mid-game player: chapters 1-5 cleared, every tab seen, coin to spend, so no first-run screen.
@@ -315,6 +322,7 @@ async function sweepViewport(browser, url, storage, vp) {
     deviceScaleFactor: vp.dpr,
     isMobile: vp.touch,
     hasTouch: vp.touch,
+    ...(locale ? { locale } : {}),
   });
   await context.addInitScript(pinDate, SWEEP_NOW);
   // a desktop size has no touch whatever the machine: Chrome on a touch screen reports touch points

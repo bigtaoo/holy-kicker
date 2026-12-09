@@ -12,6 +12,7 @@ npm run sweep:layout -- --update                      record what it saw as the 
 npm run sweep:layout -- --url http://localhost:5174/  a dev server already running
 npm run sweep:layout -- --headless                    no window
 npm run sweep:layout -- --now 2026-11-06T12:00Z       another day's goals and challenges (never with --update)
+npm run sweep:layout -- --locale de                   the browser in German (never with --update)
 ```
 
 Every page runs on the tests' fixed day (`TEST_NOW` in `client/src/testkit/seedRandom.ts`,
@@ -19,6 +20,10 @@ Every page runs on the tests' fixed day (`TEST_NOW` in `client/src/testkit/seedR
 merit season rotate by date and their texts differ in length, so on the real date the findings
 would change from one day to the next. To check a long text a given day brings, sweep that day
 with `--now` and `--out` a folder of its own.
+
+The baseline is English. `--locale` sets the browser's language, which a save that has not
+chosen one follows, to judge a long language's labels (German, French, Russian run longest);
+its findings are compared with the English baseline, so read its report rather than its verdict.
 
 Its gate in check is `client/src/ui/layout/layoutGuard.test.ts`: the same auditor over the headless
 shell at 1280x575, 1920x1080, 1024x768 and 390x844. Its text is measured by a fixed advance, so
