@@ -47,7 +47,8 @@ function stunned(s: SimState): void {
 /**
  * The horde step (each kind at its own speed, shooters, casters and night crows stopping at
  * their range, those under the ground staying put, tomb beasts and eye pillars shoving through), the
- * temple, marsh, snow, market, peak and late mobs' own steps (temple.ts, bog.ts, frost.ts, marketStep.ts, peakStep.ts, late.ts), solid props in the way, then mobs left far behind come back around their player
+ * temple, marsh, snow, market, peak and late mobs' own steps (temple.ts, bog.ts, frost.ts, marketStep.ts,
+ * peakStep.ts, late.ts), solid props in the way, then mobs left far behind come back around their player
  * (ahead of him while he runs, respawnPoint), and from chapter PACE.from those outrun too.
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {

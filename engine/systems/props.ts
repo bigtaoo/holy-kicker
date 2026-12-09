@@ -117,7 +117,10 @@ function altar(s: SimState, events: SimEvent[], p: Player): void {
   } else if (--a.life <= 0) g.altar = null;
 }
 
-/** Map 4: on their waves a column of ghost soldiers marches through the hero's spot one of four ways, its head starting `back` behind him. */
+/**
+ * Map 4: on their waves a column of ghost soldiers marches through the hero's spot one of four ways, its head
+ * starting `back` behind him.
+ */
 function soldiers(s: SimState, events: SimEvent[], p: Player): void {
   const k = MAP_RULES.soldiers;
   if (!due(s, k.from, k.every, k.at)) return;

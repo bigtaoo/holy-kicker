@@ -97,7 +97,10 @@ export const BEADS_FORMS: readonly [FormTable<readonly BeadsRing[]>, FormTable<r
   { levels: BEADS_LEVELS.map((r) => [r]), awakened: BEADS_AWAKENED },
 ];
 
-/** Twin Bowls: two bowls at 50 % and 70 % reach, each dragging half as many, thrown 1.6 x as far apart; Spinning Bowl: the base bowl, stopping on its target to spin. */
+/**
+ * Twin Bowls: two bowls at 50 % and 70 % reach, each dragging half as many, thrown 1.6 x as far apart;
+ * Spinning Bowl: the base bowl, stopping on its target to spin.
+ */
 export const BOWL_FORMS: readonly [FormTable<BowlLevel>, FormTable<BowlLevel>] = [
   table(BOWL_LEVELS, BOWL_AWAKENED,
     (r) => ({ ...r, damage: pc(r.damage, 50), reach: pc(r.reach, 70), cooldown: pc(r.cooldown, 160),

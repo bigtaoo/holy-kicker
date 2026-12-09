@@ -45,8 +45,7 @@ function learn(p: Player, id: SpellId, ins: boolean, level = 1): void {
 function take(e: Engine, id: string): void {
   const p = e.state.players[0];
   p.offer = [
-    { kind: INSCRIPTION_IDS.includes(id as InscriptionId) && (id === 'karma' || id === 'wrath') ? 'passive' : 'spell',
-      id } as Player['offer'][number],
+    { kind: INSCRIPTION_IDS.includes(id as InscriptionId) && (id === 'karma' || id === 'wrath') ? 'passive' : 'spell', id },
   ];
   steps(e, 1, 0);
 }

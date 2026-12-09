@@ -43,7 +43,10 @@ export function eliteAt(s: SimState, i: number): Elite | null {
   return i >= s.mobs.length ? (s.elites[i - s.mobs.length] ?? null) : null;
 }
 
-/** Target i, or null if it is not there (an emerger under the ground, an ice tomb still frozen, the boss lying defeated or under water, or no boss). */
+/**
+ * Target i, or null if it is not there (an emerger under the ground, an ice tomb still frozen, the boss lying
+ * defeated or under water, or no boss).
+ */
 export function targetAt(s: SimState, i: number): Body | null {
   if (i < s.mobs.length) return underground(s.mobs[i]) || frozen(s.mobs[i]) ? null : s.mobs[i];
   if (i < bossIndex(s)) return s.elites[i - s.mobs.length];

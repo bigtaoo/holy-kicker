@@ -27,7 +27,10 @@ function aimAt(s: SimState, c: Cymbal, i: number): void {
   c.aim = i;
 }
 
-/** Throws `count` cymbals from (x, y), each at one of the nearest enemies (round again when there are fewer); false when none is in reach. */
+/**
+ * Throws `count` cymbals from (x, y), each at one of the nearest enemies (round again when there are fewer);
+ * false when none is in reach.
+ */
 export function throwCymbals(s: SimState, p: Player, count: number, radius: number, life: number, damagePct: number, x = p.x,
   y = p.y): boolean {
   const aims = nearestTargets(s, x, y, SPELL_CAST.cymbalReach, count);

@@ -22,7 +22,9 @@ import { ban, reroll, skip } from './cardActions';
 import { groundMove, groundStill, groundTop } from './running';
 
 // The hero: moves with the stick (easing into and out of a run), auto-kicks the cuju at the
-// nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the wooden fish (systems/fish.ts) or throws the alms bowl (systems/bowl.ts) (prayer beads circle him: systems/beads.ts), and loses health when something reaches him (at most one
+// nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the
+// wooden fish (systems/fish.ts) or throws the alms bowl (systems/bowl.ts) (prayer beads circle him:
+// systems/beads.ts), and loses health when something reaches him (at most one
 // blow per hurt cooldown; a Golden Bell takes the blow instead). Kick and hurt are one-shot actions; hurt interrupts a kick before
 // its foot meets the ball. At 0 health he is down until a revive; the sandbox (waves 0) only
 // flinches. Standing still for ZEN.enter puts him in Zen: relic attacks started then hit harder
@@ -239,7 +241,10 @@ export function mobHurt(s: SimState): number {
     Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
 }
 
-/** What a horde mob of `kind` hits for: wisps, shards, rats and mosquitoes little, a tomb beast more, the rest `mob()` (a snowball more as it rolls). */
+/**
+ * What a horde mob of `kind` hits for: wisps, shards, rats and mosquitoes little, a tomb beast more, the rest
+ * `mob()` (a snowball more as it rolls).
+ */
 function mobBlow(kind: MobKind, mob: () => number): number {
   if (kind === 'swarm' || kind === 'shard' || kind === 'rat' || kind === 'mosquito') return HURT.swarm;
   return kind === 'beast' ? Math.trunc((mob() * TEMPLE.beast.hurtPercent) / 100) : mob();

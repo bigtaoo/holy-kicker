@@ -31,7 +31,10 @@ export function latched(m: Mob): boolean {
   return m.kind === 'leech' && m.t > 0 && m.hp > 0;
 }
 
-/** Whether wave `wave` brings a mosquito ring: on the marsh map from MARSH.mosquito.from, every few waves, never with a boss nor in the arena. */
+/**
+ * Whether wave `wave` brings a mosquito ring: on the marsh map from MARSH.mosquito.from, every few waves,
+ * never with a boss nor in the arena.
+ */
 export function mosquitoWave(s: SimState, wave: number): boolean {
   const c = s.config;
   const k = MARSH.mosquito;
@@ -87,7 +90,10 @@ function riders(s: SimState, p: Player): number {
   return n;
 }
 
-/** A leech in reach latches on where it touched; a latched one rides along, and lets go once knocked away (a revive) or the hero is down. */
+/**
+ * A leech in reach latches on where it touched; a latched one rides along, and lets go once knocked away (a
+ * revive) or the hero is down.
+ */
 function stepLeech(s: SimState, m: Mob, events: SimEvent[]): void {
   const k = MARSH.leech;
   const p = nearestPlayer(s.players, m.x, m.y);

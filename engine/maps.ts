@@ -16,7 +16,8 @@ export const RUN = { runPercent: 60, ease: 5 };
  * one joining on the ring while fewer than `cap` stand; each `chaseEvery` ticks a hero has kept
  * running raises every cap by one, up to `chaseMax` more, and their blows on him `chaseHurt`
  * percent, without end). A mask dancer (`cap2` from chapter `cap2From`) seeing a hero run for
- * `run` ticks within `range` marks where he will be in `lead` ticks (a ring of `radius`) and strikes there after `warn`: `hurtPercent` of a mob's blow and a
+ * `run` ticks within `range` marks where he will be in `lead` ticks (a ring of `radius`) and strikes there
+ * after `warn`: `hurtPercent` of a mob's blow and a
  * slow of `slowPercent` for `slow` ticks; it rests `cooldown`. A trail serpent, with a hero running
  * `run` ticks, comes up `ahead` of him and `side` off his line and
  * crosses it at `speed` for `cross` ticks, a trail circle every `drop` ticks behind it (`radius`,

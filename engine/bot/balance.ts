@@ -38,7 +38,10 @@ export interface RunStats {
   /** On the late ground: percent of the run the hero had kept running past 2 s, and the health the late mobs and the map took. */
   running: number;
   late: Record<LateSource, number>;
-  /** Each boss fight (mid-bosses and the chapter's): its kind, wave, seconds (null if it never fell) and the health the hero lost meanwhile. */
+  /**
+   * Each boss fight (mid-bosses and the chapter's): its kind, wave, seconds (null if it never fell) and the
+   * health the hero lost meanwhile.
+   */
   fights: Fight[];
 }
 

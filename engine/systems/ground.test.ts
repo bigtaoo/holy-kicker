@@ -123,7 +123,7 @@ describe('map 1, the incense altar', () => {
     const g = e.state.ground!;
     g.altar = { x: 900_000, y: 0, t: 10, life: 20 };
     steps(e, 5, still, []);
-    expect(g.altar!.t).toBe(5);
+    expect(g.altar.t).toBe(5);
     steps(e, 20, still, []);
     expect(g.altar).toBeNull();
     expect(g.altars).toBe(0);

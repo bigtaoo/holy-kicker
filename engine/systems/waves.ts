@@ -11,7 +11,9 @@ import { newElite, underground, type SimState } from '../state';
 // them brings the previous map's elite along), and the boss waves last until their boss
 // falls: the mid-bosses (WAVES.midBosses) are two elites, the twin big jiangshi, in chapter 1
 // and the previous chapter's boss empowered after it, and the last wave has the map's boss
-// (CHAPTER_BOSSES); the chapter's place on the ladder sets health and hurt (LADDER), unless the run ends on a mid-boss wave. Elites and mid-bosses grow tougher wave by wave (waveFoeHp). The last boss falling wins the run;
+// (CHAPTER_BOSSES); the chapter's place on the ladder sets health and hurt (LADDER), unless the run ends on a
+// mid-boss wave. Elites and mid-bosses grow tougher wave by wave (waveFoeHp). The last boss falling wins the
+// run;
 // every hero down loses it until a revive. Every wave's end sweeps the field's gems to the hero
 // (sweepGems). Shrine waves open with the shrine cards. The
 // sandbox (config.waves 0) skips all of this. The wave tick and a wave's start live in waveStep.ts.

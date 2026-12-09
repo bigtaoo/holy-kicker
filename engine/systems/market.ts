@@ -41,7 +41,10 @@ function marketWave(s: SimState, wave: number, from: number, every: number): boo
   return !isBossWave(wave, c.waves) && !isMidBoss(wave, c.waves);
 }
 
-/** Whether wave `wave` brings a Wuchang pair: on the ghost market from MARKET.pair.from, every few waves, never with a boss nor in the arena. */
+/**
+ * Whether wave `wave` brings a Wuchang pair: on the ghost market from MARKET.pair.from, every few waves,
+ * never with a boss nor in the arena.
+ */
 export function pairWave(s: SimState, wave: number): boolean {
   return marketWave(s, wave, MARKET.pair.from, MARKET.pair.every);
 }

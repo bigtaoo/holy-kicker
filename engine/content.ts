@@ -180,7 +180,8 @@ export const SPELL_IDS: readonly SpellId[] = ['palm', 'bolt', 'incense', 'bell',
   'knives'];
 
 /**
- * One spell level. `count` is palms (palm), jumps (bolt), cymbals (cymbal) or beams (halo); `radius` the blast, jump range, ring, bell blast,
+ * One spell level. `count` is palms (palm), jumps (bolt), cymbals (cymbal) or beams (halo); `radius` the
+ * blast, jump range, ring, bell blast,
  * cymbal hit radius, lotus bloom, beam length or roar reach; `life` how long the incense ring
  * burns, a cymbal flies or a lotus seed waits, or the halo's time for one turn (0 for the
  * others). The bell's cooldown is its recharge after it breaks; the lotus' is the time
@@ -282,7 +283,8 @@ export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
 
 /**
  * The cards each monk's kick leans on (kick.ts MONK_KICK): the kicker's crit kills (Wrath for the
- * crits, Thunder Fire and its Wisdom Eye for many kills at once, the relic), the fat monk's near-field blows (the bell and the palm, the Iron Head that evolves the
+ * crits, Thunder Fire and its Wisdom Eye for many kills at once, the relic), the fat monk's near-field blows
+ * (the bell and the palm, the Iron Head that evolves the
  * bell, the sutras round him), the novice's running and what keeps a frail runner alive (the legs,
  * the lotus he sows as he runs, the incense ring and its rice).
  * The bot wants them a little more (bot.ts MONK_WANT), so a hesitant player's hint points at them,
@@ -318,7 +320,10 @@ export const HALO = {
   movingPercent: 70,
   /** The beam's own sweep deals this share of the spell's damage; the needles the rest. */
   beamPercent: 50,
-  /** A needle leaves along each beam every `needleEvery` (with several beams every other time), flying `needleReach` percent of the beam's length. */
+  /**
+   * A needle leaves along each beam every `needleEvery` (with several beams every other time), flying
+   * `needleReach` percent of the beam's length.
+   */
   needleEvery: ticks(0.12),
   needleSpeed: perTick(1500),
   needleReach: 180,
