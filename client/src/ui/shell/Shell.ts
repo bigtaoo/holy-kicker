@@ -13,10 +13,7 @@ import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Tab } from '../../meta/progress';
 import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
-import type { Prefs } from '../../meta/prefs';
-import { setMotionChoice, touchOnly } from '../layout/media';
-import { setTouchChoice } from '../layout/hands';
-import { setVision } from '../layout/vision';
+import { prefsInForce } from '../layout/prefsInForce';
 import type { SaveStore } from '../../meta/saveStore';
 import { loadSettings } from '../../meta/settings';
 import { pacedAds, type PacedAds } from '../../platform/adPacing';
@@ -121,15 +118,17 @@ export class Shell {
     this.names = new PlayerName(net, platform.storage, platform.portal);
     this.lobbyArt = new LobbyArtLoad(platform, art, this.app.renderer);
     this.replays = new RunReplays(net);
-    this.challenge = new ChallengeFlow(net, () => this.screens.relayout(), scene.challenge, scene.settleWeeks); // the lobby is drawn again when the record comes
+    // the lobby is drawn again when the record comes
+    this.challenge = new ChallengeFlow(net, () => this.screens.relayout(), scene.challenge, scene.settleWeeks);
     this.challenge.invite = parseInvite(platform.invitedWith?.());
     this.save = this.enrolled(this.names.withDice(store.load()));
     store.save(this.save);
-    this.applyPrefs(this.save.prefs);
+    prefsInForce(this.platform, this.save.prefs);
     const settings = loadSettings(platform.storage);
     this.sound = new Sound(platform, settings.volume, settings.music);
     // none on the first day of a return gift (meta/back.ts)
-    this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000, () => backQuiet(this.save.back, dayKey(Date.now())));
+    this.ads = pacedAds(this.sound.muteDuring(platform.ads), BALANCE.ads.interstitialMinutes * 60_000,
+      () => backQuiet(this.save.back, dayKey(Date.now())));
     this.portal = bracketed(platform.portal);
     this.reminders = platform.notify ? new ReminderBook(platform.notify, platform.storage, () => this.save) : null;
     this.updates = platform.updates ? new UpdatePrompt(platform.updates, this.screens.ui) : null;
@@ -148,7 +147,9 @@ export class Shell {
     });
     app.stage.addChild(this.screens.ui);
     app.ticker.add(() => this.tick());
-    net.track('session', { runs: this.save.runs, level: this.save.level, device: this.device, ...deviceProps, ...languageProps(platform, globalThis.navigator?.languages), ...platform.sessionProps?.(), ...(this.challenge.invite ? { invite: this.challenge.invite.week } : {}) });
+    net.track('session', { runs: this.save.runs, level: this.save.level, device: this.device, ...deviceProps,
+      ...languageProps(platform, globalThis.navigator?.languages), ...platform.sessionProps?.(),
+      ...(this.challenge.invite ? { invite: this.challenge.invite.week } : {}) });
     net.onLeave(() => this.leaving());
   }
 
@@ -158,7 +159,9 @@ export class Shell {
     this.shownMs = 0;
     const place = this.place();
     const r = this.runs;
-    if (place === 'run' && r?.game) return { place, secs, ...runLeave(r.game.engine.state, r.chapter, r.kills, r.watch?.tutorial?.step ?? null, this.platform.attention?.()) };
+    if (place === 'run' && r?.game)
+      return { place, secs,
+        ...runLeave(r.game.engine.state, r.chapter, r.kills, r.watch?.tutorial?.step ?? null, this.platform.attention?.()) };
     if (this.screen instanceof LobbyScreen) return { place, secs, tab: this.screen.shownTab };
     return { place, secs };
   }
@@ -177,7 +180,9 @@ export class Shell {
     // the run's code behind the lobby, so a tap on play waits on the chapter's art alone
     void this.runFlow().catch(() => undefined);
     // the art for later waits while the title screen is up: PLAY's run needs the line to itself
-    void this.titlePlayed.then(() => lateArt()).then(() => this.lobbyArt.ready()).then(() => loadChapterArt(this.platform, this.scene, this.art, 2)).catch(() => undefined);
+    void this.titlePlayed.then(() => lateArt()).then(() => this.lobbyArt.ready()).then(() =>
+      loadChapterArt(this.platform, this.scene, this.art, 2)
+    ).catch(() => undefined);
   }
 
   private async firstScreen(direct: boolean): Promise<void> {
@@ -191,7 +196,8 @@ export class Shell {
     if (left) this.offerResume(left);
     // a new save opens on the title screen (the monk's; the frozen corgi goes straight in), PLAY starts its first run
     else if (this.scene.title || (!direct && !this.save.firstRunDone && THEME !== 'corgi')) this.showTitle();
-    else if (direct || !this.save.firstRunDone) await this.play(this.scene.chapter || this.save.chapter, undefined, null, direct && this.scene.arena ? 'arena' : null);
+    else if (direct || !this.save.firstRunDone)
+      await this.play(this.scene.chapter || this.save.chapter, undefined, null, direct && this.scene.arena ? 'arena' : null);
     else {
       await this.lobbyArt.ready();
       this.showLobby();
@@ -224,18 +230,8 @@ export class Shell {
     const loaded = this.names.withDice(this.store.load());
     this.save = this.enrolled(loaded);
     if (this.save.arms !== loaded.arms) this.store.save(this.save);
-    this.applyPrefs(this.save.prefs);
+    prefsInForce(this.platform, this.save.prefs);
     if (this.screen instanceof LobbyScreen) this.showLobby();
-  }
-
-  /** The save's control and accessibility choices put in force: the bindings, the palette, the motion. */
-  private applyPrefs(p: Prefs): void {
-    this.platform.input?.bind(p.keys, p.pad);
-    setVision(p.vision);
-    setMotionChoice(p.motion);
-    // the stick and the hand are a touch screen's (the page shows them there alone)
-    if (touchOnly()) setTouchChoice(p.stick, p.hand);
-    else setTouchChoice('float', 'right');
   }
 
   /** Redraws the lobby on the tab the player is on, a buy or restore's toast kept (the ad-free card's price or ownership changed). */
@@ -264,14 +260,17 @@ export class Shell {
     if (save.tester !== this.save.tester) this.net.tag(experimentTag(save), save.tester);
     // a monk bought or chosen in the lobby: his rig loads, and the lobby's figure steps in once it is there
     if (save.monk !== this.save.monk) loadMonkArt(this.platform, this.art, save.monk).catch(() => undefined);
-    if (save.prefs !== this.save.prefs) this.applyPrefs(save.prefs);
+    if (save.prefs !== this.save.prefs) prefsInForce(this.platform, save.prefs);
     this.save = save;
     this.store.save(save);
     // a rolled name reaches the boards from here
     this.names.sync(save);
   }
 
-  /** `open` opens the lobby on its settings panel (after a language change), on a tab (the results' next step) or on the trial's page (after a trial run). */
+  /**
+   * `open` opens the lobby on its settings panel (after a language change), on a tab (the results' next step)
+   * or on the trial's page (after a trial run).
+   */
   private showLobby(open: 'settings' | 'trial' | Tab | null = null): void {
     if (!this.lobbyArt.in) {
       void this.lobbyArt.ready().then(() => this.showLobby(open));
@@ -287,12 +286,26 @@ export class Shell {
     this.challenge.refresh();
     this.reminders?.sync(now);
     const lobby = new LobbyScreen(this.save, this.names, lobbyActions({
-      platform: this.platform, art: this.art, sound: this.sound, names: this.names, net: this.net, ads: this.ads, challenge: this.challenge,
-      privacy: this.privacy, reminders: this.reminders, save: () => this.save, commit: (save) => this.commit(save),
-      relobby: (save) => this.relobby(save), play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
-      settingsAgain: () => this.showLobby('settings'), setQuality: (quality) => this.onQualityMode(quality),
-      watchReplay: (v) => this.watchReplay(v), rewarded: (at) => this.rewarded(at),
-    }), this.art.icons, this.app.renderer, this.art.lobby, () => ({ rig: wornRig(this.art, this.save.monk, wornDye(this.save, this.save.monk)?.id ?? null), art: this.art.patrol, icons: this.art.icons }));
+      platform: this.platform,
+      art: this.art,
+      sound: this.sound,
+      names: this.names,
+      net: this.net,
+      ads: this.ads,
+      challenge: this.challenge,
+      privacy: this.privacy,
+      reminders: this.reminders,
+      save: () => this.save,
+      commit: (save) => this.commit(save),
+      relobby: (save) => this.relobby(save),
+      play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
+      settingsAgain: () => this.showLobby('settings'),
+      setQuality: (quality) => this.onQualityMode(quality),
+      watchReplay: (v) => this.watchReplay(v),
+      rewarded: (at) => this.rewarded(at),
+    }), this.art.icons, this.app.renderer, this.art.lobby,
+      () => ({ rig: wornRig(this.art, this.save.monk, wornDye(this.save, this.save.monk)?.id ?? null), art: this.art.patrol,
+        icons: this.art.icons }));
     if (open === 'settings') lobby.openSettings();
     else if (open === 'trial') lobby.openTrial();
     else if (open) lobby.openTab(open);
@@ -312,7 +325,10 @@ export class Shell {
     const logo = loadPic('art/ui/logo.png').catch(() => null);
     let played = () => {};
     this.titlePlayed = new Promise((r) => (played = r));
-    this.setScreen(new TitleScreen({ hero: this.art.hero, cuju: this.art.cuju }, logo, () => void this.play(this.scene.chapter || this.save.chapter).then(played), this.device === 'desktop'));
+    this.setScreen(
+      new TitleScreen({ hero: this.art.hero, cuju: this.art.cuju }, logo,
+        () => void this.play(this.scene.chapter || this.save.chapter).then(played), this.device === 'desktop'),
+    );
   }
 
   /** The last run was left unfinished: go on with it, or give it up (settled like a give-up in the run). */
@@ -321,14 +337,25 @@ export class Shell {
     const giveUp = () => void this.runFlow().then((r) => r.giveUp(left), () => this.showLobby());
     // won (kept in the moment before its results), or fallen with no revive left, there is nothing to go on with
     if (outcome === 'won' || (outcome === 'lost' && players[0].revives === 0)) return giveUp();
-    this.setScreen(new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial: isTrialRun(c) }, { resume: () => { this.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave), ...(isTrialRun(c) && { trial: true }) }); void this.play(c.chapter, left); }, giveUp }, this.lobbyArt.ready().then(() => this.lobbyArt.bakeMenu()), this.device === 'desktop'));
+    this.setScreen(
+      new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial: isTrialRun(c) }, { resume: () => {
+        this.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave),
+          ...(isTrialRun(c) && { trial: true }) });
+        void this.play(c.chapter, left);
+      }, giveUp }, this.lobbyArt.ready().then(() => this.lobbyArt.bakeMenu()), this.device === 'desktop'),
+    );
   }
 
-  /** Starts a run of `chapter` (or goes on with `left`; `from` the results' Play again or Next chapter) once its art is in (a later chapter's pack or a monk's rig may need fetching). */
+  /**
+   * Starts a run of `chapter` (or goes on with `left`; `from` the results' Play again or Next chapter) once
+   * its art is in (a later chapter's pack or a monk's rig may need fetching).
+   */
   private play(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, c: RunPick = null): Promise<void> {
     // the tap starts the perf event's ready time
     this.perf?.tapped();
-    return this.withArt(chapter, left?.state.config.monk ?? (typeof c === 'string' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ?? this.save.monk, () => {
+    return this.withArt(chapter,
+      left?.state.config.monk ?? (typeof c === 'string' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ??
+        this.save.monk, () => {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);
@@ -338,12 +365,29 @@ export class Shell {
   /** The run's flow, its chunk fetched on first use (runKit.ts); a failed fetch is tried again on the next call. */
   private runFlow(): Promise<RunFlow> {
     this.runsLoading ??= import('./runKit').then(({ RunFlow }) => (this.runs ??= new RunFlow({
-      app: this.app, platform: this.platform, art: this.art, scene: this.scene, stick: this.stick, net: this.net, device: this.device,
-      sound: this.sound, ads: this.ads, portal: this.portal, names: this.names, challenge: this.challenge, replays: this.replays,
-      save: () => this.save, commit: (save) => this.commit(save), setScreen: (screen) => this.setScreen(screen),
-      showLobby: (tab) => this.showLobby(tab ?? null), play: (chapter, left, from, pick) => void this.play(chapter, left, from, pick),
-      rewarded: (at) => this.rewarded(at), quality: () => this.quality, perf: () => this.perf,
-      freeLobbyArt: () => this.lobbyArt.free(), raiseUi: () => this.app.stage.addChild(this.screens.ui),
+      app: this.app,
+      platform: this.platform,
+      art: this.art,
+      scene: this.scene,
+      stick: this.stick,
+      net: this.net,
+      device: this.device,
+      sound: this.sound,
+      ads: this.ads,
+      portal: this.portal,
+      names: this.names,
+      challenge: this.challenge,
+      replays: this.replays,
+      save: () => this.save,
+      commit: (save) => this.commit(save),
+      setScreen: (screen) => this.setScreen(screen),
+      showLobby: (tab) => this.showLobby(tab ?? null),
+      play: (chapter, left, from, pick) => void this.play(chapter, left, from, pick),
+      rewarded: (at) => this.rewarded(at),
+      quality: () => this.quality,
+      perf: () => this.perf,
+      freeLobbyArt: () => this.lobbyArt.free(),
+      raiseUi: () => this.app.stage.addChild(this.screens.ui),
     })), (err: unknown) => {
       this.runsLoading = null;
       throw err;
@@ -352,12 +396,13 @@ export class Shell {
   }
 
   /** Runs `then` once `chapter`'s art, `monk`'s rig and the run's code are in; on a failure, the lobby (the next tap tries again). */
-  private withArt(chapter: number, monk: MonkId, then: () => void): Promise<void> {
+  private withArt(chapter: number, monk: MonkId, then: () => void | Promise<void>): Promise<void> {
     if (this.loading) return Promise.resolve();
     this.loading = true;
     return Promise.all([loadRunArt(this.app.renderer, this.platform, this.scene, this.art, chapter, monk), this.runFlow()]).then(() => {
       this.loading = false;
-      then();
+      // what `then` throws or rejects with rejects the returned promise, the same for a sync or an async one
+      return then();
     }, (err: unknown) => {
       this.loading = false;
       console.error(err);
@@ -368,19 +413,19 @@ export class Shell {
   /** Watches a weekly's top run in the run view (ui/challenge/replayWatch.ts), with its sounds; Back goes to the lobby. */
   private watchReplay(v: ReplayView): void {
     void this.withArt(v.replay.config.chapter, v.replay.config.monk, async () => {
-      const { Game, ReplayScreen, eventCue, setupOf } = await import('./runKit');
-      this.setScreen(new ReplayScreen(v, { back: () => this.showLobby(), game: (engine) => {
-        const g = new Game(this.app, this.platform, this.art, { ...this.scene, autoplay: false, record: 0 }, this.stick, setupOf(engine.state.config), engine);
-        if (this.quality) g.applyQuality(this.quality);
-        g.onEvents = (events) => events.map((e) => eventCue(e, 0)).forEach((cue) => cue && this.sound.play(cue));
-        this.app.stage.addChild(this.screens.ui);
-        return g;
-      } }, this.art.icons));
+      const { replayScreen } = await import('./runKit');
+      const { app, platform, art, scene, stick, sound, quality } = this;
+      this.setScreen(
+        replayScreen(v, { app, platform, art, scene, stick, sound, quality, ui: this.screens.ui, back: () => this.showLobby() }),
+      );
       this.lobbyArt.free();
     });
   }
 
-  /** A rewarded ad, counted when it paid (`at` says where it was offered), and the offer as taken or failed. A host that throws paid nothing: the screen waiting on it must get its answer. */
+  /**
+   * A rewarded ad, counted when it paid (`at` says where it was offered), and the offer as taken or failed. A
+   * host that throws paid nothing: the screen waiting on it must get its answer.
+   */
   private async rewarded(at: OfferPlace): Promise<boolean> {
     const paid = await this.ads.rewarded().catch(() => false);
     if (paid) this.net.track('ad', this.ads.adFree() ? { at, free: true } : { at });
@@ -388,12 +433,18 @@ export class Shell {
     return paid;
   }
 
-  /** A frame threw (here or anywhere in the ticker, qualityRuntime.ts): reported, then the run or the screen is put up afresh (ui/shell/faultGuard.ts). Never throws. */
+  /**
+   * A frame threw (here or anywhere in the ticker, qualityRuntime.ts): reported, then the run or the screen
+   * is put up afresh (ui/shell/faultGuard.ts). Never throws.
+   */
   fault(err: unknown): void {
     settleFault(this.faults, err, (e) => this.onFault(e), () => this.recover());
   }
 
-  /** A run goes to the resume offer (settled like a give-up when it faulted once already, or is never kept); anything else to a fresh lobby. */
+  /**
+   * A run goes to the resume offer (settled like a give-up when it faulted once already, or is never kept);
+   * anything else to a fresh lobby.
+   */
   private recover(): void {
     const runs = this.runs;
     if (runs?.game) {
@@ -430,7 +481,8 @@ export class Shell {
       const run = this.runs?.game?.engine.state.config;
       return run ? run.wide === true : this.screen?.runWide ?? wideScreen(width, height, this.platform.sideways === true);
     });
-    this.updates?.update(this.screen instanceof LobbyScreen && this.screen.idle, key, () => uiFrame(computeViewport(width, height), this.platform.safeInsets()));
+    this.updates?.update(this.screen instanceof LobbyScreen && this.screen.idle, key,
+      () => uiFrame(computeViewport(width, height), this.platform.safeInsets()));
     this.screens.coverSideways(width, height, key, () => this.runs?.hidden());
     publishSpots(this.place(), this.app.stage, this.app.canvas, width, height, performance.now());
     // only a run ticking on screen counts towards the next interstitial
@@ -441,6 +493,7 @@ export class Shell {
     this.nav.update(this.app.ticker.deltaMS / 1000);
     // the run has the battle music (the boss's on the mid-boss and boss waves, through to the results), every screen around it the lobby's
     const s = runs?.game?.engine.state;
-    this.sound.flush(s ? (s.config.waves > 0 && isBossWave(s.wave, s.config.waves) ? 'boss' : 'battle') : 'lobby', this.app.ticker.deltaMS, runs?.game?.downCamBusy() ? 0.25 : 1);
+    this.sound.flush(s ? (s.config.waves > 0 && isBossWave(s.wave, s.config.waves) ? 'boss' : 'battle') : 'lobby', this.app.ticker.deltaMS,
+      runs?.game?.downCamBusy() ? 0.25 : 1);
   }
 }

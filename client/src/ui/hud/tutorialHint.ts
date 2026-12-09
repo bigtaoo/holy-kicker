@@ -61,15 +61,23 @@ export interface TutorialHint {
   update(clock: number): void;
 }
 
-/** The hint for `step` (not 'done'), `width` wide; on a desktop `keys` says whether the keys reach the game now; `dir` is the gather nudge's way, `kickKey` the kick's key code. */
+/**
+ * The hint for `step` (not 'done'), `width` wide; on a desktop `keys` says whether the keys reach the game
+ * now; `dir` is the gather nudge's way, `kickKey` the kick's key code.
+ */
 export function tutorialHint(step: HintStep, width: number, keys: (() => boolean) | null, dir: Dir8 = 2, kickKey = 'Space'): TutorialHint {
   const view = new Container();
   view.eventMode = 'none';
   if (step === 'kick') return kickHint(view, width, keys ? kickKey : null);
   const move = step === 'move';
-  const lines = !move ? [t(step === 'auto' ? 'tutorial.auto' : step === 'gather' ? 'tutorial.gather' : 'tutorial.gems')] : keys ? [t('tutorial.keys'), t('tutorial.mouse')] : [t('tutorial.move')];
+  const lines = !move
+    ? [t(step === 'auto' ? 'tutorial.auto' : step === 'gather' ? 'tutorial.gather' : 'tutorial.gems')]
+    : keys
+    ? [t('tutorial.keys'), t('tutorial.mouse')]
+    : [t('tutorial.move')];
   lines.forEach((text, i) => {
-    const l = fit(label(text, i === 0 ? 60 : 48, i === 0 ? COLORS.text : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } }), width - 80);
+    const l = fit(label(text, i === 0 ? 60 : 48, i === 0 ? COLORS.text : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } }),
+      width - 80);
     l.y = i * 80;
     view.addChild(l);
   });
@@ -83,7 +91,12 @@ export function tutorialHint(step: HintStep, width: number, keys: (() => boolean
 
 /** The kick's line over its key, pressed again and again (`key` null on a touch screen: a finger tapping). */
 function kickHint(view: Container, width: number, key: string | null): TutorialHint {
-  const l = fit(label(key ? t('tutorial.kickKey', { key: keyName(key) }) : t('tutorial.kickTap'), 60, COLORS.text, { stroke: { color: COLORS.outline, width: 10 } }), width - 80);
+  const l = fit(
+    label(key ? t('tutorial.kickKey', { key: keyName(key) }) : t('tutorial.kickTap'), 60, COLORS.text, {
+      stroke: { color: COLORS.outline, width: 10 },
+    }),
+    width - 80,
+  );
   view.addChild(l);
   if (!key) {
     const pad = new Container();
@@ -106,7 +119,10 @@ function kickHint(view: Container, width: number, key: string | null): TutorialH
   const cap = (pressed: boolean) => {
     const c = new Container();
     if (!pressed) c.addChild(new Graphics().roundRect(-w / 2, -KEY / 2 + 10, w, KEY, 20).fill(COLORS.outline));
-    c.addChild(new Graphics().roundRect(-w / 2, -KEY / 2, w, KEY, 20).fill(pressed ? COLORS.saffron : COLORS.panel).stroke({ color: COLORS.outline, width: 8 }));
+    c.addChild(
+      new Graphics().roundRect(-w / 2, -KEY / 2, w, KEY, 20).fill(pressed ? COLORS.saffron : COLORS.panel).stroke({ color: COLORS.outline,
+        width: 8 }),
+    );
     const n = label(name, 48, pressed ? COLORS.outline : COLORS.text);
     c.addChild(n);
     return c;
@@ -209,7 +225,8 @@ function keyCap(turn: number, pressed: boolean): Container {
   const h = KEY / 2;
   if (!pressed) cap.addChild(new Graphics().roundRect(-h, -h + 10, KEY, KEY, 20).fill(COLORS.outline));
   cap.addChild(
-    new Graphics().roundRect(-h, -h, KEY, KEY, 20).fill(pressed ? COLORS.saffron : COLORS.panel).stroke({ color: COLORS.outline, width: 8 }),
+    new Graphics().roundRect(-h, -h, KEY, KEY, 20).fill(pressed ? COLORS.saffron : COLORS.panel).stroke({ color: COLORS.outline,
+      width: 8 }),
   );
   const arrow = new Graphics().poly([0, -28, 26, 14, -26, 14]).fill(pressed ? COLORS.outline : COLORS.text);
   arrow.rotation = turn;

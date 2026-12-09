@@ -17,18 +17,24 @@ Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
 
 | Script | What it does |
 | --- | --- |
-| `npm run lint` | ESLint over the four roots (`--concurrency auto`) |
+| `npm run check:lint` | `build/checkLint.mjs`: ESLint and `dprint check` side by side; fails on any finding or unformatted file |
+| `npm run lint` | ESLint alone over the four roots (4 threads); `npx eslint --fix <files>` fixes what it can |
+| `npm run format` | `dprint fmt`: formats every file dprint covers (not in the shared checkout while other sessions edit there) |
 | `npm run format:check` | `dprint check`: lists the files the formatter would change, and how |
-| `npm run lint:report` | `build/lintReport.mjs`: both, counted per directory and per rule; `-- --json <file>` saves the counts |
-| `npx dprint fmt <paths>` | formats those files (a fix batch only; see below) |
 
-`npm run check` runs `lint:report` at the same time as the release builds (`build/together.mjs`, which
-stops the report as soon as a build fails, so a red check is not held up by it). With cores to spare it
-adds no wall time; pinned to 4 busy cores it added about 90 s (builds 175 s alone, 267 s with the
-report). If CI's check job grows by more than about 30 s, give the report its own CI job instead. A warning never fails the report. It fails on a finding of a rule already in `ERRORS` (so a rule
-once made an error stays enforced by `check` too), and when ESLint cannot parse a file or dprint crashes,
-since the counts would then be wrong. An `eslint-disable` comment that no longer silences anything is
-counted as `unused-disable-directive`.
+Every rule on is an error, and the code has none: a finding, or a file dprint would reformat, fails
+`npm run check`. It runs `check:lint` at the same time as the release builds (`build/together.mjs`,
+which stops it as soon as a build fails). ESLint gets half the cores, at most 4 threads, each with its
+own TypeScript program: on 22 cores one thread took 239 s, 4 took 54 s and `--concurrency auto` (11)
+52 s; auto once exited 2, cause not kept, and passed on a rerun. `check:lint` also fails when ESLint cannot parse a file, when dprint
+crashes, when ESLint lints fewer than 1,000 files (a root or an ignore gone wrong), and on an
+`eslint-disable` comment that no longer silences anything (`reportUnusedDisableDirectives: 'error'`, so
+`npm run lint` fails on it too).
+
+Before committing, `npx dprint fmt <your files>`, then `npm run lint`. Several sessions share the
+`D:\standing` checkout: the whole-tree `npm run format` there would rewrite their uncommitted files.
+A rule that is wrong for a line gets an `// eslint-disable-next-line <rule> -- <why>`, not a change to
+the config; a rule wrong for the whole code goes off in `eslint.config.mjs` with the reason beside it.
 
 ## Phase 1 (2026-12-08): report only
 
@@ -153,6 +159,54 @@ declared as function properties (`close: () => void`) so passing `a.close` as a 
 `unbound-method`, and test mocks typed with the real signatures (`Parameters<typeof pausePanel>`)
 instead of `any`.
 
+## Phase 2, batches 7 and 8 (2026-12-09)
+
+Once the monk mechanics branch (E5, engine 62) had merged, batch 7 formatted and fixed `engine` (7a)
+and `client/src/game` (7b), and batch 8 the 15 ui files E5 had changed, `lobby/lobbySettings.ts` and
+the two `build` scripts, again a format commit (in `.git-blame-ignore-revs`) and then a fix commit
+each. Formatting pushed five files past 500 lines, split in pure moves:
+
+- `engine/relics.ts` takes the relics out of `content.ts` and `engine/shots.ts` the spells' shot types
+  out of `state.ts` (both re-exported, so no importer changed);
+- `client/src/game/Game.ts` lays the map with `stageArt.ts`'s `layStage`, and its dev readout moved
+  to `devReadout.ts`;
+- `ui/shell/runFlow.ts` hands the ends of the challenge, trial and arena runs to `runEnds.ts`;
+- `ui/shell/Shell.ts` builds a replay's run view in `replayRun.ts` (part of the run's chunk,
+  `runKit.ts`) and puts the save's control choices in force with `ui/layout/prefsInForce.ts`.
+
+`engine/math/trigTable.ts` joined the dprint excludes: it is a table copied from daydayup's generator, and formatting it
+put one value to a line, 57 lines to over 600. `server/src/oldEngines.test.ts`, which came in unformatted with
+E5, got a format commit of its own.
+
+The one behaviour-shaped fix: `Shell.withArt` now returns what its callback returns, so the async
+callback that opens a replay is awaited instead of floating (`no-misused-promises`).
+
+After batch 8 every one of the 1,178 linted files is clean of every rule and formatted:
+
+| Directory | Files | Lint | Unformatted files |
+| --- | ---: | ---: | ---: |
+| build | 44 | 0 | 0 |
+| client/src (root, audio, dev, net, platform, testkit) | 165 | 0 | 0 |
+| client/src/game | 187 | 0 | 0 |
+| client/src/i18n | 60 | 0 | 0 |
+| client/src/meta | 112 | 0 | 0 |
+| client/src/ui | 367 | 0 | 0 |
+| engine | 149 | 0 | 0 |
+| server/src | 94 | 0 | 0 |
+| **total** | **1,178** | **0** | **0** |
+
+`no-floating-promises` is the first rule in `ERRORS`: a promise nobody awaits, catches or marks with
+`void` now fails `npm run lint` and the report in `npm run check`.
+
+## Phase 3 (2026-12-09): every rule an error, check fails on lint
+
+With no finding of any rule anywhere, the rules moved into `ERRORS` in four commits (the promise
+rules; `max-len`, `no-unnecessary-type-assertion` and `unbound-method`; the untyped-value rules:
+`no-explicit-any`, the `no-unsafe-*` family, `restrict-template-expressions`, `no-base-to-string` and
+the rest; then the recommended correctness rules), after which `ERRORS` and `warnOnly` went: each of
+the 91 rules on runs at the level its config gives, an error. The report (`build/lintReport.mjs`) gave
+way to `build/checkLint.mjs`, which fails on any finding and on any unformatted file.
+
 ## Why dprint and 140 columns
 
 Measured on the code before any formatting (1,114 files, 137,810 lines): semicolons and single quotes
@@ -172,7 +226,7 @@ Prettier puts every argument on its own line once a call wraps, so it adds four 
 dprint does (+18,365 against +8,679 at 140). dprint at 140 keeps the diff smallest; 140 is also where
 `max-len` sits, so formatter and linter agree.
 
-## Fixing, one batch at a time
+## Fixing, one batch at a time (how S4 went)
 
 A batch is one directory from the table (a `client/src/<dir>`, `server/src`, `build`, `engine`), done
 in one commit when no open branch is changing it:
@@ -188,9 +242,5 @@ files → `net` → `server/src` → `platform` → `meta` → `i18n` (every fea
 hour) → `game` and `ui` (after the in-run visual and monk branches land) → `engine` last, on a Monday,
 since engine changes ship only then.
 
-When every directory is clean of a rule, move the rule into `ERRORS` in `eslint.config.mjs`; from then
-on a finding of it fails both `npm run lint` and `npm run check`. At the
-end every rule now on is an error: the promise rules, `max-len` 140, `no-unnecessary-type-assertion`,
-`unbound-method`, the `no-unsafe-*` family, `restrict-template-expressions`,
-`no-base-to-string`, `no-explicit-any` and the recommended correctness rules. Then `check` runs
-`npm run lint` and `npm run format:check` as failing steps instead of the report.
+When every directory was clean of a rule, the rule moved into `ERRORS`; once all were there, every
+rule became an error and `check` started failing on findings and formatting (Phase 3).
