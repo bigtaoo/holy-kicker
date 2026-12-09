@@ -7,7 +7,7 @@ import { lockedLook, type IconSheet } from '../hud/buildBar';
 import { gearIcon } from './gearIcons';
 import { itemName, mergeReady, TIER_COLORS, tierName } from './gearText';
 import { statLines } from './statText';
-import { DOLL_H, gearDoll, HERO_FEET } from './gearDoll';
+import { DOLL_H, gearDoll, HERO_FEET, WIDE_REACH } from './gearDoll';
 import { CARD_STROKE } from '../lobby/playCard';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
@@ -37,9 +37,9 @@ export interface GearActions {
 
 const LINE_H = 62;
 const STATS_W = 1000;
-/** A landscape frame's stats card: one column beside the doll's left slots, whose wide labels end 552 from the middle. */
+/** A landscape frame's stats card: one column beside the doll's left slots, clear of their labels. */
 const SIDE_STATS_W = 640;
-const SIDE_STATS_X = -(552 + 36 + SIDE_STATS_W / 2);
+const SIDE_STATS_X = -(WIDE_REACH + 36 + SIDE_STATS_W / 2);
 /** The stats card's rows: a little tighter than the dark panel's, the card sits under the doll. */
 const ROW_H = 58;
 const MERGE_W = 440;
@@ -51,6 +51,9 @@ const DOLL_FLOOR = 30;
 const TIER_ROW_H = 84;
 const TIER_STEP = 96;
 const MERGE_BTN_W = 380;
+/** An item panel's width, and a landscape one's overlap of its two columns (their side margins). */
+const DETAIL_W = 980;
+const DETAIL_SEAM = 60;
 
 /** Whether any merge can go ahead now. */
 function anyMerge(save: SaveData): boolean {
@@ -196,10 +199,46 @@ export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: 
   const root = new Container();
   root.addChild(backdrop(w, h));
   const { item, tier } = worn(save).find((s) => s.slot === slot)!;
-  const boxW = 980;
+  const body = new Container();
+  const [top, topH] = itemTop(save, slot, item, tier, icons, actions);
+  const rows = new Container();
+  for (let k = 0 as Tier; k < TIERS; k = (k + 1) as Tier) {
+    const row = tierRow(save, item, k, DETAIL_W - 80, actions);
+    row.y = k * TIER_STEP + TIER_ROW_H / 2;
+    rows.addChild(row);
+  }
+  body.addChild(top, rows);
+  // a landscape frame (1440 tall) has no room for the tier rows under the stats: they stand beside them
+  const wide = w > h;
+  const boxW = wide ? 2 * DETAIL_W - DETAIL_SEAM : DETAIL_W;
+  let y: number;
+  if (wide) {
+    top.x = -(DETAIL_W - DETAIL_SEAM) / 2;
+    rows.position.set((DETAIL_W - DETAIL_SEAM) / 2, 40);
+    y = Math.max(topH, 40 + TIERS * TIER_STEP);
+  } else {
+    rows.y = topH;
+    y = topH + TIERS * TIER_STEP;
+  }
+  const back = button(t('common.back'), 400, 110, () => actions.close(), { fill: COLORS.panelLocked });
+  back.y = y + 20 + 55;
+  body.addChild(back);
+  const boxH = y + 20 + 110 + 45;
+  const box = new Container();
+  // a short screen scales the panel down rather than pushing Back under the edge
+  box.scale.set(Math.min(1, (h - 40) / boxH, (w - 40) / boxW));
+  box.position.set(w / 2, h / 2);
+  body.y = -boxH / 2;
+  box.addChild(panel(boxW, boxH), body);
+  root.addChild(box);
+  return root;
+}
+
+/** An item panel's top from y = 0 down, centred on x = 0: its name, badge (and socket), its stats now and at the next tier. */
+function itemTop(save: SaveData, slot: GearSlot, item: ItemId, tier: Tier | -1, icons: IconSheet, actions: GearActions): [Container, number] {
   const body = new Container();
   let y = 75;
-  const title = fit(label(itemName(item), 64), boxW - 80);
+  const title = fit(label(itemName(item), 64), DETAIL_W - 80);
   title.y = y;
   const b = badge(icons, item, tier, 76);
   b.y = y + 130;
@@ -212,7 +251,7 @@ export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: 
   }
   y += 250;
 
-  const colW = (boxW - 60) / 2;
+  const colW = (DETAIL_W - 60) / 2;
   const nextTier = tier < TIERS - 1 ? ((tier + 1) as Tier) : null;
   const heads: [number, string, number][] = [
     [-colW / 2, tier !== -1 ? t('gear.worn', { tier: tierName(tier) }) : t('gear.none'), tier >= 0 ? TIER_COLORS[tier] : COLORS.dim],
@@ -227,25 +266,7 @@ export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: 
   const now = tier !== -1 ? statLines(itemStats(item, tier)) : [];
   const next = nextTier !== null ? statLines(itemStats(item, nextTier)) : [];
   y += statGrid(body, [[-colW / 2, now, COLORS.text], [colW / 2, next, COLORS.dim]], colW, 58, y) + 36;
-
-  for (let k = 0 as Tier; k < TIERS; k = (k + 1) as Tier) {
-    const row = tierRow(save, item, k, boxW - 80, actions);
-    row.y = y + TIER_ROW_H / 2;
-    body.addChild(row);
-    y += TIER_STEP;
-  }
-  const back = button(t('common.back'), 400, 110, () => actions.close(), { fill: COLORS.panelLocked });
-  back.y = y + 20 + 55;
-  body.addChild(back);
-  const boxH = y + 20 + 110 + 45;
-  const box = new Container();
-  // a short screen scales the panel down rather than pushing Back under the edge
-  box.scale.set(Math.min(1, (h - 40) / boxH, (w - 40) / boxW));
-  box.position.set(w / 2, h / 2);
-  body.y = -boxH / 2;
-  box.addChild(panel(boxW, boxH), body);
-  root.addChild(box);
-  return root;
+  return [body, y];
 }
 
 /** A tier's row: its name and count on the left, the merge into the next tier and its copper on the right. */

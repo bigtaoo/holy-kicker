@@ -101,8 +101,8 @@ export class Game {
   private readonly root = new Container();
   /** The boss and elite bars, laid out in the HUD's units under its rows (and the notch). */
   private readonly bars = new Container();
-  /** The HUD's band without a boss or elite bar and with one (Game.layout), and the world's transform the numbers fade under it by. */
-  private hudBands: [HudBand, HudBand] | null = null;
+  /** The HUD's band with no bar, with an elite's bar, and with the boss's bar and its badges (Game.layout), and the world's transform the numbers fade under it by. */
+  private hudBands: [HudBand, HudBand, HudBand] | null = null;
   private readonly hudView: HudView = { band: null, x: 0, y: 0, k: 1 };
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
   private readonly playMask = new Graphics();
@@ -310,8 +310,8 @@ export class Game {
     const rows = hudRows(f);
     const shift = handed() === 'left' ? LEFT_HAND_SHIFT : 0;
     const band = (bar: number) => hudBand(f.x - vp.playX, f.y - vp.playY, f.scale, rows.waveY, bar, shift);
-    // with a bar, down past the affix badges under it (bossStage.ts)
-    this.hudBands = [band(0), band(rows.bossTop + BOSS_BAR_H + BADGES_BELOW_BAR)];
+    // an elite's bar has no badges; the boss's, down past the affix badges under it (bossStage.ts)
+    this.hudBands = [band(0), band(rows.bossTop + BOSS_BAR_H), band(rows.bossTop + BOSS_BAR_H + BADGES_BELOW_BAR)];
     this.boss?.layout(vp.playW, f.scale);
     this.elites?.bar?.layout(vp.playW, f.scale);
   }
@@ -461,12 +461,6 @@ export class Game {
     const fxDt = this.slow.kind === 'elite' ? real : dt;
     this.fx.update(fxDt, this.aura.parts, this.alarm);
     this.groundFx.update(fxDt, [], this.alarm);
-    const hud = this.hudView;
-    hud.band = this.hudBands?.[this.bars.children.some((c) => c.visible) ? 1 : 0] ?? null;
-    hud.x = this.world.x;
-    hud.y = this.world.y;
-    hud.k = this.world.scale.y;
-    this.damage.update(fxDt, hx, hy, this.alarm, hud);
     this.drops.draw(s.gems, alpha);
     this.threats?.draw(s.bullets, s.zones, alpha);
     if (s.ground) this.ground?.draw(s.ground, s.mobs, alpha);
@@ -482,6 +476,15 @@ export class Game {
     const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
+    // the numbers fade under the HUD by this frame's camera, once the bars for this frame are shown
+    const hud = this.hudView;
+    const eliteBar = this.elites?.bar?.view;
+    const bossUp = this.bars.children.some((c) => c.visible && c !== eliteBar);
+    hud.band = this.hudBands?.[bossUp ? 2 : eliteBar?.visible ? 1 : 0] ?? null;
+    hud.x = this.world.x;
+    hud.y = this.world.y;
+    hud.k = this.world.scale.y;
+    this.damage.update(fxDt, hx, hy, this.alarm, hud);
 
     drawStick(this.stick, this.stickBase, this.stickKnob, STICK_RADIUS, this.app.screen.width, this.app.screen.height);
     if (this.watchEnd) this.stickBase.visible = this.stickKnob.visible = this.label.visible = false;

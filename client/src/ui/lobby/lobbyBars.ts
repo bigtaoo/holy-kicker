@@ -261,14 +261,18 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
   avatar.eventMode = 'static';
   avatar.cursor = 'pointer';
   avatar.on('pointertap', a.monks);
-  // the name and level roll a new name, the die next to it says so
+  // the name and level roll a new name, the die next to it says so; the currencies first, so the
+  // name knows its room
   const who = new Container();
-  const name = fit(label(shown, 48, COLORS.text, { align: 'left' }), 290, 60);
+  const die = a.reroll ? DIE_ROOM : 0;
+  const name = label(shown, 48, COLORS.text, { align: 'left' });
+  const purseLeft = purse(c, w, save, icons, NAME_X + name.width + die + NAME_GAP);
+  fit(name, purseLeft - NAME_GAP - NAME_X - die, 60);
   name.anchor.set(0, 0.5);
-  name.position.set(160, TOP_H / 2 - 26);
+  name.position.set(NAME_X, TOP_H / 2 - 26);
   const level = label(t('lobby.level', { level: save.level }), 48, COLORS.dim);
   level.anchor.set(0, 0.5);
-  level.position.set(160, TOP_H / 2 + 28);
+  level.position.set(NAME_X, TOP_H / 2 + 28);
   who.addChild(name, level);
   if (a.reroll) {
     // the painted die (the sheet's `dice`), tilted the other way on every roll
@@ -278,7 +282,8 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
       d.rotation = save.dice % 2 ? 0.18 : -0.18;
       who.addChild(d);
     }
-    who.hitArea = { contains: (x: number, y: number) => x >= 150 && x <= 520 && y >= 0 && y <= TOP_H };
+    const right = Math.max(name.x + name.width + DIE_ROOM, level.x + level.width) + 10;
+    who.hitArea = { contains: (x: number, y: number) => x >= NAME_X - 10 && x <= right && y >= 0 && y <= TOP_H };
     who.eventMode = 'static';
     who.cursor = 'pointer';
     who.on('pointertap', a.reroll);
@@ -290,24 +295,53 @@ export function topBar(w: number, save: SaveData, shown: string, icons: IconShee
   gear.position.set(w - 80, TOP_H / 2 - 4);
   gear.label = 'settings'; // an icon alone: tests find it by name
   c.addChild(gear);
-  // the currencies right-aligned, left of the settings button: a dark pill with the coin over its left end
-  let x = w - 160;
-  for (const [amount, id, color] of [[save.jade, 'jade', COLORS.jade], [save.copper, 'copper', COLORS.copper]] as const) {
-    const text = label(formatAmount(amount), 48);
+  return c;
+}
+
+/** Where the name starts, its gap to the currencies and the die's share of its row. */
+const NAME_X = 160;
+const NAME_GAP = 24;
+const DIE_ROOM = 84;
+
+/**
+ * The currencies right-aligned, left of the settings button: a dark pill with the coin over its left
+ * end. In a row; stacked in a column when the row would squeeze a name that ends at `nameEnd` (a
+ * portrait frame's longer names). Returns the purse's left edge.
+ */
+function purse(c: Container, w: number, save: SaveData, icons: IconSheet, nameEnd: number): number {
+  const amounts = [[save.jade, 'jade', COLORS.jade], [save.copper, 'copper', COLORS.copper]] as const;
+  const texts = amounts.map(([amount]) => label(formatAmount(amount), 48));
+  const right = w - 160;
+  const rowLeft = texts.reduce((x, text) => x - text.width - 70 - 40, right) + 40 - COIN_R + 8;
+  const stack = nameEnd > rowLeft;
+  // a column's pills share one width, so their right ends and their coins line up
+  const pillW = Math.max(...texts.map((text) => text.width)) + 70;
+  let x = right;
+  let edge = right;
+  amounts.forEach(([, id, color], i) => {
+    const text = texts[i]!;
+    const y = stack ? TOP_H / 2 + (i === 0 ? -1 : 1) * STACK_DY : TOP_H / 2;
+    const h = stack ? 56 : 60;
     text.anchor.set(1, 0.5);
-    text.position.set(x - 18, TOP_H / 2);
-    const left = x - text.width - 70;
-    const pill = new Graphics().roundRect(left, TOP_H / 2 - 30, x - left, 60, 30).fill(shade(COLORS.outline, 0.08)).stroke({ color: shade(COLORS.panel, 0.2), width: 3 });
-    const coin = iconSprite(icons, id, 76) ?? new Graphics().circle(0, 0, 24).fill(color).stroke({ color: COLORS.outline, width: 5 });
-    coin.position.set(left + 8, TOP_H / 2);
+    text.position.set(x - 18, y);
+    const left = x - (stack ? pillW : text.width + 70);
+    const pill = new Graphics().roundRect(left, y - h / 2, x - left, h, h / 2).fill(shade(COLORS.outline, 0.08)).stroke({ color: shade(COLORS.panel, 0.2), width: 3 });
+    const size = stack ? 64 : 76;
+    const coin = iconSprite(icons, id, size) ?? new Graphics().circle(0, 0, 24).fill(color).stroke({ color: COLORS.outline, width: 5 });
+    coin.position.set(left + 8, y);
     // named, so a claim's coins can find their counter (rewardFlightView.ts)
     coin.label = `coin_${id}`;
     text.label = `amount_${id}`;
     c.addChild(pill, coin, text);
-    x = left - 40;
-  }
-  return c;
+    edge = Math.min(edge, left + 8 - size / 2);
+    if (!stack) x = left - 40;
+  });
+  return edge;
 }
+
+/** A row coin's half-size, and a column's step from the bar's middle to each pill's. */
+const COIN_R = 38;
+const STACK_DY = 32;
 
 export interface TabBarActions {
   select(tab: Tab, save: SaveData): void;
