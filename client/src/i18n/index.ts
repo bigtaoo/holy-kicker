@@ -116,7 +116,8 @@ export function t(key: Key, vars?: Record<string, string | number>): string {
   const text = lookup(key, current);
   if (!vars) return text;
   return text
-    .replace(/\{(\w+)\|([^{}]+)\}/g, (whole, name: string, forms: string) => (name in vars ? pluralForm(forms, Number(vars[name]), current) : whole))
+    .replace(/\{(\w+)\|([^{}]+)\}/g,
+      (whole, name: string, forms: string) => (name in vars ? pluralForm(forms, Number(vars[name]), current) : whole))
     .replace(/\{(\w+)(:lower)?\}/g, (whole, name: string, lower?: string) => {
       if (!(name in vars)) return whole;
       const v = String(vars[name]);
@@ -171,7 +172,8 @@ function compact(locale: Locale): [Intl.NumberFormat, Intl.NumberFormat] | null 
   if (COMPACT[locale] === undefined) {
     try {
       const make = (digits: number) =>
-        new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: digits, roundingMode: 'trunc' } as Intl.NumberFormatOptions);
+        new Intl.NumberFormat(locale,
+          { notation: 'compact', maximumFractionDigits: digits, roundingMode: 'trunc' } as Intl.NumberFormatOptions);
       const pair: [Intl.NumberFormat, Intl.NumberFormat] = [make(1), make(0)];
       // An engine that ignores `notation` prints the whole number: treat it as having none.
       COMPACT[locale] = /[^\d\s.,]/.test(pair[0].format(12345e3)) ? pair : null;

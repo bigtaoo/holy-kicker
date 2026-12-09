@@ -25,6 +25,17 @@ export const MORE: Partial<Record<Locale, Loader>> = {
 
 /** Each language's own name for the picker, before its table is fetched (its `lang.name`; i18n.test.ts holds them equal). */
 export const MORE_NAMES: Partial<Record<Locale, string>> = {
-  de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português', pl: 'Polski', ru: 'Русский',
-  ja: '日本語', ko: '한국어', vi: 'Tiếng Việt', tr: 'Türkçe', th: 'ไทย', id: 'Bahasa Indonesia',
+  de: 'Deutsch',
+  fr: 'Français',
+  es: 'Español',
+  it: 'Italiano',
+  pt: 'Português',
+  pl: 'Polski',
+  ru: 'Русский',
+  ja: '日本語',
+  ko: '한국어',
+  vi: 'Tiếng Việt',
+  tr: 'Türkçe',
+  th: 'ไทย',
+  id: 'Bahasa Indonesia',
 };
