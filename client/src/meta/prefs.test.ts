@@ -10,7 +10,8 @@ describe('parsePrefs', () => {
   });
 
   it('keeps valid choices', () => {
-    const p = { vision: 'blueYellow', motion: 'full', stick: 'fixed', hand: 'left', keys: { pause: ['KeyQ'] }, pad: { kick: [3] }, at: 1796000000000 };
+    const p = { vision: 'blueYellow', motion: 'full', stick: 'fixed', hand: 'left', keys: { pause: ['KeyQ'] }, pad: { kick: [3] },
+      at: 1796000000000 };
     expect(parsePrefs(p)).toEqual(p);
   });
 

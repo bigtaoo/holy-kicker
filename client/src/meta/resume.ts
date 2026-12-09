@@ -28,7 +28,8 @@ interface Stored {
 }
 
 export function keepRun(kv: KeyValueStore, run: SavedRun): void {
-  const stored: Stored = { snap: takeSnapshot(run.state), freeRevives: run.freeRevives, kills: run.kills, elites: run.elites, bosses: run.bosses };
+  const stored: Stored = { snap: takeSnapshot(run.state), freeRevives: run.freeRevives, kills: run.kills, elites: run.elites,
+    bosses: run.bosses };
   kv.setItem(RUN_KEY, JSON.stringify(stored));
 }
 

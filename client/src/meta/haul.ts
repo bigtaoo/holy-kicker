@@ -15,7 +15,8 @@ export interface Haul {
 
 export function payHaul(save: SaveData, haul: Haul): SaveData {
   const monks = haul.monk ? save.monks | (1 << MONK_IDS.indexOf(haul.monk)) : save.monks;
-  let out: SaveData = { ...save, copper: save.copper + haul.copper, jade: save.jade + haul.jade, gear: addDrops(save.gear, haul.drops), monks };
+  let out: SaveData = { ...save, copper: save.copper + haul.copper, jade: save.jade + haul.jade, gear: addDrops(save.gear, haul.drops),
+    monks };
   for (const d of haul.dyes ?? []) for (const monk of MONK_IDS) out = grantDye(out, monk, d);
   return out;
 }

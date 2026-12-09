@@ -7,7 +7,7 @@ import type { SaveData } from './save';
 // (settleRun); the player opens it in the lobby, on the chapter card, so the results screen stays
 // short and the lobby has something to tap on the way back in.
 
-const key = (hard: boolean) => (hard ? 'hardOpened' : 'opened') as 'hardOpened' | 'opened';
+const key = (hard: boolean) => (hard ? 'hardOpened' : 'opened');
 
 /** The chests of `chapter` reached but not yet opened, one bit per chest. */
 export function chestsWaiting(save: SaveData, chapter: number, hard: boolean): number {

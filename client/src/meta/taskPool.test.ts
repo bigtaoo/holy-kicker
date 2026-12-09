@@ -2,10 +2,8 @@ import { MONK_IDS, RELIC_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { newSave, type SaveData } from './save';
-import {
-  boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, eligible, mergeBoards, parseBoard, parseTasks, runBoard, runTally,
-  seeded, type Board, type PoolEntry,
-} from './taskPool';
+import { boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, eligible, mergeBoards, parseBoard, parseTasks, runBoard,
+  runTally, seeded, type Board, type PoolEntry } from './taskPool';
 
 const POOL = BALANCE.daily.pool;
 const COUNT = BALANCE.daily.count;
@@ -90,14 +88,21 @@ describe('parseTasks and parseBoard', () => {
 
   it('clamps progress and claims to the tasks', () => {
     const tasks = parseTasks([{ kind: 'runs', n: 3 }, { kind: 'kills', n: 9 }])!;
-    expect(parseBoard({ progress: [2, -4, 7], claimed: 255, bonus: 'yes' }, tasks)).toEqual({ tasks, progress: [2, 0], claimed: 3, bonus: false });
+    expect(parseBoard({ progress: [2, -4, 7], claimed: 255, bonus: 'yes' }, tasks)).toEqual({ tasks, progress: [2, 0], claimed: 3,
+      bonus: false });
   });
 });
 
 describe('a board', () => {
   const tasks = parseTasks([
-    { kind: 'runs', n: 2 }, { kind: 'reach', n: 30 }, { kind: 'relic', n: 1, id: 'fish' }, { kind: 'monk', n: 1, id: 'fat' },
-    { kind: 'hard', n: 1 }, { kind: 'elites', n: 3 }, { kind: 'boss', n: 1 }, { kind: 'evolve', n: 1 },
+    { kind: 'runs', n: 2 },
+    { kind: 'reach', n: 30 },
+    { kind: 'relic', n: 1, id: 'fish' },
+    { kind: 'monk', n: 1, id: 'fat' },
+    { kind: 'hard', n: 1 },
+    { kind: 'elites', n: 3 },
+    { kind: 'boss', n: 1 },
+    { kind: 'evolve', n: 1 },
   ])!;
 
   it('counts a run: sums, the furthest wave, and a named relic or monk only when used', () => {

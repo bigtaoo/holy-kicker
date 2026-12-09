@@ -66,7 +66,8 @@ export function chestBlock(save: SaveData, now: number, kind: ChestKind): 'used'
 /** What a chest pays before its gear is rolled: copper, jade, how many items and from which chapter. */
 export function chestContents(save: SaveData, kind: ChestKind): { copper: number; jade: number; drops: number; chapter: number } {
   const best = bestChapter(save);
-  if (kind === 'free') return { copper: Math.round(SHOP.freeChest.copper * chapterMul(best)), jade: 0, drops: SHOP.freeChest.drops, chapter: best };
+  if (kind === 'free')
+    return { copper: Math.round(SHOP.freeChest.copper * chapterMul(best)), jade: 0, drops: SHOP.freeChest.drops, chapter: best };
   if (kind === 'ad') return { copper: 0, jade: SHOP.adChest.jade, drops: SHOP.adChest.drops, chapter: best };
   if (kind === 'copper') return { copper: 0, jade: 0, drops: SHOP.copperChest.drops, chapter: best };
   return { copper: 0, jade: 0, drops: SHOP.jadeChest.drops, chapter: Math.min(BALANCE.chapters, best + 1) };
@@ -77,7 +78,8 @@ export function chestContents(save: SaveData, kind: ChestKind): { copper: number
  * targeted jade chest's item, which must be one of `targetItems` (without it the chest stays shut);
  * any other chest ignores it.
  */
-export function openChest(save: SaveData, now: number, kind: ChestKind, rand: () => number = Math.random, item?: ItemId): { save: SaveData; haul: Haul } | null {
+export function openChest(save: SaveData, now: number, kind: ChestKind, rand: () => number = Math.random, item?: ItemId): { save: SaveData;
+  haul: Haul } | null {
   if (chestBlock(save, now, kind)) return null;
   const only = kind === 'jade' && jadeTargeted(save) ? item : undefined;
   // a targeted chest opens only on one of the items it can raise: none picked opens nothing
@@ -85,9 +87,13 @@ export function openChest(save: SaveData, now: number, kind: ChestKind, rand: ()
   const c = chestContents(save, kind);
   const haul: Haul = { copper: c.copper, jade: c.jade, drops: rollItems(c.chapter, c.drops, unlockedRelics(save), rand, only) };
   const d = today(save, now);
-  const daily = kind === 'free' ? { ...d, free: d.free + 1 }
-    : kind === 'ad' ? { ...d, adChests: d.adChests + 1 }
-    : kind === 'copper' ? { ...d, copperChests: d.copperChests + 1 } : d;
+  const daily = kind === 'free' ?
+    { ...d, free: d.free + 1 }
+    : kind === 'ad' ?
+    { ...d, adChests: d.adChests + 1 }
+    : kind === 'copper'
+    ? { ...d, copperChests: d.copperChests + 1 }
+    : d;
   const jade = save.jade - (kind === 'jade' ? SHOP.jadeChest.jade : 0);
   const copper = save.copper - (kind === 'copper' ? copperChestPrice(save) : 0);
   const paid = payHaul({ ...save, daily, jade, copper }, haul);

@@ -45,8 +45,11 @@ describe('codex', () => {
     expect(locked.reward.newCodex).toEqual([]);
     expect(locked.save.codex).toEqual(['palm']);
     // the run that opens the Codex announces its own evolutions
-    const opening = settleRun({ ...newSave(), cleared: BALANCE.unlocks.codexChapter - 1, chapter: BALANCE.unlocks.codexChapter },
-      { chapter: BALANCE.unlocks.codexChapter, waves: BALANCE.waves, evolved: ['ball'] });
+    const opening = settleRun({ ...newSave(), cleared: BALANCE.unlocks.codexChapter - 1, chapter: BALANCE.unlocks.codexChapter }, {
+      chapter: BALANCE.unlocks.codexChapter,
+      waves: BALANCE.waves,
+      evolved: ['ball'],
+    });
     expect(opening.reward.newCodex).toEqual(['ball']);
   });
 });

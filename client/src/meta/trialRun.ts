@@ -17,13 +17,26 @@ import { trialSetup } from './trial';
 export function trialRun(save: SaveData, now: number): RunSetup {
   const t = trialSetup(save, now);
   return {
-    chapter: t.chapter, waves: t.waves, revives: t.revives, hard: t.hard, mutator: t.mutator,
-    relic: save.relic, sutras: earnedSutras(save), bonus: challengeBonus(save), monk: save.monk, firstRun: false,
-    technique: runTechnique(save), ...formOf(save), inscriptions: socketed(save),
+    chapter: t.chapter,
+    waves: t.waves,
+    revives: t.revives,
+    hard: t.hard,
+    mutator: t.mutator,
+    relic: save.relic,
+    sutras: earnedSutras(save),
+    bonus: challengeBonus(save),
+    monk: save.monk,
+    firstRun: false,
+    technique: runTechnique(save),
+    ...formOf(save),
+    inscriptions: socketed(save),
   };
 }
 
-/** Whether a run's config is a trial's: hard mode with a mutator (a challenge's mutator plays on the normal track, no chapter run has one). */
+/**
+ * Whether a run's config is a trial's: hard mode with a mutator (a challenge's mutator plays on the normal
+ * track, no chapter run has one).
+ */
 export function isTrialRun(c: Pick<RunConfig, 'hard' | 'mutator' | 'arena'>): boolean {
   return c.hard && !!c.mutator && !c.arena && BALANCE.trial.mutators.includes(c.mutator);
 }

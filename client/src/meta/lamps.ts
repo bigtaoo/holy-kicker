@@ -95,7 +95,7 @@ export function lightLamp(save: SaveData, dyes = THEME !== 'corgi'): Lit | null 
   const lamp = save.lamps + 1;
   let out: SaveData = { ...save, copper: save.copper - lampPrice(lamp), lamps: lamp };
   const dye = dyes ? lampDye(lamp) : -1;
-  if (dye >= 0) for (const monk of MONK_IDS) out = grantDye(out, monk, dye);
+  if (dye >= 0) { for (const monk of MONK_IDS) out = grantDye(out, monk, dye); }
   const title = titleRank(lamp) > titleRank(save.lamps) ? titleRank(lamp) : 0;
   return { save: out, lamp, title, dye };
 }

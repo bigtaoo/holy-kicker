@@ -10,4 +10,5 @@ import { V9 } from './v9';
 import { V10 } from './v10';
 
 // The save corpus (README.md): one stored save per SAVE_VERSION, keyed by version.
-export const SAVES: Readonly<Record<number, Readonly<Record<string, unknown>>>> = { 1: V1, 2: V2, 3: V3, 4: V4, 5: V5, 6: V6, 7: V7, 8: V8, 9: V9, 10: V10 };
+export const SAVES: Readonly<Record<number, Readonly<Record<string, unknown>>>> = { 1: V1, 2: V2, 3: V3, 4: V4, 5: V5, 6: V6, 7: V7, 8: V8,
+  9: V9, 10: V10 };

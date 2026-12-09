@@ -14,13 +14,31 @@ import { unlockedRelics } from './unlocks';
 // a run on a cleared chapter that still holds an inscription. Pure: no clock, no Math.random.
 
 export type TaskKind =
-  | 'runs' | 'waves' | 'kills' | 'chests' | 'patrol' | 'elites' | 'boss' | 'evolve' | 'stars' | 'reach' | 'relic' | 'monk' | 'hard'
+  | 'runs' |
+  'waves' |
+  'kills' |
+  'chests' |
+  'patrol' |
+  'elites' |
+  'boss' |
+  'evolve' |
+  'stars' |
+  'reach' |
+  'relic' |
+  'monk' |
+  'hard'
   /** Weekly only: days whose daily bonus was claimed. */
   | 'daily'
-  /** Waves towards a relic's mastery (id: the relic), a run with the technique evolved, a run on a chapter holding an inscription (id: the chapter). */
-  | 'mastery' | 'technique' | 'inscription';
+  /**
+   * Waves towards a relic's mastery (id: the relic), a run with the technique evolved, a run on a chapter
+   * holding an inscription (id: the chapter).
+   */
+  | 'mastery' |
+  'technique' |
+  'inscription';
 
-export const TASK_KINDS: readonly TaskKind[] = ['runs', 'waves', 'kills', 'chests', 'patrol', 'elites', 'boss', 'evolve', 'stars', 'reach', 'relic', 'monk', 'hard', 'daily', 'mastery', 'technique', 'inscription'];
+export const TASK_KINDS: readonly TaskKind[] = ['runs', 'waves', 'kills', 'chests', 'patrol', 'elites', 'boss', 'evolve', 'stars', 'reach',
+  'relic', 'monk', 'hard', 'daily', 'mastery', 'technique', 'inscription'];
 
 /** One drawn task: its kind, the count it asks for and, for a relic, monk, mastery or inscription task, which one ('' otherwise). */
 export interface Task {
@@ -69,7 +87,8 @@ export interface RunTally {
 
 /** A run's tally with whatever is not given at none. */
 export function runTally(part: Partial<RunTally>): RunTally {
-  return { waves: 0, kills: 0, elites: 0, bosses: 0, evolved: 0, stars: 0, relic: '', monk: '', hard: false, mastery: 0, technique: false, chapter: 0, ...part };
+  return { waves: 0, kills: 0, elites: 0, bosses: 0, evolved: 0, stars: 0, relic: '', monk: '', hard: false, mastery: 0, technique: false,
+    chapter: 0, ...part };
 }
 
 export const MAX_TASKS = 8;
@@ -103,7 +122,10 @@ function inscriptionTargets(save: SaveData): string[] {
   return out;
 }
 
-/** The ids a task of `kind` may name, none when it names nothing. A relic or monk task names one the player can take besides the one in use (none when there is no choice). */
+/**
+ * The ids a task of `kind` may name, none when it names nothing. A relic or monk task names one the player
+ * can take besides the one in use (none when there is no choice).
+ */
 function targets(save: SaveData, kind: TaskKind): string[] {
   if (kind === 'mastery') return masteryTargets(save);
   if (kind === 'inscription') return inscriptionTargets(save);
@@ -175,21 +197,36 @@ export function bumpBoard<B extends Board>(b: B, kind: TaskKind, n: number): B {
 /** What one finished run adds to task `t` at progress `p`. */
 function runStep(t: Task, p: number, r: RunTally): number {
   switch (t.kind) {
-    case 'runs': return p + 1;
-    case 'waves': return p + r.waves;
-    case 'kills': return p + r.kills;
-    case 'elites': return p + r.elites;
-    case 'boss': return p + r.bosses;
-    case 'evolve': return p + r.evolved;
-    case 'stars': return p + r.stars;
-    case 'reach': return Math.max(p, r.waves);
-    case 'relic': return p + (r.relic === t.id ? 1 : 0);
-    case 'monk': return p + (r.monk === t.id ? 1 : 0);
-    case 'hard': return p + (r.hard ? 1 : 0);
-    case 'mastery': return p + (r.relic === t.id ? r.mastery : 0);
-    case 'technique': return p + (r.technique ? 1 : 0);
-    case 'inscription': return p + (!r.hard && String(r.chapter) === t.id ? 1 : 0);
-    default: return p;
+    case 'runs':
+      return p + 1;
+    case 'waves':
+      return p + r.waves;
+    case 'kills':
+      return p + r.kills;
+    case 'elites':
+      return p + r.elites;
+    case 'boss':
+      return p + r.bosses;
+    case 'evolve':
+      return p + r.evolved;
+    case 'stars':
+      return p + r.stars;
+    case 'reach':
+      return Math.max(p, r.waves);
+    case 'relic':
+      return p + (r.relic === t.id ? 1 : 0);
+    case 'monk':
+      return p + (r.monk === t.id ? 1 : 0);
+    case 'hard':
+      return p + (r.hard ? 1 : 0);
+    case 'mastery':
+      return p + (r.relic === t.id ? r.mastery : 0);
+    case 'technique':
+      return p + (r.technique ? 1 : 0);
+    case 'inscription':
+      return p + (!r.hard && String(r.chapter) === t.id ? 1 : 0);
+    default:
+      return p;
   }
 }
 

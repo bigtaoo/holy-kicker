@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { gritBonus } from './loadout';
-import { bestChapter, chooseTrack, frontier, hardClears, hardOpenAt, playableChapters, runStars, selectChapter, settleRun, stage } from './progress';
+import { bestChapter, chooseTrack, frontier, hardClears, hardOpenAt, playableChapters, runStars, selectChapter, settleRun,
+  stage } from './progress';
 import { newSave, parseSave, type SaveData } from './save';
 
 const clean = { revived: false, lowest: 80 };
@@ -9,7 +10,8 @@ const clean = { revived: false, lowest: 80 };
 /** A save with chapters 1..n cleared on three stars, as those clears leave it. */
 function cleared(n: number): SaveData {
   let save = newSave();
-  for (let c = 1; c <= n; c++) save = settleRun({ ...save, hard: false, chapter: c }, { chapter: c, waves: BALANCE.waves, ...clean }, () => 0.5).save;
+  for (let c = 1; c <= n; c++)
+    save = settleRun({ ...save, hard: false, chapter: c }, { chapter: c, waves: BALANCE.waves, ...clean }, () => 0.5).save;
   return save;
 }
 

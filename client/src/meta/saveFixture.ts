@@ -13,9 +13,17 @@ export function newerBuildSave(): Record<string, unknown> {
   const achieved = new Array<number>(Math.floor(goals / ACHIEVED_BITS) + 1).fill(0);
   achieved[achieved.length - 1] = 2 ** (goals % ACHIEVED_BITS);
   return {
-    ...s, firstRunDone: true, copper: 100, cleared: BALANCE.chapters + 2, chapter: BALANCE.chapters + 3,
-    best: long(BALANCE.waves), stars: long(3), chests: long(2 ** (BALANCE.chests.length + 1) - 1),
-    achieved, codex: ['someday-evolution'],
-    gear: { ...(s.gear as object), hat: [1, 2] }, pets: { cat: 3 },
+    ...s,
+    firstRunDone: true,
+    copper: 100,
+    cleared: BALANCE.chapters + 2,
+    chapter: BALANCE.chapters + 3,
+    best: long(BALANCE.waves),
+    stars: long(3),
+    chests: long(2 ** (BALANCE.chests.length + 1) - 1),
+    achieved,
+    codex: ['someday-evolution'],
+    gear: { ...(s.gear as object), hat: [1, 2] },
+    pets: { cat: 3 },
   };
 }

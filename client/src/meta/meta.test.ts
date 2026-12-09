@@ -17,11 +17,15 @@ describe('save', () => {
     expect(s.jade).toBe(0);
     expect(s.level).toBe(1);
     expect(s.chapter).toBe(3);
-    expect((s.best).slice(0, 5)).toEqual([50, 12, 0, 0, 0]);
+    expect(s.best.slice(0, 5)).toEqual([50, 12, 0, 0, 0]);
   });
 
   it('round-trips through the store, and survives a store that throws', () => {
-    const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    const broken = { getItem: () => {
+      throw new Error('blocked');
+    }, setItem: () => {
+      throw new Error('blocked');
+    } };
     for (const kv of [new MemoryStore(), new SafeStore(broken)]) {
       const store = new SaveStore(kv);
       const s = { ...newSave(), copper: 77 };
@@ -141,7 +145,8 @@ describe('progress', () => {
     expect(earnedSutras(run.save)).toEqual(['lotus', 'halo', 'roar', 'focus']);
     expect(sutras(settleRun(run.save, { chapter: 1, waves: 30 }).reward)).toEqual([]);
     // stored: a save whose progress no longer reaches a goal keeps the sutra
-    expect(earnedSutras({ ...run.save, cleared: 0, best: run.save.best.map(() => 0), runs: 0 })).toEqual(['lotus', 'halo', 'roar', 'focus']);
+    expect(earnedSutras({ ...run.save, cleared: 0, best: run.save.best.map(() => 0), runs: 0 })).toEqual(['lotus', 'halo', 'roar',
+      'focus']);
   });
 
   it('gates tabs as the design says', () => {

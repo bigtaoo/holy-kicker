@@ -127,7 +127,8 @@ describe('mergeSaves, over random pairs', () => {
         expect(m).toEqual(a.daily.day > b.daily.day ? a.daily : b.daily);
         return;
       }
-      for (const k of ['free', 'adChests', 'copperChests', 'quickAds', 'quickJade'] as const) expect(m[k], k).toBe(Math.max(a.daily[k], b.daily[k]));
+      for (const k of ['free', 'adChests', 'copperChests', 'quickAds', 'quickJade'] as const)
+        expect(m[k], k).toBe(Math.max(a.daily[k], b.daily[k]));
       if (JSON.stringify(a.daily.tasks) !== JSON.stringify(b.daily.tasks)) return;
       expect(m.claimed).toBe(a.daily.claimed | b.daily.claimed);
       m.progress.forEach((p, i) => expect(p).toBe(Math.max(a.daily.progress[i], b.daily.progress[i])));
@@ -151,7 +152,8 @@ describe('mergeSaves, over random pairs', () => {
         expect(ab[k], k).toEqual(a[k]);
         expect(ba[k], k).toEqual(b[k]);
       }
-      const progress = ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'codex', 'monks', 'achieved', 'times', 'bestStreak', 'firstDay'] as const;
+      const progress = ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'codex', 'monks', 'achieved', 'times',
+        'bestStreak', 'firstDay'] as const;
       for (const k of progress) expect(ab[k], k).toEqual(ba[k]);
     });
   });
@@ -173,7 +175,8 @@ describe('mergeSaves, over random pairs', () => {
       const c = play(r, a);
       const one = mergeSaves(mergeSaves(a, b), c);
       const two = mergeSaves(a, mergeSaves(c, b));
-      for (const k of ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'monks', 'achieved'] as const) expect(one[k], k).toEqual(two[k]);
+      for (const k of ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'monks', 'achieved'] as const)
+        expect(one[k], k).toEqual(two[k]);
       expect([...one.codex].sort()).toEqual([...two.codex].sort());
       expect(earnedSutras(one)).toEqual(earnedSutras(two));
       expect(unlockedRelics(one)).toEqual(unlockedRelics(two));
@@ -211,14 +214,16 @@ describe('keep, over saves a newer build wrote', () => {
       const out = writeBack(play(r, seen), seen, raw);
       for (const [k, v] of Object.entries(raw)) {
         expect(out, k).toHaveProperty([k]);
-        if (Array.isArray(v) && typeof v[0] !== 'object' && k !== 'codex' && k !== 'foes' && k !== 'weeks') expect((out[k] as unknown[]).length, k).toBeGreaterThanOrEqual(v.length);
+        if (Array.isArray(v) && typeof v[0] !== 'object' && k !== 'codex' && k !== 'foes' && k !== 'weeks')
+          expect((out[k] as unknown[]).length, k).toBeGreaterThanOrEqual(v.length);
       }
       const width = (k: string, n: number) => (raw[k] as number) - ((raw[k] as number) % 2 ** n);
       expect(covers(out.monks as number, width('monks', MONK_IDS.length)), 'monks').toBe(true);
       expect(covers(out.seen as number, width('seen', 8)), 'seen').toBe(true);
       for (const k of ['chests', 'opened', 'hardChests', 'hardOpened']) {
         (raw[k] as number[]).forEach((v, i) => {
-          for (const bit of bitsOf(v)) if (bit >= 2 ** BALANCE.chests.length) expect(covers((out[k] as number[])[i], bit), `${k}[${i}]`).toBe(true);
+          for (const bit of bitsOf(v))
+            if (bit >= 2 ** BALANCE.chests.length) expect(covers((out[k] as number[])[i], bit), `${k}[${i}]`).toBe(true);
         });
       }
       if ((raw.codex as string[]).includes('someday-evolution')) expect(out.codex).toContain('someday-evolution');
@@ -226,7 +231,8 @@ describe('keep, over saves a newer build wrote', () => {
       if ('subtitles' in (raw.prefs as object)) expect(out.prefs).toHaveProperty('subtitles');
       const dyes = raw.dyes as { owned: number[][] } & Record<string, unknown>;
       const keptDyes = out.dyes as { owned: number[][] } & Record<string, unknown>;
-      for (const bit of bitsOf(dyes.owned[0][0] ?? 0)) if (bit >= 2 ** BALANCE.dyes.list.length) expect(covers(keptDyes.owned[0][0], bit), 'dyes').toBe(true);
+      for (const bit of bitsOf(dyes.owned[0][0] ?? 0))
+        if (bit >= 2 ** BALANCE.dyes.list.length) expect(covers(keptDyes.owned[0][0], bit), 'dyes').toBe(true);
       expect(keptDyes.owned[0].length, 'dyes').toBeGreaterThanOrEqual(dyes.owned[0].length);
       if ('shine' in dyes) expect(keptDyes).toHaveProperty('shine');
       const gear = raw.gear as Record<string, number[]>;
@@ -251,7 +257,8 @@ describe('keep, over saves a newer build wrote', () => {
       const out = JSON.parse(kv.getItem(SAVE_KEY) as string) as Record<string, unknown>;
       expect(readSave(out)).toEqual(last);
       for (const k of Object.keys(raw)) expect(out, k).toHaveProperty([k]);
-      if ((raw.gear as Record<string, unknown>).hat) expect((out.gear as Record<string, unknown>).hat).toEqual((raw.gear as Record<string, unknown>).hat);
+      if ((raw.gear as Record<string, unknown>).hat)
+        expect((out.gear as Record<string, unknown>).hat).toEqual((raw.gear as Record<string, unknown>).hat);
     });
   });
 });

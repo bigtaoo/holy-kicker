@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ENGINE_VERSION } from '@hk/engine';
 import type { Challenge } from '@hk/protocol';
 import { BALANCE } from './balance';
-import { challengeBonus, challengeChapter, challengeSetup, challengeState, hoursLeft, milestonePay, settleChallenge, streakJade, streakOn } from './challenge';
+import { challengeBonus, challengeChapter, challengeSetup, challengeState, hoursLeft, milestonePay, settleChallenge, streakJade,
+  streakOn } from './challenge';
 import { EVOLVE_IDS } from './codex';
 import { gearStats } from './gear';
 import { chapterMul } from './progress';
@@ -11,8 +12,16 @@ import { trainingStats } from './training';
 
 const DAY = 86_400_000;
 const daily: Challenge = {
-  id: 'd20261018', kind: 'daily', start: 20_379 * DAY, end: 20_380 * DAY, seed: 123456, chapter: 'furthest', waves: 50,
-  mutator: null, loadout: null, engine: ENGINE_VERSION,
+  id: 'd20261018',
+  kind: 'daily',
+  start: 20_379 * DAY,
+  end: 20_380 * DAY,
+  seed: 123456,
+  chapter: 'furthest',
+  waves: 50,
+  mutator: null,
+  loadout: null,
+  engine: ENGINE_VERSION,
 };
 const player = (more: Partial<SaveData> = {}): SaveData => ({ ...newSave(), level: 3, firstRunDone: true, cleared: 2, ...more });
 
@@ -37,7 +46,15 @@ describe('daily challenge', () => {
   it("sets the run up from the record with the player's loadout, no revives and no hard mode", () => {
     const save = player({ hard: true, relic: 'fish', monk: 'fat' });
     expect(challengeSetup(save, daily)).toMatchObject({
-      chapter: 3, waves: 50, revives: 0, relic: 'fish', monk: 'fat', hard: false, firstRun: false, seed: daily.seed, bonus: challengeBonus(save),
+      chapter: 3,
+      waves: 50,
+      revives: 0,
+      relic: 'fish',
+      monk: 'fat',
+      hard: false,
+      firstRun: false,
+      seed: daily.seed,
+      bonus: challengeBonus(save),
     });
     // the record's mutator; one this build does not know plays as none
     expect(challengeSetup(save, { ...daily, mutator: 'glass' }).mutator).toBe('glass');
@@ -68,7 +85,8 @@ describe('daily challenge', () => {
 
   it('pays only the streak for a run with no milestone, and nothing for a practice run', () => {
     const one = streakJade(1);
-    expect(settleChallenge(player(), daily, 1, { waves: 4, kills: 10 }).reward).toEqual({ counted: true, reached: [], copper: 0, jade: one, streak: 1, streakJade: one });
+    expect(settleChallenge(player(), daily, 1, { waves: 4, kills: 10 }).reward).toEqual({ counted: true, reached: [], copper: 0, jade: one,
+      streak: 1, streakJade: one });
     const practice = settleChallenge(player({ challenge: daily.id, streak: 4, streakDay: 20_379 }), daily, 3, { waves: 50, kills: 900 });
     expect(practice.reward).toEqual({ counted: false, reached: [], copper: 0, jade: 0, streak: 0, streakJade: 0 });
     expect(practice.save.streak).toBe(4);

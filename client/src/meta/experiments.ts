@@ -19,7 +19,7 @@ export interface Experiment {
 
 export type Experiments = Record<string, Experiment>;
 
-export const EXPERIMENTS: Experiments = table as Experiments;
+export const EXPERIMENTS: Experiments = table;
 
 /** `arms` weighted, picked by `random()` in [0, 1); '' when no arm has a weight. */
 export function pickArm(arms: Record<string, number>, random: () => number): string {
@@ -48,7 +48,8 @@ export function forcedArms(query: string): Record<string, string> {
  * that it has none for yet; `forced` (a dev ?arm=) wins over everything. The same object when
  * nothing changed.
  */
-export function enroll(save: SaveData, host: Host, random: () => number, table: Experiments = EXPERIMENTS, forced: Record<string, string> = {}): SaveData {
+export function enroll(save: SaveData, host: Host, random: () => number, table: Experiments = EXPERIMENTS,
+  forced: Record<string, string> = {}): SaveData {
   const arms = { ...save.arms };
   let changed = false;
   for (const [id, x] of Object.entries(table)) {

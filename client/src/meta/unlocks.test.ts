@@ -3,7 +3,8 @@ import { BALANCE } from './balance';
 import { loadout } from './loadout';
 import { settleRun } from './progress';
 import { newSave, parseSave, type SaveData } from './save';
-import { blessingBonus, clearUnlocks, earnedSutras, monkOpen, newUnlocks, nextBlessing, starTotal, tierChapter, unlockedRelics } from './unlocks';
+import { blessingBonus, clearUnlocks, earnedSutras, monkOpen, newUnlocks, nextBlessing, starTotal, tierChapter,
+  unlockedRelics } from './unlocks';
 
 /** A save as stored before the re-paced unlocks: no `sutras` field. */
 function legacy(save: Partial<SaveData>): string {

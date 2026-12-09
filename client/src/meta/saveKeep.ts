@@ -43,13 +43,13 @@ export function keep(data: unknown, seen: unknown, raw: unknown, key = ''): unkn
   if (raw === undefined) return data;
   if (same(data, seen)) return raw;
   if (SETS.has(key) && Array.isArray(data)) {
-    return Array.isArray(raw) ? [...data, ...raw.filter((v) => !data.some((d) => same(d, v)))] : data;
+    return Array.isArray(raw) ? [...(data as unknown[]), ...(raw as unknown[]).filter((v) => !data.some((d) => same(d, v)))] : data;
   }
   if (OWN.has(key)) return data;
   if (Array.isArray(data)) {
-    const r = Array.isArray(raw) ? raw : [];
-    const s = Array.isArray(seen) ? seen : [];
-    const out = COUNTS.has(key) ? data : data.map((v, i) => keep(v, s[i], r[i], key));
+    const r: unknown[] = Array.isArray(raw) ? raw : [];
+    const s: unknown[] = Array.isArray(seen) ? seen : [];
+    const out: unknown[] = COUNTS.has(key) ? data : data.map((v, i) => keep(v, s[i], r[i], key));
     return r.length > out.length ? [...out, ...r.slice(out.length)] : out;
   }
   if (isObj(data)) {

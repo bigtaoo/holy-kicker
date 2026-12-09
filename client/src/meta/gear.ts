@@ -102,7 +102,8 @@ export function mergeCost(tier: Tier): number {
  * the item not already owned at the top tier (a second top-tier copy would add nothing).
  */
 export function canMerge(save: SaveData, item: ItemId, tier: Tier): boolean {
-  return tier < TIERS - 1 && bestTier(save.gear, item) < TIERS - 1 && save.gear[item][tier] >= GEAR.mergeCount && save.copper >= mergeCost(tier);
+  return tier < TIERS - 1 && bestTier(save.gear, item) < TIERS - 1 && save.gear[item][tier] >= GEAR.mergeCount &&
+    save.copper >= mergeCost(tier);
 }
 
 /** MERGE_COUNT copies and the copper become one item of the next tier. */

@@ -120,7 +120,8 @@ export function parseBack(v: unknown): Back {
   if (v === null || typeof v !== 'object') return newBack();
   const r = v as Record<string, unknown>;
   const tier = count(r.tier, 1);
-  return { day: count(r.day, 21001231), tier, given: count(r.given, (tier === 1 ? B.long : B.short).length), giftDay: count(r.giftDay, 21001231) };
+  return { day: count(r.day, 21001231), tier, given: count(r.given, (tier === 1 ? B.long : B.short).length),
+    giftDay: count(r.giftDay, 21001231) };
 }
 
 /** Two saves' returns merged (saveMerge.ts): the later begun; the same one keeps the more gifts given. */
