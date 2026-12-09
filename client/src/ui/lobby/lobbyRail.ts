@@ -1,6 +1,6 @@
 import { Container, Graphics, type Text } from 'pixi.js';
 import { lockedLook } from '../hud/buildBar';
-import { RAIL_R, RAIL_TEXT_W } from './lobbyLayout';
+import { RAIL_HIT, RAIL_R, RAIL_TEXT_W } from './lobbyLayout';
 import { BADGE } from './playCard';
 import { badge, dot } from '../widgets/badges';
 import { COLORS, shade } from '../widgets/colors';
@@ -67,7 +67,8 @@ export function railButton(o: RailOptions, onTap: () => void): Rail {
   view.addChild(base, top, name, sub);
   view.eventMode = 'static';
   view.cursor = 'pointer';
-  view.hitArea = { contains: (x: number, y: number) => x * x + y * y <= (RAIL_R + 16) ** 2 || (Math.abs(x) <= TEXT_W / 2 && y > 0 && y <= sub.y + 28) };
+  // the badge's circle, and the labels' band under it (not beside the badge, where a portrait event card stands)
+  view.hitArea = { contains: (x: number, y: number) => x * x + y * y <= RAIL_HIT ** 2 || (Math.abs(x) <= TEXT_W / 2 && y > RAIL_R && y <= sub.y + 28) };
   let down = false;
   const press = (on: boolean) => (top.y = on ? LIP * 0.7 : 0);
   view.on('pointerdown', () => {

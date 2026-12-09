@@ -136,10 +136,16 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
   });
   sub.anchor.set(0.5, 0);
   sub.y = name.y + name.height + 2;
-  // a long line (de "Noch nicht gefunden") takes a second line when the name left room for it; it
-  // shrinks only where that would run into the slot below
+  // a long line (de "Noch nicht gefunden") takes a second line when the name left room for it; under
+  // a two-line name it stays on one line, shrunk to the column, whichever reads the larger
   const room = SLOT_STEP - SLOT_R - sub.y - 6;
-  sub.scale.set(Math.min(1, textW / sub.width, room / sub.height));
+  const scaleOf = () => Math.min(1, textW / sub.width, room / sub.height);
+  const wrapped = scaleOf();
+  if (wrapped < 1) {
+    sub.style.wordWrap = false;
+    if (scaleOf() <= wrapped) sub.style.wordWrap = true;
+  }
+  sub.scale.set(scaleOf());
   view.addChild(base, top, name, sub);
   view.eventMode = 'static';
   view.cursor = 'pointer';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { EVENT_H, isWide, PLAY_W, playSpots, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
+import { EVENT_H, isWide, PLAY_W, playSpots, RAIL_HIT, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
 import { uiFrame } from '../layout/uiLayout';
 
 /** The chapter card's width and height (chapterCard.ts) and a monk's half width at his tallest. */
@@ -69,9 +69,11 @@ describe('lobby layout', () => {
           expect(at.event.x + at.event.w / 2).toBeLessThan(at.feet.x - MONK_HALF);
         } else {
           expect(bottom).toBeLessThan(at.feet.y - at.figureH);
-          // between the rail buttons either side
-          expect(at.event.x - at.event.w / 2).toBeGreaterThan(at.rails[0][0].x + RAIL_R);
-          expect(at.event.x + at.event.w / 2).toBeLessThan(at.rails[1][0].x - RAIL_R);
+          // between the rail buttons either side, clear of their tap circles (lobbyRail.ts), and over
+          // the band of their labels, which taps also reach
+          expect(at.event.x - at.event.w / 2).toBeGreaterThan(at.rails[0][0].x + RAIL_HIT);
+          expect(at.event.x + at.event.w / 2).toBeLessThan(at.rails[1][0].x - RAIL_HIT);
+          expect(bottom).toBeLessThan(at.rails[0][0].y + RAIL_R);
         }
       }
     }

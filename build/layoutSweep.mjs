@@ -8,6 +8,7 @@
 //   npm run sweep:layout -- --update              record what it saw as the new baseline
 //   npm run sweep:layout -- --url http://localhost:5174/   a dev server already running
 //   npm run sweep:layout -- --now 2026-11-06T12:00Z   another day's goals and challenges (not for --update)
+//   npm run sweep:layout -- --locale de          the browser in another language (not for --update)
 //   npm run sweep:layout -- --headless            no window (slower: a hidden page barely ticks)
 // It opens the system Chrome in a window of its own, as tools/record_video.mjs does: a hidden or
 // throttled page stops drawing. Screenshots and report.json go to layout-report/ (not committed).
@@ -84,6 +85,9 @@ const update = args.includes('--update');
 const headless = args.includes('--headless');
 const out = join(ROOT, opt('out') ?? 'layout-report');
 if (update && opt('now')) throw new Error('--now sweeps another day: its findings are not the baseline (drop --update)');
+/** The browser's language (navigator.languages), which a save without a chosen one follows; the baseline is English. */
+const locale = opt('locale');
+if (update && locale) throw new Error('--locale sweeps another language: its findings are not the baseline (drop --update)');
 
 /**
  * A mid-game player: chapters 1-5 cleared, every tab seen, coin to spend, so no first-run screen.
@@ -318,6 +322,7 @@ async function sweepViewport(browser, url, storage, vp) {
     deviceScaleFactor: vp.dpr,
     isMobile: vp.touch,
     hasTouch: vp.touch,
+    ...(locale ? { locale } : {}),
   });
   await context.addInitScript(pinDate, SWEEP_NOW);
   // a desktop size has no touch whatever the machine: Chrome on a touch screen reports touch points

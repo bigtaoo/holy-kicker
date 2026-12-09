@@ -356,12 +356,12 @@ function nodeCard(save: SaveData, icons: IconSheet, n: number | null, actions: T
   what.y = -110;
   const icon = statIcon(icons, node.stat, 96);
   if (icon) {
-    // the icon and the stat as one centred line
-    const w = 96 + 24 + what.width;
+    // the icon, the stat and its ×2 as one centred line
+    const w = 96 + 24 + what.width + (chip ? 24 + chip.width : 0);
     icon.position.set(-w / 2 + 48, -110);
     what.x = -w / 2 + 120 + what.width / 2;
     c.addChild(icon);
-  }
+  } else if (chip) what.x = -(24 + chip.width) / 2;
   const sub = label(`#${n} · ${t('lobby.level', { level: node.level })}`, 48, COLORS.dim);
   sub.y = -30;
   c.addChild(what, sub);
