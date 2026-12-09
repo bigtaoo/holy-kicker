@@ -117,8 +117,8 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
   add(t('weekly.rewards'), 48, COLORS.text, 665);
   weeklyTiers().forEach((tier, i) => box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + 740 + i * 68, icons)));
   if (w.state === 'update') add(t('weekly.update'), 48, COLORS.danger, 1025);
-  else if (w.invite) add(inviteLine(w.invite.waves, w.best, w.challenge.waves), 46, COLORS.gold, 1025);
-  else add(w.best > 0 ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) }) : t('weekly.noBest'), 46, w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
+  else if (w.invite) add(inviteLine(w.invite.waves, w.best, w.challenge.waves), 48, COLORS.gold, 1025);
+  else add(w.best > 0 ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) }) : t('weekly.noBest'), 48, w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
   let y = 1080;
   if (w.reply && w.state === 'open') {
     add(t('weekly.rank', { rank: w.reply.rank, total: w.reply.total }), 48, COLORS.text, y);
