@@ -1,4 +1,5 @@
-import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, KICK, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource, type Player, type SimEvent, type SimState } from '@hk/engine';
+import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, KICK, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource,
+  type Player, type SimEvent, type SimState } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
@@ -46,7 +47,10 @@ export function lyingShare(s: SimState, p: Player): number {
   return xp / Math.max(1, xpToNext(p.level) - p.xp);
 }
 
-/** The wave of the next chest (BALANCE.chests) a run on `wave` can still earn, `claimed` a bit per chest, `first` the short first run's (chestWaves); 0 for none. */
+/**
+ * The wave of the next chest (BALANCE.chests) a run on `wave` can still earn, `claimed` a bit per chest,
+ * `first` the short first run's (chestWaves); 0 for none.
+ */
 export function nextChest(wave: number, claimed: number, first = false): number {
   const cleared = Math.max(0, wave - 1);
   return chestWaves(first).find((w, k) => !(claimed & (1 << k)) && w > cleared) ?? 0;
@@ -65,7 +69,10 @@ export function firstGoal(wave: number, waveT: number, chest: number, last: numb
 }
 
 /** firstGoal's line as its text key and the seconds it counts. */
-export function goalCountdown(wave: number, waveT: number, chest: number, last: number): { key: 'run.eliteIn' | 'run.chestIn' | 'run.bossIn'; n: number } | null {
+export function goalCountdown(wave: number, waveT: number, chest: number, last: number): {
+  key: 'run.eliteIn' | 'run.chestIn' | 'run.bossIn';
+  n: number;
+} | null {
   const at = BALANCE.firstRun.chestWave;
   const n = (ticks: number) => Math.max(0, Math.ceil(ticks / TICK_RATE));
   if (chest === at && wave <= at) {
@@ -104,7 +111,10 @@ export interface RunWatchDeps {
   kickHint?: { due(): boolean; done(): void; key: string };
   /** Plays the new-record fanfare. */
   cheer?(): void;
-  /** A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or one back from a revive's ad). */
+  /**
+   * A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or
+   * one back from a revive's ad).
+   */
   hold?: { reach(): boolean; start(): void };
 }
 
@@ -119,7 +129,10 @@ export function autoPick(offer: readonly Card[]): number {
 export class RunWatch {
   /** The wave of the chest the run was last heading for (0 for none). */
   private chestAhead = 0;
-  /** The short first run: its earlier first chest, its countdowns and its first elite's beat (the hand pick's is the engine's Player.hand). */
+  /**
+   * The short first run: its earlier first chest, its countdowns and its first elite's beat (the hand pick's
+   * is the engine's Player.hand).
+   */
   private readonly first: boolean;
   /** The first run's hand-picked offer (the engine's Player.hand) is up, waiting for its pick event; whether its first elite fell. */
   private handUp = false;
@@ -172,7 +185,7 @@ export class RunWatch {
     this.autoPicks = teach ? BALANCE.firstRun.autoPicks : 0;
     this.held = teach && !!d.hold && !d.hold.reach();
     if (this.held) game.paused = true;
-    if (teach) hud.setTutorial((this.hint = 'move'));
+    if (teach) hud.setTutorial(this.hint = 'move');
     if (d.kickHint) hud.kickKey = d.kickHint.key;
   }
 
@@ -257,12 +270,14 @@ export class RunWatch {
       this.tutorial = stepTutorial(this.tutorial, dt, p.moving);
     }
     const teaching = this.tutorial !== null && this.tutorial.step !== 'done';
-    const nudge = !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing' && this.gather.step(dt, p.moving, p.moving ? 1 : lyingShare(s, p));
+    const nudge = !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing' &&
+      this.gather.step(dt, p.moving, p.moving ? 1 : lyingShare(s, p));
     // the kick's hint takes the line when nothing else does, and stays until a kick or its time is up
     this.kick = stepKickHint(this.kick, dt, !this.held && !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing');
     // a held run shows the keys and asks for the click
     const hint = this.held ? 'move' : teaching ? this.tutorial!.step : this.kick.phase === 'up' ? 'kick' : nudge ? 'gather' : 'done';
-    if (hint !== this.hint) hud.setTutorial((this.hint = hint), hint === 'gather' ? gatherDir(s.gems.filter((g) => !g.flying), p.x, p.y, GATHER.reach * FP) : 2);
+    if (hint !== this.hint)
+      hud.setTutorial(this.hint = hint, hint === 'gather' ? gatherDir(s.gems.filter((g) => !g.flying), p.x, p.y, GATHER.reach * FP) : 2);
     // each step as it is reached, so a funnel shows which one first runs end on, and how long in
     if (this.tutorial && this.tutorial.step !== this.toldStep) {
       this.toldStep = this.tutorial.step;

@@ -73,7 +73,11 @@ describe('the frozen old engines', () => {
     };
     const older = VERSIONS.filter((v) => v < newest).sort((x, y) => y - x);
     let nearest: number | undefined;
-    for (const v of older) if (await differs(v)) { nearest = v; break; }
+    for (const v of older)
+      if (await differs(v)) {
+        nearest = v;
+        break;
+      }
     expect(nearest).toBeGreaterThanOrEqual(newest - 2);
     // a version the server has none of is refused as such
     expect(await verifyNow(engineFor, 'board', { ...runs[0].replay, engine: Math.min(...VERSIONS) - 1 }, runs[0].run)).toEqual({ ok: false,

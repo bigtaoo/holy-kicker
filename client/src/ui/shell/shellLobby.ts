@@ -62,16 +62,23 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
     settings: storedSettings(platform.storage, h.sound, {
       setLanguage: () => h.settingsAgain(),
       setQuality: (quality) => h.setQuality(quality),
-      privacy: h.privacy, copyId: platform.copyText?.bind(platform),
-      account: platform.portal, adPrivacy: platform.adPrivacy, reminders: h.reminders ?? undefined,
+      privacy: h.privacy,
+      copyId: platform.copyText?.bind(platform),
+      account: platform.portal,
+      adPrivacy: platform.adPrivacy,
+      reminders: h.reminders ?? undefined,
       canVibrate: !!platform.vibrate,
-      version: __HK_BUILD__, tester: () => h.save().tester, markTester: () => h.commit({ ...h.save(), tester: true }),
+      version: __HK_BUILD__,
+      tester: () => h.save().tester,
+      markTester: () => h.commit({ ...h.save(), tester: true }),
       // the control and accessibility choices go to the save, which follows the player (meta/prefs.ts)
       prefs: {
         get: () => h.save().prefs,
         set: (patch) => h.commit({ ...h.save(), prefs: { ...h.save().prefs, ...patch, at: Date.now() } }),
       },
-      input: platform.input, touch: touchOnly(), systemReduced: systemReducedMotion,
+      input: platform.input,
+      touch: touchOnly(),
+      systemReduced: systemReducedMotion,
       // the slip promises a catch-up, so only where a backend syncs (not on a backend-blocked host)
       offline: net.online ? deviceOffline : undefined,
       onNetwork: net.online ? watchNetwork : undefined,
@@ -81,13 +88,17 @@ export function lobbyActions(h: ShellLobbyHost): LobbyActions {
     adAvailable: () => h.ads.rewardedAvailable(),
     rewarded: (at) => h.rewarded(at),
     // a leaderboard with why the player's latest run is not on it; runs waiting go again first
-    board: net.online && names.ranked() ? async (id) => {
-      void net.resendBoards();
-      const r = await net.board(id);
-      return r && noted(r, h.privacy ? !h.privacy.boards() : false, net.boardQueued(id));
-    } : null, // no guests on account hosts
-    challenge: () => h.challenge.lobby(h.save(), names.ranked(), (c, chapter) => h.play(chapter, c), (v) => h.watchReplay(v), (save) => h.relobby(save)),
-    track: (e, p) => net.track(e, p), store: platform.store,
+    board: net.online && names.ranked() ?
+      async (id) => {
+        void net.resendBoards();
+        const r = await net.board(id);
+        return r && noted(r, h.privacy ? !h.privacy.boards() : false, net.boardQueued(id));
+      } :
+      null, // no guests on account hosts
+    challenge: () =>
+      h.challenge.lobby(h.save(), names.ranked(), (c, chapter) => h.play(chapter, c), (v) => h.watchReplay(v), (save) => h.relobby(save)),
+    track: (e, p) => net.track(e, p),
+    store: platform.store,
     // the dye shop's preview: the monk's art loaded (he may not be the one played), then dyed
     dyeLook: THEME === 'corgi' ? null : {
       rig: async (monk, dye) => {

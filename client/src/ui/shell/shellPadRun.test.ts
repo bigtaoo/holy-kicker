@@ -45,7 +45,7 @@ async function padRun(query: string): Promise<PadRun> {
   };
   const frame = async () => {
     const s = stick();
-    hub.padFrame(padSnap(held, s.x, s.y), (clock += TICK_MS));
+    hub.padFrame(padSnap(held, s.x, s.y), clock += TICK_MS);
     await new Promise<void>((r) => setImmediate(r));
     rig.app.ticker.update(rig.app.ticker.lastTime + TICK_MS);
   };

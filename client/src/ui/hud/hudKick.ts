@@ -45,8 +45,14 @@ export class HudKick {
     const glow = (this.glow = new Graphics());
     for (const k of [2, 1.7, 1.4]) glow.circle(0, 0, RING_R * k).fill({ color: TEMPLE.cinnabar, alpha: 0.2 });
     glow.blendMode = 'add';
-    const cord = new Graphics().circle(0, 0, RING_R).stroke({ color: COLORS.outline, width: 11 }).circle(0, 0, RING_R).stroke({ color: TEMPLE.vermilion, width: 4 });
-    const disc = new Graphics().circle(0, 0, RING_R - BEAD_R - 6).fill({ color: TEMPLE.lacquerDeep, alpha: 0.85 }).stroke({ color: COLORS.outline, width: 5 });
+    const cord = new Graphics().circle(0, 0, RING_R).stroke({ color: COLORS.outline, width: 11 }).circle(0, 0, RING_R).stroke({
+      color: TEMPLE.vermilion,
+      width: 4,
+    });
+    const disc = new Graphics().circle(0, 0, RING_R - BEAD_R - 6).fill({ color: TEMPLE.lacquerDeep, alpha: 0.85 }).stroke({
+      color: COLORS.outline,
+      width: 5,
+    });
     v.addChild(glow, cord, disc);
     const ball = (this.ball = iconSprite(icons, 'ball', BALL));
     if (ball) v.addChild(ball);

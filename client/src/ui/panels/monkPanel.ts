@@ -16,7 +16,8 @@ import { fit, label } from '../widgets/text';
 // The monk panel, opened from the lobby's avatar (docs/content.md "Monks"): one row per monk
 // with his portrait (art/icons/monks), his kick (the move and how his charge fills), his stats,
 // the cards his kick rides on (engine MONK_LEAN; the bot and the hint hand favour them), and a
-// button to play as him or to buy him with jade, or the chapter that puts him on sale. Changes go to the lobby, which stores them and redraws.
+// button to play as him or to buy him with jade, or the chapter that puts him on sale. Changes go to the
+// lobby, which stores them and redraws.
 
 export interface MonkActions {
   choose(id: MonkId): void;
@@ -97,7 +98,8 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions, W: nu
   // an owned monk's robe dyes, beside his button: dimmed until the shop opens (a tap says when)
   if (owned && a.dye) {
     const open = dyeShopOpen(save);
-    const d = button(t('dye.button'), 200, 96, () => a.dye?.(id), { size: 48, fill: open ? COLORS.saffron : COLORS.panelLocked, textFill: open ? undefined : COLORS.dim });
+    const d = button(t('dye.button'), 200, 96, () => a.dye?.(id), { size: 48, fill: open ? COLORS.saffron : COLORS.panelLocked,
+      textFill: open ? undefined : COLORS.dim });
     d.position.set(bx + 290, by);
     c.addChild(d);
   }
@@ -120,7 +122,9 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions, W: nu
   } else {
     const afford = save.jade >= monkPrice(id);
     const b = button(t('shop.price', { jade: monkPrice(id) }), 340, 96, () => a.buy(id), {
-      fill: afford ? COLORS.jade : COLORS.panelLocked, textFill: afford ? COLORS.outline : COLORS.dim, size: 48,
+      fill: afford ? COLORS.jade : COLORS.panelLocked,
+      textFill: afford ? COLORS.outline : COLORS.dim,
+      size: 48,
     });
     b.position.set(bx, by);
     c.addChild(b);
