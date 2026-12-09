@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { auditLayout, AUDIT_DEFAULTS, type AuditFinding, type AuditNode } from '../../dev/layoutAudit';
+import { auditLayout, AUDIT_DEFAULTS, type AuditFinding } from '../../dev/layoutAudit';
 import { t } from '../../i18n';
 import type { SaveData } from '../../meta/save';
 import { deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
@@ -143,7 +143,7 @@ async function rigAt(w: number, h: number, query = '?challenge'): Promise<ShellR
 /** What the auditor finds on screen now that text widths cannot cause, as readable lines. */
 function judged(rig: ShellRig, scale: number): string[] {
   const { width, height } = rig.app.renderer.screen;
-  const r = auditLayout(uiOf(rig) as unknown as AuditNode, width, height, { ...AUDIT_DEFAULTS, uiScale: scale, cssPerPx: 1 });
+  const r = auditLayout(uiOf(rig), width, height, { ...AUDIT_DEFAULTS, uiScale: scale, cssPerPx: 1 });
   return r.findings.filter((f) => JUDGED.includes(f.kind)).map((f) => `${f.kind} "${f.a}"`);
 }
 

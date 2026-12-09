@@ -96,8 +96,8 @@ function clouds(g: Graphics, w: number, h: number, inset: number): void {
       const x0 = sx * (w / 2 - inset);
       const y0 = sy * (h / 2 - inset);
       for (const p of paths) {
-        g.moveTo(x0 - sx * p[0]!, y0 - sy * p[1]!);
-        for (let i = 2; i < p.length; i += 2) g.lineTo(x0 - sx * p[i]!, y0 - sy * p[i + 1]!);
+        g.moveTo(x0 - sx * p[0], y0 - sy * p[1]);
+        for (let i = 2; i < p.length; i += 2) g.lineTo(x0 - sx * p[i], y0 - sy * p[i + 1]);
       }
     }
   }

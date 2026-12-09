@@ -76,7 +76,10 @@ export interface ChallengeSettled {
   last: number;
   /** Hours until the next challenge opens. */
   hours: number;
-  /** The board's answer; `outdated`: the server moved to another engine during the run, so it was refused; `off`: the leaderboards are off in Settings. */
+  /**
+   * The board's answer; `outdated`: the server moved to another engine during the run, so it was refused;
+   * `off`: the leaderboards are off in Settings.
+   */
   reply: Promise<ChallengeRunReply | 'outdated' | 'off' | null>;
   /** A weekly run: the week's best waves before it (0 for the first). */
   weekly?: { before: number; id: string };

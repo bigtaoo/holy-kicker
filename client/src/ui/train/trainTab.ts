@@ -38,7 +38,10 @@ const W = 1040;
 /** The board's title band, and the summit's band under it over the flights (the temple, or the mountain going on up). */
 const HEAD = 110;
 const SUMMIT = 130;
-/** How far a whole line squeezed into a phone's column lets the summit band shrink (the temple rises into the title band beside the plaque). */
+/**
+ * How far a whole line squeezed into a phone's column lets the summit band shrink (the temple rises into the
+ * title band beside the plaque).
+ */
 const SUMMIT_MIN = 20;
 /** How far apart a page's flights may spread to fill a phone's column. */
 const TALL_ROW = 150;
@@ -271,7 +274,7 @@ function boardView(save: SaveData, icons: IconSheet, shown: number | null, page:
     const node = nodeView(icons, trainNode(n).stat, n <= save.trained ? 'trained' : n === next ? 'next' : 'future',
       n === shown && n !== next);
     // smaller toward the peak, on the inner container: roadLights pops the outer one
-    node.children[0]!.scale.set(scale(n));
+    node.children[0].scale.set(scale(n));
     node.position.copyFrom(at(n));
     node.eventMode = 'static';
     node.cursor = 'pointer';
@@ -328,7 +331,10 @@ function pageTabs(save: SaveData, page: number, pages: number, actions: TrainAct
 
 type NodeState = 'trained' | 'next' | 'future';
 
-/** One node, drawn on an inner container (its depth scale): trained full colour on a paper disc, the next bigger and ringed, the rest grey on stone. */
+/**
+ * One node, drawn on an inner container (its depth scale): trained full colour on a paper disc, the next
+ * bigger and ringed, the rest grey on stone.
+ */
 function nodeView(icons: IconSheet, stat: TrainStat, state: NodeState, picked: boolean): Container {
   const outer = new Container();
   const c = outer.addChild(new Container());

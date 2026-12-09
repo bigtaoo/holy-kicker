@@ -113,7 +113,10 @@ export class BoardUi {
     return button(t('board.button'), 200, 80, () => this.show(view), { fill: COLORS.panelLocked, size: 48 });
   }
 
-  /** Opens `view`'s board, fetched with `fetchBoard` (the challenge boards come through here with their own fetch; a weekly's with `watch`). */
+  /**
+   * Opens `view`'s board, fetched with `fetchBoard` (the challenge boards come through here with their own
+   * fetch; a weekly's with `watch`).
+   */
   show(view: BoardView, fetchBoard = this.fetchBoard, watch: WatchTop | null = null): void {
     if (!fetchBoard) return;
     this.open = view;

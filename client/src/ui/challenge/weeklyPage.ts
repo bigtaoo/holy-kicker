@@ -85,7 +85,7 @@ export function weeklyRules(w: WeeklyView, width: number): Rules {
 }
 
 export interface WeeklyPageActions {
-  play(): void;
+  play: () => void;
   /** Opens the week's board; null without a name on the boards. */
   ranks: (() => void) | null;
 }

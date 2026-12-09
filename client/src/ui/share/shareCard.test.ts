@@ -29,12 +29,12 @@ describe('topSpells', () => {
   it('keeps the relic and spells that dealt damage, most first, n at most', () => {
     const review: BuildReview = {
       rows: [
-        row('spell', 'bomb' as ReviewRow['id'], 500, 50, true),
-        row('monk', 'fat' as ReviewRow['id'], 300, 30),
-        row('relic', 'staff' as ReviewRow['id'], 100, 10),
+        row('spell', 'bomb', 500, 50, true),
+        row('monk', 'fat', 300, 30),
+        row('relic', 'staff', 100, 10),
         row('kick', null, 60, 6),
         row('spell', 'aura' as ReviewRow['id'], 40, 4),
-        row('spell', 'lotus' as ReviewRow['id'], 0, 0),
+        row('spell', 'lotus', 0, 0),
       ],
       passives: [],
       total: 1000,

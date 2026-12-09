@@ -8,10 +8,11 @@ import { COLORS } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
 
 // The Train board's road and its lights (the stairway's shapes in trainStair.ts, the light's in
-// trainPath.ts): a groove cut along the stone steps through the nodes, run with gold leaf as far
-// as the training has come, a soft halo under every trained node; a spark that walks the lit road to the next node now and then; and the moment a node is
-// trained: it pops in a burst, a light runs the road on to the next node, lighting it behind it,
-// and the next node pops into its ring. Plain Graphics, no filters (rewardFx.ts).
+// trainPath.ts): a groove cut along the stone steps through the nodes, run with gold leaf as far as the
+// training has come, a soft halo under every trained node; a spark that walks the lit road to the next node
+// now and then; and the moment a node is trained: it pops in a burst, a light runs the road on to the next
+// node, lighting it behind it, and the next node pops into its ring. Plain Graphics, no filters
+// (rewardFx.ts).
 
 /** The groove cut along the steps beyond the training, and its width; the gold leaf's width. */
 const GROOVE = 0x2a3160;
@@ -42,8 +43,8 @@ export function resetTrainTap(): void {
 
 function stroke(g: Graphics, links: readonly Pt[][], width: number, color: number, alpha = 1): void {
   for (const pts of links) {
-    g.moveTo(pts[0]!.x, pts[0]!.y);
-    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i]!.x, pts[i]!.y);
+    g.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
   }
   if (links.length) g.stroke({ color, width, alpha, cap: 'round', join: 'round' });
 }

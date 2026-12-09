@@ -33,7 +33,10 @@ export interface ShareDeps {
   track(event: 'share', props: Record<string, PropValue>): void;
 }
 
-/** The offer for `card`, the message `said` going with it (its link in it, if it `links`, which lets the link way copy it); null where the host can send it no way at all. */
+/**
+ * The offer for `card`, the message `said` going with it (its link in it, if it `links`, which lets the link
+ * way copy it); null where the host can send it no way at all.
+ */
 export function shareOffer(deps: ShareDeps, card: ShareCard, said: string, links: boolean): ShareOffer | null {
   const { platform } = deps;
   const ways = shareWays({ system: !!platform.shareImage, download: !!platform.downloadImage, link: links && !!platform.copyText },

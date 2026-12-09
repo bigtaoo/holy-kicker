@@ -18,8 +18,8 @@ function expectFormsInEveryLanguage(): void {
     for (const item of ITEM_IDS) {
       const form = t(`gear.form.${item}`);
       expect(form, `${l} ${item}`).toMatch(/^\d$/);
-      expect(Number(form), `${l} ${item}`).toBeLessThan(count!);
-      if (count! > 1) expect(Number(form), `${l} ${item}`).toBeGreaterThan(0);
+      expect(Number(form), `${l} ${item}`).toBeLessThan(count);
+      if (count > 1) expect(Number(form), `${l} ${item}`).toBeGreaterThan(0);
     }
   }
 }

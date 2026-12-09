@@ -14,23 +14,23 @@ export interface Pt {
 /** The polyline's length up to each of its points. */
 function reach(pts: readonly Pt[]): number[] {
   const acc = [0];
-  for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
+  for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
   return acc;
 }
 
 /** The first `u` (0..1) of a polyline by length, ending on the point that far along. */
 export function partOf(pts: readonly Pt[], u: number): Pt[] {
   const acc = reach(pts);
-  const at = clamp01(u) * acc[acc.length - 1]!;
-  const out: Pt[] = [pts[0]!];
+  const at = clamp01(u) * acc[acc.length - 1];
+  const out: Pt[] = [pts[0]];
   for (let i = 1; i < pts.length; i++) {
-    const d = acc[i]! - acc[i - 1]!;
-    if (acc[i]! < at) {
-      out.push(pts[i]!);
+    const d = acc[i] - acc[i - 1];
+    if (acc[i] < at) {
+      out.push(pts[i]);
       continue;
     }
-    const k = d > 0 ? (at - acc[i - 1]!) / d : 1;
-    out.push({ x: pts[i - 1]!.x + (pts[i]!.x - pts[i - 1]!.x) * k, y: pts[i - 1]!.y + (pts[i]!.y - pts[i - 1]!.y) * k });
+    const k = d > 0 ? (at - acc[i - 1]) / d : 1;
+    out.push({ x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * k, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * k });
     break;
   }
   return out;
@@ -81,7 +81,10 @@ export function trainLight(age: number): TrainLight {
   };
 }
 
-/** The walking spark: every `period` seconds it runs the lit road from its start to the next node; where (0..1) and how bright, or null between runs. */
+/**
+ * The walking spark: every `period` seconds it runs the lit road from its start to the next node; where
+ * (0..1) and how bright, or null between runs.
+ */
 export function walkAt(seconds: number, links: number, period = 4.5): { u: number; alpha: number } | null {
   if (links <= 0) return null;
   const run = Math.min(2.2, 0.4 + links * 0.05);

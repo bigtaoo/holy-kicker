@@ -44,7 +44,7 @@ export function eaveShape(w: number, depth: number, curl: number, up = true): Ea
     if (k < 0.9) trim.push(x, flip * (t + depth * 0.2) + 0);
   }
   const body = [...top];
-  for (let i = bottom.length - 2; i >= 0; i -= 2) body.push(bottom[i]!, bottom[i + 1]!);
+  for (let i = bottom.length - 2; i >= 0; i -= 2) body.push(bottom[i], bottom[i + 1]);
   return { body, trim };
 }
 

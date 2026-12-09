@@ -25,17 +25,18 @@ import { backdrop, isFramed, panel } from '../widgets/panel';
 import { fit, label } from '../widgets/text';
 
 // The level-up or shrine choice: three large cards stacked down the middle of the portrait screen, one
-// thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's icon on a disc (aged paper on the monk's, its kind's colour on the corgi's; with what it
-// evolves with small on the corner), the name, "New!" or the level step, and its effect lines.
-// Shrine blessings wear an icon of their own (SHRINE_ICON); a card whose sheet lacks its icon keeps a drawn shape. The cards rise in grey and only take taps
-// once a gold line has run round their rims (cardGate.ts). On a desktop the keys pick too
-// (cardKeys.ts): each card wears its number, and a gold ring shows the one Enter takes. A player
-// who does nothing for a while is shown a hand tapping the suggested card (cardNudge.ts); in a new
-// player's first runs that card also wears a "Top pick" tag from the start. The shade, the heading
-// and then the cards come in as one choreography, each card lighting up on its own (cardGate.ts); each wears its kind's
-// colour behind the icon and the name, and an evolution a gold sheen (cardDress.ts). The keys, the
-// focus and the tag are drawn in cardFocus.ts; the card taken is sealed while the others fall away
-// (cardPick.ts), and its icon flies off to the build strip (RunHud).
+// thumb tap each, or side by side across a landscape run's frame (hudLayout.ts). Each card shows the item's
+// icon on a disc (aged paper on the monk's, its kind's colour on the corgi's; with what it evolves with small
+// on the corner), the name, "New!" or the level step, and its effect lines.
+// Shrine blessings wear an icon of their own (SHRINE_ICON); a card whose sheet lacks its icon keeps a drawn
+// shape. The cards rise in grey and only take taps once a gold line has run round their rims (cardGate.ts).
+// On a desktop the keys pick too (cardKeys.ts): each card wears its number, and a gold ring shows the one
+// Enter takes. A player who does nothing for a while is shown a hand tapping the suggested card
+// (cardNudge.ts); in a new player's first runs that card also wears a "Top pick" tag from the start. The
+// shade, the heading and then the cards come in as one choreography, each card lighting up on its own
+// (cardGate.ts); each wears its kind's colour behind the icon and the name, and an evolution a gold sheen
+// (cardDress.ts). The keys, the focus and the tag are drawn in cardFocus.ts; the card taken is sealed while
+// the others fall away (cardPick.ts), and its icon flies off to the build strip (RunHud).
 
 const CARD_W = 960;
 const CARD_H = 330;

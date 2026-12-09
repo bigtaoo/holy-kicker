@@ -59,8 +59,8 @@ describe('the stairway', () => {
     for (let n = 1; n < 40; n++) {
       const pts = stairLink(n, whole);
       const [a, b] = [stairPos(n, whole), stairPos(n + 1, whole)];
-      expect(pts[0]!.x).toBeCloseTo(a.x);
-      expect(pts[0]!.y).toBeCloseTo(a.y);
+      expect(pts[0].x).toBeCloseTo(a.x);
+      expect(pts[0].y).toBeCloseTo(a.y);
       expect(pts.at(-1)!.x).toBeCloseTo(b.x);
       expect(pts.at(-1)!.y).toBeCloseTo(b.y);
     }

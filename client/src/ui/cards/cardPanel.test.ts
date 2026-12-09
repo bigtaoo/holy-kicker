@@ -21,7 +21,7 @@ function bodies(view: Container): Container[] {
   const out: Container[] = [];
   const walk = (n: Container) => {
     if (n.cursor === 'pointer') out.push(n);
-    else for (const c of n.children) walk(c as Container);
+    else for (const c of n.children) walk(c);
   };
   walk(view);
   return out;
@@ -104,7 +104,7 @@ describe('the level-up card panel', () => {
     const all: Text[] = [];
     const walk = (n: Container) => {
       if ('text' in n) all.push(n as Text);
-      for (const c of n.children) walk(c as Container);
+      for (const c of n.children) walk(c);
     };
     walk(panel.view);
     const line = all.find((l) => l.text === 'A line')!;
