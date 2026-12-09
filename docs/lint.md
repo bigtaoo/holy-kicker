@@ -119,6 +119,40 @@ dice) and `reportWire.ts` (problem reports and run replays). After that they wer
 `server/src` (93 files) is down to 52 lint findings, 17 unformatted files and 198 lines dprint
 would change, all in the files M4 holds.
 
+## Phase 2, batches 3 to 6 (2026-12-09)
+
+Batch 3 formatted and fixed the `server/src` files M4 had held, batch 4 `client/src/meta`, batch 5
+`client/src/i18n` and batch 6 `client/src/ui` (in two halves, 6a and 6b), each as a format commit
+(in `.git-blame-ignore-revs`) and then a fix commit. Left for the last batch, after the monk mechanics
+branch (E5) lands: `client/src/game`, `engine`, and the 15 ui files E5 changes (`hud/` RunHud, hudKick,
+kickHint, tutorialHint; `panels/` controlsPanel, monkPanel, settingsPanel; `shell/` Shell, runFlow,
+runWatch, shellLobby, shellOptions.test, shellPadRun.test) plus `lobby/lobbySettings.ts`, whose last
+finding is fixed in `settingsPanel.ts`. After batch 6, 1,167 files:
+
+| Directory | Files | Lint | Unformatted files | Lines dprint changes |
+| --- | ---: | ---: | ---: | ---: |
+| build | 44 | 0 | 2 | 4 |
+| client/src (root, audio, dev, net, platform, testkit) | 165 | 0 | 0 | 0 |
+| client/src/game | 186 | 76 | 80 | 356 |
+| client/src/i18n | 60 | 0 | 0 | 0 |
+| client/src/meta | 112 | 0 | 0 | 0 |
+| client/src/ui | 362 | 42 | 12 | 128 |
+| engine | 144 | 79 | 72 | 267 |
+| server/src | 94 | 0 | 0 | 0 |
+| **total** | **1,167** | **197** | **166** | **755** |
+
+(`build`'s two files, `balance.mjs` and `layoutSweep.mjs`, came in unformatted with later merges.)
+
+The per-language string tables (`client/src/i18n/{,monk/,corgi/}<locale>.ts`) are excluded from dprint
+in `dprint.json`: they are data, one key and its string to a line, and wrapping a long string onto a
+line of its own would only push every table past 500 lines. ESLint still checks them.
+
+Most fixes were mechanical: needless type assertions dropped with ESLint's fix for that one rule,
+comments over 140 columns rewrapped (dprint does not wrap comments), action interfaces' methods
+declared as function properties (`close: () => void`) so passing `a.close` as a callback satisfies
+`unbound-method`, and test mocks typed with the real signatures (`Parameters<typeof pausePanel>`)
+instead of `any`.
+
 ## Why dprint and 140 columns
 
 Measured on the code before any formatting (1,114 files, 137,810 lines): semicolons and single quotes
