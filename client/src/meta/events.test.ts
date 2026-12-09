@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import { bountyPercent, claimEvent, eventRun, eventStepDye, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternTrack, lanternsOf, mergeEvents, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
+import { bountyPercent, claimEvent, eventRun, eventStepDye, daysLeft, earnLanterns, eventNow, eventWaiting, isOn, lanternTrack, lanternsOf,
+  mergeEvents, mergeProgress, newProgress, parseProgress, progressFor, scheduleOf, type EventDef } from './events';
 import { MONK_IDS } from '@hk/engine';
 import { dyeIndex, grantDye, ownsDye } from './dyes';
 import { payHaul } from './haul';
@@ -16,7 +17,8 @@ describe('the schedule', () => {
     const shipped = scheduleOf(null, 'monk');
     expect(shipped.map((e) => e.template)).toContain('lanterns');
     const first = shipped[0];
-    const moved = scheduleOf([{ ...first, from: 20270201, to: 20270215 }, { id: 'bounty1', template: 'bounty', from: 20270101, to: 20270103 }], 'monk');
+    const moved = scheduleOf([{ ...first, from: 20270201, to: 20270215 }, { id: 'bounty1', template: 'bounty', from: 20270101,
+      to: 20270103 }], 'monk');
     expect(moved.find((e) => e.id === first.id)).toMatchObject({ from: 20270201, to: 20270215 });
     // sorted by start
     expect(moved.map((e) => e.from)).toEqual([...moved.map((e) => e.from)].sort((a, b) => a - b));
@@ -111,7 +113,8 @@ describe('the lantern track', () => {
       expect(paid.haul.dyes).toEqual([dyeIndex(other), dyeIndex(L.steps[last].dye!)]);
       expect(paid.haul.jade).toBe(0);
       const after = payHaul(newSave(), paid.haul);
-      for (const monk of MONK_IDS) expect([ownsDye(after, monk, dyeIndex(other)), ownsDye(after, monk, dyeIndex(L.steps[last].dye!))], monk).toEqual([true, true]);
+      for (const monk of MONK_IDS)
+        expect([ownsDye(after, monk, dyeIndex(other)), ownsDye(after, monk, dyeIndex(L.steps[last].dye!))], monk).toEqual([true, true]);
     } finally {
       step.dye = kept;
     }
@@ -120,7 +123,8 @@ describe('the lantern track', () => {
   it('reads a save safely and merges two devices', () => {
     expect(parseProgress(null)).toEqual(newProgress());
     expect(parseProgress({ id: 'Bad id', points: 5 })).toEqual(newProgress());
-    expect(parseProgress({ id: 'fair', points: -3, claimed: 2 ** 30, day: 20261222, today: 9999 })).toEqual({ id: 'fair', points: 0, claimed: 2 ** L.steps.length - 1, day: 20261222, today: L.dayCap });
+    expect(parseProgress({ id: 'fair', points: -3, claimed: 2 ** 30, day: 20261222, today: 9999 })).toEqual({ id: 'fair', points: 0,
+      claimed: 2 ** L.steps.length - 1, day: 20261222, today: L.dayCap });
     const a = { id: 'fair', points: 300, claimed: 0b101, day: 20261222, today: 40 };
     const b = { id: 'fair', points: 250, claimed: 0b011, day: 20261223, today: 10 };
     expect(mergeProgress(a, b, [fair])).toEqual({ id: 'fair', points: 300, claimed: 0b111, day: 20261223, today: 10 });
@@ -172,7 +176,10 @@ describe('the end of a run', () => {
     expect(run.carried?.track).toEqual({ what: 'event', event: 'fair', steps: '1' });
     expect(run.save.jade).toBe(held.jade + (L.steps[1].jade ?? 0));
     // nothing waiting, nothing carried
-    expect(eventRun({ ...held, event: { ...held.event, claimed: 3 } }, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list).carried).toBeNull();
+    expect(
+      eventRun({ ...held, event: { ...held.event, claimed: 3 } }, graceDay, { waves: 10, hard: false, won: false, copper: 0 }, list)
+        .carried,
+    ).toBeNull();
     // the new track remembers the old one's steps as paid, and a save keeps that
     expect(run.save.event.past).toEqual({ id: 'fair', claimed: 0b11 });
     expect(parseProgress(JSON.parse(JSON.stringify(run.save.event)))).toEqual(run.save.event);

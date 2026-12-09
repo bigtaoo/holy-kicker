@@ -30,7 +30,8 @@ export function keepCodes(ids: readonly string[]): string[] {
 }
 
 /** What an answer pays this save, with the ids it keeps after; null when the server says `again` (not `recent`) or `paid` has it already. */
-export function payCode(save: SaveData, paid: readonly string[], a: RedeemAnswer, rand: () => number = Math.random): { codes: string[]; haul: Haul } | null {
+export function payCode(save: SaveData, paid: readonly string[], a: RedeemAnswer, rand: () => number = Math.random): { codes: string[];
+  haul: Haul } | null {
   if ((a.again && !a.recent) || !isCodeId(a.id) || paid.includes(a.id)) return null;
   const max = BALANCE.codes.max;
   const n = (v: number | undefined, cap: number): number => Math.max(0, Math.min(cap, Math.floor(v ?? 0)));

@@ -90,7 +90,8 @@ export function parseSockets(raw: unknown): Sockets {
   if (!Array.isArray(raw)) return out;
   for (let i = 0; i < out.length; i++) {
     const v = raw[i];
-    if (typeof v === 'string' && (INSCRIPTION_IDS as readonly string[]).includes(v) && !out.includes(v as InscriptionId)) out[i] = v as InscriptionId;
+    if (typeof v === 'string' && (INSCRIPTION_IDS as readonly string[]).includes(v) && !out.includes(v as InscriptionId))
+      out[i] = v as InscriptionId;
   }
   return out;
 }

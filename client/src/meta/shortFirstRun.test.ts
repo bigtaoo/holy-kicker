@@ -21,7 +21,9 @@ describe('the short first run', () => {
   });
 
   it('is an intro only for the length runWaves gives the first run', () => {
-    expect(settleRun({ ...newSave(), firstRunDone: true }, { chapter: 1, waves: SHORT, length: SHORT }, () => 0.5).reward.intro).toBe(false);
+    expect(settleRun({ ...newSave(), firstRunDone: true }, { chapter: 1, waves: SHORT, length: SHORT }, () => 0.5).reward.intro).toBe(
+      false,
+    );
     expect(settleRun(newSave(), { chapter: 1, waves: 30, length: 30 }, () => 0.5).reward.intro).toBe(false);
   });
 

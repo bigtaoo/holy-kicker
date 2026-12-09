@@ -9,8 +9,16 @@ import { WEEKS_KEPT, claimWeek, closedWeeks, parseWeeks, settleWeekly, weekClaim
 const DAY = 86_400_000;
 const START = Date.parse('2026-10-12T00:00:00Z');
 const weekly: Challenge = {
-  id: 'w2026-42', kind: 'weekly', start: START, end: START + 7 * DAY, seed: 4242, chapter: 2, waves: 50, mutator: null,
-  loadout: { relic: 'bowl', monk: 'novice', sutras: ['lotus', 'roar'], chapter: 2 }, engine: ENGINE_VERSION,
+  id: 'w2026-42',
+  kind: 'weekly',
+  start: START,
+  end: START + 7 * DAY,
+  seed: 4242,
+  chapter: 2,
+  waves: 50,
+  mutator: null,
+  loadout: { relic: 'bowl', monk: 'novice', sutras: ['lotus', 'roar'], chapter: 2 },
+  engine: ENGINE_VERSION,
 };
 const BOARD = `w2026-42-e${ENGINE_VERSION}-c2`;
 const player = (more: Partial<SaveData> = {}): SaveData => ({ ...newSave(), level: 4, firstRunDone: true, cleared: 1, ...more });
@@ -28,7 +36,17 @@ describe('weekly challenge', () => {
   it("plays the record's whole loadout, owned or not, with nothing of the player's", () => {
     const save = player({ relic: 'fish', monk: 'kicker', gear: { ...newSave().gear } });
     expect(challengeSetup(save, weekly)).toEqual({
-      chapter: 2, waves: 50, revives: 0, relic: 'bowl', sutras: ['lotus', 'roar'], bonus: {}, hard: false, monk: 'novice', firstRun: false, seed: 4242, mutator: null,
+      chapter: 2,
+      waves: 50,
+      revives: 0,
+      relic: 'bowl',
+      sutras: ['lotus', 'roar'],
+      bonus: {},
+      hard: false,
+      monk: 'novice',
+      firstRun: false,
+      seed: 4242,
+      mutator: null,
     });
     expect(challengeSetup(save, { ...weekly, mutator: 'swift' }).mutator).toBe('swift');
   });
@@ -52,7 +70,8 @@ describe('weekly challenge', () => {
     expect(settleWeekly(m.save, weekly, moved, run(7)).before).toBe(9);
     // a long-unpaid week makes room
     let s = player();
-    for (let k = 0; k < WEEKS_KEPT + 2; k++) s = settleWeekly(s, { ...weekly, id: `w2026-${10 + k}` }, `w2026-${10 + k}-e1-c2`, run(3)).save;
+    for (let k = 0; k < WEEKS_KEPT + 2; k++)
+      s = settleWeekly(s, { ...weekly, id: `w2026-${10 + k}` }, `w2026-${10 + k}-e1-c2`, run(3)).save;
     expect(s.weeks).toHaveLength(WEEKS_KEPT);
     expect(s.weeks[0].id).toBe(`w2026-${10 + WEEKS_KEPT + 1}`);
   });
@@ -78,7 +97,10 @@ describe('weekly challenge', () => {
 
   it('reads back only well-formed weeks', () => {
     const good = { id: 'w2026-42', board: BOARD, end: weekly.end, best: 20 };
-    expect(parseWeeks([good, good, { ...good, id: 'd20261018' }, { ...good, id: 'w2026-41' }, { ...good, id: 'w2026-40', board: 'w2026-40-e1-c9x' }, { ...good, id: 'w2026-39', best: 99 }, null])).toEqual([good]);
+    expect(
+      parseWeeks([good, good, { ...good, id: 'd20261018' }, { ...good, id: 'w2026-41' }, { ...good, id: 'w2026-40',
+        board: 'w2026-40-e1-c9x' }, { ...good, id: 'w2026-39', best: 99 }, null]),
+    ).toEqual([good]);
     expect(parseWeeks('nope')).toEqual([]);
     expect(parseSave(JSON.stringify({ ...newSave(), weeks: [good] })).weeks).toEqual([good]);
   });

@@ -12,20 +12,60 @@ const at = (n: number, v: number) => {
 /** A phone that cleared chapter 2 and played a lot. */
 function phone(): SaveData {
   return {
-    ...newSave(), firstRunDone: true, level: 12, xp: 40, copper: 900, jade: 30, chapter: 3, cleared: 2, runs: 30, kills: 9000,
-    best: [50, 50, 31, ...new Array<number>(BALANCE.chapters - 3).fill(0)], stars: [3, 2, ...new Array<number>(BALANCE.chapters - 2).fill(0)],
-    chests: at(0, 7), opened: at(0, 3), trained: 9, codex: ['ball'], monks: 3, achieved: [5], seen: 7, gifts: 3, giftDay: 20261020,
-    firstDay: 20261010, dice: 77, relic: 'staff', monk: 'fat',
+    ...newSave(),
+    firstRunDone: true,
+    level: 12,
+    xp: 40,
+    copper: 900,
+    jade: 30,
+    chapter: 3,
+    cleared: 2,
+    runs: 30,
+    kills: 9000,
+    best: [50, 50, 31, ...new Array<number>(BALANCE.chapters - 3).fill(0)],
+    stars: [3, 2, ...new Array<number>(BALANCE.chapters - 2).fill(0)],
+    chests: at(0, 7),
+    opened: at(0, 3),
+    trained: 9,
+    codex: ['ball'],
+    monks: 3,
+    achieved: [5],
+    seen: 7,
+    gifts: 3,
+    giftDay: 20261020,
+    firstDay: 20261010,
+    dice: 77,
+    relic: 'staff',
+    monk: 'fat',
   };
 }
 
 /** A browser that played a little, but further on one chapter and with things of its own. */
 function browser(): SaveData {
   return {
-    ...newSave(), firstRunDone: true, level: 12, xp: 90, copper: 50, jade: 2, chapter: 1, cleared: 1, runs: 8, kills: 800,
-    best: [50, 45, ...new Array<number>(BALANCE.chapters - 2).fill(0)], stars: [3, ...new Array<number>(BALANCE.chapters - 1).fill(0)],
-    chests: at(0, 8), opened: at(0, 8), trained: 3, codex: ['fish'], monks: 5, achieved: [8], seen: 9, gifts: 2, giftDay: 20261021,
-    firstDay: 20261008, dice: 0,
+    ...newSave(),
+    firstRunDone: true,
+    level: 12,
+    xp: 90,
+    copper: 50,
+    jade: 2,
+    chapter: 1,
+    cleared: 1,
+    runs: 8,
+    kills: 800,
+    best: [50, 45, ...new Array<number>(BALANCE.chapters - 2).fill(0)],
+    stars: [3, ...new Array<number>(BALANCE.chapters - 1).fill(0)],
+    chests: at(0, 8),
+    opened: at(0, 8),
+    trained: 3,
+    codex: ['fish'],
+    monks: 5,
+    achieved: [8],
+    seen: 9,
+    gifts: 2,
+    giftDay: 20261021,
+    firstDay: 20261008,
+    dice: 0,
   };
 }
 
@@ -35,7 +75,8 @@ const PER_CHAPTER = ['best', 'stars', 'hardBest', 'hardStars'] as const;
 describe('mergeSaves', () => {
   it('takes the furthest progress of both', () => {
     const m = mergeSaves(browser(), phone());
-    expect(m).toMatchObject({ cleared: 2, runs: 30, kills: 9000, trained: 9, level: 12, xp: 90, firstDay: 20261008, gifts: 3, giftDay: 20261020 });
+    expect(m).toMatchObject({ cleared: 2, runs: 30, kills: 9000, trained: 9, level: 12, xp: 90, firstDay: 20261008, gifts: 3,
+      giftDay: 20261020 });
     expect(m.best.slice(0, 3)).toEqual([50, 50, 31]);
     expect(m.chests[0]).toBe(15);
     expect(m.opened[0]).toBe(11);
@@ -71,8 +112,8 @@ describe('mergeSaves', () => {
   });
 
   it('takes the streak of the last daily played and the best daily of the later day', () => {
-    const played = (streak: number, streakDay: number, bestStreak: number, id: string, waves: number): SaveData =>
-      ({ ...phone(), streak, streakDay, bestStreak, dailyBest: { id, waves } });
+    const played = (streak: number, streakDay: number, bestStreak: number, id: string, waves: number): SaveData => ({ ...phone(), streak,
+      streakDay, bestStreak, dailyBest: { id, waves } });
     const a = played(5, 20261021, 5, 'd20261021', 14);
     const b = { ...played(2, 20261022, 9, 'd20261022', 6), runs: 1 };
     for (const m of [mergeSaves(a, b), mergeSaves(b, a)]) {

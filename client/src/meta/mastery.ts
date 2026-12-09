@@ -31,7 +31,9 @@ export function newForms(): Forms {
   return per(() => 0);
 }
 
-const raw = (v: unknown): Record<string, unknown> => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const raw = (
+  v: unknown,
+): Record<string, unknown> => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 /** The stored waves per relic: whole numbers from 0, anything else as none. */
 export function parseMastery(v: unknown): Mastery {

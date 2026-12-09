@@ -168,7 +168,8 @@ export interface EventRun {
  * keeps one track, so when the first lanterns of a new event replace an ended one whose steps still
  * wait in its grace days, those steps are paid first rather than lost.
  */
-export function eventRun(save: SaveData, now: number, run: { waves: number; hard: boolean; won: boolean; copper: number }, list: readonly EventDef[] = current, rand: () => number = Math.random): EventRun {
+export function eventRun(save: SaveData, now: number, run: { waves: number; hard: boolean; won: boolean; copper: number },
+  list: readonly EventDef[] = current, rand: () => number = Math.random): EventRun {
   let next = save;
   let lanterns = 0;
   let carried: EventRun['carried'] = null;
@@ -183,7 +184,10 @@ export function eventRun(save: SaveData, now: number, run: { waves: number; hard
         next = payHaul(next, old.haul);
       }
       const replaced = save.event.id && save.event.id !== track.id;
-      next = { ...next, event: replaced ? { ...r.progress, past: { id: save.event.id, claimed: old ? old.progress.claimed : save.event.claimed } } : r.progress };
+      next = { ...next,
+        event: replaced
+          ? { ...r.progress, past: { id: save.event.id, claimed: old ? old.progress.claimed : save.event.claimed } }
+          : r.progress };
     }
   }
   const percent = bountyPercent(list, now, 'copper');
@@ -213,7 +217,10 @@ export function eventStepDye(save: SaveData, i: number, dyes = THEME !== 'corgi'
 }
 
 /** Every step of `p` reached and not yet paid, as one haul, with `p` marked paid; null when none waits. */
-export function claimEvent(save: SaveData, p: EventProgress, rand: () => number = Math.random, dyes = THEME !== 'corgi'): { progress: EventProgress; haul: Haul } | null {
+export function claimEvent(save: SaveData, p: EventProgress, rand: () => number = Math.random, dyes = THEME !== 'corgi'): {
+  progress: EventProgress;
+  haul: Haul;
+} | null {
   const steps = eventWaiting(p);
   if (!steps.length) return null;
   const all = L.steps;
@@ -248,7 +255,8 @@ export function parseProgress(v: unknown): EventProgress {
   const r = v as Record<string, unknown>;
   const id = typeof r.id === 'string' && /^[a-z][a-z0-9]{2,23}$/.test(r.id) ? r.id : '';
   if (!id) return newProgress();
-  const p: EventProgress = { id, points: count(r.points, 999999), claimed: count(r.claimed, 2 ** L.steps.length - 1), day: count(r.day, 21001231), today: count(r.today, L.dayCap) };
+  const p: EventProgress = { id, points: count(r.points, 999999), claimed: count(r.claimed, 2 ** L.steps.length - 1),
+    day: count(r.day, 21001231), today: count(r.today, L.dayCap) };
   const past = r.past !== null && typeof r.past === 'object' ? parseProgress({ ...(r.past as object), past: undefined }) : null;
   return past?.id && past.id !== id ? { ...p, past: { id: past.id, claimed: past.claimed } } : p;
 }
@@ -261,8 +269,11 @@ export function mergeProgress(lead: EventProgress, other: EventProgress, list: r
     return from(other) > from(lead) ? other : lead;
   }
   const today = lead.day === other.day ? Math.max(lead.today, other.today) : lead.day > other.day ? lead.today : other.today;
-  const past = lead.past && other.past?.id === lead.past.id ? { id: lead.past.id, claimed: lead.past.claimed | other.past.claimed } : (lead.past ?? other.past);
-  return { id: lead.id, points: Math.max(lead.points, other.points), claimed: lead.claimed | other.claimed, day: Math.max(lead.day, other.day), today, ...(past && { past }) };
+  const past = lead.past && other.past?.id === lead.past.id
+    ? { id: lead.past.id, claimed: lead.past.claimed | other.past.claimed }
+    : (lead.past ?? other.past);
+  return { id: lead.id, points: Math.max(lead.points, other.points), claimed: lead.claimed | other.claimed,
+    day: Math.max(lead.day, other.day), today, ...(past && { past }) };
 }
 
 /**
@@ -271,7 +282,8 @@ export function mergeProgress(lead: EventProgress, other: EventProgress, list: r
  * those the later one's `past` says its device paid, and remembered as paid there, so neither a merge
  * loses them nor a second merge pays them again.
  */
-export function mergeEvents(save: SaveData, a: EventProgress, b: EventProgress, list: readonly EventDef[], now: number, rand: () => number = Math.random): SaveData {
+export function mergeEvents(save: SaveData, a: EventProgress, b: EventProgress, list: readonly EventDef[], now: number,
+  rand: () => number = Math.random): SaveData {
   const kept = mergeProgress(a, b, list);
   const gone = a.id === b.id ? null : kept === a ? b : a;
   if (!gone?.id) return { ...save, event: kept };

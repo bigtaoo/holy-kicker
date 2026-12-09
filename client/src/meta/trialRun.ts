@@ -17,9 +17,19 @@ import { trialSetup } from './trial';
 export function trialRun(save: SaveData, now: number): RunSetup {
   const t = trialSetup(save, now);
   return {
-    chapter: t.chapter, waves: t.waves, revives: t.revives, hard: t.hard, mutator: t.mutator,
-    relic: save.relic, sutras: earnedSutras(save), bonus: challengeBonus(save), monk: save.monk, firstRun: false,
-    technique: runTechnique(save), ...formOf(save), inscriptions: socketed(save),
+    chapter: t.chapter,
+    waves: t.waves,
+    revives: t.revives,
+    hard: t.hard,
+    mutator: t.mutator,
+    relic: save.relic,
+    sutras: earnedSutras(save),
+    bonus: challengeBonus(save),
+    monk: save.monk,
+    firstRun: false,
+    technique: runTechnique(save),
+    ...formOf(save),
+    inscriptions: socketed(save),
   };
 }
 

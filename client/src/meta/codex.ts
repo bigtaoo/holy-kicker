@@ -53,7 +53,10 @@ export function mergeCodex(known: readonly unknown[], more: readonly unknown[] =
 /** Every entry; `sutras` are the ones the player has earned. */
 export function codexEntries(found: readonly EvolveId[], sutras: readonly SutraId[] = SUTRA_IDS): CodexEntry[] {
   return EVOLVE_IDS.map((id) => ({
-    id, found: found.includes(id), pair: EVOLVE_PAIR[id], relic: RELIC_IDS.includes(id as RelicId),
+    id,
+    found: found.includes(id),
+    pair: EVOLVE_PAIR[id],
+    relic: RELIC_IDS.includes(id as RelicId),
     sutra: SUTRA_IDS.includes(id as SutraId) && !sutras.includes(id as SutraId) ? (id as SutraId) : null,
   }));
 }

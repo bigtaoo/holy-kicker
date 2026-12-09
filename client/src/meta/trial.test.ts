@@ -2,11 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { dyeIndex, ownsDye } from './dyes';
 import { newSave, parseSave, type SaveData } from './save';
-import {
-  claimTrial, mergeTrial, newTrial, parseTrial, recordTrial, thisTrial, trialChapter, trialClaimable, trialCopper, trialMutator,
-  seasonMutator,
-  trialOpen, trialSetup, trialWaiting,
-} from './trial';
+import { claimTrial, mergeTrial, newTrial, parseTrial, recordTrial, thisTrial, trialChapter, trialClaimable, trialCopper, trialMutator,
+  seasonMutator, trialOpen, trialSetup, trialWaiting } from './trial';
 
 const T = BALANCE.trial;
 const DAY = 24 * 3600 * 1000;
@@ -18,8 +15,13 @@ const per = <V>(f: (i: number) => V) => Array.from({ length: BALANCE.chapters },
 /** Every normal chapter cleared, three stars on the first `open`, the first `hard` hard chapters cleared. */
 function veteran(open = BALANCE.chapters, hard = 0, extra: Partial<SaveData> = {}): SaveData {
   return {
-    ...newSave(), firstRunDone: true, cleared: BALANCE.chapters, best: per(() => BALANCE.waves),
-    stars: per((i) => (i < open ? 3 : 1)), hardBest: per((i) => (i < hard ? BALANCE.waves : 0)), ...extra,
+    ...newSave(),
+    firstRunDone: true,
+    cleared: BALANCE.chapters,
+    best: per(() => BALANCE.waves),
+    stars: per((i) => (i < open ? 3 : 1)),
+    hardBest: per((i) => (i < hard ? BALANCE.waves : 0)),
+    ...extra,
   };
 }
 
@@ -36,7 +38,8 @@ describe('the season trial', () => {
     expect(trialChapter(veteran(3, 4))).toBe(3);
     expect(trialChapter(veteran(BALANCE.chapters, BALANCE.chapters))).toBe(BALANCE.chapters);
     expect(trialChapter({ ...veteran(), stars: per(() => 0) })).toBe(1);
-    expect(trialSetup(veteran(12, 4), NOW)).toEqual({ chapter: 5, hard: true, mutator: trialMutator(veteran(), NOW), revives: 0, waves: BALANCE.waves });
+    expect(trialSetup(veteran(12, 4), NOW)).toEqual({ chapter: 5, hard: true, mutator: trialMutator(veteran(), NOW), revives: 0,
+      waves: BALANCE.waves });
     expect(T.mutators).toContain(trialMutator(veteran(), NOW));
     expect(trialMutator(veteran(), NOW)).toBe(seasonMutator(1));
     expect(seasonMutator(1)).not.toBe(seasonMutator(2));
@@ -61,7 +64,9 @@ describe('the season trial', () => {
     expect(recordTrial(s, back, 40).trial).toMatchObject({ season: 2, best: 40 });
     // it plays (and pays) the saved season's trial meanwhile
     expect(trialMutator(s, back)).toBe(seasonMutator(2));
-    expect(claimTrial(recordTrial(s, back, BALANCE.waves), back)!.dye).toBe(claimTrial(recordTrial(s, inSeason(2), BALANCE.waves), inSeason(2))!.dye);
+    expect(claimTrial(recordTrial(s, back, BALANCE.waves), back)!.dye).toBe(
+      claimTrial(recordTrial(s, inSeason(2), BALANCE.waves), inSeason(2))!.dye,
+    );
   });
 
   it('pays each step reached once a season', () => {

@@ -27,7 +27,11 @@ describe('SafeStore', () => {
   });
 
   it('keeps going in memory without a primary, or with one that always throws', () => {
-    const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    const broken = { getItem: () => {
+      throw new Error('blocked');
+    }, setItem: () => {
+      throw new Error('blocked');
+    } };
     for (const kv of [new SafeStore(null), new SafeStore(broken)]) {
       expect(kv.getItem('a')).toBeNull();
       kv.setItem('a', '1');

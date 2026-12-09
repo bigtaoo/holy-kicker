@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
-import {
-  buyDye, dyeAffordable, dyeBlock, dyeIndex, dyePrice, dyeShopOpen, grantDye, mergeDyes, newDyes, onSale, ownsDye,
-  parseDyes, seasonDye, shopDyes, wearDye, wornDye,
-} from './dyes';
+import { buyDye, dyeAffordable, dyeBlock, dyeIndex, dyePrice, dyeShopOpen, grantDye, mergeDyes, newDyes, onSale, ownsDye, parseDyes,
+  seasonDye, shopDyes, wearDye, wornDye } from './dyes';
 import { newSave, parseSave, type SaveData } from './save';
 
 const D = BALANCE.dyes;

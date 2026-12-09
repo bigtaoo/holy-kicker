@@ -2,10 +2,8 @@ import { BALANCE } from './balance';
 import { thisWeek } from './goals';
 import { earnMerit } from './merit';
 import type { SaveData } from './save';
-import {
-  boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, mergeBoards, parseBoard, parseTasks, runBoard,
-  type Board, type PoolEntry, type RunTally, type Task, type TaskKind, type TaskState,
-} from './taskPool';
+import { boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, mergeBoards, parseBoard, parseTasks, runBoard, type Board,
+  type PoolEntry, type RunTally, type Task, type TaskKind, type TaskState } from './taskPool';
 
 // The day's counters (docs/design.md "Retention"): daily tasks (drawn per day, taskPool.ts; this week's
 // goals in goals.ts count along, and each claim earns merit, merit.ts), the shop's free and ad
@@ -69,7 +67,8 @@ export function dayTasks(save: SaveData, day: number): Task[] {
 }
 
 export function newDaily(day = 0, tasks: Task[] = []): Daily {
-  return { day, free: 0, adChests: 0, copperChests: 0, quickAds: 0, quickJade: 0, tasks, progress: tasks.map(() => 0), claimed: 0, bonus: false };
+  return { day, free: 0, adChests: 0, copperChests: 0, quickAds: 0, quickJade: 0, tasks, progress: tasks.map(() => 0), claimed: 0,
+    bonus: false };
 }
 
 function int(v: unknown, max: number): number {

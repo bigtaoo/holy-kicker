@@ -36,8 +36,17 @@ export function arenaOpen(save: SaveData): boolean {
 /** An arena run: the chapter's horde, the worn gear, training and blessings (no grit or novice bonus), and no revive. */
 export function arenaSetup(save: SaveData): RunSetup {
   return {
-    chapter: ARENA.chapter, waves: ARENA.waves, revives: 0, relic: save.relic, sutras: earnedSutras(save),
-    bonus: challengeBonus(save), hard: false, monk: save.monk, firstRun: false, arena: true, ...formOf(save),
+    chapter: ARENA.chapter,
+    waves: ARENA.waves,
+    revives: 0,
+    relic: save.relic,
+    sutras: earnedSutras(save),
+    bonus: challengeBonus(save),
+    hard: false,
+    monk: save.monk,
+    firstRun: false,
+    arena: true,
+    ...formOf(save),
     technique: runTechnique(save),
     inscriptions: socketed(save),
   };
@@ -62,12 +71,14 @@ export interface ArenaReward {
 }
 
 /** Pays an ended arena run that reached `run.waves` waves in `run.tenths`, keeps the best, and counts the run (its kills, its evolutions). */
-export function settleArena(save: SaveData, run: ArenaScore & { kills: number; evolved?: readonly string[]; foes?: readonly string[] }): { save: SaveData; reward: ArenaReward } {
+export function settleArena(save: SaveData,
+  run: ArenaScore & { kills: number; evolved?: readonly string[]; foes?: readonly string[] }): { save: SaveData; reward: ArenaReward } {
   const copper = arenaCopper(run.tenths);
   const before = save.arenaBest;
   const newBest = arenaBetter(run, before);
   return {
-    save: { ...save, copper: save.copper + copper, ...countRun(save, run), arenaBest: newBest ? { waves: run.waves, tenths: run.tenths } : before },
+    save: { ...save, copper: save.copper + copper, ...countRun(save, run),
+      arenaBest: newBest ? { waves: run.waves, tenths: run.tenths } : before },
     reward: { copper, before, newBest },
   };
 }

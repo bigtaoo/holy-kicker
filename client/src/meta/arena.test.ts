@@ -49,7 +49,8 @@ describe('the arena', () => {
     const s = cleared();
     const first = settleArena(s, { waves: 8, tenths: 1800, kills: 412, evolved: ['bowl'] });
     expect(first.reward).toEqual({ copper: arenaCopper(1800), before: { waves: 0, tenths: 0 }, newBest: true });
-    expect(first.save).toMatchObject({ copper: s.copper + arenaCopper(1800), runs: s.runs + 1, kills: s.kills + 412, arenaBest: { waves: 8, tenths: 1800 } });
+    expect(first.save).toMatchObject({ copper: s.copper + arenaCopper(1800), runs: s.runs + 1, kills: s.kills + 412,
+      arenaBest: { waves: 8, tenths: 1800 } });
     expect(first.save.codex).toContain('bowl');
     // no chapter progress
     expect(first.save.best).toEqual(s.best);

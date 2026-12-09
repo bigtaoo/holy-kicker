@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { bump, claimBonus, claimTask, dayKey, newDaily, noteRun } from './daily';
-import { claimGoal, claimWeekBonus, goalsClaimable, mergeWeekly, newWeekly, parseWeekly, thisWeek, untilNextWeek, weekGoals, weekKey } from './goals';
+import { claimGoal, claimWeekBonus, goalsClaimable, mergeWeekly, newWeekly, parseWeekly, thisWeek, untilNextWeek, weekGoals,
+  weekKey } from './goals';
 import { newSave, parseSave, type SaveData } from './save';
 import { runTally } from './taskPool';
 

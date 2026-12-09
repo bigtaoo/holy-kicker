@@ -15,9 +15,10 @@ const HOUR = 3600 * 1000;
 const played = { ...newSave(), firstRunDone: true, level: 5 };
 
 describe('lobby waiting', () => {
-  it('counts only the Shop\'s free chest on a fresh save', () => {
+  it("counts only the Shop's free chest on a fresh save", () => {
     const w = lobbyWaiting(newSave(), 0);
-    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, trial: 0, lamps: false, train: false, shop: true, gift: false, event: 0, patrol: false });
+    expect(w).toEqual({ chests: 0, tasks: 0, goals: 0, merit: 0, achievements: 0, trial: 0, lamps: false, train: false, shop: true,
+      gift: false, event: 0, patrol: false });
     expect(waitingCount(w)).toBe(1);
     const taken = openChest(newSave(), 0, 'free', () => 0.5)!.save;
     expect(waitingCount(lobbyWaiting(taken, 0))).toBe(0);
@@ -69,8 +70,12 @@ describe('lobby waiting', () => {
   it("adds the tabs' badges up to the count the results screen names", () => {
     const now = new Date(2026, 9, 5, 12).getTime();
     const save = {
-      ...played, runs: 12, copper: 1e6, patrol: now - BALANCE.patrol.capHours * HOUR,
-      chests: [0b111, 0, 0, 0, 0], opened: [0b1, 0, 0, 0, 0],
+      ...played,
+      runs: 12,
+      copper: 1e6,
+      patrol: now - BALANCE.patrol.capHours * HOUR,
+      chests: [0b111, 0, 0, 0, 0],
+      opened: [0b1, 0, 0, 0, 0],
       merit: { season: seasonOf(now), points: BALANCE.merit.steps[2].at, claimed: 1 },
     };
     const w = lobbyWaiting(save, now);
@@ -84,7 +89,8 @@ describe('lobby waiting', () => {
 
   it('counts the weekly goals ready to claim once the tasks are open', () => {
     const now = new Date(2026, 9, 28, 12).getTime();
-    const weekly = { ...newWeekly(weekKey(now), [{ kind: 'runs' as const, n: 1, id: '' }, { kind: 'kills' as const, n: 9, id: '' }]), progress: [1, 9] };
+    const weekly = { ...newWeekly(weekKey(now), [{ kind: 'runs' as const, n: 1, id: '' }, { kind: 'kills' as const, n: 9, id: '' }]),
+      progress: [1, 9] };
     expect(lobbyWaiting({ ...played, weekly }, now).goals).toBe(2);
     expect(lobbyWaiting({ ...newSave(), weekly }, now).goals).toBe(0);
   });

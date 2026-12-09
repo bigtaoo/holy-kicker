@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { claimBonus, claimTask, dayKey, newDaily } from './daily';
 import { claimGoal, claimWeekBonus, newWeekly, weekKey } from './goals';
-import { claimMerit, earnMerit, meritClaimable, meritWaiting, mergeMerit, newMerit, parseMerit, seasonOf, stepCopper, thisSeason, untilNextSeason } from './merit';
+import { claimMerit, earnMerit, meritClaimable, meritWaiting, mergeMerit, newMerit, parseMerit, seasonOf, stepCopper, thisSeason,
+  untilNextSeason } from './merit';
 import { newSave, parseSave, type SaveData } from './save';
 
 const M = BALANCE.merit;
@@ -88,6 +89,7 @@ describe('merit path', () => {
     const s = player({ merit: { season: 1, points: 450, claimed: 0b11 } });
     expect(parseSave(JSON.stringify(s)).merit).toEqual(s.merit);
     expect(parseMerit('x')).toEqual(newMerit());
-    expect(parseMerit({ season: -2, points: 1e9, claimed: 2 ** 40 })).toEqual({ season: 0, points: 999999, claimed: 2 ** M.steps.length - 1 });
+    expect(parseMerit({ season: -2, points: 1e9, claimed: 2 ** 40 })).toEqual({ season: 0, points: 999999,
+      claimed: 2 ** M.steps.length - 1 });
   });
 });

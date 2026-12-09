@@ -43,7 +43,8 @@ export function valueTimes(n: number): number {
 export function trainNode(n: number): TrainNode {
   const [stat, base]: [TrainStat, number] = TRAIN.reviveNodes.includes(n) ? ['revive', 1] : TRAIN.cycle[(n - 1) % TRAIN.cycle.length];
   const value = stat === 'revive' ? base : base * valueTimes(n);
-  return { n, stat, value, cost: TRAIN.introCosts[n - 1] ?? TRAIN.costBase + TRAIN.costStep * (n - 1), level: n + BALANCE.unlocks.trainLevel - 1 };
+  return { n, stat, value, cost: TRAIN.introCosts[n - 1] ?? TRAIN.costBase + TRAIN.costStep * (n - 1),
+    level: n + BALANCE.unlocks.trainLevel - 1 };
 }
 
 /** The next node to buy, or null once the line is done. */

@@ -262,8 +262,19 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   next.sutras = sutraBits(earnedSutras(next));
   if (run.relic) ({ mastery: next.mastery, jade: next.jade } = noteMastery(next, run.relic, waves));
   const reward = {
-    copper, offering, altar, chests, xp: waves * BALANCE.xpPerWave, levelsGained: level - save.level,
-    firstClear, intro, stars, bestStars, hardUnlocked, hard, unlocks: newUnlocks(save, next),
+    copper,
+    offering,
+    altar,
+    chests,
+    xp: waves * BALANCE.xpPerWave,
+    levelsGained: level - save.level,
+    firstClear,
+    intro,
+    stars,
+    bestStars,
+    hardUnlocked,
+    hard,
+    unlocks: newUnlocks(save, next),
     newCodex: tabLock(next, 'codex') ? [] : next.codex.filter((id) => !save.codex.includes(id)),
     newcomer: save.cleared === 0,
     newBest: waves > was.best[i],

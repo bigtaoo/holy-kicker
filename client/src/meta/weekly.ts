@@ -42,8 +42,17 @@ export function weeklyState(save: SaveData, c: Challenge, engine = ENGINE_VERSIO
 export function weeklySetup(c: Challenge): RunSetup {
   const l = c.loadout!;
   return {
-    chapter: l.chapter, waves: c.waves, revives: 0, relic: l.relic as RelicId, sutras: l.sutras as SutraId[],
-    bonus: {}, hard: false, monk: l.monk as MonkId, firstRun: false, seed: c.seed, mutator: mutatorOf(c.mutator),
+    chapter: l.chapter,
+    waves: c.waves,
+    revives: 0,
+    relic: l.relic as RelicId,
+    sutras: l.sutras as SutraId[],
+    bonus: {},
+    hard: false,
+    monk: l.monk as MonkId,
+    firstRun: false,
+    seed: c.seed,
+    mutator: mutatorOf(c.mutator),
   };
 }
 

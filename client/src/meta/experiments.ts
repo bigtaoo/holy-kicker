@@ -48,7 +48,8 @@ export function forcedArms(query: string): Record<string, string> {
  * that it has none for yet; `forced` (a dev ?arm=) wins over everything. The same object when
  * nothing changed.
  */
-export function enroll(save: SaveData, host: Host, random: () => number, table: Experiments = EXPERIMENTS, forced: Record<string, string> = {}): SaveData {
+export function enroll(save: SaveData, host: Host, random: () => number, table: Experiments = EXPERIMENTS,
+  forced: Record<string, string> = {}): SaveData {
   const arms = { ...save.arms };
   let changed = false;
   for (const [id, x] of Object.entries(table)) {
