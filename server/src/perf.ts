@@ -56,7 +56,10 @@ export interface PerfRow {
   low: number;
   /** Median JS heap in MB over the snapshots that had one, else null. */
   heap: number | null;
-  /** Medians of GPU textures alive, their MB and display objects on stage, over the snapshots that had them (builds from 2026-10-15 on), else null. */
+  /**
+   * Medians of GPU textures alive, their MB and display objects on stage, over the snapshots that had them
+   * (builds from 2026-10-15 on), else null.
+   */
   tex: number | null;
   texMB: number | null;
   nodes: number | null;

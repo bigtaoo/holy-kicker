@@ -8,8 +8,8 @@ import { LIVEOPS_PATHS, liveopsRoute } from './liveops';
 import { withVault } from './liveStats';
 import { challengeFor, misfit, openChallenges } from './challenge';
 import { marked } from './marks';
-import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Game,
-  type Host, type ReplayWire, type RunEntry } from './protocol';
+import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Host,
+  type ReplayWire, type RunEntry } from './protocol';
 import { REPLAY_NAME, wantsReplays, type CollectPlan, type ReplayShelf } from './replayShelf';
 import { checkBatch, checkChallengeRun, checkNameEntry, checkReport, checkRunPost, checkRunReplay } from './rules';
 import { boardReplay } from './boardDocs';
@@ -42,9 +42,9 @@ export interface Deps {
   tagSalt: string;
   /** Bearer key for the operator's stats; empty turns the route off. */
   adminKey: string;
-  now(): number;
+  now: () => number;
   /** Rate limit: false when `key` asked for `route` too often. */
-  allow(route: string, key: string): boolean;
+  allow: (route: string, key: string) => boolean;
   /** Where pending challenge runs and board bests go to be re-simulated (resimQueue.ts). */
   resim: { push(ref: ResimRef): void };
   /** How a board run's replay is judged before the run is kept (boardDocs.ts boardReplay, the default; the tests take any). */
@@ -305,9 +305,9 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     const exp = req.query.get('exp') || null;
     if (exp !== null && !/^[a-z0-9_]{1,16}(?::[a-z0-9_]{1,16})?$/.test(exp)) return bad('bad exp');
     const cohort = { exp, testers: req.query.get('testers') === '1' };
-    const stats = await d.store.stats(days, d.now(), host as Host | null, to, game as Game, cohort);
+    const stats = await d.store.stats(days, d.now(), host as Host | null, to, game, cohort);
     // the codes and the schedule are the live vault's, not the store's
-    if (d.live) stats.live = await withVault(stats.live, d.live.vault, game as Game, d.now());
+    if (d.live) stats.live = await withVault(stats.live, d.live.vault, game, d.now());
     return { status: 200, body: stats };
   }
 

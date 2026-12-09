@@ -132,7 +132,7 @@ export class MongoStore implements Store {
       // events already kept (a batch sent again after its reply was lost) are skipped, and only
       // the new ones are counted below; any other failure is a real one
       if (!(err instanceof MongoBulkWriteError)) throw err;
-      const errors = Array.isArray(err.writeErrors) ? err.writeErrors : [err.writeErrors];
+      const errors = [err.writeErrors].flat();
       if (errors.some((w) => w.code !== 11000)) throw err;
       for (const w of errors) dupes.add(w.index);
     }

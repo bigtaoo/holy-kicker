@@ -44,7 +44,10 @@ export function claimSteps(p: Partial<Record<string, PropValue>>): number[] {
   return [...new Set(steps)].sort((a, b) => a - b);
 }
 
-/** The tally keys of event `e` with props `p`: one per step an event claim paid, one for a counted event, none for one live ops does not count. */
+/**
+ * The tally keys of event `e` with props `p`: one per step an event claim paid, one for a counted event, none
+ * for one live ops does not count.
+ */
 export function liveKeys(e: string, p: Partial<Record<string, PropValue>>): string[] {
   if (e === 'share') return [JSON.stringify(['share', str(p.from), str(p.to), str(p.kind), p.ok !== false])];
   if (e === 'session') return p.via === 'card' ? [JSON.stringify(['card'])] : [];

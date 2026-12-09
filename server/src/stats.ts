@@ -308,7 +308,10 @@ function bump<K>(m: Map<K, { n: number; back: number }>, key: K, back: number): 
   m.set(key, g);
 }
 
-/** Per board: runs, wins, the median wave of the losses and where they ended, from counted outcomes; runs shorter than the chapter and trial runs apart. */
+/**
+ * Per board: runs, wins, the median wave of the losses and where they ended, from counted outcomes; runs
+ * shorter than the chapter and trial runs apart.
+ */
 export function boardsOf(ends: EndCount[]): Stats['boards'] {
   type Row = { runs: number; won: number; lost: [number, number][]; at: Map<number, { died: number; quit: number }> };
   const boards = new Map<string, Row>();

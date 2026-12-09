@@ -20,7 +20,10 @@ import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type B
 export interface Store {
   /** Keeps a checked batch received at `now` (ms); `aud` is kept on a new install. */
   addEvents(batch: EventBatch, now: number, aud?: Audience): Promise<void>;
-  /** Counts one anonymous load checkpoint for its day, host, build and game, and its load-time bucket (protocol loadBucket) if it has one. */
+  /**
+   * Counts one anonymous load checkpoint for its day, host, build and game, and its load-time bucket
+   * (protocol loadBucket) if it has one.
+   */
   beacon(host: Host, step: Beacon, build: string, now: number, bucket: string | null, game?: Game): Promise<void>;
   /**
    * Takes a run for its chapter board (boardDocs.ts boardUpdate). A new best with a replay the
@@ -415,9 +418,24 @@ export class MemoryStore implements Store {
     }
     drop(this.events, (b) => b.install === install);
     n.installs = this.players.delete(install) ? 1 : 0;
-    for (const key of this.active) if (key.endsWith(`/${install}`)) this.active.delete(key), n.active++;
-    for (const [key, d] of this.best) if (d.tag === tag) this.best.delete(key), n.boards++;
-    for (const [key, d] of this.challenges) if (d.tag === tag) this.challenges.delete(key), n.challenges++;
+    for (const key of this.active) {
+      if (key.endsWith(`/${install}`)) {
+        this.active.delete(key);
+        n.active++;
+      }
+    }
+    for (const [key, d] of this.best) {
+      if (d.tag === tag) {
+        this.best.delete(key);
+        n.boards++;
+      }
+    }
+    for (const [key, d] of this.challenges) {
+      if (d.tag === tag) {
+        this.challenges.delete(key);
+        n.challenges++;
+      }
+    }
     n.names = this.names.delete(tag) ? 1 : 0;
     n.reports = drop(this.reportList, (r) => r.install === install);
     return n;

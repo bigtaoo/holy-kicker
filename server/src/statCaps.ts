@@ -83,7 +83,10 @@ export function withinCap(caps: StatCaps, stat: string, n: unknown): boolean {
   return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= (caps[stat] ?? 0);
 }
 
-/** A run's level-up card actions as balance.json "cards" sets them (client runSetup.ts cardRulesOf): the only rules a ranked run may carry. */
+/**
+ * A run's level-up card actions as balance.json "cards" sets them (client runSetup.ts cardRulesOf): the only
+ * rules a ranked run may carry.
+ */
 export const CARD_RULES = {
   rerolls: balance.cards.rerolls,
   adRerolls: balance.cards.adRerolls,

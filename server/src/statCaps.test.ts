@@ -80,7 +80,7 @@ describe('a run with the most a save can carry', () => {
   });
 
   it("is refused the novice's head start in hard mode or on a later chapter", () => {
-    const c = MAXED.replay.config as unknown as Record<string, unknown>;
+    const c = MAXED.replay.config;
     expect(chapterConfig({ ...c, hard: true }, { ...MAXED.run, hard: true })).toBeNull();
     expect(chapterConfig({ ...c, chapter: 2 }, { ...MAXED.run, chapter: 2 })).toBeNull();
     const plain = { ...c, bonus: asBonus(CHAPTER_CAPS) };
@@ -89,7 +89,7 @@ describe('a run with the most a save can carry', () => {
   });
 
   it('on a challenge or in the arena, carries no grit or head start', () => {
-    const c = { ...(MAXED.replay.config as unknown as Record<string, unknown>), revives: 0 };
+    const c = { ...MAXED.replay.config, revives: 0 };
     expect(rankedConfig({ ...c, bonus: asBonus(CHALLENGE_CAPS) })).not.toBeNull();
     expect(rankedConfig({ ...c, bonus: asBonus(CHAPTER_CAPS) })).toBeNull();
     const arena = { ...c, arena: true, waves: LIMITS.arenaWaves };
@@ -99,7 +99,7 @@ describe('a run with the most a save can carry', () => {
   });
 
   it('is refused a negative stat', () => {
-    const c = MAXED.replay.config as unknown as Record<string, unknown>;
+    const c = MAXED.replay.config;
     expect(chapterConfig({ ...c, bonus: { attack: -5 } }, MAXED.run)).toBeNull();
   });
 });
