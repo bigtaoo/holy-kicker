@@ -232,7 +232,7 @@ the driver "last left the game from". The other props are not read.
 The title screen showed: a new save's first screen (the monk's; the frozen corgi skips it), or
 any launch with `?title`. No props.
 
-**Fires**: `Shell.showTitle` (`client/src/ui/shell/Shell.ts`), as the screen goes up.
+**Fires**: `showTitle` (`client/src/ui/shell/shellOpening.ts`), as the screen goes up.
 
 **Read by**: `foldDayZero` (`server/src/players.ts`) sets `title` on day 0, the funnel step "saw
 the title". With no `run_start` after it, the player left on the title screen; their `leave`
@@ -263,8 +263,8 @@ only.
 A chapter, challenge or arena run starts. A run resumed from an earlier launch sends `run_resume`
 instead.
 
-**Fires**: `RunFlow.start` (`client/src/ui/shell/runFlow.ts`, when there is no saved run to
-resume).
+**Fires**: `trackStart` (`client/src/ui/shell/runStart.ts`), from `RunFlow.start`
+(`client/src/ui/shell/runFlow.ts`) when there is no saved run to resume.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -346,7 +346,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 
 A run kept from an earlier launch picked up again. It sends no `run_start`.
 
-**Fires**: `Shell.offerResume` (`client/src/ui/shell/Shell.ts`), on the resume screen's Resume button.
+**Fires**: `offerResume` (`client/src/ui/shell/shellOpening.ts`), on the resume screen's Resume button.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -370,12 +370,12 @@ An ad that played. A rewarded ad is reported only when it paid; an interstitial 
   - `reroll`: the run HUD's `adReroll` in `RunFlow.start` (docs/content.md "Card actions");
   - `challenge_double`: `settleChallenge` (`client/src/ui/shell/runEnds.ts`);
   - `double`: `settleArena` (`client/src/ui/shell/runEnds.ts`, arena results) and
-    `RunFlow.showResults` (chapter results);
+    `showResults` (`client/src/ui/shell/runResults.ts`, chapter results);
   - `patrol_double`, `patrol_quick` and `lobby_chest`: `EconomyUi.watch`
     (`client/src/ui/economy/lobbyEconomy.ts`), from `EconomyUi.collect`, `EconomyUi.quick` and
     `EconomyUi.open`.
 - Interstitial: `RunFlow.inter` (`client/src/ui/shell/runFlow.ts`). The places are set by
-  `RunFlow.showResults` (`results_next`, `results_lobby`), `settleChallenge` (`challenge_next`),
+  `showResults` in `runResults.ts` (`results_next`, `results_lobby`), `settleChallenge` (`challenge_next`),
   and `settleTrial` and `settleArena` (`results_lobby`) in `client/src/ui/shell/runEnds.ts`.
 
 | Prop | Type | Meaning | When present |
@@ -405,7 +405,7 @@ A rewarded ad offered (drawn with an ad ready or not), and what came of it.
     `patrol_quick`) in `client/src/ui/economy/lobbyEconomy.ts`. Each place is reported once a
     launch.
   - run offers through `offered` (`client/src/net/offers.ts`), from `RunFlow.start` (`revive`,
-    `reroll`), `settleChallenge` (`challenge_double`), and `settleArena` and `RunFlow.showResults`
+    `reroll`), `settleChallenge` (`challenge_double`), and `settleArena` and `showResults`
     (`double`). A double is reported only when there is copper to double.
 - `taken` or `failed`: `Shell.rewarded` (`client/src/ui/shell/Shell.ts`), after each rewarded ad
   was tried.
@@ -436,8 +436,8 @@ Something bought with copper, jade or an ad in the lobby, or by the results' pow
 | `train` (lobby) | `LobbyScreen.trainTab` (`client/src/ui/lobby/LobbyScreen.ts`) | `node`, `spent` |
 | `monk` | `lobbySheet` (`client/src/ui/lobby/lobbySheets.ts`), the monk sheet's buy | `monk`, `spent` |
 | `dye` | `dyeSheet` (`client/src/ui/lobby/lobbySheets.ts`), the dye sheet's buy (docs/economy.md "Robe dyes") | `monk`, `dye`, `spent` |
-| `train` (results) | `RunFlow.showResults`'s `upgrade` (`client/src/ui/shell/runFlow.ts`) | `node`, `spent`, `from: 'results'` |
-| `merge` (results) | `RunFlow.showResults`'s `upgrade` | `n`, `spent`, `from: 'results'` |
+| `train` (results) | `showResults`'s `upgrade` (`client/src/ui/shell/runResults.ts`) | `node`, `spent`, `from: 'results'` |
+| `merge` (results) | `showResults`'s `upgrade` | `n`, `spent`, `from: 'results'` |
 | `lamp` | `EconomyUi.lamp` (docs/economy.md "Offering lamps") | `n`, `spent`, `title`, `dye` |
 
 | Prop | Type | Meaning | When present |
@@ -484,7 +484,7 @@ callbacks are set in `EconomyUi.overlay`.
 | `merit` | the tasks panel's `claimMerit` → `EconomyUi.pay` | the haul |
 | `trial` | the tasks panel's `claimTrial` → `EconomyUi.pay` (docs/economy.md "Season trial") | the haul (a dye it gives shows as a toast, not a prop) |
 | `gift` | the gift panel's `claim` → `EconomyUi.pay` | `n` (the gift's place), `monk` (when it gives one), plus the haul |
-| `gift` (first) | `RunFlow.settle` (`client/src/ui/shell/runFlow.ts`) | `n: 0`, `copper`, `jade`, `drops` |
+| `gift` (first) | `settleChapter` (`client/src/ui/shell/runResults.ts`), from `RunFlow.settle` | `n: 0`, `copper`, `jade`, `drops` |
 | `patrol` | `EconomyUi.collect` → `EconomyUi.pay` | `hours` (one decimal), `double` (boolean), plus the haul |
 | `back` | the return gift panel's `claim` → `EconomyUi.pay` (docs/live-ops.md "Return gift") | `n` (gifts given before this one), `tier` (the absence's tier), plus the haul |
 | `code` | `EconomyUi.paidCode` → `EconomyUi.pay` (docs/live-ops.md "Gift codes") | `code` (the code's id, never its text), plus the haul |
