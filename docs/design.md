@@ -111,7 +111,7 @@ is recorded.
   the hand skipped for a little health, a few times a run (engine 59, docs/content.md "Card
   actions"; not on a first run or a shrine). The pause panel's Build tab and the results show
   each spell's share of the damage and its kills (docs/content.md "Build tally"), so a player
-  sees which picks carried the run.
+  sees which picks carried the run; the Holy Kick's row draws the ball in its ring of charge beads, as on the HUD.
 - Winning: the sim stops on the tick the chapter boss goes down, but the view keeps its clock
   for the monk's closing line before the results. The boss shudders, sinks and fades
   (`game/bossFall.ts`, 1.3 s, on the view clock; mid-bosses fall the same way), and whatever
@@ -736,7 +736,9 @@ return gift and the shipped events.
   live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
 - **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
-  screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
+  screen (chapter, challenge, arena; won or lost) has a Share button (a round badge in the card's top right
+  corner; on the landscape chapter results, which have tabs, it sits on the panel's top edge like the tabs,
+  so it never covers the build page's Kills head) that opens the run's card,
   1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
   and the site. Each host offers what it can: the share sheet on phones, a download on desktops,
   the game's link (`?from=card`, counted as the session's `via: card`) or a weekly's dare link;
@@ -1267,6 +1269,13 @@ reward flight counts its own landing. A chest or gift opens on a stage of its ow
 seated on it, then the lid flies off behind the "You got" box as the box pops out in front; only
 the seam's flash and the sparks draw over the box, gone before its rows land. Toasts (`lobbyToast.ts`) slide up over the tab bar and
 back down.
+
+A pop (`bump` in `hud/hudFx.ts`) swells a node from its own size and back. A node keeps one base size while
+it pops: a pop started on top of one still running restarts from that base, not from the swollen size, and a
+scale set from outside meanwhile (a relayout) becomes the new base. Taking the current scale as the base let
+overlapping pops ratchet: in a fast late run (the dev `from=` rush above all) the kick ring popped on every
+charge before the last pop ended and grew until its gold beads filled the screen (the landscape "yellow
+screen" of chapter 6, `hudFx.test.ts`).
 
 The run's HUD: the XP bar (`hudXp.ts`) runs through full for each level gained, flashes gold and
 pops "Lv.N"; only a reading after a reading counts a level, so a resumed run or a relayout

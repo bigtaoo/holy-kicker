@@ -6,14 +6,43 @@ import { COLORS } from '../widgets/colors';
 // gold ring with rays for an evolution. Each runs on its own node's tween and cleans up after
 // itself; under ?still and reduced motion they show their end, which for the burst is nothing.
 
-/** Scales `node` up by `amp` and back over `dur` seconds, ending at its size before. */
+/** A bump in flight: the size it returns the node to, the scale it set last and its stop. */
+interface Bumping {
+  sx: number;
+  sy: number;
+  x: number;
+  y: number;
+  stop: () => void;
+}
+
+const bumping = new WeakMap<Container, Bumping>();
+
+/**
+ * Scales `node` up by `amp` and back over `dur` seconds, ending at its size before. A bump on a
+ * node still bumping takes over from the first and returns to the first one's size: each read
+ * the node's scale as its size, so a second one starting mid-way kept the swollen size and the
+ * kick ring's beads, bumped every charge in a quick run of kills, grew until the ready gold
+ * filled the screen (docs/design.md "UI motion").
+ */
 export function bump(node: Container, amp = 0.25, dur = 0.26): void {
-  const sx = node.scale.x;
-  const sy = node.scale.y;
-  tween(node, (p) => {
+  const prev = bumping.get(node);
+  prev?.stop();
+  // a scale someone else set since (a new layout) is the node's size now
+  const same = prev && node.scale.x === prev.x && node.scale.y === prev.y;
+  const b: Bumping = { sx: same ? prev.sx : node.scale.x, sy: same ? prev.sy : node.scale.y, x: 0, y: 0, stop: () => {} };
+  bumping.set(node, b);
+  b.stop = tween(node, (p) => {
     const s = 1 + amp * Math.sin(p * Math.PI);
-    node.scale.set(sx * s, sy * s);
-  }, { dur, ease: (t) => t });
+    node.scale.set(b.sx * s, b.sy * s);
+    b.x = node.scale.x;
+    b.y = node.scale.y;
+  }, {
+    dur,
+    ease: (t) => t,
+    onDone: () => {
+      if (bumping.get(node) === b) bumping.delete(node);
+    },
+  });
 }
 
 const RAYS = 10;
