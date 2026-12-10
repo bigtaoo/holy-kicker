@@ -55,6 +55,7 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
 | Screen-by-screen redo | U4 | proposed | U3 | art-direction §13 |
 | In-run visuals | U5 | proposed | U4 | art-direction §11, §15 step 8 |
 | Economy and long-term goals | M2 | planned; table first | M1 | below |
+| HUD yellow screen (the kick ring's bump ratchet), the build page's kick icon, the results' Share badge | R1 | built (local `main`, ships 2026-12-14) | — | docs/design.md "UI motion" |
 | Live-ops | M3 | in progress: server, share card and dash done; lobby waits for M2's save | M2; a server endpoint for gift codes | below |
 
 ### E3 — late mobs and map mechanics

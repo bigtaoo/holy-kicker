@@ -289,12 +289,13 @@ export class ResultsScreen implements Screen {
     this.parts.push([buttons, 0]);
     this.view.addChild(card);
     if (tabs) this.view.addChild(this.tabs(f.w / 2, f.h / 2 - (k * plan.h) / 2, k));
-    this.addShare(f.w / 2 + (k * plan.w) / 2, f.h / 2 - (k * plan.h) / 2, k);
+    // with tabs, on the panel's top edge by them: inside, it covered the build page's Kills head
+    this.addShare(f.w / 2 + (k * plan.w) / 2, f.h / 2 - (k * plan.h) / 2, k, tabs);
   }
 
-  /** The Share button in the card's top right corner at `x`, `y`. */
-  private addShare(x: number, y: number, k: number): void {
-    const b = this.share.badge(x, y, k);
+  /** The Share button in the card's top right corner at `x`, `y` (`onEdge`: on the card's top edge). */
+  private addShare(x: number, y: number, k: number, onEdge = false): void {
+    const b = this.share.badge(x, y, k, onEdge);
     if (b) this.view.addChild(b);
   }
 
