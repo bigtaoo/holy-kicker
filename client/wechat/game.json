@@ -7,6 +7,10 @@
   },
   "subpackages": [
     {
+      "name": "boss_monk",
+      "root": "art/boss_monk/"
+    },
+    {
       "name": "ch1",
       "root": "art/ch1/"
     },
@@ -25,6 +29,10 @@
     {
       "name": "ch5",
       "root": "art/ch5/"
+    },
+    {
+      "name": "mobs",
+      "root": "art/mobs/"
     },
     {
       "name": "monks",
