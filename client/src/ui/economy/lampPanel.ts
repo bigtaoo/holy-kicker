@@ -8,7 +8,9 @@ import type { TasksBox } from './achievePanel';
 import { dyeDisc } from '../panels/dyePanel';
 import { COLORS } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
-import { button } from '../widgets/button';
+import { button, playTap } from '../widgets/button';
+import { PAPER_CARDS } from '../cards/cardDress';
+import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
 import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
 
@@ -54,6 +56,23 @@ function lampGlyph(size: number, lit: boolean): Graphics {
   return g;
 }
 
+/**
+ * A title's tile, `onTap` naming it: a paper slip, lit once its lamp burns, aged before (the corgi's:
+ * a saffron or unlit button).
+ */
+function lampTile(w: number, lit: boolean, onTap: () => void): Container {
+  if (!PAPER_CARDS) return button('', w, TILE_H, onTap, { fill: lit ? COLORS.saffron : COLORS.panelLocked });
+  const tile = new Container();
+  tile.addChild(paperSlip(w, TILE_H, lit ? 'lit' : 'unlit', 20));
+  tile.eventMode = 'static';
+  tile.cursor = 'pointer';
+  tile.on('pointertap', () => {
+    playTap();
+    onTap();
+  });
+  return tile;
+}
+
 /** The lamps page from the box top `top`. */
 export function lampRows(save: SaveData, box: TasksBox, top: number, a: LampActions): Container {
   const L = BALANCE.lamps;
@@ -85,10 +104,10 @@ export function lampRows(save: SaveData, box: TasksBox, top: number, a: LampActi
   for (let i = 0; i < titleCount(); i++) {
     const at = (i + 1) * L.titleEvery;
     const lit = save.lamps >= at;
-    const tile = button('', tileW, TILE_H, () => a.toast(lampTitle(i + 1)), { fill: lit ? COLORS.saffron : COLORS.panelLocked });
+    const tile = lampTile(tileW, lit, () => a.toast(lampTitle(i + 1)));
     tile.position.set((i % cols - (cols - 1) / 2) * pitch, gridTop + Math.floor(i / cols) * (TILE_H + 10));
     // the lamp's number alone: a word with it does not fit a phone's tile (the toast names the title)
-    const n = fit(label(formatAmount(at), 56, lit ? COLORS.text : COLORS.dim), tileW - 30);
+    const n = fit(label(formatAmount(at), 56, lit ? SLIP_INK.text : SLIP_INK.dim), tileW - 30);
     n.y = -50;
     const glyph = lampGlyph(80, lit);
     glyph.y = 30;

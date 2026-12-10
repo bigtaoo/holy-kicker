@@ -123,7 +123,14 @@ Three layers, always in this order from outside in:
 
 Accents: bronze (bells, locks, the settings cog), jade (the jade currency and jade chest inlay).
 Control panels with no list in them (settings, pause, the revive panel) keep lacquer inside and
-lay their controls straight on it.
+lay their controls straight on it, under gold-leaf headings.
+
+A content slip (`ui/widgets/paperSlip.ts`, built 2026-12-10) comes in three tones: **plain** (open:
+a task under way, an offer), **lit** (its reward waits: lighter paper and a gold-leaf rule) and
+**unlit** (claimed, or not reached yet: aged paper). Text on it is ink and muted ink (`SLIP_INK`);
+an amount of jade or copper is ink too, since their green and orange do not read on paper, and the
+coin's icon beside it says which. A claim button keeps its saffron on the slip; a price is a lacquer
+button.
 
 ## 6. Shapes and motifs
 
@@ -205,8 +212,15 @@ coins in code), except the training dummy, which the Train page's redo draws wit
 - **Display:** Lilita One stays for titles, buttons and big numbers in the Latin languages
   (`ui/widgets/fonts.ts`). The theme comes from what a title sits on (the brush swash, the eave), not from
   the letters.
-- **Body:** system fonts today; a rounded body font for the Latin languages is a separate
-  decision, still open.
+- **Body:** the system's bold sans, decided 2026-12-10 (A1). The theme comes from the materials (ink
+  on paper, gold leaf on lacquer), not from the letters, and a body font costs on every first screen:
+  `check:firstload` gates the JS at `GATE_KB` and does not count fonts, but a player still waits for
+  one, and a late swap reflows every wrapped line the layout sweep measured. The system font is the same
+  in every language, so a Latin line and a CJK or Thai line beside it match in weight. Revisit only
+  with a rounded Latin font that loads with the lobby's later chunk (never the first screen), for the
+  Latin locales only, at most about 30 kB of woff2, with the layout sweep rerun.
+- **Tabs** that switch a panel's pages (results, pause) name their pages in the display font, like the
+  lobby's tab bar.
 - **Colour:** ink on paper, cream on lacquer, goldLeaf for headings on lacquer. White stays only
   for numbers flying over the battlefield.
 - CJK, Thai and the rest keep the system fonts.
@@ -288,16 +302,21 @@ to do.
 - **Level-up and shrine:** three paper cards on the night, each with its kind's ribbon. A pick
   stamps its seal; the other cards drop away.
 - **Results:** a lacquer frame on the night. Stars stamp in, and the reward rows are paper slips.
+  Summary and Build are lacquer tabs: the open one lit lacquer with a gold-leaf rim and a gold-leaf
+  name, the other deep lacquer with a bronze rim (`ui/widgets/pillTabs.ts`; the pause panel's too).
+- **Tasks, achievements, merit, trial, lamps, the gift calendar:** every row or tile is a paper slip
+  on the lacquer panel, lit while its reward waits and aged once claimed (built 2026-12-10).
   "Up next" shows the boss in a moon gate. The red and teal sentence tips become quiet icon rows.
 - **HUD:** the XP bar is a string of beads. The wave banner sits on an ink swash. The boss bar is
   lacquer with the boss's cold colour inside. Nothing covers the middle of the field.
 - **Shop:** each offer is a paper slip with a lacquer box icon. Prices sit on lacquer buttons, and
-  the one free or ad offer is saffron.
+  the one free or ad offer is saffron. (Built 2026-12-10: the slip sits inside the card's lacquer
+  frame; "come back tomorrow" is vermilion ink.)
 - **Train:** the 100 dots become a stone stair up a mountain to a temple, with the wooden dummy at
   the top. Each step is lit when trained. (Done in U4, 2026-12-07: `ui/train/trainStair.ts` and
   `trainMountain.ts`; a shrine gate marks where the ×2 half begins.)
-- **Settings, pause, revive:** lacquer panels with cream text and bronze controls. The settings'
-  grain is the quiet ±6 %.
+- **Settings, pause, revive:** lacquer panels with cream text and bronze controls, the settings'
+  headings in gold leaf. The settings' grain is the quiet ±6 %.
 
 ## 14. How we check it
 
@@ -322,10 +341,12 @@ to do.
      gold-leaf trim; the open tab is lit lacquer with a gold-leaf rim and a gold name, so PLAY stays the
      lobby's only saffron thing. The menu blur lies under the night (55 %) with a deep-night rim.
      A button's label turns to ink on a light face (`readableOn`, WCAG AA).
-   - Left for later steps: the paper slips for the content on the panels (shop offers, task rows,
-     reward rows; section 5), prices on lacquer buttons with only the free or ad offer saffron
-     (section 13), the eave line on the bars (step 7), and a few hard-coded fills (the gift calendar's
-     lit day, the weekly board's medals).
+   - Done in A1 (2026-12-10): the paper slips for the content on the panels (shop offers, task and
+     achievement rows, the merit, trial, lamp and gift tiles; section 5), prices on lacquer buttons with
+     only the free or ad offer saffron (section 13), the gift calendar's lit day, gold-leaf headings
+     in settings and lacquer tabs on the results and pause panels.
+   - Left for later steps: the eave line on the bars (step 7), the weekly board's medals, and the
+     results' reward rows as slips.
    - The corgi's values stay as they are.
 5. Paper cards and seals; the kind ribbons (built for the level-up cards, the pick timeline and the
    technique slips).

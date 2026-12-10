@@ -16,6 +16,7 @@ import { button } from '../widgets/button';
 import { dot } from '../widgets/badges';
 import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
+import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
 
 // The achievements page of the tasks panel (meta/achievements.ts), and the Daily / Weekly / Merit / Trial /
 // Achievements (and, from the chapter 10 clear, Lamps) switch the pages share at the top. Builders only, like
@@ -57,6 +58,22 @@ export function rowSpot(b: TasksBox, k: number, top: number): { x: number; y: nu
   const cols = b.w / COLUMN_W;
   const col = Math.floor(k / b.rows);
   return { x: cols > 1 ? (col - (cols - 1) / 2) * COLUMN_W : 0, y: top + b.head + ROWS_TOP + (k % b.rows) * ROW_H };
+}
+
+/**
+ * A row's paper slip, a little inside its column and under its pitch; it sits a little low, as the
+ * gauge reaches lower than the name does.
+ */
+const SLIP = { w: 920, h: 148, y: 5 } as const;
+
+/**
+ * The slip under a row in `state` (a task's or an achievement's): plain while open, lit while its
+ * reward waits, aged once claimed (docs/art-direction.md "Materials"). The corgi's rows sit on the panel.
+ */
+export function rowSlip(state: 'open' | 'ready' | 'claimed'): Container {
+  const s = paperSlip(SLIP.w, SLIP.h, state === 'ready' ? 'lit' : state === 'claimed' ? 'unlit' : 'plain');
+  s.y = SLIP.y;
+  return s;
 }
 
 /** Just under the rows when `count` of them are shown. */
@@ -152,7 +169,8 @@ export function achieveRows(save: SaveData, page: number, box: TasksBox, top: nu
     const row = new Container();
     const spot = rowSpot(box, k, top);
     row.position.set(spot.x, spot.y);
-    const name = fit(label(goalText(g), 48, state === 'claimed' ? COLORS.dim : COLORS.text, { align: 'left' }), 560);
+    row.addChild(rowSlip(state));
+    const name = fit(label(goalText(g), 48, state === 'claimed' ? SLIP_INK.dim : SLIP_INK.text, { align: 'left' }), 560);
     name.anchor.set(0, 0.5);
     name.position.set(-430, -30);
     const have = Math.min(g.n, achievementProgress(save, g.kind));
@@ -161,14 +179,14 @@ export function achieveRows(save: SaveData, page: number, box: TasksBox, top: nu
     row.addChild(name, bar.view);
     // a tier is a rank, not a count
     if (g.kind !== 'tier') {
-      const count = label(g.kind === 'kills' ? `${formatAmount(have)}/${formatAmount(g.n)}` : `${have}/${g.n}`, 48, COLORS.dim);
+      const count = label(g.kind === 'kills' ? `${formatAmount(have)}/${formatAmount(g.n)}` : `${have}/${g.n}`, 48, SLIP_INK.dim);
       count.anchor.set(0, 0.5);
       // "10K/10K" stays clear of the claim button
       count.position.set(-90, 40);
       row.addChild(count);
     }
     if (state === 'open') {
-      const pays = label(t('achieve.reward', { jade: g.jade }), 48, COLORS.jade);
+      const pays = label(t('achieve.reward', { jade: g.jade }), 48, SLIP_INK.jade);
       pays.x = 320;
       row.addChild(pays);
     } else {

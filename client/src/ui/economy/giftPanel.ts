@@ -13,6 +13,9 @@ import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
 import { dot } from '../widgets/badges';
 import { fit, label } from '../widgets/text';
+import { PAPER_CARDS } from '../cards/cardDress';
+import { TEMPLE } from '../widgets/palette';
+import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
 
 // The welcome calendar (meta/welcome.ts): a week of gifts in seven cells, the last one (a monk)
 // twice as wide. Claimed ones carry a tick, today's is lit, the rest wait; a missed day only
@@ -89,14 +92,20 @@ export function giftCell(day: number, haul: Haul, monk: string | undefined, stat
   picture?: Container | null): Container {
   const c = new Container();
   const lit = state === 'ready';
-  c.addChild(panel(cw, CELL_H, lit ? 0x6a4a14 : state === 'claimed' ? COLORS.panelLocked : COLORS.panel, 22));
-  if (lit) c.addChild(new Graphics().roundRect(-cw / 2, -CELL_H / 2, cw, CELL_H, 22).stroke({ color: COLORS.gold, width: 8 }));
-  const name = fit(label(t('gift.day', { n: day }), 48, lit ? COLORS.gold : COLORS.text), cw - 30);
+  // a paper slip, today's lit and the claimed aged (the corgi's: a gold-rimmed amber panel, an unlit one)
+  c.addChild(
+    paperSlip(cw, CELL_H, lit ? 'lit' : state === 'claimed' ? 'unlit' : 'plain', 22,
+      lit ? 0x6a4a14 : state === 'claimed' ? COLORS.panelLocked : COLORS.panel),
+  );
+  if (lit && !PAPER_CARDS)
+    c.addChild(new Graphics().roundRect(-cw / 2, -CELL_H / 2, cw, CELL_H, 22).stroke({ color: COLORS.gold, width: 8 }));
+  const gold = PAPER_CARDS ? SLIP_INK.text : COLORS.gold;
+  const name = fit(label(t('gift.day', { n: day }), 48, lit ? gold : SLIP_INK.text), cw - 30);
   name.y = -CELL_H / 2 + 42;
   c.addChild(name);
   const coins = [
-    ...(haul.jade > 0 ? [['jade', haul.jade, COLORS.jade] as const] : []),
-    ...(haul.copper > 0 ? [['copper', haul.copper, COLORS.copper] as const] : []),
+    ...(haul.jade > 0 ? [['jade', haul.jade, SLIP_INK.jade] as const] : []),
+    ...(haul.copper > 0 ? [['copper', haul.copper, SLIP_INK.copper] as const] : []),
   ];
   const owned = monk !== undefined && !haul.monk;
   const art = picture !== undefined ?
@@ -113,7 +122,7 @@ export function giftCell(day: number, haul: Haul, monk: string | undefined, stat
     c.addChild(art);
     if (lit) {
       // today's gift turns slow rays behind it and jiggles now and then, waiting to be claimed
-      const r = rays(12, Math.min(cw, CELL_H) * 0.42, COLORS.gold, 0.3);
+      const r = rays(12, Math.min(cw, CELL_H) * 0.42, PAPER_CARDS ? TEMPLE.goldLeaf : COLORS.gold, PAPER_CARDS ? 0.5 : 0.3);
       r.y = art.y;
       c.addChildAt(r, c.getChildIndex(art));
       spin(r);
@@ -121,12 +130,12 @@ export function giftCell(day: number, haul: Haul, monk: string | undefined, stat
     }
   }
   if (owned) {
-    const l = fit(label(t('shop.owned'), 48, COLORS.dim), cw - 30);
+    const l = fit(label(t('shop.owned'), 48, SLIP_INK.dim), cw - 30);
     l.y = 58;
     c.addChild(l);
   }
   if (haul.monk) {
-    const l = fit(label(t(`monk.${haul.monk}.name`), 48, COLORS.gold), cw - 30);
+    const l = fit(label(t(`monk.${haul.monk}.name`), 48, gold), cw - 30);
     l.y = CELL_H / 2 - 50;
     c.addChild(l);
   }

@@ -10,6 +10,12 @@ import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { label } from '../widgets/text';
 import { panel } from '../widgets/panel';
+import { PAPER_CARDS } from '../cards/cardDress';
+import { TEMPLE } from '../widgets/palette';
+import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
+
+/** How far a card's paper slip sits inside its lacquer frame. */
+const SLIP_IN = 26;
 
 // The Shop tab's chest cards (lobbyEconomy.ts holds the tab and what a tap does). Portrait stacks
 // them down the middle, a wide card each, chest left, lines in the middle, button right; a
@@ -84,6 +90,8 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
   const { save, now } = d;
   const card = new Container();
   card.addChild(panel(w, h));
+  // the offer on a paper slip in its lacquer frame (docs/art-direction.md "Materials"); the corgi's on the panel
+  if (PAPER_CARDS) card.addChild(paperSlip(w - 2 * SLIP_IN, h - 2 * SLIP_IN, 'plain', 18));
   // a taller card shows a bigger chest and spreads its lines; the text keeps its size
   const icon = iconSprite(d.icons, kind === 'copper' ? 'chest' : `chest_${kind}`, tall ? 240 : Math.min(230, 200 + (h - CARD_H) / 2));
   if (icon) {
@@ -108,11 +116,15 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
   const block = chestBlock(save, now, kind);
   // once every item is at the top tier the copper and jade chests say so instead of their count
   const status = block === 'full' ? t('shop.full') : left === null ? '' : left > 0 ? t('shop.left', { n: left }) : t('shop.tomorrow');
-  // "come back tomorrow" in red, outlined like the other red words on a dark card
+  // "come back tomorrow" in red: vermilion ink on paper, outlined like the other red words on the corgi's dark card
   const out = left === 0;
   // the name, what is inside (up to two lines) and today's count, stacked down the middle of the card
-  const lines: [string, number, number, boolean][] = [[t(`shop.${kind}`), 56, COLORS.text, false], [info, 48, COLORS.dim, false], [status,
-    48, out ? COLORS.danger : COLORS.dim, out]];
+  const lines: [string, number, number, boolean][] = [[t(`shop.${kind}`), 56, SLIP_INK.text, false], [info, 48, SLIP_INK.dim, false], [
+    status,
+    48,
+    out ? (PAPER_CARDS ? TEMPLE.vermilion : COLORS.danger) : SLIP_INK.dim,
+    out && !PAPER_CARDS,
+  ]];
   const textW = tall ? w - 80 : TEXT_W;
   const views: Text[] = lines.filter(([text]) => text).map(([text, size, fill, stroke]) => {
     const l = label(keep(text), size, fill, {
@@ -143,10 +155,13 @@ export function chestCard(d: ChestCardDeps, kind: ChestKind, w: number, h: numbe
     ? t('shop.copperPrice', { copper: formatAmount(copperChestPrice(save)) })
     : t('shop.open');
   const ok = !block && !d.playing;
-  const fill = !ok ? COLORS.panelLocked : kind === 'jade' ? COLORS.jade : kind === 'copper' ? COLORS.copper : COLORS.saffron;
+  // a price on a lacquer button, only what is free (or an ad) saffron; the corgi's prices in their coin's colour
+  const paid = kind === 'jade' || kind === 'copper';
+  const price = PAPER_CARDS ? COLORS.panel : kind === 'jade' ? COLORS.jade : COLORS.copper;
+  const fill = !ok ? COLORS.panelLocked : paid ? price : COLORS.saffron;
   const b = button(text, tall ? w - 120 : 300, 130, () => d.open(kind), {
     fill,
-    textFill: !ok ? COLORS.dim : kind === 'jade' || kind === 'copper' ? COLORS.outline : COLORS.text,
+    textFill: !ok ? COLORS.dim : paid && !PAPER_CARDS ? COLORS.outline : COLORS.text,
     video: kind === 'ad' && !playing,
     size: 48,
   });
