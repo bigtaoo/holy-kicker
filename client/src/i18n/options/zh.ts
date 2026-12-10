@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { optionsEn } from './en';
 
+// The options pages' strings in Chinese: the same keys as options/en.ts.
 export const optionsZh: Table<typeof optionsEn> = {
   options: {
     controls: '操作',

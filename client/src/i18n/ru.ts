@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runRu } from './run/ru';
 import { metaRu } from './meta/ru';
+import { optionsRu } from './options/ru';
 
 // Russian.
 export const ru: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const ru: Table<typeof en> = {
   },
   ...runRu,
   ...metaRu,
+  ...optionsRu,
 };

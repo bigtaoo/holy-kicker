@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runTh } from './run/th';
 import { metaTh } from './meta/th';
+import { optionsTh } from './options/th';
 
 // Thai.
 export const th: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const th: Table<typeof en> = {
   },
   ...runTh,
   ...metaTh,
+  ...optionsTh,
 };

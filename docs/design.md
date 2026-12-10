@@ -1083,6 +1083,18 @@ entries, daily tasks and ad counts, the week's goals, the merit path's season, p
 - The tables in `client/src/i18n/<lang>.ts` are shared by both games; the strings that name a
   game's world (heroes, relics, chapters, currencies, the story) sit in its theme's own tables,
   `i18n/monk/` and `i18n/corgi/`, and a build carries only its own (docs/reskin.md "Words").
+  Each language's table is split by domain, one file per language in each part: the core
+  (menus, HUD, panels) in `i18n/<lang>.ts`, the run's (spells, cards, results) in `i18n/run/`,
+  the lobby's pages (shop, gear, tasks, events) in `i18n/meta/`, the options pages and the events'
+  and gift codes' words in `i18n/options/`, the Codex's enemies in `i18n/monk/foes/` (the corgi's
+  in `i18n/corgi/foes.ts`); `<lang>.ts` spreads its parts. A new string goes into the part whose
+  screen shows it, in all 15 languages.
+- **No string missing, no English stand-in**: every language names every key (`Table<typeof en>`
+  fails the typecheck on a missing or extra one), and `i18n/missing.test.ts` fails on a string
+  that still reads as English in another language unless its `EXEMPT` list says why (wordless
+  strings, the game's name, the frozen corgi's Codex past en/zh). `i18n/literals.test.ts` scans
+  the client for text drawn without `t()`: a literal with letters handed to `label()`, `fit()` or
+  a `.text =`.
 - **One word per concept, in plain words**, the same in every table: enemies (敌人; not
   monsters, foes or 怪物; a crowd of them is the horde / 敌群), spells (法术) for the skill
   cards, including the ones a sutra unlocks (a sutra is the goal that opens one, not a word
@@ -1411,7 +1423,7 @@ Enemies n/total (`ui/lobby/foesTab.ts`). Enemies shows only those met: one page 
 enemy, turned with ‹ and › (no scrolling, so a pad reaches every cell), a cell per enemy with its
 name (elites in saffron, bosses in gold), and the tapped one's name, rank, one line and map below
 the grid (beside it in landscape). The names and lines are world words, in both themes' tables
-(`i18n/monk/foes.ts`, `i18n/corgi/foes.ts`). The late mobs (docs/content.md "Late mobs") stand on
+(`i18n/monk/foes/<lang>.ts`, `i18n/corgi/foes.ts`, which is in English and Chinese only while the corgi is frozen). The late mobs (docs/content.md "Late mobs") stand on
 the page of the map their first chapter replays: the mask dancer and the fuse ghost on map 1, the
 trail serpent on map 3.
 

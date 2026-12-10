@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesTh } from './foes/th';
 
 // Holy Kicker in Thai: the same keys as monk/en.ts.
 export const monkTh: Table<typeof monkEn> = {
@@ -389,7 +390,7 @@ export const monkTh: Table<typeof monkEn> = {
       sand: 'สีทราย',
       mahogany: 'สีมะฮอกกานี',
       peach: 'สีพีช',
-      lantern: 'แดงโคม',
+      lantern: 'โคม',
       butter: 'ประทีปเนย',
       flame: 'เปลวประทีป',
       radiance: 'รัศมี',
@@ -434,4 +435,5 @@ export const monkTh: Table<typeof monkEn> = {
       t12: 'เจ้าแห่งประทีป 108 ดวง',
     },
   },
+  ...monkFoesTh,
 };

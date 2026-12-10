@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesTr } from './foes/tr';
 
 // Holy Kicker in Turkish: the same keys as monk/en.ts.
 export const monkTr: Table<typeof monkEn> = {
@@ -389,7 +390,7 @@ export const monkTr: Table<typeof monkEn> = {
       sand: 'Kum',
       mahogany: 'Maun',
       peach: 'Şeftali',
-      lantern: 'Fener kırmızısı',
+      lantern: 'Fener',
       butter: 'Tereyağı kandili',
       flame: 'Kandil alevi',
       radiance: 'Işıltı',
@@ -434,4 +435,5 @@ export const monkTr: Table<typeof monkEn> = {
       t12: '108 Kandilin Efendisi',
     },
   },
+  ...monkFoesTr,
 };

@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runDe } from './run/de';
 import { metaDe } from './meta/de';
+import { optionsDe } from './options/de';
 
 // German.
 export const de: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const de: Table<typeof en> = {
   },
   ...runDe,
   ...metaDe,
+  ...optionsDe,
 };

@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
+import { corgiFoesEn } from './foes';
 
 // Corgi Commando in Indonesian: the same keys as corgi/en.ts. The XP pickups are camilan
 // (treats), so permata is the premium currency.
@@ -435,4 +436,7 @@ export const corgiId: Table<typeof corgiEn> = {
       t12: 'Penjaga 108 Suar',
     },
   },
+  // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
+  ...corgiFoesEn,
+  controls: { kick: 'Terkaman Super' },
 };

@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
+import { corgiFoesEn } from './foes';
 
 // Corgi Commando in Turkish: the same keys as corgi/en.ts. The XP pickups are ikram (treats),
 // so elmas is the premium currency.
@@ -435,4 +436,7 @@ export const corgiTr: Table<typeof corgiEn> = {
       t12: '108 Ateşin Bekçisi',
     },
   },
+  // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
+  ...corgiFoesEn,
+  controls: { kick: 'Süper Atılış' },
 };
