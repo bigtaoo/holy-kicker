@@ -6,7 +6,7 @@ import type { BoardReply, ReplayWire, RunEntry } from './protocol';
 import { CURRENT_ENGINE, chapterConfig, resimulate } from './resim';
 import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 import { INSTALL, playChapter } from './testPlay';
 
 const NOW = Date.parse('2026-10-22T09:30:00Z');

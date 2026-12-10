@@ -3,7 +3,7 @@ import { claimSteps, liveKeys, liveOf, tallyLive, withVault, type LiveTally } fr
 import { MemoryLiveVault, type CodeDoc, type LiveVault } from './liveVault';
 import type { LiveEvent } from './protocol';
 import { route, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 // The live-ops numbers of GET /v1/stats (liveStats.ts, the /dash "Live ops" section). The stores'
 // tallies are held to the same counts by storeContract.ts; this covers the rows and the vault's part.

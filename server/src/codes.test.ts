@@ -5,7 +5,7 @@ import { MemoryLiveVault } from './liveVault';
 import { CODE_LIMITS, checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay,
   type CodeRow } from './protocol';
 import { RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const NOW = Date.parse('2026-12-07T12:00:00Z');
 const INSTALL = 'abcdefgh1234';

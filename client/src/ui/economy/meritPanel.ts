@@ -1,7 +1,8 @@
 import { Container } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { meritWaiting, stepCopper, thisSeason, untilNextSeason } from '../../meta/merit';
+import { meritWaiting, stepCopper, thisSeason } from '../../meta/merit';
+import { untilNextSeason } from '../../meta/season';
 import type { SaveData } from '../../meta/save';
 import type { TasksBox } from './achievePanel';
 import { iconSprite, type IconSheet } from '../hud/buildBar';

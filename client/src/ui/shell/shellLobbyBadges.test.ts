@@ -1,7 +1,7 @@
 import { Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../meta/balance';
-import { seasonOf } from '../../meta/merit';
+import { seasonOf } from '../../meta/season';
 import { lobbyWaiting, tasksWaiting, waitingCount } from '../../meta/waiting';
 import { named, shown } from '../../testkit/liveRun';
 import { lobbyRig, openTab } from '../../testkit/lobbyRig';

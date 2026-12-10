@@ -5,7 +5,7 @@ import type { TaoAsset } from '../../game/tao/TaoActor';
 import { formatAmount, t, type Key } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { dyeBlock, dyePrice, ownsDye, seasonDye, shopDyes } from '../../meta/dyes';
-import { seasonOf } from '../../meta/merit';
+import { seasonOf } from '../../meta/season';
 import type { SaveData } from '../../meta/save';
 import { thisTrial } from '../../meta/trial';
 import { iconSprite, type IconSheet } from '../hud/buildBar';

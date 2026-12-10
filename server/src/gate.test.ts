@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GATE_RETRY_MS, GATE_TTL_MS, GateBook, gateRoute } from './gate';
 import { GATE_LIMITS, checkGateChange, checkGateRule, gateAction, gateAsk, gateFor, type GateAsk, type GateRule } from './protocol';
 import { route, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const NOW = Date.parse('2026-12-07T12:00:00Z');
 const ASK: GateAsk = { host: 'web', game: 'monk', build: '1.0.0+abc1234', engine: 58 };

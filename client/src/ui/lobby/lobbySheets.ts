@@ -8,7 +8,7 @@ import { buyMonk, chooseMonk, monkPrice } from '../../meta/monks';
 import type { SaveData } from '../../meta/save';
 import type { IconSheet } from '../hud/buildBar';
 import { formPanel } from '../gear/formPanel';
-import type { LobbyTrack } from '../economy/lobbyEconomy';
+import type { LobbyTrack } from '../economy/economyHost';
 import { dyePanel } from '../panels/dyePanel';
 import { monkPanel } from '../panels/monkPanel';
 import type { DyeSheet } from './dyeSheet';

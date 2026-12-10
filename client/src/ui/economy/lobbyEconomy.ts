@@ -1,83 +1,46 @@
 import type { OfferPlace, PropValue } from '@hk/protocol';
 import { Container } from 'pixi.js';
 import { t, type Key } from '../../i18n';
-import { achievementsReady, claimAchievement, claimAllAchievements } from '../../meta/achievements';
 import { BALANCE } from '../../meta/balance';
-import { claimBonus, claimTask, tasksOpen, today, untilNextDay } from '../../meta/daily';
-import { claimGoal, claimWeekBonus, thisWeek } from '../../meta/goals';
-import { claimMerit } from '../../meta/merit';
+import { untilNextDay } from '../../meta/daily';
 import { lampBlock, lampPrice, lightLamp } from '../../meta/lamps';
-import { claimTrial } from '../../meta/trial';
-import { dyeName } from '../panels/dyePanel';
 import type { Haul } from '../../meta/haul';
-import { canDouble, collectPatrol, patrolHours, patrolOpen, quickLeft, quickPatrol, type QuickPay } from '../../meta/patrol';
+import { collectPatrol, patrolHours, quickPatrol, type QuickPay } from '../../meta/patrol';
 import { openProgressChest } from '../../meta/progressChests';
 import type { SaveData } from '../../meta/save';
-import { lobbyWaiting, tasksWaiting } from '../../meta/waiting';
 import { OfferLog } from '../../net/offers';
-import type { Store } from '../../platform/types';
-import { claimGift, giftReady, nextGift } from '../../meta/welcome';
-import { backMore, backWaiting, claimBack } from '../../meta/back';
-import { dayKey } from '../../meta/daily';
-import { claimEvent, eventWaiting, lanternTrack, schedule } from '../../meta/events';
-import { payHaul } from '../../meta/haul';
-import { backPanel } from './backPanel';
+import { schedule } from '../../meta/events';
 import { eventCard } from './eventCard';
-import { eventPanel } from './eventPanel';
-import { giftPanel } from './giftPanel';
 import { CHEST_KINDS, chestBlock, chestsLeft, jadeTargeted, openChest, type ChestKind } from '../../meta/shop';
 import type { ItemId } from '../../meta/gear';
-import { chestPick } from './chestPick';
 import { CARD_W, chestCard, shopSpots } from './shopCards';
 import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
 import { lampTitle } from './lampPanel';
-import { iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
-import { hoursText, patrolPanel, tasksPanel, type Live, type PatrolLook, type Tick } from './economyPanels';
+import { hoursText, type Live, type Tick } from './economyPanels';
 import { haulChest } from './haulCeremony';
 import { haulPanel } from './haulPanel';
-import { railButton, setRailSub } from '../lobby/lobbyRail';
 import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
+import type { EconomyHost } from './economyHost';
+import { giftRail, patrolRail, tasksRail, type RailDeps } from './economyRails';
+import { modalPanel, type Modal, type ModalActs } from './economyModals';
 
 // The lobby's economy (docs/live-ops.md "Retention", "Ads and monetization"): the Shop tab's
 // chests (and on iOS the ad-free card, adFreeCard.ts), the patrol and daily-task buttons on
-// the Play tab's left rail, a new player's welcome gift, and their panels. Holds what is open and whether an
-// ad or a purchase is under way; the save changes themselves are pure (meta/shop.ts, meta/patrol.ts,
-// meta/daily.ts) and go back to the
-// lobby to store. Each one that went through is reported to analytics: a chest or a quick patrol
+// the Play tab's left rail (economyRails.ts), a new player's welcome gift, and their panels
+// (economyModals.ts). Holds what is open and whether an ad or a purchase is under way; the save
+// changes themselves are pure (meta/shop.ts, meta/patrol.ts, meta/daily.ts) and go back to the
+// lobby (economyHost.ts) to store. Each one that went through is reported to analytics: a chest or a quick patrol
 // as `buy`, anything paid out as `claim`, every ad-free buy or restore as `iap`.
 //
 // Rewarded offers are hidden, not shown disabled, when the host has no ad (CrazyGames' rule
 // for adblocked players).
 
-export interface EconomyHost {
-  save(): SaveData;
-  change(save: SaveData): void;
-  relayout(): void;
-  toast(text: string): void;
-  /** Plays the rewarded ad offered at `at`; resolves whether it finished. */
-  rewarded(at: OfferPlace): Promise<boolean>;
-  /** The icon sheet, with the chests as chest_free, chest_ad, chest_jade and (the copper one) chest. */
-  icons: IconSheet;
-  /** What the patrol panel's scene is drawn with. */
-  patrolLook(): PatrolLook;
-  /** The ad-free card's purchase; null on every host but iOS. */
-  store: Store | null;
-  track: LobbyTrack;
-  /** Starts this season's trial run (meta/trial.ts). */
-  playTrial(): void;
-}
-
-/** Reports a lobby purchase, payout or rewarded offer to analytics (Backend.track). */
-export type LobbyTrack = (e: 'buy' | 'claim' | 'iap' | 'offer', p: Record<string, PropValue>) => void;
-
 const CHEST_TOASTS = { jade: 'shop.noJade', copper: 'gear.noCopper', used: 'shop.tomorrow', full: 'shop.full' } as const satisfies Record<
   string,
   Key
 >;
-
-type Modal = 'patrol' | 'tasks' | 'gift' | 'pick' | 'back' | 'event' | null;
 
 /** What the player is told after an ad-free buy or restore (nothing after a cancel). */
 const AD_FREE_TOASTS: Record<'buy' | 'restore', Record<string, Key>> = {
@@ -86,7 +49,7 @@ const AD_FREE_TOASTS: Record<'buy' | 'restore', Record<string, Key>> = {
 };
 
 export class EconomyUi {
-  private modal: Modal = null;
+  private modal: Modal | null = null;
   private haul: Haul | null = null;
   /** Seconds the haul popup has been up, for its pop (haulPanel.ts). */
   private haulAge = 0;
@@ -129,48 +92,14 @@ export class EconomyUi {
     for (const f of this.live) f();
   }
 
-  /** The Patrol button for the Play tab's left rail: the hours stored, a badge once it is full. */
+  /** The Patrol button for the Play tab's left rail (economyRails.ts). */
   patrolRail(): Container {
-    const save = this.host.save();
-    const open = patrolOpen(save);
-    const r = railButton({
-      icon: open ? iconSprite(this.host.icons, 'patrol', 100) : lockIcon(this.host.icons, 70),
-      name: t('patrol.title'),
-      dim: !open,
-    }, () => {
-      if (!open) return this.host.toast(t('tab.unlockFirstRun'));
-      this.show('patrol');
-    });
-    const refresh = () => {
-      const hours = patrolHours(this.host.save(), this.now());
-      const full = open && hours >= BALANCE.patrol.capHours;
-      // the first minute after setting out reads as a start, not as "0h 0m"
-      setRailSub(r, !open ? '' : full ? t('patrol.full') : hours < 1 / 60 ? t('patrol.started') : hoursText(hours));
-      r.badge.visible = full;
-    };
-    refresh();
-    this.live.push(refresh);
-    return r.view;
+    return patrolRail(this.rails());
   }
 
-  /**
-   * The Tasks button under Patrol, once tasks are open: a badge with how many can be claimed over
-   * its four pages. A badge, not a dot: the lobby's one-dot-at-a-time rule used to hide it
-   * whenever a tab or the monk had a dot of its own, while the results screen counted the tasks.
-   */
+  /** The Tasks button under Patrol, once tasks are open (economyRails.ts). */
   tasksRail(): Container | null {
-    const save = this.host.save();
-    if (!tasksOpen(save)) return null;
-    const w = lobbyWaiting(save, this.now());
-    const daily = w.tasks > 0;
-    const week = w.goals > 0;
-    const merit = w.merit > 0;
-    const achieve = w.achievements > 0;
-    const trial = w.trial > 0;
-    const lamps = w.lamps;
-    return railButton({ icon: iconSprite(this.host.icons, 'tasks', 100), name: t('tasks.button'), count: tasksWaiting(w) }, () => {
-      this.openTasks(daily ? 'daily' : week ? 'week' : merit ? 'merit' : trial ? 'trial' : achieve ? 'achieve' : lamps ? 'lamps' : 'daily');
-    }).view;
+    return tasksRail(this.rails());
   }
 
   /** Opens the tasks panel on page `view` (the trial's after a trial run). */
@@ -180,44 +109,13 @@ export class EconomyUi {
     this.show('tasks');
   }
 
-  /**
-   * The welcome gift (meta/welcome.ts) for the right rail: lit with a badge when today's is waiting,
-   * dim with "tomorrow" once it is taken; null before the first run and after the last. It opens
-   * the week's calendar (giftPanel.ts).
-   */
+  /** The welcome or return gift for the right rail (economyRails.ts); null when neither is on. */
   giftRail(): Container | null {
-    const save = this.host.save();
-    const gift = nextGift(save);
-    if (!save.firstRunDone) return null;
-    if (!gift) return this.backRail();
-    const ready = giftReady(save, this.now());
-    return railButton({
-      icon: iconSprite(this.host.icons, 'chest_free', 104),
-      name: t('gift.button'),
-      // the gift's name is too long for the rail; the toast names it once claimed
-      sub: ready ? '' : t('gift.later'),
-      lit: ready,
-      dim: !ready,
-      count: ready ? 1 : 0,
-    }, () => this.show('gift')).view;
+    return giftRail(this.rails());
   }
 
-  /**
-   * The return gift (meta/back.ts) in the welcome gift's place once that is done: lit with a badge
-   * on a day one waits, dim with "tomorrow" between them; null outside a return. Opens backPanel.ts.
-   */
-  private backRail(): Container | null {
-    const back = this.host.save().back;
-    if (!backMore(back)) return null;
-    const ready = backWaiting(back, dayKey(this.now())) !== null;
-    return railButton({
-      icon: iconSprite(this.host.icons, 'chest_free', 104),
-      name: t('gift.button'),
-      sub: ready ? '' : t('gift.later'),
-      lit: ready,
-      dim: !ready,
-      count: ready ? 1 : 0,
-    }, () => this.show('back')).view;
+  private rails(): RailDeps {
+    return { host: this.host, now: this.now, live: this.live, show: (m) => this.show(m), openTasks: (v) => this.openTasks(v) };
   }
 
   /** The event card under the chapter card (eventCard.ts), `w` wide; null while no event shows. */
@@ -289,89 +187,8 @@ export class EconomyUi {
   overlay(w: number, h: number): Container | null {
     if (!this.modal && !this.haul) return null;
     const c = new Container();
-    const save = this.host.save();
-    if (this.modal === 'patrol') {
-      if (canDouble(save, this.now())) this.offers.place('patrol_double');
-      if (quickLeft(save, this.now(), 'ad') > 0) this.offers.place('patrol_quick');
-      c.addChild(patrolPanel(save, this.now, w, h, this.adOk, this.playing, {
-        collect: (double) => void this.collect(double),
-        quick: (pay) => void this.quick(pay),
-        close: () => this.show(null),
-        toast: (text) => this.host.toast(text),
-      }, this.host.patrolLook(), this.live, this.ticks));
-    } else if (this.modal === 'tasks') {
-      c.addChild(tasksPanel(save, this.now(), w, h, this.tasksView, this.achievePage, this.host.icons, {
-        claimTask: (i) =>
-          this.claim(claimTask(this.host.save(), this.now(), i), [{ what: 'task', task: i,
-            kind: today(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
-        bonus: () => this.claim(claimBonus(this.host.save(), this.now()), [{ what: 'bonus' }]),
-        claimGoal: (i) =>
-          this.claim(claimGoal(this.host.save(), this.now(), i), [{ what: 'goal', goal: i,
-            kind: thisWeek(this.host.save(), this.now()).tasks[i]?.kind ?? '' }]),
-        weekBonus: () => this.pay(claimWeekBonus(this.host.save(), this.now()), 'claim', { what: 'weekBonus' }),
-        claimMerit: () => this.pay(claimMerit(this.host.save(), this.now()), 'claim', { what: 'merit' }),
-        claimTrial: () => {
-          const r = claimTrial(this.host.save(), this.now());
-          this.pay(r, 'claim', { what: 'trial' });
-          if (r && r.dye >= 0) this.host.toast(t('dye.got', { name: dyeName(BALANCE.dyes.list[r.dye].id) }));
-        },
-        startTrial: () => this.host.playTrial(),
-        lightLamp: () => this.lamp(),
-        toast: (text) => this.host.toast(text),
-        claim: (i) => this.claim(claimAchievement(this.host.save(), i), [{ what: 'achievement', goal: i }]),
-        claimAll: () => {
-          const goals = achievementsReady(this.host.save()).map((i) => ({ what: 'achievement', goal: i, all: true }));
-          this.claim(claimAllAchievements(this.host.save()), goals);
-        },
-        page: (n) => {
-          this.achievePage = n;
-          this.host.relayout();
-        },
-        view: (v) => {
-          this.tasksView = v;
-          this.achievePage = 0;
-          this.host.relayout();
-        },
-        close: () => this.show(null),
-      }));
-    } else if (this.modal === 'gift') {
-      c.addChild(giftPanel(save, this.now(), w, h, this.host.icons, {
-        claim: () => {
-          const r = claimGift(this.host.save(), this.now());
-          if (r) this.pay(r, 'claim', { what: 'gift', n: r.n, ...(r.haul.monk ? { monk: r.haul.monk } : {}) });
-        },
-        close: () => this.show(null),
-      }));
-    } else if (this.modal === 'pick') {
-      c.addChild(chestPick(save, w, h, this.host.icons, { pick: (item) => this.buyJade(item), close: () => this.show(null) }));
-    } else if (this.modal === 'back') {
-      c.addChild(backPanel(save.back, dayKey(this.now()), w, h, this.host.icons, {
-        claim: () => {
-          const s = this.host.save();
-          const r = claimBack(s, s.back, dayKey(this.now()));
-          if (r)
-            this.pay({ save: { ...payHaul(s, r.haul), back: r.back }, haul: r.haul }, 'claim', { what: 'back', n: s.back.given,
-              tier: s.back.tier });
-        },
-        close: () => this.show(null),
-      }));
-    } else if (this.modal === 'event') {
-      const track = lanternTrack(save, this.now());
-      if (track) {
-        c.addChild(eventPanel(save, track.e, track.p, this.now(), w, h, this.host.icons, {
-          claim: () => {
-            const s = this.host.save();
-            const cur = lanternTrack(s, this.now());
-            const steps = cur ? eventWaiting(cur.p) : [];
-            const r = cur && claimEvent(s, cur.p);
-            if (r)
-              this.pay({ save: { ...payHaul(s, r.haul), event: r.progress }, haul: r.haul }, 'claim', { what: 'event', event: cur.e.id,
-                steps: steps.join(',') });
-          },
-          close: () => this.show(null),
-        }));
-      }
-    }
+    const panel = this.modal && modalPanel(this.modal, this.acts(), w, h);
+    if (panel) c.addChild(panel);
     if (this.haul) {
       const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
         this.haul = null;
@@ -384,7 +201,38 @@ export class EconomyUi {
     return c;
   }
 
-  private show(modal: Modal): void {
+  /** What the open panel reads and calls (economyModals.ts). */
+  private acts(): ModalActs {
+    return {
+      host: this.host,
+      now: this.now,
+      adOk: this.adOk,
+      playing: this.playing,
+      offers: this.offers,
+      live: this.live,
+      ticks: this.ticks,
+      tasksView: this.tasksView,
+      achievePage: this.achievePage,
+      page: (n) => {
+        this.achievePage = n;
+        this.host.relayout();
+      },
+      view: (v) => {
+        this.tasksView = v;
+        this.achievePage = 0;
+        this.host.relayout();
+      },
+      show: (m) => this.show(m),
+      claim: (next, events) => this.claim(next, events),
+      pay: (r, e, p) => this.pay(r, e, p),
+      lamp: () => this.lamp(),
+      collect: (double) => void this.collect(double),
+      quick: (pay) => void this.quick(pay),
+      buyJade: (item) => this.buyJade(item),
+    };
+  }
+
+  private show(modal: Modal | null): void {
     this.modal = modal;
     this.host.relayout();
   }

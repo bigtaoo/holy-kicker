@@ -22,12 +22,15 @@ import type { RunHost } from './runFlow';
 import { reachedWave } from './runSummary';
 import { weeklyInvite, weeklyLink, type WeeklyLink } from './runShare';
 
-// The ends of the runs that are not a chapter's (RunFlow settles those itself): a daily or weekly
+// The ends of the runs that are not a chapter's (runResults.ts settles those): a daily or weekly
 // challenge's, the season trial's and the arena's, each paid out and on to its own results.
 
 /** What settling such a run needs from the run that ended (RunFlow.kit). */
 export interface SettleKit {
   readonly host: RunHost;
+  /** The run's chapter and its track. */
+  readonly chapter: number;
+  readonly hard: boolean;
   /** Enemies defeated in the run. */
   readonly kills: number;
   /** Reports an offer to analytics. */

@@ -1,14 +1,13 @@
-// Fails if any module of the engine imports itself back through a chain of relative imports.
-// A cycle makes the load order decide which module sees the other's exports as undefined, and
-// it hides which part of the simulation depends on which; the engine keeps a one-way graph.
-// client/src and server/src are only reported (pass --strict-all to fail on them too).
+// Fails if any module of the engine, client/src or server/src imports itself back through a chain
+// of relative imports. A cycle makes the load order decide which module sees the other's exports as
+// undefined, and it hides which part depends on which; every workspace keeps a one-way graph.
 //
 // Type-only imports (`import type`, `export type … from`, or a named list whose every name is
 // `type`) are erased by the compiler, and a dynamic `import()` runs only after every module has
 // loaded, so neither can cause a load-order bug: both are left out by default. --types counts
 // type-only imports as well and --lazy dynamic ones, to see the full picture.
 //
-// Usage: node build/checkCycles.mjs [--types] [--lazy] [--verbose] [--strict-all]
+// Usage: node build/checkCycles.mjs [--types] [--lazy] [--verbose]
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,13 +15,11 @@ import ts from 'typescript';
 import { isMain } from './isMain.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const STRICT = ['engine'];
-const REPORT = ['client/src', 'server/src'];
+const STRICT = ['engine', 'client/src', 'server/src'];
 const args = process.argv.slice(2);
 const withTypes = args.includes('--types');
 const withLazy = args.includes('--lazy');
 const verbose = args.includes('--verbose');
-const strictAll = args.includes('--strict-all');
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -138,8 +135,7 @@ function sampleLoop(graph, comp) {
 
 if (isMain(import.meta.url)) {
   let failed = false;
-  for (const dir of [...STRICT, ...REPORT]) {
-    const strict = strictAll || STRICT.includes(dir);
+  for (const dir of STRICT) {
     const graph = graphOf(dir);
     const found = cycles(graph);
     const rel = (f) => relative(join(ROOT, dir), f).replaceAll('\\', '/');
@@ -148,13 +144,12 @@ if (isMain(import.meta.url)) {
       continue;
     }
     const modules = found.reduce((n, c) => n + c.length, 0);
-    const say = strict ? console.error : console.log;
-    say(`${dir}: ${found.length} import cycle(s) through ${modules} modules${strict ? '' : ' (reported only)'}`);
+    console.error(`${dir}: ${found.length} import cycle(s) through ${modules} modules`);
     for (const comp of found) {
-      say(`  ${comp.length} modules: ${sampleLoop(graph, comp).map(rel).join(' -> ')}`);
-      if (verbose) say(`    ${comp.map(rel).join(', ')}`);
+      console.error(`  ${comp.length} modules: ${sampleLoop(graph, comp).map(rel).join(' -> ')}`);
+      if (verbose) console.error(`    ${comp.map(rel).join(', ')}`);
     }
-    if (strict) failed = true;
+    failed = true;
   }
   if (failed) {
     console.error('Break the cycle: move the shared types or tables into a leaf module, or pass the callback in.');

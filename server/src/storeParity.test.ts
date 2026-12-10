@@ -8,7 +8,8 @@ import { liveVaultContract } from './liveVaultContract';
 import { MongoLiveVault } from './mongoLiveVault';
 import { MongoStore } from './mongoStore';
 import { LIMITS, type ClientEvent, type EventBatch } from './protocol';
-import { MemoryStore, type Store } from './store';
+import type { Store } from './store';
+import { MemoryStore } from './memoryStore';
 import { storeContract, vaultContract, type Open } from './storeContract';
 
 // The store contract against both stores. The Mongo leg needs a Mongo to talk to: CI runs one as a

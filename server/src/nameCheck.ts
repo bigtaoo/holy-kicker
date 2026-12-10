@@ -1,4 +1,4 @@
-import { LIMITS } from './protocol';
+import { LIMITS } from './limits';
 
 // The server's guard on a portal account's name, re-exported by protocol.ts so the client reads
 // it as @hk/protocol. Pure, like the rest of the protocol.
