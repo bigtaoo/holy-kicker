@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runPt } from './run/pt';
 import { metaPt } from './meta/pt';
+import { optionsPt } from './options/pt';
 
 // Portuguese (Brazilian).
 export const pt: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const pt: Table<typeof en> = {
   },
   ...runPt,
   ...metaPt,
+  ...optionsPt,
 };

@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesVi } from './foes/vi';
 
 // Holy Kicker in Vietnamese: the same keys as monk/en.ts.
 export const monkVi: Table<typeof monkEn> = {
@@ -389,7 +390,7 @@ export const monkVi: Table<typeof monkEn> = {
       sand: 'Màu cát',
       mahogany: 'Gỗ gụ',
       peach: 'Màu đào',
-      lantern: 'Đỏ đèn lồng',
+      lantern: 'Đèn lồng',
       butter: 'Đèn bơ',
       flame: 'Lửa đèn',
       radiance: 'Quang minh',
@@ -434,4 +435,5 @@ export const monkVi: Table<typeof monkEn> = {
       t12: 'Chủ nhân 108 ngọn đèn',
     },
   },
+  ...monkFoesVi,
 };

@@ -191,6 +191,12 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   formatter. It reports only at first, then the code is fixed directory by directory. It runs
   last, after every other line is merged. Done when `npm run check` runs lint and no line is too
   long.
+- **R3, string tables** (built 2026-12-10, ships in the big update aimed at Monday 2026-12-14): the
+  tables split by domain (core, `run/`, `meta/`, `options/`, `monk/foes/`), the options pages,
+  events and the Codex's enemies translated into all 15 languages with no English stand-in, and two
+  guards: `i18n/missing.test.ts` (no key missing, no string left in English but its exemptions) and
+  `i18n/literals.test.ts` (no literal text drawn without `t()`). The corgi's Codex stays in English past
+  en/zh while it is frozen (docs/design.md "Localization").
 - **D3, release and real devices** (needs the owner's hands; runs before each release):
   - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
     listing");

@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from '../monk/en';
+import { corgiFoesEn } from './foes';
 
 // Corgi Commando's words in English, the source of the corgi tables (docs/reskin.md has the
 // mapping): Holy Kicker's words (monk/en.ts) retold, key for key. Every corgi table has exactly
@@ -439,4 +440,5 @@ export const corgiEn: Table<typeof monkEn> = {
       t12: 'Keeper of 108 Beacons',
     },
   },
+  ...corgiFoesEn,
 };
