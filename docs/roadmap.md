@@ -60,8 +60,8 @@ are in docs/kick.md "Still open".
 | R1 | the yellow screen | running |
 | R2 | monk balance, engine 64 | running |
 | R3 | string tables split by domain (`i18n/run/`, `i18n/meta/`) | first part built (63e79e56); `options/` and `monk/foes` per language running |
-| R4 | splitting large source files (`ui/shell` and others) | running |
-| R5 | these docs: this roadmap, events.md by symbol, kick.md, the design split, CLAUDE.md | built |
+| R4 | splitting large source files (`ui/shell` and others) | first batch in local main (c5c3e557: `runFlow.ts` and `Shell.ts` split, server store, lobby economy, no import cycles in client or server); `ui/shell/run/`, `specs/` and `Game.ts` running |
+| R5 | these docs: this roadmap, events.md by symbol, kick.md, the design split, CLAUDE.md | merged into local main |
 | R6 | CI gates | running |
 | R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | built on its branch; production steps wait for the owner |
 
