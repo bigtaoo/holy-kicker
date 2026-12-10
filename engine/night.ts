@@ -71,6 +71,8 @@ export const TURTLE = {
   recover: ticks(0.6),
   weakPct: 200,
   mobPercent: 60,
+  /** How far a mob the rolling shell hits is thrown aside, beyond its radius. */
+  throw: toFp(60),
 };
 
 /**

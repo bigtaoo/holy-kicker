@@ -188,6 +188,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # the old engines from git replay the runs frozen on them (the check job's shallow clone skips this)
+      - name: old engines from git
+        env:
+          HK_OLD_ENGINES_STRICT: '1'
+        run: npx vitest run --root server src/oldEnginesGit.test.ts
       - name: build server
         env:
           HK_OLD_ENGINES_STRICT: '1'

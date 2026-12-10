@@ -111,7 +111,7 @@ describe('Wuchang pair', () => {
     for (const [x, y] of [[-1_000_000, 0], [0, 600_000], [-950_000, -560_000]]) {
       a.x = a.px = p.x + x;
       a.y = a.py = p.y + y;
-      cameBack(s, p, a);
+      cameBack(s, p, 0);
       expect(dist(b.x - a.x, b.y - a.y)).toBeLessThanOrEqual(MARKET.pair.gap + 1);
       expect(dist(b.x - p.x, b.y - p.y)).toBeGreaterThan(dist(a.x - p.x, a.y - p.y));
       expect(inView(s, p, b.x, b.y)).toBe(false);

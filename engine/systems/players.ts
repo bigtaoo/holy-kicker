@@ -4,7 +4,7 @@ import type { HurtSource, SimEvent } from '../events';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, FP } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
-import { underground, type Player, type SimState } from '../state';
+import { playerOf, underground, type Player, type SimState } from '../state';
 import { bowlLevel, flagOf, pickCard, relicCooldown, relicLevel, relicPct, stat } from './build';
 import { FORM } from '../forms';
 import { bowlInAir, throwBowl } from './bowl';
@@ -32,7 +32,7 @@ import { groundMove, groundStill, groundTop } from './running';
 
 export function applyInput(s: SimState, events: SimEvent[], cmds: readonly PlayerCommand[]): void {
   for (const c of cmds) {
-    const p = s.players.find((q) => q.owner === c.owner);
+    const p = playerOf(s, c.owner);
     if (!p) continue;
     p.moveBrad = c.moveBrad & 65535;
     p.moveMag = Math.max(0, Math.min(MAG_FULL, c.moveMag | 0));
@@ -102,7 +102,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     if (p.moving) p.moved++;
     const step = dist(p.vx, p.vy);
     p.travel += step;
-    if (p.moving) runFill(events, p, step);
+    if (p.moving) runFill(s, events, p, step);
     // Stillness: standing still charges the relic, moving drops it at once
     const was = p.still;
     p.still = p.moving ? 0 : Math.min(ZEN.enter, p.still + 1);
@@ -118,7 +118,7 @@ export function chapterHurt(chapter: number, value: number, wave: number, hard =
 }
 
 export function hurtPlayer(s: SimState, events: SimEvent[], owner: number, value: number, src: HurtSource = 'mob', x = 0, y = 0): void {
-  const p = s.players.find((q) => q.owner === owner);
+  const p = playerOf(s, owner);
   if (!p || p.dead || p.hurtCd > 0) return;
   if (breakBell(s, events, p)) return;
   // Focus keeps the hero untouchable a little longer

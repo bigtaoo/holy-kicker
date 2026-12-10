@@ -285,6 +285,17 @@ export function teleport(b: Body, x: number, y: number): void {
   b.y = b.py = y;
 }
 
+/** The hero with owner number `owner`, or undefined: heroes sit at their owner's index (Engine setup), so no search. */
+export function playerOf(s: SimState, owner: number): Player | undefined {
+  const p = s.players[owner];
+  return p !== undefined && p.owner === owner ? p : undefined;
+}
+
+/** The hero a shot, field or print is booked to: its owner, else the first hero. */
+export function ownerOf(s: SimState, owner: number): Player {
+  return playerOf(s, owner) ?? s.players[0];
+}
+
 export function createState(config: RunConfig): SimState {
   const s = config.seed;
   return {

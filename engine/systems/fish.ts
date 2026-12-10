@@ -1,7 +1,7 @@
 import { FISH } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
-import type { Player, SimState } from '../state';
+import { ownerOf, type Player, type SimState } from '../state';
 import { FORM } from '../forms';
 import { fishLevel, flagOf, relicPct } from './build';
 import { bossIndex, damage, eliteAt, shoveHit, targetAt } from './combat';
@@ -45,7 +45,7 @@ export function ringSystem(s: SimState, events: SimEvent[]): void {
   credit(s, SRC_RELIC);
   let w = 0;
   for (const r of s.rings) {
-    const by = s.players.find((q) => q.owner === r.owner) ?? s.players[0];
+    const by = ownerOf(s, r.owner);
     r.radius = Math.min(r.reach, r.radius + FISH.ringSpeed);
     const r2 = r.radius * r.radius;
     // gathered first: a mob that goes down respawns elsewhere and must not be hit twice

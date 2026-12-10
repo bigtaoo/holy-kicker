@@ -128,12 +128,15 @@ export const MONK_IDS: readonly MonkId[] = ['kicker', 'fat', 'novice'];
 
 /**
  * The kicker's crit chance (engine 63) feeds his Clean Strike and his Wrath lean; without it he won
- * fewest of the three from chapter 8 on (docs/kick.md "Engine 63 changes").
+ * fewest of the three from chapter 8 on (docs/kick.md "Engine 63 changes"). Engine 64 halves it, his kick's
+ * guard doing the rest, and gives him 0.5 % of his health back a second: with the least health of the three he
+ * fell in chapter 20's late horde after the judge. The novice gets back the health he paid (docs/kick.md
+ * "Engine 64 changes").
  */
 export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
-  kicker: { crit: 20 },
+  kicker: { crit: 10, regen: 5 },
   fat: { maxHp: 50, speed: -15 },
-  novice: { maxHp: -20, speed: 20, xp: 15 },
+  novice: { speed: 20, xp: 15 },
 };
 
 /**
@@ -217,6 +220,9 @@ export const SPELL_CAST = {
   cymbalStagger: ticks(0.12),
   cymbalBounces: 2,
   cymbalBounceReach: toFp(500),
+  /** Bolts leave the caster's chest, this high above his feet, and land on the target's body, this high. */
+  chest: toFp(60),
+  body: toFp(50),
 };
 
 /** Demon-Binding Talismans (systems/talismans.ts). */
@@ -228,6 +234,8 @@ export const TALISMAN = {
   fanSpeed: perTick(700),
   speed: perTick(1300),
   turn: 2600,
+  /** A target that moved further than this in one tick respawned: the talisman looks for another. */
+  jump: toFp(200),
 };
 
 /** Thunder Fire, the cluster bomb (systems/bombs.ts). */

@@ -3,7 +3,8 @@ import { dist2, perTick, ticks, toFp } from './math/fixed';
 import { BRAD_FULL } from './math/trig';
 import type { SimEvent } from './events';
 import type { Player } from './player';
-import type { Body } from './state';
+import type { Body, SimState } from './state';
+import { SRC_KICK } from './tally';
 
 // The Holy Kick (docs/kick.md): kills fill a charge (Player.charge); a full one lets the
 // hero kick. Each monk kicks his own way (docs/content.md "Monks"), and his charge also fills his
@@ -43,6 +44,12 @@ export const KICK = {
 export const MONK_KICK = {
   /** Clean Strike: a crit kill fills the kicker's charge this much. */
   critFill: 2,
+  /**
+   * His line kick leaves him untouchable this long, as the fat monk's ring and the novice's landing do: a
+   * kick that only hurt left him the one monk with no breath in the horde (engine 64, docs/kick.md).
+   * With a boss up, the body flies at the boss rather than straight on.
+   */
+  kickGuard: ticks(2),
   /** Belly Bump: a kill this near the fat monk fills his charge nearFill. */
   near: toFp(320),
   nearFill: 2,
@@ -51,6 +58,8 @@ export const MONK_KICK = {
   ringBodies: 12,
   ringRange: toFp(700),
   ringPierce: 4,
+  /** And he stands untouchable this long after it (engine 64). */
+  ringGuard: ticks(2),
   /** Flying Kick: every runStep of ground the running novice covers fills one point. */
   runStep: toFp(150),
   /**
@@ -58,11 +67,12 @@ export const MONK_KICK = {
    * dashRadius of him takes dashDamage percent of a hit (twice the line kick's: at KICK.damage his kick
    * dealt 2-5 % of his damage, engine 63) and is pushed dashPush aside. The guard is long because he
    * lands inside the horde: with 0.2 s, 41 % of the blows he took came in the 1.5 s after a landing
-   * and the bot won chapter 1 casual 0/24 (1 s: 15/24; docs/kick.md "One kick per monk (engine 62)").
+   * and the bot won chapter 1 casual 0/24 (1 s: 15/24; docs/kick.md "One kick per monk (engine 62)"; 1.5 s from
+   * engine 64).
    */
   dashRange: toFp(900),
   dashTicks: ticks(0.4),
-  dashGuard: ticks(1),
+  dashGuard: ticks(1.5),
   dashRadius: toFp(110),
   dashDamage: 600,
   dashPush: toFp(240),
@@ -92,22 +102,12 @@ export interface Dash {
   hit: number[];
 }
 
-/** True while a kick's bodies fly (systems/holyKick.ts): their kills do not fill the charge. */
-let flying = false;
-
-/** Runs `fn` as the kick's own doing. */
-export function asKick<T>(fn: () => T): T {
-  flying = true;
-  try {
-    return fn();
-  } finally {
-    flying = false;
-  }
-}
-
-/** p's charge fills by n points (a kill by combat.ts downMob, the novice's running), never by the kick's own doing. */
-export function fillCharge(events: SimEvent[], p: Player, n = 1): void {
-  if (flying || p.charge >= KICK.full) return;
+/**
+ * p's charge fills by n points (a kill by combat.ts downMob, the novice's running), never by the kick's own
+ * doing: the kick deals its blows credited to it (tally.ts creditTo), so a kill booked to the kick fills nothing.
+ */
+export function fillCharge(s: SimState, events: SimEvent[], p: Player, n = 1): void {
+  if (s.credit === SRC_KICK || p.charge >= KICK.full) return;
   p.charge = Math.min(KICK.full, p.charge + n);
   if (p.charge === KICK.full) events.push({ type: 'kickReady', owner: p.owner });
 }
@@ -123,11 +123,11 @@ export function killFill(p: Player, x: number, y: number, crit: boolean): number
 }
 
 /** The running novice's charge: one point for every MONK_KICK.runStep of ground covered (`step`, FP). */
-export function runFill(events: SimEvent[], p: Player, step: number): void {
+export function runFill(s: SimState, events: SimEvent[], p: Player, step: number): void {
   if (p.monk !== 'novice') return;
   p.stride += step;
   while (p.stride >= MONK_KICK.runStep) {
     p.stride -= MONK_KICK.runStep;
-    fillCharge(events, p);
+    fillCharge(s, events, p);
   }
 }

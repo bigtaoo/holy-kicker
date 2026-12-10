@@ -57,9 +57,9 @@ for it: they hardly fired (a fat monk bot took 4–27 blows a run).
   the 12 nearest mobs within 360 straight out from him, 700 far, each through 4, as kicked bodies.
 - **Novice, Flying Kick**: every 150 of ground run fills 1 (`runStep`); his kick flies him 900 along
   the aim in 0.4 s, untouchable, pushing aside and hitting each mob within 110 of his path; an elite
-  or the boss stops him. He stays untouchable 1 s after landing (`dashGuard`): with 0.2 s, 41 % of
-  the blows he took came within 1.5 s of a landing (he lands inside the horde) and chapter 1 casual
-  was 0/24 (1 s: 15/24).
+  or the boss stops him. He stays untouchable 1 s after landing (`dashGuard`; 1.5 s from engine 64):
+  with 0.2 s, 41 % of the blows he took came within 1.5 s of a landing (he lands inside the horde)
+  and chapter 1 casual was 0/24 (1 s: 15/24).
 
 Each monk's **lean** (`MONK_LEAN`, content.ts) is the cards his kick feeds or that keep him alive,
 one lean per card: the kicker Wrath, Thunder Fire, Wisdom Eye and the relic (crit kills, many at
@@ -101,6 +101,66 @@ Three fixes after engine 62, numbers before code (2026-12-09):
   10.5 / 4.7 / 6.6 / 1.7 % to 14.2 / 7.1 / 11.3 / 2.9 %. The kicker's is 14.4 / 8.6 / 11.2 / 2.9 %.
   1000 % (17 / 8.5 / 17 / 4.4 %) or 600 % with a radius of 150 (19 / 9.4 / 16.1 / 4.1 %) would have
   made the novice's kick the strongest of the three.
+
+### Engine 64 changes
+
+The three monks closer together chapter by chapter (2026-12-10). On engine 63 one monk often won a
+chapter 3 to 5 times as often as another (chapter 3: 18 / 6 / 5 casual), and the kicker and the novice
+fell to 0–1 wins in 24 in chapters 8 and 12. Each fix gives a monk what his kick lacked; the fat
+monk's numbers, speed and kick stay as they were.
+
+- **A guard after every kick.** The fat monk's ring and the novice's landing were the only kicks
+  that left their monk some breath; the kicker's line kick only hurt. Now the kicker stands
+  untouchable 2 s after his kick (`MONK_KICK.kickGuard`), the fat monk 2 s after his ring
+  (`ringGuard`), and the novice 1.5 s after landing (`dashGuard`, 1 s before). Casual / skilled,
+  each change alone on engine 63:
+
+  | variant | ch 3 | ch 5 | ch 8 | ch 12 | ch 16 | ch 20 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | kicker, kick guard 1 s | | | 4/7 | 2/5 | 6/13 | 2/6 |
+  | kicker, kick guard 1.5 s | 23/24 | 21/23 | 8/15 | 6/8 | 8/14 | 3/5 |
+  | kicker, **kick guard 2 s** | | | 15/21 | 4/12 | 11/15 | 3/11 |
+  | fat, ring guard 1 s | 8/12 | 10/14 | 4/12 | 4/10 | 15/16 | 10/6 |
+  | fat, **ring guard 2 s** | 14/17 | 16/19 | 6/14 | 9/13 | 16/20 | 9/11 |
+  | novice, **landing guard 1.5 s** | 14/22 | 8/16 | 4/8 | | | |
+
+  The fat monk's ring guard 2 s is all he gets (attack +10 % or speed −10 % instead of −15 % did
+  less: chapter 3 / 5 casual 8 / 9 and 6 / 8).
+- **Kicker: the kicked body flies at a boss**, when one is up, instead of straight on from him, and
+  his bot kicks at once then. His crit chance goes from +20 % to +10 % (the guard does the rest).
+  With these he won chapters 3 to 16 easily but chapter 20 only 3 / 9: of the three he has the least
+  health, and he fell in the late horde after the judge (2.8 k damage taken a lost run, against the
+  fat monk's 6.0 k and the novice's 7.1 k). Health or a lean card did not reach chapter 20; health
+  back a second did (`MONK_STATS.kicker` regen, per mille of his health):
+
+  | variant (on kick guard 2 s, crit +10 %) | ch 8 | ch 12 | ch 16 | ch 20 |
+  | --- | --- | --- | --- | --- |
+  | as it is | 13/17 | 9/11 | 15/18 | 3/9 |
+  | kick guard 1.5 s | 5/12 | 7/10 | 12/17 | 4/8 |
+  | health +20 % | 16/19 | 12/12 | 16/18 | 4/9 |
+  | Alms Rice in his lean instead of the relic | 13/15 | 14/13 | 16/19 | 4/9 |
+  | guard +40 % (Focus's second half) | 15/17 | 11/16 | 18/17 | 5/12 |
+  | regen 8 | 17/21 | 13/15 | 17/21 | 8/12 |
+  | **regen 5** | 17/20 | 12/13 | 17/19 | 8/9 |
+  | regen 5, crit +5 % | 14/17 | 3/14 | 14/16 | 6/11 |
+
+- **Novice: no health paid.** With the longer guard, his health −20 % → 0 % (−10 % first): chapters
+  3 / 5 / 8 casual went 14 / 8 / 4 at −20 %, 19 / 10 / 4 at −10 % and 19 / 13 / 8 at 0 %.
+
+- **The ladder takes the speed-up back.** On engine 63's ladder these changes took the casual
+  journey's chapter-20 clear (`npm run journey -- casual days=120`, now with `monk=`) from day 59.5
+  to day 22.5 for the kicker (10 seeds, 17–32), 17 for the fat monk (14–19) and 24 for the novice
+  (21–29). Mob health took it back, chapter 1 untouched, the factor reached by chapter 5 and ramped
+  in over chapters 2–4 (kicker, 6 seeds): ×1.6 about day 33, ×2.0 day 48 (42–61), ×2.5 day 62
+  (55–73). Shipped ×2.4 (10 seeds a monk):
+  kicker day 61 (49–68), fat monk 25.5 (21–30), novice 45 (36–50). The fat monk was the quickest on
+  engine 63 too; the ladder is set by the kicker.
+
+The bot numbers for every chapter: docs/changelog.md "Engine 64".
+Still open: the novice in chapter 12 (3 / 11). Of his 21 lost casual runs, 9 end at the carp (the
+final boss, unbeaten) and 11 after the turtle; his flying kick crosses the horde and does little to
+one big body. More health or guard moved chapters 5 to 8 and not 12, so the answer would be a change
+to his kick against bosses.
 
 ### Still open
 

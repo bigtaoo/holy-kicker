@@ -20,6 +20,52 @@ week (`docs/live-ops.md` "Challenge records and engine versions"). The rule matt
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
+## Engine 64 — 2026-12-10 (ships in the big update aimed at Monday 2026-12-14)
+
+The three monks closer together chapter by chapter, without touching the fat monk's feel (R2; docs/kick.md
+"Engine 64").
+
+- **Gameplay**
+  - The kicker's line kick leaves him untouchable for 2 s (`MONK_KICK.kickGuard`), as the fat monk's
+    ring and the novice's landing do; with a boss up the kicked body flies at the boss, and his bot
+    kicks at once then. His crit chance +20 % → +10 %, and he gets back 0.5 % of his health a second
+    (`MONK_STATS.kicker` regen 5): with the least health of the three he fell in chapter 20's late
+    horde after the judge.
+  - The fat monk stands untouchable for 2 s after his ring (`MONK_KICK.ringGuard`). Nothing else of
+    his changes.
+  - The novice's guard after landing 1 s → 1.5 s (`MONK_KICK.dashGuard`), and he no longer pays
+    health (−20 % → 0); his speed and experience stay.
+  - Mob health from chapter 2 up (`LADDER.hp`) ×1.35, ×1.7 and ×2.05 on chapters 2–4, then ×2.4 from
+    chapter 5, chapter 1 untouched: on engine 63's ladder the guards took the kicker's journey from
+    day 59.5 to day 22.5, and the ladder gives that back, as engines 62 and 63 did.
+- **Bot numbers** (wins of 24, casual / skilled, kicker · fat · novice, the same seeds and chapter gear
+  for both columns, both on engine 63's ladder: the new ladder spends this on the journey's pace, so
+  at the same gear every monk wins less, and a player reaches each chapter later with more gear):
+
+  | chapter | engine 63 | engine 64 |
+  | --- | --- | --- |
+  | 1 | 21/23 · 21/22 · 17/22 | 24/24 · 23/23 · 22/24 |
+  | 3 | 18/24 · 6/13 · 5/19 | 24/24 · 14/17 · 19/24 |
+  | 5 | 13/15 · 10/15 · 5/13 | 24/24 · 16/19 · 13/20 |
+  | 8 | 1/5 · 4/10 · 1/6 | 17/20 · 6/14 · 8/16 |
+  | 12 | 1/2 · 2/6 · 0/3 | 12/13 · 9/13 · 3/11 |
+  | 16 | 4/7 · 13/14 · 8/15 | 17/19 · 16/20 · 15/16 |
+  | 20 | 2/6 · 9/8 · 8/17 | 8/9 · 9/11 · 15/19 |
+
+  The kicker's chapter 20 went from 2 to 8 casual, the gap of chapter 3 from 18 / 6 / 5 to 24 / 14 / 19.
+  Still low: the novice in chapter 12 (3 casual). Of his 21 losses, 9 come at the carp, the final boss,
+  and 11 after the turtle: his flying kick crosses the horde and does little to one big body. Giving him
+  more health or guard moves chapters 5 to 8, not 12; a boss answer is a change to his kick, left for
+  later. Chapter 8 and 12 are the hardest chapters for every monk.
+- **Journey** (casual, 10 seeds, median day chapter 20 is cleared): kicker day 61 (49–68), the fat monk day 25.5 (21–30), the novice day 45 (36–50). The fat monk was already the quickest on engine 63 (one seed run through: day 24), his health and Golden Bell carrying the casual bot past the chapters that stop the others; his journey stays as it was, as the task kept his feel, and the kicker remains the one the ladder is set by.
+- **Engine and tools**
+  - `creditTo` (tally.ts) books a blow dealt inside another system's to its own source; `playerOf` /
+    `ownerOf` (state.ts) find a hero by owner without a search; the run setup's distances live in
+    `SETUP` (config.ts). No rule changes from these.
+  - `build/journey.mjs monk=<id>` plays the journey as one monk.
+  - `server/src/oldEnginesGit.test.ts` re-simulates the frozen runs on every old engine the server
+    carries, built from git; CI runs it strictly (`HK_OLD_ENGINES_STRICT=1`).
+
 ## Engine 63 — 2026-12-09 (ships in the big update aimed at Monday 2026-12-14)
 
 Balancing the three monks after the kick (E6; docs/kick.md "Engine 63 changes").

@@ -228,11 +228,11 @@ Chosen and bought in the lobby's monk panel (the avatar at the top left, `client
 The kicker is free; the others are bought once with jade (`balance.json` "monks"), which gives
 jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `unlocks.monks`). A red dot on the avatar says one is affordable.
 
-| Monk | Price | Stats (`MONK_STATS`) | His Holy Kick (engine 62–63, `MONK_KICK` in `engine/kick.ts`, `systems/kickMoves.ts`) | Lean (`MONK_LEAN`) |
+| Monk | Price | Stats (`MONK_STATS`) | His Holy Kick (engine 62–64, `MONK_KICK` in `engine/kick.ts`, `systems/kickMoves.ts`) | Lean (`MONK_LEAN`) |
 |---|---|---|---|---|
-| Kicker Monk 蹴鞠僧 | free | crit chance +20 % (engine 63) | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit | Wrath, Thunder Fire, Wisdom Eye, the relic |
-| Fat Monk 胖和尚 | 500 jade | health +50 %, speed −15 % | **Belly Bump** 肚撞: a kill within 320 of him fills 2; his kick throws every mob within 360 (the 12 nearest) straight out from him, 700 far, each through 4 mobs, as kicked bodies | Golden Bell, Buddha Palm, Iron Head, Halo Beam, Lion's Roar |
-| Little Novice 小沙弥 | 300 jade | health −20 %, speed +20 %, XP +15 % | **Flying Kick** 飞踢: every 150 of ground he runs fills 1; his kick flies *him* 900 along the aim in 0.4 s, untouchable (1 s more after: he lands in the horde), each mob within 110 of his path takes twice the kick's damage (engine 63) and is pushed 240 aside; an elite or the boss stops him (big damage, stun) | Arhat Legs, Lotus Steps, Incense Ring, Alms Rice |
+| Kicker Monk 蹴鞠僧 | free | crit chance +10 %, heals 0.5 % of his health a second (engine 64) | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit; with a boss up the kicked body flies at the boss; he stands untouchable 2 s after it (engine 64) | Wrath, Thunder Fire, Wisdom Eye, the relic |
+| Fat Monk 胖和尚 | 500 jade | health +50 %, speed −15 % | **Belly Bump** 肚撞: a kill within 320 of him fills 2; his kick throws every mob within 360 (the 12 nearest) straight out from him, 700 far, each through 4 mobs, as kicked bodies; he stands untouchable 2 s after it (engine 64) | Golden Bell, Buddha Palm, Iron Head, Halo Beam, Lion's Roar |
+| Little Novice 小沙弥 | 300 jade | speed +20 %, XP +15 % (health −20 % until engine 64) | **Flying Kick** 飞踢: every 150 of ground he runs fills 1; his kick flies *him* 900 along the aim in 0.4 s, untouchable (1.5 s more after, engine 64: he lands in the horde), each mob within 110 of his path takes twice the kick's damage (engine 63) and is pushed 240 aside; an elite or the boss stops him (big damage, stun) | Arhat Legs, Lotus Steps, Incense Ring, Alms Rice |
 
 - The kick is the same button for all (Space, X, a quick tap; `KICK.full` 40, one point a kill);
   the monk changes what fills it and what it does. Belly Bounce and Light Feet were dropped for it
@@ -246,7 +246,7 @@ jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `un
   `systems/build.ts`).
 
 - The monk's stats join the gear's and training's at the bottom of the stat stack (`monkBonus`),
-  so a −20 % health monk with +20 % health from gear has none left over.
+  so a monk with −15 % speed and +15 % speed from gear has none left over.
 - A side step, a little ahead of the free kicker (balance runs: playtests.md "Monks").
 - Art (`art/monk/monks/README.md`): both are edit_image redraws of the hero's A-pose, split on
   the hero's bones so they play his clips; the novice is drawn at 88 % of the hero's height.

@@ -48,9 +48,9 @@ export const zh: Table<typeof en> = {
   monk: {
     playing: '出战中',
     joined: '{name}加入了！',
-    kicker: { stats: '暴击率 +{crit}%' },
+    kicker: { stats: '暴击率 +{crit}%，每秒回复 {regen}% 生命' },
     fat: { stats: '生命 +{hp}%，移速 −{speed}%' },
-    novice: { stats: '生命 −{hp}%，移速 +{speed}%，经验 +{xp}%' },
+    novice: { stats: '移速 +{speed}%，经验 +{xp}%' },
   },
   tab: {
     shop: '商店',

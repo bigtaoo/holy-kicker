@@ -6,7 +6,7 @@ import { arenaRun } from '../arena';
 import { teleport, type Mob, type Player, type SimState } from '../state';
 import { dropGem } from './drops';
 import { standing } from './ghost';
-import { join } from './snow';
+import { join, joinIndex } from './snow';
 import { isBossWave, isMidBoss } from './waves';
 
 // Chapter 4's ghost-market mobs (docs/enemies.md "Enemies"; tuning in MARKET). A Wuchang pair
@@ -69,11 +69,13 @@ export function pairUp(s: SimState, p: Player, events: SimEvent[] | null): void 
   const cy = p.y + Math.trunc((sinB(a) * r) / TRIG_ONE);
   const ox = Math.trunc((cosB(a + BRAD_QUARTER) * k.gap) / (2 * TRIG_ONE));
   const oy = Math.trunc((sinB(a + BRAD_QUARTER) * k.gap) / (2 * TRIG_ONE));
-  const w = join(s, 'wuchang', cx - ox, cy - oy);
-  const b = join(s, 'wuchang', cx + ox, cy + oy);
-  w.vx = s.mobs.indexOf(b);
+  const wi = joinIndex(s, 'wuchang', cx - ox, cy - oy);
+  const bi = joinIndex(s, 'wuchang', cx + ox, cy + oy);
+  const w = s.mobs[wi];
+  const b = s.mobs[bi];
+  w.vx = bi;
   w.vy = 0;
-  b.vx = s.mobs.indexOf(w);
+  b.vx = wi;
   b.vy = 1;
   events?.push({ type: 'pair', x: cx, y: cy });
 }
@@ -99,12 +101,13 @@ export function spill(s: SimState, x: number, y: number): void {
 }
 
 /**
- * Mob `m` came back around hero `p` (horde.ts): an eye pillar walks in again, and a Wuchang's
+ * Mob `i` came back around hero `p` (horde.ts): an eye pillar walks in again, and a Wuchang's
  * partner comes along, just beyond it on the way out from him (so off his screen too).
  */
-export function cameBack(s: SimState, p: Player, m: Mob): void {
+export function cameBack(s: SimState, p: Player, i: number): void {
+  const m = s.mobs[i];
   if (m.kind === 'eyepillar') m.t = 0;
-  const j = m.kind === 'wuchang' ? chainOf(s.mobs, s.mobs.indexOf(m)) : -1;
+  const j = m.kind === 'wuchang' ? chainOf(s.mobs, i) : -1;
   if (j < 0) return;
   const dx = m.x - p.x;
   const dy = m.y - p.y;

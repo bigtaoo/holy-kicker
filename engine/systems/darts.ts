@@ -2,7 +2,7 @@ import { SPELL_CAST } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
-import type { Dart, Player, SimState } from '../state';
+import { ownerOf, type Dart, type Player, type SimState } from '../state';
 import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { credit, spellSource } from '../tally';
 
@@ -53,7 +53,7 @@ function steer(dir: number, want: number, max: number): number {
 export function dartSystem(s: SimState, events: SimEvent[]): void {
   let w = 0;
   for (const d of s.darts) {
-    const by = s.players.find((q) => q.owner === d.owner) ?? s.players[0];
+    const by = ownerOf(s, d.owner);
     credit(s, spellSource(d.kind === 'needle' ? 'halo' : 'lotus'));
     d.px = d.x;
     d.py = d.y;

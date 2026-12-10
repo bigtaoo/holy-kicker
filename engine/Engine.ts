@@ -1,10 +1,10 @@
 import { arenaSystem } from './arena';
-import { HERO, type RunConfig } from './config';
+import { toFp } from './math/fixed';
+import { HERO, SETUP, type RunConfig } from './config';
 import type { HurtFn, SimEvent } from './events';
 import { SpatialGrid } from './grid';
 import { LocalInputSource, type InputSource, type PlayerCommand } from './input';
-import { toFp } from './math/fixed';
-import { cosB, sinB, TRIG_ONE } from './math/trig';
+import { BRAD_FULL, cosB, sinB, TRIG_ONE } from './math/trig';
 import { createState, newElite, newMob, newPlayer, type SimState } from './state';
 import { affixSystem } from './systems/affixes';
 import { bossSystem, newBoss } from './systems/boss';
@@ -35,7 +35,7 @@ import { credit, SRC_OTHER } from './tally';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 63;
+export const ENGINE_VERSION = 64;
 
 export const STEP_ORDER = [
   'input',
@@ -144,7 +144,7 @@ function setup(s: SimState): void {
   const c = s.config;
   setupGround(s);
   for (let i = 0; i < c.players; i++) {
-    const p = newPlayer(i, i * toFp(120), 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
+    const p = newPlayer(i, i * SETUP.heroGap, 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);
     startTechnique(p, c);
     if (c.form) p.form = c.form;
@@ -158,11 +158,11 @@ function setup(s: SimState): void {
     spawnPoint(s, p.x, p.y, m);
     s.mobs.push(m);
   }
-  if (c.elite) s.elites.push(newElite(toFp(300), toFp(-900), s.nextId++));
-  if (c.boss) s.boss = newBoss(toFp(-200), toFp(-1100));
+  if (c.elite) s.elites.push(newElite(SETUP.sandboxElite.x, SETUP.sandboxElite.y, s.nextId++));
+  if (c.boss) s.boss = newBoss(SETUP.sandboxBoss.x, SETUP.sandboxBoss.y);
   for (let i = 0; i < c.drops; i++) {
-    const a = s.drop.int(65536);
-    const r = toFp(300) + s.drop.int(toFp(2700));
+    const a = s.drop.int(BRAD_FULL);
+    const r = SETUP.gemNear + s.drop.int(SETUP.gemSpread);
     dropGem(s, Math.trunc((cosB(a) * r) / TRIG_ONE), Math.trunc((sinB(a) * r) / TRIG_ONE), 1);
   }
 }

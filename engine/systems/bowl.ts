@@ -1,7 +1,7 @@
 import { BOWL } from '../content';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
-import type { Bowl, Player, SimState } from '../state';
+import { ownerOf, type Bowl, type Player, type SimState } from '../state';
 import { FORM, type FormFlag } from '../forms';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { bowlLevel, flagOf, gainXp, relicPct } from './build';
@@ -74,7 +74,7 @@ export function bowlSystem(s: SimState, events: SimEvent[]): void {
   credit(s, SRC_RELIC);
   let w = 0;
   for (const b of s.bowls) {
-    const by = s.players.find((q) => q.owner === b.owner) ?? s.players[0];
+    const by = ownerOf(s, b.owner);
     b.px = b.x;
     b.py = b.y;
     if (b.back) {

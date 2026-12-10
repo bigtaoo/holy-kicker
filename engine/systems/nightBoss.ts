@@ -3,7 +3,7 @@ import { dist } from '../math/fixed';
 import { atan2B, cosB, sinB, TRIG_ONE } from '../math/trig';
 import { BELL, OGRE, PUPPETEER, TURTLE, type NightKind, type NightMove } from '../night';
 import { underground, type Boss, type Mob, type Night, type SimState } from '../state';
-import { credit, SRC_MAP } from '../tally';
+import { creditTo, SRC_MAP } from '../tally';
 import { clamShut } from './bog';
 import { frozen } from './frost';
 import { mapHit, hpPct } from './hazards';
@@ -73,16 +73,15 @@ function open(m: Mob): boolean {
  * map), and `then` runs on each still standing.
  */
 export function strikeMobs(s: SimState, events: SimEvent[], pct: number, inside: (m: Mob) => boolean, then?: (m: Mob) => void): void {
-  const was = s.credit;
-  credit(s, SRC_MAP);
-  const value = hpPct(s, pct);
-  for (let i = 0; i < s.mobs.length; i++) {
-    const m = s.mobs[i];
-    if (!open(m) || !inside(m)) continue;
-    mapHit(s, events, i, value);
-    if (then && m.hp > 0) then(m);
-  }
-  s.credit = was;
+  creditTo(s, SRC_MAP, () => {
+    const value = hpPct(s, pct);
+    for (let i = 0; i < s.mobs.length; i++) {
+      const m = s.mobs[i];
+      if (!open(m) || !inside(m)) continue;
+      mapHit(s, events, i, value);
+      if (then && m.hp > 0) then(m);
+    }
+  });
 }
 
 /** A fan of `n` bullets `step` brads apart at `speed` from (x, y) toward (tx, ty); `puppet` ones hurt less. */

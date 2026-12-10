@@ -1,8 +1,8 @@
 import { SPELLS } from '../config';
 import { EVOLVE, FIRST_RUN_PICK, SPELL_CAST, SPELL_LEVELS } from '../content';
 import type { SimEvent } from '../events';
-import { dist2, TICK_RATE, toFp } from '../math/fixed';
-import type { Palm, Player, SimState, SpellSlot } from '../state';
+import { dist2, TICK_RATE } from '../math/fixed';
+import { ownerOf, type Palm, type Player, type SimState, type SpellSlot } from '../state';
 import { lasting, slotStats, stat } from './build';
 import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { cymbalSystem, flingCymbal, spinWheel, throwCymbals } from './cymbals';
@@ -12,7 +12,7 @@ import { castKnives, knifeSystem } from './knives';
 import { dropLotus, haloSystem, lotusSystem, roar } from './sutras';
 import { castTalismans, talismanSystem } from './talismans';
 import { INSCRIPTION } from '../inscriptions';
-import { credit, spellSource, SRC_OTHER } from '../tally';
+import { credit, creditTo, spellSource, SRC_OTHER } from '../tally';
 
 // Area spells. Each player casts the spells of their build on their own cooldowns (shrunk by
 // the cooldown stat, grown by the area stat); the sandbox can also cast the stress-test spells
@@ -26,10 +26,6 @@ import { credit, spellSource, SRC_OTHER } from '../tally';
 // and the Cymbal Wheel keeps its cymbals circling the hero and flings more from its rim. The sutra spells (Lotus Steps,
 // Halo Beam, Lion's Roar) are in systems/sutras.ts; the talismans, the cluster bomb and the
 // Blade Circle in systems/talismans.ts, bombs.ts and knives.ts.
-
-/** Bolts leave the caster's chest and land on the target's body. */
-const CHEST = toFp(60);
-const BODY = toFp(50);
 
 /** Damage percent of a spell hit on target i. */
 function pct(s: SimState, i: number, damagePct: number): number {
@@ -91,7 +87,7 @@ function placeField(
  */
 function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range: number, damagePct: number, fork = false): boolean {
   let x = p.x;
-  let y = p.y - CHEST;
+  let y = p.y - SPELL_CAST.chest;
   const hit: number[] = [];
   for (let j = 0; j < jumps; j++) {
     const best = aimTarget(s, x, y, j === 0 ? range * 2 : range, hit);
@@ -99,7 +95,7 @@ function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range:
     hit.push(best);
     const t = targetAt(s, best)!;
     const tx = t.x;
-    const ty = t.y - BODY;
+    const ty = t.y - SPELL_CAST.body;
     events.push({ type: 'bolt', x0: x, y0: y, x1: tx, y1: ty, gold: fork });
     damage(s, events, best, p, null, pct(s, best, damagePct));
     x = tx;
@@ -108,7 +104,7 @@ function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range:
     if (side >= 0) {
       hit.push(side);
       const f = targetAt(s, side)!;
-      events.push({ type: 'bolt', x0: x, y0: y, x1: f.x, y1: f.y - BODY, gold: fork });
+      events.push({ type: 'bolt', x0: x, y0: y, x1: f.x, y1: f.y - SPELL_CAST.body, gold: fork });
       damage(s, events, side, p, null, pct(s, side, damagePct));
     }
   }
@@ -156,14 +152,14 @@ function scaled(p: Player, radius: number): number {
 export function breakBell(s: SimState, events: SimEvent[], p: Player): boolean {
   const slot = p.spells.find((sp) => sp.id === 'bell');
   if (!p.bell || !slot) return false;
-  credit(s, spellSource('bell'));
   p.bell = false;
   p.hurtCd = slot.evolved ? EVOLVE.bellGuard : SPELL_CAST.bellGuard;
   const l = slotStats(slot);
   const r = scaled(p, l.radius);
   events.push({ type: 'bellBreak', owner: p.owner });
   events.push({ type: 'cast', kind: 'nova', x: p.x, y: p.y, radius: r });
-  area(s, events, p, p.x, p.y, r, l.damage);
+  // a blow can come in the middle of another system's hits (a mob's touch, a bullet): the blast is the bell's alone
+  creditTo(s, spellSource('bell'), () => area(s, events, p, p.x, p.y, r, l.damage));
   return true;
 }
 
@@ -264,7 +260,7 @@ function palmSystem(s: SimState, events: SimEvent[]): void {
       s.palms[w++] = q;
       continue;
     }
-    const by = s.players.find((o) => o.owner === q.owner) ?? s.players[0];
+    const by = ownerOf(s, q.owner);
     blast(s, events, by, q.x, q.y, q.radius, q.damage);
     if (q.print > 0)
       placeField(s, events, by, q.x, q.y, q.radius, q.print, Math.trunc((q.damage * EVOLVE.palmBurnPercent) / 100), { pin: true });
@@ -282,7 +278,7 @@ export function spellSystem(s: SimState, events: SimEvent[]): void {
     f.age++;
     if (--f.next <= 0) {
       f.next = SPELL_CAST.fieldTick;
-      const by = s.players.find((q) => q.owner === f.owner) ?? s.players[0];
+      const by = ownerOf(s, f.owner);
       // a pinning print is the Mountain Palm's; the sandbox's stress fields count as incense
       credit(s, spellSource(f.pin ? 'palm' : 'incense'));
       area(s, events, by, f.x, f.y, f.radius, f.damage);

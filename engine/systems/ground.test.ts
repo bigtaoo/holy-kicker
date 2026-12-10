@@ -26,6 +26,8 @@ function alone(chapter: number, ...ms: Mob[]): Engine {
   const p = e.state.players[0];
   p.kickCd = BIG;
   p.maxHp = p.hp = BIG;
+  // the kicker's own regen would heal a blow back at once
+  p.bonus = { ...p.bonus, regen: 0 };
   return e;
 }
 

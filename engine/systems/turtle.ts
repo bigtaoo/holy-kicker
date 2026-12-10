@@ -1,5 +1,5 @@
 import type { HurtFn, SimEvent } from '../events';
-import { dist, dist2, toFp } from '../math/fixed';
+import { dist, dist2 } from '../math/fixed';
 import { TRIG_ONE } from '../math/trig';
 import { NIGHT_HURT, segmentDistance, TURTLE } from '../night';
 import type { Boss, Mob, Player, SimState } from '../state';
@@ -10,9 +10,6 @@ import { mobStill } from './still';
 // bubbles or withdraws into its shell (no hit gets through, bossHurt.ts) and spins along TURTLE.legs
 // lanes, each aimed at the hero for a moment first, throwing the horde aside; then it lies
 // flipped, open to blows.
-
-/** How far a mob it hits is thrown aside, beyond its radius. */
-const THROW = toFp(60);
 
 export function stepTurtle(s: SimState, b: Boss, target: Player, events: SimEvent[], hurt: HurtFn): void {
   if (resting(b, TURTLE.recover)) return;
@@ -72,7 +69,7 @@ function throwAside(b: Boss, m: Mob): void {
   const ry = m.y - b.y;
   const along = Math.trunc((rx * n.dx + ry * n.dy) / TRIG_ONE);
   const left = ry * n.dx - rx * n.dy >= 0;
-  const out = TURTLE.radius + THROW;
+  const out = TURTLE.radius + TURTLE.throw;
   m.x = b.x + Math.trunc((n.dx * along) / TRIG_ONE) + Math.trunc(((left ? -n.dy : n.dy) * out) / TRIG_ONE);
   m.y = b.y + Math.trunc((n.dy * along) / TRIG_ONE) + Math.trunc(((left ? n.dx : -n.dx) * out) / TRIG_ONE);
 }
