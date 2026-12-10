@@ -14,7 +14,7 @@ import { bump } from './hudFx';
 // run has the kick (engine 62); each monk fills and spends it his own way (engine kick.ts MONK_KICK).
 // It shows, it takes no taps: a tap anywhere is the kick.
 
-const KICK_BEADS = 12;
+export const KICK_BEADS = 12;
 const RING_R = 74;
 const BEAD_R = 14;
 const BALL = 96;
