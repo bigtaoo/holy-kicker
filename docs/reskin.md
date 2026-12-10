@@ -414,7 +414,9 @@ entry may point into `client/public` to reuse a monk file on purpose (a UI sound
   Boot Camp, the story lines) live in the theme's own tables, `client/src/i18n/monk/` and
   `client/src/i18n/corgi/`, with the same keys in every language and theme (`monk/en.ts` is the
   source); `i18n/themes.test.ts` holds them to those keys and placeholders, and keeps the monk's
-  words out of the shared English and Chinese. `i18n/index.ts` picks the set through
+  words out of the shared English and Chinese. Frozen (above), the corgi's Codex enemies stay in
+  English past en and zh (`i18n/corgi/foes.ts`, exempt in `i18n/missing.test.ts`; drop the
+  exemption when translating them). `i18n/index.ts` picks the set through
   `__HK_THEME__`, so neither build carries a word of the other game. A new string naming the
   world goes into both themes' tables, never the shared ones. The XP pickups are treats in the
   corgi's, which leaves "gems" for the premium currency.

@@ -1,3 +1,5 @@
+import { monkFoesEn } from './foes/en';
+
 // Holy Kicker's words in English, the source of the theme tables (docs/reskin.md): only the
 // strings that name the monk's world. Every theme's tables, the corgi's (i18n/corgi) as well, have
 // exactly these keys (i18n/themes.test.ts); the rest of the game reads the shared tables (i18n/en.ts).
@@ -433,4 +435,5 @@ export const monkEn = {
       t12: 'Master of 108 Lamps',
     },
   },
+  ...monkFoesEn,
 };

@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runTr } from './run/tr';
 import { metaTr } from './meta/tr';
+import { optionsTr } from './options/tr';
 
 // Turkish.
 export const tr: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const tr: Table<typeof en> = {
   },
   ...runTr,
   ...metaTr,
+  ...optionsTr,
 };

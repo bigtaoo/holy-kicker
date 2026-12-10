@@ -59,11 +59,11 @@ are in docs/kick.md "Still open".
 | --- | --- | --- |
 | R1 | the yellow screen | merged into local main (9e80b891: the kick ring's bump no longer ratchets, the build page's kick icon, the results' Share badge; docs/design.md "UI motion") |
 | R2 | monk balance, engine 64 | running |
-| R3 | string tables split by domain (`i18n/run/`, `i18n/meta/`) | first part built (63e79e56); `options/` and `monk/foes` per language running |
+| R3 | string tables split by domain (`i18n/run/`, `i18n/meta/`, `i18n/options/`, `i18n/monk/foes/`) | merged into local main (9e3ea138: every language complete, no English stand-in, `i18n/missing.test.ts` and `i18n/literals.test.ts`; docs/design.md "Localization") |
 | R4 | splitting large source files (`ui/shell` and others) | first batch in local main (c5c3e557: `runFlow.ts` and `Shell.ts` split, server store, lobby economy, no import cycles in client or server); second batch in local main (0285f1e5: `ui/shell/run/` and `ui/shell/specs/`); `Game.ts` running |
 | R5 | these docs: this roadmap, events.md by symbol, kick.md, the design split, CLAUDE.md | merged into local main |
 | R6 | CI gates | running |
-| R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | merged into local main (8dc30ce4: alerts in `.github/workflows/watch.yml`, `hk-offsite` backups to R2, gift-code claims capped at 3 a day per address and group); the R2 bucket, the repo Secret and Variable and the rehearsals wait for the owner (docs/rollback.md "Status of the levers") |
+| R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | merged into local main (8dc30ce4: alerts in `.github/workflows/watch.yml`, `hk-offsite` backups to R2, gift-code claims capped at 3 a day per address and group). 2026-12-10: the kill switch, Cloudflare and by-hand server levers rehearsed; the drill found every nightly dump failing since October (fixed, live with the next deploy) and the box's deploy script without its automatic rollback. Waiting on the owner: docs/rollback.md "Status of the levers" |
 
 ## The big update (aimed at Monday 2026-12-14)
 
@@ -93,8 +93,9 @@ they play. Then retest the monk on Playgama.
     `art/audio/picks.json` → `tools/audio_build.py`). Which nine is not recorded;
   - replay collection (`COLLECT` in `server/src/replayShelf.ts`) runs at 100 % until 2027-03-31
     (extended on 2026-12-08);
-  - R7's production steps: the rollback rehearsals (docs/rollback.md), the off-site bucket, the
-    repository's watch secret and variable.
+  - R7's production steps: a dump now and the scratch restore, reinstalling the box's deploy
+    script, the off-site R2 bucket, the repository's watch secret and variable (docs/rollback.md
+    "Status of the levers").
 - **Undecided stances**: docs/design.md "Open questions (undecided)" (daily tasks on the device
   clock or UTC; in-app purchases now that dyes exist) and docs/kick.md "Still open".
 - **Not built, on purpose**: jade packs and a paid battle pass (docs/economy.md "Ads and
