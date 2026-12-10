@@ -3,7 +3,7 @@ import { challengeBoardId, topPercent, type Challenge, type TopRun } from '@hk/p
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
 import { BALANCE } from '../../meta/balance';
-import { reachedWave } from '../shell/runSummary';
+import { reachedWave } from '../shell/run/runSummary';
 import { milestonePay } from '../../meta/challenge';
 import type { WeekClaim } from '../../meta/weekly';
 import { THEME } from '../../theme';

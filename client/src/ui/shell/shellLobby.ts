@@ -27,7 +27,7 @@ import { codesOffered, redeemCode } from '../panels/giftCode';
 import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
 import { deviceOffline, systemReducedMotion, touchOnly, watchNetwork } from '../layout/media';
 import type { ReminderBook } from './reminders';
-import type { RunPick } from './runFlow';
+import type { RunPick } from './run/runFlow';
 
 // The lobby as the shell (Shell.ts) opens it, and its routes as the shell wires them: its runs, its settings, its saves, its ads
 // and boards, and the challenge tile.

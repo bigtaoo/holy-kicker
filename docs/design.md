@@ -120,7 +120,7 @@ is recorded.
   (`game/bossFall.ts`, 1.3 s, on the view clock; mid-bosses fall the same way), and whatever
   is still standing drops as corpses with it, so the win never looks like a frozen screen.
 - Death: one rewarded-ad revive per run; otherwise results are paid by the wave reached.
-  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/runWatch.ts`),
+  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/run/runWatch.ts`),
   showing a spinner on the revive button meanwhile; no answer in time goes straight to the results.
 - **Progress chests** at waves 10/20/30/40/50 of each chapter, claimable once each, so a
   failed push still pays. The short first run (20 waves, `firstRun.waves`) pays the first one on
@@ -465,7 +465,7 @@ beside the monk picks it (docs/content.md "Build in a run").
 ### Engine boundary
 
 All meta effects are packed once at run start into the engine's initial state:
-`RunConfig` (`runSetupFor` in `client/src/ui/shell/runStart.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
+`RunConfig` (`runSetupFor` in `client/src/ui/shell/run/runStart.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
 untouched.
 
 ## Moved to their own documents
@@ -816,7 +816,7 @@ the grid (beside it in landscape). The names and lines are world words, in both 
 the page of the map their first chapter replays: the mask dancer and the fuse ghost on map 1, the
 trail serpent on map 3.
 
-A run notes who it meets once a second (`ui/shell/runWatch.ts`, `meta/foes.ts noteFoes`): field
+A run notes who it meets once a second (`ui/shell/run/runWatch.ts`, `meta/foes.ts noteFoes`): field
 mobs above ground, elites and the boss. The list goes into the save's `foes` when the run is
 settled, for chapter, arena and challenge runs alike. Save v9's migration fills `foes` from the
 progress an old save already shows (`metBefore`: every enemy of a cleared map, a late mob once its first chapter is cleared, and those of the

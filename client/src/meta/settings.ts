@@ -39,7 +39,7 @@ export interface Settings {
   reminders: boolean;
   /** The lobby's reminder card has been answered (ui/shell/reminders.ts). */
   remindAsked: boolean;
-  /** A level-up card has explained the badge of what an item evolves with (ui/shell/runWatch.ts). */
+  /** A level-up card has explained the badge of what an item evolves with (ui/shell/run/runWatch.ts). */
   pairsTold: boolean;
   /** The hero has sent a Holy Kick, so its hint is no longer shown (ui/hud/kickHint.ts). */
   kickTold: boolean;

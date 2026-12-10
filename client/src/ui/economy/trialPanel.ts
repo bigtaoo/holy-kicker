@@ -7,7 +7,7 @@ import { thisTrial, trialChapter, trialCopper, trialMutator, trialOpen, trialWai
 import type { TasksBox } from './achievePanel';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { dyeDisc, dyeName } from '../panels/dyePanel';
-import { reachedWave } from '../shell/runSummary';
+import { reachedWave } from '../shell/run/runSummary';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';

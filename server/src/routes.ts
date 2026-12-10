@@ -14,6 +14,7 @@ import { REPLAY_NAME, wantsReplays, type CollectPlan, type ReplayShelf } from '.
 import { checkBatch, checkChallengeRun, checkNameEntry, checkReport, checkRunPost, checkRunReplay } from './rules';
 import { boardReplay } from './boardDocs';
 import type { ResimRef, Store } from './store';
+import { watchReport, type Watch } from './watch';
 
 // The HTTP API (server/README.md), as a function from a parsed request to a reply so the tests
 // drive it without sockets; index.ts does the networking. Every player route is anonymous and
@@ -60,6 +61,8 @@ export interface Deps {
   gate?: GateBook;
   /** Gift codes and the operator's event schedule (liveops.ts); none answers 404. */
   live?: CodeDeps;
+  /** The server's last hour of answers, for the alert job (watch.ts); none answers 404. */
+  watch?: Watch;
 }
 
 export const BOARD_ROWS = 50;
@@ -290,6 +293,12 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     return r ? { status: 200, body: r } : { status: 404 };
   }
 
+  // the operator's: the last hour's answers and what the alert job raises (watch.ts, build/watch.mjs)
+  if (method === 'GET' && path === '/v1/admin/watch') {
+    if (!keyMatches(req.headers.authorization, d.adminKey)) return { status: 401 };
+    return d.watch ? { status: 200, body: await watchReport(d.watch, d.store, d.now()) } : { status: 404 };
+  }
+
   if (method === 'GET' && path === '/v1/stats') {
     if (!keyMatches(req.headers.authorization, d.adminKey)) return { status: 401 };
     const days = Math.min(90, Math.max(1, Number(req.query.get('days')) || 14));
@@ -367,6 +376,8 @@ export const RATES = {
   /** Gift code tries per address, and per install however many addresses it uses (codes.ts). */
   codes: { burst: 5, perMinute: 3 },
   codeInstall: { burst: 5, perMinute: 10 / 60 },
+  /** New claims of one code per address (IPv6 by its /64), whatever install ids it sends: 3 a day. */
+  codeClaim: { burst: 3, perMinute: 3 / (24 * 60) },
   runs: { burst: 5, perMinute: 6 },
   boards: { burst: 20, perMinute: 30 },
   names: { burst: 5, perMinute: 4 },

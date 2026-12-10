@@ -183,7 +183,7 @@ A launch's first event, sent once the shell is up.
 The game went to the background (tab hidden, app switched). It is the last thing many pages send.
 
 **Fires**: `Backend`'s `onHide` handler (`client/src/net/backend.ts`). The props come from
-`Shell.leaving` (`client/src/ui/shell/Shell.ts`), registered with `Backend.onLeave`.
+`Shell.leaving` (`client/src/ui/shell/Shell.ts`, with `leaveProps` in `client/src/ui/shell/shellReports.ts`), registered with `Backend.onLeave`.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -214,7 +214,7 @@ The run fields come from `runLeave` (`client/src/net/leaveProps.ts`).
 One minute of unpaused play in a run. If a page dies without a `leave`, the last `alive` still
 shows how far the run got.
 
-**Fires**: `RunWatch.update` (`client/src/ui/shell/runWatch.ts`), every `ALIVE_EVERY` (60) seconds of
+**Fires**: `RunWatch.update` (`client/src/ui/shell/run/runWatch.ts`), every `ALIVE_EVERY` (60) seconds of
 unpaused play while the run is playing.
 
 | Prop | Type | Meaning | When present |
@@ -243,7 +243,7 @@ nothing for it.
 
 A first-run hint step reached.
 
-**Fires**: `RunWatch.update` (`client/src/ui/shell/runWatch.ts`), once per step as it is reached, first run
+**Fires**: `RunWatch.update` (`client/src/ui/shell/run/runWatch.ts`), once per step as it is reached, first run
 only.
 
 | Prop | Type | Meaning |
@@ -263,8 +263,8 @@ only.
 A chapter, challenge or arena run starts. A run resumed from an earlier launch sends `run_resume`
 instead.
 
-**Fires**: `trackStart` (`client/src/ui/shell/runStart.ts`), from `RunFlow.start`
-(`client/src/ui/shell/runFlow.ts`) when there is no saved run to resume.
+**Fires**: `trackStart` (`client/src/ui/shell/run/runStart.ts`), from `RunFlow.start`
+(`client/src/ui/shell/run/runFlow.ts`) when there is no saved run to resume.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -293,9 +293,9 @@ instead.
 
 A run ended: won, lost, or given up. A run given up from the resume screen counts too.
 
-**Fires**: `RunFlow.settle` (`client/src/ui/shell/runFlow.ts`), from `RunFlow.end`. The props are built by
-`runEnd` (`client/src/ui/shell/runEnd.ts`) from `runSummary`
-(`client/src/ui/shell/runSummary.ts`) and `runBuild` (`client/src/net/leaveProps.ts`).
+**Fires**: `RunFlow.settle` (`client/src/ui/shell/run/runFlow.ts`), from `RunFlow.end`. The props are built by
+`runEnd` (`client/src/ui/shell/run/runEnd.ts`) from `runSummary`
+(`client/src/ui/shell/run/runSummary.ts`) and `runBuild` (`client/src/net/leaveProps.ts`).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -365,18 +365,18 @@ An ad that played. A rewarded ad is reported only when it paid; an interstitial 
 
 **Fires**:
 
-- Rewarded: `Shell.rewarded` (`client/src/ui/shell/Shell.ts`). It is reached from:
-  - `revive`: `RunFlow.revive` (`client/src/ui/shell/runFlow.ts`);
+- Rewarded: `rewardedAd` (`client/src/ui/shell/shellReports.ts`), through `Shell.rewarded`. It is reached from:
+  - `revive`: `RunFlow.revive` (`client/src/ui/shell/run/runFlow.ts`);
   - `reroll`: the run HUD's `adReroll` in `RunFlow.start` (docs/content.md "Card actions");
-  - `challenge_double`: `settleChallenge` (`client/src/ui/shell/runEnds.ts`);
-  - `double`: `settleArena` (`client/src/ui/shell/runEnds.ts`, arena results) and
-    `showResults` (`client/src/ui/shell/runResults.ts`, chapter results);
+  - `challenge_double`: `settleChallenge` (`client/src/ui/shell/run/runEnds.ts`);
+  - `double`: `settleArena` (`client/src/ui/shell/run/runEnds.ts`, arena results) and
+    `showResults` (`client/src/ui/shell/run/runResults.ts`, chapter results);
   - `patrol_double`, `patrol_quick` and `lobby_chest`: `EconomyUi.watch`
     (`client/src/ui/economy/lobbyEconomy.ts`), from `EconomyUi.collect`, `EconomyUi.quick` and
     `EconomyUi.open`.
-- Interstitial: `RunFlow.inter` (`client/src/ui/shell/runFlow.ts`). The places are set by
+- Interstitial: `RunFlow.inter` (`client/src/ui/shell/run/runFlow.ts`). The places are set by
   `showResults` in `runResults.ts` (`results_next`, `results_lobby`), `settleChallenge` (`challenge_next`),
-  and `settleTrial` and `settleArena` (`results_lobby`) in `client/src/ui/shell/runEnds.ts`.
+  and `settleTrial` and `settleArena` (`results_lobby`) in `client/src/ui/shell/run/runEnds.ts`.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -407,7 +407,7 @@ A rewarded ad offered (drawn with an ad ready or not), and what came of it.
   - run offers through `offered` (`client/src/net/offers.ts`), from `RunFlow.start` (`revive`,
     `reroll`), `settleChallenge` (`challenge_double`), and `settleArena` and `showResults`
     (`double`). A double is reported only when there is copper to double.
-- `taken` or `failed`: `Shell.rewarded` (`client/src/ui/shell/Shell.ts`), after each rewarded ad
+- `taken` or `failed`: `rewardedAd` (`client/src/ui/shell/shellReports.ts`, through `Shell.rewarded`), after each rewarded ad
   was tried.
 
 | Prop | Type | Meaning |
@@ -436,7 +436,7 @@ Something bought with copper, jade or an ad in the lobby, or by the results' pow
 | `train` (lobby) | `LobbyScreen.trainTab` (`client/src/ui/lobby/LobbyScreen.ts`) | `node`, `spent` |
 | `monk` | `lobbySheet` (`client/src/ui/lobby/lobbySheets.ts`), the monk sheet's buy | `monk`, `spent` |
 | `dye` | `dyeSheet` (`client/src/ui/lobby/lobbySheets.ts`), the dye sheet's buy (docs/economy.md "Robe dyes") | `monk`, `dye`, `spent` |
-| `train` (results) | `showResults`'s `upgrade` (`client/src/ui/shell/runResults.ts`) | `node`, `spent`, `from: 'results'` |
+| `train` (results) | `showResults`'s `upgrade` (`client/src/ui/shell/run/runResults.ts`) | `node`, `spent`, `from: 'results'` |
 | `merge` (results) | `showResults`'s `upgrade` | `n`, `spent`, `from: 'results'` |
 | `lamp` | `EconomyUi.lamp` (docs/economy.md "Offering lamps") | `n`, `spent`, `title`, `dye` |
 
@@ -484,13 +484,13 @@ callbacks are set in `EconomyUi.overlay`.
 | `merit` | the tasks panel's `claimMerit` → `EconomyUi.pay` | the haul |
 | `trial` | the tasks panel's `claimTrial` → `EconomyUi.pay` (docs/economy.md "Season trial") | the haul (a dye it gives shows as a toast, not a prop) |
 | `gift` | the gift panel's `claim` → `EconomyUi.pay` | `n` (the gift's place), `monk` (when it gives one), plus the haul |
-| `gift` (first) | `settleChapter` (`client/src/ui/shell/runResults.ts`), from `RunFlow.settle` | `n: 0`, `copper`, `jade`, `drops` |
+| `gift` (first) | `settleChapter` (`client/src/ui/shell/run/runResults.ts`), from `RunFlow.settle` | `n: 0`, `copper`, `jade`, `drops` |
 | `patrol` | `EconomyUi.collect` → `EconomyUi.pay` | `hours` (one decimal), `double` (boolean), plus the haul |
 | `back` | the return gift panel's `claim` → `EconomyUi.pay` (docs/live-ops.md "Return gift") | `n` (gifts given before this one), `tier` (the absence's tier), plus the haul |
 | `code` | `EconomyUi.paidCode` → `EconomyUi.pay` (docs/live-ops.md "Gift codes") | `code` (the code's id, never its text), plus the haul |
 | `event` | the event panel's `claim` → `EconomyUi.pay` (docs/live-ops.md "Events") | `event` (its id), `steps` (the steps paid, comma-joined), plus the haul |
 | `event` (carried) | `RunFlow.settle`: a replaced event's unclaimed prize, paid with the next run (`EventRun.carried`, `client/src/meta/events.ts`) | `event`, `steps`; no haul props |
-| `streak` | `settleChallenge` (`client/src/ui/shell/runEnds.ts`) | `n` (the daily challenge streak), `jade` (its jade) |
+| `streak` | `settleChallenge` (`client/src/ui/shell/run/runEnds.ts`) | `n` (the daily challenge streak), `jade` (its jade) |
 
 The haul is `copper`, `jade` (numbers) and `drops` (a count of gear drops). A claim never
 carries `spent`.
@@ -510,7 +510,7 @@ A share made, a share card sent or a challenge link copied.
 
 - `Shell.shared` (`client/src/ui/shell/Shell.ts`): WeChat's share menu answered
   (`installWeChatShare`, `client/src/main.wechat.ts`).
-- `weeklyInvite` (`client/src/ui/shell/runShare.ts`): a weekly challenge's "challenge a friend"
+- `weeklyInvite` (`client/src/ui/shell/run/runShare.ts`): a weekly challenge's "challenge a friend"
   link copied.
 - `shareOffer`'s `send` (`client/src/ui/share/shareOffer.ts`): a share card sent from the results
   (docs/live-ops.md "Share card").
@@ -554,7 +554,7 @@ pauses and card choices are left out.
 - `why: 'mid'` from `PerfReport.frame`: a look every 180 battle seconds, at most 5 a run, sent only when
   `perfTrouble` (`server/src/perfWire.ts`). A healthy stretch rolls into the next snapshot.
 - `why: 'end'` from `PerfReport.send`, through `PerfReport.end`, called by `RunFlow.settle`
-  (`client/src/ui/shell/runFlow.ts`).
+  (`client/src/ui/shell/run/runFlow.ts`).
 - `why: 'leave'` from `PerfReport.send`, through the `Backend.onHidden` callback the
   `PerfReport` constructor registers.
 

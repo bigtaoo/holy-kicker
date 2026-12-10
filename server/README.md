@@ -44,10 +44,11 @@ before names) goes by a dice name made from its tag.
 | `POST /v1/admin/forget` | deletes a player's data on their request (privacy page "Your rights"; src/forget.ts), admin key: body `{ install, code }`, either or both. `install` (the play ID they email) drops its events, `installs` and `active` records, board and challenge rows, name, problem reports and collected replays; `code` (a restore code, as typed) drops that cloud slot, which no install links to → `{ install: { events, installs, active, boards, challenges, names, reports, replays }, cloud }`, how many of each went. Anonymous load beacons stay. The `events` delete scans the collection (no index by install) |
 | `GET /v1/gate?h=web&g=monk&b=<build>&e=<engine>` | the kill switch (src/gate.ts, wire src/gateWire.ts, docs/platforms.md "Kill switch"): what a web or Playgama build does before its first screen → `{ action: play | reload | stop }` (400 `bad ask` from a host that does not ask); the rules are read from Mongo (`meta`, `_id: gate`) at most every 15 s (`GATE_TTL_MS`; a launch is answered from the last read while a fresh one runs behind it), the last known kept while the store fails (tried again after 5 s, `GATE_RETRY_MS`); a stop beats a reload, no rule that fits means play |
 | `GET /v1/admin/gate`, `POST /v1/admin/gate` | the kill switch's rules, admin key: GET → `{ rules: GateRule[] }`, each with its `id` (8 hex digits) and `at`; POST one change: `{ add: GateRule }` → `{ rules, id }` (409 `full` past 50; a rule names a build, an engine below which it applies, or `all: true`, so a slip cannot stop every build), `{ remove: id }` → `{ rules }` (404 `no such rule`), `{ clear: true }` → `{ rules: [] }`. Each change is one atomic update in Mongo, so two operators never undo each other; a store error is 503 `store`, never an empty list. `node build/gate.mjs` reads and changes them |
-| `POST /v1/codes/redeem` | a `CodeRedeem` `{ install, code, host, game }` (src/codes.ts, wire src/codeWire.ts, docs/live-ops.md "Gift codes"): a gift code as typed (case, spaces and dashes ignored), once per install → `{ id, reward: { copper?, jade?, drops? }, again? }` (`again` when this install had it already, so a lost save is paid again without a second use); 404 `unknown`, 410 `expired`, 409 `used up`, 403 `host` (iOS and WeChat take none). The server keeps each code's HMAC, never its text; rate-limited per address |
+| `POST /v1/codes/redeem` | a `CodeRedeem` `{ install, code, host, game }` (src/codes.ts, wire src/codeWire.ts, docs/live-ops.md "Gift codes"): a gift code as typed (case, spaces and dashes ignored), once per install → `{ id, reward: { copper?, jade?, drops? }, again? }` (`again` when this install had it already, so a lost save is paid again without a second use); 404 `unknown`, 410 `expired`, 409 `used up`, 403 `host` (iOS and WeChat take none). The server keeps each code's HMAC, never its text; tries are rate-limited per address, and claims too: 3 a day per address (an IPv6 /64) and group (a batch, or one public code), answered 429 `address rate` with the claim taken back (`codeClaim` in src/liveops.ts); an `again` is not a claim and never counts |
 | `GET /v1/admin/codes`, `POST /v1/admin/codes` | the operator's codes, admin key: GET → `{ codes: CodeRow[] }` (hint, reward, uses and used, days, game, note, stopped; never a code's text); POST one change: `{ add: { code, reward, uses?, from?, to?, game?, note? } }`, `{ batch: { n, prefix?, reward, ... } }` (answered once with `made`, the batch's codes, which are not kept) or `{ stop: id }`. A reward is capped by balance.json `codes.max`. `node build/codes.mjs` reads and changes them |
 | `GET /v1/live` | the operator's event schedule over each build's shipped one (src/live.ts, wire src/liveWire.ts, docs/live-ops.md "Events") → `{ events: LiveEvent[] }`: `{ id, template: lanterns \| bounty, from, to (UTC days yyyymmdd), game?, note? }`, ended ones dropped after 14 days; anyone |
 | `GET /v1/admin/live`, `POST /v1/admin/live` | the schedule, admin key: POST `{ add: LiveEvent }` (also replaces one by id, a shipped one too), `{ end: id }` (today its last day) or `{ remove: id }` → `{ events }`. `node build/live.mjs` reads and changes it |
+| `GET /v1/admin/watch` | the alert job's reading (src/watch.ts), admin key: `{ since, at, minutes, messages, alerts }` — this process's answers per minute over the last hour with their 5xx, its last 30 distinct crash messages, and `alerts`: a 5xx share of 5% or more over at least 20 answers in the hour, and each device error (`anomaly`) seen 5+ times today and at least 4× its daily rate in the week before. In memory, so it starts empty at each deploy. `node build/watch.mjs` reads it ("Alerts" below) |
 | `GET /v1/stats?days=14&host=crazygames&to=2026-10-09` | operator numbers (src/stats.ts): daily actives, new installs, runs, boards (with the waves lost runs ended on), the first clears of each board (days and runs it took the window's new installs), retention cohorts (D1/3/7/14/30, null until the day is over), the new-player funnel, new installs by device, browser or app, browser, system and country (src/audience.ts: the user agent, the session's `device` and `app` (CrazyGames' `applicationType`, which tells its Android and iOS apps from browsers; else a web view guessed from the user agent) and Cloudflare's `CF-IPCountry`, kept once per install), D1 by what day 0 looked like, battle frame rates by device, system and build with the worst snapshots (`perf` events, src/perf.ts; GPU class, memory and cores from the launch's `session` event) with the textures, texture MB and display objects held, device anomalies by day, by build and kind, with the top errors by message and source (`anomaly`), and a `diagnosis`: findings over both (src/diagnose.ts: leaks within and across runs, memory, lost contexts, stalls, errors, slow devices, a frame-rate drop after a deploy) with the numbers and where in the client to look; `host` optional; `exp` (`first20` or `first20:short`) keeps the per-install numbers to one experiment's or arm's installs and `testers=1` keeps installs marked as testers in (docs/experiments.md); `to` (UTC day) ends the window early, for a past week or one finished day (`days=1`), while returns still count up to today; `live` (src/liveStats.ts): shares by source, target and kind, share-card opens, event steps claimed and the operator's codes and events; `Authorization: Bearer $HK_ADMIN_KEY` |
 | `GET /privacy` | the game's privacy policy (src/privacy.en.html; `?lang=zh` or a Chinese browser gets src/privacy.zh.html), linked from the game's settings and its consent card |
 | `GET /dash` | the operator's dashboard over `/v1/stats` (src/dash.html; asks for the admin key, keeps it in the browser). How to read it and what to change: docs/retention.md |
@@ -115,7 +116,9 @@ replay must land on the `hashState`, outcome, wave, level and time the run claim
 tick, wave, cards offered, card taken). A mismatch drops the run and is kept as a problem report
 with the replay (it may be a determinism bug, not a cheat); a run with no engine here (`engine`) is
 kept aside `stale` instead, as for the boards. After a restart the queue picks up
-the store's pending runs again.
+the store's pending runs again. The queue holds at most 10,000 runs (`QUEUE_CAP`); a run past it
+stays pending in the store, and once the queue has drained it reads the store's pending runs again
+(every minute while the store fails), so a burst never waits for a restart.
 
 **Problem reports** come from the pause panel's "Report a problem" (`client/src/ui/panels/problemReport.ts`):
 the host's text box (a DOM dialog on the web, `wx.showModal` on WeChat), then the note with an
@@ -205,6 +208,17 @@ once, by hand): a free UptimeRobot (or Better Stack) HTTP(S) monitor on
 keyword `"ok":true` if the plan offers keyword checks. `/health` answers 503 when Atlas does
 not, so it catches a database outage as well as a dead container or tunnel.
 
+### Alerts
+
+`.github/workflows/watch.yml` runs `node build/watch.mjs --issue` every hour (minute 23) and 4
+minutes after each `ci` run on `main` (so after each deploy). It reads `/health` and
+`GET /v1/admin/watch`; when anything is wrong it opens one GitHub issue labelled `alert` (GitHub
+mails the repo's watchers), adds a comment when a new kind joins, and closes it with "All clear"
+once a run finds nothing. The repo is public, so the issue names only kinds and counts (`5xx`,
+`error ×3`, `health`); the messages are for `node build/watch.mjs` run by hand with the admin key
+(docs/rollback.md "Alerts"). It needs the repo Secret `HK_ADMIN_KEY` and the Variable
+`WATCH_ENABLED=true`; without the variable the job is skipped.
+
 ### Backups
 
 `hk-backup` (docker-compose.yml) runs `mongodump` of the `holykicker` database every night at
@@ -215,6 +229,35 @@ on the same box guards against a bad write or a dropped collection, not against 
 Atlas keeps the data apart from it. On an Atlas tier with Cloud Backup (Flex or M10 and up; M0
 has none), also turn on Atlas → the cluster → Backup with a daily snapshot kept 7+ days, which
 restores in place from the Atlas UI.
+
+**Off the box**: `hk-offsite` (docker-compose.yml, `rclone/rclone`) copies the last two days'
+archives to a private Cloudflare R2 bucket every night at 04:00 UTC, an hour after the dump. It
+copies, never syncs, so nothing it does removes a file; the bucket's lifecycle rule drops objects
+after 30 days. It reads the archives read-only and holds only the bucket's own key, from `.env`:
+
+```bash
+HK_OFFSITE_BUCKET=holykicker-backups
+RCLONE_CONFIG_OFFSITE_TYPE=s3
+RCLONE_CONFIG_OFFSITE_PROVIDER=Cloudflare
+RCLONE_CONFIG_OFFSITE_ENDPOINT=https://<account id>.r2.cloudflarestorage.com
+RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID=...
+RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY=...
+```
+
+The key is an R2 API token with Object Read & Write on that one bucket. Without
+`HK_OFFSITE_BUCKET` the container logs `off-site copy off` and idles. `docker logs hk-offsite` shows
+each night's `off-site copy done` (or `failed`). Copy one now, without waiting for 04:00:
+
+```bash
+ssh blightbloom 'cd /home/deploy/holykicker && docker run --rm --env-file .env -v holykicker_backups:/backups:ro rclone/rclone:1.69.1 copy /backups "offsite:holykicker-backups" --include "holykicker-*.archive.gz" --max-age 48h --s3-no-check-bucket -v'
+```
+
+Restore from R2 (the box lost, or its volume): fetch an archive into a fresh volume, then restore
+it as below with that volume. On a new box, write `.env` first ("Deploy from CI").
+
+```bash
+ssh blightbloom 'cd /home/deploy/holykicker && docker run --rm --env-file .env -v hk_restore:/restore rclone/rclone:1.69.1 copy "offsite:holykicker-backups/holykicker-2026-12-10.archive.gz" /restore -v'
+```
 
 Restore one night's archive (it overwrites the collections it holds; try it on another
 database first with `--nsFrom='holykicker.*' --nsTo='restore.*'`):

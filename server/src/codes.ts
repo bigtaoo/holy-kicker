@@ -12,7 +12,9 @@ import type { Reply, Req } from './routes';
 //   claim, for a retry after a lost reply), never paid twice by the server's count —
 //   then one use is taken, or the claim goes back and the answer is 409 used up.
 // Rate: an address's `codes` bucket (routes.ts RATES) before the body is read, then the install's
-// `codeInstall`, so guessing codes costs one bucket however many addresses ask.
+// `codeInstall`, so guessing codes costs one bucket however many addresses ask. A new claim is also
+// charged to the address's `codeClaim` bucket for that code (an IPv6 address by its /64), so fresh
+// install ids from one address cannot drain a shared code's uses: past it the claim goes back, 429.
 
 /** The most a code may pay, from balance.json (codes.max): the operator cannot give more by a slip. */
 export const CODE_CAPS: Required<CodeReward> = balance.codes.max;
@@ -48,8 +50,18 @@ interface CodeCtx {
 
 const fail = (error: RedeemError): Reply => ({ status: REDEEM_STATUS[error], body: { error } });
 
-/** A player's POST /v1/codes/redeem. */
-export async function redeem(body: unknown, c: CodeCtx): Promise<Reply> {
+/** The address a claim is charged to: an IPv4 address whole, an IPv6 one by its /64 (one subscriber's block). */
+export function claimAddress(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head, tail = ''] = ip.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = ip.includes('::') ? [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+/** A player's POST /v1/codes/redeem, from address `ip`. */
+export async function redeem(body: unknown, c: CodeCtx, ip: string): Promise<Reply> {
   const r = checkRedeem(body, LIMITS.idMin, LIMITS.idMax);
   if (!r.ok) return { status: 400, body: { error: r.reason } };
   const { install, code, host, game = 'monk' } = r.value;
@@ -68,6 +80,10 @@ export async function redeem(body: unknown, c: CodeCtx): Promise<Reply> {
     const at = await vault.claimedAt(doc.group, tag);
     const recent = at !== null && c.now() - at <= balance.codes.retryMinutes * 60_000;
     return { status: 200, body: { ...answer, again: true, ...(recent && { recent: true }) } };
+  }
+  if (!c.allow('codeClaim', `${claimAddress(ip)}/${doc.group}`)) {
+    await vault.unclaim(doc.group, tag);
+    return { status: 429, body: { error: 'address rate' } };
   }
   if (!(await vault.use(doc.id))) {
     await vault.unclaim(doc.group, tag);

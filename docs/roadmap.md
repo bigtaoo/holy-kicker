@@ -60,10 +60,10 @@ are in docs/kick.md "Still open".
 | R1 | the yellow screen | running |
 | R2 | monk balance, engine 64 | running |
 | R3 | string tables split by domain (`i18n/run/`, `i18n/meta/`) | first part built (63e79e56); `options/` and `monk/foes` per language running |
-| R4 | splitting large source files (`ui/shell` and others) | first batch in local main (c5c3e557: `runFlow.ts` and `Shell.ts` split, server store, lobby economy, no import cycles in client or server); `ui/shell/run/`, `specs/` and `Game.ts` running |
+| R4 | splitting large source files (`ui/shell` and others) | first batch in local main (c5c3e557: `runFlow.ts` and `Shell.ts` split, server store, lobby economy, no import cycles in client or server); second batch in local main (0285f1e5: `ui/shell/run/` and `ui/shell/specs/`); `Game.ts` running |
 | R5 | these docs: this roadmap, events.md by symbol, kick.md, the design split, CLAUDE.md | merged into local main |
 | R6 | CI gates | running |
-| R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | built on its branch; production steps wait for the owner |
+| R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | merged into local main (8dc30ce4: alerts in `.github/workflows/watch.yml`, `hk-offsite` backups to R2, gift-code claims capped at 3 a day per address and group); the R2 bucket, the repo Secret and Variable and the rehearsals wait for the owner (docs/rollback.md "Status of the levers") |
 
 ## The big update (aimed at Monday 2026-12-14)
 

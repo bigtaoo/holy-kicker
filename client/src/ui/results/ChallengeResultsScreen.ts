@@ -15,7 +15,7 @@ import { panelKey } from '../widgets/panelKeys';
 import { ShareSpot } from '../share/sharePanel';
 import type { ShareOffer } from '../share/shareOffer';
 import { unlocksPart } from './resultsUnlocks';
-import { reachedWave } from '../shell/runSummary';
+import { reachedWave } from '../shell/run/runSummary';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { COLORS } from '../widgets/colors';
 import { button, buttonLabel, keyCap, playTap } from '../widgets/button';

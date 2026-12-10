@@ -49,7 +49,8 @@ const onlyEnZh = {
 // subpackage of its own, named ch<n>: game.json declares it and its root gets the game.js
 // entry WeChat requires; the game fetches it with wx.loadSubpackage before the chapter's run
 // (art.ts loadChapterArt). The bought monks' rigs (public/art/monks) are a pack the same way,
-// 'monks' (art.ts loadMonkArt). The recorded sounds and music (public/audio) are one more
+// 'monks' (art.ts loadMonkArt), and so are the mobs' sheets (art/mobs, 'mobs') and the abbot's rig
+// (art/boss_monk, 'boss_monk'), which art.ts loadArt fetches before it reads them. The recorded sounds and music (public/audio) are one more
 // subpackage, 'audio', which Sound loads at boot. build/checkWeChatPackage.mjs budgets each package.
 // The art only dev scene switches draw (src/platform/wechat/devOnlyArt.json: ?ground=earth,
 // ?face=white) stays out, since the WeChat entry always plays DEFAULT_SCENE.
@@ -63,7 +64,7 @@ const copyArt = {
     // the web builds' WebP copies (tools/webp.py) stay out: WeChat loads the PNGs
     const publicPath = (src) => relative(fileURLToPath(new URL('./public', import.meta.url)), src).split(sep).join('/');
     cpSync(from, to, { recursive: true, filter: (src) => !src.endsWith('.webp') && !DEV_ONLY.has(publicPath(src)) });
-    const packs = readdirSync(to).filter((d) => /^(ch\d+|monks)$/.test(d)).sort();
+    const packs = readdirSync(to).filter((d) => /^(ch\d+|monks|mobs|boss_monk)$/.test(d)).sort();
     for (const name of packs) writeFileSync(`${to}/${name}/game.js`, `// ${name}: an art pack, loaded by wx.loadSubpackage\n`);
     const gameJson = fileURLToPath(new URL('./wechat/game.json', import.meta.url));
     const game = JSON.parse(readFileSync(gameJson, 'utf8'));

@@ -129,10 +129,10 @@ return gift and the shipped events.
   the save keeps only its newest `codes.kept` ids, so an old code typed again would otherwise pay
   twice), except within `codes.retryMinutes` (10) of the claim, when it is also `recent`: a retry
   after a reply lost on the way, paid if the save lacks the id. The save's list of redeemed ids is a
-  second guard. The server keeps codes as HMACs, limits tries per address, and keeps at most 500
+  second guard. The server keeps codes as HMACs, limits tries per address and claims to 3 a day per address and group (one public code, or one batch; a 429 the client shows as a refusal, so a shared address cannot drain a batch), and keeps at most 500
   live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
-- **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
+- **Share card** (`ui/share/`, `ui/shell/run/runShare.ts`, `platform/web/cardShare.ts`): every results
   screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
   1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
   and the site. Each host offers what it can: the share sheet on phones, a download on desktops,

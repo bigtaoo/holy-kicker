@@ -210,7 +210,8 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   crosses two lines on the hero (13 zones, the middle one first) or throws a 14-bullet ring.
   Chapter 4's art is the WeChat subpackage `ch4`
   (`client/public/art/ch4`, fetched by `loadChapterArt` before the run), so the main package
-  stays under 4 MB. Bot runs: playtests.md "Enemies".
+  stays under 4 MB (so are `art/mobs`, the baked mobs, and `art/boss_monk`, the abbot's rig, which `loadArt`
+  fetches first: 3.15 MB on 2026-12-10). Bot runs: playtests.md "Enemies".
 - **Chapter 5, Demon Peak** (ENGINE_VERSION 24). The horde mixes every earlier kind (walkers
   drawn as jiangshi, long-tongue and water ghosts in turn; lantern ghosts, ice wraiths, effigies,
   emergers) with shadows (`runner`, drawn dark) and fallen monks (`monk`, `MONK`,

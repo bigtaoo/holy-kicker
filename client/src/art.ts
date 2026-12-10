@@ -47,9 +47,13 @@ export async function loadArt(
   // Mountain Palm and the abbot's atlas
   // the monk's elite jiangshi, the general and the court lady (art/monk/mobs/general.json, lady.json);
   // the corgi's elites are its tinted horde sheet
+  // the mobs' sheets and the abbot's rig are WeChat subpackages of their own (art/mobs, art/boss_monk), out of its
+  // 4 MB main package (vite.wechat.config.js); a no-op on the other hosts
+  const mobs = platform.loadPack('mobs');
+  const mobSheet = (path: string, png?: string, lazy?: Late | null) => mobs.then(() => loadSheet(platform, path, png, lazy));
   const monkElites = THEME === 'corgi' ? null : Promise.all([
-    tick(loadSheet(platform, 'art/mobs/general', undefined, late)),
-    tick(loadSheet(platform, 'art/mobs/lady', undefined, late)),
+    tick(mobSheet('art/mobs/general', undefined, late)),
+    tick(mobSheet('art/mobs/lady', undefined, late)),
   ]);
   // the UI's lacquer frames (ui/widgets/frames.ts), before the shell draws its first panel; mipmapped
   // since a small button shows its corners at a third of their texels (pack.py pads for it)
@@ -59,8 +63,8 @@ export async function loadArt(
       tick(loadTao(platform, 'art/hero')),
       // the monks' portraits for the lobby, 256 px (tools/pack_icons.py --cell 256)
       tick(loadDeco(platform, 'art/icons/monks')),
-      tick(loadSheet(platform, 'art/mobs/jiangshi', scene.softFace ? 'art/mobs/jiangshi_soft.png' : undefined)),
-      tick(loadSheet(platform, 'art/mobs/fox', undefined, late)),
+      tick(mobSheet('art/mobs/jiangshi', scene.softFace ? 'art/mobs/jiangshi_soft.png' : undefined)),
+      tick(mobSheet('art/mobs/fox', undefined, late)),
       // the relics and spell sprites are drawn at a third to a half of their size
       tick(loadPic('art/cuju.png').then(mipmapped)),
       tick(pic('art/staff.png', late)),
@@ -77,7 +81,7 @@ export async function loadArt(
       tick(pic('art/mountain.png', late)),
       tick(ground === 'flat' ? null : loadPic(`art/ground/${ground}.png`)),
       tick(deco === 'none' ? null : loadDeco(platform, 'art/ground/deco')),
-      tick(scene.boss ? loadTao(platform, 'art/boss_monk', late) : null),
+      tick(scene.boss ? platform.loadPack('boss_monk').then(() => loadTao(platform, 'art/boss_monk', late)) : null),
       // 128 px cells, drawn from about 40 to 100 px
       tick(loadDeco(platform, 'art/icons/icons')),
       // the inscriptions' seals (art/monk/icons/inscriptions): the gear tab and a results card
