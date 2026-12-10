@@ -57,7 +57,7 @@ are in docs/kick.md "Still open".
 
 | Session | What | Status |
 | --- | --- | --- |
-| R1 | the yellow screen | running |
+| R1 | the yellow screen | merged into local main (9e80b891: the kick ring's bump no longer ratchets, the build page's kick icon, the results' Share badge; docs/design.md "UI motion") |
 | R2 | monk balance, engine 64 | running |
 | R3 | string tables split by domain (`i18n/run/`, `i18n/meta/`) | first part built (63e79e56); `options/` and `monk/foes` per language running |
 | R4 | splitting large source files (`ui/shell` and others) | first batch in local main (c5c3e557: `runFlow.ts` and `Shell.ts` split, server store, lobby economy, no import cycles in client or server); second batch in local main (0285f1e5: `ui/shell/run/` and `ui/shell/specs/`); `Game.ts` running |

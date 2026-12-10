@@ -133,7 +133,9 @@ return gift and the shipped events.
   live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
 - **Share card** (`ui/share/`, `ui/shell/run/runShare.ts`, `platform/web/cardShare.ts`): every results
-  screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
+  screen (chapter, challenge, arena; won or lost) has a Share button (a round badge in the card's top right
+  corner; on the landscape chapter results, which have tabs, it sits on the panel's top edge like the tabs,
+  so it never covers the build page's Kills head) that opens the run's card,
   1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
   and the site. Each host offers what it can: the share sheet on phones, a download on desktops,
   the game's link (`?from=card`, counted as the session's `via: card`) or a weekly's dare link;

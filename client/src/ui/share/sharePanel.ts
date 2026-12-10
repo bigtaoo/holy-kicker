@@ -33,12 +33,17 @@ export class ShareSpot {
     return this.open && !!this.offer;
   }
 
-  /** The Share button for a card whose top right corner is at `x`, `y`, sitting just inside it; null with nothing to offer. */
-  badge(x: number, y: number, k = 1): Container | null {
+  /**
+   * The Share button for a card whose top right corner is at `x`, `y`, sitting just inside it; null with
+   * nothing to offer. `onEdge` sets it on the card's top edge instead, as a card's tabs sit, for a card
+   * whose top right holds a column's heads (the landscape results' build page), kept on the frame.
+   */
+  badge(x: number, y: number, k = 1, onEdge = false): Container | null {
     if (!this.offer) return null;
     const b = button('', BADGE, BADGE, () => this.show(), { fill: COLORS.saffron, icon: shareGlyph(54) });
     b.scale.set(k);
-    b.position.set(x - k * (BADGE / 2 + 18), y + k * (BADGE / 2 + 18));
+    const half = k * (BADGE / 2 + 18);
+    b.position.set(x - half, onEdge ? Math.max(y, (k * BADGE) / 2 + 8) : y + half);
     b.label = 'share';
     return spot('share', b);
   }

@@ -2,7 +2,10 @@ import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../i18n';
 import { COLORS, shade } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
+import { TEMPLE } from '../widgets/palette';
+import { beadRing } from './beads';
 import { evolvedIcon, iconSprite, KIND_RIM, type IconSheet } from './buildBar';
+import { KICK_BEADS } from './hudKick';
 import type { BuildReview, ReviewRow } from './buildReview';
 
 // The build page (buildReview.ts has its numbers), on the pause panel's Build tab and on the
@@ -87,9 +90,16 @@ function rowName(r: ReviewRow): string {
 
 function rowView(r: ReviewRow, icons: IconSheet, c: Cols): Container {
   const row = new Container();
-  const rim = r.kind === 'spell' ? KIND_RIM.spell : r.kind === 'other' || r.kind === 'map' ? COLORS.dim : KIND_RIM.relic;
+  const rim = r.kind === 'spell'
+    ? KIND_RIM.spell
+    : r.kind === 'other' || r.kind === 'map'
+    ? COLORS.dim
+    : r.kind === 'kick'
+    ? TEMPLE.vermilion
+    : KIND_RIM.relic;
   const iconX = -c.w / 2 + ICON / 2 + 6;
   row.addChild(new Graphics().circle(iconX, 0, ICON / 2 + 6).fill(SLOT).stroke({ color: r.evolved ? COLORS.gold : rim, width: 5 }));
+  if (r.kind === 'kick') row.addChild(kickIcon(icons, iconX));
   const id = r.kind === 'monk' ? `monk_${r.id}` : r.id;
   const icon = id ? (r.evolved ? evolvedIcon(icons, id, ICON - 14) : iconSprite(icons, id, ICON - 14)) : null;
   if (icon) {
@@ -111,6 +121,20 @@ function rowView(r: ReviewRow, icons: IconSheet, c: Cols): Container {
   kills.x = c.killsX;
   row.addChild(kills);
   return row;
+}
+
+/** The kick's row icon: the HUD's charge ring in small (hudKick.ts), the ball in a ring of gold beads. */
+function kickIcon(icons: IconSheet, x: number): Container {
+  const c = new Container();
+  c.x = x;
+  const ring = ICON / 2 - 9;
+  const beads = new Graphics();
+  for (const b of beadRing(KICK_BEADS, ring, 7)) beads.circle(b.x, b.y, b.r);
+  beads.fill(COLORS.gold).stroke({ color: COLORS.outline, width: 2.5 });
+  const ball = iconSprite(icons, 'ball', ICON - 44);
+  if (ball) c.addChild(ball);
+  c.addChild(beads);
+  return c;
 }
 
 /** `l` with its left edge at `x`, its middle at `y`. */
