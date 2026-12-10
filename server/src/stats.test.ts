@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dayAfter, dayOffset, foldDayZero, foldProgress } from './players';
 import { LIMITS, type ClientEvent, type EventBatch, type Host } from './protocol';
 import { boardsOf, shortRun } from './stats';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const DAY0 = Date.parse('2026-10-01T10:00:00Z');
 const at = (day: number) => DAY0 + day * 86_400_000;

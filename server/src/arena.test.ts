@@ -7,7 +7,7 @@ import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
 import { checkReport, checkRun, checkRunPost, wireOk } from './rules';
 import { boardsOf } from './stats';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 import { INSTALL, playArena, playChapter } from './testPlay';
 
 // The arena's board (client meta/arena.ts): its runs, ranked by waves then time survived, on a board of their own.

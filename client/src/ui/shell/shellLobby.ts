@@ -1,6 +1,11 @@
+import type { Application } from 'pixi.js';
 import { loadMonkArt } from '../../art';
+import { visit } from '../../meta/back';
+import { rollDay } from '../../meta/daily';
+import { wornDye } from '../../meta/dyes';
+import { fixPatrolClock, startPatrol } from '../../meta/patrol';
 import type { Art } from '../../game/artTypes';
-import { freeRig, previewRig } from '../../game/dyedRig';
+import { freeRig, previewRig, wornRig } from '../../game/dyedRig';
 import type { QualityMode } from '../../game/quality';
 import { THEME } from '../../theme';
 import type { SaveData } from '../../meta/save';
@@ -13,7 +18,7 @@ import { ARENA } from '@hk/engine';
 import { chooseArena } from '../../meta/arena';
 import { trialChapter } from '../../meta/trial';
 import { chooseTrack, selectChapter } from '../../meta/progress';
-import type { LobbyActions } from '../lobby/LobbyScreen';
+import { LobbyScreen, type LobbyActions } from '../lobby/LobbyScreen';
 import { noted } from '../challenge/boardPanel';
 import type { ChallengeFlow } from '../challenge/challengeFlow';
 import type { PlayerName } from '../challenge/playerName';
@@ -24,10 +29,11 @@ import { deviceOffline, systemReducedMotion, touchOnly, watchNetwork } from '../
 import type { ReminderBook } from './reminders';
 import type { RunPick } from './runFlow';
 
-// The lobby's routes as the shell (Shell.ts) wires them: its runs, its settings, its saves, its ads
+// The lobby as the shell (Shell.ts) opens it, and its routes as the shell wires them: its runs, its settings, its saves, its ads
 // and boards, and the challenge tile.
 
 export interface ShellLobbyHost {
+  app: Application;
   platform: Platform;
   art: Art;
   sound: Sound;
@@ -47,6 +53,24 @@ export interface ShellLobbyHost {
   setQuality(mode: QualityMode): void;
   watchReplay(v: ReplayView): void;
   rewarded(at: OfferPlace): Promise<boolean>;
+}
+
+/**
+ * The lobby, the day rolled over first: a new day's counters, the patrol once it opens, and a return gift after
+ * days away (meta/back.ts).
+ */
+export function lobbyScreen(h: ShellLobbyHost): LobbyScreen {
+  const now = Date.now();
+  const save = visit(startPatrol(fixPatrolClock(rollDay(h.save(), now), now), now), now);
+  if (save !== h.save()) h.commit(save);
+  // a renamed or newly signed-in portal account reaches the boards from here
+  h.names.sync(h.save());
+  loadMonkArt(h.platform, h.art, h.save().monk).catch(() => undefined); // the patrol panel shows the chosen monk
+  h.challenge.refresh();
+  h.reminders?.sync(now);
+  const { art } = h;
+  return new LobbyScreen(h.save(), h.names, lobbyActions(h), art.icons, h.app.renderer, art.lobby,
+    () => ({ rig: wornRig(art, h.save().monk, wornDye(h.save(), h.save().monk)?.id ?? null), art: art.patrol, icons: art.icons }));
 }
 
 export function lobbyActions(h: ShellLobbyHost): LobbyActions {

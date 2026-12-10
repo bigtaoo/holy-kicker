@@ -6,7 +6,7 @@ import { MongoClient } from 'mongodb';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openApp, type App } from './app';
 import { MongoStore } from './mongoStore';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 // index.ts's wiring, started as the process starts it but on a free port: the store chosen from the
 // environment and the routes mounted behind the handler.

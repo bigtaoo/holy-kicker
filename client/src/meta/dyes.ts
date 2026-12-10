@@ -1,6 +1,6 @@
 import { MONK_IDS, type MonkId } from '@hk/engine';
 import { BALANCE } from './balance';
-import { seasonOf } from './merit';
+import { seasonOf } from './season';
 import { ownsMonk } from './monks';
 import type { SaveData } from './save';
 

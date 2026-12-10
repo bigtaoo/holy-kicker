@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DiskShelf, KEEP_DAYS, MemoryShelf, wantsReplays, type StoredReplay } from './replayShelf';
 import { route, tagOf, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const NOW = Date.parse('2026-10-21T12:00:00Z');
 const DAY = 24 * 3600_000;

@@ -12,7 +12,7 @@ import { engineFor } from '../../../server/src/engines';
 import { ResimQueue } from '../../../server/src/resimQueue';
 import { route, tagOf, type Deps } from '../../../server/src/routes';
 import type { ResimRef } from '../../../server/src/store';
-import { MemoryStore } from '../../../server/src/store';
+import { MemoryStore } from '../../../server/src/memoryStore';
 import { playRun } from '../../../server/src/testPlay';
 import { THEME } from '../theme';
 
