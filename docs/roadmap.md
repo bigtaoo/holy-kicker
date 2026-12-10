@@ -218,6 +218,7 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
 | 3 | E3, U3, M2 | U3 waits for the Holy Kick decision |
 | 4 | E4, U4, M3 | — |
 | 5 | E5, U5, S4, D3 | S4 waits for everything else to merge |
+| R (before the 2026-12-14 update) | R4, moves and splits | no behaviour change; in local `main`: `Shell.ts`, `runFlow.ts`, `game/Game.ts` (with `game/runViews.ts`), `lobbyEconomy.ts` and the server's `store.ts` (with `memoryStore.ts`) under 400 lines; `ui/shell/run/` and `ui/shell/specs/`; `check:cycles` strict over client and server; the WeChat main package 3.90 to 3.15 MB (`art/mobs` and `art/boss_monk` are subpackages); `check:deadcode` (knip) in `npm run check` ([lint.md](lint.md) "Dead code") |
 
 | Release | After | Contents | What to read afterwards |
 | --- | --- | --- | --- |
