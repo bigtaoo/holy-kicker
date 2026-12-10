@@ -38,10 +38,10 @@ What has been run for real, when, and how long it took. Fill in a row the day it
 
 | Lever | Status | Took | Notes |
 | --- | --- | --- | --- |
-| Kill switch: set a rule, see it, remove it | 未演练 | — | a rule narrowed to a build nobody plays |
-| Cloudflare rollback of `holy-kicker-web`, then forward again | 未演练 | — | |
-| Server back to `holykicker-api:previous`, then forward again | 未演练 | — | |
-| Mongo restore of last night's archive into a scratch database | 未演练 | — | `restore.*`, dropped afterwards |
+| Kill switch: set a rule, see it, remove it | 已演练 2026-12-10 | set or remove 1–3 s; the server answers the new rule within ~15 s | `stop --build=0.0.0+r7drill --host=web`: that build got `stop`, a real build `play`; removed, `play` again |
+| Cloudflare rollback of `holy-kicker-web`, then forward again | 已演练 2026-12-10 | command 35 s back, 22 s forward; the page changed ~4 s after each | 5326edce → 6258658d (one version back) → 5326edce; the old build's chunks served 200; it was live ~1 min |
+| Server back to `holykicker-api:previous`, then forward again | 已演练 2026-12-10 (by hand, same image) | command 18 s; `/health` down 19 s (502, then 530 until the tunnel restarted) | the box had no `:previous` (see "Server"), so the drill tagged the running image first: the by-hand command was run, not a step back to an older build |
+| Mongo restore of last night's archive into a scratch database | 已演练 2026-12-10 | dump 3 s (2.7 MB), restore 47 s | a dump taken by hand (the nightly ones had all failed, see "Server") into `restore.*`: 14,990 documents in 12 collections and 31 indexes, every count equal to `holykicker`'s; `restore` dropped |
 | Restore from the off-box copy (R2) | 未演练 | — | waits on the bucket and its key (server/README.md "Backups") |
 | Alerts (`watch.yml`) open and close an issue | 未演练 | — | waits on the repo Secret `HK_ADMIN_KEY` and Variable `WATCH_ENABLED` |
 
@@ -133,13 +133,15 @@ node build/gate.mjs clear
 - Try a rule on a dev build first: `?gate=stop` (or `reload`) shows the page without the server.
 
 Status: the client and server halves have tests (`client/src/net/gate.test.ts`,
-`server/src/gate.test.ts`), and the script was tried end to end against a local in-memory server;
-there is no record of a rule ever set on the live server (**未演练**). The first time, use `--dry`,
-then a rule narrowed to a build nobody plays, check the page, and `remove` it.
+`server/src/gate.test.ts`). **已演练 2026-12-10** on the live server: `--dry`, then
+`stop --build=0.0.0+r7drill --host=web`, checked with
+`curl "https://hk.gamestao.com/v1/gate?h=web&g=monk&b=0.0.0%2Br7drill&e=63"` (`stop`; a real build
+still `play`), then `remove <id>`. Each command takes a second or three; the server's answer
+follows within about 15 s.
 
 ## Web (h.gamestao.com)
 
-### Cloudflare rollback (fastest) — 未演练
+### Cloudflare rollback (fastest) — 已演练 2026-12-10
 
 Workers keep earlier versions of `holy-kicker-web` (`wrangler/web.jsonc`). With a Cloudflare
 token that can deploy (CI's `CLOUDFLARE_API_TOKEN`, or `wrangler login` as the owner):
@@ -152,9 +154,12 @@ npx -y wrangler@4.118.0 versions list -c wrangler/web.jsonc
 npx -y wrangler@4.118.0 rollback -c wrangler/web.jsonc
 ```
 
-`rollback` with no id goes back one version; give a version id from the list to go further. It
-may ask to confirm and for a message. Whether a version from before a big asset change still
-serves all its assets after the rollback is part of what is not rehearsed.
+`rollback` with no id goes back one version; give a version id from the list to go further
+(`npx -y wrangler@4.118.0 deployments status -c wrangler/web.jsonc` names the live one). Add
+`-m "<why>" -y` to skip its questions. Rehearsed 2026-12-10, one version back and forward again:
+each command took 22–35 s, and h.gamestao.com served the other build about 4 s after it returned,
+with that version's own chunks (the assets travel with the version). A version from before a big
+asset change has not been tried.
 The dashboard (Workers & Pages → `holy-kicker-web` → Deployments) does the same by hand.
 
 Afterwards:
@@ -176,9 +181,16 @@ after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
 
 - **Automatic**: a CI deploy whose new `hk-api` is not healthy within 90 s restores the previous
   image and files and fails the job (`server/deploy/ci-deploy.sh`). Nothing to do but read the
-  job log. This has not been seen to fire (**未演练**).
+  job log. This has not been seen to fire (**未演练**). Until 2026-12-10 it was not on the box:
+  the forced command `/home/deploy/holykicker-ci-deploy.sh` was still the 2026-10-06 script,
+  installed before the rollback was written, so no deploy had kept a `:previous` image or a
+  `previous/` folder. Reinstalled 2026-12-10 (the old one kept beside it as
+  `holykicker-ci-deploy.sh.2026-10-06`); the 12-14 deploy is its first run. After editing
+  `ci-deploy.sh`, reinstall it (server/README.md "Deploy from CI"), or the box keeps the old one.
 - **By hand**, after a deploy that was healthy but wrong, or after `npm run deploy:server` (which
-  never rolls back) — **未演练**:
+  never rolls back) — **已演练 2026-12-10**, onto the same image (there was no older one): the
+  command took 18 s and `/health` was down 19 s, as `--force-recreate` restarts the tunnel too,
+  once `hk-api` is healthy:
 
   ```powershell
   ssh blightbloom 'cd /home/deploy/holykicker && cp previous/* . && docker tag holykicker-api:previous holykicker-api && docker compose up -d --no-build --force-recreate'
@@ -189,7 +201,11 @@ after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
 - **Bad data**: `hk-backup` dumps the database nightly at 03:00 UTC, keeping 14 days. Restore one
   archive with the `mongorestore` command in server/README.md "Backups". Try it on another
   database first (`--nsFrom='holykicker.*' --nsTo='restore.*'`); `--drop` overwrites the
-  collections it holds. **未演练.**
+  collections it holds. **已演练 2026-12-10** into `restore.*` (47 s, every count equal, then
+  `db.getSiblingDB("restore").dropDatabase()`). Until that day every nightly dump since October
+  had failed (`mongodump` has no `--nsInclude`; `docker logs hk-backup` said `backup failed`), so
+  there was nothing to restore. Fixed (`--db`) and live on the box since 2026-12-10, with
+  `hk-backup` alone recreated; `docker logs hk-backup` should show a `backup` line each morning.
 - **The box lost**: `hk-offsite` copies each night's archive to R2 at 04:00 UTC, kept 30 days.
   Fetch one into a volume and restore from it (server/README.md "Backups"). **未演练.**
 

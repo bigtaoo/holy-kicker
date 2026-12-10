@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesId } from './foes/id';
 
 // Holy Kicker in Indonesian: the same keys as monk/en.ts.
 export const monkId: Table<typeof monkEn> = {
@@ -389,7 +390,7 @@ export const monkId: Table<typeof monkEn> = {
       sand: 'Pasir',
       mahogany: 'Mahoni',
       peach: 'Persik',
-      lantern: 'Merah Lampion',
+      lantern: 'Lampion',
       butter: 'Pelita mentega',
       flame: 'Api pelita',
       radiance: 'Cahaya',
@@ -434,4 +435,5 @@ export const monkId: Table<typeof monkEn> = {
       t12: 'Penguasa 108 Pelita',
     },
   },
+  ...monkFoesId,
 };

@@ -1,15 +1,11 @@
 import { THEME } from '../theme';
 import { CORGI } from './corgi';
-import { CORGI_FOES } from './corgi/foes';
 import { MORE as CORGI_MORE } from './corgi/more';
 import { en } from './en';
 import { MONK } from './monk';
-import { MONK_FOES, type monkFoesEn } from './monk/foes';
 import type { monkEn } from './monk/en';
 import { MORE as MONK_MORE } from './monk/more';
 import { MORE, MORE_NAMES } from './more';
-import { OPTIONS } from './options';
-import type { optionsEn } from './options/en';
 import { type Merge, overlay } from './overlay';
 import { zh } from './zh';
 
@@ -29,25 +25,21 @@ type Paths<T> = {
   [K in keyof T & (string | number)]: T[K] extends string ? `${K}` : `${K}.${Paths<T[K]>}`;
 }[keyof T & (string | number)];
 
-/**
- * A whole table: the shared strings and the theme's, each with its English-and-Chinese-only part
- * laid over (the options pages and the Codex's enemies, i18n/options and <theme>/foes.ts), which
- * the other languages read in English.
- */
-type Full = Table<Merge<Merge<typeof en, typeof optionsEn>, Merge<typeof monkEn, typeof monkFoesEn>>>;
+/** A whole table: the shared strings with the theme's laid over. */
+type Full = Table<Merge<typeof en, typeof monkEn>>;
 
 export type Key = Paths<Full>;
 
 /** The theme's own words: the build folds the choice, so the other theme's are left out. */
-const THEMED = THEME === 'corgi' ? { now: CORGI, more: CORGI_MORE, foes: CORGI_FOES } : { now: MONK, more: MONK_MORE, foes: MONK_FOES };
+const THEMED = THEME === 'corgi' ? { now: CORGI, more: CORGI_MORE } : { now: MONK, more: MONK_MORE };
 
-/** A language's whole table from its shared and theme tables; the English-and-Chinese-only parts in `l`, English for the rest. */
-function whole<S extends object, W extends object>(shared: S, words: W, l: 'en' | 'zh'): Full {
-  return overlay(overlay(shared, OPTIONS[l]), overlay(words, THEMED.foes[l])) as unknown as Full;
+/** A language's whole table from its shared and theme tables. */
+function whole<S extends object, W extends object>(shared: S, words: W): Full {
+  return overlay(shared, words) as unknown as Full;
 }
 
 /** The tables in hand: en and zh always, the others once loadLocale fetched them. */
-const TABLES: Partial<Record<Locale, Full>> = { en: whole(en, THEMED.now.en, 'en'), zh: whole(zh, THEMED.now.zh, 'zh') };
+const TABLES: Partial<Record<Locale, Full>> = { en: whole(en, THEMED.now.en), zh: whole(zh, THEMED.now.zh) };
 /** The languages this build ships (WeChat: en and zh only, i18n/more.ts), in the picker's order. */
 export const LOCALES: readonly Locale[] = ALL.filter((l) => TABLES[l] || MORE[l]);
 
@@ -62,7 +54,7 @@ export async function loadLocale(locale: Locale): Promise<boolean> {
   if (!load || !words) return false;
   try {
     const [table, own] = await Promise.all([load(), words()]);
-    TABLES[locale] = whole(table, own, 'en');
+    TABLES[locale] = whole(table, own);
     return true;
   } catch {
     return false;

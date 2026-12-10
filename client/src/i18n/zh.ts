@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runZh } from './run/zh';
 import { metaZh } from './meta/zh';
+import { optionsZh } from './options/zh';
 
 // Simplified Chinese.
 export const zh: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const zh: Table<typeof en> = {
   },
   ...runZh,
   ...metaZh,
+  ...optionsZh,
 };

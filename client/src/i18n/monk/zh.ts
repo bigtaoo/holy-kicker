@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesZh } from './foes/zh';
 
 // Holy Kicker in Simplified Chinese: the same keys as monk/en.ts.
 export const monkZh: Table<typeof monkEn> = {
@@ -434,4 +435,5 @@ export const monkZh: Table<typeof monkEn> = {
       t12: '百八灯主',
     },
   },
+  ...monkFoesZh,
 };

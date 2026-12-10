@@ -1,6 +1,5 @@
 // The options pages' strings in English (docs/design.md "Controls", "Accessibility", "Credits",
-// "Monster codex"): laid over every language's shared table by i18n/index.ts, so the languages
-// past English and Chinese read these in English until they are translated.
+// "Monster codex"), the source of options/<lang>.ts; each language's <lang>.ts spreads its part.
 
 export const optionsEn = {
   options: {

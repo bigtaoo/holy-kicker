@@ -65,7 +65,7 @@ services:
           [ "$$next" -gt "$$now" ] || next=$$((next + 86400))
           sleep $$((next - now))
           f=/backups/holykicker-$$(date -u +%F).archive.gz
-          if mongodump --uri="$$HK_MONGO_URI" --nsInclude="$${HK_MONGO_DB:-holykicker}.*" --gzip --archive="$$f.part" --quiet; then
+          if mongodump --uri="$$HK_MONGO_URI" --db="$${HK_MONGO_DB:-holykicker}" --gzip --archive="$$f.part" --quiet; then
             mv "$$f.part" "$$f"; echo "backup $$f $$(du -h "$$f" | cut -f1)"
           else
             rm -f "$$f.part"; echo "backup failed" >&2

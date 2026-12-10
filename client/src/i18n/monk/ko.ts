@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesKo } from './foes/ko';
 
 // Holy Kicker in Korean: the same keys as monk/en.ts.
 export const monkKo: Table<typeof monkEn> = {
@@ -389,7 +390,7 @@ export const monkKo: Table<typeof monkEn> = {
       sand: '모래색',
       mahogany: '마호가니',
       peach: '복숭아색',
-      lantern: '등롱 주홍',
+      lantern: '등롱',
       butter: '버터등',
       flame: '등불꽃',
       radiance: '광명',
@@ -434,4 +435,5 @@ export const monkKo: Table<typeof monkEn> = {
       t12: '백팔 등의 주인',
     },
   },
+  ...monkFoesKo,
 };

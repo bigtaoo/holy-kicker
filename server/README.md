@@ -228,7 +228,9 @@ needs no secret of its own; `docker logs hk-backup` shows each night's file and 
 on the same box guards against a bad write or a dropped collection, not against losing the box;
 Atlas keeps the data apart from it. On an Atlas tier with Cloud Backup (Flex or M10 and up; M0
 has none), also turn on Atlas → the cluster → Backup with a daily snapshot kept 7+ days, which
-restores in place from the Atlas UI.
+restores in place from the Atlas UI. (Until 2026-12-10 the dump passed `--nsInclude`, which only
+`mongorestore` knows, and failed every night; if `docker logs hk-backup` ever says
+`backup failed`, read the line above it.)
 
 **Off the box**: `hk-offsite` (docker-compose.yml, `rclone/rclone`) copies the last two days'
 archives to a private Cloudflare R2 bucket every night at 04:00 UTC, an hour after the dump. It
@@ -285,9 +287,12 @@ The live script sits outside the deploy target so a deploy cannot replace it; af
 `ci-deploy.sh`, install it again:
 
 ```bash
-tr -d '
-' < server/deploy/ci-deploy.sh | ssh blightbloom 'install -o deploy -g deploy -m 700 /dev/stdin /home/deploy/holykicker-ci-deploy.sh'
+tr -d '\r' < server/deploy/ci-deploy.sh | ssh blightbloom 'f=/home/deploy/holykicker-ci-deploy.sh; cat > $f.new && bash -n $f.new && chown deploy:deploy $f.new && chmod 700 $f.new && mv $f.new $f && md5sum $f'
 ```
+
+The md5 should equal `tr -d '\r' < server/deploy/ci-deploy.sh | md5sum`. (`install … /dev/stdin`
+fails over this ssh.) Last reinstalled 2026-12-10; the 2026-10-06 script it replaced had no
+automatic rollback.
 
 Secrets live in `D:secrets` (`secrets/holykicker/prod.yaml`); the box keeps them in
 `/home/deploy/holykicker/.env`, which the deploy never touches. To (re)write it:

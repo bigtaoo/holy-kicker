@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runKo } from './run/ko';
 import { metaKo } from './meta/ko';
+import { optionsKo } from './options/ko';
 
 // Korean.
 export const ko: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const ko: Table<typeof en> = {
   },
   ...runKo,
   ...metaKo,
+  ...optionsKo,
 };
