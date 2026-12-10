@@ -2,7 +2,7 @@ import { adminCodes, redeem, type CodeDeps } from './codes';
 import { adminLive, publicLive } from './live';
 import type { Reply, Req } from './routes';
 
-// The live-ops routes in one place (docs/design.md "Gift codes" and "Events"): routes.ts sends
+// The live-ops routes in one place (docs/live-ops.md "Gift codes" and "Events"): routes.ts sends
 // every path here that isLiveops() takes, with the admin key already checked.
 
 export const LIVEOPS_PATHS: ReadonlySet<string> = new Set(['/v1/codes/redeem', '/v1/live', '/v1/admin/codes', '/v1/admin/live']);

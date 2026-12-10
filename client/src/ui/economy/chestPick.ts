@@ -12,7 +12,7 @@ import { COLORS, shade } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
 import { fit, label } from '../widgets/text';
 
-// The targeted jade chest's picker (docs/design.md "Economy"): from the chapter 20 clear the
+// The targeted jade chest's picker (docs/economy.md "Economy"): from the chapter 20 clear the
 // jade chest's gear all comes as one item the player picks, out of those still below the top
 // tier, each shown with the tier it is at now. Tapping one buys the chest; builder only, the
 // buying lives in lobbyEconomy.ts.

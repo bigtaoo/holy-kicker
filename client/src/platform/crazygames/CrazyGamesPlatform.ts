@@ -10,7 +10,7 @@ import { CrazyGamesSdk, type CgEnvironment } from './sdk';
 import { portalDevice } from '../portalDevice';
 
 // The CrazyGames host: the browser host plus the SDK for saves, ads (the lobby banner too), the
-// gameplay brackets and the signed-in username (docs/design.md "Platforms, saves and server").
+// gameplay brackets and the signed-in username (docs/platforms.md "Platforms, saves and server").
 //
 // Built with `create()`, which waits (bounded) for the SDK before anything else, because the
 // data module only exists after init: reading the save before that would read the wrong store.

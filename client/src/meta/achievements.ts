@@ -7,7 +7,7 @@ import { hardClears } from './progress';
 import { ACHIEVED_BITS, type SaveData } from './save';
 import { openTechniques } from './techniques';
 
-// Achievements (docs/design.md "Retention"): long-term goals that each pay jade once, claimed
+// Achievements (docs/live-ops.md "Retention"): long-term goals that each pay jade once, claimed
 // in the tasks panel. Progress is read from what the save already keeps (plus the lifetime
 // kills), so a goal reached before the achievements existed simply waits to be claimed. Pure:
 // functions take a save and return a new one. New goals go at the end of the list: a claim is

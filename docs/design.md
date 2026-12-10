@@ -3,6 +3,9 @@
 The game as it is designed and built now. Numbers marked *(tune)* are starting values for
 balancing, not commitments. Bot runs, playtests and data readings are in
 [playtests.md](playtests.md); how things got this way, in [history.md](history.md).
+The economy, retention and live ops, and platforms have their own documents since 2026-12-10
+([economy.md](economy.md), [live-ops.md](live-ops.md), [platforms.md](platforms.md); "Moved to
+their own documents" below).
 
 ## Pillars
 
@@ -13,7 +16,7 @@ balancing, not commitments. Bot runs, playtests and data readings are in
   boss (from chapter 3 a wave may wait for kills, up to 22.5 s); one thumb, portrait on phones.
 - Meta progression is a **mix**: a shallow stat line decides *how far* you get, a content line
   decides *how you play*. A skilled player can beat a chapter or two above their gear.
-- **Ships on the web** (h.gamestao.com), **Playgama** and **iOS** ("Platforms, saves and
+- **Ships on the web** (h.gamestao.com), **Playgama** and **iOS** (platforms.md "Platforms, saves and
   server"). **No IAP** on the web: ads only. iOS has AdMob ads plus one purchase, the ad-free
   card (`docs/ios.md`). **No stamina** anywhere. No gacha.
 - **Localized from day one** (see Localization).
@@ -103,7 +106,7 @@ is recorded.
 | 1–9 | Regular hordes, ramping up |
 | 5, then every 10th (15, 25, …) | **Shrine**: pick one — heal, an extra skill, or an Offering (more copper if he lives to the next shrine or the end) |
 | Every 5th but the boss waves (5 / 10 / 15 / 25 / 30 / 40 / 45) | **Elite wave**: 1–3 elites that force movement |
-| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered; from chapter 6 mostly a night boss, docs/content.md "Night bosses") |
+| 20 and 35 | Mid-boss (from chapter 2 the previous map's boss, empowered; from chapter 6 mostly a night boss, docs/enemies.md "Night bosses") |
 | 50 | **Chapter boss** (chapter 1: the fallen abbot) |
 
 - In-run levelling: XP orbs, pick 1 of 3 on level-up (relic upgrade / spell / passive).
@@ -154,7 +157,7 @@ the same rules.
 - **Act 4 (16–20), boss rush**: the last wave brings the next map's boss at half health (the
   abbot instead of the Inner Demon), then the map's own, each 1.5 s after the one before falls;
   chapter 20 brings all five, the Inner Demon last.
-- **Night bosses** (engine 61, docs/content.md "Night bosses"): four bosses of their own (the bell,
+- **Night bosses** (engine 61, docs/enemies.md "Night bosses"): four bosses of their own (the bell,
   the softshell, the snow ogre, the puppeteer) take most of acts 2–4's mid-boss waves, so every act
   from 2 meets new faces. Each has one attack to read and an opening after it.
 - **The story moves with them**: an opening line per act and the act's own mid-boss and boss
@@ -240,7 +243,7 @@ The bots' before and after, and the time it costs: playtests.md "Pace from chapt
 
 ### Running is not a plan
 
-From act 3 the late mobs (content.md "Late mobs") answer the long circle: the mask dancer
+From act 3 the late mobs (enemies.md "Late mobs") answer the long circle: the mask dancer
 strikes where a running hero will be, the trail serpent crosses his way and leaves a trail, the
 fuse ghost lights behind him and dashes after him. They watch only a hero who keeps running
 (60 % of his top speed, eased over about a second, for 2–3 s), so a hero who fights where he
@@ -465,607 +468,14 @@ All meta effects are packed once at run start into the engine's initial state:
 `RunConfig` (`client/src/ui/shell/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
 untouched.
 
-## Economy
+## Moved to their own documents
 
-Two currencies only:
-
-| Currency | Sources | Sinks |
-|---|---|---|
-| **Copper** | Run results (main), progress chests, daily tasks, weekly goals, the merit path, the season trial, patrol (small) | Gear merges, training, copper chests, cloth dyes, the offering lamps |
-| **Jade** (premium) | Achievements, progress chests, daily tasks, weekly goals, the merit path, the season trial, ads | Chests, patrol speed-up, monks (novice 300, fat monk 500), mineral and gold dyes |
-
-**Copper is deliberately scarce, so players replay cleared chapters.**
-
-- Copper per run scales with chapter and wave reached (*tune*: 10 × (1 + 0.5 × (chapter − 1))
-  per wave, i.e. a full clear pays 500 in chapter 1, 1000 in chapter 3, 1500 in chapter 5).
-- Pushing an uncleared chapter usually ends early and pays little; a clean run of the highest
-  cleared chapter pays the most per minute. **Farming the latest cleared map is the intended
-  loop** until gear catches up.
-- Replays pay full copper and drop gear (the merge supply). Higher chapters drop higher tiers.
-- No sweep/auto-clear: copper is earned by playing.
-- Patrol gives mostly gear and only a little copper (*tune*: 5 % of a full clear of the highest
-  cleared chapter per hour, one item per 6 h, 12 h cap).
-- Rewarded ad on results doubles copper; this is the main ad placement.
-- **Copper chests** (shop, `balance.json` `shop.copperChest`): 3 a day, each one piece of gear
-  from the highest cleared chapter for 500 × the chapter multiplier, what a full clear of that
-  chapter pays. Training is gated by level (node n needs level n), not by copper, so in the
-  first ~10 days copper piled up with nothing to buy (5–14k idle at the end of each journey
-  day); the chests turn it into merge stock. Later, merges want all the copper and the chests
-  compete with them, the player's call (the journey bot with and without them: playtests.md
-  "Copper chests").
-- **Targeted jade chest and full gear** (`meta/shop.ts`, `ui/economy/chestPick.ts`): the jade
-  chest's chapter row stops rising at the chapter 20 clear, and so would its worth. From then
-  tapping it opens a picker of the gear still below the top tier (droppable items only, so relics
-  not yet earned stay out), each tile showing the tier owned now; all its pieces come as the
-  one picked, paid on the pick, never before. An item at the top tier no longer merges (its
-  copies were copper sunk for nothing), and once every droppable item is there the jade and copper
-  chests read "All gear maxed" and refuse a tap; the free and ad chests stay open (their copper
-  still counts). Jade then goes to monks and the robe dyes.
-- **Where the late game's currency goes**: past chapter 20 the bot's income is about 80 jade a
-  day with ads (55 without), about 110 with the challenges it does not play, and copper well past
-  100 000 a day once training is full. Before the dyes, both piled up with nothing to buy once
-  gear was full (the journey bot burnt about 90 000 copper a day merging copies of top-tier items).
-  The dye shop takes it: a cloth dye is about a day's late copper, a mineral one about five days'
-  jade, a gold one about two weeks', so a player who buys everything always has the next one in
-  sight, and every season adds a gold dye (and, 13 seasons on, a trial dye) to the shop.
-  Checked by the journey bot (`npm run journey -- casual ads days=60 seed=N`, its last lines): over
-  60 days the jade held never exceeds the dearest dye (1200) plus the last seven days' income,
-  and the shop opens no jade chest once gear is full (`chestBlock`; docs/playtests.md "Dyes and the trial").
-  Copper outran the dyes: once gear is full and the cloth dyes are bought (around day 70) about
-  48 000 a day came in with nothing to take it. The offering lamps ("Offering lamps" below) take it
-  from chapter 10 on, for the rest of a long player's life.
-
-### Robe dyes
-
-`meta/dyes.ts`, `ui/panels/dyePanel.ts`, `game/robeDye.ts`, `game/robes.json`, `balance.json` `dyes`.
-A cosmetic sink: a dye recolours a monk's robe and nothing else (no stats, in the run or the lobby).
-
-- **Owned per monk**: eight dyes for each of the three monks to start. The shop opens from each
-  monk's row in the monk panel (a Dye button) once chapter 10 is cleared; before that the button
-  says what opens it. The corgi build has no dyes: its monk panel shows no button.
-- **Tiers and prices**: cloth 100 000 copper (ochre, tea, apricot), mineral 400 jade (cinnabar,
-  crimson, ivory), gold 1 200 jade (gold, brocade). Every 28-day season (the merit path's
-  seasons) one new gold dye joins the shop (`season` on its entry) and the season trial's own dye
-  is its prize; a trial dye returns to the shop for 1 200 jade 13 seasons later (`returnAfter`), so
-  it stays a mark of having been there for a year. An event dye (tier `event`, no price) is never
-  sold: a limited-time event gives it to every monk, as the Lantern Fair's last step gives Lantern.
-  An offering dye (tier `offering`, no price: butter, flame, radiance) is never sold either: the
-  offering lamps 36, 72 and 108 give it to every monk.
-- **The shop** shows the monk live in the chosen dye: tapping a swatch tries it on, the price
-  button buys and wears it, Wear switches between dyes owned, Original colours takes it off. A
-  dye owned and this season's trial prize show too (the prize to try, not to buy). The lobby marks
-  the monk portrait while a dye on sale is affordable.
-- **Drawing**: the robe is not a second atlas. At run time `robeDye.ts` maps every robe pixel's
-  luminance onto the dye's lit and shadow colours (`robes.json`: per monk, which atlas parts are
-  cloth and the pixel window that is robe; per dye, its two colours), so the outline and the cel
-  shadow stay as drawn, in the run and in the lobby.
-- **Save** (v10): `dyes.owned` (a bit set per monk), `dyes.worn` (per monk, 0 for his own
-  colours) and `dyes.at`, the time of the last change: merging two saves takes the union of what
-  is owned and the worn set of the later `at`.
-- **Adding a dye**: a line in `robes.json`'s `dyes` (`"id": [lit, shadow]`), an entry at the end of
-  `balance.json`'s `dyes.list` (`tier`, and `season` for a season's new one; never reorder: the save
-  stores the list's index), its name under `dye.name` in every monk and corgi table
-  (`i18n/monk/*.ts`, `i18n/corgi/*.ts`, en first, the 15 languages key for key), then
-  `python tools/robes.py --preview out.png` to look at it on every monk's robe. A new monk needs
-  his parts in `robes.json`'s `monks` and `python tools/robes.py` to measure his two levels.
-
-### Season trial
-
-`meta/trial.ts`, `meta/trialRun.ts`, `ui/economy/trialPanel.ts`, `balance.json` `trial`. A run
-for the player who has cleared everything: one hard chapter a season with a twist, no revives,
-in place of a rebirth.
-
-- **Opens** with the chapter 20 clear. The tasks panel's fourth page, Trial, says so before.
-- **The run**: the player's own loadout (gear, training, blessings, inscriptions, relic form and
-  technique, as a daily challenge has it; no grit, no head start) on the hard chapter one past the
-  furthest hard clear (within the hard chapters open, at least 1), with the season's mutator
-  (swift, elites, glass in turn, `trial.mutators`; the challenges' mutators, so the engine has no
-  new rules) and no revives. Started from the page's Start trial; the HUD says Trial and the wave.
-- **Milestones**, the season's best wave: wave 20 pays 2 000 copper (times the chapter
-  multiplier, like the patrol), wave 35 30 jade, the clear (wave 50) 60 jade and the season's dye
-  for every monk. All reached ones are paid by one Claim on the page; a season's marks (seasons
-  cleared) show under it.
-- **Apart from everything else**: a trial run is on no board, in no challenge record and gives no
-  hard-mode stars, best or grit; it has no results screen and ends back on the Trial page. It
-  counts as a run for the daily tasks and weekly goals. Its `run_end` is tagged `trial`, and the
-  dashboard keeps it on a row of its own (`HN trial`), out of the hard chapter's row, its clears,
-  the board progress and the first day's "cleared a chapter" (`server/src/players.ts` `cleared`).
-- **Season** 28 UTC days from the merit epoch; a new season keeps the marks and starts the best
-  and claims again. Merging two saves keeps the better best of one season and every claim.
-- The chapter card on the hard track names this season's trial once it is open.
-
-### Offering lamps
-
-`meta/lamps.ts`, `ui/economy/lampPanel.ts`, `balance.json` `lamps`. The late game's copper sink
-(docs/playtests.md "Copper in the late game"): copper offered as light in the temple, for status
-and nothing a run reads (no stats, no jade, no engine).
-
-- **Opens** with the chapter 10 clear (`lamps.opens`): the tasks panel gains a Lamps page after
-  Achievements (the corgi's Beacons); before that it is not shown. Its tab carries the dot, and
-  the lobby rail's Tasks button counts one more, only while the copper covers every lamp up to the
-  next title (`lampWaiting`; the dye lamps are title lamps): once every 9 lamps, not every day a
-  single lamp is affordable.
-- **The ladder**: 108 lamps (a mala's count), lit one at a time in order; lamp k costs
-  20 000 + 4 000 × (k − 1) copper (`base`, `step`), so lamp 1 is 20 000, lamp 25 116 000 (about
-  2.5 days of late copper) and all 108 25.3 million, about 520 days of the 48 000 a day a full
-  player earns. Nothing is ever lost or reset.
-- **Titles**: every 9 lamps (`titleEvery`) a title, 12 in all, from Lamp Bearer to Master of
-  108 Lamps (the corgi: ranks, Recruit to Keeper of 108 Beacons). The page shows the title held, a 12-tile
-  track (6 × 2 in landscape, 4 × 3 in portrait; a tile shows the lamp that earns its title and names the title in a toast when tapped),
-  a meter to the next title and the Light button with the next lamp's price. A new title is
-  toasted. Showing it on the monk's plate in the lobby is for the monk panel (E5).
-- **Dyes**: lamps 36, 72 and 108 (`lamps.dyes`) give the offering dyes butter, flame and radiance
-  to every monk, shown as the claim haul's dye line; the corgi build, which has no dyes, gives none.
-- **Art**: the lamps on the page are a drawn placeholder (`lampGlyph`); the hall's glow in the
-  lobby growing with the count is the art line's (U5) to draw.
-- **Save**: `lamps`, the count lit (no version bump: an older save reads 0). Merging two saves
-  keeps the higher count; the copper follows the leading save's wallet, which pays for the lamps
-  (and the training nodes) only the other save had (to 0 at most), so they are not free
-  (docs/cloud-save.md "Merging two saves").
-- **Analytics**: `buy` with `item: 'lamp'`, `n` (the lamp lit), `spent`, and `title` (the rank,
-  1–12) or `dye` when it earned one (docs/events.md "buy").
-- **The journey bot** lights lamps once gear is full and training is not waiting on copper,
-  after the dyes (`meta/journey.ts` `spend`). Since that waits on the training line,
-  `npm run journey` fails (the "lamp check" line) when two weeks with the lamps open and the gear
-  full light none.
-
-## Retention
-
-- **Patrol:** idle income, 12 h cap, scaled by the highest cleared chapter. Ad doubles it or
-  grants 2 h instantly.
-- **Daily tasks** (`meta/daily.ts`, `meta/taskPool.ts`, `balance.json` `daily`): five a day,
-  drawn from a pool by the device's local date, so a reload or a second device shows the same
-  five. "Finish 3 runs" is on every day; the rest are a seeded pick of waves, kills, chests, the
-  patrol, elites and a boss defeated (counted from the engine's `eliteDown`/`bossDown`), a spell
-  evolved, a star earned, a wave reached in one run, a run with a named relic, as a named monk or
-  in hard mode, and three that point at the meta tracks (docs/mastery.md Part 4): waves towards a
-  named relic's mastery (chapter runs and dailies count, as for the mastery itself), a run with the
-  technique evolved, and a normal run on a named chapter that still holds an inscription. Only what
-  the save has opened is offered: a relic or monk task names one the player owns other than the one
-  in use, a mastery task the worn relic while it is not mastered (else another not mastered), an
-  inscription task a cleared chapter whose stars still hold one, the technique task waits for a
-  technique, hard mode waits for its first three-star chapter, and elites and up (the three
-  meta-track kinds too) wait for the first clear. A new player's first day keeps the easy fixed five; a
-  day stored by a version 7 save keeps its old fixed five. Each pays 100 copper and 10 jade, all
-  five 20 jade more.
-- **Weekly goals** (`meta/goals.ts`, `balance.json` `goals`): the tasks panel's Weekly page, six
-  bigger goals drawn from their own pool per local week (Monday 00:00 on the device), the same
-  draw as the daily tasks (`taskPool.ts`). "Finish N runs" and "claim the daily bonus on N days"
-  are on every week; the rest are the daily pool's kinds at about a week's worth. Each pays 400
-  copper and 20 jade; claiming all six opens a chest of 3 items rolled one chapter past the
-  highest cleared, as the shop's jade chest. Runs count on both boards at once.
-- **Merit path** (`meta/merit.ts`, `ui/economy/meritPanel.ts`, `balance.json` `merit`): the monk's Merit
-  Book, the corgi's Medal Path, the tasks panel's third page. A free season track, no paid tier:
-  claiming a daily task earns 10 points, the daily bonus 20, a weekly goal 40 and the week's chest
-  100, about 800 a week for a player who claims everything. Twenty steps from 50 to 2600 points
-  pay 3800 copper (times the highest cleared chapter's copper multiplier, like the patrol), 190
-  jade and 16 gear items, all reached steps in one Claim. A season is 28 UTC days from the epoch
-  (2026-10-26), the same on every device; points and unclaimed steps do not carry over. Merging
-  two saves keeps the more points of one season and every claim, so nothing pays twice.
-- One free chest per day, and three copper chests (see "Economy").
-- Achievements (the sutras have goals of their own, "Content line"). Implemented as the last page of the tasks panel
-  (`client/src/meta/achievements.ts`, goals in `balance.json` `achievements`): 39 long-term
-  goals (runs, lifetime kills, chapter and hard-mode clears, Codex entries, level, training,
-  gear tier, monks, daily-challenge streaks, and since docs/mastery.md Part 4 relics mastered,
-  inscriptions opened and techniques learnt, 1 and 5 / 5 and 10 / 5 and 11), each paying jade once,
-  about 1500 in all. New goals go at the end of the list: claims are stored by index. Progress is read from the save,
-  so goals reached earlier wait to be claimed; ready ones list first, with a Claim all.
-- Daily and weekly challenges (both built, with mutators): see "Challenges" below.
-- **Welcome week** (`meta/welcome.ts`, `ui/economy/giftPanel.ts`, `balance.json` `welcome`): seven gifts,
-  one per calendar day the game is opened (a missed day only moves the next gift to the next
-  visit), shown as a calendar from the lobby's gift badge. Days 1–3 are the old starter gifts
-  (robe t1, pendant t2 + 30 jade, bracers t2 + 300 copper); days 4–7 carry the player past the
-  point where about 29 % leave at a results screen: sash t2 + 300 copper, sandals t2 + 30 jade,
-  the chosen relic at t2 + 300 copper, and on day 7 the novice monk (worth 300 jade, about four
-  days of tasks; a player who owns him already gets the 300 jade, and the day's cell shows his portrait tagged
-  Owned over it). The bigger gifts sit late so
-  coming back is what pays, not the first session.
-- **Daily-challenge streak** (`challenge.streak`): consecutive UTC days with a counted daily run.
-  Each counted run pays 2 jade per streak day, at most 14 (day 7 and on), on top of the
-  milestones, and streaks of 3 / 7 / 14 days are achievements (15 / 30 / 60 jade). Small on
-  purpose: the reason to come back is the run, the jade only marks the habit. A missed day
-  starts again at 1.
-- **iOS reminders** (`meta/reminders.ts`, `ui/shell/reminders.ts`, docs/ios.md "Reminders"): the patrol
-  full and today's daily ready, as local notifications, only after the player said yes.
-
-### Live ops (docs/roadmap.md M3)
-
-Four hooks on top of the ones above, all outside the run: they pay copper, jade and gear drops
-(the chests' pool) and nothing a run reads, so the boards' stat caps (S1) stay as they are, and the
-engine never sees them. What a build can do alone it ships in `balance.json`; the server only moves
-dates and makes codes, so offline hosts (GameDistribution, the Playgama sandbox, WeChat) keep the
-return gift and the shipped events.
-
-- **Return gift** (`meta/back.ts`, `balance.json` `back`; the monk's "Welcome back"): a player who
-  has not opened the lobby for 4 local days or more, past the first run and every welcome gift,
-  gets a three-gift ladder, one on each local day they open the game (missed days cost nothing, as
-  the welcome week): after 4–13 days 400 copper + 20 jade, 300 copper + a drop, 30 jade + a drop;
-  after 14 days or more 800 copper + 40 jade + a drop, 500 copper + a drop, 60 jade + 2 drops,
-  about one to two days of tasks, so staying never looks like the worse deal. Another return
-  starts no sooner than 14 days after the last began. Its panel (`ui/economy/backPanel.ts`) lays the
-  welcome week's cells in one row (a day that pays gear shows the jade chest and how many, as the
-  gear is rolled only when claimed) and it shares the welcome gift's rail button and badge (the two
-  never overlap: an unfinished welcome week starts no return). The first day back shows no
-  interstitials (`platform/adPacing.ts` `quiet`), and no gift is doubled by an ad. A save from before returns were kept
-  (`lastDay` 0) starts none on its first open, so an update pays nobody by accident. iOS adds a
-  `back` reminder on the fourth day away at the daily hour, only after the player said yes; it is
-  booked again whenever the lobby opens or the app goes to the background, so it rings only for
-  someone who stays away, and never inside a return's cooldown (`meta/reminders.ts` `backAt`).
-- **Events** (`meta/events.ts`, `net/live.ts`, server `src/live.ts`, `balance.json` `events`): a
-  template the game knows times a schedule of UTC days, the same moment everywhere as the merit
-  path. The schedule ships in `events.schedule`; the server's (`GET /v1/live`, kept on the device as
-  `hk.live` for offline starts) is laid over it by id, so the operator can move or end a shipped
-  event or run a template again without a release (`node build/live.mjs`). Two templates:
-  - `lanterns`, a collection track: a chapter run's results earn lanterns (challenges and the
-    arena have rewards and boards of their own),
-    one per wave cleared, ×1.5 in hard mode, 10 more for a clear, at most 120 a UTC day, so coming
-    back daily beats one long night. Ten steps to 1000 lanterns pay 1200 copper, 45 jade and
-    4 drops, then the Lantern robe dye for every monk on the last (`dye` on the step; its 60 jade
-    instead on the corgi build, which has no dyes, or once every monk owns it from an earlier fair); at most 120 a day it takes nine days, about two weeks at two or three
-    runs a day. Steps reached can be claimed for 3 days after the event ends, when no more lanterns
-    are earned. The first is the Lantern Fair (`lantern2026`, 2026-12-21 to 2027-01-04).
-  - `bounty`, a multiplier: while it runs, one lobby income (the results' copper or the patrol)
-    pays a percentage, at most 200.
-  The Play tab shows the running event in a card under the chapter card (`ui/economy/eventCard.ts`,
-  `lobbyLayout.ts` `event`): a lantern track's count and days left, lit with a badge while steps
-  wait, opening its panel (`eventPanel.ts`: the steps, the day's lanterns, Claim); a bounty's
-  percentage, its days in a toast on a tap. The results add a chip for the lanterns earned and
-  one for a bounty's copper (`resultsNews.ts`). A save keeps one track: while an ended event's steps
-  wait in its grace days, its card and panel come before a new event's (`lanternTrack`), and should
-  a run earn the new event's first lanterns before they are claimed, they are paid into the save
-  then (`eventRun` `carried`) rather than lost, shown as a results chip and tracked as a claim.
-  A claimed dye step's tile keeps the dye (the claim made every monk own it).
-  A claim pays every dye of the steps it pays (`Haul.dyes`), none of their jade; a step
-  repeating a dye another step of the claim gives pays its jade instead. A save that moves to a new
-  track keeps which steps of the old one it paid (`EventProgress.past`), so a cloud merge with a
-  device still on the ended track pays that device's steps waiting in grace once (`mergeEvents`) and
-  never twice. The haul's dye lines carry each dye's disc.
-  Events are not the merit path's season (short, tied to holidays, about taking part rather than
-  waves); the two run side by side with a lobby card each, and lanterns earn no merit points.
-- **Gift codes** (server `src/codes.ts`, wire `src/codeWire.ts`, `node build/codes.mjs`): typed in
-  Settings → Account & data (a "Gift code" row, `ui/panels/giftCode.ts`, the host's text box, one line that Enter sends; a
-  refusal is a toast, a payment closes Settings and shows the haul), 6–16 letters and digits, case, spaces and dashes ignored. A public code
-  is shared by many players up to a count and a last day; a batch makes one-use codes (for
-  streamers or one player's amends), printed once. Each pays copper, jade and drops, capped by
-  `balance.json` `codes.max` (5000, 300, 3), so a slip of the operator's cannot pay more. An install
-  redeems a code once; asking again answers `again`, which never pays (the server's count decides:
-  the save keeps only its newest `codes.kept` ids, so an old code typed again would otherwise pay
-  twice), except within `codes.retryMinutes` (10) of the claim, when it is also `recent`: a retry
-  after a reply lost on the way, paid if the save lacks the id. The save's list of redeemed ids is a
-  second guard. The server keeps codes as HMACs, limits tries per address, and keeps at most 500
-  live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
-  build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
-- **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
-  screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
-  1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
-  and the site. Each host offers what it can: the share sheet on phones, a download on desktops,
-  the game's link (`?from=card`, counted as the session's `via: card`) or a weekly's dare link;
-  Playgama copies the link, GameDistribution saves the picture without a site, WeChat offers none.
-  Sharing pays nothing: the counts (`share`, `from: card`) should show only what players wanted.
-
-All four are read on /dash's Live ops section (src/liveStats.ts; docs/retention.md "Live ops").
-
-## Challenges (daily and weekly built)
-
-Two shared runs on top of the chapters, built on what the deterministic engine already gives:
-the same config and commands replay tick for tick, so a run can be checked by the server and
-watched by other players. Why: most new installs start only one run (75 % on CrazyGames,
-docs/retention.md), and the meta systems above do not reach them; the daily challenge is the
-one long-term feature that is also a day-0 reason to come back tomorrow. The weekly one gives
-veterans something past hard mode that costs no new art.
-
-### Daily and weekly: two different jobs
-
-| | Daily | Weekly |
-|---|---|---|
-| Job | A habit and a reward: "come back tomorrow" | A competition and a lesson: "see how the best play it" |
-| Run | 20 waves of the player's furthest unlocked chapter, ending on the mid-boss (about 5 min of game time) | One full chapter run, 50 waves (about 13 min of game time, more from chapter 3) |
-| Same for everyone | Seed and the day's mutator | Seed, chapter, mutator and the whole loadout (below) |
-| Player's own | Monk, relic and its form, sutras, technique, gear and its inscriptions, training, blessings (`meta/challenge.ts`) | Nothing |
-| Attempts | The first finished run of the UTC day counts; later runs are practice and pay nothing | Unlimited; the best run counts |
-| Ranked by | Reward milestones by wave reached; a board per chapter, shown as "top N %" (`runScore`, a win on its wave 20) | `runScore` on one board: every finished run enters, clears first by time, then the furthest wave, then the run's time (to its end) |
-| Pays | Milestones (below) | Participation and a rank tier, settled after the week |
-| Replays | Kept for verification only | Top 3 published, with their pick timeline |
-
-- **UTC days and weeks** (Monday 00:00 UTC), unlike daily tasks, which follow the device's
-  local date: a shared board needs one clock. The server's time decides; the client shows the
-  time left from the server's answer.
-- **No revives** in either: a rewarded-ad revive would buy rank, and the ad-free card pays it
-  out free. Training's free revives are off too.
-- **Mutators** are one per challenge, from a small list the engine knows (`RunConfig.mutator`,
-  `engine/mutators.ts`, numbers in `MUTATORS`): `elites` (one more of the first elite on every
-  elite wave), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
-  the base health, double XP). Sutra cards only is still an idea. The daily's rotates by the UTC
-  day (`dailyMutator` in `server/src/challenge.ts`), so no two days in a row share one; a weekly
-  has one when its entry in `server/src/weeklies.ts` names it (the rotation's fallback weeks
-  have none). The panel shows it in saffron above the rules ("Swift horde: the horde moves
-  faster"); a client that does not know a newer server's mutator id is on an older engine and
-  sees "update" anyway. The server refuses a run whose config's mutator is not the record's.
-
-### The weekly loadout
-
-Fairness and learning both need every player to have the same options, so the weekly
-challenge fixes the whole run config, not just the gear:
-
-- `bonus` all zero: no gear, no training (`?bare` already plays this way).
-- Relic and monk set by the challenge ("this week: alms bowl, fat monk"), whether the player
-  has unlocked them or not; trying a locked relic here is also a preview of what is coming.
-- Sutras: a fixed set from the challenge, so the card pool is the same for everyone and a pick
-  in a replay is a pick the viewer could make.
-- Chapter: any of 1–5, whatever the player has cleared (it opens after chapter 1). Hard mode
-  only as a later variant.
-
-### Challenge a friend (weekly links)
-
-Because the weekly is the same fair loadout for everyone, a player's week best is a target a
-friend can take on with no gear or progress of their own. A weekly run's results offer
-"Challenge a friend" beside Continue: it copies a line with a link that carries a short code,
-`<week id>.<waves>[.<tenths>]` (`meta/invite.ts`), and the copy is counted as `share` with
-`to: 'link'`. Only hosts that can name their own page make links (`Platform.inviteLink`):
-the web build as `?w=<code>` (h.gamestao.com and /new/; a release reads it on purpose, so it is
-not a dev switch) and the corgi's Playgama catalog page as `?payload=<code>` (the sandbox is
-offline and has no weekly). CrazyGames, GameDistribution, iOS and WeChat have no button.
-
-A friend opened by such a link is tagged `invite` on `session`. The link for this week opens
-the weekly before chapter 1 is cleared, as soon as the first run (the tutorial) is over, and the
-lobby opens the weekly tab once by itself, its best line naming the friend's waves to beat (and
-both once the player has a run). A link for another week is ignored.
-
-### Challenge records and engine versions
-
-The server owns the challenge list (`GET /v1/challenge`): id (`d20261019`, `w2026-43`), kind,
-start and end, seed, chapter or "furthest", mutator, the weekly loadout, and the engine version
-it runs on. The client builds its `RunConfig` from that record alone.
-
-A replay only plays back on the `ENGINE_VERSION` it was recorded with (engine/replay.ts), and
-that number moves often. So:
-
-- **Boards are keyed by challenge and engine version.** A client asks for, and sends to, the
-  board of its own version.
-- **Engine changes ship on Mondays** by convention, with the new weekly challenge, so a week
-  normally has one board. An urgent mid-week engine fix starts a second board for the rest of
-  the week; both pay out, each by its own ranks.
-- Hosts that lag (Playgama uploads and iOS hot updates go out by hand; WeChat review, once it
-  ships) play on the board of the version they have. A client whose version has no board this week shows the challenge as "update to
-  play" rather than a broken run.
-- Published replays are listed only to clients of the same version. Last week's top 3 stay
-  watchable while the engine is unchanged.
-
-### Submitting and verifying a run
-
-A challenge run sends its `RunEntry` together with its replay (`ReplayWire`, the same format
-as problem reports). The server today checks runs for plausibility only (`server/src/rules.ts`
-`checkRun`); challenge runs are re-simulated:
-
-- The server takes `@hk/engine` as a dependency (it is pure TypeScript with no imports outside
-  itself) and steps the replay to its end in a worker, off the request path. The run's final
-  `hashState` and outcome must match what the client sent; then it enters the board. A
-  mismatch is refused (no ban: it may be a determinism bug) and logged for the operator, as a
-  problem report with the replay.
-- Only runs that would rank in a board's top 100 are re-simulated (about 23 000 ticks for a
-  weekly run); the rest keep the plausibility check and show no replay.
-- Re-simulation also produces the **pick timeline** that the board shows: for each level-up and
-  shrine, the tick, the wave, the three cards offered and the one taken, and each evolution.
-- Before launch: check the golden hash in Safari (JavaScriptCore) and WeChat on iOS
-  (engine/README.md lists that as untested). A runtime that diverges would see every good run
-  refused.
-
-### Watching a replay and the pick timeline
-
-- The weekly board's top 3 rows have a Watch button. The replay downloads on demand
-  (measure the size of a full 50-wave run; gzip on the wire; `LIMITS.replayNumbers` is the cap).
-- The replay screen reuses the run view, fed by `ReplayInputSource` instead of the player:
-  play, pause, 1x / 2x / 4x, and jump to a wave (stepping the engine without drawing). No HUD
-  buttons that do nothing; the hero's stick is drawn so the viewer sees how they moved.
-- Under the board (and under the replay), the **pick timeline**: one row of card icons in
-  order, tapping one jumps the replay there. This is often what a player wants to learn, and it
-  needs no replay download.
-
-### Rewards
-
-Numbers are *tune* values and live in `balance.json` under `challenge`, like everything else.
-
-- **Daily milestones** on the counted run: waves 5, 10, 15 and 20 (the mid-boss down) each pay
-  copper and a little jade; together about one normal full-clear's copper of that chapter, so
-  the challenge sits beside farming instead of replacing it. A rewarded ad doubles the copper,
-  as on a normal results screen.
-- **Weekly participation**: one finished run pays jade.
-- **Weekly rank tiers**, settled once the week is over and claimed at the next launch: top
-  50 %, top 10 %, top 3. Jade, plus a cosmetic mark next to the name on the boards for the
-  next week (top 3: gold, with their replay). No stat items: a reward that adds power would
-  leak into a competition built on everyone having none.
-- Rewards are written to the local save like any other. The server only answers the rank;
-  someone who forges it cheats only themselves, as with the clock.
-- Achievements for a first daily or a weekly top 10 % can follow later (the daily streak ones,
-  3 / 7 / 14 days, are built: "Retention").
-
-### Platforms
-
-The weekly needs the server and is hidden where the game plays offline (Playgama's sandbox,
-development without `?api`) and while the backend does not answer. The daily does not: offline
-the device makes the day's daily up itself (`ui/challenge/challengeFlow.ts` `localDaily`), with the seed
-the server would use (`dailySeed` of the UTC date, `@hk/protocol`), so the run is the same one.
-It keeps a personal best instead of a board, pays its milestones and the streak once per day like
-the online one, and the results say the board needs a connection. When the server answers, its
-record wins.
-WeChat stays offline for now (no ICP-filed domain for its request whitelist, docs/cloud-save.md):
-it plays the device's daily and has no weekly. Once it reaches the server, its review may lag a
-version behind, which the version-keyed boards absorb.
-The corgi's Playgama catalog build also posts each ranked weekly run to its own catalog board,
-`weekly`. The catalog has no boards of its own, so this one runs on Bridge SaaS: the build's
-Bridge config names the board, with the app id as its public token (`client/vite.playgama.config.js`).
-Bridge then reports `in_game`. A Playgama board never empties, so the week goes into the score
-above the run, then a clear, the waves and fewer seconds (`platform/playgama/bridgeBoards.ts`). A
-later week ranks above every earlier one, and only a score better than the session's best is sent. Our own server's boards stay the ones the game shows.
-
-### As built
-
-- **Server** (all but the cross-runtime check): challenge records (`GET /v1/challenge`,
-   the daily from the UTC date, the weekly from `server/src/weeklies.ts` with a rotation as the
-   fallback), boards keyed by challenge, engine version and chapter, run plus replay intake (a
-   weekly keeps each install's best: `lower` for a run no better), the re-simulation queue with
-   the pick timeline, the top 3 verified weekly runs with their replays
-   (`GET /v1/challenge/boards/<board>/replays/<tag>`), and last week's tiers as a `mark` on
-   every board's rows (`server/src/marks.ts`). There is no settlement job: once a week is closed
-   and its runs re-simulated, its board is final and a client asks for its own row. Still to
-   do: the golden hash in Safari (JavaScriptCore) and WeChat on iOS (engine/README.md).
-- **Daily, client**: the challenge tile beside PLAY from player level 2
-   (`ui/challenge/challengePanel.ts`), the run from the record with the player's loadout and no revives
-   (`meta/challenge.ts`), the counted run sent with its replay (`ui/challenge/challengeFlow.ts`), milestones
-   on its results with "next challenge in Xh" (`ui/results/ChallengeResultsScreen.ts`), the board as
-   "top N %". The milestones count the waves cleared (5/10/15/20). A challenge run is never kept for the next
-   launch, so closing the game mid-run leaves the day open; `run_start` and `run_end` carry
-   `challenge` (the id). `?challenge` shows a daily made up on the device when offline.
-- **Engine** (since `ENGINE_VERSION` 39): a run whose last wave is a mid-boss wave (the
-   daily's 20) ends as a win once that mid-boss falls (`isMidBoss(wave, last)` in
-   `engine/systems/waves.ts`; the story's last line is the mid-boss's), and the mutators above.
-   The HUD counts the run's own waves ("Wave 3/20").
-- **Weekly, client**: a Weekly tab in the challenge panel (the tile
-   shows the weekly when there is no daily) once chapter 1 is cleared (`ui/challenge/weeklyPage.ts`): the
-   week's relic, monk and sutras, owned or not, no gear, training or revives
-   (`meta/weekly.ts` `weeklySetup`), unlimited attempts with the week's best kept in the save
-   (per board: after an update mid-week the new engine's board starts the week over, since the
-   old board's best is not seen there). Every run is sent and the server keeps the install's
-   best: the save's best is no gate, since it may be one the server never got (history.md
-   "Challenges"). Its results show a new best or the best that stands,
-   and the rank. The board shows 12 rows; the top 3 have Watch and a tap shows their pick
-   timeline under it, a tap on a pick watches from there (`ui/challenge/weeklyBoard.ts`). The replay
-   screen (`ui/challenge/replayWatch.ts`) plays the run view in a watch mode: play and pause, 1x/2x/4x,
-   a wave back or on, and the pick timeline, where a tap seeks (`ui/challenge/replaySeek.ts`: a bare
-   engine stepped a slice a frame). Only clients of the record's engine version play or watch;
-   others see "update". A closed week is claimed at the next launch (a card over the lobby):
-   participation 10 jade, then +10 / +30 / +80 for the top 50 % / 10 % / 3 (`balance.json`
-   `challenge.weekly`), and the tier shows as a medal beside the name on the next week's boards.
-   A full 50-wave replay is about 110 KB of JSON, about 30 KB gzipped. `?challenge` also makes
-   up a weekly offline; `?challenge=settle` treats the saved weeks as closed (offline: rank 2
-   of 10) to see the claim.
-- **Measured** (docs/retention.md) by the `challenge_start` / `challenge_end` events, and D1 / D7
-   of installs that played a challenge on day 0 against those that did not.
-
-## Ads and monetization
-
-| Placement | Where | Note |
-|---|---|---|
-| Revive | Run | Once per run |
-| Double results | Results | Main revenue |
-| Patrol double / instant | Lobby | Brings players back |
-| Ad chest | Shop | 3 per day |
-| Reroll | Run, level-up hand | 2 per run, only once the 2 free rerolls are spent (docs/content.md "Card actions"); hidden offline and on an ad-free host or after the ad-free card (`AdHost.adFree`) |
-| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
-| Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
-
-- The reroll ad (engine 59) is opt-in and comes only after the free rerolls, so most hands never
-  show it; the earlier rule "no reroll ad on the in-run pick, it breaks the pace" still holds for
-  the free pick itself. Where ads are off it is hidden, not paid out: the free rerolls are the
-  design's budget, so the ad-free card does not raise it.
-- No purchases on the web and WeChat: ads only. iOS has AdMob's rewarded and interstitial ads
-  plus one purchase, the **ad-free card** (US$3.99, once): rewarded offers pay out without an ad
-  and interstitials stop, but every daily cap stays, so balance never prices in a paying player
-  (`docs/ios.md`). Jade packs and a paid battle pass are not built: jade has few sinks, so packs
-  would sell poorly, and it buys the jade chest's next-chapter gear, which would be pay-to-win
-  (`docs/ios.md`; the free merit path is built: "Retention"); IAP on WeChat needs a licence check first.
-- The kept CrazyGames build still knows Basic Launch, which serves no ads: there the rewarded
-  offers pay out without one, like the ad-free card, until Full Launch turns the ads on
-  (`docs/store.md`).
-
-## Platforms, saves and server
-
-**Where the game ships** (2026-12; one entry per host in `client/src/main.*.ts`, all through
-`boot.ts`; how to build and upload each: CLAUDE.md "Layout", docs/store.md):
-
-| Host | State |
-|---|---|
-| Web, h.gamestao.com (Cloudflare) | Live; CI deploys it on every green push to `main` |
-| Playgama (Bridge v2) | Live: the monk in the sandbox, the corgi in the catalog (frozen since 2026-12-03) |
-| iOS (Capacitor, AdMob, the ad-free card; docs/ios.md) | Live: the monk's app on the App Store, its web layer updated by hot updates; the corgi's app (Corgi Commando) built, not submitted |
-| CrazyGames (SDK v3) | Kept, not in use: neither game is on CrazyGames. The monk was turned down after its Basic Launch numbers missed the benchmarks, the corgi twice (2026-10-27, 2026-11-03) |
-| GameDistribution (GD's SDK, offline) | Kept, not in use: the corgi's draft was turned down (2026-11-03) |
-| WeChat mini-game | Shelved: no mainland account to publish it from yet; the build is kept and checked, not released (its ads: docs/wechat-ads.md) |
-
-The game first targeted CrazyGames, from the plumbing in `D:\daydayup`
-(`client/src/platform/crazygames/`, `design/20-game-portals.md`, which lists the platform
-rules and four live SDK findings). Its rules still shape the design, since they suit every web
-portal:
-
-| Rule | Consequence here |
-|---|---|
-| New users land in gameplay within 1 click; ≤20 s to gameplay | First launch opens on the title screen (the monk's; docs/art-direction.md section 13), whose one button, PLAY, starts chapter 1; afterwards PLAY is the default lobby tab |
-| ≤50 MB initial download (≤20 MB for the mobile homepage) | Boot loads lobby + chapter 1 only; other chapters load in the background |
-| Ads only through the SDK, never interrupting gameplay | Interstitials only after a run's results (to the lobby or the next chapter, "Ads and monetization"); game muted and frozen during any ad |
-| Adblocked players play normally | Rewarded offers are hidden, not shown disabled |
-| Banners only on menus open 5 s or more | At most one banner, on the lobby, in its own band so it covers no UI |
-| English mandatory, detect the user's language | See Localization |
-| Signed-in users are signed in automatically and see their username; guest progress carries over on sign-in | Use the SDK account + data module; no login screen |
-| IAP only for invited games, through the platform | No IAP anyway |
-
-**Saves, clock, data and our server:**
-
-- **Our server** (`server/`, server/README.md, hk.gamestao.com): analytics, leaderboards and the
-  challenges with submitted runs re-simulated on the deterministic engine, problem reports with a
-  replay, collected run replays, and the cloud save. WeChat (for now) and GameDistribution play
-  offline without it.
-- **Saves** sit behind one `SaveStore` interface: the browser's `localStorage` on the web,
-  Bridge storage on Playgama, the shell's mirror on iOS (`platform/ios/mirrorStore.ts`), and on
-  the kept CrazyGames build the SDK data module (cloud for signed-in players, local for guests,
-  carried over on sign-in), which also covers browsers that block third-party `localStorage`. A
-  portal's SDK initialises asynchronously, so boot waits for it (bounded at 3 s, as in
-  daydayup) **before** reading the save. The save carries a
-  format version for migrations; settings (quality, volume, language) are local only.
-  No build writes over a save it cannot fully read, and a player without a portal account (the
-  web build, iOS) keeps a silent cloud save on our server, with no code or button (docs/cloud-save.md).
-- **Clock:** patrol and daily resets use the device clock. Cheating only affects the player
-  themselves; a clock that moved backwards simply pays nothing.
-- **Balance data** (merge costs, copper rates, drop tables, ad caps) lives in data files, never
-  in code, so it can move to remote config later without a rewrite.
-- **Analytics:** our own events (death wave per chapter, runs per day, time between merges, ad
-  view rate) go to our server (server/; the dashboard and how to read it: docs/retention.md), and
-  the lobby's settings panel says so in a short data notice whenever the game is online.
-  Playgama's console has its own telemetry beside it.
-
-**WeChat share:** the capsule menu forwards to a chat (a 5:4 card cut from the store cover,
-`client/wechat/share/<lang>.jpg`, and a one-line pitch) and to Moments (the pitch over the icon).
-No share rewards: WeChat bans incentivised sharing.
-
-**GameDistribution** (`platform/gamedistribution/`, the corgi first): GD's own HTML5 SDK, not
-Bridge. GD forbids every ad, analytics or request but its own and any outgoing link, so this host
-is offline like WeChat (`apiBase` null, the backend's address left out of the bundle and the
-build failing if it shows up): no boards, cloud save, problem reports or privacy page; the save
-is the iframe's localStorage. The SDK's pause brackets every ad (sound off, a run paused as on a
-hidden tab); a rewarded ad pays only after `SDK_REWARDED_WATCH_COMPLETE`, and an offer shows only
-when `preloadAd('rewarded')` finds one. Interstitials keep the shared placement and pacing. The
-game id of each theme's GD draft is `GD_GAME_IDS` in `sdk.ts`; without one the SDK is not loaded
-(the corgi has one, the monk none yet). Listing and upload: docs/store.md "GameDistribution".
-
-**Kill switch** (`client/src/net/gate.ts`): a web or Playgama build that turns out broken can be
-stopped without a new deploy. Before the first screen (asked behind the art, at most 3 s) the
-game asks `GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>` and gets `play`, `reload` or
-`stop`. `stop` covers the loading screen with a plain page (the problem, come back later) and no
-run starts; `reload` (web only: a portal serves the build it was given) offers a button that loads
-the current deploy, and a reload that brings the same build back turns into a stop instead of a
-loop. The gate fails open: offline, slow, failing or unknown answers play, except that a stop
-this build once got is remembered on the device (`hk.gate`) and holds offline until the server
-answers otherwise, so a build that ruins saves stays stopped. iOS has its hot update's stop and
-revoke instead, GameDistribution is offline, WeChat and CrazyGames are not asked. The server
-(`server/src/gate.ts`, wire `gateWire.ts`) keeps the operator's rules in Mongo: each names a build,
-every engine below a version, or says `all`, narrowed by host and game; a stop beats a reload and
-no rule that fits means play. A launch is answered from the rules read last (at most 15 s old, a
-fresh read behind a stale answer; a failed read keeps the last known and leaves Mongo alone 5 s),
-and a read that began before an operator's change never puts the old rules back. `node build/gate.mjs`
-lists the rules with their ids and makes one change at a time: adds one (`stop`, `reload`), removes
-one by id, or clears them, so two operators never undo each other; a server that cannot reach Mongo
-answers 503 and the tool changes nothing. The game asks again on its way back to the lobby, at most
-every 10 minutes and never in a run, so a page left open for hours still hears a stop. A stopped
-build never starts the cloud save's pass either. Dev: `?gate=stop` (or `reload`) shows the page.
-
-WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
-`code2session` login (the app secret must not ship) and its cloud save are planned.
-
-**Poki:** not built. Poki wants exclusivity; the `SaveStore` and ad interfaces assume no one
-portal, so a host can be added without touching the game.
-
-**Save contents** (well under 50 KB): player level and XP, copper, jade, gear counts per item
-and tier (the best is worn), training nodes bought, per-chapter best wave, claimed chests and last fall (the wave of the latest lost run, cleared by a win), unlocked relics / sutras / codex
-entries, daily tasks and ad counts, the week's goals, the merit path's season, patrol start time, lifetime kills and claimed achievements, save version.
+- [economy.md](economy.md): "Economy" (with "Robe dyes", "Season trial", "Offering lamps") and
+  "Ads and monetization".
+- [live-ops.md](live-ops.md): "Retention" (with "Live ops") and "Challenges".
+- [platforms.md](platforms.md): "Platforms, saves and server" (with "Kill switch", "Save contents").
+- Enemies, late mobs and night bosses: [enemies.md](enemies.md); the Holy Kick: [kick.md](kick.md).
+- Undecided stances: "Open questions" at the end of this document.
 
 ## Localization
 
@@ -1350,7 +760,7 @@ frame (`WebPlatform.ts`); iOS and WeChat have no pad.
   A touch or a click puts the ring away. Held directions repeat. Every screen, panel and the
   results are reachable this way; the run itself leaves the ring off.
 - **Bindings.** Settings › Controls lists the actions (up, down, left, right, confirm, back, pause,
-  and kick on a kick run) with two keys and two pad buttons each, on a Keyboard and a Gamepad tab
+  and the kick) with two keys and two pad buttons each, on a Keyboard and a Gamepad tab
   (the Gamepad tab first once a pad was used; PlayStation pads show their shapes). Tapping a slot
   waits for the next key or button; one already bound elsewhere swaps, Escape or B gives up,
   Reset restores the defaults. The hub turns a bound key into the canonical code the screens
@@ -1402,7 +812,7 @@ Enemies n/total (`ui/lobby/foesTab.ts`). Enemies shows only those met: one page 
 enemy, turned with ‹ and › (no scrolling, so a pad reaches every cell), a cell per enemy with its
 name (elites in saffron, bosses in gold), and the tapped one's name, rank, one line and map below
 the grid (beside it in landscape). The names and lines are world words, in both themes' tables
-(`i18n/monk/foes.ts`, `i18n/corgi/foes.ts`). The late mobs (docs/content.md "Late mobs") stand on
+(`i18n/monk/foes.ts`, `i18n/corgi/foes.ts`). The late mobs (docs/enemies.md "Late mobs") stand on
 the page of the map their first chapter replays: the mask dancer and the fuse ghost on map 1, the
 trail serpent on map 3.
 
@@ -1441,3 +851,59 @@ The levers (the journey bot's days to clear over the engine versions: playtests.
 - Hard mode: elites and bosses take only 130 % (`HARD.foe`) and the walls are in the horde
   (`HARD.hp` 250 %, `HARD.hurt` 122 %, engine `chapters.ts`, times the chapter's `LADDER`) and
   grit; those three are hard mode's levers.
+
+## Open questions (undecided)
+
+Stances not taken yet. Each lists what speaks for and against; neither is decided here.
+
+### Daily tasks: the device clock or UTC
+
+Now: the daily tasks, the daily counters (free chest, copper chests, ad caps), the weekly goals,
+the welcome week and the return gift turn at the device's local midnight (`meta/daily.ts`
+`dayKey`, `meta/goals.ts`); the daily and weekly challenges, the merit path's season and the
+events turn on UTC days (live-ops.md "Retention", "Live ops", "Challenges").
+
+Keep the device clock:
+
+- A day turns at the player's own midnight, which is what "daily" means to them, and the iOS
+  daily reminder rings at a local hour.
+- It works offline and on every host the same way, with no server time to trust.
+- Moving the clock only pays the player who does it: the tasks feed the merit path and jade, never
+  a board.
+
+Move to UTC:
+
+- One clock for everything daily: today the tasks and the daily challenge turn at different
+  moments (UTC midnight is 08:00 in Beijing and 01:00 in Berlin), so a player can finish "today's"
+  tasks after the challenge has already moved on.
+- A cloud merge of two devices in different time zones, or a traveller, sees one day key, not two.
+- Setting the clock forward no longer re-draws or refills anything that the server's date could
+  check later.
+- Against it: the day turns in the middle of the day or the evening for most of the world, the
+  switch-over day has to neither pay twice nor skip (saves keep local day keys), and the reminder
+  hour would need its own rule.
+
+### In-app purchases now that dyes exist
+
+Now: no purchases on the web or WeChat; iOS sells only the ad-free card. Jade packs were turned
+down because jade had few sinks and buys the jade chest's next-chapter gear (economy.md "Ads and
+monetization"). The robe dyes (economy.md "Robe dyes") are a large, purely cosmetic jade sink.
+
+For reconsidering:
+
+- A cosmetic sink removes half of the old reason: a dye, or jade spent only on dyes, sells
+  something that changes no number in a run or on a board.
+- The dyes are built and drawn, so a product costs store work, not content.
+- The ad-free card is the only revenue past ads on iOS, and ads earn little with tens of new
+  players a version.
+
+Against:
+
+- Jade still buys the jade chest's gear until the chapter 20 clear, so selling jade stays
+  pay-to-win for most players; only dyes sold directly (not jade) avoid that.
+- Selling the gold dyes undoes their job as the late game's long goals and as the sink that keeps
+  late jade from piling up.
+- The web has no purchases by design (the pillars); on iOS each product needs restore, the cloud
+  save's merge and App Store review, for a very small audience.
+- The ad-free card promised that balance never prices in a paying player; paid cosmetics keep that
+  promise only if every dye stays earnable.

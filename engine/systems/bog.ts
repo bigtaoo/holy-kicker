@@ -9,7 +9,7 @@ import { nearestPlayer } from './horde';
 import { join } from './snow';
 import { isBossWave, isMidBoss } from './waves';
 
-// Chapter 2's marsh mobs (docs/content.md "Enemies"; tuning in MARSH). The clam crawls shut,
+// Chapter 2's marsh mobs (docs/enemies.md "Enemies"; tuning in MARSH). The clam crawls shut,
 // when every hit glances off it (combat.ts damage), then sits open and can be hurt; it drops a
 // pearl (downMob). The leech latches on next to the hero and rides along, so running does not
 // shake it off. Mosquito rings put a circle of mosquitoes around the hero that hover, then close

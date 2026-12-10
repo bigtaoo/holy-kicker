@@ -1,0 +1,118 @@
+# Holy Kicker — platforms, saves and server
+
+Where the game ships, what each host allows, saves, the clock, our server, the kill switch.
+Split out of [design.md](design.md) on 2026-12-10 with the section names kept. Per-host build
+and upload steps: CLAUDE.md "Layout" and [store.md](store.md); iOS: [ios.md](ios.md).
+
+## Platforms, saves and server
+
+**Where the game ships** (2026-12; one entry per host in `client/src/main.*.ts`, all through
+`boot.ts`; how to build and upload each: CLAUDE.md "Layout", docs/store.md):
+
+| Host | State |
+|---|---|
+| Web, h.gamestao.com (Cloudflare) | Live; CI deploys it on every green push to `main` |
+| Playgama (Bridge v2) | Live: the monk in the sandbox, the corgi in the catalog (frozen since 2026-12-03) |
+| iOS (Capacitor, AdMob, the ad-free card; docs/ios.md) | Live: the monk's app on the App Store, its web layer updated by hot updates; the corgi's app (Corgi Commando) built, not submitted |
+| CrazyGames (SDK v3) | Kept, not in use: neither game is on CrazyGames. The monk was turned down after its Basic Launch numbers missed the benchmarks, the corgi twice (2026-10-27, 2026-11-03) |
+| GameDistribution (GD's SDK, offline) | Kept, not in use: the corgi's draft was turned down (2026-11-03) |
+| WeChat mini-game | Shelved: no mainland account to publish it from yet; the build is kept and checked, not released (its ads: docs/wechat-ads.md) |
+
+The game first targeted CrazyGames, from the plumbing in `D:\daydayup`
+(`client/src/platform/crazygames/`, `design/20-game-portals.md`, which lists the platform
+rules and four live SDK findings). Its rules still shape the design, since they suit every web
+portal:
+
+| Rule | Consequence here |
+|---|---|
+| New users land in gameplay within 1 click; ≤20 s to gameplay | First launch opens on the title screen (the monk's; docs/art-direction.md section 13), whose one button, PLAY, starts chapter 1; afterwards PLAY is the default lobby tab |
+| ≤50 MB initial download (≤20 MB for the mobile homepage) | Boot loads lobby + chapter 1 only; other chapters load in the background |
+| Ads only through the SDK, never interrupting gameplay | Interstitials only after a run's results (to the lobby or the next chapter, economy.md "Ads and monetization"); game muted and frozen during any ad |
+| Adblocked players play normally | Rewarded offers are hidden, not shown disabled |
+| Banners only on menus open 5 s or more | At most one banner, on the lobby, in its own band so it covers no UI |
+| English mandatory, detect the user's language | See Localization |
+| Signed-in users are signed in automatically and see their username; guest progress carries over on sign-in | Use the SDK account + data module; no login screen |
+| IAP only for invited games, through the platform | No IAP anyway |
+
+**Saves, clock, data and our server:**
+
+- **Our server** (`server/`, server/README.md, hk.gamestao.com): analytics, leaderboards and the
+  challenges with submitted runs re-simulated on the deterministic engine, problem reports with a
+  replay, collected run replays, and the cloud save. WeChat (for now) and GameDistribution play
+  offline without it.
+- **Saves** sit behind one `SaveStore` interface: the browser's `localStorage` on the web,
+  Bridge storage on Playgama, the shell's mirror on iOS (`platform/ios/mirrorStore.ts`), and on
+  the kept CrazyGames build the SDK data module (cloud for signed-in players, local for guests,
+  carried over on sign-in), which also covers browsers that block third-party `localStorage`. A
+  portal's SDK initialises asynchronously, so boot waits for it (bounded at 3 s, as in
+  daydayup) **before** reading the save. The save carries a
+  format version for migrations; settings (quality, volume, language) are local only.
+  No build writes over a save it cannot fully read, and a player without a portal account (the
+  web build, iOS) keeps a silent cloud save on our server, with no code or button (docs/cloud-save.md).
+- **Clock:** patrol and daily resets use the device clock. Cheating only affects the player
+  themselves; a clock that moved backwards simply pays nothing. Challenges, the merit path's
+  season and events use UTC days instead (live-ops.md); whether the daily tasks should too is
+  open (design.md "Open questions").
+- **Balance data**: the lobby's numbers (merge costs, copper rates, drop tables, ad caps, rewards)
+  live in `client/src/meta/balance.json`, so they can move to remote config later without a
+  rewrite. The run's rule numbers live in the engine's own named tables (`engine/config.ts` and
+  its neighbours: `content.ts` `MONK_STATS`, `kick.ts` `KICK` and `MONK_KICK`, `chapters.ts`
+  `LADDER`, `mutators.ts` `MUTATORS`), since the engine
+  imports nothing from outside itself and every change to them is an `ENGINE_VERSION` bump.
+  Neither puts bare numbers in logic.
+- **Analytics:** our own events (death wave per chapter, runs per day, time between merges, ad
+  view rate) go to our server (server/; the dashboard and how to read it: docs/retention.md), and
+  the lobby's settings panel says so in a short data notice whenever the game is online.
+  Playgama's console has its own telemetry beside it.
+
+**WeChat share:** the capsule menu forwards to a chat (a 5:4 card cut from the store cover,
+`client/wechat/share/<lang>.jpg`, and a one-line pitch) and to Moments (the pitch over the icon).
+No share rewards: WeChat bans incentivised sharing.
+
+**GameDistribution** (`platform/gamedistribution/`, the corgi first): GD's own HTML5 SDK, not
+Bridge. GD forbids every ad, analytics or request but its own and any outgoing link, so this host
+is offline like WeChat (`apiBase` null, the backend's address left out of the bundle and the
+build failing if it shows up): no boards, cloud save, problem reports or privacy page; the save
+is the iframe's localStorage. The SDK's pause brackets every ad (sound off, a run paused as on a
+hidden tab); a rewarded ad pays only after `SDK_REWARDED_WATCH_COMPLETE`, and an offer shows only
+when `preloadAd('rewarded')` finds one. Interstitials keep the shared placement and pacing. The
+game id of each theme's GD draft is `GD_GAME_IDS` in `sdk.ts`; without one the SDK is not loaded
+(the corgi has one, the monk none yet). Listing and upload: docs/store.md "GameDistribution".
+
+**Kill switch** (`client/src/net/gate.ts`): a web or Playgama build that turns out broken can be
+stopped without a new deploy. Before the first screen (asked behind the art, at most 3 s) the
+game asks `GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>` and gets `play`, `reload` or
+`stop`. `stop` covers the loading screen with a plain page (the problem, come back later) and no
+run starts; `reload` (web only: a portal serves the build it was given) offers a button that loads
+the current deploy, and a reload that brings the same build back turns into a stop instead of a
+loop. The gate fails open: offline, slow, failing or unknown answers play, except that a stop
+this build once got is remembered on the device (`hk.gate`) and holds offline until the server
+answers otherwise, so a build that ruins saves stays stopped. iOS has its hot update's stop and
+revoke instead, GameDistribution is offline, WeChat and CrazyGames are not asked. The server
+(`server/src/gate.ts`, wire `gateWire.ts`) keeps the operator's rules in Mongo: each names a build,
+every engine below a version, or says `all`, narrowed by host and game; a stop beats a reload and
+no rule that fits means play. A launch is answered from the rules read last (at most 15 s old, a
+fresh read behind a stale answer; a failed read keeps the last known and leaves Mongo alone 5 s),
+and a read that began before an operator's change never puts the old rules back. `node build/gate.mjs`
+lists the rules with their ids and makes one change at a time: adds one (`stop`, `reload`), removes
+one by id, or clears them, so two operators never undo each other; a server that cannot reach Mongo
+answers 503 and the tool changes nothing. The game asks again on its way back to the lobby, at most
+every 10 minutes and never in a run, so a page left open for hours still hears a stop. A stopped
+build never starts the cloud save's pass either. Dev: `?gate=stop` (or `reload`) shows the page.
+
+WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
+`code2session` login (the app secret must not ship) and its cloud save are planned.
+
+**Poki:** not built. Poki wants exclusivity; the `SaveStore` and ad interfaces assume no one
+portal, so a host can be added without touching the game.
+
+**Save contents** (well under 50 KB; the full list is `SaveData` in `client/src/meta/save.ts`,
+version 10): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
+training nodes bought, per-chapter best wave, stars, times, claimed chests and last fall (the
+wave of the latest lost run, cleared by a win), the same for hard mode, unlocked relics / sutras /
+codex entries, monks, relic mastery and forms, inscriptions, the technique, the enemy codex
+(`foes`), daily tasks and ad counts, the week's goals, the merit path's season, the challenge
+weeks and streak, the arena's best, patrol start time, lifetime kills and claimed achievements,
+experiment arms, accessibility and control prefs, dyes, the season trial, the return gift
+(`lastDay`, `back`), redeemed gift codes, the event track, the offering lamps, save version.
+Fields added without a version bump (M3's and M4's) take their defaults on load.

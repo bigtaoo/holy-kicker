@@ -9,7 +9,7 @@ import { newMob, type Mob } from '../state';
 import { resetMob } from './marsh';
 import { beamOf, hookLine, peakStill } from './peak';
 
-// Chapter 5's Demon Peak mobs (docs/content.md "Enemies"): drum demons, eye pillars and soul hooks.
+// Chapter 5's Demon Peak mobs (docs/enemies.md "Enemies"): drum demons, eye pillars and soul hooks.
 
 const PEAK_RUN: RunConfig = { ...DEFAULT_RUN, waves: 50, chapter: 5 };
 

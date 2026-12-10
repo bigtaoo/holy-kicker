@@ -9,7 +9,7 @@ import { crowCooldown } from './temple';
 import { drumTimer, hookTimer } from './peak';
 import { fan } from './threats';
 
-// Chapter 2's mob mechanics (docs/content.md "Enemies"): the water ghost, an emerger, waits
+// Chapter 2's mob mechanics (docs/enemies.md "Enemies"): the water ghost, an emerger, waits
 // under the ground after it falls (and when it first joins), then marks a spot next to the
 // hero and rises there; the toad, a shooter, stops at range and every few seconds swells and
 // spits a fan of bullets at him. The toad king, its elite, does both bigger: wide fans, and

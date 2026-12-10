@@ -8,7 +8,7 @@ import { beadRing, litBeads } from './beads';
 import { iconSprite, type IconSheet } from './buildBar';
 import { bump } from './hudFx';
 
-// The Holy Kick's charge on the HUD (docs/art-direction.md section 12, docs/kick-prototype.md): a
+// The Holy Kick's charge on the HUD (docs/art-direction.md section 12, docs/kick.md): a
 // ring of twelve prayer beads round the cuju in the bottom corner, lit one by one as kills fill
 // the charge; full, every bead turns gold and a lantern's warm light breathes behind the ball. Every
 // run has the kick (engine 62); each monk fills and spends it his own way (engine kick.ts MONK_KICK).

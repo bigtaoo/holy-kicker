@@ -1,4 +1,4 @@
-// A friend's weekly challenge link (docs/design.md "Challenges"): the weekly is the same fixed
+// A friend's weekly challenge link (docs/live-ops.md "Challenges"): the weekly is the same fixed
 // loadout for everyone, so a player can hand a friend their week's best as a target. The link
 // carries a short code, `<week id>.<waves>` and, for a run that cleared every wave, `.<tenths>`
 // (w2026-45.32, w2026-45.50.8123). The host puts it in its own link (Playgama's `?payload=`, the

@@ -5,7 +5,7 @@ import { unlockedRelics } from './progress';
 import { newSave, type SaveData } from './save';
 import { chestBlock, gearFull, jadeTargeted, openChest, targetItems } from './shop';
 
-// The end of gear (docs/design.md "Economy"): maxed items merge no further, the jade chest is
+// The end of gear (docs/economy.md "Economy"): maxed items merge no further, the jade chest is
 // targeted from the chapter 20 clear, and the copper and jade chests close once gear is full.
 
 const NOON = new Date(2026, 9, 4, 12).getTime();

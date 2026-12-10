@@ -12,7 +12,7 @@ import { FLIP_LIFT, FLIP_SY, flippedEyes } from './nightSize';
 import { lane } from './telegraph';
 import { ZONE_TOP_Z } from './threatView';
 
-// A night boss on screen (engine night.ts; docs/content.md "Night bosses"), drawn from the sim's
+// A night boss on screen (engine night.ts; docs/enemies.md "Night bosses"), drawn from the sim's
 // boss: its baked cutout-rig sheet (art/ch1-ch4/mobs/, chapterArt.ts nightPiece; the corgi's builds tint the jiangshi), its warning
 // marks on the floor (nightDecals.ts) and its bar, which goes grey with a padlock while no blow gets
 // through and pulses while blows count more. The bell rises before it drops and shakes while stuck;

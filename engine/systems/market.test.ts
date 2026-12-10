@@ -10,7 +10,7 @@ import { inView } from './horde';
 import { cameBack, chainOf, marketStill, pairUp, pairWave, peddlerComes, peddlerWave, raging } from './market';
 import { nearLine } from './marketStep';
 
-// Chapter 4's ghost-market mobs (docs/content.md "Enemies"): Wuchang pairs, paper umbrellas and the ghost peddler.
+// Chapter 4's ghost-market mobs (docs/enemies.md "Enemies"): Wuchang pairs, paper umbrellas and the ghost peddler.
 
 const MARKET_RUN: RunConfig = { ...DEFAULT_RUN, waves: 50, chapter: 4 };
 

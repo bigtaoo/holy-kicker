@@ -1,6 +1,6 @@
 import { isGame, type Game } from './game';
 
-// Gift codes' wire format (docs/design.md "Gift codes"): what a player types, what the server
+// Gift codes' wire format (docs/live-ops.md "Gift codes"): what a player types, what the server
 // answers and what the operator sends. Pure, shared by the client and the server (codes.ts).
 //   POST /v1/codes/redeem  CodeRedeem                  → RedeemAnswer | { error: RedeemError }
 //   GET  /v1/admin/codes                               → { codes: CodeRow[] } (the admin key)

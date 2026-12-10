@@ -1,6 +1,6 @@
 import { WATCH_TOP, runScore, type PickWire, type ReplayWire, type RunEntry, type TopRun } from './protocol';
 
-// How challenge runs are kept (docs/design.md "Challenges"), the same for both stores: one row
+// How challenge runs are kept (docs/live-ops.md "Challenges"), the same for both stores: one row
 // per install per challenge board. A daily row keeps the install's first run; a weekly row its
 // best, with a better run that is still being re-simulated waiting beside it in `next`, so a
 // refused run never costs the install the best it had. A run this server has no engine for is

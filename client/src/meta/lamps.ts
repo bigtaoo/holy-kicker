@@ -4,7 +4,7 @@ import { dyeIndex, grantDye } from './dyes';
 import type { SaveData } from './save';
 import { THEME } from '../theme';
 
-// The offering lamps (docs/design.md "Economy", "Offering lamps"; the corgi's beacons): the late
+// The offering lamps (docs/economy.md "Economy", "Offering lamps"; the corgi's beacons): the late
 // game's copper sink. Once chapter `opens` is cleared, copper lights lamps one at a time, each dearer
 // than the last, up to `count`. Every `titleEvery` lamps gives a title, and a few lamps give a robe
 // dye of the never-sold offering tier to every monk (not on the corgi build, which has no dye shop).

@@ -12,7 +12,7 @@ import { cardDay, siteOf, topSpells, type CardKind } from '../share/shareCard';
 import { shareOffer, type ShareOffer } from '../share/shareOffer';
 import { reachedWave } from './runSummary';
 
-// What an ended run offers to share (docs/design.md "Share card"): its card, and with it the game's
+// What an ended run offers to share (docs/live-ops.md "Share card"): its card, and with it the game's
 // link (a share card's, counted as `via: card` when a friend opens it) or, after a weekly challenge,
 // the friend invite that dares them to beat the week's best.
 

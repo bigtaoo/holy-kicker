@@ -5,7 +5,7 @@ import type { BotStyle } from './bot';
 
 // The boss duel (build/balance.mjs from=N): bots play a chapter up to the boss of wave N, with
 // the build they have gathered on the way, and the fight is what counts: how long it lasted and
-// the health the hero lost meanwhile. The night bosses' bar (docs/content.md "Night bosses"): a
+// the health the hero lost meanwhile. The night bosses' bar (docs/enemies.md "Night bosses"): a
 // casual hero fells one in 30-70 s, no style takes over 3 minutes, a casual hero loses at least
 // twice what a skilled one does (the attacks reward reading them).
 

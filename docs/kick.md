@@ -1,15 +1,17 @@
-# Holy Kick: prototype plan
+# Holy Kick
 
-Status: **in every run since engine 62** (E5, ships in the big update aimed at Monday 2026-12-14; kept 2026-12-07). The
-`?kick` switch and `RunConfig.kick` are gone, and each monk fills and throws it his own way (the
-last section). Below is the prototype's plan and record (2026-11-18), kept as written. The goal is
-one move no other horde survivor has, which the player triggers and gets better at, and which the
-cover and the video can show.
+Status: **in every run since engine 62** (E5), one kick per monk, balanced in engine 63 (E6); both
+ship in the big update aimed at Monday 2026-12-14. Decided on 2026-12-07 that it stays. It is the
+one move no other horde survivor has: the player triggers it and gets better at it, and the cover
+and the video can show it.
 
-The sections up to "Steps" are the plan. Where they differ from "As built" (no `ENGINE_VERSION`
-bump, the event names, full at 40, no left click yet, the charge on the HUD's bead ring), "As built" wins.
+This document has two parts: **Current design**, the kick as built now, and **History**, the
+prototype's plan (2026-11-18) and the bot numbers behind each change, kept as written. Where the
+history and the current design differ, the current design wins.
 
-## The feel we want
+## Current design
+
+### The feel
 
 The monk winds up and kicks one enemy so hard that it flies off as a projectile, bowling through
 the crowd behind it. Every enemy it hits takes damage; one that falls flies on in turn, so a
@@ -23,74 +25,7 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
 2. A good kick reads at a glance: a line of bodies flying, a burst on the wall, a number that grows.
 3. It does not replace the build: spells still carry the run, the kick is the moment of play.
 
-## Input
-
-- **Desktop:** Space or a left click. Hover steering (`hoverSteer.ts`) uses only the pointer's
-  position, so a click is free.
-- **Touch:** a quick tap anywhere (down and up within about 180 ms, moved less than the stick's dead
-  zone). Dragging is still the stick, so one thumb plays both. No on-screen button in the prototype.
-- **Engine:** `PlayerCommand.kick?: boolean`, a one-shot like `revive` and `pick` (`engine/input.ts`).
-  It is ignored while the kick is not ready. Replays and lockstep carry it unchanged.
-
-## Readiness
-
-- A meter of **kick charge** fills with kills (say 1 per kill, full at 25). When it is full the kick
-  is ready, with a glow on the monk and a ring on the HUD. A cooldown would ask for nothing; kills
-  reward playing aggressively.
-- One charge in the prototype. Stacking up to 2 or 3 is a later knob, and a card could raise it.
-
-## Simulation (engine)
-
-- **Target:** the nearest living mob in the hero's facing half within `KICK.reach`, else the nearest
-  in any direction. It flies straight away from the hero, so the hero aims by where they stand.
-- **Flyers:** a new ordered list `s.flyers` (`Flyer extends Body`: kind, vx, vy, travel, hits,
-  depth). The kicked mob is downed the usual way (`downMob`, so it drops its gem and respawns into
-  the horde: the mob count and the wave's kill count are unchanged). A flyer is spawned at its spot
-  with its look (`kind`) for the view.
-- **Flight:** each tick a flyer moves `KICK.speed` and looks up mobs within `KICK.radius` in the
-  spatial grid (`grid.ts`, as the ball does). Each mob hit takes `KICK.damage` percent of the hero's
-  attack (`damage()` in `combat.ts`, knocked aside, not along). A mob that falls becomes a flyer
-  too, `depth + 1`, flying along the same line spread by up to ±15°. Depth stops at `KICK.chain`, so
-  a chain is bounded. An elite or boss hit stops the flyer and takes `KICK.bigDamage` plus a stun.
-- **End:** after `KICK.range` of travel the flyer drops. In the arena, at the wall (`arena.ts`
-  `keepIn` limits), it bursts: `KICK.slamDamage` to every mob within `KICK.slamRadius`.
-- **Events:** `kickCharged`, `holyKick` (owner, target, dir), `flyerHit`, `flyerSlam`, and the chain
-  length when it ends, for a "×7" callout and for the run_end telemetry.
-- **Numbers** in `config.ts` as `KICK`, integers and FP like the rest. `ENGINE_VERSION` +1. The
-  snapshot and hash take `flyers` and the charge. The prototype runs only where `RunConfig.kick` is
-  on, which only the dev switch `?kick` sets, in the arena or a chapter. Chapter replays and boards are untouched until it is kept.
-
-## View (client)
-
-- The monk's kick pose (hero_tao.json "kick"), held a beat longer with a hit-stop of about 60 ms
-  on contact. A flyer is the mob's own frame spinning with a short smear and an ink trail. Each hit
-  flashes white, and the screen shakes a little on a wall slam.
-- A chain counter over the hero (×2, ×3 …) in the display font. The scale follows `effectHeat`, as
-  the damage numbers do, so late waves keep only the big ones.
-- Sound: one heavy kick cue, a rising pitch per chain step, one slam.
-- Both layouts: the charge ring sits on the HUD's level bar in portrait and beside the portrait in
-  landscape.
-
-## Bot and balance
-
-- The bot (`engine/bot/bot.ts`) kicks when charged, if at least N mobs lie within a 20° cone
-  behind the target, or at once with a flag. It reports kicks, chain lengths and the damage share.
-- Arena: compare the average waves reached and the time survived with and without the kick (bot,
-  200 runs each). Pick `KICK.damage` and the charge so the kick is 10–20 % of the damage dealt and
-  the waves reached move by less than a wave. The kick has to feel strong, not carry the run.
-- If it is kept for chapters, run the same check on chapters 1, 3 and 5 against the current curve
-  (docs/design.md "Pacing targets").
-
-## Steps
-
-1. Engine: `KICK`, `kick` input, charge, flyers, chain, wall slam, events, plus tests (determinism,
-   bounded chain, arena slam, a replay that round-trips). About a day.
-2. View and input: tap/Space, flyers, hit-stop, counter, ring, sound. About a day.
-3. Play it yourself in the arena (`?direct&arena&kick`). Tune by feel, then the bot numbers.
-4. Decide: keep it (chapters too, a card or two that build on it, the cover and video redone around
-   it), rework it, or drop it. Dropping it costs nothing: only `?kick` runs have it.
-
-## As built
+### As built
 
 - Engine: `engine/kick.ts` (`KICK`, `Flyer`, the charge), `engine/systems/holyKick.ts` (kick, flight,
   chain, burst), events `kickReady`, `holyKick`, `kickChain`, `kickBurst`, `kickEnd`. The chain is
@@ -109,28 +44,9 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
 - Bot (`engine/bot/kickAim.ts`): `bot.kick` = `aim` (kicks when a line of the horde lies behind the
   target), `now` or `never`; `?autoplay` kicks too.
 
-### Bot numbers (arena, skilled bot, no gear, 16 seeds)
+Gamepad: X throws it as Space does, and both are rebindable (design.md "Controls").
 
-| | waves | seconds | kick share | kicks | chain |
-| --- | --- | --- | --- | --- | --- |
-| no kick | 68.1 | 1031 | – | – | – |
-| first cut (full 25, damage 450, burst 500) | ~72 | ~1090 | 30 % | 311 | 6.7 |
-| kick with damage near 0 | 67.1 | 1017 | 0.5 % | 331 | 2.7 |
-| **chosen** (full 40, damage 300, burst 300) | 74.4 | 1123 | 14 % | 252 | 5.9 |
-
-The kick itself (the kicked mob's gem, the space it clears) gains nothing; the gain is its damage.
-In the endless arena any share that feels strong (10–20 %) also adds about 6 waves (+9 %), so the
-"less than a wave" target cannot hold together with it. If the kick is kept, the arena's curve (or
-the spells) gives those waves back, rather than the kick going weak.
-
-## Open questions
-
-- Should the kick also cancel the auto-kick's cooldown, or stay separate? Separate is easier to read.
-- The fat monk and the novice: the same kick with a different look, or one each? Answered in
-  engine 62: one each (below).
-- Corgi theme: the same mechanic as a tackle. The look decides.
-
-## Engine 62: one kick per monk
+### One kick per monk (engine 62)
 
 The kick is in every run (`RunConfig.kick` is gone), and each monk fills and throws it his own way
 (`engine/kick.ts` `MONK_KICK`, docs/content.md "Monks"). Belly Bounce and Light Feet were dropped
@@ -154,39 +70,7 @@ lean beat the bot's sense of a good card, and a weak lean cost its monk up to 9 
 card hint follows the bot, so it points a player at them too. The novice's health went from −30 %
 to −20 % with his kick (he takes the horde's blows going through it).
 
-### Bot numbers (wins of 24, casual / skilled, chapter gear from the journey's templates)
-
-| chapter | kicker | fat | novice | engine 61, casual (k / f / n) |
-| --- | --- | --- | --- | --- |
-| 1 | 17 / 18 | 18 / 22 | 18 / 22 | 12 / 15 / 9 |
-| 3 | 19 / 24 | 19 / 22 | 23 / 24 | 15 / 16 / 17 |
-| 5 | 18 / 22 | 21 / 21 | 22 / 23 | |
-| 8 | 9 / 20 | 11 / 14 | 11 / 20 | 5 / 11 / 11 |
-| 12 | 2 / 3 | 4 / 8 | 1 / 9 | |
-| 16 | 10 / 16 | 14 / 21 | 17 / 23 | |
-| 20 | 1 / 2 | 6 / 6 | 5 / 12 | |
-
-- **Kick share of the damage** (casual, chapters 1 / 3 / 8 / 16 / 20): kicker 16 / 9 / 8 / 12 / 4 %,
-  fat 13 / 11 / 12 / 15 / 6 %, novice 11 / 5 / 4 / 7 / 2 %. The novice's flight deals little; its
-  worth is the escape and the guard.
-- **Never kicking** (chapter 1 casual): kicker 6, fat 13, novice 4 wins of 24 (against 17 / 18 / 18):
-  the kick matters most to the novice and the kicker.
-- **Builds differ**: each monk takes his lean cards more often than the other two do, by 33 (kicker),
-  21 (fat) and 40 (novice) points on average (the fat monk's Golden Bell hardly: 42 % against 38 %;
-  his Iron Head 57 % against 25 %); total variation distance of the picks kicker–fat 0.17,
-  kicker–novice 0.25, fat–novice 0.19, of the final builds 0.16 / 0.22 / 0.16.
-- **Lean against lean** (chapter 8 casual, a monk playing another's lean): fat 11 own, 19 the
-  kicker's, 12 the novice's; novice 11 own, 12 / 12; kicker 9 own, 5 the fat's, 2 the novice's,
-  8 with no lean. The kicker's lean is the strongest set for anyone (Thunder Fire and Wisdom Eye);
-  it went to the weakest monk, who had been 5 / 24 in chapter 8 since before engine 62.
-- **The journey** (`npm run journey -- casual days=75`, median chapter-20 clear): engine 61 day 57,
-  engine 62 with the old ladder day 44; the speed-up went back into mob health, not the kick
-  (`LADDER.hp` x1.07 / x1.15 / x1.22 on chapters 2–4, x1.30 from chapter 5): day 59.5 (10 seeds,
-  48–68; playtests.md "Twenty chapters"). The bot numbers above are from before that change.
-- Scratch tools, not in the repository: jobs run by a copy of `build/balance.mjs`'s runner with
-  `MONK_LEAN`, `MONK_KICK` and `KICK` overrides per job; 24 seeds, 3 monks, 7 chapters, 2 styles.
-
-## Engine 63: monk balance
+### Engine 63 changes
 
 Three fixes after engine 62, numbers before code (2026-12-09):
 
@@ -218,7 +102,144 @@ Three fixes after engine 62, numbers before code (2026-12-09):
   1000 % (17 / 8.5 / 17 / 4.4 %) or 600 % with a radius of 150 (19 / 9.4 / 16.1 / 4.1 %) would have
   made the novice's kick the strongest of the three.
 
-### Bot numbers (wins of 24, casual / skilled, same gear templates as "Engine 62")
+### Still open
+
+- Should the kick also cancel the auto-kick's cooldown, or stay separate? Separate is easier to read.
+- Corgi theme: the same mechanic as a tackle. The look decides (the corgi is frozen since 2026-12-03).
+- A left click does not kick yet.
+
+## History
+
+### Prototype plan (2026-11-18)
+
+The plan as written. It ran only behind the dev switch `?kick` and `RunConfig.kick`, both gone
+since engine 62. Where it differs from "As built" (no `ENGINE_VERSION` bump, the event names, full
+at 40, no left click, the charge on the HUD's bead ring), "As built" wins.
+
+#### Input
+
+- **Desktop:** Space or a left click. Hover steering (`hoverSteer.ts`) uses only the pointer's
+  position, so a click is free.
+- **Touch:** a quick tap anywhere (down and up within about 180 ms, moved less than the stick's dead
+  zone). Dragging is still the stick, so one thumb plays both. No on-screen button in the prototype.
+- **Engine:** `PlayerCommand.kick?: boolean`, a one-shot like `revive` and `pick` (`engine/input.ts`).
+  It is ignored while the kick is not ready. Replays and lockstep carry it unchanged.
+
+#### Readiness
+
+- A meter of **kick charge** fills with kills (say 1 per kill, full at 25). When it is full the kick
+  is ready, with a glow on the monk and a ring on the HUD. A cooldown would ask for nothing; kills
+  reward playing aggressively.
+- One charge in the prototype. Stacking up to 2 or 3 is a later knob, and a card could raise it.
+
+#### Simulation (engine)
+
+- **Target:** the nearest living mob in the hero's facing half within `KICK.reach`, else the nearest
+  in any direction. It flies straight away from the hero, so the hero aims by where they stand.
+- **Flyers:** a new ordered list `s.flyers` (`Flyer extends Body`: kind, vx, vy, travel, hits,
+  depth). The kicked mob is downed the usual way (`downMob`, so it drops its gem and respawns into
+  the horde: the mob count and the wave's kill count are unchanged). A flyer is spawned at its spot
+  with its look (`kind`) for the view.
+- **Flight:** each tick a flyer moves `KICK.speed` and looks up mobs within `KICK.radius` in the
+  spatial grid (`grid.ts`, as the ball does). Each mob hit takes `KICK.damage` percent of the hero's
+  attack (`damage()` in `combat.ts`, knocked aside, not along). A mob that falls becomes a flyer
+  too, `depth + 1`, flying along the same line spread by up to ±15°. Depth stops at `KICK.chain`, so
+  a chain is bounded. An elite or boss hit stops the flyer and takes `KICK.bigDamage` plus a stun.
+- **End:** after `KICK.range` of travel the flyer drops. In the arena, at the wall (`arena.ts`
+  `keepIn` limits), it bursts: `KICK.slamDamage` to every mob within `KICK.slamRadius`.
+- **Events:** `kickCharged`, `holyKick` (owner, target, dir), `flyerHit`, `flyerSlam`, and the chain
+  length when it ends, for a "×7" callout and for the run_end telemetry.
+- **Numbers** in `config.ts` as `KICK`, integers and FP like the rest. `ENGINE_VERSION` +1. The
+  snapshot and hash take `flyers` and the charge. The prototype runs only where `RunConfig.kick` is
+  on, which only the dev switch `?kick` sets, in the arena or a chapter. Chapter replays and boards are untouched until it is kept.
+
+#### View (client)
+
+- The monk's kick pose (hero_tao.json "kick"), held a beat longer with a hit-stop of about 60 ms
+  on contact. A flyer is the mob's own frame spinning with a short smear and an ink trail. Each hit
+  flashes white, and the screen shakes a little on a wall slam.
+- A chain counter over the hero (×2, ×3 …) in the display font. The scale follows `effectHeat`, as
+  the damage numbers do, so late waves keep only the big ones.
+- Sound: one heavy kick cue, a rising pitch per chain step, one slam.
+- Both layouts: the charge ring sits on the HUD's level bar in portrait and beside the portrait in
+  landscape.
+
+#### Bot and balance
+
+- The bot (`engine/bot/bot.ts`) kicks when charged, if at least N mobs lie within a 20° cone
+  behind the target, or at once with a flag. It reports kicks, chain lengths and the damage share.
+- Arena: compare the average waves reached and the time survived with and without the kick (bot,
+  200 runs each). Pick `KICK.damage` and the charge so the kick is 10–20 % of the damage dealt and
+  the waves reached move by less than a wave. The kick has to feel strong, not carry the run.
+- If it is kept for chapters, run the same check on chapters 1, 3 and 5 against the current curve
+  (docs/design.md "Pacing targets").
+
+#### Steps
+
+1. Engine: `KICK`, `kick` input, charge, flyers, chain, wall slam, events, plus tests (determinism,
+   bounded chain, arena slam, a replay that round-trips). About a day.
+2. View and input: tap/Space, flyers, hit-stop, counter, ring, sound. About a day.
+3. Play it yourself in the arena (`?direct&arena&kick`). Tune by feel, then the bot numbers.
+4. Decide: keep it (chapters too, a card or two that build on it, the cover and video redone around
+   it), rework it, or drop it. Dropping it costs nothing: only `?kick` runs have it.
+
+### Prototype bot numbers (arena, skilled bot, no gear, 16 seeds)
+
+
+| | waves | seconds | kick share | kicks | chain |
+| --- | --- | --- | --- | --- | --- |
+| no kick | 68.1 | 1031 | – | – | – |
+| first cut (full 25, damage 450, burst 500) | ~72 | ~1090 | 30 % | 311 | 6.7 |
+| kick with damage near 0 | 67.1 | 1017 | 0.5 % | 331 | 2.7 |
+| **chosen** (full 40, damage 300, burst 300) | 74.4 | 1123 | 14 % | 252 | 5.9 |
+
+The kick itself (the kicked mob's gem, the space it clears) gains nothing; the gain is its damage.
+In the endless arena any share that feels strong (10–20 %) also adds about 6 waves (+9 %), so the
+"less than a wave" target cannot hold together with it. If the kick is kept, the arena's curve (or
+the spells) gives those waves back, rather than the kick going weak.
+
+### Prototype open questions
+
+- Should the kick also cancel the auto-kick's cooldown, or stay separate? Separate is easier to read.
+- The fat monk and the novice: the same kick with a different look, or one each? Answered in
+  engine 62: one each (below).
+- Corgi theme: the same mechanic as a tackle. The look decides.
+
+### Engine 62 bot numbers (wins of 24, casual / skilled, chapter gear from the journey's templates)
+
+
+| chapter | kicker | fat | novice | engine 61, casual (k / f / n) |
+| --- | --- | --- | --- | --- |
+| 1 | 17 / 18 | 18 / 22 | 18 / 22 | 12 / 15 / 9 |
+| 3 | 19 / 24 | 19 / 22 | 23 / 24 | 15 / 16 / 17 |
+| 5 | 18 / 22 | 21 / 21 | 22 / 23 | |
+| 8 | 9 / 20 | 11 / 14 | 11 / 20 | 5 / 11 / 11 |
+| 12 | 2 / 3 | 4 / 8 | 1 / 9 | |
+| 16 | 10 / 16 | 14 / 21 | 17 / 23 | |
+| 20 | 1 / 2 | 6 / 6 | 5 / 12 | |
+
+- **Kick share of the damage** (casual, chapters 1 / 3 / 8 / 16 / 20): kicker 16 / 9 / 8 / 12 / 4 %,
+  fat 13 / 11 / 12 / 15 / 6 %, novice 11 / 5 / 4 / 7 / 2 %. The novice's flight deals little; its
+  worth is the escape and the guard.
+- **Never kicking** (chapter 1 casual): kicker 6, fat 13, novice 4 wins of 24 (against 17 / 18 / 18):
+  the kick matters most to the novice and the kicker.
+- **Builds differ**: each monk takes his lean cards more often than the other two do, by 33 (kicker),
+  21 (fat) and 40 (novice) points on average (the fat monk's Golden Bell hardly: 42 % against 38 %;
+  his Iron Head 57 % against 25 %); total variation distance of the picks kicker–fat 0.17,
+  kicker–novice 0.25, fat–novice 0.19, of the final builds 0.16 / 0.22 / 0.16.
+- **Lean against lean** (chapter 8 casual, a monk playing another's lean): fat 11 own, 19 the
+  kicker's, 12 the novice's; novice 11 own, 12 / 12; kicker 9 own, 5 the fat's, 2 the novice's,
+  8 with no lean. The kicker's lean is the strongest set for anyone (Thunder Fire and Wisdom Eye);
+  it went to the weakest monk, who had been 5 / 24 in chapter 8 since before engine 62.
+- **The journey** (`npm run journey -- casual days=75`, median chapter-20 clear): engine 61 day 57,
+  engine 62 with the old ladder day 44; the speed-up went back into mob health, not the kick
+  (`LADDER.hp` x1.07 / x1.15 / x1.22 on chapters 2–4, x1.30 from chapter 5): day 59.5 (10 seeds,
+  48–68; playtests.md "Twenty chapters"). The bot numbers above are from before that change.
+- Scratch tools, not in the repository: jobs run by a copy of `build/balance.mjs`'s runner with
+  `MONK_LEAN`, `MONK_KICK` and `KICK` overrides per job; 24 seeds, 3 monks, 7 chapters, 2 styles.
+
+### Engine 63 bot numbers (wins of 24, casual / skilled, same gear templates as "Engine 62 bot numbers")
+
 
 | chapter | engine 62 (k / f / n) | monk changes on engine 62's ladder | engine 63 (with the ladder below) |
 | --- | --- | --- | --- |
@@ -233,7 +254,7 @@ Three fixes after engine 62, numbers before code (2026-12-09):
 | all, skilled | 95 · 106 · 115 | 113 · 121 · 120 | 98 · 112 · 111 |
 
 The engine 62 column is engine 62 as shipped, with its ladder. It is not the same as the table in
-"Engine 62", which was measured before that ladder.
+"Engine 62 bot numbers", which was measured before that ladder.
 
 The middle column shows what the monk changes did on their own. The kicker gained most and the fat
 monk more than planned; the novice's wins hardly moved, since his kick deals more but his wins
@@ -244,7 +265,7 @@ gear.
 - **Builds still differ**, and more than before (casual, chapters 1 / 8 / 16 / 20). Total
   variation distance of the picks:
   - kicker–fat 0.181 → 0.280;
-  - kicker–novice 0.229 → 0.223 (inside the noise between runs: "Engine 62" measured 0.25);
+  - kicker–novice 0.229 → 0.223 (inside the noise between runs: "Engine 62 bot numbers" measured 0.25);
   - fat–novice 0.195 → 0.274.
 
   Of the final builds: 0.173 → 0.270, 0.220 → 0.227 and 0.178 → 0.273. Each monk takes his lean
@@ -255,4 +276,4 @@ gear.
   again ×1.0625, ×1.125 and ×1.1875 on chapters 2–4, then ×1.25 from chapter 5. Result: day 59.5
   (47–68).
   The journey plays only the kicker, so the other two monks' changes do not reach it.
-- Scratch tools as in "Engine 62", with `LADDER` added to the overrides.
+- Scratch tools as in "Engine 62 bot numbers", with `LADDER` added to the overrides.

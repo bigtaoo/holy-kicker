@@ -1,6 +1,6 @@
 import type { Ads } from './types';
 
-// One pacing rule for every host's interstitials (docs/design.md "Ads"): at most one every
+// One pacing rule for every host's interstitials (docs/economy.md "Ads"): at most one every
 // `gapMs` of play, where play is the time a run is ticking on screen (Shell.tick feeds it), so
 // a player browsing the lobby or sitting on the results earns no interstitial. The clock starts
 // at launch at zero, and an ad that went on screen, an interstitial or a rewarded one the player

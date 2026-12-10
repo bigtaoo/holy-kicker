@@ -31,7 +31,7 @@ them in [playtests.md](playtests.md).
   reskin was turned down twice (2026-10-27, 2026-11-03), so neither game is on CrazyGames; the
   CrazyGames build is kept, not in use. GameDistribution turned the corgi's draft down
   (2026-11-03), its build kept too. The WeChat mini-game is shelved (no mainland account to
-  publish from). The game ships on the web (h.gamestao.com), Playgama and iOS (design.md
+  publish from). The game ships on the web (h.gamestao.com), Playgama and iOS (platforms.md
   "Platforms, saves and server"); the corgi is frozen since 2026-12-03 (docs/reskin.md).
 
 ## The opening
@@ -194,7 +194,7 @@ mob health:
   new boards, so pushing it mid-week splits that week's (design.md "Challenge records and engine
   versions").
 - The first run's seed (ENGINE_VERSION 50): "The engine version bump split the week's challenge
-  boards (docs/design.md "Challenge records and engine versions"), so ship it on a Monday."
+  boards (docs/live-ops.md "Challenge records and engine versions"), so ship it on a Monday."
 - A weekly result never takes the save's best as a gate, since it may be one the server never
   got: a build before 57e428b noted the old board's clear as the new board's best.
 - design.md's challenge plan ("Order of work": server, daily client, engine, weekly client,

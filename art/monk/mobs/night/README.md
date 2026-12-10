@@ -1,6 +1,6 @@
 # The night bosses' art (engine 61)
 
-The four bosses of the night (docs/content.md "Night bosses") are baked cutout-rig sheets like the
+The four bosses of the night (docs/enemies.md "Night bosses") are baked cutout-rig sheets like the
 carp, the witch and the judge: one sticker drawing per boss, cut into parts by a spec next to this
 folder and baked by `python -X utf8 tools/bake_mob.py art/monk/mobs/<spec>.json` into a palette PNG and
 its JSON in the boss's map pack. `client/src/chapterArt.ts` loads each with its map's piece

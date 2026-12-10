@@ -40,7 +40,7 @@ import { railButton, setRailSub } from '../lobby/lobbyRail';
 import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 
-// The lobby's economy (docs/design.md "Retention", "Ads and monetization"): the Shop tab's
+// The lobby's economy (docs/live-ops.md "Retention", "Ads and monetization"): the Shop tab's
 // chests (and on iOS the ad-free card, adFreeCard.ts), the patrol and daily-task buttons on
 // the Play tab's left rail, a new player's welcome gift, and their panels. Holds what is open and whether an
 // ad or a purchase is under way; the save changes themselves are pure (meta/shop.ts, meta/patrol.ts,

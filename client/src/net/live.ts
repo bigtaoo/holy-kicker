@@ -1,7 +1,7 @@
 import { liveAnswer, type LiveEvent } from '@hk/protocol';
 import type { KeyValueStore } from '../meta/saveStore';
 
-// The operator's event schedule (GET /v1/live, docs/design.md "Events"), kept on the device as
+// The operator's event schedule (GET /v1/live, docs/live-ops.md "Events"), kept on the device as
 // `hk.live` so a start without the network still knows what the server last said; meta/events.ts
 // lays it over the schedule the build ships. Offline hosts never fetch it and keep the shipped one.
 

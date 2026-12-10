@@ -6,7 +6,7 @@ import { bestChapter } from './progress';
 import type { SaveData } from './save';
 import { unlockedRelics } from './unlocks';
 
-// Gift codes on the client (docs/design.md "Live ops"): the server says what a code pays
+// Gift codes on the client (docs/live-ops.md "Live ops"): the server says what a code pays
 // (net/backend.ts redeem). The server's count is the one that matters: an answer `again` (this
 // install had the code already) never pays, whatever the save remembers, since the save keeps
 // only the newest ids; unless it is `recent` (claimed minutes ago: a retry after a lost reply),

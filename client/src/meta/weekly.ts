@@ -6,7 +6,7 @@ import type { ChallengeResult } from './challenge';
 import { countRun } from './codex';
 import type { SaveData } from './save';
 
-// The weekly challenge (docs/design.md "Challenges"): one run a week, Monday to Monday UTC, the
+// The weekly challenge (docs/live-ops.md "Challenges"): one run a week, Monday to Monday UTC, the
 // same fixed loadout for everyone (the record's relic, monk, sutras and chapter, owned or not; no
 // gear, training or revives). Any number of runs; the board keeps each player's best. A week with
 // a finished run is noted in the save; once its ranks are final the next launch pays it: jade for

@@ -256,7 +256,7 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
 ## 12. The kick
 
 The game is called Holy Kicker, so the title promises a kick. Since engine 62 every run has the
-Holy Kick, and each monk kicks his own way (docs/kick-prototype.md "Engine 62: one kick per monk").
+Holy Kick, and each monk kicks his own way (docs/kick.md "One kick per monk (engine 62)").
 
 **Decided 2026-12-07: it stays.** Built so far (2026-12-08): the logo (`art/logo/logo.py`: HOLY
 KICKER in gold, the cuju ball as the O, a vermilion brush swash), the title screen (below), PLAY
@@ -332,5 +332,5 @@ to do.
 6. The icons (section 7) (built 2026-12-08).
 7. The cloud and eave frame atlas, beads, the Train stair (clouds, eaves, the XP beads, the kick
    ring, the logo and the title screen built 2026-12-08; the moon gates, the chapter box's beads and
-   lanterns and the results' seal too; the stair comes with the Train page's redo).
+   lanterns and the results' seal too; the stair built with the Train page's redo, U4, 2026-12-07).
 8. The world's props (section 11) (built 2026-12-08).

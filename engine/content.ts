@@ -128,7 +128,7 @@ export const MONK_IDS: readonly MonkId[] = ['kicker', 'fat', 'novice'];
 
 /**
  * The kicker's crit chance (engine 63) feeds his Clean Strike and his Wrath lean; without it he won
- * fewest of the three from chapter 8 on (docs/kick-prototype.md "Engine 63").
+ * fewest of the three from chapter 8 on (docs/kick.md "Engine 63 changes").
  */
 export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
   kicker: { crit: 20 },

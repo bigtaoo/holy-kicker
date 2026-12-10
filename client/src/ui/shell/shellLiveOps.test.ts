@@ -7,7 +7,7 @@ import { newProgress } from '../../meta/events';
 import { buttonNear, doubleTap, lobbyRig, reload, tapAt, words } from '../../testkit/lobbyRig';
 import type { ShellRig } from '../../testkit/testShell';
 
-// The live-ops rails of the lobby (docs/design.md "Live ops"), tapped through: the return gift in
+// The live-ops rails of the lobby (docs/live-ops.md "Live ops"), tapped through: the return gift in
 // the welcome gift's place and the lantern fair's card under the chapter card.
 
 const HOUR = 3_600_000;

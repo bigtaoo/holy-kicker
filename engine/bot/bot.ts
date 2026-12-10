@@ -265,7 +265,7 @@ export const INSCRIBED_WANT = 3;
 /**
  * What a card of the run's monk's lean (content.ts MONK_LEAN) adds to its want: a tilt against
  * choose's 0-24 noise, not an override. At 20 the lean beat the bot's sense of a good card, and a
- * weak lean cost its monk up to 9 wins in 24 (docs/kick-prototype.md "Engine 62").
+ * weak lean cost its monk up to 9 wins in 24 (docs/kick.md "One kick per monk (engine 62)").
  */
 export const MONK_WANT = 12;
 

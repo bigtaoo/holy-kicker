@@ -211,7 +211,7 @@ export interface Portal {
 }
 
 /**
- * Ads (docs/design.md "Ads and monetization"). Only called outside gameplay, so the game is
+ * Ads (docs/economy.md "Ads and monetization"). Only called outside gameplay, so the game is
  * already stopped while one plays. `started` runs when the ad is actually on screen (an unfilled
  * request never calls it): the shell mutes the sound from then until the ad is over, as
  * CrazyGames asks (Sound.muteDuring).

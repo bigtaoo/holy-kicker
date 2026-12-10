@@ -8,7 +8,7 @@ import type { SaveData } from './save';
 import { unlockedRelics } from './unlocks';
 import { nextGift } from './welcome';
 
-// The return gift (docs/design.md "Return gift"; the monk's "Welcome back"): a player who stays
+// The return gift (docs/live-ops.md "Return gift"; the monk's "Welcome back"): a player who stays
 // away `awayDays` local days or more, past the first run and every welcome gift, gets a short
 // ladder of gifts, one on each local day they open the lobby (missed days cost nothing, as the
 // welcome gifts), the bigger ladder after `longDays` away. Another return starts no sooner than

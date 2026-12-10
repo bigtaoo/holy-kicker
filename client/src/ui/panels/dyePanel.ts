@@ -16,7 +16,7 @@ import { backdrop, panel } from '../widgets/panel';
 import { button, playTap } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
-// The dye shop (docs/design.md "Robe dyes"), opened from a monk's row in the monk panel: the
+// The dye shop (docs/economy.md "Robe dyes"), opened from a monk's row in the monk panel: the
 // monk in the courtyard light wearing the dye tried on, a swatch for each dye he can have (his own
 // colours first, then the shop's and those he won, and this season's trial prize to try on), and
 // under him the dye's name and what it takes: Wear, Wearing, its price, or the trial that gives

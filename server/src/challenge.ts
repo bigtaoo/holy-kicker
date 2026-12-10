@@ -5,7 +5,7 @@ import { WEEKLIES } from './weeklies';
 
 export { DAILY_WAVES, DAY_MS, LATE_MS, WEEK_MS, dailySeed, weekIdOf, weekStart, ymdOf };
 
-// The challenge list (docs/design.md "Challenges"). A daily is a formula of its UTC day, so
+// The challenge list (docs/live-ops.md "Challenges"). A daily is a formula of its UTC day, so
 // there is nothing to store or schedule: every server answers the same record for the same
 // day. A weekly runs Monday 00:00 UTC to Monday with a fixed loadout, picked by hand in
 // weeklies.ts or, for a week without one there, from a rotation by week.

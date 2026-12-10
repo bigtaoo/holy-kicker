@@ -2,7 +2,7 @@ import { WEEK_MS, weekIdOf } from './challenge';
 import { weekTier, type BoardReply } from './protocol';
 import type { Store } from './store';
 
-// Last week's weekly challenge tiers (docs/design.md "Challenges" rewards), worn as a mark beside
+// Last week's weekly challenge tiers (docs/live-ops.md "Challenges" rewards), worn as a mark beside
 // the name on every board this week: worked out from the closed week's boards when first asked
 // for, and kept an hour (runs re-simulated late still join).
 

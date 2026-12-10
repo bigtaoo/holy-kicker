@@ -6,7 +6,7 @@ import { gainXp } from './systems/build';
 import { eliteKinds } from './systems/waves';
 import { beginWave } from './systems/waveStep';
 
-// The challenge mutators (docs/design.md "Challenges"): one rule bent for everyone in the run.
+// The challenge mutators (docs/live-ops.md "Challenges"): one rule bent for everyone in the run.
 
 const RUN: RunConfig = { ...DEFAULT_RUN, waves: 50, chapter: 2 };
 

@@ -1,7 +1,7 @@
 import { dist, perTick, ticks, toFp } from './math/fixed';
 import { degToBrad, TRIG_ONE } from './math/trig';
 
-// The night bosses (engine 61, docs/content.md "Night bosses"): four bosses of their own for the
+// The night bosses (engine 61, docs/enemies.md "Night bosses"): four bosses of their own for the
 // mid-boss waves of acts 2 to 4, each with one attack to read and a moment after it when it is
 // open. The Soul-Eating Bell (map 1) tolls a ring around itself and drops on the hero; the Old
 // Softshell (map 2) spins along lanes in its shell and lies flipped after; the Snow Ogre (map 3)
@@ -151,7 +151,7 @@ export const NIGHT_HURT = {
 type Slot = NightKind | null;
 
 /**
- * The mid-bosses of chapters 6 to 20, [wave 20, wave 35] (docs/content.md "Night bosses"):
+ * The mid-bosses of chapters 6 to 20, [wave 20, wave 35] (docs/enemies.md "Night bosses"):
  * each act meets every night boss, the old empowered bosses keep the other slots. Map 5 has no
  * night boss of its own: its chapters bring one of the others, by act.
  */

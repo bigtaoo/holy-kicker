@@ -1,6 +1,6 @@
 import type { MutatorId } from '@hk/engine';
 
-// The weekly challenges picked by hand (docs/design.md "Challenges"), by ISO week id. A week
+// The weekly challenges picked by hand (docs/live-ops.md "Challenges"), by ISO week id. A week
 // listed here plays this loadout; any other week falls back to challenge.ts rotationLoadout.
 // Weeks start Monday 00:00 UTC; set a week before it opens (a push to main deploys the server),
 // and leave a week alone once it has opened: its runs were checked against the record as it was.

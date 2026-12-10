@@ -12,7 +12,7 @@ import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
-// The weekly challenge's page in the challenge panel (docs/design.md "Challenges"): the week's
+// The weekly challenge's page in the challenge panel (docs/live-ops.md "Challenges"): the week's
 // fixed loadout (relic, monk and sutras, owned or not), its mutator if any, its rules, what each tier pays when the
 // week ends, the player's best this week and the time left, then Play and Ranks. And the card
 // that pays a closed week at the next launch: its rank, its medal and the jade.

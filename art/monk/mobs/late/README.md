@@ -1,7 +1,7 @@
 # Late mobs (chapters 11–20, engine 60)
 
 The mask dancer (傩面鬼), the trail serpent (血迹蛇) and the fuse ghost (引火鬼) of
-docs/content.md "Late mobs". Drawn with `tools/edit_image.sh` from `style_r3/enemy_jiangshi_fix.png`
+docs/enemies.md "Late mobs". Drawn with `tools/edit_image.sh` from `style_r3/enemy_jiangshi_fix.png`
 ("replace the character, keep exactly the same art style"), prompts in the `.txt` files next to
 them, then baked by `tools/bake_mob.py` from the specs here (`mask`, `serpent`, `fuse`.json) into
 `client/public/art/ch1/mobs/` (one sheet each, loaded by the `late` piece of `chapterNeeds` from

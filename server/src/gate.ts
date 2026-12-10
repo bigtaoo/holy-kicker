@@ -3,7 +3,7 @@ import { GATE_LIMITS, checkGateChange, gateAsk, gateFor, type GateRule } from '.
 import type { Reply, Req } from './routes';
 import type { Store } from './store';
 
-// The kill switch's routes (gateWire.ts, docs/design.md "Kill switch"): every web and Playgama
+// The kill switch's routes (gateWire.ts, docs/platforms.md "Kill switch"): every web and Playgama
 // launch asks GET /v1/gate, so a launch answers from the rules read last and never waits on the
 // database once any are known: a stale list is answered at once while a fresh read runs behind it.
 // A store that cannot be read keeps the last rules known (none at first, so every build plays) and

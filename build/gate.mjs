@@ -1,4 +1,4 @@
-// The kill switch's rules on hk.gamestao.com (docs/design.md "Kill switch", server/src/gateWire.ts):
+// The kill switch's rules on hk.gamestao.com (docs/platforms.md "Kill switch", server/src/gateWire.ts):
 // every web and Playgama build asks GET /v1/gate before its first screen and on its way back to the
 // lobby, and a rule here can stop it (a page asking the player to come back later) or send a web
 // player to the current deploy. The server takes a change at once; builds remember a stop.

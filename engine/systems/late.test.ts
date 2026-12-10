@@ -7,7 +7,7 @@ import { dist } from '../math/fixed';
 import { newMob, type Mob } from '../state';
 import { lateStill } from './still';
 
-// The late mobs (docs/content.md "Late mobs"): mask dancers, trail serpents and fuse ghosts come
+// The late mobs (docs/enemies.md "Late mobs"): mask dancers, trail serpents and fuse ghosts come
 // for a hero who keeps running and leave one who stands.
 
 const BIG = 1_000_000_000;

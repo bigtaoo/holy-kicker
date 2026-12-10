@@ -212,7 +212,7 @@ function firstRunCard(s: SimState, p: Player): Card | null {
  * The spells the opening deals from: OPENING_DEAL's, then the monk's lean spells outside the sutras
  * (content.ts MONK_LEAN), so his lean comes before his slots fill: without it the fat monk's bot took
  * the Golden Bell in 40 % of runs against 32 % for the others. The sutras' spells stay out: the
- * novice's Lotus Steps in the opening cost him wins (docs/kick-prototype.md "Engine 63").
+ * novice's Lotus Steps in the opening cost him wins (docs/kick.md "Engine 63 changes").
  */
 export function openingSpells(p: Player): SpellId[] {
   const lean = MONK_LEAN[p.monk].filter((id): id is SpellId => SPELL_IDS.includes(id as SpellId) && !SUTRA_IDS.includes(id as SutraId));

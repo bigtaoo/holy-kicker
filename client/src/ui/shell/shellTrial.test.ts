@@ -11,7 +11,7 @@ import { loadRun } from '../../meta/resume';
 import { endRun, findTap, rawKeys, rigShell, tap, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 import { dyeName } from '../panels/dyePanel';
 
-// The season trial on the real Shell (docs/design.md "Season trial"): the tasks panel's Trial
+// The season trial on the real Shell (docs/economy.md "Season trial"): the tasks panel's Trial
 // page says what opens it, then (chapter 20 cleared) this season's rules and Start trial; the run
 // is hard with the season's mutator and no revives, and it ends back on the Trial page, where the
 // milestones it reached wait to be claimed: copper and jade, and for the clear the season's dye on

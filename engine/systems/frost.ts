@@ -4,7 +4,7 @@ import { dist2 } from '../math/fixed';
 import { underground, type Mob, type Player, type SimState } from '../state';
 import { comeBack, nearestPlayer } from './horde';
 
-// Chapter 3's snow mobs (docs/content.md "Enemies"; tuning in FROST). The snowball rolls
+// Chapter 3's snow mobs (docs/enemies.md "Enemies"; tuning in FROST). The snowball rolls
 // faster and bigger the longer it rolls (`t` its rolling ticks) and bursts on the hero (the
 // contact step), rolling in again from the ring. The frost child's breath slows a hero near it
 // (movePlayers). The ice tomb stands frozen (`t` ticks left; it cannot be hit nor walks), then

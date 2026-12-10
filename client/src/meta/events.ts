@@ -9,7 +9,7 @@ import { bestChapter, chapterMul } from './progress';
 import type { SaveData } from './save';
 import { unlockedRelics } from './unlocks';
 
-// Limited-time events (docs/design.md "Events"): a template the game knows (its rules and rewards
+// Limited-time events (docs/live-ops.md "Events"): a template the game knows (its rules and rewards
 // in balance.json `events.templates`) on UTC days from a schedule. The schedule is the one shipped
 // in balance.json with the server's (GET /v1/live, net/live.ts) laid over it by id, so the operator
 // can move, end or add one without a release; offline hosts keep the shipped one. Every device and

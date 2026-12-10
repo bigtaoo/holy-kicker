@@ -1,7 +1,7 @@
 import type { Host } from './protocol';
 import { isGame, type Game } from './game';
 
-// The kill switch's wire format (docs/design.md "Kill switch"): the operator's rules, the question
+// The kill switch's wire format (docs/platforms.md "Kill switch"): the operator's rules, the question
 // a build asks before its first screen and the answer. Pure, shared by the client and the server.
 //   GET  /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>   → GateAnswer (anyone)
 //   GET  /v1/admin/gate                                   → { rules: GateRule[] } (the admin key)

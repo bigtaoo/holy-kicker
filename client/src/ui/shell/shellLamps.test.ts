@@ -10,7 +10,7 @@ import { findTap, rawKeys, tap, tapWhenUp, type ShellRig } from '../../testkit/t
 import { dyeName } from '../panels/dyePanel';
 import { lampTitle } from '../economy/lampPanel';
 
-// The offering lamps on the real Shell (docs/design.md "Offering lamps"): the tasks panel's Lamps
+// The offering lamps on the real Shell (docs/economy.md "Offering lamps"): the tasks panel's Lamps
 // page opens after chapter 10; each tap lights the next lamp for its copper, a title every 9 lamps
 // is toasted, and lamps 36, 72 and 108 put a never-sold dye on every monk.
 

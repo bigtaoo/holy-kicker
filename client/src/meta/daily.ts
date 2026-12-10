@@ -5,7 +5,7 @@ import type { SaveData } from './save';
 import { boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, mergeBoards, parseBoard, parseTasks, runBoard, type Board,
   type PoolEntry, type RunTally, type Task, type TaskKind, type TaskState } from './taskPool';
 
-// The day's counters (docs/design.md "Retention"): daily tasks (drawn per day, taskPool.ts; this week's
+// The day's counters (docs/live-ops.md "Retention"): daily tasks (drawn per day, taskPool.ts; this week's
 // goals in goals.ts count along, and each claim earns merit, merit.ts), the shop's free and ad
 // chests, quick patrols. All of them reset when the device's local date changes; a clock moved back a day
 // simply starts another day. Pure: functions take a save and `now` (ms) and return a new save.

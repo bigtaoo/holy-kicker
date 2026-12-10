@@ -1,4 +1,4 @@
-// The limited-time events on hk.gamestao.com (docs/design.md "Events", server/src/live.ts): every
+// The limited-time events on hk.gamestao.com (docs/live-ops.md "Events", server/src/live.ts): every
 // build ships a schedule (client/src/meta/balance.json events), and what is set here wins by id, so
 // an event can be moved, ended early or added without a release. Lobbies read it within 15 s.
 //   node build/live.mjs                                          list the server's events

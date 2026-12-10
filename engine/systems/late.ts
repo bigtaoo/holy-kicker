@@ -8,7 +8,7 @@ import { standing } from './ghost';
 import { blowPct, hpPct, leadHero } from './hazards';
 import { nearestPlayer, spawnPoint } from './horde';
 
-// The late mobs (docs/content.md "Late mobs"; docs/design.md "Running is not a plan"; tuning in
+// The late mobs (docs/enemies.md "Late mobs"; docs/design.md "Running is not a plan"; tuning in
 // LATE): from act 3 they come for a hero who keeps running (Player running, systems/running.ts)
 // and leave one who fights where he stands alone. `t` is each one's clock:
 // - mask dancer: above 0 resting; below 0 marking the spot (vx, vy) it strikes when it reaches 0;

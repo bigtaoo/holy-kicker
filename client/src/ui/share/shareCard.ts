@@ -1,6 +1,6 @@
 import type { BuildReview } from '../hud/buildReview';
 
-// The share card (docs/design.md "Share card"): one run as a 1080 x 1350 picture (4:5, a feed's
+// The share card (docs/live-ops.md "Share card"): one run as a 1080 x 1350 picture (4:5, a feed's
 // portrait) the player may send from the results, never for a reward. What it shows comes from the
 // run alone; where its parts sit is worked out here, without Pixi (shareCardView.ts draws it). A
 // weekly challenge's card carries the friend invite (?w=) as its link; other web cards link back

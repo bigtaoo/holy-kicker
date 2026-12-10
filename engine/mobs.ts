@@ -1,7 +1,7 @@
 import { perTick, ticks, toFp } from './math/fixed';
 import { degToBrad } from './math/trig';
 
-// The horde's mobs (docs/content.md "Enemies"): how they walk, their kinds and who joins on
+// The horde's mobs (docs/enemies.md "Enemies"): how they walk, their kinds and who joins on
 // each map, the packs, and the tuning of chapter 1's temple mobs. Split out of config.ts,
 // which re-exports all of it.
 
@@ -27,7 +27,7 @@ export type MobKind = 'chaser' | 'runner' | 'swarm' | 'emerger' | 'shooter' | 'w
   | 'wuchang' | 'umbrella' | 'peddler' | 'drum' | 'eyepillar' | 'hook' | 'mask' | 'serpent' | 'fuse' | 'puppet';
 
 /**
- * Kinds of horde mob (docs/content.md "Enemies"): how fast each walks and its share of the
+ * Kinds of horde mob (docs/enemies.md "Enemies"): how fast each walks and its share of the
  * wave's mob health. A swarm mob falls to any hit whatever the wave.
  */
 export const MOB_KINDS: Record<MobKind, { speed: number; hpPercent: number }> = {
@@ -171,7 +171,7 @@ export const MIX = {
 };
 
 /**
- * Chapter 1's temple mobs (docs/content.md "Enemies"; systems/temple.ts). A ghost jar breaks
+ * Chapter 1's temple mobs (docs/enemies.md "Enemies"; systems/temple.ts). A ghost jar breaks
  * into `wisps` wisps (swarm mobs) as it falls, while fewer than `maxWisps` stand. A rat tide
  * (from wave `from`, then every `every` waves but the boss waves) runs `count` rats in a line
  * across the screen, `gap` apart, at `speed`; they fall to any hit and go when they are past.
@@ -198,7 +198,7 @@ export const TEMPLE = {
 };
 
 /**
- * Chapter 2's marsh mobs (docs/content.md "Enemies"; systems/bog.ts). A clam crawls shut, when
+ * Chapter 2's marsh mobs (docs/enemies.md "Enemies"; systems/bog.ts). A clam crawls shut, when
  * every hit glances off it, for `shut` (+ up to `spread`) ticks, then sits open for `open` ticks;
  * it drops a pearl worth `gems` gems. A leech latches on within `reach` of the hero, `hold` from
  * his middle, and rides along until it falls (at most `max` on him; one knocked further than
@@ -213,7 +213,7 @@ export const MARSH = {
 };
 
 /**
- * Chapter 3's snow mobs (docs/content.md "Enemies"; systems/frost.ts). A snowball rolls faster
+ * Chapter 3's snow mobs (docs/enemies.md "Enemies"; systems/frost.ts). A snowball rolls faster
  * and bigger for `grow` ticks, up to `topPercent` of its speed, and bursts on the hero for up to
  * `blowPercent` of a mob's blow, rolling in again from the ring. A frost child's breath slows a
  * hero within `radius` by `slowPercent`. An ice tomb stands frozen (it cannot be hit) up to `wait`
@@ -226,7 +226,7 @@ export const FROST = {
 };
 
 /**
- * Chapter 4's ghost-market mobs (docs/content.md "Enemies"; systems/market.ts). A Wuchang pair
+ * Chapter 4's ghost-market mobs (docs/enemies.md "Enemies"; systems/market.ts). A Wuchang pair
  * (from wave `from`, then every `every` waves but the boss waves, while fewer than `maxStanding`
  * stand) comes in `gap` apart, chained: the chain hurts a hero within `width` of it, and stretched
  * past `reach` it pulls the two together (at most `tug` a tick); one felled, the other rages (the
@@ -242,7 +242,7 @@ export const MARKET = {
 };
 
 /**
- * Chapter 5's Demon Peak mobs (docs/content.md "Enemies"; systems/peak.ts). A drum demon beats
+ * Chapter 5's Demon Peak mobs (docs/enemies.md "Enemies"; systems/peak.ts). A drum demon beats
  * every `beat` (+ up to `spread`) ticks with a hero within `range`: the mobs within `radius` run
  * fast (the howl's haste) for `haste` ticks. An eye pillar walks in until a hero is within `plant`,
  * then stands for good, sweeping a beam `length` long and `width` wide one turn every `turn`

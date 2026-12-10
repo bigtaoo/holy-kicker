@@ -4,7 +4,7 @@ import { seasonOf } from './merit';
 import { ownsMonk } from './monks';
 import type { SaveData } from './save';
 
-// Robe dyes (docs/design.md "Economy", "Robe dyes"): a look only, never a stat, bought per monk
+// Robe dyes (docs/economy.md "Economy", "Robe dyes"): a look only, never a stat, bought per monk
 // in the dye shop once chapter BALANCE.dyes.opens is cleared. The cloth dyes cost copper, the
 // mineral and gold ones jade; a gold dye with a `season` goes on sale in that season (one new a
 // season), and a season dye is the season trial's prize (trial.ts) that comes to the shop

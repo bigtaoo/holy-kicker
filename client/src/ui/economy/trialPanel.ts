@@ -13,7 +13,7 @@ import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 
-// The season trial page of the tasks panel (meta/trial.ts, docs/design.md "Season trial"): this
+// The season trial page of the tasks panel (meta/trial.ts, docs/economy.md "Season trial"): this
 // season's rules (the hard chapter, the mutator, no revives), the best wave this season, the
 // milestones as tiles (the wave, what it pays), the season's dye that the clear gives, the seasons
 // cleared, and one Claim for every milestone reached, or Start trial. Before chapter 20 is cleared

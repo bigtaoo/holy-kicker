@@ -13,7 +13,7 @@ import { weeklySetup, type WeeklyBalance } from './weekly';
 import { blessingBonus } from './unlocks';
 import { runTechnique } from './techniques';
 
-// The daily challenge (docs/design.md "Challenges"): one shared run a UTC day, built from the
+// The daily challenge (docs/live-ops.md "Challenges"): one shared run a UTC day, built from the
 // server's record (net/backend.ts challenges) with the player's own loadout. The first finished
 // run of the day counts and pays its milestones; later ones are practice and pay nothing. Counted
 // dailies on days in a row make a streak that pays a little jade more each day up to a cap; a

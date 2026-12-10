@@ -6,7 +6,7 @@ import { splitInto } from './ghost';
 import { nearestPlayer } from './horde';
 import { mobHp } from './waves';
 
-// Chapter 3's mob mechanics (docs/content.md "Enemies"): the ice wraith, a zone caster, stops
+// Chapter 3's mob mechanics (docs/enemies.md "Enemies"): the ice wraith, a zone caster, stops
 // at range and every few seconds marks a frost circle where the hero stands, which goes off
 // after the usual warning; the wolf leader's howl sends the mobs around it running fast; the
 // Bone Witch's skeletons split into two bone crawlers when they fall. Skeletons and shards

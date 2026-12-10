@@ -11,7 +11,7 @@ import { aimTarget, damage, downMob, nearestTarget } from './combat';
 import { kickable } from './kickHit';
 import { standing } from './ghost';
 
-// Chapter 2's marsh mobs (docs/content.md "Enemies"): clams, leeches and mosquito rings.
+// Chapter 2's marsh mobs (docs/enemies.md "Enemies"): clams, leeches and mosquito rings.
 
 const MARSH_RUN: RunConfig = { ...DEFAULT_RUN, waves: 50, chapter: 2 };
 

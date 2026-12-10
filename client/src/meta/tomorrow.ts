@@ -2,7 +2,7 @@ import { dayKey } from './daily';
 import { nextGift } from './welcome';
 import type { SaveData } from './save';
 
-// What tomorrow holds, said once today's daily challenge is played (docs/retention.md "Tomorrow"):
+// What tomorrow holds, said once today's daily challenge is played (docs/retention.md "Another run, and tomorrow"):
 // the streak's next day, the welcome gift waiting tomorrow when today's was claimed, and the patrol
 // full by then (it fills in BALANCE.patrol.capHours, under a day). One line on the results, so the
 // reasons to come back are named at the moment the day's own reasons run out. Pure.

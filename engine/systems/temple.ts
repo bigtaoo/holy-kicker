@@ -9,7 +9,7 @@ import { nearestPlayer, wideRun } from './horde';
 import { join } from './snow';
 import { isBossWave, isMidBoss } from './waves';
 
-// Chapter 1's temple mobs (docs/content.md "Enemies"; tuning in TEMPLE). The ghost jar breaks
+// Chapter 1's temple mobs (docs/enemies.md "Enemies"; tuning in TEMPLE). The ghost jar breaks
 // into wisps as it falls (downMob). Rat tides run a line of rats straight across the screen;
 // rats fall to any hit and go for good once past. The hungry ghost goes for the nearest gem
 // and eats it, dropping all it ate and more when it falls. The night crow hovers at range,

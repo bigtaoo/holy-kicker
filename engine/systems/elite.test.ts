@@ -10,7 +10,7 @@ import { beginWave } from './waveStep';
 
 const MIX = CHAPTER_PACKS[0];
 
-// The chapter's enemy kinds (docs/content.md "Enemies"): chasers, runners and swarm packs in
+// The chapter's enemy kinds (docs/enemies.md "Enemies"): chasers, runners and swarm packs in
 // the horde, and the elite that charges along a marked lane.
 
 const CHAPTER: RunConfig = { ...DEFAULT_RUN, waves: 50 };

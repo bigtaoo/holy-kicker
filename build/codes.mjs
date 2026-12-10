@@ -1,4 +1,4 @@
-// Gift codes on hk.gamestao.com (docs/design.md "Gift codes", server/src/codes.ts): a player types
+// Gift codes on hk.gamestao.com (docs/live-ops.md "Gift codes", server/src/codes.ts): a player types
 // one in Settings → Account & data and gets its copper, jade and drops once per install. Never on
 // iOS or WeChat. The server keeps only a code's HMAC, so a batch's codes are printed once, here.
 //   node build/codes.mjs                                         list every code (or batch) with its id and uses

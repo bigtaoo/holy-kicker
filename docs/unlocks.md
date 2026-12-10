@@ -1,10 +1,11 @@
 # Unlocks across the twenty chapters
 
-Status: **approved and built (2026-10-22)**, the lobby ambience included (`lobbyAmbient.ts` `actDrift`).
+Status: **built (2026-10-22)**, the lobby ambience included (`lobbyAmbient.ts` `actDrift`). The
+unlocks built since (mastery, the dye shop, the offering lamps, the season trial) are in the table.
 Code: `client/src/meta/unlocks.ts` (schedule, migration, blessings), `chapterCard.ts` (teasers),
 `resultsUnlocks.ts` (the unlock strips on the results).
 
-## The problem
+## Why a schedule
 
 The journey is twenty chapters (about 60 days, four acts of five chapters), but before this
 schedule everything a player could unlock was out by chapter 4, most of it on day 1–2. From
@@ -40,15 +41,17 @@ the first Codex entry and both monks could be bought at once (500 / 300 jade): t
 | Techniques | a spell's first evolution (its Codex entry), or the first run's lesson | `techniques.ts` `openTechniques` | run 1 |
 | Training page 2 (nodes 51–100) | player level 51 | `trainNode`, `trainBoard` | rarely reached (level-gated) |
 | Achievements (39, jade) | goals up to clear 20, hard 10, the mastery tracks | `achievements.ts` | spread out |
+| Robe dyes, offering lamps | chapter 10 cleared (`dyes.opens`, `lamps.opens`) | `dyes.ts` `dyeShopOpen`, `lamps.ts` `lampsOpen` | act 2's end |
+| Season trial | chapter 20 cleared (`trialOpen`) | `trial.ts` | the journey's end |
 | Lobby ambience | the act of the next chapter: ch 5 / 10 / 15 cleared | `lobbyAmbient.ts` `actDrift` | each act's end |
 | Act rules, story lines | chapters 6 / 11 / 16 | engine `acts.ts` | spread out (not choices) |
 
 Before the schedule, open too early: all four sutras, all five relics, both monks; spread already
 but invisible: the gear tiers. No spell or passive is gated besides the four sutras (talisman,
 bomb and knives are in every pool, and the first run's fixed deals, `FIRST_RUN_DEALS`, rely on
-them); there are no cosmetics or lobby decorations to unlock.
+them); there were no cosmetics or lobby decorations to unlock (the robe dyes came on 2026-12-08).
 
-## Proposed schedule
+## The schedule
 
 Rule: every act opens with a headline unlock and closes with one; star totals pay in between.
 Everything in this table already exists or is client-only; nothing needs new art or an engine
@@ -102,7 +105,7 @@ Never take away what was earned:
 - **Monks**: owned stays owned; the gate only stops a purchase.
 - Star blessings and ambience are read from stars and `cleared`, so old saves get them at once.
 
-### What players see (to build in step 2)
+### What players see
 
 - **Lobby teasers**: locked relics in the relic picker and locked monks in the monk panel stay
   visible, greyed, with "Unlocks at chapter N"; the chapter card names the next unlock ("Chapter 7:
@@ -115,10 +118,10 @@ Never take away what was earned:
 - **Tests**: the schedule (`unlocks.ts`, pure), the migration (old saves at ch 2/3/4 keep their
   relics and sutras), the results reward, the teasers' text.
 
-## Not proposed (needs new art or the engine)
+## Ideas left out
 
-These would make act 4 stronger, but each needs your art approval or the build-balance session
-(the engine's owner):
+These would make act 4 stronger, but each needs new art or an engine change, so none is in the
+schedule:
 
 | Idea | Needs |
 |---|---|
@@ -126,13 +129,13 @@ These would make act 4 stronger, but each needs your art approval or the build-b
 | Gating talisman / bomb / knives behind sutras | engine (`SUTRA_IDS`, engine version), and it would empty the fixed first run: **not recommended** |
 | New sutra spells or passives for acts 3–4 | engine + effect art |
 | Relic skins (e.g. golden ball after hard ch 5) | art; a Pixi tint on sticker art muddies the outline |
-| Bestiary pages in the Codex (enemies met per act) | existing mob art, client-only, but a new screen: a later step if wanted |
 
-Hero robe colours are built: the robe dyes (docs/design.md "Robe dyes"), recoloured at run time
+Two ideas once listed here are built: the enemies met, in the Codex (docs/design.md "Monster
+codex"), and the hero's robe colours, the robe dyes (docs/economy.md "Robe dyes"), recoloured at run time
 by luminance rather than a palette-swapped atlas, so they need no new art.
 
-## Step 2 scope (after approval)
+## What was built
 
-Only the parts above that need no new art: the re-paced gates, star blessings, the save migration,
-lobby teasers, the results unlock moment, tests and browser screenshots in both themes. The lobby
-ambience was built with them.
+Everything above that needs no new art: the re-paced gates, star blessings, the save migration,
+lobby teasers, the results unlock moment and their tests, with screenshots in both themes. The
+lobby ambience was built with them.
