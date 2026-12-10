@@ -1,0 +1,44 @@
+name: nightly
+
+# The shelved hosts, built and played once a night instead of on every push (ci.yml): WeChat (with
+# its 4 MB main package and 30 MB total gate, build/checkWeChatPackage.mjs), CrazyGames and
+# GameDistribution. None ships today (CLAUDE.md "Layout"), so a break here holds no deploy; it
+# fails this run, which GitHub mails to whoever last changed the schedule, and is fixed before
+# that host ships again. Moved out of `npm run check` on 2026-12-10, which saved about 45 s of
+# builds per check (three vite builds, each behind its own tsc; docs/release.md "Shelved hosts").
+#   npm run check:shelved              the builds, the package gate and the dev-switch scan, locally too
+#   node build/smoke.mjs crazygames    the CrazyGames dist played as ci.yml's smoke plays the others
+
+on:
+  schedule:
+    # 02:17 UTC, off the hour when the scheduler is busiest
+    - cron: '17 2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  shelved:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:shelved
+      # the runner's own Google Chrome, as in ci.yml's smoke
+      - run: node build/smoke.mjs crazygames
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-smoke-shots
+          path: /tmp/smoke-*.png
+          if-no-files-found: ignore

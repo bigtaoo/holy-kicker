@@ -2,26 +2,30 @@ name: ci
 
 # Every push and pull request runs `npm run check` (typecheck, file length, tests with the coverage
 # ratchet of build/checkCoverage.mjs, the store contract against a Mongo service as well, the server,
-# WeChat, CrazyGames and iOS web builds, the WeChat package gate). The iOS app itself is built by
-# release-ios.yml on macOS. A push to main that passes then
+# web, Playgama and iOS web builds, the web's first-screen weight). The shelved hosts (WeChat with its
+# package gate, CrazyGames, GameDistribution) are built and played each night by nightly.yml instead.
+# The iOS app itself is built by release-ios.yml on macOS. A push to main that passes then
 # ships the backend to blightbloom (hk.gamestao.com) and, after it, publishes the web build to
 # Cloudflare at h.gamestao.com (wrangler/web.jsonc). Backend first, so a client never goes
 # live talking to routes the server does not have yet. A push that leaves the server bundle
 # unchanged restarts nothing (server/deploy/ci-deploy.sh compares the files).
-# Beside `check`, `smoke` builds every web dist (web, CrazyGames, Playgama, iOS) and plays
-# each in headless Chrome through runs, results, lobby, the daily and a stale deploy's reload,
-# against the server's own router (build/smoke.mjs): a page error, a console error, a stuck step
-# or a post the server refuses fails it, and no deploy runs without it. Its builds' hidden source
-# maps are the artifact sourcemaps-<sha> (build/sourceMaps.mjs, build/symbolicate.mjs).
+# Beside `check`, `smoke` builds the web, Playgama and iOS dists and plays each in headless
+# Chrome through runs, results, lobby, the daily and a stale deploy's reload, against the
+# server's own router (build/smoke.mjs): a page error, a console error, a stuck step or a post
+# the server refuses fails it, and no deploy runs without it. Its builds' hidden source maps are
+# the artifact sourcemaps-<sha> (build/sourceMaps.mjs, build/symbolicate.mjs), and its web dist,
+# the one it played, is the artifact web-dist-<sha> that deploy-web ships as it is.
 # `webkit` plays the web and iOS builds in Playwright's WebKit (Safari's engine): the smoke, the
 # engine's golden hashes against Node's (build/goldenWebkit.mjs) and a WebGL context lost and
-# restored mid-run, in Chrome too (build/contextLoss.mjs). Its own job, slow (a browser download)
-# and not yet a deploy gate.
+# restored mid-run, in Chrome too (build/contextLoss.mjs). Its own job, slow (a browser download),
+# and a deploy gate like `smoke` since 2026-12-10 (docs/release.md "Web and server").
 # The corgi reskin (docs/reskin.md "Builds") publishes the same way to h.gamestao.com/new/
 # (wrangler/new.jsonc) once NEW_WEB_DEPLOY_ENABLED is set; its build fails while any corgi art
 # is missing, so the switch only goes on with the art complete. It shares hk.gamestao.com (server/src/game.ts).
 # Frozen since 2026-12-03 (docs/reskin.md "Frozen"): NEW_WEB_DEPLOY_ENABLED is false, smoke
 # neither builds nor plays the corgi, and /new keeps its last deploy.
+#
+# Every action is pinned to a commit (the tag it was in the comment); dependabot.yml moves the pins.
 #
 # The deploys need, in Settings -> Secrets and variables -> Actions:
 #   Secrets    CLOUDFLARE_API_TOKEN   gamestao.com account, at least Workers Scripts:Edit
@@ -30,6 +34,7 @@ name: ci
 #              CLOUDFLARE_ACCOUNT_ID
 #              SERVER_DEPLOY_KEY      ssh key that can only run ci-deploy.sh on the box
 #                                     (local copy D:\cloud\holykicker_ci_ed25519; server/README.md)
+#              SERVER_DEPLOY_HOST     the box's address, kept out of this public file (docs/release.md)
 #   Variables  WEB_DEPLOY_ENABLED = true, SERVER_DEPLOY_ENABLED = true   (unset: that deploy
 #                                     is skipped, so CI stays green before the secrets are in)
 #              NEW_WEB_DEPLOY_ENABLED = true   the corgi build at h.gamestao.com/new/ (false while frozen)
@@ -41,6 +46,10 @@ on:
   pull_request:
   workflow_dispatch: {}
 
+# read-only by default: no job writes to the repository; the deploys hold their own secrets
+permissions:
+  contents: read
+
 # a newer push cancels an older run, except on main, where a deploy may be halfway through
 concurrency:
   group: ci-${{ github.ref }}
@@ -49,6 +58,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # about 5 min when green (December 2026)
+    timeout-minutes: 20
     # a throwaway Mongo, so the store contract (server/src/storeParity.test.ts) also runs
     # against MongoStore, the production store
     services:
@@ -59,8 +70,8 @@ jobs:
     env:
       HK_TEST_MONGO_URL: mongodb://localhost:27017
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -71,8 +82,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -83,14 +94,14 @@ jobs:
         run: |
           set -eu
           pids=""
-          for c in vite.config.js vite.crazygames.config.js vite.playgama.config.js vite.ios.config.js; do
+          for c in vite.config.js vite.playgama.config.js vite.ios.config.js; do
             npx vite build --config "$c" --logLevel warn > "/tmp/$c.log" 2>&1 & pids="$pids $!"
           done
           for p in $pids; do wait "$p" || { cat /tmp/*.log; exit 1; }; done
       # their hidden source maps (build/sourceMaps.mjs), kept off the dists: what this commit's web,
-      # CrazyGames, Playgama and iOS builds map back to, byte for byte the deployed and uploaded ones,
+      # Playgama and iOS builds map back to, byte for byte the deployed and uploaded ones,
       # for build/symbolicate.mjs to fetch (the repo is public, so the storage is free)
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sourcemaps-${{ github.sha }}
           path: release/sourcemaps/
@@ -98,9 +109,17 @@ jobs:
           if-no-files-found: error
       # the runner's own Google Chrome (playwright-core downloads none)
       - run: npm run smoke
+      # the web dist just played, for deploy-web to ship unchanged (a second build could differ)
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist-${{ github.sha }}
+          path: client/dist/
+          retention-days: 7
+          if-no-files-found: error
       # what a failed build's page last showed (build/smoke.mjs writes smoke-<build>.png there)
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: smoke-shots
           path: /tmp/smoke-*.png
@@ -108,14 +127,15 @@ jobs:
 
   # Safari's engine, which the iOS app (WKWebView) and every iPhone browser run: Playwright's WebKit
   # build. Its own job, not in `check` or `smoke`: it downloads a browser (and its system libraries)
-  # and takes minutes, and it fails on its own so a Safari-only break reads as one. Not a deploy gate
-  # yet (no deploy job needs it): it gates once it has stayed green on main for a while.
+  # and takes minutes, and it fails on its own so a Safari-only break reads as one. A deploy gate
+  # since 2026-12-10: of its 15 runs on main, the 4 red ones were 2 real breaks (smoke red too) and
+  # 2 runs of build/contextLoss.mjs left behind by the title screen (fixed in df847338); none flaky.
   webkit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -143,25 +163,27 @@ jobs:
       - name: WebGL context loss
         run: node build/contextLoss.mjs
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: webkit-smoke-shots
           path: /tmp/smoke-*.png
           if-no-files-found: ignore
 
   deploy-server:
-    needs: [check, smoke]
+    needs: [check, smoke, webkit]
     runs-on: ubuntu-latest
+    # the box rolls back on its own within 90 s (ci-deploy.sh); a hung ssh must not hold the queue
+    timeout-minutes: 10
     if: ${{ vars.SERVER_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
       group: server-deploy
       cancel-in-progress: false
     steps:
       # the whole history: the bundle carries the last few engines from git (server/build.mjs)
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -173,9 +195,11 @@ jobs:
       - name: deploy over ssh
         env:
           DEPLOY_KEY: ${{ secrets.SERVER_DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.SERVER_DEPLOY_HOST }}
           SSH_KNOWN_HOSTS: ${{ vars.SERVER_SSH_KNOWN_HOSTS }}
         run: |
           set -eu
+          if [ -z "$DEPLOY_HOST" ]; then echo "the secret SERVER_DEPLOY_HOST is not set (docs/release.md)" >&2; exit 1; fi
           install -m 700 -d ~/.ssh
           echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
@@ -184,7 +208,7 @@ jobs:
           cp server/deploy/Dockerfile server/deploy/docker-compose.yml server/deploy/package.json server/dist/
           # the forced command on the box reads this tar.gz from stdin (server/deploy/ci-deploy.sh)
           tar czf - -C server/dist server.mjs Dockerfile docker-compose.yml package.json |
-            ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes deploy@62.238.1.182
+            ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o ConnectTimeout=30 "deploy@$DEPLOY_HOST"
       - name: verify from the outside
         run: |
           set -eu
@@ -196,22 +220,31 @@ jobs:
           exit 1
 
   deploy-web:
-    needs: [check, smoke, deploy-server]
+    needs: [check, smoke, webkit, deploy-server]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # runs when the server deploy succeeded or was switched off, never after it failed
-    if: ${{ !cancelled() && needs.check.result == 'success' && needs.smoke.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.deploy-server.result) && vars.WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.smoke.result == 'success' && needs.webkit.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.deploy-server.result) && vars.WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
       group: web-deploy
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # only for wrangler/web.jsonc; nothing is built here
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: build web
-        run: npm run build
+      # the dist smoke played, byte for byte (its build id names this commit: build/buildId.mjs)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist-${{ github.sha }}
+          path: client/dist/
+      - name: the dist is whole
+        run: |
+          set -eu
+          test -f client/dist/index.html
+          test -f client/dist/_headers
+          ls client/dist/assets/*.js > /dev/null
       - name: deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -228,16 +261,18 @@ jobs:
           exit 1
 
   deploy-new:
-    needs: [check, smoke, deploy-server]
+    needs: [check, smoke, webkit, deploy-server]
     runs-on: ubuntu-latest
-    # like deploy-web, for the corgi reskin; its own switch, so either game ships on its own
-    if: ${{ !cancelled() && needs.check.result == 'success' && needs.smoke.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.deploy-server.result) && vars.NEW_WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    timeout-minutes: 15
+    # like deploy-web, for the corgi reskin; its own switch, so either game ships on its own.
+    # It still builds here: smoke does not play the frozen corgi, so there is no played dist to ship.
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.smoke.result == 'success' && needs.webkit.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.deploy-server.result) && vars.NEW_WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
       group: new-deploy
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm

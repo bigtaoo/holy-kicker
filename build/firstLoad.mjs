@@ -4,6 +4,8 @@
 // languages, the WebGPU renderer) are left out: they come later, or never.
 //   node build/firstLoad.mjs [dist ...]     default: client/dist
 // Prints each file and the total; `--json` prints { files: [{ file, bytes, gzip }], bytes, gzip }.
+//   node build/firstLoad.mjs --gate        `npm run check`: fails when client/dist's first screen is over
+//                                          GATE_KB gzipped. Lower it after a cut; raise it only with a reason.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +13,9 @@ import { isMain } from './isMain.mjs';
 import { gzipSync } from 'node:zlib';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
+
+/** The web build's first screen, gzipped, at most (kB). 402 on 2026-12-10, before the lazy panels. */
+export const GATE_KB = 405;
 
 /** The scripts index.html loads up front: its module entries and modulepreload links, as paths in the dist. */
 export function htmlScripts(html) {
@@ -52,6 +57,18 @@ export function firstLoad(dist) {
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
+  if (args.includes('--gate')) {
+    const r = firstLoad(join(CLIENT, 'dist'));
+    const kb = r.gzip / 1024;
+    if (kb > GATE_KB) {
+      console.error(`firstLoad: the web's first screen is ${kb.toFixed(1)} kB gzip, over the gate of ${GATE_KB} kB`);
+      for (const f of r.files.slice(0, 5)) console.error(`  ${f.file} ${(f.gzip / 1024).toFixed(1)} kB gzip`);
+      console.error('Load what the first screen does not draw by dynamic import(), or raise GATE_KB in build/firstLoad.mjs with a reason.');
+      process.exit(1);
+    }
+    console.log(`firstLoad: the web's first screen is ${kb.toFixed(1)} kB gzip (gate ${GATE_KB} kB)`);
+    process.exit(0);
+  }
   const dists = args.filter((a) => !a.startsWith('--'));
   for (const d of dists.length ? dists : [join(CLIENT, 'dist')]) {
     const dist = existsSync(join(d, 'index.html')) ? d : join(CLIENT, d);

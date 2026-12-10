@@ -13,11 +13,14 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 - **Source files stay at or under 500 lines** (`npm run check:filelength`). Split by
   responsibility instead of raising the limit.
 - **`npm run check` must pass before every commit**: typecheck, file length, no import cycles (`check:cycles`), WebP twins, theme list,
-  tests, the server build, WeChat, CrazyGames, Playgama, GameDistribution and iOS web builds, the 4 MB main-package gate and a scan that no release bundle
-  reads a dev URL switch (`check:releaseswitches`), and lint (`check:lint`): any ESLint finding (every rule
+  tests, the server build, the web, Playgama and iOS builds, a scan that no release bundle
+  reads a dev URL switch (`check:releaseswitches`), the web's first-screen weight (`check:firstload`, gzip at most
+  `GATE_KB` in `build/firstLoad.mjs`), and lint (`check:lint`): any ESLint finding (every rule
   is an error) or a file dprint would reformat fails it. Before committing run `npx dprint fmt <your files>` and
   `npm run lint` (`docs/lint.md`); not the whole-tree `npm run format` in the shared checkout, where it would
-  rewrite other sessions' uncommitted files.
+  rewrite other sessions' uncommitted files. The shelved hosts (WeChat with its 4 MB main-package gate,
+  CrazyGames, GameDistribution) are built nightly instead (`npm run check:shelved`, `.github/workflows/nightly.yml`);
+  run it by hand after touching their entries, platform adapters or the WeChat package.
 - **Coverage only ratchets up**: check runs the tests as `npm run coverage` (about 10 s more), which fails when a
   workspace's or a `client/src/<dir>`'s line coverage drops over 0.5 points below `build/coverage-floors.json`;
   after adding tests, `npm run coverage -- --update` raises the floors (never lowers them) — commit it.
@@ -117,10 +120,13 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   the backend to hk.gamestao.com (`SERVER_DEPLOY_ENABLED`), then publishes the web build to
   h.gamestao.com (Cloudflare, `wrangler/web.jsonc`, `WEB_DEPLOY_ENABLED`) and the corgi build to
   h.gamestao.com/new/ (`wrangler/new.jsonc`, `NEW_WEB_DEPLOY_ENABLED`). Its `webkit` job (own job: a
-  browser download, minutes; not a deploy gate yet) plays the web and iOS builds in Playwright's WebKit,
+  browser download, minutes; a deploy gate since 2026-12-10) plays the web and iOS builds in Playwright's WebKit,
   Safari's engine (`SMOKE_BROWSER=webkit node build/smoke.mjs`, through `build/smokeProxy.mjs`), replays
   the engine's golden runs there against Node's hashes (`build/goldenWebkit.mjs`) and loses and restores
-  the WebGL context mid-run in Chrome and WebKit (`build/contextLoss.mjs`).
+  the WebGL context mid-run in Chrome and WebKit (`build/contextLoss.mjs`). `deploy-web` ships the very dist
+  `smoke` played (artifact `web-dist-<sha>`), it does not rebuild. Actions are pinned by SHA (dependabot bumps
+  them), the token is read-only, the box's address is the secret `SERVER_DEPLOY_HOST` (docs/release.md).
+  `nightly.yml` builds and smokes the shelved hosts each night.
 - `.github/workflows/watch.yml` — the server's alarm: hourly and after each `ci` run on `main`,
   `node build/watch.mjs --issue` opens (and later closes) a GitHub issue labelled `alert` on a failing
   `/health`, a 5xx share or a new device error (docs/rollback.md "Alerts"; needs `WATCH_ENABLED`).

@@ -199,6 +199,12 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   code claims capped per address. Code merged in local main; what waits on the owner (the R2
   bucket, the repo Secret and Variable, the rehearsals) is listed in rollback.md "Status of the
   levers".
+- **R6, CI gates** (before the 12-14 update): `ci.yml` and the iOS workflows run with a read-only
+  token, timeouts and actions pinned by SHA; the box's address is the Secret `SERVER_DEPLOY_HOST`;
+  `deploy-web` ships the dist `smoke` played; `webkit` gates every deploy; `check` fails when the
+  first screen's gzip passes `GATE_KB` (`build/firstLoad.mjs`); the shelved hosts (WeChat with its
+  4 MB gate, CrazyGames, GameDistribution) build in `nightly.yml`. Merged in local main; the first
+  push needs the Secret set first, docs/release.md "First push after the CI hardening".
 - **D3, release and real devices** (needs the owner's hands; runs before each release):
   - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
     listing");

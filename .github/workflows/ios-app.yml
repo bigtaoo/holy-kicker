@@ -63,13 +63,19 @@ env:
   # the web build of the theme: build:ios for monk, build:ios:new for the corgi
   BUILD_SCRIPT: ${{ inputs.theme == 'monk' && 'build:ios' || 'build:ios:new' }}
 
+# read-only, whatever the caller grants: signing and upload use secrets
+permissions:
+  contents: read
+
 jobs:
   compile:
     if: inputs.job == 'compile'
     runs-on: macos-26
+    # 3 to 6 min when green (December 2026)
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -105,9 +111,11 @@ jobs:
   release:
     if: inputs.job == 'release'
     runs-on: macos-26
+    # archive, sign and upload; App Store Connect can be slow to take the upload
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -141,7 +149,7 @@ jobs:
           HK_BUNDLE_VERSION: ${{ steps.ver.outputs.version }}
         run: npm run "$BUILD_SCRIPT"
       # the bundle's hidden source maps (build/sourceMaps.mjs), for build/symbolicate.mjs
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sourcemaps-ios-${{ inputs.theme }}-${{ github.sha }}-${{ github.run_attempt }}
           path: release/sourcemaps/
@@ -165,7 +173,7 @@ jobs:
         run: agvtool new-version -all ${{ github.run_number }}
 
       - name: Import signing certificate
-        uses: apple-actions/import-codesign-certs@v7
+        uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c # v7.2.0
         with:
           p12-file-base64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           p12-password: ${{ secrets.P12_PASSWORD }}
@@ -221,7 +229,7 @@ jobs:
             -exportPath $RUNNER_TEMP/ipa
 
       # Only a 'none' run keeps its IPA (the upload below is the copy otherwise); Actions storage is small.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.destination == 'none'
         with:
           name: ${{ inputs.theme }}-App.ipa
