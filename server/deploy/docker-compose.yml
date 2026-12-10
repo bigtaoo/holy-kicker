@@ -73,6 +73,34 @@ services:
           find /backups -name 'holykicker-*.archive.gz' -mtime +$${HK_BACKUP_DAYS:-14} -delete
         done
 
+  # The nightly archives copied off the box at 04:00 UTC (server/README.md "Backups"): `rclone copy`
+  # of the last two days' files to a private Cloudflare R2 bucket, which drops them itself after
+  # 30 days (a lifecycle rule). Copy, never sync: nothing here removes a file off the box. The bucket
+  # and its bucket-scoped key come from .env (HK_OFFSITE_BUCKET, RCLONE_CONFIG_OFFSITE_*); without
+  # them it says so and idles. It mounts the archives read-only and holds no database secret.
+  offsite:
+    image: rclone/rclone:1.69.1
+    container_name: hk-offsite
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - backups:/backups:ro
+    mem_limit: 128m
+    logging: *logging
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        [ -n "$${HK_OFFSITE_BUCKET:-}" ] || { echo "off-site copy off: HK_OFFSITE_BUCKET is not set"; exec sleep 2147483647; }
+        while :; do
+          wait=$$(( (86400 + 4 * 3600 - $$(date -u +%s) % 86400) % 86400 ))
+          sleep $$(( wait > 0 ? wait : 86400 ))
+          if rclone copy /backups "offsite:$$HK_OFFSITE_BUCKET" --include 'holykicker-*.archive.gz' --max-age 48h --s3-no-check-bucket; then
+            echo "off-site copy done $$(date -u +%F)"
+          else
+            echo "off-site copy failed" >&2
+          fi
+        done
+
 volumes:
   replays:
   backups:

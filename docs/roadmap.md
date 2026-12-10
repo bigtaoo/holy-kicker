@@ -191,6 +191,13 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   formatter. It reports only at first, then the code is fixed directory by directory. It runs
   last, after every other line is merged. Done when `npm run check` runs lint and no line is too
   long.
+- **R7, operations** (before the 12-14 update): the rollback levers of [rollback.md](rollback.md)
+  rehearsed on the live machine; the nightly backup copied off the box to R2 (`hk-offsite`) and
+  restored from there; alerts after deploys and every hour (`.github/workflows/watch.yml`,
+  `GET /v1/admin/watch`); the re-simulation queue reads runs past its cap again once it drains; gift
+  code claims capped per address. Code merged in local main; what waits on the owner (the R2
+  bucket, the repo Secret and Variable, the rehearsals) is listed in rollback.md "Status of the
+  levers".
 - **D3, release and real devices** (needs the owner's hands; runs before each release):
   - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
     listing");

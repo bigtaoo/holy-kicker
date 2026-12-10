@@ -1,0 +1,47 @@
+name: watch
+
+# The server's alarm (build/watch.mjs, docs/rollback.md "Alerts"): hourly, and after every ci run on
+# main (so right after a deploy), it asks hk.gamestao.com for /health and for GET /v1/admin/watch,
+# where the server judges its last hour's 5xx share and the device errors today brings in far more
+# often than the week before (server/src/watch.ts). An alert opens an issue labelled `alert`, which
+# GitHub mails to the owner; a new kind of alert comments on it; a clean run closes it. The repository
+# is public: the issue and the log carry the kinds of alert only, never a message.
+#
+# Needs, in Settings -> Secrets and variables -> Actions:
+#   Secrets    HK_ADMIN_KEY      the server's admin key (D:\secrets prod.yaml, read through sops)
+#   Variables  WATCH_ENABLED = true   (unset: the job is skipped)
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: ${{ vars.WATCH_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # a deploy restarts the server: give it a few minutes of answers before judging them
+      - if: ${{ github.event_name == 'workflow_run' }}
+        run: sleep 240
+      - run: node build/watch.mjs --issue
+        env:
+          HK_ADMIN_KEY: ${{ secrets.HK_ADMIN_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
