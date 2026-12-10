@@ -1,10 +1,14 @@
 """Writes art/audio/audition.html: for each sound cue (client/src/audio/cues.ts) and the
-music slots (lobby, battle, boss), the downloaded candidates (art/audio/source) to listen to and pick from.
+music slots (lobby, battle, boss, and the later maps'), the downloaded candidates (art/audio/source) to listen to and pick from.
 
 The page keeps the picks in the browser and shows them as JSON to paste back. Run it again
 after adding sources; the candidate globs are below.
 
-    python tools/audio_audition.py [--theme corgi] [--source DIR]
+    python tools/audio_audition.py [--theme corgi] [--source DIR] [--serve [PORT]]
+
+--serve then serves the page at http://127.0.0.1:PORT/audition.html (default 8765) until Ctrl+C:
+a page opened as a file reaches the downloads by a relative path, which some browsers and
+previews refuse, and then nothing plays.
 
 --theme corgi writes art/audio/corgi/audition.html from the corgi table (tools/audio_corgi.py),
 preselecting art/audio/corgi/picks.json. --source reads the downloads from another folder (a
@@ -12,13 +16,16 @@ worktree has none: point it at the main checkout's art/audio/source); picks stil
 "source/...". Each candidate shows its length and roughly what it adds to the shipped audio.
 """
 import argparse
+import functools
 import glob
 import html
+import http.server
 import json
 import os
 import subprocess
 import urllib.parse
 
+import audio_build
 import audio_corgi
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'audio')
@@ -30,6 +37,11 @@ KB_PER_S = 12
 K = 'kenney/kenney_'
 L = 'oga/lib/'
 M = 'oga/magic8/'
+B = 'bsb/'
+O = 'oga/lib3/'
+KR = K + 'rpg-audio/Audio/'
+KC = K + 'casino-audio/Audio/'
+MU = 'oga/music2/'
 
 # cue -> (what it is, candidate globs relative to art/audio/source)
 CUES = {
@@ -66,6 +78,17 @@ CUES = {
     'pick': ('Card picked', [K + 'interface-sounds/**/confirmation_00*', K + 'interface-sounds/**/maximize_00[1-4]*']),
     'wave': ('Boss / elite wave starts', [K + 'impact-sounds/**/impactBell_heavy_00[2-4]*', 'kenney/kenney_music-jingles/**/jingles_HIT1[0-6]*']),
     'cleared': ('Chapter cleared', ['kenney/kenney_music-jingles/**/jingles_PIZZI1[0-6]*', 'kenney/kenney_music-jingles/**/jingles_STEEL1[4-6]*', 'kenney/kenney_music-jingles/**/jingles_NES1[0-6]*']),
+    # recordings for the cues that were synth until S-A (docs/art-direction.md "Sound"); a clip of a
+    # longer recording is "file@start#seconds", chest composites (source/mix/) are in SOURCES.md
+    'zen': ('Hero stops: Zen (soft, every stop)', [B + 'tibetan-bowl-struck-s1110*@0.07#3', B + 'tibetan-bowl-struck-[234]-*@0#3', B + 'small-bell-1-*@0#3', O + '100-cc0-sfx/bell_0[1-3]*']),
+    'heartbeat': ('Low-health heartbeat (one beat, up to every 0.45 s)', [B + 'heartbeat-[12]-*', B + 'heart-beat-4-*@0.9#0.55', B + 'heart-beat-5-*@0.61#0.5', O + 'heartbeat-single-sound/heartbeat.mp3_.flac@0.1#0.85', O + 'heartbeat-sounds/heartbeat_fast_0.wav@0#0.5', O + 'heartbeat-sounds/heartbeat_slow_0.wav@0#0.85']),
+    'uiOpen': ('A panel opens (paper rustle, scroll unroll)', [O + 'opening-and-closing-a-map-sounds/snd_use_map.wav', B + 'road-map-10-*', B + 'great-page-that-turns-1-*', B + 'turned-page-*', KR + 'bookOpen*', O + '10-book-page-flips/book_flip.[1-3].ogg']),
+    'uiClose': ('A panel closes', [O + 'opening-and-closing-a-map-sounds/snd_close_map.wav', KR + 'bookClose*', O + '80-cc0-rpg-sfx/book_0[1-2]*', O + '100-cc0-metal-and-wood-sfx/wood_close_0*', B + 'paper-s0785*@0.16#1.1']),
+    'uiTab': ('A tab (a softer wood block)', [B + 'block-meinl-in-wood-*@0.1#0.8', B + 'block-meinl-in-wood-*@0.92#0.9', B + 'block-1-*', O + '80-cc0-rpg-sfx/wood_0[1-3]*', K + 'ui-audio/Audio/click[1-3]*']),
+    'deal': ('A card dealt (three in a row)', [KC + 'card-place-[1-4]*', KC + 'card-slide-[1-4]*', KC + 'card-shove-[1-2]*']),
+    'stamp': ("A seal stamp's thump (card picked, reward stamped)", [B + 'gavel-1-blow-*', O + '100-cc0-metal-and-wood-sfx/wood_slam_0[1-3]*', O + '100-cc0-metal-and-wood-sfx/wood_hit_0[1-3]*', KR + 'bookPlace[1-3]*', O + '100-cc0-sfx/slam_0[1-3]*']),
+    'coin': ('A coin counted (a counter ticks many times a second)', [KC + 'chip-lay-[1-3]*', B + 'coin-in-cup-[12]-*', O + '80-cc0-rpg-sfx/item_coins_0[1-2]*', O + 'coin-sounds-1/CoinSounds/Coin[0-3].mp3', O + 'gold-coin-6/coin.flac', O + 'fantasy-accessory-sfx-library/sfx/coinflip-0[1-2]*']),
+    'chest': ('A chest opens (lacquer lid, then coins)', ['mix/chest-*', O + 'open-chest-sfx/open chest_0.wav', O + '100-cc0-sfx/wooded_box_open*', B + 'wooden-drawer-opening-*', B + 'metal-box-lid-*@0.25#1.4', O + 'sack-of-gold/gold_sack.wav']),
     'tap': ('UI button tap', [K + 'interface-sounds/**/click_00*', K + 'interface-sounds/**/select_00[6-8]*', K + 'interface-sounds/**/switch_00[1-3]*']),
 }
 
@@ -73,6 +96,10 @@ MUSIC = {
     'music.lobby': ('Lobby music (calm, loops)', ['oga/asianoriental1_0.ogg', 'oga/menu_1.mp3', 'itch/**/*.*']),
     'music.battle': ('Battle music (driving, loops)', ['oga/chipnese_2.ogg', 'oga/menu_1.mp3', 'itch/**/*.*']),
     'music.boss': ('Boss music (mid-boss and boss waves, loops)', ['oga/boss/**/*.ogg', 'oga/boss/**/*.wav', 'oga/boss/**/*.mp3']),
+    # one track per later map (maps 1 and 2 keep music.battle); streamed, so none adds to the first load
+    'music.snow': ('Map 3, the snow pass (cold, steady, loops)', [MU + 'hot-springs-town/hot_spring_town.ogg', MU + 'koto-booth/kotobooth.ogg', MU + 'sugimai/sujijami.ogg', MU + 'asianoriental1/asianoriental1.ogg']),
+    'music.market': ('Map 4, the ghost market (eerie, bustling, loops)', [MU + 'tyhosi-asian-sparrow-4-kimono-market-zone/asiansparrow4.ogg', MU + 'samurai-champloo-insipired-loop/ChamplooEndingLoopLoPass_1.mp3', MU + 'tyhosiasian/tyhosiasian.ogg', MU + 'dark-shrine-loop/qubodup-yd-DarkShrineLoop-OpenGameArt.ogg']),
+    'music.peak': ('Map 5, Demon Peak (driving, dark, loops)', [MU + 'prepare-your-swords/prepare_your_swords.ogg', MU + 'bosskoto/boss_koto.mp3', MU + 'looping-japanese-fight-track/BeepBox-Song_0.wav', MU + 'fight-run-breath-deeply/Komiku*deeply.mp3']),
 }
 
 AUDIO = ('.wav', '.ogg', '.mp3', '.flac')
@@ -101,6 +128,28 @@ def expand(src: str, globs: list[str]) -> list[dict]:
     return out
 
 
+def same(pick: str, v: str) -> bool:
+    """Whether a pick marks a candidate: a pick may add a "#seconds" cut to it (the page's same())."""
+    return pick == v or ('#' not in v and pick.startswith(v + '#'))
+
+
+def candidates(src: str, globs: list[str], current: str | None, authors: list[tuple[str, str]]) -> list[dict]:
+    """The slot's candidates that may ship (audio_build refuses a credited non-CC0 one), with the
+    slot's current pick first when the globs miss it, so it can be heard against the others."""
+    def ships(v: str) -> bool:
+        who = audio_build.credit(v.removeprefix('source/'), authors)
+        return who == 'unknown' or '(CC0)' in who
+    out = [c for c in expand(src, globs) if ships(c['v'])]
+    if current and current != 'synth' and not any(same(current, c['v']) for c in out):
+        path = os.path.join(src, current.removeprefix('source/').partition('#')[0].partition('@')[0])
+        clip = current.partition('#')[2]
+        out.insert(0, {'v': current, 'd': round(float(clip) if clip else seconds(path), 2)})
+    for c in out:
+        if current and same(current, c['v']):
+            c['now'] = True
+    return out
+
+
 def base_url(page_dir: str, src: str) -> str:
     """How the page reaches the downloads: a relative path when it can, else a file: URL."""
     try:
@@ -113,13 +162,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--theme', choices=['monk', 'corgi'], default='monk')
     ap.add_argument('--source', default=SRC)
+    ap.add_argument('--serve', type=int, nargs='?', const=8765, metavar='PORT')
     a = ap.parse_args()
     corgi = a.theme == 'corgi'
     page_dir = os.path.join(ROOT, 'corgi') if corgi else ROOT
     slots = {**audio_corgi.CUES, **audio_corgi.MUSIC} if corgi else {**CUES, **MUSIC}
-    sections = [{'key': k, 'what': what, 'files': expand(a.source, globs)} for k, (what, globs) in slots.items()]
     with open(os.path.join(page_dir, 'picks.json'), encoding='utf-8') as f:
         defaults = json.load(f)
+    authors = audio_corgi.AUTHORS if corgi else audio_build.AUTHORS
+    sections = [{'key': k, 'what': what, 'files': candidates(a.source, globs, defaults.get(k), authors)}
+                for k, (what, globs) in slots.items()]
     data = {'slots': sections, 'defaults': defaults, 'base': base_url(page_dir, a.source),
             'store': 'hk.audition' + ('.corgi' if corgi else ''), 'maxSfx': MAX_SFX, 'kbps': KB_PER_S}
     page = TEMPLATE.replace('__TITLE__', 'Corgi sound audition' if corgi else 'Sound audition')
@@ -128,8 +180,31 @@ def main() -> None:
         f.write(page)
     total = sum(len(s['files']) for s in sections)
     empty = [s['key'] for s in sections if not s['files']]
-    missing = [k for k, v in defaults.items() if v != 'synth' and not any(v.split('#')[0] == c['v'].split('#')[0] for s in sections for c in s['files'])]
-    print(f'{len(sections)} slots, {total} candidates; empty: {empty or "none"}; defaults not among them: {missing or "none"}')
+    print(f'{len(sections)} slots, {total} candidates; empty: {empty or "none"}')
+    if a.serve:
+        serve(page_dir, a.source, a.serve)
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    """The page's folder, with /source/ mapped to the downloads."""
+
+    def __init__(self, *args, source: str, **kw):
+        self.source = source
+        super().__init__(*args, **kw)
+
+    def translate_path(self, path: str) -> str:
+        if path.startswith('/source/'):
+            rel = urllib.parse.unquote(path.split('?', 1)[0].removeprefix('/source/'))
+            full = os.path.abspath(os.path.join(self.source, rel))
+            return full if full.startswith(os.path.abspath(self.source) + os.sep) else self.source + os.sep + '-'
+        return super().translate_path(path)
+
+
+def serve(page_dir: str, source: str, port: int) -> None:
+    handler = functools.partial(Handler, directory=page_dir, source=source)
+    with http.server.ThreadingHTTPServer(('127.0.0.1', port), handler) as httpd:
+        print(f'serving http://127.0.0.1:{port}/audition.html (Ctrl+C stops)')
+        httpd.serve_forever()
 
 
 TEMPLATE = """<!doctype html>
@@ -142,7 +217,7 @@ body{background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;mar
 h1{font-size:20px}section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
 section.done{border-color:var(--pick)}h2{font-size:15px;margin:0 0 6px}h2 small{font-weight:normal;opacity:.7}
 .opts{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:6px;padding:4px 8px;cursor:pointer}
-button.on{background:var(--pick);color:#000;border-color:var(--pick)}button.playing{outline:2px solid var(--pick)}
+button.bad{border-color:#c33;color:#c33}button.on{background:var(--pick);color:#000;border-color:var(--pick)}button.playing{outline:2px solid var(--pick)}
 button small{opacity:.6}
 #out{width:100%;height:140px;font:12px monospace;background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .bar{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -151,7 +226,7 @@ button small{opacity:.6}
 <p>▶ plays a candidate, ✓ picks it (click again to unpick). "Keep synth" keeps today's generated sound. Picks start from the
 shipped picks.json and are kept in this browser; copy the JSON at the bottom back to Claude. Each candidate shows its length;
 the bar shows roughly how big the picks ship (effects capped at 3 s, 96 kbps).</p>
-<div class="bar"><span id="count"></span><span id="size"></span><button id="reset">Reset to picks.json</button></div>
+<div class="bar"><span id="count"></span><span id="err" style="color:#c33"></span><span id="size"></span><button id="reset">Reset to picks.json</button></div>
 <div id="list"></div>
 <h2>Picks</h2><textarea id="out" readonly></textarea>
 <script id="data" type="application/json">__DATA__</script>
@@ -163,10 +238,11 @@ try { const kept = localStorage.getItem(data.store); if (kept) picks = JSON.pars
 const audio = new Audio();
 let playingBtn = null, stopTimer = 0;
 // "source/<rel>[@start][#seconds]" -> the file, where to start and how long to play
+const base = location.protocol.startsWith('http') ? '/source/' : data.base;
 function parse(v) {
   const [head, cut] = v.split('#');
   const [path, at] = head.split('@');
-  return { url: data.base + path.slice(7).split('/').map(encodeURIComponent).join('/'), start: +(at || 0), len: cut ? +cut : 0 };
+  return { url: base + path.slice(7).split('/').map(encodeURIComponent).join('/'), start: +(at || 0), len: cut ? +cut : 0 };
 }
 function stop() { clearTimeout(stopTimer); audio.pause(); if (playingBtn) playingBtn.classList.remove('playing'); playingBtn = null; }
 function play(v, btn) {
@@ -175,12 +251,20 @@ function play(v, btn) {
   audio.src = c.url;
   audio.onloadedmetadata = () => {
     audio.currentTime = c.start;
-    audio.play().catch(() => {});
+    audio.play().catch((e) => { document.getElementById('err').textContent = 'Could not play: ' + e.message; stop(); });
     if (c.len) stopTimer = setTimeout(stop, c.len * 1000);
   };
   playingBtn = btn; btn.classList.add('playing');
 }
 audio.onended = stop;
+audio.onerror = () => {
+  if (!playingBtn) return;
+  playingBtn.classList.add('bad');
+  document.getElementById('err').textContent = 'Could not load ' + decodeURIComponent(audio.src) +
+    (location.protocol.startsWith('http') ? '' : ': run python tools/audio_audition.py --serve and open the page it prints');
+  stop();
+};
+audio.onplaying = () => { document.getElementById('err').textContent = ''; };
 const lengths = {};
 for (const s of slots) for (const f of s.files) lengths[f.v] = f.d;
 function shipped(key, v) {
@@ -228,7 +312,7 @@ for (const s of slots) {
   for (const f of s.files) {
     const [head] = f.v.split('#');
     const [path, at] = head.split('@');
-    add(path.split('/').pop().replace(/\\.(wav|ogg|mp3|flac)$/i, '') + (at ? ' @' + at : ''), f.v, f.d);
+    add((f.now ? '(now) ' : '') + path.split('/').pop().replace(/\\.(wav|ogg|mp3|flac)$/i, '') + (at ? ' @' + at : ''), f.v, f.d);
   }
   if (!s.key.startsWith('music')) add('Synth', 'synth', 0);
   marks.push(mark); mark(); list.appendChild(sec);

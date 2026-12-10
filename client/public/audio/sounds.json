@@ -27,14 +27,23 @@
   "bossDown": [
    "audio/sfx/bossDown.mp3"
   ],
+  "chest": [
+   "audio/sfx/chest.mp3"
+  ],
   "clang": [
    "audio/sfx/clang.mp3"
   ],
   "cleared": [
    "audio/sfx/cleared.mp3"
   ],
+  "coin": [
+   "audio/sfx/coin.mp3"
+  ],
   "crit": [
    "audio/sfx/crit.mp3"
+  ],
+  "deal": [
+   "audio/sfx/deal.mp3"
   ],
   "eliteDown": [
    "audio/sfx/eliteDown.mp3"
@@ -44,6 +53,9 @@
   ],
   "gem": [
    "audio/sfx/gem.mp3"
+  ],
+  "heartbeat": [
+   "audio/sfx/heartbeat.mp3"
   ],
   "heroDown": [
    "audio/sfx/heroDown.mp3"
@@ -90,6 +102,9 @@
   "splash": [
    "audio/sfx/splash.mp3"
   ],
+  "stamp": [
+   "audio/sfx/stamp.mp3"
+  ],
   "summon": [
    "audio/sfx/summon.mp3"
   ],
@@ -108,6 +123,15 @@
   "toss": [
    "audio/sfx/toss.mp3"
   ],
+  "uiClose": [
+   "audio/sfx/uiClose.mp3"
+  ],
+  "uiOpen": [
+   "audio/sfx/uiOpen.mp3"
+  ],
+  "uiTab": [
+   "audio/sfx/uiTab.mp3"
+  ],
   "wave": [
    "audio/sfx/wave.mp3"
   ],
@@ -119,6 +143,9 @@
   ],
   "zap": [
    "audio/sfx/zap.mp3"
+  ],
+  "zen": [
+   "audio/sfx/zen.mp3"
   ]
  },
  "music": {
@@ -133,6 +160,18 @@
   "lobby": {
    "path": "audio/music/lobby.mp3",
    "length": 64.0
+  },
+  "market": {
+   "path": "audio/music/market.mp3",
+   "length": 37.979
+  },
+  "peak": {
+   "path": "audio/music/peak.mp3",
+   "length": 88.271
+  },
+  "snow": {
+   "path": "audio/music/snow.mp3",
+   "length": 160.0
   }
  }
 }
