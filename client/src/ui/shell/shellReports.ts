@@ -6,7 +6,7 @@ import type { OfferPlace, PropValue } from '@hk/protocol';
 import { LobbyScreen } from '../lobby/LobbyScreen';
 import type { Screen } from '../layout/uiLayout';
 import { TitleScreen } from '../title/TitleScreen';
-import type { RunFlow } from './runFlow';
+import type { RunFlow } from './run/runFlow';
 
 // What the shell (Shell.ts) tells analytics about where the player is: the place a `leave` or an
 // `anomaly` names, a `leave`'s props, and the rewarded ads it plays.

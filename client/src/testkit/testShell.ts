@@ -68,7 +68,7 @@ export async function rigShell(o: RigOptions = {}): Promise<ShellRig> {
   art ??= loadArt(platform, parseScene(''), () => {}, false);
   // the run's code is a lazy chunk (Shell.ts imports ./runKit on PLAY); loaded cold under coverage on a slow
   // runner it outlasted `until`'s 100 frames, so a test's first PLAY timed out on CI: load it before the clock
-  await import('../ui/shell/runKit');
+  await import('../ui/shell/run/runKit');
   const app = fakeApp();
   const net = new Backend(platform, o.api ?? null, 'test', getLocale, new BoardOutbox(new SafeStore(null)));
   const privacy = new PrivacyChoice(net, platform, 'http://hk.test', o.timeZone ?? 'America/New_York');

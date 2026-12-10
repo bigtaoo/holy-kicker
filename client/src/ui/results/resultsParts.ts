@@ -12,7 +12,7 @@ import { fallFigures, fallIcon } from '../hud/fallIcons';
 import { dropLines, dropName, TIER_COLORS } from '../gear/gearText';
 import { ribbon } from './resultsNews';
 import { goalShare } from './resultsReveal';
-import { reachedWave } from '../shell/runSummary';
+import { reachedWave } from '../shell/run/runSummary';
 import { starRow } from '../widgets/stars';
 import { COLORS, shade } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
