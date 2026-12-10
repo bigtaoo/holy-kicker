@@ -10,7 +10,7 @@ import { fit, label } from '../widgets/text';
 import { CARD_H, CARD_W, type ShareWay } from './shareCard';
 import type { ShareOffer } from './shareOffer';
 
-// The results' Share button and its preview (docs/design.md "Share card"): a small button on the
+// The results' Share button and its preview (docs/live-ops.md "Share card"): a small button on the
 // card's top right corner opens the card as it will be sent, with one button per way the host has
 // (the share sheet or a download, then the link) and Back. What happened shows in a line under the
 // card: the link copied, the picture saved, or that it failed; a share sheet the player closed says

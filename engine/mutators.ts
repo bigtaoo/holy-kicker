@@ -1,6 +1,6 @@
 import type { StatBonus } from './content';
 
-// Challenge mutators (RunConfig.mutator, docs/design.md "Challenges"): one rule of the run bent
+// Challenge mutators (RunConfig.mutator, docs/live-ops.md "Challenges"): one rule of the run bent
 // the same way for everyone who plays that challenge. The server picks one per challenge.
 
 export type MutatorId = 'elites' | 'swift' | 'glass';

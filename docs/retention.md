@@ -278,7 +278,7 @@ method, first runs of new players who touched the screen):
 
 ## Live ops
 
-The return gift, events, gift codes and the share card (docs/design.md "Live ops") have one
+The return gift, events, gift codes and the share card (docs/live-ops.md "Live ops") have one
 section on the dash, **Live ops** (`/v1/stats` `live`, server `src/liveStats.ts`). It counts only
 event names that already exist, told apart by their props:
 

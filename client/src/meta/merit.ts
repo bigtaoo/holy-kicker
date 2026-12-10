@@ -5,7 +5,7 @@ import { bestChapter, chapterMul, unlockedRelics } from './progress';
 import type { SaveData } from './save';
 import { seasonOf } from './season';
 
-// The merit path (docs/design.md "Merit path"; the monk's Merit Book, the corgi's Medal Path): a
+// The merit path (docs/live-ops.md "Merit path"; the monk's Merit Book, the corgi's Medal Path): a
 // free season track. Claiming tasks and goals earns points (daily.ts, goals.ts call `earnMerit`);
 // each step of the track pays once its points are reached, all reached steps in one claim. A
 // season lasts `days` UTC days from a fixed epoch, so every device and time zone agrees when it

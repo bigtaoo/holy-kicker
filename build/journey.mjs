@@ -43,7 +43,7 @@ try {
   const { journey } = await import(pathToFileURL(out).href);
   console.log(JSON.stringify(plan));
   const { clears, threeStars, days } = journey(plan, (line) => console.log(line));
-  // the economy's check (docs/design.md "Economy"): jade never piles up past the dearest dye and a
+  // the economy's check (docs/economy.md "Economy"): jade never piles up past the dearest dye and a
   // week's income (full gear closes the jade chest in the shop itself: chestBlock, shopFull.test.ts)
   const dearest = Math.max(...Object.values(BALANCE_PRICES()).map((p) => p.jade ?? 0));
   let worst = { day: 0, over: -Infinity, jade: 0, week: 0 };

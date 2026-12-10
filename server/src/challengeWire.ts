@@ -1,7 +1,7 @@
 import { BOARD_SUFFIX, boardSuffix, type Game } from './game';
 import type { BoardReply, ReplayWire, RunEntry } from './protocol';
 
-// The challenges' wire format (docs/design.md "Challenges"), re-exported by protocol.ts so the
+// The challenges' wire format (docs/live-ops.md "Challenges"), re-exported by protocol.ts so the
 // client reads it as @hk/protocol. Pure, like the rest of the protocol.
 
 export const CHALLENGE_KINDS = ['daily', 'weekly'] as const;

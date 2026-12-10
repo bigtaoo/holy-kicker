@@ -30,7 +30,12 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
 - **No literal player-facing text in code**: every string goes through `t()` and the tables
   in `client/src/i18n/` (en is the source, zh must match key for key; a word that names the
   game's world goes into both themes' tables, `i18n/monk/` and `i18n/corgi/`, not the shared
-  ones). Balance numbers live in `client/src/meta/balance.json`, never in code.
+  ones).
+- **No bare balance numbers in logic**: the lobby's numbers (prices, rewards, unlocks, live ops) live
+  in `client/src/meta/balance.json`; the run's rules live in the engine's tables, `engine/config.ts`
+  and the named ones beside it (`MONK_STATS` in `content.ts`, `KICK` and `MONK_KICK` in `kick.ts`,
+  `LADDER` in `chapters.ts`, `MUTATORS` in `mutators.ts`), since the engine imports nothing from
+  outside itself. A tuning number goes into one of those, never inline in the code that uses it.
 - **Game logic lives in `engine/` (`@hk/engine`)**: a deterministic simulation at a fixed
   30 Hz on integer state, fed only by player commands, so it can run in lockstep online later.
   Follow `engine/README.md` (integers only, no `Math.sin/sqrt/random`, no clocks, no imports
@@ -69,12 +74,15 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   checked, not in use since CrazyGames turned both games down), `src/main.playgama.ts` (`npm run build:playgama` → `client/dist-playgama/`, zipped with
   `index.html` at the root for the Playgama console by Python's zipfile, files only (a `Compress-Archive` zip fails its Bridge check); saves, ads and pause through Bridge v2),
   `src/main.gamedistribution.ts` (`npm run build:gamedistribution:new` → `client/dist-gamedistribution-new/`, GD's own SDK,
-  offline: no backend, no links; docs/design.md "Platforms, saves and server"),
+  offline: no backend, no links; docs/platforms.md "Platforms, saves and server"),
   `src/main.wechat.ts` and `src/main.ios.ts` (`npm run build:ios` → `client/dist-ios/`,
   which the Capacitor shell in `client/ios/` packages), all through `src/boot.ts`;
   `src/platform/{web,crazygames,playgama,gamedistribution,wechat,ios}` host adapters (storage, ads, portal hooks; WeChat ads and error reports: `docs/wechat-ads.md`); `src/game` the run; `src/ui` the shell, lobby,
   results and HUD; `src/meta` save, progress and balance; `src/audio` sound effects (cue table, procedural
-  voices, rate limits and voice cap) and music (two crossfading decks); `src/i18n` string tables.
+  voices, rate limits and voice cap) and music (two crossfading decks); `src/i18n` string tables;
+  `src/game/input` the input hub: keyboard and gamepad into one stream, with the player's rebinding
+  (Settings › Controls, saved as `prefs.keys` and `prefs.pad`) and focus-ring menu navigation
+  (`ui/shell/focusNav.ts`; docs/design.md "Controls").
   Recorded sounds: picks in `art/audio/audition.html` (`tools/audio_audition.py`) →
   `art/audio/picks.json` → `python tools/audio_build.py` writes `client/public/audio/` (a WeChat
   subpackage); sources and licenses in `art/audio/SOURCES.md`. The corgi set: both tools with
@@ -87,7 +95,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
   and a weekly challenge made up on the device when offline (online the server's record wins);
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.
-  `?gate=stop` (or `reload`) shows the kill switch's page instead of the game (docs/design.md "Kill switch"; `node build/gate.mjs` sets its rules on the server).
+  `?gate=stop` (or `reload`) shows the kill switch's page instead of the game (docs/platforms.md "Kill switch"; `node build/gate.mjs` sets its rules on the server).
   `?arm=<id>:<arm>` puts the save in that arm of an experiment in the table whatever the save says (`docs/experiments.md`).
   `?autoplay` lets the balance bot play (`&from=N` rushes it to wave N first); `?record=SECONDS` records the run to a
   video (`&shape=landscape|portrait|phone|iphone`, `src/dev/recorder.ts`); store videos: `tools/record_video.mjs` → `tools/store_video.py` (`docs/store.md`).
@@ -111,6 +119,12 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   and keep their browser saves under `corgi:`. **Frozen since 2026-12-03** (docs/reskin.md "Frozen"):
   check:theme and smoke skip it, its web deploy is off; new public files need no corgi entry, but
   new world words still go into both themes' tables.
+- `docs/` — the design: `design.md` (pillars, flow, chapters, meta, lobby, UI motion, controls, open
+  questions), and split out of it `economy.md` (economy, dyes, trial, lamps, ads), `live-ops.md`
+  (retention, live ops, challenges), `platforms.md` (platforms, saves, server, kill switch),
+  `content.md` (relics, monks, spells, maps), `enemies.md` (mobs, elites, bosses, night bosses), `kick.md` (the Holy Kick, current design and its
+  history), `mastery.md`, `unlocks.md`; `events.md` lists every analytics event from the code;
+  `roadmap.md` holds what is built and what is left; `README.md` lists the rest.
 - `art/` — source art and style exploration; `tools/` — art scripts.
 - `build/` — check scripts. Release builds write hidden source maps, moved out of the package into
   `release/sourcemaps/` (`build/sourceMaps.mjs`); `node build/symbolicate.mjs` maps a player's error

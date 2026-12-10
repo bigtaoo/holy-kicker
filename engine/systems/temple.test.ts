@@ -12,7 +12,7 @@ import { jarBreaks, ratTide, ratWave } from './temple';
 import { openingShare } from './waves';
 import { beginWave } from './waveStep';
 
-// Chapter 1's temple mobs (docs/content.md "Enemies"): ghost jars, rat tides, hungry ghosts,
+// Chapter 1's temple mobs (docs/enemies.md "Enemies"): ghost jars, rat tides, hungry ghosts,
 // night crows and tomb beasts, and the temple map's horde taking in the wave's newcomers.
 
 const TEMPLE_RUN: RunConfig = { ...DEFAULT_RUN, waves: 50, chapter: 1 };

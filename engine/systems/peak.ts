@@ -1,7 +1,7 @@
 import { PEAK } from '../config';
 import type { Mob, SimState } from '../state';
 
-// Chapter 5's Demon Peak mobs (docs/content.md "Enemies"; tuning in PEAK). The drum demon beats
+// Chapter 5's Demon Peak mobs (docs/enemies.md "Enemies"; tuning in PEAK). The drum demon beats
 // (`t` ticks to the next beat) and the mobs around it run fast. The eye pillar walks in, then
 // stands for good (`t` 1) sweeping a beam (`vx` its angle in brads, `vy` its turn, 1 or -1). The
 // soul hook stops at range, fixes its line on the hero (`t` from PEAK.hook.warn down to 0, `vx`,

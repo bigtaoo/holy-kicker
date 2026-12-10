@@ -85,12 +85,12 @@ staff: kicker 8 / 10, fat (health +60 then) 9 / 13, novice 10 / 12; chapter 2 wi
 (`bonus=attack:20,maxHp:20`): kicker 15, fat 19, novice 16. A side step, a little ahead of the
 free kicker; the fat monk's health was cut to +50 % after this run.
 
-Engine 62 (one kick per monk, each with his lean, 2026-12-09; numbers in kick-prototype.md
-"Engine 62"): chapter 8 casual, wins of 24, kicker 9, fat 11, novice 11 (engine 61: 5 / 11 / 11);
+Engine 62 (one kick per monk, each with his lean, 2026-12-09; numbers in kick.md
+"Engine 62 bot numbers"): chapter 8 casual, wins of 24, kicker 9, fat 11, novice 11 (engine 61: 5 / 11 / 11);
 chapter 3: 19 / 19 / 23 (15 / 16 / 17).
 
 Engine 63 (kicker crit +20 %, the fat monk's Golden Bell in his opening, the novice's flying kick
-x2; kick-prototype.md "Engine 63"). All seven chapters together, wins of 7 x 24, casual / skilled,
+x2; kick.md "Engine 63 bot numbers"). All seven chapters together, wins of 7 x 24, casual / skilled,
 same gear, on engine 62's ladder: kicker 58 / 95 → 81 / 113, fat 78 / 106 → 106 / 121, novice
 68 / 115 → 65 / 120.
 
@@ -106,7 +106,7 @@ same gear, on engine 62's ladder: kicker 58 / 95 → 81 / 113, fat 78 / 106 → 
 
 ## Enemies
 
-Each under the content.md "Enemies" bullet it belongs to.
+Each under the enemies.md "Enemies" bullet it belongs to.
 
 - **Chapter 1's kinds implemented** (40 runs, casual): 36/40 won at level 33, against 37/40 at
   level 30 before; skilled 39/40; every relic 17–20/20 out of 20.
@@ -186,7 +186,7 @@ chapter 1 is unchanged.
 
 ## Late mobs and map mechanics
 
-Engine 60 (content.md "Late mobs", "Map mechanics"; design.md "Running is not a plan"). Balance
+Engine 60 (enemies.md "Late mobs", "Map mechanics"; design.md "Running is not a plan"). Balance
 bots on 16 seeds per chapter, with each chapter's journey bonuses, no revives, and the engine 59
 build as "before". Four more styles join casual and skilled:
 - `kite` keeps away from the horde, running about 92 % of the run.
@@ -259,7 +259,7 @@ fast side: 7 seeds of 14 land in it on the new engine, 5 on the base.
 
 ## Night bosses
 
-Engine 61 (content.md "Night bosses"), against engine 60 as "before": E3's final engine-60 build
+Engine 61 (enemies.md "Night bosses"), against engine 60 as "before": E3's final engine-60 build
 (608714bf, its review fixes in), and engine 61 is that build with the night bosses merged on top.
 Each chapter's runs use the stats the casual journey (seed 1) had on the day it cleared that
 chapter, on 16 seeds, no revives.
@@ -374,7 +374,7 @@ chapter 5, day 59.5 (10 seeds, 48–68). Without the kick, engine 62 fell far be
 
 Engine 63 (2026-12-09): the kicker's crit chance +20 % took it to day 48 (10 seeds, 37–54). Mob
 health took it back again, chapter 1 untouched: `LADDER.hp` x1.0625, x1.125 and x1.1875 on
-chapters 2–4, then x1.25 from chapter 5: day 59.5 (10 seeds, 47–68; kick-prototype.md "Engine 63").
+chapters 2–4, then x1.25 from chapter 5: day 59.5 (10 seeds, 47–68; kick.md "Engine 63 bot numbers").
 
 ## Gear and training
 
@@ -428,7 +428,7 @@ the day; spent is the day's stock before plus what came in, less the stock after
 
 Copper runs out every day until gear is full (day 53–66) and the cloth dyes are bought (around
 day 70); from then on about 48k comes in a day (49k between days 71 and 100) and nothing takes it.
-With the offering lamps (docs/design.md "Offering lamps"; measured 2026-12-09, the same journeys,
+With the offering lamps (docs/economy.md "Offering lamps"; measured 2026-12-09, the same journeys,
 seeds 1–3, the runs stopped between days 88 and 96): from about day 60 the bot lights lamps with
 whatever copper gear, training and the dyes leave, and the stock no longer piles up.
 

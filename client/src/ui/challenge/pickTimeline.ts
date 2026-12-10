@@ -10,7 +10,7 @@ import { timelineLayout } from './replaySeek';
 import { COLORS } from '../widgets/colors';
 import { label } from '../widgets/text';
 
-// A weekly top run's picks in order (docs/design.md "Challenges"): each card taken as a disc in its kind's
+// A weekly top run's picks in order (docs/live-ops.md "Challenges"): each card taken as a disc in its kind's
 // colour (on paper the card's aged paper disc ringed in it) with the item's icon (an evolution with a gold
 // rim, a shrine blessing with its own, SHRINE_ICON), the wave it came on under it. Under the board for the
 // top rows, and under the replay, where the pick at the replay's tick is ringed, the ones still to come are

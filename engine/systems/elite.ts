@@ -7,7 +7,7 @@ import { stepToadKing } from './marsh';
 import { stepDoorGod } from './ghost';
 import { howl } from './snow';
 
-// The elite, a charger (docs/content.md "Enemies"): it walks at the nearest hero, and once
+// The elite, a charger (docs/enemies.md "Enemies"): it walks at the nearest hero, and once
 // one is within ELITE.chargeRange and its cooldown is done it stops and marks a lane at him
 // for ELITE.aim (the view draws it), then dashes ELITE.dashLength along that lane, hurting a
 // hero it passes within ELITE.laneHalf, and stands for ELITE.rest before walking again. The

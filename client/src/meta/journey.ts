@@ -29,7 +29,7 @@ import { claimTrial, recordTrial, trialOpen, trialSetup } from './trial';
 // it spends on the dye shop: copper dyes first, then jade dyes cheapest first, for every monk it
 // owns (it never buys a monk, so only the kicker's dyes are for sale to it). Once training no longer
 // waits on copper either, the copper left lights the offering lamps (lamps.ts), one at a time.
-// Each day's line carries the jade ledger the economy is checked against (docs/design.md "Economy").
+// Each day's line carries the jade ledger the economy is checked against (docs/economy.md "Economy").
 
 export interface JourneyPlan {
   style: BotStyle;
@@ -220,7 +220,7 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
           now += 15 * 60 * 1000;
           continue;
         }
-        // everything cleared and starred: the last chapter farmed, the intended loop (docs/design.md "Economy")
+        // everything cleared and starred: the last chapter farmed, the intended loop (docs/economy.md "Economy")
         const chapter = nextChapter(s, r, plan) ?? (trialOpen(s) ? bestChapter(s) : null);
         if (chapter === null) break;
         const hard = false;

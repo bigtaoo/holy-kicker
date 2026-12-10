@@ -1,6 +1,6 @@
 import { perTick, ticks, toFp } from './math/fixed';
 
-// The late game's tuning (docs/content.md "Late mobs", "Map mechanics"; docs/design.md "Running
+// The late game's tuning (docs/enemies.md "Late mobs", "Map mechanics"; docs/design.md "Running
 // is not a plan"): the three mobs that come for a hero who keeps running, and each map's own
 // mechanic from act 2. Re-exported by config.ts.
 

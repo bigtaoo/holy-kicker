@@ -9,11 +9,13 @@ Where the events go: the client sends them to `POST /v1/events` at hk.gamestao.c
 stores each event in the Mongo `events` collection, kept 90 days (`perf` and `anomaly` 28 days).
 It folds each batch into the install's record (`server/src/players.ts`). The dashboard at
 https://hk.gamestao.com/dash reads `GET /v1/stats` (`server/src/stats.ts`, `server/src/perf.ts`,
-`server/src/diagnose.ts`). How to read the dashboard: [retention.md](retention.md). The endpoints, the
+`server/src/diagnose.ts`, and `server/src/liveStats.ts` for shares, card opens and event claims). How to read the dashboard: [retention.md](retention.md). The endpoints, the
 storage and the dashboard's data: [server/README.md](../server/README.md).
 
 All paths below are relative to the repository root. `client/src/` is written out once per table
 row where it matters; `ui/...`, `net/...`, `platform/...` and `meta/...` paths are under `client/src/`.
+Call sites are named by their function or method (`RunFlow.settle`, `EconomyUi.pay`), never by line
+number, so they stay right as the code moves.
 
 ## Sending, privacy and limits
 
@@ -113,8 +115,8 @@ step and game, with the `ms` bucket (`Store.beacon`, `server/src/store.ts` and
 |---|---|---|
 | `open_desktop`, `open_touch` | `openBeacon`, the inline script in `client/vite.crazygames.config.js`, CrazyGames builds only. It skips localhost. | As the page starts, before the SDK and the game download. No `ms`. |
 | `quit_desktop`, `quit_touch` | the same inline script | The page is hidden or left while still loading (`#boot` still on screen). |
-| `script_desktop`, `script_touch` | `Backend.loaded` (`client/src/net/backend.ts`), called at `client/src/boot.ts:186` | With `loaded_*`. `ms` = when the game's script finished running (`client/src/boot.ts:81`). |
-| `art_desktop`, `art_touch` | `Backend.loaded` | With `loaded_*`. `ms` = when the first screen's art was in (`client/src/boot.ts:140`). |
+| `script_desktop`, `script_touch` | `Backend.loaded` (`client/src/net/backend.ts`), called at the end of `bootGame` (`client/src/boot.ts`) | With `loaded_*`. `ms` = when the game's script finished running (`script` in `bootGame`). |
+| `art_desktop`, `art_touch` | `Backend.loaded` | With `loaded_*`. `ms` = when the first screen's art was in (`artMs` in `bootGame`). |
 | `loaded_desktop`, `loaded_touch` | `Backend.loaded` | The first screen is up. `ms` = `performance.now()`. |
 
 Notes:
@@ -142,23 +144,24 @@ The server accepts `ms` as a whole number of up to 7 digits.
 
 A launch's first event, sent once the shell is up.
 
-**Fires**: `client/src/ui/shell/Shell.ts:142` (Shell constructor).
+**Fires**: the `Shell` constructor (`client/src/ui/shell/Shell.ts`).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `runs` | number | Runs finished in the save. | always |
 | `level` | number | The save's level. | always |
-| `device` | `desktop`, `mobile`, `tablet` | The device kind (`client/src/boot.ts:151`). | always |
+| `device` | `desktop`, `mobile`, `tablet` | The device kind (`bootGame`, `client/src/boot.ts`, from the platform's probe). | always |
 | `mem` | number | `navigator.deviceMemory` in GB, 0 when unknown (`sessionDevice`, `client/src/net/perfReport.ts`). | always |
 | `cores` | number | `hardwareConcurrency`, 0 when unknown. | always |
 | `gpu` | `software`, `weak`, `other`, `hidden` | GPU class (`GPU_CLASSES`). | always |
 | `langs` | string | The host's language list: the first 4, comma-joined, cut to 64 chars (`languageProps`, `net/backend.ts`). | always |
 | `navLangs` | string | The browser's `navigator.languages`, same form; empty when none. | always |
-| `sdk` | string | CrazyGames: `<environment>/<how init ended>` (`client/src/platform/crazygames/CrazyGamesPlatform.ts:85`). Playgama: `<platformId>/<version>` (`client/src/platform/playgama/PlaygamaPlatform.ts:115`). | CrazyGames, Playgama |
+| `sdk` | string | CrazyGames: `<environment>/<how init ended>` (`CrazyGamesPlatform.sessionProps`). Playgama: `<platformId>/<version>` (`PlaygamaPlatform.sessionProps`). | CrazyGames, Playgama |
 | `sdkMs` | number | The CrazyGames SDK's init time, ms. | CrazyGames |
 | `basic` | boolean | Ads held for CrazyGames Basic Launch. | CrazyGames |
 | `app` | string | CrazyGames' `applicationType` (`web`, `google_play_store`, `apple_store`, `pwa`). | CrazyGames, when the SDK says |
 | `invite` | string | The week id, when the launch came from a friend's weekly link. | invited launches |
+| `via` | `card` | The launch came from a share card's link (`?from=card`: `WebPlatform.sessionProps` on the web, the Bridge payload in `PlaygamaPlatform.sessionProps`; docs/live-ops.md "Share card"). | launches from a card |
 
 **Read by**:
 
@@ -171,26 +174,28 @@ A launch's first event, sent once the shell is up.
   launch's `perf` snapshots (`Store.stats` in `server/src/store.ts` and
   `server/src/mongoStats.ts`). They show in "Performance (battle frames)" (worst snapshots)
   and in `diagnose` (`slowDevices`).
+- `liveKeys` (`server/src/liveStats.ts`) counts `via: 'card'` as a card open (`LiveStats.cardOpens`), the
+  dashboard's live-ops numbers (`/v1/stats` `live`).
 - Not read: `runs`, `level`, `langs`, `navLangs`, `sdk`, `sdkMs`, `basic`, `invite`.
 
 ## leave
 
 The game went to the background (tab hidden, app switched). It is the last thing many pages send.
 
-**Fires**: `client/src/net/backend.ts:99`, in the `onHide` handler. The props come from
-`Shell.leaving` (`client/src/ui/shell/Shell.ts:149`, with `leaveProps` in `shellReports.ts`).
+**Fires**: `Backend`'s `onHide` handler (`client/src/net/backend.ts`). The props come from
+`Shell.leaving` (`client/src/ui/shell/Shell.ts`, with `leaveProps` in `client/src/ui/shell/shellReports.ts`), registered with `Backend.onLeave`.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `place` | `lobby`, `run`, `results`, `title`, `other` | Where the player was (`Shell.place`; `title` the title screen a new save opens on). | always |
 | `secs` | number | Seconds on screen since the previous `leave` (or since launch). | always |
-| `tab` | `shop`, `gear`, `play`, `train`, `codex` | The lobby tab on screen (`TABS`, `client/src/meta/progress.ts:270`). | in the lobby |
+| `tab` | `shop`, `gear`, `play`, `train`, `codex` | The lobby tab on screen (`TABS`, `client/src/meta/progress.ts`). | in the lobby |
 | `chapter` | number | The run's chapter. | in a run |
 | `wave` | number | The wave, at least 1. | in a run |
 | `level` | number | The hero's level. | in a run |
 | `kills` | number | The run's kills. | in a run |
 | `card` | boolean | A level-up card choice was open. | in a run |
-| `tutorial` | `move`, `auto`, `gems`, `done` | The first run's hint step (`client/src/ui/hud/tutorial.ts:7`). | first run only |
+| `tutorial` | `move`, `auto`, `gems`, `done` | The first run's hint step (`TutorialStep`, `client/src/ui/hud/tutorial.ts`). | first run only |
 | `focus` | boolean | The game ever had the keyboard focus since launch. | first run, on hosts with `platform.attention` (the web platform and those built on it; not WeChat) |
 | `input` | boolean | Any key or click reached the game. | same as `focus` |
 
@@ -209,7 +214,7 @@ The run fields come from `runLeave` (`client/src/net/leaveProps.ts`).
 One minute of unpaused play in a run. If a page dies without a `leave`, the last `alive` still
 shows how far the run got.
 
-**Fires**: `client/src/ui/shell/run/runWatch.ts:266`, every `ALIVE_EVERY` (60) seconds of
+**Fires**: `RunWatch.update` (`client/src/ui/shell/run/runWatch.ts`), every `ALIVE_EVERY` (60) seconds of
 unpaused play while the run is playing.
 
 | Prop | Type | Meaning | When present |
@@ -227,7 +232,7 @@ the driver "last left the game from". The other props are not read.
 The title screen showed: a new save's first screen (the monk's; the frozen corgi skips it), or
 any launch with `?title`. No props.
 
-**Fires**: `Shell.showTitle` (`client/src/ui/shell/Shell.ts`), as the screen goes up.
+**Fires**: `showTitle` (`client/src/ui/shell/shellOpening.ts`), as the screen goes up.
 
 **Read by**: `foldDayZero` (`server/src/players.ts`) sets `title` on day 0, the funnel step "saw
 the title". With no `run_start` after it, the player left on the title screen; their `leave`
@@ -238,7 +243,7 @@ nothing for it.
 
 A first-run hint step reached.
 
-**Fires**: `client/src/ui/shell/run/runWatch.ts:284`, once per step as it is reached, first run
+**Fires**: `RunWatch.update` (`client/src/ui/shell/run/runWatch.ts`), once per step as it is reached, first run
 only.
 
 | Prop | Type | Meaning |
@@ -258,8 +263,8 @@ only.
 A chapter, challenge or arena run starts. A run resumed from an earlier launch sends `run_resume`
 instead.
 
-**Fires**: `client/src/ui/shell/run/runStart.ts:60` (`trackStart`, from `RunFlow.start`, when there is no saved run to
-resume).
+**Fires**: `trackStart` (`client/src/ui/shell/run/runStart.ts`), from `RunFlow.start`
+(`client/src/ui/shell/run/runFlow.ts`) when there is no saved run to resume.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -288,7 +293,7 @@ resume).
 
 A run ended: won, lost, or given up. A run given up from the resume screen counts too.
 
-**Fires**: `client/src/ui/shell/run/runFlow.ts:345` (`RunFlow.end`). The props are built by
+**Fires**: `RunFlow.settle` (`client/src/ui/shell/run/runFlow.ts`), from `RunFlow.end`. The props are built by
 `runEnd` (`client/src/ui/shell/run/runEnd.ts`) from `runSummary`
 (`client/src/ui/shell/run/runSummary.ts`) and `runBuild` (`client/src/net/leaveProps.ts`).
 
@@ -314,7 +319,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `felled` | string | Each source's kills, as `dealt`. | always |
 | `rerolls`, `adRerolls`, `bans`, `skips` | number | The card actions used this run (docs/content.md "Card actions"). | always |
 | `gaveUp` | boolean | The run ended while still playing (given up). | always |
-| `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts:13`). | lost runs, when known |
+| `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `chase`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts`). | lost runs, when known |
 | `challenge` | string | The challenge id. | challenge runs |
 | `arena` | `true` | An arena run. | arena runs |
 
@@ -341,7 +346,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 
 A run kept from an earlier launch picked up again. It sends no `run_start`.
 
-**Fires**: `client/src/ui/shell/shellOpening.ts:82` (`offerResume`, the resume screen's Resume button).
+**Fires**: `offerResume` (`client/src/ui/shell/shellOpening.ts`), on the resume screen's Resume button.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -360,18 +365,22 @@ An ad that played. A rewarded ad is reported only when it paid; an interstitial 
 
 **Fires**:
 
-- Rewarded: `client/src/ui/shell/shellReports.ts:41` (`rewardedAd`, through `Shell.rewarded`). It is reached from:
-  - `revive`: `client/src/ui/shell/run/runFlow.ts:258`;
-  - `challenge_double`: `client/src/ui/shell/run/runEnds.ts:65`;
-  - `double`: `client/src/ui/shell/run/runEnds.ts:103` (arena results) and `runResults.ts:93` (chapter results);
-  - `patrol_double`, `patrol_quick` and `lobby_chest`:
-    `client/src/ui/economy/lobbyEconomy.ts:309`, `:315` and `:324`.
-- Interstitial: `client/src/ui/shell/run/runFlow.ts:383` (`RunFlow.inter`). The places are set at
-  `client/src/ui/shell/run/runEnds.ts:69`, `:87`, `:106` and `runResults.ts:86`.
+- Rewarded: `rewardedAd` (`client/src/ui/shell/shellReports.ts`), through `Shell.rewarded`. It is reached from:
+  - `revive`: `RunFlow.revive` (`client/src/ui/shell/run/runFlow.ts`);
+  - `reroll`: the run HUD's `adReroll` in `RunFlow.start` (docs/content.md "Card actions");
+  - `challenge_double`: `settleChallenge` (`client/src/ui/shell/run/runEnds.ts`);
+  - `double`: `settleArena` (`client/src/ui/shell/run/runEnds.ts`, arena results) and
+    `showResults` (`client/src/ui/shell/run/runResults.ts`, chapter results);
+  - `patrol_double`, `patrol_quick` and `lobby_chest`: `EconomyUi.watch`
+    (`client/src/ui/economy/lobbyEconomy.ts`), from `EconomyUi.collect`, `EconomyUi.quick` and
+    `EconomyUi.open`.
+- Interstitial: `RunFlow.inter` (`client/src/ui/shell/run/runFlow.ts`). The places are set by
+  `showResults` in `runResults.ts` (`results_next`, `results_lobby`), `settleChallenge` (`challenge_next`),
+  and `settleTrial` and `settleArena` (`results_lobby`) in `client/src/ui/shell/run/runEnds.ts`.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
-| `at` | rewarded: `OFFER_PLACES` (`revive`, `double`, `challenge_double`, `patrol_double`, `patrol_quick`, `lobby_chest`); interstitial: `INTER_PLACES` (`results_next`, `results_lobby`, `challenge_next`) | Where the ad was offered or started. | always |
+| `at` | rewarded: `OFFER_PLACES` (`revive`, `reroll`, `double`, `challenge_double`, `patrol_double`, `patrol_quick`, `lobby_chest`); interstitial: `INTER_PLACES` (`results_next`, `results_lobby`, `challenge_next`) | Where the ad was offered or started. | always |
 | `free` | `true` | The iOS ad-free card paid the reward with no ad shown. | rewarded, ad-free owners |
 | `kind` | `inter` | An interstitial. | interstitials only |
 
@@ -391,13 +400,15 @@ A rewarded ad offered (drawn with an ad ready or not), and what came of it.
 **Fires**:
 
 - `shown` or `nofill`:
-  - lobby offers through `OfferLog` (`client/src/net/offers.ts:34`), placed at
-    `client/src/ui/economy/lobbyEconomy.ts:144` (`lobby_chest`) and `economyModals.ts:61`, `:62`
-    (`patrol_double`, `patrol_quick`). Each place is reported once a launch.
-  - run offers through `offered` (`client/src/net/offers.ts:43`), from
-    `client/src/ui/shell/run/runFlow.ts:191` (`revive`), `runEnds.ts:72` (`challenge_double`), `runEnds.ts:108` and
-    `runResults.ts:119` (`double`). A double is reported only when there is copper to double.
-- `taken` or `failed`: `client/src/ui/shell/shellReports.ts:42`, after each rewarded ad was tried.
+  - lobby offers through `OfferLog.place` (`client/src/net/offers.ts`), placed by
+    `EconomyUi.shopTab` (`lobby_chest`) and `EconomyUi.overlay`'s patrol panel (`patrol_double`,
+    `patrol_quick`) in `client/src/ui/economy/lobbyEconomy.ts`. Each place is reported once a
+    launch.
+  - run offers through `offered` (`client/src/net/offers.ts`), from `RunFlow.start` (`revive`,
+    `reroll`), `settleChallenge` (`challenge_double`), and `settleArena` and `showResults`
+    (`double`). A double is reported only when there is copper to double.
+- `taken` or `failed`: `rewardedAd` (`client/src/ui/shell/shellReports.ts`, through `Shell.rewarded`), after each rewarded ad
+  was tried.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -419,25 +430,28 @@ Something bought with copper, jade or an ad in the lobby, or by the results' pow
 
 | Item | Call site | Props besides `item` |
 |---|---|---|
-| `patrol` (quick patrol) | `client/src/ui/economy/lobbyEconomy.ts:316`, sent by `pay` at `:272` | `pay` (`ad` or `jade`), `spent`, `copper`, `jade`, `drops` |
-| `chest` | `client/src/ui/economy/lobbyEconomy.ts:325` and `:333`, sent at `:272` | `kind` (`free`, `ad`, `copper`, `jade`), `spent`, `copper`, `jade`, `drops` |
-| `train` (lobby) | `client/src/ui/lobby/LobbyScreen.ts:358` | `node`, `spent` |
-| `monk` | `client/src/ui/lobby/lobbySheets.ts:49` | `monk`, `spent` |
-| `train` (results) | `client/src/ui/shell/run/runResults.ts:109` | `node`, `spent`, `from: 'results'` |
-| `merge` (results) | `client/src/ui/shell/run/runResults.ts:110` | `n`, `spent`, `from: 'results'` |
-| `lamp` | `client/src/ui/economy/lobbyEconomy.ts:267` | `n`, `spent`, `title`, `dye` |
+| `patrol` (quick patrol) | `EconomyUi.quick` (`client/src/ui/economy/lobbyEconomy.ts`), sent by `EconomyUi.pay` | `pay` (`ad` or `jade`), `spent`, `copper`, `jade`, `drops` |
+| `chest` | `EconomyUi.open`, sent by `EconomyUi.pay` | `kind` (`free`, `ad`, `copper`, `jade`), `spent`, `copper`, `jade`, `drops` |
+| `chest` (targeted) | `EconomyUi.buyJade` (the jade chest's picker), sent by `EconomyUi.pay` | `kind: 'jade'`, `pick`, `spent`, `copper`, `jade`, `drops` |
+| `train` (lobby) | `LobbyScreen.trainTab` (`client/src/ui/lobby/LobbyScreen.ts`) | `node`, `spent` |
+| `monk` | `lobbySheet` (`client/src/ui/lobby/lobbySheets.ts`), the monk sheet's buy | `monk`, `spent` |
+| `dye` | `dyeSheet` (`client/src/ui/lobby/lobbySheets.ts`), the dye sheet's buy (docs/economy.md "Robe dyes") | `monk`, `dye`, `spent` |
+| `train` (results) | `showResults`'s `upgrade` (`client/src/ui/shell/run/runResults.ts`) | `node`, `spent`, `from: 'results'` |
+| `merge` (results) | `showResults`'s `upgrade` | `n`, `spent`, `from: 'results'` |
+| `lamp` | `EconomyUi.lamp` (docs/economy.md "Offering lamps") | `n`, `spent`, `title`, `dye` |
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
-| `item` | `patrol`, `chest`, `train`, `monk`, `merge`, `lamp` | What was bought. | always |
-| `spent` | number | `patrol` and `chest`: the jade paid beyond what the haul paid in (a copper chest reports 0). `train`: copper. `monk`: its jade price (`monkPrice`). `merge`: what the step spent. `lamp`: its copper price. | always |
+| `item` | `patrol`, `chest`, `train`, `monk`, `dye`, `merge`, `lamp` | What was bought. | always |
+| `spent` | number | `patrol` and `chest`: the jade paid beyond what the haul paid in (a copper chest reports 0). `train`: copper. `monk`: its jade price (`monkPrice`). `dye`: its jade or copper price (`dyePrice`). `merge`: what the step spent. `lamp`: its copper price. | always |
 | `pay` | `ad`, `jade` | How a quick patrol was paid. | `patrol` |
 | `kind` | `free`, `ad`, `copper`, `jade` | How a chest was opened. | `chest` |
+| `pick` | string | The gear item a targeted jade chest was bought for (`ItemId`). | targeted `chest` |
 | `node` | string | The training node. | `train` |
-| `monk` | string | The monk bought. | `monk` |
+| `monk` | string | The monk bought; for `dye`, the monk it was bought for. | `monk`, `dye` |
+| `dye` | string | The dye bought (a `BALANCE.dyes.list` id); for `lamp`, the offering dye it gave. | `dye`; `lamp` 36, 72, 108 (monk build) |
 | `n` | number | Merges done; the lamp lit (1–108). | `merge`, `lamp` |
 | `title` | number | The title the lamp earned (1–12). | `lamp`, every 9th |
-| `dye` | string | The offering dye the lamp gave. | `lamp` 36, 72, 108 (monk build) |
 | `copper`, `jade` | number | The haul paid out. | `patrol`, `chest` |
 | `drops` | number | Gear drops in the haul (a count). | `patrol`, `chest` |
 | `from` | `results` | Bought by the results' "Power up and play again". | results buys |
@@ -452,58 +466,77 @@ Gear merged in the lobby sends no `buy`.
 
 ## claim
 
-A reward paid out: daily tasks, weekly goals, achievements, chests, patrols, gifts, streaks.
+A reward paid out: daily tasks, weekly goals, achievements, chests, patrols, gifts, streaks, the
+season trial, the return gift, gift codes and events.
 
-**Fires**:
+**Fires**: in the lobby, `EconomyUi` (`client/src/ui/economy/lobbyEconomy.ts`) sends a claim either
+through `EconomyUi.claim` (no haul props) or through `EconomyUi.pay` (with the haul). The panels'
+callbacks are set in `EconomyUi.overlay`.
 
 | `what` | Call site | Other props |
 |---|---|---|
-| `task` | `client/src/ui/economy/economyModals.ts:113`, sent by `claim` in `lobbyEconomy.ts:241` | `task` (its index), `kind` (the task's kind) |
-| `bonus` | `client/src/ui/economy/economyModals.ts:114` → `lobbyEconomy.ts:241` | none (the day's bonus) |
-| `goal` | `client/src/ui/economy/economyModals.ts:116` → `lobbyEconomy.ts:241` | `goal` (index), `kind` |
-| `achievement` | `client/src/ui/economy/economyModals.ts:128`, `:130` → `lobbyEconomy.ts:241` | `goal` (index); `all: true` from Claim all (one event per achievement) |
-| `progressChest` | `client/src/ui/economy/lobbyEconomy.ts:131`, sent by `pay` at `:272` | `chapter`, `hard`, `index`, plus the haul |
-| `weekBonus` | `client/src/ui/economy/economyModals.ts:118` → `lobbyEconomy.ts:272` | the haul |
-| `merit` | `client/src/ui/economy/economyModals.ts:119` → `lobbyEconomy.ts:272` | the haul |
-| `gift` | `client/src/ui/economy/economyModals.ts:75` → `lobbyEconomy.ts:272` | `n` (the gift's place), `monk` (when it gives one), plus the haul |
-| `gift` (first) | `client/src/ui/shell/run/runResults.ts:68` | `n: 0`, `copper`, `jade`, `drops` |
-| `patrol` | `client/src/ui/economy/lobbyEconomy.ts:311` → `:272` | `hours` (one decimal), `double` (boolean), plus the haul |
-| `streak` | `client/src/ui/shell/run/runEnds.ts:59` | `n` (the daily challenge streak), `jade` (its jade) |
+| `task` | the tasks panel's `claimTask` → `EconomyUi.claim` | `task` (its index), `kind` (the task's kind) |
+| `bonus` | the tasks panel's `bonus` → `EconomyUi.claim` | none (the day's bonus) |
+| `goal` | the tasks panel's `claimGoal` → `EconomyUi.claim` | `goal` (index), `kind` |
+| `achievement` | the tasks panel's `claim` and `claimAll` → `EconomyUi.claim` | `goal` (index); `all: true` from Claim all (one event per achievement) |
+| `progressChest` | `EconomyUi.progressChest` → `EconomyUi.pay` | `chapter`, `hard`, `index`, plus the haul |
+| `weekBonus` | the tasks panel's `weekBonus` → `EconomyUi.pay` | the haul |
+| `merit` | the tasks panel's `claimMerit` → `EconomyUi.pay` | the haul |
+| `trial` | the tasks panel's `claimTrial` → `EconomyUi.pay` (docs/economy.md "Season trial") | the haul (a dye it gives shows as a toast, not a prop) |
+| `gift` | the gift panel's `claim` → `EconomyUi.pay` | `n` (the gift's place), `monk` (when it gives one), plus the haul |
+| `gift` (first) | `settleChapter` (`client/src/ui/shell/run/runResults.ts`), from `RunFlow.settle` | `n: 0`, `copper`, `jade`, `drops` |
+| `patrol` | `EconomyUi.collect` → `EconomyUi.pay` | `hours` (one decimal), `double` (boolean), plus the haul |
+| `back` | the return gift panel's `claim` → `EconomyUi.pay` (docs/live-ops.md "Return gift") | `n` (gifts given before this one), `tier` (the absence's tier), plus the haul |
+| `code` | `EconomyUi.paidCode` → `EconomyUi.pay` (docs/live-ops.md "Gift codes") | `code` (the code's id, never its text), plus the haul |
+| `event` | the event panel's `claim` → `EconomyUi.pay` (docs/live-ops.md "Events") | `event` (its id), `steps` (the steps paid, comma-joined), plus the haul |
+| `event` (carried) | `RunFlow.settle`: a replaced event's unclaimed prize, paid with the next run (`EventRun.carried`, `client/src/meta/events.ts`) | `event`, `steps`; no haul props |
+| `streak` | `settleChallenge` (`client/src/ui/shell/run/runEnds.ts`) | `n` (the daily challenge streak), `jade` (its jade) |
 
 The haul is `copper`, `jade` (numbers) and `drops` (a count of gear drops). A claim never
 carries `spent`.
 
-**Read by**: not read by the dashboard.
+**Read by**:
+
+- `liveKeys` (`server/src/liveStats.ts`) counts `what: 'event'` once per step in `steps`
+  (`claimSteps`; a bare `step`, or neither, counts as one step), for the live-ops numbers' event
+  claims (`LiveStats.claims`, `/v1/stats` `live`).
+- Every other claim is not read by the dashboard.
 
 ## share
 
-A share made or a challenge link copied.
+A share made, a share card sent or a challenge link copied.
 
 **Fires**:
 
-- `client/src/ui/shell/Shell.ts:184` (`Shell.shared`): WeChat's share menu answered
-  (`installWeChatShare`, `client/src/main.wechat.ts:19`).
-- `client/src/ui/shell/run/runShare.ts:87` (`weeklyInvite`): a weekly challenge's "challenge a friend" link copied.
+- `Shell.shared` (`client/src/ui/shell/Shell.ts`): WeChat's share menu answered
+  (`installWeChatShare`, `client/src/main.wechat.ts`).
+- `weeklyInvite` (`client/src/ui/shell/run/runShare.ts`): a weekly challenge's "challenge a friend"
+  link copied.
+- `shareOffer`'s `send` (`client/src/ui/share/shareOffer.ts`): a share card sent from the results
+  (docs/live-ops.md "Share card").
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
-| `to` | `chat`, `moments`, `link` | WeChat chat or moments; `link` for a copied weekly link. | always |
-| `from` | `lobby`, `results`, `run`, `weekly` | Where the player was; `weekly` for a link. | always |
-| `ok` | boolean | The link was copied. | `to: 'link'` |
+| `to` | `chat`, `moments`, `link`, `system`, `download` | WeChat chat or moments; `link` for a copied link; a card's way (`ShareWay`): the system share sheet, a download, or its link copied. | always |
+| `from` | `lobby`, `results`, `run`, `weekly`, `card` | Where the player was; `weekly` for a weekly link; `card` for a share card. | always |
+| `kind` | `chapter`, `daily`, `weekly`, `arena` | The card's kind (`CardKind`). | `from: 'card'` |
+| `ok` | boolean | The link was copied, or the card went out. | `to: 'link'`, `from: 'card'` |
 
-**Read by**: not read by the dashboard.
+**Read by**: `liveKeys` (`server/src/liveStats.ts`) counts shares by `from`, `to`, `kind` and
+`ok` (`LiveStats.shares`, `/v1/stats` `live`; aggregated over `LIVE_PROPS` in
+`server/src/mongoStats.ts`).
 
 ## iap
 
 An in-app purchase or restore of the iOS ad-free card answered.
 
-**Fires**: `client/src/ui/economy/lobbyEconomy.ts:303`.
+**Fires**: `EconomyUi.adFree` (`client/src/ui/economy/lobbyEconomy.ts`).
 
 | Prop | Type | Meaning |
 |---|---|---|
 | `what` | `buy`, `restore` | The action. |
 | `item` | `adfree` | The product. |
-| `outcome` | buy: `owned`, `cancelled`, `pending`, `failed`; restore: `owned`, `none`, `cancelled`, `failed` | `BuyOutcome`, `RestoreOutcome` (`client/src/platform/types.ts:241`). |
+| `outcome` | buy: `owned`, `cancelled`, `pending`, `failed`; restore: `owned`, `none`, `cancelled`, `failed` | `BuyOutcome`, `RestoreOutcome` (`client/src/platform/types.ts`). |
 
 **Read by**:
 
@@ -516,16 +549,17 @@ An in-app purchase or restore of the iOS ad-free card answered.
 A frame-rate and memory snapshot of the run's battle frames since the previous one. Lobby,
 pauses and card choices are left out.
 
-**Fires**: `client/src/net/perfReport.ts:128` (`PerfReport.track`).
+**Fires**: `PerfReport.track` (`client/src/net/perfReport.ts`).
 
-- `why: 'mid'` at `:99`: a look every 180 battle seconds, at most 5 a run, sent only when
+- `why: 'mid'` from `PerfReport.frame`: a look every 180 battle seconds, at most 5 a run, sent only when
   `perfTrouble` (`server/src/perfWire.ts`). A healthy stretch rolls into the next snapshot.
-- `why: 'end'` at `:111`, from `PerfReport.end`, called at
-  `client/src/ui/shell/run/runFlow.ts:344`.
-- `why: 'leave'` at `:111`, from the `onHidden` callback (`client/src/net/perfReport.ts:70`).
+- `why: 'end'` from `PerfReport.send`, through `PerfReport.end`, called by `RunFlow.settle`
+  (`client/src/ui/shell/run/runFlow.ts`).
+- `why: 'leave'` from `PerfReport.send`, through the `Backend.onHidden` callback the
+  `PerfReport` constructor registers.
 
-Only measured runs get a meter (`client/src/ui/shell/run/runFlow.ts:140`: ranked runs that are not
-being recorded). Dev switches, the sandbox and bot runs send none. No snapshot is sent under 5
+Only measured runs get a meter (`PerfReport.start`, called by `RunFlow.start`: ranked runs that
+are not being recorded). Dev switches, the sandbox and bot runs send none. No snapshot is sent under 5
 battle seconds (`PERF_MIN_SECS`).
 
 | Prop | Type | Meaning | When present |
@@ -568,30 +602,30 @@ come from `PerfReport.props`.
 
 One thing gone wrong on the device, sent as it happens, at most 3 of each kind per session.
 
-**Fires**: `client/src/net/anomaly.ts:101` (the `report` inside `watchAnomalies`).
+**Fires**: the `report` inside `watchAnomalies` (`client/src/net/anomaly.ts`).
 
 | Kind | Trigger |
 |---|---|
-| `webgl_lost` | `webglcontextlost` on the canvas (`client/src/net/anomaly.ts:104`). |
-| `error` | Any of: `window` `error` (`:107`); `unhandledrejection` (`:111`, no `src`); errors caught before the reporter was up (`:114`, place `boot`); the host's script errors (`:115`, WeChat); a frame that threw (`:126`, `Shell.fault`). |
-| `memory` | The host's memory warning (`:119`, WeChat). |
-| `stall` | One battle frame of 1000 ms up to (not including) 5000 ms, with the page visible (`:124`; `STALL_MS`, `STALL_MAX_MS`). |
-| `boot_fail` | iOS: the previous launch never finished. Stashed at `client/src/main.ios.ts:37`, built by `unfinished` (`client/src/platform/ios/bootTrail.ts`). |
-| `ota_fail` | iOS: a hot update the updater rolled back, stashed at `client/src/main.ios.ts:38`. |
+| `webgl_lost` | `webglcontextlost` on the canvas. |
+| `error` | Any of: `window` `error`; `unhandledrejection` (no `src`); errors caught before the reporter was up (`early`, place `boot`); the host's script errors (`platform.onScriptError`, WeChat); a frame that threw (the returned `error`, from `Shell.fault`). |
+| `memory` | The host's memory warning (`platform.onMemoryWarning`, WeChat). |
+| `stall` | One battle frame of 1000 ms up to (not including) 5000 ms, with the page visible (the returned `frame`, `StallWatch`; `STALL_MS`, `STALL_MAX_MS`). |
+| `boot_fail` | iOS: the previous launch never finished. Stashed by `client/src/main.ios.ts` before boot, built by `unfinished` (`client/src/platform/ios/bootTrail.ts`). |
+| `ota_fail` | iOS: a hot update the updater rolled back, stashed by `client/src/main.ios.ts` (`failedOta`). |
 
 Stashing:
 
 - A release with no backend keeps anomalies on the device (`AnomalyStash`, storage key
   `hk.anomalies`, the newest 20).
-- A launch that fails to boot stashes its errors there too (`client/src/boot.ts:66`, place
-  `boot`).
-- The next launch that has a backend sends them all at `client/src/net/anomaly.ts:90`, stamped
+- A launch that fails to boot stashes its errors there too (the `catch` in `boot`, `client/src/boot.ts`,
+  place `boot`).
+- The next launch that has a backend sends them all as `watchAnomalies` starts, stamped
   with that launch's time, build and session. The per-session cap does not apply to them.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `kind` | `ANOMALY_KINDS` | As above. | always |
-| `place` | `run`, `lobby`, `results`, `other`, `boot` | Where the player was (`Shell.place` through `client/src/boot.ts:155`); `boot` for boot-time errors, `boot_fail` and `ota_fail`. | always |
+| `place` | `run`, `lobby`, `results`, `other`, `boot` | Where the player was (`Shell.place`, through the `where` callback `bootGame` passes `watchAnomalies`); `boot` for boot-time errors, `boot_fail` and `ota_fail`. | always |
 | `wave` | number | The run's wave. | in a run |
 | `msg` | string | The error message: printable ASCII, cut to 64 chars (`cleanMsg`). For `boot_fail`, the first error caught. For `ota_fail`, `running <bundle>`. | `error`; `boot_fail` with errors; `ota_fail` |
 | `src` | string | Where it was thrown, `file.js:line:col`. | `error`, when known |
@@ -617,7 +651,7 @@ Stashing:
 
 ## Playgama's own analytics (sent to Playgama, not to our server)
 
-On the Playgama host only (`client/src/platform/playgama/PlaygamaPlatform.ts:69`),
+On the Playgama host only (set up in the `PlaygamaPlatform` constructor),
 `bridgeAnalytics` (`client/src/platform/playgama/bridgeAnalytics.ts`) receives every tracked event
 through `platform.analytics.event`.
 
@@ -666,19 +700,23 @@ Where the event doc comment in `server/src/eventWire.ts` (above `EVENT_NAMES`, a
 1. **`session` `sdk`**: documented for CrazyGames only. Playgama sends it too, as
    `<platformId>/<version>` (`PlaygamaPlatform.sessionProps`).
 2. **`claim` `what`**: the comment lists `task`, `bonus`, `goal`, `weekBonus`, `merit`,
-   `achievement` and `patrol`. The code also sends:
+   `achievement`, `patrol`, `back`, `event` and `code`. The code also sends:
    - `progressChest` (`chapter`, `hard`, `index`);
    - `gift` (`n`, `monk`, and the haul);
+   - `trial` (the haul);
    - `streak` (`n`, `jade`).
    The comment's summary "a daily task, achievement or patrol" undersells it.
 3. **The haul**: the comment says chests and patrols carry `copper`, `jade` and `drops`. The
-   `weekBonus`, `merit`, `gift` and `progressChest` claims carry them too.
+   `weekBonus`, `merit`, `gift`, `progressChest`, `trial`, `back`, `code` and `event` claims carry
+   them too (an event prize carried into a run does not).
 4. **`ad` `at`**: the comment says `lobby`, `revive` or `double`. The code never sends `lobby`.
-   Rewarded ads use `revive`, `double`, `challenge_double`, `patrol_double`, `patrol_quick` and
-   `lobby_chest`. runWire.ts's `OFFER_PLACES` has them right.
-5. **`buy` `spent`**: "copper for training and merges, jade otherwise" holds. A chest bought
-   with copper still reports `spent: 0`, because only jade is counted. A merge's `buy` is sent
-   only from the results' power-up step; gear merged in the lobby sends none.
+   Rewarded ads use `revive`, `reroll`, `double`, `challenge_double`, `patrol_double`,
+   `patrol_quick` and `lobby_chest`. runWire.ts's `OFFER_PLACES` has them right.
+5. **`buy` `spent`**: "copper for training, merges, cloth dyes and lamps, jade otherwise" holds,
+   but a dye may be priced in jade (`dyePrice`), and a chest bought with copper still reports
+   `spent: 0`, because only jade is counted. A merge's `buy` is sent only from the results'
+   power-up step; gear merged in the lobby sends none. A targeted jade chest's `pick` is not in
+   the comment.
 6. **`run_start` props**: the comment names only `challenge`, `technique`, `form`,
    `inscriptions`, and `waves` through runWire.ts. The code always sends `chapter`, `hard`,
    `monk` and `relic`. It also sends `again` or `next`, and `arena`.
@@ -696,3 +734,6 @@ Where the event doc comment in `server/src/eventWire.ts` (above `EVENT_NAMES`, a
 10. **`alive`**: the comment says it has "what a `leave` in a run has". It lacks `focus` and
     `input`, which a first-run `leave` carries in a browser. The list the comment gives matches
     the code.
+11. **`share` from a card**: the comment knows only WeChat's `chat` and `moments` and a weekly
+    `link`. A share card sends `from: 'card'`, `to` (`system`, `download` or `link`), `kind` and
+    `ok`, and a launch from its link sends `session` `via: 'card'`; neither is in the comment.

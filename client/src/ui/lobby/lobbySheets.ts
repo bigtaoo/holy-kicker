@@ -15,7 +15,7 @@ import type { DyeSheet } from './dyeSheet';
 import type { UiFrame } from '../layout/uiLayout';
 
 // The lobby's sheets over the Play tab: the monk panel (from the avatar), a monk's dye shop (from
-// his row there, docs/design.md "Robe dyes") and the chosen relic's form panel (from its badge,
+// his row there, docs/economy.md "Robe dyes") and the chosen relic's form panel (from its badge,
 // docs/mastery.md Part 2). Changes go back to the lobby,
 // which stores them and redraws; the sheet stays open until Back.
 

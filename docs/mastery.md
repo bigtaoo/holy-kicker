@@ -284,7 +284,7 @@ No layer is added or removed (removing one cannot be measured at our traffic). I
 
 - All three fields are optional, so every stored config and replay plays as before. Parts 1–3
   share one engine version (58), and a version bump splits the week's challenge boards: ship it
-  on a Monday (docs/design.md "Challenge records and engine versions").
+  on a Monday (docs/live-ops.md "Challenge records and engine versions").
 - **Daily challenge**: the player's own loadout counts, as gear does today, so technique, form
   and inscriptions apply.
 - **Weekly challenge**: fixed for everyone, as `bonus` is, and plain: none of the three (see

@@ -5,7 +5,7 @@ import type { IconSheet } from '../hud/buildBar';
 import { CARD_H, CARD_W, cardFile, shareWays, type ShareCard, type ShareWay } from './shareCard';
 import { shareCardView } from './shareCardView';
 
-// What the results' Share button offers (docs/design.md "Share card"): the card's picture, the
+// What the results' Share button offers (docs/live-ops.md "Share card"): the card's picture, the
 // ways this host can send it, and the sending. The picture is drawn off screen at 1080 x 1350 when
 // a way is taken; the preview draws its own copy. Every send is counted (`share`, from 'card'),
 // none is rewarded.

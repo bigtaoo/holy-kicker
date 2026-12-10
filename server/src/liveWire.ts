@@ -1,7 +1,7 @@
 import { isDayNumber } from './codeWire';
 import { isGame, type Game } from './game';
 
-// Limited-time events' wire format (docs/design.md "Events"): the operator's schedule on top of
+// Limited-time events' wire format (docs/live-ops.md "Events"): the operator's schedule on top of
 // the one shipped in balance.json (events.schedule). Pure, shared by the client and the server (live.ts).
 //   GET  /v1/live                     → { events: LiveEvent[] } (anyone; ended ones dropped)
 //   GET  /v1/admin/live               → { events: LiveEvent[] } (the admin key)

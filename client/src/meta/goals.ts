@@ -7,7 +7,7 @@ import type { SaveData } from './save';
 import { boardBonusReady, boardClaimable, boardState, drawTasks, mergeBoards, parseBoard, parseTasks, type Board,
   type PoolEntry } from './taskPool';
 
-// The weekly goals (docs/design.md "Weekly goals"): bigger tasks drawn per local week from their own
+// The weekly goals (docs/live-ops.md "Weekly goals"): bigger tasks drawn per local week from their own
 // pool, the board resetting on Monday. Each goal pays copper and jade; claiming all of them opens a
 // jade chest; each claim earns merit (merit.ts). Daily.ts feeds the board alongside the day's
 // (bump, noteRun); this module never imports it. Pure: functions take a save and `now` (ms) and

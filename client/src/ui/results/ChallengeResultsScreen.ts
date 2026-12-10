@@ -24,7 +24,7 @@ import { panel } from '../widgets/panel';
 import { spot } from '../layout/spots';
 import { StepReveal } from './stepReveal';
 
-// The results of a daily challenge run (docs/design.md "Challenges"): the wave reached, the four
+// The results of a daily challenge run (docs/live-ops.md "Challenges"): the wave reached, the four
 // milestones with the ones reached lit, what the counted run paid (a later run of the day is
 // practice and pays nothing), the streak it made, the player's share of the board ("top N %") once
 // the server answers (offline: a new best or the day's best that stands), and the hours to the next

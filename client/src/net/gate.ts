@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import type { KeyValueStore } from '../meta/saveStore';
 import { GATE_HOSTS, gateAction, type GateAction, type Host } from '@hk/protocol';
 
-// The remote kill switch (docs/design.md "Kill switch"): before the first screen the web and
+// The remote kill switch (docs/platforms.md "Kill switch"): before the first screen the web and
 // Playgama builds ask the backend whether this build may play (the wire: server/src/gateWire.ts).
 //   GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>  →  { action: 'play' | 'reload' | 'stop' }
 // The operator sets the rules with build/gate.mjs. `reload` asks a web player to load the current

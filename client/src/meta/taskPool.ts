@@ -6,7 +6,7 @@ import type { SaveData } from './save';
 import { runTechnique } from './techniques';
 import { unlockedRelics } from './unlocks';
 
-// The task boards (docs/design.md "Daily tasks"): each day, and each week, draws its tasks from a
+// The task boards (docs/live-ops.md "Daily tasks"): each day, and each week, draws its tasks from a
 // pool in balance.json. The draw is seeded by the date key, so a reload or a second device shows
 // the same tasks; only what the save has unlocked is offered (a relic or monk task names one the
 // player can take, a hard-mode task waits for hard mode). Three kinds point at the meta tracks

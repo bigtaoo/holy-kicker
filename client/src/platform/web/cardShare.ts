@@ -1,4 +1,4 @@
-// The share card's ways out of a browser (docs/design.md "Share card", ui/share/): the system's
+// The share card's ways out of a browser (docs/live-ops.md "Share card", ui/share/): the system's
 // share sheet where the browser can hand it a file, a download where it can save one, and the link
 // back to the game's own page with `?from=card`, so a player arriving by a card is counted (the
 // `session` event's `via`). Like the weekly invite (inviteUrl.ts), a release reads `from` on

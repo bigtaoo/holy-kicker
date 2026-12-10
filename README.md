@@ -75,14 +75,20 @@ first-screen weight (`check:firstload`). Not in check:
 
 ## Docs
 
-- [docs/design.md](docs/design.md) — the game's design as built: run, meta, modes, platforms.
-- [docs/content.md](docs/content.md) — the run's content: relics, monks, spells, enemies, bosses.
+- [docs/design.md](docs/design.md) — the game's design as built: run, meta, modes, lobby, UI, controls,
+  and the open questions.
+- [docs/economy.md](docs/economy.md) — currencies, dyes, the season trial, offering lamps, ads.
+- [docs/live-ops.md](docs/live-ops.md) — retention hooks, live ops (return gift, events, gift codes,
+  share card) and the daily and weekly challenges.
+- [docs/platforms.md](docs/platforms.md) — hosts, saves, the clock, our server, the kill switch.
+- [docs/content.md](docs/content.md) — the run's content: relics, monks, spells, maps;
+  [docs/enemies.md](docs/enemies.md) — mobs, elites, bosses; [docs/kick.md](docs/kick.md) — the Holy Kick.
 - [docs/mastery.md](docs/mastery.md) and [docs/unlocks.md](docs/unlocks.md) — the meta tracks and
   the unlock schedule.
 - [docs/playtests.md](docs/playtests.md) — bot runs, playtests and data readings behind the numbers.
 - [docs/history.md](docs/history.md) — how the rules got this way, and what they replaced.
 - [docs/changelog.md](docs/changelog.md) — what changed, by date and engine version.
-- [docs/roadmap.md](docs/roadmap.md) — planned content, its status and what it waits on.
+- [docs/roadmap.md](docs/roadmap.md) — what is built, what is in flight and what waits.
 - [docs/art-direction.md](docs/art-direction.md) — the theme bible; [docs/audio.md](docs/audio.md) — sound.
 - [docs/retention.md](docs/retention.md) and [docs/experiments.md](docs/experiments.md) — the
   dashboard, retention levers and A/B arms.
@@ -97,8 +103,7 @@ first-screen weight (`check:firstload`). Not in check:
   channel, and taking a bad release back.
 - [docs/devices.md](docs/devices.md) — the device test matrix: what automation covers, what needs a
   real device.
-- [docs/coop.md](docs/coop.md) and [docs/kick-prototype.md](docs/kick-prototype.md) — plans not yet
-  shipped.
+- [docs/coop.md](docs/coop.md) — online co-op, a plan not yet built.
 
 ## Credentials
 

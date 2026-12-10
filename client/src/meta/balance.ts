@@ -23,7 +23,7 @@ import type { TrialBalance } from './trial';
 import type { WelcomeGift } from './welcome';
 
 // Balance numbers live in balance.json, never in code, so they can move to remote config
-// later (docs/design.md "Platforms, saves and server"). All values are starting points.
+// later (docs/platforms.md "Platforms, saves and server"). All values are starting points.
 
 export interface Chest {
   wave: number;

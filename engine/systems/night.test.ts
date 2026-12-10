@@ -17,7 +17,7 @@ import { puppets } from './puppeteer';
 import { beginWave } from './waveStep';
 import { chapterBoss, isMidBoss, midBossOf } from './waves';
 
-// The night bosses (night.ts; docs/content.md "Night bosses"): which wave brings which, the
+// The night bosses (night.ts; docs/enemies.md "Night bosses"): which wave brings which, the
 // geometry of their blows, and each one's turn from walking to its attack and the opening after.
 
 /** A chapter 7 field with the hero at the origin, no mobs, and night boss `kind` at (x, y), about to attack. */

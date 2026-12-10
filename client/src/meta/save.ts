@@ -20,7 +20,7 @@ import { newBack, parseBack, type Back } from './back';
 import { keepCodes } from './codes';
 import { newProgress, parseProgress, type EventProgress } from './events';
 
-// The player's progress (docs/design.md "Save contents"). Plain JSON, versioned; parseSave
+// The player's progress (docs/platforms.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
 // Settings such as the language are not part of it: they stay on the device (settings.ts); the
 // accessibility and control choices are (prefs.ts), so they follow the player.

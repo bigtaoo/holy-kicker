@@ -9,7 +9,7 @@ import { standing } from './ghost';
 import { join } from './snow';
 import { isBossWave, isMidBoss } from './waves';
 
-// Chapter 4's ghost-market mobs (docs/content.md "Enemies"; tuning in MARKET). A Wuchang pair
+// Chapter 4's ghost-market mobs (docs/enemies.md "Enemies"; tuning in MARKET). A Wuchang pair
 // walks in chained together (`vx` the partner's index, -1 once it fell; `vy` 0 white, 1 black):
 // the chain between them hurts, and felling one leaves the other raging. A paper umbrella flies
 // straight on (`vx`, `vy` a tick, at its kind's speed), turning back at the edge of the hero's

@@ -19,7 +19,7 @@ import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { spot } from '../layout/spots';
 
-// The challenges in the lobby (docs/design.md "Challenges"): a round button on the Play tab's right rail with the daily's
+// The challenges in the lobby (docs/live-ops.md "Challenges"): a round button on the Play tab's right rail with the daily's
 // time left (or Done; the weekly's when there is no daily), which opens a panel with a tab for
 // each. The daily's: its mutator, the rules, the milestones and what they pay, the player's share of the board
 // once their run is in (offline, made up on the device: the day's best instead, and no Ranks), the

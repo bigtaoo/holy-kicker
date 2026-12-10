@@ -6,7 +6,7 @@ import type { SaveData } from '../../meta/save';
 import type { Backend } from '../../net/backend';
 import type { Platform } from '../../platform/types';
 
-// A gift code typed in Settings → Account & data (docs/design.md "Live ops"): the host's text box,
+// A gift code typed in Settings → Account & data (docs/live-ops.md "Live ops"): the host's text box,
 // the code read as the server reads it, the server's answer, and the save paid once per code
 // (meta/codes.ts). Offered only online and on hosts the server takes codes from: not iOS (App
 // Store 3.1.1) or WeChat (NO_CODE_HOSTS), and not where there is no backend (GameDistribution,

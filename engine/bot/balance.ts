@@ -57,7 +57,7 @@ export interface Fight {
 /** The touch of the horde, which a boss fight's `blows` leave out. */
 const TOUCH = ['mob', 'crowd', 'elite'];
 
-/** The hurt sources the late ground adds (docs/content.md "Late mobs", "Map mechanics"). */
+/** The hurt sources the late ground adds (docs/enemies.md "Late mobs", "Map mechanics"). */
 export const LATE_SOURCES = ['mask', 'serpent', 'fuse', 'map'] as const;
 export type LateSource = (typeof LATE_SOURCES)[number];
 const isLate = (src: string): src is LateSource => (LATE_SOURCES as readonly string[]).includes(src);

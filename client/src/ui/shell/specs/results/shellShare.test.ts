@@ -6,7 +6,7 @@ import { lobbyRig } from '../../../../testkit/lobbyRig';
 import { clearedChapterOne, endRun, findTap, rawKeys, tap, tapNamed, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 import { cardDay, cardFile } from '../../../share/shareCard';
 
-// The results' Share button on the real Shell (ui/share/, docs/design.md "Share card"): a run's
+// The results' Share button on the real Shell (ui/share/, docs/live-ops.md "Share card"): a run's
 // card in a preview, sent through the share sheet, saved, or its link copied, each counted and
 // none rewarded; a host with no way to send it shows no button.
 

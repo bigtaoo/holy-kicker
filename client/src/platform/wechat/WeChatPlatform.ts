@@ -17,7 +17,7 @@ import { installWeChatEventBridge, type WeChatEventBridge } from './weChatDomEve
 export class WeChatPlatform implements Platform {
   readonly host = 'wechat';
   private bridge: WeChatEventBridge | null = null;
-  // The wx.login cloud save comes with the WeChat release (docs/design.md).
+  // The wx.login cloud save comes with the WeChat release (docs/platforms.md).
   readonly storage: KeyValueStore = new SafeStore(weChatStore(wx));
   readonly portal: Portal = NO_PORTAL;
   // NO_ADS until adUnits.json has a unit id (docs/wechat-ads.md)

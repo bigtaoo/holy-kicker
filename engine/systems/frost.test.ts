@@ -9,7 +9,7 @@ import { damage, targetAt } from './combat';
 import { frozen, mobSpeed, rolled } from './frost';
 import { contactSystem } from './players';
 
-// Chapter 3's snow mobs (docs/content.md "Enemies"): snowballs, frost children and ice tombs.
+// Chapter 3's snow mobs (docs/enemies.md "Enemies"): snowballs, frost children and ice tombs.
 
 const SNOW_RUN: RunConfig = { ...DEFAULT_RUN, waves: 50, chapter: 3 };
 

@@ -2,7 +2,7 @@ import { perTick, ticks, toFp } from './math/fixed';
 import { degToBrad } from './math/trig';
 import type { EliteKind } from './config';
 
-// Tuning of the chapters' enemies past the plain horde (docs/content.md "Enemies" and
+// Tuning of the chapters' enemies past the plain horde (docs/enemies.md "Enemies" and
 // "Chapters"): the mob mechanics, the elites and the bosses, in FP units per tick and whole
 // ticks. Split out of config.ts, which re-exports all of it.
 

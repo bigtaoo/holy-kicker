@@ -26,7 +26,7 @@ export function actOf(chapter: number): number {
  * Engine 62 gave back the Holy Kick's speed-up in mob health: hp from chapter 2 on is that ladder
  * x1.07, x1.15, x1.22, then x1.30 from chapter 5 (journey median day 44 back to about 59.5).
  * Engine 63 gave back the kicker's crit chance (content.ts MONK_STATS) the same way: that hp again
- * x1.0625, x1.125, x1.1875 on chapters 2-4, then x1.25 from chapter 5 (docs/kick-prototype.md "Engine 63").
+ * x1.0625, x1.125, x1.1875 on chapters 2-4, then x1.25 from chapter 5 (docs/kick.md "Engine 63 bot numbers").
  */
 export const LADDER = {
   hp: [100, 136, 186, 252, 339, 652, 490, 589, 708, 851, 1638, 1230, 1479, 1778, 2136, 4109, 3088, 3711, 4460, 5362],

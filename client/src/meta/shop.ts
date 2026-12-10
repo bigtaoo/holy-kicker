@@ -5,7 +5,7 @@ import { payHaul, type Haul } from './haul';
 import { bestChapter, chapterMul, unlockedRelics } from './progress';
 import type { SaveData } from './save';
 
-// The shop (docs/design.md "Retention", "Ads and monetization"): a free chest a day, a few ad
+// The shop (docs/live-ops.md "Retention", "Ads and monetization"): a free chest a day, a few ad
 // chests a day that also pay jade, a jade chest with no limit whose gear comes from one
 // chapter past the highest cleared, and a few copper chests a day, so the copper training
 // cannot take yet buys gear for the merges. Once chapter 20 is cleared the jade chest is

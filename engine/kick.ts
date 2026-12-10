@@ -5,7 +5,7 @@ import type { SimEvent } from './events';
 import type { Player } from './player';
 import type { Body } from './state';
 
-// The Holy Kick (docs/kick-prototype.md): kills fill a charge (Player.charge); a full one lets the
+// The Holy Kick (docs/kick.md): kills fill a charge (Player.charge); a full one lets the
 // hero kick. Each monk kicks his own way (docs/content.md "Monks"), and his charge also fills his
 // own way: the kicker kicks the nearest mob so hard that it flies off as a body that bowls through
 // the horde, a mob it fells flying on in turn, and a crit kill fills him twice (Clean Strike); the
@@ -58,7 +58,7 @@ export const MONK_KICK = {
    * dashRadius of him takes dashDamage percent of a hit (twice the line kick's: at KICK.damage his kick
    * dealt 2-5 % of his damage, engine 63) and is pushed dashPush aside. The guard is long because he
    * lands inside the horde: with 0.2 s, 41 % of the blows he took came in the 1.5 s after a landing
-   * and the bot won chapter 1 casual 0/24 (1 s: 15/24; docs/kick-prototype.md "Engine 62").
+   * and the bot won chapter 1 casual 0/24 (1 s: 15/24; docs/kick.md "One kick per monk (engine 62)").
    */
   dashRange: toFp(900),
   dashTicks: ticks(0.4),

@@ -11,7 +11,7 @@ import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
-// Watching one of a weekly's top runs (docs/design.md "Challenges"): the replay played through
+// Watching one of a weekly's top runs (docs/live-ops.md "Challenges"): the replay played through
 // the run view itself (game/Game.ts in its watch mode, fed by the replay's input source), with
 // play and pause, 1x, 2x or 4x, a jump to the previous or next wave, and the run's pick timeline,
 // where a tap jumps to that pick. A seek steps a bare engine to the target a few hundred ticks a

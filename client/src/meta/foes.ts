@@ -4,8 +4,8 @@ import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, LATE, MAPS
 // The Codex's enemies (docs/design.md "Monster codex"): every horde mob, elite and boss the player
 // has met at least once, each on the map it first walks (its home). The save keeps their ids in
 // this order; a run samples who is on the field (runWatch) and the new ones are recorded when it
-// is settled. The late mobs (chapter 11 on, docs/content.md "Late mobs") live on the map of their
-// first chapter; the night bosses (docs/content.md "Night bosses") on the map they come from, after its
+// is settled. The late mobs (chapter 11 on, docs/enemies.md "Late mobs") live on the map of their
+// first chapter; the night bosses (docs/enemies.md "Night bosses") on the map they come from, after its
 // boss (the puppeteer's puppets are him, not foes of their own). Pure, so it is tested without Pixi.
 
 export type FoeId = Exclude<MobKind, 'puppet'> | EliteKind | BossKind;

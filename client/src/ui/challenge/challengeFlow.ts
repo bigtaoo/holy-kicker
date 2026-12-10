@@ -15,7 +15,7 @@ import type { ChallengeLobby } from './challengePanel';
 import type { ReplayView } from './replayWatch';
 import type { Tomorrow } from '../../meta/tomorrow';
 
-// The challenges' side of the shell (docs/design.md "Challenges"): the records fetched from the
+// The challenges' side of the shell (docs/live-ops.md "Challenges"): the records fetched from the
 // backend with the server's clock, the run in play, its replay taken as it ends, and the run sent
 // with that replay. The shell asks it for the lobby's card, starts the run from its record and
 // hands it the run's end to settle. A weekly also has its closed weeks paid (their final rank

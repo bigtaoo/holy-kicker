@@ -9,7 +9,7 @@ import type { MobLook } from './mobView';
 import type { Shake } from './shake';
 import { LOCAL } from './simEvents';
 
-// The Holy Kick's look (engine kick.ts, docs/kick-prototype.md): the kicked bodies
+// The Holy Kick's look (engine kick.ts, docs/kick.md): the kicked bodies
 // spinning through the horde with a short trail, a "×7" over the monk as the chain grows, a beat of
 // hit-stop on the kick and a gold burst where a body meets a wall, an elite or the boss. The fat
 // monk's belly bump rolls saffron rings out over the ground; the novice's flying kick leaves a

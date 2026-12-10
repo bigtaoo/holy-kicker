@@ -7,7 +7,7 @@ import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 
-// A weekly challenge board's own parts (docs/design.md "Challenges"): a Watch button on each of
+// A weekly challenge board's own parts (docs/live-ops.md "Challenges"): a Watch button on each of
 // the top runs whose replay is kept, and the pick timeline of the top run chosen (the first at
 // first; a tap on a top row chooses it), where a tap on a pick watches the run from there. Also
 // the mark beside a name on any board: last week's weekly tier as a medal.

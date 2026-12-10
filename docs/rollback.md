@@ -72,7 +72,7 @@ from the server's last start, so they reset with a deploy or a rollback.
 
 Before its first screen, every web and Playgama build asks
 `GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>` (`client/src/net/gate.ts`) and gets back
-`play`, `reload` or `stop` (docs/design.md "Kill switch"):
+`play`, `reload` or `stop` (docs/platforms.md "Kill switch"):
 
 - **`stop`** covers the loading screen with a "come back later" page, and no run starts. The device
   remembers it (`hk.gate`) and stays stopped offline until the server says otherwise.

@@ -5,7 +5,7 @@ import { payHaul, type Haul } from './haul';
 import { bestChapter, copperPerWave, unlockedRelics } from './progress';
 import type { SaveData } from './save';
 
-// Patrol (docs/design.md "Retention"): idle income that piles up while the player is away, up
+// Patrol (docs/live-ops.md "Retention"): idle income that piles up while the player is away, up
 // to a cap, scaled by the highest cleared chapter. Mostly gear, a little copper. A rewarded ad
 // doubles a collection; a quick patrol pays a few hours at once for an ad or for jade, a few
 // times a day. Opens after the first run. Pure: takes a save and `now` (ms), returns a new save.

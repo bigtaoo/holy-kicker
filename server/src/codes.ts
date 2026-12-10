@@ -5,7 +5,7 @@ import { CODE_LIMITS, LIMITS, NO_CODE_HOSTS, REDEEM_STATUS, checkCodeChange, che
   type CodeTerms, type RedeemAnswer, type RedeemError } from './protocol';
 import type { Reply, Req } from './routes';
 
-// Gift codes' routes (codeWire.ts, docs/design.md "Gift codes"). A player's redemption:
+// Gift codes' routes (codeWire.ts, docs/live-ops.md "Gift codes"). A player's redemption:
 //   the code is looked up by its HMAC; unknown (or not started yet, or another game's) → 404,
 //   stopped or past its last day → 410; the install's tag claims the code's group (its own id or
 //   its batch's) once — a second ask is answered `again` (`recent` within codes.retryMinutes of the

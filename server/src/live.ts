@@ -2,7 +2,7 @@ import type { LiveVault } from './liveVault';
 import { LIVE_LIMITS, addDays, checkLiveChange, utcDay, type LiveEvent } from './protocol';
 import type { Reply, Req } from './routes';
 
-// The event schedule's routes (liveWire.ts, docs/design.md "Events"). Every lobby asks
+// The event schedule's routes (liveWire.ts, docs/live-ops.md "Events"). Every lobby asks
 // GET /v1/live, so it answers from a list read at most LIVE_TTL_MS ago; an operator's change
 // clears it. A vault that cannot be read answers what was read last (none at first: the client
 // keeps the shipped schedule). Events that ended over LIVE_LIMITS.keepDays ago are not sent.

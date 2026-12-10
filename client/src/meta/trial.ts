@@ -6,7 +6,7 @@ import { seasonOf } from './season';
 import { bestChapter, chapterMul, hardOpenAt, isCleared } from './progress';
 import type { SaveData } from './save';
 
-// The season trial (docs/design.md "Season trial"): from the normal chapter 20 clear on, one run
+// The season trial (docs/economy.md "Season trial"): from the normal chapter 20 clear on, one run
 // a season set on the merit path's clock, in hard mode with the season's mutator, on the
 // player's furthest hard chapter, with no revives. Its milestones pay once a season: copper,
 // jade, and for the clear the season's dye on every monk (dyes.ts) and the season's mark. It

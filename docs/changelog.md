@@ -16,13 +16,13 @@ clients of the same version, and the server carries the last three older engines
 runs from clients that have not updated yet (`server/README.md` "Older engines").
 **Engine changes ship on Mondays** by convention, with the new weekly challenge, so a week
 normally has one board; an urgent mid-week engine fix starts a second board for the rest of the
-week (`docs/design.md` "Challenge records and engine versions"). The rule matters since the
+week (`docs/live-ops.md` "Challenge records and engine versions"). The rule matters since the
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
 ## Engine 63 — 2026-12-09 (ships in the big update aimed at Monday 2026-12-14)
 
-Balancing the three monks after the kick (E6; docs/kick-prototype.md "Engine 63").
+Balancing the three monks after the kick (E6; docs/kick.md "Engine 63 changes").
 
 - **Gameplay**
   - The kicker gets +20 % crit chance (`MONK_STATS`). It feeds his Clean Strike and his Wrath
@@ -40,7 +40,7 @@ Balancing the three monks after the kick (E6; docs/kick-prototype.md "Engine 63"
 
 ## Engine 62 — 2026-12-09 (ships in the big update aimed at Monday 2026-12-14)
 
-The Holy Kick for everyone, one kick per monk (E5; docs/kick-prototype.md "Engine 62").
+The Holy Kick for everyone, one kick per monk (E5; docs/kick.md "One kick per monk (engine 62)").
 
 - **Gameplay**
   - The kick is in every run; `?kick` and `RunConfig.kick` are gone.
@@ -63,7 +63,7 @@ The Holy Kick for everyone, one kick per monk (E5; docs/kick-prototype.md "Engin
 
 ## Engine 61 — 2026-12-07 (ships in the big update aimed at Monday 2026-12-14)
 
-Four night bosses for the middle and late chapters (E4; docs/content.md "Night bosses",
+Four night bosses for the middle and late chapters (E4; docs/enemies.md "Night bosses",
 docs/playtests.md "Night bosses"). Built on E3's engine 60 and merged with it, so the two ship
 together.
 
@@ -90,7 +90,7 @@ together.
 ## Engine 60 — 2026-12-07 (ships in the big update aimed at Monday 2026-12-14)
 
 Late mobs and one mechanic per map, so that running round the horde is no plan in the late
-chapters (E3; docs/content.md "Late mobs", "Map mechanics"; docs/design.md "Running is not a
+chapters (E3; docs/enemies.md "Late mobs", "Map mechanics"; docs/design.md "Running is not a
 plan"; docs/playtests.md "Late mobs and map mechanics").
 
 - **Gameplay**

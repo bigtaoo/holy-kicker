@@ -27,7 +27,7 @@ import { giftRail, patrolRail, tasksRail, type RailDeps } from './economyRails';
 import type { Modal, ModalActs } from './economyModals';
 import { LOBBY_KIT } from '../lobby/lobbyParts';
 
-// The lobby's economy (docs/design.md "Retention", "Ads and monetization"): the Shop tab's
+// The lobby's economy (docs/live-ops.md "Retention", "Ads and monetization"): the Shop tab's
 // chests (and on iOS the ad-free card, adFreeCard.ts), the patrol and daily-task buttons on
 // the Play tab's left rail (economyRails.ts), a new player's welcome gift, and their panels
 // (economyModals.ts). Holds what is open and whether an ad or a purchase is under way; the save

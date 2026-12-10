@@ -3,7 +3,7 @@ import type { Engine, RunConfig } from '@hk/engine';
 import { LIMITS, type PickWire, type ReplayWire, type RunEntry } from './protocol';
 import { CARD_RULES, CHALLENGE_CAPS, chapterCaps, withinCap, type StatCaps } from './statCaps';
 
-// Re-simulating a challenge or chapter-board run (docs/design.md "Submitting and verifying a run"): the replay
+// Re-simulating a challenge or chapter-board run (docs/live-ops.md "Submitting and verifying a run"): the replay
 // is stepped to its last tick on the engine it was recorded with (this server's, or one of the
 // few before it bundled beside it, engines.ts), and the run counts only if it ends in
 // the state the client hashed, with the outcome, wave and level the client claimed. Stepping

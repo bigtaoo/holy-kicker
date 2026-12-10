@@ -9,7 +9,7 @@ outline stay as drawn. This script mirrors that mapping:
     python tools/robes.py                 # measure each monk's two levels into robes.json
     python tools/robes.py --preview out.png   # every dye on every monk's robe parts, for a look
 
-A new dye (one gold and one season dye a season, docs/design.md "Robe dyes") is a line in
+A new dye (one gold and one season dye a season, docs/economy.md "Robe dyes") is a line in
 robes.json's "dyes" and an entry at the end of balance.json's dyes.list; then run --preview.
 """
 
