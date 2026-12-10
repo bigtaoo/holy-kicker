@@ -210,8 +210,8 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
 - **R6, CI gates** (before the 12-14 update): `ci.yml` and the iOS workflows run with a read-only
   token, timeouts and actions pinned by SHA; the box's address is the Secret `SERVER_DEPLOY_HOST`;
   `deploy-web` ships the dist `smoke` played; `webkit` gates every deploy; the lobby's later tabs and
-  panels load as a chunk of their own (`ui/lobby/lobbyKit.ts`; first screen 402.7 → 383.6 kB gzip) and
-  `check` fails when it passes `GATE_KB` (`build/firstLoad.mjs`, 387); the shelved hosts (WeChat with its
+  panels load as a chunk of their own (`ui/lobby/lobbyKit.ts`; first screen 402.7 → 383.6 kB gzip, 386.4 with R3's translations) and
+  `check` fails when it passes `GATE_KB` (`build/firstLoad.mjs`, 389); the shelved hosts (WeChat with its
   4 MB gate, CrazyGames, GameDistribution) build in `nightly.yml`. Merged in local main; the first
   push needs the Secret set first, docs/release.md "First push after the CI hardening".
 - **D3, release and real devices** (needs the owner's hands; runs before each release):

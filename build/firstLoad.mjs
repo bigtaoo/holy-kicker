@@ -14,8 +14,12 @@ import { gzipSync } from 'node:zlib';
 
 const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
 
-/** The web build's first screen, gzipped, at most (kB). 402 on 2026-12-10, before the lazy panels. */
-export const GATE_KB = 405;
+/**
+ * The web build's first screen, gzipped, at most (kB). 2026-12-10: 402.7, then 383.6 once the lobby's later
+ * tabs and panels moved into a chunk of their own (client/src/ui/lobby/lobbyKit.ts, like the run's runKit.ts),
+ * 386.4 with the options and foes translated into every language (all locales' tables are in the entry).
+ */
+export const GATE_KB = 389;
 
 /** The scripts index.html loads up front: its module entries and modulepreload links, as paths in the dist. */
 export function htmlScripts(html) {

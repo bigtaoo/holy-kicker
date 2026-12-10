@@ -24,7 +24,8 @@ import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 import type { EconomyHost } from './economyHost';
 import { giftRail, patrolRail, tasksRail, type RailDeps } from './economyRails';
-import { modalPanel, type Modal, type ModalActs } from './economyModals';
+import type { Modal, ModalActs } from './economyModals';
+import { LOBBY_KIT } from '../lobby/lobbyParts';
 
 // The lobby's economy (docs/design.md "Retention", "Ads and monetization"): the Shop tab's
 // chests (and on iOS the ad-free card, adFreeCard.ts), the patrol and daily-task buttons on
@@ -185,9 +186,11 @@ export class EconomyUi {
   }
 
   overlay(w: number, h: number): Container | null {
-    if (!this.modal && !this.haul) return null;
+    // the panels come with the lobby's later parts (lobbyKit.ts); one asked for before they are there draws once they are
+    const kit = this.modal ? LOBBY_KIT.now(() => this.host.relayout()) : null;
+    if (!kit && !this.haul) return null;
     const c = new Container();
-    const panel = this.modal && modalPanel(this.modal, this.acts(), w, h);
+    const panel = this.modal && kit && kit.modalPanel(this.modal, this.acts(), w, h);
     if (panel) c.addChild(panel);
     if (this.haul) {
       const haul = haulPanel(this.haul, this.host.icons, w, h, () => {

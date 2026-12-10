@@ -15,6 +15,7 @@ import { parseScene, type SceneOptions } from '../game/scene';
 import { seeded } from '../game/deco';
 import { getLocale, t } from '../i18n';
 import { Shell } from '../ui/shell/Shell';
+import { LOBBY_KIT } from '../ui/lobby/lobbyParts';
 import type { Device } from '@hk/protocol';
 import { fakePlatform, type FakeHost, type FakePlatform } from './fakePlatform';
 import { fakeApp, installHeadless } from './headless';
@@ -58,6 +59,12 @@ export interface RigOptions extends FakeHost {
   random?: number;
 }
 
+// The lazy chunks, loaded with this module, so a spec file's collection pays for them and not its first test's
+// timeout (cold under coverage on a busy machine that alone passed 30 s): the run (Shell.ts imports ./runKit on
+// PLAY; loaded late it also outlasted `until`'s 100 frames) and the lobby's later tabs and panels (lobbyKit.ts),
+// which a test taps at once, before a fetch could land.
+await Promise.all([import('../ui/shell/run/runKit'), LOBBY_KIT.ready()]);
+
 /** Builds the shell the way boot.ts does, without starting it. */
 export async function rigShell(o: RigOptions = {}): Promise<ShellRig> {
   installHeadless();
@@ -66,9 +73,6 @@ export async function rigShell(o: RigOptions = {}): Promise<ShellRig> {
   const platform = fakePlatform(o, o.storage);
   const scene: SceneOptions = parseScene(o.query ?? '');
   art ??= loadArt(platform, parseScene(''), () => {}, false);
-  // the run's code is a lazy chunk (Shell.ts imports ./runKit on PLAY); loaded cold under coverage on a slow
-  // runner it outlasted `until`'s 100 frames, so a test's first PLAY timed out on CI: load it before the clock
-  await import('../ui/shell/run/runKit');
   const app = fakeApp();
   const net = new Backend(platform, o.api ?? null, 'test', getLocale, new BoardOutbox(new SafeStore(null)));
   const privacy = new PrivacyChoice(net, platform, 'http://hk.test', o.timeZone ?? 'America/New_York');
