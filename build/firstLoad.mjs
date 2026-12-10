@@ -17,9 +17,12 @@ const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
 /**
  * The web build's first screen, gzipped, at most (kB). 2026-12-10: 402.7, then 383.6 once the lobby's later
  * tabs and panels moved into a chunk of their own (client/src/ui/lobby/lobbyKit.ts, like the run's runKit.ts),
- * 386.4 with the options and foes translated into every language (all locales' tables are in the entry).
+ * 386.4 with the options and foes translated into every language (en and zh's tables were in the entry).
+ * P1: 367.9 with zh fetched like the other languages (only en stays in the entry, i18n/more.ts) and the
+ * other theme's languages left out of the build (build/theme.mjs otherThemeWords); the gate keeps about
+ * 4 kB of room for what the open sessions add (A1's body font, G1's cards).
  */
-export const GATE_KB = 389;
+export const GATE_KB = 372;
 
 /** The scripts index.html loads up front: its module entries and modulepreload links, as paths in the dist. */
 export function htmlScripts(html) {

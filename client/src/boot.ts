@@ -82,7 +82,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   const since = () => (typeof performance === 'undefined' ? 0 : performance.now());
   const script = since();
   const settings = loadSettings(platform.storage);
-  // a language past en and zh is its own chunk: fetched while the renderer comes up (English if it fails)
+  // every language past en is its own chunk (zh bundled on WeChat): fetched while the renderer comes up,
+  // awaited before the first text is drawn (English if it fails)
   const locale = pickLocale(settings, platform.languages());
   const lang = loadLocale(locale).then((ok) => setLocale(ok ? locale : DEFAULT_LOCALE));
   // the first screen's colour sheets come as WebP where the browser decodes them (a quarter of
