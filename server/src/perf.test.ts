@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { anomaliesOf, anomalyKey, droppedBelowPhone, middle, pacingOf, perfOf, sessionDevice, type PerfSnap } from './perf';
 import type { ClientEvent, EventBatch, PropValue } from './protocol';
-import { MemoryStore, PERF_KEEP_DAYS, PRUNE_EVERY_DAYS } from './store';
+import { PERF_KEEP_DAYS, PRUNE_EVERY_DAYS } from './store';
+import { MemoryStore } from './memoryStore';
 
 const snap = (over: Partial<PerfSnap>, p: Record<string, PropValue>): PerfSnap => ({
   day: '2026-10-01',

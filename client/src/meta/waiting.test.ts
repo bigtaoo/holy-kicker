@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newWeekly, weekKey } from './goals';
 import { BALANCE } from './balance';
-import { seasonOf } from './merit';
+import { seasonOf } from './season';
 import { lampsCost } from './lamps';
 import { newSave } from './save';
 import { trainNode } from './training';

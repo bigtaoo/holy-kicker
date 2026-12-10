@@ -4,7 +4,7 @@ import { engineFor } from './engines';
 import type { ReplayWire, RunEntry } from './protocol';
 import type { Verdict } from './resim';
 import { MAX_TRIES, ResimQueue } from './resimQueue';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 import { playChapter } from './testPlay';
 import { verifyNow, type ResimKind, type Verifier } from './verifier';
 
