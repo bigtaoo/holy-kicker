@@ -27,6 +27,10 @@ on:
         type: choice
         options: [testflight, none]
 
+# read-only: the signing and upload use secrets, not the workflow token
+permissions:
+  contents: read
+
 jobs:
   release:
     uses: ./.github/workflows/ios-app.yml

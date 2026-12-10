@@ -8,8 +8,7 @@ import { utcDay, type CodeRow, type Game, type LiveEvent, type PropValue } from 
 // tallies the window's events by liveKeys, the same rule for the memory store and MongoDB, and
 // liveOf turns the tally into rows; the route adds the vault's part (withVault).
 
-/** The events a store tallies for live ops, and the props liveKeys reads (MongoDB groups on them). */
-export const LIVE_EVENTS = ['share', 'claim', 'session'] as const;
+/** The props liveKeys reads (MongoDB groups on them); a store tallies the share, claim and session events. */
 export const LIVE_PROPS = ['from', 'to', 'kind', 'ok', 'via', 'what', 'event', 'step', 'steps'] as const;
 
 /** How many of each kind of live-ops event, by liveKeys. */

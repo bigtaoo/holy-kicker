@@ -9,6 +9,7 @@
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
+    "build:check": "vite build --logLevel warn && vite build --config vite.playgama.config.js --logLevel warn && vite build --config vite.ios.config.js --logLevel warn",
     "build:crazygames": "tsc --noEmit && vite build --config vite.crazygames.config.js",
     "dev:crazygames": "vite --config vite.crazygames.config.js",
     "preview:crazygames": "vite preview --config vite.crazygames.config.js --port 4174 --strictPort",

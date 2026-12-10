@@ -29,7 +29,7 @@ export const REPEAT_DELAY = 350;
 export const REPEAT_EVERY = 130;
 
 /** Gamepad buttons with an analog trigger read as down from this far. */
-export const TRIGGER_DOWN = 0.5;
+const TRIGGER_DOWN = 0.5;
 
 /** A Gamepad as the browser gives it, copied into a snapshot; null when there is none. */
 export function snapOf(pad: Gamepad | null | undefined): PadSnap | null {

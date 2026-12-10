@@ -20,7 +20,7 @@ export function dirOf(code: string): Dir | null {
 }
 
 /** How much more a sideways step counts than a step along the way: the ring keeps to its row or column. */
-export const CROSS_WEIGHT = 2;
+const CROSS_WEIGHT = 2;
 
 /**
  * The box `dir` moves to from `from`: of those whose middle lies that way, the one nearest along the

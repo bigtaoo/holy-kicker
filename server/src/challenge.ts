@@ -16,7 +16,7 @@ export function dailyOf(ms: number, engine = ENGINE_VERSION): Challenge {
 }
 
 /** The weekly's waves: one full chapter run. */
-export const WEEKLY_WAVES = 50;
+const WEEKLY_WAVES = 50;
 
 /** A week's loadout when weeklies.ts has none: relics, monks, left-out sutras and chapters cycling at different lengths. */
 export function rotationLoadout(start: number): ChallengeLoadout {

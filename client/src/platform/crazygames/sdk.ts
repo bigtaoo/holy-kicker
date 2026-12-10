@@ -21,7 +21,7 @@ export interface CgAdCallbacks {
   adError?: (error: unknown) => void;
 }
 
-export interface CgUser {
+interface CgUser {
   username?: unknown;
 }
 
@@ -73,7 +73,7 @@ export const SDK_WAIT_MS = 3000;
 const POLL_MS = 50;
 
 /** Runs fn, awaiting a promise, and turns every failure into undefined. */
-export async function settle(fn: () => unknown): Promise<unknown> {
+async function settle(fn: () => unknown): Promise<unknown> {
   try {
     return await fn();
   } catch {

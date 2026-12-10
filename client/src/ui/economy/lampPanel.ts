@@ -33,7 +33,7 @@ export function lampTitle(rank: number): string {
  * A butter lamp: a gold bowl on a foot and a flame (a cold wick while unlit), in the sticker
  * outline, `size` tall. A placeholder until the lobby's lamp art lands.
  */
-export function lampGlyph(size: number, lit: boolean): Graphics {
+function lampGlyph(size: number, lit: boolean): Graphics {
   const s = size / 140;
   const ink = { color: TEMPLE.outline, width: 7 * s };
   const g = new Graphics();

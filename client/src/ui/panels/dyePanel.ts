@@ -45,7 +45,7 @@ export function dyeName(id: string): string {
 }
 
 /** The swatches shown for `monk`: his own colours, the shop's and won dyes, this season's trial prize (to try on). */
-export function dyeChoices(save: SaveData, now: number, monk: MonkId): number[] {
+function dyeChoices(save: SaveData, now: number, monk: MonkId): number[] {
   const list = shopDyes(save, now, monk).map((d) => d + 1);
   const prize = trialPrize(save, now);
   if (prize >= 0 && !list.includes(prize + 1)) list.push(prize + 1);

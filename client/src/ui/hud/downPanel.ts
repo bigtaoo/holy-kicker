@@ -42,7 +42,7 @@ export function goalText(goal: Goal): string {
  * picture (at `iconScale`), the cause, one tip and the nearest goal, `width` wide at most.
  * Shared by the death panel and the results.
  */
-export function fallLines(info: DownInfo, wave: number, width: number, icons: IconSheet, iconScale = 1): [Container, number][] {
+function fallLines(info: DownInfo, wave: number, width: number, icons: IconSheet, iconScale = 1): [Container, number][] {
   const icon = fallIcon(info.cause, fallFigures(icons, info.monk));
   icon.scale.set(iconScale);
   const items: [Container, number][] = [[icon, 200 * iconScale]];

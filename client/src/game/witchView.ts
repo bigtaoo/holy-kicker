@@ -256,7 +256,7 @@ export function summonFx(fx: FxPool, x: number, y: number): void {
 }
 
 /** Paints a sprite as a flat white silhouette, alpha kept: a hit flash without baked white frames. */
-export function whiteFlash(): ColorMatrixFilter {
+function whiteFlash(): ColorMatrixFilter {
   const f = new ColorMatrixFilter();
   f.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0];
   return f;

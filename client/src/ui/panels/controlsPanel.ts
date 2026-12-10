@@ -15,7 +15,7 @@ import { choices, redrawing, settingsPage } from './optionRows';
 // twice and the toast says which action it came from. The page draws itself again in place, and
 // stops waiting when it is closed.
 
-export type ControlsTab = 'keyboard' | 'gamepad';
+type ControlsTab = 'keyboard' | 'gamepad';
 const TABS: readonly ControlsTab[] = ['keyboard', 'gamepad'];
 
 export interface ControlsActions {

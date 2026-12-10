@@ -7,15 +7,14 @@ import type { EvolveId } from '../../meta/codex';
 import { merge, mergeAll, type ItemId, type Tier } from '../../meta/gear';
 import { train } from '../../meta/training';
 import type { IconSheet } from '../hud/buildBar';
-import { codexTab, codexWidth } from './codexTab';
-import { codexSwitch, foesTab, type CodexView, type FoesView } from './foesTab';
+import type { CodexView, FoesView } from './foesTab';
 import { codexEntries } from '../../meta/codex';
 import { EconomyUi } from '../economy/lobbyEconomy';
 import type { CodeOutcome } from '../panels/giftCode';
 import type { PatrolLook } from '../economy/economyPanels';
-import { gearOverlay, gearTab, type GearActions, type GearOpen } from '../gear/gearTab';
+import type { GearActions, GearOpen } from '../gear/gearTab';
 import { inscribe } from '../../meta/inscriptions';
-import { MergeView } from '../gear/MergeView';
+import type { MergeView } from '../gear/MergeView';
 import { hintArrow, tabBar, topBar } from './lobbyBars';
 import { lobbyScenery } from './lobbyScenery';
 import { LobbyMotion } from './lobbyMotion';
@@ -26,13 +25,12 @@ import { figureFeet, isWide, playY, TAB_H, TOP_H } from './lobbyLayout';
 import { LobbyDrift, LobbyFigure } from './lobbyStage';
 import type { PlayButton } from './lobbyPlay';
 import { playTab } from './lobbyPlayTab';
-import { lobbySettings } from './lobbySettings';
 import type { SettingsPage } from '../panels/settingsPanel';
 import { TechniqueUi } from './techniqueRow';
-import { lobbySheet, type Sheet } from './lobbySheets';
+import type { Sheet } from './lobbySheets';
+import { LOBBY_KIT, type LobbyKit } from './lobbyParts';
 import { DyeSheet } from './dyeSheet';
 import type { PlayerName } from '../challenge/playerName';
-import { trainTab } from '../train/trainTab';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { BoardUi } from '../challenge/boardPanel';
 import { ChallengeUi } from '../challenge/challengePanel';
@@ -148,6 +146,12 @@ export class LobbyScreen implements Screen {
     this.view.position.set(f.x, f.y);
     this.view.scale.set(f.scale);
     this.econ.reset();
+    // the menu tabs and panels come in a chunk of their own (lobbyKit.ts), fetched as the lobby first draws;
+    // one shown before it is there draws once it is
+    const needsKit = (this.tab !== 'play' && this.tab !== 'shop') || this.settingsOpen || this.sheet !== null;
+    const kit = LOBBY_KIT.now(() => {
+      if (needsKit) this.relayout();
+    });
     const scene = lobbyScenery(f, this.tab, this.save.chapter, this.renderer, this.backdrop);
     this.view.addChild(new Graphics().rect(0, -f.h, f.w, 3 * f.h).fill(COLORS.bg), scene);
     this.figure = null;
@@ -176,10 +180,12 @@ export class LobbyScreen implements Screen {
     // the menu tabs hang from a fixed line under the top bar, so switching tabs does not move the titles
     const top = TOP_H + MENU_TOP;
     if (this.tab === 'play') this.playTab(f.w, f.h);
-    else if (this.tab === 'codex') this.codexTab(f.w, f.h, top);
-    else if (this.tab === 'gear') this.gearTab(f.w, f.h, top);
-    else if (this.tab === 'train') this.trainTab(f, top);
-    else this.shopTab(f.w, f.h, top);
+    else if (this.tab === 'shop') this.shopTab(f.w, f.h, top);
+    else if (!kit) {
+      // drawn once the kit is there
+    } else if (this.tab === 'codex') this.codexTab(kit, f.w, f.h, top);
+    else if (this.tab === 'gear') this.gearTab(kit, f.w, f.h, top);
+    else this.trainTab(kit, f, top);
     // a new player's next step before chapter 1 is cleared: an arrow bobbing over its tab (lobbyHint.ts)
     const hint = hintTab(this.save, Date.now(), this.tab);
     const tabs = this.view.addChild(tabBar(f.w, f.h, this.save, this.tab, this.icons, {
@@ -201,8 +207,8 @@ export class LobbyScreen implements Screen {
     const reminders = this.actions.settings.reminders && redrawn(this.actions.settings.reminders, () => this.relayout());
     if (privacy?.asking()) this.view.addChild(consentCard(f.w, f.h - TAB_H - 200, privacy));
     else if (reminders?.offering()) this.view.addChild(reminderCard(f.w, f.h - TAB_H - 200, reminders));
-    if (this.tab === 'gear' && this.gearOpen)
-      this.view.addChild(this.motion.panel('gear', gearOverlay(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
+    if (this.tab === 'gear' && this.gearOpen && kit)
+      this.view.addChild(this.motion.panel('gear', kit.gearOverlay(this.save, this.gearOpen, this.icons, f.w, f.h, this.gearActions())));
     const overlay = this.econ.overlay(f.w, f.h);
     if (overlay) this.view.addChild(this.motion.panel(this.econ.panelKey, overlay, overlay.children[0]));
     const daily = this.tab === 'play' ? this.challenge.overlay(f.w, f.h) : null;
@@ -211,11 +217,11 @@ export class LobbyScreen implements Screen {
     if (technique) this.view.addChild(this.motion.panel('technique', technique));
     const board = this.boards.overlay(f.w, f.h);
     if (board) this.view.addChild(this.motion.panel('board', board));
-    if (this.settingsOpen) {
+    if (this.settingsOpen && kit) {
       // its account page is a panel of its own, so going there and back pops like opening one
       this.view.addChild(
         this.motion.panel(this.accountOpen ? 'account' : this.settingsPage ?? 'settings',
-          lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
+          kit.lobbySettings(f.w, f.h, this.actions.settings, privacy, reminders, {
             accountOpen: this.accountOpen,
             openAccount: (open) => {
               this.accountOpen = open;
@@ -237,7 +243,7 @@ export class LobbyScreen implements Screen {
           })),
       );
     }
-    if (this.sheet) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(this.sheet, f)));
+    if (this.sheet && kit) this.view.addChild(this.motion.panel(this.sheet, this.sheetPanel(kit, this.sheet, f)));
     if (this.merging) this.view.addChild(this.merging.view);
     this.motion.after(this.view, { f, scene, tabs, content, tab: this.tab,
       purse: { bar, copper: this.save.copper, jade: this.save.jade, flying: (k) => this.flight.flying(k) } });
@@ -248,12 +254,12 @@ export class LobbyScreen implements Screen {
   }
 
   /** The monk or form panel over the lobby (lobbySheets.ts); a change redraws it. */
-  private sheetPanel(sheet: Sheet, f: UiFrame): Container {
+  private sheetPanel(kit: LobbyKit, sheet: Sheet, f: UiFrame): Container {
     const redraw = (save: SaveData) => {
       this.change(save);
       this.relayout();
     };
-    return lobbySheet(sheet, f, {
+    return kit.lobbySheet(sheet, f, {
       save: this.save,
       icons: this.icons,
       change: redraw,
@@ -326,9 +332,10 @@ export class LobbyScreen implements Screen {
   }
 
   private playMerge(show: ConstructorParameters<typeof MergeView>[4]): void {
-    if (!this.frame) return;
+    const kit = LOBBY_KIT.get();
+    if (!this.frame || !kit) return;
     this.merging?.destroy();
-    this.merging = new MergeView(this.renderer, this.icons, this.frame.w, this.frame.h, show, () => {
+    this.merging = new kit.MergeView(this.renderer, this.icons, this.frame.w, this.frame.h, show, () => {
       this.merging?.destroy();
       this.merging = null;
       this.relayout();
@@ -336,20 +343,20 @@ export class LobbyScreen implements Screen {
     this.relayout();
   }
 
-  private gearTab(w: number, h: number, top: number): void {
+  private gearTab(kit: LobbyKit, w: number, h: number, top: number): void {
     // the chosen monk stands among his gear: the Play tab's figure, updated and swapped like it
     const look = this.patrolLook();
     this.figureRig = look.rig;
     // a landscape Play tab's monk stands taller than the gear around him leaves room for
     this.figure = new LobbyFigure(look.rig, Math.min(this.figureH, FIGURE_H));
     const stand = { hero: this.figure.view, feet: figureFeet(h) - top, button: playY(h) - top };
-    const tab = gearTab(this.save, this.icons, this.gearActions(), h - TAB_H - top, stand, isWide(w, h));
+    const tab = kit.gearTab(this.save, this.icons, this.gearActions(), h - TAB_H - top, stand, isWide(w, h));
     tab.position.set(w / 2, top);
     this.view.addChild(tab);
   }
 
-  private trainTab(f: UiFrame, top: number): void {
-    const tab = trainTab(this.save, this.icons, this.trainPick, { train: () => {
+  private trainTab(kit: LobbyKit, f: UiFrame, top: number): void {
+    const tab = kit.trainTab(this.save, this.icons, this.trainPick, { train: () => {
       const now = Date.now();
       if (now - this.trainedAt < TRAIN_GAP_MS) return;
       const next = train(this.save);
@@ -413,19 +420,19 @@ export class LobbyScreen implements Screen {
     ({ figure: this.figure, figureRig: this.figureRig, figureH: this.figureH, play: this.play } = tab);
   }
 
-  private codexTab(w: number, h: number, top: number): void {
+  private codexTab(kit: LobbyKit, w: number, h: number, top: number): void {
     const [room, wide, sutras] = [h - TAB_H - top - 20, isWide(w, h), earnedSutras(this.save)];
     const evolved = { n: this.save.codex.length, total: codexEntries(this.save.codex, sutras).length };
-    const head = codexSwitch(this.codexView, evolved, this.save.foes.length, codexWidth(wide), (v) => {
+    const head = kit.codexSwitch(this.codexView, evolved, this.save.foes.length, kit.codexWidth(wide), (v) => {
       this.codexView = v;
       this.relayout();
     });
     const tab = this.codexView === 'enemies'
-      ? foesTab(this.save.foes, head, this.foesView, (v) => {
+      ? kit.foesTab(this.save.foes, head, this.foesView, (v) => {
         this.foesView = v;
         this.relayout();
       }, room, wide)
-      : codexTab(this.save.codex, sutras, this.icons, this.codexPick, (id) => {
+      : kit.codexTab(this.save.codex, sutras, this.icons, this.codexPick, (id) => {
         this.codexPick = id;
         this.relayout();
       }, room, wide, this.techniques.codexStart(), head);

@@ -21,7 +21,7 @@ import { unlockedRelics } from './unlocks';
 
 export type EventDef = LiveEvent;
 
-export interface EventStep {
+interface EventStep {
   /** Lanterns that open the step. */
   at: number;
   /** Copper, times the copper multiplier of the highest cleared stage (as the merit path). */
@@ -51,7 +51,7 @@ export interface EventProgress {
 }
 
 /** A replaced lantern track: its event and the steps paid (bit i, as `claimed`). */
-export interface PastTrack {
+interface PastTrack {
   id: string;
   claimed: number;
 }

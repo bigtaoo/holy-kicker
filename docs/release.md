@@ -42,31 +42,71 @@ engine versions"). So:
 ## Web and server (CI)
 
 Preconditions: the push is to `main`; the repository variables `SERVER_DEPLOY_ENABLED` and
-`WEB_DEPLOY_ENABLED` are `true` (`NEW_WEB_DEPLOY_ENABLED` stays `false` while the corgi is frozen).
+`WEB_DEPLOY_ENABLED` are `true` (`NEW_WEB_DEPLOY_ENABLED` stays `false` while the corgi is frozen);
+the repository secret `SERVER_DEPLOY_HOST` holds the box's address (below).
 
-1. Push to `main`. `.github/workflows/ci.yml` runs:
-   - `check`: `npm run check`.
-   - `smoke`: builds the web, CrazyGames, Playgama and iOS dists and plays each in headless
-     Chrome (`build/smoke.mjs`). On failure it uploads `smoke-shots`, the last screen of each
-     build. It also keeps the hidden source maps as the artifact `sourcemaps-<sha>` for 90 days.
-   - `deploy-server`: ships the backend to `blightbloom` (`server/deploy/ci-deploy.sh`). If the
-     new server is not healthy within 90 s it puts the previous one back and fails the job.
-   - `deploy-web`: runs only if the server deploy succeeded or was switched off. It runs
-     `npm run build`, then `npx -y wrangler@4.118.0 deploy -c wrangler/web.jsonc` (the worker
-     `holy-kicker-web` on h.gamestao.com), then fetches h.gamestao.com from outside.
+1. Push to `main`. `.github/workflows/ci.yml` runs (every action pinned by commit SHA, the token
+   read-only, each job with a timeout):
+   - `check`: `npm run check` (20 min cap). It builds the web, Playgama and iOS dists and weighs the
+     web's first screen (`check:firstload`, `build/firstLoad.mjs --gate`: gzip of what the first screen
+     downloads, at most `GATE_KB`; the run (`ui/shell/run/runKit.ts`) and the lobby's later tabs and panels
+     (`ui/lobby/lobbyKit.ts`) load as chunks of their own, so a new big import belongs in one of them). The shelved hosts (WeChat with its 4 MB package gate, CrazyGames,
+     GameDistribution) are built each night instead (`nightly.yml`, below).
+   - `smoke`: builds the web, Playgama and iOS dists and plays each in headless Chrome
+     (`build/smoke.mjs`). On failure it uploads `smoke-shots`, the last screen of each build. It keeps
+     the hidden source maps as `sourcemaps-<sha>` for 90 days and, on a push to `main`, the web dist it
+     just played as `web-dist-<sha>` for 7 days.
+   - `webkit`: plays the web and iOS builds in WebKit, replays the golden runs there and loses the
+     WebGL context mid-run (CLAUDE.md "Layout"). A deploy gate since 2026-12-10: of its 15 runs before
+     that, the 4 red ones were 2 real breaks and 2 runs of a context-loss test fixed in `df847338`; none
+     was flaky.
+   - `deploy-server`: after `check`, `smoke` and `webkit`, ships the backend to `blightbloom`
+     (`server/deploy/ci-deploy.sh`, ssh to `deploy@$SERVER_DEPLOY_HOST`). If the new server is not
+     healthy within 90 s it puts the previous one back and fails the job.
+   - `deploy-web`: runs only if the server deploy succeeded or was switched off. It does **not**
+     build: it downloads `web-dist-<sha>`, the dist `smoke` played, checks that it holds `index.html`,
+     `_headers` and the JS assets, runs `npx -y wrangler@4.118.0 deploy -c wrangler/web.jsonc` (the
+     worker `holy-kicker-web` on h.gamestao.com), then fetches h.gamestao.com from outside.
 2. A push that changes nothing in the server bundle restarts nothing on the box.
 3. The server can also go out by hand with `npm run deploy:server`. That path has **no automatic
    rollback** (server/README.md "Deploy").
 
 Confirm it landed:
 
-- In the Actions run, all four jobs are green.
+- In the Actions run, all six jobs are green (`deploy-new` is skipped while the corgi is frozen).
 - `https://hk.gamestao.com/health` answers `"ok":true`.
 - Open h.gamestao.com in a fresh tab and play past the first level-up. Hashed assets are cached
   for a year (`build/cacheHeaders.mjs`); `index.html` is not. A tab still holding the old page
   that asks for a chunk that is gone gets a 404 and reloads itself once.
 - Within the hour, the dashboard (https://hk.gamestao.com/dash, host `web`) shows the new build
   id with sessions and runs, and no new top error under "device anomalies".
+
+### The secret `SERVER_DEPLOY_HOST`
+
+The box's address used to sit in `ci.yml`, in a public repository. It is now the repository
+secret `SERVER_DEPLOY_HOST` (Settings → Secrets and variables → Actions → New repository secret).
+Its value is the `hostname` line of `ssh -G blightbloom` on the owner's machine, the same address
+the `SERVER_SSH_KNOWN_HOSTS` variable's line starts with. Without it `deploy-server` fails at once
+with "the secret SERVER_DEPLOY_HOST is not set", and `deploy-web` waits behind it.
+
+### First push after the CI hardening (2026-12-10) **未演练**
+
+The changes of R6 (`ci.yml`, `nightly.yml`, the pinned actions in every workflow) could not run before
+the 12-14 push. On that push:
+
+1. Before pushing, set the secret `SERVER_DEPLOY_HOST` (above).
+2. Every job starts at all: a pinned SHA that does not resolve fails the job at "Set up job"
+   ("Unable to resolve action"). Fix the SHA from the action's release page, keep the `# vX.Y.Z`
+   comment (dependabot reads it).
+3. `smoke` lists the artifact `web-dist-<sha>` next to `sourcemaps-<sha>`.
+4. `deploy-server` logs the ssh to `deploy@***` (the secret masked) and the health check passes.
+5. `deploy-web` shows the step "the dist is whole" green and no `npm ci` or build step; the outside
+   fetch of h.gamestao.com finds the build id of this commit.
+6. Actions → `nightly` → Run workflow, once by hand: the shelved builds, the WeChat package gate and
+   the CrazyGames smoke pass. After that it runs at 02:17 UTC each night; a red night mails the last
+   person to edit its schedule. GitHub switches scheduled workflows off after 60 days without a push.
+7. If one of these fails and blocks a release, the old way is one revert of the R6 commits away; the
+   server and web are not touched by it.
 
 ## Playgama
 

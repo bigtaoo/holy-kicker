@@ -54,10 +54,10 @@ export interface ChallengeDoc extends Best {
 export const ahead = (a: Best, b: Best) => a.score > b.score || (a.score === b.score && a.at < b.at);
 
 /** Weekly challenges keep the best of any number of runs; dailies the first. */
-export const bestOf = (challenge: string) => challenge.startsWith('w');
+const bestOf = (challenge: string) => challenge.startsWith('w');
 
 /** A verified run keeps its replay only on a weekly board, where the top runs can be watched; a daily's is dropped. */
-export function keptReplay(doc: ChallengeDoc): ChallengeDoc {
+function keptReplay(doc: ChallengeDoc): ChallengeDoc {
   if (bestOf(doc.challenge)) return doc;
   const { replay: _, ...rest } = doc;
   return rest;

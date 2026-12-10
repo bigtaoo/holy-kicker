@@ -10,7 +10,7 @@ import type { PickWire } from '@hk/protocol';
 export type SeekTarget = { tick: number } | { wave: number };
 
 /** Ticks a seek simulates per frame; about 8 ms on a phone keeps the screen responsive. */
-export const SEEK_TICKS = 400;
+const SEEK_TICKS = 400;
 
 /** Whether `e` is at `target`, or at the replay's last tick `end`, which no seek passes. */
 export function reached(e: Engine, target: SeekTarget, end: number): boolean {

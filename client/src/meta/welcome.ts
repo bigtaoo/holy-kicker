@@ -43,7 +43,7 @@ export function giftReady(save: SaveData, now: number): boolean {
 }
 
 /** The gift's gear as `save` would get it, or null for none. */
-export function giftDrop(save: SaveData, gift: WelcomeGift): Drop | null {
+function giftDrop(save: SaveData, gift: WelcomeGift): Drop | null {
   return gift.item === null ? null : { item: gift.item === 'relic' ? save.relic : gift.item, tier: gift.tier };
 }
 

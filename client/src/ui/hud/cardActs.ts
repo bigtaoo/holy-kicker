@@ -19,7 +19,7 @@ export interface HandActs {
 /** The ad reroll: the host is being asked, can play one, cannot, or one plays now. */
 export type AdState = 'asking' | 'ready' | 'none' | 'playing';
 
-export type ActKey = 'reroll' | 'adReroll' | 'ban' | 'cancel' | 'skip' | 'hint';
+type ActKey = 'reroll' | 'adReroll' | 'ban' | 'cancel' | 'skip' | 'hint';
 
 export interface ActButton {
   key: ActKey;

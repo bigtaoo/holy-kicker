@@ -14,9 +14,9 @@ export const maxBody = (path: string) => (BIG.includes(path) ? LIMITS.reportByte
  * every run end sends its replay next to its run, so there is room for a burst; BODY_MS keeps a slow
  * upload from holding a place.
  */
-export const BIG_READS = 32;
+const BIG_READS = 32;
 /** A body not fully read by then is cut off (408). */
-export const BODY_MS = 20_000;
+const BODY_MS = 20_000;
 
 /** Counts the big bodies being read: take() before reading one (false: too many already), give() when done. */
 export class BodyGate {

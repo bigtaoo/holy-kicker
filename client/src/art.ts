@@ -223,7 +223,7 @@ export async function loadMonkArt(platform: Platform, art: Art, monk: MonkId): P
  * single texels out of them, which sparkles. Set before its first draw, when the GPU copy is
  * made (WebGL1 skips it for a texture that is not 2^n).
  */
-export function mipmapped(tex: Texture): Texture {
+function mipmapped(tex: Texture): Texture {
   tex.source.autoGenerateMipmaps = true;
   return tex;
 }

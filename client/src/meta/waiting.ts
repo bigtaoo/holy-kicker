@@ -84,7 +84,7 @@ export function waitingCount(w: Waiting): number {
 }
 
 /** The Train tab is open and its next node affordable. */
-export function canTrain(save: SaveData): boolean {
+function canTrain(save: SaveData): boolean {
   return !tabLock(save, 'train') && trainBlock(save) === null;
 }
 

@@ -8,7 +8,7 @@ import type { SaveData } from './save';
 // is still to come is enrolled, an older player is kept as not enrolled (''). The arm stays in the
 // save (through cloud merges) and tags every event batch (`exp`), so the dashboard splits by it.
 
-export interface Experiment {
+interface Experiment {
   /** What it tests and what its arms do, for whoever reads the table. */
   note: string;
   /** The hosts it enrolls new players on; none: it enrolls nobody (a dev ?arm= still can). */

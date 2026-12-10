@@ -19,10 +19,8 @@ import { SlicedVerifier, type Verifier } from './verifier';
 // runs again (and every REREAD_RETRY_MS while that read fails), so an overflow waits for room, not
 // for a restart.
 
-export { SLICE_TICKS } from './verifier';
-
 /** References queued at most; a run past it stays pending in the store until the queue drains. */
-export const QUEUE_CAP = 10_000;
+const QUEUE_CAP = 10_000;
 
 /** How long after a failed read of the store's pending runs (after an overflow) it is tried again. */
 export const REREAD_RETRY_MS = 60_000;

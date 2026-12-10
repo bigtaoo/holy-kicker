@@ -40,7 +40,7 @@ export const ALIVE_EVERY = 60;
 export const DOWN_AD_WAIT_MS = 2000;
 
 /** The experience in the gems resting within GATHER.reach of `p`, as a share of the next level's. */
-export function lyingShare(s: SimState, p: Player): number {
+function lyingShare(s: SimState, p: Player): number {
   const r2 = (GATHER.reach * FP) ** 2;
   let xp = 0;
   for (const g of s.gems) if (!g.flying && (g.x - p.x) ** 2 + (g.y - p.y) ** 2 <= r2) xp += g.value;
@@ -69,7 +69,7 @@ export function firstGoal(wave: number, waveT: number, chest: number, last: numb
 }
 
 /** firstGoal's line as its text key and the seconds it counts. */
-export function goalCountdown(wave: number, waveT: number, chest: number, last: number): {
+function goalCountdown(wave: number, waveT: number, chest: number, last: number): {
   key: 'run.eliteIn' | 'run.chestIn' | 'run.bossIn';
   n: number;
 } | null {

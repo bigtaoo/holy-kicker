@@ -1,0 +1,29 @@
+{
+  // The dead-code check (`npm run check:deadcode`, build/checkDeadCode.mjs; docs/lint.md "Dead code"): knip
+  // fails on a file nothing reaches, an export or exported type nothing imports, or a dependency nothing uses.
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // the engine is consumed as source and keeps its own rules (engine/README.md)
+  "ignoreWorkspaces": ["engine"],
+  // dprint loads its TypeScript plugin by path (dprint.json "plugins")
+  "ignoreDependencies": ["@dprint/typescript"],
+  // smokeProxy.mjs finds openssl on the PATH or in Git for Windows
+  "ignoreBinaries": ["openssl"],
+  // the layout sweep's page scripts import the client's sources through Vite's dev server
+  "ignoreUnresolved": ["^/src/"],
+  "workspaces": {
+    ".": {
+      "entry": ["build/*.mjs", "tools/*.mjs"],
+      "project": ["build/**/*.mjs", "tools/**/*.mjs"]
+    },
+    "client": {
+      // every host's entry (main.*.ts), the dev-only modules main.ts loads by URL switch, the builds' configs
+      "entry": ["src/main*.ts", "src/dev/*.ts", "vite*.config.js", "capacitor.config.ts"],
+      "project": ["src/**/*.ts"],
+      "ignore": ["wechat/**", "ios/**", "dist*/**"]
+    },
+    "server": {
+      "entry": ["src/index.ts", "build.mjs", "fixtures/engines/*.mjs"],
+      "project": ["src/**/*.ts"]
+    }
+  }
+}

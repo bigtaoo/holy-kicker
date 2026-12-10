@@ -13,7 +13,7 @@ import { seasonOf } from './season';
 
 export type MeritSource = 'task' | 'dailyBonus' | 'goal' | 'weekBonus';
 
-export interface MeritStep {
+interface MeritStep {
   /** Points that open the step. */
   at: number;
   /** Copper, times the copper multiplier of the highest cleared stage. */

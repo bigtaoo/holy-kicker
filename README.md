@@ -38,8 +38,11 @@ release builds read none of them.
 
 `npm run check` runs the typecheck, the 500-line file limit, the import-cycle scan, the WebP twins, the theme list, the
 tests with the coverage ratchet (`npm run coverage -- --update` after adding tests), the server
-build, the WeChat, CrazyGames, Playgama, GameDistribution and iOS web builds, the WeChat 4 MB
-main-package gate and the scan for dev switches in release bundles. Not in check:
+build, the web, Playgama and iOS builds, the scan for dev switches in release bundles and the web's
+first-screen weight (`check:firstload`). Not in check:
+
+- `npm run check:shelved` — the WeChat, CrazyGames and GameDistribution builds and the WeChat 4 MB
+  main-package gate (CI runs it each night, `.github/workflows/nightly.yml`).
 
 - `npm run smoke` — plays the built web game in a browser against an in-memory backend (CI runs it).
 - `npm run sweep:layout` — every screen's labels at phone, tablet and desktop sizes against a

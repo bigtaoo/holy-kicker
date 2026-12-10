@@ -12,7 +12,7 @@ const LAST_RETURN = RETURN_DAYS[RETURN_DAYS.length - 1];
 const DAY_MS = 86_400_000;
 
 /** Where the player was when the game went to the background (the `leave` event). */
-export const PLACES = ['lobby', 'run', 'results', 'title', 'other'] as const;
+const PLACES = ['lobby', 'run', 'results', 'title', 'other'] as const;
 
 export interface DayZero {
   /** Launches, run starts, runs finished (died, won or gave up), chapters cleared (cleared()), runs given up. */
@@ -67,7 +67,7 @@ export interface Player {
 }
 
 /** The arms and the tester mark a batch carries, as kept on its install. */
-export function tagsOf(b: Pick<EventBatch, 'exp' | 'tester'>): Pick<Player, 'exp' | 'tester'> {
+function tagsOf(b: Pick<EventBatch, 'exp' | 'tester'>): Pick<Player, 'exp' | 'tester'> {
   const exp = expPairs(b.exp);
   return { ...(exp.length > 0 && { exp }), ...(b.tester && { tester: true as const }) };
 }

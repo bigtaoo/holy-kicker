@@ -59,7 +59,7 @@ export function fakeAds(): FakeAds {
 }
 
 /** Where a finger taps `c`: on its words (or its middle without any), in stage coordinates. */
-export function spotOf(c: Container): Point {
+function spotOf(c: Container): Point {
   const words = all(c).find((n): n is Text => n instanceof Text && n.text !== '');
   const b = (words ?? c).getBounds();
   return new Point(b.x + b.width / 2, b.y + b.height / 2);
@@ -108,7 +108,7 @@ function local(c: Container, at: Point): [number, number] {
 }
 
 /** Finds the button reading `t(key)`; throws, listing what is on screen, when there is none. */
-export function button(rig: ShellRig, key: string, vars?: Record<string, string | number>): Container {
+function button(rig: ShellRig, key: string, vars?: Record<string, string | number>): Container {
   const text = t(key as never, vars);
   const c = findTap(rig.app.stage, text);
   if (!c) throw new Error(`no button "${text}" on screen: ${JSON.stringify(rig.texts())}`);
@@ -165,7 +165,7 @@ export async function doubleTap(rig: ShellRig, c: Container): Promise<void> {
 }
 
 /** The top bar's jade and copper as it shows them: the two amounts right of the player's name. */
-export function wallet(rig: ShellRig): { jade: string; copper: string } {
+function wallet(rig: ShellRig): { jade: string; copper: string } {
   // by name: a long player name stacks the two pills, one over the other (lobbyBars.ts purse)
   const shown = all(rig.app.stage);
   const amount = (kind: string) => shown.find((c): c is Text => c instanceof Text && c.label === `amount_${kind}`);

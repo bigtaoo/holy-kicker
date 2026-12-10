@@ -21,7 +21,7 @@ export interface FakeServer {
   fetch: typeof fetch;
 }
 
-export const API = 'http://hk.test';
+const API = 'http://hk.test';
 
 /** `calls` may be a log the test shares with other recorders, to read one order across them. */
 export function fakeServer(calls: string[] = []): FakeServer {

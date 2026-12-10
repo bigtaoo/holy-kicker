@@ -20,7 +20,7 @@ export const API = 'http://hk.test';
 const SALT = 'boards';
 
 /** How the link answers: the server's reply, no network (`down`), a 503 (`fail`), or never (`hang`). */
-export type Link = 'up' | 'down' | 'fail' | 'hang';
+type Link = 'up' | 'down' | 'fail' | 'hang';
 
 export interface BoardServer {
   link: Link;

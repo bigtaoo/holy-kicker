@@ -136,7 +136,7 @@ export interface SlowBeat {
  * client/src/game/firstRun.test.ts locks its first cards, so an engine change that reshuffles
  * them fails there and wants the seed search run again.
  */
-export interface FirstRunBalance {
+interface FirstRunBalance {
   seed: number;
   autoPicks: number;
   /**
@@ -159,7 +159,7 @@ export interface FirstRunBalance {
  * and skilled, chapter 1, seeds 1-8, no meta upgrades, 2026-10-16): both medians, which agree
  * within a level; the standing-still bot sits 4-6 levels below from wave 5 on.
  */
-export interface FallBalance {
+interface FallBalance {
   levelEvery: number;
   levels: number[];
   levelGap: number;
@@ -174,12 +174,12 @@ export interface FallBalance {
  * A new player's first `runs` runs of chapter 1, before it is ever cleared, get `bonus` on top of
  * any grit (loadout.ts), so the first runs reach the twenties and a clear comes within a few tries.
  */
-export interface NoviceBalance {
+interface NoviceBalance {
   runs: number;
   bonus: Partial<Record<Stat, number>>;
 }
 
-export interface GritBalance {
+interface GritBalance {
   max: number;
   minWaves: number;
   bonus: Partial<Record<Stat, number>>;

@@ -8,7 +8,7 @@ import { earnedSutras } from './unlocks';
 // pick between the two spells that run raised highest. Pure, so it is tested without Pixi.
 
 /** Spells that fill the first run's two cards when it raised fewer than two (a tie goes to the earlier slot). */
-export const LESSON_FILL: readonly SpellId[] = ['incense', 'cymbal'];
+const LESSON_FILL: readonly SpellId[] = ['incense', 'cymbal'];
 
 const isSpell = (v: unknown): v is SpellId => SPELL_IDS.includes(v as SpellId);
 const needsSutra = (id: SpellId) => SUTRA_IDS.includes(id as SutraId);

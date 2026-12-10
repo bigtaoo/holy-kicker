@@ -8,7 +8,7 @@
 
 type Listener = (e: FakeEvent) => void;
 
-export interface FakeEvent {
+interface FakeEvent {
   type: string;
   key?: string;
   persisted?: boolean;
@@ -17,13 +17,13 @@ export interface FakeEvent {
   preventDefault(): void;
 }
 
-export function fakeEvent(type: string, init: Partial<FakeEvent> = {}): FakeEvent {
+function fakeEvent(type: string, init: Partial<FakeEvent> = {}): FakeEvent {
   return { type, stopped: false, stopPropagation() {
     this.stopped = true;
   }, preventDefault() {}, ...init };
 }
 
-export class FakeTarget {
+class FakeTarget {
   private readonly listeners = new Map<string, Listener[]>();
   /** Set by the platform code that wants the parent to see the event, as in the DOM. */
   parent: FakeTarget | null = null;

@@ -10,7 +10,7 @@ import { sliceSheet, type MobSheet } from './mobView';
 // starts, from the sheet's own white flash copies (stamped around the frame in a ring, tinted,
 // under the frame), into a sheet whose frames are padded so a rim never bleeds into the next.
 
-export interface OutlineStyle {
+interface OutlineStyle {
   /** Rim width in sheet px. */
   px: number;
   color: number;
@@ -19,7 +19,7 @@ export interface OutlineStyle {
 }
 
 /** Pale teal-white: cold like the enemies, and far from the hero's saffron. */
-export const ELITE_OUTLINE: OutlineStyle = { px: 7, color: 0xe2f2ee, steps: 12 };
+const ELITE_OUTLINE: OutlineStyle = { px: 7, color: 0xe2f2ee, steps: 12 };
 
 /** `meta` with every frame grown by `pad` on each side (the drawing stays where it was in it). */
 export function paddedMeta(meta: SheetMeta, pad: number): SheetMeta {

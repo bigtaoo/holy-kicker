@@ -13,7 +13,7 @@ import type { SaveData } from './save';
 // list only ever grows at its end: a save keeps its bits by index. Nothing here reaches the engine, a replay
 // or a board. Pure: (save, now) in, save out.
 
-export type DyeTier = 'cloth' | 'mineral' | 'gold' | 'season' | 'event' | 'offering';
+type DyeTier = 'cloth' | 'mineral' | 'gold' | 'season' | 'event' | 'offering';
 /** The tiers never on sale. */
 type Given = 'event' | 'offering';
 const given = (tier: DyeTier): tier is Given => tier === 'event' || tier === 'offering';

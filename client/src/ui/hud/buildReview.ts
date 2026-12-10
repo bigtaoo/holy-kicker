@@ -7,7 +7,7 @@ import { SOURCES, spellSource, totalDealt, type MonkId, type PassiveId, type Pla
 // fat monk's belly, the Holy Kick, the rest and the map's own hazards and props (act 2) only once they have dealt or felled something.
 // Pure: no Pixi, tested next to it.
 
-export type ReviewKind = 'relic' | 'spell' | 'monk' | 'kick' | 'other' | 'map';
+type ReviewKind = 'relic' | 'spell' | 'monk' | 'kick' | 'other' | 'map';
 
 export interface ReviewRow {
   kind: ReviewKind;

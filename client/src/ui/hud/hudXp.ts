@@ -23,7 +23,7 @@ import { beadRow, type Bead } from './beads';
 const XP_H = 30;
 /** A bead's width on the monk's string. */
 const BEAD_D = 38;
-export const XP_Y = 52;
+const XP_Y = 52;
 /** The level flash waits for the bar to run full, then fades over FLASH seconds. */
 const FLASH_DELAY = 0.15;
 const FLASH = 0.4;

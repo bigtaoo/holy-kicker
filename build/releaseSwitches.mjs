@@ -6,7 +6,9 @@
 // The switch names come from the source itself: every `.get('x')` / `.has('x')` in a client file
 // that handles URLSearchParams (game/scene.ts parseScene, net/backend.ts apiBase, the web
 // platform's fakes, ...), so a new switch is covered the day it is added.
-//   node build/releaseSwitches.mjs       the dists `npm run check` builds (CrazyGames, Playgama, iOS, WeChat)
+//   node build/releaseSwitches.mjs           the dists `npm run check` builds (web, Playgama, iOS)
+//   node build/releaseSwitches.mjs <dir>...  those folders of client/ (`npm run check:shelved`: CrazyGames,
+//                                            GameDistribution, WeChat, each night in nightly.yml)
 // build/smoke.mjs runs the same check on every dist it plays (web too).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -46,7 +48,7 @@ export function switchReads(dist, names = switchNames()) {
   return [...new Set(found)];
 }
 
-const CHECKED = ['dist-crazygames', 'dist-playgama', 'dist-gamedistribution', 'dist-ios', 'wechat/js'];
+const CHECKED = ['dist', 'dist-playgama', 'dist-ios'];
 
 if (isMain(import.meta.url)) {
   const names = switchNames();
@@ -54,8 +56,10 @@ if (isMain(import.meta.url)) {
   for (const n of ['wave', 'sutras', 'relic', 'api', 'direct', 'ads']) {
     if (!names.has(n)) throw new Error(`releaseSwitches: the switch ?${n} was not found in client/src; fix the scan`);
   }
+  const asked = process.argv.slice(2);
+  const dirs = asked.length ? asked : CHECKED;
   let failed = 0;
-  for (const dir of CHECKED) {
+  for (const dir of dirs) {
     const dist = join(CLIENT, dir);
     if (!existsSync(dist)) {
       console.error(`client/${dir} is missing; build it first`);
@@ -70,5 +74,5 @@ if (isMain(import.meta.url)) {
     console.error('Gate the read on import.meta.env.DEV (as main.ts does parseScene), or rename a lookup that only looks like one.');
     process.exit(1);
   }
-  console.log(`releaseSwitches: ${names.size} dev switches, none read by ${CHECKED.join(', ')}`);
+  console.log(`releaseSwitches: ${names.size} dev switches, none read by ${dirs.join(', ')}`);
 }

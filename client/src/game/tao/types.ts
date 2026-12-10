@@ -4,7 +4,7 @@
 
 export type Easing = 'linear' | 'step' | 'ease-in' | 'ease-out' | 'ease-in-out';
 
-export interface TaoBone {
+interface TaoBone {
   id: string;
   /** null only for "root"; parents are always listed before their children. */
   parent: string | null;
@@ -14,7 +14,7 @@ export interface TaoBone {
 }
 
 /** One image drawn on a bone. Slots are listed back to front. */
-export interface TaoSlot {
+interface TaoSlot {
   id: string;
   bone: string;
   image: string;
@@ -23,7 +23,7 @@ export interface TaoSlot {
   y: number;
 }
 
-export interface TaoFrame {
+interface TaoFrame {
   x: number;
   y: number;
   w: number;
@@ -38,7 +38,7 @@ export interface TaoKey {
   e?: Easing;
 }
 
-export interface TaoBoneTracks {
+interface TaoBoneTracks {
   rotate?: TaoKey[];
   translate?: TaoKey[];
   scale?: TaoKey[];

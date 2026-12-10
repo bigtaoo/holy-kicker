@@ -13,7 +13,7 @@ import { boardBonusReady, boardClaimable, boardState, bumpBoard, drawTasks, merg
 export type { TaskKind, TaskState } from './taskPool';
 
 /** A task as balance.json lists it. */
-export interface TaskGoal {
+interface TaskGoal {
   kind: TaskKind;
   n: number;
 }
@@ -63,7 +63,7 @@ export function untilNextDay(now: number): number {
 const goals = (list: readonly TaskGoal[]): Task[] => list.map((g) => ({ kind: g.kind, n: g.n, id: '' }));
 
 /** The tasks of day `day`: the easy set on the player's first day, else a draw from the pool. */
-export function dayTasks(save: SaveData, day: number): Task[] {
+function dayTasks(save: SaveData, day: number): Task[] {
   return save.firstDay !== 0 && save.firstDay === day ? goals(DAILY.firstDay) : drawTasks(DAILY.pool, DAILY.count, save, day);
 }
 
@@ -147,11 +147,6 @@ export function taskState(d: Daily, i: number): TaskState {
 /** Tasks that can be claimed now, plus the bonus once it is ready. */
 export function claimable(save: SaveData, now: number): number {
   return boardClaimable(today(save, now));
-}
-
-/** The bonus waits for every task to be claimed. */
-export function bonusReady(d: Daily): boolean {
-  return boardBonusReady(d);
 }
 
 /** Pays task `i` when it is done and not yet claimed. */

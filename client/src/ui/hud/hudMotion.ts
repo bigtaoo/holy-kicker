@@ -8,7 +8,7 @@ import type { BuildSlot } from './buildSlots';
 /** The banner slams from SLAM_FROM times its size to 1 over SLAM seconds, the ink stroke drawn under it over INK. */
 export const SLAM_FROM = 1.3;
 export const SLAM = 0.2;
-export const INK = 0.24;
+const INK = 0.24;
 
 export interface BannerPose {
   scale: number;

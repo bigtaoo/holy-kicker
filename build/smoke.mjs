@@ -16,7 +16,8 @@
 // re-simulation refuses, or a ranked or challenge run that ended but was never posted fails it.
 // The portal SDKs are fakes served in place of their CDN scripts, and every other outside request
 // is answered empty, so the test needs no network and sends nothing anywhere.
-//   node build/smoke.mjs                 every dist below but the frozen corgi (build them first)
+//   node build/smoke.mjs                 every dist below but the frozen corgi and the shelved CrazyGames
+//                                        (build them first)
 //   node build/smoke.mjs web ios         just those
 //   SMOKE_QUICK=1 node build/smoke.mjs   only the first run's fight, for SMOKE_SECONDS (30)
 //   SMOKE_CPU=8 node build/smoke.mjs     the page's CPU slowed 8x, frames as slow as on a CI runner
@@ -56,7 +57,8 @@ const TARGETS = {
   web: { root: 'dist', page: '/' },
   // frozen (docs/reskin.md "Frozen"): played only when asked for by name
   corgi: { root: 'dist-new', page: '/new/', frozen: true },
-  crazygames: { root: 'dist-crazygames', page: '/' },
+  // shelved: played each night (nightly.yml), not before a deploy
+  crazygames: { root: 'dist-crazygames', page: '/', shelved: true },
   playgama: { root: 'dist-playgama', page: '/' },
   ios: { root: 'dist-ios', page: '/' },
 };
@@ -351,7 +353,7 @@ async function main() {
   const asked = process.argv.slice(2);
   const unknown = asked.filter((n) => !TARGETS[n]);
   if (unknown.length) throw new Error(`unknown build ${unknown.join(', ')}; one of ${Object.keys(TARGETS).join(', ')}`);
-  const names = asked.length ? asked : Object.keys(TARGETS).filter((n) => !TARGETS[n].frozen);
+  const names = asked.length ? asked : Object.keys(TARGETS).filter((n) => !TARGETS[n].frozen && !TARGETS[n].shelved);
   const t0 = Date.now();
   // Chrome itself: the runner's (and a desktop's) installed Chrome, no download; WebKit: one per smoke
   const browser = WEBKIT

@@ -169,8 +169,9 @@ npm test -w server
 
 ## Deploy
 
-It runs on the box daydayup owns (Hetzner `blightbloom`, 62.238.1.182; ssh alias
-`blightbloom`) and shares nothing with daydayup but the machine: its own compose project in
+It runs on the box daydayup owns (Hetzner `blightbloom`; ssh alias `blightbloom`, whose address
+`ssh -G blightbloom` prints and CI reads from the secret `SERVER_DEPLOY_HOST`, not from this
+public repo) and shares nothing with daydayup but the machine: its own compose project in
 `/home/deploy/holykicker` (`deploy/`), its own network, its own Atlas cluster, its own secrets.
 Three containers: `hk-api` (256 MB, heap capped at 160 MB; no published port), `hk-tunnel`
 (cloudflared) and `hk-backup` (a nightly `mongodump`, "Backups" below). The
@@ -280,16 +281,21 @@ half is the repo Secret `SERVER_DEPLOY_KEY`) that can do one thing on the box: i
 in `/home/deploy/.ssh/authorized_keys` as
 `command="/home/deploy/holykicker-ci-deploy.sh",restrict ssh-ed25519 AAAA... holykicker-ci`, so
 whatever it asks for, sshd runs `server/deploy/ci-deploy.sh` as `deploy`, with no pty and no
-forwarding. Repo Variables: `SERVER_DEPLOY_ENABLED=true`, `SERVER_SSH_KNOWN_HOSTS` (the box's
-ed25519 host key line, checked against `/etc/ssh/ssh_host_ed25519_key.pub`).
+forwarding. Repo Secret `SERVER_DEPLOY_HOST`: the box's address (`ssh -G blightbloom | grep '^hostname'`),
+kept out of the public workflow file. Repo Variables: `SERVER_DEPLOY_ENABLED=true`, `SERVER_SSH_KNOWN_HOSTS`
+(the box's ed25519 host key line under that same address, checked against
+`/etc/ssh/ssh_host_ed25519_key.pub`).
 
 The live script sits outside the deploy target so a deploy cannot replace it; after editing
 `ci-deploy.sh`, install it again:
 
 ```bash
-tr -d '
-' < server/deploy/ci-deploy.sh | ssh blightbloom 'install -o deploy -g deploy -m 700 /dev/stdin /home/deploy/holykicker-ci-deploy.sh'
+tr -d '\r' < server/deploy/ci-deploy.sh | ssh blightbloom 'f=/home/deploy/holykicker-ci-deploy.sh; cat > $f.new && bash -n $f.new && chown deploy:deploy $f.new && chmod 700 $f.new && mv $f.new $f && md5sum $f'
 ```
+
+The md5 should equal `tr -d '\r' < server/deploy/ci-deploy.sh | md5sum`. (`install … /dev/stdin`
+fails over this ssh.) Last reinstalled 2026-12-10; the 2026-10-06 script it replaced had no
+automatic rollback.
 
 Secrets live in `D:secrets` (`secrets/holykicker/prod.yaml`); the box keeps them in
 `/home/deploy/holykicker/.env`, which the deploy never touches. To (re)write it:

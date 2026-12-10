@@ -10,8 +10,8 @@ import { dangerColor, type Vision } from '../ui/layout/vision';
 // the bake costs nothing per frame. The other palettes keep red eyes and need no copy.
 
 /** How much redder than green and blue a pixel must be to start turning, and to turn all the way. */
-export const EYE_FROM = 0.3;
-export const EYE_TO = 0.55;
+const EYE_FROM = 0.3;
+const EYE_TO = 0.55;
 
 /** The colour the eyes turn to under `v`, or null where they stay red. */
 export function eyeTarget(v: Vision): number | null {
@@ -52,7 +52,7 @@ function eyeFilter(target: number): Filter {
 }
 
 /** `sheet` with its red eyes turned to `target`: a bake of the run's (bake.ts frees it when the run ends). */
-export function eyeSheet(renderer: Renderer, sheet: MobSheet, target: number): MobSheet {
+function eyeSheet(renderer: Renderer, sheet: MobSheet, target: number): MobSheet {
   const { meta, textures } = sheet;
   const box = new Container();
   textures.forEach((tex, i) => {
