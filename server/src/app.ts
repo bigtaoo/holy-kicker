@@ -16,7 +16,8 @@ import { ResimPool } from './resimPool';
 import { ResimQueue } from './resimQueue';
 import { SlicedVerifier } from './verifier';
 import { Limiter, RATES, rateOf, route } from './routes';
-import { MemoryStore, type Store } from './store';
+import type { Store } from './store';
+import { MemoryStore } from './memoryStore';
 
 // The backend's wiring, apart from the process (index.ts) so a test can start it: the store and
 // the vault chosen from the environment (index.ts lists the variables), the re-simulation queue,

@@ -3,7 +3,7 @@ import { MONK_IDS } from '@hk/engine';
 import { t, type Key } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { ownsDye, seasonDye } from '../../meta/dyes';
-import { seasonOf } from '../../meta/merit';
+import { seasonOf } from '../../meta/season';
 import { newSave, type SaveData } from '../../meta/save';
 import { trialChapter, trialCopper, trialMutator } from '../../meta/trial';
 import { lobbyRig, words } from '../../testkit/lobbyRig';

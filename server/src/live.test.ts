@@ -3,7 +3,7 @@ import { LIVE_TTL_MS, liveNow } from './live';
 import { MemoryLiveVault } from './liveVault';
 import { addDays, checkLiveChange, checkLiveEvent, daysBetween, liveAnswer, mergeSchedule, type LiveEvent } from './protocol';
 import { rateOf, route, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const NOW = Date.parse('2026-12-22T12:00:00Z');
 const ADMIN = { authorization: 'Bearer key' };

@@ -6,7 +6,7 @@ import { MemoryVault } from './cloudVault';
 import { GC_APPS, GC_MAX_AGE_MS, gcPayload, keyUrlOk, verifiedPlayer } from './gameCenter';
 import { CLOUD_LIMITS, checkCloudWrite, readCode, showCode, type GcIdentity } from './protocol';
 import { route, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const NOW = Date.parse('2026-10-22T12:00:00Z');
 const KEY_URL = 'https://static.gc.apple.com/public-key/gc-prod-10.cer';

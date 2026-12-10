@@ -5,7 +5,7 @@ import { checkForget } from './forget';
 import { challengeBoardId } from './protocol';
 import { MemoryShelf } from './replayShelf';
 import { route, tagOf, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 // POST /v1/admin/forget: the operator deletes one player's data on their request (forget.ts).
 

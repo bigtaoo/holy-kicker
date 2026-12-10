@@ -3,6 +3,7 @@ import { rollItems } from './gear';
 import { payHaul, type Haul } from './haul';
 import { bestChapter, chapterMul, unlockedRelics } from './progress';
 import type { SaveData } from './save';
+import { seasonOf } from './season';
 
 // The merit path (docs/design.md "Merit path"; the monk's Merit Book, the corgi's Medal Path): a
 // free season track. Claiming tasks and goals earns points (daily.ts, goals.ts call `earnMerit`);
@@ -40,22 +41,6 @@ export interface Merit {
 }
 
 const M = BALANCE.merit;
-const DAY = 24 * 3600 * 1000;
-const EPOCH_DAY = Date.UTC(Math.floor(M.epoch / 10000), Math.floor(M.epoch / 100) % 100 - 1, M.epoch % 100) / DAY;
-
-function utcDay(now: number): number {
-  return Math.floor(now / DAY);
-}
-
-/** The season `now` falls in, 0 before the epoch. */
-export function seasonOf(now: number): number {
-  return Math.max(0, Math.floor((utcDay(now) - EPOCH_DAY) / M.days));
-}
-
-/** The ms from `now` to the next season. */
-export function untilNextSeason(now: number): number {
-  return (EPOCH_DAY + (seasonOf(now) + 1) * M.days) * DAY - now;
-}
 
 export function newMerit(season = 0): Merit {
   return { season, points: 0, claimed: 0 };

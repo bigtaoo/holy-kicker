@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { DICE, LIMITS, checkName, packDice, rollDice, runScore, unpackDice, type RunEntry } from './protocol';
 import { HEALTH_TIMEOUT_MS, INSTALL_LIMITED, Limiter, RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
 import { checkBatch, checkReport, checkRun } from './rules';
-import { MemoryStore, type ResimRef } from './store';
+import type { ResimRef } from './store';
+import { MemoryStore } from './memoryStore';
 
 const NOW = Date.parse('2026-10-05T12:00:00Z');
 const INSTALL = 'abcdefgh1234';
