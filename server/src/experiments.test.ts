@@ -69,6 +69,27 @@ describe('the experiment folds', () => {
     expect(z).toMatchObject({ ads: 1, inters: 1, offers: 1, nofill: 1, iaps: 1 });
   });
 
+  it("keeps the first finished run's kicks, and none when that run's end did not send them", () => {
+    const end = (p: ClientEvent['p']): ClientEvent => ({ e: 'run_end', t: DAY0, p });
+    expect(foldDayZero(undefined, [end({ wave: 9, kicks: 0 }), end({ wave: 20, kicks: 5 })]).firstKicks).toBe(0);
+    expect(foldDayZero(undefined, [end({ wave: 9 }), end({ wave: 20, kicks: 5 })]).firstKicks).toBeUndefined();
+    expect(foldDayZero(foldDayZero(undefined, [end({ wave: 9, kicks: 3 })]), [end({ wave: 20, kicks: 0 })]).firstKicks).toBe(3);
+  });
+
+  it('counts the first-run kicks by arm (the kickhint primary)', async () => {
+    const s = new MemoryStore();
+    const end = (kicks?: number): ClientEvent => ({ e: 'run_end', t: DAY0, p: kicks === undefined ? { wave: 8 } : { wave: 8, kicks } });
+    await s.addEvents(batch('k1', [session, end(4)], { exp: 'kickhint:spot' }), at(0));
+    await s.addEvents(batch('k2', [session, end(0)], { exp: 'kickhint:spot' }), at(0));
+    await s.addEvents(batch('k3', [session, end()], { exp: 'kickhint:spot' }), at(0));
+    await s.addEvents(batch('k4', [session], { exp: 'kickhint:control' }), at(0));
+    const st = await s.stats(10, at(3), 'crazygames');
+    expect(st.arms.map((r) => [r.arm, r.n, r.told, r.kicked, r.firstWaves])).toEqual([
+      ['kickhint:control', 1, 0, 0, 0],
+      ['kickhint:spot', 3, 2, 1, 16],
+    ]);
+  });
+
   it('keeps the arms and the mark, and leaves them to a batch from an older build', () => {
     expect(retag({}, { exp: 'first20:short' })).toEqual({ exp: ['first20:short'] });
     expect(retag({ exp: ['first20:short'] }, {})).toBeNull();

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boot } from './boot';
 import { parseScene } from './game/scene';
 import { t } from './i18n';
@@ -22,6 +22,11 @@ import { TitleScreen } from './ui/title/TitleScreen';
 // sets going, on a first launch and a later one, and where the experiment arm comes from.
 
 const TABLE = { ...EXPERIMENTS };
+
+// every test starts with no experiment running, whatever the shipped table holds; experimentOn adds one
+beforeEach(() => {
+  for (const id of Object.keys(EXPERIMENTS)) delete EXPERIMENTS[id];
+});
 
 afterEach(() => {
   vi.useRealTimers();

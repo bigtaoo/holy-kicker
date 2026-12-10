@@ -1,3 +1,4 @@
+import { DYE_COPPER_FROM } from '@hk/protocol';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { buyDye, dyeAffordable, dyeBlock, dyeIndex, dyePrice, dyeShopOpen, grantDye, mergeDyes, newDyes, onSale, ownsDye, parseDyes,
@@ -138,5 +139,15 @@ describe('the stored dyes', () => {
     expect(mergeDyes(a, b)).toEqual({ owned: [[0b111], [0b1], []], worn: [3, 1, 0], at: 9 });
     expect(mergeDyes(b, a)).toEqual({ owned: [[0b111], [0b1], []], worn: [3, 1, 0], at: 9 });
     expect(mergeDyes(a, { ...b, at: 5 }).worn).toEqual([1, 0, 0]);
+  });
+});
+
+describe('dye prices on the wire', () => {
+  // a dye's `buy` sends its price as `spent`, and the dashboard tells copper from jade by its size
+  it('keep every copper price at DYE_COPPER_FROM or over and every jade price under it', () => {
+    for (const price of Object.values(D.prices)) {
+      if ('copper' in price) expect(price.copper).toBeGreaterThanOrEqual(DYE_COPPER_FROM);
+      if ('jade' in price) expect(price.jade).toBeLessThan(DYE_COPPER_FROM);
+    }
   });
 });

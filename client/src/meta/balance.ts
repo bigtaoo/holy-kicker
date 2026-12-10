@@ -146,8 +146,11 @@ interface FirstRunBalance {
   waves: number;
   /** The wave whose clearing pays its first chest (BALANCE.chests[0]), earlier than a later run's (progress.ts chestWaves). */
   chestWave: number;
-  /** The beats after its first hand-picked card and its first elite down (game/slowMo.ts). */
-  slowMo: { card: SlowBeat; elite: SlowBeat };
+  /**
+   * The beats after its first hand-picked card and its first elite down (game/slowMo.ts), and the one under the
+   * kick's first hint in the `kickhint` experiment's `spot` arm (ui/hud/kickHint.ts kickSpot).
+   */
+  slowMo: { card: SlowBeat; elite: SlowBeat; kick: SlowBeat };
   /** Its camera starts this much closer and eases out to 1 from `hold` seconds over `ease` more (game/slowMo.ts openingZoom). */
   zoom: { scale: number; hold: number; ease: number };
 }

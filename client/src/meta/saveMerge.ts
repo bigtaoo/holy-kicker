@@ -31,6 +31,9 @@ function ahead(a: SaveData, b: SaveData): boolean {
   return a.xp > b.xp;
 }
 
+/** A save with no run yet, the only kind an experiment enrolls (experiments.ts enroll). */
+const fresh = (s: SaveData) => s.runs === 0 && !s.firstRunDone;
+
 /** The save the other fields come from: `other` only when it is ahead (a tie keeps `mine`). */
 export function leaderOf(mine: SaveData, other: SaveData): 'mine' | 'other' {
   return ahead(other, mine) ? 'other' : 'mine';
@@ -98,8 +101,10 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     dailyBest: dailyOf(lead.dailyBest, trail.dailyBest),
     arena: lead.arena,
     arenaBest: arenaBetter(trail.arenaBest, lead.arenaBest) ? trail.arenaBest : lead.arenaBest,
-    // an experiment the save that played more was offered keeps its arm; one only the other was offered comes along
-    arms: { ...trail.arms, ...lead.arms },
+    // an experiment the save that played more was offered keeps its arm; one only the other was offered comes
+    // along, unless the other is a fresh save meeting an older one: a new device enrolled before the cloud
+    // answered (boot.ts CLOUD_WAIT_MS) must not carry its arm onto a returning player (docs/experiments.md)
+    arms: fresh(trail) && !fresh(lead) ? lead.arms : { ...trail.arms, ...lead.arms },
     // the forms picked follow the lead (selections); the waves keep the larger count per relic
     mastery: mergeMastery(lead.mastery, trail.mastery),
     tester: lead.tester || trail.tester,

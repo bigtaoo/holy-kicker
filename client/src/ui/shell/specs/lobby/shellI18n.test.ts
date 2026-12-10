@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLocale } from '../../../../i18n';
+import { loadLocale, setLocale } from '../../../../i18n';
 import { rawOnTour, tourScreens } from '../../../../testkit/screenTour';
 
 afterEach(() => setLocale('en'));
+// zh is fetched like every language past English (i18n/more.ts): in hand before the tests run
+await loadLocale('zh');
 
 describe('every screen in words, no key left raw (monk)', () => {
   for (const locale of ['en', 'zh'] as const) {

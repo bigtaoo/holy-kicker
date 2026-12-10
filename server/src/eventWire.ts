@@ -69,6 +69,13 @@ export const EVENT_NAMES = ['session', 'run_start', 'run_end', 'tutorial', 'buy'
   'alive', 'run_resume', 'offer', 'title'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
+/**
+ * A dye's `buy` `spent` is its copper price when at least this, else its jade price: every copper
+ * price is at least this and every jade price under it (client dyes.test.ts holds balance.json to it),
+ * so the dashboard tells the two apart without the event naming its currency.
+ */
+export const DYE_COPPER_FROM = 10_000;
+
 export type PropValue = string | number | boolean;
 
 export interface ClientEvent {

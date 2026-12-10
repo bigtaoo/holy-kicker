@@ -12,8 +12,10 @@ import { BALANCE, type SlowBeat } from '../meta/balance';
 // burst and the numbers playing on at full speed (Game.ts), then a quarter second back up to speed.
 // It reads as a blow landing, not as the game bogging down: the first version slowed everything,
 // the hero the player steers included, to 0.3x for 1.2 s with nothing marking why, and looked like lag.
+// The kick's beat (the `kickhint` experiment's `spot` arm, ui/hud/kickHint.ts) is marked: it starts
+// with the kick's hint on the line and the charged ring glowing, so the pause reads as "now kick".
 
-export type BeatKind = 'card' | 'elite';
+export type BeatKind = 'card' | 'elite' | 'kick';
 
 function smooth(k: number): number {
   const c = Math.min(1, Math.max(0, k));
@@ -55,6 +57,13 @@ export class SlowMo {
     this.t = 0;
     this.kind = kind;
     this.beat = BALANCE.firstRun.slowMo[kind];
+  }
+
+  /** Ends a beat of `kind` at once, if one is playing (the kick's, when the hero kicks). */
+  end(kind: BeatKind): void {
+    if (this.kind !== kind) return;
+    this.t = Infinity;
+    this.kind = null;
   }
 
   /** The camera's punch now (1 outside a beat). */

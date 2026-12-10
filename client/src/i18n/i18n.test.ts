@@ -31,7 +31,7 @@ describe('i18n', () => {
 
   it('names every language before its table is fetched, as the table does', () => {
     for (const [l, name] of Object.entries(MORE_NAMES)) expect(name, l).toBe(TABLES[l as keyof typeof TABLES].lang.name);
-    expect(Object.keys(MORE_NAMES).sort()).toEqual(LOCALES.filter((l) => l !== 'en' && l !== 'zh').sort());
+    expect(Object.keys(MORE_NAMES).sort()).toEqual(LOCALES.filter((l) => l !== 'en').sort());
   });
 
   it('ships fifteen languages, each named in itself', () => {
