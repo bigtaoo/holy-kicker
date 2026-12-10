@@ -4,8 +4,8 @@ import data from './credits.json';
 // and libraries, with each licence. Names and titles stay as their makers wrote them; only the
 // headings are translated. Each theme credits its own sounds (a build ships one art set).
 
-export type CreditKind = 'game' | 'sound' | 'music' | 'fonts' | 'code';
-export const CREDIT_KINDS: readonly CreditKind[] = ['game', 'sound', 'music', 'fonts', 'code'];
+type CreditKind = 'game' | 'sound' | 'music' | 'fonts' | 'code';
+const CREDIT_KINDS: readonly CreditKind[] = ['game', 'sound', 'music', 'fonts', 'code'];
 
 export interface Credit {
   who: string;
@@ -16,7 +16,7 @@ export interface Credit {
   src?: string[];
 }
 
-export const CREDITS = data as Record<CreditKind, Credit[]>;
+const CREDITS = data as Record<CreditKind, Credit[]>;
 
 /** A line of the page: a heading, or one credit. */
 export type CreditLine = { kind: CreditKind; credit: null } | { kind: CreditKind; credit: Credit };

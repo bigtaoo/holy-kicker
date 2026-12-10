@@ -31,7 +31,7 @@ export interface TitleLayout {
 }
 
 /** The logo picture's height over its width (art/logo/logo.py: 1200 x 721). */
-export const LOGO_ASPECT = 721 / 1200;
+const LOGO_ASPECT = 721 / 1200;
 const TAGLINE_SIZE = 48;
 const EAVE = { depth: 56, curl: 70 };
 const LANTERN = { w: 84, h: 112 };

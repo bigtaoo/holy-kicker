@@ -17,7 +17,7 @@ const CLIENT = fileURLToPath(new URL('../..', import.meta.url));
 const REPO = resolve(CLIENT, '..');
 
 /** A file the game reads by its public path, in the theme the test runs (null: the corgi has none yet). */
-export function publicFile(path: string): string | null {
+function publicFile(path: string): string | null {
   const clean = path.replace(/^\.?\//, '').split('?')[0];
   if (THEME !== 'corgi') return resolve(CLIENT, 'public', clean);
   const mapped = (corgiFiles as Record<string, string | null>)[clean];
@@ -135,7 +135,7 @@ class FakeCanvas {
 }
 
 /** The fake renderer: generateTexture gives a blank render texture of the frame's size, render draws nothing. */
-export function fakeRenderer(): Renderer {
+function fakeRenderer(): Renderer {
   const runner = () => ({ add() {}, remove() {}, emit() {} });
   const r = {
     uid: 1,

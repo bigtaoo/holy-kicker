@@ -20,7 +20,7 @@ export const BLINK = 0.12;
 /** Seconds a face shows at least before another takes over (a wince and a blink do not wait). */
 export const HOLD = 0.3;
 /** The share of health under which the hero looks worried, and over which he stops. */
-export const WORRIED = [0.3, 0.36] as const;
+const WORRIED = [0.3, 0.36] as const;
 /** Seconds between blinks: at least the first, up to both together. */
 const BLINK_GAP = [2.2, 3.5] as const;
 /** The share of blinks that come as a double. */

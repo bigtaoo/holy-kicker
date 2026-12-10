@@ -13,7 +13,7 @@ import type { SaveData } from './save';
 // gives no stars, chests or grit and counts as no hard clear. Tries are free and unlimited.
 // Pure: (save, now) in, save out.
 
-export interface TrialStep {
+interface TrialStep {
   /** Waves the run must reach. */
   wave: number;
   /** Copper, times the copper multiplier of the highest cleared stage (as the merit path). */

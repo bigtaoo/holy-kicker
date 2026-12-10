@@ -197,7 +197,7 @@ export function gearOverlay(save: SaveData, open: GearOpen, icons: IconSheet, w:
   return inscriptionPicker(save, open.socket, icons, w, h, { inscribe: (i, id) => actions.inscribe(i, id), done });
 }
 
-export function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: number, h: number, actions: GearActions): Container {
+function gearDetail(save: SaveData, slot: GearSlot, icons: IconSheet, w: number, h: number, actions: GearActions): Container {
   const root = new Container();
   root.addChild(backdrop(w, h));
   const { item, tier } = worn(save).find((s) => s.slot === slot)!;

@@ -15,7 +15,7 @@ import { label } from '../widgets/text';
 // gold chip, the thick gold ring and the saffron tag (docs/reskin.md "Frozen").
 
 /** The corgi's ring round the highlighted card, this far out. */
-export const FOCUS_PAD = 14;
+const FOCUS_PAD = 14;
 /** The paper card's gold-leaf edge, this far out, and its soft glow outside it. */
 const LEAF_PAD = 7;
 const GLOW_PAD = 13;
@@ -23,7 +23,7 @@ const GLOW_PAD = 13;
 export const LIFT_Y = 8;
 export const LIFT_SCALE = 0.02;
 /** The tag pill's height; it sits a little above the card's top edge, so its foot clears the name. */
-export const PILL_H = 60;
+const PILL_H = 60;
 
 /** The card's number key, its middle on the card's upper left corner. */
 export function keyChip(n: number, cardW: number, cardH: number): Container {

@@ -22,7 +22,7 @@ export { PANEL_FROM };
 export const PANEL_CLOSE = PANEL_OUT;
 
 /** A list's rows, dealt 40 ms apart as its panel opens. */
-export const ROW = 0.18;
+const ROW = 0.18;
 const ROW_DY = 24;
 
 /** A badge whose count changed hops. */
@@ -31,7 +31,7 @@ export const BADGE_HOP = 0.3;
 /** A toast slides up into place and down out of it. */
 export const TOAST_IN = 0.18;
 export const TOAST_OUT = 0.15;
-export const TOAST_DY = 40;
+const TOAST_DY = 40;
 
 /** A spend floats its amount down from the counter. */
 export const SPEND = 0.8;

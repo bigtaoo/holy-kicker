@@ -10,7 +10,7 @@
 // the mouse branch. That branch listens for `mouseup` on globalThis and `mousemove` on
 // globalThis.document rather than on the canvas, so those two registrations are tapped too.
 
-export type WeChatSyntheticPointerType = 'mousedown' | 'mousemove' | 'mouseup';
+type WeChatSyntheticPointerType = 'mousedown' | 'mousemove' | 'mouseup';
 
 export interface WeChatEventBridge {
   dispatch(type: WeChatSyntheticPointerType, clientX: number, clientY: number): void;

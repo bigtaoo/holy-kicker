@@ -67,7 +67,7 @@ export interface Art {
 /** The bosses drawn from a baked sheet (the abbot and the Inner Demon are rigs), the night bosses among them. */
 export type SheetBoss = 'carp' | 'witch' | 'judge' | NightKind;
 
-export interface TempleArt {
+interface TempleArt {
   jar: MobSheet;
   rat: MobSheet;
   hungry: MobSheet;
@@ -84,7 +84,7 @@ export interface LateArt {
   props: ReadonlyMap<string, Texture>;
 }
 
-export interface MarshArt {
+interface MarshArt {
   ghost: MobSheet;
   toad: MobSheet;
   toadKing: MobSheet;
@@ -95,7 +95,7 @@ export interface MarshArt {
   mosquito: MobSheet | null;
 }
 
-export interface SnowArt {
+interface SnowArt {
   wolf: MobSheet;
   wolfLeader: MobSheet;
   wraith: MobSheet;
@@ -108,7 +108,7 @@ export interface SnowArt {
   icetombFree: MobSheet | null;
 }
 
-export interface PeakArt {
+interface PeakArt {
   monk: MobSheet;
   shadow: MobSheet;
   /** The Inner Demon: the hero's rig on a cold recolour of his atlas. */
@@ -118,7 +118,7 @@ export interface PeakArt {
   hook: MobSheet | null;
 }
 
-export interface GhostArt {
+interface GhostArt {
   tongue: MobSheet;
   lantern: MobSheet;
   effigy: MobSheet;

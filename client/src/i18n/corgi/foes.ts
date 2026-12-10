@@ -4,7 +4,7 @@ import type { monkFoesEn } from '../monk/foes';
 // Corgi Commando's enemies for the Codex (docs/design.md "Monster codex"), in English and Chinese
 // only, key for key like monk/foes.ts. Frozen with the theme (docs/reskin.md "Frozen"): plain words.
 
-export const corgiFoesEn: Table<typeof monkFoesEn> = {
+const corgiFoesEn: Table<typeof monkFoesEn> = {
   controls: { kick: 'Power Kick' },
   foe: {
     chaser: { name: 'Zombie', line: 'Shambles after you. There are always more.' },
@@ -64,7 +64,7 @@ export const corgiFoesEn: Table<typeof monkFoesEn> = {
   back: { title: 'Welcome Back' },
 };
 
-export const corgiFoesZh: Table<typeof monkFoesEn> = {
+const corgiFoesZh: Table<typeof monkFoesEn> = {
   controls: { kick: '强力踢' },
   foe: {
     chaser: { name: '僵尸', line: '拖着步子追来，杀也杀不完。' },

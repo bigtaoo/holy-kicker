@@ -73,7 +73,7 @@ export function lobbyScreen(h: ShellLobbyHost): LobbyScreen {
     () => ({ rig: wornRig(art, h.save().monk, wornDye(h.save(), h.save().monk)?.id ?? null), art: art.patrol, icons: art.icons }));
 }
 
-export function lobbyActions(h: ShellLobbyHost): LobbyActions {
+function lobbyActions(h: ShellLobbyHost): LobbyActions {
   const { platform, net, names } = h;
   return {
     play: (chapter) => h.play(chapter),

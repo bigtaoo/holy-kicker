@@ -14,13 +14,13 @@ import type { ResimKind, Verifier } from './verifier';
 // verifies on the fallback (the API thread, in slices) until the server restarts.
 
 /** A worker's heap: the engine's state is a few MB; the cap keeps a bad replay from taking the box's memory. */
-export const WORKER_LIMITS: ResourceLimits = { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16 };
+const WORKER_LIMITS: ResourceLimits = { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16 };
 
 /** The longest a run's re-simulation may take before its worker is replaced (the longest real run takes seconds). */
-export const VERIFY_TIMEOUT_MS = 120_000;
+const VERIFY_TIMEOUT_MS = 120_000;
 
 /** The longest a new worker may take to post `ready`. */
-export const START_TIMEOUT_MS = 30_000;
+const START_TIMEOUT_MS = 30_000;
 
 /** Workers in a row that die before they are ready, after which the pool verifies on its fallback. */
 export const MAX_START_FAILURES = 3;

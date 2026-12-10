@@ -199,8 +199,8 @@ export function damageAlpha(d: DamageNumber): number {
 }
 
 /** Half-width and height of the box over the hero that numbers fade inside, world units. */
-export const HERO_CLEAR_W = 75;
-export const HERO_CLEAR_H = 150;
+const HERO_CLEAR_W = 75;
+const HERO_CLEAR_H = 150;
 const HERO_CLEAR_ALPHA = 0.3;
 
 /**

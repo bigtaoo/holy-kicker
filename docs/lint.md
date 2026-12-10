@@ -21,6 +21,7 @@ Two tools watch the code in `engine/`, `client/src`, `server/src` and `build/`:
 | `npm run lint` | ESLint alone over the four roots (4 threads); `npx eslint --fix <files>` fixes what it can |
 | `npm run format` | `dprint fmt`: formats every file dprint covers (not in the shared checkout while other sessions edit there) |
 | `npm run format:check` | `dprint check`: lists the files the formatter would change, and how |
+| `npm run check:deadcode` | `build/checkDeadCode.mjs`: knip (`knip.jsonc`); fails on an unused file, export, exported type or dependency |
 
 Every rule on is an error, and the code has none: a finding, or a file dprint would reformat, fails
 `npm run check`. It runs `check:lint` at the same time as the release builds (`build/together.mjs`,
@@ -244,3 +245,18 @@ since engine changes ship only then.
 
 When every directory was clean of a rule, the rule moved into `ERRORS`; once all were there, every
 rule became an error and `check` started failing on findings and formatting (Phase 3).
+
+## Dead code (2026-12-10)
+
+`npm run check` also runs `check:deadcode` beside the builds and lint: knip (`knip.jsonc`) over the
+root's `build/` and `tools/` scripts, `client/` and `server/` (the engine keeps its own rules). Its
+entries are every host's `main*.ts`, the dev modules in `src/dev/`, the Vite and Capacitor configs,
+the server's `index.ts` and the test files (knip's Vitest plugin). It fails on a file nothing reaches,
+an export or exported type that no other file imports (a test's import counts), a dependency nothing
+uses or an import of an unlisted one; about 90 s. The first pass (R4) dropped `export` from 94 values
+and 36 types only their own file used and deleted the 6 that nothing used at all.
+
+To fix a finding: delete what is dead, or drop the `export` of what only its own file uses. Something
+used where knip cannot see it (a page's import through Vite, a binary on the PATH, a plugin loaded by
+path) goes into `knip.jsonc`'s ignores with a comment why. A worktree whose `node_modules` predate
+knip skips the step with a note (`npm install`); CI never skips it.

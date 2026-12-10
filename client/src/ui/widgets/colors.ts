@@ -54,7 +54,7 @@ export function shade(color: number, k: number): number {
 }
 
 /** WCAG relative luminance of a 0xRRGGBB colour. */
-export function luminance(c: number): number {
+function luminance(c: number): number {
   const ch = [16, 8, 0].map((s) => {
     const v = ((c >> s) & 0xff) / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;

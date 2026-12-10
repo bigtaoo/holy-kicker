@@ -310,7 +310,7 @@ function copyByCommand(text: string): boolean {
 }
 
 /** The first connected gamepad, or null; null too where the page may not read pads (a portal iframe's permissions policy throws). */
-export function readPad(): PadSnap | null {
+function readPad(): PadSnap | null {
   try {
     const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
     for (const p of pads) {

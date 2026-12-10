@@ -57,7 +57,7 @@ export function sliceSheet(meta: SheetMeta, sheet: Texture, x0 = 0, y0 = 0): Mob
 const KNOCK_SPEED = 640;
 const FLASH_TIME = 0.09;
 /** Seconds a struck mob's drawing holds still (hit-stop); the sim keeps moving it meanwhile. */
-export const HOLD_TIME = 0.05;
+const HOLD_TIME = 0.05;
 export class MobView {
   readonly sprite: Sprite;
   private readonly shadow: Sprite | null;

@@ -13,7 +13,7 @@ import { GATE_HOSTS, gateAction, type GateAction, type Host } from '@hk/protocol
 /** Where the device remembers a stop, and the build it last reloaded away from. */
 export const GATE_KEY = 'hk.gate';
 /** The longest the gate waits on the backend before it lets the game play (ms). */
-export const GATE_TIMEOUT_MS = 3000;
+const GATE_TIMEOUT_MS = 3000;
 
 export interface GateBuild {
   /** The backend, or null where the host blocks it (Playgama's sandbox) or in development. */

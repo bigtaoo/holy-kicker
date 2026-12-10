@@ -11,8 +11,8 @@ import { CRIT_LOOKS, type CritLook } from './damage';
 import { BULLET_LOOKS, type BulletLook, type ZoneLayer, type ZoneLook } from './threatView';
 import { BOSS_SIZE } from './nightSize';
 
-export type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';
-export const GROUNDS: readonly GroundKind[] = ['earth', 'earth_soft', 'grass', 'flat'];
+type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';
+const GROUNDS: readonly GroundKind[] = ['earth', 'earth_soft', 'grass', 'flat'];
 
 export interface SceneOptions {
   mobs: number;
@@ -124,10 +124,10 @@ export interface SceneOptions {
 }
 
 export type DecoMode = 'none' | 'patches' | 'props';
-export const DECO_MODES: readonly DecoMode[] = ['none', 'patches', 'props'];
+const DECO_MODES: readonly DecoMode[] = ['none', 'patches', 'props'];
 
 export type EliteColor = 'red' | 'white' | 'violet';
-export const ELITE_COLORS: readonly EliteColor[] = ['red', 'white', 'violet'];
+const ELITE_COLORS: readonly EliteColor[] = ['red', 'white', 'violet'];
 
 // Defaults picked from the 300-mob readability comparisons (2026-10-01), checked under a
 // simulated red-blind view too: a red elite ring vanished on grass, gold crits matched the hero.

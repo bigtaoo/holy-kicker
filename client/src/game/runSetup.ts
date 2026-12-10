@@ -89,7 +89,7 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
 }
 
 /** The engine's card rules from balance.json "cards". */
-export function cardRulesOf(c: typeof BALANCE.cards): CardRules {
+function cardRulesOf(c: typeof BALANCE.cards): CardRules {
   return { rerolls: c.rerolls, adRerolls: c.adRerolls, bans: c.bans, skips: c.skips, skipHeal: c.skipHealPercent };
 }
 

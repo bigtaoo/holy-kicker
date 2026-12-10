@@ -8,8 +8,6 @@ import { adWatchdog, StrayAd, type AdTimer } from '../adTimeout';
 // game uses are read once at boot into a cache (`BridgeStore`); writes land in the cache at once
 // and go to Bridge together, one call per batch, as Playgama asks.
 
-export type BridgeAdState = 'loading' | 'opened' | 'closed' | 'failed' | 'rewarded';
-
 type Listener = (...args: unknown[]) => void;
 
 interface Emitter {

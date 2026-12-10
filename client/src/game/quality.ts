@@ -237,7 +237,7 @@ export function refreshCap(vsync: number): number {
   return Math.abs(1000 / vsync - LOW_REFRESH) <= 3 ? LOW_REFRESH : Infinity;
 }
 
-export const GOVERNOR: GovernorOptions = { window: 2, slowWindows: 2, upAfter: 30, maxUpAfter: 240, probe: 10 };
+const GOVERNOR: GovernorOptions = { window: 2, slowWindows: 2, upAfter: 30, maxUpAfter: 240, probe: 10 };
 /** Under this share of the level's battle frame rate a window is slow; over the second, stable. */
 const SLOW = 0.8;
 const STABLE = 0.9;

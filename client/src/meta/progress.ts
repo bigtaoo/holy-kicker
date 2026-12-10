@@ -42,7 +42,7 @@ export interface RunResult {
   relic?: RelicId;
 }
 
-export interface ChestReward extends Chest {
+interface ChestReward extends Chest {
   index: number;
 }
 

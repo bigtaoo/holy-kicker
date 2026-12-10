@@ -123,7 +123,7 @@ export class ShareSpot {
 }
 
 /** The share mark: three dots joined by two lines, `s` across, centred. */
-export function shareGlyph(s: number): Graphics {
+function shareGlyph(s: number): Graphics {
   const r = s * 0.15;
   const a = { x: s / 2 - r, y: -s / 2 + r };
   const b = { x: -s / 2 + r, y: 0 };

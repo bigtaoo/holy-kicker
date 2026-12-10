@@ -8,7 +8,7 @@
 export const KICK_HINT = { secs: 10 };
 
 /** off: not due (told before, or no charge yet); armed: charged, waiting for a free moment; up: showing; done. */
-export type KickHintPhase = 'off' | 'armed' | 'up' | 'done';
+type KickHintPhase = 'off' | 'armed' | 'up' | 'done';
 
 export interface KickHint {
   phase: KickHintPhase;

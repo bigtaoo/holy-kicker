@@ -315,7 +315,7 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
 }
 
 /** The gear the rewards row shows: a newcomer's welcome gift (told in the news otherwise) joins the run's drops. */
-export function shownDrops(r: Reward): readonly Drop[] {
+function shownDrops(r: Reward): readonly Drop[] {
   return r.newcomer && r.gift ? [...r.drops, ...r.gift.drops] : r.drops;
 }
 

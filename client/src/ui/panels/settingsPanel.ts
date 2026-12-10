@@ -85,7 +85,7 @@ export interface SettingsActions {
 export type SettingsPage = 'controls' | 'access' | 'credits';
 
 /** Taps on the version line that mark the install a tester (the dashboard leaves testers out, docs/experiments.md). */
-export const TESTER_TAPS = 7;
+const TESTER_TAPS = 7;
 
 /** Switches to `locale` and stores it, once its table is in (a chunk that failed to load keeps the current language). */
 export async function keepLanguage(kv: KeyValueStore, locale: Locale): Promise<void> {
@@ -278,7 +278,7 @@ function topRow(view: Container, w: number, h: number, a: SettingsActions): { he
 /** The pages behind the main one that this host offers: the controls once a key or pad has been
  *  used (always where there is no touch screen), the accessibility where the save keeps it, the
  *  account where there is one, the credits everywhere. */
-export function settingsPages(a: SettingsActions): [string, () => void][] {
+function settingsPages(a: SettingsActions): [string, () => void][] {
   const items: [string, () => void][] = [];
   const open = (p: SettingsPage) => () => a.openPage?.(p);
   if (a.openPage && a.input && a.prefs && (!a.touch || a.input.padUsed || a.input.keyUsed))

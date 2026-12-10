@@ -10,7 +10,7 @@ import { EVOLVE_PAIR, MAX_LEVEL, MAX_PASSIVES, MAX_SPELLS, spellCooldown, TICK_R
 export type IconId = RelicId | SpellId | PassiveId;
 
 /** `ready`: the evolution comes on the next level-up. `evolved` also means awakened. */
-export type SlotState = 'empty' | 'normal' | 'ready' | 'evolved';
+type SlotState = 'empty' | 'normal' | 'ready' | 'evolved';
 
 export interface BuildSlot {
   kind: 'relic' | 'spell' | 'passive';

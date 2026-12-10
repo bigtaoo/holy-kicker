@@ -30,7 +30,7 @@ export interface BannerElement {
   setVisible(visible: boolean): void;
 }
 
-export function bannerElement(doc: Document = document): BannerElement | null {
+function bannerElement(doc: Document = document): BannerElement | null {
   if (typeof doc?.createElement !== 'function') return null;
   let el = doc.getElementById(BANNER_ID);
   if (!el) {

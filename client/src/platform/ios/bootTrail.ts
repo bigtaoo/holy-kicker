@@ -26,7 +26,7 @@ export interface Trail {
 type Kv = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** A launch that never got to `ready`, as the anomaly the next launch sends; null for a clean one. */
-export function unfinished(t: Trail | null): AnomalyProps | null {
+function unfinished(t: Trail | null): AnomalyProps | null {
   if (!t) return null;
   const p: AnomalyProps = { kind: 'boot_fail', place: 'boot', stage: t.stage, ms: Math.round(t.ms), bundle: t.bundle, build: t.build };
   if (t.info) p.info = t.info;

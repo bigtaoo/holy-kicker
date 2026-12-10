@@ -24,12 +24,12 @@ export interface Gain {
 export const MAX_COINS = 6;
 export const MAX_GEAR = 4;
 /** Seconds: between two pieces setting off, the burst out, and the flight in. */
-export const STAGGER = 0.06;
+const STAGGER = 0.06;
 export const BURST = 0.2;
 export const FLIGHT = 0.55;
 /** Seconds a counter swells for after a piece lands, and by how much at most. */
-export const BUMP = 0.16;
-export const BUMP_SCALE = 0.28;
+const BUMP = 0.16;
+const BUMP_SCALE = 0.28;
 /** Seconds a counter takes to roll up by a landed piece's share. */
 export const ROLL = 0.25;
 

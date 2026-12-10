@@ -63,7 +63,7 @@ export const monkFoesEn = {
   back: { title: 'Welcome Back' },
 };
 
-export const monkFoesZh: Table<typeof monkFoesEn> = {
+const monkFoesZh: Table<typeof monkFoesEn> = {
   controls: { kick: '圣踢' },
   foe: {
     chaser: { name: '僵尸', line: '伸着双臂一路跳来，杀也杀不完。' },

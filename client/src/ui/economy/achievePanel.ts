@@ -30,13 +30,13 @@ export interface AchievePanelActions {
 }
 
 /** Every page is this tall, so switching does not move the box. */
-export const TASKS_BOX_H = 1720;
+const TASKS_BOX_H = 1720;
 /** Where the first row sits below the box top (plus the box's `head`), and the row pitch. */
-export const ROWS_TOP = 350;
-export const ROW_H = 160;
+const ROWS_TOP = 350;
+const ROW_H = 160;
 const PER_PAGE = 6;
 /** A row's width: the box's on a portrait frame, one of two columns on a landscape one. */
-export const COLUMN_W = 960;
+const COLUMN_W = 960;
 
 /** The tasks box: a column of six rows, or on a landscape frame (too short for it) two columns of three. */
 export interface TasksBox {
@@ -116,7 +116,7 @@ function tabWidths(names: string[], room: number): number[] {
   return need.map((w) => (w * Math.min(room, total)) / total);
 }
 
-export function achievePages(): number {
+function achievePages(): number {
   return Math.ceil(BALANCE.achievements.length / PER_PAGE);
 }
 

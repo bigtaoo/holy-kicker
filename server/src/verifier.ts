@@ -25,7 +25,7 @@ export async function verifyNow(engines: Engines, kind: ResimKind, replay: Repla
 const fitOf = (kind: ResimKind) => (kind === 'challenge' ? rankedConfig : chapterConfig);
 
 /** Ticks stepped per turn of the event loop by the in-thread verifier (a few milliseconds of simulation). */
-export const SLICE_TICKS = 300;
+const SLICE_TICKS = 300;
 
 /** Re-simulates on this thread, a slice of ticks per turn, so other work runs between slices. */
 export class SlicedVerifier implements Verifier {

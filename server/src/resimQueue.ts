@@ -16,10 +16,8 @@ import { SlicedVerifier, type Verifier } from './verifier';
 // While the queue closes, a failure is not counted: the run stays pending. The queue lives in the
 // process: after a restart, start() queues the store's pending runs again.
 
-export { SLICE_TICKS } from './verifier';
-
 /** References queued at most; a run past it stays pending in the store until the next start(). */
-export const QUEUE_CAP = 10_000;
+const QUEUE_CAP = 10_000;
 
 /** Verifier failures one run may have in this process before it is refused. */
 export const MAX_TRIES = 3;

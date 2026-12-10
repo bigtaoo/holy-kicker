@@ -34,13 +34,3 @@ export function gearTiles(drops: readonly Drop[], icons: IconSheet): Container[]
     return c;
   });
 }
-
-/** `tiles` laid out centred in rows of at most `per`, the first row's centre at y 0; returns the rows' height. */
-export function placeTiles(tiles: readonly Container[], per: number): number {
-  tiles.forEach((tile, i) => {
-    const row = Math.floor(i / per);
-    const inRow = Math.min(per, tiles.length - row * per);
-    tile.position.set(((i % per) - (inRow - 1) / 2) * GEAR_TILE_STEP, row * GEAR_TILE_STEP);
-  });
-  return tiles.length === 0 ? 0 : (Math.ceil(tiles.length / per) - 1) * GEAR_TILE_STEP + GEAR_TILE;
-}

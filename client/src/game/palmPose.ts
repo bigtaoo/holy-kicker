@@ -14,7 +14,7 @@ export const PALM_FADE = 0.25;
 /** The Mountain Palm's stone hand: its hold, how long it sinks and how deep (share of its height). */
 export const MOUNTAIN_HOLD = 0.3;
 export const MOUNTAIN_SINK = 0.35;
-export const MOUNTAIN_DEPTH = 0.85;
+const MOUNTAIN_DEPTH = 0.85;
 /** The plain palm sinks this much as it fades. */
 const PALM_DEPTH = 0.3;
 

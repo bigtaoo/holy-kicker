@@ -37,7 +37,7 @@ export type TaskKind =
   'technique' |
   'inscription';
 
-export const TASK_KINDS: readonly TaskKind[] = ['runs', 'waves', 'kills', 'chests', 'patrol', 'elites', 'boss', 'evolve', 'stars', 'reach',
+const TASK_KINDS: readonly TaskKind[] = ['runs', 'waves', 'kills', 'chests', 'patrol', 'elites', 'boss', 'evolve', 'stars', 'reach',
   'relic', 'monk', 'hard', 'daily', 'mastery', 'technique', 'inscription'];
 
 /** One drawn task: its kind, the count it asks for and, for a relic, monk, mastery or inscription task, which one ('' otherwise). */
@@ -91,7 +91,7 @@ export function runTally(part: Partial<RunTally>): RunTally {
     chapter: 0, ...part };
 }
 
-export const MAX_TASKS = 8;
+const MAX_TASKS = 8;
 
 /** A deterministic generator in [0, 1) from a seed (mulberry32). */
 export function seeded(seed: number): () => number {

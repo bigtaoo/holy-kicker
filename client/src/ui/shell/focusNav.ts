@@ -15,7 +15,7 @@ import { panelKey } from '../widgets/panelKeys';
 // cards, a replay) or not at all (a run in play) say so through Screen.nav.
 
 /** What the ring does on a screen: walks its controls, leaves the keys to it, or sleeps while the keys play the run. */
-export type NavMode = 'menu' | 'own' | 'off';
+type NavMode = 'menu' | 'own' | 'off';
 
 export interface NavScreen {
   key?(code: string, repeat: boolean): void;
@@ -48,7 +48,7 @@ function boxOf(c: Container): Box {
 const isInteractive = (c: Container) => c.eventMode === 'static' || c.eventMode === 'dynamic';
 
 /** The controls the ring may stand on under `root`, those above its topmost full-screen backdrop, in drawing order. */
-export function scanControls(root: Container, w: number, h: number,
+function scanControls(root: Container, w: number, h: number,
   skip: Container | null = null): { controls: Container[]; blocker: Container | null } {
   let controls: Container[] = [];
   let blocker: Container | null = null;
@@ -80,7 +80,7 @@ function isBack(c: Container): boolean {
 }
 
 /** A finger's tap on `c`'s middle, the way Pixi sends one: down, up, tap. */
-export function pressControl(c: Container): void {
+function pressControl(c: Container): void {
   const b = c.getBounds();
   const global = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   for (const type of ['pointerdown', 'pointerup', 'pointertap']) {

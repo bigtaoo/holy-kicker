@@ -13,12 +13,12 @@ import type { Pt } from './trainPath';
 export const K_FOOT = 0.95;
 export const K_PEAK = 0.8;
 /** How far a flight climbs from its first node to its last, a share of the row spacing. */
-export const RISE = 0.2;
+const RISE = 0.2;
 /** The least gap down from a flight's high end to the next flight's low start over it (two nodes clear). */
 export const TURN_GAP = 84;
 /** How far a turn bulges out past the end node's centre, and the lantern past that. */
 export const TURN_X = 36;
-export const LANTERN_OUT = 28;
+const LANTERN_OUT = 28;
 
 /** A page of the stairway: its flights (rows) `row` apart, the first one's place in the line, and the line's flights. */
 export interface StairSpec {

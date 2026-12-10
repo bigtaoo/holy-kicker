@@ -74,7 +74,7 @@ export type CardAct = Pick<PlayerCommand, 'reroll' | 'ad' | 'ban' | 'skip'>;
 // (FixedStep), draws every sim body interpolated between its last two tick positions, and
 // turns the sim's events into animations, effects and numbers (simEvents.ts).
 
-export type { Art, GhostArt, PeakArt } from './artTypes';
+export type { Art } from './artTypes';
 
 const HERO_HEIGHT = 120;
 /** Each monk's height, percent of HERO_HEIGHT: the novice is a small boy. */
