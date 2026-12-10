@@ -30,16 +30,23 @@ const stripWebGPU = {
 
 // WeChat's players read Chinese and the main package is capped at 4 MB, so the languages past
 // en and zh (src/i18n/more.ts, and the theme's words in them: i18n/monk/more.ts,
-// i18n/corgi/more.ts) are left out: each of those modules becomes an empty table.
+// i18n/corgi/more.ts) are left out: each of those modules becomes one that holds zh alone, bundled
+// (the web hosts fetch zh like any other language; a mini-game's main package has no chunks).
+const I18N = fileURLToPath(new URL('./src/i18n/', import.meta.url)).split(sep).join('/');
+const ZH_ONLY = {
+  more: `import { zh } from '${I18N}zh.ts'; export const MORE = { zh: () => Promise.resolve(zh) }; export const MORE_NAMES = { zh: zh.lang.name };`,
+  'monk/more': `import { monkZh } from '${I18N}monk/zh.ts'; export const MORE = { zh: () => Promise.resolve(monkZh) };`,
+  'corgi/more': `import { corgiZh } from '${I18N}corgi/zh.ts'; export const MORE = { zh: () => Promise.resolve(corgiZh) };`,
+};
 const onlyEnZh = {
   name: 'only-en-zh',
   enforce: 'pre',
   resolveId(source, importer) {
-    if (/^\.\/((monk|corgi)\/)?more$/.test(source) && importer && /[\\/]i18n[\\/]index\.ts$/.test(importer)) return '\0i18n-more-stub';
+    if (/^\.\/((monk|corgi)\/)?more$/.test(source) && importer && /[\\/]i18n[\\/]index\.ts$/.test(importer)) return `\0i18n-zh-only:${source.slice(2)}`;
     return null;
   },
   load(id) {
-    return id === '\0i18n-more-stub' ? 'export const MORE = {}; export const MORE_NAMES = {};' : null;
+    return id.startsWith('\0i18n-zh-only:') ? ZH_ONLY[id.slice('\0i18n-zh-only:'.length)] : null;
   },
 };
 

@@ -7,7 +7,6 @@ import type { monkEn } from './monk/en';
 import { MORE as MONK_MORE } from './monk/more';
 import { MORE, MORE_NAMES } from './more';
 import { type Merge, overlay } from './overlay';
-import { zh } from './zh';
 
 // String tables (docs/design.md "Localization"). English is the source: every other table is
 // typed as Table<typeof en>, so a missing or extra key is a compile error. Keys are dotted
@@ -38,8 +37,11 @@ function whole<S extends object, W extends object>(shared: S, words: W): Full {
   return overlay(shared, words) as unknown as Full;
 }
 
-/** The tables in hand: en and zh always, the others once loadLocale fetched them. */
-const TABLES: Partial<Record<Locale, Full>> = { en: whole(en, THEMED.now.en), zh: whole(zh, THEMED.now.zh) };
+/**
+ * The tables in hand: en always (the fallback, in the entry), the others once loadLocale fetched them
+ * (WeChat's zh comes in its bundle but is laid over the same way, at boot).
+ */
+const TABLES: Partial<Record<Locale, Full>> = { en: whole(en, THEMED.now.en) };
 /** The languages this build ships (WeChat: en and zh only, i18n/more.ts), in the picker's order. */
 export const LOCALES: readonly Locale[] = ALL.filter((l) => TABLES[l] || MORE[l]);
 

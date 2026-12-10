@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CORGI } from './corgi';
+import { corgiZh } from './corgi/zh';
 import { MORE as CORGI_MORE } from './corgi/more';
 import { en } from './en';
 import { MONK } from './monk';
@@ -46,7 +47,7 @@ describe('theme words', () => {
 
   it('come in every language the game ships, for both themes', () => {
     for (const { more } of Object.values(THEMES)) expect(Object.keys(more).sort()).toEqual(Object.keys(MORE).sort());
-    for (const tables of Object.values(TABLES)) expect(Object.keys(tables).sort()).toEqual(['en', 'zh', ...Object.keys(MORE)].sort());
+    for (const tables of Object.values(TABLES)) expect(Object.keys(tables).sort()).toEqual(['en', ...Object.keys(MORE)].sort());
   });
 
   it('name only strings the shared tables leave out', () => {
@@ -86,6 +87,6 @@ describe('theme words', () => {
     expect(naming(en, MONK_EN)).toEqual([]);
     expect(naming(zh, MONK_ZH)).toEqual([]);
     expect(naming(CORGI.en, MONK_EN)).toEqual([]);
-    expect(naming(CORGI.zh, MONK_ZH)).toEqual([]);
+    expect(naming(corgiZh, MONK_ZH)).toEqual([]);
   });
 });

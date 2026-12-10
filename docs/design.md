@@ -485,7 +485,11 @@ untouched.
   French, Spanish, Italian, Portuguese (BR), Polish, Russian, Japanese and Korean; since
   2026-10-12 Vietnamese, Turkish, Thai and Indonesian, the untranslated countries that brought
   a quarter of the first installs on CrazyGames (`client/src/i18n/more.ts`; the WeChat build ships en and zh only, for its 4 MB main
-  package). Picked in the lobby's settings or on the pause panel (`ui/panels/languagePanel.ts`); the
+  package). Only English rides in the first screen's script: every other language (its shared and its
+  theme's tables) is a chunk of its own, in the package on every host (iOS plays offline), fetched at boot
+  while the renderer comes up and awaited before the first text is drawn, or when the player picks it;
+  a failed fetch keeps English (`loadLocale` in `i18n/index.ts`). WeChat, with no chunks in its main
+  package, bundles zh instead (`vite.wechat.config.js`). Picked in the lobby's settings or on the pause panel (`ui/panels/languagePanel.ts`); the
   tables and layouts must not assume a language count.
 - Language order: saved setting → platform / browser language → English.
 - The tables in `client/src/i18n/<lang>.ts` are shared by both games; the strings that name a

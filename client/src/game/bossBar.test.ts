@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLocale, t } from '../i18n';
+import { loadLocale, setLocale, t } from '../i18n';
 import { installHeadless } from '../testkit/headless';
 import { setMotionInstant } from '../ui/motion/policy';
 import { BossBar } from './bossBar';
 
 installHeadless();
+// zh is fetched like every language past English (i18n/more.ts): in hand before the tests run
+await loadLocale('zh');
 
 describe('BossBar', () => {
   afterEach(() => {

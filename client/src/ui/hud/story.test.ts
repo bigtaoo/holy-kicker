@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { setLocale, t } from '../../i18n';
+import { loadLocale, setLocale, t } from '../../i18n';
 import { clearLine, waveLine } from './story';
+
+// zh is fetched like every language past English (i18n/more.ts): in hand before the tests run
+await loadLocale('zh');
 
 describe('story', () => {
   it('speaks before the first mid-boss and the boss, and after the mid-boss on the next wave', () => {
