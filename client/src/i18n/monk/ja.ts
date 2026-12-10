@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesJa } from './foes/ja';
 
 // Holy Kicker in Japanese: the same keys as monk/en.ts.
 export const monkJa: Table<typeof monkEn> = {
@@ -389,7 +390,7 @@ export const monkJa: Table<typeof monkEn> = {
       sand: '砂色',
       mahogany: 'マホガニー',
       peach: '桃色',
-      lantern: '提灯の朱',
+      lantern: '提灯',
       butter: 'バター灯',
       flame: '灯火',
       radiance: '光明',
@@ -434,4 +435,5 @@ export const monkJa: Table<typeof monkEn> = {
       t12: '百八灯の主',
     },
   },
+  ...monkFoesJa,
 };

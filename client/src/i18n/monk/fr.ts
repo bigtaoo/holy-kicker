@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
+import { monkFoesFr } from './foes/fr';
 
 // Holy Kicker in French: the same keys as monk/en.ts.
 export const monkFr: Table<typeof monkEn> = {
@@ -390,7 +391,7 @@ export const monkFr: Table<typeof monkEn> = {
       sand: 'Sable',
       mahogany: 'Acajou',
       peach: 'Pêche',
-      lantern: 'Rouge lanterne',
+      lantern: 'Lanterne',
       butter: 'Lampe à beurre',
       flame: 'Flamme de lampe',
       radiance: 'Rayonnement',
@@ -435,4 +436,5 @@ export const monkFr: Table<typeof monkEn> = {
       t12: 'Maître des 108 lampes',
     },
   },
+  ...monkFoesFr,
 };

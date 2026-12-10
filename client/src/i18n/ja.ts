@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runJa } from './run/ja';
 import { metaJa } from './meta/ja';
+import { optionsJa } from './options/ja';
 
 // Japanese.
 export const ja: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const ja: Table<typeof en> = {
   },
   ...runJa,
   ...metaJa,
+  ...optionsJa,
 };

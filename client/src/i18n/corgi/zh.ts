@@ -1,5 +1,6 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
+import { corgiFoesZh } from './foes';
 
 // 柯基突击队, Simplified Chinese: the same keys as corgi/en.ts. The XP pickups are 零食 (treats),
 // so 宝石 is the premium currency.
@@ -435,4 +436,5 @@ export const corgiZh: Table<typeof corgiEn> = {
       t12: '百八信标守护者',
     },
   },
+  ...corgiFoesZh,
 };
