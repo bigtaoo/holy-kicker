@@ -12,7 +12,7 @@ import type { Screen } from '../layout/uiLayout';
 import { ResumeScreen } from '../results/ResumeScreen';
 import { TitleScreen } from '../title/TitleScreen';
 import type { LobbyArtLoad } from './lobbyArtLoad';
-import type { RunPick } from './runFlow';
+import type { RunPick } from './run/runFlow';
 
 // The shell's (Shell.ts) first screen: the resume offer for a run left unfinished, the title screen
 // on a new save, straight into a run, or the lobby.

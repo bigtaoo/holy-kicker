@@ -79,7 +79,7 @@ export function chosenForm(save: SaveData, relic: RelicId): FormId | undefined {
   return f && formOpen(save, relic, f) ? f : undefined;
 }
 
-/** The worn relic's form as a run setup's field: none for the base relic (meta/challenge.ts, arena.ts, ui/shell/runFlow.ts). */
+/** The worn relic's form as a run setup's field: none for the base relic (meta/challenge.ts, arena.ts, ui/shell/run/runFlow.ts). */
 export function formOf(save: SaveData, relic: RelicId = save.relic): { form?: FormId } {
   const form = chosenForm(save, relic);
   return form ? { form } : {};

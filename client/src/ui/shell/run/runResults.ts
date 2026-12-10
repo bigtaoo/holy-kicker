@@ -1,0 +1,121 @@
+import type { SimState, SpellId } from '@hk/engine';
+import { chapterLook } from '../../../chapterArt';
+import { BALANCE } from '../../../meta/balance';
+import { evolvedIn } from '../../../meta/codex';
+import { bestTime, noteTime } from '../../../meta/clearTimes';
+import { eventRun } from '../../../meta/events';
+import { noteFall } from '../../../meta/falls';
+import type { FoeId } from '../../../meta/foes';
+import { doubleCopper, settleRun, type Reward } from '../../../meta/progress';
+import { lessonCards, takeLesson } from '../../../meta/techniques';
+import { trainNode } from '../../../meta/training';
+import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../../../meta/waiting';
+import { afterRun } from '../../../meta/welcome';
+import type { RunResult } from '../../../net/backend';
+import { offered } from '../../../net/offers';
+import type { InterPlace } from '@hk/protocol';
+import { buildReview, type BuildReview } from '../../hud/buildReview';
+import type { DownInfo } from '../../hud/deathInfo';
+import { menuBackdrop } from '../../lobby/lobbyBars';
+import { ResultsScreen } from '../../results/ResultsScreen';
+import type { RankNote } from '../../results/resultsParts';
+import type { ShareOffer } from '../../share/shareOffer';
+import { dailyOffer, tomorrowFor, type SettleKit } from './runEnds';
+import { reachedWave } from './runSummary';
+
+// A chapter run's end (RunFlow.settle hands it here; the other runs' ends are in runEnds.ts): the
+// payout, the clear time, the fall, the events' extras and the first run's lesson, committed before
+// the results show, then the results, whose way out is the lobby, the same chapter again or the next one.
+
+/** The chapter run that ended in `s`, as RunFlow.settle saw it. */
+export interface ChapterEnd {
+  readonly s: SimState;
+  readonly run: RunResult;
+  /** Waves fully cleared. */
+  readonly waves: number;
+  /** Whether the run counts for the chapter's clear time. */
+  readonly counted: boolean;
+  readonly rank: Promise<RankNote>;
+  /** What felled the hero, if it fell. */
+  readonly fall: DownInfo | null;
+  /** The enemies it met, for the Codex. */
+  readonly foes: FoeId[];
+}
+
+/** Pays out the chapter run `e` and shows its results. */
+export function settleChapter(k: SettleKit, e: ChapterEnd): void {
+  const h = k.host;
+  const { s, run, waves, counted, foes } = e;
+  const { chapter, hard } = k;
+  const p = s.players[0];
+  const won = s.outcome === 'won';
+  const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), chapter, hard) } : null;
+  const timed = won && counted ? noteTime(h.save(), chapter, hard, run.tenths) : h.save();
+  const { reward, save: played } = settleRun(noteFall(timed, chapter, hard, s), { chapter, hard, waves, length: s.config.waves,
+    offerings: p.offerings, altars: s.ground?.altars ?? 0, evolved: evolvedIn(p), foes, kills: k.kills,
+    revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
+  const after = afterRun(played, Date.now(), k.tally(s, waves, reward.stars, waves, chapter));
+  const { gift } = after;
+  // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid
+  const events = eventRun(after.save, Date.now(), { waves, hard, won, copper: reward.copper });
+  const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent,
+    carried: events.carried?.haul };
+  // the first run's lesson: its two technique cards, the first one taken until the player taps the other
+  const cards = s.config.firstRun ? lessonCards(p.spells) : null;
+  const save = cards ? takeLesson(events.save, cards[0]) : events.save;
+  // paid before the results show, so closing the tab now keeps the reward
+  h.commit(save);
+  if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
+  if (events.carried) h.net.track('claim', events.carried.track);
+  if (paid.firstClear || paid.intro) h.portal.celebrate();
+  const share = k.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
+  showResults(k, { ...paid, gift, time, tomorrow: tomorrowFor(h, save) }, waves, e.rank, s.outcome === 'lost' ? e.fall : null, cards,
+    buildReview(p), share);
+}
+
+function showResults(k: SettleKit, reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null,
+  cards: [SpellId, SpellId] | null, review: BuildReview | null, share: ShareOffer | null): void {
+  const h = k.host;
+  const { chapter, hard } = k;
+  let leaving = false;
+  // the interstitial sits on the break after the results (adPacing.ts: at most one every few minutes of play), never
+  // inside a run, never after the first run (the tutorial) and never on Play again, which keeps the player playing
+  const leave = (then: () => void, at: InterPlace | null) => {
+    if (leaving) return;
+    leaving = true;
+    void (at && h.save().runs > 1 ? h.ads.midgame(k.inter(at)) : Promise.resolve()).then(then);
+  };
+  // a lost run's way back is the same chapter again (not the tutorial: firstRunDone is set), a first clear's the chapter it opened
+  const save = h.save();
+  const opened = reward.firstClear && (save.chapter !== chapter || save.hard !== hard);
+  h.setScreen(new ResultsScreen(reward, waves, {
+    double: async () => {
+      const paid = await h.rewarded('double');
+      if (paid) h.commit(doubleCopper(h.save(), reward));
+      return paid;
+    },
+    next: (tab) => leave(() => h.showLobby(tab), 'results_lobby'),
+    again: !reward.firstClear
+      ? () => leave(() => h.play(chapter, undefined, 'again'), null)
+      : opened
+      ? () => leave(() => h.play(h.save().chapter, undefined, 'next'), 'results_next')
+      : null,
+    waiting: () => waitingCount(lobbyWaiting(h.save(), Date.now())),
+    step: () => (reward.firstClear ? null : lossStep(h.save())),
+    upgrade: (step) =>
+      leave(() => {
+        const done = takeStep(h.save(), step);
+        h.commit(done.save);
+        for (const node of done.trained) h.net.track('buy', { item: 'train', node, spent: trainNode(node).cost, from: 'results' });
+        if (step.tab === 'gear') h.net.track('buy', { item: 'merge', n: step.n, spent: done.spent, from: 'results' });
+        h.play(chapter, undefined, 'again');
+      }, null),
+    daily: fall ? dailyOffer(h, leave) : null,
+    // the opened chapter's art, loaded now for its preview and the run Next chapter starts
+    preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
+    lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
+    review,
+    share,
+  }, offered(k.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop',
+    menuBackdrop(h.app.renderer, h.art.lobby)));
+}
