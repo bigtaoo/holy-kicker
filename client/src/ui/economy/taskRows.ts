@@ -2,14 +2,15 @@ import { Container } from 'pixi.js';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
 import { boardBonusReady, boardState, type Board, type Task } from '../../meta/taskPool';
-import { rowSpot, rowsEnd, type TasksBox } from './achievePanel';
+import { rowSlip, rowSpot, rowsEnd, type TasksBox } from './achievePanel';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
+import { SLIP_INK } from '../widgets/paperSlip';
 
-// The rows of a task board (the day's tasks, the week's goals): each task with its progress and
-// Claim, the bonus for claiming them all and when the board resets.
+// The rows of a task board (the day's tasks, the week's goals): each task on a paper slip with its
+// progress and Claim, the bonus for claiming them all and when the board resets.
 
 /** What a task asks for, in words. */
 function taskText(task: Task): string {
@@ -48,9 +49,10 @@ export function boardRows(b: Board, text: BoardText, box: TasksBox, top: number,
     const spot = rowSpot(box, i, top);
     row.position.set(spot.x, spot.y);
     const state = boardState(b, i);
+    row.addChild(rowSlip(state));
     const n = task.n;
     // a name too long to sit beside the button takes the row's width, the button dropping to the gauge's line
-    const name = label(taskText(task), 48, state === 'claimed' ? COLORS.dim : COLORS.text, { align: 'left' });
+    const name = label(taskText(task), 48, state === 'claimed' ? SLIP_INK.dim : SLIP_INK.text, { align: 'left' });
     const long = state !== 'open' && name.width > 620;
     fit(name, state === 'open' || long ? 860 : 620, 70);
     name.anchor.set(0, 0.5);
@@ -58,7 +60,7 @@ export function boardRows(b: Board, text: BoardText, box: TasksBox, top: number,
     const done = Math.min(n, b.progress[i]);
     const gauge = meter(380, done / n, state === 'open' ? COLORS.copper : COLORS.jade);
     gauge.view.position.set(-240, 40);
-    const count = label(`${done}/${n}`, 48, COLORS.dim);
+    const count = label(`${done}/${n}`, 48, SLIP_INK.dim);
     count.anchor.set(0, 0.5);
     count.position.set(-20, 40);
     row.addChild(name, gauge.view, count);

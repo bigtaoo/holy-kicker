@@ -10,7 +10,7 @@ import { accountOffered, accountPanel } from './accountPanel';
 import { accessPanel } from './accessPanel';
 import { controlsPanel } from './controlsPanel';
 import { creditsPanel } from './creditsPanel';
-import { choices } from './optionRows';
+import { HEAD_INK, choices } from './optionRows';
 import type { InputHub } from '../../game/input/inputHub';
 import type { Prefs } from '../../meta/prefs';
 import { languagePanel } from './languagePanel';
@@ -204,7 +204,7 @@ function volumeRow(name: string, volume: number, set: (v: number) => void): Cont
 /** A row's heading in a column `width` wide, on a second line where one is too short (a long language's). */
 function columnHead(text: string, width: number): Container {
   return fit(
-    label(text, 48, COLORS.dim, { wordWrap: true, wordWrapWidth: width, lineHeight: 54, breakWords: /^(zh|ja|ko|th)/.test(getLocale()) }),
+    label(text, 48, HEAD_INK, { wordWrap: true, wordWrapWidth: width, lineHeight: 54, breakWords: /^(zh|ja|ko|th)/.test(getLocale()) }),
     width,
   );
 }
@@ -355,7 +355,7 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
     box.addChild(c);
     y += step;
   };
-  const heading = (text: string) => add(fit(label(text, 48, COLORS.dim), W - 80), HEAD);
+  const heading = (text: string) => add(fit(label(text, 48, HEAD_INK), W - 80), HEAD);
 
   y += 20;
   add(label(t('settings.title'), 64), 100);
@@ -377,7 +377,7 @@ export function settingsPanel(w: number, h: number, a: SettingsActions): Contain
     const row = new Container();
     sliders.forEach(([text, slider], i) => {
       const x = (i - 0.5) * (ROW + 160 + PAIR_GAP);
-      const head = fit(label(text, 48, COLORS.dim), ROW + 160);
+      const head = fit(label(text, 48, HEAD_INK), ROW + 160);
       head.x = slider.x = x;
       heads.addChild(head);
       row.addChild(slider);

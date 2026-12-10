@@ -79,7 +79,7 @@ const discFill = (lit: boolean) => gradient(lit ? 'disc-lit' : 'disc', () => new
 }));
 
 /** A small deterministic sequence for the fibre, so a card looks the same on every draw. */
-function fibreRandom(seed: number): () => number {
+export function fibreRandom(seed: number): () => number {
   let s = seed >>> 0 || 1;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;

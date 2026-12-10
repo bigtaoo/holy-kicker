@@ -66,6 +66,12 @@ are in docs/kick.md "Still open".
 | R6 | CI gates | merged into local main (a3bae4eb): read-only token, timeouts and SHA-pinned actions; the box's address is the Secret `SERVER_DEPLOY_HOST`; `deploy-web` ships the dist `smoke` played; `webkit` gates every deploy; the lobby's later tabs as a chunk and `check:firstload` (`build/firstLoad.mjs`, `GATE_KB` 389); the shelved hosts build in `nightly.yml`. The first push needs the Secret set first: docs/release.md "First push after the CI hardening" |
 | R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | merged into local main (8dc30ce4: alerts in `.github/workflows/watch.yml`, `hk-offsite` backups to R2, gift-code claims capped at 3 a day per address and group). 2026-12-10: the kill switch, Cloudflare, by-hand server and Mongo restore levers rehearsed; the drills found every nightly dump failing since October and the box's deploy script without its automatic rollback, both fixed on the box that day. Waiting on the owner (the R2 bucket, the repo Secret and Variable): docs/rollback.md "Status of the levers" |
 
+## Wave 2 (2026-12-10), shipped with the big update
+
+| Session | What | Status |
+| --- | --- | --- |
+| A1 | the talisman paper rolled out | merged into local main: content rows and tiles are paper slips (`ui/widgets/paperSlip.ts`: tasks, achievements, merit, trial, lamps, the gift calendar, the shop's offers with prices on lacquer), settings headings in gold leaf, the results' and pause's tabs lacquer; the body font stays the system's (docs/art-direction.md sections 5, 8, 13, 15) |
+
 ## The big update (aimed at Monday 2026-12-14)
 
 One release the owner can read in the data, rather than piecemeal pushes
