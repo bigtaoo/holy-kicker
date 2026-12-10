@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { KICK_HINT, newKickHint, seeKick, stepKickHint } from './kickHint';
+import { newSave } from '../../meta/save';
+import { KICK_HINT, kickSpot, newKickHint, seeKick, stepKickHint } from './kickHint';
 
 describe('kick hint', () => {
   it('waits for the first charge, then for a free line', () => {
@@ -27,5 +28,18 @@ describe('kick hint', () => {
     expect(h.phase).toBe('up');
     h = stepKickHint(h, 1, true);
     expect(h.phase).toBe('done');
+  });
+
+  it('stays up until the kick when told to (the kickhint spot arm)', () => {
+    let h = stepKickHint(seeKick(newKickHint(), 'ready'), 0, true, true);
+    h = stepKickHint(h, KICK_HINT.secs * 10, true, true);
+    expect(h.phase).toBe('up');
+    expect(seeKick(h, 'kicked').phase).toBe('done');
+  });
+
+  it('reads the spot arm from the save, and only that arm', () => {
+    expect(kickSpot({ ...newSave(), arms: { kickhint: 'spot' } })).toBe(true);
+    expect(kickSpot({ ...newSave(), arms: { kickhint: 'control' } })).toBe(false);
+    expect(kickSpot(newSave())).toBe(false);
   });
 });

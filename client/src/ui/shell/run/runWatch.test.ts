@@ -241,6 +241,27 @@ describe('RunWatch', () => {
     expect(told.done).toBe(1);
   });
 
+  it('in the kickhint spot arm, slows the game as the hint first shows, keeps it up and ends the beat on the kick', () => {
+    const { hud } = watch(false);
+    const game = { engine: new Engine(DEFAULT_RUN), paused: false, downCamBusy: () => false, slowMo: vi.fn(),
+      endSlowMo: vi.fn() } as unknown as Game;
+    const kickHint = { due: () => true, done: vi.fn(), key: 'Space', spot: true };
+    const w = new RunWatch(game, hud, { chapter: 1, portal: { gameplayStart: vi.fn() } as unknown as Portal, ads: {} as Ads,
+      net: { track: vi.fn() } as unknown as Backend, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint },
+      false);
+    w.see([{ type: 'kickReady', owner: 0 }]);
+    w.update(1 / 30);
+    expect(game.slowMo).toHaveBeenCalledWith('kick');
+    for (let i = 0; i < 30; i++) w.update(1);
+    expect(game.slowMo).toHaveBeenCalledTimes(1);
+    expect(hud.calls.setTutorial?.at(-1)?.[0]).toBe('kick');
+    w.see([{ type: 'holyKick', owner: 0, id: 1, x: 0, y: 0, dx: 0, dy: 0 }]);
+    expect(game.endSlowMo).toHaveBeenCalledWith('kick');
+    expect(w.kicks).toBe(1);
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial?.at(-1)?.[0]).toBe('done');
+  });
+
   /** Fells the hero on `wave` at `level`, with no revive left unless `revives` says so. */
   function fell(game: Game, wave: number, level = 1, revives = 0): void {
     const s = game.engine.state;

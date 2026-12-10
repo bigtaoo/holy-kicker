@@ -1,8 +1,9 @@
 # Experiments: A/B arms, funnel events and reading the results
 
 Holy Kicker splits new players into arms to test a change against the current game, and reads
-the arms side by side on the dashboard. Nothing runs today (the `first20` arms were dropped on
-2026-11-18 when the short first run shipped to everyone, docs/retention.md "A shorter first run").
+the arms side by side on the dashboard. One runs today: `kickhint` (below, from the big update
+aimed at 2026-12-14). The earlier `first20` arms were dropped on 2026-11-18 when the short first
+run shipped to everyone (docs/retention.md "A shorter first run").
 
 ## Defining an experiment
 
@@ -93,6 +94,58 @@ boards, perf and anomalies are counted by event and stay whole. The API is
   guardrail means nothing there; read it on Full Launch or another host.
 - New installs only: an install enrolled on day N is in the window's cohort of day N. Choose a
   window that starts on the day the experiment shipped.
+
+## kickhint: how the kick's first hint is shown (from 2026-12-14)
+
+The Holy Kick is the game's own move (docs/kick.md), but a new player meets it only through a
+small line the first time it is charged ("Charged! Press Space for a Holy Kick", or a tapping
+finger; `ui/hud/kickHint.ts`), up for 10 s (`KICK_HINT.secs`), once per device until its first
+kick (`kickTold`). In the middle of a horde that line is easy to miss.
+
+- **Hypothesis**: a louder first hint, the game slowing down as it shows and the hint staying up
+  until the kick, makes more new players kick in their first run, and a player who has kicked
+  once plays the run the game is built around.
+- **Arms** (`client/src/meta/experiments.json`, 1:1 on `web`, `ios` and `playgama`):
+  - `control`: the hint as it is.
+  - `spot`: the first time the hint shows in a run, the game eases into slow motion
+    (`BALANCE.firstRun.slowMo.kick`: 35 % speed, a 1.05 zoom, held 2.5 s, 0.6 s to ease back,
+    `game/slowMo.ts`), the hint stays up with no timeout until the kick, and the kick ends the
+    slow motion at once (`kickSpot`, `ui/shell/run/runWatch.ts`). Nothing else changes; a device
+    that has kicked once never sees either hint again.
+- **Primary**: the share of new installs whose first finished run had at least one kick of their
+  own. `run_end` carries `kicks` (the run's own Holy Kicks, `runBuildOk` takes 0 to 100,000);
+  `foldDayZero` keeps the first run's as `firstKicks` (`server/src/players.ts`), and the dash's
+  Experiments table shows it per arm as **kicked in 1st run** (kicked / installs whose first run
+  sent `kicks`, which only builds from the big update do).
+- **Secondary**: D1; day-0 minutes; the share who started a second run on day 0; **1st-run
+  wave**, the first run's average wave over the same installs (the slow motion must not cost the
+  first run its reach).
+- **Guardrail**: rewarded ads and interstitials per install on day 0 (the Experiments table and
+  the funnel with the box set to one arm).
+- **How many**: telling 50 % from 65 % kicked (95 % confidence, 80 % power) takes about **170
+  installs per arm** on one host. The D1 secondary needs ten times that and will not settle in
+  this experiment; read it only as "no arm is clearly worse".
+- **Stop conditions**:
+  - Done: both arms past 170 installs with a first run on one host, or six weeks after the
+    release, whichever comes first. Pick the winner by the primary; take `spot` only if its
+    1st-run wave and second-run share are not lower by more than the noise (a few points).
+  - Early, and only for harm: with 50 or more per arm, `spot`'s second-run share or 1st-run wave
+    clearly below control (10 points, 3 waves), or a problem report or device error naming the
+    slow motion or the hint. Pause by setting `hosts` to `[]` (below). Never stop early because
+    `spot` looks ahead.
+- **Reading it**: `/dash`, one host at a time, window from the release day, "experiment" box
+  `kickhint`; the Experiments table has a row per arm. `kickhint:spot` narrows every per-install
+  number to that arm. The hint shows only on a device that has not kicked, so a returning player
+  on an old device is in neither column's numerator by design: they are not enrolled.
+- **Enrolment, audited 2026-12-10**: the arm is rolled only for a save with no run yet
+  (`enroll`). On the web and iOS that save is merged with the cloud first: boot waits on it at most
+  4 s (`enrollsNew`, `CLOUD_WAIT_MS`). A cloud answer that came later used to merge the fresh
+  save's own roll onto a returning player's cloud save, putting an old player in an arm;
+  `saveMerge.ts` now drops the arms of a fresh save (no run, first run not done) when the other
+  side is not fresh, so the returning save keeps its own (no arm). Playgama has no cloud of ours:
+  its Bridge storage is the save, read before the shell starts.
+- **Dev**: `?arm=kickhint:spot` (or `:control`) in a development build; the hint needs a save
+  that has not kicked (a new save, or `kickTold` cleared).
 
 ## Stopping an experiment
 

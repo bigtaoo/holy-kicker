@@ -316,6 +316,35 @@ launch online; offline hosts keep the dates their build shipped.
 (4+ days away), how many open the game again the next day. Compare D1 of returning players before
 and after it shipped rather than the gift's claims, which count only those already back.
 
+## Economy
+
+What the lobby sells and what it pays out has one section on the dash, **Economy** (`/v1/stats`
+`economy`, server `src/economy.ts`). Like Live ops it counts by event over the host's whole
+traffic in the window: the "experiment" box does not narrow it. It reads two existing events,
+`buy` and `claim` (docs/events.md), and adds none.
+
+- **The tiles**: installs that bought anything, the jade and the copper spent, and the claims of
+  the return gift, gift codes, the season trial and events.
+- **Buys**: one row per item and how it was bought: a chest by how it was opened (`free`, `ad`,
+  `copper`, `jade`), a patrol by how it was hurried (`ad`, `jade`), `results` for a buy from the
+  results' "Power up and play again". Each row has the buys, the installs, the jade and copper
+  spent, and for chests and patrols what they paid back. `spent` is copper for training, merges
+  and lamps, jade for the rest, and a dye's by its price (`spentIn`: a dye priced in copper costs
+  `DYE_COPPER_FROM`, 10,000, or more, `server/src/eventWire.ts`, kept below every copper price by
+  a client test). A copper chest reports 0 spent: the copper it costs is not sent.
+- **Claims**: one row per kind (`task`, `bonus`, `goal`, `weekBonus`, `merit`, `achievement`,
+  `patrol`, `progressChest`, `gift`, `streak`, `trial`, `back`, `code`, `event`), the return gift
+  split by its tier, a gift code by its group, an event by its id, with the jade, copper and gear
+  drops they paid.
+
+**Reading it**: the dash compares sinks with faucets. Jade paid by claims against jade spent says
+whether jade piles up (the dyes and the jade chest are its sinks, docs/economy.md); copper the same
+with training, merges, lamps and copper dyes. A sink nobody buys (a dye row that stays empty for
+weeks) is priced too high or not seen; a claim with many claims but few installs is one player
+farming it. At tens of new players a version these are counts, not rates: read them over weeks.
+**Dyes and the iOS question**: the dye rows (by installs, not buys) are what the iOS dye purchase
+waits on (docs/design.md "In-app purchases now that dyes exist").
+
 ## Performance
 
 A device that stutters loses players before any design lever matters, so the dash also shows how

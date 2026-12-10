@@ -258,6 +258,11 @@ export class Game {
     this.shake.blow(ELITE_JOLT);
   }
 
+  /** Ends a beat of slow motion of `kind` at once, if one is playing. */
+  endSlowMo(kind: BeatKind): void {
+    this.slow.end(kind);
+  }
+
   private frame(frameMs: number): void {
     this.layout();
     // a finished run (won, or lost until a revive) and an open level-up are drawn but not

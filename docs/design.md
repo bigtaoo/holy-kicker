@@ -873,9 +873,14 @@ The levers (the journey bot's days to clear over the engine versions: playtests.
 
 ## Open questions (undecided)
 
-Stances not taken yet. Each lists what speaks for and against; neither is decided here.
+Stances weighed with what speaks for and against. The daily clock was settled on 2026-12-10 and
+stays here with its reasons; purchases now that dyes exist wait on how the dyes are used.
 
 ### Daily tasks: the device clock or UTC
+
+**Decided 2026-12-10: keep the device's local midnight.** A day that turns at the player's own
+midnight is what "daily" means to them, and moving the clock pays only the player who moves it
+(no board reads a task). The challenges, the merit path's season and events stay on UTC days.
 
 Now: the daily tasks, the daily counters (free chest, copper chests, ad caps), the weekly goals,
 the welcome week and the return gift turn at the device's local midnight (`meta/daily.ts`
@@ -903,6 +908,11 @@ Move to UTC:
   hour would need its own rule.
 
 ### In-app purchases now that dyes exist
+
+**For now (2026-12-10): no dye purchase on iOS.** Decide it by the dyes' use once the big update
+has been out a few weeks: how many installs buy a dye, which ones and when (the dye rows of the
+dash's Economy section, docs/retention.md "Economy"). Few buyers would mean a product nobody wants;
+many buyers stuck on the gold dyes would be the case for selling them, with the points below.
 
 Now: no purchases on the web or WeChat; iOS sells only the ad-free card. Jade packs were turned
 down because jade had few sinks and buys the jade chest's next-chapter gear (economy.md "Ads and

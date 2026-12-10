@@ -1,1 +1,7 @@
-{}
+{
+  "kickhint": {
+    "note": "Docs/experiments.md kickhint: control is the kick's hint as it is (up for 10 s, once per device until the first kick); spot slows the game down as the hint first shows in a run (BALANCE.firstRun.slowMo.kick) and keeps it up until the kick.",
+    "hosts": ["web", "ios", "playgama"],
+    "arms": { "control": 1, "spot": 1 }
+  }
+}

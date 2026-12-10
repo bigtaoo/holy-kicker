@@ -21,6 +21,8 @@ export const RUN_BUILD = {
    * `felled` with their kills, most first.
    */
   tally: /^(?:[a-z]{2,12}\d{1,7}(?:,[a-z]{2,12}\d{1,7})*)?$/,
+  /** The most kicks a run may report (client RunWatch.kicks: the local hero's Holy Kicks seen). */
+  maxKicks: 100_000,
   /** The most card actions of one kind a run may report (rerolls, ad rerolls, bans, skips). */
   maxActions: 99,
 } as const;
