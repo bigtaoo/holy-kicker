@@ -3,8 +3,8 @@
 What brings a player back outside the run: the patrol, daily tasks, weekly goals, the merit path,
 achievements, the welcome week, the return gift, events, gift codes, the share card, and the daily
 and weekly challenges. Split out of [design.md](design.md) on 2026-12-10 with the section names
-kept. How to read the numbers these move: [retention.md](retention.md). Undecided stances (daily
-tasks on the device clock or UTC): design.md "Open questions".
+kept. How to read the numbers these move: [retention.md](retention.md). Daily tasks turn at the
+device's local midnight, decided 2026-12-10: design.md "Open questions".
 
 ## Retention
 

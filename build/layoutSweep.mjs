@@ -166,7 +166,7 @@ async function seedStorage(browser, url) {
       const { newSave } = await import('/src/meta/save.ts');
       const { browserStorage } = await import('/src/platform/web/WebPlatform.ts');
       const { BALANCE } = await import('/src/meta/balance.ts');
-      const { seasonOf } = await import('/src/meta/merit.ts');
+      const { seasonOf } = await import('/src/meta/season.ts');
       const save = { ...newSave(), ...patch };
       // the merit path part way along: two steps paid, more reached
       save.merit = { season: seasonOf(Date.now()), points: 700, claimed: 0b11 };

@@ -107,8 +107,11 @@ export interface RunWatchDeps {
   end(): void;
   /** Whether the evolution badge is still to be explained on a card, once per device. */
   pairHint?: { due(): boolean; done(): void };
-  /** Whether the Holy Kick's hint is still to be shown (until the first kick, once per device). */
-  kickHint?: { due(): boolean; done(): void; key: string };
+  /**
+   * Whether the Holy Kick's hint is still to be shown (until the first kick, once per device); `spot`: the
+   * `kickhint` experiment's louder arm (hud/kickHint.ts kickSpot).
+   */
+  kickHint?: { due(): boolean; done(): void; key: string; spot?: boolean };
   /** Plays the new-record fanfare. */
   cheer?(): void;
   /**
@@ -163,6 +166,8 @@ export class RunWatch {
   private hint: HintStep = 'done';
   /** The Holy Kick's hint (kickHint.ts); never armed once the device has kicked. */
   private kick: KickHint = newKickHint();
+  /** The local hero's kicks seen (run_end's `kicks`, the kickhint experiment's primary, docs/experiments.md). */
+  kicks = 0;
   /** What the build strip was last drawn from (buildChanged), and the recharges filled in place every frame. */
   private readonly buildSeen: unknown[] = [];
   private readonly charges: (Charge | null)[] = [];
@@ -195,9 +200,12 @@ export class RunWatch {
       if (e.type === 'hurt' && e.owner === 0 && e.value > 0) this.lastBlow = e.src;
       if (e.type === 'pickup' && e.owner === 0) this.hud.gemSpark(e.tier);
       if (e.type === 'kickReady' && e.owner === 0 && this.d.kickHint?.due()) this.kick = seeKick(this.kick, 'ready');
-      if ((e.type === 'holyKick' || e.type === 'kickRing' || e.type === 'kickDash') && e.owner === 0 && this.kick.phase !== 'done') {
+      const kicked = (e.type === 'holyKick' || e.type === 'kickRing' || e.type === 'kickDash') && e.owner === 0;
+      if (kicked) this.kicks++;
+      if (kicked && this.kick.phase !== 'done') {
         this.kick = seeKick(this.kick, 'kicked');
         this.d.kickHint?.done();
+        if (this.d.kickHint?.spot) this.game.endSlowMo('kick');
       }
       // the first run's hand-picked card, taken however it was (a tap, the bot, a card that took
       // itself) and even when the next level's offer came in the same tick: slow motion and its name
@@ -272,8 +280,13 @@ export class RunWatch {
     const teaching = this.tutorial !== null && this.tutorial.step !== 'done';
     const nudge = !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing' &&
       this.gather.step(dt, p.moving, p.moving ? 1 : lyingShare(s, p));
-    // the kick's hint takes the line when nothing else does, and stays until a kick or its time is up
-    this.kick = stepKickHint(this.kick, dt, !this.held && !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing');
+    // the kick's hint takes the line when nothing else does, and stays until a kick or its time is up;
+    // in the experiment's spot arm it comes with a slow-motion beat and has no time limit
+    const spot = d.kickHint?.spot === true;
+    const kickWas = this.kick.phase;
+    this.kick = stepKickHint(this.kick, dt, !this.held && !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing',
+      spot);
+    if (spot && kickWas === 'armed' && this.kick.phase === 'up') game.slowMo('kick');
     // a held run shows the keys and asks for the click
     const hint = this.held ? 'move' : teaching ? this.tutorial!.step : this.kick.phase === 'up' ? 'kick' : nudge ? 'gather' : 'done';
     if (hint !== this.hint)

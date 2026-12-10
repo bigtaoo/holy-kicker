@@ -7,7 +7,6 @@ import { MONK } from './monk';
 import { MORE as MONK_MORE } from './monk/more';
 import { MORE } from './more';
 import { overlay } from './overlay';
-import { zh } from './zh';
 
 // No string missing in any language (docs/design.md "Localization"): each build lays its theme's
 // words over the shared table of a language and reads every string from that one table, with no
@@ -176,10 +175,10 @@ const exempt = (theme: string, l: Locale, key: string) =>
   );
 
 const THEMES = { monk: { now: MONK, more: MONK_MORE }, corgi: { now: CORGI, more: CORGI_MORE } };
-/** Each theme's whole table of each language, as its build reads it. */
+/** Each theme's whole table of each language, as its build reads it (all but en fetched, i18n/more.ts). */
 const WHOLE: Record<string, Partial<Record<Locale, object>>> = {
-  monk: { en: overlay(en, MONK.en), zh: overlay(zh, MONK.zh) },
-  corgi: { en: overlay(en, CORGI.en), zh: overlay(zh, CORGI.zh) },
+  monk: { en: overlay(en, MONK.en) },
+  corgi: { en: overlay(en, CORGI.en) },
 };
 
 describe('every language', () => {

@@ -324,6 +324,38 @@ export function storeContract(name: string, open: Open<Store>): void {
       expect((await store().stats(1, NOW, null, undefined, 'corgi')).live).toEqual({ shares: [], cardOpens: 0, claims: [] });
     });
 
+    it('count the economy: buys by item with the copper and jade spent, claims by kind', async () => {
+      await store().addEvents(batch([
+        { e: 'buy', t: NOW, n: 1, p: { item: 'chest', kind: 'jade', spent: 60, copper: 100, jade: 0, drops: 2 } },
+        { e: 'buy', t: NOW, n: 2, p: { item: 'dye', monk: 'novice', dye: 'ochre', spent: 100_000 } },
+        { e: 'buy', t: NOW, n: 3, p: { item: 'dye', monk: 'novice', dye: 'gold', spent: 1_200 } },
+        { e: 'claim', t: NOW, n: 4, p: { what: 'code', code: 'b1', copper: 0, jade: 60, drops: 0 } },
+        { e: 'claim', t: NOW, n: 5, p: { what: 'back', n: 0, tier: 2, copper: 500, jade: 30, drops: 1 } },
+        // not the economy
+        { e: 'share', t: NOW, n: 6, p: { from: 'card', to: 'system', ok: true } },
+      ]), NOW);
+      await store().addEvents(
+        batch([{ e: 'buy', t: NOW, n: 1, p: { item: 'chest', kind: 'jade', spent: 60, copper: 50, jade: 0, drops: 1 } }, { e: 'claim',
+          t: NOW, n: 2, p: { what: 'code', code: 'b1', copper: 0, jade: 60, drops: 0 } }], { install: 'install00002', session: 's2' }),
+        NOW,
+      );
+      expect((await store().stats(1, NOW, null)).economy).toEqual({
+        buyers: 2,
+        copperSpent: 100_000,
+        jadeSpent: 1_320,
+        buys: [
+          { item: 'chest', how: 'jade', n: 2, installs: 2, copperSpent: 0, jadeSpent: 120, copper: 150, jade: 0, drops: 3 },
+          { item: 'dye', how: '', n: 2, installs: 1, copperSpent: 100_000, jadeSpent: 1_200, copper: 0, jade: 0, drops: 0 },
+        ],
+        claims: [
+          { what: 'code', which: 'b1', n: 2, installs: 2, copper: 0, jade: 120, drops: 0 },
+          { what: 'back', which: '2', n: 1, installs: 1, copper: 500, jade: 30, drops: 1 },
+        ],
+      });
+      expect((await store().stats(1, NOW, null, undefined, 'corgi')).economy).toEqual({ buyers: 0, copperSpent: 0, jadeSpent: 0, buys: [],
+        claims: [] });
+    });
+
     it('prune old perf and anomaly events weekly, and nothing else', async () => {
       const old = NOW - (PERF_KEEP_DAYS + 1) * DAY;
       await store().addEvents(

@@ -417,7 +417,10 @@ entry may point into `client/public` to reuse a monk file on purpose (a UI sound
   words out of the shared English and Chinese. Frozen (above), the corgi's Codex enemies stay in
   English past en and zh (`i18n/corgi/foes.ts`, exempt in `i18n/missing.test.ts`; drop the
   exemption when translating them). `i18n/index.ts` picks the set through
-  `__HK_THEME__`, so neither build carries a word of the other game. A new string naming the
+  `__HK_THEME__`, so neither build carries a word of the other game; a build also turns the other
+  theme's fetched languages (`i18n/<other>/more.ts`) into an empty map (`build/theme.mjs`
+  `otherThemeWords`), or the bundler would still build their chunks and pull the other theme's Codex
+  words into the entry. A new string naming the
   world goes into both themes' tables, never the shared ones. The XP pickups are treats in the
   corgi's, which leaves "gems" for the premium currency.
 - The page: `build/themeHtml.mjs` gives the corgi's `index.html` its title, colours and loading

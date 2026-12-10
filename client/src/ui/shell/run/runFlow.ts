@@ -31,6 +31,7 @@ import type { ChallengeFlow } from '../../challenge/challengeFlow';
 import type { RankNote } from '../../results/resultsParts';
 import { RunHud } from '../../hud/RunHud';
 import { runSwitches } from '../../hud/pausePanel';
+import { kickSpot } from '../../hud/kickHint';
 import { keepLanguage } from '../../panels/settingsPanel';
 import { canReport, reportProblem } from '../../panels/problemReport';
 import type { PlayerName } from '../../challenge/playerName';
@@ -194,7 +195,7 @@ export class RunFlow {
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
       pairHint: toldOnce(h.platform.storage, 'pairsTold'),
-      kickHint: { ...toldOnce(h.platform.storage, 'kickTold'), key: h.platform.input?.keyBinds.kick[0] ?? 'Space' },
+      kickHint: { ...toldOnce(h.platform.storage, 'kickTold'), key: h.platform.input?.keyBinds.kick[0] ?? 'Space', spot: kickSpot(save) },
       keepRun: () => this.keep(),
       end: () => this.end(),
       cheer: () => h.sound.play('cleared'),
@@ -305,8 +306,9 @@ export class RunFlow {
     if (!this.watch?.downShown) this.host.portal.gameplayStop();
     const fall = this.watch?.fall ?? null;
     this.met = [...(this.watch?.foes ?? [])];
+    const kicks = this.watch?.kicks ?? null;
     this.watch = null;
-    this.settle(s, fall, replay);
+    this.settle(s, fall, replay, kicks);
   }
 
   /** The last run, left unfinished, given up from the resume screen: settled like a give-up in the run. */
@@ -318,8 +320,9 @@ export class RunFlow {
 
   // Pays out the run that ended in `s` (`waves` fully cleared), tells the backend, enters it on its board when no dev switch
   // bent the rules, with its replay for the server to check (the results show the rank once it comes), and
-  // shows the results, with what felled the hero (`fall`).
-  private settle(s: SimState, fall: DownInfo | null = null, replay: ReplayWire | null = null): void {
+  // shows the results, with what felled the hero (`fall`) and the kicks its watch saw (`kicks`, null for a run given up from
+  // the resume screen).
+  private settle(s: SimState, fall: DownInfo | null = null, replay: ReplayWire | null = null, kicks: number | null = null): void {
     const h = this.host;
     const cause = fall?.cause;
     dropRun(h.platform.storage);
@@ -338,7 +341,7 @@ export class RunFlow {
       named: h.names.ranked(),
       online: h.net.online,
       cause,
-      build: runBuild(s, this.kills),
+      build: kicks === null ? runBuild(s, this.kills) : { ...runBuild(s, this.kills), kicks },
     });
     const { run, waves, counted } = end;
     h.perf()?.end();

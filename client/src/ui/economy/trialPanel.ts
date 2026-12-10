@@ -11,7 +11,7 @@ import { reachedWave } from '../shell/run/runSummary';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
-import { panel } from '../widgets/panel';
+import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
 
 // The season trial page of the tasks panel (meta/trial.ts, docs/economy.md "Season trial"): this
 // season's rules (the hard chapter, the mutator, no revives), the best wave this season, the
@@ -27,13 +27,13 @@ export interface TrialActions {
 const TILE_W = 280;
 const TILE_H = 200;
 
-/** One milestone: the wave over what it pays; lit while it waits, faded once paid. */
+/** One milestone on a paper slip: the wave over what it pays; lit while it waits, faded once paid. */
 function stepTile(save: SaveData, season: number, i: number, reached: boolean, claimed: boolean, icons: IconSheet): Container {
   const s = BALANCE.trial.steps[i];
   const lit = reached && !claimed;
   const tile = new Container();
-  tile.addChild(panel(TILE_W, TILE_H, lit ? COLORS.saffron : COLORS.panelLocked, 20));
-  const wave = fit(label(t('trial.step', { n: s.wave }), 48, lit ? COLORS.text : COLORS.dim), TILE_W - 20);
+  tile.addChild(paperSlip(TILE_W, TILE_H, lit ? 'lit' : 'unlit', 20, lit ? COLORS.saffron : COLORS.panelLocked));
+  const wave = fit(label(t('trial.step', { n: s.wave }), 48, lit ? SLIP_INK.text : SLIP_INK.dim), TILE_W - 20);
   wave.y = -60;
   tile.addChild(wave);
   const [icon, amount] = s.jade ? ['jade', formatAmount(s.jade)] : ['copper', formatAmount(trialCopper(save, i))];
@@ -48,7 +48,7 @@ function stepTile(save: SaveData, season: number, i: number, reached: boolean, c
     disc.position.set(36, 4);
     tile.addChild(disc);
   }
-  const pays = fit(label(amount, 48, lit ? COLORS.text : icon === 'jade' ? COLORS.jade : COLORS.copper), TILE_W - 20);
+  const pays = fit(label(amount, 48, lit ? SLIP_INK.text : icon === 'jade' ? SLIP_INK.jade : SLIP_INK.copper), TILE_W - 20);
   pays.y = 62;
   tile.addChild(pays);
   if (claimed) tile.alpha = 0.4;

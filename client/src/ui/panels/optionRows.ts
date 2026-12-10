@@ -1,6 +1,8 @@
 import { Container } from 'pixi.js';
 import { t } from '../../i18n';
+import { THEME } from '../../theme';
 import { COLORS } from '../widgets/colors';
+import { TEMPLE } from '../widgets/palette';
 import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
@@ -32,9 +34,12 @@ export function choices<T>(items: readonly T[], name: (item: T) => string, curre
   return row;
 }
 
-/** A dim heading, shrunk to `width`. */
+/** A heading's ink on a control panel's lacquer: gold leaf (docs/art-direction.md "Materials"), the corgi's dim cream. */
+export const HEAD_INK = THEME === 'corgi' ? COLORS.dim : TEMPLE.goldLeaf;
+
+/** A heading in gold leaf, shrunk to `width`. */
 export function heading(text: string, width: number): Container {
-  return fit(label(text, 48, COLORS.dim), width);
+  return fit(label(text, 48, HEAD_INK), width);
 }
 
 export interface PageRows {

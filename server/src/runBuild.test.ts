@@ -18,6 +18,9 @@ describe('run_end build (RUN_BUILD)', () => {
       true,
     );
     expect(runBuildOk({ dealt: '', felled: '' })).toBe(true);
+    // the kicks the run's watch saw (the kickhint experiment)
+    expect(runBuildOk({ kicks: 0 })).toBe(true);
+    expect(runBuildOk({ kicks: 14 })).toBe(true);
     expect(checkBatch(batch({ chapter: 1, spells: 'palm2', moving: 50, travel: 9 }), NOW).ok).toBe(true);
   });
 
@@ -42,6 +45,9 @@ describe('run_end build (RUN_BUILD)', () => {
       { rerolls: -1 },
       { bans: 100 },
       { skips: 1.5 },
+      { kicks: -1 },
+      { kicks: 2.5 },
+      { kicks: 1e9 },
     ]) {
       expect(runBuildOk(p as unknown as Parameters<typeof runBuildOk>[0]), JSON.stringify(p)).toBe(false);
     }

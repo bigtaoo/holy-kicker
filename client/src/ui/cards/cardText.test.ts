@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { MAX_LEVEL, PASSIVE_IDS, SHRINE_IDS, SPELL_IDS, newPlayer, type Card } from '@hk/engine';
-import { setLocale } from '../../i18n';
+import { loadLocale, setLocale } from '../../i18n';
 import { cardText, sutraGoalText, sutraName } from './cardText';
+
+// zh is fetched like every language past English (i18n/more.ts): in hand before the tests run
+await loadLocale('zh');
 
 describe('card text', () => {
   afterEach(() => setLocale('en'));

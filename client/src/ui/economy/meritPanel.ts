@@ -10,7 +10,7 @@ import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { meter } from '../widgets/meter';
-import { panel } from '../widgets/panel';
+import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
 
 // The merit page of the tasks panel (meta/merit.ts): the season's points and how long it has
 // left, the track as a grid of tiles (what each step pays, at how many points), and one Claim for
@@ -52,8 +52,10 @@ export function meritRows(save: SaveData, now: number, box: TasksBox, top: numbe
     const reached = step.at <= m.points;
     const tile = new Container();
     tile.position.set((i % cols - (cols - 1) / 2) * pitch, y0 + 470 + Math.floor(i / cols) * (TILE_H + 10));
-    tile.addChild(panel(tileW, TILE_H, reached && !claimed ? COLORS.saffron : COLORS.panelLocked, 20));
-    const at = fit(label(formatAmount(step.at), 48, reached && !claimed ? COLORS.text : COLORS.dim), tileW - 20);
+    const lit = reached && !claimed;
+    // a step to claim is lit paper, the rest aged (the corgi's: saffron and unlit panels)
+    tile.addChild(paperSlip(tileW, TILE_H, lit ? 'lit' : 'unlit', 20, lit ? COLORS.saffron : COLORS.panelLocked));
+    const at = fit(label(formatAmount(step.at), 48, lit ? SLIP_INK.text : SLIP_INK.dim), tileW - 20);
     at.y = -54;
     const [icon, amount] = stepPay(save, i);
     const sprite = iconSprite(icons, icon, 64);
@@ -61,8 +63,8 @@ export function meritRows(save: SaveData, now: number, box: TasksBox, top: numbe
       sprite.y = 2;
       tile.addChild(sprite);
     }
-    // on a saffron tile the amount reads in the text colour, as copper and jade would sink into it
-    const tint = reached && !claimed ? COLORS.text : icon === 'jade' ? COLORS.jade : icon === 'copper' ? COLORS.copper : COLORS.text;
+    // on a lit tile the amount reads in the text colour, as copper and jade would sink into the corgi's saffron
+    const tint = lit ? SLIP_INK.text : icon === 'jade' ? SLIP_INK.jade : icon === 'copper' ? SLIP_INK.copper : SLIP_INK.text;
     const pays = fit(label(amount, 48, tint), tileW - 20);
     pays.y = 56;
     tile.addChild(at, pays);

@@ -1,5 +1,6 @@
 import { AUDIENCE_KEYS, type Audience } from './audience';
 import { diagnose, type Finding } from './diagnose';
+import { economyOf, type EconomyStats, type EconomyTally } from './economy';
 import { liveOf, type LiveStats, type LiveTally } from './liveStats';
 import { anomaliesOf, perfOf, type AnomalyCount, type AnomalyStats, type PerfSnap, type PerfStats } from './perf';
 import { LIMITS, boardId, type Game, type Host } from './protocol';
@@ -61,6 +62,8 @@ export interface Stats {
   diagnosis: Finding[];
   /** Share cards, event claims and (from the live vault) gift codes and the schedule (src/liveStats.ts). */
   live: LiveStats;
+  /** The lobby's buys by item, the copper and jade spent, and its claims by kind (src/economy.ts). */
+  economy: EconomyStats;
 }
 
 /** Which installs the per-install numbers count (GET /v1/stats `exp=`, `testers=1`). */
@@ -97,6 +100,13 @@ export interface ArmRow {
   second: number;
   ads: number;
   inters: number;
+  /**
+   * Of the installs whose first finished run sent its kicks (DayZero.firstKicks, `told`), those that kicked in it
+   * (the kickhint experiment's primary) and the waves those first runs reached, summed.
+   */
+  told: number;
+  kicked: number;
+  firstWaves: number;
 }
 
 /** One load checkpoint's count on a day for a build. */
@@ -244,7 +254,8 @@ export class StatsFold {
       this.audience[i].set(label, g);
     });
     for (const arm of p.exp ?? []) {
-      const r = this.arms.get(arm) ?? { arm, n: 0, known: 0, back: 0, minutes: 0, timed: 0, second: 0, ads: 0, inters: 0 };
+      const r = this.arms.get(arm) ??
+        { arm, n: 0, known: 0, back: 0, minutes: 0, timed: 0, second: 0, ads: 0, inters: 0, told: 0, kicked: 0, firstWaves: 0 };
       r.n++;
       if (known) r.known++;
       r.back += d1;
@@ -255,6 +266,11 @@ export class StatsFold {
       if (z.starts >= 2) r.second++;
       r.ads += z.ads;
       r.inters += z.inters ?? 0;
+      if (z.firstKicks !== undefined) {
+        r.told++;
+        if (z.firstKicks > 0) r.kicked++;
+        r.firstWaves += z.firstWave;
+      }
       this.arms.set(arm, r);
     }
     if (!known) return;
@@ -263,7 +279,7 @@ export class StatsFold {
   }
 
   result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [],
-    snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map()): Stats {
+    snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map(), economy: EconomyTally = new Map()): Stats {
     const at = (m: Map<string, number>, day: string) => m.get(day) ?? 0;
     return {
       today: this.today,
@@ -294,6 +310,7 @@ export class StatsFold {
       anomalies: anomaliesOf(anomalies),
       diagnosis: diagnose(snaps, anomalies),
       live: liveOf(live),
+      economy: economyOf(economy),
     };
   }
 }

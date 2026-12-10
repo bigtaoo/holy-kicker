@@ -1,9 +1,10 @@
 import type { Locale, Table } from '../index';
 import type { monkEn } from './en';
 
-// Holy Kicker's words past English and Chinese, each fetched with the shared table of its language
-// (i18n/more.ts), which the WeChat build swaps the same way for an empty one.
+// Holy Kicker's words past English, each fetched with the shared table of its language
+// (i18n/more.ts), which the WeChat build swaps the same way for one that bundles zh alone.
 export const MORE: Partial<Record<Locale, () => Promise<Table<typeof monkEn>>>> = {
+  zh: () => import('./zh').then((m) => m.monkZh),
   de: () => import('./de').then((m) => m.monkDe),
   fr: () => import('./fr').then((m) => m.monkFr),
   es: () => import('./es').then((m) => m.monkEs),

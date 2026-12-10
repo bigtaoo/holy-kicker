@@ -3,7 +3,8 @@
 The two currencies, what earns and spends them, the robe dyes, the season trial, the offering
 lamps, and ads and monetization. Split out of [design.md](design.md) on 2026-12-10 with the section
 names kept, so `economy.md "Robe dyes"` finds its heading. Numbers marked *(tune)* are starting
-values. Undecided stances (in-app purchases now that dyes exist): design.md "Open questions".
+values. In-app purchases now that dyes exist: not on iOS for now, decided by the dyes' use (2026-12-10,
+design.md "Open questions").
 
 ## Economy
 
