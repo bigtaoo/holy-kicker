@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expPairs, expTag } from '@hk/protocol';
+import { EXP_NAME, HOSTS, expPairs, expTag } from '@hk/protocol';
 import { EXPERIMENTS, armOf, enroll, enrollsNew, experimentTag, forcedArms, pickArm, type Experiments } from './experiments';
 import { newSave, parseSave } from './save';
 
@@ -50,9 +50,21 @@ describe('experiments', () => {
     expect(expPairs('first20:short;drop')).toEqual([]);
   });
 
-  it('ships with no experiment enrolling anyone', () => {
-    for (const x of Object.values(EXPERIMENTS)) expect(x.hosts).toEqual([]);
+  it('ships the kickhint experiment, half and half on the live hosts and nowhere else', () => {
+    expect(Object.keys(EXPERIMENTS)).toEqual(['kickhint']);
+    expect(EXPERIMENTS.kickhint.arms).toEqual({ control: 1, spot: 1 });
+    expect(enroll(newSave(), 'web', () => 0).arms).toEqual({ kickhint: 'control' });
+    expect(enroll(newSave(), 'ios', () => 0.99).arms).toEqual({ kickhint: 'spot' });
     expect(enroll(newSave(), 'crazygames', () => 0).arms).toEqual({});
+    expect(enroll(newSave(), 'wechat', () => 0).arms).toEqual({});
+  });
+
+  it('names only real hosts and well-formed ids and arms in the shipped table', () => {
+    for (const [id, x] of Object.entries(EXPERIMENTS)) {
+      expect(EXP_NAME.test(id)).toBe(true);
+      for (const h of x.hosts) expect(HOSTS).toContain(h);
+      for (const arm of Object.keys(x.arms)) expect(EXP_NAME.test(arm)).toBe(true);
+    }
   });
 
   it('tells a save about to be enrolled, reading it only where an experiment runs', () => {
@@ -65,9 +77,9 @@ describe('experiments', () => {
     expect(enrollsNew(read({ ...newSave(), firstRunDone: true }), 'web', TABLE)).toBe(false);
     expect(enrollsNew(read({ ...newSave(), arms: { later: 'a' } }), 'web', TABLE)).toBe(false);
     expect(enrollsNew(read(), 'web', { x: { note: '', hosts: ['web'], arms: { a: 0 } } })).toBe(false);
-    // nothing runs anywhere today: no boot waits on the cloud for an arm
-    expect(enrollsNew(read(), 'web')).toBe(false);
-    expect(enrollsNew(read(), 'ios')).toBe(false);
+    // the shipped table: a new save on a live host waits on the cloud for its arm, WeChat does not
+    expect(enrollsNew(read(), 'web')).toBe(true);
+    expect(enrollsNew(read(), 'wechat')).toBe(false);
   });
 
   it('reads the arms and the tester mark from a save, dropping malformed ones', () => {

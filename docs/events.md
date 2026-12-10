@@ -318,6 +318,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `dealt` | string | Each damage source's share of the run's damage in percent, most first, `<source><percent>` comma-joined, at most 64 characters (`tallyLine`, `RUN_BUILD.tally`; docs/content.md "Build tally"). | always (empty before any damage) |
 | `felled` | string | Each source's kills, as `dealt`. | always |
 | `rerolls`, `adRerolls`, `bans`, `skips` | number | The card actions used this run (docs/content.md "Card actions"). | always |
+| `kicks` | number | The hero's own Holy Kicks this run (`RunWatch.kicks`; `RUN_BUILD.maxKicks`). | runs played to the end in this launch (from the big update); not a run given up from the resume screen |
 | `gaveUp` | boolean | The run ended while still playing (given up). | always |
 | `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `chase`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts`). | lost runs, when known |
 | `challenge` | string | The challenge id. | challenge runs |
@@ -337,9 +338,12 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
     "gave up a run";
   - "Where the first run ended";
   - the `ran` share in "Who the new players are".
+- `foldDayZero` keeps the first finished run's `kicks` as `firstKicks`, which the Experiments
+  table's "kicked in 1st run" and "1st-run wave" read per arm (`ArmRow`, `server/src/stats.ts`;
+  docs/experiments.md "kickhint").
 - `foldProgress` (`server/src/players.ts`) folds `chapter`, `hard`, `won` and `waves` into
   "First clears".
-- The build fields are validated (`runBuildOk`, `server/src/rules.ts`) but not read.
+- The build fields are validated (`runBuildOk`, `server/src/rules.ts`) but not read, except `kicks` (above).
 - Not read: `tenths`, `level`, `kills`, `monk`, `relic`, `cause`, `challenge`, `arena`.
 
 ## run_resume
@@ -462,7 +466,10 @@ Gear merged in the lobby sends no `buy`.
 
 - `foldDayZero` (`server/src/players.ts`) counts any `buy` (`buys`) for the driver "bought in
   the lobby".
-- No prop is read.
+- `economyKey` and `tallyEconomy` (`server/src/economy.ts`) count buys for the dash's "Economy"
+  section by `item` and how (`kind` for a chest, `pay` for a patrol, `from: 'results'`), summing
+  `spent` (copper or jade by `spentIn`), `copper`, `jade` and `drops` (docs/retention.md
+  "Economy").
 
 ## claim
 
@@ -500,7 +507,9 @@ carries `spent`.
 - `liveKeys` (`server/src/liveStats.ts`) counts `what: 'event'` once per step in `steps`
   (`claimSteps`; a bare `step`, or neither, counts as one step), for the live-ops numbers' event
   claims (`LiveStats.claims`, `/v1/stats` `live`).
-- Every other claim is not read by the dashboard.
+- `economyKey` and `tallyEconomy` (`server/src/economy.ts`) count every claim for the dash's
+  "Economy" section by `what`, a `back` by `tier`, a `code` by `code` and an `event` by `event`,
+  summing the haul (docs/retention.md "Economy").
 
 ## share
 

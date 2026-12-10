@@ -1,9 +1,10 @@
 import type { Collection, ObjectId } from 'mongodb';
 import { dayAfter, type Player } from './players';
-import { keptGame, type Game, type Host, type PropValue } from './protocol';
+import { DYE_COPPER_FROM, keptGame, type Game, type Host, type PropValue } from './protocol';
 import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './perf';
 import { dayOf } from './rules';
 import { LIVE_PROPS, tallyLive, type LiveTally } from './liveStats';
+import { ECONOMY_PROPS, ECONOMY_SUMS, tallyEconomy, type EconomyTally } from './economy';
 import { ALL_INSTALLS, StatsFold, arenaEnd, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount,
   type Stats } from './stats';
 
@@ -62,7 +63,8 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
     n: number };
   type Trouble = { _id: { day: string; build: string; kind: unknown; msg: unknown; src: unknown; level: unknown }; n: number };
   type LiveRow = { _id: { e: string } & Record<string, PropValue>; n: number };
-  const [active, runs, [ends], beacons, perfDocs, trouble, liveRows] = await Promise.all([
+  type EconomyRow = { _id: { e: string; install: string; big: boolean } & Record<string, PropValue>; n: number } & Record<string, number>;
+  const [active, runs, [ends], beacons, perfDocs, trouble, liveRows, economyRows] = await Promise.all([
     db.active.aggregate<Count>([{ $match: { day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }]).toArray(),
     db.events.aggregate<Count>([{ $match: { e: 'run_start', day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }])
       .toArray(),
@@ -94,6 +96,18 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
     db.events.aggregate<LiveRow>([
       { $match: { day: window, ...mine, $or: [{ e: 'share' }, { e: 'claim', 'p.what': 'event' }, { e: 'session', 'p.via': 'card' }] } },
       { $group: { _id: { e: '$e', ...Object.fromEntries(LIVE_PROPS.map((k) => [k, `$p.${k}`])) }, n: { $sum: 1 } } },
+    ]).toArray(),
+    // the buys and claims per install, grouped on every prop economy.ts economyKey reads, their sums added up
+    db.events.aggregate<EconomyRow>([
+      { $match: { day: window, ...mine, e: { $in: ['buy', 'claim'] } } },
+      {
+        $group: {
+          _id: { e: '$e', install: '$install', big: { $gte: ['$p.spent', DYE_COPPER_FROM] },
+            ...Object.fromEntries(ECONOMY_PROPS.map((k) => [k, `$p.${k}`])) },
+          n: { $sum: 1 },
+          ...Object.fromEntries(ECONOMY_SUMS.map((k) => [k, { $sum: `$p.${k}` }])),
+        },
+      },
     ]).toArray(),
   ]);
   const map = (rows: Count[]) => new Map(rows.map((r) => [r._id, r.n]));
@@ -130,5 +144,7 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
   }));
   const live: LiveTally = new Map();
   for (const { _id: { e, ...p }, n } of liveRows) tallyLive(live, e, p, n);
-  return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies, live);
+  const economy: EconomyTally = new Map();
+  for (const { _id: { e, install, big, ...p }, n, ...sums } of economyRows) tallyEconomy(economy, e, p, install, n, sums, big);
+  return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies, live, economy);
 }

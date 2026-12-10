@@ -62,6 +62,18 @@ describe('beatZoom', () => {
 });
 
 describe('SlowMo', () => {
+  it("ends the kick's beat at once on the kick, and leaves another kind's beat alone", () => {
+    const s = new SlowMo();
+    s.start('kick');
+    expect(s.step(0.1)).toBe(BALANCE.firstRun.slowMo.kick.scale);
+    s.end('card');
+    expect(s.kind).toBe('kick');
+    s.end('kick');
+    expect(s.kind).toBeNull();
+    expect(s.step(0.1)).toBe(1);
+    expect(s.zoom).toBe(1);
+  });
+
   it('is full speed until started, then slow, then full speed again after its seconds', () => {
     const s = new SlowMo();
     expect(s.step(0.1)).toBe(1);

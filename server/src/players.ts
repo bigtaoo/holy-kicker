@@ -24,6 +24,11 @@ export interface DayZero {
   /** The furthest wave of any finished run, and the wave the first finished run ended on (0: none). */
   best: number;
   firstWave: number;
+  /**
+   * The Holy Kicks of the first finished run (`run_end`'s `kicks`, the kickhint experiment's primary); missing when
+   * that run's end carried none (builds before it, a run given up from the resume screen).
+   */
+  firstKicks?: number;
   tutorial: boolean;
   /** The title screen showed (`title`). Missing before it was kept. */
   title?: boolean;
@@ -131,6 +136,7 @@ export function foldDayZero(d: DayZero | undefined, events: readonly ClientEvent
       case 'run_end': {
         const wave = num(p.wave);
         if (z.ends === 0) z.firstWave = wave;
+        if (z.ends === 0 && typeof p.kicks === 'number') z.firstKicks = p.kicks;
         z.ends++;
         if (cleared(p)) z.wins++;
         if (p.gaveUp === true) z.quits++;

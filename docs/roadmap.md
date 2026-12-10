@@ -66,6 +66,7 @@ are in docs/kick.md "Still open".
 | R6 | CI gates | merged into local main (a3bae4eb): read-only token, timeouts and SHA-pinned actions; the box's address is the Secret `SERVER_DEPLOY_HOST`; `deploy-web` ships the dist `smoke` played; `webkit` gates every deploy; the lobby's later tabs as a chunk and `check:firstload` (`build/firstLoad.mjs`, `GATE_KB` 389); the shelved hosts build in `nightly.yml`. The first push needs the Secret set first: docs/release.md "First push after the CI hardening" |
 | R7 | operations: the re-sim queue's overflow, gift-code rate limits, `/v1/admin/watch`, off-site backups | merged into local main (8dc30ce4: alerts in `.github/workflows/watch.yml`, `hk-offsite` backups to R2, gift-code claims capped at 3 a day per address and group). 2026-12-10: the kill switch, Cloudflare, by-hand server and Mongo restore levers rehearsed; the drills found every nightly dump failing since October and the box's deploy script without its automatic rollback, both fixed on the box that day. Waiting on the owner (the R2 bucket, the repo Secret and Variable): docs/rollback.md "Status of the levers" |
 | P1 | the first screen carries English alone | merged into local main: zh is fetched like the other 13 languages (WeChat bundles it), the other theme's languages leave the build; the web's first screen 386.6 to 367.9 kB gzip, `GATE_KB` 389 to 372 (about 4 kB of room); no English flash in zh, de or ja at a cold start (boot awaits the language before the first text). docs/design.md "Localization" |
+| M-A | the dash's Economy section; the first real experiment, `kickhint` | merged into local main: buys by item with the jade and copper spent, claims by kind (return gift, gift codes, trial, events) on `/dash` (`server/src/economy.ts`, docs/retention.md "Economy"); `kickhint` (control / `spot`, slow motion and a hint that waits for the kick) on web, iOS and Playgama from the big update, `run_end` `kicks` and the arms' "kicked in 1st run" (docs/experiments.md "kickhint"); a returning player no longer picks up a fresh save's arm (`saveMerge.ts`) |
 
 ## The big update (aimed at Monday 2026-12-14)
 
@@ -80,7 +81,7 @@ One release the owner can read in the data, rather than piecemeal pushes
 
 What to read afterwards: survival from 60 to 150 s on the first run (docs/design.md "The first
 three minutes"); retention and run counts from chapter 3 on; how often players kick and which monk
-they play. Then retest the monk on Playgama.
+they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the monk on Playgama.
 
 ## Open
 
@@ -99,8 +100,9 @@ they play. Then retest the monk on Playgama.
     (docs/rollback.md "Status of the levers");
   - R6's first push: the Secret `SERVER_DEPLOY_HOST` set before it (docs/release.md "First push
     after the CI hardening").
-- **Undecided stances**: docs/design.md "Open questions (undecided)" (daily tasks on the device
-  clock or UTC; in-app purchases now that dyes exist) and docs/kick.md "Still open".
+- **Stances**: daily tasks keep the device's local midnight (decided 2026-12-10); no dye purchase
+  on iOS for now, decided by the dyes' use on the dash's Economy section (docs/design.md "Open
+  questions (undecided)"); docs/kick.md "Still open".
 - **Not built, on purpose**: jade packs and a paid battle pass (docs/economy.md "Ads and
   monetization"); online co-op is a plan only ([coop.md](coop.md)).
 - **Art left in section 15**: the paper slips for panel content, prices on lacquer buttons, the

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { newSave, type SaveData } from './save';
 import { leaderOf, mergeSaves } from './saveMerge';
+import { enroll } from './experiments';
 
 const at = (n: number, v: number) => {
   const a = new Array<number>(BALANCE.chapters).fill(0);
@@ -139,6 +140,18 @@ describe('mergeSaves', () => {
       expect(m.arms).toEqual({ first20: leaderOf(lead, trail) === 'mine' ? 'short' : 'control', other: '' });
       expect(m.tester).toBe(true);
     }
+  });
+
+  it("drops a fresh save's arms when it meets a player who has played, so enroll keeps the player out", () => {
+    const fresh = { ...newSave(), arms: { kickhint: 'spot' } };
+    for (const m of [mergeSaves(fresh, phone()), mergeSaves(phone(), fresh)]) {
+      expect(m.arms).toEqual({});
+      expect(enroll(m, 'web', () => 0, { kickhint: { note: '', hosts: ['web'], arms: { control: 1, spot: 1 } } }).arms).toEqual({
+        kickhint: '',
+      });
+    }
+    // two fresh saves keep the arm
+    expect(mergeSaves(fresh, newSave()).arms).toEqual({ kickhint: 'spot' });
   });
 
   it('keeps the fields this build does not know from the leading save', () => {
