@@ -287,9 +287,12 @@ The live script sits outside the deploy target so a deploy cannot replace it; af
 `ci-deploy.sh`, install it again:
 
 ```bash
-tr -d '
-' < server/deploy/ci-deploy.sh | ssh blightbloom 'install -o deploy -g deploy -m 700 /dev/stdin /home/deploy/holykicker-ci-deploy.sh'
+tr -d '\r' < server/deploy/ci-deploy.sh | ssh blightbloom 'f=/home/deploy/holykicker-ci-deploy.sh; cat > $f.new && bash -n $f.new && chown deploy:deploy $f.new && chmod 700 $f.new && mv $f.new $f && md5sum $f'
 ```
+
+The md5 should equal `tr -d '\r' < server/deploy/ci-deploy.sh | md5sum`. (`install … /dev/stdin`
+fails over this ssh.) Last reinstalled 2026-12-10; the 2026-10-06 script it replaced had no
+automatic rollback.
 
 Secrets live in `D:secrets` (`secrets/holykicker/prod.yaml`); the box keeps them in
 `/home/deploy/holykicker/.env`, which the deploy never touches. To (re)write it:
