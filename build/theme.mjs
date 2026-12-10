@@ -82,15 +82,46 @@ export function listErrors(state) {
 const TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.mp3': 'audio/mpeg',
   '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8' };
 
+const OTHER_WORDS = '\0hk-theme-other-words';
+
 /**
- * The Vite plugin that ships a theme's files in place of client/public. Monk: nothing to do.
+ * In a build, the other theme's words past English (client/src/i18n/<other>/more.ts) become an empty
+ * map. i18n/index.ts picks its theme's map by THEME, which the build folds, but the bundler still
+ * builds a chunk for every language the other map names, and those chunks pull the other theme's
+ * Codex words into the entry (3.9 kB gzip of the monk's first screen, 2026-12-10). Tests and the dev
+ * server keep both, so a test can still play the corgi by mocking THEME.
+ */
+function otherThemeWords(name) {
+  const other = Object.keys(THEMES).filter((t) => t !== name);
+  let build = false;
+  return {
+    name: 'hk-theme-words',
+    enforce: 'pre',
+    configResolved(config) {
+      build = config.command === 'build';
+    },
+    resolveId(source, importer) {
+      if (!build || !importer || !/[\\/]i18n[\\/]index\.ts$/.test(importer)) return null;
+      return other.some((t) => source === `./${t}/more`) ? OTHER_WORDS : null;
+    },
+    load: (id) => (id === OTHER_WORDS ? 'export const MORE = {};' : null),
+  };
+}
+
+/**
+ * The Vite plugins that ship a theme's files in place of client/public. Monk: nothing to do.
  * Others: no public dir; the build emits exactly the listed files and fails while the list is
  * incomplete. The dev server serves the listed files and, for development only, falls back to
  * the monk file for an entry still null, so the game runs while the art comes in. index.html gets
- * the theme's title and loading screen (build/themeHtml.mjs).
+ * the theme's title and loading screen (build/themeHtml.mjs). Every theme's build leaves the other
+ * theme's languages out (otherThemeWords).
  */
 export function themeAssets(name) {
   themeOf(name);
+  return [otherThemeWords(name), themeFiles(name)];
+}
+
+function themeFiles(name) {
   if (name === 'monk') return { name: 'hk-theme' };
   let list;
   let build = false;
