@@ -9,7 +9,7 @@ import { publishSpots } from '../layout/spots';
 import { uiFrame, type Screen } from '../layout/uiLayout';
 import type { UpdatePrompt } from '../panels/updatePrompt';
 import type { FocusNav } from './focusNav';
-import type { RunFlow } from './runFlow';
+import type { RunFlow } from './run/runFlow';
 import type { ScreenHost } from './screenHost';
 import type { Place } from './shellReports';
 

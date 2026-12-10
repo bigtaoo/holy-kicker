@@ -31,7 +31,7 @@ import { ChallengeFlow } from '../challenge/challengeFlow';
 import { settleFault, shellFaultGuard } from './shellFaults';
 import { lobbyScreen } from './shellLobby';
 import { ReminderBook } from './reminders';
-import type { RunFlow, RunPick } from './runFlow';
+import type { RunFlow, RunPick } from './run/runFlow';
 import type { SettingsActions } from '../panels/settingsPanel';
 import { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
@@ -48,10 +48,11 @@ import { FocusNav } from './focusNav';
 // The game's flow (docs/design.md "Flow"): the first launch goes straight into chapter 1, afterwards lobby -> run ->
 // results -> lobby. Owns the save, the current screen, the lobby and its routes (a chapter, a challenge, a replay, the
 // resume offer), and the host's ads and portal hooks. The run itself, from its start to its results, is RunFlow's
-// (runFlow.ts); the engine runs the chapter's waves and RunWatch follows each run frame by frame. The run's code (the
-// game view, the engine's systems, the HUD, the results) is its own chunk (runKit.ts), fetched behind the lobby and
+// (run/runFlow.ts); the engine runs the chapter's waves and RunWatch follows each run frame by frame. The run's code (the
+// game view, the engine's systems, the HUD, the results) is its own chunk (run/runKit.ts), fetched behind the lobby and
 // awaited with a run's art: the first screen downloads the lobby alone. The first screen and the resume offer are in
 // shellOpening.ts, the lobby's routes in shellLobby.ts, a frame's work in shellFrame.ts and what analytics hear in shellReports.ts.
+// run/ holds the run's half of the shell; specs/ the headless shell's tests (testkit/testShell.ts), by area.
 
 export class Shell {
   private save: SaveData;
@@ -298,7 +299,7 @@ export class Shell {
 
   /** The run's flow, its chunk fetched on first use (runKit.ts); a failed fetch is tried again on the next call. */
   private runFlow(): Promise<RunFlow> {
-    this.runsLoading ??= import('./runKit').then(({ RunFlow }) => (this.runs ??= new RunFlow({
+    this.runsLoading ??= import('./run/runKit').then(({ RunFlow }) => (this.runs ??= new RunFlow({
       ...this.kit(),
       replays: this.replays,
       setScreen: (screen) => this.setScreen(screen),
@@ -333,7 +334,7 @@ export class Shell {
   /** Watches a weekly's top run in the run view (ui/challenge/replayWatch.ts), with its sounds; Back goes to the lobby. */
   private watchReplay(v: ReplayView): void {
     void this.withArt(v.replay.config.chapter, v.replay.config.monk, async () => {
-      const { replayScreen } = await import('./runKit');
+      const { replayScreen } = await import('./run/runKit');
       const { app, platform, art, scene, stick, sound, quality } = this;
       this.setScreen(
         replayScreen(v, { app, platform, art, scene, stick, sound, quality, ui: this.screens.ui, back: () => this.showLobby() }),

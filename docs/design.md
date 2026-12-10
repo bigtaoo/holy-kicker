@@ -117,7 +117,7 @@ is recorded.
   (`game/bossFall.ts`, 1.3 s, on the view clock; mid-bosses fall the same way), and whatever
   is still standing drops as corpses with it, so the win never looks like a frozen screen.
 - Death: one rewarded-ad revive per run; otherwise results are paid by the wave reached.
-  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/runWatch.ts`),
+  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/run/runWatch.ts`),
   showing a spinner on the revive button meanwhile; no answer in time goes straight to the results.
 - **Progress chests** at waves 10/20/30/40/50 of each chapter, claimable once each, so a
   failed push still pays. The short first run (20 waves, `firstRun.waves`) pays the first one on
@@ -462,7 +462,7 @@ beside the monk picks it (docs/content.md "Build in a run").
 ### Engine boundary
 
 All meta effects are packed once at run start into the engine's initial state:
-`RunConfig` (`client/src/ui/shell/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
+`RunConfig` (`client/src/ui/shell/run/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
 untouched.
 
 ## Economy
@@ -735,7 +735,7 @@ return gift and the shipped events.
   second guard. The server keeps codes as HMACs, limits tries per address, and keeps at most 500
   live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
-- **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
+- **Share card** (`ui/share/`, `ui/shell/run/runShare.ts`, `platform/web/cardShare.ts`): every results
   screen (chapter, challenge, arena; won or lost) has a Share button (a round badge in the card's top right
   corner; on the landscape chapter results, which have tabs, it sits on the panel's top edge like the tabs,
   so it never covers the build page's Kills head) that opens the run's card,
@@ -953,7 +953,7 @@ later week ranks above every earlier one, and only a score better than the sessi
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
 | Reroll | Run, level-up hand | 2 per run, only once the 2 free rerolls are spent (docs/content.md "Card actions"); hidden offline and on an ad-free host or after the ad-free card (`AdHost.adFree`) |
-| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
+| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/run/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
 | Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
 
 - The reroll ad (engine 59) is opt-in and comes only after the free rerolls, so most hands never
@@ -1415,7 +1415,7 @@ the grid (beside it in landscape). The names and lines are world words, in both 
 the page of the map their first chapter replays: the mask dancer and the fuse ghost on map 1, the
 trail serpent on map 3.
 
-A run notes who it meets once a second (`ui/shell/runWatch.ts`, `meta/foes.ts noteFoes`): field
+A run notes who it meets once a second (`ui/shell/run/runWatch.ts`, `meta/foes.ts noteFoes`): field
 mobs above ground, elites and the boss. The list goes into the save's `foes` when the run is
 settled, for chapter, arena and challenge runs alike. Save v9's migration fills `foes` from the
 progress an old save already shows (`metBefore`: every enemy of a cleared map, a late mob once its first chapter is cleared, and those of the

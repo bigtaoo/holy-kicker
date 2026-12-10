@@ -170,7 +170,7 @@ each. Formatting pushed five files past 500 lines, split in pure moves:
   out of `state.ts` (both re-exported, so no importer changed);
 - `client/src/game/Game.ts` lays the map with `stageArt.ts`'s `layStage`, and its dev readout moved
   to `devReadout.ts`;
-- `ui/shell/runFlow.ts` hands the ends of the challenge, trial and arena runs to `runEnds.ts`;
+- `ui/shell/run/runFlow.ts` hands the ends of the challenge, trial and arena runs to `runEnds.ts`;
 - `ui/shell/Shell.ts` builds a replay's run view in `replayRun.ts` (part of the run's chunk,
   `runKit.ts`) and puts the save's control choices in force with `ui/layout/prefsInForce.ts`.
 

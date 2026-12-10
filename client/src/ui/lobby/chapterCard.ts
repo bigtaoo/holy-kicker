@@ -12,7 +12,7 @@ import { lockIcon, type IconSheet } from '../hud/buildBar';
 import { cardLinesLayout, CHESTS_TOP } from './chapterCardLayout';
 import { chestRow } from './chestRow';
 import { chestsWaitingIn } from '../../meta/progressChests';
-import { reachedWave } from '../shell/runSummary';
+import { reachedWave } from '../shell/run/runSummary';
 import { clearUnlocks, nextBlessing, starTotal } from '../../meta/unlocks';
 import { sutraName } from '../cards/cardText';
 import { heldInscriptions } from '../../meta/inscriptions';
