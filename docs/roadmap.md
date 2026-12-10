@@ -195,9 +195,11 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   rehearsed on the live machine; the nightly backup copied off the box to R2 (`hk-offsite`) and
   restored from there; alerts after deploys and every hour (`.github/workflows/watch.yml`,
   `GET /v1/admin/watch`); the re-simulation queue reads runs past its cap again once it drains; gift
-  code claims capped per address. Code merged in local main; what waits on the owner (the R2
-  bucket, the repo Secret and Variable, the rehearsals) is listed in rollback.md "Status of the
-  levers".
+  code claims capped per address. Code merged in local main. 2026-12-10: the kill switch,
+  Cloudflare and by-hand server levers rehearsed; the drill found every nightly dump failing since
+  October (fixed, live with the next deploy) and the box's deploy script without its automatic
+  rollback. Still waiting on the owner (a dump now and the scratch restore, reinstalling the deploy
+  script, the R2 bucket, the repo Secret and Variable): rollback.md "Status of the levers".
 - **D3, release and real devices** (needs the owner's hands; runs before each release):
   - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
     listing");
