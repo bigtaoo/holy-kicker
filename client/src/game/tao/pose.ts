@@ -12,7 +12,7 @@ export interface Affine {
   ty: number;
 }
 
-export function identity(): Affine {
+function identity(): Affine {
   return { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
 }
 

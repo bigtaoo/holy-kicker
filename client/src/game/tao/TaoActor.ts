@@ -11,7 +11,7 @@ import type { BonePose, TaoSkeleton } from './types';
 
 const FADE = 0.12; // seconds of cross-fade when switching clips
 /** The sticker outline's ink: the mobs' (hordeView.ts OUTLINE), tinted over each part, near black whatever the part's colour. */
-export const OUTLINE_INK = 0x140c18;
+const OUTLINE_INK = 0x140c18;
 
 interface SlotSprite {
   sprite: Sprite;

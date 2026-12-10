@@ -10,8 +10,6 @@ import { handed, stickMode } from '../ui/layout/hands';
 import { SHADOW_Z } from './shadow';
 import { multiplyTint, nightTint } from './actLook';
 
-export { nightTint };
-
 // Stage pieces the game scene is built from: the ground, rings under figures, the hero's dark
 // backing, the touch stick, and the hero's hurt tint.
 
@@ -69,7 +67,7 @@ export function hurtTint(k: number): number {
 }
 
 /** Flat field with scattered grass tufts, so movement is visible. */
-export function makeGround(): Graphics {
+function makeGround(): Graphics {
   const g = new Graphics();
   g.rect(-FIELD, -FIELD, FIELD * 2, FIELD * 2).fill(GROUND);
   let seed = 7;
@@ -82,14 +80,14 @@ export function makeGround(): Graphics {
 }
 
 /** Chapter `chapter`'s ground (tiled, or the plain field), under its act's night (actLook.ts). */
-export function stageGround(tex: Texture | null, cam: Vec, chapter: number): Container {
+function stageGround(tex: Texture | null, cam: Vec, chapter: number): Container {
   const g = tex ? makeTiledGround(tex, cam) : makeGround();
   g.tint = nightTint(chapter);
   return g;
 }
 
 /** The repeating ground, kept under the camera `cam` (the world has no edge). */
-export function makeTiledGround(tex: Texture, cam: Vec): TilingSprite {
+function makeTiledGround(tex: Texture, cam: Vec): TilingSprite {
   const g = new TilingSprite({ texture: tex, width: FIELD * 2, height: FIELD * 2 });
   g.tileScale.set(groundScale(tex));
   g.zIndex = -Infinity;

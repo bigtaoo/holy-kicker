@@ -52,7 +52,7 @@ export interface WaveStats {
   sectors: number;
 }
 
-export interface Death {
+interface Death {
   at: number;
   wave: number;
   /** What dealt the last blow, and the damage by source over the LAST seconds before. */
@@ -64,7 +64,7 @@ export interface Death {
   moving: number;
 }
 
-export interface PickStats {
+interface PickStats {
   at: number;
   wave: number;
   level: number;
@@ -73,7 +73,7 @@ export interface PickStats {
 }
 
 /** The hero's final build: spells and passives with their levels, the relic's. */
-export interface BuildStats {
+interface BuildStats {
   relic: string;
   relicLv: number;
   awakened: boolean;

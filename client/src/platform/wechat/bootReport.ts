@@ -8,7 +8,7 @@ import type { Insets } from '../types';
 
 const SECONDS = 5;
 
-export interface BootReport {
+interface BootReport {
   ok: boolean;
   error?: string;
   errors: string[];

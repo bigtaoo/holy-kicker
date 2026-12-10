@@ -29,7 +29,7 @@ const TEXT_W = 420;
 const CARD_GAP = 40;
 const CARD_GAP_MIN = 20;
 /** The refill countdown's line under the cards. */
-export const FOOT_H = 110;
+const FOOT_H = 110;
 /** A landscape card: its width, the gap between two, and its height at most. */
 const TALL_W = 600;
 const TALL_GAP = 60;

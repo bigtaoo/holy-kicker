@@ -106,7 +106,7 @@ export function rankedConfig(c: Record<string, unknown>, _run?: RunEntry, E: Eng
 }
 
 /** Revives a chapter run may start with: the one every run has (balance.json `revives`) and the two training gives (`reviveNodes`). */
-export const CHAPTER_REVIVES = 3;
+const CHAPTER_REVIVES = 3;
 
 /**
  * The replay's config as a RunConfig the chapter run `run` could have had, or null: all the

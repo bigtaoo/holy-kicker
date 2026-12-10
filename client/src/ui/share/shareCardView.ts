@@ -15,7 +15,7 @@ import { CARD_H, CARD_W, dayLabel, shareCardLayout, type Box, type ShareCard } f
 // the site. 1080 x 1350, its origin top left; the preview shows it scaled, the picture is it at 1:1.
 
 /** The place line: the chapter (and Hard), or the challenge, or the arena. */
-export function placeOf(card: ShareCard): string {
+function placeOf(card: ShareCard): string {
   if (card.kind === 'daily') return t('challenge.title');
   if (card.kind === 'weekly') return t('weekly.title');
   if (card.kind === 'arena') return t('arena.title');
@@ -23,7 +23,7 @@ export function placeOf(card: ShareCard): string {
 }
 
 /** The verdict over the wave: a chapter's own words for a clear, the same "Run over" for any loss. */
-export function verdictOf(card: ShareCard): string {
+function verdictOf(card: ShareCard): string {
   if (!card.won) return t('results.fallen');
   if (card.kind !== 'chapter') return t('shareCard.won');
   return t(card.hard ? 'results.hardCleared' : 'results.cleared');

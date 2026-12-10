@@ -50,7 +50,7 @@ export interface RunEnd {
 }
 
 /** Whether the server takes the run's time for its wave (rules.ts checkRun): a give-up in its first seconds is not. */
-export function plausible(run: Pick<RunResult, 'wave' | 'tenths'>): boolean {
+function plausible(run: Pick<RunResult, 'wave' | 'tenths'>): boolean {
   return run.tenths >= run.wave * LIMITS.minSecondsPerWave * 10;
 }
 

@@ -49,7 +49,7 @@ export interface JourneyPlan {
   waves?: number;
 }
 
-export interface ChapterClear {
+interface ChapterClear {
   chapter: number;
   hard: boolean;
   day: number;
@@ -64,7 +64,7 @@ export interface ChapterClear {
 }
 
 /** A chapter's third star, which opens its hard mode. */
-export interface ThreeStars {
+interface ThreeStars {
   chapter: number;
   day: number;
   runs: number;
@@ -73,7 +73,7 @@ export interface ThreeStars {
 }
 
 /** A day's wallets after its second session, and what came in that day. */
-export interface DayLedger {
+interface DayLedger {
   day: number;
   copper: number;
   jade: number;

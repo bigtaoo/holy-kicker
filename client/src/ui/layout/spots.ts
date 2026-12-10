@@ -32,7 +32,7 @@ function shown(view: Container, stage: Container): boolean {
 }
 
 /** The shown spots' centres in page pixels, given the canvas's rect and the stage's size. */
-export function spotCentres(stage: Container, rect: { left: number; top: number; width: number; height: number }, stageW: number,
+function spotCentres(stage: Container, rect: { left: number; top: number; width: number; height: number }, stageW: number,
   stageH: number): Record<string, [number, number]> {
   const out: Record<string, [number, number]> = {};
   for (const [name, view] of spots) {

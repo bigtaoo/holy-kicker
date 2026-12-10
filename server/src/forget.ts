@@ -16,7 +16,7 @@ export interface ForgetRequest {
   code: string | null;
 }
 
-export interface ForgetReply {
+interface ForgetReply {
   /** What went of the install's, by kind; absent when no install was named. */
   install?: Forgotten & { replays: number; codes: number };
   /** Whether the code's cloud slot was there and went; absent when no code was named. */

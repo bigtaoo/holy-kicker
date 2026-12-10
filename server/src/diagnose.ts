@@ -24,46 +24,46 @@ export interface Finding {
 }
 
 /** Fewest one-per-run snapshots a group needs before a median says anything: one odd device must not alarm. */
-export const MIN_SNAPS = 5;
+const MIN_SNAPS = 5;
 /** leak_in_run: runs at least this long (battle seconds), and the medians that call it a leak. */
-export const LEAK_MIN_SECS = 120;
-export const LEAK_HEAP_PER_MIN = 3;
-export const LEAK_TEX_UP = 10;
+const LEAK_MIN_SECS = 120;
+const LEAK_HEAP_PER_MIN = 3;
+const LEAK_TEX_UP = 10;
 /**
  * Display objects a mob may account for (body, shadow, eyes, hit flash, health bits); nodes that
  * grew more than NODES_PER_MOB × the most mobs alive plus LEAK_NODES_OVER_HORDE are not the horde.
  */
-export const NODES_PER_MOB = 6;
-export const LEAK_NODES_OVER_HORDE = 1000;
+const NODES_PER_MOB = 6;
+const LEAK_NODES_OVER_HORDE = 1000;
 /** leak_across_runs: snapshots per side (first run of a launch vs third and later), and the start-of-run climbs that count. */
-export const ACROSS_MIN = 3;
-export const ACROSS_HEAP = 30;
-export const ACROSS_TEX = 20;
-export const ACROSS_NODES = 500;
+const ACROSS_MIN = 3;
+const ACROSS_HEAP = 30;
+const ACROSS_TEX = 20;
+const ACROSS_NODES = 500;
 /** heap_high: a snapshot holding this much heap or texture MB; this many are a warning, the second a problem. */
-export const HIGH_HEAP_MB = 800;
-export const HIGH_TEX_MB = 400;
-export const HIGH_WARN = 3;
-export const HIGH_BAD = 10;
+const HIGH_HEAP_MB = 800;
+const HIGH_TEX_MB = 400;
+const HIGH_WARN = 3;
+const HIGH_BAD = 10;
 /** memory_warning and webgl_lost: this many in a build is a problem. */
-export const MEMORY_WARNINGS = 3;
-export const WEBGL_LOST = 3;
+const MEMORY_WARNINGS = 3;
+const WEBGL_LOST = 3;
 /** stalls: this many per battle hour of a build, and at least STALLS_MIN of them. */
-export const STALLS_PER_HOUR = 6;
-export const STALLS_MIN = 3;
+const STALLS_PER_HOUR = 6;
+const STALLS_MIN = 3;
 /** errors: this many of one message and source is a problem, ERROR_WARN a warning; at most TOP_ERRORS findings. */
-export const ERROR_BAD = 5;
-export const ERROR_WARN = 2;
-export const TOP_ERRORS = 5;
+const ERROR_BAD = 5;
+const ERROR_WARN = 2;
+const TOP_ERRORS = 5;
 /** slow_device: a device + GPU group whose median p5 is under this. */
-export const SLOW_P5 = 30;
+const SLOW_P5 = 30;
 /** hitches: a device + GPU group with this many frames missing a refresh per battle minute (protocol PerfProps `hitch`). */
-export const HITCHES_PER_MIN = 6;
+const HITCHES_PER_MIN = 6;
 /** hitches: over this percent of them after our own slow work puts them down to the work. */
-export const HITCH_WORK_SHARE = 50;
+const HITCH_WORK_SHARE = 50;
 /** fps_regression: snapshots each build needs, and the p5 drop that counts. */
-export const REGRESSION_MIN = 10;
-export const REGRESSION_P5 = 5;
+const REGRESSION_MIN = 10;
+const REGRESSION_P5 = 5;
 
 const finals = (snaps: PerfSnap[]) => snaps.filter((s) => (s.p.why === 'end' || s.p.why === 'leave') && num(s.p.secs) > 0);
 /** The median of a prop over the snapshots that carry it, null under `min` of them. */

@@ -45,7 +45,7 @@ export interface Settings {
   kickTold: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { locale: null, volume: VOLUME_STEPS, music: VOLUME_STEPS, keptVolume: VOLUME_STEPS,
+const DEFAULT_SETTINGS: Settings = { locale: null, volume: VOLUME_STEPS, music: VOLUME_STEPS, keptVolume: VOLUME_STEPS,
   keptMusic: VOLUME_STEPS, quality: 'auto', shake: true, haptics: true, dataSharing: 'ask', boards: true, noticeSeen: false,
   reminders: true, remindAsked: false, pairsTold: false, kickTold: false };
 

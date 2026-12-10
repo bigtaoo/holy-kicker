@@ -334,7 +334,7 @@ export class FxPool {
 }
 
 /** 0..1 through a particle's life. */
-export function fxProgress(p: FxParticle): number {
+function fxProgress(p: FxParticle): number {
   return Math.min(1, p.age / p.life);
 }
 

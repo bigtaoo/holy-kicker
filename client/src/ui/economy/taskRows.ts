@@ -12,7 +12,7 @@ import { meter } from '../widgets/meter';
 // Claim, the bonus for claiming them all and when the board resets.
 
 /** What a task asks for, in words. */
-export function taskText(task: Task): string {
+function taskText(task: Task): string {
   return t(`tasks.${task.kind}`, { n: task.n, name: taskName(task) });
 }
 

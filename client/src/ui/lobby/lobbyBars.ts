@@ -21,8 +21,6 @@ import { panel } from '../widgets/panel';
 
 // The lobby's frame around its tabs: the painted courtyard behind everything, the top bar (the
 // monk's portrait, name and level, the currencies, settings) and the bottom tab bar.
-
-export { TAB_H, TOP_H };
 /** How far the bars reach past the frame, over the safe-area bands (more than any inset). */
 const BLEED = 800;
 

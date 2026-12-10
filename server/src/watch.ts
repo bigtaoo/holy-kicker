@@ -7,17 +7,17 @@ import type { AnomalyStats } from './perf';
 // starts the hour again, which the deploy that restarted it makes the moment to look anyway.
 
 /** Minutes of answers kept. */
-export const WATCH_MINUTES = 60;
+const WATCH_MINUTES = 60;
 /** Distinct messages of thrown requests kept (the oldest seen goes first). */
 export const WATCH_MESSAGES = 30;
 /** A thrown request's message is cut to this many characters. */
 export const MESSAGE_CHARS = 200;
 /** The hour's 5xx share at which the job alerts, once it has seen FIVE_XX_FLOOR answers. */
-export const FIVE_XX_SHARE = 0.05;
+const FIVE_XX_SHARE = 0.05;
 export const FIVE_XX_FLOOR = 20;
 /** A device error is new once today has this many of it and the week before at most a quarter as many a day. */
-export const NEW_ERROR_FLOOR = 5;
-export const NEW_ERROR_RISE = 4;
+const NEW_ERROR_FLOOR = 5;
+const NEW_ERROR_RISE = 4;
 
 export interface WatchMinute {
   /** The minute's start (epoch ms). */
@@ -99,7 +99,7 @@ export class Watch {
 }
 
 /** The hour's 5xx share over FIVE_XX_SHARE, once there are FIVE_XX_FLOOR answers to judge. */
-export function fiveXxAlerts(minutes: readonly WatchMinute[]): Alert[] {
+function fiveXxAlerts(minutes: readonly WatchMinute[]): Alert[] {
   const n = minutes.reduce((s, m) => s + m.n, 0);
   const bad = minutes.reduce((s, m) => s + m.fiveXx, 0);
   if (n < FIVE_XX_FLOOR || bad / n < FIVE_XX_SHARE) return [];

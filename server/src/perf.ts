@@ -8,11 +8,11 @@ import type { PropValue } from './protocol';
 // per run, `mid` ones only on trouble), so medians are taken over the snapshots themselves.
 
 /** The client's quality levels, lowest first (client/src/game/quality.ts LEVELS). */
-export const QUALITY_LEVELS = ['crawl', 'slow', 'saver', 'low', 'mid', 'phone', 'high'] as const;
+const QUALITY_LEVELS = ['crawl', 'slow', 'saver', 'low', 'mid', 'phone', 'high'] as const;
 /** A run whose lowest level is under this one dropped below what phones are meant to run. */
 const PHONE = QUALITY_LEVELS.indexOf('phone');
 /** Snapshots shorter than this (battle seconds) stay out of the worst list: a hitch is not a device. */
-export const WORST_MIN_SECS = 30;
+const WORST_MIN_SECS = 30;
 const WORST = 10;
 const TOP_ERRORS = 10;
 
@@ -42,7 +42,7 @@ export interface AnomalyCount {
 }
 
 /** The numbers of one group of snapshots. */
-export interface PerfRow {
+interface PerfRow {
   label: string;
   /** Snapshots, and the battle minutes they measured. */
   snaps: number;
@@ -87,7 +87,7 @@ export interface Pacing {
   draw95: number;
 }
 
-export interface WorstSnap {
+interface WorstSnap {
   day: string;
   host: string;
   build: string;

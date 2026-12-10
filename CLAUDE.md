@@ -16,7 +16,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   tests, the server build, the web, Playgama and iOS builds, a scan that no release bundle
   reads a dev URL switch (`check:releaseswitches`), the web's first-screen weight (`check:firstload`, gzip at most
   `GATE_KB` in `build/firstLoad.mjs`), and lint (`check:lint`): any ESLint finding (every rule
-  is an error) or a file dprint would reformat fails it. Before committing run `npx dprint fmt <your files>` and
+  is an error) or a file dprint would reformat fails it, and dead code (`check:deadcode`, knip): a file nothing
+  reaches, an export nothing imports or a dependency nothing uses fails it too. Before committing run `npx dprint fmt <your files>` and
   `npm run lint` (`docs/lint.md`); not the whole-tree `npm run format` in the shared checkout, where it would
   rewrite other sessions' uncommitted files. The shelved hosts (WeChat with its 4 MB main-package gate,
   CrazyGames, GameDistribution) are built nightly instead (`npm run check:shelved`, `.github/workflows/nightly.yml`);

@@ -9,7 +9,7 @@ import { clamp01, outCubic } from '../motion/ease';
 export const STAMP_DROP = 0.08;
 export const STAMP_FROM = 1.6;
 /** Seconds the squash at the impact takes to settle, and how wide it spreads at the start. */
-export const STAMP_SQUASH = 0.07;
+const STAMP_SQUASH = 0.07;
 const SQUASH = 0.12;
 /** Seconds the impact lines and the flung ink last. */
 export const STAMP_IMPACT = 0.2;

@@ -248,7 +248,7 @@ export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = 
 
 /** The icon sheet's frames the shrine blessings wear: health, a level's worth of experience, the run's coins. */
 export const SHRINE_ICON = { heal: 'train_hp', insight: 'train_xp', offering: 'copper' } as const;
-export type ShrineIcon = (typeof SHRINE_ICON)[keyof typeof SHRINE_ICON];
+type ShrineIcon = (typeof SHRINE_ICON)[keyof typeof SHRINE_ICON];
 
 function shrineText(id: string): CardText {
   const name = t(`shrine.${id as 'heal' | 'insight' | 'offering'}.name`);

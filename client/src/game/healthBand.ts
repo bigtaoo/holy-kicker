@@ -6,7 +6,7 @@ export const BAND_YELLOW_GREEN = 0xb8d040;
 export const BAND_AMBER = 0xf0b030;
 export const BAND_RED = 0xe0303a;
 /** The red band's bright end of the pulse. */
-export const BAND_RED_BRIGHT = 0xff8088;
+const BAND_RED_BRIGHT = 0xff8088;
 /** Pulses per second in the red band. */
 export const PULSE_HZ = 1.6;
 

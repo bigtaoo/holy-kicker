@@ -225,7 +225,7 @@ export async function loadChapterArt(platform: Platform, scene: Scene, art: Art,
  * Frees the mobs and bosses neither chapter `chapter` nor the next draws. Called as a run of
  * `chapter` is about to load, with no run on screen; it waits out loads in flight first.
  */
-export async function freeChapterArt(art: Art, chapter: number): Promise<void> {
+async function freeChapterArt(art: Art, chapter: number): Promise<void> {
   await Promise.allSettled([...loaded.values()].map((e) => e.done));
   const keep = piecesKept(chapter);
   for (const [key, entry] of loaded) {

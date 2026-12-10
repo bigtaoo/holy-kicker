@@ -29,7 +29,7 @@ const MOTION_KEY: Record<Motion, 'access.system' | 'access.on' | 'access.off'> =
   full: 'access.off' };
 
 /** The things the vision changes, drawn in its colours: eyes, a rim, a decal, the gear tiers. */
-export function visionSample(v: Vision, width: number): Container {
+function visionSample(v: Vision, width: number): Container {
   const strip = new Container();
   const danger = dangerColor(v);
   const shapes = dangerShapes(v);

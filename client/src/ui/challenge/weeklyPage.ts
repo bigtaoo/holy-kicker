@@ -18,7 +18,7 @@ import { fit, label } from '../widgets/text';
 // that pays a closed week at the next launch: its rank, its medal and the jade.
 
 /** Each reward tier with the jade it pays in all: taking part, then the top 50 %, 10 % and three. */
-export function weeklyTiers(): { key: string; jade: number }[] {
+function weeklyTiers(): { key: string; jade: number }[] {
   const b = BALANCE.challenge.weekly;
   const keys = ['weekly.part', 'weekly.half', 'weekly.tenth', 'weekly.three'];
   return keys.map((key, i) => ({ key, jade: b.participation + b.tiers.slice(0, i).reduce((n, j) => n + j, 0) }));
@@ -143,7 +143,7 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
  * A friend's run to beat, beside the player's best once there is one: both are waves cleared (the
  * link carries the friend's), named by the wave reached in a challenge of `last` waves.
  */
-export function inviteLine(friend: number, best: number, last: number): string {
+function inviteLine(friend: number, best: number, last: number): string {
   const named = { wave: reachedWave(friend, last), best: reachedWave(best, last) };
   if (best <= 0) return t('weekly.inviteBeat', named);
   return best > friend ? t('weekly.inviteBeaten', named) : t('weekly.inviteVs', named);

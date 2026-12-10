@@ -23,9 +23,9 @@ const PAUSE_MS = 250;
 /** A frame at least this long counts as `long`. */
 const LONG_MS = 50;
 /** Fewer battle seconds than this make no snapshot. */
-export const PERF_MIN_SECS = 5;
+const PERF_MIN_SECS = 5;
 /** Share of a frame's time our own work may take before a hitch after it is put down to the work. */
-export const WORK_SLOW = 0.75;
+const WORK_SLOW = 0.75;
 /** Work time buckets: WORK_STEP ms each up to WORK_TOP ms (longer counts as the top). */
 const WORK_STEP = 0.25;
 const WORK_TOP = 100;

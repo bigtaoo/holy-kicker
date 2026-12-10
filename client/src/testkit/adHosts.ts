@@ -124,7 +124,7 @@ export function fakeBridge(o: { id?: string; rewarded?: boolean; interstitial?: 
  * (`fill`, `hang`), `show` rejects while none is loaded, and the test closes it, with whether a
  * video was watched to the end.
  */
-export class FakeWxAd<Close> implements WxAd<Close> {
+class FakeWxAd<Close> implements WxAd<Close> {
   loaded = false;
   /** load() fills (or rejects as no fill, WeChat's error 1004). */
   fill = true;

@@ -11,8 +11,8 @@ import { DESIGN_H, DESIGN_W } from '../../game/viewport';
 /** The squarest a landscape frame's UI gets (its rows need the width), while its play area stops at 16:10. */
 const UI_WIDE_MIN = 4 / 3;
 /** A landscape UI's least size: every landscape screen is laid out to fit it. */
-export const UI_WIDE_W = 2560;
-export const UI_WIDE_H = 1440;
+const UI_WIDE_W = 2560;
+const UI_WIDE_H = 1440;
 
 export interface UiFrame {
   /** Screen pixels per UI unit. */

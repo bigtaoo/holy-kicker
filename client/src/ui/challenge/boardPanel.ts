@@ -24,7 +24,7 @@ import { fit, label } from '../widgets/text';
  * Why the player's latest run is not on the board: still being checked or refused there
  * (BoardReply.own), waiting on the device to go again (`queued`), or the boards are off (`off`).
  */
-export type BoardNote = NonNullable<BoardReply['own']> | 'queued' | 'off';
+type BoardNote = NonNullable<BoardReply['own']> | 'queued' | 'off';
 export type NotedBoard = BoardReply & { note?: BoardNote };
 export type FetchBoard = (id: string) => Promise<NotedBoard | null>;
 
@@ -59,7 +59,7 @@ export function diceName(dice: number): string {
 }
 
 /** The dice name of a row that came without a name, made from its tag (the same on every screen). */
-export function nameOf(tag: string): string {
+function nameOf(tag: string): string {
   let h = 0;
   for (let i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
   const w = DICE.words;

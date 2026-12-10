@@ -76,7 +76,7 @@ export const TARGET_FPS = 60;
 /** Active battle ms in one sample. */
 export const SAMPLE_MS = 30_000;
 /** A shorter stretch, left over as a run ends or the game goes to the background, is not sent. */
-export const SAMPLE_MIN_MS = 5_000;
+const SAMPLE_MIN_MS = 5_000;
 /** A frame this long is a gap the page did not report (hidden, scrolled out of sight), not a frame. */
 export const GAP_MS = 5_000;
 const OVER = [50, 100, 250, 500, 1000] as const;

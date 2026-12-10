@@ -42,6 +42,3 @@ export function pillTabs(names: readonly string[], on: number, pick: (i: number)
   });
   return c;
 }
-
-/** The tabs' height. */
-export const PILL_H = H;

@@ -22,7 +22,7 @@ export type Tier = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 /** Owned items: for each item, how many of each tier (index 0 is Common). */
 export type Inventory = Record<ItemId, number[]>;
 
-export interface ItemDef {
+interface ItemDef {
   /** Main stats, one value per tier. */
   main: Partial<Record<Stat, number[]>>;
   /** Affixes, one more per tier above Common. */

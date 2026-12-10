@@ -7,7 +7,7 @@ export const WALK_SPEED = 230;
 /** The far hills move at this share of the road's pace. */
 export const FAR_SHARE = 0.15;
 /** Seconds the pace takes to ease to a stop (or back up to a walk). */
-export const EASE = 0.6;
+const EASE = 0.6;
 
 export type PatrolPose = 'walk' | 'rest';
 

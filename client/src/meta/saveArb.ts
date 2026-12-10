@@ -48,7 +48,7 @@ const GOALS = BALANCE.achievements.length;
 const DYES = BALANCE.dyes.list.length;
 
 /** Random prefs, changed at some time or never. */
-export function randomPrefs(r: Rand): Prefs {
+function randomPrefs(r: Rand): Prefs {
   return {
     vision: r.pick(VISIONS),
     motion: r.pick(MOTIONS),

@@ -20,7 +20,7 @@ export type Unlock =
   | { kind: 'rank'; relic: RelicId; rank: number };
 
 /** The chapter to clear for relic `id` (0 for the cuju). */
-export function relicChapter(id: RelicId): number {
+function relicChapter(id: RelicId): number {
   return BALANCE.unlocks.relics[RELIC_IDS.indexOf(id)];
 }
 

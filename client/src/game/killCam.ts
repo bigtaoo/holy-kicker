@@ -25,7 +25,7 @@ export const KILL_CAM = {
   pulse: 3,
 };
 
-export type KillCamPhase = 'idle' | 'stop' | 'in' | 'hold' | 'out';
+type KillCamPhase = 'idle' | 'stop' | 'in' | 'hold' | 'out';
 
 export interface KillCamShot {
   phase: KillCamPhase;
