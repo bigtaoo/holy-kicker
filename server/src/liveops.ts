@@ -25,7 +25,7 @@ export async function liveopsRoute(req: Req, c: LiveopsCtx): Promise<Reply> {
   if (path === '/v1/codes/redeem') {
     if (method !== 'POST') return { status: 405 };
     try {
-      return await redeem(req.body, ctx);
+      return await redeem(req.body, ctx, req.ip);
     } catch {
       return { status: 503, body: { error: 'store' } };
     }

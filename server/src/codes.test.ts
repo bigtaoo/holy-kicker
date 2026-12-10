@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import balance from '../../client/src/meta/balance.json';
-import { CODE_CAPS, codeHash, liveGroups, madeCode, rowsOf } from './codes';
+import { CODE_CAPS, claimAddress, codeHash, liveGroups, madeCode, rowsOf } from './codes';
 import { MemoryLiveVault } from './liveVault';
 import { CODE_LIMITS, checkCodeChange, checkRedeem, checkReward, isDayNumber, readGiftCode, redeemAnswer, utcDay,
   type CodeRow } from './protocol';
-import { RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
+import { Limiter, RATES, rateOf, route, tagOf, type Deps, type Req } from './routes';
 import { MemoryStore } from './store';
 
 const NOW = Date.parse('2026-12-07T12:00:00Z');
@@ -195,6 +195,36 @@ describe('redeeming', () => {
     expect(asked).toEqual(['codes:1.2.3.4', `codeInstall:${tagOf(INSTALL, 'salt')}`]);
     const { d: none } = deps({ allow: () => false });
     expect((await route(req('POST', '/v1/codes/redeem', ask('SNOW2026')), none)).status).toBe(429);
+  });
+
+  it('takes at most codeClaim new claims of one code per address, so fresh install ids cannot drain it', async () => {
+    const limiter = new Limiter(RATES, () => NOW);
+    const { d } = deps({ allow: (route, key) => route !== 'codeClaim' || limiter.allow(route, key) });
+    await route(add('SNOW2026', { uses: 100 }), d);
+    await route(add('MOON2026', { uses: 100 }), d);
+    const from = (ip: string, install: string, code = 'SNOW2026') =>
+      route({ ...req('POST', '/v1/codes/redeem', ask(code, { install })), ip }, d);
+    for (let k = 0; k < RATES.codeClaim.burst; k++) expect((await from('5.6.7.8', `install-${k}-abcd`)).status).toBe(200);
+    expect(await from('5.6.7.8', 'install-x-abcd')).toEqual({ status: 429, body: { error: 'address rate' } });
+    // the refused claim went back: the same install takes it from elsewhere, and other codes are their own bucket
+    expect((await from('9.9.9.9', 'install-x-abcd')).status).toBe(200);
+    expect((await from('5.6.7.8', 'install-y-abcd', 'MOON2026')).status).toBe(200);
+    // an install that has the code is answered `again`, uncharged
+    expect((await from('5.6.7.8', 'install-0-abcd')).body).toMatchObject({ again: true });
+    // an IPv6 block counts as one address
+    for (let k = 0; k < RATES.codeClaim.burst; k++) expect((await from(`2001:db8:1:2::${k + 1}`, `v6-install-${k}-ab`)).status).toBe(200);
+    expect((await from('2001:db8:1:2:ffff::9', 'v6-install-x-ab')).status).toBe(429);
+    const rows = ((await route(req('GET', '/v1/admin/codes', undefined, ADMIN), d)).body as { codes: CodeRow[] }).codes;
+    expect(rows.find((r) => r.hint === 'SNO')).toMatchObject({ used: 2 * RATES.codeClaim.burst + 1 });
+  });
+
+  it('charges an IPv6 address by its /64', () => {
+    expect(claimAddress('1.2.3.4')).toBe('1.2.3.4');
+    expect(claimAddress('2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd')).toBe('2001:db8:1:2::/64');
+    expect(claimAddress('2001:db8:1:2::1')).toBe('2001:db8:1:2::/64');
+    expect(claimAddress('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(claimAddress('::1')).toBe('0:0:0:0::/64');
+    expect(claimAddress('2001:DB8:1:2::')).toBe('2001:db8:1:2::/64');
   });
 
   it('answers 503 when the vault fails and 404 without one', async () => {

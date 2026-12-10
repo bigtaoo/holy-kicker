@@ -121,6 +121,9 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   Safari's engine (`SMOKE_BROWSER=webkit node build/smoke.mjs`, through `build/smokeProxy.mjs`), replays
   the engine's golden runs there against Node's hashes (`build/goldenWebkit.mjs`) and loses and restores
   the WebGL context mid-run in Chrome and WebKit (`build/contextLoss.mjs`).
+- `.github/workflows/watch.yml` — the server's alarm: hourly and after each `ci` run on `main`,
+  `node build/watch.mjs --issue` opens (and later closes) a GitHub issue labelled `alert` on a failing
+  `/health`, a 5xx share or a new device error (docs/rollback.md "Alerts"; needs `WATCH_ENABLED`).
 - `.github/dependabot.yml` — weekly grouped update PRs: npm (pixi, Capacitor, server, tooling;
   the OTA plugin pinned) and the Actions.
 - `.github/workflows/release-ios.yml` — the iOS app, built only on the macOS runner (no Mac here):

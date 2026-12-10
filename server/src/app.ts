@@ -17,6 +17,7 @@ import { ResimQueue } from './resimQueue';
 import { SlicedVerifier } from './verifier';
 import { Limiter, RATES, rateOf, route } from './routes';
 import { MemoryStore, type Store } from './store';
+import { Watch } from './watch';
 
 // The backend's wiring, apart from the process (index.ts) so a test can start it: the store and
 // the vault chosen from the environment (index.ts lists the variables), the re-simulation queue,
@@ -96,8 +97,10 @@ export async function openApp(
   const bigReads = new BodyGate();
   // gift codes and the event schedule (liveops.ts), in Mongo beside the rest
   const live = { vault: uri ? await MongoLiveVault.open(uri, dbName) : new MemoryLiveVault() };
+  // every answer's status and every thrown request, for the alert job (watch.ts)
+  const watch = new Watch(Date.now);
   const deps = { store, tagSalt: env.HK_TAG_SALT || 'dev', adminKey: env.HK_ADMIN_KEY ?? '', now: Date.now,
-    allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now), live };
+    allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now), live, watch };
 
   async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://local');
@@ -159,8 +162,10 @@ export async function openApp(
   }
 
   function listener(req: IncomingMessage, res: ServerResponse): void {
+    res.on('finish', () => watch.answered(res.statusCode));
     serve(req, res).catch((err) => {
       console.error('request failed', req.method, req.url, err);
+      watch.failed(err);
       if (!res.headersSent) res.writeHead(500, CORS);
       res.end();
     });
