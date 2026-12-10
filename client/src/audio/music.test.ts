@@ -116,6 +116,18 @@ describe('MusicPlayer', () => {
     expect(full.current).toBe('boss');
     expect(d.path).toBe('boss.mp3');
   });
+
+  it("plays a map's own track, or keeps the battle music without one", () => {
+    const { a, player } = setup();
+    player.update('snow', 0);
+    expect(player.current).toBe('battle');
+    expect(a.path).toBe('battle.mp3');
+    const { a: c } = setup();
+    const maps = new MusicPlayer([c, setup().b], { ...TRACKS, snow: { path: 'snow.mp3', length: 100 } });
+    maps.update('snow', 0);
+    expect(maps.current).toBe('snow');
+    expect(c.path).toBe('snow.mp3');
+  });
 });
 
 describe('sound manifest', () => {

@@ -10,6 +10,10 @@
     { "who": "pauliuw", "what": "Monster and beast sounds", "licence": "CC0", "theme": "monk", "src": ["oga/lib/monster-or-beast-sounds"] },
     { "who": "ogrebane", "what": "Teleport spell", "licence": "CC0", "theme": "monk", "src": ["oga/lib/teleport-spell"] },
     { "who": "CaveboyTup", "what": "Wolf monster", "licence": "CC0", "theme": "monk", "src": ["oga/lib2/wolf_monster"] },
+    { "who": "Joseph Sardin", "what": "BigSoundBank: singing bowl, heartbeat", "licence": "CC0", "theme": "monk", "src": ["bsb/"] },
+    { "who": "rubberduck", "what": "Wood and metal sounds", "licence": "CC0", "theme": "monk", "src": ["oga/lib3/80-cc0-rpg-sfx", "oga/lib3/100-cc0-"] },
+    { "who": "Aeva", "what": "Gold coin", "licence": "CC0", "theme": "monk", "src": ["oga/lib3/gold-coin-6"] },
+    { "who": "Oiboo", "what": "Open chest", "licence": "CC0", "theme": "monk", "src": ["oga/lib3/open-chest-sfx", "mix/chest-oiboo"] },
     { "who": "pauliuw", "what": "Dog sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/dog-sounds"] },
     { "who": "EZduzziteh", "what": "Alarm, squish and pop sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/alarm-ez", "corgi/squish", "corgi/pops-ez"] },
     { "who": "Technopeasant", "what": "Baby animal sounds", "licence": "CC0", "theme": "corgi", "src": ["corgi/baby-animals"] },
@@ -21,6 +25,9 @@
   "music": [
     { "who": "BiteMe Games", "what": "Chinese Game Music", "licence": "CC0", "theme": "monk", "src": ["itch/"] },
     { "who": "Emma_MA", "what": "Determined Pursuit", "licence": "CC0", "theme": "monk", "src": ["oga/boss/determined_pursuit"] },
+    { "who": "Kistol", "what": "Hot Springs Town", "licence": "CC0", "theme": "monk", "src": ["oga/music2/hot-springs-town"] },
+    { "who": "omfgdude", "what": "Champloo-inspired loop", "licence": "CC0", "theme": "monk", "src": ["oga/music2/samurai-champloo-insipired-loop"] },
+    { "who": "bojidar-bg", "what": "Prepare Your Swords", "licence": "CC0", "theme": "monk", "src": ["oga/music2/prepare-your-swords"] },
     { "who": "Juhani Junkala", "what": "Chiptune Adventures", "licence": "CC0", "theme": "corgi", "src": ["corgi/music/chiptune-adventures"] },
     { "who": "TinyWorlds", "what": "Happy Adventure", "licence": "CC0", "theme": "corgi", "src": ["corgi/music/happy-adventure"] },
     { "who": "HydroGene", "what": "Space Shooter", "licence": "CC0", "theme": "corgi", "src": ["corgi/music/space-shooter"] }

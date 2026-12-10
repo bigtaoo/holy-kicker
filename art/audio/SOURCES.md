@@ -47,3 +47,34 @@ credit line is not CC0; the audition page still lists the CC-BY pack for compari
 | `oga/boss/fight.ogg` | https://opengameart.org/content/fast-fight-battle-music | Ville Nousiainen | CC0 |
 | `oga/boss/Oriental.wav` | https://opengameart.org/content/oriental | Shadowfire452 | CC0 |
 | `oga/boss/jrpg5/` | https://opengameart.org/content/jrpg-pack-5-action | Juhani Junkala (SubspaceAudio) | CC0 |
+| `kenney/kenney_casino-audio` | https://kenney.nl/assets/casino-audio | Kenney | CC0 |
+| `bsb/tibetan-bowl-struck-s1110.flac` | https://bigsoundbank.com/tibetan-bowl-struck-s1110.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/heartbeat-1-s0243.ogg` | https://bigsoundbank.com/heartbeat-1-s0243.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `oga/lib3/80-cc0-rpg-sfx` | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 |
+| `oga/lib3/100-cc0-metal-and-wood-sfx` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `oga/lib3/gold-coin-6` | https://opengameart.org/content/gold-coin-6 | Aeva | CC0 |
+| `oga/lib3/open-chest-sfx` | https://opengameart.org/content/open-chest-sfx | Oiboo | CC0 |
+| `oga/music2/hot-springs-town` | https://opengameart.org/content/hot-springs-town | Kistol | CC0 |
+| `oga/music2/samurai-champloo-insipired-loop` | https://opengameart.org/content/samurai-champloo-insipired-loop | omfgdude | CC0 |
+| `oga/music2/prepare-your-swords` | https://opengameart.org/content/prepare-your-swords | bojidar-bg | CC0 |
+
+The audition page also lists other CC0 candidates under `oga/lib3/` and `oga/music2/` (each
+folder is the slug of its opengameart.org/content page; `tools/audio_build.py` AUTHORS names
+every author). They are not shipped.
+
+### Mixes (`source/mix/`, made here)
+
+`chest` is a lid and then coins, mixed with ffmpeg to one mono 44.1 kHz file:
+
+- `mix/chest-oiboo-coins.wav` (shipped): Oiboo's `open chest_0.wav` (`oga/lib3/open-chest-sfx`),
+  then Kenney's `handleCoins.ogg` (`kenney/kenney_rpg-audio`) at 0.8 volume, 650 ms later
+  (`amix` with `normalize=0`); 2.5 s before the build trims it.
+- `mix/chest-drawer-cup.wav` and `mix/chest-box-sack.wav`: the same recipe with a BigSoundBank
+  drawer and cup, and rubberduck's box with Amarikah's sack of gold; not shipped.
+
+### Music by map (2026-12-10)
+
+The run plays `music.battle` on maps 1 and 2, and maps 3–5 their own track: `music.snow`
+(Hot Springs Town, 160 s, kept whole for a clean loop), `music.market` (the Champloo loop, 38 s)
+and `music.peak` (Prepare Your Swords, 88 s). The boss waves keep `music.boss`
+(`client/src/audio/track.ts`). Music streams, so none of it is in the first screen's download.

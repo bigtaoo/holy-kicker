@@ -6,7 +6,8 @@ import type { Cue } from './cues';
 
 export const SOUNDS_MANIFEST = 'audio/sounds.json';
 
-export type Track = 'lobby' | 'battle' | 'boss';
+/** A music slot: the lobby's, the run's (maps 1–2), the boss's, and maps 3–5's own (track.ts). */
+export type Track = 'lobby' | 'battle' | 'boss' | 'snow' | 'market' | 'peak';
 
 export interface MusicDef {
   path: string;

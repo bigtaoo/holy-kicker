@@ -1,9 +1,9 @@
 import type { Application } from 'pixi.js';
-import { isBossWave } from '@hk/engine';
 import { computeViewport, wideScreen } from '../../game/viewport';
 import type { PacedAds } from '../../platform/adPacing';
 import type { Platform } from '../../platform/types';
 import type { Sound } from '../../audio/Sound';
+import { runTrack } from '../../audio/track';
 import { LobbyScreen } from '../lobby/LobbyScreen';
 import { publishSpots } from '../layout/spots';
 import { uiFrame, type Screen } from '../layout/uiLayout';
@@ -51,8 +51,7 @@ export function shellFrame(f: FrameParts): void {
   if (runs?.watch) runs.watch.update(app.ticker.deltaMS / 1000);
   else f.screen()?.update?.(app.ticker.deltaMS / 1000);
   f.nav.update(app.ticker.deltaMS / 1000);
-  // the run has the battle music (the boss's on the mid-boss and boss waves, through to the results), every screen around it the lobby's
+  // the run has its map's music (the boss's on the mid-boss and boss waves, through to the results), every screen around it the lobby's
   const s = runs?.game?.engine.state;
-  f.sound.flush(s ? (s.config.waves > 0 && isBossWave(s.wave, s.config.waves) ? 'boss' : 'battle') : 'lobby', app.ticker.deltaMS,
-    runs?.game?.downCamBusy() ? 0.25 : 1);
+  f.sound.flush(s ? runTrack(s.config, s.wave) : 'lobby', app.ticker.deltaMS, runs?.game?.downCamBusy() ? 0.25 : 1);
 }

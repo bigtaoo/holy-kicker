@@ -68,6 +68,7 @@ are in docs/kick.md "Still open".
 | P1 | the first screen carries English alone | merged into local main: zh is fetched like the other 13 languages (WeChat bundles it), the other theme's languages leave the build; the web's first screen 386.6 to 367.9 kB gzip, `GATE_KB` 389 to 372 (about 4 kB of room); no English flash in zh, de or ja at a cold start (boot awaits the language before the first text). docs/design.md "Localization" |
 | M-A | the dash's Economy section; the first real experiment, `kickhint` | merged into local main: buys by item with the jade and copper spent, claims by kind (return gift, gift codes, trial, events) on `/dash` (`server/src/economy.ts`, docs/retention.md "Economy"); `kickhint` (control / `spot`, slow motion and a hint that waits for the kick) on web, iOS and Playgama from the big update, `run_end` `kicks` and the arms' "kicked in 1st run" (docs/experiments.md "kickhint"); a returning player no longer picks up a fresh save's arm (`saveMerge.ts`) |
 | A1 | the talisman paper rolled out | merged into local main: content rows and tiles are paper slips (`ui/widgets/paperSlip.ts`: tasks, achievements, merit, trial, lamps, the gift calendar, the shop's offers with prices on lacquer), settings headings in gold leaf, the results' and pause's tabs lacquer; the body font stays the system's (docs/art-direction.md sections 5, 8, 13, 15); the layout sweep runs again (`seasonOf` moved) and adds no finding: its 46 new ones, on the monks sheet, are on main already |
+| S-A | audio: recordings for the nine synthesized cues, music by map | merged into local main: zen, heartbeat, uiOpen, uiClose, uiTab, deal, stamp, coin and chest are CC0 recordings (`art/audio/picks.json`, `art/audio/SOURCES.md`); maps 3, 4 and 5 play their own music, the rest `music.battle` (`client/src/audio/track.ts`); `tools/audio_audition.py --serve` plays the page over http and hides non-CC0 candidates. Open: the owner's choice on ten existing cues (five of the wanted picks are CC-BY and cannot ship) |
 
 ## The big update (aimed at Monday 2026-12-14)
 
@@ -93,8 +94,9 @@ they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the
     flips;
   - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
     listing");
-  - nine synthesized sounds are replaced with recordings (`client/src/audio/synth.ts` →
-    `art/audio/picks.json` → `tools/audio_build.py`). Which nine is not recorded;
+  - by ear on a phone: S-A's nine recorded sounds (zen, heartbeat, uiOpen, uiClose, uiTab,
+    deal, stamp, coin, chest; their levels in `client/src/audio/cues.ts` were set from measured
+    loudness) and the map 3–5 music;
   - replay collection (`COLLECT` in `server/src/replayShelf.ts`) runs at 100 % until 2027-03-31
     (extended on 2026-12-08);
   - R7's production steps: the off-site R2 bucket, the repository's watch secret and variable

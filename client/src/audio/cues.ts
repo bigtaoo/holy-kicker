@@ -80,8 +80,8 @@ export const CUES: Record<Cue, CueDef> = {
   hurt: { priority: 4, gain: 0.3, gap: 0.25 },
   heroDown: { priority: 5, gain: 0.7, gap: 1 },
   revive: { priority: 5, gain: 0.6, gap: 1 },
-  // the low-health warning; the fastest heart beats about every 0.45 s
-  heartbeat: { priority: 3, gain: 0.35, gap: 0.35 },
+  // the low-health warning; the fastest heart beats about every 0.45 s, so it sits under a hit
+  heartbeat: { priority: 3, gain: 0.25, gap: 0.35 },
   hit: { priority: 0, gain: 0.22, gap: 0.07 },
   crit: { priority: 1, gain: 0.3, gap: 0.12 },
   pop: { priority: 0, gain: 0.3, gap: 0.06 },
@@ -120,12 +120,13 @@ export const CUES: Record<Cue, CueDef> = {
   tap: { priority: 6, gain: 0.35, gap: 0.05 },
   // the screen cues stay under the click, which a tap that opens a panel also plays
   uiOpen: { priority: 5, gain: 0.22, gap: 0.1 },
-  uiClose: { priority: 5, gain: 0.18, gap: 0.1 },
+  uiClose: { priority: 5, gain: 0.1, gap: 0.1 },
   uiTab: { priority: 5, gain: 0.2, gap: 0.06 },
   // three cards dealt one after another are three deals, so the gap is shorter than the stagger
   deal: { priority: 5, gain: 0.3, gap: 0.05 },
   stamp: { priority: 5, gain: 0.5, gap: 0.12 },
   // a counter rolling up ticks many times a second; the gap keeps it a patter, not a buzz
-  coin: { priority: 4, gain: 0.16, gap: 0.06 },
-  chest: { priority: 6, gain: 0.55, gap: 0.5 },
+  coin: { priority: 4, gain: 0.1, gap: 0.06 },
+  // the lid is soft against the coins that follow it
+  chest: { priority: 6, gain: 0.9, gap: 0.5 },
 };

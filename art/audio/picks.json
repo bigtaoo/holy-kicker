@@ -41,5 +41,17 @@
  "tap": "source/kenney/kenney_interface-sounds/Audio/click_002.ogg",
  "music.lobby": "source/itch/Lotus Pond - Loop.wav",
  "music.battle": "source/itch/Dragon Dance - Loop.wav",
- "music.boss": "source/oga/boss/determined_pursuit_loop.wav"
+ "music.boss": "source/oga/boss/determined_pursuit_loop.wav",
+ "zen": "source/bsb/tibetan-bowl-struck-s1110.flac@0.07#3",
+ "heartbeat": "source/bsb/heartbeat-1-s0243.ogg",
+ "uiOpen": "source/kenney/kenney_rpg-audio/Audio/bookOpen.ogg",
+ "uiClose": "source/kenney/kenney_rpg-audio/Audio/bookClose.ogg",
+ "uiTab": "source/oga/lib3/80-cc0-rpg-sfx/wood_02.ogg",
+ "deal": "source/kenney/kenney_casino-audio/Audio/card-slide-3.ogg",
+ "stamp": "source/oga/lib3/100-cc0-metal-and-wood-sfx/wood_hit_03.ogg",
+ "coin": "source/oga/lib3/gold-coin-6/coin.flac#0.35",
+ "chest": "source/mix/chest-oiboo-coins.wav",
+ "music.snow": "source/oga/music2/hot-springs-town/hot_spring_town.ogg",
+ "music.market": "source/oga/music2/samurai-champloo-insipired-loop/ChamplooEndingLoopLoPass_1.mp3",
+ "music.peak": "source/oga/music2/prepare-your-swords/prepare_your_swords.ogg"
 }
