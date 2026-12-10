@@ -54,15 +54,21 @@ export function spawnSystem(s: SimState): void {
  * (tempKind, lying under the ground) comes back up, else a new one is added.
  */
 export function join(s: SimState, kind: MobKind, x: number, y: number): Mob {
-  let m = s.mobs.find((q) => q.kind === kind && tempKind(q.kind) && q.hp === 0);
-  if (!m) {
-    m = newMob(0, 0, 1, kind);
-    s.mobs.push(m);
+  return s.mobs[joinIndex(s, kind, x, y)];
+}
+
+/** join, giving the mob's index in s.mobs (a pair links by index). */
+export function joinIndex(s: SimState, kind: MobKind, x: number, y: number): number {
+  let i = s.mobs.findIndex((q) => q.kind === kind && tempKind(q.kind) && q.hp === 0);
+  if (i < 0) {
+    i = s.mobs.length;
+    s.mobs.push(newMob(0, 0, 1, kind));
   }
+  const m = s.mobs[i];
   teleport(m, x, y);
   m.hp = mobHp(s.wave, kind, s.config.chapter, s.config.hard);
   m.stun = 0;
   m.haste = 0;
   m.t = 0;
-  return m;
+  return i;
 }

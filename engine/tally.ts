@@ -33,6 +33,22 @@ export function credit(s: SimState, src: number): void {
   s.credit = src;
 }
 
+/**
+ * Runs `fn` with its hits credited to `src`, then gives the credit back to the source that held it: a
+ * blow dealt in the middle of another system's (a kick, a bell breaking, the map striking) books to
+ * itself and leaves that system's own hits to it. Inside, `s.credit` tells whose doing a kill is
+ * (kick.ts fillCharge: the kick's own kills never fill it).
+ */
+export function creditTo<T>(s: SimState, src: number, fn: () => T): T {
+  const was = s.credit;
+  s.credit = src;
+  try {
+    return fn();
+  } finally {
+    s.credit = was;
+  }
+}
+
 /** Books `value` health taken by `by`'s current source. */
 export function booked(s: SimState, by: Player, value: number): void {
   if (value > 0) by.dealt[s.credit] += value;

@@ -48,9 +48,9 @@ export const en = {
   monk: {
     playing: 'Playing',
     joined: '{name} joined you!',
-    kicker: { stats: 'Crit chance +{crit}%' },
+    kicker: { stats: 'Crit chance +{crit}%, heal {regen}% health/s' },
     fat: { stats: 'Health +{hp}%, speed −{speed}%' },
-    novice: { stats: 'Health −{hp}%, speed +{speed}%, XP +{xp}%' },
+    novice: { stats: 'Speed +{speed}%, XP +{xp}%' },
   },
   tab: {
     shop: 'Shop',

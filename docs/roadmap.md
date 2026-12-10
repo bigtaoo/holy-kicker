@@ -10,7 +10,7 @@ Status words: **built** (in local `main`), **shipped** (pushed and live on the h
 (a session is on it), **open** (no session yet). "Not recorded" means no doc says that part yet;
 read it as a gap, not a decision.
 
-State on 2026-12-10: `ENGINE_VERSION` 63 (`engine/Engine.ts`), `SAVE_VERSION` 10
+State on 2026-12-10: `ENGINE_VERSION` 64 (`engine/Engine.ts`), `SAVE_VERSION` 10
 (`client/src/meta/save.ts`). Every planned line (E1–E6, U1–U6, M1–M4, S1–S4, D1–D2) is built in
 local `main`; the last push to origin (83e3a7ec, 2026-12-08) carried engine 59 and M1–M3. Everything
 since waits for the one big update (below). Five maps play in turn over twenty chapters
@@ -36,6 +36,7 @@ for the monk only, but new world words still go into both themes' string tables.
 | E4 | night bosses on the mid-boss waves of chapters 6–20 (engine 61) | docs/enemies.md "Night bosses (mid-boss waves of chapters 6–20, ENGINE_VERSION 61)" |
 | E5 | the Holy Kick on every run, one kick per monk, kicks kept in replays (engine 62) | docs/kick.md "One kick per monk (engine 62)" |
 | E6 | the three monks rebalanced after the kick (engine 63) | docs/kick.md "Engine 63 changes", docs/playtests.md "Monks" |
+| R2 | the monks closer chapter by chapter: a guard after every kick, the ladder given back (engine 64) | docs/kick.md "Engine 64 changes", docs/changelog.md "Engine 64" |
 | U1–U2 | the UI folders; the theme's palette through `COLORS` and the lacquer frames | docs/art-direction.md section 15 steps 3–5 |
 | U3 | temple icons, cloud and eave motifs, prayer-bead XP bar, the kick ring, the logo and title screen | docs/art-direction.md section 15 steps 6–7 |
 | U4 | the Train stairway, a dusk lobby, fuller landscape results, an offline account slip | docs/design.md "Lobby layout (portrait on phones, 5 bottom tabs)" |
@@ -58,7 +59,7 @@ are in docs/kick.md "Still open".
 | Session | What | Status |
 | --- | --- | --- |
 | R1 | the yellow screen | merged into local main (9e80b891: the kick ring's bump no longer ratchets, the build page's kick icon, the results' Share badge; docs/design.md "UI motion") |
-| R2 | monk balance, engine 64 | running |
+| R2 | monk balance, engine 64 | merged into local main (b68f058b: a guard after every kick, the kicker's regen, the novice's health back, `LADDER.hp` x2.4 from chapter 5; journey's chapter 20 kicker day 61, fat monk 25.5, novice 45; docs/changelog.md "Engine 64"). Open: the novice in chapter 12, the fat monk's journey twice as quick |
 | R3 | string tables split by domain (`i18n/run/`, `i18n/meta/`, `i18n/options/`, `i18n/monk/foes/`) | merged into local main (9e3ea138: every language complete, no English stand-in, `i18n/missing.test.ts` and `i18n/literals.test.ts`; docs/design.md "Localization") |
 | R4 | splitting large source files (`ui/shell` and others) | merged into local main: `Shell.ts`, `runFlow.ts`, `game/Game.ts` (with `game/runViews.ts`), `lobbyEconomy.ts` and the server's `store.ts` (with `memoryStore.ts`) under 400 lines; `ui/shell/run/` and `ui/shell/specs/`; `check:cycles` strict over client and server; the WeChat main package 3.90 to 3.15 MB (`art/mobs` and `art/boss_monk` are subpackages); `check:deadcode` (knip) in `npm run check` (docs/lint.md "Dead code"). No behaviour change |
 | R5 | these docs: this roadmap, events.md by symbol, kick.md, the design split, CLAUDE.md | merged into local main |

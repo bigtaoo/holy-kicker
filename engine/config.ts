@@ -119,6 +119,17 @@ export const DEFAULT_RUN: RunConfig = {
 export const HERO_EASE_SMOOTH = 379;
 export const HERO_EASE_LOCKED = 1000;
 
+/** Where a run starts (Engine.ts setup): the heroes side by side, and for the sandbox its elite, boss and gems. */
+export const SETUP = {
+  /** Hero i starts this far right of the origin, times i. */
+  heroGap: toFp(120),
+  sandboxElite: { x: toFp(300), y: toFp(-900) },
+  sandboxBoss: { x: toFp(-200), y: toFp(-1100) },
+  /** The sandbox's gems lie in a ring from gemNear out to gemNear + gemSpread around the origin. */
+  gemNear: toFp(300),
+  gemSpread: toFp(2700),
+};
+
 export const HERO = {
   speed: perTick(420),
   kickRange: toFp(650),

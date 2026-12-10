@@ -48,9 +48,9 @@ export const es: Table<typeof en> = {
   monk: {
     playing: 'En juego',
     joined: '¡{name} se unió a ti!',
-    kicker: { stats: 'Prob. de crítico +{crit}%' },
+    kicker: { stats: 'Prob. de crítico +{crit}%, cura {regen}% de vida/s' },
     fat: { stats: 'Vida +{hp}%, velocidad −{speed}%' },
-    novice: { stats: 'Vida −{hp}%, velocidad +{speed}%, EXP +{xp}%' },
+    novice: { stats: 'Velocidad +{speed}%, EXP +{xp}%' },
   },
   tab: {
     shop: 'Tienda',

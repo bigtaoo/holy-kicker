@@ -27,9 +27,11 @@ export function actOf(chapter: number): number {
  * x1.07, x1.15, x1.22, then x1.30 from chapter 5 (journey median day 44 back to about 59.5).
  * Engine 63 gave back the kicker's crit chance (content.ts MONK_STATS) the same way: that hp again
  * x1.0625, x1.125, x1.1875 on chapters 2-4, then x1.25 from chapter 5 (docs/kick.md "Engine 63 bot numbers").
+ * Engine 64 gave back the monks' guards after a kick (kick.ts MONK_KICK) the same way: that hp
+ * x1.35, x1.7, x2.05 on chapters 2-4, then x2.4 from chapter 5 (docs/kick.md "Engine 64 changes").
  */
 export const LADDER = {
-  hp: [100, 136, 186, 252, 339, 652, 490, 589, 708, 851, 1638, 1230, 1479, 1778, 2136, 4109, 3088, 3711, 4460, 5362],
+  hp: [100, 184, 316, 517, 814, 1565, 1176, 1414, 1699, 2042, 3931, 2952, 3550, 4267, 5126, 9862, 7411, 8906, 10704, 12869],
   hurt: [100, 104, 108, 112, 116, 133, 126, 131, 136, 141, 161, 152, 158, 164, 171, 195, 184, 191, 199, 206],
   foe: [100, 105, 111, 117, 123, 148, 137, 144, 152, 160, 193, 178, 187, 197, 208, 250, 231, 243, 256, 270],
 };

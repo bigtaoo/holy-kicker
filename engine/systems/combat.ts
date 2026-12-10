@@ -5,7 +5,7 @@ import type { SimEvent } from '../events';
 import { fillCharge, killFill } from '../kick';
 import { booked, credit, felled, SRC_RELIC } from '../tally';
 import { dist, dist2 } from '../math/fixed';
-import { submerged, underground, type Ball, type Body, type Elite, type Mob, type Player, type SimState } from '../state';
+import { ownerOf, submerged, underground, type Ball, type Body, type Elite, type Mob, type Player, type SimState } from '../state';
 import { foeHurt, guards } from './affixes';
 import { hurtBoss, nightImmune, nightStruck, nightTakes, puppetsUp } from './bossHurt';
 import { stat } from './build';
@@ -275,7 +275,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
     return;
   }
   felled(s, by);
-  fillCharge(events, by, killFill(by, m.x, m.y, crit));
+  fillCharge(s, events, by, killFill(by, m.x, m.y, crit));
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
   if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
   if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
@@ -422,7 +422,7 @@ export function ballSystem(s: SimState, events: SimEvent[]): void {
         aim(b, t.x, t.y);
       }
       if (b.split) splinter(s, b, hit, next);
-      const by = s.players.find((p) => p.owner === b.owner) ?? s.players[0];
+      const by = ownerOf(s, b.owner);
       if (b.heavy) shoveHit(s, events, hit, by, b, b.damage, b.heavy, b.px, b.py);
       else damage(s, events, hit, by, b, b.damage);
     }

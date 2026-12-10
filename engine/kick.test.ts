@@ -6,7 +6,8 @@ import { Engine } from './Engine';
 import type { SimEvent } from './events';
 import { hashState } from './hash';
 import { LocalInputSource, ReplayInputSource, type PlayerCommand } from './input';
-import { asKick, KICK } from './kick';
+import { KICK } from './kick';
+import { creditTo, SRC_KICK } from './tally';
 import { toFp } from './math/fixed';
 import { newMob } from './state';
 import { downMob } from './systems/combat';
@@ -47,7 +48,7 @@ describe('holy kick', () => {
     expect(p.charge).toBe(KICK.full);
     expect(events.filter((v) => v.type === 'kickReady')).toHaveLength(1);
     p.charge = 0;
-    asKick(() => downMob(e.state, events, 0, p, false));
+    creditTo(e.state, SRC_KICK, () => downMob(e.state, events, 0, p, false));
     expect(p.charge).toBe(0);
   });
 

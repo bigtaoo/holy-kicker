@@ -3,7 +3,7 @@ import type { SimEvent } from '../events';
 import { FORM } from '../forms';
 import { dist, dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
-import type { Bead, Player, SimState } from '../state';
+import { ownerOf, type Bead, type Player, type SimState } from '../state';
 import { beadsRings, relicPct } from './build';
 import { aimTarget, bossIndex, damage, targetAt } from './combat';
 import { credit, SRC_RELIC } from '../tally';
@@ -84,7 +84,7 @@ export function beadSystem(s: SimState, events: SimEvent[]): void {
   }
   const r2 = BEADS.radius * BEADS.radius;
   for (const b of s.beads) {
-    const p = s.players.find((q) => q.owner === b.owner) ?? s.players[0];
+    const p = ownerOf(s, b.owner);
     const ring = beadsRings(p)[b.ring];
     // odd rings turn the other way
     const spin = Math.trunc(BRAD_FULL / ring.turn);

@@ -39,7 +39,8 @@ const PORTRAIT: Record<MonkId, number> = { kicker: 310, fat: 310, novice: 270 };
 /** The numbers a monk's stats line shows, all as positive amounts (the text carries the sign). */
 export function statArgs(id: MonkId): Record<string, number> {
   const s = MONK_STATS[id];
-  return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0, crit: s.crit ?? 0 };
+  // regen is per mille of max health per second, shown as a percent (gear/statText.ts)
+  return { hp: Math.abs(s.maxHp ?? 0), speed: Math.abs(s.speed ?? 0), xp: s.xp ?? 0, crit: s.crit ?? 0, regen: (s.regen ?? 0) / 10 };
 }
 
 /** The favoured cards' icons, this big and this far apart, in a row under the portrait. */

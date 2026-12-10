@@ -1,6 +1,6 @@
 import { playChapter, type RunStats } from '@hk/engine/bot/balance';
 import type { BotStyle } from '@hk/engine/bot/bot';
-import { MONK_IDS } from '@hk/engine';
+import { MONK_IDS, type MonkId } from '@hk/engine';
 import { BALANCE } from './balance';
 import { claimBonus, claimTask, noteRun, rollDay } from './daily';
 import { buyDye, dyePrice } from './dyes';
@@ -27,7 +27,7 @@ import { claimTrial, recordTrial, trialOpen, trialSetup } from './trial';
 // Once chapter 20 is cleared it plays the season trial as a day's first run (hard, the trial's
 // chapter; the bot has no mutator, so it plays the hard chapter without it), and with gear full
 // it spends on the dye shop: copper dyes first, then jade dyes cheapest first, for every monk it
-// owns (it never buys a monk, so only the kicker's dyes are for sale to it). Once training no longer
+// owns (it never buys a monk, so only the dyes of the monk it plays, and the kicker's, are for sale to it). Once training no longer
 // waits on copper either, the copper left lights the offering lamps (lamps.ts), one at a time.
 // Each day's line carries the jade ledger the economy is checked against (docs/economy.md "Economy").
 
@@ -47,6 +47,8 @@ export interface JourneyPlan {
   from?: SaveData;
   /** Waves a run plays (BALANCE.waves when left out); a win still counts as a clear. Tests play short runs. */
   waves?: number;
+  /** The monk every run is played as, owned from the start (the kicker when left out). */
+  monk?: MonkId;
 }
 
 interface ChapterClear {
@@ -201,7 +203,7 @@ function nextChapter(s: SaveData, r: number, plan: JourneyPlan): number | null {
 
 export function journey(plan: JourneyPlan, log: (line: string) => void = () => {}): Journey {
   const rand = mulberry(plan.seed);
-  let s = plan.from ?? newSave();
+  let s = withMonk(plan.from ?? newSave(), plan.monk);
   let now = new Date(2026, 9, 5, 8).getTime();
   let runs = 0;
   let tries: number[] = [];
@@ -234,6 +236,7 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
           chapter,
           loadout(s).bonus,
           hard,
+          s.monk,
         );
         const waves = st.outcome === 'won' ? BALANCE.waves : st.wave - 1;
         runs++;
@@ -249,8 +252,14 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
         s = spend(gained(t, s, plan.lobby ? claimAll(s, now, rand) : s), now, plan, rand);
         const { stars } = settled.reward;
         if (settled.reward.firstClear) {
-          clears.push({ chapter, hard, day, runs, tries, stars, trained: s.trained, ...describe(s) });
-          log(`ch${chapter} cleared on day ${day} after ${runs} runs (${tries.length} on it: ${tries.join(' ')}), ${stars} stars`);
+          const d = describe(s);
+          clears.push({ chapter, hard, day, runs, tries, stars, trained: s.trained, ...d });
+          // the bonus the next chapter's first try plays with (a balance run's chapter gear)
+          log(
+            `ch${chapter} cleared on day ${day} after ${runs} runs (${tries.length} on it: ${
+              tries.join(' ')
+            }), ${stars} stars | ${d.bonus}`,
+          );
           tries = [];
           replays.set(chapter, []);
         } else if (replay) replays.get(chapter)?.push(stars);
@@ -276,6 +285,11 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
   return { clears, threeStars, days };
 }
 
+/** The save playing as `monk`, owned (the save as it is when left out). */
+function withMonk(s: SaveData, monk: MonkId | undefined): SaveData {
+  return monk ? { ...s, monk, monks: s.monks | (1 << MONK_IDS.indexOf(monk)) } : s;
+}
+
 function bitCount(w: number): number {
   let n = 0;
   for (let v = w >>> 0; v; v &= v - 1) n++;
@@ -286,7 +300,7 @@ function bitCount(w: number): number {
 function trialDay(s: SaveData, now: number, plan: JourneyPlan, run: number, rand: () => number): SaveData {
   const tr = trialSetup(s, now);
   const st = playChapter(plan.seed * 1000 + run, plan.style, plan.waves ?? BALANCE.waves, 30, s.relic, earnedSutras(s), tr.chapter,
-    loadout(s).bonus, true);
+    loadout(s).bonus, true, s.monk);
   const won = st.outcome === 'won';
   const waves = won ? BALANCE.waves : st.wave - 1;
   s = recordTrial({ ...s, runs: s.runs + 1 }, now, waves);

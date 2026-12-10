@@ -1,39 +1,45 @@
 import { ARENA, arenaRun } from '../arena';
 import type { SimEvent } from '../events';
-import { asKick, KICK, type Flyer } from '../kick';
+import { KICK, MONK_KICK, type Flyer } from '../kick';
 import { dist, dist2 } from '../math/fixed';
 import { atan2B, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Player } from '../player';
-import type { SimState } from '../state';
+import { playerOf, type SimState } from '../state';
 import { choosing } from './build';
 import { bossIndex, downMob, eliteAt, targetAt } from './combat';
 import { superArmor } from './elite';
 import { felled, hurt, kickable, kickPose, launch } from './kickHit';
 import { bellyBump, flyingKick } from './kickMoves';
-import { credit, SRC_KICK } from '../tally';
+import { creditTo, SRC_KICK } from '../tally';
 
 // The Holy Kick's rules (kick.ts holds the numbers): the kick itself, from a player's command,
 // and the kicked bodies' flight, one step after the relic's ball. The kicker's is the line kick
 // here; the fat monk's ring and the novice's flight are in systems/kickMoves.ts.
 
-/** p kicks his monk's way if the charge is full; false when nothing happened. */
+/** p kicks his monk's way if the charge is full; false when nothing happened. Its blows are the kick's own (tally.ts creditTo). */
 export function holyKick(s: SimState, events: SimEvent[], p: Player): boolean {
-  credit(s, SRC_KICK);
+  return creditTo(s, SRC_KICK, () => kick(s, events, p));
+}
+
+function kick(s: SimState, events: SimEvent[], p: Player): boolean {
   if (p.charge !== KICK.full || p.dead || p.dash || s.outcome !== 'playing' || choosing(s)) return false;
   if (p.monk === 'fat') return bellyBump(s, events, p);
   if (p.monk === 'novice') return flyingKick(s, events, p);
   const i = kickable(s, p);
   if (i < 0) return false;
   const m = s.mobs[i];
-  let dx = m.x - p.x;
-  const dy = m.y - p.y;
+  // with a boss up the body flies at the boss; otherwise straight on from him
+  const boss = targetAt(s, bossIndex(s));
+  let dx = boss ? boss.x - m.x : m.x - p.x;
+  const dy = boss ? boss.y - m.y : m.y - p.y;
   if (dx === 0 && dy === 0) dx = p.facing;
   const d = dist(dx, dy) || 1;
   const vx = Math.trunc((dx * KICK.speed) / d);
   const vy = Math.trunc((dy * KICK.speed) / d);
   const { kind, x, y } = m;
-  kickPose(p, dx);
-  asKick(() => downMob(s, events, i, p, true));
+  kickPose(p, m.x - p.x || dx);
+  p.hurtCd = Math.max(p.hurtCd, MONK_KICK.kickGuard);
+  downMob(s, events, i, p, true);
   const f = launch(s, events, p, kind, x, y, vx, vy, i);
   events.push({ type: 'holyKick', owner: p.owner, id: f.id, x, y, dx: vx, dy: vy });
   return true;
@@ -41,10 +47,9 @@ export function holyKick(s: SimState, events: SimEvent[], p: Player): boolean {
 
 /** Moves every kicked body; a kick's last body coming down ends its chain (kickEnd). */
 export function flyerSystem(s: SimState, events: SimEvent[]): void {
-  credit(s, SRC_KICK);
   const list = s.flyers;
   if (list.length > 0) {
-    asKick(() => {
+    creditTo(s, SRC_KICK, () => {
       // bodies launched this tick are appended past n and fly from the next tick
       const n = list.length;
       let w = 0;
@@ -62,7 +67,7 @@ export function flyerSystem(s: SimState, events: SimEvent[]): void {
 
 /** One step of body f; false once it is down. */
 function fly(s: SimState, events: SimEvent[], f: Flyer): boolean {
-  const p = s.players.find((q) => q.owner === f.owner);
+  const p = playerOf(s, f.owner);
   if (!p) return false;
   f.px = f.x;
   f.py = f.y;

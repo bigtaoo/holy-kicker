@@ -241,6 +241,7 @@ describe('build effects', () => {
     const e = quiet();
     const p = e.state.players[0];
     p.passives = [{ id: 'rice', level: 5 }];
+    p.bonus = { ...p.bonus, regen: 0 }; // the rice alone, not the kicker's own regen
     p.hp = 50;
     for (let i = 0; i < TICK_RATE * 5; i++) e.step([cmd(e)]);
     // 0.4 % of 100 per level per second: 2 health a second at level 5

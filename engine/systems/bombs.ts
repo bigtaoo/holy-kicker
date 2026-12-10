@@ -2,7 +2,7 @@ import { BOMB, SPELL_CAST } from '../content';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
-import type { Bomb, Player, SimState } from '../state';
+import { ownerOf, type Bomb, type Player, type SimState } from '../state';
 import { bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { inscribed, INSCRIPTION } from '../inscriptions';
@@ -32,7 +32,7 @@ function launch(s: SimState, events: SimEvent[], b: Bomb): void {
 }
 
 function explode(s: SimState, events: SimEvent[], b: Bomb, small: boolean): void {
-  const by = s.players.find((o) => o.owner === b.owner) ?? s.players[0];
+  const by = ownerOf(s, b.owner);
   events.push({ type: 'boom', x: b.x, y: b.y, radius: b.radius, small });
   const r2 = b.radius * b.radius;
   for (let i = 0; i <= bossIndex(s); i++) {

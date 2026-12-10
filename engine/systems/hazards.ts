@@ -60,8 +60,8 @@ function open(s: SimState, i: number): boolean {
 
 /** The hazards' tick: strike on their beat, move bands, age, drop the spent. Breaks props through `breakProp`. */
 export function hazardSystem(s: SimState, events: SimEvent[], breakProp: (p: Prop) => void): void {
-  const g = s.ground!;
-  for (const h of g.hazards) {
+  const list = s.ground!.hazards;
+  for (const h of list) {
     if (h.age >= h.warn && h.speed > 0) {
       h.x += Math.trunc((h.dx * h.speed) / TRIG_ONE);
       h.y += Math.trunc((h.dy * h.speed) / TRIG_ONE);
@@ -69,7 +69,10 @@ export function hazardSystem(s: SimState, events: SimEvent[], breakProp: (p: Pro
     if (h.age >= h.warn && (h.age - h.warn) % h.every === 0) strike(s, events, h, breakProp);
     h.age++;
   }
-  g.hazards = g.hazards.filter((h) => h.age < h.life);
+  // drop the spent in place, in order: no new array every tick
+  let n = 0;
+  for (const h of list) if (h.age < h.life) list[n++] = h;
+  list.length = n;
 }
 
 function strike(s: SimState, events: SimEvent[], h: Hazard, breakProp: (p: Prop) => void): void {

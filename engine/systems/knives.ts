@@ -2,7 +2,7 @@ import { KNIVES, SPELL_CAST } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
-import type { Knife, Player, SimState } from '../state';
+import { ownerOf, type Knife, type Player, type SimState } from '../state';
 import { slotStats } from './build';
 import { bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
@@ -73,7 +73,7 @@ export function knifeSystem(s: SimState, events: SimEvent[]): void {
   credit(s, spellSource('knives'));
   let w = 0;
   for (const k of s.knives) {
-    const by = s.players.find((o) => o.owner === k.owner) ?? s.players[0];
+    const by = ownerOf(s, k.owner);
     k.px = k.x;
     k.py = k.y;
     k.age++;

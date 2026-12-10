@@ -102,13 +102,13 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-09 for ENGINE_VERSION 63: the kicker's own crit chance (MONK_STATS +20), which every
-    // kicker run hashes; the novice's flying kick at twice the line kick's damage (MONK_KICK.dashDamage) and the
-    // fat monk's Golden Bell among the opening deals (build.ts openingSpells); mob health from chapter 2
-    // up (chapters.ts LADDER.hp x1.0625 to x1.25). Earlier versions and what each one changed:
+    // Recorded 2026-12-10 for ENGINE_VERSION 64: every monk's guard after his kick (MONK_KICK kickGuard,
+    // ringGuard, dashGuard 1.5 s), the kicker's body flying at a boss, his crit +10 and regen 5 and the novice
+    // without his health cost (MONK_STATS); mob health from chapter 2 up (chapters.ts LADDER.hp x1.35 to x2.4).
+    // Earlier versions and what each one changed:
     // docs/changelog.md and this file's git history.
     // A change here is a rules change: bump the version.
-    expect(ENGINE_VERSION).toBe(63);
+    expect(ENGINE_VERSION).toBe(64);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
     expect(run(CHAPTER, 1800, 1800).hashes[0]).toBe(GOLDEN_CHAPTER);
     expect(run(MARSH, 4800, 4800).hashes[0]).toBe(GOLDEN_MARSH);
@@ -139,16 +139,16 @@ describe('Engine', () => {
   });
 });
 
-const GOLDEN = 2566631534;
-const GOLDEN_CHAPTER = 1843387086;
-const GOLDEN_MARSH = 2883466469;
-const GOLDEN_SNOW = 3523180607;
-const GOLDEN_GHOST = 3389558815;
-const GOLDEN_PEAK = 2510571202;
-const GOLDEN_ACT2 = 483339068;
-const GOLDEN_ACT3 = 2978758294;
-const GOLDEN_LATE = 4261967591;
-const GOLDEN_HARD = 308559239;
-const GOLDEN_FAT = 3579680684;
-const GOLDEN_NOVICE = 1162489201;
-const GOLDEN_MUTATED = [3320442926, 1010219528, 2733249689];
+const GOLDEN = 4250336862;
+const GOLDEN_CHAPTER = 1467086897;
+const GOLDEN_MARSH = 318296958;
+const GOLDEN_SNOW = 291650917;
+const GOLDEN_GHOST = 2925997220;
+const GOLDEN_PEAK = 4245572267;
+const GOLDEN_ACT2 = 3347848715;
+const GOLDEN_ACT3 = 1367371061;
+const GOLDEN_LATE = 4185408083;
+const GOLDEN_HARD = 3701824271;
+const GOLDEN_FAT = 717152050;
+const GOLDEN_NOVICE = 825645691;
+const GOLDEN_MUTATED = [2116253050, 4156535880, 954955593];

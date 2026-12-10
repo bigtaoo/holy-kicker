@@ -3,13 +3,14 @@ import { dist2, toFp } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF } from '../math/trig';
 import type { Player } from '../player';
 import type { SimState } from '../state';
-import { targetAt } from '../systems/combat';
+import { bossIndex, targetAt } from '../systems/combat';
 import { kickable } from '../systems/kickHit';
 
 // When the bot spends a full Holy Kick charge (kick.ts): `now` at once, `aim` (a player who
 // lines it up) only when the kick pays: the kicker's with enough of the horde in a narrow cone
 // behind the mob it would kick, the fat monk's with a crowd around him, the novice's like the
-// kicker's (he flies at the mob he would kick) or to get out of a crowd when hurt.
+// kicker's (he flies at the mob he would kick) or to get out of a crowd when hurt. With a boss up
+// the kicker kicks at once: his body flies at the boss (engine 64).
 
 export type KickHabit = 'aim' | 'now' | 'never';
 
@@ -29,7 +30,8 @@ export function wantsKick(s: SimState, p: Player, habit: KickHabit): boolean {
   if (p.monk === 'novice' && (habit === 'now' || escaping(s, p))) return true;
   const i = kickable(s, p);
   if (i < 0) return false;
-  if (habit === 'now') return true;
+  // with a boss up the kicker's body flies at the boss, wherever he stands
+  if (habit === 'now' || (p.monk === 'kicker' && targetAt(s, bossIndex(s)))) return true;
   const t = s.mobs[i];
   const dir = atan2B(t.y - p.y, t.x - p.x);
   const r2 = KICK.range * KICK.range;

@@ -2,7 +2,7 @@ import { HALO, LOTUS, ROAR, SPELL_CAST } from '../content';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF, normBrad } from '../math/trig';
-import type { Lotus, Player, SimState } from '../state';
+import { ownerOf, type Lotus, type Player, type SimState } from '../state';
 import { lasting, slotStats, stat } from './build';
 import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
 import { shootDart } from './darts';
@@ -45,7 +45,7 @@ function inBloom(s: SimState, l: Lotus): boolean {
 
 /** The seed opens: everything within its radius is hit; Lotus Path pulls the gems near it. */
 function bloom(s: SimState, events: SimEvent[], l: Lotus): void {
-  const by = s.players.find((q) => q.owner === l.owner) ?? s.players[0];
+  const by = ownerOf(s, l.owner);
   events.push({ type: 'bloom', x: l.x, y: l.y, radius: l.radius });
   const petal = {
     kind: 'petal' as const,

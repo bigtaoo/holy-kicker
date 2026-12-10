@@ -1,8 +1,8 @@
 import { EVOLVE, SPELL_CAST, TALISMAN } from '../content';
 import type { SimEvent } from '../events';
-import { dist2, toFp } from '../math/fixed';
+import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
-import type { Player, SimState, Talisman } from '../state';
+import { ownerOf, type Player, type SimState, type Talisman } from '../state';
 import { clamShut } from './bog';
 import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
 import { credit, spellSource } from '../tally';
@@ -14,9 +14,6 @@ import { credit, spellSource } from '../tally';
 // nearest enemy to itself instead. Elites and the boss take SPELL_CAST.bigPercent. Evolved
 // (Heavenly Seal), a talisman that strikes bursts in a seal that hits everything else around
 // at EVOLVE.sealPercent.
-
-/** A target that moved further than this in one tick respawned: look for another. */
-const JUMP = toFp(200);
 
 /** Up to n target numbers within reach of p to aim at, nearest first (ties by number); never a shut clam (aimTarget). */
 export function nearestTargets(s: SimState, x: number, y: number, reach: number, n: number): number[] {
@@ -52,7 +49,7 @@ export function castTalismans(s: SimState, events: SimEvent[], p: Player, count:
 /** Keeps the talisman's target, or finds it a new one when it fell; false when none is left. */
 function track(s: SimState, q: Talisman): boolean {
   const t = targetAt(s, q.target);
-  if (t && dist2(t.x - q.tx, t.y - q.ty) < JUMP * JUMP) {
+  if (t && dist2(t.x - q.tx, t.y - q.ty) < TALISMAN.jump * TALISMAN.jump) {
     q.tx = t.x;
     q.ty = t.y;
     return true;
@@ -91,7 +88,7 @@ export function talismanSystem(s: SimState, events: SimEvent[]): void {
   credit(s, spellSource('talisman'));
   let w = 0;
   for (const q of s.talismans) {
-    const by = s.players.find((o) => o.owner === q.owner) ?? s.players[0];
+    const by = ownerOf(s, q.owner);
     q.px = q.x;
     q.py = q.y;
     q.age++;

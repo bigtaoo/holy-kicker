@@ -2,7 +2,7 @@ import { EVOLVE, SPELL_CAST } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
-import type { Cymbal, Player, SimState } from '../state';
+import { ownerOf, type Cymbal, type Player, type SimState } from '../state';
 import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { inscribed, INSCRIPTION } from '../inscriptions';
@@ -130,7 +130,7 @@ export function cymbalSystem(s: SimState, events: SimEvent[]): void {
   credit(s, spellSource('cymbal'));
   let w = 0;
   for (const c of s.cymbals) {
-    const by = s.players.find((q) => q.owner === c.owner) ?? s.players[0];
+    const by = ownerOf(s, c.owner);
     c.px = c.x;
     c.py = c.y;
     c.age++;

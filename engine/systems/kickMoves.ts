@@ -1,6 +1,6 @@
 import { HERO } from '../config';
 import type { SimEvent } from '../events';
-import { asKick, KICK, MONK_KICK } from '../kick';
+import { KICK, MONK_KICK } from '../kick';
 import { dist, dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE, atan2B } from '../math/trig';
 import type { Player } from '../player';
@@ -10,7 +10,7 @@ import { bossIndex, downMob, eliteAt, targetAt } from './combat';
 import { superArmor } from './elite';
 import { mobStill } from './still';
 import { hurt, kickable, kickPose, launch } from './kickHit';
-import { credit, SRC_KICK } from '../tally';
+import { creditTo, SRC_KICK } from '../tally';
 
 // The fat monk's and the novice's Holy Kicks (kick.ts MONK_KICK holds the numbers; the kicker's
 // line kick is systems/holyKick.ts). Belly Bump: every mob around the fat monk flies straight out
@@ -18,7 +18,7 @@ import { credit, SRC_KICK } from '../tally';
 // novice himself flies along the way he runs (else at the mob he would kick, else the way he faces),
 // untouchable, striking every mob he passes and pushing it aside, until he lands or a big one stops him.
 
-/** The fat monk's ring; false with no mob near enough. */
+/** The fat monk's ring (dealt inside holyKick's credit to the kick); false with no mob near enough. */
 export function bellyBump(s: SimState, events: SimEvent[], p: Player): boolean {
   const r2 = MONK_KICK.ringReach * MONK_KICK.ringReach;
   const near: { i: number; d: number }[] = [];
@@ -32,32 +32,31 @@ export function bellyBump(s: SimState, events: SimEvent[], p: Player): boolean {
   near.sort((a, b) => a.d - b.d || a.i - b.i);
   near.length = Math.min(near.length, MONK_KICK.ringBodies);
   kickPose(p, 0);
+  p.hurtCd = Math.max(p.hurtCd, MONK_KICK.ringGuard);
   events.push({ type: 'kickRing', owner: p.owner, x: p.x, y: p.y, radius: MONK_KICK.ringReach, n: near.length });
-  asKick(() => {
-    // the big ones first, while the elites' target numbers still stand
-    const big = s.elites.filter((e) => dist2(e.x - p.x, e.y - p.y) <= r2);
-    for (const e of big) {
-      const i = s.mobs.length + s.elites.indexOf(e);
-      if (i < s.mobs.length || !targetAt(s, i)) continue;
-      hurt(s, events, i, p, KICK.bigDamage, true, p);
-      if (e.hp > 0 && !superArmor(e)) e.stun = Math.max(e.stun, KICK.stun);
-    }
-    const b = bossIndex(s);
-    const boss = targetAt(s, b);
-    if (boss && dist2(boss.x - p.x, boss.y - p.y) <= r2) hurt(s, events, b, p, KICK.bigDamage, true, p);
-    for (const { i } of near) {
-      const m = s.mobs[i];
-      if (!targetAt(s, i)) continue;
-      const { kind, x, y } = m;
-      let dx = x - p.x;
-      const dy = y - p.y;
-      if (dx === 0 && dy === 0) dx = p.facing;
-      const d = dist(dx, dy) || 1;
-      downMob(s, events, i, p, true);
-      const vx = Math.trunc((dx * KICK.speed) / d);
-      launch(s, events, p, kind, x, y, vx, Math.trunc((dy * KICK.speed) / d), i, MONK_KICK.ringRange, MONK_KICK.ringPierce);
-    }
-  });
+  // the big ones first, while the elites' target numbers still stand
+  const big = s.elites.filter((e) => dist2(e.x - p.x, e.y - p.y) <= r2);
+  for (const e of big) {
+    const i = s.mobs.length + s.elites.indexOf(e);
+    if (i < s.mobs.length || !targetAt(s, i)) continue;
+    hurt(s, events, i, p, KICK.bigDamage, true, p);
+    if (e.hp > 0 && !superArmor(e)) e.stun = Math.max(e.stun, KICK.stun);
+  }
+  const b = bossIndex(s);
+  const boss = targetAt(s, b);
+  if (boss && dist2(boss.x - p.x, boss.y - p.y) <= r2) hurt(s, events, b, p, KICK.bigDamage, true, p);
+  for (const { i } of near) {
+    const m = s.mobs[i];
+    if (!targetAt(s, i)) continue;
+    const { kind, x, y } = m;
+    let dx = x - p.x;
+    const dy = y - p.y;
+    if (dx === 0 && dy === 0) dx = p.facing;
+    const d = dist(dx, dy) || 1;
+    downMob(s, events, i, p, true);
+    const vx = Math.trunc((dx * KICK.speed) / d);
+    launch(s, events, p, kind, x, y, vx, Math.trunc((dy * KICK.speed) / d), i, MONK_KICK.ringRange, MONK_KICK.ringPierce);
+  }
   return true;
 }
 
@@ -86,8 +85,7 @@ export function dashStep(s: SimState, events: SimEvent[], p: Player): void {
   p.x += d.vx;
   p.y += d.vy;
   d.left--;
-  credit(s, SRC_KICK);
-  const stopped = asKick(() => strike(s, events, p, d));
+  const stopped = creditTo(s, SRC_KICK, () => strike(s, events, p, d));
   if (!stopped && d.left > 0) return;
   events.push({ type: 'kickDashEnd', owner: p.owner, x: p.x, y: p.y, hits: d.hit.length, stopped });
   p.dash = undefined;

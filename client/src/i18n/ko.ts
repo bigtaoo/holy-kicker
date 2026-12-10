@@ -48,9 +48,9 @@ export const ko: Table<typeof en> = {
   monk: {
     playing: '출전 중',
     joined: '{name} 합류!',
-    kicker: { stats: '치명타 확률 +{crit}%' },
+    kicker: { stats: '치명타 확률 +{crit}%, 초당 체력 {regen}% 회복' },
     fat: { stats: '체력 +{hp}%, 속도 −{speed}%' },
-    novice: { stats: '체력 −{hp}%, 속도 +{speed}%, 경험치 +{xp}%' },
+    novice: { stats: '속도 +{speed}%, 경험치 +{xp}%' },
   },
   tab: {
     shop: '상점',

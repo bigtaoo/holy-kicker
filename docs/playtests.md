@@ -94,6 +94,10 @@ x2; kick.md "Engine 63 bot numbers"). All seven chapters together, wins of 7 x 2
 same gear, on engine 62's ladder: kicker 58 / 95 → 81 / 113, fat 78 / 106 → 106 / 121, novice
 68 / 115 → 65 / 120.
 
+Engine 64 (a guard after every kick, the kicker's regen, the novice's health back; kick.md "Engine 64
+changes"). All seven chapters, wins of 7 x 24, casual / skilled, same gear, on engine 63's ladder:
+kicker 60 / 82 → 126 / 133, fat 65 / 88 → 93 / 117, novice 44 / 95 → 95 / 130.
+
 ## Spells
 
 - **The 2026-10-22 reworks** (cymbals, Halo Beam, lotus; history.md "Spells and passives"). Total
@@ -375,6 +379,11 @@ chapter 5, day 59.5 (10 seeds, 48–68). Without the kick, engine 62 fell far be
 Engine 63 (2026-12-09): the kicker's crit chance +20 % took it to day 48 (10 seeds, 37–54). Mob
 health took it back again, chapter 1 untouched: `LADDER.hp` x1.0625, x1.125 and x1.1875 on
 chapters 2–4, then x1.25 from chapter 5: day 59.5 (10 seeds, 47–68; kick.md "Engine 63 bot numbers").
+
+Engine 64 (2026-12-10): the guards after kicks took the kicker to day 22.5 (10 seeds, 17–32; fat
+monk 17, novice 24). `LADDER.hp` x1.35, x1.7, x2.05 on chapters 2–4 and x2.4 from chapter 5 took it
+back: kicker day 61 (49–68), fat monk 25.5 (21–30), novice 45 (36–50) (`npm run journey -- casual
+days=120 monk=<id>`, 10 seeds each).
 
 ## Gear and training
 
