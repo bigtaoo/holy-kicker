@@ -41,7 +41,7 @@ What has been run for real, when, and how long it took. Fill in a row the day it
 | Kill switch: set a rule, see it, remove it | 已演练 2026-12-10 | set or remove 1–3 s; the server answers the new rule within ~15 s | `stop --build=0.0.0+r7drill --host=web`: that build got `stop`, a real build `play`; removed, `play` again |
 | Cloudflare rollback of `holy-kicker-web`, then forward again | 已演练 2026-12-10 | command 35 s back, 22 s forward; the page changed ~4 s after each | 5326edce → 6258658d (one version back) → 5326edce; the old build's chunks served 200; it was live ~1 min |
 | Server back to `holykicker-api:previous`, then forward again | 已演练 2026-12-10 (by hand, same image) | command 18 s; `/health` down 19 s (502, then 530 until the tunnel restarted) | the box had no `:previous` (see "Server"), so the drill tagged the running image first: the by-hand command was run, not a step back to an older build |
-| Mongo restore of last night's archive into a scratch database | 未演练 | — | **blocked**: no archive exists; every nightly dump failed until 2026-12-10's fix (see "Server") |
+| Mongo restore of last night's archive into a scratch database | 已演练 2026-12-10 | dump 3 s (2.7 MB), restore 47 s | a dump taken by hand (the nightly ones had all failed, see "Server") into `restore.*`: 14,990 documents in 12 collections and 31 indexes, every count equal to `holykicker`'s; `restore` dropped |
 | Restore from the off-box copy (R2) | 未演练 | — | waits on the bucket and its key (server/README.md "Backups") |
 | Alerts (`watch.yml`) open and close an issue | 未演练 | — | waits on the repo Secret `HK_ADMIN_KEY` and Variable `WATCH_ENABLED` |
 
@@ -181,11 +181,12 @@ after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
 
 - **Automatic**: a CI deploy whose new `hk-api` is not healthy within 90 s restores the previous
   image and files and fails the job (`server/deploy/ci-deploy.sh`). Nothing to do but read the
-  job log. This has not been seen to fire (**未演练**). **As of 2026-12-10 it is not on the box**:
+  job log. This has not been seen to fire (**未演练**). Until 2026-12-10 it was not on the box:
   the forced command `/home/deploy/holykicker-ci-deploy.sh` was still the 2026-10-06 script,
-  installed before the rollback was written, so no deploy has kept a `:previous` image or a
-  `previous/` folder. It runs only once reinstalled (server/README.md "Deploy from CI"). The
-  2026-12-10 drill left a `:previous` and `previous/` that match the running server.
+  installed before the rollback was written, so no deploy had kept a `:previous` image or a
+  `previous/` folder. Reinstalled 2026-12-10 (the old one kept beside it as
+  `holykicker-ci-deploy.sh.2026-10-06`); the 12-14 deploy is its first run. After editing
+  `ci-deploy.sh`, reinstall it (server/README.md "Deploy from CI"), or the box keeps the old one.
 - **By hand**, after a deploy that was healthy but wrong, or after `npm run deploy:server` (which
   never rolls back) — **已演练 2026-12-10**, onto the same image (there was no older one): the
   command took 18 s and `/health` was down 19 s, as `--force-recreate` restarts the tunnel too,
@@ -200,10 +201,11 @@ after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
 - **Bad data**: `hk-backup` dumps the database nightly at 03:00 UTC, keeping 14 days. Restore one
   archive with the `mongorestore` command in server/README.md "Backups". Try it on another
   database first (`--nsFrom='holykicker.*' --nsTo='restore.*'`); `--drop` overwrites the
-  collections it holds. **未演练**, and until 2026-12-10 there was nothing to restore: every
-  nightly dump since October failed (`mongodump` has no `--nsInclude`; `docker logs hk-backup`
-  says `backup failed`). The fix (`--db`) reaches the box with the next deploy. Check
-  `docker logs hk-backup` the morning after.
+  collections it holds. **已演练 2026-12-10** into `restore.*` (47 s, every count equal, then
+  `db.getSiblingDB("restore").dropDatabase()`). Until that day every nightly dump since October
+  had failed (`mongodump` has no `--nsInclude`; `docker logs hk-backup` said `backup failed`), so
+  there was nothing to restore. Fixed (`--db`) and live on the box since 2026-12-10, with
+  `hk-backup` alone recreated; `docker logs hk-backup` should show a `backup` line each morning.
 - **The box lost**: `hk-offsite` copies each night's archive to R2 at 04:00 UTC, kept 30 days.
   Fetch one into a volume and restore from it (server/README.md "Backups"). **未演练.**
 

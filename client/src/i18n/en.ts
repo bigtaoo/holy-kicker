@@ -3,6 +3,7 @@
 // (run/, meta/), each language's part typed after the English one, so no file nears the line limit.
 import { metaEn } from './meta/en';
 import { runEn } from './run/en';
+import { optionsEn } from './options/en';
 
 export const en = {
   lang: { name: 'English' },
@@ -61,4 +62,5 @@ export const en = {
   },
   ...runEn,
   ...metaEn,
+  ...optionsEn,
 };

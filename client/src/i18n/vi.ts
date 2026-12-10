@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runVi } from './run/vi';
 import { metaVi } from './meta/vi';
+import { optionsVi } from './options/vi';
 
 // Vietnamese.
 export const vi: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const vi: Table<typeof en> = {
   },
   ...runVi,
   ...metaVi,
+  ...optionsVi,
 };

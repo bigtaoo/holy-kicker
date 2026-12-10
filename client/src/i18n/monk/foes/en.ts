@@ -1,7 +1,6 @@
-import type { Table } from '../index';
-
-// Holy Kicker's enemies for the Codex (docs/design.md "Monster codex"), in English and Chinese only:
-// the other languages read the English (i18n/index.ts). A boss's name is its bar's (`boss.*`).
+// Holy Kicker's enemies for the Codex (docs/design.md "Monster codex") in English, the source of
+// monk/foes/<lang>.ts, and the few options-page words that name its world. A boss's name is its
+// bar's (`boss.*`). monk/<lang>.ts lays each language's over the theme table.
 
 export const monkFoesEn = {
   controls: { kick: 'Holy Kick' },
@@ -62,65 +61,3 @@ export const monkFoesEn = {
   },
   back: { title: 'Welcome Back' },
 };
-
-export const monkFoesZh: Table<typeof monkFoesEn> = {
-  controls: { kick: '圣踢' },
-  foe: {
-    chaser: { name: '僵尸', line: '伸着双臂一路跳来，杀也杀不完。' },
-    runner: { name: '狐妖', line: '又轻又快，从暗处一路奔来。' },
-    jar: { name: '鬼坛', line: '立在原地吐出鬼火，先打碎它。' },
-    swarm: { name: '鬼火', line: '成群飘来：单个弱，成团险。' },
-    rat: { name: '鼠潮', line: '一窝蜂地从身边冲过。' },
-    hungry: { name: '饿鬼', line: '吞你的经验宝石，倒下时连本带利吐出来。' },
-    crow: { name: '夜鸦', line: '在头顶盘旋，扑向站着不动的人。' },
-    beast: { name: '墓兽', line: '又慢又硬，硬挤过怪群。' },
-    mask: { name: '傩面鬼', line: '盯住奔跑的你，在你要去的地方落下一击。' },
-    fuse: { name: '引火鬼', line: '追着奔跑的人自爆；站定引它炸进怪群。' },
-    charger: { name: '大僵尸', line: '先标出一条路，再沿路冲锋。' },
-    abbot: { line: '荒寺的住持，护法成了敌人。' },
-    clam: { name: '蚌精', line: '合壳时刀枪不入，张开时再打。' },
-    leech: { name: '水蛭', line: '吸在身上一直吸血，击退才甩得掉。' },
-    mosquito: { name: '鬼蚊', line: '十只围成一圈，一起收拢。' },
-    shooter: { name: '蟾蜍', line: '停在远处，吐出一扇子弹。' },
-    emerger: { name: '水鬼', line: '从你身边的印记里冒出来。' },
-    toadKing: { name: '蟾蜍王', line: '吐出毒池，预警后炸开。' },
-    carp: { line: '沼泽之王，潜在雾下游弋。' },
-    wolf: { name: '雪狼', line: '成群奔袭，截住你的去路。' },
-    caster: { name: '冰魂', line: '在地上画圈，随后引爆。' },
-    frostchild: { name: '雪童子', line: '吐出一圈寒霜，让你变慢。' },
-    snowball: { name: '雪球怪', line: '越滚越快，越滚越大。' },
-    icetomb: { name: '冰封尸', line: '冻着不动，打碎后里面还有东西。' },
-    serpent: { name: '血迹蛇', line: '横穿奔跑者的前路，留下伤人的痕迹。' },
-    skeleton: { name: '骷髅', line: '倒下时散成骨爬子。' },
-    shard: { name: '骨爬子', line: '骷髅剩下的骨头，还在爬。' },
-    wolfLeader: { name: '狼王', line: '会冲锋，嚎叫让狼群加速。' },
-    witch: { line: '她唤起雪岭的亡者。' },
-    effigy: { name: '纸人', line: '倒下时撕成纸片。' },
-    scrap: { name: '纸片', line: '纸人撕下的碎片，快而脆。' },
-    umbrella: { name: '纸伞', line: '从屏幕边缘飞进来。' },
-    wuchang: { name: '黑白无常', line: '一白一黑成对出现，两个都要打倒。' },
-    peddler: { name: '鬼货郎', line: '及时抓住有赏，否则化烟而去。' },
-    doorGod: { name: '门神', line: '盾挡得住法器，挡不住法术。' },
-    judge: { line: '在鬼市里称量每一个魂魄。' },
-    monk: { name: '堕落僧', line: '迷失的师兄，正面能挡下攻击。' },
-    drum: { name: '鼓魔', line: '每一声鼓响都让怪群更快。' },
-    eyepillar: { name: '眼柱', line: '光束扫过地面。' },
-    hook: { name: '勾魂钩', line: '甩出钩子把你拖过去。' },
-    demon: { line: '你自己的影子，在山巅等你。' },
-    bell: { line: '饿醒的古寺钟。钟下或远处，别站在它的环里。' },
-    turtle: { line: '比沼泽还老。壳挡下一切，直到它翻了身。' },
-    ogre: { line: '把狂风唤下山口。躲在冰柱后面。' },
-    puppeteer: { line: '牵着鬼市的线。那些身影里只有一个是他。' },
-  },
-  shareCard: {
-    game: 'Holy Kicker',
-    text: '我在 Holy Kicker 撑到了第 {wave} 波，你能超过我吗？',
-  },
-  event: {
-    lanterns: { name: '岁末灯会', points: '{n} 盏灯笼', carried: '上届灯会奖励：{gift}' },
-    bounty: { name: '香火节', line: '每局铜钱 +{n}%' },
-  },
-  back: { title: '回山礼' },
-};
-
-export const MONK_FOES = { en: monkFoesEn, zh: monkFoesZh };

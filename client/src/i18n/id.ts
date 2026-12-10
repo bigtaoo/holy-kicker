@@ -2,6 +2,7 @@ import type { en } from './en';
 import type { Table } from './index';
 import { runId } from './run/id';
 import { metaId } from './meta/id';
+import { optionsId } from './options/id';
 
 // Indonesian.
 export const id: Table<typeof en> = {
@@ -61,4 +62,5 @@ export const id: Table<typeof en> = {
   },
   ...runId,
   ...metaId,
+  ...optionsId,
 };
