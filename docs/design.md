@@ -111,13 +111,13 @@ is recorded.
   the hand skipped for a little health, a few times a run (engine 59, docs/content.md "Card
   actions"; not on a first run or a shrine). The pause panel's Build tab and the results show
   each spell's share of the damage and its kills (docs/content.md "Build tally"), so a player
-  sees which picks carried the run.
+  sees which picks carried the run; the Holy Kick's row draws the ball in its ring of charge beads, as on the HUD.
 - Winning: the sim stops on the tick the chapter boss goes down, but the view keeps its clock
   for the monk's closing line before the results. The boss shudders, sinks and fades
   (`game/bossFall.ts`, 1.3 s, on the view clock; mid-bosses fall the same way), and whatever
   is still standing drops as corpses with it, so the win never looks like a frozen screen.
 - Death: one rewarded-ad revive per run; otherwise results are paid by the wave reached.
-  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/runWatch.ts`),
+  The death panel asks the host for an ad at most 2 s (`DOWN_AD_WAIT_MS`, `ui/shell/run/runWatch.ts`),
   showing a spinner on the revive button meanwhile; no answer in time goes straight to the results.
 - **Progress chests** at waves 10/20/30/40/50 of each chapter, claimable once each, so a
   failed push still pays. The short first run (20 waves, `firstRun.waves`) pays the first one on
@@ -462,7 +462,7 @@ beside the monk picks it (docs/content.md "Build in a run").
 ### Engine boundary
 
 All meta effects are packed once at run start into the engine's initial state:
-`RunConfig` (`client/src/ui/shell/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
+`RunConfig` (`client/src/ui/shell/run/runFlow.ts`): the stat bonus, the relic and its form, the sutras, the technique and the inscriptions, with the chapter, the mode and the seed. The run never reads meta data, so determinism is
 untouched.
 
 ## Economy
@@ -732,11 +732,13 @@ return gift and the shipped events.
   the save keeps only its newest `codes.kept` ids, so an old code typed again would otherwise pay
   twice), except within `codes.retryMinutes` (10) of the claim, when it is also `recent`: a retry
   after a reply lost on the way, paid if the save lacks the id. The save's list of redeemed ids is a
-  second guard. The server keeps codes as HMACs, limits tries per address, and keeps at most 500
+  second guard. The server keeps codes as HMACs, limits tries per address and claims to 3 a day per address and group (one public code, or one batch; a 429 the client shows as a refusal, so a shared address cannot drain a batch), and keeps at most 500
   live codes and batches and 250,000 codes in all (`CODE_LIMITS`). A batch's group is its first code's id, and ids clashing with a call that landed in between are drawn again. Only hosts that reach the server offer it: the web and Playgama's catalog
   build; not GameDistribution, the sandbox or WeChat, and not iOS (App Store rule 3.1.1).
-- **Share card** (`ui/share/`, `ui/shell/runShare.ts`, `platform/web/cardShare.ts`): every results
-  screen (chapter, challenge, arena; won or lost) has a Share button that opens the run's card,
+- **Share card** (`ui/share/`, `ui/shell/run/runShare.ts`, `platform/web/cardShare.ts`): every results
+  screen (chapter, challenge, arena; won or lost) has a Share button (a round badge in the card's top right
+  corner; on the landscape chapter results, which have tabs, it sits on the panel's top edge like the tabs,
+  so it never covers the build page's Kills head) that opens the run's card,
   1080×1350: the map, the monk, the verdict, wave, time, kills, the top spells by damage, the day
   and the site. Each host offers what it can: the share sheet on phones, a download on desktops,
   the game's link (`?from=card`, counted as the session's `via: card`) or a weekly's dare link;
@@ -951,7 +953,7 @@ later week ranks above every earlier one, and only a score better than the sessi
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
 | Reroll | Run, level-up hand | 2 per run, only once the 2 free rerolls are spent (docs/content.md "Card actions"); hidden offline and on an ad-free host or after the ad-free card (`AdHost.adFree`) |
-| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
+| Interstitial | Results → lobby (a chapter's, a challenge's or the arena's) or the next chapter, never on "again", "Power up & play again" or the daily offer, and not after the first run (`ui/shell/run/runFlow.ts`); at most once per 3 minutes of play (`ads.interstitialMinutes`, `platform/adPacing.ts`, every host) | Per platform rules (Playgama Bridge, AdMob on iOS; the kept CrazyGames build `requestAd('midgame')`) |
 | Banner | Lobby, every tab | 320×50 in a band under the tab bar, which moves up to keep it clear; down in runs and on results; at most one request per 30 s (`platform/web/banner.ts`) |
 
 - The reroll ad (engine 59) is opt-in and comes only after the free rerolls, so most hands never
@@ -1280,6 +1282,13 @@ seated on it, then the lid flies off behind the "You got" box as the box pops ou
 the seam's flash and the sparks draw over the box, gone before its rows land. Toasts (`lobbyToast.ts`) slide up over the tab bar and
 back down.
 
+A pop (`bump` in `hud/hudFx.ts`) swells a node from its own size and back. A node keeps one base size while
+it pops: a pop started on top of one still running restarts from that base, not from the swollen size, and a
+scale set from outside meanwhile (a relayout) becomes the new base. Taking the current scale as the base let
+overlapping pops ratchet: in a fast late run (the dev `from=` rush above all) the kick ring popped on every
+charge before the last pop ended and grew until its gold beads filled the screen (the landscape "yellow
+screen" of chapter 6, `hudFx.test.ts`).
+
 The run's HUD: the XP bar (`hudXp.ts`) runs through full for each level gained, flashes gold and
 pops "Lv.N"; only a reading after a reading counts a level, so a resumed run or a relayout
 celebrates nothing. A gem picked up throws a spark of its colour off the fill's end. The level-up
@@ -1418,7 +1427,7 @@ the grid (beside it in landscape). The names and lines are world words, in both 
 the page of the map their first chapter replays: the mask dancer and the fuse ghost on map 1, the
 trail serpent on map 3.
 
-A run notes who it meets once a second (`ui/shell/runWatch.ts`, `meta/foes.ts noteFoes`): field
+A run notes who it meets once a second (`ui/shell/run/runWatch.ts`, `meta/foes.ts noteFoes`): field
 mobs above ground, elites and the boss. The list goes into the save's `foes` when the run is
 settled, for chapter, arena and challenge runs alike. Save v9's migration fills `foes` from the
 progress an old save already shows (`metBefore`: every enemy of a cleared map, a late mob once its first chapter is cleared, and those of the

@@ -130,7 +130,7 @@ export interface SlowBeat {
 
 /**
  * A new player's first run: the engine seed it always plays (so its card deals are known), and
- * how many level-ups take a card by themselves (ui/shell/runWatch.ts autoPick). Seed 146 was picked
+ * how many level-ups take a card by themselves (ui/shell/run/runWatch.ts autoPick). Seed 146 was picked
  * (2026-10-24, engine 50, was 92) with the balance bots following the suggested card: on it the
  * standing-still bot gets the healing pool and the casual one evolves by wave 6.
  * client/src/game/firstRun.test.ts locks its first cards, so an engine change that reshuffles

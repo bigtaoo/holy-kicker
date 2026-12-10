@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CHALLENGE_BOARD, boardId, challengeBoardId, type RunEntry } from './protocol';
 import { route, type Deps, type Req } from './routes';
 import { checkBatch, checkReport, checkRun } from './rules';
-import { MemoryStore, type ResimRef } from './store';
+import type { ResimRef } from './store';
+import { MemoryStore } from './memoryStore';
 
 // One backend for Holy Kicker and its corgi reskin (game.ts): each game's numbers and boards apart.
 

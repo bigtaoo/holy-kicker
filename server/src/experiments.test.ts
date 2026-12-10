@@ -3,7 +3,7 @@ import { cleared, foldDayZero, retag } from './players';
 import type { ClientEvent, EventBatch } from './protocol';
 import { expPairs, expTag } from './protocol';
 import { checkBatch } from './rules';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 const DAY0 = Date.parse('2026-10-01T10:00:00Z');
 const at = (day: number) => DAY0 + day * 86_400_000;

@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RESIM_WORKERS, MAX_RESIM_WORKERS, resimWorkers } from './app';
 import { engineFor } from './engines';
 import type { ReplayWire, RunEntry } from './protocol';
 import type { Verdict } from './resim';
-import { MAX_TRIES, ResimQueue } from './resimQueue';
-import { MemoryStore } from './store';
+import { MAX_TRIES, REREAD_RETRY_MS, ResimQueue } from './resimQueue';
+import { MemoryStore } from './memoryStore';
 import { playChapter } from './testPlay';
 import { verifyNow, type ResimKind, type Verifier } from './verifier';
 
@@ -79,6 +79,58 @@ describe('a run its verifier fails on', () => {
     // nothing new starts once closed
     resim.push((await store.pendingResims())[0]);
     expect(resim.length).toBe(0);
+  });
+});
+
+describe('runs pushed past the cap', () => {
+  async function overflowing(tags: string[]) {
+    const store = new MemoryStore();
+    const logs: string[] = [];
+    for (const tag of tags) await store.submitRun(PLAYED.run, tag, PLAYED.replay, NOW);
+    // a cap of 1: the first run goes to the verifier, the second waits, the third is turned away
+    const resim = new ResimQueue(store, failing(0), () => NOW, (l) => logs.push(l), setImmediate, 1);
+    return { store, logs, resim };
+  }
+
+  it('stay pending and are read from the store again once the queue drains, not at the next restart', async () => {
+    const { store, logs, resim } = await overflowing(['a', 'b', 'c', 'd']);
+    await resim.start();
+    await resim.idle();
+    expect(logs.filter((l) => l.includes('resim queue full'))).toHaveLength(1);
+    expect(logs.join('\n')).toContain('again after an overflow');
+    expect(await store.pendingResims()).toEqual([]);
+    expect((await store.board('c1', 50, null)).total).toBe(4);
+  });
+
+  it('are read again after a while when the store cannot be read', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const { store, logs, resim } = await overflowing(['a', 'b', 'c']);
+      await resim.start();
+      const read = store.pendingResims.bind(store);
+      store.pendingResims = () => Promise.reject(new Error('store down'));
+      await resim.idle();
+      expect(logs.join('\n')).toContain('could not read pending runs');
+      expect(await read()).toHaveLength(1);
+      store.pendingResims = read;
+      await vi.advanceTimersByTimeAsync(REREAD_RETRY_MS);
+      await resim.idle();
+      expect(await store.pendingResims()).toEqual([]);
+      expect((await store.board('c1', 50, null)).total).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('are never queued twice when the store is read while they wait', async () => {
+    const store = new MemoryStore();
+    for (const tag of ['a', 'b']) await store.submitRun(PLAYED.run, tag, PLAYED.replay, NOW);
+    const verifier = failing(0);
+    const resim = new ResimQueue(store, verifier, () => NOW);
+    await resim.start();
+    await resim.start();
+    await resim.idle();
+    expect(verifier.calls).toBe(2);
   });
 });
 

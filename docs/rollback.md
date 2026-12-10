@@ -32,6 +32,42 @@ Things to keep in mind for every lever:
   client rollback needs no server change. A server rollback must not drop a route that the live
   clients call.
 
+## Status of the levers
+
+What has been run for real, when, and how long it took. Fill in a row the day it is run.
+
+| Lever | Status | Took | Notes |
+| --- | --- | --- | --- |
+| Kill switch: set a rule, see it, remove it | 未演练 | — | a rule narrowed to a build nobody plays |
+| Cloudflare rollback of `holy-kicker-web`, then forward again | 未演练 | — | |
+| Server back to `holykicker-api:previous`, then forward again | 未演练 | — | |
+| Mongo restore of last night's archive into a scratch database | 未演练 | — | `restore.*`, dropped afterwards |
+| Restore from the off-box copy (R2) | 未演练 | — | waits on the bucket and its key (server/README.md "Backups") |
+| Alerts (`watch.yml`) open and close an issue | 未演练 | — | waits on the repo Secret `HK_ADMIN_KEY` and Variable `WATCH_ENABLED` |
+
+## Alerts
+
+Something may be wrong before anyone reports it. `.github/workflows/watch.yml` checks the server
+every hour and 4 minutes after each deploy, and opens a GitHub issue labelled `alert` when:
+
+- `/health` fails or the admin endpoint does not answer (`health`, `watch`);
+- 5% or more of the server's answers in the last hour were 5xx, over at least 20 (`5xx`);
+- a device error is new or rising: 5+ today and at least 4× its daily rate over the week before
+  (`error`); after a deploy this is usually the new build;
+- the device errors could not be read (`stats`).
+
+The repo is public, so the issue shows kinds and counts only. Read the details with the admin
+key (read through sops, never pasted):
+
+```powershell
+node build/watch.mjs
+```
+
+It prints each alert in full (the error message and its source, the 5xx share), the last hour
+minute by minute and the server's last crash messages. Then choose a lever from the table at the
+top. The issue closes itself at the first run that finds nothing; `5xx` and crash messages count
+from the server's last start, so they reset with a deploy or a rollback.
+
 ## Kill switch (web and the Playgama catalog)
 
 Before its first screen, every web and Playgama build asks
@@ -154,6 +190,8 @@ after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
   archive with the `mongorestore` command in server/README.md "Backups". Try it on another
   database first (`--nsFrom='holykicker.*' --nsTo='restore.*'`); `--drop` overwrites the
   collections it holds. **未演练.**
+- **The box lost**: `hk-offsite` copies each night's archive to R2 at 04:00 UTC, kept 30 days.
+  Fetch one into a volume and restore from it (server/README.md "Backups"). **未演练.**
 
 ## Playgama
 

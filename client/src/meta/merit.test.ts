@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { claimBonus, claimTask, dayKey, newDaily } from './daily';
 import { claimGoal, claimWeekBonus, newWeekly, weekKey } from './goals';
-import { claimMerit, earnMerit, meritClaimable, meritWaiting, mergeMerit, newMerit, parseMerit, seasonOf, stepCopper, thisSeason,
-  untilNextSeason } from './merit';
+import { claimMerit, earnMerit, meritClaimable, meritWaiting, mergeMerit, newMerit, parseMerit, stepCopper, thisSeason } from './merit';
+import { seasonOf, untilNextSeason } from './season';
 import { newSave, parseSave, type SaveData } from './save';
 
 const M = BALANCE.merit;

@@ -8,7 +8,7 @@ import { WATCH_TOP, challengeBoardId, weekTier, type BoardReply, type ChallengeB
 import { rankedConfig } from './resim';
 import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 import { INSTALL, playRun } from './testPlay';
 import { WEEKLIES } from './weeklies';
 

@@ -8,7 +8,8 @@ import { CURRENT_ENGINE, rankedConfig, resimulate } from './resim';
 import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
 import { checkChallengeRun } from './rules';
-import { MemoryStore, type ChallengeEntry } from './store';
+import type { ChallengeEntry } from './store';
+import { MemoryStore } from './memoryStore';
 import { INSTALL, playRun } from './testPlay';
 
 const NOW = Date.parse('2026-10-18T09:30:00Z');

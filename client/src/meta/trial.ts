@@ -2,7 +2,7 @@ import { MONK_IDS, type MutatorId } from '@hk/engine';
 import { BALANCE } from './balance';
 import { grantDye, seasonDye } from './dyes';
 import { payHaul, type Haul } from './haul';
-import { seasonOf } from './merit';
+import { seasonOf } from './season';
 import { bestChapter, chapterMul, hardOpenAt, isCleared } from './progress';
 import type { SaveData } from './save';
 

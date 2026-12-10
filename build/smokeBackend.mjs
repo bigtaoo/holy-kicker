@@ -20,7 +20,7 @@ const RANKED_WAVES = JSON.parse(readFileSync(new URL('../client/src/meta/balance
 
 const ENTRY = `
 export { route } from './routes';
-export { MemoryStore } from './store';
+export { MemoryStore } from './memoryStore';
 export { ResimQueue } from './resimQueue';
 export { MemoryVault } from './cloudVault';
 export { MemoryLiveVault } from './liveVault';

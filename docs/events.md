@@ -142,7 +142,7 @@ The server accepts `ms` as a whole number of up to 7 digits.
 
 A launch's first event, sent once the shell is up.
 
-**Fires**: `client/src/ui/shell/Shell.ts:133` (Shell constructor).
+**Fires**: `client/src/ui/shell/Shell.ts:142` (Shell constructor).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -178,7 +178,7 @@ A launch's first event, sent once the shell is up.
 The game went to the background (tab hidden, app switched). It is the last thing many pages send.
 
 **Fires**: `client/src/net/backend.ts:99`, in the `onHide` handler. The props come from
-`Shell.leaving` (`client/src/ui/shell/Shell.ts:138`).
+`Shell.leaving` (`client/src/ui/shell/Shell.ts:149`, with `leaveProps` in `shellReports.ts`).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -209,7 +209,7 @@ The run fields come from `runLeave` (`client/src/net/leaveProps.ts`).
 One minute of unpaused play in a run. If a page dies without a `leave`, the last `alive` still
 shows how far the run got.
 
-**Fires**: `client/src/ui/shell/runWatch.ts:234`, every `ALIVE_EVERY` (60) seconds of
+**Fires**: `client/src/ui/shell/run/runWatch.ts:266`, every `ALIVE_EVERY` (60) seconds of
 unpaused play while the run is playing.
 
 | Prop | Type | Meaning | When present |
@@ -238,7 +238,7 @@ nothing for it.
 
 A first-run hint step reached.
 
-**Fires**: `client/src/ui/shell/runWatch.ts:248`, once per step as it is reached, first run
+**Fires**: `client/src/ui/shell/run/runWatch.ts:284`, once per step as it is reached, first run
 only.
 
 | Prop | Type | Meaning |
@@ -258,7 +258,7 @@ only.
 A chapter, challenge or arena run starts. A run resumed from an earlier launch sends `run_resume`
 instead.
 
-**Fires**: `client/src/ui/shell/runFlow.ts:211` (`RunFlow.start`, when there is no saved run to
+**Fires**: `client/src/ui/shell/run/runStart.ts:60` (`trackStart`, from `RunFlow.start`, when there is no saved run to
 resume).
 
 | Prop | Type | Meaning | When present |
@@ -288,9 +288,9 @@ resume).
 
 A run ended: won, lost, or given up. A run given up from the resume screen counts too.
 
-**Fires**: `client/src/ui/shell/runFlow.ts:322` (`RunFlow.end`). The props are built by
-`runEnd` (`client/src/ui/shell/runEnd.ts`) from `runSummary`
-(`client/src/ui/shell/runSummary.ts`) and `runBuild` (`client/src/net/leaveProps.ts`).
+**Fires**: `client/src/ui/shell/run/runFlow.ts:345` (`RunFlow.end`). The props are built by
+`runEnd` (`client/src/ui/shell/run/runEnd.ts`) from `runSummary`
+(`client/src/ui/shell/run/runSummary.ts`) and `runBuild` (`client/src/net/leaveProps.ts`).
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -341,7 +341,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 
 A run kept from an earlier launch picked up again. It sends no `run_start`.
 
-**Fires**: `client/src/ui/shell/Shell.ts:280` (the resume screen's Resume button).
+**Fires**: `client/src/ui/shell/shellOpening.ts:82` (`offerResume`, the resume screen's Resume button).
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -360,14 +360,14 @@ An ad that played. A rewarded ad is reported only when it paid; an interstitial 
 
 **Fires**:
 
-- Rewarded: `client/src/ui/shell/Shell.ts:342` (`Shell.rewarded`). It is reached from:
-  - `revive`: `client/src/ui/shell/runFlow.ts:249`;
-  - `challenge_double`: `client/src/ui/shell/runFlow.ts:357`;
-  - `double`: `client/src/ui/shell/runFlow.ts:379` (arena results) and `:443` (chapter results);
+- Rewarded: `client/src/ui/shell/shellReports.ts:41` (`rewardedAd`, through `Shell.rewarded`). It is reached from:
+  - `revive`: `client/src/ui/shell/run/runFlow.ts:258`;
+  - `challenge_double`: `client/src/ui/shell/run/runEnds.ts:65`;
+  - `double`: `client/src/ui/shell/run/runEnds.ts:103` (arena results) and `runResults.ts:93` (chapter results);
   - `patrol_double`, `patrol_quick` and `lobby_chest`:
-    `client/src/ui/economy/lobbyEconomy.ts:340`, `:346` and `:353`.
-- Interstitial: `client/src/ui/shell/runFlow.ts:416` (`RunFlow.inter`). The places are set at
-  `client/src/ui/shell/runFlow.ts:361`, `:383` and `:436`.
+    `client/src/ui/economy/lobbyEconomy.ts:309`, `:315` and `:324`.
+- Interstitial: `client/src/ui/shell/run/runFlow.ts:383` (`RunFlow.inter`). The places are set at
+  `client/src/ui/shell/run/runEnds.ts:69`, `:87`, `:106` and `runResults.ts:86`.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -392,12 +392,12 @@ A rewarded ad offered (drawn with an ad ready or not), and what came of it.
 
 - `shown` or `nofill`:
   - lobby offers through `OfferLog` (`client/src/net/offers.ts:34`), placed at
-    `client/src/ui/economy/lobbyEconomy.ts:192` (`lobby_chest`) and `:239`, `:240`
+    `client/src/ui/economy/lobbyEconomy.ts:144` (`lobby_chest`) and `economyModals.ts:61`, `:62`
     (`patrol_double`, `patrol_quick`). Each place is reported once a launch.
   - run offers through `offered` (`client/src/net/offers.ts:43`), from
-    `client/src/ui/shell/runFlow.ts:193` (`revive`), `:363` (`challenge_double`), `:385` and
-    `:461` (`double`). A double is reported only when there is copper to double.
-- `taken` or `failed`: `client/src/ui/shell/Shell.ts:343`, after each rewarded ad was tried.
+    `client/src/ui/shell/run/runFlow.ts:191` (`revive`), `runEnds.ts:72` (`challenge_double`), `runEnds.ts:108` and
+    `runResults.ts:119` (`double`). A double is reported only when there is copper to double.
+- `taken` or `failed`: `client/src/ui/shell/shellReports.ts:42`, after each rewarded ad was tried.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -419,13 +419,13 @@ Something bought with copper, jade or an ad in the lobby, or by the results' pow
 
 | Item | Call site | Props besides `item` |
 |---|---|---|
-| `patrol` (quick patrol) | `client/src/ui/economy/lobbyEconomy.ts:347`, sent by `pay` at `:311` | `pay` (`ad` or `jade`), `spent`, `copper`, `jade`, `drops` |
-| `chest` | `client/src/ui/economy/lobbyEconomy.ts:354`, sent at `:311` | `kind` (`free`, `ad`, `copper`, `jade`), `spent`, `copper`, `jade`, `drops` |
-| `train` (lobby) | `client/src/ui/lobby/LobbyScreen.ts:320` | `node`, `spent` |
-| `monk` | `client/src/ui/lobby/lobbySheets.ts:37` | `monk`, `spent` |
-| `train` (results) | `client/src/ui/shell/runFlow.ts:453` | `node`, `spent`, `from: 'results'` |
-| `merge` (results) | `client/src/ui/shell/runFlow.ts:454` | `n`, `spent`, `from: 'results'` |
-| `lamp` | `client/src/ui/economy/lobbyEconomy.ts:406` | `n`, `spent`, `title`, `dye` |
+| `patrol` (quick patrol) | `client/src/ui/economy/lobbyEconomy.ts:316`, sent by `pay` at `:272` | `pay` (`ad` or `jade`), `spent`, `copper`, `jade`, `drops` |
+| `chest` | `client/src/ui/economy/lobbyEconomy.ts:325` and `:333`, sent at `:272` | `kind` (`free`, `ad`, `copper`, `jade`), `spent`, `copper`, `jade`, `drops` |
+| `train` (lobby) | `client/src/ui/lobby/LobbyScreen.ts:358` | `node`, `spent` |
+| `monk` | `client/src/ui/lobby/lobbySheets.ts:49` | `monk`, `spent` |
+| `train` (results) | `client/src/ui/shell/run/runResults.ts:109` | `node`, `spent`, `from: 'results'` |
+| `merge` (results) | `client/src/ui/shell/run/runResults.ts:110` | `n`, `spent`, `from: 'results'` |
+| `lamp` | `client/src/ui/economy/lobbyEconomy.ts:267` | `n`, `spent`, `title`, `dye` |
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -458,17 +458,17 @@ A reward paid out: daily tasks, weekly goals, achievements, chests, patrols, gif
 
 | `what` | Call site | Other props |
 |---|---|---|
-| `task` | `client/src/ui/economy/lobbyEconomy.ts:249`, sent by `claim` at `:300` | `task` (its index), `kind` (the task's kind) |
-| `bonus` | `client/src/ui/economy/lobbyEconomy.ts:250` → `:300` | none (the day's bonus) |
-| `goal` | `client/src/ui/economy/lobbyEconomy.ts:251` → `:300` | `goal` (index), `kind` |
-| `achievement` | `client/src/ui/economy/lobbyEconomy.ts:254`, `:256` → `:300` | `goal` (index); `all: true` from Claim all (one event per achievement) |
-| `progressChest` | `client/src/ui/economy/lobbyEconomy.ts:179`, sent by `pay` at `:311` | `chapter`, `hard`, `index`, plus the haul |
-| `weekBonus` | `client/src/ui/economy/lobbyEconomy.ts:252` → `:311` | the haul |
-| `merit` | `client/src/ui/economy/lobbyEconomy.ts:253` → `:311` | the haul |
-| `gift` | `client/src/ui/economy/lobbyEconomy.ts:274` → `:311` | `n` (the gift's place), `monk` (when it gives one), plus the haul |
-| `gift` (first) | `client/src/ui/shell/runFlow.ts:338` | `n: 0`, `copper`, `jade`, `drops` |
-| `patrol` | `client/src/ui/economy/lobbyEconomy.ts:342` → `:311` | `hours` (one decimal), `double` (boolean), plus the haul |
-| `streak` | `client/src/ui/shell/runFlow.ts:353` | `n` (the daily challenge streak), `jade` (its jade) |
+| `task` | `client/src/ui/economy/economyModals.ts:113`, sent by `claim` in `lobbyEconomy.ts:241` | `task` (its index), `kind` (the task's kind) |
+| `bonus` | `client/src/ui/economy/economyModals.ts:114` → `lobbyEconomy.ts:241` | none (the day's bonus) |
+| `goal` | `client/src/ui/economy/economyModals.ts:116` → `lobbyEconomy.ts:241` | `goal` (index), `kind` |
+| `achievement` | `client/src/ui/economy/economyModals.ts:128`, `:130` → `lobbyEconomy.ts:241` | `goal` (index); `all: true` from Claim all (one event per achievement) |
+| `progressChest` | `client/src/ui/economy/lobbyEconomy.ts:131`, sent by `pay` at `:272` | `chapter`, `hard`, `index`, plus the haul |
+| `weekBonus` | `client/src/ui/economy/economyModals.ts:118` → `lobbyEconomy.ts:272` | the haul |
+| `merit` | `client/src/ui/economy/economyModals.ts:119` → `lobbyEconomy.ts:272` | the haul |
+| `gift` | `client/src/ui/economy/economyModals.ts:75` → `lobbyEconomy.ts:272` | `n` (the gift's place), `monk` (when it gives one), plus the haul |
+| `gift` (first) | `client/src/ui/shell/run/runResults.ts:68` | `n: 0`, `copper`, `jade`, `drops` |
+| `patrol` | `client/src/ui/economy/lobbyEconomy.ts:311` → `:272` | `hours` (one decimal), `double` (boolean), plus the haul |
+| `streak` | `client/src/ui/shell/run/runEnds.ts:59` | `n` (the daily challenge streak), `jade` (its jade) |
 
 The haul is `copper`, `jade` (numbers) and `drops` (a count of gear drops). A claim never
 carries `spent`.
@@ -481,9 +481,9 @@ A share made or a challenge link copied.
 
 **Fires**:
 
-- `client/src/ui/shell/Shell.ts:192` (`Shell.shared`): WeChat's share menu answered
+- `client/src/ui/shell/Shell.ts:184` (`Shell.shared`): WeChat's share menu answered
   (`installWeChatShare`, `client/src/main.wechat.ts:19`).
-- `client/src/ui/shell/runFlow.ts:398`: a weekly challenge's "challenge a friend" link copied.
+- `client/src/ui/shell/run/runShare.ts:87` (`weeklyInvite`): a weekly challenge's "challenge a friend" link copied.
 
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
@@ -497,7 +497,7 @@ A share made or a challenge link copied.
 
 An in-app purchase or restore of the iOS ad-free card answered.
 
-**Fires**: `client/src/ui/economy/lobbyEconomy.ts:334`.
+**Fires**: `client/src/ui/economy/lobbyEconomy.ts:303`.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -521,10 +521,10 @@ pauses and card choices are left out.
 - `why: 'mid'` at `:99`: a look every 180 battle seconds, at most 5 a run, sent only when
   `perfTrouble` (`server/src/perfWire.ts`). A healthy stretch rolls into the next snapshot.
 - `why: 'end'` at `:111`, from `PerfReport.end`, called at
-  `client/src/ui/shell/runFlow.ts:321`.
+  `client/src/ui/shell/run/runFlow.ts:344`.
 - `why: 'leave'` at `:111`, from the `onHidden` callback (`client/src/net/perfReport.ts:70`).
 
-Only measured runs get a meter (`client/src/ui/shell/runFlow.ts:154`: ranked runs that are not
+Only measured runs get a meter (`client/src/ui/shell/run/runFlow.ts:140`: ranked runs that are not
 being recorded). Dev switches, the sandbox and bot runs send none. No snapshot is sent under 5
 battle seconds (`PERF_MIN_SECS`).
 

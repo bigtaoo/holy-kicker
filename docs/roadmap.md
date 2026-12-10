@@ -55,6 +55,7 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
 | Screen-by-screen redo | U4 | proposed | U3 | art-direction §13 |
 | In-run visuals | U5 | proposed | U4 | art-direction §11, §15 step 8 |
 | Economy and long-term goals | M2 | planned; table first | M1 | below |
+| HUD yellow screen (the kick ring's bump ratchet), the build page's kick icon, the results' Share badge | R1 | built (local `main`, ships 2026-12-14) | — | docs/design.md "UI motion" |
 | Live-ops | M3 | in progress: server, share card and dash done; lobby waits for M2's save | M2; a server endpoint for gift codes | below |
 
 ### E3 — late mobs and map mechanics
@@ -197,6 +198,13 @@ check on chapters 1, 3 and 5, and an arena curve that gives back the waves the k
   guards: `i18n/missing.test.ts` (no key missing, no string left in English but its exemptions) and
   `i18n/literals.test.ts` (no literal text drawn without `t()`). The corgi's Codex stays in English past
   en/zh while it is frozen (docs/design.md "Localization").
+- **R7, operations** (before the 12-14 update): the rollback levers of [rollback.md](rollback.md)
+  rehearsed on the live machine; the nightly backup copied off the box to R2 (`hk-offsite`) and
+  restored from there; alerts after deploys and every hour (`.github/workflows/watch.yml`,
+  `GET /v1/admin/watch`); the re-simulation queue reads runs past its cap again once it drains; gift
+  code claims capped per address. Code merged in local main; what waits on the owner (the R2
+  bucket, the repo Secret and Variable, the rehearsals) is listed in rollback.md "Status of the
+  levers".
 - **D3, release and real devices** (needs the owner's hands; runs before each release):
   - the App Store privacy label adds cloud saves and replays (docs/ios.md "Privacy and store
     listing");

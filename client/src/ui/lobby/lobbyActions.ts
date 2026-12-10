@@ -5,7 +5,7 @@ import type { SaveData } from '../../meta/save';
 import type { Store } from '../../platform/types';
 import type { FetchBoard } from '../challenge/boardPanel';
 import type { ChallengeLobby } from '../challenge/challengePanel';
-import type { LobbyTrack } from '../economy/lobbyEconomy';
+import type { LobbyTrack } from '../economy/economyHost';
 import type { CodeOutcome } from '../panels/giftCode';
 import type { SettingsActions } from '../panels/settingsPanel';
 

@@ -6,7 +6,7 @@ import { MongoClient } from 'mongodb';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openApp, type App } from './app';
 import { MongoStore } from './mongoStore';
-import { MemoryStore } from './store';
+import { MemoryStore } from './memoryStore';
 
 // index.ts's wiring, started as the process starts it but on a free port: the store chosen from the
 // environment and the routes mounted behind the handler.
@@ -95,5 +95,17 @@ describe('the server wiring', () => {
       expect(plain.encoding).toBeUndefined();
       expect((JSON.parse(plain.body.toString()) as { replay: { cmds: number[] } }).replay.cmds).toEqual(replay.cmds);
     }
+  });
+
+  it('counts every answer for the alert job behind the admin key', async () => {
+    const base = await listen({ HK_ADMIN_KEY: 'key' });
+    await fetch(`${base}/v1/nothing`);
+    expect((await fetch(`${base}/v1/admin/watch`)).status).toBe(401);
+    const report = (await (await fetch(`${base}/v1/admin/watch`, { headers: { authorization: 'Bearer key' } })).json()) as {
+      minutes: { n: number; fiveXx: number }[];
+      alerts: unknown[];
+    };
+    expect(report.minutes.reduce((s, m) => s + m.n, 0)).toBe(2);
+    expect(report.alerts).toEqual([]);
   });
 });
