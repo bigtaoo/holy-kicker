@@ -8,7 +8,7 @@
       "src": ["oga/lib/37-hitspunches", "oga/lib/5-break-crunch-impacts", "oga/lib/swish-bamboo-stick-weapon-swhoshes", "oga/lib/earth-element-magic-spell", "oga/lib/ghost-monster-voice-moaning-growling"] },
     { "who": "ezwa", "what": "Water splashes", "licence": "CC0", "theme": "monk", "src": ["oga/lib/6-short-water-splashes"] },
     { "who": "pauliuw", "what": "Monster and beast sounds", "licence": "CC0", "theme": "monk", "src": ["oga/lib/monster-or-beast-sounds"] },
-    { "who": "ogrebane", "what": "Teleport spell", "licence": "CC0", "theme": "monk", "src": ["oga/lib/teleport-spell"] },
+    { "who": "ogrebane", "what": "Teleport spell, ghost", "licence": "CC0", "theme": "monk", "src": ["oga/lib/teleport-spell", "oga/lib/ghost/"] },
     { "who": "CaveboyTup", "what": "Wolf monster", "licence": "CC0", "theme": "monk", "src": ["oga/lib2/wolf_monster"] },
     { "who": "Joseph Sardin", "what": "BigSoundBank: singing bowl, heartbeat", "licence": "CC0", "theme": "monk", "src": ["bsb/"] },
     { "who": "rubberduck", "what": "Wood and metal sounds", "licence": "CC0", "theme": "monk", "src": ["oga/lib3/80-cc0-rpg-sfx", "oga/lib3/100-cc0-"] },
