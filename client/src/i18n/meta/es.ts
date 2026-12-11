@@ -172,6 +172,8 @@ export const metaEs: Table<typeof metaEn> = {
     adPrivacy: 'Privacidad de anuncios',
     dataNotice:
       'Las estadísticas de juego y las repeticiones van a nuestro servidor para equilibrar el juego. Tus partidas van a las clasificaciones mientras estén activadas.',
+    stalledNotice:
+      'Ahora mismo no se puede conectar con el servidor de guardado. Tu progreso está a salvo en este dispositivo y el juego lo reintenta solo cada minuto.',
     offlineNotice: 'Estás sin conexión. Tu progreso se guarda en este dispositivo y se sincroniza solo cuando vuelvas a estar en línea.',
     playId: 'Tu ID de juego: {id}',
     version: 'Versión {v}',

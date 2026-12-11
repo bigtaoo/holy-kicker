@@ -19,7 +19,8 @@ import { uiSound } from '../widgets/uiSound';
 import { lessonPart, type LessonChoice } from './resultsTechnique';
 import { newcomerUnlocks, unlocksPart } from './resultsUnlocks';
 import { REVEAL, REVEALED, partIn } from './resultsReveal';
-import { fitScale, rowCentres, WIDE_PAD, widePlan } from './resultsLayout';
+import { fitScale, poseSplit, rowCentres, WIDE_PAD, wideBand, widePlan } from './resultsLayout';
+import { POSE_LEAST, POSE_ROOM, ResultsPose, type PoseInput } from './resultsPose';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { panelKey } from '../widgets/panelKeys';
 import { COLORS } from '../widgets/colors';
@@ -91,6 +92,8 @@ const INNER_W = 840;
 const GAP = 30;
 /** The buttons' gap in a landscape row. */
 const ROW_GAP = 30;
+/** The frame's margin round the landscape panel. */
+const WIDE_MARGIN = 40;
 
 export class ResultsScreen implements Screen {
   readonly results = true;
@@ -110,6 +113,8 @@ export class ResultsScreen implements Screen {
   /** What Enter does: the first button's action. */
   private primary: () => void = () => this.actions.next();
   private readonly share: ShareSpot;
+  /** The landscape left column's courtyard with the posed monk; null in portrait or without a rig. */
+  private stage: ResultsPose | null = null;
 
   constructor(
     private readonly reward: Reward,
@@ -124,6 +129,8 @@ export class ResultsScreen implements Screen {
     private readonly keys = false,
     /** The lobby's baked menu courtyard (menuBackdrop) to sit on; null for the flat background. */
     private readonly backdrop: Texture | null = null,
+    /** The run's monk and its end, posed in the landscape panel's left column (resultsPose.ts); null for none. */
+    private readonly pose: PoseInput | null = null,
   ) {
     this.share = new ShareSpot(actions.share, () => this.relayout());
     // the leaderboard badge, or why the run has none, comes in when the server answers; offline or unranked runs have none
@@ -185,9 +192,16 @@ export class ResultsScreen implements Screen {
     const zones = [...run, ...haul];
     this.parts = [];
     const build = review && this.tab === 'build';
+    this.stage = null;
     // a landscape frame (at least 2560 x 1440) has room for one wide panel: the run beside what it brought
-    // (on the Build tab the header and the passives beside the damage rows), the buttons along its foot
-    if (f.w > f.h) {
+    // (on the Build tab the header and the passives beside the damage rows), the buttons along its foot;
+    // with the run's monk, the left column is his courtyard under the header and the right one holds the rest
+    if (f.w > f.h && this.pose) {
+      const right = build
+        ? [buildPart(review, this.icons, 'rows'), ...(review.passives.length > 0 ? [buildPart(review, this.icons, 'passives')] : [])]
+        : zones.slice(1);
+      this.posed(f, header, right, !!review, this.pose);
+    } else if (f.w > f.h) {
       // the chapter opened stands at the foot of the run's column, under the stars it was won with
       if (!build) this.wide(f, preview ? [...run, preview] : run, haul.filter((p) => p !== preview), !!review, preview ? 1 : 0);
       else {
@@ -264,7 +278,8 @@ export class ResultsScreen implements Screen {
   private wide(f: UiFrame, run: Part[], haul: Part[], tabs: boolean, late = 0): void {
     const plan = widePlan(INNER_W, run.map(([, h]) => h), haul.map(([, h]) => h));
     const card = new Container();
-    const k = fitScale(plan.w, plan.h, f.w, f.h, 40);
+    // the tabs and the Share button stand half over the top edge: room for them above a tall panel
+    const k = fitScale(plan.w, plan.h, f.w, f.h, WIDE_MARGIN);
     card.scale.set(k);
     card.position.set(f.w / 2, f.h / 2);
     const rule = { color: COLORS.outline, alpha: 0.45, width: 4 };
@@ -291,6 +306,23 @@ export class ResultsScreen implements Screen {
     if (tabs) this.view.addChild(this.tabs(f.w / 2, f.h / 2 - (k * plan.h) / 2, k));
     // with tabs, on the panel's top edge by them: inside, it covered the build page's Kills head
     this.addShare(f.w / 2 + (k * plan.w) / 2, f.h / 2 - (k * plan.h) / 2, k, tabs);
+  }
+
+  /**
+   * Landscape with the run's monk: the header over his courtyard heads the left column, the other parts
+   * go down the right one in their order, as many as fit the frame unshrunk; the last that do not stand
+   * under the courtyard (poseSplit), revealed after the right column, so the order holds.
+   */
+  private posed(f: UiFrame, header: Part, rest: Part[], tabs: boolean, pose: PoseInput): void {
+    const band = wideBand(f.h, WIDE_MARGIN);
+    const { keep, stageH } = poseSplit(header[1], rest.map(([, h]) => h), band, POSE_LEAST, POSE_ROOM);
+    this.stage = new ResultsPose(pose, INNER_W, stageH);
+    const cut = rest.length - keep;
+    this.wide(f, [[this.stage.view, stageH], ...rest.slice(cut)], rest.slice(0, cut), tabs, keep);
+    // the header stands over the sky, revealed first as before; the courtyard is the panel's own picture
+    const [view] = header;
+    this.parts[0] = [view, 0];
+    this.stage.view.addChild(view);
   }
 
   /** The Share button in the card's top right corner at `x`, `y` (`onEdge`: on the card's top edge). */
@@ -382,6 +414,7 @@ export class ResultsScreen implements Screen {
       view.y = rest + (1 - k) * REVEAL.rise;
     }
     this.ceremony?.set(age);
+    this.stage?.update(dt);
     // a skip jumps the age between frames, so the beats it passes stay silent
     if (this.plan && dt > 0 && age === this.age) { for (const cue of cuesBetween(this.plan, from, this.age)) uiSound(cue); }
   }

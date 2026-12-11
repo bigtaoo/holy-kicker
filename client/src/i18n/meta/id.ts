@@ -172,6 +172,8 @@ export const metaId: Table<typeof metaEn> = {
     adPrivacy: 'Privasi iklan',
     dataNotice:
       'Statistik dan replay permainan dikirim ke server kami untuk menyeimbangkan game. Permainanmu masuk papan peringkat selama fitur ini aktif.',
+    stalledNotice:
+      'Server simpanan sedang tidak bisa dijangkau. Progresmu aman di perangkat ini dan game mencoba lagi sendiri setiap menit.',
     offlineNotice: 'Kamu sedang offline. Progresmu tersimpan di perangkat ini dan tersinkron sendiri saat kamu online lagi.',
     playId: 'ID main kamu: {id}',
     version: 'Versi {v}',

@@ -85,3 +85,36 @@ export function rowCentres(widths: readonly number[], gap: number): number[] {
 export function fitScale(w: number, h: number, fw: number, fh: number, margin: number): number {
   return Math.min(1, (fw - 2 * margin) / w, (fh - 2 * margin) / h);
 }
+
+/** The band a landscape panel's columns may fill in a frame `fh` tall with `margin` round it, unshrunk. */
+export function wideBand(fh: number, margin: number): number {
+  return fh - 2 * margin - (WIDE_PAD * 1.5 + WIDE_ROW_H);
+}
+
+/**
+ * The landscape panel with the run's monk: his stage (the `header` over his courtyard) heads the left
+ * column, the `rest` go down the right column in order, but for the last `keep` of them, which stand
+ * under the stage. The fewest stay on the left that let both columns fit the `band` the frame offers
+ * (filled no taller than the parts need, nor than `header + room`), so the panel keeps its full size
+ * where it can, and the lowest split otherwise; the stage takes the left column's remaining height,
+ * at least `header + least`.
+ */
+export function poseSplit(
+  header: number,
+  rest: readonly number[],
+  band: number,
+  least: number,
+  room: number,
+): { keep: number; stageH: number } {
+  const tall = (hs: readonly number[]) => hs.reduce((n, h) => n + h, 0) + WIDE_GAP * Math.max(0, hs.length - 1);
+  const under = (keep: number) => (keep > 0 ? tall(rest.slice(rest.length - keep)) + WIDE_GAP : 0);
+  const fill = Math.min(band, Math.max(header + room, tall(rest)));
+  let keep = 0;
+  let lowest = Infinity;
+  for (let k = 0; k <= rest.length; k++) {
+    const h = Math.max(tall(rest.slice(0, rest.length - k)), header + least + under(k));
+    if (h < lowest) [keep, lowest] = [k, h];
+    if (h <= fill) break;
+  }
+  return { keep, stageH: Math.max(fill, lowest) - under(keep) };
+}

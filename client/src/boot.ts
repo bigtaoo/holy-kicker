@@ -9,7 +9,7 @@ import { cleanMsg, watchAnomalies } from './net/anomaly';
 import { AnomalyStash } from './net/anomalyStash';
 import { apiBase, Backend } from './net/backend';
 import { BoardOutbox } from './net/boardOutbox';
-import { CloudSync } from './net/cloudSync';
+import { CloudSync, SYNC_EVERY_MS } from './net/cloudSync';
 import { Gate, GateRecheck, showGate } from './net/gate';
 import { hitchContext, liveMobs, memProbe, PerfReport, sessionDevice } from './net/perfReport';
 import { forgetMe } from './net/forgetMe';
@@ -28,6 +28,7 @@ import { healthAdvice } from './ui/panels/healthAdvice';
 import { privacyToast } from './ui/panels/privacyUi';
 import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/widgets/fonts';
 import { Shell } from './ui/shell/Shell';
+import { deviceOffline, watchNetwork } from './ui/layout/media';
 import { setStill } from './ui/motion/policy';
 import { lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
@@ -205,6 +206,12 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   net.loaded({ script, art: artMs });
   void cloud?.auto();
   platform.onHide(() => void cloud?.auto());
+  if (cloud) {
+    // a failed pass tries again each minute and at once when the network comes back; the account panel says it waits
+    shell.syncStalled = () => cloud.stalled();
+    watchNetwork(() => void (deviceOffline() ? null : cloud.reconnect()));
+    setInterval(() => void (cloud.stalled() ? cloud.auto() : null), SYNC_EVERY_MS);
+  }
   if (base) {
     void refreshLive(() => net.live(), platform.storage).then((live) => {
       setSchedule(scheduleOf(live, THEME));

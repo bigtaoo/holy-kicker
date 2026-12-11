@@ -172,6 +172,8 @@ export const metaDe: Table<typeof metaEn> = {
     adPrivacy: 'Werbung & Datenschutz',
     dataNotice:
       'Spielstatistiken und Wiederholungen gehen an unseren Server, um das Spiel auszubalancieren. Deine Läufe gehen in die Bestenlisten, solange sie an sind.',
+    stalledNotice:
+      'Der Speicherserver ist gerade nicht erreichbar. Dein Fortschritt ist auf diesem Gerät sicher, und das Spiel versucht es jede Minute von selbst erneut.',
     offlineNotice:
       'Du bist offline. Dein Fortschritt ist auf diesem Gerät gespeichert und gleicht sich von selbst ab, sobald du wieder online bist.',
     playId: 'Deine Spiel-ID: {id}',

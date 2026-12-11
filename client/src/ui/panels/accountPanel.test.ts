@@ -65,6 +65,19 @@ describe('the account panel', () => {
     expect(findTap(none, t('settings.adPrivacy'))).not.toBeNull();
   });
 
+  it('says the save server is out of reach when the last sync failed with the device online', () => {
+    const base = { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => false };
+    const stalled = accountPanel(1080, 1920, { ...base, stalled: () => true }, () => undefined);
+    expect(textsIn(stalled)).toContain(t('settings.stalledNotice'));
+    expect(textsIn(stalled)).not.toContain(t('settings.offlineNotice'));
+    // the device offline says that instead: it is the reason, and the network's return syncs at once
+    const lost = accountPanel(1080, 1920, { ...base, offline: () => true, stalled: () => true }, () => undefined);
+    expect(textsIn(lost)).toContain(t('settings.offlineNotice'));
+    expect(textsIn(lost)).not.toContain(t('settings.stalledNotice'));
+    const fine = accountPanel(1080, 1920, { ...base, stalled: () => false }, () => undefined);
+    expect(textsIn(fine)).not.toContain(t('settings.stalledNotice'));
+  });
+
   it('brings the slip and takes it away as the network goes and comes back while open, and stops watching once closed', () => {
     const slip = t('settings.offlineNotice');
     let lost = false;

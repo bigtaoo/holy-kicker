@@ -172,6 +172,8 @@ export const metaFr: Table<typeof metaEn> = {
     adPrivacy: 'Pubs et vie privée',
     dataNotice:
       "Les statistiques de jeu et les replays vont sur notre serveur pour équilibrer le jeu. Tes parties vont dans les classements tant qu'ils sont activés.",
+    stalledNotice:
+      'Le serveur de sauvegarde est injoignable pour le moment. Ta progression est en sécurité sur cet appareil et le jeu réessaie tout seul chaque minute.',
     offlineNotice:
       'Tu es hors ligne. Ta progression est enregistrée sur cet appareil et se synchronise toute seule dès que tu es de nouveau en ligne.',
     playId: 'Ton ID de jeu : {id}',

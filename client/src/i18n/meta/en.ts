@@ -174,6 +174,8 @@ export const metaEn = {
     // Google's consent options for its ads (EEA/UK), beside the privacy policy
     adPrivacy: 'Ad privacy',
     dataNotice: 'Play stats and run replays go to our server to balance the game. Your runs go to the leaderboards while they are on.',
+    stalledNotice:
+      "Can't reach the save server right now. Your progress is safe on this device and the game tries again every minute by itself.",
     offlineNotice: "You're offline. Your progress is saved on this device and syncs by itself when you're back online.",
     playId: 'Your play ID: {id}',
     version: 'Version {v}',

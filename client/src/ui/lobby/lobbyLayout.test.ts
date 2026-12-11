@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { EVENT_H, isWide, PLAY_W, playSpots, RAIL_HIT, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
+import { EVENT_H, EVENT_PLAY_GAP, isWide, PLAY_W, playSpots, RAIL_HIT, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
 import { uiFrame } from '../layout/uiLayout';
 
 /** The chapter card's width and height (chapterCard.ts) and a monk's half width at his tallest. */
@@ -68,6 +68,8 @@ describe('lobby layout', () => {
         expect(bottom).toBeLessThan(at.play.y);
         if (isWide(f.w, f.h)) {
           expect(at.event.x + at.event.w / 2).toBeLessThan(at.feet.x - MONK_HALF);
+          // its foot is level with PLAY's top: a clear gap between them, not edge to edge
+          expect(at.play.x - PLAY_W / 2 - (at.event.x + at.event.w / 2)).toBeGreaterThanOrEqual(EVENT_PLAY_GAP);
         } else {
           expect(bottom).toBeLessThan(at.feet.y - at.figureH);
           // between the rail buttons either side, clear of their tap circles (lobbyRail.ts), and over

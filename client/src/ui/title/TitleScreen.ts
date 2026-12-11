@@ -12,6 +12,7 @@ import { mixColor, TEMPLE } from '../widgets/palette';
 import { panelKey } from '../widgets/panelKeys';
 import { paperLantern } from '../widgets/paperLantern';
 import { fit, label } from '../widgets/text';
+import { hall, pagoda } from './titleTemples';
 import { BALL_FLIGHT, ballFlight, KICK_CONTACT, KICK_EVERY, logoBox, overlaps, taglineBox, titleLayout, titleStars, twinkle,
   type TitleLayout } from './titleLayout';
 
@@ -28,8 +29,6 @@ const SKY_TOP = TEMPLE.nightDeep;
 const SKY_LOW = mixColor(TEMPLE.night, 0x3a4378, 0.45);
 /** The flagstones: the night's blue warmed a little by the lanterns. */
 const STONE = mixColor(TEMPLE.night, TEMPLE.bronze, 0.14);
-/** A temple hall far off against the sky: a little darker than the sky behind it. */
-const HALL = mixColor(TEMPLE.nightDeep, 0x000000, 0.25);
 const MOON = TEMPLE.paperLit;
 const WARM = 0xfff3d0;
 
@@ -219,34 +218,15 @@ function moon(l: TitleLayout): Graphics {
   return g;
 }
 
-/** Temple halls far off on the horizon: walls under upturned roofs, two tiers on the near one. */
+/** The temple far off on the horizon (titleTemples.ts): a two-tier main hall, a pagoda and a side hall. */
 function halls(f: UiFrame, l: TitleLayout): Container {
   const c = new Container();
-  const wide = l.wide;
-  // [centre x, roof width, wall height]
-  const list: [number, number, number][] = wide
-    ? [[f.w * 0.5, f.w * 0.24, 150], [f.w * 0.93, f.w * 0.16, 110], [f.w * 0.08, f.w * 0.14, 90]]
-    : [[f.w * 0.2, f.w * 0.46, 170], [f.w * 0.92, f.w * 0.3, 110]];
-  for (const [cx, w, wallH] of list) {
-    const base = l.horizon + 4;
-    const walls = new Graphics().rect(cx - w * 0.36, base - wallH, w * 0.72, wallH).fill(HALL);
-    const roof = eave(w, 28, 34, { fill: HALL, trim: null, outline: 0 });
-    roof.position.set(cx - w / 2, base - wallH - 28);
-    const ridge = new Graphics().poly([cx - w * 0.38, base - wallH - 26, cx + w * 0.38, base - wallH - 26, cx + w * 0.22, base - wallH - 70,
-      cx - w * 0.22, base - wallH - 70]).fill(HALL);
-    c.addChild(walls, ridge, roof);
-    if (wallH > 140) {
-      // the upper tier
-      const top = eave(w * 0.58, 22, 28, { fill: HALL, trim: null, outline: 0 });
-      top.position.set(cx - w * 0.29, base - wallH - 92);
-      const roofTop = new Graphics().poly([cx - w * 0.2, base - wallH - 90, cx + w * 0.2, base - wallH - 90, cx + w * 0.08,
-        base - wallH - 128, cx - w * 0.08, base - wallH - 128]).fill(HALL);
-      c.addChild(roofTop, top);
-    }
-    // a lit window or two: someone is still up
-    const win = new Graphics();
-    win.rect(cx - w * 0.08, base - wallH * 0.62, w * 0.05, wallH * 0.3).fill({ color: TEMPLE.goldLeaf, alpha: 0.5 });
-    c.addChild(win);
+  const base = l.horizon + 4;
+  if (l.wide) {
+    c.addChild(hall(f.w * 0.07, base, f.w * 0.15, 70, 1), pagoda(f.w * 0.92, base, f.w * 0.085, 5),
+      hall(f.w * 0.5, base, f.w * 0.25, 110, 2));
+  } else {
+    c.addChild(pagoda(f.w * 0.9, base, f.w * 0.17, 4), hall(f.w * 0.22, base, f.w * 0.5, 120, 2));
   }
   return c;
 }

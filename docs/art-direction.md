@@ -292,11 +292,16 @@ to do.
   the temple eave across the top with two red lanterns, the logo, a one-line tagline, and the monk
   under the moon kicking his ball out of the picture every few seconds. PLAY carries the ball and
   starts the first run. Portrait stacks it; landscape puts the logo and PLAY on the left and the
-  monk on the right. The monk's only; the corgi goes straight to its first run as before.
+  monk on the right. The monk's only; the corgi goes straight to its first run as before. The
+  skyline (A2, 2026-12-11, `ui/title/titleTemples.ts`) is one flat silhouette: halls on stone
+  podiums under concave roofs with upswept eaves and ridge tails, and a pagoda with a ringed spire.
 - **Lobby:**
   - The top bar and the tab bar become lacquer beams with the eave line.
   - The sky turns to dusk indigo with warm lantern light in the courtyard (done in U4, 2026-12-07:
-    `art/monk/ui/u4/bg_lobby_dusk_a2.png`).
+    `art/monk/ui/u4/bg_lobby_dusk_a2.png`). Its floor was a photographic stone; A2 (2026-12-11)
+    repainted it as flat dusk flagstones with ink joints and one cel shadow (`tools/lobby_floor.py`,
+    `bg_lobby_dusk_a3.png`). In landscape the painting is mirrored past its edges, so lacquer posts
+    stand on the mirror lines and frame the stage as a bay of the hall (`ui/lobby/stageFrame.ts`).
   - The chapter box becomes a paper slip with lacquer milestone boxes on a string of beads.
   - PLAY is the only saffron thing.
 - **Level-up and shrine:** three paper cards on the night, each with its kind's ribbon. A pick

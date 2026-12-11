@@ -172,6 +172,8 @@ export const metaIt: Table<typeof metaEn> = {
     adPrivacy: 'Privacy annunci',
     dataNotice:
       'Statistiche di gioco e replay vanno al nostro server per bilanciare il gioco. Le tue partite vanno nelle classifiche finché sono attive.',
+    stalledNotice:
+      'Al momento il server dei salvataggi non è raggiungibile. I tuoi progressi sono al sicuro su questo dispositivo e il gioco riprova da solo ogni minuto.',
     offlineNotice: 'Sei offline. I tuoi progressi sono salvati su questo dispositivo e si sincronizzano da soli quando torni online.',
     playId: 'Il tuo ID di gioco: {id}',
     version: 'Versione {v}',

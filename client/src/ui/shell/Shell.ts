@@ -94,6 +94,8 @@ export class Shell {
   forgetMe: (() => Promise<boolean>) | null = null;
   /** The lobby came on screen (boot.ts asks the kill switch again from here, net/gate.ts GateRecheck). */
   onLobby: () => void = () => {};
+  /** Whether the cloud save's last pass failed (boot.ts wires it to CloudSync.stalled; the account panel says so). */
+  syncStalled: () => boolean = () => false;
 
   constructor(
     private readonly app: Application,
@@ -260,6 +262,7 @@ export class Shell {
       settingsAgain: () => this.showLobby('settings'),
       setQuality: (quality) => this.onQualityMode(quality),
       watchReplay: (v) => this.watchReplay(v),
+      syncStalled: () => this.syncStalled(),
     });
     if (open === 'settings') lobby.openSettings();
     else if (open === 'trial') lobby.openTrial();

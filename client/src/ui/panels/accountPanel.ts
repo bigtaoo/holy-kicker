@@ -14,12 +14,13 @@ import { forgetBox, type ForgetStep } from './forgetBox';
 // they are due, iOS in the EEA/UK), the leaderboards on or off (apart from sharing), what is sent, and the
 // install's play ID, which copies itself when tapped (players quote it in a problem report). The cloud save
 // has no rows: it syncs by
-// itself (docs/cloud-save.md). When the device has lost the network on a build that has a backend,
-// a paper slip says so: the progress stays on the device and syncs once the game is back online. A
-// build with no backend at all (development, WeChat, GameDistribution) has nothing to sync, so it
-// shows no slip.
-// Online on hosts that take them, a row redeems a gift code (giftCode.ts). Last, with a backend, the
-// player can delete their data (forgetBox.ts, two confirmations; net/forgetMe.ts).
+// itself (docs/cloud-save.md). When it cannot, on a build that has a backend, a paper slip says why
+// and when it will: the device has lost the network (it syncs the moment the network is back), or the
+// device is online but the last pass could not reach the save server (it tries again each minute). The
+// progress stays on the device either way. A build with no backend at all (development, WeChat,
+// GameDistribution) has nothing to sync, so it shows no slip.
+// Online on hosts that take them, a row redeems a gift code (giftCode.ts).
+// Last, with a backend, the player can delete their data (forgetBox.ts, two confirmations; net/forgetMe.ts).
 
 export interface AccountActions {
   /** Where the game talks to its backend, the player's privacy answer; null offline. */
@@ -34,6 +35,8 @@ export interface AccountActions {
   /** Calls `changed` when the device gains or loses the network, returning the stop; the panel
    *  redraws its slip then (layout/media.ts watchNetwork). Unset where `offline` is. */
   onNetwork?: (changed: () => void) => () => void;
+  /** Whether the cloud save's last pass failed (CloudSync.stalled); unset where `offline` is. */
+  stalled?: () => boolean;
   /**
    * Deletes the player's data on the server and the device, then restarts the game (net/forgetMe.ts):
    * false when the server did not answer, with nothing deleted. Unset where there is no backend.
@@ -94,8 +97,9 @@ function accountBox(w: number, h: number, a: AccountActions, back: () => void, f
   const p = a.privacy;
   // the offline slip first: only a build with a backend has a cloud copy to catch up with (the
   // shell passes `offline` only when the backend is reachable at all, not on a backend-blocked host)
-  if (p && a.offline?.()) {
-    const slip = offlineSlip(ROW);
+  const waits = !p ? null : a.offline?.() ? t('settings.offlineNotice') : a.stalled?.() ? t('settings.stalledNotice') : null;
+  if (waits) {
+    const slip = offlineSlip(ROW, waits);
     add(slip, slip.height + 30);
   }
   const row = new Container();
@@ -157,13 +161,12 @@ function accountBox(w: number, h: number, a: AccountActions, back: () => void, f
   return box;
 }
 
-/** A paper slip with a quiet cloud and the offline line, centred on its own origin. */
-function offlineSlip(w: number): Container {
+/** A paper slip with a quiet cloud and why the sync waits (`line`), centred on its own origin. */
+function offlineSlip(w: number, line: string): Container {
   const c = new Container();
   const pad = 36;
   const cloud = 96;
-  const text = label(t('settings.offlineNotice'), 48, TEMPLE.ink, { wordWrap: true, wordWrapWidth: w - cloud - pad * 3, breakWords: true,
-    align: 'left' });
+  const text = label(line, 48, TEMPLE.ink, { wordWrap: true, wordWrapWidth: w - cloud - pad * 3, breakWords: true, align: 'left' });
   const h = Math.max(text.height, cloud) + pad * 2;
   c.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, 22).fill(TEMPLE.paper).stroke({ width: 6, color: TEMPLE.outline }));
   // a cloud of three puffs, drawn muted: nothing is wrong, the sync only waits

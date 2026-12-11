@@ -6,8 +6,9 @@ import { SAVE_KEY, type KeyValueStore, type SaveStore } from '../meta/saveStore'
 
 // The cloud save on the device (docs/cloud-save.md "The cloud save"): a slot on the backend that
 // the device finds or makes by itself and merges with its own save at launch, as the game goes to
-// the background and when the player signs in to the host's account. The player never sees it:
-// a failure says nothing and waits for the next chance.
+// the background, when the device gets its network back and when the player signs in to the host's
+// account. The player never sees it: a failure says nothing in play and tries again a minute later
+// (boot.ts), and the Account & data panel says the progress waits on the device (stalled()).
 
 /** This device's key to its slot, beside the save (themed: the corgi's under `corgi:`). Never shown. */
 export const CLOUD_KEY = 'hk.cloud';
@@ -44,6 +45,7 @@ export class CloudSync {
   private working = false;
   private again = false;
   private last = -Infinity;
+  private failed = false;
   private halted = false;
   private pass$: Promise<SyncResult> = Promise.resolve('skipped');
 
@@ -51,6 +53,17 @@ export class CloudSync {
 
   busy(): boolean {
     return this.working;
+  }
+
+  /** True while the last pass that ran failed (no network, the server down): the progress waits on the device. */
+  stalled(): boolean {
+    return this.failed;
+  }
+
+  /** The device got its network back: sync now, whenever the last pass was (none while one is in flight). */
+  reconnect(): Promise<SyncResult> {
+    this.last = (this.h.now ?? Date.now)();
+    return this.syncNow();
   }
 
   /**
@@ -109,6 +122,7 @@ export class CloudSync {
       /* stays 'failed': the next chance tries again */
     }
     this.working = false;
+    if (result !== 'skipped') this.failed = result === 'failed';
     if (this.again && !this.halted) {
       this.again = false;
       void this.syncNow();

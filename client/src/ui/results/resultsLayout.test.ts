@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitScale, rowCentres, WIDE_GAP, WIDE_PAD, WIDE_ROW_H, WIDE_SPREAD, widePlan } from './resultsLayout';
+import { fitScale, poseSplit, rowCentres, WIDE_GAP, WIDE_PAD, WIDE_ROW_H, WIDE_SPREAD, wideBand, widePlan } from './resultsLayout';
 
 describe('results landscape layout', () => {
   it('puts two columns side by side with the taller one filling its band and the shorter centred in it', () => {
@@ -40,5 +40,21 @@ describe('results landscape layout', () => {
   it('shrinks a panel to the frame but never grows it', () => {
     expect(fitScale(1000, 500, 2560, 1440, 40)).toBe(1);
     expect(fitScale(1890, 1500, 2560, 1440, 40)).toBeCloseTo(1360 / 1500);
+  });
+
+  it('offers the band left between the margins, the pads and the button row', () => {
+    expect(wideBand(1440, 40)).toBe(1440 - 80 - WIDE_PAD * 1.5 - WIDE_ROW_H);
+  });
+
+  it('keeps the last parts under the monk only where the right column would overflow the frame', () => {
+    // everything fits on the right: the stage is the left column, as tall as the right one
+    expect(poseSplit(300, [200, 200], 1000, 370, 430)).toEqual({ keep: 0, stageH: 730 });
+    // too tall for the band: the last part stays under the stage, which fills the band with it
+    const rest = [400, 150, 360, 250];
+    const { keep, stageH } = poseSplit(450, rest, 1065, 335, 430);
+    expect(keep).toBe(1);
+    expect(stageH + rest[3] + WIDE_GAP).toBe(1065);
+    // a short frame never squeezes the monk: the lowest split wins and the panel shrinks instead
+    expect(poseSplit(300, [500, 500], 600, 370, 430)).toEqual({ keep: 0, stageH: 1030 });
   });
 });

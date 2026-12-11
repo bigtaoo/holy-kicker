@@ -17,6 +17,7 @@ import { button } from '../widgets/button';
 import { drawEave } from '../widgets/eave';
 import { moonGateBack, moonGateLip } from '../widgets/moonGate';
 import { fit, label } from '../widgets/text';
+import { stagePillars } from './stageFrame';
 import { panel } from '../widgets/panel';
 
 // The lobby's frame around its tabs: the painted courtyard behind everything, the top bar (the
@@ -206,6 +207,9 @@ export function scenery(f: UiFrame, tex: Texture | null, baked = false, tint = 0
     for (const dir of [-1, 1]) {
       inner.addChild(new Graphics().rect(dir < 0 ? 0 : f.w - run, TOP_H, run, room).fill(wingFade(dir)));
     }
+    // the monk's stage is a bay of the hall: posts on the mirror lines frame it (stageFrame.ts)
+    const half = tex.width * scale / 2;
+    if (THEME !== 'corgi') inner.addChild(stagePillars(f.w / 2 - half, f.w / 2 + half, TOP_H, f.h - TAB_H));
   }
   // a menu tab's panels over the stage: the place stays, a step back
   if (veil) inner.addChild(new Graphics().rect(0, TOP_H, f.w, room).fill({ color: COLORS.bg, alpha: veil }));
