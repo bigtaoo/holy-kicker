@@ -16,6 +16,7 @@ import { ResimPool } from './resimPool';
 import { ResimQueue } from './resimQueue';
 import { SlicedVerifier } from './verifier';
 import { Limiter, RATES, rateOf, route } from './routes';
+import { SPOT_SHARE } from './runRoutes';
 import type { Store } from './store';
 import { MemoryStore } from './memoryStore';
 import { Watch } from './watch';
@@ -101,7 +102,8 @@ export async function openApp(
   // every answer's status and every thrown request, for the alert job (watch.ts)
   const watch = new Watch(Date.now);
   const deps = { store, tagSalt: env.HK_TAG_SALT || 'dev', adminKey: env.HK_ADMIN_KEY ?? '', now: Date.now,
-    allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now), live, watch };
+    allow: limiter.allow.bind(limiter), resim, marks, replays, cloud, gate: new GateBook(store, Date.now), live, watch,
+    spotCheck: () => Math.random() < SPOT_SHARE };
 
   async function serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://local');

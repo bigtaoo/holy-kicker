@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Container, Text } from 'pixi.js';
 import { breathe, fadeIn, popIn, rollNumber, shake, slideIn, stopTweens, tween, tweening } from './nodeTween';
 import { setMotionInstant } from './policy';
+import { renderOnce } from '../../testkit/double';
 
 let clock = 0;
 /** Advances the fake clock by `s` seconds and draws `node` once. */
 const frame = (node: Container, s: number) => {
   clock += s * 1000;
-  (node.onRender as unknown as (() => void) | null)?.();
+  renderOnce(node);
 };
 
 describe('node tweens', () => {

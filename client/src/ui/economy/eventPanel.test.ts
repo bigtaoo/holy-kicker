@@ -11,6 +11,7 @@ import { newSave } from '../../meta/save';
 import { dyeName } from '../panels/dyePanel';
 import { eventDaysLine, eventPanel, stepPay } from './eventPanel';
 import { haulPanel } from './haulPanel';
+import { textOf } from '../../testkit/double';
 
 installHeadless();
 
@@ -22,8 +23,8 @@ const at = (day: number) => Date.UTC(Math.floor(day / 10000), Math.floor(day / 1
 function texts(c: Container): string[] {
   const out: string[] = [];
   const walk = (n: Container) => {
-    const s = (n as unknown as { text?: unknown }).text;
-    if (typeof s === 'string') out.push(s);
+    const s = textOf(n);
+    if (s !== undefined) out.push(s);
     n.children.forEach((k) => walk(k));
   };
   walk(c);
@@ -89,7 +90,7 @@ describe('the lantern track panel', () => {
     expect(texts(haul.view)).toContain(t('dye.got', { name: dyeName(id) }));
     // the dye line carries its colour's disc beside it, as the coins carry theirs
     const rowOf = (n: Container): Container | null => {
-      if (n.children.some((k) => (k as unknown as { text?: unknown }).text === t('dye.got', { name: dyeName(id) }))) return n;
+      if (n.children.some((k) => textOf(k) === t('dye.got', { name: dyeName(id) }))) return n;
       for (const k of n.children) {
         const found = rowOf(k);
         if (found) return found;

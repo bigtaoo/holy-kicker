@@ -49,6 +49,8 @@ export interface ChallengeRun {
   challenge: string;
   run: RunEntry;
   replay: ReplayWire;
+  /** As RunPost's: the cloud save the daily's loadout is checked against. */
+  cloud?: string;
 }
 
 /**

@@ -76,7 +76,7 @@ export function train(save: SaveData): SaveData {
 }
 
 /** What the bought nodes add up to. */
-export function trainingStats(save: SaveData): Partial<Record<TrainStat, number>> {
+export function trainingStats(save: Pick<SaveData, 'trained'>): Partial<Record<TrainStat, number>> {
   const out: Partial<Record<TrainStat, number>> = {};
   for (let n = 1; n <= save.trained; n++) {
     const node = trainNode(n);

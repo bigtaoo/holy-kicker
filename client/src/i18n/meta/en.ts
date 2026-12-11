@@ -174,12 +174,26 @@ export const metaEn = {
     // Google's consent options for its ads (EEA/UK), beside the privacy policy
     adPrivacy: 'Ad privacy',
     dataNotice: 'Play stats and run replays go to our server to balance the game. Your runs go to the leaderboards while they are on.',
+    stalledNotice:
+      "Can't reach the save server right now. Your progress is safe on this device and the game tries again every minute by itself.",
     offlineNotice: "You're offline. Your progress is saved on this device and syncs by itself when you're back online.",
     playId: 'Your play ID: {id}',
     version: 'Version {v}',
     versionTester: 'Version {v} · tester',
     idCopied: 'ID copied',
     idCopyFailed: "Couldn't copy the ID",
+    // Account & data: the player deletes their own data, after two confirmations (net/forgetMe.ts)
+    forget: 'Delete my data',
+    forgetTitle: 'Delete your data?',
+    forgetBody:
+      'This deletes your progress on this device and in the cloud, your leaderboard runs and the play data we have from you. It cannot be undone.',
+    forgetGo: 'Delete',
+    forgetKeep: 'Keep my data',
+    forgetSure: 'Are you sure? Everything you have earned will be gone for good.',
+    forgetAll: 'Delete everything',
+    forgetBusy: 'Deleting…',
+    forgetDone: 'Your data is deleted. The game starts afresh.',
+    forgetFailed: "Couldn't reach the server, so nothing was deleted. Try again later.",
   },
   privacy: {
     toast: 'The game sends play stats, run replays and leaderboard runs to its server.\nTurn this off anytime in Settings.',

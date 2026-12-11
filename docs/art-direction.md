@@ -256,6 +256,16 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
 - The night must show and the hero must carry the warmth: the ground stays cold and low in
   contrast (the cyan mobs must read, docs/content.md "Maps"), and the only warm things in the
   field are the hero, his attacks and the pickups; the temple's own remains are cold stone too.
+  Every map's ground is cold since A3 (2026-12-11): the marsh a pale grey-green mud, the street a
+  neutral grey stone (`art/monk/ground/marsh/README.md`, `art/monk/ground/ghost/README.md`); the
+  mobs stand off them by value and their ink edges, not by a warm ground.
+- **From act 3 the plain mobs wear a thin cold rim.** Under the violet and darkest nights their
+  dark ink edges sank into the ground; a slate rim (`NIGHT_RIM` in `game/outline.ts`, baked into
+  each sheet the first time its kind comes, like the elites' paler one) lifts them off it without
+  the glare a bright rim on the whole horde had.
+- **The Rulai Palm is a see-through sticker.** Flat gold, one hard amber shadow, an ink outline, no
+  halo (`tools/palm_sticker.py`), drawn at `PALM_ALPHA` and gone 0.3 s after it lands
+  (`game/palmPose.ts`), so it never hides the horde or the hero for long.
 - **Each map tells its place by its props, not its grass.** The Ruined Temple's grass is a cold
   grey moss, and among its stumps lie broken roof tiles, a toppled stone lantern, steps and a fallen
   bell. Each other map has one landmark, drawn about three props wide, one per 2000-unit cell at
@@ -292,11 +302,16 @@ to do.
   the temple eave across the top with two red lanterns, the logo, a one-line tagline, and the monk
   under the moon kicking his ball out of the picture every few seconds. PLAY carries the ball and
   starts the first run. Portrait stacks it; landscape puts the logo and PLAY on the left and the
-  monk on the right. The monk's only; the corgi goes straight to its first run as before.
+  monk on the right. The monk's only; the corgi goes straight to its first run as before. The
+  skyline (A2, 2026-12-11, `ui/title/titleTemples.ts`) is one flat silhouette: halls on stone
+  podiums under concave roofs with upswept eaves and ridge tails, and a pagoda with a ringed spire.
 - **Lobby:**
   - The top bar and the tab bar become lacquer beams with the eave line.
   - The sky turns to dusk indigo with warm lantern light in the courtyard (done in U4, 2026-12-07:
-    `art/monk/ui/u4/bg_lobby_dusk_a2.png`).
+    `art/monk/ui/u4/bg_lobby_dusk_a2.png`). Its floor was a photographic stone; A2 (2026-12-11)
+    repainted it as flat dusk flagstones with ink joints and one cel shadow (`tools/lobby_floor.py`,
+    `bg_lobby_dusk_a3.png`). In landscape the painting is mirrored past its edges, so lacquer posts
+    stand on the mirror lines and frame the stage as a bay of the hall (`ui/lobby/stageFrame.ts`).
   - The chapter box becomes a paper slip with lacquer milestone boxes on a string of beads.
   - PLAY is the only saffron thing.
 - **Level-up and shrine:** three paper cards on the night, each with its kind's ribbon. A pick

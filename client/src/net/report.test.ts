@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Platform } from '../platform/types';
-import { Backend, type ReportDraft } from './backend';
+import { Backend, type BackendHost, type ReportDraft } from './backend';
 
 // Backend.report: the draft goes out whole, with who sent it, and the answer is a plain yes or no.
 
-function platform(): Platform {
+function platform(): BackendHost {
   const kept = new Map<string, string>();
   return {
     host: 'web',
     storage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) },
     onHide: () => {},
-  } as unknown as Platform;
+    languages: () => ['en'],
+  };
 }
 
 const draft: ReportDraft = { text: 'stuck', device: 'Test phone', chapter: 2, wave: 14, replay: null };

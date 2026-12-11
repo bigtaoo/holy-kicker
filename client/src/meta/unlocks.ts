@@ -25,7 +25,7 @@ function relicChapter(id: RelicId): number {
 }
 
 /** Relics the player may take into a run: those whose chapter is cleared, and any already owned. */
-export function unlockedRelics(save: SaveData): RelicId[] {
+export function unlockedRelics(save: Pick<SaveData, 'cleared' | 'gear'>): RelicId[] {
   return RELIC_IDS.filter((r) => save.cleared >= relicChapter(r) || bestTier(save.gear, r) >= 0);
 }
 
@@ -44,8 +44,11 @@ export function sutraGoal(id: SutraId): SutraGoal {
   return BALANCE.sutras[SUTRA_IDS.indexOf(id)];
 }
 
+/** What a save's sutra goals read: its progress. */
+export type Progressed = Pick<SaveData, 'sutras' | 'best' | 'codex' | 'runs' | 'cleared'>;
+
 /** Whether the save has reached a sutra's goal. */
-function reached(save: SaveData, goal: SutraGoal): boolean {
+function reached(save: Progressed, goal: SutraGoal): boolean {
   if (goal.kind === 'wave') return save.best.some((b) => b >= goal.n);
   if (goal.kind === 'codex') return save.codex.length >= goal.n;
   if (goal.kind === 'runs') return save.runs >= goal.n;
@@ -57,7 +60,7 @@ function reached(save: SaveData, goal: SutraGoal): boolean {
  * to the run's level-up pool. Those stored in `save.sutras` and those whose goal the progress has
  * reached, so a sutra is never lost when its goal moves.
  */
-export function earnedSutras(save: SaveData): SutraId[] {
+export function earnedSutras(save: Progressed): SutraId[] {
   return SUTRA_IDS.filter((id, i) => (save.sutras & (1 << i)) !== 0 || reached(save, sutraGoal(id)));
 }
 
@@ -91,12 +94,12 @@ export function tierChapter(tier: number): number {
 }
 
 /** The normal chapters' stars added up: what the blessings count. */
-export function starTotal(save: SaveData): number {
+export function starTotal(save: Pick<SaveData, 'stars'>): number {
   return save.stars.reduce((sum, s) => sum + s, 0);
 }
 
 /** What the reached star blessings add to every run. */
-export function blessingBonus(save: SaveData): Partial<Record<Stat, number>> {
+export function blessingBonus(save: Pick<SaveData, 'stars'>): Partial<Record<Stat, number>> {
   const total = starTotal(save);
   const out: Partial<Record<Stat, number>> = {};
   for (const b of BALANCE.blessings) if (total >= b.stars) out[b.stat] = (out[b.stat] ?? 0) + b.n;

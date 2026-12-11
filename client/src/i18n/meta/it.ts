@@ -172,12 +172,25 @@ export const metaIt: Table<typeof metaEn> = {
     adPrivacy: 'Privacy annunci',
     dataNotice:
       'Statistiche di gioco e replay vanno al nostro server per bilanciare il gioco. Le tue partite vanno nelle classifiche finché sono attive.',
+    stalledNotice:
+      'Al momento il server dei salvataggi non è raggiungibile. I tuoi progressi sono al sicuro su questo dispositivo e il gioco riprova da solo ogni minuto.',
     offlineNotice: 'Sei offline. I tuoi progressi sono salvati su questo dispositivo e si sincronizzano da soli quando torni online.',
     playId: 'Il tuo ID di gioco: {id}',
     version: 'Versione {v}',
     versionTester: 'Versione {v} · tester',
     idCopied: 'ID copiato',
     idCopyFailed: 'Impossibile copiare l’ID',
+    forget: 'Elimina i miei dati',
+    forgetTitle: 'Eliminare i tuoi dati?',
+    forgetBody:
+      'Elimina i tuoi progressi su questo dispositivo e nel cloud, le tue partite nelle classifiche e i dati di gioco che abbiamo su di te. Non si può annullare.',
+    forgetGo: 'Elimina',
+    forgetKeep: 'Tieni i miei dati',
+    forgetSure: 'Sei sicuro? Tutto ciò che hai ottenuto sparirà per sempre.',
+    forgetAll: 'Elimina tutto',
+    forgetBusy: 'Eliminazione…',
+    forgetDone: 'I tuoi dati sono stati eliminati. Il gioco ricomincia da capo.',
+    forgetFailed: 'Server non raggiungibile, non è stato eliminato nulla. Riprova più tardi.',
   },
   privacy: {
     toast:

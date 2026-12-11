@@ -3,14 +3,12 @@ import { Engine, TICK_RATE, type SimState } from '@hk/engine';
 import { DAILY_WAVES, challengeBoardId, type Challenge, type Host } from '@hk/protocol';
 import { checkBatch, checkChallengeRun, checkRunPost } from '../../../../../server/src/rules';
 import { challengeFor, dailyOf, misfit, weeklyOf } from '../../../../../server/src/challenge';
-import type { Game } from '../../../game/Game';
 import { DEFAULT_SCENE } from '../../../game/scene';
 import { runConfig, type RunSetup } from '../../../game/runSetup';
 import { challengeChapter, challengeSetup } from '../../../meta/challenge';
 import { newSave, type SaveData } from '../../../meta/save';
-import { Backend, type RunMiss, type RunRank } from '../../../net/backend';
+import { Backend, type BackendHost, type RunMiss, type RunRank } from '../../../net/backend';
 import { runBuild } from '../../../net/leaveProps';
-import type { Platform } from '../../../platform/types';
 import { THEME } from '../../../theme';
 import { ChallengeFlow, type ChallengeSettled } from '../../challenge/challengeFlow';
 import { runEnd, type RunEndInput } from './runEnd';
@@ -203,11 +201,12 @@ function server() {
 
 function backend(host: Host = 'crazygames'): Backend {
   const kept = new Map<string, string>();
-  const platform = {
+  const platform: BackendHost = {
     host,
     storage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) },
     onHide: () => {},
-  } as unknown as Platform;
+    languages: () => ['en'],
+  };
   return new Backend(platform, API, '1.0.0', () => 'en');
 }
 
@@ -222,7 +221,7 @@ async function play(c: Case, net: Backend, save = player): Promise<Played> {
   const engine = ended(c.setup, c.outcome, c.wave, c.seconds);
   const flow = new ChallengeFlow(net, () => {}, false, false, () => NOW);
   flow.begin(c.challenge ?? null);
-  const replay = flow.capture({ resumed: false, engine } as unknown as Game);
+  const replay = flow.capture({ resumed: false, engine });
   const end = runEnd(inputOf(c, engine));
   net.track('run_end', end.track);
   const rank = end.board ? net.submitRun(end.board, replay) : Promise.resolve(null);

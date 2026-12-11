@@ -41,6 +41,8 @@ const EVENT_W = 600;
 const EVENT_W_WIDE = 760;
 /** The gap from the chapter card to the event card under it. */
 const EVENT_GAP = 24;
+/** In landscape the event card's foot is level with PLAY's top half: this much clear of PLAY's left edge. */
+export const EVENT_PLAY_GAP = 70;
 
 interface Spot {
   x: number;
@@ -110,8 +112,15 @@ export function playSpots(w: number, h: number, cardH: number, switched: boolean
     figureH: Math.max(160, Math.min(FIGURE_H_WIDE, feetY - TOP_H - 60)),
     relicW: 2 * (railX - (RAIL_DX[1] - RAIL_DX[0]) - RAIL_TEXT_W / 2 - w / 2) - 30,
     rails: [column(railX - (RAIL_DX[1] - RAIL_DX[0])), column(railX)],
-    event: { x: cardX, y: cardTop + cardH + EVENT_GAP + EVENT_H / 2, w: EVENT_W_WIDE },
+    event: wideEvent(cardX, cardTop + cardH + EVENT_GAP + EVENT_H / 2, play.x - PLAY_W / 2 - EVENT_PLAY_GAP),
   };
+}
+
+/** The landscape event card: its left edge under the chapter card's, its right edge no further than `maxRight`. */
+function wideEvent(cardX: number, y: number, maxRight: number): Spot & { w: number } {
+  const left = cardX - EVENT_W_WIDE / 2;
+  const w = Math.min(EVENT_W_WIDE, maxRight - left);
+  return { x: left + w / 2, y, w };
 }
 
 /** The tab cells along the bottom: the first one's centre and the step between them. */

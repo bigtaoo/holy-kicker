@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FP, MARKET, PEAK, newMob, type Mob } from '@hk/engine';
 import type { FxPool } from './fx';
 import { drumFx, escapeFx, hookedFx, marketPeakLines, pairFx, peddlerFx, rageFx } from './marketPeakFx';
+import { double } from '../testkit/double';
 
 /** A mob of `kind` at (x, y) world units with `extra` fields. */
 function mob(kind: Mob['kind'], x: number, y: number, extra: Partial<Mob> = {}): Mob {
@@ -60,7 +61,7 @@ describe('market and peak lines', () => {
 describe('market and peak effects', () => {
   it('each emits from the pool around where it happened', () => {
     const shots: { x: number; y: number; size1: number }[] = [];
-    const fx = { emit: (p: { x: number; y: number; size1: number }) => shots.push(p) } as unknown as FxPool;
+    const fx = double<FxPool>({ emit: (p) => (shots.push({ x: p.x, y: p.y, size1: p.size1 }), true) });
     for (const f of [pairFx, peddlerFx, escapeFx, rageFx, drumFx, hookedFx]) {
       shots.length = 0;
       f(fx, 500, 800);

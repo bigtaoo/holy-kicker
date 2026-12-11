@@ -6,15 +6,17 @@ import { bookOf, gateRoute, type GateBook } from './gate';
 import type { CodeDeps } from './codes';
 import { LIVEOPS_PATHS, liveopsRoute } from './liveops';
 import { withVault } from './liveStats';
-import { challengeFor, misfit, openChallenges } from './challenge';
+import { openChallenges } from './challenge';
 import { marked } from './marks';
-import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, challengeBoardId, isGame, keptGame, loadBucket, type Beacon, type Host,
-  type ReplayWire, type RunEntry } from './protocol';
+import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, isGame, keptGame, loadBucket, type Beacon, type Host, type ReplayWire,
+  type RunEntry } from './protocol';
 import { REPLAY_NAME, wantsReplays, type CollectPlan, type ReplayShelf } from './replayShelf';
-import { checkBatch, checkChallengeRun, checkNameEntry, checkReport, checkRunPost, checkRunReplay } from './rules';
-import { boardReplay } from './boardDocs';
+import { checkBatch, checkNameEntry, checkReport, checkRunReplay } from './rules';
+import { runRoute } from './runRoutes';
 import type { ResimRef, Store } from './store';
 import { watchReport, type Watch } from './watch';
+
+export { INSTALL_LIMITED } from './runRoutes';
 
 // The HTTP API (server/README.md), as a function from a parsed request to a reply so the tests
 // drive it without sockets; index.ts does the networking. Every player route is anonymous and
@@ -50,6 +52,8 @@ export interface Deps {
   resim: { push(ref: ResimRef): void };
   /** How a board run's replay is judged before the run is kept (boardDocs.ts boardReplay, the default; the tests take any). */
   boardReplay?: (run: RunEntry, replay: ReplayWire | null) => ReplayWire | null;
+  /** Whether a challenge run is drawn for a spot check (app.ts draws SPOT_SHARE of them); none draws none. */
+  spotCheck?: () => boolean;
   /** Last week's weekly tiers by tag, for the marks beside the names on the boards (marks.ts WeekMarks); none without. */
   marks?: { current(): Promise<ReadonlyMap<string, number>> };
   /** Where collected replays go (replayShelf.ts); none collects nothing. `collect` overrides COLLECT (tests). */
@@ -82,13 +86,6 @@ function keyMatches(given: string | undefined, key: string): boolean {
 }
 
 const bad = (reason: string): Reply => ({ status: 400, body: { error: reason } });
-
-/**
- * An install sending runs faster than RATES.install allows, whatever its address: 429, with a code
- * saying which limit it hit. A client keeps a chapter-board run refused so and resends it later; a
- * challenge run refused so is lost (the client does not resend those).
- */
-export const INSTALL_LIMITED: Reply = { status: 429, body: { error: 'install rate' } };
 
 /** The asking install's tag, from its `x-hk-install` header (a board shows its own row). */
 function installTag(req: Req, d: Deps): string | null {
@@ -141,6 +138,7 @@ const POST_RATES: Record<string, keyof typeof RATES | undefined> = {
   '/v1/reports': 'reports',
   '/v1/replays': 'replays',
   '/v1/codes/redeem': 'codes',
+  '/v1/forget': 'forget',
 };
 
 export async function route(req: Req, d: Deps): Promise<Reply> {
@@ -184,16 +182,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     return { status: 204 };
   }
 
-  if (method === 'POST' && path === '/v1/runs') {
-    const c = checkRunPost(req.body);
-    if (!c.ok) return bad(c.reason);
-    const { run, replay } = c.value;
-    if (!d.allow('install', run.install)) return INSTALL_LIMITED;
-    const tag = tagOf(run.install, d.tagSalt);
-    const { at, ...r } = await d.store.submitRun(run, tag, (d.boardReplay ?? boardReplay)(run, replay), d.now());
-    if (r.status === 'pending') d.resim.push({ kind: 'board', board: r.board, tag, at });
-    return { status: 200, body: { ...r, tag } };
-  }
+  const ran = await runRoute(method, path, req.body, d, (install) => tagOf(install, d.tagSalt));
+  if (ran) return ran;
 
   if (method === 'POST' && path === '/v1/name') {
     const c = checkNameEntry(req.body);
@@ -211,24 +201,6 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
 
   if (method === 'GET' && path === '/v1/challenge') {
     return { status: 200, body: { now: d.now(), challenges: openChallenges(d.now()) } };
-  }
-
-  if (method === 'POST' && path === '/v1/challenge/runs') {
-    const c = checkChallengeRun(req.body);
-    if (!c.ok) return bad(c.reason);
-    const { run, replay } = c.value;
-    if (!d.allow('install', run.install)) return INSTALL_LIMITED;
-    const challenge = challengeFor(c.value.challenge, d.now());
-    if (!challenge) return bad('closed');
-    const why = misfit(challenge, run, replay);
-    if (why) return bad(why);
-    const tag = tagOf(run.install, d.tagSalt);
-    const entry = { board: challengeBoardId(challenge.id, challenge.engine, run.chapter, run.game), tag, challenge: challenge.id, run,
-      replay };
-    const now = d.now();
-    const r = await d.store.challengeRun(entry, now);
-    if (r.status === 'pending') d.resim.push({ kind: 'challenge', board: entry.board, tag, at: now });
-    return { status: 200, body: { ...r, tag } };
   }
 
   const cboard = path.startsWith('/v1/challenge/boards/') ? path.slice('/v1/challenge/boards/'.length) : null;
@@ -251,7 +223,8 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
     return { status: 200, body: { id: await d.store.addReport(c.value, d.now()) } };
   }
 
-  // the operator's: a player's data deleted on their request (forget.ts)
+  // a player's own data deleted from the game, and the operator's on a player's emailed request (forget.ts)
+  if (method === 'POST' && path === '/v1/forget') return forget(req.body, d, (install) => tagOf(install, d.tagSalt), true);
   if (method === 'POST' && path === '/v1/admin/forget') {
     if (!keyMatches(req.headers.authorization, d.adminKey)) return { status: 401 };
     return forget(req.body, d, (install) => tagOf(install, d.tagSalt));
@@ -386,6 +359,8 @@ export const RATES = {
   replays: { burst: 4, perMinute: 3 },
   cloud: { burst: 10, perMinute: 6 },
   cloudNew: { burst: 3, perMinute: 1 },
+  /** A player deleting their own data (forget.ts): a whole sweep of the install's records each. */
+  forget: { burst: 2, perMinute: 1 },
   /** Runs (board and challenge, each a re-simulation at most) per install id, however many addresses send them. */
   install: { burst: 8, perMinute: 3 },
 };

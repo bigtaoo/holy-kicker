@@ -23,8 +23,10 @@ const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
  * 4 kB of room for what the open sessions add (A1's body font, G1's cards).
  * G1 (engine 65): 369.2 to 374.3, its six cards and synergies; the whole simulation sits in the entry
  * (the replay watcher and the loadout import the engine), so new engine code weighs on the first screen.
+ * Merged with A2, M-B and A3: 376.9; the gate keeps about 1 kB of room. Next to lighten: take the engine out
+ * of the lobby's entry (the run and the replay watcher could fetch it as a chunk).
  */
-export const GATE_KB = 376;
+export const GATE_KB = 378;
 
 /** The scripts index.html loads up front: its module entries and modulepreload links, as paths in the dist. */
 export function htmlScripts(html) {

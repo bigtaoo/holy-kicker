@@ -50,6 +50,20 @@ python tools/make_tile.py raw.png client/public/art/ch4/ground/street.png whole 
 The monk's street also scatters more props (`GHOST_DECO.fill` 0.85, and small loose spirit
 papers besides the big piles); the corgi's keeps the shared density.
 
+## Cool grey street (A3, 2026-12-11)
+
+The warm sand street was the last warm ground in a run; the slabs are now a neutral cool grey
+(hue about 120, saturation 0.03), lighter than before (luma 139, was 119), so the ghosts stand off
+it by value rather than by hue. The slate blue of 2026-10-18 hid a third of the horde; this grey
+keeps the tongue ghosts at 7 % of their pixels within dE 15 of the ground (0 % on the sand) and
+the lantern ghosts at 2 %. The white Wuchang (28 %) and the peddler (28 %) read by their ink edges.
+
+```
+python tools/flagstone_tile.py raw.png --size 1024 --rgb 58,60,58 --seam 0.7 --relief 0.7 --wear 3 --colors 96
+python tools/make_tile.py raw.png client/public/art/ch4/ground/street.png whole --size 1024 --value 0.55 --sat 1.0 --contrast 0.9
+python tools/ground_light.py   # GROUND_LIGHT in client/src/game/actLook.ts
+```
+
 ## The effigy stall (U5, 2026-12-09)
 
 The ghost market's landmark is a stall of paper effigies (prompt `effigy_stall.txt`, key G on the

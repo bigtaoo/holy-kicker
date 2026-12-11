@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOUNTAIN_EXIT, MOUNTAIN_HOLD, MOUNTAIN_SINK, PALM_DROP, PALM_FADE, PALM_HOLD, PALM_SQUASH, palmPose, palmShown,
-  palmSinks } from './palmPose';
+import { MOUNTAIN_EXIT, MOUNTAIN_HOLD, MOUNTAIN_SINK, PALM_DROP, PALM_EXIT, PALM_FADE, PALM_GONE, PALM_HOLD, PALM_SQUASH, palmPose,
+  palmShown, palmSinks } from './palmPose';
 
 describe('palmPose', () => {
   it('drops from the sky, faster and faster, while its shadow grows', () => {
@@ -38,6 +38,13 @@ describe('palmPose', () => {
     expect(palmPose(sinks + MOUNTAIN_SINK + 0.001, fall, MOUNTAIN_EXIT)).toMatchObject({ alpha: 0, done: true });
     // the evolved print pins for 2 s
     expect(palmSinks(MOUNTAIN_EXIT) + MOUNTAIN_SINK).toBeLessThan(1);
+  });
+
+  it('has either hand gone within PALM_GONE of landing, so it never hides the horde for long', () => {
+    for (const exit of [PALM_EXIT, MOUNTAIN_EXIT]) {
+      expect(palmSinks(exit) + exit.fade).toBeLessThanOrEqual(PALM_GONE + 1e-9);
+      expect(palmPose(0.4 + PALM_GONE + 1e-6, 0.4, exit)).toMatchObject({ alpha: 0, done: true });
+    }
   });
 
   it('hides the hand while the run is paused', () => {

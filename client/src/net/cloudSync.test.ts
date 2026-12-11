@@ -1,8 +1,8 @@
 import type { GcIdentity } from '@hk/protocol';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { newSave, SAVE_VERSION, type SaveData } from '../meta/save';
 import { MemoryStore, SAVE_KEY, SaveStore } from '../meta/saveStore';
-import { CLOUD_GC_KEY, CLOUD_KEY, CloudSync, SYNC_EVERY_MS, type CloudHost } from './cloudSync';
+import { CLOUD_GC_KEY, CLOUD_KEY, CloudSync, PROVE_WAIT_MS, SYNC_EVERY_MS, type CloudHost } from './cloudSync';
 
 /** The backend's slots as server/src/cloudSave.ts keeps them: a revision and the save's text,
  *  some keyed on a Game Center player. `down` makes every call fail as with no network. */
@@ -105,6 +105,30 @@ describe('CloudSync', () => {
     await settle(d.sync);
     expect(server.calls).toEqual(['new', 'new', 'read', 'write']);
     expect(d.kv.getItem(CLOUD_KEY)).not.toBeNull();
+  });
+
+  it('says it is stalled while passes fail and syncs at once when the network comes back', async () => {
+    const server = backend();
+    server.state.down = true;
+    const d = device(server, played(4, 1, 30));
+    expect(d.sync.stalled()).toBe(false);
+    await d.sync.auto();
+    expect(d.sync.stalled()).toBe(true);
+    server.state.down = false;
+    // within the minute auto() waits, the network's return still syncs
+    d.tick(1000);
+    expect(await d.sync.auto()).toBe('skipped');
+    expect(d.sync.stalled()).toBe(true);
+    expect(await d.sync.reconnect()).toBe('synced');
+    expect(d.sync.stalled()).toBe(false);
+    // a pass skipped under a run leaves the state as it was
+    const busy = device(server, played(4, 1, 30), { playing: () => true });
+    server.state.down = true;
+    await busy.sync.syncNow();
+    server.state.down = false;
+    expect(busy.sync.stalled()).toBe(true);
+    expect(await busy.sync.reconnect()).toBe('skipped');
+    expect(busy.sync.stalled()).toBe(true);
   });
 
   it('makes a new slot when the old one was dropped', async () => {
@@ -242,5 +266,52 @@ describe('CloudSync', () => {
     void d.sync.auto();
     await settle(d.sync);
     expect(server.calls.slice(n + 2)).toEqual(['read']);
+  });
+
+  it("proves a ranked run's loadout with the code of a slot it has just written, whatever the minute's throttle", async () => {
+    const server = backend();
+    const d = device(server, played(3, 1, 0));
+    void d.sync.auto();
+    await settle(d.sync);
+    const code = d.kv.getItem(CLOUD_KEY);
+    expect(await d.sync.prove()).toBe(code);
+    expect(JSON.parse(server.slots.get(code!)!.save!)).toMatchObject({ runs: 3, cleared: 1 });
+    // and the background pass waits its minute after it
+    const n = server.calls.length;
+    void d.sync.auto();
+    await settle(d.sync);
+    expect(server.calls.length).toBe(n);
+    server.state.down = true;
+    expect(await d.sync.prove()).toBeNull();
+  });
+
+  it('gives up proving after PROVE_WAIT_MS', async () => {
+    vi.useFakeTimers();
+    try {
+      const d = device(backend(), played(1, 0, 0), { fetch: () => new Promise<Response>(() => undefined) });
+      const proof = d.sync.prove();
+      await vi.advanceTimersByTimeAsync(PROVE_WAIT_MS);
+      expect(await proof).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('halts once the pass in flight is over, and syncs again when taken back', async () => {
+    const server = backend();
+    const d = device(server, played(3, 1, 50));
+    const first = d.sync.syncNow();
+    await d.sync.halt();
+    expect(await first).toBe('synced');
+    const code = d.sync.code();
+    expect(code).not.toBeNull();
+    const calls = server.calls.length;
+    expect(await d.sync.syncNow()).toBe('skipped');
+    d.sync.account();
+    d.tick(SYNC_EVERY_MS);
+    expect(await d.sync.auto()).toBe('skipped');
+    await settle(d.sync);
+    expect(server.calls).toHaveLength(calls);
+    await d.sync.halt(false);
+    expect(await d.sync.syncNow()).toBe('synced');
   });
 });

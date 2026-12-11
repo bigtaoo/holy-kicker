@@ -172,12 +172,25 @@ export const metaPl: Table<typeof metaEn> = {
     adPrivacy: 'Prywatność reklam',
     dataNotice:
       'Statystyki gry i powtórki trafiają na nasz serwer, by wyważyć grę. Twoje rozgrywki trafiają do rankingów, dopóki są włączone.',
+    stalledNotice:
+      'Serwer zapisów jest teraz nieosiągalny. Twoje postępy są bezpieczne na tym urządzeniu, a gra sama ponawia próbę co minutę.',
     offlineNotice: 'Jesteś offline. Twoje postępy są zapisane na tym urządzeniu i zsynchronizują się same, gdy wrócisz do sieci.',
     playId: 'Twój identyfikator gry: {id}',
     version: 'Wersja {v}',
     versionTester: 'Wersja {v} · tester',
     idCopied: 'Skopiowano identyfikator',
     idCopyFailed: 'Nie udało się skopiować identyfikatora',
+    forget: 'Usuń moje dane',
+    forgetTitle: 'Usunąć twoje dane?',
+    forgetBody:
+      'To usunie twoje postępy na tym urządzeniu i w chmurze, twoje wyniki w rankingach oraz dane z gry, które od ciebie mamy. Nie da się tego cofnąć.',
+    forgetGo: 'Usuń',
+    forgetKeep: 'Zachowaj dane',
+    forgetSure: 'Na pewno? Wszystko, co zdobyłeś, zniknie na zawsze.',
+    forgetAll: 'Usuń wszystko',
+    forgetBusy: 'Usuwanie…',
+    forgetDone: 'Twoje dane zostały usunięte. Gra zaczyna się od nowa.',
+    forgetFailed: 'Brak połączenia z serwerem, nic nie zostało usunięte. Spróbuj później.',
   },
   privacy: {
     toast:

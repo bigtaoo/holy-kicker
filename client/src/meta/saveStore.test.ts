@@ -122,4 +122,15 @@ describe('SaveStore and a broken save', () => {
     store.save({ ...newSave(), copper: 3 });
     expect(JSON.parse(kv.getItem(BACKUP_KEY)!).copper).toBe(3);
   });
+  it('forgets the save and its copies, writes nothing more and starts afresh after a reload', () => {
+    const kv = new MemoryStore();
+    const store = new SaveStore(kv);
+    store.save({ ...newSave(), copper: 99 });
+    kv.setItem(BROKEN_KEY, 'broken');
+    store.forget();
+    for (const key of [SAVE_KEY, BACKUP_KEY, BROKEN_KEY]) expect(kv.getItem(key), key).toBe('');
+    store.save({ ...newSave(), copper: 5 });
+    expect(kv.getItem(SAVE_KEY)).toBe('');
+    expect(new SaveStore(kv).load().copper).toBe(newSave().copper);
+  });
 });

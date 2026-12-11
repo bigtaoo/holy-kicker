@@ -172,6 +172,8 @@ export const metaFr: Table<typeof metaEn> = {
     adPrivacy: 'Pubs et vie privée',
     dataNotice:
       "Les statistiques de jeu et les replays vont sur notre serveur pour équilibrer le jeu. Tes parties vont dans les classements tant qu'ils sont activés.",
+    stalledNotice:
+      'Le serveur de sauvegarde est injoignable pour le moment. Ta progression est en sécurité sur cet appareil et le jeu réessaie tout seul chaque minute.',
     offlineNotice:
       'Tu es hors ligne. Ta progression est enregistrée sur cet appareil et se synchronise toute seule dès que tu es de nouveau en ligne.',
     playId: 'Ton ID de jeu : {id}',
@@ -179,6 +181,17 @@ export const metaFr: Table<typeof metaEn> = {
     versionTester: 'Version {v} · testeur',
     idCopied: 'ID copié',
     idCopyFailed: 'Impossible de copier l’ID',
+    forget: 'Supprimer mes données',
+    forgetTitle: 'Supprimer tes données ?',
+    forgetBody:
+      "Cela supprime ta progression sur cet appareil et dans le cloud, tes parties dans les classements et les données de jeu que nous avons de toi. C'est irréversible.",
+    forgetGo: 'Supprimer',
+    forgetKeep: 'Garder mes données',
+    forgetSure: 'Tu es sûr ? Tout ce que tu as gagné disparaîtra pour de bon.',
+    forgetAll: 'Tout supprimer',
+    forgetBusy: 'Suppression…',
+    forgetDone: 'Tes données sont supprimées. Le jeu repart de zéro.',
+    forgetFailed: "Le serveur est injoignable, rien n'a été supprimé. Réessaie plus tard.",
   },
   privacy: {
     toast:

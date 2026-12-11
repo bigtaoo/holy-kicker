@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_RATE, type SimState } from '@hk/engine';
 import { clearedWaves, keepable, reachedWave, runSummary } from './runSummary';
+import { double } from '../../../testkit/double';
 
 /** The few fields these read, on a run of 40 waves. */
 function ended(outcome: SimState['outcome'], wave: number, waves = 40): SimState {
-  return {
+  return double<SimState>({
     outcome,
     wave,
     tick: 95 * TICK_RATE + 2,
     config: { waves },
     players: [{ level: 12, monk: 'fat', relicId: 'staff' }],
-  } as unknown as SimState;
+  });
 }
 
 describe('runSummary', () => {

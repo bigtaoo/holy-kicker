@@ -65,6 +65,19 @@ describe('the account panel', () => {
     expect(findTap(none, t('settings.adPrivacy'))).not.toBeNull();
   });
 
+  it('says the save server is out of reach when the last sync failed with the device online', () => {
+    const base = { privacy: privacy([]), adPrivacy: noAdPrivacy, offline: () => false };
+    const stalled = accountPanel(1080, 1920, { ...base, stalled: () => true }, () => undefined);
+    expect(textsIn(stalled)).toContain(t('settings.stalledNotice'));
+    expect(textsIn(stalled)).not.toContain(t('settings.offlineNotice'));
+    // the device offline says that instead: it is the reason, and the network's return syncs at once
+    const lost = accountPanel(1080, 1920, { ...base, offline: () => true, stalled: () => true }, () => undefined);
+    expect(textsIn(lost)).toContain(t('settings.offlineNotice'));
+    expect(textsIn(lost)).not.toContain(t('settings.stalledNotice'));
+    const fine = accountPanel(1080, 1920, { ...base, stalled: () => false }, () => undefined);
+    expect(textsIn(fine)).not.toContain(t('settings.stalledNotice'));
+  });
+
   it('brings the slip and takes it away as the network goes and comes back while open, and stops watching once closed', () => {
     const slip = t('settings.offlineNotice');
     let lost = false;
@@ -86,5 +99,43 @@ describe('the account panel', () => {
     expect(textsIn(view)).not.toContain(slip);
     view.destroy({ children: true });
     expect(changed).toBeNull();
+  });
+  it('deletes the data only after two confirmations, on a button that swaps sides, and says when the server was not reached', async () => {
+    const answers: ((ok: boolean) => void)[] = [];
+    const forget = () => new Promise<boolean>((done) => answers.push(done));
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, forget }, () => undefined);
+    const at = (key: Parameters<typeof t>[0]) => findTap(view, t(key));
+    tap(at('settings.forget')!);
+    expect(textsIn(view)).toContain(t('settings.forgetBody'));
+    const first = at('settings.forgetGo')!.getGlobalPosition().x;
+    // keep goes back with nothing sent
+    tap(at('settings.forgetKeep')!);
+    expect(at('settings.shareOn')).not.toBeNull();
+    tap(at('settings.forget')!);
+    tap(at('settings.forgetGo')!);
+    expect(textsIn(view)).toContain(t('settings.forgetSure'));
+    expect(answers).toHaveLength(0);
+    // the second delete stands where keep stood, so a double tap keeps the data
+    expect(at('settings.forgetAll')!.getGlobalPosition().x).not.toBeCloseTo(first);
+    expect(at('settings.forgetKeep')!.getGlobalPosition().x).toBeCloseTo(first);
+    tap(at('settings.forgetAll')!);
+    expect(textsIn(view)).toContain(t('settings.forgetBusy'));
+    expect(answers).toHaveLength(1);
+    answers[0](false);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(textsIn(view)).toContain(t('settings.forgetFailed'));
+    tap(at('common.back')!);
+    expect(at('settings.forget')).not.toBeNull();
+    tap(at('settings.forget')!);
+    tap(at('settings.forgetGo')!);
+    tap(at('settings.forgetAll')!);
+    answers[1](true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(textsIn(view)).toContain(t('settings.forgetDone'));
+  });
+
+  it('offers no deletion without a backend', () => {
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy }, () => undefined);
+    expect(findTap(view, t('settings.forget'))).toBeNull();
   });
 });

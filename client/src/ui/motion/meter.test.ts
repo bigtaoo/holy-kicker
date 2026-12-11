@@ -4,11 +4,12 @@ import { meter } from '../widgets/meter';
 import { stopTweens } from './nodeTween';
 import { pressSpring } from './pressSpring';
 import { setMotionInstant } from './policy';
+import { renderOnce } from '../../testkit/double';
 
 let clock = 0;
 const frame = (node: Container, s: number) => {
   clock += s * 1000;
-  (node.onRender as unknown as (() => void) | null)?.();
+  renderOnce(node);
 };
 /** The meter's fill and trail widths (children: back, trail, fill, glow). */
 const widths = (view: Container) => ({ trail: view.children[1].visible ? view.children[1].scale.x : null, fill: view.children[2].scale.x,

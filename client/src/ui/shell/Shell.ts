@@ -90,8 +90,12 @@ export class Shell {
   private faultedRun = false;
   /** Reports a frame that threw (boot.ts wires it to the `anomaly` event). */
   onFault: (err: unknown) => void = () => {};
+  /** Deletes the player's data and starts afresh (boot.ts, net/forgetMe.ts); null where there is no backend. */
+  forgetMe: (() => Promise<boolean>) | null = null;
   /** The lobby came on screen (boot.ts asks the kill switch again from here, net/gate.ts GateRecheck). */
   onLobby: () => void = () => {};
+  /** Whether the cloud save's last pass failed (boot.ts wires it to CloudSync.stalled; the account panel says so). */
+  syncStalled: () => boolean = () => false;
 
   constructor(
     private readonly app: Application,
@@ -252,11 +256,13 @@ export class Shell {
       ...this.kit(),
       privacy: this.privacy,
       reminders: this.reminders,
+      forget: this.forgetMe,
       relobby: (save) => this.relobby(save),
       play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       settingsAgain: () => this.showLobby('settings'),
       setQuality: (quality) => this.onQualityMode(quality),
       watchReplay: (v) => this.watchReplay(v),
+      syncStalled: () => this.syncStalled(),
     });
     if (open === 'settings') lobby.openSettings();
     else if (open === 'trial') lobby.openTrial();

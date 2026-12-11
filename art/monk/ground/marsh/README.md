@@ -34,6 +34,20 @@ The grey-green mud shared a hue with the water ghosts (now tinted blue-green, `c
 python tools/make_tile.py <client/public/art/ch2/ground/marsh.png as of d75c1eb> client/public/art/ch2/ground/marsh.png whole --value 0.47 --sat 0.85 --contrast 0.7 --hue-shift -28
 ```
 
+## Cool regrade (A3, 2026-12-11)
+
+The olive mud was the one warm ground left in a run besides the street (docs/art-direction.md
+section 11: the ground stays cold, the hero carries the warmth). Regraded to a pale grey-green
+near map 1's moss (hue about 97, against the grass's 108), and lighter (luma 136, was 117), so the
+ghosts and the leech stand off it by value now that they no longer do by hue. Share of the
+leech's pixels within dE 15 of the ground: 12 % on the olive, 59 % on a cool mud as dark as it
+was, 31 % on this one; the water ghost 6 %, 5 %. The thick ink edges carry the rest.
+
+```
+python tools/make_tile.py <client/public/art/ch2/ground/marsh.png as of d75c1eb> client/public/art/ch2/ground/marsh.png whole --value 0.55 --sat 0.45 --contrast 0.7 --hue-shift 8
+python tools/ground_light.py   # GROUND_LIGHT in client/src/game/actLook.ts
+```
+
 ## The stilt shrine (U5, 2026-12-08)
 
 The marsh's landmark, a little shrine on stilts (`stilt_shrine.txt`; the original is

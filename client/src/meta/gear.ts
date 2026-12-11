@@ -76,7 +76,7 @@ export function itemStats(item: ItemId, tier: Tier): Partial<Record<Stat, number
 }
 
 /** The item worn in each slot and its tier: the best owned, the relic slot holding the chosen relic. */
-export function worn(save: SaveData): { slot: GearSlot; item: ItemId; tier: Tier | -1 }[] {
+export function worn(save: Pick<SaveData, 'relic' | 'gear'>): { slot: GearSlot; item: ItemId; tier: Tier | -1 }[] {
   return GEAR_SLOTS.map((slot) => {
     const item: ItemId = slot === 'relic' ? save.relic : slot;
     return { slot, item, tier: bestTier(save.gear, item) };
@@ -84,7 +84,7 @@ export function worn(save: SaveData): { slot: GearSlot; item: ItemId; tier: Tier
 }
 
 /** The stats all worn gear gives. */
-export function gearStats(save: SaveData): Partial<Record<Stat, number>> {
+export function gearStats(save: Pick<SaveData, 'relic' | 'gear'>): Partial<Record<Stat, number>> {
   const out: Partial<Record<Stat, number>> = {};
   for (const { item, tier } of worn(save)) {
     if (tier === -1) continue;

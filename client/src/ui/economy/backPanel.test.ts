@@ -7,6 +7,7 @@ import { newProgress, type EventDef } from '../../meta/events';
 import { newSave } from '../../meta/save';
 import { backPanel } from './backPanel';
 import { eventCard } from './eventCard';
+import { textOf } from '../../testkit/double';
 
 installHeadless();
 
@@ -23,8 +24,8 @@ const none = { claim: () => undefined, close: () => undefined };
 function texts(c: Container): string[] {
   const out: string[] = [];
   const walk = (n: Container) => {
-    const s = (n as unknown as { text?: unknown }).text;
-    if (typeof s === 'string') out.push(s);
+    const s = textOf(n);
+    if (s !== undefined) out.push(s);
     n.children.forEach((k) => walk(k));
   };
   walk(c);

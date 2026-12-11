@@ -1,6 +1,6 @@
-import { CHALLENGE_ID, EVENT_NAMES, EXP_TAG, HOSTS, INTER_PLACES, LIMITS, OFFER_OUTCOMES, OFFER_PLACES, REPLAY_ENDS, RUN_BUILD, checkName,
-  isDice, isGame, keptGame, type Game, type ChallengeRun, type ClientEvent, type EventBatch, type BoardName, type Host, type PropValue,
-  type Report, type ReplayWire, type RunEntry, type RunReplay } from './protocol';
+import { CHALLENGE_ID, CLOUD_LIMITS, EVENT_NAMES, EXP_TAG, HOSTS, INTER_PLACES, LIMITS, OFFER_OUTCOMES, OFFER_PLACES, REPLAY_ENDS,
+  RUN_BUILD, checkName, isDice, isGame, keptGame, readCode, type Game, type ChallengeRun, type ClientEvent, type EventBatch, type BoardName,
+  type Host, type PropValue, type Report, type ReplayWire, type RunEntry, type RunReplay } from './protocol';
 
 // Checks what clients send before anything is stored. Pure: each check takes the parsed JSON
 // (unknown) and returns the clean value or the reason it was refused. Anything unexpected is
@@ -193,20 +193,25 @@ function checkReplay(v: unknown): ReplayWire | null | undefined {
  * A chapter run (RunPost) and the replay that lets the server verify it; a replay that does not
  * parse is dropped rather than refused, so the run still learns its rank.
  */
-export function checkRunPost(v: unknown): Checked<{ run: RunEntry; replay: ReplayWire | null }> {
+export function checkRunPost(v: unknown): Checked<{ run: RunEntry; replay: ReplayWire | null; cloud: string | null }> {
   const run = checkRun(v);
   if (!run.ok) return run;
-  return { ok: true, value: { run: run.value, replay: (isObj(v) && checkReplay(v.replay)) || null } };
+  return { ok: true, value: { run: run.value, replay: (isObj(v) && checkReplay(v.replay)) || null, cloud: cloudOf(v) } };
+}
+
+/** The cloud save's code a run names (RunPost.cloud), or null for none or one that is not a code: such a run is checked as unknown. */
+function cloudOf(v: unknown): string | null {
+  return isObj(v) && typeof v.cloud === 'string' && v.cloud.length <= 2 * CLOUD_LIMITS.code ? readCode(v.cloud) : null;
 }
 
 /** A challenge run: the challenge's id, a plausible run and its replay (which re-simulation checks later). */
-export function checkChallengeRun(v: unknown): Checked<ChallengeRun> {
+export function checkChallengeRun(v: unknown): Checked<Omit<ChallengeRun, 'cloud'> & { cloud: string | null }> {
   if (!isObj(v) || typeof v.challenge !== 'string' || !CHALLENGE_ID.test(v.challenge)) return { ok: false, reason: 'bad challenge' };
   const run = checkRun(v.run, true);
   if (!run.ok) return run;
   const replay = checkReplay(v.replay);
   if (!replay) return { ok: false, reason: 'bad replay' };
-  return { ok: true, value: { challenge: v.challenge, run: run.value, replay } };
+  return { ok: true, value: { challenge: v.challenge, run: run.value, replay, cloud: cloudOf(v) } };
 }
 
 /** A problem report: free text kept as written (the operator reads it, nothing renders it). */

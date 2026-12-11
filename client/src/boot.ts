@@ -9,9 +9,10 @@ import { cleanMsg, watchAnomalies } from './net/anomaly';
 import { AnomalyStash } from './net/anomalyStash';
 import { apiBase, Backend } from './net/backend';
 import { BoardOutbox } from './net/boardOutbox';
-import { CloudSync } from './net/cloudSync';
+import { CloudSync, SYNC_EVERY_MS } from './net/cloudSync';
 import { Gate, GateRecheck, showGate } from './net/gate';
 import { hitchContext, liveMobs, memProbe, PerfReport, sessionDevice } from './net/perfReport';
+import { forgetMe } from './net/forgetMe';
 import { deviceTimeZone, PrivacyChoice } from './net/privacyChoice';
 import { patchGraphicsDestroy } from './game/graphicsDestroy';
 import { levelRange, lowBattery, useMsaa } from './game/quality';
@@ -27,6 +28,7 @@ import { healthAdvice } from './ui/panels/healthAdvice';
 import { privacyToast } from './ui/panels/privacyUi';
 import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/widgets/fonts';
 import { Shell } from './ui/shell/Shell';
+import { deviceOffline, watchNetwork } from './ui/layout/media';
 import { setStill } from './ui/motion/policy';
 import { lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
@@ -128,6 +130,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
       playing: () => shell?.place() === 'run',
     }) :
     null;
+  // a ranked run names the slot a fresh sync wrote, so the server can hold its loadout against it
+  if (cloud) net.proof = () => cloud.prove();
   // a save about to be put in an experiment's arm is merged with the cloud first, so the arm is the
   // merged save's (docs/experiments.md): the pass runs behind the art once the gate says play (a
   // stopped build never touches the cloud), the shell waits on both at most CLOUD_WAIT_MS
@@ -176,6 +180,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   // a build left open hears a stop or a reload on its way back to the lobby, never in a run
   const recheck = new GateRecheck(gate, Date.now, (v) => showGate(v, reloadPage), () => shell.place() === 'run');
   shell.onLobby = () => recheck.lobby();
+  // Settings › Account & data › Delete my data: the server's copy and the device's, then a fresh start
+  if (privacy && base) shell.forgetMe = () => forgetMe({ net, cloud, store, kv: platform.storage, restart: reloadPage });
   quality.onFault = (err) => shell.fault(err);
   quality.onBattleFrame = (f) => {
     const s = shell.run?.engine.state;
@@ -200,6 +206,12 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   net.loaded({ script, art: artMs });
   void cloud?.auto();
   platform.onHide(() => void cloud?.auto());
+  if (cloud) {
+    // a failed pass tries again each minute and at once when the network comes back; the account panel says it waits
+    shell.syncStalled = () => cloud.stalled();
+    watchNetwork(() => void (deviceOffline() ? null : cloud.reconnect()));
+    setInterval(() => void (cloud.stalled() ? cloud.auto() : null), SYNC_EVERY_MS);
+  }
   if (base) {
     void refreshLive(() => net.live(), platform.storage).then((live) => {
       setSchedule(scheduleOf(live, THEME));

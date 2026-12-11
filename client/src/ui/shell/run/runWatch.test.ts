@@ -1,13 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RUN, Engine, FIRST_RUN_PICK, FP, TICK_RATE, WAVES, isEliteWave, type SimEvent } from '@hk/engine';
-import type { Game } from '../../../game/Game';
 import { t } from '../../../i18n';
 import { BALANCE } from '../../../meta/balance';
 import type { RunPast } from '../../../meta/falls';
-import type { Backend } from '../../../net/backend';
-import type { Ads, Portal } from '../../../platform/types';
 import type { RunHud } from '../../hud/RunHud';
-import { ALIVE_EVERY, RunWatch, firstGoal, nextChest } from './runWatch';
+import { ALIVE_EVERY, RunWatch, firstGoal, nextChest, type RunWatchDeps, type WatchedGame } from './runWatch';
 import { cardText } from '../../cards/cardText';
 import { TUTORIAL_MOVE } from '../../hud/tutorial';
 
@@ -22,12 +19,12 @@ function fakeHud(): RunHud & { calls: Record<string, unknown[][]> } {
 
 function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false,
   hold?: { reach(): boolean; start(): void }, waves = 50, gong?: () => void) {
-  const game = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(),
-    slowMo: vi.fn() } as unknown as Game;
+  const game: WatchedGame = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, downCamBusy: () => cam.busy,
+    pick: vi.fn(), slowMo: vi.fn(), endSlowMo: vi.fn() };
   const hud = fakeHud();
-  const portal = { gameplayStart: vi.fn(), gameplayStop: vi.fn() } as unknown as Portal;
-  const net = { track: vi.fn() } as unknown as Backend;
-  const ads = { rewardedAvailable: () => Promise.resolve(offer.ad) } as unknown as Ads;
+  const portal = { gameplayStart: vi.fn(), gameplayStop: vi.fn() };
+  const net = { track: vi.fn() };
+  const ads = { rewardedAvailable: () => Promise.resolve(offer.ad) };
   const end = vi.fn();
   const w = new RunWatch(game, hud, { chapter: 1, portal, ads, net, past, freeRevives: () => offer.free, kills: () => 9, keepRun: vi.fn(),
     end, steer, hold, gong }, teach);
@@ -231,8 +228,8 @@ describe('RunWatch', () => {
     const { game, hud } = watch(false);
     const told = { due: true, done: 0 };
     const kickHint = { due: () => told.due, done: () => void (told.done++, (told.due = false)), key: 'KeyK' };
-    const d = { chapter: 1, portal: { gameplayStart: vi.fn() } as unknown as Portal, ads: {} as Ads,
-      net: { track: vi.fn() } as unknown as Backend, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint };
+    const d: RunWatchDeps = { chapter: 1, portal: { gameplayStart: vi.fn(), gameplayStop: vi.fn() }, ads: { rewardedAvailable: vi.fn() },
+      net: { track: vi.fn() }, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint };
     const w = new RunWatch(game, hud, d, false);
     expect(hud.kickKey).toBe('KeyK');
     w.update(1 / 30);
@@ -256,12 +253,12 @@ describe('RunWatch', () => {
 
   it('in the kickhint spot arm, slows the game as the hint first shows, keeps it up and ends the beat on the kick', () => {
     const { hud } = watch(false);
-    const game = { engine: new Engine(DEFAULT_RUN), paused: false, downCamBusy: () => false, slowMo: vi.fn(),
-      endSlowMo: vi.fn() } as unknown as Game;
+    const game: WatchedGame = { engine: new Engine(DEFAULT_RUN), paused: false, downCamBusy: () => false, pick: vi.fn(), slowMo: vi.fn(),
+      endSlowMo: vi.fn() };
     const kickHint = { due: () => true, done: vi.fn(), key: 'Space', spot: true };
-    const w = new RunWatch(game, hud, { chapter: 1, portal: { gameplayStart: vi.fn() } as unknown as Portal, ads: {} as Ads,
-      net: { track: vi.fn() } as unknown as Backend, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(), kickHint },
-      false);
+    const w = new RunWatch(game, hud, { chapter: 1, portal: { gameplayStart: vi.fn(), gameplayStop: vi.fn() },
+      ads: { rewardedAvailable: vi.fn() }, net: { track: vi.fn() }, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(),
+      kickHint }, false);
     w.see([{ type: 'kickReady', owner: 0 }]);
     w.update(1 / 30);
     expect(game.slowMo).toHaveBeenCalledWith('kick');
@@ -276,7 +273,7 @@ describe('RunWatch', () => {
   });
 
   /** Fells the hero on `wave` at `level`, with no revive left unless `revives` says so. */
-  function fell(game: Game, wave: number, level = 1, revives = 0): void {
+  function fell(game: WatchedGame, wave: number, level = 1, revives = 0): void {
     const s = game.engine.state;
     s.wave = wave;
     s.outcome = 'lost';

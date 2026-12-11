@@ -172,6 +172,8 @@ export const metaDe: Table<typeof metaEn> = {
     adPrivacy: 'Werbung & Datenschutz',
     dataNotice:
       'Spielstatistiken und Wiederholungen gehen an unseren Server, um das Spiel auszubalancieren. Deine Läufe gehen in die Bestenlisten, solange sie an sind.',
+    stalledNotice:
+      'Der Speicherserver ist gerade nicht erreichbar. Dein Fortschritt ist auf diesem Gerät sicher, und das Spiel versucht es jede Minute von selbst erneut.',
     offlineNotice:
       'Du bist offline. Dein Fortschritt ist auf diesem Gerät gespeichert und gleicht sich von selbst ab, sobald du wieder online bist.',
     playId: 'Deine Spiel-ID: {id}',
@@ -179,6 +181,17 @@ export const metaDe: Table<typeof metaEn> = {
     versionTester: 'Version {v} · Tester',
     idCopied: 'ID kopiert',
     idCopyFailed: 'ID konnte nicht kopiert werden',
+    forget: 'Meine Daten löschen',
+    forgetTitle: 'Deine Daten löschen?',
+    forgetBody:
+      'Das löscht deinen Fortschritt auf diesem Gerät und in der Cloud, deine Läufe in den Bestenlisten und die Spieldaten, die wir von dir haben. Das lässt sich nicht rückgängig machen.',
+    forgetGo: 'Löschen',
+    forgetKeep: 'Daten behalten',
+    forgetSure: 'Bist du sicher? Alles, was du erspielt hast, ist dann für immer weg.',
+    forgetAll: 'Alles löschen',
+    forgetBusy: 'Wird gelöscht…',
+    forgetDone: 'Deine Daten sind gelöscht. Das Spiel beginnt von vorn.',
+    forgetFailed: 'Der Server war nicht erreichbar, es wurde nichts gelöscht. Versuch es später noch einmal.',
   },
   privacy: {
     toast:
