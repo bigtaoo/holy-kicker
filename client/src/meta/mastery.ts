@@ -60,12 +60,12 @@ export function rankFor(waves: number): number {
   return BALANCE.mastery.ranks.filter((need) => waves >= need).length;
 }
 
-export function rankOf(save: SaveData, relic: RelicId): number {
+export function rankOf(save: Pick<SaveData, 'mastery'>, relic: RelicId): number {
   return rankFor(save.mastery[relic]);
 }
 
 /** Whether `relic` may be played in `form` (the base relic always). */
-export function formOpen(save: SaveData, relic: RelicId, form: 0 | FormId): boolean {
+export function formOpen(save: Pick<SaveData, 'mastery'>, relic: RelicId, form: 0 | FormId): boolean {
   return rankOf(save, relic) >= form;
 }
 

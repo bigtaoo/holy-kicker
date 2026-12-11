@@ -4,18 +4,19 @@ import { installHeadless } from '../testkit/headless';
 import type { Art } from './artTypes';
 import { freeRig, previewRig, wornRig } from './dyedRig';
 import type { TaoAsset } from './tao/TaoActor';
+import { double } from '../testkit/double';
 
 /** A one-image rig whose part is robe (robes.json's torso), on a canvas atlas of `w` x `h`. */
 function rig(w = 8, h = 8, resource = true): TaoAsset {
   const source = resource ? new CanvasSource({ resource: DOMAdapter.get().createCanvas(w, h) }) : new CanvasSource({ width: w, height: h });
   if (!resource) (source as { resource: unknown }).resource = undefined;
   const torso = { x: 0, y: 0, w: 4, h: 4 };
-  const skeleton = { images: { torso } } as unknown as TaoAsset['skeleton'];
+  const skeleton = double<TaoAsset['skeleton']>({ images: { torso } });
   return { skeleton, textures: new Map([['torso', new Texture({ source, frame: new Rectangle(0, 0, 4, 4) })]]) };
 }
 
 function art(hero: TaoAsset): Art {
-  return { hero, monks: {} } as unknown as Art;
+  return double<Art>({ hero, monks: {} });
 }
 
 beforeAll(() => installHeadless());

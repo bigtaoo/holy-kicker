@@ -17,6 +17,8 @@ export const CLOUD_GC_KEY = 'hk.cloud.gc';
 /** A background sync waits this long after the last one (ms). */
 export const SYNC_EVERY_MS = 60_000;
 const TIMEOUT_MS = 8000;
+/** A ranked run waits this long for the pass that vouches for its loadout (ms); then it goes without. */
+export const PROVE_WAIT_MS = 4000;
 
 /** How a pass went; only tests read it. `skipped`: nothing to do now (a run on, a read-only save). */
 export type SyncResult = 'synced' | 'noSlot' | 'failed' | 'update' | 'skipped';
@@ -44,6 +46,8 @@ export class CloudSync {
   private again = false;
   private last = -Infinity;
   private failed = false;
+  private halted = false;
+  private pass$: Promise<SyncResult> = Promise.resolve('skipped');
 
   constructor(private readonly h: CloudHost) {}
 
@@ -80,9 +84,36 @@ export class CloudSync {
     else void this.syncNow();
   }
 
+  /**
+   * Syncs now so the slot holds this device's save, and gives its code for a ranked run to name: the
+   * server holds the run's loadout against it (server/src/owned.ts). Null when the pass did not write
+   * the slot within PROVE_WAIT_MS; the run then goes without, which only marks a strong one.
+   */
+  async prove(): Promise<string | null> {
+    this.last = (this.h.now ?? Date.now)();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<'late'>((done) => (timer = setTimeout(() => done('late'), PROVE_WAIT_MS)));
+    const result = await Promise.race([this.syncNow(), late]);
+    clearTimeout(timer);
+    return result === 'synced' ? this.code() : null;
+  }
+
+  /**
+   * Stops syncing once a pass in flight is over (the player is deleting their data, net/forgetMe.ts:
+   * no pass may make the slot again or write the save back); `false` takes it back.
+   */
+  async halt(on = true): Promise<void> {
+    this.halted = on;
+    await this.pass$;
+  }
+
   /** One pass: finds or makes the slot, merges it with the save and writes the merge back. Never throws. */
-  async syncNow(): Promise<SyncResult> {
-    if (this.working) return 'skipped';
+  syncNow(): Promise<SyncResult> {
+    if (this.working || this.halted) return Promise.resolve('skipped');
+    return (this.pass$ = this.run());
+  }
+
+  private async run(): Promise<SyncResult> {
     this.working = true;
     let result: SyncResult = 'failed';
     try {
@@ -92,14 +123,15 @@ export class CloudSync {
     }
     this.working = false;
     if (result !== 'skipped') this.failed = result === 'failed';
-    if (this.again) {
+    if (this.again && !this.halted) {
       this.again = false;
       void this.syncNow();
     }
     return result;
   }
 
-  private code(): string | null {
+  /** The slot's code, null before one is made. */
+  code(): string | null {
     return readCode(this.h.kv.getItem(CLOUD_KEY) ?? '');
   }
 

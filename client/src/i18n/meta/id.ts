@@ -180,6 +180,17 @@ export const metaId: Table<typeof metaEn> = {
     versionTester: 'Versi {v} · penguji',
     idCopied: 'ID disalin',
     idCopyFailed: 'Gagal menyalin ID',
+    forget: 'Hapus dataku',
+    forgetTitle: 'Hapus datamu?',
+    forgetBody:
+      'Ini menghapus progresmu di perangkat ini dan di cloud, permainanmu di papan peringkat, dan data bermain yang kami punya darimu. Tidak bisa dibatalkan.',
+    forgetGo: 'Hapus',
+    forgetKeep: 'Simpan dataku',
+    forgetSure: 'Yakin? Semua yang sudah kamu raih akan hilang selamanya.',
+    forgetAll: 'Hapus semua',
+    forgetBusy: 'Menghapus…',
+    forgetDone: 'Datamu sudah dihapus. Game dimulai dari awal.',
+    forgetFailed: 'Server tidak terjangkau, jadi tidak ada yang dihapus. Coba lagi nanti.',
   },
   privacy: {
     toast: 'Game ini mengirim statistik main, rekaman ulang permainan dan rekor peringkat ke servernya.\nMatikan kapan saja di Pengaturan.',

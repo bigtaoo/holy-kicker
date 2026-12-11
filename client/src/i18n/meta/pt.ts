@@ -180,6 +180,17 @@ export const metaPt: Table<typeof metaEn> = {
     versionTester: 'Versão {v} · testador',
     idCopied: 'ID copiado',
     idCopyFailed: 'Não foi possível copiar o ID',
+    forget: 'Apagar meus dados',
+    forgetTitle: 'Apagar seus dados?',
+    forgetBody:
+      'Isso apaga seu progresso neste dispositivo e na nuvem, suas partidas nos rankings e os dados de jogo que temos de você. Não dá para desfazer.',
+    forgetGo: 'Apagar',
+    forgetKeep: 'Manter meus dados',
+    forgetSure: 'Tem certeza? Tudo o que você conquistou vai sumir para sempre.',
+    forgetAll: 'Apagar tudo',
+    forgetBusy: 'Apagando…',
+    forgetDone: 'Seus dados foram apagados. O jogo recomeça do zero.',
+    forgetFailed: 'Não foi possível falar com o servidor, então nada foi apagado. Tente mais tarde.',
   },
   privacy: {
     toast:

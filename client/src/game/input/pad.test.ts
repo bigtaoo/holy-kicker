@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { padSnap as pad } from '../../testkit/pad';
 import { padBinds } from './bindings';
 import { PadReader, REPEAT_DELAY, REPEAT_EVERY, STICK_DEAD, snapOf, stickMove } from './pad';
+import { double } from '../../testkit/double';
 
 const codes = (keys: { code: string; repeat: boolean }[]) => keys.map((k) => (k.repeat ? `${k.code}*` : k.code));
 
@@ -9,9 +10,9 @@ describe('snapOf', () => {
   it('copies a Gamepad, an analog trigger pressed past half way', () => {
     const gp = { id: 'p', connected: true, axes: [0.5, -1],
       buttons: [{ pressed: true, value: 1 }, { pressed: false, value: 0.7 }, { pressed: false, value: 0.1 }] };
-    expect(snapOf(gp as unknown as Gamepad)).toEqual({ id: 'p', buttons: [true, true, false], axes: [0.5, -1] });
+    expect(snapOf(double<Gamepad>(gp))).toEqual({ id: 'p', buttons: [true, true, false], axes: [0.5, -1] });
     expect(snapOf(null)).toBeNull();
-    expect(snapOf({ ...gp, connected: false } as unknown as Gamepad)).toBeNull();
+    expect(snapOf(double<Gamepad>({ ...gp, connected: false }))).toBeNull();
   });
 });
 

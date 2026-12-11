@@ -21,6 +21,8 @@ export interface ChallengeEntry {
   challenge: string;
   run: RunEntry;
   replay: ReplayWire;
+  /** Drawn for a spot check (runRoutes.ts SPOT_SHARE): re-simulated wherever it ranks. */
+  check?: true;
 }
 
 /** A run waiting for its re-simulation: what the resimQueue steps, `at` naming it when it settles. */
@@ -73,13 +75,14 @@ export function freshDoc(e: ChallengeEntry, now: number): ChallengeDoc {
  * What a new run does to the install's row `old`: nothing (`repeat`, a daily's second run;
  * `lower`, a weekly run no better than the row's best or the better one already waiting), or
  * the row as it becomes. `top`: the run would rank in the top RESIM_TOP, so it waits for its
- * re-simulation (beside a verified best as `next`, or as the row itself); otherwise it enters.
+ * re-simulation (beside a verified best as `next`, or as the row itself); otherwise it enters,
+ * unless it was drawn for a spot check (`e.check`), which waits the same way.
  */
 export function challengeUpdate(old: ChallengeDoc | null, e: ChallengeEntry, now: number, top: boolean): ChallengeDoc | 'repeat' | 'lower' {
   const doc = freshDoc(e, now);
   if (old && !bestOf(e.challenge)) return 'repeat';
   if (old && old.state !== 'stale' && doc.score <= Math.max(old.score, old.next?.score ?? -1)) return 'lower';
-  if (!top) return { ...doc, state: 'entered' };
+  if (!top && !e.check) return { ...doc, state: 'entered' };
   if (old?.state === 'entered') return { ...old, next: { score: doc.score, run: doc.run, at: now, replay: e.replay } };
   return { ...doc, replay: e.replay };
 }

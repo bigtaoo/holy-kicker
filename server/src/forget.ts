@@ -3,8 +3,10 @@ import { LIMITS } from './protocol';
 import type { Deps, Reply } from './routes';
 import type { Forgotten } from './store';
 
-// A player's request to delete their data (privacy page "8. Your rights": they email the play ID
-// from Settings → Account & data), carried out by the operator: POST /v1/admin/forget with the
+// A player's request to delete their data, two ways: from the game itself (Settings › Account &
+// data › Delete my data: POST /v1/forget with the install id the device holds, a secret like a
+// restore code, and the cloud save's code when it has one), or by email (privacy page "8. Your
+// rights": they send the play ID), carried out by the operator: POST /v1/admin/forget with the
 // admin key and that install id, a cloud save's restore code, or both (a slot is not linked to
 // the install). The install's events, install and active-day records, board and
 // challenge rows, name, problem reports, collected replays and gift code redemptions go, and the code's cloud slot.
@@ -35,11 +37,16 @@ export function checkForget(body: unknown): { ok: true; value: ForgetRequest } |
   return { ok: true, value: { install: install ?? null, code: read } };
 }
 
-/** Erases what `body` names; the caller has checked the admin key. */
-export async function forget(body: unknown, d: Deps, tagOf: (install: string) => string): Promise<Reply> {
+/**
+ * Erases what `body` names: the caller has checked the admin key, or `mine` is set, when the
+ * player asks from the game and must name their install (a code alone would let anyone who saw
+ * one erase a save without the install it came from).
+ */
+export async function forget(body: unknown, d: Deps, tagOf: (install: string) => string, mine = false): Promise<Reply> {
   const c = checkForget(body);
   if (!c.ok) return { status: 400, body: { error: c.reason } };
   const { install, code } = c.value;
+  if (mine && install === null) return { status: 400, body: { error: 'no install' } };
   const reply: ForgetReply = {};
   if (install !== null) {
     const tag = tagOf(install);

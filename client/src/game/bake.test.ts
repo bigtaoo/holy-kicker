@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Container, Renderer, Texture } from 'pixi.js';
 import { bakeTexture, bakedCount, keepForSession, rebake, releaseBaked } from './bake';
+import { double } from '../testkit/double';
 
 function fakeRenderer() {
   const destroyed: number[] = [];
@@ -16,7 +17,7 @@ function fakeRenderer() {
     render: ({ target }: { target: { id: number } }) => drawn.push(target.id),
     runners: { contextChange: { add: (o: { contextChange: () => void }) => (changed = o.contextChange) } },
   } as unknown as Renderer;
-  const target = (name: string) => ({ destroy: () => targets.push(name) }) as unknown as Container;
+  const target = (name: string) => double<Container>({ destroy: () => void targets.push(name) });
   return { renderer, destroyed, targets, drawn, target, restore: () => changed?.() };
 }
 

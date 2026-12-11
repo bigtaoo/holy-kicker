@@ -25,7 +25,7 @@ export function liveMobs(s: SimState): number {
 const WAVE_START_TICKS = 3 * TICK_RATE;
 
 /** What a hitch happened during (perfMeter CTX_ bits): a boss or elite standing, a wave just begun. */
-export function hitchContext(s: SimState): number {
+export function hitchContext(s: Pick<SimState, 'boss' | 'elites' | 'wave' | 'waveT'>): number {
   return (s.boss || s.elites.length ? CTX_BOSS : 0) | (s.wave > 0 && s.waveT < WAVE_START_TICKS ? CTX_WAVE : 0);
 }
 
@@ -64,7 +64,7 @@ export class PerfReport {
   private ready: number | null = null;
 
   constructor(
-    private readonly net: Backend,
+    private readonly net: Pick<Backend, 'track' | 'onHidden'>,
     private readonly probe: () => MemSample,
   ) {
     net.onHidden(() => this.send('leave'));

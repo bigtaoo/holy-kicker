@@ -100,4 +100,42 @@ describe('the account panel', () => {
     view.destroy({ children: true });
     expect(changed).toBeNull();
   });
+  it('deletes the data only after two confirmations, on a button that swaps sides, and says when the server was not reached', async () => {
+    const answers: ((ok: boolean) => void)[] = [];
+    const forget = () => new Promise<boolean>((done) => answers.push(done));
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy, forget }, () => undefined);
+    const at = (key: Parameters<typeof t>[0]) => findTap(view, t(key));
+    tap(at('settings.forget')!);
+    expect(textsIn(view)).toContain(t('settings.forgetBody'));
+    const first = at('settings.forgetGo')!.getGlobalPosition().x;
+    // keep goes back with nothing sent
+    tap(at('settings.forgetKeep')!);
+    expect(at('settings.shareOn')).not.toBeNull();
+    tap(at('settings.forget')!);
+    tap(at('settings.forgetGo')!);
+    expect(textsIn(view)).toContain(t('settings.forgetSure'));
+    expect(answers).toHaveLength(0);
+    // the second delete stands where keep stood, so a double tap keeps the data
+    expect(at('settings.forgetAll')!.getGlobalPosition().x).not.toBeCloseTo(first);
+    expect(at('settings.forgetKeep')!.getGlobalPosition().x).toBeCloseTo(first);
+    tap(at('settings.forgetAll')!);
+    expect(textsIn(view)).toContain(t('settings.forgetBusy'));
+    expect(answers).toHaveLength(1);
+    answers[0](false);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(textsIn(view)).toContain(t('settings.forgetFailed'));
+    tap(at('common.back')!);
+    expect(at('settings.forget')).not.toBeNull();
+    tap(at('settings.forget')!);
+    tap(at('settings.forgetGo')!);
+    tap(at('settings.forgetAll')!);
+    answers[1](true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(textsIn(view)).toContain(t('settings.forgetDone'));
+  });
+
+  it('offers no deletion without a backend', () => {
+    const view = accountPanel(1080, 1920, { privacy: privacy([]), adPrivacy: noAdPrivacy }, () => undefined);
+    expect(findTap(view, t('settings.forget'))).toBeNull();
+  });
 });

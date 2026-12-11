@@ -85,20 +85,19 @@ describe('the shell and the host hooks', () => {
       adFree: () => false,
     };
     const rig = await rigShell({ ads });
-    const sound = rig.shell.sound as unknown as { holds: Set<string> };
     const muted = rig.shell.sound.muteDuring(ads);
     for (const end of [() => release(true), () => release(false), () => fail(new Error('host'))]) {
       const ad = muted.rewarded().catch(() => false);
-      expect(sound.holds.has('ad')).toBe(false);
+      expect(rig.shell.sound['holds'].has('ad')).toBe(false);
       startAd();
-      expect(sound.holds.has('ad')).toBe(true);
+      expect(rig.shell.sound['holds'].has('ad')).toBe(true);
       end();
       await ad;
-      expect(sound.holds.has('ad')).toBe(false);
+      expect(rig.shell.sound['holds'].has('ad')).toBe(false);
     }
     // an ad that never comes on screen never silences the game
     const unfilled = muted.rewarded();
-    expect(sound.holds.has('ad')).toBe(false);
+    expect(rig.shell.sound['holds'].has('ad')).toBe(false);
     release(false);
     await unfilled;
   });

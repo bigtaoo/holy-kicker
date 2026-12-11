@@ -182,6 +182,18 @@ export const metaEn = {
     versionTester: 'Version {v} · tester',
     idCopied: 'ID copied',
     idCopyFailed: "Couldn't copy the ID",
+    // Account & data: the player deletes their own data, after two confirmations (net/forgetMe.ts)
+    forget: 'Delete my data',
+    forgetTitle: 'Delete your data?',
+    forgetBody:
+      'This deletes your progress on this device and in the cloud, your leaderboard runs and the play data we have from you. It cannot be undone.',
+    forgetGo: 'Delete',
+    forgetKeep: 'Keep my data',
+    forgetSure: 'Are you sure? Everything you have earned will be gone for good.',
+    forgetAll: 'Delete everything',
+    forgetBusy: 'Deleting…',
+    forgetDone: 'Your data is deleted. The game starts afresh.',
+    forgetFailed: "Couldn't reach the server, so nothing was deleted. Try again later.",
   },
   privacy: {
     toast: 'The game sends play stats, run replays and leaderboard runs to its server.\nTurn this off anytime in Settings.',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ImageSource, Texture, TextureSource, type Renderer } from 'pixi.js';
 import { textureSources, warmTextures } from './gpuWarm';
+import { double } from './testkit/double';
 
 describe('textureSources', () => {
   it('finds each source once through objects, arrays and maps, and skips destroyed ones', () => {
@@ -18,7 +19,7 @@ describe('textureSources', () => {
   it('uploads what is not on the GPU yet and keeps all of it out of the texture GC', () => {
     const fresh = new ImageSource({ width: 4, height: 4 });
     const up = new ImageSource({ width: 4, height: 4 });
-    const renderer = { uid: 7, texture: { initSource: (s: TextureSource) => (s._gpuData[7] = {} as never) } } as unknown as Renderer;
+    const renderer = double<Renderer>({ uid: 7, texture: { initSource: (s: TextureSource) => (s._gpuData[7] = {} as never) } });
     up._gpuData[7] = {} as never;
     expect([fresh.autoGarbageCollect, up.autoGarbageCollect]).toEqual([true, true]);
     expect(warmTextures(renderer, [new Texture({ source: fresh }), new Texture({ source: up })])).toBe(1);

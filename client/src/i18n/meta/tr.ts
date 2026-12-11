@@ -179,6 +179,17 @@ export const metaTr: Table<typeof metaEn> = {
     versionTester: 'Sürüm {v} · testçi',
     idCopied: 'Kimlik kopyalandı',
     idCopyFailed: 'Kimlik kopyalanamadı',
+    forget: 'Verilerimi sil',
+    forgetTitle: 'Verilerin silinsin mi?',
+    forgetBody:
+      'Bu, bu cihazdaki ve buluttaki ilerlemeni, sıralamalardaki oyunlarını ve senden aldığımız oyun verilerini siler. Geri alınamaz.',
+    forgetGo: 'Sil',
+    forgetKeep: 'Verilerimi tut',
+    forgetSure: 'Emin misin? Kazandığın her şey sonsuza dek gidecek.',
+    forgetAll: 'Hepsini sil',
+    forgetBusy: 'Siliniyor…',
+    forgetDone: 'Verilerin silindi. Oyun baştan başlıyor.',
+    forgetFailed: 'Sunucuya ulaşılamadı, hiçbir şey silinmedi. Daha sonra tekrar dene.',
   },
   privacy: {
     toast:

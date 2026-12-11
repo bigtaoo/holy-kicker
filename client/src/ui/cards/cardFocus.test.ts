@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
 import { LIFT_SCALE, LIFT_Y, focusMark, keyChip, liftPose } from './cardFocus';
 import { setMotionInstant } from '../motion/policy';
+import { renderOnce } from '../../testkit/double';
 
 let clock = 0;
 
@@ -9,7 +10,7 @@ let clock = 0;
 function frames(node: Container, s: number): void {
   for (let i = 0; i < Math.round(s * 60); i++) {
     clock += 1000 / 60;
-    (node.onRender as unknown as (() => void) | null)?.();
+    renderOnce(node);
   }
 }
 

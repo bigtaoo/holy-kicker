@@ -3,6 +3,7 @@ import { loadLocale, setLocale, t } from '../i18n';
 import { installHeadless } from '../testkit/headless';
 import { setMotionInstant } from '../ui/motion/policy';
 import { BossBar } from './bossBar';
+import { textOf } from '../testkit/double';
 
 installHeadless();
 // zh is fetched like every language past English (i18n/more.ts): in hand before the tests run
@@ -27,7 +28,7 @@ describe('BossBar', () => {
 
   it('reads its name again after a language switch in the pause menu', () => {
     const bar = new BossBar('boss.twins');
-    const name = () => (bar.view.children[1] as unknown as { text: string }).text;
+    const name = () => textOf(bar.view.children[1]);
     expect(name()).toBe(t('boss.twins'));
     setLocale('zh');
     bar.set(5, 10);
@@ -38,6 +39,6 @@ describe('BossBar', () => {
   it('renames to another key', () => {
     const bar = new BossBar('boss.carp');
     bar.rename('boss.carpEmpowered');
-    expect((bar.view.children[1] as unknown as { text: string }).text).toBe(t('boss.carpEmpowered'));
+    expect(textOf(bar.view.children[1])).toBe(t('boss.carpEmpowered'));
   });
 });

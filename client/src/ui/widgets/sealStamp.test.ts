@@ -5,6 +5,7 @@ import { playPick } from '../cards/cardPick';
 import { playSeal, sealContext, sealStamp } from './sealStamp';
 import { PICK_OUT, PICK_TIME, STAMP_DROP, STAMP_END } from './sealTimeline';
 import { onUiSound, type UiCue } from './uiSound';
+import { renderOnce } from '../../testkit/double';
 
 // The seal (sealStamp.ts) and the paper pick that stamps it (cardPick.ts), on a fake clock.
 
@@ -16,7 +17,7 @@ function frame(node: Container, s: number): void {
   const n = Math.max(1, Math.ceil(s * 60));
   for (let i = 0; i < n; i++) {
     clock += (s * 1000) / n;
-    (node.onRender as unknown as (() => void) | null)?.();
+    renderOnce(node);
   }
 }
 

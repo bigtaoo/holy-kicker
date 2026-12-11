@@ -179,6 +179,17 @@ export const metaVi: Table<typeof metaEn> = {
     versionTester: 'Phiên bản {v} · người thử',
     idCopied: 'Đã sao chép ID',
     idCopyFailed: 'Không sao chép được ID',
+    forget: 'Xóa dữ liệu của tôi',
+    forgetTitle: 'Xóa dữ liệu của bạn?',
+    forgetBody:
+      'Thao tác này xóa tiến trình trên thiết bị này và trên đám mây, các lượt chơi trên bảng xếp hạng và dữ liệu chơi chúng tôi nhận từ bạn. Không thể hoàn tác.',
+    forgetGo: 'Xóa',
+    forgetKeep: 'Giữ dữ liệu',
+    forgetSure: 'Bạn chắc chứ? Mọi thứ bạn đã đạt được sẽ mất vĩnh viễn.',
+    forgetAll: 'Xóa tất cả',
+    forgetBusy: 'Đang xóa…',
+    forgetDone: 'Dữ liệu đã được xóa. Trò chơi bắt đầu lại từ đầu.',
+    forgetFailed: 'Không kết nối được máy chủ nên chưa xóa gì. Hãy thử lại sau.',
   },
   privacy: {
     toast: 'Game gửi thống kê chơi, bản phát lại các trận và kết quả xếp hạng về máy chủ.\nBạn có thể tắt bất cứ lúc nào trong Cài đặt.',

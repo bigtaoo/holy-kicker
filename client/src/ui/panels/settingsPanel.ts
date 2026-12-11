@@ -59,6 +59,8 @@ export interface SettingsActions {
   onNetwork?: (changed: () => void) => () => void;
   /** Whether the cloud save's last pass failed with the device online; unset where no backend syncs (accountPanel.ts). */
   stalled?: () => boolean;
+  /** Deletes the player's data and starts afresh (net/forgetMe.ts); unset where there is no backend. */
+  forget?: () => Promise<boolean>;
   /** The iOS app's reminders (ui/shell/reminders.ts); unset where the host has no notifications. */
   reminders?: ReminderUi;
   /** The build shown at the bottom (__HK_BUILD__); tapped TESTER_TAPS times it marks the install a tester. */
@@ -102,7 +104,7 @@ export function storedSettings(
   sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
   o: Pick<SettingsActions,
     'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
-      | 'prefs' | 'input' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork' | 'stalled'> & { canVibrate: boolean },
+      | 'prefs' | 'input' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork' | 'stalled' | 'forget'> & { canVibrate: boolean },
 ): Omit<SettingsActions, 'close'> {
   return {
     setLanguage: (locale) => void keepLanguage(kv, locale).then(() => o.setLanguage(locale)),
@@ -139,6 +141,7 @@ export function storedSettings(
     offline: o.offline,
     onNetwork: o.onNetwork,
     stalled: o.stalled,
+    forget: o.forget,
   };
 }
 

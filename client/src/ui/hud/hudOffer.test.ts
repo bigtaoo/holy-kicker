@@ -7,6 +7,7 @@ import type { ActTaps } from './cardActionRow';
 import type { AdState, HandActs } from './cardActs';
 import { HudOffer } from './hudOffer';
 import type { RerollAd } from './runActions';
+import { double } from '../../testkit/double';
 
 // The card panel and the action row are stood in for: the test reads what HudOffer hands them and
 // taps their callbacks, the way a player's tap would.
@@ -43,8 +44,8 @@ const hand: HandActs = { rerolls: 2, adRerolls: 2, bans: 2, skips: 3, heal: 10 }
 function setup(adReroll: RerollAd | null = null) {
   const act = vi.fn();
   const pick = vi.fn();
-  const overlay = { addChild: vi.fn() } as unknown as Container;
-  const layers = { fx: { addChild: vi.fn() } as unknown as Container, top: { addChild: vi.fn() } as unknown as Container };
+  const overlay = double<Container>({ addChild: vi.fn() });
+  const layers = { fx: double<Container>({ addChild: vi.fn() }), top: { addChild: vi.fn() } as unknown as Container };
   const offer: HudOffer = new HudOffer(layers, {} as never, () => false, () => null, pick, { act, adReroll,
     redraw: () => offer.draw(frame, overlay) });
   const row = () => drawn.rows[drawn.rows.length - 1];

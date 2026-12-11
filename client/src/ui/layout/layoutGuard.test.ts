@@ -2,9 +2,12 @@ import { Container, Graphics, Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { auditLayout, AUDIT_DEFAULTS, type AuditFinding } from '../../dev/layoutAudit';
 import { t } from '../../i18n';
+import type { Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
 import { deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 import { TAB_H, TOP_H } from '../lobby/lobbyLayout';
+import { LobbyScreen } from '../lobby/LobbyScreen';
+import type { Screen } from './uiLayout';
 
 // The layout sweep (build/layoutSweep.mjs) judges every screen in a real browser, but it needs a
 // window and minutes, so it is not in check. This is its gate in check: the same auditor over the
@@ -38,46 +41,46 @@ const JUDGED: AuditFinding['kind'][] = ['cutoff', 'offscreen', 'overflow', 'cove
 const TAB_NAME_CLEAR = 12;
 
 /** The lobby panels the sweep opens alone (its PANELS), by the lobby's own fields. */
-const PANELS: Record<string, (s: Lobby) => void> = {
+const PANELS: Record<string, (s: LobbyScreen) => void> = {
   tasks: (s) => {
     s.openTab('play');
-    s.econ.tasksView = 'daily';
-    s.econ.modal = 'tasks';
+    s['econ']['tasksView'] = 'daily';
+    s['econ']['modal'] = 'tasks';
   },
   goals: (s) => {
     s.openTab('play');
-    s.econ.tasksView = 'week';
-    s.econ.modal = 'tasks';
+    s['econ']['tasksView'] = 'week';
+    s['econ']['modal'] = 'tasks';
   },
   merit: (s) => {
     s.openTab('play');
-    s.econ.tasksView = 'merit';
-    s.econ.modal = 'tasks';
+    s['econ']['tasksView'] = 'merit';
+    s['econ']['modal'] = 'tasks';
   },
   achievements: (s) => {
     s.openTab('play');
-    s.econ.tasksView = 'achieve';
-    s.econ.modal = 'tasks';
+    s['econ']['tasksView'] = 'achieve';
+    s['econ']['modal'] = 'tasks';
   },
   patrol: (s) => {
     s.openTab('play');
-    s.econ.modal = 'patrol';
+    s['econ']['modal'] = 'patrol';
   },
   gift: (s) => {
     s.openTab('play');
-    s.econ.modal = 'gift';
+    s['econ']['modal'] = 'gift';
   },
   pick: (s) => {
     s.openTab('shop');
-    s.econ.modal = 'pick';
+    s['econ']['modal'] = 'pick';
   },
   monks: (s) => {
     s.openTab('play');
-    s.sheet = 'monks';
+    s['sheet'] = 'monks';
   },
   forms: (s) => {
     s.openTab('play');
-    s.sheet = 'forms';
+    s['sheet'] = 'forms';
   },
   settings: (s) => {
     s.openTab('play');
@@ -85,52 +88,40 @@ const PANELS: Record<string, (s: Lobby) => void> = {
   },
   account: (s) => {
     s.openTab('play');
-    s.settingsOpen = true;
-    s.accountOpen = true;
+    s['settingsOpen'] = true;
+    s['accountOpen'] = true;
   },
   'challenge.daily': (s) => {
     s.openTab('play');
-    s.challenge.open = true;
-    s.challenge.tab = 'daily';
+    s['challenge']['open'] = true;
+    s['challenge']['tab'] = 'daily';
   },
   'challenge.weekly': (s) => {
     s.openTab('play');
-    s.challenge.open = true;
-    s.challenge.tab = 'weekly';
+    s['challenge']['open'] = true;
+    s['challenge']['tab'] = 'weekly';
   },
   'gear.detail': (s) => {
     s.openTab('gear');
-    s.gearOpen = 'robe';
+    s['gearOpen'] = 'robe';
   },
   // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
   // a late player 40 lamps in with copper for the next
   lamps: (s) => {
-    s.save = { ...s.save, cleared: 10, lamps: 40, copper: 90000 };
+    s['save'] = { ...s['save'], cleared: 10, lamps: 40, copper: 90000 };
     s.openTab('play');
-    s.econ.tasksView = 'lamps';
-    s.econ.modal = 'tasks';
+    s['econ']['tasksView'] = 'lamps';
+    s['econ']['modal'] = 'tasks';
   },
 };
 
-/** The lobby's fields the sweep reaches into, as the page sees them. */
-interface Lobby {
-  view: Container;
-  save: SaveData;
-  figure: { view: Container } | null;
-  drift: { view: Container } | null;
-  econ: { modal: string | null; tasksView: string };
-  challenge: { open: boolean; tab: string };
-  settingsOpen: boolean;
-  accountOpen: boolean;
-  sheet: string | null;
-  gearOpen: string | null;
-  openTab(tab: string): void;
-  openSettings(): void;
-  relayout(): void;
+/** The shell's screen, which the sweep expects to be the lobby. */
+function lobbyIn(screen: Screen | null): LobbyScreen {
+  if (!(screen instanceof LobbyScreen)) throw new Error('not in the lobby');
+  return screen;
 }
-
-const lobbyOf = (rig: ShellRig) => (rig.shell as unknown as { screen: Lobby }).screen;
-const uiOf = (rig: ShellRig) => (rig.shell as unknown as { screens: { ui: Container } }).screens.ui;
+const lobbyOf = (rig: ShellRig) => lobbyIn(rig.shell['screen']);
+const uiOf = (rig: ShellRig) => rig.shell['screens'].ui;
 
 async function rigAt(w: number, h: number, query = '?challenge'): Promise<ShellRig> {
   const wide = w > h;
@@ -147,15 +138,15 @@ function judged(rig: ShellRig, scale: number): string[] {
   return r.findings.filter((f) => JUDGED.includes(f.kind)).map((f) => `${f.kind} "${f.a}"`);
 }
 
-function reset(s: Lobby): void {
-  s.settingsOpen = s.accountOpen = false;
-  s.sheet = null;
-  s.gearOpen = null;
-  s.econ.modal = null;
-  s.challenge.open = false;
+function reset(s: LobbyScreen): void {
+  s['settingsOpen'] = s['accountOpen'] = false;
+  s['sheet'] = null;
+  s['gearOpen'] = null;
+  s['econ']['modal'] = null;
+  s['challenge']['open'] = false;
 }
 
-async function show(rig: ShellRig, open: (s: Lobby) => void): Promise<Lobby> {
+async function show(rig: ShellRig, open: (s: LobbyScreen) => void): Promise<LobbyScreen> {
   const s = lobbyOf(rig);
   reset(s);
   open(s);
@@ -179,9 +170,9 @@ function overlap(a: { x: number; y: number; width: number; height: number }, b: 
 }
 
 /** The lobby's view children a tab drew: after the ground, scenery, drift (Play and Gear only) and top bar, before the tab bar. */
-function tabContent(s: Lobby): Container[] {
+function tabContent(s: LobbyScreen): Container[] {
   const kids = s.view.children;
-  const from = s.drift ? kids.indexOf(s.drift.view) + 2 : 3;
+  const from = s['drift'] ? kids.indexOf(s['drift'].view) + 2 : 3;
   const to = kids.findIndex((k) => leaves(k).some((n) => n instanceof Text && n.text === t('tab.shop')));
   return kids.slice(from, to);
 }
@@ -193,7 +184,7 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     await rig.until(() => rig.shell.place() === 'lobby');
     await rig.tick(2);
     const found: string[] = [];
-    for (const tab of ['shop', 'gear', 'train', 'codex', 'play']) {
+    for (const tab of ['shop', 'gear', 'train', 'codex', 'play'] satisfies Tab[]) {
       const s = await show(rig, (l) => l.openTab(tab));
       found.push(...judged(rig, s.view.scale.x).map((f) => `lobby.${tab}: ${f}`));
     }
@@ -223,9 +214,9 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     await rig.shell.start();
     await rig.until(() => rig.shell.place() === 'lobby');
     const s = await show(rig, (l) => l.openTab('gear'));
-    const monk = s.figure!.view.getBounds();
+    const monk = s['figure']!.view.getBounds();
     // the stats card and the slots' faces: opaque fills drawn on the tab, not the monk's own parts
-    const own = new Set(leaves(s.figure!.view));
+    const own = new Set(leaves(s['figure']!.view));
     const panels = tabContent(s).flatMap((c) => leaves(c))
       .filter((n): n is Graphics =>
         n instanceof Graphics && !own.has(n) && n.getBounds().width * n.getBounds().height > 0.05 * monk.width * monk.height
@@ -258,7 +249,7 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     await tapNamed(rig, 'play');
     await rig.until(() => rig.shell.place() === 'run');
     await rig.tick(30);
-    const scale = () => (rig.shell as unknown as { screen: { view: Container } | null }).screen?.view.scale.x ?? 1;
+    const scale = () => rig.shell['screen']?.view.scale.x ?? 1;
     const found = judged(rig, scale()).map((f) => `run.hud: ${f}`);
     await tapNamed(rig, 'II');
     await rig.tick(3);

@@ -43,6 +43,8 @@ export interface ShellLobbyHost {
   challenge: ChallengeFlow;
   privacy: SettingsActions['privacy'];
   reminders: ReminderBook | null;
+  /** Deletes the player's data and starts afresh (net/forgetMe.ts); null where there is no backend. */
+  forget: (() => Promise<boolean>) | null;
   save(): SaveData;
   commit(save: SaveData): void;
   /** Keeps `save` and draws the lobby again with it. */
@@ -109,15 +111,16 @@ function lobbyActions(h: ShellLobbyHost): LobbyActions {
       offline: net.online ? deviceOffline : undefined,
       onNetwork: net.online ? watchNetwork : undefined,
       stalled: net.online ? () => h.syncStalled() : undefined,
+      forget: h.privacy && h.forget ? h.forget : undefined,
     }),
     redeem: codesOffered(platform, net) ? () => redeemCode(platform, net, () => h.save()) : undefined,
     commit: (save) => h.commit(save),
     adAvailable: () => h.ads.rewardedAvailable(),
     rewarded: (at) => h.rewarded(at),
-    // a leaderboard with why the player's latest run is not on it; runs waiting go again first
+    // a leaderboard with why the player's latest run is not on it; runs waiting go again before it is read
     board: net.online && names.ranked() ?
       async (id) => {
-        void net.resendBoards();
+        await net.resendBoards(); // first, so the board read after it has them and says which still wait
         const r = await net.board(id);
         return r && noted(r, h.privacy ? !h.privacy.boards() : false, net.boardQueued(id));
       } :
