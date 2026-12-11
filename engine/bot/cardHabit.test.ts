@@ -26,4 +26,13 @@ describe('the bot and the card actions', () => {
     expect(idlePassive(p, { kind: 'passive', id: 'eye' })).toBe(true);
     expect(idlePassive(p, { kind: 'spell', id: 'palm' })).toBe(false);
   });
+
+  it('keeps a passive that pairs with nothing but lights a tier', () => {
+    const p = new Engine(DEFAULT_RUN).state.players[0];
+    p.relicId = 'ball';
+    p.spells = [{ id: 'palm', level: 1, cd: 1, evolved: false }];
+    p.passives = [];
+    // Wisdom Eye pairs with nothing here, but it is a second light card: Light II
+    expect(idlePassive(p, { kind: 'passive', id: 'eye' })).toBe(false);
+  });
 });

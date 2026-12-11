@@ -92,6 +92,9 @@ export interface Player extends Body {
   skips: number;
   /** Spell and passive ids banned this run: never dealt again. */
   banned: string[];
+  /** Guardians IV (synergy.ts): the second of the run the summons' heals were counted in, and per mille healed in it. */
+  healSec: number;
+  healGot: number;
 }
 
 export interface SpellSlot {
@@ -168,5 +171,7 @@ export function newPlayer(owner: number, x: number, y: number, hp = HERO.hp, rev
     bans: 0,
     skips: 0,
     banned: [],
+    healSec: 0,
+    healGot: 0,
   };
 }

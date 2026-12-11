@@ -3,10 +3,11 @@ import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import { ownerOf, type Bomb, type Player, type SimState } from '../state';
-import { bossIndex, damage, eliteIndex, targetAt } from './combat';
+import { bossIndex, damage, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { inscribed, INSCRIPTION } from '../inscriptions';
 import { credit, spellSource } from '../tally';
+import { bigShare } from './synergyHits';
 
 // Thunder Fire, a cluster bomb: lobbed from the hero at the nearest enemy, it lands after
 // BOMB.flight in a blast that hits everything inside and pushes the mobs that survive away
@@ -40,7 +41,7 @@ function explode(s: SimState, events: SimEvent[], b: Bomb, small: boolean): void
     if (!t || dist2(t.x - b.x, t.y - b.y) >= r2) continue;
     const x0 = t.x;
     const y0 = t.y;
-    damage(s, events, i, by, null, i >= eliteIndex(s) ? Math.trunc((b.damage * SPELL_CAST.bigPercent) / 100) : b.damage, false);
+    damage(s, events, i, by, null, bigShare(s, by, i, b.damage), false);
     // the big blast pushes a mob still standing where it was; one that fell respawned elsewhere
     const m = !small && i < s.mobs.length ? s.mobs[i] : null;
     if (!m || m.x !== x0 || m.y !== y0) continue;

@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in German: the same keys as corgi/en.ts.
 export const corgiDe: Table<typeof corgiEn> = {
@@ -71,6 +72,9 @@ export const corgiDe: Table<typeof corgiEn> = {
       cooldown: 'Gadget-Abklingzeit {a} → {b}',
       area: 'Gadget-Fläche {a} → {b}',
       duration: 'Gadget-Dauer {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const corgiDe: Table<typeof corgiEn> = {
     talisman: { name: 'Raketensturm', desc: 'Jede Rakete zerplatzt beim Treffer und trifft Käfer ringsum' },
     bomb: { name: 'Bombenteppich', desc: 'Wirft {n} Granaten auf einmal, auf verschiedene Käfer' },
     knives: { name: 'Sternensturm', desc: 'Geworfene Sterne kehren zurück und schneiden auf beiden Wegen' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'Medikit' },
@@ -115,6 +122,9 @@ export const corgiDe: Table<typeof corgiEn> = {
     talisman: { name: 'Lenkraketen', desc: '{n} Raketen jagen verschiedene Käfer', count: 'Raketen {a} → {b}' },
     bomb: { name: 'Splittergranate', desc: 'Eine Granate zerplatzt in {n} Minibomben', count: 'Minibomben {a} → {b}' },
     knives: { name: 'Plasmasterne', desc: 'Bis zu {n} Plasmasterne kreisen um dich, dann fliegen sie los', count: 'Sterne {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'Kühlmittel', desc: 'Gadget-Abklingzeit −{n}%', blurb: 'Deine Gadgets sind schneller wieder bereit' },
@@ -125,6 +135,9 @@ export const corgiDe: Table<typeof corgiEn> = {
     wrath: { name: 'Zielfernrohr' },
     karma: { name: 'Leckerli-Magnet' },
     focus: { name: 'Batterie', desc: 'Gadget-Dauer +{n}%, Schutz nach Treffer +{m}%', blurb: 'Gadgets halten länger, nach Treffern sicherer' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'Titankäfer',
@@ -321,6 +334,9 @@ export const corgiDe: Table<typeof corgiEn> = {
     area: 'Gadget-Fläche +{n}%',
     duration: 'Gadget-Dauer +{n}%',
     copper: 'Schrauben aus Läufen +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'Camp {n}/{total}',
@@ -437,5 +453,6 @@ export const corgiDe: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'Supersprung' },
 };

@@ -37,7 +37,7 @@ CrazyGames zh page.
 >
 > **Features**
 > - 20 chapters across five lands, from the Ruined Temple to Demon Peak, where the last enemy is yourself
-> - 11 spells, 5 relics and 8 passives, and 16 evolutions
+> - 14 spells, 5 relics and 11 passives, 19 evolutions and six synergies
 > - 3 monks who each play their own way
 > - A dozen kinds of ghosts, 4 elites and 6 bosses; an elite every five waves
 > - Three stars and a hard mode in every chapter

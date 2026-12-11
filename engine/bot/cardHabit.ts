@@ -1,17 +1,19 @@
-import { EVOLVE_PAIR, type Card } from '../content';
+import { EVOLVE_PAIR, type Card, type PassiveId } from '../content';
 import type { PlayerCommand } from '../input';
 import type { Player, SimState } from '../state';
 import { actionable, actionsLeft } from '../systems/cardActions';
+import { lightsTier } from '../synergy';
 
 // How the bot uses a level-up hand's card actions (systems/cardActions.ts), the plain way a
 // player would: it bans a new passive that pairs with nothing it carries (no evolution would
-// ever come of it), rerolls a hand that would only raise passives, and skips a hand of nothing
+// ever come of it) and lights no tag's tier, rerolls a hand that would only raise passives, and skips a hand of nothing
 // but such passives once it has no rerolls left. It never watches an ad. No chance in it, so a
 // bot run stays as reproducible as before.
 
-/** A new passive that is no evolution's pair for the relic or a spell `p` has: the least wanted card. */
+/** A new passive that is no evolution's pair for the relic or a spell `p` has and lights no tier: the least wanted card. */
 export function idlePassive(p: Player, c: Card): boolean {
   if (c.kind !== 'passive' || p.passives.some((ps) => ps.id === c.id)) return false;
+  if (lightsTier(p, c.id as PassiveId)) return false;
   return EVOLVE_PAIR[p.relicId] !== c.id && !p.spells.some((sp) => EVOLVE_PAIR[sp.id] === c.id);
 }
 

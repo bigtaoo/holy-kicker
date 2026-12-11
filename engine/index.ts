@@ -12,7 +12,9 @@ export { INSCRIPTION, INSCRIPTION_IDS, MAX_INSCRIPTIONS, inscribed, inscriptionO
   type InscriptionId } from './inscriptions';
 export { MUTATOR_IDS, MUTATORS, mutatorOf, type MutatorId } from './mutators';
 export { ARENA, ARENA_GATES, arenaRun } from './arena';
-export { KICK, type Flyer } from './kick';
+export { KICK, kickFull, kickReady, type Flyer } from './kick';
+export { SYNERGY, TAG_IDS, TAGS, countWith, lightsTier, litTags, tagCount, tierAt, type Tag } from './synergy';
+export { LANTERNS, LIONS, WOODEN, type Dummy, type Lantern, type Lion } from './summons';
 export type { Altar, Ground, Hazard, HazardKind, Prop, PropKind } from './hazard';
 export { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, FORM, FORM_FLAGS, formFlag, STAFF_FORMS, type FormFlag,
   type FormId } from './forms';

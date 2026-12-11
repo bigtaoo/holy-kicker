@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesRu } from './foes/ru';
+import { monkSynergyRu } from './synergy/ru';
 
 // Holy Kicker in Russian: the same keys as monk/en.ts.
 export const monkRu: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkRu: Table<typeof monkEn> = {
       cooldown: 'Перезарядка заклинаний {a} → {b}',
       area: 'Область заклинаний {a} → {b}',
       duration: 'Длительность заклинаний {a} → {b}',
+      spell: 'Урон заклинаний {a} → {b}',
+      big: 'Против элиты и боссов {a} → {b}',
+      summon: 'Урон призванных {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkRu: Table<typeof monkEn> = {
     talisman: { name: 'Небесная печать', desc: 'Каждый попавший талисман взрывается печатью' },
     bomb: { name: 'Громовой дождь', desc: 'Бросает сразу {n} {n|one:бомбу|few:бомбы|many:бомб|other:бомбы} в разных врагов' },
     knives: { name: 'Тысяча клинков', desc: 'Брошенные ножи возвращаются и режут туда и обратно' },
+    lions: { name: 'Золотые львы', desc: 'Золотые львы: {n}; прыжок, что убивает, повторяется' },
+    wooden: { name: 'Аллея манекенов', desc: 'Манекены в ряд ({n}) притягивают врагов и взрываются, уходя в землю' },
+    lanterns: { name: 'Праздник фонарей', desc: 'Фонари: {n}, каждый взрывается при падении' },
   },
   shrine: {
     heal: { name: 'Исцеление' },
@@ -115,6 +122,9 @@ export const monkRu: Table<typeof monkEn> = {
     talisman: { name: 'Печати-обереги', desc: '{n} {n|one:печать летит|few:печати летят|many:печатей летят|other:печати летят} за разными врагами', count: 'Печати {a} → {b}' },
     bomb: { name: 'Громовой огонь', desc: 'Брошенная бомба разлетается на {n} {n|one:бомбочку|few:бомбочки|many:бомбочек|other:бомбочки}', count: 'Бомбочки {a} → {b}' },
     knives: { name: 'Круг клинков', desc: 'До {n} ножей кружат вокруг тебя, затем летят в цель', count: 'Ножи {a} → {b}' },
+    lions: { name: 'Храмовые львы', desc: 'Каменные львы бегут рядом и прыгают на ближних врагов', count: 'Львы {a} → {b}' },
+    wooden: { name: 'Деревянные люди', desc: 'Ставит в толпу манекены, которые машут руками {s}с', count: 'Манекены {a} → {b}' },
+    lanterns: { name: 'Небесные фонари', desc: 'Фонари летят к врагам и горят там {s}с', count: 'Фонари {a} → {b}' },
   },
   passive: {
     calm: { name: 'Спокойный ум', desc: 'Перезарядка заклинаний −{n}%', blurb: 'Заклинания перезаряжаются быстрее' },
@@ -125,6 +135,9 @@ export const monkRu: Table<typeof monkEn> = {
     wrath: { name: 'Гнев' },
     karma: { name: 'Карма' },
     focus: { name: 'Сосредоточение', desc: 'Длительность заклинаний +{n}%, неуязвимость после удара +{m}%', blurb: 'Заклинания длятся дольше, после удара безопаснее' },
+    oil: { name: 'Лампадное масло', desc: 'Урон заклинаний +{n}%', blurb: 'Заклинания бьют сильнее' },
+    quell: { name: 'Укротитель демонов', desc: 'Заклинания против элиты и боссов +{n}%', blurb: 'Заклинания ломают элиту и боссов' },
+    vow: { name: 'Обет храма', desc: 'Урон призванных +{n}%, атакуют на {m}% чаще', blurb: 'Призванные бьются сильнее' },
   },
   boss: {
     abbot: 'Падший настоятель',
@@ -322,6 +335,9 @@ export const monkRu: Table<typeof monkEn> = {
     area: 'Область заклинаний +{n}%',
     duration: 'Длительность заклинаний +{n}%',
     copper: 'Медь за забеги +{n}%',
+    spell: 'Урон заклинаний +{n}%',
+    big: 'Заклинания против элиты и боссов +{n}%',
+    summon: 'Урон призванных +{n}%',
   },
   train: {
     progress: 'Тренировка {n}/{total}',
@@ -437,4 +453,5 @@ export const monkRu: Table<typeof monkEn> = {
     },
   },
   ...monkFoesRu,
+  ...monkSynergyRu,
 };

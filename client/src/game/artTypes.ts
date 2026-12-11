@@ -28,6 +28,8 @@ export interface Art {
    * Morning Bell) and the Thunder Roar's lion head.
    */
   awakened: { meteor: Texture; ruyi: Texture; bell: Texture; lion: Texture };
+  /** The summons' sprites: the Temple Lions' stone lion, the Wooden Men's post and the Sky Lanterns' lantern. */
+  summons: { lion: Texture; wooden: Texture; lantern: Texture };
   /** The Rulai Palm's golden hand. */
   palm: Texture;
   /** The Mountain Palm's (evolved) stone hand. */

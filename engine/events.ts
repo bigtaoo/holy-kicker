@@ -116,6 +116,12 @@ export type SimEvent =
   | { type: 'seal'; x: number; y: number; radius: number }
   /** A lotus seed bloomed at (x, y). */
   | { type: 'bloom'; x: number; y: number; radius: number }
+  /**
+   * Engine 65's spells (systems/guardians.ts): a Wooden Man rose at (x, y), or a hero's Sky Lanterns took off;
+   * a Stone Lion landed a pounce.
+   */
+  | { type: 'summon'; owner: number; spell: 'wooden' | 'lanterns'; x: number; y: number }
+  | { type: 'pounce'; owner: number; x: number; y: number; radius: number }
   /** A cymbal ricocheted off the enemy at (x, y). */
   | { type: 'clang'; x: number; y: number }
   /** A player's Lion's Roar: a cone around `brad` from (x, y) to `radius`, all round if `full`. */

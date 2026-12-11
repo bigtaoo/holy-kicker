@@ -6,6 +6,8 @@ import type { NightMove } from './night';
 import type { Flyer } from './kick';
 import type { Player } from './player';
 import type { Palm, Cymbal, Dart, Talisman, Bomb, Knife, Ring, Bead, Lotus, Bowl } from './shots';
+import type { SpellId } from './content';
+import type { Dummy, Lantern, Lion } from './summons';
 
 export type { HeroAction, PassiveSlot, Player, SpellSlot } from './player';
 export { newPlayer } from './player';
@@ -42,6 +44,8 @@ export interface Mob extends Body {
   vy: number;
   /** The gem value a hungry ghost ate. */
   ate: number;
+  /** Thunder IV (synergy.ts): the tick from which a thunder hit may stun it again. */
+  shock: number;
 }
 
 /**
@@ -210,6 +214,8 @@ export interface Field {
   heal: number;
   /** Thunder Fire's inscription: the fire its blast leaves. Missing on every other field. */
   fire?: true;
+  /** The spell its burns are booked to (Sky Lanterns' fire); missing, the palm's print or else incense. */
+  spell?: SpellId;
 }
 
 /** A mob to join the horde at the end of the tick (a summoned skeleton, a shard). */
@@ -250,6 +256,10 @@ export interface SimState {
   beads: Bead[];
   bowls: Bowl[];
   lotuses: Lotus[];
+  /** Engine 65's spells (summons.ts): the heroes' Stone Lions, Wooden Men and Sky Lanterns in flight. */
+  lions: Lion[];
+  dummies: Dummy[];
+  lanterns: Lantern[];
   /** The Holy Kick (kick.ts): the kicked bodies in the air. */
   flyers: Flyer[];
   /** From act 2, outside the arena and the sandbox (hazard.ts): hazards, props, the altar, the heroes' running. */
@@ -325,6 +335,9 @@ export function createState(config: RunConfig): SimState {
     beads: [],
     bowls: [],
     lotuses: [],
+    lions: [],
+    dummies: [],
+    lanterns: [],
     volleyT: 0,
     zoneT: 0,
     spellT: 0,
@@ -344,7 +357,7 @@ export function createState(config: RunConfig): SimState {
 }
 
 export function newMob(x: number, y: number, hp = 1, kind: MobKind = 'chaser', t = 0): Mob {
-  return { ...body(x, y), kind, hp, stun: 0, t, haste: 0, lag: 0, gap: 0, vx: 0, vy: 0, ate: 0 };
+  return { ...body(x, y), kind, hp, stun: 0, t, haste: 0, lag: 0, gap: 0, vx: 0, vy: 0, ate: 0, shock: 0 };
 }
 
 export function newElite(x: number, y: number, id = 0, hp = ELITE.hp, cd = ELITE.cooldown, kind: EliteKind = 'charger'): Elite {

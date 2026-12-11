@@ -1,4 +1,4 @@
-import { MONK_LEAN, type Card, type RelicId, type SpellId } from '../content';
+import { MONK_LEAN, type Card, type PassiveId, type RelicId, type SpellId } from '../content';
 import { inscriptionOf, type InscriptionId } from '../inscriptions';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, toFp } from '../math/fixed';
@@ -11,6 +11,7 @@ import { cardHabit } from './cardHabit';
 import { groundDanger, groundGoal } from './groundSense';
 import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { nightDanger } from './nightSense';
+import { lightsTier, TAGS } from '../synergy';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
 // demo or a stand-in teammate. It reads the sim state like a player reads the screen and
@@ -277,8 +278,26 @@ function leanWant(p: Player, c: Card): number {
 }
 
 /**
+ * What a held card sharing a tag with the offered one adds to its want (docs/cards.md "The bot"), for at most
+ * TAG_COUNTED of them, and TIER_WANT more when the pick would light a tier: a lean inside choose's 0-24 noise.
+ */
+export const TAG_WANT = 5;
+const TAG_COUNTED = 3;
+export const TIER_WANT = 10;
+
+/** TAG_WANT for each held card sharing a tag with `c` (at most TAG_COUNTED), plus TIER_WANT if it lights a tier. */
+function tagWant(p: Player, c: Card): number {
+  if (c.kind !== 'spell' && c.kind !== 'passive') return 0;
+  const id = c.id as SpellId | PassiveId;
+  const held = [...p.spells.map((sp) => sp.id), ...p.passives.map((ps) => ps.id)];
+  const sharing = held.filter((h) => h !== id && TAGS[h].some((tag) => TAGS[id].includes(tag))).length;
+  return Math.min(TAG_COUNTED, sharing) * TAG_WANT + (lightsTier(p, id) ? TIER_WANT : 0);
+}
+
+/**
  * How much the bot wants card `c`: evolutions, then spells (new ones first), relic levels,
- * passives; a spell or passive the run's inscriptions `ins` name a little more.
+ * passives; a spell or passive the run's inscriptions `ins` name a little more, and one that
+ * shares tags with the build or lights a tier more again (tagWant).
  */
 export function cardScore(p: Player, c: Card, ins: readonly InscriptionId[] = []): number {
   // at a shrine: heal when hurt, else the free pick (the bot never bets)
@@ -286,7 +305,7 @@ export function cardScore(p: Player, c: Card, ins: readonly InscriptionId[] = []
   if (c.kind === 'evolve') return 120;
   if (c.kind === 'relic') return 70 + leanWant(p, c);
   const named = c.kind === 'spell' || c.kind === 'passive' ? inscriptionOf(c.id as Parameters<typeof inscriptionOf>[0]) : null;
-  const want = (named !== null && ins.includes(named) ? INSCRIBED_WANT : 0) + leanWant(p, c);
+  const want = (named !== null && ins.includes(named) ? INSCRIBED_WANT : 0) + leanWant(p, c) + tagWant(p, c);
   if (c.kind === 'spell') return want + (p.spells.some((sp) => sp.id === c.id) ? 80 : 90);
   return want + (p.passives.some((ps) => ps.id === c.id) ? 50 : 40);
 }

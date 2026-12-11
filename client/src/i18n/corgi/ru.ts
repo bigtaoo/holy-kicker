@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Russian: the same keys as corgi/en.ts. The XP pickups are лакомства (treats),
 // so самоцветы is the premium currency.
@@ -72,6 +73,9 @@ export const corgiRu: Table<typeof corgiEn> = {
       cooldown: 'Перезарядка гаджетов {a} → {b}',
       area: 'Область гаджетов {a} → {b}',
       duration: 'Длительность гаджетов {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiRu: Table<typeof corgiEn> = {
     talisman: { name: 'Ракетный шторм', desc: 'Каждая попавшая ракета взрывается, задевая жуков вокруг' },
     bomb: { name: 'Ковровая бомбардировка', desc: 'Бросает сразу {n} {n|one:гранату|few:гранаты|many:гранат|other:гранаты} в разных жуков' },
     knives: { name: 'Звёздный шторм', desc: 'Брошенные звёзды возвращаются и режут туда и обратно' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'Аптечка' },
@@ -116,6 +123,9 @@ export const corgiRu: Table<typeof corgiEn> = {
     talisman: { name: 'Самонаводящиеся ракеты', desc: '{n} {n|one:ракета летит|few:ракеты летят|many:ракет летят|other:ракеты летят} за разными жуками', count: 'Ракеты {a} → {b}' },
     bomb: { name: 'Кассетная граната', desc: 'Граната разлетается на {n} {n|one:бомбочку|few:бомбочки|many:бомбочек|other:бомбочки}', count: 'Бомбочки {a} → {b}' },
     knives: { name: 'Плазменные звёзды', desc: 'До {n} плазменных звёзд кружат вокруг тебя, затем летят в цель', count: 'Звёзды {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'Хладагент', desc: 'Перезарядка гаджетов −{n}%', blurb: 'Гаджеты перезаряжаются быстрее' },
@@ -126,6 +136,9 @@ export const corgiRu: Table<typeof corgiEn> = {
     wrath: { name: 'Прицел' },
     karma: { name: 'Магнит лакомств' },
     focus: { name: 'Аккумулятор', desc: 'Длительность гаджетов +{n}%, неуязвимость после удара +{m}%', blurb: 'Гаджеты работают дольше, после удара безопаснее' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'Жук-титан',
@@ -322,6 +335,9 @@ export const corgiRu: Table<typeof corgiEn> = {
     area: 'Область гаджетов +{n}%',
     duration: 'Длительность гаджетов +{n}%',
     copper: 'Болты за забеги +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'Учебка {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiRu: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'Суперпрыжок' },
 };

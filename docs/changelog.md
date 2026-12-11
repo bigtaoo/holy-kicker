@@ -20,6 +20,78 @@ week (`docs/live-ops.md` "Challenge records and engine versions"). The rule matt
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
+## Engine 65 — 2026-12-11 (ships in the big update aimed at Monday 2026-12-14)
+
+Six new cards, a tag on every spell and passive, and synergies for holding several of one tag (G1;
+docs/cards.md).
+
+- **Gameplay**
+  - Six tags (Fire, Thunder, Light, Arms, Kung Fu, Guardians), one or two on every spell and passive
+    (`TAGS` in `engine/synergy.ts`). A tag's count is the number of different cards the hero holds that
+    carry it; tiers light at 2 and 4 and stay lit (`SYNERGY`). Tier 2: the tag's spells deal +15 % (a
+    spell with two lit tags gets both). Tier 4: Fire, a mob a fire spell fells bursts for 60 % within 120;
+    Thunder, thunder hits stun mobs 0.4 s, at most once every 1.5 s, never the elite or the boss; Light,
+    light spells recharge 30 % faster in Zen; Arms, arms spells hit the elite and the boss at full damage
+    (`BIG_SHARE.armsFull`); Kung Fu, the Holy Kick fills at 32 in place of 40 and hits 30 % harder;
+    Guardians, summons +30 % damage and a summon's kill heals 0.3 % of the hero's health, at most 1 % a
+    second (`SYNERGY.guardHealCap`).
+  - Three spells, the hero's summons: Temple Lions (stone lions that pounce; Golden Lions with
+    Demon-Quelling), Wooden Men (solid spinning training dummies; Wooden Lane with Temple Vow, which
+    pulls mobs in and bursts) and Sky Lanterns (lanterns that drop fire on crowds; Lantern Festival with
+    Lamp Oil). Three passives: Lamp Oil (spell damage +7 % a level), Demon-Quelling (spells' share of
+    the elite and the boss +10 points a level, 50 → 100 % at level 5) and Temple Vow (summons +15 %
+    damage and 8 % quicker a level). Numbers in `LIONS`, `WOODEN`, `LANTERNS`, `EVOLVE` and the
+    passive rows (`engine/content.ts`).
+  - The new cards are in the pool from the start on every monk, except on a first run, which deals
+    engine 64's pool and fixed hands. The opening deal adds Temple Lions and Sky Lanterns; the monks'
+    leans add Demon-Quelling (kicker), Wooden Men (fat monk) and Sky Lanterns (novice).
+  - Outside a first run the level-up draw gives the passive that would evolve a held spell, or the
+    relic, two tickets against one for every other card (`PAIR_DEAL`), never twice in a hand: 25 cards
+    in the pool in place of 19 dealt those passives less often, and the bot evolved 1.3 times a run in
+    place of engine 64's 1.7 (1.5 with the tickets).
+- **Bot numbers** (wins of 48, casual / skilled, kicker · fat · novice, seeds 1–48, the same gear for
+  both columns: each monk's stats from his engine-64 journey, seed 1, on the day he cleared the chapter
+  before, the first try at a chapter, so fewer wins than engine 64's table below):
+
+  | chapter | engine 64 | engine 65 |
+  | --- | --- | --- |
+  | 1 | 48/48 · 46/46 · 45/48 | 48/48 · 48/47 · 43/47 |
+  | 3 | 9/17 · 2/5 · 0/16 | 6/10 · 3/6 · 1/7 |
+  | 5 | 1/2 · 0/3 · 1/7 | 1/2 · 6/10 · 0/9 |
+  | 8 | 0/1 · 0/0 · 1/9 | 0/1 · 2/3 · 2/8 |
+  | 12 | 6/5 · 1/7 · 0/0 | 2/7 · 5/6 · 2/1 |
+  | 16 | 11/20 · 21/22 · 12/23 | 11/17 · 14/21 · 14/21 |
+  | 20 | 1/3 · 1/1 · 2/10 | 0/1 · 1/2 · 3/12 |
+
+  Summed wins 501 on engine 64, 498 on engine 65 (−0.6 %; the pass rule in docs/cards.md "The bot" is
+  ±5 %). One cell rose past the rule's scale: the fat monk in chapter 5 (0 / 3 → 6 / 10, about 2σ at 48
+  seeds), his Wooden Men and Golden Bell building Kung Fu early; his chapters 3 and 8 are level.
+- **How it was tuned.** With the design's numbers engine 65 won 226 of engine 64's 262 (24 seeds a
+  cell): fewer evolutions, not weaker synergies. Tier 2 at +25 % (222) and +35 % (226) moved nothing,
+  so it stays +15 %. Giving the evolving passive more tickets did: two (this engine) 283 on seeds 1–24,
+  three against two 218. At 24 seeds a table's sum swings about ±10 and a difference about ±15, so
+  seeds 25–48 were run for engine 64 and both weights: two tickets 215 against engine 64's 239 there,
+  three against two 234. Over 48 seeds two tickets hold engine 64's sum (498 / 501), three against two
+  fall short (452).
+- **Tiers** (runs of chapters 3–20, 48 seeds): 42 % of runs light a tier 4; by tag Fire 21 %, Kung Fu
+  7 %, Guardians 7 %, Thunder 7 %, Arms 1 %, Light 0 % (its tier 4 needs a sutra card, which the
+  balance bot is not given). Tier 2: Fire 68 %, Arms 59 %, Thunder 58 %, Guardians 56 %, Kung Fu 49 %,
+  Light 34 %. Fire leads: five of its cards are in every run, and Sky Lanterns is in the opening deal.
+  If players find it the one build, Fire's burst 60 → 40 % is the first lever.
+- **Journey** (casual, 10 seeds, median day chapter 20 is cleared): kicker day 59.5 (51–68; engine
+  64 61), the novice day 44 (38–52; 45), the fat monk day 34.5 (29–43; 25.5). The fat monk is the one
+  that moved, and slower, not quicker: Wooden Men joined his lean (`MONK_LEAN`, which the bot and the hint
+  favour) and the casual bot holds them in over half his runs, and in chapter 16 he wins 14 of 48 in place of 21. He
+  was the quickest by far on engine 64 and is still the quickest. If he should get back to day 25, the
+  first lever is Wooden Men out of his lean, then Temple Lions'
+  damage (runs holding them won 9.5 % against 13.9 % without, chapters 3–20).
+- **Engine and tools**
+  - `engine/summons.ts` and `systems/guardians.ts` (the three summons), `synergyHits.ts` (tier effects
+    where hits land), `spellArea.ts` (the densest-crowd pick shared with the palm).
+  - run_end carries `tags`, each lit tag with its count, most first (`fire4,thunder2`; docs/events.md).
+  - Engine 64 is frozen for the server's old engines with its recorded replays
+    (`server/fixtures/engines/e64.mjs`).
+
 ## Engine 64 — 2026-12-10 (ships in the big update aimed at Monday 2026-12-14)
 
 The three monks closer together chapter by chapter, without touching the fat monk's feel (R2; docs/kick.md

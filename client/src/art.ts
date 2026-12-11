@@ -59,7 +59,7 @@ export async function loadArt(
   // since a small button shows its corners at a third of their texels (pack.py pads for it)
   const frames = tick(loadFrames((png) => loadPic(png).then(mipmapped)));
   const [hero, monkIcons, jiangshi, fox, cuju, staff, fish, meteor, ruyi, morningBell, lion, palm, mountain, groundTex, decoSheet, boss,
-    icons, seals] = await Promise.all([
+    icons, seals, guardLion, wooden, lantern] = await Promise.all([
       tick(loadTao(platform, 'art/hero')),
       // the monks' portraits for the lobby, 256 px (tools/pack_icons.py --cell 256)
       tick(loadDeco(platform, 'art/icons/monks')),
@@ -86,12 +86,16 @@ export async function loadArt(
       tick(loadDeco(platform, 'art/icons/icons')),
       // the inscriptions' seals (art/monk/icons/inscriptions): the gear tab and a results card
       tick(loadDeco(platform, 'art/icons/seals')),
+      // the summons: Temple Lions, Wooden Men, Sky Lanterns (art/monk/icons; engine summons.ts)
+      tick(pic('art/summons/lion.png', late)),
+      tick(pic('art/summons/wooden.png', late)),
+      tick(pic('art/summons/lantern.png', late)),
     ]);
   await frames;
   const elites = monkElites && await monkElites.then(([general, lady]) => ({ general, lady }));
   if (late) void loadLate(() => Promise.all(late.map((load) => load())).then(() => undefined));
   return { hero, jiangshi, elites: elites ?? undefined, fox, cuju, staff, fish, awakened: { meteor, ruyi, bell: morningBell, lion }, palm,
-    mountain, stages: [
+    summons: { lion: guardLion, wooden, lantern }, mountain, stages: [
       { ground: groundTex, deco: decoSheet, style: TEMPLE_DECO, mist: null },
     ], monks: {}, boss, lobby: null, patrol: null,
     icons: new Map([...icons.frames, ...monkIcons.frames, ...seals.frames, ['fig_jiangshi', jiangshi.textures[0]]]), temple: null,

@@ -24,7 +24,7 @@ describe('monks', () => {
   });
 
   it("opens with the fat monk's Golden Bell, never a sutra's spell", () => {
-    expect(openingSpells(engine('fat').state.players[0])).toEqual([...OPENING_DEAL.spells, 'bell']);
+    expect(openingSpells(engine('fat').state.players[0])).toEqual([...OPENING_DEAL.spells, 'bell', 'wooden']);
     expect(openingSpells(engine('kicker').state.players[0])).toEqual(OPENING_DEAL.spells);
     expect(openingSpells(engine('novice').state.players[0])).toEqual(OPENING_DEAL.spells);
   });

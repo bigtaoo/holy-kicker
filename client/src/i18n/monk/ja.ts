@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesJa } from './foes/ja';
+import { monkSynergyJa } from './synergy/ja';
 
 // Holy Kicker in Japanese: the same keys as monk/en.ts.
 export const monkJa: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkJa: Table<typeof monkEn> = {
       cooldown: '術のクールダウン {a} → {b}',
       area: '術の範囲 {a} → {b}',
       duration: '術の持続 {a} → {b}',
+      spell: '術のダメージ {a} → {b}',
+      big: 'エリートとボスへ {a} → {b}',
+      summon: '召喚のダメージ {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkJa: Table<typeof monkEn> = {
     talisman: { name: '天罡符陣', desc: '命中した符が符印となって炸裂する' },
     bomb: { name: '霹靂雷雨', desc: '一度に{n}個の火雷を別々の敵へ投げる' },
     knives: { name: '万刃帰宗', desc: '放った刀が戻ってきて、行きも帰りも斬る' },
+    lions: { name: '鎏金獅', desc: '鎏金の獅子{n}体。仕留めた飛びかかりはもう一度跳ぶ' },
+    wooden: { name: '木人巷', desc: '木人{n}体が一列に並び、敵を引き寄せ、沈むときに弾ける' },
+    lanterns: { name: '万盞天灯', desc: '天灯{n}個、落ちるたびに爆発する' },
   },
   shrine: {
     heal: { name: '治療' },
@@ -115,6 +122,9 @@ export const monkJa: Table<typeof monkEn> = {
     talisman: { name: '降魔符', desc: '{n}枚の符がそれぞれ別の敵を追う', count: '符 {a} → {b}' },
     bomb: { name: '霹靂火', desc: '投げた爆弾が{n}個の子爆弾に弾ける', count: '子爆弾 {a} → {b}' },
     knives: { name: '戒刀陣', desc: '最大{n}本の刀が周りを回り、揃うと一斉に飛ぶ', count: '刀 {a} → {b}' },
+    lions: { name: '護法石獅', desc: '石獅子がそばを走り、近くの敵に飛びかかる', count: '石獅子 {a} → {b}' },
+    wooden: { name: '木人樁', desc: '敵の群れに木人を立て、{s}秒腕を振り回す', count: '木人 {a} → {b}' },
+    lanterns: { name: '天灯', desc: '天灯が敵の群れへ漂い、落ちて{s}秒燃える', count: '天灯 {a} → {b}' },
   },
   passive: {
     calm: { name: '禅心', desc: '術のクールダウン −{n}%', blurb: '術がより早く使える' },
@@ -125,6 +135,9 @@ export const monkJa: Table<typeof monkEn> = {
     wrath: { name: '怒目' },
     karma: { name: '善縁' },
     focus: { name: '定力', desc: '術の持続 +{n}%、被弾後の無敵 +{m}%', blurb: '術が長く続き、被弾後も安全' },
+    oil: { name: '灯油', desc: '術のダメージ +{n}%', blurb: '術の威力が上がる' },
+    quell: { name: '伏魔', desc: 'エリートとボスへの術 +{n}%', blurb: '術がエリートとボスによく効く' },
+    vow: { name: '護法願', desc: '召喚のダメージ +{n}%、攻撃が{m}%速い', blurb: '召喚がより強く戦う' },
   },
   boss: {
     abbot: '堕ちた方丈',
@@ -321,6 +334,9 @@ export const monkJa: Table<typeof monkEn> = {
     area: '術の範囲 +{n}%',
     duration: '術の持続 +{n}%',
     copper: 'プレイの銅銭 +{n}%',
+    spell: '術のダメージ +{n}%',
+    big: 'エリートとボスへの術 +{n}%',
+    summon: '召喚のダメージ +{n}%',
   },
   train: {
     progress: '修行 {n}/{total}',
@@ -436,4 +452,5 @@ export const monkJa: Table<typeof monkEn> = {
     },
   },
   ...monkFoesJa,
+  ...monkSynergyJa,
 };

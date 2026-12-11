@@ -46,6 +46,13 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'volley', owner: 0, x: 0, y: 0, count: 3 }, 0)).toBe('blades');
   });
 
+  it("tells a hero's summons from the witch's", () => {
+    expect(eventCue({ type: 'summon', owner: 0, spell: 'wooden', x: 0, y: 0 }, 0)).toBe('rise');
+    expect(eventCue({ type: 'summon', owner: 0, spell: 'lanterns', x: 0, y: 0 }, 0)).toBe('lantern');
+    expect(eventCue({ type: 'pounce', owner: 0, x: 0, y: 0, radius: 1 }, 0)).toBe('pounce');
+    expect(eventCue({ type: 'summon', x: 0, y: 0 }, 0)).toBe('summon');
+  });
+
   it("plays the world's sounds whoever caused them, and mutes another player's pickups", () => {
     expect(eventCue({ type: 'mobDown', index: 0, x: 0, y: 0, dx: 0, dy: 0 }, 1)).toBe('pop');
     expect(eventCue({ type: 'bossWindup' }, 1)).toBe('windup');

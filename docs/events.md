@@ -311,6 +311,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `waves` | number | Waves the run had (as `run_start`). | always |
 | `spells` | string | The final spells, `<id><level>[+]`, comma-joined (`RUN_BUILD.spells`). | always |
 | `passives` | string | The final passives, `<id><level>`, comma-joined. | always |
+| `tags` | string | The synergy tags lit at the end, `<tag><count>`, most first, comma-joined (engine `litTags`, `RUN_BUILD.tags`; docs/cards.md). | from engine 65 (empty when none) |
 | `relicLv` | number 1–5 | The relic's level. | always |
 | `awakened` | boolean | The relic awakened. | always |
 | `moving` | number 0–100 | The share of live ticks the hero moved. | always |

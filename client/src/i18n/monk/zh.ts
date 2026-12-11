@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesZh } from './foes/zh';
+import { monkSynergyZh } from './synergy/zh';
 
 // Holy Kicker in Simplified Chinese: the same keys as monk/en.ts.
 export const monkZh: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkZh: Table<typeof monkEn> = {
       cooldown: '法术冷却 {a} → {b}',
       area: '法术范围 {a} → {b}',
       duration: '法术持续 {a} → {b}',
+      spell: '法术伤害 {a} → {b}',
+      big: '对精英和首领 {a} → {b}',
+      summon: '召唤物伤害 {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkZh: Table<typeof monkEn> = {
     talisman: { name: '天罡符阵', desc: '每道符咒命中后炸开符印，波及周围' },
     bomb: { name: '霹雳雷雨', desc: '一次掷出 {n} 颗火雷，砸向不同的敌人' },
     knives: { name: '万刃归宗', desc: '射出的飞刀会飞回身边，来回都伤敌' },
+    lions: { name: '鎏金狮', desc: '{n} 只鎏金狮；扑杀敌人后再扑一次' },
+    wooden: { name: '木人巷', desc: '{n} 个木人一字排开，吸引敌人，沉地时爆开' },
+    lanterns: { name: '万盏天灯', desc: '{n} 盏天灯，落地先炸一下' },
   },
   shrine: {
     heal: { name: '疗伤' },
@@ -115,6 +122,9 @@ export const monkZh: Table<typeof monkEn> = {
     talisman: { name: '降魔符', desc: '{n} 道符咒各自追向不同的敌人', count: '符咒 {a} → {b} 道' },
     bomb: { name: '霹雳火', desc: '掷出火雷，炸开 {n} 颗子雷', count: '子雷 {a} → {b} 颗' },
     knives: { name: '戒刀阵', desc: '最多 {n} 把刀绕身旋转，满了齐射', count: '飞刀 {a} → {b} 把' },
+    lions: { name: '护法石狮', desc: '石狮随行身侧，扑向近处的敌人', count: '石狮 {a} → {b}' },
+    wooden: { name: '木人桩', desc: '在敌群中立起木人桩，挥臂 {s} 秒', count: '木人 {a} → {b}' },
+    lanterns: { name: '天灯', desc: '天灯飘向敌群，落地燃烧 {s} 秒', count: '天灯 {a} → {b}' },
   },
   passive: {
     calm: { name: '禅心', desc: '法术冷却 −{n}%', blurb: '法术更快再次释放' },
@@ -125,6 +135,9 @@ export const monkZh: Table<typeof monkEn> = {
     wrath: { name: '怒目' },
     karma: { name: '善缘' },
     focus: { name: '定力', desc: '法术持续 +{n}%，受击后无敌 +{m}%', blurb: '法术持续更久，挨打后更安全' },
+    oil: { name: '灯油', desc: '法术伤害 +{n}%', blurb: '法术打得更狠' },
+    quell: { name: '伏魔', desc: '法术对精英和首领 +{n}%', blurb: '法术专克精英和首领' },
+    vow: { name: '护法愿', desc: '召唤物伤害 +{n}%，出手快 {m}%', blurb: '召唤物更能打' },
   },
   boss: {
     abbot: '堕落方丈',
@@ -321,6 +334,9 @@ export const monkZh: Table<typeof monkEn> = {
     area: '法术范围 +{n}%',
     duration: '法术持续 +{n}%',
     copper: '每局铜钱 +{n}%',
+    spell: '法术伤害 +{n}%',
+    big: '法术对精英和首领 +{n}%',
+    summon: '召唤物伤害 +{n}%',
   },
   train: {
     progress: '修炼 {n}/{total}',
@@ -436,4 +452,5 @@ export const monkZh: Table<typeof monkEn> = {
     },
   },
   ...monkFoesZh,
+  ...monkSynergyZh,
 };

@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesEs } from './foes/es';
+import { monkSynergyEs } from './synergy/es';
 
 // Holy Kicker in Spanish: the same keys as monk/en.ts.
 export const monkEs: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkEs: Table<typeof monkEn> = {
       cooldown: 'Recarga de hechizos {a} → {b}',
       area: 'Área de hechizos {a} → {b}',
       duration: 'Duración de hechizos {a} → {b}',
+      spell: 'Daño de hechizos {a} → {b}',
+      big: 'Contra élites y jefes {a} → {b}',
+      summon: 'Daño de invocaciones {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkEs: Table<typeof monkEn> = {
     talisman: { name: 'Sello celestial', desc: 'Cada talismán que impacta estalla en un sello' },
     bomb: { name: 'Lluvia de truenos', desc: 'Lanza {n} bombas a la vez, a enemigos distintos' },
     knives: { name: 'Mil cuchillos', desc: 'Los cuchillos vuelven a ti y cortan a la ida y a la vuelta' },
+    lions: { name: 'Leones dorados', desc: '{n} leones dorados; un salto que mata salta otra vez' },
+    wooden: { name: 'Callejón de madera', desc: '{n} muñecos en fila atraen enemigos y estallan al hundirse' },
+    lanterns: { name: 'Fiesta de farolillos', desc: '{n} farolillos, cada uno estalla al caer' },
   },
   shrine: {
     heal: { name: 'Curación' },
@@ -115,6 +122,9 @@ export const monkEs: Table<typeof monkEn> = {
     talisman: { name: 'Talismanes de sello', desc: '{n} talismanes persiguen a enemigos distintos', count: 'Talismanes {a} → {b}' },
     bomb: { name: 'Fuego de trueno', desc: 'Una bomba lanzada estalla en {n} bombitas', count: 'Bombitas {a} → {b}' },
     knives: { name: 'Círculo de cuchillos', desc: 'Hasta {n} cuchillos giran a tu alrededor y luego salen disparados', count: 'Cuchillos {a} → {b}' },
+    lions: { name: 'Leones del templo', desc: 'Leones de piedra trotan a tu lado y saltan sobre enemigos cercanos', count: 'Leones {a} → {b}' },
+    wooden: { name: 'Hombres de madera', desc: 'Planta muñecos de práctica entre la multitud que agitan los brazos {s}s', count: 'Muñecos {a} → {b}' },
+    lanterns: { name: 'Farolillos', desc: 'Los farolillos flotan hacia los enemigos y arden allí {s}s', count: 'Farolillos {a} → {b}' },
   },
   passive: {
     calm: { name: 'Mente serena', desc: 'Recarga de hechizos −{n}%', blurb: 'Tus hechizos vuelven antes' },
@@ -125,6 +135,9 @@ export const monkEs: Table<typeof monkEn> = {
     wrath: { name: 'Ira' },
     karma: { name: 'Karma' },
     focus: { name: 'Concentración', desc: 'Duración de hechizos +{n}%, protección tras un golpe +{m}%', blurb: 'Hechizos más largos, más seguro tras un golpe' },
+    oil: { name: 'Aceite de lámpara', desc: 'Daño de hechizos +{n}%', blurb: 'Tus hechizos pegan más fuerte' },
+    quell: { name: 'Doma demonios', desc: 'Hechizos contra élites y jefes +{n}%', blurb: 'Tus hechizos quiebran élites y jefes' },
+    vow: { name: 'Voto del templo', desc: 'Daño de invocaciones +{n}%, atacan un {m}% más rápido', blurb: 'Tus invocaciones luchan mejor' },
   },
   boss: {
     abbot: 'Abad caído',
@@ -322,6 +335,9 @@ export const monkEs: Table<typeof monkEn> = {
     area: 'Área de hechizos +{n}%',
     duration: 'Duración de hechizos +{n}%',
     copper: 'Cobre de las partidas +{n}%',
+    spell: 'Daño de hechizos +{n}%',
+    big: 'Hechizos contra élites y jefes +{n}%',
+    summon: 'Daño de invocaciones +{n}%',
   },
   train: {
     progress: 'Entrenamiento {n}/{total}',
@@ -437,4 +453,5 @@ export const monkEs: Table<typeof monkEn> = {
     },
   },
   ...monkFoesEs,
+  ...monkSynergyEs,
 };

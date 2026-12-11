@@ -145,6 +145,18 @@ export const VOICES: Record<Cue, (k: Kit) => void> = {
     k.noise(0.25, 0.8, { type: 'highpass', cut: 2500 });
     k.tone(1800, 0.25, 0.4, { type: 'triangle', to: 500 });
   },
+  // a stone paw landing: a low thud and grit
+  pounce: (k) => {
+    k.tone(130, 0.12, 0.9, { to: 60 });
+    k.noise(0.06, 0.5, { cut: 1200, to: 300 });
+  },
+  // a wooden post knocked into the ground
+  rise: (k) => {
+    k.metal(330, WOOD, 0.2, 1);
+    k.tone(110, 0.15, 0.6, { to: 70 });
+  },
+  // paper lanterns lifting on a breath of flame
+  lantern: (k) => k.noise(0.45, 0.7, { type: 'bandpass', cut: 300, to: 900, q: 0.8, attack: 0.15 }),
   toss: (k) => k.noise(0.22, 0.8, { type: 'bandpass', cut: 500, to: 1800, q: 1.2, attack: 0.06 }),
   boom: (k) => {
     k.tone(70, 0.5, 1, { to: 30 });

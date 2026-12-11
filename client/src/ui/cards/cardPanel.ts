@@ -17,6 +17,7 @@ import { playPick } from './cardPick';
 import { cardSpots, cardsInRow, cardWidth } from '../hud/hudLayout';
 import { spot } from '../layout/spots';
 import type { CardText } from './cardText';
+import { chipRow, CHIP_H } from '../hud/tagGlyph';
 import type { FrameName } from '../widgets/frames';
 import type { UiFrame } from '../layout/uiLayout';
 import { RIBBON, TEMPLE } from '../widgets/palette';
@@ -140,20 +141,25 @@ const textW = (w: number) => w / 2 - textX(w) - 36;
 const LINES_TOP = 122;
 const LINES_BOTTOM = 40;
 const LINE_GAP = 8;
+const LINE_H = 58;
+/** The least room between a row's text and the chips at its end. */
+const CHIP_SPACE = 24;
 
 /**
  * Up to three effect lines, at 48 and wrapped to the card's text column rather than squeezed: a new
  * item's one-sentence description runs to two rows in some languages. A stack too tall for any
  * card height the screen allows still shrinks, never below 40.
  */
-function effectLines(text: CardText, wrapW: number): { block: Container; h: number } {
+function effectLines(text: CardText, wrapW: number, note = true): { block: Container; h: number } {
   const block = new Container();
   let y = 0;
   const rows = text.lines.slice(0, 3).map((line) => ({ line, ink: CARD_INK.text }));
   // the teaching note is quieter than the effects, so the card's own news reads first
-  if (text.note && rows.length < 3) rows.push({ line: text.note, ink: CARD_INK.tag });
+  if (note && text.note && rows.length < 3) rows.push({ line: text.note, ink: CARD_INK.tag });
+  // the last row's width, for the chips to sit at its end
+  let last = { w: wrapW, y: 0 };
   for (const { line, ink } of rows) {
-    const l = label(line, 48, ink, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: 58 });
+    const l = label(line, 48, ink, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: LINE_H });
     // no lone short word on the last row, and no word split to avoid one (balancedWrap.ts)
     const wrapAt = (w: number) => {
       l.style.wordWrapWidth = w;
@@ -164,7 +170,22 @@ function effectLines(text: CardText, wrapW: number): { block: Container; h: numb
     l.anchor.set(0, 0);
     l.y = y;
     block.addChild(l);
+    const widths = CanvasTextMetrics.measureText(line, l.style, undefined, true).lineWidths;
+    last = { w: widths[widths.length - 1] ?? wrapW, y: y + l.height - LINE_H / 2 };
     y += l.height + LINE_GAP;
+  }
+  // the card's tags last, each glyph with the build's count once it is taken (tagGlyph.ts): at the end
+  // of the last row when they fit beside it, so a short card keeps its text at 48; else a row of their own
+  if (text.tags && text.tags.length > 0) {
+    const chips = chipRow(text.tags, wrapW);
+    if (rows.length > 0 && last.w + CHIP_SPACE + chips.width <= wrapW) {
+      chips.view.position.set(wrapW - chips.width, last.y);
+      y += (CHIP_H - LINE_H) / 2;
+    } else {
+      chips.view.y = y + CHIP_H / 2 + 4;
+      y += CHIP_H + 4 + LINE_GAP;
+    }
+    block.addChild(chips.view);
   }
   return { block, h: Math.max(0, y - LINE_GAP) };
 }
@@ -320,7 +341,14 @@ export function cardPanel(
   const { cardH, top } = cardStage(f.h - room, row, texts.length, cardW, want, CARD_H, GAP, PAPER_CARDS);
   for (const [i, b] of blocks.entries()) {
     const fitsIn = cardH - heads[i].linesTop - LINES_BOTTOM;
-    if (b.h > fitsIn) b.block.scale.set(Math.max(40 / 48, fitsIn / b.h));
+    if (b.h <= fitsIn) continue;
+    // the teaching note goes before the effects shrink: the medallion's small icon names the pair too
+    const bare = texts[i].note ? effectLines(texts[i], textW(cardW), false) : b;
+    if (bare !== b) {
+      b.block.destroy({ children: true });
+      blocks[i] = bare;
+    }
+    if (bare.h > fitsIn) bare.block.scale.set(Math.max(40 / 48, fitsIn / bare.h));
   }
   // goldLeaf on the lacquer swash, the bible's heading colour on lacquer (art-direction.md); saffron stays the action's
   const heading = label(title, 96, PAPER_CARDS ? TEMPLE.goldLeaf : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } });

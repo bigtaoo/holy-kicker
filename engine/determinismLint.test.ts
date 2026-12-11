@@ -32,6 +32,7 @@ const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
     why: 'one command per owner and tick, so owner is a total order' },
   { file: 'systems/talismans.ts', pattern: /found\.sort\(\(a, b\) => a\.d - b\.d \|\| a\.i - b\.i\)/, why: 'ties broken by mob index' },
   { file: 'systems/kickMoves.ts', pattern: /near\.sort\(\(a, b\) => a\.d - b\.d \|\| a\.i - b\.i\)/, why: 'ties broken by mob index' },
+  { file: 'synergy.ts', pattern: /lit\.sort\(order\)/, why: 'ties broken by tag order' },
   { file: 'hash.ts', pattern: /Object\.keys\(v\)\.sort\(\)/, why: 'the state hash orders the keys itself (string keys, code-unit order)' },
   { file: 'mutators.ts', pattern: /Object\.entries\(MUTATORS\.glass\.bonus\)/,
     why: 'a constant table, summed: the order cannot change the result' },

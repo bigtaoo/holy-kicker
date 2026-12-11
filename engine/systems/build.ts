@@ -1,8 +1,9 @@
 import { DROPS, HERO, SHRINE, ZEN, type RunConfig } from '../config';
 import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS,
   MAX_LEVEL, MONK_LEAN, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE,
-  OPENING_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS, xpToNext, type BeadsRing,
-  type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat, type SutraId } from '../content';
+  NEW_CARDS, OPENING_DEAL, PAIR_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS,
+  xpToNext, type BeadsRing, type Card, type PassiveId, type RelicId, type SpellId, type SpellLevel, type Stat,
+  type SutraId } from '../content';
 import type { SimEvent } from '../events';
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, formFlag, formRow, STAFF_FORMS, type FormFlag } from '../forms';
 import { pullGems } from './drops';
@@ -126,9 +127,15 @@ export function evolutions(p: Player): Card[] {
   return ready;
 }
 
-/** Spells and passives behind a sutra stay out of the pool until the run has it. */
-function offered(id: string, sutras: readonly SutraId[]): boolean {
+/** Spells and passives behind a sutra stay out of the pool until the run has it; engine 65's never come on a first run. */
+function offered(id: string, sutras: readonly SutraId[], first = false): boolean {
+  if (first && NEW_CARDS.includes(id)) return false;
   return !SUTRA_IDS.includes(id as SutraId) || sutras.includes(id as SutraId);
+}
+
+/** The run's whole pool for p (cardPool with the run's sutras and first-run rule). */
+function runPool(s: SimState, p: Player): Card[] {
+  return cardPool(p, s.config.sutras, !!s.config.firstRun);
 }
 
 /** The technique a run with config `c` actually starts with, or null when the engine ignores it. */
@@ -150,17 +157,21 @@ export function startTechnique(p: Player, c: RunConfig): void {
   p.level = 2;
 }
 
-/** The cards that can still be picked, in a fixed order (the deal draws from it). */
-export function cardPool(p: Player, sutras: readonly SutraId[] = []): Card[] {
+/**
+ * The cards that can still be picked, in a fixed order (the deal draws from it). A first run (`first`) never
+ * deals engine 65's cards (content.ts NEW_CARDS): its first deals and its pool stay as they were.
+ */
+export function cardPool(p: Player, sutras: readonly SutraId[] = [], first = false): Card[] {
   const pool: Card[] = [];
   if (p.relic < MAX_LEVEL) pool.push({ kind: 'relic', id: p.relicId });
   for (const sp of p.spells) if (sp.level < MAX_LEVEL) pool.push({ kind: 'spell', id: sp.id });
   if (p.spells.length < MAX_SPELLS) {
-    for (const id of SPELL_IDS) if (offered(id, sutras) && !p.spells.some((sp) => sp.id === id)) pool.push({ kind: 'spell', id });
+    for (const id of SPELL_IDS) if (offered(id, sutras, first) && !p.spells.some((sp) => sp.id === id)) pool.push({ kind: 'spell', id });
   }
   for (const ps of p.passives) if (ps.level < MAX_LEVEL) pool.push({ kind: 'passive', id: ps.id });
   if (p.passives.length < MAX_PASSIVES) {
-    for (const id of PASSIVE_IDS) if (offered(id, sutras) && !p.passives.some((ps) => ps.id === id)) pool.push({ kind: 'passive', id });
+    for (const id of PASSIVE_IDS)
+      if (offered(id, sutras, first) && !p.passives.some((ps) => ps.id === id)) pool.push({ kind: 'passive', id });
   }
   return p.banned.length > 0 ? pool.filter((c) => !banned(p, c)) : pool;
 }
@@ -182,18 +193,29 @@ export function deal(s: SimState, p: Player, hand = false): Card[] {
   if (fixed && first.length < size) first.push(fixed);
   const pool = dealPool(s, p).filter((c) => !(fixed && c.kind === fixed.kind && c.id === fixed.id));
   const n = Math.min(size - first.length, pool.length);
-  for (let i = 0; i < n; i++) {
-    const j = i + s.cards.int(pool.length - i);
-    const t = pool[i];
-    pool[i] = pool[j];
-    pool[j] = t;
+  const tickets = s.config.firstRun ? pool : pool.concat(pool.flatMap((c) => (pairs(p, c) ? Array<Card>(PAIR_DEAL - 1).fill(c) : [])));
+  // a partial shuffle over the tickets, a card drawn twice counted once (a first run: the plain shuffle, as engine 64)
+  const dealt: Card[] = [];
+  for (let i = 0; dealt.length < n; i++) {
+    const j = i + s.cards.int(tickets.length - i);
+    const t = tickets[i];
+    tickets[i] = tickets[j];
+    tickets[j] = t;
+    // an extra ticket is the same object as its card, so includes finds it
+    if (!dealt.includes(tickets[i])) dealt.push(tickets[i]);
   }
-  return first.concat(pool.slice(0, n));
+  return first.concat(dealt);
+}
+
+/** Card `c` is a new passive that would evolve a spell `p` holds, or the relic (PAIR_DEAL). */
+function pairs(p: Player, c: Card): boolean {
+  if (c.kind !== 'passive' || p.passives.some((ps) => ps.id === c.id)) return false;
+  return EVOLVE_PAIR[p.relicId] === c.id || p.spells.some((sp) => !sp.evolved && EVOLVE_PAIR[sp.id] === c.id);
 }
 
 /** What this level-up deals from: the opening spells on the first ones, else the whole pool. */
 export function dealPool(s: SimState, p: Player): Card[] {
-  return p.level <= 1 + OPENING_DEAL.deals ? openingPool(s, p) : cardPool(p, s.config.sutras);
+  return p.level <= 1 + OPENING_DEAL.deals ? openingPool(s, p) : runPool(s, p);
 }
 
 /** A first run's first level-up the player picks by hand (FIRST_RUN_PICK); a level is reached once, so it comes once. */
@@ -205,7 +227,7 @@ function firstPick(s: SimState, p: Player): boolean {
 function firstRunCard(s: SimState, p: Player): Card | null {
   const card = s.config.firstRun ? FIRST_RUN_DEALS[p.level - 2] : undefined;
   if (!card) return null;
-  return cardPool(p, s.config.sutras).some((c) => c.kind === card.kind && c.id === card.id) ? card : null;
+  return runPool(s, p).some((c) => c.kind === card.kind && c.id === card.id) ? card : null;
 }
 
 /**
@@ -221,12 +243,12 @@ export function openingSpells(p: Player): SpellId[] {
 
 /** The opening spells not yet owned; the whole pool if they cannot fill an offer. */
 function openingPool(s: SimState, p: Player): Card[] {
-  const spells = openingSpells(p);
+  const spells = openingSpells(p).filter((id) => offered(id, [], !!s.config.firstRun));
   const pool: Card[] = spells.filter((id) => !p.spells.some((sp) => sp.id === id) && !p.banned.includes(id)).map((id) => ({
     kind: 'spell',
     id,
   }));
-  return pool.length >= OFFER_SIZE && p.spells.length < MAX_SPELLS ? pool : cardPool(p, s.config.sutras);
+  return pool.length >= OFFER_SIZE && p.spells.length < MAX_SPELLS ? pool : runPool(s, p);
 }
 
 /** Levels up while the experience allows and no offer is open; one offer at a time. */

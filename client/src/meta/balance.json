@@ -260,7 +260,7 @@
     { "kind": "inscriptions", "n": 5, "jade": 30 },
     { "kind": "inscriptions", "n": 10, "jade": 60 },
     { "kind": "techniques", "n": 5, "jade": 30 },
-    { "kind": "techniques", "n": 11, "jade": 60 }
+    { "kind": "techniques", "n": 14, "jade": 60 }
   ],
   "monks": { "kicker": 0, "fat": 500, "novice": 300 },
   "trial": {

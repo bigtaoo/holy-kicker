@@ -1,4 +1,4 @@
-import { FP, SOURCES, type SimState } from '@hk/engine';
+import { FP, litTags, SOURCES, type SimState } from '@hk/engine';
 import type { PropValue } from '@hk/protocol';
 import type { Attention } from '../platform/types';
 import type { TutorialStep } from '../ui/hud/tutorial';
@@ -29,6 +29,8 @@ export function runBuild(s: SimState, kills: number): Record<string, PropValue> 
   return {
     spells: p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '+' : ''}`).join(','),
     passives: p.passives.map((ps) => `${ps.id}${ps.level}`).join(','),
+    // the synergy tags lit, `<tag><count>` most first (docs/cards.md)
+    tags: litTags(p),
     relicLv: p.relic,
     awakened: p.awakened,
     moving: p.live > 0 ? Math.round((100 * p.moved) / p.live) : 0,

@@ -72,6 +72,9 @@
   "kick": [
    "audio/sfx/kick.mp3"
   ],
+  "lantern": [
+   "audio/sfx/lantern.mp3"
+  ],
   "levelUp": [
    "audio/sfx/levelUp.mp3"
   ],
@@ -87,8 +90,14 @@
   "pop": [
    "audio/sfx/pop.mp3"
   ],
+  "pounce": [
+   "audio/sfx/pounce.mp3"
+  ],
   "revive": [
    "audio/sfx/revive.mp3"
+  ],
+  "rise": [
+   "audio/sfx/rise.mp3"
   ],
   "roar": [
    "audio/sfx/roar.mp3"

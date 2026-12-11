@@ -1,4 +1,5 @@
 import { Container, Graphics, type Text } from 'pixi.js';
+import { SYNERGY } from '@hk/engine';
 import { t } from '../../i18n';
 import { COLORS, shade } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
@@ -7,6 +8,8 @@ import { beadRing } from './beads';
 import { evolvedIcon, iconSprite, KIND_RIM, type IconSheet } from './buildBar';
 import { KICK_BEADS } from './hudKick';
 import type { BuildReview, ReviewRow } from './buildReview';
+import { litLines, tagName } from './synergyRows';
+import { CHIP_H, tagChip, tagGlyph } from './tagGlyph';
 
 // The build page (buildReview.ts has its numbers), on the pause panel's Build tab and on the
 // results: a row per damage source, its icon, its name (the evolved name once it evolved) over its
@@ -67,8 +70,51 @@ export function buildPage(review: BuildReview, icons: IconSheet, w = 840, only?:
     });
     y += ICON + 90;
   }
+  if (only !== 'rows' && review.synergies.length > 0) y = synergies(view, review, w, y);
   return { view, height: y };
 }
+
+/**
+ * The tags held under the passives: their chips two to a row, the tag's name with its count out of
+ * the next tier, and a line for each bonus they light; returns the new bottom.
+ */
+function synergies(view: Container, review: BuildReview, w: number, top: number): number {
+  let y = top + (top > 0 ? 20 : 0);
+  const title = fit(label(t('synergy.title'), 48, COLORS.dim), w, HEAD);
+  title.position.set(0, y + HEAD / 2);
+  view.addChild(title);
+  y += HEAD;
+  const colW = (w - CHIP_GAP) / 2;
+  review.synergies.forEach((c, i) => {
+    const chip = tagChip(c, colW, tagName(c.tag));
+    chip.view.position.set((i % 2 === 0 ? -w / 2 : CHIP_GAP / 2) + (colW - chip.width) / 2,
+      y + Math.floor(i / 2) * (CHIP_H + 16) + CHIP_H / 2);
+    view.addChild(chip.view);
+  });
+  y += Math.ceil(review.synergies.length / 2) * (CHIP_H + 16);
+  const lit = litLines(review.synergies);
+  if (lit.length === 0) {
+    const hint = label(t('synergy.hint', { a: SYNERGY.tiers[0], b: SYNERGY.tiers[1] }), 48, COLORS.dim, { wordWrap: true,
+      wordWrapWidth: w });
+    hint.anchor.set(0.5, 0);
+    hint.y = y + 8;
+    view.addChild(hint);
+    return y + hint.height + 24;
+  }
+  for (const { tag, line } of lit) {
+    const glyph = tagGlyph(tag, 26);
+    glyph.position.set(-w / 2 + 30, y + 36);
+    // wrapped, never shrunk: the line keeps the 48 floor
+    const l = label(line, 48, COLORS.gold, { wordWrap: true, wordWrapWidth: w - 80, align: 'left' });
+    l.anchor.set(0, 0);
+    l.position.set(-w / 2 + 70, y + 8);
+    view.addChild(glyph, l);
+    y += Math.max(72, l.height + 16);
+  }
+  return y + 10;
+}
+
+const CHIP_GAP = 24;
 
 interface Cols {
   w: number;

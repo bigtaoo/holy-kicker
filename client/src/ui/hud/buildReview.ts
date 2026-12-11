@@ -1,4 +1,5 @@
 import { SOURCES, spellSource, totalDealt, type MonkId, type PassiveId, type Player, type RelicId, type SpellId } from '@hk/engine';
+import { synergyRows, type TagChip } from './synergyRows';
 
 // The build page's numbers (docs/content.md "Build tally"), shown on the pause panel's Build tab
 // and on the results: each source of the hero's damage with its level, whether it evolved, its
@@ -26,6 +27,8 @@ export interface ReviewRow {
 export interface BuildReview {
   rows: ReviewRow[];
   passives: { id: PassiveId; level: number }[];
+  /** Each tag held, most first, with its count out of its next tier (synergyRows.ts). */
+  synergies: TagChip[];
   /** All the damage dealt and all the foes felled. */
   total: number;
   kills: number;
@@ -49,6 +52,7 @@ export function buildReview(p: Player): BuildReview {
   return {
     rows,
     passives: p.passives.map((ps) => ({ id: ps.id, level: ps.level })),
+    synergies: synergyRows(p),
     total,
     kills: p.kills.reduce((n, k) => n + k, 0),
   };

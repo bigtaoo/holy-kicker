@@ -102,13 +102,14 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-10 for ENGINE_VERSION 64: every monk's guard after his kick (MONK_KICK kickGuard,
-    // ringGuard, dashGuard 1.5 s), the kicker's body flying at a boss, his crit +10 and regen 5 and the novice
-    // without his health cost (MONK_STATS); mob health from chapter 2 up (chapters.ts LADDER.hp x1.35 to x2.4).
+    // Recorded 2026-12-11 for ENGINE_VERSION 65: tags and synergies (synergy.ts), the three summon spells
+    // (summons.ts, systems/guardians.ts) and the three passives (Lamp Oil, Demon-Quelling, Temple Vow) in the
+    // pool and the opening deal, and a second ticket in the level-up draw for the passive that would evolve a held
+    // spell (PAIR_DEAL; docs/cards.md).
     // Earlier versions and what each one changed:
     // docs/changelog.md and this file's git history.
     // A change here is a rules change: bump the version.
-    expect(ENGINE_VERSION).toBe(64);
+    expect(ENGINE_VERSION).toBe(65);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
     expect(run(CHAPTER, 1800, 1800).hashes[0]).toBe(GOLDEN_CHAPTER);
     expect(run(MARSH, 4800, 4800).hashes[0]).toBe(GOLDEN_MARSH);
@@ -139,16 +140,16 @@ describe('Engine', () => {
   });
 });
 
-const GOLDEN = 4250336862;
-const GOLDEN_CHAPTER = 1467086897;
-const GOLDEN_MARSH = 318296958;
-const GOLDEN_SNOW = 291650917;
-const GOLDEN_GHOST = 2925997220;
-const GOLDEN_PEAK = 4245572267;
-const GOLDEN_ACT2 = 3347848715;
-const GOLDEN_ACT3 = 1367371061;
-const GOLDEN_LATE = 4185408083;
-const GOLDEN_HARD = 3701824271;
-const GOLDEN_FAT = 717152050;
-const GOLDEN_NOVICE = 825645691;
-const GOLDEN_MUTATED = [2116253050, 4156535880, 954955593];
+const GOLDEN = 933958511;
+const GOLDEN_CHAPTER = 3998814172;
+const GOLDEN_MARSH = 2084641722;
+const GOLDEN_SNOW = 2870902987;
+const GOLDEN_GHOST = 826627338;
+const GOLDEN_PEAK = 342013549;
+const GOLDEN_ACT2 = 1013001021;
+const GOLDEN_ACT3 = 3479939333;
+const GOLDEN_LATE = 1566852427;
+const GOLDEN_HARD = 4224986612;
+const GOLDEN_FAT = 3797610632;
+const GOLDEN_NOVICE = 3560933974;
+const GOLDEN_MUTATED = [486863572, 1927913673, 915799280];

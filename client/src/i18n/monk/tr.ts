@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesTr } from './foes/tr';
+import { monkSynergyTr } from './synergy/tr';
 
 // Holy Kicker in Turkish: the same keys as monk/en.ts.
 export const monkTr: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkTr: Table<typeof monkEn> = {
       cooldown: 'Büyü bekleme {a} → {b}',
       area: 'Büyü alanı {a} → {b}',
       duration: 'Büyü süresi {a} → {b}',
+      spell: 'Büyü hasarı {a} → {b}',
+      big: 'Seçkinlere ve patronlara {a} → {b}',
+      summon: 'Çağrı hasarı {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkTr: Table<typeof monkEn> = {
     talisman: { name: 'Gök Mührü', desc: 'İsabet eden her tılsım bir mühürle patlar' },
     bomb: { name: 'Gök Gürültüsü Yağmuru', desc: 'Aynı anda farklı düşmanlara {n} bomba atar' },
     knives: { name: 'Bin Bıçak', desc: 'Atılan bıçaklar geri döner, gidişte de dönüşte de keser' },
+    lions: { name: 'Altın Aslanlar', desc: '{n} yaldızlı aslan; öldüren atılış yeniden atılır' },
+    wooden: { name: 'Tahta Sokak', desc: 'Sıralı {n} kukla düşmanları çeker, batarken patlar' },
+    lanterns: { name: 'Fener Şenliği', desc: '{n} fener, her biri düşerken patlar' },
   },
   shrine: {
     heal: { name: 'Şifa' },
@@ -115,6 +122,9 @@ export const monkTr: Table<typeof monkEn> = {
     talisman: { name: 'Mühür Tılsımları', desc: '{n} tılsım farklı düşmanların peşine düşer', count: 'Tılsım {a} → {b}' },
     bomb: { name: 'Gök Gürültüsü Ateşi', desc: 'Atılan bomba {n} küçük bombaya ayrılır', count: 'Küçük bomba {a} → {b}' },
     knives: { name: 'Bıçak Çemberi', desc: 'En fazla {n} bıçak etrafında döner, sonra fırlar', count: 'Bıçak {a} → {b}' },
+    lions: { name: 'Tapınak Aslanları', desc: 'Taş aslanlar yanında koşar, yakın düşmanlara atılır', count: 'Aslan {a} → {b}' },
+    wooden: { name: 'Tahta Adamlar', desc: 'Kalabalığa antrenman kuklaları diker, {s} sn kollarını savururlar', count: 'Kukla {a} → {b}' },
+    lanterns: { name: 'Gök Fenerleri', desc: 'Fenerler düşmanlara süzülür ve orada {s} sn yanar', count: 'Fener {a} → {b}' },
   },
   passive: {
     calm: { name: 'Sakin Zihin', desc: 'Büyü bekleme −%{n}', blurb: 'Büyülerin daha çabuk hazır olur' },
@@ -125,6 +135,9 @@ export const monkTr: Table<typeof monkEn> = {
     wrath: { name: 'Gazap' },
     karma: { name: 'Karma' },
     focus: { name: 'Odak', desc: 'Büyü süresi +%{n}, darbe sonrası koruma +%{m}', blurb: 'Büyüler daha uzun sürer, darbeden sonra daha güvende' },
+    oil: { name: 'Kandil Yağı', desc: 'Büyü hasarı +%{n}', blurb: 'Büyülerin daha sert vurur' },
+    quell: { name: 'İblis Avcısı', desc: 'Seçkinlere ve patronlara büyü +%{n}', blurb: 'Büyülerin seçkinleri ve patronları kırar' },
+    vow: { name: 'Tapınak Andı', desc: 'Çağrı hasarı +%{n}, %{m} daha sık saldırır', blurb: 'Çağrıların daha iyi dövüşür' },
   },
   boss: {
     abbot: 'Düşmüş Başrahip',
@@ -321,6 +334,9 @@ export const monkTr: Table<typeof monkEn> = {
     area: 'Büyü alanı +%{n}',
     duration: 'Büyü süresi +%{n}',
     copper: 'Turlardan bakır +%{n}',
+    spell: 'Büyü hasarı +%{n}',
+    big: 'Seçkinlere ve patronlara büyü +%{n}',
+    summon: 'Çağrı hasarı +%{n}',
   },
   train: {
     progress: 'Talim {n}/{total}',
@@ -436,4 +452,5 @@ export const monkTr: Table<typeof monkEn> = {
     },
   },
   ...monkFoesTr,
+  ...monkSynergyTr,
 };

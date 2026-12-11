@@ -38,8 +38,11 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'splash';
     case 'howl':
       return 'howl';
+    // the Bone Witch's summons, or a hero's Wooden Man rising and Sky Lanterns taking off (engine 65)
     case 'summon':
-      return 'summon';
+      return 'spell' in e ? (e.spell === 'wooden' ? 'rise' : 'lantern') : 'summon';
+    case 'pounce':
+      return 'pounce';
     case 'bossCast':
       return 'bossCast';
     case 'bossWindup':

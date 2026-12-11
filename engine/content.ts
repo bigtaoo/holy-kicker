@@ -11,6 +11,13 @@ export const MAX_LEVEL = 5;
 export const MAX_SPELLS = 4;
 export const MAX_PASSIVES = 4;
 export const OFFER_SIZE = 3;
+/**
+ * Tickets a level-up's draw gives the passive that would evolve a spell (or the relic) the hero holds,
+ * against one for every other card (outside a first run; one card never shows twice in a hand). Engine 65's
+ * 25 cards dealt those passives less often than engine 64's 19 and the bot evolved 1.3 times a run, not 1.7
+ * (docs/cards.md "As built").
+ */
+export const PAIR_DEAL = 2;
 
 /**
  * Experience from level L to L + 1: first + step * (L - 1) + square * (L - 1)^2, and from the
@@ -26,9 +33,25 @@ export function xpToNext(level: number): number {
   return l > 0 ? Math.max(LEVELING.least, xp) : xp;
 }
 
-export type SpellId = 'palm' | 'bolt' | 'incense' | 'bell' | 'cymbal' | 'lotus' | 'halo' | 'roar' | 'talisman' | 'bomb' | 'knives';
+export type SpellId =
+  | 'palm'
+  | 'bolt'
+  | 'incense'
+  | 'bell'
+  | 'cymbal'
+  | 'lotus'
+  | 'halo'
+  | 'roar'
+  | 'talisman'
+  | 'bomb'
+  | 'knives'
+  | 'lions'
+  | 'wooden'
+  | 'lanterns';
 export const SPELL_IDS: readonly SpellId[] = ['palm', 'bolt', 'incense', 'bell', 'cymbal', 'lotus', 'halo', 'roar', 'talisman', 'bomb',
-  'knives'];
+  'knives', 'lions', 'wooden', 'lanterns'];
+/** The cards engine 65 added (docs/cards.md): a first run never deals them. */
+export const NEW_CARDS: readonly string[] = ['lions', 'wooden', 'lanterns', 'oil', 'quell', 'vow'];
 
 /**
  * One spell level. `count` is palms (palm), jumps (bolt), cymbals (cymbal) or beams (halo); `radius` the
@@ -74,13 +97,22 @@ export const SPELL_LEVELS: Readonly<Record<SpellId, readonly SpellLevel[]>> = {
   bomb: [lv(1.5, 2, 220, 0, 130), lv(1.5, 3, 220, 0, 130), lv(1.3, 3, 250, 0, 130), lv(1.3, 4, 250, 0, 170), lv(1.1, 5, 280, 0, 170)],
   // a knife joins the circle around the hero every cooldown, up to `count`; the full circle volleys out (radius: hit)
   knives: [lv(0.5, 3, 55, 0, 60), lv(0.45, 4, 55, 0, 60), lv(0.4, 5, 60, 0, 70), lv(0.35, 6, 60, 0, 80), lv(0.3, 8, 65, 0, 90)],
+  // `count` stone lions trot at the hero's side and pounce on what comes near; cooldown: between pounces, radius: the pounce's bite
+  lions: [lv(1.6, 1, 140, 0, 90), lv(1.4, 1, 150, 0, 100), lv(1.4, 2, 160, 0, 100), lv(1.2, 2, 170, 0, 110), lv(1, 3, 180, 0, 130)],
+  // wooden men planted at the crowd, solid, spinning their arms: radius the sweep, life how long they stand
+  wooden: [lv(6, 1, 160, 4, 50), lv(6, 1, 170, 4.5, 50), lv(5, 1, 180, 4.5, 60), lv(5, 2, 190, 5, 60), lv(4, 2, 210, 5, 80)],
+  // sky lanterns drift to `count` crowds and burn there for `life` (radius: the fire)
+  lanterns: [lv(3, 1, 150, 2, 40), lv(3, 2, 150, 2, 40), lv(2.6, 2, 170, 2.5, 50), lv(2.6, 3, 170, 2.5, 50), lv(2.2, 3, 200, 3, 60)],
 };
 
 /**
  * A new player's first level-ups show something on screen: the first `deals` offers are only
  * these attack spells (the ones not yet owned), never a stat card.
  */
-export const OPENING_DEAL = { deals: 2, spells: ['cymbal', 'bolt', 'palm', 'incense', 'talisman', 'bomb', 'knives'] as readonly SpellId[] };
+export const OPENING_DEAL = {
+  deals: 2,
+  spells: ['cymbal', 'bolt', 'palm', 'incense', 'talisman', 'bomb', 'knives', 'lions', 'lanterns'] as readonly SpellId[],
+};
 
 /**
  * A new player's first run (RunConfig.firstRun) steers to the healing incense: its first
@@ -149,9 +181,9 @@ export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
  * and the monk panel shows them.
  */
 export const MONK_LEAN: Readonly<Record<MonkId, readonly (SpellId | PassiveId | 'relic')[]>> = {
-  kicker: ['wrath', 'bomb', 'eye', 'relic'],
-  fat: ['bell', 'palm', 'iron', 'halo', 'roar'],
-  novice: ['legs', 'lotus', 'incense', 'rice'],
+  kicker: ['wrath', 'bomb', 'eye', 'relic', 'quell'],
+  fat: ['bell', 'palm', 'iron', 'halo', 'roar', 'wooden'],
+  novice: ['legs', 'lotus', 'incense', 'rice', 'lanterns'],
 };
 
 export type SutraId = 'lotus' | 'halo' | 'roar' | 'focus';
@@ -209,8 +241,6 @@ export const SPELL_CAST = {
   retry: ticks(0.3),
   /** A newly learned spell first casts after this long. */
   first: ticks(0.5),
-  /** Spells deal this share of their damage to the elite and the boss (content.md roles). */
-  bigPercent: 50,
   /** After the bell breaks the hero is untouchable this long (the blow it took). */
   bellGuard: ticks(0.5),
   /** Cymbals are only thrown with an enemy this close to aim at. */
@@ -265,9 +295,27 @@ export const KNIVES = {
   life: ticks(0.6),
 };
 
-export type Stat = 'cooldown' | 'maxHp' | 'speed' | 'area' | 'regen' | 'crit' | 'xp' | 'magnet' | 'duration' | 'guard' | 'attack';
-export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 'regen', 'crit', 'xp', 'magnet', 'duration', 'guard',
-  'attack'];
+export type Stat =
+  | 'cooldown'
+  | 'maxHp'
+  | 'speed'
+  | 'area'
+  | 'regen'
+  | 'crit'
+  | 'xp'
+  | 'magnet'
+  | 'duration'
+  | 'guard'
+  | 'attack'
+  | 'spell'
+  | 'big'
+  | 'summon';
+/**
+ * `spell` (Lamp Oil): every spell hit, percent; `big` (Demon-Quelling): points onto the elite's and boss'
+ * share (synergy.ts BIG_SHARE); `summon` (Temple Vow): summon damage, percent.
+ */
+export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 'regen', 'crit', 'xp', 'magnet', 'duration', 'guard', 'attack',
+  'spell', 'big', 'summon'];
 
 /**
  * Stats the hero brings into a run from outside it (gear and training, docs/design.md "Meta
@@ -275,8 +323,8 @@ export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 're
  * only comes from here: it grows every hit by percent.
  */
 export type StatBonus = Readonly<Partial<Record<Stat, number>>>;
-export type PassiveId = 'calm' | 'iron' | 'legs' | 'eye' | 'rice' | 'wrath' | 'karma' | 'focus';
-export const PASSIVE_IDS: readonly PassiveId[] = ['calm', 'iron', 'legs', 'eye', 'rice', 'wrath', 'karma', 'focus'];
+export type PassiveId = 'calm' | 'iron' | 'legs' | 'eye' | 'rice' | 'wrath' | 'karma' | 'focus' | 'oil' | 'quell' | 'vow';
+export const PASSIVE_IDS: readonly PassiveId[] = ['calm', 'iron', 'legs', 'eye', 'rice', 'wrath', 'karma', 'focus', 'oil', 'quell', 'vow'];
 
 export interface PassiveDef {
   stat: Stat;
@@ -300,7 +348,14 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDef>> = {
   karma: { stat: 'xp', perLevel: 12, also: { stat: 'magnet', perLevel: 20 } },
   // how long spells last (seeds, rings, prints, cymbal flights) and the untouchable time after a blow
   focus: { stat: 'duration', perLevel: 10, also: { stat: 'guard', perLevel: 20 } },
+  // engine 65 (docs/cards.md): Lamp Oil, Demon-Quelling (50 -> 100 at level 5), Temple Vow (summon damage, and they strike quicker)
+  oil: { stat: 'spell', perLevel: 7 },
+  quell: { stat: 'big', perLevel: 10 },
+  vow: { stat: 'summon', perLevel: 15 },
 };
+
+/** Temple Vow: summons strike this much quicker per level, percent. */
+export const VOW_HASTE = 8;
 
 /**
  * Evolutions (docs/content.md): a spell at MAX_LEVEL plus its paired passive at any level
@@ -325,6 +380,9 @@ export const EVOLVE_PAIR: Readonly<Record<SpellId | RelicId, PassiveId>> = {
   talisman: 'calm',
   bomb: 'eye',
   knives: 'wrath',
+  lions: 'quell',
+  wooden: 'vow',
+  lanterns: 'oil',
 };
 
 /** The awakened cuju (Meteor Ball): every bounce also sends two splinters at other targets. */
@@ -353,6 +411,12 @@ export const SPELL_EVOLVED: Readonly<Record<SpellId, SpellLevel>> = {
   bomb: lv(1.1, 5, 280, 0, 170),
   // Thousand Blades: volleyed knives fly back to the circle, cutting both ways
   knives: lv(0.22, 10, 70, 0, 110),
+  // Golden Lions: a pounce that fells chains to up to LIONS.chain more within reach
+  lions: lv(1, 4, 200, 0, 150),
+  // Wooden Lane: three in a row, pulling the mobs near, bursting as they sink (WOODEN)
+  wooden: lv(4, 3, 230, 5, 90),
+  // Lantern Festival: each lantern lands with a blast (LANTERNS.landPercent)
+  lanterns: lv(2.2, 5, 240, 3, 60),
 };
 
 export const EVOLVE = {

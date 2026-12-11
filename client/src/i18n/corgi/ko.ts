@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Korean: the same keys as corgi/en.ts. The XP pickups are 간식 (treats),
 // so 보석 is the premium currency.
@@ -72,6 +73,9 @@ export const corgiKo: Table<typeof corgiEn> = {
       cooldown: '가젯 재사용 대기 {a} → {b}',
       area: '가젯 범위 {a} → {b}',
       duration: '가젯 지속 {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiKo: Table<typeof corgiEn> = {
     talisman: { name: '미사일 폭풍', desc: '명중한 미사일이 터져 주변 벌레까지 휩씀' },
     bomb: { name: '융단 폭격', desc: '수류탄 {n}개를 한 번에 서로 다른 벌레에게 던짐' },
     knives: { name: '표창 폭풍', desc: '날린 표창이 돌아와 오가며 벰' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: '구급 키트' },
@@ -116,6 +123,9 @@ export const corgiKo: Table<typeof corgiEn> = {
     talisman: { name: '유도 미사일', desc: '미사일 {n}발이 각기 다른 벌레를 쫓음', count: '미사일 {a} → {b}' },
     bomb: { name: '집속 수류탄', desc: '던진 수류탄이 자탄 {n}개로 터짐', count: '자탄 {a} → {b}' },
     knives: { name: '플라즈마 표창', desc: '표창 최대 {n}개가 주위를 돌다 한꺼번에 날아감', count: '표창 {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: '냉각수', desc: '가젯 재사용 대기 −{n}%', blurb: '가젯을 더 빨리 다시 써요' },
@@ -126,6 +136,9 @@ export const corgiKo: Table<typeof corgiEn> = {
     wrath: { name: '조준경' },
     karma: { name: '간식 자석' },
     focus: { name: '배터리', desc: '가젯 지속 +{n}%, 피격 후 무적 +{m}%', blurb: '가젯이 오래가고, 맞은 뒤 더 안전해요' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: '타이탄 딱정벌레',
@@ -322,6 +335,9 @@ export const corgiKo: Table<typeof corgiEn> = {
     area: '가젯 범위 +{n}%',
     duration: '가젯 지속 +{n}%',
     copper: '판당 볼트 +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: '부트캠프 {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiKo: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: '슈퍼 덮치기' },
 };

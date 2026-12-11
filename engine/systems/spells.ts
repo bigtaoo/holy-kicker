@@ -4,7 +4,7 @@ import type { SimEvent } from '../events';
 import { dist2, TICK_RATE } from '../math/fixed';
 import { ownerOf, type Palm, type Player, type SimState, type SpellSlot } from '../state';
 import { lasting, slotStats, stat } from './build';
-import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
+import { aimTarget, damage, targetAt } from './combat';
 import { cymbalSystem, flingCymbal, spinWheel, throwCymbals } from './cymbals';
 import { bombSystem, throwBombs } from './bombs';
 import { dartSystem } from './darts';
@@ -13,11 +13,15 @@ import { dropLotus, haloSystem, lotusSystem, roar } from './sutras';
 import { castTalismans, talismanSystem } from './talismans';
 import { INSCRIPTION } from '../inscriptions';
 import { credit, creditTo, spellSource, SRC_OTHER } from '../tally';
+import { bigShare, vowHaste, zenStep } from './synergyHits';
+import { area, crowd, placeField } from './spellArea';
+import { castLanterns, castLions, castWooden, guardianSystem } from './guardians';
+import { TAGS } from '../synergy';
 
 // Area spells. Each player casts the spells of their build on their own cooldowns (shrunk by
 // the cooldown stat, grown by the area stat); the sandbox can also cast the stress-test spells
 // round-robin around the first player at the run's rate. Spells kill the mobs they reach and
-// deal SPELL_CAST.bigPercent of their damage to the elite and the boss. The Golden Bell is a
+// deal a share of their damage (synergyHits.ts bigShare) to the elite and the boss. The Golden Bell is a
 // shield rather than a cast: its cooldown raises it, and it only recharges once a blow breaks
 // it (breakBell, from hurtPlayer). Evolved spells (docs/content.md) cast from their own row:
 // palms fall a moment after the cast (their shadow warns the crowd) and the Mountain Palm
@@ -26,21 +30,6 @@ import { credit, creditTo, spellSource, SRC_OTHER } from '../tally';
 // and the Cymbal Wheel keeps its cymbals circling the hero and flings more from its rim. The sutra spells (Lotus Steps,
 // Halo Beam, Lion's Roar) are in systems/sutras.ts; the talismans, the cluster bomb and the
 // Blade Circle in systems/talismans.ts, bombs.ts and knives.ts.
-
-/** Damage percent of a spell hit on target i. */
-function pct(s: SimState, i: number, damagePct: number): number {
-  return i < s.mobs.length ? damagePct : Math.trunc((damagePct * SPELL_CAST.bigPercent) / 100);
-}
-
-/** Damages every target within r of (x, y). */
-function area(s: SimState, events: SimEvent[], by: Player, x: number, y: number, r: number, damagePct: number): void {
-  const r2 = r * r;
-  const n = bossIndex(s);
-  for (let i = 0; i <= n; i++) {
-    const t = targetAt(s, i);
-    if (t && dist2(t.x - x, t.y - y) < r2) damage(s, events, i, by, null, pct(s, i, damagePct));
-  }
-}
 
 /** The blast a first run's first hand-picked card sets off around the hero (FIRST_RUN_PICK). */
 export function pickBlast(s: SimState, events: SimEvent[], p: Player): void {
@@ -56,29 +45,6 @@ function near(s: SimState, p: Player, spread: number): [number, number] {
 function blast(s: SimState, events: SimEvent[], p: Player, x: number, y: number, r: number, damagePct: number): void {
   events.push({ type: 'cast', kind: 'meteor', x, y, radius: r });
   area(s, events, p, x, y, r, damagePct);
-}
-
-interface FieldMods {
-  pin?: boolean;
-  heal?: number;
-}
-
-function placeField(
-  s: SimState,
-  events: SimEvent[],
-  p: Player,
-  x: number,
-  y: number,
-  radius: number,
-  life: number,
-  damagePct: number,
-  mods: FieldMods = {},
-): void {
-  const pin = mods.pin ?? false;
-  s.fields.push({ id: s.nextId++, owner: p.owner, x, y, radius, life, damage: damagePct, age: 0, next: 0, pin, heal: mods.heal ?? 0 });
-  // the pinning print starts burning on its next field tick, after the palm's own blast
-  if (pin) s.fields[s.fields.length - 1].next = SPELL_CAST.fieldTick;
-  else events.push({ type: 'cast', kind: 'field', x, y, radius });
 }
 
 /**
@@ -97,7 +63,7 @@ function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range:
     const tx = t.x;
     const ty = t.y - SPELL_CAST.body;
     events.push({ type: 'bolt', x0: x, y0: y, x1: tx, y1: ty, gold: fork });
-    damage(s, events, best, p, null, pct(s, best, damagePct));
+    damage(s, events, best, p, null, bigShare(s, p, best, damagePct));
     x = tx;
     y = ty;
     const side = fork ? aimTarget(s, x, y, Math.trunc((range * EVOLVE.forkRangePercent) / 100), hit) : -1;
@@ -105,39 +71,10 @@ function chain(s: SimState, events: SimEvent[], p: Player, jumps: number, range:
       hit.push(side);
       const f = targetAt(s, side)!;
       events.push({ type: 'bolt', x0: x, y0: y, x1: f.x, y1: f.y - SPELL_CAST.body, gold: fork });
-      damage(s, events, side, p, null, pct(s, side, damagePct));
+      damage(s, events, side, p, null, bigShare(s, p, side, damagePct));
     }
   }
   return hit.length > 0;
-}
-
-/**
- * The centre for a palm: of a few mobs sampled within reach, the one with most mobs inside
- * the blast; the elite or boss when no mob is near. Null when nothing is in reach.
- */
-function crowd(s: SimState, p: Player, r: number, taken: readonly Palm[]): [number, number] | null {
-  const reach2 = SPELL_CAST.palmReach * SPELL_CAST.palmReach;
-  const r2 = r * r;
-  let best: [number, number] | null = null;
-  let bestN = 0;
-  for (let k = 0; k < SPELL_CAST.palmPicks && s.mobs.length > 0; k++) {
-    const m = s.mobs[s.spell.int(s.mobs.length)];
-    if (dist2(m.x - p.x, m.y - p.y) >= reach2) continue;
-    // another palm of this cast already falls here
-    if (taken.some((q) => dist2(q.x - m.x, q.y - m.y) < r2)) continue;
-    let n = 0;
-    for (const o of s.mobs) if (dist2(o.x - m.x, o.y - m.y) < r2) n++;
-    if (n > bestN) {
-      bestN = n;
-      best = [m.x, m.y];
-    }
-  }
-  if (best) return best;
-  for (let i = eliteIndex(s); i <= bossIndex(s); i++) {
-    const t = targetAt(s, i);
-    if (t && dist2(t.x - p.x, t.y - p.y) < reach2) return [t.x, t.y];
-  }
-  return null;
 }
 
 /** A spell radius grown by the area stat. */
@@ -176,6 +113,9 @@ function cast(s: SimState, events: SimEvent[], p: Player, slot: SpellSlot): bool
   if (id === 'talisman') return castTalismans(s, events, p, l.count, r, life, l.damage, slot.evolved ? scaled(p, EVOLVE.sealRadius) : 0);
   if (id === 'bomb') return throwBombs(s, events, p, slot.evolved ? EVOLVE.bombVolley : 1, l.count, r, l.damage);
   if (id === 'knives') return castKnives(s, events, p, l.count, r, l.damage, slot.evolved);
+  if (id === 'lions') return castLions(s, p, slot);
+  if (id === 'wooden') return castWooden(s, events, p, slot);
+  if (id === 'lanterns') return castLanterns(s, events, p, slot);
   if (id === 'palm') {
     const cast: Palm[] = [];
     for (let i = 0; i < l.count; i++) {
@@ -210,9 +150,13 @@ function cast(s: SimState, events: SimEvent[], p: Player, slot: SpellSlot): bool
   return true;
 }
 
-/** Ticks from a cast of `slot` to the next one (the bell's recharge after it breaks), shrunk by the cooldown stat. */
+/**
+ * Ticks from a cast of `slot` to the next one (the bell's recharge after it breaks), shrunk by the cooldown stat
+ * and, for the lions' pounces, by Temple Vow (synergyHits.ts vowHaste).
+ */
 export function spellCooldown(p: Player, slot: SpellSlot): number {
-  return Math.max(1, Math.trunc((slotStats(slot).cooldown * (100 - stat(p, 'cooldown'))) / 100));
+  const haste = slot.id === 'lions' ? vowHaste(p) : 0;
+  return Math.max(1, Math.trunc((slotStats(slot).cooldown * (100 - stat(p, 'cooldown') - haste)) / 100));
 }
 
 /** The players' own spells, each on its cooldown. */
@@ -221,7 +165,10 @@ function buildSpells(s: SimState, events: SimEvent[]): void {
     if (p.dead) continue;
     for (const sp of p.spells) {
       // a bell that is up waits for its blow; the halo always turns (haloSystem)
-      if ((sp.id === 'bell' && p.bell) || sp.id === 'halo' || --sp.cd > 0) continue;
+      if ((sp.id === 'bell' && p.bell) || sp.id === 'halo') continue;
+      // Light IV: in Zen a light spell recharges quicker
+      sp.cd -= 1 + zenStep(s, p, TAGS[sp.id].includes('light'));
+      if (sp.cd > 0) continue;
       sp.cd = cast(s, events, p, sp) ? spellCooldown(p, sp) : SPELL_CAST.retry;
     }
   }
@@ -280,7 +227,7 @@ export function spellSystem(s: SimState, events: SimEvent[]): void {
       f.next = SPELL_CAST.fieldTick;
       const by = ownerOf(s, f.owner);
       // a pinning print is the Mountain Palm's; the sandbox's stress fields count as incense
-      credit(s, spellSource(f.pin ? 'palm' : 'incense'));
+      credit(s, spellSource(f.spell ?? (f.pin ? 'palm' : 'incense')));
       area(s, events, by, f.x, f.y, f.radius, f.damage);
       if (f.heal > 0 && !by.dead && dist2(by.x - f.x, by.y - f.y) < f.radius * f.radius) {
         by.hp = Math.min(by.maxHp, by.hp + Math.max(1, Math.trunc((by.maxHp * f.heal) / 1000)));
@@ -296,4 +243,5 @@ export function spellSystem(s: SimState, events: SimEvent[]): void {
   lotusSystem(s, events);
   haloSystem(s, events);
   dartSystem(s, events);
+  guardianSystem(s, events);
 }

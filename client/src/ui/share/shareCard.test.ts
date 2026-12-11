@@ -37,6 +37,7 @@ describe('topSpells', () => {
         row('spell', 'lotus', 0, 0),
       ],
       passives: [],
+      synergies: [],
       total: 1000,
       kills: 9,
     };

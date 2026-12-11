@@ -15,8 +15,16 @@ describe('codexCellH', () => {
     expect(codexHeight(16, h)).toBeLessThanOrEqual(room);
   });
 
+  it('fits all nineteen entries (engine 65) and the detail into a 9:16 phone', () => {
+    const room = 1920 - 190 - 190 - 20;
+    const h = codexCellH(19, room);
+    expect(codexHeight(19, h)).toBeLessThanOrEqual(room);
+    const wide = 1440 - 190 - 190 - 20;
+    expect(codexHeight(19, codexCellH(19, wide, true), true)).toBeLessThanOrEqual(wide);
+  });
+
   it('never goes below its smallest cell', () => {
-    expect(codexCellH(16, 800)).toBe(150);
+    expect(codexCellH(16, 800)).toBe(136);
   });
 
   it('fits every row beside the detail into the shortest landscape lobby', () => {

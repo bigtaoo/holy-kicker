@@ -1,10 +1,10 @@
-import { SPELL_CAST } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import { ownerOf, type Dart, type Player, type SimState } from '../state';
-import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, targetAt } from './combat';
 import { credit, spellSource } from '../tally';
+import { bigShare } from './synergyHits';
 
 // Darts: the small piercing shots of the sutra spells, the Halo Beam's needles and the Lotus
 // Steps' petals (systems/sutras.ts). A dart flies straight at its speed for its life and hits
@@ -70,7 +70,7 @@ export function dartSystem(s: SimState, events: SimEvent[]): void {
       const t = targetAt(s, i);
       if (!t || dist2(t.x - d.x, t.y - d.y) >= r2 || d.hit.includes(i)) continue;
       d.hit.push(i);
-      damage(s, events, i, by, null, i >= eliteIndex(s) ? Math.trunc((d.damage * SPELL_CAST.bigPercent) / 100) : d.damage, false);
+      damage(s, events, i, by, null, bigShare(s, by, i, d.damage), false);
     }
     if (d.age < d.life) s.darts[w++] = d;
   }

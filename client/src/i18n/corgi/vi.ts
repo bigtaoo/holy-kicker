@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Vietnamese: the same keys as corgi/en.ts. The XP pickups are đồ ăn vặt
 // (treats), so "ngọc" stays the premium currency.
@@ -72,6 +73,9 @@ export const corgiVi: Table<typeof corgiEn> = {
       cooldown: 'Hồi chiêu gadget {a} → {b}',
       area: 'Phạm vi gadget {a} → {b}',
       duration: 'Thời gian gadget {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiVi: Table<typeof corgiEn> = {
     talisman: { name: 'Bão Tên Lửa', desc: 'Mỗi tên lửa trúng đích nổ tung, trúng cả bọ xung quanh' },
     bomb: { name: 'Ném Bom Rải Thảm', desc: 'Ném {n} quả lựu đạn cùng lúc vào các con bọ khác nhau' },
     knives: { name: 'Bão Sao', desc: 'Sao phóng ra bay trở về, chém cả lúc đi lẫn lúc về' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'Hộp cứu thương' },
@@ -116,6 +123,9 @@ export const corgiVi: Table<typeof corgiEn> = {
     talisman: { name: 'Tên Lửa Truy Đuổi', desc: '{n} tên lửa đuổi theo các con bọ khác nhau', count: 'Tên lửa {a} → {b}' },
     bomb: { name: 'Lựu Đạn Chùm', desc: 'Lựu đạn nổ thành {n} bom con', count: 'Bom con {a} → {b}' },
     knives: { name: 'Sao Plasma', desc: 'Tối đa {n} sao plasma xoay quanh bạn, rồi bay ra', count: 'Sao {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'Chất Làm Mát', desc: 'Hồi chiêu gadget −{n}%', blurb: 'Gadget hồi lại nhanh hơn' },
@@ -126,6 +136,9 @@ export const corgiVi: Table<typeof corgiEn> = {
     wrath: { name: 'Ống Ngắm' },
     karma: { name: 'Nam Châm Đồ Ăn Vặt' },
     focus: { name: 'Pin', desc: 'Thời gian gadget +{n}%, bất tử sau khi trúng đòn +{m}%', blurb: 'Gadget kéo dài hơn, an toàn hơn sau khi trúng đòn' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'Bọ Cánh Cứng Titan',
@@ -322,6 +335,9 @@ export const corgiVi: Table<typeof corgiEn> = {
     area: 'Phạm vi gadget +{n}%',
     duration: 'Thời gian gadget +{n}%',
     copper: 'Ốc vít mỗi trận +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'Trại huấn luyện {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiVi: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'Cú vồ siêu cấp' },
 };

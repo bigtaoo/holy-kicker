@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesPl } from './foes/pl';
+import { monkSynergyPl } from './synergy/pl';
 
 // Holy Kicker in Polish: the same keys as monk/en.ts.
 export const monkPl: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkPl: Table<typeof monkEn> = {
       cooldown: 'Odnowienie zaklęć {a} → {b}',
       area: 'Obszar zaklęć {a} → {b}',
       duration: 'Czas trwania zaklęć {a} → {b}',
+      spell: 'Obrażenia zaklęć {a} → {b}',
+      big: 'Przeciw elitom i bossom {a} → {b}',
+      summon: 'Obrażenia przywołańców {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkPl: Table<typeof monkEn> = {
     talisman: { name: 'Niebiańska Pieczęć', desc: 'Każdy trafiający talizman wybucha pieczęcią' },
     bomb: { name: 'Deszcz Gromów', desc: 'Rzuca {n} {n|one:bombę|few:bomby|many:bomb|other:bomby} naraz w różnych wrogów' },
     knives: { name: 'Tysiąc Ostrzy', desc: 'Rzucone noże wracają do ciebie i tną w obie strony' },
+    lions: { name: 'Złote lwy', desc: 'Złote lwy: {n}; skok, który zabija, skacze znowu' },
+    wooden: { name: 'Aleja manekinów', desc: 'Manekiny w rzędzie ({n}) przyciągają wrogów i wybuchają, zapadając się' },
+    lanterns: { name: 'Święto lampionów', desc: 'Lampiony: {n}, każdy wybucha przy lądowaniu' },
   },
   shrine: {
     heal: { name: 'Leczenie' },
@@ -115,6 +122,9 @@ export const monkPl: Table<typeof monkEn> = {
     talisman: { name: 'Talizmany Pieczęci', desc: '{n} {n|one:talizman goni|few:talizmany gonią|many:talizmanów goni|other:talizmanu goni} różnych wrogów', count: 'Talizmany {a} → {b}' },
     bomb: { name: 'Ogień Gromu', desc: 'Rzucona bomba rozpada się na {n} {n|one:bombkę|few:bombki|many:bombek|other:bombki}', count: 'Bombki {a} → {b}' },
     knives: { name: 'Krąg Ostrzy', desc: 'Do {n} noży krąży wokół ciebie, potem wylatują', count: 'Noże {a} → {b}' },
+    lions: { name: 'Lwy świątyni', desc: 'Kamienne lwy biegną u twego boku i skaczą na bliskich wrogów', count: 'Lwy {a} → {b}' },
+    wooden: { name: 'Drewniane manekiny', desc: 'Stawia w tłumie manekiny, które machają rękami przez {s}s', count: 'Manekiny {a} → {b}' },
+    lanterns: { name: 'Lampiony', desc: 'Lampiony lecą do wrogów i płoną tam przez {s}s', count: 'Lampiony {a} → {b}' },
   },
   passive: {
     calm: { name: 'Spokojny Umysł', desc: 'Odnowienie zaklęć −{n}%', blurb: 'Zaklęcia wracają szybciej' },
@@ -125,6 +135,9 @@ export const monkPl: Table<typeof monkEn> = {
     wrath: { name: 'Gniew' },
     karma: { name: 'Karma' },
     focus: { name: 'Skupienie', desc: 'Czas trwania zaklęć +{n}%, ochrona po trafieniu +{m}%', blurb: 'Zaklęcia trwają dłużej, bezpieczniej po trafieniu' },
+    oil: { name: 'Olej do lamp', desc: 'Obrażenia zaklęć +{n}%', blurb: 'Twoje zaklęcia biją mocniej' },
+    quell: { name: 'Pogromca demonów', desc: 'Zaklęcia przeciw elitom i bossom +{n}%', blurb: 'Twoje zaklęcia łamią elity i bossów' },
+    vow: { name: 'Ślub świątyni', desc: 'Obrażenia przywołańców +{n}%, atakują {m}% szybciej', blurb: 'Twoje przywołańce walczą lepiej' },
   },
   boss: {
     abbot: 'Upadły Opat',
@@ -322,6 +335,9 @@ export const monkPl: Table<typeof monkEn> = {
     area: 'Obszar zaklęć +{n}%',
     duration: 'Czas trwania zaklęć +{n}%',
     copper: 'Miedź z rozgrywek +{n}%',
+    spell: 'Obrażenia zaklęć +{n}%',
+    big: 'Zaklęcia przeciw elitom i bossom +{n}%',
+    summon: 'Obrażenia przywołańców +{n}%',
   },
   train: {
     progress: 'Trening {n}/{total}',
@@ -437,4 +453,5 @@ export const monkPl: Table<typeof monkEn> = {
     },
   },
   ...monkFoesPl,
+  ...monkSynergyPl,
 };

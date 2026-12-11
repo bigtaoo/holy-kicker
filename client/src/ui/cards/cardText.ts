@@ -1,12 +1,13 @@
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS, type FormId, BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED,
   BOWL_LEVELS, EVOLVE, FISH, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, PASSIVES, RELIC_IDS, RELIC_LEVELS, SHRINE, SPELL_CAST, SPELL_EVOLVED,
-  SPELL_LEVELS, STAFF_AWAKENED, STAFF_LEVELS, TICK_RATE, type Card, type CardKind, type InscriptionId, type PassiveId, type Stat,
+  SPELL_LEVELS, STAFF_AWAKENED, VOW_HASTE, STAFF_LEVELS, TICK_RATE, type Card, type CardKind, type InscriptionId, type PassiveId, type Stat,
   type Player, type RelicId, type SpellId, type SutraId } from '@hk/engine';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { sutraGoal } from '../../meta/unlocks';
 import { pairsOf, type IconId } from '../hud/buildSlots';
 import { inscriptionLine } from '../gear/inscriptionText';
+import { cardTags, type TagChip } from '../hud/synergyRows';
 
 // What a level-up card says (docs/content.md "International players"): the name, "New!" or
 // the level step, and one short line per change with numbers, read from the engine's tables
@@ -25,6 +26,8 @@ export interface CardText {
   icon: IconId | ShrineIcon | null;
   /** What the item evolves with (shown small on the icon), see pairsOf. */
   pairs: IconId[];
+  /** A spell's or passive's tags with the build's count once it is taken (synergyRows.ts); missing on the rest. */
+  tags?: TagChip[];
 }
 
 /** The stats a passive can raise (every stat but attack, which only gear and training give). */
@@ -96,9 +99,12 @@ function spellDesc(id: SpellId): string {
   if (id === 'bolt' || id === 'cymbal' || id === 'talisman' || id === 'bomb' || id === 'knives')
     return t(`spell.${id}.desc`, { n: l.count });
   if (id === 'bell') return t('spell.bell.desc', { s: seconds(l.cooldown) });
-  if (id === 'lotus' || id === 'halo' || id === 'roar') return t(`spell.${id}.desc`);
+  if (id === 'lotus' || id === 'halo' || id === 'roar' || id === 'lions') return t(`spell.${id}.desc`);
+  if (id === 'wooden' || id === 'lanterns') return t(`spell.${id}.desc`, { s: seconds(l.life) });
   return t('spell.incense.desc', { s: seconds(l.life) });
 }
+
+type CountedSpell = 'palm' | 'bolt' | 'cymbal' | 'halo' | 'talisman' | 'bomb' | 'knives' | 'lions' | 'wooden' | 'lanterns';
 
 function spellLines(id: SpellId, level: number): string[] {
   const a = SPELL_LEVELS[id][level - 1];
@@ -106,7 +112,7 @@ function spellLines(id: SpellId, level: number): string[] {
   const lines: string[] = [];
   // the bell, the incense, the lotus and the roar have no count
   if (b.count !== a.count)
-    lines.push(t(`spell.${id as 'palm' | 'bolt' | 'cymbal' | 'halo' | 'talisman' | 'bomb' | 'knives'}.count`, { a: a.count, b: b.count }));
+    lines.push(t(`spell.${id as CountedSpell}.count`, { a: a.count, b: b.count }));
   if (b.radius !== a.radius) lines.push(t('card.area', { n: gain(a.radius, b.radius) }));
   // the halo's life is its time for a turn: shorter spins faster
   if (b.life !== a.life && id === 'halo') lines.push(t('card.spin', { n: gain(b.life, a.life) }));
@@ -119,6 +125,7 @@ function spellLines(id: SpellId, level: number): string[] {
 function passiveDesc(id: PassiveId): string {
   const def = PASSIVES[id];
   if (id === 'karma' || id === 'focus') return t(`passive.${id}.desc`, { n: def.perLevel, m: def.also!.perLevel });
+  if (id === 'vow') return t('passive.vow.desc', { n: def.perLevel, m: VOW_HASTE });
   // regen is per mille of max health per second
   return t(`passive.${id}.desc`, { n: id === 'rice' ? def.perLevel / 10 : def.perLevel });
 }
@@ -172,6 +179,7 @@ export function evolveDesc(id: SpellId | RelicId, form?: FormId): string {
   if (id === 'cymbal') return t('evolve.cymbal.desc', { n: SPELL_EVOLVED.cymbal.count });
   if (id === 'halo') return t('evolve.halo.desc', { n: SPELL_EVOLVED.halo.count });
   if (id === 'lotus' || id === 'roar') return t(`evolve.${id}.desc`);
+  if (id === 'lions' || id === 'wooden' || id === 'lanterns') return t(`evolve.${id}.desc`, { n: SPELL_EVOLVED[id].count });
   if (id === 'bomb') return t('evolve.bomb.desc', { n: EVOLVE.bombVolley });
   if (id === 'talisman' || id === 'knives') return t(`evolve.${id}.desc`);
   return t('evolve.bolt.desc');
@@ -229,8 +237,9 @@ export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = 
     const id = card.id as SpellId;
     const slot = p.spells.find((s) => s.id === id);
     const name = t(`spell.${id}.name`);
-    if (!slot) return { kind: 'spell', name, tag: t('card.new'), fresh: true, lines: [spellDesc(id)], ...item, ...inscribed(id) };
-    return { kind: 'spell', name, tag: levelTag(slot.level), fresh: false, lines: spellLines(id, slot.level), ...item };
+    const tags = cardTags(id, p);
+    if (!slot) return { kind: 'spell', name, tag: t('card.new'), fresh: true, lines: [spellDesc(id)], ...item, tags, ...inscribed(id) };
+    return { kind: 'spell', name, tag: levelTag(slot.level), fresh: false, lines: spellLines(id, slot.level), ...item, tags };
   }
   const id = card.id as PassiveId;
   const slot = p.passives.find((s) => s.id === id);
@@ -242,6 +251,7 @@ export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = 
     // a new passive says in words what it is for before its number, which alone means little to a new player
     lines: slot ? passiveLines(id, slot.level) : [t(`passive.${id}.blurb`), passiveDesc(id)],
     ...item,
+    tags: cardTags(id, p),
     ...(slot ? {} : inscribed(id)),
   };
 }

@@ -1,4 +1,5 @@
 import { monkFoesEn } from './foes/en';
+import { monkSynergyEn } from './synergy/en';
 
 // Holy Kicker's words in English, the source of the theme tables (docs/reskin.md): only the
 // strings that name the monk's world. Every theme's tables, the corgi's (i18n/corgi) as well, have
@@ -71,6 +72,9 @@ export const monkEn = {
       cooldown: 'Spell cooldown {a} → {b}',
       area: 'Spell area {a} → {b}',
       duration: 'Spell duration {a} → {b}',
+      spell: 'Spell damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Summon damage {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkEn = {
     talisman: { name: 'Heavenly Seal', desc: 'Every talisman that strikes bursts in a seal' },
     bomb: { name: 'Thunder Rain', desc: 'Throws {n} bombs at once, at different enemies' },
     knives: { name: 'Thousand Blades', desc: 'Thrown knives fly back to you, cutting both ways' },
+    lions: { name: 'Golden Lions', desc: '{n} gilded lions; a pounce that fells leaps again' },
+    wooden: { name: 'Wooden Lane', desc: '{n} dummies in a row pull enemies in and burst as they sink' },
+    lanterns: { name: 'Lantern Festival', desc: '{n} lanterns, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'Heal' },
@@ -115,6 +122,9 @@ export const monkEn = {
     talisman: { name: 'Binding Talismans', desc: '{n} talismans home in on different enemies', count: 'Talismans {a} → {b}' },
     bomb: { name: 'Thunder Fire', desc: 'A lobbed bomb bursts into {n} bomblets', count: 'Bomblets {a} → {b}' },
     knives: { name: 'Blade Circle', desc: 'Up to {n} knives circle you, then fly out', count: 'Knives {a} → {b}' },
+    lions: { name: 'Temple Lions', desc: 'Stone lions trot at your side and pounce on enemies near', count: 'Lions {a} → {b}' },
+    wooden: { name: 'Wooden Men', desc: 'Plants training dummies in the crowd that spin their arms for {s}s', count: 'Dummies {a} → {b}' },
+    lanterns: { name: 'Sky Lanterns', desc: 'Lanterns drift to the crowds and burn there for {s}s', count: 'Lanterns {a} → {b}' },
   },
   passive: {
     calm: { name: 'Calm Mind', desc: 'Spell cooldown −{n}%', blurb: 'Your spells come back sooner' },
@@ -125,6 +135,9 @@ export const monkEn = {
     wrath: { name: 'Wrath' },
     karma: { name: 'Karma' },
     focus: { name: 'Focus', desc: 'Spell duration +{n}%, invincibility after a hit +{m}%', blurb: 'Spells last longer; safer after a hit' },
+    oil: { name: 'Lamp Oil', desc: 'Spell damage +{n}%', blurb: 'Your spells hit harder' },
+    quell: { name: 'Demon-Quelling', desc: 'Spells vs elites and bosses +{n}%', blurb: 'Your spells break elites and bosses' },
+    vow: { name: 'Temple Vow', desc: 'Summon damage +{n}%, attacks {m}% faster', blurb: 'Your summons fight harder' },
   },
   boss: {
     abbot: 'Fallen Abbot',
@@ -321,6 +334,9 @@ export const monkEn = {
     area: 'Spell area +{n}%',
     duration: 'Spell duration +{n}%',
     copper: 'Copper from runs +{n}%',
+    spell: 'Spell damage +{n}%',
+    big: 'Spells vs elites and bosses +{n}%',
+    summon: 'Summon damage +{n}%',
   },
   train: {
     progress: 'Training {n}/{total}',
@@ -436,4 +452,5 @@ export const monkEn = {
     },
   },
   ...monkFoesEn,
+  ...monkSynergyEn,
 };

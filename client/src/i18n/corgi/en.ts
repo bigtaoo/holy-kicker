@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from '../monk/en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando's words in English, the source of the corgi tables (docs/reskin.md has the
 // mapping): Holy Kicker's words (monk/en.ts) retold, key for key. Every corgi table has exactly
@@ -75,6 +76,9 @@ export const corgiEn: Table<typeof monkEn> = {
       cooldown: 'Gadget cooldown {a} → {b}',
       area: 'Gadget area {a} → {b}',
       duration: 'Gadget duration {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -94,6 +98,9 @@ export const corgiEn: Table<typeof monkEn> = {
     talisman: { name: 'Missile Storm', desc: 'Every missile that hits bursts, splashing the bugs around' },
     bomb: { name: 'Carpet Bomb', desc: 'Throws {n} grenades at once, at different bugs' },
     knives: { name: 'Star Storm', desc: 'Thrown stars fly back to you, cutting both ways' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'Med Kit' },
@@ -119,6 +126,9 @@ export const corgiEn: Table<typeof monkEn> = {
     talisman: { name: 'Homing Missiles', desc: '{n} missiles home in on different bugs', count: 'Missiles {a} → {b}' },
     bomb: { name: 'Cluster Grenade', desc: 'A thrown grenade bursts into {n} bomblets', count: 'Bomblets {a} → {b}' },
     knives: { name: 'Plasma Stars', desc: 'Up to {n} plasma stars circle you, then fly out', count: 'Stars {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'Coolant', desc: 'Gadget cooldown −{n}%', blurb: 'Your gadgets come back sooner' },
@@ -129,6 +139,9 @@ export const corgiEn: Table<typeof monkEn> = {
     wrath: { name: 'Scope' },
     karma: { name: 'Treat Magnet' },
     focus: { name: 'Battery', desc: 'Gadget duration +{n}%, invincibility after a hit +{m}%', blurb: 'Gadgets last longer; safer after a hit' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'Titan Beetle',
@@ -326,6 +339,9 @@ export const corgiEn: Table<typeof monkEn> = {
     area: 'Gadget area +{n}%',
     duration: 'Gadget duration +{n}%',
     copper: 'Bolts from runs +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'Boot Camp {n}/{total}',
@@ -441,4 +457,5 @@ export const corgiEn: Table<typeof monkEn> = {
     },
   },
   ...corgiFoesEn,
+  ...corgiSynergyEn,
 };

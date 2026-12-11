@@ -22,6 +22,7 @@ import { hordeLooks, makeBosses, makeElites } from './cast';
 import { SpellView } from './spellView';
 import { ArsenalView } from './arsenalView';
 import { SutraView } from './sutraView';
+import { SummonView } from './summonView';
 import type { Mist } from './mistView';
 import type { SceneOptions } from './scene';
 import type { Shake } from './shake';
@@ -104,13 +105,14 @@ export function makeRunViews(
   const spells = new SpellView(app.renderer, world, fx.pool, groundFx.pool, scene.ringFx, { tex: art.palm, mountain: art.mountain,
     z: HERO_TOP_Z - 2 });
   const arsenal = new ArsenalView(app.renderer, world, fx.pool, groundFx.pool, scene.ringFx, art.icons);
+  const summons = new SummonView(world, art.summons, shadowTex, fx.pool, groundFx.pool, scene.ringFx);
   const aura = new AuraStack(scene.stack);
   const zen = new ZenRing(world);
   const downCam = new KillCamView(world, { hero: hero.view, horde, elites, boss }, shake);
   const lowHp = new LowHealthView(app.renderer, heartbeat);
   const kick = new KickView(world, (k) => horde.lookOf(k), fx.pool, shake, HERO_TOP_Z + 10);
-  return { hero, feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal, sutras, kick, hurt, elites,
-    mist, corpses, groundFx, damage, ground, balls, beads, bowls, aura, zen };
+  return { hero, feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal, sutras, summons, kick,
+    hurt, elites, mist, corpses, groundFx, damage, ground, balls, beads, bowls, aura, zen };
 }
 
 /** Draws the bodies and the hero's weapons and spells `alpha` of the way through the last tick, the hero at (hx, hy). */
@@ -131,6 +133,7 @@ export function drawBodies(v: RunViews, s: SimState, alpha: number, dt: number, 
   v.beads.draw(s.beads, p.relicId === 'beads' && !p.dead ? beadsRings(p) : [], alpha, hx, hy, heroZ);
   v.spells.draw(s.fields, s.cymbals, alpha, dt, paused);
   v.arsenal.draw(s.talismans, s.knives, alpha, dt, hx, hy);
+  v.summons.draw(s.lions, s.dummies, s.lanterns, s.tick, alpha, dt);
   v.sutras.draw(s.lotuses, s.darts, p, alpha, dt, hx, hy);
   v.spells.drawBell(p.bell && !p.dead, hx, hy, heroZ, dt);
   v.zen.update(dt, inZen(p) && !p.dead, hx, hy);

@@ -8,5 +8,6 @@ export { MergeView } from '../gear/MergeView';
 export { trainTab } from '../train/trainTab';
 export { codexTab, codexWidth } from './codexTab';
 export { codexSwitch, foesTab } from './foesTab';
+export { synergyTab } from './synergyTab';
 export { lobbySettings } from './lobbySettings';
 export { lobbySheet } from './lobbySheets';

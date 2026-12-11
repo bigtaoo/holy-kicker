@@ -1,4 +1,4 @@
-import { KICK, MONK_KICK } from '../kick';
+import { KICK, kickReady, MONK_KICK } from '../kick';
 import { dist2, toFp } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF } from '../math/trig';
 import type { Player } from '../player';
@@ -25,7 +25,7 @@ const ESCAPE_MOBS = 4;
 const ESCAPE_NEAR = toFp(250);
 
 export function wantsKick(s: SimState, p: Player, habit: KickHabit): boolean {
-  if (habit === 'never' || p.charge !== KICK.full || p.dash) return false;
+  if (habit === 'never' || !kickReady(p) || p.dash) return false;
   if (p.monk === 'fat') return near(s, p, MONK_KICK.ringReach) >= (habit === 'now' ? 1 : RING_MOBS);
   if (p.monk === 'novice' && (habit === 'now' || escaping(s, p))) return true;
   const i = kickable(s, p);

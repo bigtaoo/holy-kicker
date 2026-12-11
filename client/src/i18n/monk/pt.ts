@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesPt } from './foes/pt';
+import { monkSynergyPt } from './synergy/pt';
 
 // Holy Kicker in Portuguese: the same keys as monk/en.ts.
 export const monkPt: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkPt: Table<typeof monkEn> = {
       cooldown: 'Recarga de magias {a} → {b}',
       area: 'Área de magias {a} → {b}',
       duration: 'Duração de magias {a} → {b}',
+      spell: 'Dano de magias {a} → {b}',
+      big: 'Contra elites e chefes {a} → {b}',
+      summon: 'Dano de invocações {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkPt: Table<typeof monkEn> = {
     talisman: { name: 'Selo Celestial', desc: 'Cada talismã que acerta explode num selo' },
     bomb: { name: 'Chuva de Trovões', desc: 'Lança {n} bombas de uma vez, em inimigos diferentes' },
     knives: { name: 'Mil Lâminas', desc: 'As facas lançadas voltam para você, cortando na ida e na volta' },
+    lions: { name: 'Leões dourados', desc: '{n} leões dourados; um salto que mata salta de novo' },
+    wooden: { name: 'Corredor de madeira', desc: '{n} bonecos em fila puxam inimigos e explodem ao afundar' },
+    lanterns: { name: 'Festival das lanternas', desc: '{n} lanternas, cada uma explode ao cair' },
   },
   shrine: {
     heal: { name: 'Cura' },
@@ -115,6 +122,9 @@ export const monkPt: Table<typeof monkEn> = {
     talisman: { name: 'Talismãs Selantes', desc: '{n} talismãs perseguem inimigos diferentes', count: 'Talismãs {a} → {b}' },
     bomb: { name: 'Fogo Trovão', desc: 'Uma bomba lançada explode em {n} bombinhas', count: 'Bombinhas {a} → {b}' },
     knives: { name: 'Círculo de Lâminas', desc: 'Até {n} facas giram ao seu redor e depois disparam', count: 'Facas {a} → {b}' },
+    lions: { name: 'Leões do templo', desc: 'Leões de pedra trotam ao seu lado e saltam nos inimigos próximos', count: 'Leões {a} → {b}' },
+    wooden: { name: 'Homens de madeira', desc: 'Planta bonecos de treino na multidão que giram os braços por {s}s', count: 'Bonecos {a} → {b}' },
+    lanterns: { name: 'Lanternas do céu', desc: 'Lanternas flutuam até os inimigos e queimam lá por {s}s', count: 'Lanternas {a} → {b}' },
   },
   passive: {
     calm: { name: 'Mente Calma', desc: 'Recarga de magias −{n}%', blurb: 'Suas magias voltam mais cedo' },
@@ -125,6 +135,9 @@ export const monkPt: Table<typeof monkEn> = {
     wrath: { name: 'Ira' },
     karma: { name: 'Carma' },
     focus: { name: 'Foco', desc: 'Duração de magias +{n}%, proteção após um golpe +{m}%', blurb: 'Magias duram mais, mais seguro após um golpe' },
+    oil: { name: 'Óleo de lamparina', desc: 'Dano de magias +{n}%', blurb: 'Suas magias batem mais forte' },
+    quell: { name: 'Doma-demônios', desc: 'Magias contra elites e chefes +{n}%', blurb: 'Suas magias quebram elites e chefes' },
+    vow: { name: 'Voto do templo', desc: 'Dano de invocações +{n}%, atacam {m}% mais rápido', blurb: 'Suas invocações lutam melhor' },
   },
   boss: {
     abbot: 'Abade Caído',
@@ -322,6 +335,9 @@ export const monkPt: Table<typeof monkEn> = {
     area: 'Área de magias +{n}%',
     duration: 'Duração de magias +{n}%',
     copper: 'Cobre das partidas +{n}%',
+    spell: 'Dano de magias +{n}%',
+    big: 'Magias contra elites e chefes +{n}%',
+    summon: 'Dano de invocações +{n}%',
   },
   train: {
     progress: 'Treino {n}/{total}',
@@ -437,4 +453,5 @@ export const monkPt: Table<typeof monkEn> = {
     },
   },
   ...monkFoesPt,
+  ...monkSynergyPt,
 };

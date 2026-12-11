@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesIt } from './foes/it';
+import { monkSynergyIt } from './synergy/it';
 
 // Holy Kicker in Italian: the same keys as monk/en.ts.
 export const monkIt: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkIt: Table<typeof monkEn> = {
       cooldown: 'Ricarica incantesimi {a} → {b}',
       area: 'Area incantesimi {a} → {b}',
       duration: 'Durata incantesimi {a} → {b}',
+      spell: 'Danni incantesimi {a} → {b}',
+      big: 'Contro élite e boss {a} → {b}',
+      summon: 'Danni evocazioni {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkIt: Table<typeof monkEn> = {
     talisman: { name: 'Sigillo Celeste', desc: 'Ogni talismano che colpisce esplode in un sigillo' },
     bomb: { name: 'Pioggia di Tuoni', desc: 'Lancia {n} bombe insieme, su nemici diversi' },
     knives: { name: 'Mille Lame', desc: 'I coltelli lanciati tornano da te, tagliando all’andata e al ritorno' },
+    lions: { name: 'Leoni d\'oro', desc: '{n} leoni dorati; un balzo che uccide balza ancora' },
+    wooden: { name: 'Vicolo di legno', desc: '{n} manichini in fila attirano i nemici ed esplodono sprofondando' },
+    lanterns: { name: 'Festa delle lanterne', desc: '{n} lanterne, ognuna esplode all\'atterraggio' },
   },
   shrine: {
     heal: { name: 'Cura' },
@@ -115,6 +122,9 @@ export const monkIt: Table<typeof monkEn> = {
     talisman: { name: 'Talismani Sigillanti', desc: '{n} talismani inseguono nemici diversi', count: 'Talismani {a} → {b}' },
     bomb: { name: 'Fuoco del Tuono', desc: 'Una bomba lanciata esplode in {n} bombette', count: 'Bombette {a} → {b}' },
     knives: { name: 'Cerchio di Lame', desc: 'Fino a {n} coltelli ti girano intorno, poi partono', count: 'Coltelli {a} → {b}' },
+    lions: { name: 'Leoni del tempio', desc: 'Leoni di pietra trottano al tuo fianco e balzano sui nemici vicini', count: 'Leoni {a} → {b}' },
+    wooden: { name: 'Uomini di legno', desc: 'Pianta tra la folla manichini che roteano le braccia per {s}s', count: 'Manichini {a} → {b}' },
+    lanterns: { name: 'Lanterne volanti', desc: 'Le lanterne volano verso i nemici e bruciano lì per {s}s', count: 'Lanterne {a} → {b}' },
   },
   passive: {
     calm: { name: 'Mente Calma', desc: 'Ricarica incantesimi −{n}%', blurb: 'I tuoi incantesimi tornano prima' },
@@ -125,6 +135,9 @@ export const monkIt: Table<typeof monkEn> = {
     wrath: { name: 'Ira' },
     karma: { name: 'Karma' },
     focus: { name: 'Concentrazione', desc: 'Durata incantesimi +{n}%, protezione dopo un colpo +{m}%', blurb: 'Incantesimi più lunghi, più sicuro dopo un colpo' },
+    oil: { name: 'Olio da lampada', desc: 'Danni incantesimi +{n}%', blurb: 'I tuoi incantesimi colpiscono più forte' },
+    quell: { name: 'Domademoni', desc: 'Incantesimi contro élite e boss +{n}%', blurb: 'I tuoi incantesimi spezzano élite e boss' },
+    vow: { name: 'Voto del tempio', desc: 'Danni evocazioni +{n}%, attaccano il {m}% più spesso', blurb: 'Le tue evocazioni combattono meglio' },
   },
   boss: {
     abbot: 'Abate Caduto',
@@ -322,6 +335,9 @@ export const monkIt: Table<typeof monkEn> = {
     area: 'Area incantesimi +{n}%',
     duration: 'Durata incantesimi +{n}%',
     copper: 'Rame dalle partite +{n}%',
+    spell: 'Danni incantesimi +{n}%',
+    big: 'Incantesimi contro élite e boss +{n}%',
+    summon: 'Danni evocazioni +{n}%',
   },
   train: {
     progress: 'Allenamento {n}/{total}',
@@ -437,4 +453,5 @@ export const monkIt: Table<typeof monkEn> = {
     },
   },
   ...monkFoesIt,
+  ...monkSynergyIt,
 };

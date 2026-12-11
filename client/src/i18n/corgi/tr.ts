@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Turkish: the same keys as corgi/en.ts. The XP pickups are ikram (treats),
 // so elmas is the premium currency.
@@ -72,6 +73,9 @@ export const corgiTr: Table<typeof corgiEn> = {
       cooldown: 'Gadget bekleme {a} → {b}',
       area: 'Gadget alanı {a} → {b}',
       duration: 'Gadget süresi {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiTr: Table<typeof corgiEn> = {
     talisman: { name: 'Füze Fırtınası', desc: 'İsabet eden her füze patlar, etraftaki böcekleri de vurur' },
     bomb: { name: 'Halı Bombardımanı', desc: 'Aynı anda farklı böceklere {n} el bombası atar' },
     knives: { name: 'Yıldız Fırtınası', desc: 'Atılan yıldızlar geri döner, gidişte de dönüşte de keser' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'İlk Yardım' },
@@ -116,6 +123,9 @@ export const corgiTr: Table<typeof corgiEn> = {
     talisman: { name: 'Güdümlü Füzeler', desc: '{n} füze farklı böceklerin peşine düşer', count: 'Füze {a} → {b}' },
     bomb: { name: 'Misket Bombası', desc: 'Atılan el bombası {n} küçük bombaya ayrılır', count: 'Küçük bomba {a} → {b}' },
     knives: { name: 'Plazma Yıldızları', desc: 'En fazla {n} plazma yıldızı etrafında döner, sonra fırlar', count: 'Yıldız {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'Soğutucu', desc: 'Gadget bekleme −%{n}', blurb: 'Gadget’ların daha çabuk hazır olur' },
@@ -126,6 +136,9 @@ export const corgiTr: Table<typeof corgiEn> = {
     wrath: { name: 'Nişangâh' },
     karma: { name: 'İkram Mıknatısı' },
     focus: { name: 'Pil', desc: 'Gadget süresi +%{n}, darbe sonrası koruma +%{m}', blurb: 'Gadget’lar daha uzun sürer, darbeden sonra daha güvende' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'Titan Böcek',
@@ -322,6 +335,9 @@ export const corgiTr: Table<typeof corgiEn> = {
     area: 'Gadget alanı +%{n}',
     duration: 'Gadget süresi +%{n}',
     copper: 'Turlardan cıvata +%{n}',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'Eğitim Kampı {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiTr: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'Süper Atılış' },
 };

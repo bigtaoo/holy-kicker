@@ -60,6 +60,7 @@ export function runBuildOk(p: Record<string, PropValue>): boolean {
   const is = (k: string, ok: (x: PropValue) => boolean) => p[k] === undefined || ok(p[k]);
   return is('spells', (x) => typeof x === 'string' && RUN_BUILD.spells.test(x)) &&
     is('passives', (x) => typeof x === 'string' && RUN_BUILD.passives.test(x)) &&
+    is('tags', (x) => typeof x === 'string' && RUN_BUILD.tags.test(x)) &&
     is('relicLv', (x) => isInt(x, 1, 5)) && is('awakened', (x) => typeof x === 'boolean') &&
     is('moving', (x) => isInt(x, 0, 100)) && is('travel', (x) => isInt(x, 0, RUN_BUILD.maxTravel)) &&
     ['dealt', 'felled'].every((k) => is(k, (x) => typeof x === 'string' && RUN_BUILD.tally.test(x))) &&

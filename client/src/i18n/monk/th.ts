@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesTh } from './foes/th';
+import { monkSynergyTh } from './synergy/th';
 
 // Holy Kicker in Thai: the same keys as monk/en.ts.
 export const monkTh: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkTh: Table<typeof monkEn> = {
       cooldown: 'คูลดาวน์คาถา {a} → {b}',
       area: 'พื้นที่คาถา {a} → {b}',
       duration: 'ระยะเวลาคาถา {a} → {b}',
+      spell: 'ความเสียหายคาถา {a} → {b}',
+      big: 'ต่ออีลีทและบอส {a} → {b}',
+      summon: 'ความเสียหายผู้ถูกอัญเชิญ {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkTh: Table<typeof monkEn> = {
     talisman: { name: 'ผนึกสวรรค์', desc: 'ยันต์ที่โดนเป้าจะระเบิดเป็นตราผนึก' },
     bomb: { name: 'ฝนสายฟ้า', desc: 'ขว้างระเบิด {n} ลูกพร้อมกันใส่ศัตรูต่างตัว' },
     knives: { name: 'พันใบมีด', desc: 'มีดที่ปาออกไปจะบินกลับมา ฟันทั้งขาไปและขากลับ' },
+    lions: { name: 'สิงห์ทอง', desc: 'สิงห์ทอง {n} ตัว กระโจนที่ฆ่าได้จะกระโจนต่อ' },
+    wooden: { name: 'ตรอกหุ่นไม้', desc: 'หุ่นไม้ {n} ตัวเรียงแถว ดูดศัตรูเข้ามาและระเบิดตอนจมดิน' },
+    lanterns: { name: 'เทศกาลโคมลอย', desc: 'โคม {n} ดวง ระเบิดทุกครั้งที่ตก' },
   },
   shrine: {
     heal: { name: 'รักษา' },
@@ -115,6 +122,9 @@ export const monkTh: Table<typeof monkEn> = {
     talisman: { name: 'ยันต์ปราบมาร', desc: 'ยันต์ {n} แผ่นไล่ตามศัตรูคนละตัว', count: 'ยันต์ {a} → {b}' },
     bomb: { name: 'ไฟสายฟ้า', desc: 'ระเบิดที่ขว้างแตกเป็นลูกเล็ก {n} ลูก', count: 'ลูกเล็ก {a} → {b}' },
     knives: { name: 'วงมีด', desc: 'มีดสูงสุด {n} เล่มหมุนรอบตัว แล้วพุ่งออกไป', count: 'มีด {a} → {b}' },
+    lions: { name: 'สิงห์ผู้พิทักษ์', desc: 'สิงห์หินวิ่งข้างกายและกระโจนใส่ศัตรูใกล้ๆ', count: 'สิงห์ {a} → {b}' },
+    wooden: { name: 'หุ่นไม้', desc: 'ปักหุ่นไม้กลางฝูงศัตรู แกว่งแขน {s}วิ', count: 'หุ่นไม้ {a} → {b}' },
+    lanterns: { name: 'โคมลอย', desc: 'โคมลอยไปหาฝูงศัตรูแล้วลุกไหม้ {s}วิ', count: 'โคม {a} → {b}' },
   },
   passive: {
     calm: { name: 'จิตสงบ', desc: 'คูลดาวน์คาถา −{n}%', blurb: 'ใช้คาถาซ้ำได้เร็วขึ้น' },
@@ -125,6 +135,9 @@ export const monkTh: Table<typeof monkEn> = {
     wrath: { name: 'โทสะ' },
     karma: { name: 'กรรมดี' },
     focus: { name: 'สมาธิ', desc: 'ระยะเวลาคาถา +{n}%, อมตะหลังโดนตี +{m}%', blurb: 'คาถาอยู่นานขึ้น ปลอดภัยขึ้นหลังโดนตี' },
+    oil: { name: 'น้ำมันตะเกียง', desc: 'ความเสียหายคาถา +{n}%', blurb: 'คาถาแรงขึ้น' },
+    quell: { name: 'ปราบมาร', desc: 'คาถาต่ออีลีทและบอส +{n}%', blurb: 'คาถาทำลายอีลีทและบอส' },
+    vow: { name: 'คำปฏิญาณผู้พิทักษ์', desc: 'ความเสียหายผู้ถูกอัญเชิญ +{n}% โจมตีเร็วขึ้น {m}%', blurb: 'ผู้ถูกอัญเชิญสู้เก่งขึ้น' },
   },
   boss: {
     abbot: 'เจ้าอาวาสผู้หลงผิด',
@@ -321,6 +334,9 @@ export const monkTh: Table<typeof monkEn> = {
     area: 'พื้นที่คาถา +{n}%',
     duration: 'ระยะเวลาคาถา +{n}%',
     copper: 'ทองแดงจากการเล่น +{n}%',
+    spell: 'ความเสียหายคาถา +{n}%',
+    big: 'คาถาต่ออีลีทและบอส +{n}%',
+    summon: 'ความเสียหายผู้ถูกอัญเชิญ +{n}%',
   },
   train: {
     progress: 'ฝึกฝน {n}/{total}',
@@ -436,4 +452,5 @@ export const monkTh: Table<typeof monkEn> = {
     },
   },
   ...monkFoesTh,
+  ...monkSynergyTh,
 };

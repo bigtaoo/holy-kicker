@@ -199,6 +199,7 @@ export class RunFlow {
       keepRun: () => this.keep(),
       end: () => this.end(),
       cheer: () => h.sound.play('cleared'),
+      gong: () => h.sound.play('bell'),
       // a desktop first run, or one back from a revive's ad, waits for the keys; a pause panel opened meanwhile keeps it until Resume
       hold: h.device === 'desktop' && h.platform.keysReach
         ? { reach: () => h.platform.keysReach!(), start: () => void (hud.pauseShown || this.setPaused(false)) }

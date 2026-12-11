@@ -64,6 +64,7 @@ const PANELS = {
   access: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'access'`,
   credits: `s.openTab('play'); s.settingsOpen = true; s.settingsPage = 'credits'`,
   'codex.enemies': `s.codexView = 'enemies'; s.foesView = { page: 0, pick: 'charger' }; s.openTab('codex')`,
+  'codex.synergies': `s.codexView = 'synergies'; s.tagPick = 'fire'; s.openTab('codex')`,
   'challenge.daily': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'daily'`,
   'challenge.weekly': `s.openTab('play'); s.challenge.open = true; s.challenge.tab = 'weekly'`,
   'gear.detail': `s.openTab('gear'); s.gearOpen = 'robe'`,

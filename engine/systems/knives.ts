@@ -1,19 +1,20 @@
-import { KNIVES, SPELL_CAST } from '../content';
+import { KNIVES } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import { ownerOf, type Knife, type Player, type SimState } from '../state';
 import { slotStats } from './build';
-import { bossIndex, damage, eliteIndex, targetAt } from './combat';
+import { bossIndex, damage, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { credit, spellSource } from '../tally';
+import { bigShare } from './synergyHits';
 
 // Blade Circle: every cooldown one more knife joins the circle turning around the hero, up to
 // `count`, evenly spaced; a circling knife cuts what it touches, each target again after
 // KNIVES.rehit. When the circle is full the next cast volleys it: every knife flies straight
 // at one of the nearest enemies (a different one each while there are enough), piercing for
 // KNIVES.life, and the circle grows again from nothing. Elites and the boss take
-// SPELL_CAST.bigPercent. Evolved (Thousand Blades), a volleyed knife turns after KNIVES.life
+// synergyHits.ts bigShare. Evolved (Thousand Blades), a volleyed knife turns after KNIVES.life
 // and flies back to its owner, cutting again on the way, and rejoins the circle; the circle
 // volleys again once every knife is home.
 
@@ -125,6 +126,6 @@ function cut(s: SimState, events: SimEvent[], k: Knife, by: Player): void {
     const t = targetAt(s, i);
     if (!t || dist2(t.x - k.x, t.y - k.y) >= r2 || k.hit.includes(i)) continue;
     k.hit.push(i);
-    damage(s, events, i, by, null, i >= eliteIndex(s) ? Math.trunc((k.damage * SPELL_CAST.bigPercent) / 100) : k.damage, false);
+    damage(s, events, i, by, null, bigShare(s, by, i, k.damage), false);
   }
 }

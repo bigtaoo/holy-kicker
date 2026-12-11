@@ -21,7 +21,7 @@ function fakeHud(): RunHud & { calls: Record<string, unknown[][]> } {
 }
 
 function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false,
-  hold?: { reach(): boolean; start(): void }, waves = 50) {
+  hold?: { reach(): boolean; start(): void }, waves = 50, gong?: () => void) {
   const game = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, downCamBusy: () => cam.busy, pick: vi.fn(),
     slowMo: vi.fn() } as unknown as Game;
   const hud = fakeHud();
@@ -30,7 +30,7 @@ function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { 
   const ads = { rewardedAvailable: () => Promise.resolve(offer.ad) } as unknown as Ads;
   const end = vi.fn();
   const w = new RunWatch(game, hud, { chapter: 1, portal, ads, net, past, freeRevives: () => offer.free, kills: () => 9, keepRun: vi.fn(),
-    end, steer, hold }, teach);
+    end, steer, hold, gong }, teach);
   return { game, hud, net, w, end };
 }
 
@@ -154,6 +154,19 @@ describe('RunWatch', () => {
     p.offer = [];
     w.update(1 / 30);
     expect(game.slowMo).toHaveBeenCalledTimes(1);
+  });
+
+  it('toasts a synergy tier the pick lights, with the bell, and nothing for a pick that lights none', () => {
+    const gong = vi.fn();
+    const { game, hud, w } = watch(false, undefined, undefined, undefined, false, undefined, 50, gong);
+    const p = game.engine.state.players[0];
+    p.spells.push({ id: 'incense', level: 1, cd: 0 } as (typeof p.spells)[number]);
+    w.see([{ type: 'pick', owner: 0, kind: 'spell', id: 'incense' }]);
+    expect([hud.calls.say, gong.mock.calls.length]).toEqual([undefined, 0]);
+    p.passives.push({ id: 'oil', level: 1 });
+    w.see([{ type: 'pick', owner: 0, kind: 'passive', id: 'oil' }]);
+    expect(hud.calls.say).toHaveLength(1);
+    expect(gong).toHaveBeenCalledTimes(1);
   });
 
   it('plays the beat for a hand-picked card that took itself, naming it once', () => {

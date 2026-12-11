@@ -1,17 +1,18 @@
-import { EVOLVE, SPELL_CAST, TALISMAN } from '../content';
+import { EVOLVE, TALISMAN } from '../content';
 import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import { ownerOf, type Player, type SimState, type Talisman } from '../state';
 import { clamShut } from './bog';
-import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, nearestTarget, targetAt } from './combat';
 import { credit, spellSource } from '../tally';
+import { bigShare } from './synergyHits';
 
 // Demon-Binding Talismans: `count` talismans fan out from the hero in an even star, then each
 // turns toward its own enemy (the nearest ones in reach, a different one each while there are
 // enough) at a limited turn rate and strikes the first enemy it touches, once. A target that
 // fell respawns elsewhere at the same number, so a talisman whose target jumped picks the
-// nearest enemy to itself instead. Elites and the boss take SPELL_CAST.bigPercent. Evolved
+// nearest enemy to itself instead. Elites and the boss take a share (synergyHits.ts bigShare). Evolved
 // (Heavenly Seal), a talisman that strikes bursts in a seal that hits everything else around
 // at EVOLVE.sealPercent.
 
@@ -69,10 +70,6 @@ function steer(dir: number, want: number, max: number): number {
   return normBrad(dir + Math.max(-max, Math.min(max, off)));
 }
 
-function big(s: SimState, i: number, pct: number): number {
-  return i >= eliteIndex(s) ? Math.trunc((pct * SPELL_CAST.bigPercent) / 100) : pct;
-}
-
 /** A Heavenly Seal bursting at (x, y): hits every target in `radius` but the struck one. */
 function burst(s: SimState, events: SimEvent[], by: Player, x: number, y: number, radius: number, struck: number, pct: number): void {
   events.push({ type: 'seal', x, y, radius });
@@ -80,7 +77,7 @@ function burst(s: SimState, events: SimEvent[], by: Player, x: number, y: number
   for (let i = 0; i <= bossIndex(s); i++) {
     const t = targetAt(s, i);
     if (i === struck || !t || dist2(t.x - x, t.y - y) >= r2) continue;
-    damage(s, events, i, by, null, big(s, i, pct), false);
+    damage(s, events, i, by, null, bigShare(s, by, i, pct), false);
   }
 }
 
@@ -104,7 +101,7 @@ export function talismanSystem(s: SimState, events: SimEvent[]): void {
       const t = targetAt(s, i)!;
       const x = t.x;
       const y = t.y;
-      damage(s, events, i, by, null, big(s, i, q.damage));
+      damage(s, events, i, by, null, bigShare(s, by, i, q.damage));
       if (q.seal > 0) burst(s, events, by, x, y, q.seal, i, Math.trunc((q.damage * EVOLVE.sealPercent) / 100));
       continue;
     }

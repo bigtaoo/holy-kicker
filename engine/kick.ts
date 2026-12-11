@@ -4,6 +4,7 @@ import { BRAD_FULL } from './math/trig';
 import type { SimEvent } from './events';
 import type { Player } from './player';
 import type { Body, SimState } from './state';
+import { lit, SYNERGY } from './synergy';
 import { SRC_KICK } from './tally';
 
 // The Holy Kick (docs/kick.md): kills fill a charge (Player.charge); a full one lets the
@@ -107,9 +108,28 @@ export interface Dash {
  * doing: the kick deals its blows credited to it (tally.ts creditTo), so a kill booked to the kick fills nothing.
  */
 export function fillCharge(s: SimState, events: SimEvent[], p: Player, n = 1): void {
-  if (s.credit === SRC_KICK || p.charge >= KICK.full) return;
-  p.charge = Math.min(KICK.full, p.charge + n);
-  if (p.charge === KICK.full) events.push({ type: 'kickReady', owner: p.owner });
+  if (s.credit === SRC_KICK) return;
+  const full = kickFull(p);
+  if (p.charge >= full) {
+    // Kung Fu IV lit with the charge already past its new mark
+    if (p.charge > full) {
+      p.charge = full;
+      events.push({ type: 'kickReady', owner: p.owner });
+    }
+    return;
+  }
+  p.charge = Math.min(full, p.charge + n);
+  if (p.charge === full) events.push({ type: 'kickReady', owner: p.owner });
+}
+
+/** The charge p's Holy Kick is ready at: KICK.full, SYNERGY.kungfuFull with Kung Fu IV (synergy.ts). */
+export function kickFull(p: Player): number {
+  return lit(p, 'kungfu', 2) ? SYNERGY.kungfuFull : KICK.full;
+}
+
+/** True when p's Holy Kick is charged. */
+export function kickReady(p: Player): boolean {
+  return p.charge >= kickFull(p);
 }
 
 /**

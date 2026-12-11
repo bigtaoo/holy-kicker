@@ -26,10 +26,13 @@ Names are working names; every name ships through the string table (en / zh-CN s
 | Spells | up to 4 | 1–5 each, then evolution | Level-up cards |
 | Passives | up to 4 | 1–5 each | Level-up cards |
 
-- Level-up: pick 1 of 3. Cards for full slots and maxed items stop appearing.
+- Level-up: pick 1 of 3. Cards for full slots and maxed items stop appearing. Outside a first run
+  a new passive that would evolve a held spell (or the relic) is twice as likely as any other card
+  (`PAIR_DEAL`, engine 65; docs/cards.md "As built").
 - **The opening.** Most new players who leave do so during their first run, most on waves 1–2,
   so the first minute is busy and safe. The first two level-ups deal only attack spells
-  (`OPENING_DEAL`: cymbals, bolt, palm, incense, talisman, bomb, knives; for the fat monk also his
+  (`OPENING_DEAL`: cymbals, bolt, palm, incense, talisman, bomb, knives, and from engine 65 lions and
+  lanterns, not on a first run; for the fat monk also his
   Golden Bell, "Monks"), so the first picks show on screen. The first level costs 5 experience,
   the next ones at least 10 (`LEVELING.least`), about one card every 8 s in the first minute. Chapter 1 opens with a horde of 50
   (`WAVES.openingHorde`, the usual size from wave 14 on), the first wave's mobs starting 560–1200
@@ -91,7 +94,7 @@ Names are working names; every name ships through the string table (en / zh-CN s
 - **Codex implemented** (`client/src/meta/codex.ts`, `client/src/ui/lobby/codexTab.ts`): the save keeps
   every evolution and awakening done at least once; a run reports what it evolved when it is
   settled (also on giving up), and the results name the new entries. The lobby's Codex tab
-  (open after chapter 2) shows all of them (16: 11 spells and 5 relics), the found ones by name and the rest as "???";
+  (open after chapter 2) shows all of them (19: 14 spells and 5 relics; 16 before engine 65), the found ones by name and the rest as "???";
   tapping one shows what it does and its recipe, which is never hidden.
 - **Techniques** (engine 58, `RunConfig.technique`, `engine/systems/build.ts` `startTechnique`;
   `client/src/meta/techniques.ts`, `ui/lobby/techniqueRow.ts`; docs/mastery.md "Part 1"): a spell the hero
@@ -253,6 +256,9 @@ jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `un
   Their rigs are the `monks` art pack (a WeChat subpackage), fetched before the first run as him.
 
 ## Spells (11) and evolutions
+
+Engine 65 (G1) adds three spells, three passives and tags with synergies: [cards.md](cards.md)
+holds them (this section and "Passives" describe the engine-64 cards).
 
 Eight spells are in the pool from the start; three are unlocked by sutras (achievements).
 

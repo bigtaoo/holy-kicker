@@ -33,6 +33,8 @@ describe('runLeave', () => {
     expect(props).toEqual({
       spells: 'palm5+,bolt2',
       passives: 'eye3',
+      // palm and eye are both light: its first tier; bolt's thunder alone lights nothing
+      tags: 'light2',
       relicLv: 4,
       awakened: false,
       moving: 80,
@@ -44,7 +46,10 @@ describe('runLeave', () => {
       bans: 0,
       skips: 0,
     });
-    expect(RUN_BUILD.spells.test(props.spells as string) && RUN_BUILD.passives.test(props.passives as string)).toBe(true);
+    expect(
+      RUN_BUILD.spells.test(props.spells as string) && RUN_BUILD.passives.test(props.passives as string) &&
+        RUN_BUILD.tags.test(props.tags as string),
+    ).toBe(true);
     expect(runBuild(s, 0)).not.toHaveProperty('travel');
   });
 });

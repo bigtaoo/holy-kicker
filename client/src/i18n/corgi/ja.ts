@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Japanese: the same keys as corgi/en.ts. The XP pickups are おやつ (treats),
 // so ジェム is the premium currency.
@@ -72,6 +73,9 @@ export const corgiJa: Table<typeof corgiEn> = {
       cooldown: 'ガジェットのクールダウン {a} → {b}',
       area: 'ガジェットの範囲 {a} → {b}',
       duration: 'ガジェットの持続 {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiJa: Table<typeof corgiEn> = {
     talisman: { name: 'ミサイルストーム', desc: '命中したミサイルが炸裂し、周りの虫も巻き込む' },
     bomb: { name: '絨毯爆撃', desc: '一度に{n}個の手榴弾を別々の虫へ投げる' },
     knives: { name: '手裏剣ストーム', desc: '放った手裏剣が戻ってきて、行きも帰りも斬る' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'メディキット' },
@@ -116,6 +123,9 @@ export const corgiJa: Table<typeof corgiEn> = {
     talisman: { name: '追尾ミサイル', desc: '{n}発のミサイルがそれぞれ別の虫を追う', count: 'ミサイル {a} → {b}' },
     bomb: { name: 'クラスター弾', desc: '投げた手榴弾が{n}個の子爆弾に弾ける', count: '子爆弾 {a} → {b}' },
     knives: { name: 'プラズマ手裏剣', desc: '最大{n}枚の手裏剣が周りを回り、揃うと一斉に飛ぶ', count: '手裏剣 {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'クーラント', desc: 'ガジェットのクールダウン −{n}%', blurb: 'ガジェットがより早く使える' },
@@ -126,6 +136,9 @@ export const corgiJa: Table<typeof corgiEn> = {
     wrath: { name: 'スコープ' },
     karma: { name: 'おやつマグネット' },
     focus: { name: 'バッテリー', desc: 'ガジェットの持続 +{n}%、被弾後の無敵 +{m}%', blurb: 'ガジェットが長く続き、被弾後も安全' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'タイタンビートル',
@@ -322,6 +335,9 @@ export const corgiJa: Table<typeof corgiEn> = {
     area: 'ガジェットの範囲 +{n}%',
     duration: 'ガジェットの持続 +{n}%',
     copper: 'プレイのボルト +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'ブートキャンプ {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiJa: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'スーパーダイブ' },
 };

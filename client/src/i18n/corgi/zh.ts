@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesZh } from './foes';
+import { corgiSynergyZh } from './synergy';
 
 // 柯基突击队, Simplified Chinese: the same keys as corgi/en.ts. The XP pickups are 零食 (treats),
 // so 宝石 is the premium currency.
@@ -72,6 +73,9 @@ export const corgiZh: Table<typeof corgiEn> = {
       cooldown: '技能冷却 {a} → {b}',
       area: '技能范围 {a} → {b}',
       duration: '技能持续 {a} → {b}',
+      spell: '技能伤害 {a} → {b}',
+      big: '对精英和首领 {a} → {b}',
+      summon: '伙伴伤害 {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiZh: Table<typeof corgiEn> = {
     talisman: { name: '导弹风暴', desc: '每枚导弹命中后爆开，波及周围的虫子' },
     bomb: { name: '地毯轰炸', desc: '一次扔出 {n} 颗手雷，砸向不同的虫子' },
     knives: { name: '星镖风暴', desc: '射出的星镖会飞回身边，来回都伤敌' },
+    lions: { name: '金甲机器狗', desc: '{n} 只金甲机器狗；扑倒虫子后再扑一次' },
+    wooden: { name: '诱饵防线', desc: '{n} 个诱饵一字排开，吸引虫子，下沉时爆炸' },
+    lanterns: { name: '无人机编队', desc: '{n} 架火焰无人机，落地先炸一下' },
   },
   shrine: {
     heal: { name: '急救包' },
@@ -116,6 +123,9 @@ export const corgiZh: Table<typeof corgiEn> = {
     talisman: { name: '追踪导弹', desc: '{n} 枚导弹各自追向不同的虫子', count: '导弹 {a} → {b} 枚' },
     bomb: { name: '子母雷', desc: '扔出手雷，炸开 {n} 颗子雷', count: '子雷 {a} → {b} 颗' },
     knives: { name: '等离子星镖', desc: '最多 {n} 枚星镖绕身旋转，满了齐射', count: '星镖 {a} → {b} 枚' },
+    lions: { name: '机器狗', desc: '机器小狗跟在身边，扑向近处的虫子', count: '机器狗 {a} → {b}' },
+    wooden: { name: '诱饵机器人', desc: '在虫群中放下诱饵机器人，挥臂 {s} 秒', count: '诱饵 {a} → {b}' },
+    lanterns: { name: '火焰无人机', desc: '无人机飞向虫群，在那里燃烧地面 {s} 秒', count: '火焰无人机 {a} → {b}' },
   },
   passive: {
     calm: { name: '冷却液', desc: '技能冷却 −{n}%', blurb: '技能更快再次使用' },
@@ -126,6 +136,9 @@ export const corgiZh: Table<typeof corgiEn> = {
     wrath: { name: '瞄准镜' },
     karma: { name: '零食磁铁' },
     focus: { name: '电池', desc: '技能持续 +{n}%，受击后无敌 +{m}%', blurb: '技能持续更久，挨打后更安全' },
+    oil: { name: '超频', desc: '技能伤害 +{n}%', blurb: '技能打得更狠' },
+    quell: { name: '克星', desc: '技能对精英和首领 +{n}%', blurb: '技能专克精英和首领' },
+    vow: { name: '团魂', desc: '伙伴伤害 +{n}%，出手快 {m}%', blurb: '伙伴更能打' },
   },
   boss: {
     abbot: '泰坦甲虫',
@@ -322,6 +335,9 @@ export const corgiZh: Table<typeof corgiEn> = {
     area: '技能范围 +{n}%',
     duration: '技能持续 +{n}%',
     copper: '对局螺丝 +{n}%',
+    spell: '技能伤害 +{n}%',
+    big: '技能对精英和首领 +{n}%',
+    summon: '伙伴伤害 +{n}%',
   },
   train: {
     progress: '训练营 {n}/{total}',
@@ -437,4 +453,5 @@ export const corgiZh: Table<typeof corgiEn> = {
     },
   },
   ...corgiFoesZh,
+  ...corgiSynergyZh,
 };

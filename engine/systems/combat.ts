@@ -20,6 +20,8 @@ import { comeBack, inView } from './horde';
 import { mobStill } from './still';
 import { resetMob } from './marsh';
 import { split } from './snow';
+import { firesBurst, guardHeal, hitPercent, thunderStun } from './synergyHits';
+import { SYNERGY } from '../synergy';
 import { jarBreaks } from './temple';
 import { bossThins, fewKind, mobHp, newcomer, openingShare } from './waves';
 
@@ -164,7 +166,7 @@ export function damage(
   const roll = s.combat.range(DAMAGE.min, DAMAGE.max) * (crit ? DAMAGE.critMul : 1);
   const elite = eliteAt(s, i);
   const kind = i < s.mobs.length ? 'mob' : elite ? 'elite' : 'boss';
-  const dealt = Math.max(1, Math.trunc((roll * pct * (100 + stat(by, 'attack'))) / 10000));
+  const dealt = Math.max(1, Math.trunc((roll * hitPercent(s, by, pct) * (100 + stat(by, 'attack'))) / 10000));
   const value = kind === 'boss' ? nightTakes(s.boss!, dealt) : dealt;
   events.push({ type: 'hit', kind, index: i, x: t.x, y: t.y, value, crit, ball: !!ball, bx: ball?.x ?? 0, by: ball?.y ?? 0 });
   if (kind === 'boss') {
@@ -209,8 +211,24 @@ export function damage(
     booked(s, by, Math.min(value, m.hp));
     m.hp -= value;
     if (m.hp <= 0) downMob(s, events, i, by, true, crit);
-    else if (crit && inscribed(by, 'wrath')) wrathPush(m, by);
+    else {
+      if (crit && inscribed(by, 'wrath')) wrathPush(m, by);
+      thunderStun(s, by, m);
+    }
   }
+}
+
+/** Fire IV's burst where a fire spell felled a mob; the mobs it fells do not burst again. */
+let bursting = false;
+function burst(s: SimState, events: SimEvent[], by: Player, x: number, y: number): void {
+  bursting = true;
+  events.push({ type: 'cast', kind: 'nova', x, y, radius: SYNERGY.fireBurstRadius });
+  const r2 = SYNERGY.fireBurstRadius * SYNERGY.fireBurstRadius;
+  for (let i = 0; i < s.mobs.length; i++) {
+    const m = s.mobs[i];
+    if (m.hp > 0 && !underground(m) && dist2(m.x - x, m.y - y) < r2) damage(s, events, i, by, null, SYNERGY.fireBurstPercent);
+  }
+  bursting = false;
 }
 
 /**
@@ -276,6 +294,8 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   }
   felled(s, by);
   fillCharge(s, events, by, killFill(by, m.x, m.y, crit));
+  guardHeal(s, by);
+  if (!bursting && firesBurst(s, by)) burst(s, events, by, m.x, m.y);
   const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
   if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
   if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));

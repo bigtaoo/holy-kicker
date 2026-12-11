@@ -18,6 +18,11 @@ describe('run_end build (RUN_BUILD)', () => {
       true,
     );
     expect(runBuildOk({ dealt: '', felled: '' })).toBe(true);
+    // the synergy tags lit (engine 65)
+    expect(runBuildOk({ tags: 'fire4,thunder2' })).toBe(true);
+    expect(runBuildOk({ tags: '' })).toBe(true);
+    expect(runBuildOk({ tags: 'fire4;drop' })).toBe(false);
+    expect(runBuildOk({ tags: 3 })).toBe(false);
     // the kicks the run's watch saw (the kickhint experiment)
     expect(runBuildOk({ kicks: 0 })).toBe(true);
     expect(runBuildOk({ kicks: 14 })).toBe(true);

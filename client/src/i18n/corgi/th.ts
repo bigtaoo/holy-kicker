@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Thai: the same keys as corgi/en.ts. The XP pickups are ขนม (treats), so
 // อัญมณี is the premium currency.
@@ -72,6 +73,9 @@ export const corgiTh: Table<typeof corgiEn> = {
       cooldown: 'คูลดาวน์แกดเจ็ต {a} → {b}',
       area: 'พื้นที่แกดเจ็ต {a} → {b}',
       duration: 'ระยะเวลาแกดเจ็ต {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiTh: Table<typeof corgiEn> = {
     talisman: { name: 'พายุมิสไซล์', desc: 'มิสไซล์ที่โดนเป้าจะระเบิดใส่แมลงรอบๆ' },
     bomb: { name: 'ปูพรมระเบิด', desc: 'ขว้างระเบิดมือ {n} ลูกพร้อมกันใส่แมลงต่างตัว' },
     knives: { name: 'พายุดาว', desc: 'ดาวที่ปาออกไปจะบินกลับมา ฟันทั้งขาไปและขากลับ' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'ชุดปฐมพยาบาล' },
@@ -116,6 +123,9 @@ export const corgiTh: Table<typeof corgiEn> = {
     talisman: { name: 'มิสไซล์นำวิถี', desc: 'มิสไซล์ {n} ลูกไล่ตามแมลงคนละตัว', count: 'มิสไซล์ {a} → {b}' },
     bomb: { name: 'ระเบิดลูกปราย', desc: 'ระเบิดมือแตกเป็นลูกเล็ก {n} ลูก', count: 'ลูกเล็ก {a} → {b}' },
     knives: { name: 'ดาวพลาสมา', desc: 'ดาวพลาสมาสูงสุด {n} ดวงหมุนรอบตัว แล้วพุ่งออกไป', count: 'ดาว {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'น้ำยาหล่อเย็น', desc: 'คูลดาวน์แกดเจ็ต −{n}%', blurb: 'ใช้แกดเจ็ตซ้ำได้เร็วขึ้น' },
@@ -126,6 +136,9 @@ export const corgiTh: Table<typeof corgiEn> = {
     wrath: { name: 'กล้องเล็ง' },
     karma: { name: 'แม่เหล็กดูดขนม' },
     focus: { name: 'แบตเตอรี่', desc: 'ระยะเวลาแกดเจ็ต +{n}%, อมตะหลังโดนตี +{m}%', blurb: 'แกดเจ็ตอยู่นานขึ้น ปลอดภัยขึ้นหลังโดนตี' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'ด้วงไททัน',
@@ -322,6 +335,9 @@ export const corgiTh: Table<typeof corgiEn> = {
     area: 'พื้นที่แกดเจ็ต +{n}%',
     duration: 'ระยะเวลาแกดเจ็ต +{n}%',
     copper: 'น็อตจากการเล่น +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'ค่ายฝึก {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiTh: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'ซูเปอร์กระโจน' },
 };

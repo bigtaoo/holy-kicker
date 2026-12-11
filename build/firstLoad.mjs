@@ -21,8 +21,10 @@ const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
  * P1: 367.9 with zh fetched like the other languages (only en stays in the entry, i18n/more.ts) and the
  * other theme's languages left out of the build (build/theme.mjs otherThemeWords); the gate keeps about
  * 4 kB of room for what the open sessions add (A1's body font, G1's cards).
+ * G1 (engine 65): 369.2 to 374.3, its six cards and synergies; the whole simulation sits in the entry
+ * (the replay watcher and the loadout import the engine), so new engine code weighs on the first screen.
  */
-export const GATE_KB = 372;
+export const GATE_KB = 376;
 
 /** The scripts index.html loads up front: its module entries and modulepreload links, as paths in the dist. */
 export function htmlScripts(html) {

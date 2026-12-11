@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newPlayer } from '../state';
 import { playChapter } from './balance';
-import { MONK_WANT, cardScore, steerScore, suggestCard } from './bot';
+import { MONK_WANT, TAG_WANT, TIER_WANT, cardScore, steerScore, suggestCard } from './bot';
 
 // The balance bots: they must play through the real rules (picking cards, dying, winning)
 // and do so reproducibly, or the report (npm run balance) means nothing.
@@ -57,5 +57,17 @@ describe('balance bots', () => {
     p.monk = 'novice';
     expect(suggestCard(p)).toBe(3);
     expect(cardScore(p, { kind: 'passive', id: 'legs' }) - cardScore(p, { kind: 'passive', id: 'iron' })).toBe(MONK_WANT);
+  });
+
+  it("wants a card that shares the build's tags, and one that lights a tier more", () => {
+    const p = newPlayer(0, 0, 0);
+    p.monk = 'kicker';
+    const spell = (id: 'bolt' | 'palm' | 'incense' | 'lanterns') => cardScore(p, { kind: 'spell', id });
+    p.spells = [{ id: 'bolt', level: 1, cd: 1, evolved: false }];
+    // Thunder Fire (the kicker's lean) shares thunder with the bolt and lights Thunder II; the palm shares nothing
+    expect(cardScore(p, { kind: 'spell', id: 'bomb' }) - spell('palm')).toBe(MONK_WANT + TAG_WANT + TIER_WANT);
+    p.spells.push({ id: 'incense', level: 1, cd: 1, evolved: false }, { id: 'lanterns', level: 1, cd: 1, evolved: false });
+    // the lanterns are held: a level of a held spell shares fire with the incense, no tier
+    expect(spell('lanterns') - (spell('palm') - 10)).toBe(TAG_WANT);
   });
 });

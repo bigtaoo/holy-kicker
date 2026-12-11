@@ -57,7 +57,7 @@ The stops on each viewport:
 |---|---|
 | `lobby.shop`, `lobby.gear`, `lobby.train`, `lobby.codex`, `lobby.play` | `?ads=fake&challenge`, then `openTab` and `relayout` on the lobby |
 | `settings` | `openSettings` and `relayout` |
-| `lobby.tasks`, `lobby.achievements`, `lobby.patrol`, `lobby.gift`, `lobby.monks`, `lobby.account`, `lobby.challenge.daily`, `lobby.challenge.weekly`, `lobby.gear.detail` | each panel opened alone by the lobby's own fields (`PANELS`), then `relayout` |
+| `lobby.tasks`, `lobby.achievements`, `lobby.patrol`, `lobby.gift`, `lobby.monks`, `lobby.account`, `lobby.challenge.daily`, `lobby.challenge.weekly`, `lobby.gear.detail`, `lobby.codex.synergies` | each panel opened alone by the lobby's own fields (`PANELS`), then `relayout` |
 | `run.hud` | `?direct&autoplay&wave=11&seed=7&ads=fake`, so the lost run has cleared 10 waves and its gear drop is not a coin flip; the bot fights, but level-ups wait for the sweep |
 | `run.cards` | the next level-up offer |
 | `run.pause` | the HUD's `pauseForHost`, asked again until it opens: a pick lands on the next tick and the cards leave a frame later, and it does nothing while they show |

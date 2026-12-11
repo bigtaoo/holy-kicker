@@ -1,6 +1,6 @@
 import { ARENA, arenaRun } from '../arena';
 import type { SimEvent } from '../events';
-import { KICK, MONK_KICK, type Flyer } from '../kick';
+import { KICK, kickReady, MONK_KICK, type Flyer } from '../kick';
 import { dist, dist2 } from '../math/fixed';
 import { atan2B, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Player } from '../player';
@@ -22,7 +22,7 @@ export function holyKick(s: SimState, events: SimEvent[], p: Player): boolean {
 }
 
 function kick(s: SimState, events: SimEvent[], p: Player): boolean {
-  if (p.charge !== KICK.full || p.dead || p.dash || s.outcome !== 'playing' || choosing(s)) return false;
+  if (!kickReady(p) || p.dead || p.dash || s.outcome !== 'playing' || choosing(s)) return false;
   if (p.monk === 'fat') return bellyBump(s, events, p);
   if (p.monk === 'novice') return flyingKick(s, events, p);
   const i = kickable(s, p);

@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Indonesian: the same keys as corgi/en.ts. The XP pickups are camilan
 // (treats), so permata is the premium currency.
@@ -72,6 +73,9 @@ export const corgiId: Table<typeof corgiEn> = {
       cooldown: 'Jeda gadget {a} → {b}',
       area: 'Area gadget {a} → {b}',
       duration: 'Durasi gadget {a} → {b}',
+      spell: 'Gadget damage {a} → {b}',
+      big: 'Vs elites and bosses {a} → {b}',
+      summon: 'Buddy damage {a} → {b}',
     },
   },
   evolve: {
@@ -91,6 +95,9 @@ export const corgiId: Table<typeof corgiEn> = {
     talisman: { name: 'Badai Rudal', desc: 'Setiap rudal yang kena meledak, mengenai serangga di sekitar' },
     bomb: { name: 'Bom Karpet', desc: 'Melempar {n} granat sekaligus ke serangga yang berbeda' },
     knives: { name: 'Badai Bintang', desc: 'Bintang yang dilempar kembali padamu, memotong saat pergi dan pulang' },
+    lions: { name: 'Gold Pups', desc: '{n} gold pups; a pounce that pops a bug leaps again' },
+    wooden: { name: 'Decoy Wall', desc: '{n} decoys in a row pull bugs in and blow up as they sink' },
+    lanterns: { name: 'Drone Fleet', desc: '{n} fire drones, each landing with a blast' },
   },
   shrine: {
     heal: { name: 'Kotak P3K' },
@@ -116,6 +123,9 @@ export const corgiId: Table<typeof corgiEn> = {
     talisman: { name: 'Rudal Pelacak', desc: '{n} rudal mengejar serangga yang berbeda', count: 'Rudal {a} → {b}' },
     bomb: { name: 'Granat Cluster', desc: 'Granat yang dilempar pecah jadi {n} bom kecil', count: 'Bom kecil {a} → {b}' },
     knives: { name: 'Bintang Plasma', desc: 'Hingga {n} bintang plasma berputar di sekitarmu, lalu melesat', count: 'Bintang {a} → {b}' },
+    lions: { name: 'Robo Pups', desc: 'Robot pups run at your side and pounce on bugs near', count: 'Pups {a} → {b}' },
+    wooden: { name: 'Decoy Bots', desc: 'Drops decoy bots in the swarm that spin their arms for {s}s', count: 'Decoys {a} → {b}' },
+    lanterns: { name: 'Fire Drones', desc: 'Drones fly to the swarms and burn the ground there for {s}s', count: 'Fire drones {a} → {b}' },
   },
   passive: {
     calm: { name: 'Pendingin', desc: 'Jeda gadget −{n}%', blurb: 'Gadget siap lagi lebih cepat' },
@@ -126,6 +136,9 @@ export const corgiId: Table<typeof corgiEn> = {
     wrath: { name: 'Teropong' },
     karma: { name: 'Magnet Camilan' },
     focus: { name: 'Baterai', desc: 'Durasi gadget +{n}%, kebal usai kena +{m}%', blurb: 'Gadget bertahan lebih lama, lebih aman usai kena' },
+    oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
+    quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
+    vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
   },
   boss: {
     abbot: 'Kumbang Titan',
@@ -322,6 +335,9 @@ export const corgiId: Table<typeof corgiEn> = {
     area: 'Area gadget +{n}%',
     duration: 'Durasi gadget +{n}%',
     copper: 'Baut dari permainan +{n}%',
+    spell: 'Gadget damage +{n}%',
+    big: 'Gadgets vs elites and bosses +{n}%',
+    summon: 'Buddy damage +{n}%',
   },
   train: {
     progress: 'Kamp Latihan {n}/{total}',
@@ -438,5 +454,6 @@ export const corgiId: Table<typeof corgiEn> = {
   },
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
+  ...corgiSynergyEn,
   controls: { kick: 'Terkaman Super' },
 };

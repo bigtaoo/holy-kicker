@@ -24,16 +24,28 @@ const CELL_MIN = 96;
 const DETAIL_H = 320;
 const DETAIL_W = 720;
 
-export type CodexView = 'evolutions' | 'enemies';
-const VIEWS: readonly CodexView[] = ['evolutions', 'enemies'];
+export type CodexView = 'evolutions' | 'enemies' | 'synergies';
+const VIEWS: readonly CodexView[] = ['evolutions', 'enemies', 'synergies'];
+const viewName = (v: CodexView, evolved: { n: number; total: number }, met: number): string =>
+  v === 'evolutions'
+    ? t('codex.title', evolved)
+    : v === 'enemies'
+    ? t('foes.title', { n: met, total: FOE_IDS.length })
+    : t('synergy.title');
 
-/** The Codex's title row: Codex n/total (the evolutions) | Enemies n/total, the shown view lit. */
+/** The Codex's title row: Codex n/total (the evolutions) | Enemies n/total | Synergies, the shown view lit. */
 export function codexSwitch(view: CodexView, evolved: { n: number; total: number }, met: number, width: number,
   pick: (v: CodexView) => void): Container {
-  const row = choices(VIEWS, (v) => (v === 'evolutions' ? t('codex.title', evolved) : t('foes.title', { n: met, total: FOE_IDS.length })),
-    view, (v) => {
+  // each button as wide as its name asks, so a long one (Enemies 12/45) is not squeezed by a short one
+  const weights = VIEWS.map((v) => {
+    const l = label(viewName(v, evolved, met), 48);
+    const w = l.width + 56;
+    l.destroy();
+    return w;
+  });
+  const row = choices(VIEWS, (v) => viewName(v, evolved, met), view, (v) => {
     if (v !== view) pick(v);
-  }, width, 96);
+  }, width, 96, weights);
   row.children.forEach((b, i) => (b.label = `codex:${VIEWS[i]}`));
   return row;
 }

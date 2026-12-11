@@ -183,7 +183,7 @@ describe('HudPause', () => {
   });
 
   it('shows the Build tab only with a review, back to Pause on reopening', () => {
-    const review = { rows: [], passives: [], total: 0, kills: 0 };
+    const review = { rows: [], passives: [], synergies: [], total: 0, kills: 0 };
     const { pause, draw, overlay, host } = setup(null, () => review);
     pause.set(true);
     const [, , opts, , on] = draw();

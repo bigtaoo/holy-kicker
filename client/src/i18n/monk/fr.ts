@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesFr } from './foes/fr';
+import { monkSynergyFr } from './synergy/fr';
 
 // Holy Kicker in French: the same keys as monk/en.ts.
 export const monkFr: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkFr: Table<typeof monkEn> = {
       cooldown: 'Recharge des sorts {a} → {b}',
       area: 'Zone des sorts {a} → {b}',
       duration: 'Durée des sorts {a} → {b}',
+      spell: 'Dégâts des sorts {a} → {b}',
+      big: 'Contre élites et boss {a} → {b}',
+      summon: 'Dégâts des invocations {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkFr: Table<typeof monkEn> = {
     talisman: { name: 'Sceau céleste', desc: 'Chaque talisman qui touche éclate en un sceau' },
     bomb: { name: 'Pluie de tonnerre', desc: 'Lance {n} bombes à la fois, sur des ennemis différents' },
     knives: { name: 'Mille lames', desc: 'Les couteaux lancés reviennent et tranchent à l’aller et au retour' },
+    lions: { name: 'Lions dorés', desc: '{n} lions dorés ; un bond qui tue rebondit aussitôt' },
+    wooden: { name: 'Allée des mannequins', desc: '{n} mannequins en ligne attirent les ennemis et éclatent en s\'enfonçant' },
+    lanterns: { name: 'Fête des lanternes', desc: '{n} lanternes, chacune explose en atterrissant' },
   },
   shrine: {
     heal: { name: 'Soin' },
@@ -115,6 +122,9 @@ export const monkFr: Table<typeof monkEn> = {
     talisman: { name: 'Talismans d’entrave', desc: '{n} talismans traquent des ennemis différents', count: 'Talismans {a} → {b}' },
     bomb: { name: 'Feu du tonnerre', desc: 'Une bombe lancée éclate en {n} petites bombes', count: 'Petites bombes {a} → {b}' },
     knives: { name: 'Cercle de lames', desc: 'Jusqu’à {n} couteaux tournent autour de toi, puis partent', count: 'Couteaux {a} → {b}' },
+    lions: { name: 'Lions du temple', desc: 'Des lions de pierre trottent à tes côtés et bondissent sur les ennemis proches', count: 'Lions de pierre {a} → {b}' },
+    wooden: { name: 'Hommes de bois', desc: 'Plante dans la foule des mannequins qui moulinent des bras {s}s', count: 'Mannequins {a} → {b}' },
+    lanterns: { name: 'Lanternes célestes', desc: 'Des lanternes dérivent vers la foule et y brûlent {s}s', count: 'Lanternes {a} → {b}' },
   },
   passive: {
     calm: { name: 'Esprit calme', desc: 'Recharge des sorts −{n}%', blurb: 'Tes sorts reviennent plus vite' },
@@ -125,6 +135,9 @@ export const monkFr: Table<typeof monkEn> = {
     wrath: { name: 'Colère' },
     karma: { name: 'Karma' },
     focus: { name: 'Concentration', desc: 'Durée des sorts +{n}%, protection après un coup +{m}%', blurb: 'Sorts plus longs, plus sûr après un coup' },
+    oil: { name: 'Huile de lampe', desc: 'Dégâts des sorts +{n}%', blurb: 'Tes sorts frappent plus fort' },
+    quell: { name: 'Dompte-démons', desc: 'Sorts contre élites et boss +{n}%', blurb: 'Tes sorts brisent élites et boss' },
+    vow: { name: 'Vœu du temple', desc: 'Dégâts des invocations +{n}%, attaquent {m}% plus vite', blurb: 'Tes invocations se battent mieux' },
   },
   boss: {
     abbot: 'Abbé déchu',
@@ -322,6 +335,9 @@ export const monkFr: Table<typeof monkEn> = {
     area: 'Zone des sorts +{n}%',
     duration: 'Durée des sorts +{n}%',
     copper: 'Cuivre des parties +{n}%',
+    spell: 'Dégâts des sorts +{n}%',
+    big: 'Sorts contre élites et boss +{n}%',
+    summon: 'Dégâts des invocations +{n}%',
   },
   train: {
     progress: 'Entraînement {n}/{total}',
@@ -437,4 +453,5 @@ export const monkFr: Table<typeof monkEn> = {
     },
   },
   ...monkFoesFr,
+  ...monkSynergyFr,
 };

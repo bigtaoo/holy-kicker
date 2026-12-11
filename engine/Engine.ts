@@ -35,7 +35,7 @@ import { credit, SRC_OTHER } from './tally';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 64;
+export const ENGINE_VERSION = 65;
 
 export const STEP_ORDER = [
   'input',

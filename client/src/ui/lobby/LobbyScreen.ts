@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { earnedSutras, tabLock, type Lock, type Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
 import type { EvolveId } from '../../meta/codex';
+import type { Tag } from '@hk/engine';
 import { merge, mergeAll, type ItemId, type Tier } from '../../meta/gear';
 import { train } from '../../meta/training';
 import type { IconSheet } from '../hud/buildBar';
@@ -75,6 +76,8 @@ export class LobbyScreen implements Screen {
   /** The Codex's view, and the Enemies view's page and pick (foesTab.ts). */
   private codexView: CodexView = 'evolutions';
   private foesView: FoesView = { page: 0, pick: null };
+  /** The Synergies view's tag shown in detail (synergyTab.ts). */
+  private tagPick: Tag = 'fire';
   /** The gear slot open in detail, the training node shown, the merge effect playing. */
   private gearOpen: GearOpen | null = null;
   private trainPick: number | null = null;
@@ -427,7 +430,12 @@ export class LobbyScreen implements Screen {
       this.codexView = v;
       this.relayout();
     });
-    const tab = this.codexView === 'enemies'
+    const tab = this.codexView === 'synergies'
+      ? kit.synergyTab(head, this.icons, this.tagPick, (tag) => {
+        this.tagPick = tag;
+        this.relayout();
+      }, wide)
+      : this.codexView === 'enemies'
       ? kit.foesTab(this.save.foes, head, this.foesView, (v) => {
         this.foesView = v;
         this.relayout();

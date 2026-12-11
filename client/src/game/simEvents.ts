@@ -18,6 +18,7 @@ import type { Shake } from './shake';
 import type { SpellView } from './spellView';
 import type { StaffSwing } from './staffView';
 import type { SutraView } from './sutraView';
+import type { SummonView } from './summonView';
 import type { ThreatLayer } from './threatView';
 import { summonFx } from './witchView';
 
@@ -44,6 +45,8 @@ export interface EventViews {
   spells: SpellView;
   arsenal: ArsenalView;
   sutras: SutraView;
+  /** The Temple Lions, Wooden Men and Sky Lanterns. */
+  summons: SummonView;
   /** The Holy Kick's look. */
   kick: KickView;
   hurt(): void;
@@ -109,7 +112,12 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         howlFx(v.fx.pool, e.x / FP, e.y / FP, e.radius / FP);
         break;
       case 'summon':
-        summonFx(v.fx.pool, e.x / FP, e.y / FP);
+        // the witch's summoning, or a hero's wooden man or lanterns
+        if ('spell' in e) v.summons.on(e);
+        else summonFx(v.fx.pool, e.x / FP, e.y / FP);
+        break;
+      case 'pounce':
+        v.summons.on(e);
         break;
       case 'mosquitoes':
         mosquitoFx(v.fx.pool, e.x / FP, e.y / FP, MARSH.mosquito.radius / FP);

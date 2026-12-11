@@ -1,4 +1,4 @@
-import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, KICK, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource,
+import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource,
   type Player, type SimEvent, type SimState } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../../i18n';
@@ -19,6 +19,7 @@ import type { HintStep } from '../../hud/tutorialHint';
 import { newTutorial, stepTutorial, type Tutorial, type TutorialStep } from '../../hud/tutorial';
 import { newKickHint, seeKick, stepKickHint, type KickHint } from '../../hud/kickHint';
 import { noteFoes, type FoeId } from '../../../meta/foes';
+import { litToasts, tiersOf } from '../../hud/synergyRows';
 
 // One run as the shell sees it, frame by frame: it watches the engine's state for a new wave (a
 // banner), experience and level-up offers (the card panel), the hero going down (the death panel,
@@ -114,6 +115,8 @@ export interface RunWatchDeps {
   kickHint?: { due(): boolean; done(): void; key: string; spot?: boolean };
   /** Plays the new-record fanfare. */
   cheer?(): void;
+  /** Plays the temple bell of a synergy tier lighting. */
+  gong?(): void;
   /**
    * A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or
    * one back from a revive's ad).
@@ -140,6 +143,8 @@ export class RunWatch {
   /** The first run's hand-picked offer (the engine's Player.hand) is up, waiting for its pick event; whether its first elite fell. */
   private handUp = false;
   private eliteBeat = false;
+  /** The tiers the hero's tags lit at the last pick (synergyRows.ts tiersOf), so a pick that lights one says so. */
+  private tiers: number[];
   /** The wave the HUD last showed, and whether the death panel is up. */
   private shownWave = -1;
   downShown = false;
@@ -192,6 +197,7 @@ export class RunWatch {
     if (this.held) game.paused = true;
     if (teach) hud.setTutorial(this.hint = 'move');
     if (d.kickHint) hud.kickKey = d.kickHint.key;
+    this.tiers = tiersOf(game.engine.state.players[0]);
   }
 
   /** The run's events (Shell feeds them in from Game.onEvents): remembers the last blow that hurt. */
@@ -213,6 +219,14 @@ export class RunWatch {
         this.handUp = false;
         this.game.slowMo();
         this.hud.say(t('card.gained', { name: cardText({ kind: e.kind, id: e.id }, this.game.engine.state.players[0]).name }));
+      }
+      // a pick that lights a synergy tier says which (docs/cards.md)
+      if (e.type === 'pick' && e.owner === 0) {
+        const p = this.game.engine.state.players[0];
+        const lit = litToasts(this.tiers, p);
+        for (const line of lit) this.hud.say(line);
+        if (lit.length > 0) this.d.gong?.();
+        this.tiers = tiersOf(p);
       }
       // the first run's first elite down: a hit-stop on it and a stamp
       if (e.type === 'eliteDown' && this.first && !this.eliteBeat) {
@@ -297,7 +311,7 @@ export class RunWatch {
       d.net.track('tutorial', { step: this.toldStep, secs: Math.round(this.runSecs) });
     }
     hud.setXp(p.level, p.xp / xpToNext(p.level));
-    hud.setKick(p.charge, KICK.full);
+    hud.setKick(p.charge, kickFull(p));
     if (buildChanged(this.buildSeen, p)) hud.setBuild(buildSlots(p));
     hud.setCharges(spellCharges(p, this.charges));
     // offers come one after another (several levels at once, a shrine's insight), each a new list

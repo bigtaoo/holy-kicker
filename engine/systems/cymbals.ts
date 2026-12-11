@@ -3,10 +3,11 @@ import type { SimEvent } from '../events';
 import { dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import { ownerOf, type Cymbal, type Player, type SimState } from '../state';
-import { aimTarget, bossIndex, damage, eliteIndex, targetAt } from './combat';
+import { aimTarget, bossIndex, damage, targetAt } from './combat';
 import { nearestTargets } from './talismans';
 import { inscribed, INSCRIPTION } from '../inscriptions';
 import { credit, spellSource } from '../tally';
+import { bigShare } from './synergyHits';
 
 // Flying Cymbals: `count` cymbals thrown one after another (SPELL_CAST.cymbalStagger), each at
 // one of the nearest enemies. Each flies straight and hits everything it passes once, the
@@ -163,7 +164,7 @@ export function cymbalSystem(s: SimState, events: SimEvent[]): void {
       if (!t || dist2(t.x - c.x, t.y - c.y) >= r2 || c.hit.includes(i)) continue;
       c.hit.push(i);
       if (i === c.aim) struck = true;
-      const pct = i >= eliteIndex(s) ? Math.trunc((c.damage * SPELL_CAST.bigPercent) / 100) : c.damage;
+      const pct = bigShare(s, by, i, c.damage);
       damage(s, events, i, by, null, pct);
     }
     if (struck && c.bounces > 0) ricochet(s, events, c);

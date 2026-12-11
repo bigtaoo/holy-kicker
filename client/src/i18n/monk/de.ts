@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesDe } from './foes/de';
+import { monkSynergyDe } from './synergy/de';
 
 // Holy Kicker in German: the same keys as monk/en.ts.
 export const monkDe: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkDe: Table<typeof monkEn> = {
       cooldown: 'Zauber-Abklingzeit {a} → {b}',
       area: 'Zauberfläche {a} → {b}',
       duration: 'Zauberdauer {a} → {b}',
+      spell: 'Zauberschaden {a} → {b}',
+      big: 'Gegen Elites und Bosse {a} → {b}',
+      summon: 'Beschwörungsschaden {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkDe: Table<typeof monkEn> = {
     talisman: { name: 'Himmelssiegel', desc: 'Jedes treffende Siegel zerplatzt und trifft alles ringsum' },
     bomb: { name: 'Donnerregen', desc: 'Wirft {n} Bomben auf einmal, auf verschiedene Feinde' },
     knives: { name: 'Tausend Klingen', desc: 'Geworfene Messer kehren zurück und schneiden auf beiden Wegen' },
+    lions: { name: 'Goldene Löwen', desc: '{n} vergoldete Löwen; ein tödlicher Sprung springt erneut' },
+    wooden: { name: 'Holzmännergasse', desc: '{n} Puppen in einer Reihe ziehen Feinde an und bersten beim Versinken' },
+    lanterns: { name: 'Laternenfest', desc: '{n} Laternen, jede landet mit einer Explosion' },
   },
   shrine: {
     heal: { name: 'Heilung' },
@@ -115,6 +122,9 @@ export const monkDe: Table<typeof monkEn> = {
     talisman: { name: 'Bannsiegel', desc: '{n} Siegel jagen verschiedene Feinde', count: 'Siegel {a} → {b}' },
     bomb: { name: 'Donnerfeuer', desc: 'Eine geworfene Bombe zerplatzt in {n} Minibomben', count: 'Minibomben {a} → {b}' },
     knives: { name: 'Klingenkreis', desc: 'Bis zu {n} Messer kreisen um dich, dann fliegen sie los', count: 'Messer {a} → {b}' },
+    lions: { name: 'Tempellöwen', desc: 'Steinlöwen traben an deiner Seite und springen nahe Feinde an', count: 'Löwen {a} → {b}' },
+    wooden: { name: 'Holzmänner', desc: 'Stellt Übungspuppen in die Menge, die {s}s die Arme schwingen', count: 'Puppen {a} → {b}' },
+    lanterns: { name: 'Himmelslaternen', desc: 'Laternen schweben zu den Feinden und brennen dort {s}s', count: 'Laternen {a} → {b}' },
   },
   passive: {
     calm: { name: 'Ruhiger Geist', desc: 'Zauber-Abklingzeit −{n}%', blurb: 'Deine Zauber sind schneller wieder bereit' },
@@ -125,6 +135,9 @@ export const monkDe: Table<typeof monkEn> = {
     wrath: { name: 'Zorn' },
     karma: { name: 'Karma' },
     focus: { name: 'Fokus', desc: 'Zauberdauer +{n}%, Schutz nach Treffer +{m}%', blurb: 'Zauber halten länger, nach Treffern sicherer' },
+    oil: { name: 'Lampenöl', desc: 'Zauberschaden +{n}%', blurb: 'Deine Zauber treffen härter' },
+    quell: { name: 'Dämonenbann', desc: 'Zauber gegen Elites und Bosse +{n}%', blurb: 'Deine Zauber brechen Elites und Bosse' },
+    vow: { name: 'Tempelgelübde', desc: 'Beschwörungsschaden +{n}%, greifen {m}% schneller an', blurb: 'Deine Beschwörungen kämpfen härter' },
   },
   boss: {
     abbot: 'Gefallener Abt',
@@ -322,6 +335,9 @@ export const monkDe: Table<typeof monkEn> = {
     area: 'Zauberfläche +{n}%',
     duration: 'Zauberdauer +{n}%',
     copper: 'Kupfer aus Läufen +{n}%',
+    spell: 'Zauberschaden +{n}%',
+    big: 'Zauber gegen Elites und Bosse +{n}%',
+    summon: 'Beschwörungsschaden +{n}%',
   },
   train: {
     progress: 'Training {n}/{total}',
@@ -437,4 +453,5 @@ export const monkDe: Table<typeof monkEn> = {
     },
   },
   ...monkFoesDe,
+  ...monkSynergyDe,
 };

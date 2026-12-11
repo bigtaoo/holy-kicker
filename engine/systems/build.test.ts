@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, HERO, type RunConfig } from '../config';
 import { FIRST_RUN_DEALS, FIRST_RUN_PICK, LEVELING, MAX_LEVEL, MAX_PASSIVES, MONK_STATS, OFFER_SIZE, OPENING_DEAL, PASSIVES, RELIC_LEVELS,
-  SPELL_CAST, SPELL_LEVELS, xpToNext } from '../content';
+  PAIR_DEAL, SPELL_CAST, SPELL_LEVELS, xpToNext, type Card } from '../content';
 import type { SimEvent } from '../events';
 import { Engine } from '../Engine';
 import { hashState } from '../hash';
 import type { PlayerCommand } from '../input';
 import { TICK_RATE, toFp } from '../math/fixed';
 import { newElite, newMob } from '../state';
-import { cardPool, openShrine, stat } from './build';
+import { cardPool, deal, dealPool, openShrine, stat } from './build';
 
 const CHAPTER: RunConfig = { ...DEFAULT_RUN, waves: 50 };
 
@@ -64,8 +64,9 @@ describe('levelling', () => {
     for (let deal = 1; deal <= OPENING_DEAL.deals + 1; deal++) {
       p.xp = xpToNext(p.level);
       e.step([cmd(e)]);
-      const opening = p.offer.every((c) => c.kind === 'spell' && OPENING_DEAL.spells.includes(c.id as never));
-      expect(opening).toBe(deal <= OPENING_DEAL.deals);
+      const opening = (cards: readonly Card[]) => cards.every((c) => c.kind === 'spell' && OPENING_DEAL.spells.includes(c.id as never));
+      if (deal <= OPENING_DEAL.deals) expect(opening(p.offer)).toBe(true);
+      expect(opening(dealPool(e.state, p))).toBe(deal <= OPENING_DEAL.deals);
       if (deal > OPENING_DEAL.deals) break;
       e.step([cmd(e, { pick: 0 })]);
     }
@@ -205,7 +206,9 @@ describe('card pool', () => {
   it('drops maxed items and new ones once the slots are full', () => {
     const e = quiet();
     const p = e.state.players[0];
-    expect(cardPool(p).length).toBe(1 + 8 + 7);
+    expect(cardPool(p).length).toBe(1 + 11 + 10);
+    // a first run never deals engine 65's cards
+    expect(cardPool(p, [], true).length).toBe(1 + 8 + 7);
     p.relic = MAX_LEVEL;
     p.passives = (['calm', 'iron', 'legs', 'eye'] as const).slice(0, MAX_PASSIVES).map((id) => ({ id, level: MAX_LEVEL }));
     p.passives[0].level = 2;
@@ -218,8 +221,32 @@ describe('card pool', () => {
       { kind: 'spell', id: 'talisman' },
       { kind: 'spell', id: 'bomb' },
       { kind: 'spell', id: 'knives' },
+      { kind: 'spell', id: 'lions' },
+      { kind: 'spell', id: 'wooden' },
+      { kind: 'spell', id: 'lanterns' },
       { kind: 'passive', id: 'calm' },
     ]);
+  });
+
+  it('deals the passive that would evolve a held spell more often (PAIR_DEAL), never twice in a hand', () => {
+    const shown = (firstRun: boolean) => {
+      const e = quiet(firstRun);
+      const p = e.state.players[0];
+      p.level = 10;
+      p.spells = [{ id: 'palm', level: 2, cd: 1, evolved: false }];
+      const n = { eye: 0, wrath: 0 };
+      for (let i = 0; i < 3000; i++) {
+        const hand = deal(e.state, p).map((c) => c.id);
+        expect(new Set(hand).size).toBe(hand.length);
+        if (hand.includes('eye')) n.eye++;
+        if (hand.includes('wrath')) n.wrath++;
+      }
+      return n.eye / n.wrath;
+    };
+    // Wisdom Eye evolves the Buddha Palm; Wrath pairs with nothing held
+    expect(shown(false)).toBeGreaterThan(1 + (PAIR_DEAL - 1) / 2);
+    // a first run deals as engine 64 did
+    expect(shown(true)).toBeLessThan(1.25);
   });
 });
 

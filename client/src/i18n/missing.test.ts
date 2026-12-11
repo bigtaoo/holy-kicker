@@ -162,6 +162,19 @@ const EXEMPT: { why: string; theme?: Theme; keys: Record<string, string> }[] = [
       ['foe.*.name', 'foe.*.line', 'shareCard.text', 'event.*.*', 'back.title'].map((k) => [k, PAST_ZH]),
     ),
   },
+  {
+    why: 'the corgi\'s cards and synergies of engine 65 past English and Chinese: the theme is frozen (docs/reskin.md "Frozen")',
+    theme: 'corgi',
+    keys: Object.fromEntries(
+      [
+        ...['spell', 'evolve'].flatMap((b) => ['lions', 'wooden', 'lanterns'].map((c) => `${b}.${c}.*`)),
+        ...['oil', 'quell', 'vow'].map((c) => `passive.${c}.*`),
+        ...['spell', 'big', 'summon'].flatMap((c) => [`card.step.${c}`, `stat.${c}`]),
+        'synergy.*',
+        'synergy.*.*',
+      ].map((k) => [k, PAST_ZH]),
+    ),
+  },
 ];
 
 /** Strings with no word in them (numbers, signs, placeholders) say the same in every language. */

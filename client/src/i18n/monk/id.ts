@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesId } from './foes/id';
+import { monkSynergyId } from './synergy/id';
 
 // Holy Kicker in Indonesian: the same keys as monk/en.ts.
 export const monkId: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkId: Table<typeof monkEn> = {
       cooldown: 'Jeda jurus {a} → {b}',
       area: 'Area jurus {a} → {b}',
       duration: 'Durasi jurus {a} → {b}',
+      spell: 'Kerusakan jurus {a} → {b}',
+      big: 'Ke elit dan bos {a} → {b}',
+      summon: 'Kerusakan panggilan {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkId: Table<typeof monkEn> = {
     talisman: { name: 'Segel Langit', desc: 'Setiap jimat yang kena meledak jadi segel' },
     bomb: { name: 'Hujan Petir', desc: 'Melempar {n} bom sekaligus ke musuh yang berbeda' },
     knives: { name: 'Seribu Pisau', desc: 'Pisau yang dilempar kembali padamu, memotong saat pergi dan pulang' },
+    lions: { name: 'Singa Emas', desc: '{n} singa emas; terkaman yang membunuh menerkam lagi' },
+    wooden: { name: 'Lorong Kayu', desc: '{n} boneka berjajar menarik musuh dan meledak saat tenggelam' },
+    lanterns: { name: 'Festival Lentera', desc: '{n} lentera, masing-masing meledak saat jatuh' },
   },
   shrine: {
     heal: { name: 'Pulih' },
@@ -115,6 +122,9 @@ export const monkId: Table<typeof monkEn> = {
     talisman: { name: 'Jimat Penyegel', desc: '{n} jimat mengejar musuh yang berbeda', count: 'Jimat {a} → {b}' },
     bomb: { name: 'Api Petir', desc: 'Bom yang dilempar pecah jadi {n} bom kecil', count: 'Bom kecil {a} → {b}' },
     knives: { name: 'Lingkaran Pisau', desc: 'Hingga {n} pisau berputar di sekitarmu, lalu melesat', count: 'Pisau {a} → {b}' },
+    lions: { name: 'Singa Kuil', desc: 'Singa batu berlari di sisimu dan menerkam musuh dekat', count: 'Singa {a} → {b}' },
+    wooden: { name: 'Manusia Kayu', desc: 'Menanam boneka latihan di kerumunan yang mengayun lengan {s}d', count: 'Boneka {a} → {b}' },
+    lanterns: { name: 'Lentera Langit', desc: 'Lentera melayang ke kerumunan dan terbakar di sana {s}d', count: 'Lentera {a} → {b}' },
   },
   passive: {
     calm: { name: 'Pikiran Tenang', desc: 'Jeda jurus −{n}%', blurb: 'Jurus siap lagi lebih cepat' },
@@ -125,6 +135,9 @@ export const monkId: Table<typeof monkEn> = {
     wrath: { name: 'Murka' },
     karma: { name: 'Karma' },
     focus: { name: 'Fokus', desc: 'Durasi jurus +{n}%, kebal usai kena +{m}%', blurb: 'Jurus bertahan lebih lama, lebih aman usai kena' },
+    oil: { name: 'Minyak Pelita', desc: 'Kerusakan jurus +{n}%', blurb: 'Jurusmu memukul lebih keras' },
+    quell: { name: 'Penakluk Iblis', desc: 'Jurus ke elit dan bos +{n}%', blurb: 'Jurusmu menghancurkan elit dan bos' },
+    vow: { name: 'Sumpah Kuil', desc: 'Kerusakan panggilan +{n}%, menyerang {m}% lebih cepat', blurb: 'Panggilanmu bertarung lebih kuat' },
   },
   boss: {
     abbot: 'Kepala Biara Sesat',
@@ -321,6 +334,9 @@ export const monkId: Table<typeof monkEn> = {
     area: 'Area jurus +{n}%',
     duration: 'Durasi jurus +{n}%',
     copper: 'Tembaga dari permainan +{n}%',
+    spell: 'Kerusakan jurus +{n}%',
+    big: 'Jurus ke elit dan bos +{n}%',
+    summon: 'Kerusakan panggilan +{n}%',
   },
   train: {
     progress: 'Latihan {n}/{total}',
@@ -436,4 +452,5 @@ export const monkId: Table<typeof monkEn> = {
     },
   },
   ...monkFoesId,
+  ...monkSynergyId,
 };

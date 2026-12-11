@@ -38,7 +38,11 @@ export type Cue =
   'bomblet' |
   'talisman' |
   'seal' |
-  'blades'
+  'blades' |
+  // engine 65's summons: a stone lion's pounce, a wooden man rising, sky lanterns taking off
+  'pounce' |
+  'rise' |
+  'lantern'
   // enemies and bosses
   | 'splash' |
   'howl' |
@@ -104,6 +108,10 @@ export const CUES: Record<Cue, CueDef> = {
   seal: { priority: 1, gain: 0.25, gap: 0.1 },
   // the Blade Circle volleying
   blades: { priority: 2, gain: 0.45, gap: 0.2 },
+  // the lions pounce on every cast, so quiet and spaced; a dummy and a lantern volley come seconds apart
+  pounce: { priority: 1, gain: 0.35, gap: 0.25 },
+  rise: { priority: 2, gain: 0.45, gap: 0.3 },
+  lantern: { priority: 2, gain: 0.35, gap: 0.3 },
   splash: { priority: 1, gain: 0.9, gap: 0.2 },
   howl: { priority: 3, gain: 0.68, gap: 0.8 },
   summon: { priority: 2, gain: 0.26, gap: 0.3 },

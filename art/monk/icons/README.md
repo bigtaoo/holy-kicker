@@ -73,3 +73,12 @@ The talismans, the cluster bomb and the Blade Circle (2026-10-21): `talisman.jpg
 a red border, a red seal and one bold squiggle (`r1/talisman_a.jpg` put the squiggle at the
 bottom; `r1/talisman_b.jpg` is the one used). The bomb came on light grey, so its white sticker
 ring stays after the cutout, which keeps the black bomb readable on dark ground.
+
+The guardians and the three passives of engine 65 (2026-12-11, docs/cards.md): `lions.jpg` (a stone
+guardian lion), `wooden.jpg` (a wing-chun wooden man), `lanterns.jpg` (a lit sky lantern), `oil.jpg`
+(a lamp-oil jar), `quell.jpg` (a demon-quelling seal) and `vow.jpg` (a vow scroll), each with its
+prompt beside it (`<name>.txt`, made with `tools/generate_image.sh`), packed at the end of the sheet.
+The three spells' pictures are also their summons in the world: `python tools/cutout.py
+art/monk/icons/lions.jpg client/public/art/summons/lion.png 192` (wooden at 224, lantern at 192),
+drawn at mob size (80 to 100 units) by `client/src/game/summonView.ts` with the pose of
+`summonPose.ts` (a lion's pounce arc, the wooden man's turn, the lantern's sway and drift).

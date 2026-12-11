@@ -1,13 +1,15 @@
-import { HALO, LOTUS, ROAR, SPELL_CAST } from '../content';
+import { HALO, LOTUS, ROAR } from '../content';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { atan2B, BRAD_FULL, BRAD_HALF, normBrad } from '../math/trig';
 import { ownerOf, type Lotus, type Player, type SimState } from '../state';
-import { lasting, slotStats, stat } from './build';
-import { aimTarget, bossIndex, damage, eliteIndex, nearestTarget, targetAt } from './combat';
+import { inZen, lasting, slotStats, stat } from './build';
+import { aimTarget, bossIndex, damage, nearestTarget, targetAt } from './combat';
 import { shootDart } from './darts';
 import { pullGems } from './drops';
 import { credit, spellSource } from '../tally';
+import { bigShare } from './synergyHits';
+import { lit, SYNERGY } from '../synergy';
 
 // The spells a sutra adds to the pool (docs/content.md "Spells"). Lotus Steps: while the hero
 // walks he leaves lotus seeds that arm after a moment and bloom when an enemy steps on one, so
@@ -20,10 +22,10 @@ import { credit, spellSource } from '../tally';
 // still, so they draw spirals; Boundless Light has three. Lion's
 // Roar: a cone shout at the nearest enemy that pushes the mobs it does not fell back;
 // Thunder Roar goes all the way round and shatters the bullets it reaches. Like every spell,
-// they deal SPELL_CAST.bigPercent of their damage to the elite and the boss.
+// they deal a share of their damage (synergyHits.ts bigShare) to the elite and the boss.
 
-function share(s: SimState, i: number, damagePct: number): number {
-  return i < eliteIndex(s) ? damagePct : Math.trunc((damagePct * SPELL_CAST.bigPercent) / 100);
+function share(s: SimState, p: Player, i: number, damagePct: number): number {
+  return bigShare(s, p, i, damagePct);
 }
 
 /** A radius grown by the area stat. */
@@ -60,7 +62,7 @@ function bloom(s: SimState, events: SimEvent[], l: Lotus): void {
   const r2 = l.radius * l.radius;
   for (let i = 0; i <= bossIndex(s); i++) {
     const t = targetAt(s, i);
-    if (t && dist2(t.x - l.x, t.y - l.y) < r2) damage(s, events, i, by, null, share(s, i, l.damage));
+    if (t && dist2(t.x - l.x, t.y - l.y) < r2) damage(s, events, i, by, null, share(s, by, i, l.damage));
   }
   if (l.pull && !by.dead) pullGems(s, by, l.x, l.y, LOTUS.pull);
 }
@@ -94,7 +96,9 @@ export function lotusSystem(s: SimState, events: SimEvent[]): void {
 /** Brads the halo turns per tick: one turn per `life`, quicker with the cooldown stat. */
 export function haloSpin(p: Player, turn: number): number {
   const t = Math.max(1, Math.trunc((turn * (100 - stat(p, 'cooldown'))) / 100));
-  return Math.max(1, Math.trunc(BRAD_FULL / t));
+  const spin = Math.max(1, Math.trunc(BRAD_FULL / t));
+  // Light IV: in Zen the halo turns quicker
+  return inZen(p) && lit(p, 'light', 2) ? Math.trunc((spin * (100 + SYNERGY.lightZenPercent)) / 100) : spin;
 }
 
 /** The halo's beam length now: full while standing, shorter on the move. */
@@ -139,7 +143,7 @@ export function haloSystem(s: SimState, events: SimEvent[]): void {
       for (let k = 0; k < l.count; k++) {
         const beam = from + Math.trunc((k * BRAD_FULL) / l.count);
         if (normBrad(a - beam) >= spin) continue;
-        damage(s, events, i, p, null, share(s, i, beamPct));
+        damage(s, events, i, p, null, share(s, p, i, beamPct));
         break;
       }
     }
@@ -170,7 +174,7 @@ export function roar(s: SimState, events: SimEvent[], p: Player, radius: number,
     if (!t) continue;
     const x0 = t.x;
     const y0 = t.y;
-    damage(s, events, i, p, null, share(s, i, damagePct));
+    damage(s, events, i, p, null, share(s, p, i, damagePct));
     // a mob still standing where it was is pushed back; one that fell respawned elsewhere
     const m = i < s.mobs.length ? s.mobs[i] : null;
     if (!m || m.x !== x0 || m.y !== y0) continue;

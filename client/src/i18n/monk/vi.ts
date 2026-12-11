@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesVi } from './foes/vi';
+import { monkSynergyVi } from './synergy/vi';
 
 // Holy Kicker in Vietnamese: the same keys as monk/en.ts.
 export const monkVi: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkVi: Table<typeof monkEn> = {
       cooldown: 'Hồi chiêu phép {a} → {b}',
       area: 'Phạm vi phép {a} → {b}',
       duration: 'Thời gian phép {a} → {b}',
+      spell: 'Sát thương phép {a} → {b}',
+      big: 'Lên tinh anh và trùm {a} → {b}',
+      summon: 'Sát thương triệu hồi {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkVi: Table<typeof monkEn> = {
     talisman: { name: 'Thiên Cương Phù', desc: 'Mỗi lá bùa trúng đích nổ thành ấn' },
     bomb: { name: 'Mưa Sấm Sét', desc: 'Ném {n} quả bom cùng lúc vào các kẻ địch khác nhau' },
     knives: { name: 'Vạn Đao', desc: 'Dao phóng ra bay trở về, chém cả lúc đi lẫn lúc về' },
+    lions: { name: 'Sư Tử Vàng', desc: '{n} sư tử vàng; cú vồ hạ địch lại vồ tiếp' },
+    wooden: { name: 'Hẻm Mộc Nhân', desc: '{n} mộc nhân xếp hàng kéo địch lại và nổ khi chìm' },
+    lanterns: { name: 'Lễ Hội Thiên Đăng', desc: '{n} đèn trời, mỗi chiếc nổ khi rơi' },
   },
   shrine: {
     heal: { name: 'Hồi máu' },
@@ -115,6 +122,9 @@ export const monkVi: Table<typeof monkEn> = {
     talisman: { name: 'Bùa Hàng Ma', desc: '{n} lá bùa đuổi theo các kẻ địch khác nhau', count: 'Bùa {a} → {b}' },
     bomb: { name: 'Lửa Sấm Sét', desc: 'Quả bom ném ra nổ thành {n} bom con', count: 'Bom con {a} → {b}' },
     knives: { name: 'Vòng Đao', desc: 'Tối đa {n} con dao xoay quanh bạn, rồi bay ra', count: 'Dao {a} → {b}' },
+    lions: { name: 'Sư Tử Hộ Pháp', desc: 'Sư tử đá chạy bên bạn và vồ kẻ địch gần', count: 'Sư tử {a} → {b}' },
+    wooden: { name: 'Mộc Nhân Thung', desc: 'Dựng mộc nhân giữa bầy địch, vung tay trong {s}s', count: 'Mộc nhân {a} → {b}' },
+    lanterns: { name: 'Thiên Đăng', desc: 'Đèn trời bay tới bầy địch và cháy ở đó {s}s', count: 'Đèn trời {a} → {b}' },
   },
   passive: {
     calm: { name: 'Thiền Tâm', desc: 'Hồi chiêu phép −{n}%', blurb: 'Phép hồi lại nhanh hơn' },
@@ -125,6 +135,9 @@ export const monkVi: Table<typeof monkEn> = {
     wrath: { name: 'Nộ Mục' },
     karma: { name: 'Thiện Duyên' },
     focus: { name: 'Định Lực', desc: 'Thời gian phép +{n}%, bất tử sau khi trúng đòn +{m}%', blurb: 'Phép kéo dài hơn, an toàn hơn sau khi trúng đòn' },
+    oil: { name: 'Dầu Đèn', desc: 'Sát thương phép +{n}%', blurb: 'Phép đánh mạnh hơn' },
+    quell: { name: 'Phục Ma', desc: 'Phép lên tinh anh và trùm +{n}%', blurb: 'Phép khắc chế tinh anh và trùm' },
+    vow: { name: 'Hộ Pháp Nguyện', desc: 'Sát thương triệu hồi +{n}%, đánh nhanh hơn {m}%', blurb: 'Triệu hồi chiến đấu mạnh hơn' },
   },
   boss: {
     abbot: 'Phương Trượng Sa Ngã',
@@ -321,6 +334,9 @@ export const monkVi: Table<typeof monkEn> = {
     area: 'Phạm vi phép +{n}%',
     duration: 'Thời gian phép +{n}%',
     copper: 'Đồng mỗi trận +{n}%',
+    spell: 'Sát thương phép +{n}%',
+    big: 'Phép lên tinh anh và trùm +{n}%',
+    summon: 'Sát thương triệu hồi +{n}%',
   },
   train: {
     progress: 'Tu luyện {n}/{total}',
@@ -436,4 +452,5 @@ export const monkVi: Table<typeof monkEn> = {
     },
   },
   ...monkFoesVi,
+  ...monkSynergyVi,
 };

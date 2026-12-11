@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesKo } from './foes/ko';
+import { monkSynergyKo } from './synergy/ko';
 
 // Holy Kicker in Korean: the same keys as monk/en.ts.
 export const monkKo: Table<typeof monkEn> = {
@@ -71,6 +72,9 @@ export const monkKo: Table<typeof monkEn> = {
       cooldown: '술법 재사용 대기 {a} → {b}',
       area: '술법 범위 {a} → {b}',
       duration: '술법 지속 {a} → {b}',
+      spell: '술법 피해 {a} → {b}',
+      big: '정예와 보스에게 {a} → {b}',
+      summon: '소환수 피해 {a} → {b}',
     },
   },
   evolve: {
@@ -90,6 +94,9 @@ export const monkKo: Table<typeof monkEn> = {
     talisman: { name: '천강부진', desc: '명중한 부적이 부인으로 터짐' },
     bomb: { name: '벽력뇌우', desc: '화뢰 {n}개를 한 번에 서로 다른 적에게 던짐' },
     knives: { name: '만인귀종', desc: '날린 칼이 돌아와 오가며 벰' },
+    lions: { name: '금빛 사자', desc: '금빛 사자 {n}마리, 처치한 도약은 다시 뛰어요' },
+    wooden: { name: '목인 골목', desc: '목인 {n}개가 일렬로 서서 적을 끌어당기고 가라앉을 때 터져요' },
+    lanterns: { name: '만등제', desc: '풍등 {n}개, 떨어질 때마다 폭발해요' },
   },
   shrine: {
     heal: { name: '치유' },
@@ -115,6 +122,9 @@ export const monkKo: Table<typeof monkEn> = {
     talisman: { name: '항마부', desc: '부적 {n}장이 각기 다른 적을 쫓음', count: '부적 {a} → {b}' },
     bomb: { name: '벽력화', desc: '던진 폭탄이 자탄 {n}개로 터짐', count: '자탄 {a} → {b}' },
     knives: { name: '계도진', desc: '칼 최대 {n}자루가 주위를 돌다 한꺼번에 날아감', count: '칼 {a} → {b}' },
+    lions: { name: '호법 석사자', desc: '돌사자가 곁을 달리며 가까운 적에게 덤벼요', count: '석사자 {a} → {b}' },
+    wooden: { name: '목인장', desc: '적 무리에 목인을 세워 {s}초 동안 팔을 휘둘러요', count: '목인 {a} → {b}' },
+    lanterns: { name: '풍등', desc: '풍등이 적 무리로 날아가 {s}초 동안 불타요', count: '풍등 {a} → {b}' },
   },
   passive: {
     calm: { name: '선심', desc: '술법 재사용 대기 −{n}%', blurb: '술법을 더 빨리 다시 써요' },
@@ -125,6 +135,9 @@ export const monkKo: Table<typeof monkEn> = {
     wrath: { name: '분노' },
     karma: { name: '선연' },
     focus: { name: '집중', desc: '술법 지속 +{n}%, 피격 후 무적 +{m}%', blurb: '술법이 오래가고, 맞은 뒤 더 안전해요' },
+    oil: { name: '등유', desc: '술법 피해 +{n}%', blurb: '술법이 더 세게 때려요' },
+    quell: { name: '항마', desc: '정예와 보스에게 술법 +{n}%', blurb: '술법이 정예와 보스를 부숴요' },
+    vow: { name: '호법 서원', desc: '소환수 피해 +{n}%, 공격 {m}% 빠름', blurb: '소환수가 더 잘 싸워요' },
   },
   boss: {
     abbot: '타락한 방장',
@@ -321,6 +334,9 @@ export const monkKo: Table<typeof monkEn> = {
     area: '술법 범위 +{n}%',
     duration: '술법 지속 +{n}%',
     copper: '판당 동전 +{n}%',
+    spell: '술법 피해 +{n}%',
+    big: '정예와 보스에게 술법 +{n}%',
+    summon: '소환수 피해 +{n}%',
   },
   train: {
     progress: '수련 {n}/{total}',
@@ -436,4 +452,5 @@ export const monkKo: Table<typeof monkEn> = {
     },
   },
   ...monkFoesKo,
+  ...monkSynergyKo,
 };

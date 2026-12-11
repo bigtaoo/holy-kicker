@@ -1,9 +1,10 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
-import type { SpellId, SutraId } from '@hk/engine';
+import { TAGS, type SpellId, type SutraId } from '@hk/engine';
 import { codexEntries, type CodexEntry, type EvolveId } from '../../meta/codex';
 import { evolvedIcon, iconSprite, lockedLook, type IconSheet } from '../hud/buildBar';
 import { evolveDesc, sutraGoalText } from '../cards/cardText';
+import { tagGlyph } from '../hud/tagGlyph';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
@@ -22,7 +23,7 @@ const DETAIL_W = 720;
 const CELL_W = 310;
 /** The cells' height when there is room; they shrink towards CELL_MIN so every row and the detail fit above the tab bar. */
 const CELL_H = 184;
-const CELL_MIN = 150;
+const CELL_MIN = 136;
 const GAP = 16;
 const ICON_R = 52;
 const DETAIL_H = 320;
@@ -115,10 +116,11 @@ function entryCell(e: CodexEntry, icons: IconSheet, selected: boolean, h: number
   cell.addChild(panel(CELL_W, h, e.found ? COLORS.panel : COLORS.panelLocked));
   if (selected)
     cell.addChild(new Graphics().roundRect(-CELL_W / 2 + 8, -h / 2 + 8, CELL_W - 16, h - 16, 22).stroke({ color: GOLD, width: 6 }));
-  // the icon and the name keep their sizes; a shorter cell brings them closer together
-  const squeeze = (CELL_H - h) / 2;
+  // a shorter cell shrinks the icon and keeps the name at its size, the icon at the top, the name at the foot
+  const s = Math.min(1, (h - 40) / (CELL_H - 40));
   const badge = new Container();
-  badge.y = -30 + squeeze * 0.5;
+  badge.scale.set(s);
+  badge.y = -h / 2 + 10 + ICON_R * s;
   badge.addChild(new Graphics().circle(0, 0, ICON_R).fill(COLORS.panelLocked).stroke({ color: COLORS.outline, width: 8 })
     .circle(0, 0, ICON_R - 4).stroke({ color: e.found ? GOLD : COLORS.dim, width: e.found ? 6 : 4 }));
   const icon = evolvedIcon(icons, e.id, ICON_R * 1.6);
@@ -135,7 +137,7 @@ function entryCell(e: CodexEntry, icons: IconSheet, selected: boolean, h: number
   if (small) pair.addChild(small);
   badge.addChild(pair);
   const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 48, e.found ? GOLD : COLORS.dim), CELL_W - 40);
-  name.y = 56 - squeeze * 0.6;
+  name.y = h / 2 - 36;
   cell.addChild(badge, name);
   cell.eventMode = 'static';
   cell.cursor = 'pointer';
@@ -169,8 +171,16 @@ function detailPanel(e: CodexEntry | null, w: number, h: number, start: CodexSta
   const go = startButton(e, start);
   const side = go && !tall ? START_W + 20 : 0;
   const foot = go && tall ? START_H + 30 : 0;
-  const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 56, e.found ? GOLD : COLORS.dim), max - side);
+  // a spell's tags (docs/cards.md), their glyphs left of the name; a relic has none
+  const tags = e.relic ? [] : TAGS[e.id as SpellId];
+  const tagsW = tags.length * 56;
+  const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 56, e.found ? GOLD : COLORS.dim), max - side - tagsW * 2);
   name.position.set(-side / 2, -h / 2 + 56);
+  tags.forEach((tag, i) => {
+    const g = tagGlyph(tag, 24);
+    g.position.set(name.x - name.width / 2 - tagsW + 28 + i * 56 - 8, name.y);
+    c.addChild(g);
+  });
   if (go) {
     go.position.set(tall ? 0 : w / 2 - 30 - START_W / 2, tall ? h / 2 - 40 - START_H / 2 : name.y);
     c.addChild(go);

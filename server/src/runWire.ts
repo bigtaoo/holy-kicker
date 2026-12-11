@@ -16,6 +16,8 @@ export const RUN_BUILD = {
   spells: /^(?:[a-z]{2,12}[1-5]\+?(?:,[a-z]{2,12}[1-5]\+?){0,3})?$/,
   passives: /^(?:[a-z]{2,12}[1-5](?:,[a-z]{2,12}[1-5]){0,3})?$/,
   maxTravel: 100_000,
+  /** The synergy tags lit at the end (engine synergy.ts litTags): `<tag><count>`, most first, at most the six tags. */
+  tags: /^(?:[a-z]{2,8}\d{1,2}(?:,[a-z]{2,8}\d{1,2}){0,5})?$/,
   /**
    * The build tally (client leaveProps.ts tallyLine): `dealt` sources with their damage share in percent,
    * `felled` with their kills, most first.
