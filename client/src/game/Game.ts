@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-import { Engine, mapOf, quantizeMove, startAt, TICK_RATE, type MonkId, type PlayerCommand, type SimEvent, type SimState } from '@hk/engine';
+import { Engine, mapOf, quantizeMove, startAt, takeReplay, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand, type Replay,
+  type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -225,6 +226,11 @@ export class Game {
     this.hudBands = [band(0), band(rows.bossTop + BOSS_BAR_H), band(rows.bossTop + BOSS_BAR_H + BADGES_BELOW_BAR)];
     this.v.boss?.layout(vp.playW, f.scale);
     this.v.elites?.bar?.layout(vp.playW, f.scale);
+  }
+
+  /** The run's replay so far, from its input history (a resumed run's lacks the ticks before it). */
+  replay(): Replay {
+    return takeReplay(this.engine, (this.engine.input as LocalInputSource).history, 1);
   }
 
   /** Brings the downed hero back on the next tick (the engine checks he has a revive left). */

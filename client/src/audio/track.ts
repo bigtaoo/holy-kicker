@@ -1,4 +1,5 @@
-import { isBossWave, mapOf } from '@hk/engine';
+import { mapOf } from '@hk/engine/chapters';
+import { isBossWave } from '@hk/engine/systems/waves';
 import type { Track } from './samples';
 
 /** The later maps' own battle music (by map, 1-based); maps 1 and 2 play music.battle. */

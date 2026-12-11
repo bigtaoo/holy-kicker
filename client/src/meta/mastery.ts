@@ -1,4 +1,5 @@
-import { RELIC_IDS, type FormId, type RelicId } from '@hk/engine';
+import type { FormId, RelicId } from '@hk/engine';
+import { RELIC_IDS } from '@hk/engine/relics';
 import { BALANCE } from './balance';
 import type { SaveData } from './save';
 

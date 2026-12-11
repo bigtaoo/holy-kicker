@@ -7,7 +7,7 @@ import { seasonOf } from '../../../../meta/season';
 import { newSave, type SaveData } from '../../../../meta/save';
 import { trialChapter, trialCopper, trialMutator } from '../../../../meta/trial';
 import { lobbyRig, words } from '../../../../testkit/lobbyRig';
-import { loadRun } from '../../../../meta/resume';
+import { loadRun } from '../../../../meta/runKeep';
 import { endRun, findTap, rawKeys, rigShell, tap, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 import { dyeName } from '../../../panels/dyePanel';
 

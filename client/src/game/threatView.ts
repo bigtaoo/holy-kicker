@@ -1,6 +1,8 @@
 import { Container, Graphics, Particle, ParticleContainer, Rectangle, Sprite, type Renderer, type Texture } from 'pixi.js';
 import { bakeTexture } from './bake';
-import { FP, THREATS, TICK_RATE, type Bullet, type Zone } from '@hk/engine';
+import type { Bullet, Zone } from '@hk/engine';
+import { THREATS } from '@hk/engine/config';
+import { FP, TICK_RATE } from '@hk/engine/math/fixed';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { SHADOW_Z } from './shadow';

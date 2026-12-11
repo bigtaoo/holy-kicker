@@ -16,18 +16,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, unl
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { buildId } from './buildId.mjs';
+import { buildId, engineVersion } from './buildId.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** How many builds' maps the archive keeps, newest first. */
 export const KEEP = 40;
-
-/** The engine version the build carries (engine/Engine.ts), so a map's folder names it. */
-export function engineVersion() {
-  const m = /export const ENGINE_VERSION = (\d+);/.exec(readFileSync(join(ROOT, 'engine/Engine.ts'), 'utf8'));
-  if (!m) throw new Error('build/sourceMaps.mjs: no ENGINE_VERSION in engine/Engine.ts');
-  return Number(m[1]);
-}
 
 /** The archive's root: HK_SOURCEMAPS, else release/sourcemaps in the main checkout (worktrees share it). */
 export function archiveRoot() {
@@ -84,6 +77,7 @@ export function sourceMaps(target, theme = 'monk') {
     },
     writeBundle(_opts, bundle) {
       const build = buildId();
+      // the engine version the build carries, so a map's folder names it
       const engine = engineVersion();
       const root = archiveRoot();
       const folder = buildFolder(build, engine);

@@ -1,5 +1,7 @@
-import { countWith, KICK, lightsTier, SYNERGY, TAG_IDS, TAGS, tagCount, tierAt, TICK_RATE, type PassiveId, type Player, type SpellId,
-  type Tag } from '@hk/engine';
+import type { PassiveId, Player, SpellId, Tag } from '@hk/engine';
+import { KICK } from '@hk/engine/kick';
+import { TICK_RATE } from '@hk/engine/math/fixed';
+import { countWith, lightsTier, SYNERGY, TAG_IDS, TAGS, tagCount, tierAt } from '@hk/engine/synergy';
 import { t } from '../../i18n';
 
 // What the tags say on screen (docs/cards.md): the chips on a level-up card (the tag's glyph and how

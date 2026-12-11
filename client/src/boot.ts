@@ -1,6 +1,6 @@
 // first, so that errors thrown while the rest loads are caught too (net/earlyErrors.ts)
 import { takeEarlyErrors } from './net/earlyErrors';
-import { ENGINE_VERSION } from '@hk/engine';
+import { ENGINE_VERSION } from './engineVersion';
 import { Assets } from 'pixi.js';
 import { loadArt, useWebp, webpDecodes } from './art';
 import { warmTextures } from './gpuWarm';
