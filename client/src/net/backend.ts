@@ -72,6 +72,9 @@ export interface RunRank {
  */
 export type RunMiss = 'off' | 'queued' | 'unverified';
 
+/** What the backend reads of the host. */
+export type BackendHost = Pick<Platform, 'host' | 'storage' | 'onHide' | 'languages' | 'analytics'>;
+
 export class Backend {
   private id: string | null = null;
   private sharing: Sharing = 'send';
@@ -86,9 +89,13 @@ export class Backend {
   private wanted: Promise<boolean> | null = null;
   private exp = '';
   private tester = false;
+  /** The player asked the server to delete their data (forget): nothing goes out any more. */
+  private gone = false;
+  /** The cloud save's code once a sync has written it (CloudSync.prove), for a ranked run to name; set by boot.ts where there is one. */
+  proof: (() => Promise<string | null>) | null = null;
 
   constructor(
-    private readonly platform: Platform,
+    private readonly platform: BackendHost,
     /** null: no backend, every call is a no-op. */
     private readonly base: string | null,
     private readonly build: string,
@@ -167,6 +174,7 @@ export class Backend {
     // offline in development, so the frame and stall reports would go nowhere: the console keeps them
     if (import.meta.env.DEV && import.meta.env.MODE !== 'test' && (e === 'perf' || e === 'anomaly'))
       console.info(`[${e}] ${JSON.stringify(p)}`);
+    if (this.gone) return;
     if (this.sharing !== 'off') this.platform.analytics?.event(e, p);
     if (this.base && this.sharing !== 'off') this.queue.push(e, Date.now(), p);
   }
@@ -242,7 +250,9 @@ export class Backend {
   async submitRun(run: RunResult, replay: ReplayWire | null = null): Promise<RunRank | RunMiss | null> {
     if (!this.base) return null;
     if (!this.boards) return 'off';
-    const entry: RunPost = { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME, replay };
+    const cloud = this.proof ? await this.proof().catch(() => null) : null;
+    const entry: RunPost = { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME, replay,
+      ...(cloud && { cloud }) };
     this.outbox.put(entry);
     const r = await this.enter(entry);
     if (r === null) return 'queued';
@@ -314,8 +324,9 @@ export class Backend {
   /** The board's answer, `outdated` when the server's engine moved on during the run (a deploy: its record now names another), or null. */
   async submitChallengeRun(challenge: string, run: RunResult, replay: ReplayWire): Promise<ChallengeRunReply | 'outdated' | 'off' | null> {
     if (!this.boards) return 'off';
+    const cloud = await this.proof?.().catch(() => null);
     const body: ChallengeRun = { challenge,
-      run: { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME }, replay };
+      run: { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME }, replay, ...(cloud && { cloud }) };
     const refused: string[] = [];
     const r = (await this.send('POST', '/v1/challenge/runs', body, REPORT_TIMEOUT_MS, false, refused)) as Partial<ChallengeRunReply> | null;
     if (refused[0] === 'engine') return 'outdated';
@@ -352,6 +363,23 @@ export class Backend {
     return refused[0] in REDEEM_STATUS ? (refused[0] as RedeemError) : 'unknown';
   }
 
+  /**
+   * Deletes the install's data on the server, with the cloud slot `code` names (POST /v1/forget,
+   * server/src/forget.ts; net/forgetMe.ts): true once the server answered. From the moment it is
+   * asked nothing else goes out, so no event lands after the deletion: the events and board runs
+   * waiting are dropped, and only when the server did not answer does the backend send again.
+   */
+  async forget(code: string | null): Promise<boolean> {
+    if (!this.base) return false;
+    this.gone = true;
+    this.queue.clear();
+    this.outbox.clear();
+    const body = { install: this.install, ...(code && { code }) };
+    const ok = (await this.send('POST', '/v1/forget', body, TIMEOUT_MS, false)) !== null;
+    if (!ok) this.gone = false;
+    return ok;
+  }
+
   /** Whether a call names the install: a board read while the boards are on, anything else while sharing. */
   private asInstall(path: string): boolean {
     return path.startsWith('/v1/boards/') || path.startsWith('/v1/challenge/boards/') ? this.boards : this.sharing === 'send';
@@ -363,7 +391,7 @@ export class Backend {
    */
   private async send(method: 'GET' | 'POST', path: string, body?: unknown, timeout = TIMEOUT_MS,
     keepalive = method === 'POST' && timeout === TIMEOUT_MS, refused?: string[]): Promise<unknown> {
-    if (!this.base || typeof fetch !== 'function') return null;
+    if (!this.base || typeof fetch !== 'function' || (this.gone && path !== '/v1/forget')) return null;
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), timeout);
     try {

@@ -11,8 +11,13 @@ import type { ReportOutcome } from '../hud/RunHud';
 // note, the device and a replay of the run so far (engine/replay.ts) to the backend. Offline in
 // development the report is saved as a JSON file instead, so the flow can be tried locally.
 
+/** What a report reads of the run. */
+export type ReportedRun = Pick<Game, 'engine' | 'resumed'>;
+/** What a report needs of the backend. */
+export type ReportNet = Pick<Backend, 'online' | 'report'>;
+
 /** What a report is made from: the run, and what the scene bent (a dev ?wave= start). */
-export function draftReport(game: Game, scene: SceneOptions, text: string, device: string): ReportDraft {
+export function draftReport(game: ReportedRun, scene: SceneOptions, text: string, device: string): ReportDraft {
   const s = game.engine.state;
   const history = (game.engine.input as LocalInputSource).history;
   const startWave = s.config.waves > 0 && scene.wave > 1 ? Math.min(scene.wave, s.config.waves) : 1;
@@ -30,7 +35,7 @@ export function draftReport(game: Game, scene: SceneOptions, text: string, devic
 }
 
 /** Asks, then sends; `game` is read after the text box closes (the run stays paused meanwhile). */
-export async function reportProblem(platform: Platform, net: Backend, game: () => Game | null,
+export async function reportProblem(platform: Pick<Platform, 'askText' | 'device'>, net: ReportNet, game: () => ReportedRun | null,
   scene: SceneOptions): Promise<ReportOutcome> {
   const text = await platform.askText({
     title: t('report.title'),
@@ -49,7 +54,7 @@ export async function reportProblem(platform: Platform, net: Backend, game: () =
 }
 
 /** Whether the pause panel offers a report: online, or in development (saved to a file). */
-export function canReport(net: Backend, dev: boolean): boolean {
+export function canReport(net: Pick<Backend, 'online'>, dev: boolean): boolean {
   return net.online || (dev && typeof document !== 'undefined');
 }
 

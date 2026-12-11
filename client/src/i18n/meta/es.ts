@@ -178,6 +178,17 @@ export const metaEs: Table<typeof metaEn> = {
     versionTester: 'Versión {v} · tester',
     idCopied: 'ID copiado',
     idCopyFailed: 'No se pudo copiar el ID',
+    forget: 'Borrar mis datos',
+    forgetTitle: '¿Borrar tus datos?',
+    forgetBody:
+      'Esto borra tu progreso en este dispositivo y en la nube, tus partidas en las clasificaciones y los datos de juego que tenemos de ti. No se puede deshacer.',
+    forgetGo: 'Borrar',
+    forgetKeep: 'Conservar mis datos',
+    forgetSure: '¿Seguro? Todo lo que has conseguido desaparecerá para siempre.',
+    forgetAll: 'Borrarlo todo',
+    forgetBusy: 'Borrando…',
+    forgetDone: 'Tus datos se han borrado. El juego empieza de nuevo.',
+    forgetFailed: 'No se pudo conectar con el servidor, así que no se borró nada. Inténtalo más tarde.',
   },
   privacy: {
     toast:

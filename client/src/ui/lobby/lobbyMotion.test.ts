@@ -11,6 +11,7 @@ import { LobbyToast } from './lobbyToast';
 import { ScreenWipe } from '../motion/screenWipe';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { onUiSound, type UiCue } from '../widgets/uiSound';
+import { renderOnce } from '../../testkit/double';
 
 // The lobby's motion on real Pixi nodes with motion on: the moves start where they should, stand
 // mid-way after a few frames and settle where the layout put the nodes.
@@ -25,7 +26,7 @@ let cues: UiCue[] = [];
 function frame(root: Container, s: number): void {
   clock += s * 1000;
   const walk = (c: Container): void => {
-    (c.onRender as unknown as (() => void) | null)?.();
+    renderOnce(c);
     for (const k of [...c.children]) walk(k);
   };
   walk(root);

@@ -178,6 +178,17 @@ export const metaIt: Table<typeof metaEn> = {
     versionTester: 'Versione {v} · tester',
     idCopied: 'ID copiato',
     idCopyFailed: 'Impossibile copiare l’ID',
+    forget: 'Elimina i miei dati',
+    forgetTitle: 'Eliminare i tuoi dati?',
+    forgetBody:
+      'Elimina i tuoi progressi su questo dispositivo e nel cloud, le tue partite nelle classifiche e i dati di gioco che abbiamo su di te. Non si può annullare.',
+    forgetGo: 'Elimina',
+    forgetKeep: 'Tieni i miei dati',
+    forgetSure: 'Sei sicuro? Tutto ciò che hai ottenuto sparirà per sempre.',
+    forgetAll: 'Elimina tutto',
+    forgetBusy: 'Eliminazione…',
+    forgetDone: 'I tuoi dati sono stati eliminati. Il gioco ricomincia da capo.',
+    forgetFailed: 'Server non raggiungibile, non è stato eliminato nulla. Riprova più tardi.',
   },
   privacy: {
     toast:

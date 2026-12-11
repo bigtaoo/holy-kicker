@@ -29,7 +29,7 @@ export interface BoardServer {
   /** Every request as `METHOD path`, in order. */
   calls: string[];
   store: MemoryStore;
-  /** What a chapter-board run's re-simulation says: passed (the default), refused, or not yet. */
+  /** What a chapter-board run's re-simulation says: passed (the default), refused, or not yet (until `settle`). */
   verdict: (tag: string) => 'pass' | 'refuse' | 'hold';
   /** Last week's tiers by tag, worn as marks beside the names. */
   marks: Map<string, number>;
@@ -43,6 +43,8 @@ export interface BoardServer {
   idle(): Promise<void>;
   /** Answers the requests the `hang` link held, as the server would now. */
   release(): Promise<void>;
+  /** Ends the re-simulations the `hold` verdict kept waiting, as `verdict` now says. */
+  settle(): Promise<void>;
 }
 
 /** A replay whose shape the server takes; the chapter boards here take it as it is. */
@@ -54,6 +56,7 @@ export function boardServer(now: () => number = Date.now): BoardServer {
   const store = new MemoryStore();
   const queue = new ResimQueue(store, engineFor, now);
   const held: (() => void)[] = [];
+  const holding: ResimRef[] = [];
   const srv: BoardServer = {
     link: 'up',
     posts: null,
@@ -81,14 +84,22 @@ export function boardServer(now: () => number = Date.now): BoardServer {
       for (const go of held.splice(0)) go();
       await queue.idle();
     },
+    async settle() {
+      for (const ref of holding.splice(0)) await judge(ref);
+    },
   };
   const resim = {
     push(ref: ResimRef) {
       if (ref.kind === 'challenge') return queue.push(ref);
-      const v = srv.verdict(ref.tag);
-      if (v !== 'hold') void store.settleBoardRun(ref.board, ref.tag, ref.at, v === 'pass');
+      void judge(ref);
     },
   };
+  async function judge(ref: ResimRef): Promise<void> {
+    if (ref.kind !== 'board') return;
+    const v = srv.verdict(ref.tag);
+    if (v === 'hold') holding.push(ref);
+    else await store.settleBoardRun(ref.board, ref.tag, ref.at, v === 'pass');
+  }
   const deps: Deps = {
     store,
     tagSalt: SALT,

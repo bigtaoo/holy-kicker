@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cardUrl, downloadFile, fromCard, sharesFiles, shareFile, type ShareNavigator } from './cardShare';
+import { double } from '../../testkit/double';
 
 // The share card's ways out of a browser: the share sheet where it takes a file, a download, and
 // the game's page marked `?from=card`.
@@ -10,7 +11,7 @@ afterEach(() => {
 });
 
 const png = new Blob(['png'], { type: 'image/png' });
-const file = (name: string) => ({ name }) as unknown as File;
+const file = (name: string) => double<File>({ name });
 
 describe('the share sheet', () => {
   it('is used only where the browser says it can share a picture', () => {

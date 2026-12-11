@@ -38,7 +38,7 @@ export function inscriptionGoal(id: InscriptionId): InscriptionGoal {
 }
 
 /** Whether the save has opened inscription `id`. */
-export function inscriptionOpen(save: SaveData, id: InscriptionId): boolean {
+export function inscriptionOpen(save: Pick<SaveData, 'cleared' | 'stars'>, id: InscriptionId): boolean {
   const { chapter, stars } = inscriptionGoal(id);
   return save.cleared >= chapter && (save.stars[chapter - 1] ?? 0) >= stars;
 }
@@ -54,7 +54,7 @@ export function heldInscriptions(save: SaveData, chapter: number): InscriptionId
 }
 
 /** Whether socket `i` (SOCKET_SLOTS[i]) is open: its worn item is at the socket tier or above. */
-export function socketOpen(save: SaveData, i: number): boolean {
+export function socketOpen(save: Pick<SaveData, 'gear'>, i: number): boolean {
   const slot = SOCKET_SLOTS[i];
   return slot !== undefined && bestTier(save.gear, slot) >= BALANCE.inscriptions.socketTier;
 }

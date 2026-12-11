@@ -7,7 +7,8 @@ import { MemoryShelf } from './replayShelf';
 import { route, tagOf, type Deps, type Req } from './routes';
 import { MemoryStore } from './memoryStore';
 
-// POST /v1/admin/forget: the operator deletes one player's data on their request (forget.ts).
+// POST /v1/admin/forget: the operator deletes one player's data on their request; POST /v1/forget:
+// the player does it from the game (forget.ts).
 
 const NOW = Date.parse('2026-10-22T09:30:00Z');
 const PLAYER = 'player000001';
@@ -123,5 +124,32 @@ describe('the forget route', () => {
     expect((await route(post({ install: PLAYER }), d)).body).toMatchObject({ install: { events: 1 } });
     expect(d.store.events.length).toBe(300_000);
     expect(d.store.events.every((b) => b.install === OTHER)).toBe(true);
+  });
+
+  it("lets a player delete their own install's data and cloud slot, without a key but never by code alone", async () => {
+    const d = deps();
+    await play(d, PLAYER);
+    await play(d, OTHER);
+    await d.cloud.vault.create('ABCDEFGHJKM0', 'monk', null, NOW);
+    const mine = (body: unknown): Req => ({ method: 'POST', path: '/v1/forget', query: new URLSearchParams(), headers: {}, body,
+      ip: '1.2.3.4' });
+    expect(await route(mine({ code: 'ABCDEFGHJKM0' }), d)).toEqual({ status: 400, body: { error: 'no install' } });
+    expect((await route(mine({ install: 'short' }), d)).status).toBe(400);
+    expect(d.cloud.vault.slots.size).toBe(1);
+
+    expect(await route(mine({ install: PLAYER, code: 'ABCDEFGHJKM0' }), d)).toEqual({ status: 200,
+      body: { install: { events: 1, installs: 1, active: 1, boards: 1, challenges: 1, names: 1, reports: 1, replays: 1, codes: 1 },
+        cloud: true } });
+    expect(d.store.events.map((b) => b.install)).toEqual([OTHER]);
+    expect(d.cloud.vault.slots.size).toBe(0);
+  });
+
+  it("charges a player's requests to a bucket of their own", async () => {
+    const d = deps();
+    const asked: string[] = [];
+    const req: Req = { method: 'POST', path: '/v1/forget', query: new URLSearchParams(), headers: {}, body: { install: PLAYER },
+      ip: '1.2.3.4' };
+    expect(await route(req, { ...d, allow: (rate) => (asked.push(rate), false) })).toEqual({ status: 429 });
+    expect(asked).toEqual(['forget']);
   });
 });

@@ -179,6 +179,17 @@ export const metaFr: Table<typeof metaEn> = {
     versionTester: 'Version {v} · testeur',
     idCopied: 'ID copié',
     idCopyFailed: 'Impossible de copier l’ID',
+    forget: 'Supprimer mes données',
+    forgetTitle: 'Supprimer tes données ?',
+    forgetBody:
+      "Cela supprime ta progression sur cet appareil et dans le cloud, tes parties dans les classements et les données de jeu que nous avons de toi. C'est irréversible.",
+    forgetGo: 'Supprimer',
+    forgetKeep: 'Garder mes données',
+    forgetSure: 'Tu es sûr ? Tout ce que tu as gagné disparaîtra pour de bon.',
+    forgetAll: 'Tout supprimer',
+    forgetBusy: 'Suppression…',
+    forgetDone: 'Tes données sont supprimées. Le jeu repart de zéro.',
+    forgetFailed: "Le serveur est injoignable, rien n'a été supprimé. Réessaie plus tard.",
   },
   privacy: {
     toast:

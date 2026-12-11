@@ -5,6 +5,7 @@ import { cardPanel } from './cardPanel';
 import type { CardText } from './cardText';
 import { setMotionInstant } from '../motion/policy';
 import { installHeadless } from '../../testkit/headless';
+import { renderOnce } from '../../testkit/double';
 
 installHeadless();
 
@@ -31,7 +32,7 @@ function bodies(view: Container): Container[] {
 function frames(lifts: Container[], s: number): void {
   for (let i = 0; i < Math.round(s * 60); i++) {
     clock += 1000 / 60;
-    for (const l of lifts) (l.onRender as unknown as (() => void) | null)?.();
+    for (const l of lifts) renderOnce(l);
   }
 }
 

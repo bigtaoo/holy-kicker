@@ -1,27 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITS } from '@hk/protocol';
 import { checkReplay, DEFAULT_RUN, Engine, quantizeMove, type LocalInputSource } from '@hk/engine';
-import type { Game } from '../../game/Game';
 import { DEFAULT_SCENE } from '../../game/scene';
-import type { Backend, ReportDraft } from '../../net/backend';
+import type { ReportDraft } from '../../net/backend';
 import type { Platform, TextAsk } from '../../platform/types';
-import { canReport, draftReport, reportProblem } from './problemReport';
+import { canReport, draftReport, reportProblem, type ReportNet, type ReportedRun } from './problemReport';
 
 // The pause panel's problem report: what goes into it, and what each answer of the text box does.
 
 const CHAPTER = { ...DEFAULT_RUN, seed: 77, waves: 50, threats: true };
 
 /** A run played for `ticks` with the stick turning now and then; only its engine is read. */
-function played(ticks: number, config = CHAPTER): Game {
+function played(ticks: number, config = CHAPTER): ReportedRun {
   const engine = new Engine(config);
   for (let t = 1; t <= ticks; t++) {
     engine.submit({ owner: 0, tick: t, ...quantizeMove(Math.cos(t >> 5), Math.sin(t >> 4)) });
     engine.advance();
   }
-  return { engine } as unknown as Game;
+  return { engine, resumed: false };
 }
 
-function host(answer: string | null): Platform & { asked: TextAsk[] } {
+function host(answer: string | null): Pick<Platform, 'askText' | 'device'> & { asked: TextAsk[] } {
   const asked: TextAsk[] = [];
   return {
     asked,
@@ -30,10 +29,10 @@ function host(answer: string | null): Platform & { asked: TextAsk[] } {
       return answer;
     },
     device: () => 'Test phone',
-  } as unknown as Platform & { asked: TextAsk[] };
+  };
 }
 
-function backend(online: boolean, ok = true): Backend & { sent: ReportDraft[] } {
+function backend(online: boolean, ok = true): ReportNet & { sent: ReportDraft[] } {
   const sent: ReportDraft[] = [];
   return {
     sent,
@@ -42,7 +41,7 @@ function backend(online: boolean, ok = true): Backend & { sent: ReportDraft[] } 
       sent.push(d);
       return ok;
     },
-  } as unknown as Backend & { sent: ReportDraft[] };
+  };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -84,7 +83,7 @@ describe('draftReport', () => {
   });
 
   it('sends the note alone for a resumed run, whose first ticks are not in the history', () => {
-    const d = draftReport({ ...played(60), resumed: true } as Game, DEFAULT_SCENE, 'after a restart', '');
+    const d = draftReport({ ...played(60), resumed: true }, DEFAULT_SCENE, 'after a restart', '');
     expect(d.replay).toBeNull();
     expect(d.wave).toBeGreaterThanOrEqual(1);
   });

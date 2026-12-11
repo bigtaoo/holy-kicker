@@ -1,4 +1,3 @@
-import type { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../../../game/viewport';
 import { clearedChapterOne, deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
@@ -11,7 +10,7 @@ const W = 1600;
 const H = 900;
 
 /** The shell's screen's view, which sits at its frame's origin and scale. */
-const screenView = (rig: ShellRig) => (rig.shell as unknown as { screen: { view: Container } }).screen.view;
+const screenView = (rig: ShellRig) => rig.shell['screen']!.view;
 
 function inFrame(rig: ShellRig, wide: boolean): boolean {
   const f = uiFrame(computeViewport(W, H, wide));

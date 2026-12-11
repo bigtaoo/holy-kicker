@@ -86,15 +86,18 @@ function goalCountdown(wave: number, waveT: number, chest: number, last: number)
   return null;
 }
 
+/** What the watch reads and drives of the run's game. */
+export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy'>;
+
 export interface RunWatchDeps {
   chapter: number;
   /** One of a new player's first runs (BALANCE.novice.runs): the suggested card wears a tag. */
   novice?: boolean;
   /** A new player (chapter 1 never cleared): the suggested card steers to the healing incense (steerScore). */
   steer?: boolean;
-  portal: Portal;
-  ads: Ads;
-  net: Backend;
+  portal: Pick<Portal, 'gameplayStart' | 'gameplayStop'>;
+  ads: Pick<Ads, 'rewardedAvailable'>;
+  net: Pick<Backend, 'track'>;
   /** The chapter's past runs on this track (meta/falls.ts); none for a run that keeps no record. */
   past?: RunPast;
   /** Free revives (training) left in the run; they come before the rewarded-ad one. */
@@ -178,7 +181,7 @@ export class RunWatch {
   private foeWait = 0;
 
   constructor(
-    private readonly game: Game,
+    private readonly game: WatchedGame,
     private readonly hud: RunHud,
     private readonly d: RunWatchDeps,
     /** The run teaches moving (the first run, not a replay or a resumed one). */

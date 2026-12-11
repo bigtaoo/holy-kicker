@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dangerColor } from '../ui/layout/vision';
 import { eyeTarget, lazyRecolor, recolorPixel } from './eyeSheet';
 import type { MobSheet } from './mobView';
+import { double } from '../testkit/double';
 
 // The red eyes under a red–green palette (docs/design.md "Accessibility"): the shader's sum in
 // plain code. Strongly red pixels turn to the palette's danger colour; the cold bodies, the
@@ -34,8 +35,8 @@ describe('eye recolour', () => {
   });
 
   it("bakes a look's copy only when the sheet is first read, and once", () => {
-    const sheet = { meta: {}, textures: [] } as unknown as MobSheet;
-    const copy = { meta: {}, textures: [] } as unknown as MobSheet;
+    const sheet = double<MobSheet>({ meta: {}, textures: [] });
+    const copy = double<MobSheet>({ meta: {}, textures: [] });
     let baked = 0;
     const look = lazyRecolor({ sheet, alt: undefined as MobSheet | undefined }, 'sheet', () => (baked++, copy));
     lazyRecolor(look, 'alt', () => copy);

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../../../../i18n';
 import { MemoryStore } from '../../../../meta/saveStore';
-import type { PacedAds } from '../../../../platform/adPacing';
 import { AD_FREE_ID, AD_FREE_KEY } from '../../../../platform/ios/storeKit';
 import type { StoreState } from '../../../../platform/ios/bridge';
 import { fakeIosShell, fakeOta, forSale, iosHost, type FakeIosShell } from '../../../../testkit/iosHost';
@@ -57,7 +56,7 @@ async function bought(rig: ShellRig, shell: FakeIosShell): Promise<void> {
 /** A lost run, past the revive offer and the results; `interstitial` plays the break's ad when it comes. */
 async function aRun(rig: ShellRig, shell: FakeIosShell): Promise<void> {
   // the break's ad is due: minutes of play behind
-  (rig.shell as unknown as { ads: PacedAds }).ads.played(1e9);
+  rig.shell['ads'].played(1e9);
   await openTab(rig, 'play');
   await tapNamed(rig, 'play');
   await rig.until(() => rig.shell.place() === 'run');

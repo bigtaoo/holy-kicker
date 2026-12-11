@@ -1,7 +1,6 @@
 import { type Container } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatAmount, t } from '../../../../i18n';
-import type { Art } from '../../../../game/artTypes';
 import { monkPrice } from '../../../../meta/monks';
 import { nextNode, trainNode } from '../../../../meta/training';
 import { monkChapter } from '../../../../meta/unlocks';
@@ -74,7 +73,7 @@ describe('monks, tapped through', { timeout: 30_000 }, () => {
     const rig = await lobbyRig({ jade, cleared: monkChapter('novice'), chapter: monkChapter('novice') + 1 });
     await openMonks(rig);
     expect(words(rig)).toContain(t('tab.unlockChapter', { n: monkChapter('fat') }));
-    const art = (rig.shell as unknown as { art: Art }).art;
+    const art = rig.shell['art'];
     expect(art.monks.novice).toBeUndefined();
     await doubleTap(rig, buttonNear(rig, price('novice'), name('novice')));
     const save = rig.store.load();

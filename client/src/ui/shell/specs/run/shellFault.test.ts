@@ -7,20 +7,10 @@ import { clearedChapterOne, deviceWith, endRun, rigShell, tapWhenUp, type ShellR
 import { RECOVER_GAP_MS, REPORT_GAP_MS, RESTART_GAP_MS, STRIKE_MS, STRIKES } from '../../faultGuard';
 import { LobbyScreen } from '../../../lobby/LobbyScreen';
 import { ResumeScreen } from '../../../results/ResumeScreen';
-import type { RunFlow } from '../../run/runFlow';
-import type { Screen } from '../../../layout/uiLayout';
 
 // The safety net for a frame that throws (Shell.fault, ui/shell/faultGuard.ts), through the real shell:
 // a fault is injected into a view's update inside Shell.frame and the shell's way back is read off
 // the screen, the save and the host's calls.
-
-/** The shell's insides the fault path works on. */
-interface ShellInside {
-  runs: RunFlow;
-  screen: Screen | null;
-  challenge: { capture: (...a: unknown[]) => unknown };
-}
-const inside = (rig: ShellRig) => rig.shell as unknown as ShellInside;
 
 // FaultGuard reads Date.now as the shell is built: the clock is the test's from before then on
 let clock = 0;
@@ -43,7 +33,7 @@ let thrown = 0;
 
 /** The run's view throws once on the next frame (the HUD's update, under the run watch). */
 async function faultInRun(rig: ShellRig): Promise<Error> {
-  const watch = inside(rig).runs.watch!;
+  const watch = rig.shell['runs']!.watch!;
   const update = watch.update;
   const err = boom(++thrown);
   watch.update = () => {
@@ -56,7 +46,7 @@ async function faultInRun(rig: ShellRig): Promise<Error> {
 
 /** The screen on show throws once on the next frame (the lobby's update, say). */
 async function faultOnScreen(rig: ShellRig): Promise<Error> {
-  const screen = inside(rig).screen!;
+  const screen = rig.shell['screen']!;
   const update = screen.update;
   const err = boom(++thrown);
   screen.update = () => {
@@ -89,7 +79,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
     const err = await faultInRun(run);
     expect(run.faults).toEqual([err]);
     expect(run.shell.run).toBeNull();
-    expect(inside(run).screen).toBeInstanceOf(ResumeScreen);
+    expect(run.shell['screen']).toBeInstanceOf(ResumeScreen);
     await run.until(() => run.texts().includes(t('run.unfinished')));
     expect(loadRun(run.platform.storage)?.state.tick).toBe(tick);
     // the shelved run is off screen: the portal hears it stop
@@ -135,7 +125,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
     await run.tick(3);
     later(REPORT_GAP_MS);
     const err = await faultInRun(run);
-    expect(inside(run).screen).toBeInstanceOf(ResumeScreen);
+    expect(run.shell['screen']).toBeInstanceOf(ResumeScreen);
     expect(run.faults.at(-1)).toBe(err);
   });
 
@@ -168,7 +158,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
     const runs = run.store.load().runs;
     endRun(run, 'won');
     await faultInRun(run);
-    expect(inside(run).screen).not.toBeInstanceOf(ResumeScreen);
+    expect(run.shell['screen']).not.toBeInstanceOf(ResumeScreen);
     await run.until(() => run.shell.place() === 'results');
     expect(run.store.load().runs).toBe(runs + 1);
     expect(run.store.load().cleared).toBe(2);
@@ -180,7 +170,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
     endRun(run, 'lost');
     run.sim().players[0].revives = 0;
     await faultInRun(run);
-    expect(inside(run).screen).not.toBeInstanceOf(ResumeScreen);
+    expect(run.shell['screen']).not.toBeInstanceOf(ResumeScreen);
     await run.until(() => run.shell.place() === 'results');
     expect(loadRun(run.platform.storage)).toBeNull();
   });
@@ -193,7 +183,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
     const revives = run.sim().players[0].revives;
     expect(revives).toBeGreaterThan(0);
     await faultInRun(run);
-    expect(inside(run).screen).toBeInstanceOf(ResumeScreen);
+    expect(run.shell['screen']).toBeInstanceOf(ResumeScreen);
     await tapWhenUp(run, 'common.continue');
     await run.until(() => run.shell.place() === 'run');
     expect(run.sim().outcome).toBe('lost');
@@ -218,7 +208,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
     const run = await aRun({ query: '?direct&waves=0', portal: p.portal });
     const game = run.game();
     const destroy = vi.spyOn(game, 'destroy');
-    inside(run).challenge.capture = () => {
+    run.shell['challenge'].capture = () => {
       throw new Error('no replay');
     };
     await faultInRun(run);
@@ -234,7 +224,7 @@ describe('a fault in a run', { timeout: 30_000 }, () => {
 
   it('dropped even when the run will not come down: whatever it holds goes with the page', async () => {
     const run = await aRun({ query: '?direct&waves=0' });
-    inside(run).challenge.capture = () => {
+    run.shell['challenge'].capture = () => {
       throw new Error('no replay');
     };
     run.game().destroy = () => {
@@ -257,11 +247,11 @@ describe('a fault outside a run', { timeout: 30_000 }, () => {
 
   it('puts up a fresh lobby', async () => {
     const rig = await lobby();
-    const before = inside(rig).screen;
+    const before = rig.shell['screen'];
     const err = await faultOnScreen(rig);
     expect(rig.faults).toEqual([err]);
-    expect(inside(rig).screen).toBeInstanceOf(LobbyScreen);
-    expect(inside(rig).screen).not.toBe(before);
+    expect(rig.shell['screen']).toBeInstanceOf(LobbyScreen);
+    expect(rig.shell['screen']).not.toBe(before);
     await rig.tick(3);
     expect(rig.texts().length).toBeGreaterThan(0);
   });
@@ -269,27 +259,27 @@ describe('a fault outside a run', { timeout: 30_000 }, () => {
   it('a fault right after a recovery waits for the new screen rather than tearing it down', async () => {
     const rig = await lobby();
     await faultOnScreen(rig);
-    const fresh = inside(rig).screen;
+    const fresh = rig.shell['screen'];
     later(RECOVER_GAP_MS - 1);
     await faultOnScreen(rig);
-    expect(inside(rig).screen).toBe(fresh);
+    expect(rig.shell['screen']).toBe(fresh);
   });
 
   it('a recovery that throws is logged and left to the next fault', async () => {
     const rig = await lobby();
-    const shell = rig.shell as unknown as { showLobby: () => void };
-    const show = shell.showLobby;
-    shell.showLobby = () => {
-      shell.showLobby = show;
+    const shell = rig.shell;
+    const show = shell['showLobby'];
+    shell['showLobby'] = () => {
+      shell['showLobby'] = show;
       throw new Error('no lobby');
     };
     await faultOnScreen(rig);
     expect(console.error).toHaveBeenCalledWith(new Error('no lobby'));
     later(RECOVER_GAP_MS);
-    const before = inside(rig).screen;
+    const before = rig.shell['screen'];
     await faultOnScreen(rig);
-    expect(inside(rig).screen).toBeInstanceOf(LobbyScreen);
-    expect(inside(rig).screen).not.toBe(before);
+    expect(rig.shell['screen']).toBeInstanceOf(LobbyScreen);
+    expect(rig.shell['screen']).not.toBe(before);
   });
 
   it('a report that throws does not stop the recovery', async () => {
@@ -297,9 +287,9 @@ describe('a fault outside a run', { timeout: 30_000 }, () => {
     rig.shell.onFault = () => {
       throw new Error('offline');
     };
-    const before = inside(rig).screen;
+    const before = rig.shell['screen'];
     await faultOnScreen(rig);
-    expect(inside(rig).screen).not.toBe(before);
+    expect(rig.shell['screen']).not.toBe(before);
   });
 });
 
@@ -352,13 +342,13 @@ describe('faults that keep coming', { timeout: 30_000 }, () => {
     await strikes(rig, STRIKES);
     expect(page.reload).not.toHaveBeenCalled();
     // resting: the screen stays as it is
-    const resting = inside(rig).screen;
+    const resting = rig.shell['screen'];
     await strikes(rig, 1);
-    expect(inside(rig).screen).toBe(resting);
+    expect(rig.shell['screen']).toBe(resting);
     later(STRIKE_MS);
     await strikes(rig, 1);
-    expect(inside(rig).screen).not.toBe(resting);
-    expect(inside(rig).screen).toBeInstanceOf(LobbyScreen);
+    expect(rig.shell['screen']).not.toBe(resting);
+    expect(rig.shell['screen']).toBeInstanceOf(LobbyScreen);
   });
 
   it('a restart long ago does not hold the next one back', async () => {

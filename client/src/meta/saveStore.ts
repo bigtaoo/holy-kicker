@@ -79,6 +79,7 @@ export class SaveStore {
   private shadowed: string | null = null;
   private held: string | null = null;
   private backedUp = -Infinity;
+  private gone = false;
 
   constructor(private readonly kv: KeyValueStore, private readonly now: () => number = Date.now) {}
 
@@ -100,7 +101,17 @@ export class SaveStore {
     return this.seen ? clone(this.seen) : this.load();
   }
 
+  /**
+   * Blanks the save, its backup and its broken copy, and writes nothing more this session: the
+   * player deleted their data (net/forgetMe.ts) and the game starts afresh at its next launch.
+   */
+  forget(): void {
+    this.gone = true;
+    for (const key of [SAVE_KEY, BACKUP_KEY, BROKEN_KEY]) this.kv.setItem(key, '');
+  }
+
   save(data: SaveData): void {
+    if (this.gone) return;
     const text = JSON.stringify(this.raw ? keep(data, this.seen, this.raw) : data);
     this.seen = clone(data);
     if (this.readOnly) {
