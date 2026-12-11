@@ -222,7 +222,6 @@ export const runIt: Table<typeof runEn> = {
   },
   codex: {
     title: 'Codice {n}/{total}',
-    unknown: '???',
     recipe: '{item} Liv.5 + {pair}',
     hint: 'Fallo evolvere una volta in partita per registrarlo',
     pick: 'Tocca una voce per leggerla',

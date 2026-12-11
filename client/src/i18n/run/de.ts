@@ -223,7 +223,6 @@ export const runDe: Table<typeof runEn> = {
   },
   codex: {
     title: 'Kodex {n}/{total}',
-    unknown: '???',
     recipe: '{item} Stf. 5 + {pair}',
     hint: 'Entwickle es einmal in einem Lauf, um es einzutragen',
     pick: 'Tippe einen Eintrag an, um ihn zu lesen',

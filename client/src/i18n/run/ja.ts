@@ -222,7 +222,6 @@ export const runJa: Table<typeof runEn> = {
   },
   codex: {
     title: '図鑑 {n}/{total}',
-    unknown: '？？？',
     recipe: '{item} Lv.5 + {pair}',
     hint: '1回のプレイで一度進化させると記録されます',
     pick: '項目をタップして読む',

@@ -170,7 +170,7 @@ export function achieveRows(save: SaveData, page: number, box: TasksBox, top: nu
     const spot = rowSpot(box, k, top);
     row.position.set(spot.x, spot.y);
     row.addChild(rowSlip(state));
-    const name = fit(label(goalText(g), 48, state === 'claimed' ? SLIP_INK.dim : SLIP_INK.text, { align: 'left' }), 560);
+    const name = fit(label(goalText(g), 48, state === 'claimed' ? SLIP_INK.dim : SLIP_INK.text, { align: 'left' }), 590);
     name.anchor.set(0, 0.5);
     name.position.set(-430, -30);
     const have = Math.min(g.n, achievementProgress(save, g.kind));
