@@ -56,5 +56,20 @@
  "chest": "source/mix/chest-oiboo-coins.wav",
  "music.snow": "source/oga/music2/hot-springs-town/hot_spring_town.ogg",
  "music.market": "source/oga/music2/samurai-champloo-insipired-loop/ChamplooEndingLoopLoPass_1.mp3",
- "music.peak": "source/oga/music2/prepare-your-swords/prepare_your_swords.ogg"
+ "music.peak": "source/oga/music2/prepare-your-swords/prepare_your_swords.ogg",
+ "nightToll": "source/mix/night-toll-low.wav",
+ "nightDrop": "source/bsb/g2/gong-very-strong-s1485.ogg#2.5",
+ "nightShell": "source/bsb/g2/trash-can-rolling-on-a-road-1-s1287.ogg@1#1.4",
+ "nightIce": "source/bsb/g2/cracking-ice-2-s2206.ogg",
+ "nightGale": "source/bsb/g2/whistling-of-the-wind-2-s0155.ogg@18.6#2.2",
+ "nightPuppet": "source/bsb/g2/3-blows-at-the-theater-s1025.ogg#1.5",
+ "nightLeash": "source/mix/leash-crack-chain.wav",
+ "nightQuake": "source/oga/lib/earth-element-magic-spell/Earth%20Element%20Magic%20Spell_0.flac",
+ "boulder": "source/mix/boulder-thud-stones.wav",
+ "maskMark": "source/bsb/g2/bass-tom-1-s2338.ogg",
+ "serpent": "source/mix/serpent-hiss-splash.wav",
+ "fuseLit": "source/bsb/g2/match-s0004.ogg#1.2",
+ "bossLeap": "source/bsb/g2/whoosh-4-s1796.ogg",
+ "geyser": "source/bsb/g2/splash-big-3-s1521.ogg#1.6",
+ "grave": "source/bsb/g2/tombstone-opening-s0580.ogg@0.1#1.6"
 }

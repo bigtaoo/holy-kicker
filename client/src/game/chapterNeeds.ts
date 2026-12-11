@@ -19,7 +19,7 @@ export type ChapterPiece = 'temple' | 'marsh' | 'snow' | 'ghost' | 'peak' | 'lat
 
 /** In load order: the packs come in chapter by chapter. */
 export const CHAPTER_PIECES: readonly ChapterPiece[] = ['temple', 'bell', 'marsh', 'carp', 'turtle', 'snow', 'witch', 'ogre', 'ghost',
-  'judge', 'puppeteer', 'peak', 'late'];
+  'judge', 'puppeteer', 'peak', 'golem', 'late'];
 
 /** The map whose horde and elite each piece holds. */
 const HORDE_FROM: Partial<Record<ChapterPiece, number>> = { marsh: 2, snow: 3, ghost: 4, peak: 5 };

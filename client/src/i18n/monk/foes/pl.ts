@@ -45,11 +45,13 @@ export const monkFoesPl: Table<typeof monkFoesEn> = {
     drum: { name: 'Demon Bębna', line: 'Każde uderzenie przyspiesza hordę.' },
     eyepillar: { name: 'Oczny Filar', line: 'Przeciąga promieniem po ziemi.' },
     hook: { name: 'Hak na Dusze', line: 'Rzuca hak, który cię przyciąga.' },
+    yaksha: { name: 'Skalny Jaksza', line: 'Ciska głazem tam, gdzie stoisz. Rozpryskuje się na odłamki.' },
     demon: { line: 'Twój własny cień, czekający na szczycie.' },
     bell: { line: 'Stary dzwon świątyni, zbudzony głodny. Pod nim albo daleko, nigdy w jego kręgu.' },
     turtle: { line: 'Starsza niż bagno. Jej skorupa odbija każdy cios, dopóki się nie przewróci.' },
     ogre: { line: 'Ściąga wichurę w dół przełęczy. Schowaj się za lodem.' },
     puppeteer: { line: 'Pociąga za każdy sznurek na targu. Tylko jedna z postaci to on.' },
+    golem: { line: 'Tupnięciem rozrywa ziemię. Uniknij szczeliny i bij, gdy utknie.' },
   },
   shareCard: {
     game: 'Holy Kicker',

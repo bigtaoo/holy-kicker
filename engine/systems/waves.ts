@@ -1,7 +1,7 @@
 import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS, EMPOWERED_JUDGE, DOOR_GOD, EMPOWERED_WITCH, JUDGE,
-  CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED, EMPOWERED_CARP, HARD, HORDE, isNight, BELL, TURTLE, OGRE, PUPPETEER,
-  nightSlot, ladder, LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, type BossKind,
-  type EliteKind, type MobKind, type Pack } from '../config';
+  CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED, EMPOWERED_CARP, HARD, HORDE, isNight, NIGHT_TABLES, nightSlot, ladder,
+  LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, YAKSHA, type BossKind, type EliteKind,
+  type MobKind, type Pack } from '../config';
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
 
@@ -113,7 +113,7 @@ export function midBossOf(chapter: number, wave: number): BossKind {
  */
 export function eliteKinds(chapter: number, wave: number, last: number, hard = false, mutator: MutatorId | null = null): EliteKind[] {
   let kinds: EliteKind[];
-  // map 5 has none of its own: earlier ones, one on the first elite wave, then the pairs in turn (ELITE_PAIRS)
+  // map 5: its yaksha alone on the first elite wave, then with an earlier one, the pairs in turn (ELITE_PAIRS)
   const k = Math.trunc(wave / WAVES.eliteEvery) - 1;
   const map = mapOf(chapter);
   if (map === 5) kinds = [...ELITE_PAIRS[k <= 0 ? 0 : 1 + ((k - 1) % (ELITE_PAIRS.length - 1))]];
@@ -144,7 +144,7 @@ export function bossOf(kind: BossKind, empowered: boolean): { hp: number } {
   if (kind === 'witch') return empowered ? EMPOWERED_WITCH : WITCH;
   if (kind === 'judge') return empowered ? EMPOWERED_JUDGE : JUDGE;
   if (kind === 'demon') return DEMON;
-  if (isNight(kind)) return kind === 'bell' ? BELL : kind === 'turtle' ? TURTLE : kind === 'ogre' ? OGRE : PUPPETEER;
+  if (isNight(kind)) return NIGHT_TABLES[kind];
   return empowered ? EMPOWERED : BOSS;
 }
 
@@ -154,6 +154,7 @@ export function newEliteOf(s: SimState, kind: EliteKind) {
   if (kind === 'toadKing') return newElite(0, 0, s.nextId++, hp(TOAD_KING.hp), TOAD_KING.cooldown, kind);
   if (kind === 'wolfLeader') return newElite(0, 0, s.nextId++, hp(WOLF_LEADER.hp), ELITE.cooldown, kind);
   if (kind === 'doorGod') return newElite(0, 0, s.nextId++, hp(DOOR_GOD.hp), DOOR_GOD.cooldown, kind);
+  if (kind === 'yaksha') return newElite(0, 0, s.nextId++, hp(YAKSHA.hp), YAKSHA.cooldown, kind);
   return newElite(0, 0, s.nextId++, hp(ELITE.hp));
 }
 

@@ -202,7 +202,7 @@ export class HudBanner {
       who.position.set(-40, 30);
       view.addChild(who);
     }
-    view.position.set(f.w, hudRows(f).bossTop + 230);
+    view.position.set(f.w, hudRows(f).plateY);
     view.eventMode = 'none';
     this.fx.addChild(view);
     this.plate = { view, w, h, age: 0, placed: false };

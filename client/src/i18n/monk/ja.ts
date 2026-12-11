@@ -154,6 +154,7 @@ export const monkJa: Table<typeof monkEn> = {
     turtle: '老いたスッポン',
     ogre: '雪鬼',
     puppeteer: '影の人形師',
+    golem: '石魔',
   },
   story: {
     monk: '小坊主',
@@ -213,6 +214,7 @@ export const monkJa: Table<typeof monkEn> = {
       turtle: 'この沼が川だった頃から、わしは年寄りじゃ。甲羅を叩いてみるがいい、小坊主。',
       ogre: '峠は閉ざされた。風がそう言っている。',
       puppeteer: 'この鬼市では誰もがわしの糸で踊る。見つけられるものなら見つけてみよ。',
+      golem: 'この山はお前の寺より先にあった。寺が消えても残る。',
     },
     finale: {
       bossBefore: 'お前が蹴ってきた敵がみな、ここに揃った。率いるのはわたしだ。',

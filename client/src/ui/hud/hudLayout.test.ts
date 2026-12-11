@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { LEFT_HAND_SHIFT, cardSpots, cardWidth, cardsInRow, hudRows, sideX } from './hudLayout';
+import { LEFT_HAND_SHIFT, cardSpots, cardWidth, cardsInRow, hudRows, sideX, stripUnderBar } from './hudLayout';
 import { uiFrame } from '../layout/uiLayout';
 
 describe('hud layout', () => {
   it('keeps the portrait rows on a phone and a desktop column', () => {
     for (const [w, h] of [[390, 844], [1600, 900]]) {
       const rows = hudRows(uiFrame(computeViewport(w, h)));
-      expect(rows).toEqual({ wide: false, waveY: 300, buttonsY: 300, bossTop: 550 });
+      expect(rows).toEqual({ wide: false, waveY: 300, buttonsY: 300, bossTop: 150, plateY: 780 });
+      expect(stripUnderBar(uiFrame(computeViewport(w, h)))).toBe(true);
     }
   });
 
@@ -16,7 +17,8 @@ describe('hud layout', () => {
       const rows = hudRows(uiFrame(computeViewport(w, h, true)));
       expect(rows.wide).toBe(true);
       expect(rows.waveY).toBeLessThan(300);
-      expect(rows.bossTop).toBeLessThan(550);
+      expect(rows.bossTop).toBeGreaterThan(rows.waveY);
+      expect(stripUnderBar(uiFrame(computeViewport(w, h, true)))).toBe(false);
     }
   });
 

@@ -81,15 +81,15 @@ describe('demon peak horde', () => {
 });
 
 describe('two elites at once', () => {
-  it('the first elite wave brings one earlier elite, the later ones a pair, in turn', () => {
-    expect(eliteKinds(5, 5, 50)).toEqual(['charger']);
-    expect(eliteKinds(5, 10, 50)).toEqual(['wolfLeader', 'toadKing']);
-    expect(eliteKinds(5, 15, 50)).toEqual(['doorGod', 'charger']);
-    expect(eliteKinds(5, 25, 50)).toEqual(['wolfLeader', 'toadKing']);
-    expect(eliteKinds(5, 30, 50)).toEqual(['doorGod', 'charger']);
+  it('the first elite wave brings the rock yaksha alone, the later ones it and an earlier elite, in turn', () => {
+    expect(eliteKinds(5, 5, 50)).toEqual(['yaksha']);
+    expect(eliteKinds(5, 10, 50)).toEqual(['yaksha', 'toadKing']);
+    expect(eliteKinds(5, 15, 50)).toEqual(['doorGod', 'yaksha']);
+    expect(eliteKinds(5, 25, 50)).toEqual(['yaksha', 'toadKing']);
+    expect(eliteKinds(5, 30, 50)).toEqual(['doorGod', 'yaksha']);
     const e = new Engine(PEAK);
     beginWave(e.state, 10);
-    expect(e.state.elites.map((x) => x.kind)).toEqual(['wolfLeader', 'toadKing']);
+    expect(e.state.elites.map((x) => x.kind)).toEqual(['yaksha', 'toadKing']);
   });
 
   it('the mid-boss is the empowered judge, the last boss the Inner Demon', () => {

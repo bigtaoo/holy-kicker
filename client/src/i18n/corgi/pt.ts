@@ -155,6 +155,7 @@ export const corgiPt: Table<typeof corgiEn> = {
     turtle: 'Velho Casco-Duro',
     ogre: 'Yeti do gelo',
     puppeteer: 'Holotrapaceiro',
+    golem: 'Titã Sísmico',
   },
   story: {
     monk: 'Comando',
@@ -214,6 +215,7 @@ export const corgiPt: Table<typeof corgiEn> = {
       turtle: 'Eu já era velho quando este pântano era um rio. Bata no meu casco, filhote.',
       ogre: 'A passagem está fechada. O vento disse.',
       puppeteer: 'Aqui todo inseto dança no meu sinal. Me encontre, se puder.',
+      golem: 'Sente o chão tremer? Sou só eu andando.',
     },
     finale: {
       bossBefore: 'Todo inseto que você já detonou, aqui de uma vez. E eu os comando.',

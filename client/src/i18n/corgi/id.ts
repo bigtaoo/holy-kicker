@@ -155,6 +155,7 @@ export const corgiId: Table<typeof corgiEn> = {
     turtle: 'Punggung Baja Tua',
     ogre: 'Yeti Beku',
     puppeteer: 'Penipu Holo',
+    golem: 'Titan Gempa',
   },
   story: {
     monk: 'Komando',
@@ -214,6 +215,7 @@ export const corgiId: Table<typeof corgiEn> = {
       turtle: 'Aku sudah tua saat rawa ini masih sungai. Ketuk saja tempurungku, anak anjing.',
       ogre: 'Celahnya sudah tertutup. Kata angin begitu.',
       puppeteer: 'Di sini setiap serangga menari mengikuti sinyalku. Temukan aku, kalau bisa.',
+      golem: 'Rasakan tanah bergetar? Itu cuma aku berjalan.',
     },
     finale: {
       bossBefore: 'Setiap serangga yang pernah kau tembak hancur, ada di sini sekaligus. Dan aku memimpin mereka.',

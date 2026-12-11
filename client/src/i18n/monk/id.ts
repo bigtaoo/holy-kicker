@@ -154,6 +154,7 @@ export const monkId: Table<typeof monkEn> = {
     turtle: 'Labi-labi Tua',
     ogre: 'Raksasa Salju',
     puppeteer: 'Dalang Bayangan',
+    golem: 'Iblis Batu',
   },
   story: {
     monk: 'Biksu cilik',
@@ -213,6 +214,7 @@ export const monkId: Table<typeof monkEn> = {
       turtle: 'Aku sudah tua saat rawa ini masih sungai. Ketuk saja tempurungku, biksu kecil.',
       ogre: 'Celahnya sudah tertutup. Kata angin begitu.',
       puppeteer: 'Di pasar ini semua menari di taliku. Temukan aku, kalau bisa.',
+      golem: 'Gunung ini berdiri sebelum kuilmu. Ia akan tetap berdiri sesudahnya.',
     },
     finale: {
       bossBefore: 'Semua musuh yang pernah kau tendang, di sini sekaligus. Dan akulah pemimpinnya.',

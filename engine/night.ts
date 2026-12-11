@@ -6,16 +6,17 @@ import { degToBrad, TRIG_ONE } from './math/trig';
 // open. The Soul-Eating Bell (map 1) tolls a ring around itself and drops on the hero; the Old
 // Softshell (map 2) spins along lanes in its shell and lies flipped after; the Snow Ogre (map 3)
 // raises ice pillars and then blows a gale that only their lee is safe from; the Shadow
-// Puppeteer (map 4) hides among puppets of himself and leashes the hero. Their steps live in
-// systems/bell.ts, turtle.ts, ogre.ts and puppeteer.ts (shared parts in systems/nightBoss.ts);
+// Puppeteer (map 4) hides among puppets of himself and leashes the hero; the Stone Fiend (map 5,
+// engine 66) stamps a crack through the ground at the hero and throws rocks. Their steps live in
+// systems/bell.ts, turtle.ts, ogre.ts, puppeteer.ts and golem.ts (shared parts in systems/nightBoss.ts);
 // which wave of which chapter brings which is NIGHT_SLOTS. Pure tuning and geometry here.
 
-export type NightKind = 'bell' | 'turtle' | 'ogre' | 'puppeteer';
+export type NightKind = 'bell' | 'turtle' | 'ogre' | 'puppeteer' | 'golem';
 
-export const NIGHT_KINDS: readonly NightKind[] = ['bell', 'turtle', 'ogre', 'puppeteer'];
+export const NIGHT_KINDS: readonly NightKind[] = ['bell', 'turtle', 'ogre', 'puppeteer', 'golem'];
 
 /** What a night boss is doing beyond walking: the attack it winds up, strikes with or holds. */
-export type NightMove = 'toll' | 'drop' | 'spin' | 'breath' | 'ice' | 'gale' | 'play' | 'leash';
+export type NightMove = 'toll' | 'drop' | 'spin' | 'breath' | 'ice' | 'gale' | 'play' | 'leash' | 'quake' | 'rocks';
 
 /**
  * The Soul-Eating Bell: hops after the hero to `stopDist`; in turn it tolls (after `toll`, every
@@ -137,6 +138,37 @@ export const PUPPETEER = {
   recover: ticks(0.6),
 };
 
+/**
+ * The Stone Fiend: lumbers after the hero to `stopDist`; in turn it stamps (after `quakeWindup` a
+ * crack runs from it through the hero: `quakes` circles of quakeRadius quakeStep apart, the first
+ * `quakeFirst` out, each going off `stagger` after the one before, NIGHT_HURT.quake; it then stands
+ * stuck for `stuck`, taking weakPct percent damage, while the crack still runs) or throws (after
+ * `rockWindup`, a fan of `rocks` slow rocks `rockStep` apart at rockSpeed).
+ */
+export const GOLEM = {
+  hp: 2700,
+  speed: perTick(120),
+  stopDist: toFp(300),
+  range: toFp(1100),
+  cooldown: ticks(2.6),
+  quakeWindup: ticks(0.8),
+  quakes: 8,
+  quakeFirst: toFp(160),
+  quakeStep: toFp(160),
+  quakeRadius: toFp(125),
+  stagger: 3,
+  stuck: ticks(1.6),
+  rockWindup: ticks(0.6),
+  rocks: 7,
+  rockStep: degToBrad(15),
+  rockSpeed: perTick(250),
+  recover: ticks(0.6),
+  weakPct: 150,
+};
+
+/** Each night boss's table. */
+export const NIGHT_TABLES = { bell: BELL, turtle: TURTLE, ogre: OGRE, puppeteer: PUPPETEER, golem: GOLEM } as const;
+
 /** What the night bosses' attacks hurt a hero for (before the chapter's scaling). */
 export const NIGHT_HURT = {
   toll: 16,
@@ -147,6 +179,8 @@ export const NIGHT_HURT = {
   ice: 8,
   /** A puppet's bullet. */
   puppet: 4,
+  /** One circle of the Stone Fiend's crack. */
+  quake: 18,
 };
 
 /** Which mid-boss a wave brings: a night boss, or null for the previous chapter's boss empowered (as before engine 61). */
@@ -154,25 +188,25 @@ type Slot = NightKind | null;
 
 /**
  * The mid-bosses of chapters 6 to 20, [wave 20, wave 35] (docs/enemies.md "Night bosses"):
- * each act meets every night boss, the old empowered bosses keep the other slots. Map 5 has no
- * night boss of its own: its chapters bring one of the others, by act.
+ * each act meets every night boss, the old empowered bosses keep the other slots; map 5's
+ * chapters bring its own, the Stone Fiend (engine 66; before, one of the others).
  */
 export const NIGHT_SLOTS: readonly (readonly [Slot, Slot])[] = [
   [null, 'bell'],
   [null, 'turtle'],
   [null, 'ogre'],
   [null, 'puppeteer'],
-  [null, 'bell'],
+  [null, 'golem'],
   ['turtle', 'bell'],
   ['bell', 'turtle'],
   ['turtle', 'ogre'],
   ['ogre', 'puppeteer'],
-  ['puppeteer', 'turtle'],
+  ['puppeteer', 'golem'],
   ['bell', null],
   ['turtle', null],
   ['ogre', null],
   ['puppeteer', null],
-  ['ogre', null],
+  ['golem', null],
 ];
 
 /** The first chapter of NIGHT_SLOTS. */
@@ -186,7 +220,7 @@ export function nightSlot(chapter: number, wave: number, midBosses: readonly num
 }
 
 export function isNight(kind: string): kind is NightKind {
-  return kind === 'bell' || kind === 'turtle' || kind === 'ogre' || kind === 'puppeteer';
+  return (NIGHT_KINDS as readonly string[]).includes(kind);
 }
 
 /** Whether (x, y) is in the ring a toll from (bx, by) hurts. */

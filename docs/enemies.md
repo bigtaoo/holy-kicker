@@ -217,9 +217,13 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   emergers) with shadows (`runner`, drawn dark) and fallen monks (`monk`, `MONK`,
   systems/demon.ts): a shielder mob whose gong faces its nearest hero and takes 3 relic hits from
   within 60° of him (spells always land, hits from behind land), then cracks until it falls.
-  Wolf packs every 3rd wave from wave 4. Elite waves bring two earlier elites at once
-  (`ELITE_PAIRS`: the big jiangshi alone on wave 5, then wolf leader + toad king, door god +
-  big jiangshi, door god + wolf leader). The mid-boss is the empowered Judge (`EMPOWERED_JUDGE`: 3000 health,
+  Wolf packs every 3rd wave from wave 4. The elite is the rock yaksha (`YAKSHA` in `engine/foes.ts`,
+  systems/yaksha.ts, ENGINE_VERSION 66; 600 health): it keeps 380 from the hero and, within 900, heaves
+  a boulder for 0.6 s and throws it at where he stands, a circle of 150 marked while it flies (16),
+  which bursts into a ring of 8 shards; then it stands 1 s with empty arms. Elite waves bring it
+  alone on wave 5, then with an earlier elite (`ELITE_PAIRS`: yaksha + toad king, door god +
+  yaksha, yaksha + wolf leader). Before engine 66 map 5 had no elite of its own and brought two
+  earlier ones at once. Art: a baked cutout rig in the `ch5` pack (`art/monk/mobs/elite/`). The mid-boss is the empowered Judge (`EMPOWERED_JUDGE`: 3000 health,
   rests 2.1 s, 1.7 s enraged). The last boss is the Inner Demon (`DEMON`, 5200 health), the
   hero's own rig recoloured cold (`tools/recolor_cold.py`): it circles him at 330 and every
   2.3 s (1.7 s below half health) in turn turns his own relic on him (the ball: 3 volleys of
@@ -306,8 +310,8 @@ code in `systems/late.ts`).
 ### Night bosses (mid-boss waves of chapters 6–20, ENGINE_VERSION 61)
 
 Acts 2–4 replayed the old bosses, empowered, on their mid-boss waves, so from chapter 6 on there was
-no new face to meet. Four bosses of the night now take most of those waves (tuning in
-`engine/night.ts`; code in `systems/bell.ts`, `turtle.ts`, `ogre.ts`, `puppeteer.ts`, with shared parts
+no new face to meet. Five bosses of the night now take most of those waves (tuning in
+`engine/night.ts`; code in `systems/bell.ts`, `turtle.ts`, `ogre.ts`, `puppeteer.ts`, `golem.ts`, with shared parts
 in `nightBoss.ts` and `bossHurt.ts`). Each has **one attack to read** and **a moment after it when it is
 open**: its bar pulses while blows count more and goes grey with a padlock while none get through.
 Every attack draws a warning on the ground first (`client/src/game/nightDecals.ts`).
@@ -317,22 +321,23 @@ Every attack draws a warning on the ground first (`client/src/game/nightDecals.t
 | Soul-Eating Bell (噬魂钟) | 1 | 2600 | **Toll** (1 s warning): a ring from 200 to 1100 around it hurts (16), the horde in it too; safe right under the bell or far out. **Drop** (0.8 s): lifts and falls on where the hero stood, a circle of 220 (22) | Stuck 1.5 s after a drop: 150 % damage |
 | Old Softshell (老鳖精) | 2 | 2100 | **Spin**: withdraws (0.8 s, untouchable from then on) and rolls 2 legs along lanes aimed at the hero (0.4 s aim each, 1300/s, radius 120, 20), throwing the horde aside (not a foe that holds its ground, such as a lit fuse). **Breath**: a fan of 5 slow bubbles | Lies flipped 2 s after a spin: 200 % damage |
 | Snow Ogre (雪魈) | 3 | 2800 | **Ice**: 3 pillars come up 260–380 around the hero (0.5 s mark, then solid; 8 if one comes up under him; at most 6, each 18 s). **Gale** (1.4 s): a band 900 wide and 1600 long down its way to the hero hurts (18) everyone in it but those in a standing pillar's lee, and pushes the horde | Winded 1.5 s after a gale: 150 % damage |
-| Shadow Puppeteer (影戏师) | 4 | 1900 | **Play** (1 s): up to 3 puppets of himself stand up around him and all shuffle for 1 s, then each throws a fan (his 5 bullets, theirs 3 weaker ones, 4). **Leash** (0.6 s): for 4 s the hero cannot get further than 600 from him (never into a solid prop, nor out of the arena); hits on him in 3 different ticks cut it, so one area blow counts once | While a puppet stands the relic does not lock onto him (the player has to find him); a torn puppet pays no kill, gem or kick charge; the puppets tear when he falls, or when the next boss comes in before he fell |
+| Shadow Puppeteer (影戏师, drawn 1.8x since engine 66 so he stands out among his puppets) | 4 | 1900 | **Play** (1 s): up to 3 puppets of himself stand up around him and all shuffle for 1 s, then each throws a fan (his 5 bullets, theirs 3 weaker ones, 4). **Leash** (0.6 s): for 4 s the hero cannot get further than 600 from him (never into a solid prop, nor out of the arena); hits on him in 3 different ticks cut it, so one area blow counts once | While a puppet stands the relic does not lock onto him (the player has to find him); a torn puppet pays no kill, gem or kick charge; the puppets tear when he falls, or when the next boss comes in before he fell |
+| Stone Fiend (石魔, engine 66) | 5 | 2700 | **Quake** (0.8 s): stamps, and a crack runs from it through the hero: 8 circles of 125, 160 apart, each going off 0.1 s after the one before (18). **Rocks** (0.6 s): a fan of 7 slow rocks 15° apart | Stuck 1.6 s after a quake while the crack still runs: 150 % damage |
 
-- **Which wave brings which** (`NIGHT_SLOTS`, [wave 20, wave 35]): every act from 2 meets all four;
-  the old empowered boss keeps the other slot in acts 2 and 4. Map 5 has no night boss of its own,
-  so its chapters bring one of the others.
+- **Which wave brings which** (`NIGHT_SLOTS`, [wave 20, wave 35]): every act from 2 meets all five;
+  the old empowered boss keeps the other slot in acts 2 and 4. Map 5's chapters bring its own, the
+  Stone Fiend (before engine 66 map 5 had none and brought one of the others).
 
 | Chapters | Wave 20 | Wave 35 |
 |---|---|---|
-| 6–10 (act 2) | old | bell, softshell, ogre, puppeteer, bell |
-| 11–15 (act 3) | softshell, bell, softshell, ogre, puppeteer | bell, softshell, ogre, puppeteer, softshell |
-| 16–20 (act 4) | bell, softshell, ogre, puppeteer, ogre | old |
+| 6–10 (act 2) | old | bell, softshell, ogre, puppeteer, stone fiend |
+| 11–15 (act 3) | softshell, bell, softshell, ogre, puppeteer | bell, softshell, ogre, puppeteer, stone fiend |
+| 16–20 (act 4) | bell, softshell, ogre, puppeteer, stone fiend | old |
 
 - **Health** grows with the wave and the chapter like every mid-boss's (`waveFoeHp`, `LADDER`), and
   act 3's two affixes ride on them too. The horde's 40 % hold while a boss stands applies.
 - **Hurt** goes through `hurtPlayer` (scaled by the chapter, the guard after a hit applies). Its
-  sources are `toll`, `drop`, `shell`, `ice`, `gale` and `puppet` in the tally; the death card calls
+  sources are `toll`, `drop`, `shell`, `ice`, `gale` and `puppet` in the tally (the Stone Fiend's crack is a `zone`); the death card calls
   a toll, an ice pillar or a gale a zone, a drop a slam, the shell a charge and a puppet's fan a bullet.
 - **Story**: each speaks one line on wave 35 (`story.night.*`); on wave 20 it speaks the act's
   mid-boss line (story.ts), even on the temple map, whose old mid-boss is mute.
@@ -340,7 +345,7 @@ Every attack draws a warning on the ground first (`client/src/game/nightDecals.t
   puppets are the puppeteer, not foes of their own. An old save's back-fill (`metBefore`) never
   counts a night boss as met.
 - **Art**: each is a baked cutout-rig sheet like the carp's, in its home map's pack
-  (`art/ch1/mobs/bell`, `ch2/mobs/softshell`, `ch3/mobs/ogre`, `ch4/mobs/puppeteer`; drawings, specs and
+  (`art/ch1/mobs/bell`, `ch2/mobs/softshell`, `ch3/mobs/ogre`, `ch4/mobs/puppeteer`, `ch5/mobs/golem`; drawings, specs and
   notes in `art/monk/mobs/night/`), loaded with that map's piece (`chapterArt.ts` `nightPiece`,
   `chapterNeeds.ts` names each a piece of its own) and drawn untinted facing left by
   `game/nightView.ts`; his puppets are the puppeteer's sheet, see-through lavender (`cast.ts`). The
@@ -350,3 +355,23 @@ Every attack draws a warning on the ground first (`client/src/game/nightDecals.t
   a gale; the puppeteer's bullets and puppets it takes as any bullets and mobs.
   `npm run balance -- 16 casual skilled ch=14 from=35` plays each run up to that wave's boss and
   then fights it (`bot/duel.ts`). Bot runs: playtests.md "Night bosses".
+
+### The map bosses' act moves (ENGINE_VERSION 66)
+
+From act 2 the map bosses each learn one new move, an act at a time (`ACTS.leap`, `geyser`,
+`graves` in `engine/acts.ts`; numbers `ABBOT_LEAP`, `CARP_GEYSER`, `WITCH_GRAVES` in `engine/foes.ts`;
+code in `systems/bossMoves.ts`). Each is marked on the ground before it lands (`THREATS.warn`,
+drawn by `game/threatView.ts`) and has a sound of its own (`soundCues.ts`).
+
+| Boss | From | The move |
+|---|---|---|
+| Fallen Abbot | act 2 | Below half health he leaps in place of every other slam (and whenever the hero is out of his slam's reach): a circle of 230 on the hero, he lands on it (22) with a ring of 10 bullets and lies winded 1 s |
+| Black Carp King | act 3 | Every other attack is a geyser chase: he rears 0.6 s, then 6 geysers (circles of 150, 14) well up one after another 0.35 s apart on the spot the hero stands on; he lies winded after the last |
+| Bone Witch | act 4 | Below half health she opens graves in place of calling skeletons up round her: a circle on the hero and 5 more 280 round him (110 each, 12); each grave that goes off lets a skeleton out while fewer than her most stand |
+
+- **Boss bar**: in portrait the boss's (and an elite's) health bar sits right under the bead bar
+  (`BOSS_BAR_TOP`, `hudLayout.ts` `bossTop`), clear of the wave text and the buttons, and the build
+  strip that sits there fades out while it shows (`RunHud.setBarUp`); the wave banner drops below
+  it (`plateY`). In landscape the bar stays under the build strip.
+- **Sounds**: the night bosses and the late mobs have recorded CC0 sounds of their own
+  (`art/audio/picks.json`, credited in `art/audio/SOURCES.md`).

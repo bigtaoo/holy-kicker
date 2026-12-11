@@ -7,7 +7,8 @@ import { downPanel, type Down } from './downPanel';
 import { spin } from '../widgets/spinner';
 import { HudBanner, type WaveWarning } from './hudBanner';
 import { HudColumn } from './hudColumn';
-import { LEFT_HAND_SHIFT, hudRows, sideX } from './hudLayout';
+import { motionInstant } from '../motion/policy';
+import { LEFT_HAND_SHIFT, hudRows, sideX, stripUnderBar } from './hudLayout';
 import { handed } from '../layout/hands';
 import { HudOffer } from './hudOffer';
 import type { HandActs } from './cardActs';
@@ -32,6 +33,8 @@ import { button, playTap } from '../widgets/button';
 export type { ReportOutcome, ReviveOffer, RunActions } from './runActions';
 
 const BUILD_Y = 150;
+/** Seconds the build strip takes to fade out of the boss bar's row, or back. */
+const STRIP_FADE = 0.25;
 
 export class RunHud implements Screen {
   readonly view = new Container();
@@ -74,6 +77,8 @@ export class RunHud implements Screen {
   private gatherDir: Dir8 = 2;
   private hint: TutorialHint | null = null;
   private clock = 0;
+  /** A boss's or an elite's bar shows (setBarUp). */
+  private barUp = false;
 
   constructor(
     total: number,
@@ -118,6 +123,8 @@ export class RunHud implements Screen {
     const build = (this.build = new BuildBar(this.icons));
     build.view.position.set(f.w / 2, BUILD_Y);
     build.draw(this.slots);
+    build.view.alpha = this.stripHidden() ? 0 : 1;
+    build.view.visible = build.view.alpha > 0;
     this.base.addChild(build.view);
     this.setWave(this.wave);
     const pause = button('II', 120, 120, () => this.setPaused(true), { fill: COLORS.panel, size: 52, plain: true });
@@ -283,7 +290,25 @@ export class RunHud implements Screen {
     this.relayout();
   }
 
+  /**
+   * A boss's or an elite's bar shows: on a portrait frame the build strip fades out of the bar's row
+   * (hudLayout.ts), and back in once it goes or while cards are open (a picked spell flies to its slot).
+   */
+  setBarUp(up: boolean): void {
+    this.barUp = up;
+  }
+
+  private stripHidden(): boolean {
+    return this.barUp && !!this.frame && stripUnderBar(this.frame) && !this.offer.open;
+  }
+
   update(dt: number): void {
+    if (this.build) {
+      const hide = this.stripHidden();
+      const v = this.build.view;
+      v.alpha = motionInstant() ? (hide ? 0 : 1) : Math.max(0, Math.min(1, v.alpha + (hide ? -dt : dt) / STRIP_FADE));
+      v.visible = v.alpha > 0;
+    }
     this.build?.update(dt);
     this.xp.update(dt);
     this.kick.update(dt);

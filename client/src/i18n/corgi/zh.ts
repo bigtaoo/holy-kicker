@@ -155,6 +155,7 @@ export const corgiZh: Table<typeof corgiEn> = {
     turtle: '老硬背',
     ogre: '冰霜雪人',
     puppeteer: '全息骗子',
+    golem: '震地泰坦',
   },
   story: {
     monk: '突击队员',
@@ -214,6 +215,7 @@ export const corgiZh: Table<typeof corgiEn> = {
       turtle: '这片沼泽还是条河时我就老了。敲敲我的壳试试，小狗。',
       ogre: '山口封了。风说的。',
       puppeteer: '这里每只虫子都跟着我的信号跳舞。找得到我，算你本事。',
+      golem: '地在抖？那只是我在走路。',
     },
     finale: {
       bossBefore: '你打过的每一只虫子都在这里，由我带领。',

@@ -155,6 +155,7 @@ export const corgiVi: Table<typeof corgiEn> = {
     turtle: 'Lão Mai Cứng',
     ogre: 'Yeti Băng Giá',
     puppeteer: 'Kẻ Lừa Ảo Ảnh',
+    golem: 'Titan Động Đất',
   },
   story: {
     monk: 'Biệt kích',
@@ -214,6 +215,7 @@ export const corgiVi: Table<typeof corgiEn> = {
       turtle: 'Ta đã già từ khi đầm lầy này còn là dòng sông. Gõ thử mai ta xem, cún con.',
       ogre: 'Đèo đã đóng. Gió bảo thế.',
       puppeteer: 'Ở đây con bọ nào cũng nhảy theo tín hiệu của ta. Tìm được ta thì tìm đi.',
+      golem: 'Thấy mặt đất rung chưa? Chỉ là ta đang đi thôi.',
     },
     finale: {
       bossBefore: 'Mọi con bọ ngươi từng bắn tan, có mặt cùng lúc. Và ta dẫn đầu chúng.',

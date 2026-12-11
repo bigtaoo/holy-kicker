@@ -1,4 +1,4 @@
-import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind } from '../config';
+import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind, YAKSHA } from '../config';
 import { EVOLVE } from '../content';
 import { inscribed, INSCRIPTION } from '../inscriptions';
 import type { SimEvent } from '../events';
@@ -203,6 +203,8 @@ export function damage(
       ? WOLF_LEADER.knockback
       : e.kind === 'doorGod'
       ? DOOR_GOD.knockback
+      : e.kind === 'yaksha'
+      ? YAKSHA.knockback
       : ELITE.knockback;
     t.x += Math.trunc(((t.x - by.x) * push) / d);
     t.y += Math.trunc(((t.y - by.y) * push) / d);

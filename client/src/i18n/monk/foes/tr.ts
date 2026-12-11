@@ -45,11 +45,13 @@ export const monkFoesTr: Table<typeof monkFoesEn> = {
     drum: { name: 'Davul Şeytanı', line: 'Her vuruşu sürüyü hızlandırır.' },
     eyepillar: { name: 'Göz Sütunu', line: 'Yeri bir ışınla tarar.' },
     hook: { name: 'Ruh Kancası', line: 'Kanca atar ve seni kendine çeker.' },
+    yaksha: { name: 'Kaya Yakşası', line: 'Durduğun yere bir kaya fırlatır. Kaya parçalara ayrılır.' },
     demon: { line: 'Kendi gölgen, zirvede bekliyor.' },
     bell: { line: 'Aç uyanan eski tapınak çanı. Ya altında ya uzakta dur, asla halkasında değil.' },
     turtle: { line: 'Bataklıktan da yaşlı. Ters dönene dek kabuğu her darbeyi savar.' },
     ogre: { line: 'Fırtınayı geçide çağırır. Buzun arkasına saklan.' },
     puppeteer: { line: 'Pazardaki her ipi o çeker. Figürlerden yalnızca biri odur.' },
+    golem: { line: 'Yeri tepip bir yarık açar. Kaç, sonra sıkışmışken vur.' },
   },
   shareCard: {
     game: 'Holy Kicker',

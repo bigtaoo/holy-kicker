@@ -35,5 +35,6 @@ export { SOURCES, spellSource, totalDealt, type Source } from './tally';
 export { DASH_TICKS } from './systems/elite';
 export { haloLength, haloSpin } from './systems/sutras';
 export { nightImmune, leashed } from './systems/bossHurt';
+export { crackAt } from './systems/golem';
 export { chapterBoss, midBossOf, chapterElite, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isShrineWave, twinHp, waveFoeHp,
   chapterPack, isPackWave, mobHp, startAt, rushOf } from './systems/waves';

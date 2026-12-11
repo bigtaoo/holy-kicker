@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import softshell from '../../public/art/ch2/mobs/softshell.json';
 import { MOB_HEIGHT } from './hordeView';
-import { BOSS_SIZE, NIGHT_SCALE, flippedEyes } from './nightSize';
+import { BOSS_SIZE, PUPPET_SCALE, flippedEyes } from './nightSize';
 
 describe('flippedEyes', () => {
   it("puts the softshell's baked eye on its head once it lies on its back", () => {
@@ -22,5 +22,5 @@ describe('flippedEyes', () => {
 });
 
 it("draws the puppeteer's puppets as tall as him", () => {
-  expect(MOB_HEIGHT.puppet).toBe(BOSS_SIZE * NIGHT_SCALE.puppeteer);
+  expect(MOB_HEIGHT.puppet).toBe(BOSS_SIZE * PUPPET_SCALE);
 });

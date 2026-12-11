@@ -29,7 +29,7 @@ describe('hard mode', () => {
   it('brings one more of the first elite on every elite wave', () => {
     expect(eliteKinds(1, 10, 50, true)).toEqual(['charger', 'charger']);
     expect(eliteKinds(2, 45, 50, true)).toEqual(['toadKing', 'charger', 'toadKing']);
-    expect(eliteKinds(5, 10, 50, true)).toEqual(['wolfLeader', 'toadKing', 'wolfLeader']);
+    expect(eliteKinds(5, 10, 50, true)).toEqual(['yaksha', 'toadKing', 'yaksha']);
   });
 
   it('gives elites and bosses HARD.foe more health', () => {

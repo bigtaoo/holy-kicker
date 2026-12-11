@@ -4,10 +4,12 @@ import { dist, dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import { body, teleport, type Boss, type SimState } from '../state';
 import { stepBell } from './bell';
+import { abbotLeaps, startLeap, stepLeap } from './bossMoves';
 import { stepCarp } from './carp';
 import { stepDemon } from './demon';
 import { nearestPlayer } from './horde';
 import { newNight, nightCooldown, nightDown } from './nightBoss';
+import { stepGolem } from './golem';
 import { stepOgre } from './ogre';
 import { stepPuppeteer } from './puppeteer';
 import { ring } from './threats';
@@ -24,7 +26,8 @@ import { stepWitch } from './witch';
 // King (chapter 2's boss), the Bone Witch (chapter 3's), the Underworld Judge (chapter 4's) and
 // the Inner Demon (chapter 5's) share the fall and the return, and move and attack their own
 // ways (systems/carp.ts, systems/witch.ts, systems/judge.ts, systems/demon.ts), as do the night
-// bosses of the later mid-boss waves (night.ts; systems/bell.ts, turtle.ts, ogre.ts, puppeteer.ts).
+// bosses of the later mid-boss waves (night.ts; systems/bell.ts, turtle.ts, ogre.ts, puppeteer.ts, golem.ts).
+// From act 2 the abbot, hurt, also leaps (systems/bossMoves.ts).
 
 export function newBoss(x: number, y: number, hp = BOSS.hp, empowered = false, kind: BossKind = 'abbot'): Boss {
   if (isNight(kind)) {
@@ -80,6 +83,7 @@ export function bossSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void 
   if (b.kind === 'turtle') return stepTurtle(s, b, target, events, hurt);
   if (b.kind === 'ogre') return stepOgre(s, b, target, events, hurt);
   if (b.kind === 'puppeteer') return stepPuppeteer(s, b, target, events);
+  if (b.kind === 'golem') return stepGolem(s, b, target, events);
   const dx = target.x - b.x;
   const dy = target.y - b.y;
   const d = dist(dx, dy);
@@ -90,6 +94,7 @@ export function bossSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void 
       b.x += Math.trunc((dx * step) / d);
       b.y += Math.trunc((dy * step) / d);
     }
+    if (b.cooldown <= 0 && abbotLeaps(s, b, d > BOSS.slamRange)) return startLeap(s, b, target, events);
     if (b.cooldown <= 0 && d <= BOSS.slamRange) {
       // aim at the player, but never further out than the arms reach
       const reach = Math.min(d, BOSS.slamReach);
@@ -101,6 +106,7 @@ export function bossSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void 
     }
     return;
   }
+  if (b.phase === 'act') return stepLeap(s, b, events);
   if (b.phase === 'windup') {
     if (b.t < BOSS.windup) return;
     b.phase = 'recover';
