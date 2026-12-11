@@ -172,6 +172,8 @@ export const metaPl: Table<typeof metaEn> = {
     adPrivacy: 'Prywatność reklam',
     dataNotice:
       'Statystyki gry i powtórki trafiają na nasz serwer, by wyważyć grę. Twoje rozgrywki trafiają do rankingów, dopóki są włączone.',
+    stalledNotice:
+      'Serwer zapisów jest teraz nieosiągalny. Twoje postępy są bezpieczne na tym urządzeniu, a gra sama ponawia próbę co minutę.',
     offlineNotice: 'Jesteś offline. Twoje postępy są zapisane na tym urządzeniu i zsynchronizują się same, gdy wrócisz do sieci.',
     playId: 'Twój identyfikator gry: {id}',
     version: 'Wersja {v}',

@@ -53,6 +53,8 @@ export interface ShellLobbyHost {
   setQuality(mode: QualityMode): void;
   watchReplay(v: ReplayView): void;
   rewarded(at: OfferPlace): Promise<boolean>;
+  /** Whether the cloud save's last pass failed with the device online (the server out of reach). */
+  syncStalled(): boolean;
 }
 
 /**
@@ -106,6 +108,7 @@ function lobbyActions(h: ShellLobbyHost): LobbyActions {
       // the slip promises a catch-up, so only where a backend syncs (not on a backend-blocked host)
       offline: net.online ? deviceOffline : undefined,
       onNetwork: net.online ? watchNetwork : undefined,
+      stalled: net.online ? () => h.syncStalled() : undefined,
     }),
     redeem: codesOffered(platform, net) ? () => redeemCode(platform, net, () => h.save()) : undefined,
     commit: (save) => h.commit(save),

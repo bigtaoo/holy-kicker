@@ -172,6 +172,7 @@ export const metaVi: Table<typeof metaEn> = {
     adPrivacy: 'Quyền riêng tư QC',
     dataNotice:
       'Thống kê và bản phát lại được gửi đến máy chủ để cân bằng trò chơi. Lượt chơi của bạn lên bảng xếp hạng khi tính năng này bật.',
+    stalledNotice: 'Hiện không kết nối được máy chủ lưu. Tiến trình vẫn an toàn trên thiết bị này và trò chơi tự thử lại mỗi phút.',
     offlineNotice: 'Bạn đang ngoại tuyến. Tiến trình được lưu trên thiết bị này và tự đồng bộ khi bạn trực tuyến trở lại.',
     playId: 'ID của bạn: {id}',
     version: 'Phiên bản {v}',

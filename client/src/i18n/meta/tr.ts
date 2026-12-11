@@ -172,6 +172,7 @@ export const metaTr: Table<typeof metaEn> = {
     adPrivacy: 'Reklam gizliliği',
     dataNotice:
       'Oyun istatistikleri ve tekrarlar oyunu dengelemek için sunucumuza gider. Sıralamalar açıkken oyunların sıralamalara gönderilir.',
+    stalledNotice: 'Kayıt sunucusuna şu anda ulaşılamıyor. İlerlemen bu cihazda güvende ve oyun her dakika kendiliğinden yeniden dener.',
     offlineNotice: 'Çevrimdışısın. İlerlemen bu cihazda kayıtlı ve tekrar çevrimiçi olduğunda kendiliğinden eşitlenir.',
     playId: 'Oyun kimliğin: {id}',
     version: 'Sürüm {v}',

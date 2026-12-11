@@ -171,6 +171,7 @@ export const metaZh: Table<typeof metaEn> = {
     gameCenter: 'Game Center',
     adPrivacy: '广告隐私',
     dataNotice: '游戏数据和对局回放会发送到我们的服务器，用于调整平衡。排行榜开启时，你的成绩会提交到排行榜。',
+    stalledNotice: '暂时连不上存档服务器。进度安全地保存在这台设备上，游戏每分钟会自动重试。',
     offlineNotice: '当前离线。进度保存在这台设备上，恢复联网后会自动同步。',
     playId: '你的游戏 ID：{id}',
     version: '版本 {v}',

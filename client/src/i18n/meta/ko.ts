@@ -171,6 +171,7 @@ export const metaKo: Table<typeof metaEn> = {
     gameCenter: 'Game Center',
     adPrivacy: '광고 개인정보',
     dataNotice: '플레이 통계와 리플레이는 게임 밸런스를 위해 서버로 전송돼요. 순위표가 켜져 있는 동안 기록이 순위표에 올라가요.',
+    stalledNotice: '지금은 저장 서버에 연결할 수 없어요. 진행 상황은 이 기기에 안전하게 저장되고, 게임이 1분마다 자동으로 다시 시도해요.',
     offlineNotice: '오프라인이에요. 진행 상황은 이 기기에 저장되고, 다시 온라인이 되면 자동으로 동기화돼요.',
     playId: '내 플레이 ID: {id}',
     version: '버전 {v}',

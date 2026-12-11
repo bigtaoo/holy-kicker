@@ -107,6 +107,30 @@ describe('CloudSync', () => {
     expect(d.kv.getItem(CLOUD_KEY)).not.toBeNull();
   });
 
+  it('says it is stalled while passes fail and syncs at once when the network comes back', async () => {
+    const server = backend();
+    server.state.down = true;
+    const d = device(server, played(4, 1, 30));
+    expect(d.sync.stalled()).toBe(false);
+    await d.sync.auto();
+    expect(d.sync.stalled()).toBe(true);
+    server.state.down = false;
+    // within the minute auto() waits, the network's return still syncs
+    d.tick(1000);
+    expect(await d.sync.auto()).toBe('skipped');
+    expect(d.sync.stalled()).toBe(true);
+    expect(await d.sync.reconnect()).toBe('synced');
+    expect(d.sync.stalled()).toBe(false);
+    // a pass skipped under a run leaves the state as it was
+    const busy = device(server, played(4, 1, 30), { playing: () => true });
+    server.state.down = true;
+    await busy.sync.syncNow();
+    server.state.down = false;
+    expect(busy.sync.stalled()).toBe(true);
+    expect(await busy.sync.reconnect()).toBe('skipped');
+    expect(busy.sync.stalled()).toBe(true);
+  });
+
   it('makes a new slot when the old one was dropped', async () => {
     const server = backend();
     const d = device(server, played(4, 1, 30));
