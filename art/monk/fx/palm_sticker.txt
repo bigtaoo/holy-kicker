@@ -1,0 +1,10 @@
+palm.png (client/public/art/palm.png), the Rulai Palm's golden hand, since A3 (2026-12-11):
+the statue hand of palm_statue.txt (its cut-out, palm_statue_cut.png, was the shipped palm until
+then) repainted as a sticker: halo and specks dropped, three flat tones (pale-gold light, gold base,
+one hard amber shadow), ink lines kept, an even ink outline, cropped.
+
+    python tools/palm_sticker.py art/monk/fx/palm_statue_cut.png client/public/art/palm.png
+    python tools/webp.py
+
+The game draws it see-through (PALM_ALPHA in client/src/game/palmView.ts) and fades it out within
+0.3 s of landing (PALM_GONE in client/src/game/palmPose.ts), so it never hides the horde or the hero.

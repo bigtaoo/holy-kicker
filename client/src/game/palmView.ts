@@ -7,8 +7,9 @@ import { ViewPool } from './viewPool';
 // target, over the horde, with a dark shadow growing on the ground under it as a warning. The
 // blast itself is the sim's 'meteor' cast when it lands (spellView.ts). The evolved Mountain
 // Palm drops a stone hand instead, Buddha's hand become the Five Finger Mountain: it slams onto
-// its print, stands a moment, a little see-through, then sinks into the ground in a puff of dust
-// and leaves the print to pin the mobs under it.
+// its print and sinks into the ground in a puff of dust, leaving the print to pin the mobs under it.
+// Both hands are flat stickers drawn see-through (tools/palm_sticker.py for the gold one), so the
+// mobs under them and the hero still show.
 
 /** The hand is this many blast radii tall. */
 const HAND = 2;
@@ -17,8 +18,9 @@ const PALM_Y = 0.62;
 /** The stone hand is a little smaller and stands on the front edge of its print. */
 const MOUNTAIN = 1.8;
 const MOUNTAIN_Y = 0.8;
-/** How opaque the stone hand stands once it has landed. */
-const MOUNTAIN_ALPHA = 0.85;
+/** How opaque each hand is drawn at most: the horde and the hero show through it. */
+const PALM_ALPHA = 0.6;
+const MOUNTAIN_ALPHA = 0.7;
 
 interface Falling {
   hand: Sprite;
@@ -94,7 +96,7 @@ export class PalmFalls {
     const size = p.tall / p.hand.texture.height;
     p.hand.scale.set(size * o.scaleX, size * o.scaleY);
     p.hand.position.set(p.x, p.y - o.lift);
-    p.hand.alpha = o.alpha * (p.mountain && p.t >= p.fall ? MOUNTAIN_ALPHA : 1);
+    p.hand.alpha = o.alpha * (p.mountain ? MOUNTAIN_ALPHA : PALM_ALPHA);
     p.hand.visible = palmShown(this.paused);
     p.shadow.scale.set(o.shadow);
     p.shadow.alpha = o.shadowAlpha;

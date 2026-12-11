@@ -256,6 +256,16 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
 - The night must show and the hero must carry the warmth: the ground stays cold and low in
   contrast (the cyan mobs must read, docs/content.md "Maps"), and the only warm things in the
   field are the hero, his attacks and the pickups; the temple's own remains are cold stone too.
+  Every map's ground is cold since A3 (2026-12-11): the marsh a pale grey-green mud, the street a
+  neutral grey stone (`art/monk/ground/marsh/README.md`, `art/monk/ground/ghost/README.md`); the
+  mobs stand off them by value and their ink edges, not by a warm ground.
+- **From act 3 the plain mobs wear a thin cold rim.** Under the violet and darkest nights their
+  dark ink edges sank into the ground; a slate rim (`NIGHT_RIM` in `game/outline.ts`, baked into
+  each sheet the first time its kind comes, like the elites' paler one) lifts them off it without
+  the glare a bright rim on the whole horde had.
+- **The Rulai Palm is a see-through sticker.** Flat gold, one hard amber shadow, an ink outline, no
+  halo (`tools/palm_sticker.py`), drawn at `PALM_ALPHA` and gone 0.3 s after it lands
+  (`game/palmPose.ts`), so it never hides the horde or the hero for long.
 - **Each map tells its place by its props, not its grass.** The Ruined Temple's grass is a cold
   grey moss, and among its stumps lie broken roof tiles, a toppled stone lantern, steps and a fallen
   bell. Each other map has one landmark, drawn about three props wide, one per 2000-unit cell at

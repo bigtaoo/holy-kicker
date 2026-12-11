@@ -1,19 +1,22 @@
 // The falling palm's timing (Rulai Palm, engine systems/spells.ts): its shadow grows on the
 // ground while the golden hand drops from the sky, faster and faster, and lands exactly when
-// the sim's blast does; it squashes on the hit, holds a moment and fades, sinking a little. The
-// Mountain Palm's stone hand slams the same way, holds a moment and then sinks deep into its
-// print, which pins the crowd on its own after that (a stone hand standing for the whole pin hid
-// the horde behind three of them at once). Pure, so it is tested without Pixi; palmView.ts draws it.
+// the sim's blast does; it squashes on the hit and fades straight away, sinking a little, gone
+// 0.3 s after it lands (a hand that stood 0.67 s hid the mobs it had just hit). The Mountain
+// Palm's stone hand slams the same way and sinks deep into its print within the same 0.3 s; the
+// print pins the crowd on its own after that (a stone hand standing for the whole pin hid the
+// horde behind three of them at once). Pure, so it is tested without Pixi; palmView.ts draws it.
 
 /** How high above its landing point the hand starts, world units (off the top of the screen). */
 export const PALM_DROP = 1100;
-/** After landing: the squash, then the hold, then the fade, seconds. */
-export const PALM_SQUASH = 0.12;
-export const PALM_HOLD = 0.3;
-export const PALM_FADE = 0.25;
+/** After landing: the squash, then the hold, then the fade, seconds; all of it at most PALM_GONE. */
+export const PALM_SQUASH = 0.1;
+export const PALM_HOLD = 0.04;
+export const PALM_FADE = 0.16;
 /** The Mountain Palm's stone hand: its hold, how long it sinks and how deep (share of its height). */
-export const MOUNTAIN_HOLD = 0.3;
-export const MOUNTAIN_SINK = 0.35;
+export const MOUNTAIN_HOLD = 0.04;
+export const MOUNTAIN_SINK = 0.16;
+/** Seconds after landing by which either hand has gone. */
+export const PALM_GONE = 0.3;
 const MOUNTAIN_DEPTH = 0.85;
 /** The plain palm sinks this much as it fades. */
 const PALM_DEPTH = 0.3;
