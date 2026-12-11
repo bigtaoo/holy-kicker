@@ -4,6 +4,7 @@ import type { GearSlot, ItemId, Tier } from '../../meta/gear';
 import type { SaveData } from '../../meta/save';
 import { lockedLook, type IconSheet } from '../hud/buildBar';
 import { gearIcon } from './gearIcons';
+import { gearPlaque } from './gearPlaque';
 import { SOCKET_SLOTS, type SocketSlot } from '../../meta/inscriptions';
 import { showsSockets, socketSeal } from './inscriptionSeal';
 import { itemName, mergeReady, TIER_COLORS, tierName } from './gearText';
@@ -15,8 +16,8 @@ import { playTap } from '../widgets/button';
 
 // The Gear tab's paper doll (docs/design.md "Lobby layout"): the chosen monk in the middle and
 // his six slots around him, three a side, each a round light badge (the Play tab's rail family)
-// with the item's picture, its name under it (one size, a second line rather than smaller) and
-// its tier under that. Weapon, wrists and waist on the left; neck, body and feet on the right.
+// with the item's picture, sitting on a lacquer plaque (gearPlaque.ts) that carries its name (one
+// size, a second line rather than smaller) and its tier under that. Weapon, wrists and waist on the left; neck, body and feet on the right.
 
 const SLOT_R = 66;
 /** A socket's seal on a slot's shoulder. */
@@ -29,15 +30,20 @@ const SLOT_STEP = 318;
  */
 const SIDE_X = 342;
 const TEXT_W = 360;
+/** How far a slot's plaque reaches past its text's column on each side. */
+const PLAQUE_PAD = 12;
 /** A landscape tab's: the doll stands beside the stats card, with room to spread out. */
 const WIDE_SIDE_X = 382;
 const WIDE_TEXT_W = 370;
 /** How far a landscape doll's labels reach from its middle (the stats card stands beyond them, gearTab.ts). */
-export const WIDE_REACH = WIDE_SIDE_X + WIDE_TEXT_W / 2;
+export const WIDE_REACH = WIDE_SIDE_X + WIDE_TEXT_W / 2 + PLAQUE_PAD;
 const NAME_SIZE = 48;
 const NAME_LINE = 52;
 const TIER_SIZE = 48;
 const LIP = 9;
+/** The plaque's top edge under the badge, and how far it runs past the last line. */
+const PLAQUE_TOP = 22;
+const PLAQUE_FOOT = 14;
 const READY = 0x4fd1a0;
 const STROKE = { stroke: { color: COLORS.outline, width: 7 } };
 
@@ -157,7 +163,8 @@ function slotBadge(icons: IconSheet, item: ItemId, tier: Tier | -1, ready: boole
     if (scaleOf() <= wrapped) sub.style.wordWrap = true;
   }
   sub.scale.set(scaleOf());
-  view.addChild(base, top, name, sub);
+  const plaque = gearPlaque(textW + 2 * PLAQUE_PAD, PLAQUE_TOP, sub.y + sub.height + PLAQUE_FOOT, found);
+  view.addChild(plaque, base, top, name, sub);
   view.eventMode = 'static';
   view.cursor = 'pointer';
   view.hitArea = {

@@ -13,6 +13,8 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { isWideFrame } from '../hud/hudLayout';
 import { LobbyFigure } from '../lobby/lobbyStage';
 import { COLORS } from '../widgets/colors';
+import { moonGateBack, moonGateLip } from '../widgets/moonGate';
+import { TEMPLE } from '../widgets/palette';
 import { backdrop, panel } from '../widgets/panel';
 import { button, playTap } from '../widgets/button';
 import { fit, label } from '../widgets/text';
@@ -39,6 +41,8 @@ const FIGURE_H = 420;
 const CELL = 160;
 const PER_ROW = 5;
 const R = 56;
+/** The lacquer ring round a swatch, inside R. */
+const GATE_RING = 12;
 
 /** A dye's name, by its id in BALANCE.dyes.list (every id has one in the dye.name table). */
 export function dyeName(id: string): string {
@@ -70,14 +74,16 @@ export function dyeDisc(id: string, r: number): Graphics | null {
 function swatch(worn: number, monk: MonkId, icons: IconSheet,
   o: { picked: boolean; wearing: boolean; owned: boolean; price: 'jade' | 'copper' | null }, onTap: () => void): Container {
   const c = new Container();
-  const disc = worn ? dyeDisc(BALANCE.dyes.list[worn - 1].id, R) : null;
+  // each swatch in a small moon gate (art-direction §6): gold-leaf lip once his, bronze while on sale
+  const look = { ring: GATE_RING, glow: 0, lip: o.owned ? TEMPLE.goldLeaf : TEMPLE.bronze };
+  c.addChild(moonGateBack(R - GATE_RING, look));
+  const disc = worn ? dyeDisc(BALANCE.dyes.list[worn - 1].id, R - GATE_RING - 4) : null;
   if (disc) c.addChild(disc);
   else {
-    c.addChild(new Graphics().circle(0, 0, R).fill(COLORS.panelLocked).stroke({ color: COLORS.outline, width: 6 }));
-    const face = iconSprite(icons, `monk_${monk}`, 2 * R - 8);
+    const face = iconSprite(icons, `monk_${monk}`, 2 * (R - GATE_RING) - 4);
     if (face) c.addChild(face);
   }
-  if (!o.owned) c.alpha = 0.75;
+  c.addChild(moonGateLip(R - GATE_RING, look));
   if (o.price) {
     const coin = iconSprite(icons, o.price, 46);
     if (coin) {

@@ -207,6 +207,15 @@ coins in code), except the training dummy, which the Train page's redo draws wit
 | Copper: ring | A cash coin with its square hole plain to see |
 | Stars | Keep (everyone reads them), stamped in |
 
+Locked or not yet found is unlit, never a question mark (A4, 2026-12-11): a codex entry not yet
+found shows its icon as a moonlit silhouette, a two-tone of night blues by the icon's own light
+and shade (`ui/widgets/silhouette.ts`), on a night disc, with a lock where its name goes. A prize
+not yet open (the season trial's dye) sits in a moon gate with a bronze lip and a lock at its foot.
+The shop's chests (`art/monk/ui/chest_icons.py`) are lacquer boxes with cloud-corner fittings and
+a round lock plate: the copper one red with gold-leaf trim and bronze, the free one black lacquer
+tied with red cord, the bonus (ad) one black with gold bands and gold fittings, the jade one red
+inlaid with jade bands; the opening animation lifts the same lid.
+
 ## 8. Type
 
 - **Display:** Lilita One stays for titles, buttons and big numbers in the Latin languages
@@ -329,7 +338,15 @@ to do.
   frame; "come back tomorrow" is vermilion ink.)
 - **Train:** the 100 dots become a stone stair up a mountain to a temple, with the wooden dummy at
   the top. Each step is lit when trained. (Done in U4, 2026-12-07: `ui/train/trainStair.ts` and
-  `trainMountain.ts`; a shrine gate marks where the ×2 half begins.)
+  `trainMountain.ts`; a shrine gate marks where the ×2 half begins.) A4 (2026-12-11) redrew the
+  steps as flat granite blocks, an outlined top face over a cel-shadowed riser, lit gold once trained.
+- **Gear:** each slot's name and level sit on a chamfered lacquer plaque with a cel-shadow strip,
+  a gold-leaf inner line on the slot that holds the piece found, bronze on the rest
+  (`ui/gear/gearPlaque.ts`, A4).
+- **Dyes, trial, patrol (A4):** each dye swatch is a small moon gate, gold-lipped once owned and
+  bronze while on sale; the trial's season dye hangs in a large moon gate (locked as above until
+  chapter 20); the patrol's road is the same painted hills tinted moonlit under a moon, with a
+  night-green verge and a slate road, the monk the only warm thing in it.
 - **Settings, pause, revive:** lacquer panels with cream text and bronze controls, the settings'
   headings in gold leaf. The settings' grain is the quiet ±6 %.
 

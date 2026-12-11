@@ -223,7 +223,6 @@ export const runPl: Table<typeof runEn> = {
   },
   codex: {
     title: 'Kodeks {n}/{total}',
-    unknown: '???',
     recipe: '{item} poz. 5 + {pair}',
     hint: 'Wyewoluuj to raz w rozgrywce, by to zapisać',
     pick: 'Dotknij wpisu, by go przeczytać',

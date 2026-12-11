@@ -5,11 +5,14 @@ import type { IconSheet } from '../hud/buildBar';
 import { FAR_SHARE, FLY_TIME, WALK_SPEED, arc, coinStep, dropFlies, patrolPose, propX, roadProps, sackScale, settle, stepPace, wrap,
   type PatrolPose } from './patrolMotion';
 import { COLORS } from '../widgets/colors';
+import { TEMPLE } from '../widgets/palette';
 import { fit, label } from '../widgets/text';
 
 // The patrol panel's window on the road (art in art/monk/ui/patrol): the chosen monk walks
 // a mountain road while the patrol piles up, finds coins on the way and drops what he finds
-// into a sack that fills with the hours; once the patrol is full he stops and waits.
+// into a sack that fills with the hours; once the patrol is full he stops and waits. The road
+// is walked by night (docs/art-direction.md: the warm monk against a cold world): the day-lit
+// hills and props are tinted moonlit, under a moon, and the verge and road take night tones.
 
 /** The far hills (patrol_far.jpg) and the roadside props (patrol_props.{png,json}). */
 export interface PatrolArt {
@@ -29,9 +32,12 @@ const SACK = 96;
 const BUBBLE_Y = 70;
 /** The gear icons that fly into the sack, in turn. */
 const DROPS = ['robe', 'sash', 'sandals', 'bracers', 'pendant'];
-const GRASS = 0x6f9a55;
-const ROAD = 0xc9a66b;
-const ROAD_SHADE = 0xa9864f;
+const GRASS = 0x3e5a58;
+const ROAD = 0x7a7690;
+const ROAD_SHADE = 0x5e5a76;
+/** The moonlight laid over the day-lit hills and props. */
+const MOONLIT = 0x8c96cc;
+const MOON_R = 34;
 
 interface Flyer {
   sprite: Sprite;
@@ -64,7 +70,9 @@ export class PatrolScene {
     const top = h - ROAD_H;
     this.far = new TilingSprite({ texture: art?.far, width: w, height: h });
     if (art) this.far.tileScale.set(h / art.far.height);
-    else this.far.tint = 0x9ccfd6;
+    this.far.tint = MOONLIT;
+    const moon = new Graphics().circle(w - 90, 62, MOON_R + 12).fill({ color: TEMPLE.paperLit, alpha: 0.18 })
+      .circle(w - 90, 62, MOON_R).fill(TEMPLE.paperLit).stroke({ color: COLORS.outline, width: 5 });
     this.road.addChild(new Graphics()
       .rect(0, top - VERGE_H, w, VERGE_H).fill(GRASS)
       .rect(0, top - VERGE_H - 3, w, 6).fill(COLORS.outline)
@@ -79,6 +87,7 @@ export class PatrolScene {
         const s = (PROP_H * p.scale) / tex.height;
         sprite.scale.set(p.flip ? -s : s, s);
         sprite.y = top - 4;
+        sprite.tint = MOONLIT;
         this.back.addChild(sprite);
         this.props.push({ sprite, x: p.x });
       }
@@ -109,7 +118,7 @@ export class PatrolScene {
 
     const mask = new Graphics().roundRect(0, 0, w, h, 24).fill(0xffffff);
     const frame = new Graphics().roundRect(0, 0, w, h, 24).stroke({ width: 8, color: COLORS.outline });
-    this.view.addChild(this.far, this.road, this.back, this.actor.view, this.sack, this.bubble, mask, frame);
+    this.view.addChild(this.far, moon, this.road, this.back, this.actor.view, this.sack, this.bubble, mask, frame);
     this.view.mask = mask;
     this.view.pivot.set(w / 2, 0);
     this.place();

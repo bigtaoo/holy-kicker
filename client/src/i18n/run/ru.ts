@@ -223,7 +223,6 @@ export const runRu: Table<typeof runEn> = {
   },
   codex: {
     title: 'Кодекс {n}/{total}',
-    unknown: '???',
     recipe: '{item} ур. 5 + {pair}',
     hint: 'Проведи эволюцию в забеге, чтобы записать',
     pick: 'Нажми на запись, чтобы прочесть',

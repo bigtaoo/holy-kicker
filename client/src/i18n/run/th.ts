@@ -222,7 +222,6 @@ export const runTh: Table<typeof runEn> = {
   },
   codex: {
     title: 'สารานุกรม {n}/{total}',
-    unknown: '???',
     recipe: '{item} Lv.5 + {pair}',
     hint: 'วิวัฒน์สักครั้งในรอบเล่น เพื่อบันทึก',
     pick: 'แตะรายการเพื่ออ่าน',
