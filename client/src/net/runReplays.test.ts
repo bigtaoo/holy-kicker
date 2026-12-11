@@ -1,4 +1,4 @@
-import { DEFAULT_RUN, Engine, checkReplay, hashState, type Replay } from '@hk/engine';
+import { DEFAULT_RUN, Engine, checkReplay, hashState, takeReplay, type LocalInputSource, type Replay } from '@hk/engine';
 import type { ReplayEnd, ReplayWire } from '@hk/protocol';
 import { describe, expect, it } from 'vitest';
 import { RunReplays, type ReplaySource } from './runReplays';
@@ -23,7 +23,7 @@ function source(ticks: number, waves = 50, resumed = false): ReplaySource {
     engine.submit({ owner: 0, tick: engine.state.tick + 1, moveBrad: (i * 300) & 65535, moveMag: 255 });
     engine.advance();
   }
-  return { engine, resumed };
+  return { engine, resumed, replay: () => takeReplay(engine, (engine.input as LocalInputSource).history, 1) };
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));

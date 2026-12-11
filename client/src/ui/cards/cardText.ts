@@ -1,7 +1,10 @@
-import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS, type FormId, BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED,
-  BOWL_LEVELS, EVOLVE, FISH, FISH_AWAKENED, FISH_LEVELS, MAX_LEVEL, PASSIVES, RELIC_IDS, RELIC_LEVELS, SHRINE, SPELL_CAST, SPELL_EVOLVED,
-  SPELL_LEVELS, STAFF_AWAKENED, VOW_HASTE, STAFF_LEVELS, TICK_RATE, type Card, type CardKind, type InscriptionId, type PassiveId, type Stat,
-  type Player, type RelicId, type SpellId, type SutraId } from '@hk/engine';
+import type { FormId, Card, CardKind, InscriptionId, PassiveId, Stat, Player, RelicId, SpellId, SutraId } from '@hk/engine';
+import { SHRINE } from '@hk/engine/config';
+import { EVOLVE, MAX_LEVEL, PASSIVES, SPELL_CAST, SPELL_EVOLVED, SPELL_LEVELS, VOW_HASTE } from '@hk/engine/content';
+import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS } from '@hk/engine/forms';
+import { TICK_RATE } from '@hk/engine/math/fixed';
+import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, FISH, FISH_AWAKENED, FISH_LEVELS, RELIC_IDS, RELIC_LEVELS,
+  STAFF_AWAKENED, STAFF_LEVELS } from '@hk/engine/relics';
 import { t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { sutraGoal } from '../../meta/unlocks';

@@ -1,7 +1,9 @@
 // Baked mob animation (tools/bake_mob.py writes <name>.png + <name>.json): one looping
 // frame sequence per mob type. Pure frame and corpse maths, tested without Pixi.
 
-import { FP, MOB_KINDS, TICK_RATE, type MobKind } from '@hk/engine';
+import type { MobKind } from '@hk/engine';
+import { FP, TICK_RATE } from '@hk/engine/math/fixed';
+import { MOB_KINDS } from '@hk/engine/mobs';
 
 export interface SheetMeta {
   frames: number;

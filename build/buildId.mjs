@@ -30,12 +30,24 @@ export function buildId() {
 export const bundleVersion = () => process.env.HK_BUNDLE_VERSION || '0.0.0';
 
 /**
+ * The engine's ENGINE_VERSION, read from engine/Engine.ts as build/engines.mjs reads it: the lobby
+ * names its engine to the server (challenges, the kill switch) without loading the engine itself,
+ * which waits in the run's chunk (client/src/engineVersion.ts).
+ */
+export function engineVersion() {
+  const m = /export const ENGINE_VERSION = (\d+);/.exec(readFileSync(new URL('../engine/Engine.ts', import.meta.url), 'utf8'));
+  if (!m) throw new Error('build/buildId.mjs: no ENGINE_VERSION in engine/Engine.ts');
+  return Number(m[1]);
+}
+
+/**
  * Vite's `define` for them: `__HK_BUILD__` and `__HK_BUNDLE__` in the client, plus the art set
- * (`__HK_THEME__`) and its backend (`__HK_API__`), build/theme.mjs.
+ * (`__HK_THEME__`), its backend (`__HK_API__`), build/theme.mjs, and the engine's version (`__HK_ENGINE__`).
  */
 export const buildDefine = (theme = 'monk') => ({
   __HK_BUILD__: JSON.stringify(buildId()),
   __HK_BUNDLE__: JSON.stringify(bundleVersion()),
   __HK_THEME__: JSON.stringify(theme),
   __HK_API__: JSON.stringify(themeOf(theme).api),
+  __HK_ENGINE__: JSON.stringify(engineVersion()),
 });

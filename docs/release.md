@@ -50,7 +50,8 @@ the repository secret `SERVER_DEPLOY_HOST` holds the box's address (below).
    - `check`: `npm run check` (20 min cap). It builds the web, Playgama and iOS dists and weighs the
      web's first screen (`check:firstload`, `build/firstLoad.mjs --gate`: gzip of what the first screen
      downloads, at most `GATE_KB`; the run (`ui/shell/run/runKit.ts`) and the lobby's later tabs and panels
-     (`ui/lobby/lobbyKit.ts`) load as chunks of their own, so a new big import belongs in one of them). The shelved hosts (WeChat with its 4 MB package gate, CrazyGames,
+     (`ui/lobby/lobbyKit.ts`) load as chunks of their own, so a new big import belongs in one of them; code the
+     lobby reaches takes engine values from their own modules, `@hk/engine/<module>`, never the barrel, engine/README.md). The shelved hosts (WeChat with its 4 MB package gate, CrazyGames,
      GameDistribution) are built each night instead (`nightly.yml`, below).
    - `smoke`: builds the web, Playgama and iOS dists and plays each in headless Chrome
      (`build/smoke.mjs`). On failure it uploads `smoke-shots`, the last screen of each build. It keeps

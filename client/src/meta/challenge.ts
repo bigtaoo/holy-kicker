@@ -1,4 +1,7 @@
-import { ENGINE_VERSION, STATS, mutatorOf, type Stat, type StatBonus } from '@hk/engine';
+import type { Stat, StatBonus } from '@hk/engine';
+import { ENGINE_VERSION } from '../engineVersion';
+import { STATS } from '@hk/engine/content';
+import { mutatorOf } from '@hk/engine/mutators';
 import type { Challenge } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { countRun } from './codex';

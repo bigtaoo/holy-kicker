@@ -72,6 +72,13 @@ types that way). Roughly, from the leaves up:
 When a new import would close a loop, move the function that needs it up into a step module
 (or the shared table down into a leaf) rather than reaching back.
 
+The client imports the engine two ways. The run's code (`client/src/ui/shell/run/runKit.ts` and
+what it reaches) takes the barrel, `@hk/engine`. Everything the lobby's first screen reaches takes
+only types from the barrel (`import type`) and values from the module that holds them
+(`@hk/engine/content`, `@hk/engine/chapters`, ...): one value from the barrel pulls the whole
+simulation into the first screen's script (`check:firstload`). `ENGINE_VERSION` comes to the
+lobby as `client/src/engineVersion.ts`, a build-time constant read from `Engine.ts`.
+
 ## Rules (enforced by `determinismLint.test.ts` and `Engine.test.ts`)
 
 - **Integers only in the state.** Positions in FP (`FP = 1000` per world unit), times in

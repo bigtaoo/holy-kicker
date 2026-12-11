@@ -1,5 +1,10 @@
-import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, LATE, MAPS, WAVES, mapOf, underground, type BossKind, type EliteKind,
-  type MobKind, type SimState, isNight } from '@hk/engine';
+import type { BossKind, EliteKind, MobKind, SimState } from '@hk/engine';
+import { MAPS, mapOf } from '@hk/engine/chapters';
+import { CHAPTER_BOSSES, CHAPTER_ELITES, WAVES } from '@hk/engine/config';
+import { LATE } from '@hk/engine/maps';
+import { CHAPTER_MOBS, CHAPTER_PACKS } from '@hk/engine/mobs';
+import { isNight } from '@hk/engine/night';
+import { underground } from '@hk/engine/state';
 
 // The Codex's enemies (docs/design.md "Monster codex"): every horde mob, elite and boss the player
 // has met at least once, each on the map it first walks (its home). The save keeps their ids in

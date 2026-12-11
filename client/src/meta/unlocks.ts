@@ -1,4 +1,6 @@
-import { MONK_IDS, RELIC_IDS, SUTRA_IDS, type InscriptionId, type MonkId, type RelicId, type Stat, type SutraId } from '@hk/engine';
+import type { InscriptionId, MonkId, RelicId, Stat, SutraId } from '@hk/engine';
+import { MONK_IDS, SUTRA_IDS } from '@hk/engine/content';
+import { RELIC_IDS } from '@hk/engine/relics';
 import { BALANCE, type Blessing, type SutraGoal } from './balance';
 import { bestTier, grantRelics, TIERS } from './gear';
 import { rankUps } from './mastery';

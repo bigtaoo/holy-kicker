@@ -1,5 +1,6 @@
 import { Assets, type Renderer, type Texture } from 'pixi.js';
-import { mapOf, type MonkId, type NightKind } from '@hk/engine';
+import type { MonkId, NightKind } from '@hk/engine';
+import { mapOf } from '@hk/engine/chapters';
 import { loadDeco, loadMonkArt, loadSheet, loadTao } from './art';
 import { warmTextures } from './gpuWarm';
 import { lateArt, lateArtReady, loadLate } from './lateArt';

@@ -1,6 +1,7 @@
 import { Container, Graphics, Particle, ParticleContainer, Rectangle, Texture, type Renderer } from 'pixi.js';
 import { bakeTexture, keepForSession } from './bake';
-import { TICK_RATE, type Gem } from '@hk/engine';
+import type { Gem } from '@hk/engine';
+import { TICK_RATE } from '@hk/engine/math/fixed';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { SHADOW_Z } from './shadow';

@@ -1,4 +1,4 @@
-import { actOf, mapOf } from '@hk/engine';
+import { actOf, mapOf } from '@hk/engine/chapters';
 import { t } from '.';
 
 // A chapter's name: its map's (chapter.1–5 in the theme tables), with the act after the first

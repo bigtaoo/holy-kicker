@@ -1,4 +1,5 @@
-import { MONK_IDS, type MutatorId } from '@hk/engine';
+import type { MutatorId } from '@hk/engine';
+import { MONK_IDS } from '@hk/engine/content';
 import { BALANCE } from './balance';
 import { grantDye, seasonDye } from './dyes';
 import { payHaul, type Haul } from './haul';

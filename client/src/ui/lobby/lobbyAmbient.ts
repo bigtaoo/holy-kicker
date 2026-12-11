@@ -1,4 +1,4 @@
-import { actOf, mapOf } from '@hk/engine';
+import { actOf, mapOf } from '@hk/engine/chapters';
 
 // The lobby's drifting specks over the courtyard, one kind per act the player has reached
 // (docs/unlocks.md): maple leaves, fireflies, snow and gold petals for the monk; motes, spores,

@@ -1,4 +1,5 @@
-import { FP, TICK_RATE, type Body } from '@hk/engine';
+import type { Body } from '@hk/engine';
+import { FP, TICK_RATE } from '@hk/engine/math/fixed';
 
 // The bridge between the screen's frame rate and the sim's fixed 30 Hz: frame time builds up
 // in an accumulator, each whole tick of it runs one sim step, and what is left over is how

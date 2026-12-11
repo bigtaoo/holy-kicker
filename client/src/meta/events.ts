@@ -1,4 +1,4 @@
-import { MONK_IDS } from '@hk/engine';
+import { MONK_IDS } from '@hk/engine/content';
 import { addDays, daysBetween, mergeSchedule, utcDay, type Game, type LiveEvent, type LiveTemplate } from '@hk/protocol';
 import { THEME } from '../theme';
 import { BALANCE } from './balance';

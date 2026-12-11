@@ -1,7 +1,7 @@
 import { Container, type Text } from 'pixi.js';
 import { boardId, DICE, packDice, topPercent, unpackDice, type BoardReply, type BoardRow, type ChallengeBoardReply,
   type TopRun } from '@hk/protocol';
-import { ARENA } from '@hk/engine';
+import { ARENA } from '@hk/engine/arena';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
 import { THEME } from '../../theme';

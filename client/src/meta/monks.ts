@@ -1,4 +1,5 @@
-import { MONK_IDS, type MonkId } from '@hk/engine';
+import type { MonkId } from '@hk/engine';
+import { MONK_IDS } from '@hk/engine/content';
 import { BALANCE } from './balance';
 import type { SaveData } from './save';
 import { monkOpen } from './unlocks';

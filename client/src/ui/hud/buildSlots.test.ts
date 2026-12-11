@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_LEVEL, newPlayer, TICK_RATE } from '@hk/engine';
-import { buildChanged, buildKey, buildSlots, pairsOf, spellCharges, type Charge } from './buildSlots';
+import { buildChanged, buildKey, buildSlots, pairsOf } from './buildSlots';
+import { spellCharges, type Charge } from './spellCharges';
 
 describe('build slots', () => {
   it('lists the relic, four spell and four passive slots, empty ones included', () => {

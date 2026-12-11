@@ -1,4 +1,5 @@
-import { MONK_IDS, SUTRA_IDS, type MonkId, type RelicId, type SpellId } from '@hk/engine';
+import type { MonkId, RelicId, SpellId } from '@hk/engine';
+import { MONK_IDS, SUTRA_IDS } from '@hk/engine/content';
 import { CHALLENGE_ID, EXP_NAME, isDice } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { mergeCodex, type EvolveId } from './codex';

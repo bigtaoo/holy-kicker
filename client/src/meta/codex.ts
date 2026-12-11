@@ -1,4 +1,6 @@
-import { EVOLVE_PAIR, RELIC_IDS, SUTRA_IDS, type PassiveId, type Player, type RelicId, type SpellId, type SutraId } from '@hk/engine';
+import type { PassiveId, Player, RelicId, SpellId, SutraId } from '@hk/engine';
+import { EVOLVE_PAIR, SUTRA_IDS } from '@hk/engine/content';
+import { RELIC_IDS } from '@hk/engine/relics';
 
 // The Codex (docs/content.md "Evolution"): every evolution and awakening the player has
 // pulled off at least once. The save keeps their ids; a run reports what it evolved and the

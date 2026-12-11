@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Engine, TICK_RATE, type SimState } from '@hk/engine';
+import { Engine, takeReplay, TICK_RATE, type LocalInputSource, type SimState } from '@hk/engine';
 import { DAILY_WAVES, challengeBoardId, type Challenge, type Host } from '@hk/protocol';
 import { checkBatch, checkChallengeRun, checkRunPost } from '../../../../../server/src/rules';
 import { challengeFor, dailyOf, misfit, weeklyOf } from '../../../../../server/src/challenge';
@@ -221,7 +221,7 @@ async function play(c: Case, net: Backend, save = player): Promise<Played> {
   const engine = ended(c.setup, c.outcome, c.wave, c.seconds);
   const flow = new ChallengeFlow(net, () => {}, false, false, () => NOW);
   flow.begin(c.challenge ?? null);
-  const replay = flow.capture({ resumed: false, engine });
+  const replay = flow.capture({ resumed: false, replay: () => takeReplay(engine, (engine.input as LocalInputSource).history, 1) });
   const end = runEnd(inputOf(c, engine));
   net.track('run_end', end.track);
   const rank = end.board ? net.submitRun(end.board, replay) : Promise.resolve(null);

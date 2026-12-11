@@ -1,4 +1,4 @@
-import { MONK_IDS } from '@hk/engine';
+import { MONK_IDS } from '@hk/engine/content';
 import { BALANCE } from './balance';
 import { dyeIndex, grantDye } from './dyes';
 import type { SaveData } from './save';

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, Engine, hashState, quantizeMove } from '@hk/engine';
 import { MemoryStore } from './saveStore';
-import { dropRun, keepRun, loadRun, RUN_KEY } from './resume';
+import { dropRun, loadLeftRun, RUN_KEY } from './resume';
+import { keepRun, loadRun } from './runKeep';
 
 function chapterRun(ticks: number): Engine {
   const e = new Engine({ ...DEFAULT_RUN, seed: 9, waves: 50, threats: true });
@@ -33,5 +34,15 @@ describe('resume', () => {
     expect(loadRun(kv)).toBeNull();
     keepRun(kv, { state: new Engine(DEFAULT_RUN).state, freeRevives: 0, kills: 0, elites: 0, bosses: 0 });
     expect(loadRun(kv)).toBeNull();
+  });
+
+  it('loads the engine for the first screen only when a run was kept', async () => {
+    const kv = new MemoryStore();
+    expect(await loadLeftRun(kv)).toBeNull();
+    const e = chapterRun(300);
+    keepRun(kv, { state: e.state, freeRevives: 0, kills: 7, elites: 0, bosses: 0 });
+    expect(hashState((await loadLeftRun(kv))!.state)).toBe(hashState(e.state));
+    dropRun(kv);
+    expect(await loadLeftRun(kv)).toBeNull();
   });
 });

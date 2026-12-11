@@ -3,7 +3,11 @@
 // variants can be compared side by side. WeChat and a
 // bare URL get the defaults.
 
-import { CHAPTERS, MONK_IDS, RELIC_IDS, SPELL_KINDS, type FormId, type MonkId, type RelicId, type SpellKind } from '@hk/engine';
+import type { FormId, MonkId, RelicId, SpellKind } from '@hk/engine';
+import { CHAPTERS } from '@hk/engine/chapters';
+import { SPELL_KINDS } from '@hk/engine/config';
+import { MONK_IDS } from '@hk/engine/content';
+import { RELIC_IDS } from '@hk/engine/relics';
 import type { RingMode } from './spells';
 import { QUALITY_MODES, type QualityMode } from './quality';
 import { GEM_PALETTE, GEM_PALETTES, type GemPalette } from './dropView';

@@ -1,4 +1,5 @@
-import { STATS, type InscriptionId, type Stat, type StatBonus } from '@hk/engine';
+import type { InscriptionId, Stat, StatBonus } from '@hk/engine';
+import { STATS } from '@hk/engine/content';
 import { BALANCE } from './balance';
 import { gearStats } from './gear';
 import { socketed } from './inscriptions';

@@ -1,6 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { BuildBar, type IconSheet } from './buildBar';
-import { buildKey, type BuildSlot, type Charge } from './buildSlots';
+import { buildKey, type BuildSlot } from './buildSlots';
+import type { Charge } from './spellCharges';
 import { panelKey } from '../widgets/panelKeys';
 import type { DownInfo } from './deathInfo';
 import { downPanel, type Down } from './downPanel';

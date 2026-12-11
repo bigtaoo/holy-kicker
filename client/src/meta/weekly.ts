@@ -1,4 +1,6 @@
-import { ENGINE_VERSION, mutatorOf, type MonkId, type RelicId, type SutraId } from '@hk/engine';
+import type { MonkId, RelicId, SutraId } from '@hk/engine';
+import { ENGINE_VERSION } from '../engineVersion';
+import { mutatorOf } from '@hk/engine/mutators';
 import { CHALLENGE_BOARD, LATE_MS, weekTier, type Challenge } from '@hk/protocol';
 import type { RunSetup } from '../game/runSetup';
 import { BALANCE } from './balance';

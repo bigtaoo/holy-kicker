@@ -1,6 +1,7 @@
 import { ColorMatrixFilter, Container, Graphics, GraphicsContext, Sprite, type Text, type Texture } from 'pixi.js';
-import { MAX_LEVEL } from '@hk/engine';
-import type { BuildSlot, Charge } from './buildSlots';
+import { MAX_LEVEL } from '@hk/engine/content';
+import type { BuildSlot } from './buildSlots';
+import type { Charge } from './spellCharges';
 import { bump, goldBurst } from './hudFx';
 import { slotChange, type SlotChange } from './hudMotion';
 import { popIn } from '../motion/nodeTween';

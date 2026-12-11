@@ -14,7 +14,7 @@ import type { Platform } from '../../platform/types';
 import type { Sound } from '../../audio/Sound';
 import type { Backend } from '../../net/backend';
 import type { OfferPlace } from '@hk/protocol';
-import { ARENA } from '@hk/engine';
+import { ARENA } from '@hk/engine/arena';
 import { chooseArena } from '../../meta/arena';
 import { trialChapter } from '../../meta/trial';
 import { chooseTrack, selectChapter } from '../../meta/progress';

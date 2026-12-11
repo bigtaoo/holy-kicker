@@ -1,4 +1,5 @@
-import { INSCRIPTION_IDS, MAX_INSCRIPTIONS, type InscriptionId } from '@hk/engine';
+import type { InscriptionId } from '@hk/engine';
+import { INSCRIPTION_IDS, MAX_INSCRIPTIONS } from '@hk/engine/inscriptions';
 import { BALANCE } from './balance';
 import { bestTier, GEAR_SLOTS, type GearSlot } from './gear';
 import type { SaveData } from './save';
