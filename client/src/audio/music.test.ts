@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MusicPlayer, XFADE, type MusicDeck } from './music';
-import { parseManifest, SampleBank } from './samples';
+import { parseManifest, SampleBank, splitByPack } from './samples';
 
 class FakeDeck implements MusicDeck {
   path: string | null = null;
@@ -128,12 +128,30 @@ describe('MusicPlayer', () => {
     expect(maps.current).toBe('snow');
     expect(c.path).toBe('snow.mp3');
   });
+
+  it('moves over to a map track that arrives late (a WeChat subpackage)', () => {
+    const { a, b, player } = setup();
+    player.update('snow', 0);
+    expect(player.current).toBe('battle');
+    player.add('snow', { path: 'audio_maps/snow.mp3', length: 100, pack: 'audio_maps' });
+    player.update('snow', 0);
+    expect(player.current).toBe('snow');
+    expect([a.path, b.path].sort()).toEqual(['audio_maps/snow.mp3', 'battle.mp3']);
+  });
 });
 
 describe('sound manifest', () => {
   it('reads a manifest and tolerates missing sections', () => {
     expect(parseManifest('{"sfx":{"kick":["a.mp3"]}}')).toEqual({ sfx: { kick: ['a.mp3'] }, music: {} });
     expect(parseManifest('null')).toEqual({ sfx: {}, music: {} });
+  });
+
+  it('holds back the tracks that wait on a pack of their own', () => {
+    const snow = { path: 'audio_maps/snow.mp3', length: 160, pack: 'audio_maps' };
+    const peak = { path: 'audio_maps/peak.mp3', length: 88, pack: 'audio_maps' };
+    const { now, later } = splitByPack({ ...TRACKS, snow, peak });
+    expect(now).toEqual(TRACKS);
+    expect([...later]).toEqual([['audio_maps', ['snow', 'peak']]]);
   });
 
   it('keeps a cue synth when its file fails, and picks among variants', async () => {

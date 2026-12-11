@@ -13,6 +13,9 @@ export interface MusicDef {
   path: string;
   /** Seconds; the player starts the next pass this long minus the crossfade before the end. */
   length: number;
+  /** The WeChat subpackage the file sits in when it is not the 'audio' one (vite.wechat.config.js
+   *  moves the maps' tracks out to keep each package under 4 MB); loaded before the track can play. */
+  pack?: string;
 }
 
 export interface SoundManifest {
@@ -23,6 +26,20 @@ export interface SoundManifest {
 export function parseManifest(text: string): SoundManifest {
   const raw = JSON.parse(text) as Partial<SoundManifest> | null;
   return { sfx: raw?.sfx ?? {}, music: raw?.music ?? {} };
+}
+
+/** The tracks playable at once, and the later ones by the pack each waits on. */
+export function splitByPack(music: SoundManifest['music']): {
+  now: Partial<Record<Track, MusicDef>>;
+  later: Map<string, Track[]>;
+} {
+  const now: Partial<Record<Track, MusicDef>> = {};
+  const later = new Map<string, Track[]>();
+  for (const [track, def] of Object.entries(music) as [Track, MusicDef][]) {
+    if (!def.pack) now[track] = def;
+    else later.set(def.pack, [...(later.get(def.pack) ?? []), track]);
+  }
+  return { now, later };
 }
 
 /** The one method decoding needs, typed loosely: WeChat's context takes the callbacks and may

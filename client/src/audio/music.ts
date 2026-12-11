@@ -37,11 +37,16 @@ export class MusicPlayer {
   private readonly levels = [0, 0];
   private paused = false;
   private volume = 1;
+  private readonly tracks: Partial<Record<Track, MusicDef>>;
 
-  constructor(
-    private readonly decks: readonly [MusicDeck, MusicDeck],
-    private readonly tracks: Partial<Record<Track, MusicDef>>,
-  ) {}
+  constructor(private readonly decks: readonly [MusicDeck, MusicDeck], tracks: Partial<Record<Track, MusicDef>>) {
+    this.tracks = { ...tracks };
+  }
+
+  /** A track whose file arrived late (a WeChat subpackage); a run asking for it moves over at the next frame. */
+  add(track: Track, def: MusicDef): void {
+    this.tracks[track] = def;
+  }
 
   get current(): Track | null {
     return this.track;
