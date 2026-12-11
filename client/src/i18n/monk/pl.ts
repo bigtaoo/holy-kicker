@@ -154,6 +154,7 @@ export const monkPl: Table<typeof monkEn> = {
     turtle: 'Stara Miękkoskorupa',
     ogre: 'Śnieżny ogr',
     puppeteer: 'Cienisty lalkarz',
+    golem: 'Kamienny Demon',
   },
   story: {
     monk: 'Mały mnich',
@@ -213,6 +214,7 @@ export const monkPl: Table<typeof monkEn> = {
       turtle: 'Byłam stara, gdy te bagna były rzeką. Zapukaj w moją skorupę, mnichu.',
       ogre: 'Przełęcz zamknięta. Tak mówi wiatr.',
       puppeteer: 'Na tym targu każdy tańczy na moich sznurkach. Znajdź mnie, jeśli zdołasz.',
+      golem: 'Ta góra stała przed twoją świątynią. I będzie stać po niej.',
     },
     finale: {
       bossBefore: 'Każdy wróg, którego kiedykolwiek kopnąłeś, tu naraz. A ja ich prowadzę.',

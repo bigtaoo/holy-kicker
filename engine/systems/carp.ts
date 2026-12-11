@@ -2,6 +2,7 @@ import { CARP, EMPOWERED_CARP, HURT } from '../config';
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import type { Boss, Player, SimState } from '../state';
+import { carpGeysers, stepGeysers } from './bossMoves';
 import { ring } from './threats';
 
 // The Black Carp King, chapter 2's boss (docs/content.md "Maps"): it swims after the hero
@@ -9,7 +10,8 @@ import { ring } from './threats';
 // it locks a circle where he stands and rises under it, the circle filling as it comes. It
 // surfaces with a shockwave that hurts him inside and a ring of bullets out from the rim, and
 // lies winded a moment, the time to kick it. Empowered (chapter 3's mid-boss), it dives more
-// often and its rings are fuller.
+// often and its rings are fuller. From act 3 every other attack is a chase of geysers instead
+// (systems/bossMoves.ts), out of the water and open to kicks.
 
 /** Moves `b` up to `step` toward (x, y), stopping `stop` short. */
 function swimTo(b: Boss, x: number, y: number, step: number, stop: number): void {
@@ -27,11 +29,18 @@ export function stepCarp(s: SimState, b: Boss, target: Player, events: SimEvent[
   if (b.phase === 'walk') {
     swimTo(b, target.x, target.y, CARP.speed, CARP.stopDist);
     if (--b.cooldown > 0) return;
+    if (carpGeysers(s, b)) {
+      b.phase = 'act';
+      b.t = 0;
+      events.push({ type: 'bossWindup' });
+      return;
+    }
     b.phase = 'dive';
     b.t = 0;
     events.push({ type: 'bossDive', x: b.x, y: b.y });
     return;
   }
+  if (b.phase === 'act') return stepGeysers(s, b, target, events);
   if (b.phase === 'dive') {
     swimTo(b, target.x, target.y, CARP.swim, 0);
     if (b.t < CARP.dive) return;

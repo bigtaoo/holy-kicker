@@ -27,6 +27,12 @@
   "bossDown": [
    "audio/sfx/bossDown.mp3"
   ],
+  "bossLeap": [
+   "audio/sfx/bossLeap.mp3"
+  ],
+  "boulder": [
+   "audio/sfx/boulder.mp3"
+  ],
   "chest": [
    "audio/sfx/chest.mp3"
   ],
@@ -51,8 +57,17 @@
   "field": [
    "audio/sfx/field.mp3"
   ],
+  "fuseLit": [
+   "audio/sfx/fuseLit.mp3"
+  ],
   "gem": [
    "audio/sfx/gem.mp3"
+  ],
+  "geyser": [
+   "audio/sfx/geyser.mp3"
+  ],
+  "grave": [
+   "audio/sfx/grave.mp3"
   ],
   "heartbeat": [
    "audio/sfx/heartbeat.mp3"
@@ -78,8 +93,35 @@
   "levelUp": [
    "audio/sfx/levelUp.mp3"
   ],
+  "maskMark": [
+   "audio/sfx/maskMark.mp3"
+  ],
   "meteor": [
    "audio/sfx/meteor.mp3"
+  ],
+  "nightDrop": [
+   "audio/sfx/nightDrop.mp3"
+  ],
+  "nightGale": [
+   "audio/sfx/nightGale.mp3"
+  ],
+  "nightIce": [
+   "audio/sfx/nightIce.mp3"
+  ],
+  "nightLeash": [
+   "audio/sfx/nightLeash.mp3"
+  ],
+  "nightPuppet": [
+   "audio/sfx/nightPuppet.mp3"
+  ],
+  "nightQuake": [
+   "audio/sfx/nightQuake.mp3"
+  ],
+  "nightShell": [
+   "audio/sfx/nightShell.mp3"
+  ],
+  "nightToll": [
+   "audio/sfx/nightToll.mp3"
   ],
   "nova": [
    "audio/sfx/nova.mp3"
@@ -104,6 +146,9 @@
   ],
   "seal": [
    "audio/sfx/seal.mp3"
+  ],
+  "serpent": [
+   "audio/sfx/serpent.mp3"
   ],
   "slam": [
    "audio/sfx/slam.mp3"

@@ -155,6 +155,7 @@ export const corgiTr: Table<typeof corgiEn> = {
     turtle: 'Yaşlı Zırhsırt',
     ogre: 'Ayaz Yetisi',
     puppeteer: 'Holo Düzenbaz',
+    golem: 'Deprem Titanı',
   },
   story: {
     monk: 'Komando',
@@ -214,6 +215,7 @@ export const corgiTr: Table<typeof corgiEn> = {
       turtle: 'Bu bataklık bir nehirken ben zaten yaşlıydım. Kabuğumu çal bakalım, yavru.',
       ogre: 'Geçit kapandı. Rüzgâr öyle diyor.',
       puppeteer: 'Burada her böcek benim sinyalimle dans eder. Bulabilirsen bul beni.',
+      golem: 'Yerin sarsıldığını hissediyor musun? Sadece ben yürüyorum.',
     },
     finale: {
       bossBefore: 'Patlattığın her böcek, hepsi bir arada. Ve onlara ben önderlik ediyorum.',

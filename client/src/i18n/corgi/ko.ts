@@ -155,6 +155,7 @@ export const corgiKo: Table<typeof corgiEn> = {
     turtle: '늙은 등껍질',
     ogre: '서리 예티',
     puppeteer: '홀로 사기꾼',
+    golem: '지진 타이탄',
   },
   story: {
     monk: '코만도',
@@ -214,6 +215,7 @@ export const corgiKo: Table<typeof corgiEn> = {
       turtle: '이 늪이 강이던 시절에도 난 늙었지. 내 등딱지를 두드려 보거라, 강아지.',
       ogre: '고개는 막혔다. 바람이 그렇게 말한다.',
       puppeteer: '여기선 모든 벌레가 내 신호에 맞춰 춤춘다. 찾을 수 있으면 찾아 봐라.',
+      golem: '땅이 흔들리지? 내가 걷는 것뿐이야.',
     },
     finale: {
       bossBefore: '네가 날려 버린 모든 벌레가 한자리에 모였다. 그리고 내가 이끈다.',

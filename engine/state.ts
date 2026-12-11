@@ -183,6 +183,10 @@ export interface Zone {
   age: number;
   /** Damage when it goes off. */
   hurt: number;
+  /** A mob that climbs out of it when it goes off (the Bone Witch's graves); absent on the others. */
+  raise?: MobKind;
+  /** Bullets it bursts into from its rim when it goes off (the rock yaksha's boulder); absent on the others. */
+  shards?: number;
 }
 
 export interface Gem extends Body {

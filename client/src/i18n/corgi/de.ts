@@ -154,6 +154,7 @@ export const corgiDe: Table<typeof corgiEn> = {
     turtle: 'Alter Panzerrücken',
     ogre: 'Frost-Yeti',
     puppeteer: 'Holo-Trickser',
+    golem: 'Beben-Titan',
   },
   story: {
     monk: 'Kommando',
@@ -213,6 +214,7 @@ export const corgiDe: Table<typeof corgiEn> = {
       turtle: 'Ich war schon alt, als dieser Sumpf ein Fluss war. Klopf ruhig an meinen Panzer, Welpe.',
       ogre: 'Der Pass ist geschlossen. Der Wind sagt es.',
       puppeteer: 'Jeder Käfer hier tanzt nach meinem Signal. Finde mich, wenn du kannst.',
+      golem: 'Spürst du, wie der Boden bebt? Das bin nur ich beim Gehen.',
     },
     finale: {
       bossBefore: 'Jeder Käfer, den du je weggepustet hast, alle auf einmal. Und ich führe sie an.',

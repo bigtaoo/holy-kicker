@@ -315,6 +315,11 @@ export class Game {
     this.draw(this.loop.alpha, real * speed, real);
   }
 
+  /** A boss's or an elite's bar shows: a portrait frame's build strip gives its row to it (RunHud.setBarUp). */
+  get barUp(): boolean {
+    return this.bars.children.some((c) => c.visible);
+  }
+
   /** Dev: the bot is still rushing to the ?from wave, so a recording waits. */
   get rushing(): boolean {
     return this.autoplay?.rushing(this.engine.state) ?? false;

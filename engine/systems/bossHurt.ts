@@ -1,5 +1,5 @@
 import type { SimEvent } from '../events';
-import { BELL, OGRE, PUPPETEER, TURTLE } from '../night';
+import { BELL, GOLEM, OGRE, PUPPETEER, TURTLE } from '../night';
 import type { Boss, SimState } from '../state';
 
 // How the boss takes a hit (combat.ts): its health, and the night bosses' ways (night.ts): the
@@ -22,7 +22,15 @@ export function nightImmune(b: Boss): boolean {
 /** A hit of `value` on boss `b`, more while it is open (stuck, flipped, winded). */
 export function nightTakes(b: Boss, value: number): number {
   if (!b.night || b.night.weak <= 0) return value;
-  const pct = b.kind === 'bell' ? BELL.weakPct : b.kind === 'turtle' ? TURTLE.weakPct : b.kind === 'ogre' ? OGRE.weakPct : 100;
+  const pct = b.kind === 'bell'
+    ? BELL.weakPct
+    : b.kind === 'turtle'
+    ? TURTLE.weakPct
+    : b.kind === 'ogre'
+    ? OGRE.weakPct
+    : b.kind === 'golem'
+    ? GOLEM.weakPct
+    : 100;
   return Math.trunc((value * pct) / 100);
 }
 

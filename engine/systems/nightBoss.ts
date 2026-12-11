@@ -1,14 +1,14 @@
 import type { SimEvent } from '../events';
 import { dist } from '../math/fixed';
 import { atan2B, cosB, sinB, TRIG_ONE } from '../math/trig';
-import { BELL, OGRE, PUPPETEER, TURTLE, type NightKind, type NightMove } from '../night';
+import { NIGHT_TABLES, type NightKind, type NightMove } from '../night';
 import { underground, type Boss, type Mob, type Night, type SimState } from '../state';
 import { creditTo, SRC_MAP } from '../tally';
 import { clamShut } from './bog';
 import { frozen } from './frost';
 import { mapHit, hpPct } from './hazards';
 
-// What the four night bosses (night.ts) share: their state, the turn from walking to an attack
+// What the night bosses (night.ts) share: their state, the turn from walking to an attack
 // and back, their blows on the horde (booked to the map's damage source, like the ground's
 // hazards, never to an elite or a boss) and slow bullet fans.
 
@@ -18,7 +18,7 @@ export function newNight(): Night {
 
 /** A night boss's rest between attacks. */
 export function nightCooldown(kind: NightKind): number {
-  return kind === 'bell' ? BELL.cooldown : kind === 'turtle' ? TURTLE.cooldown : kind === 'ogre' ? OGRE.cooldown : PUPPETEER.cooldown;
+  return NIGHT_TABLES[kind].cooldown;
 }
 
 /** Steps `b` toward (tx, ty) by up to `speed`, stopping `stop` short. */

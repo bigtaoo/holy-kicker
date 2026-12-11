@@ -4,13 +4,15 @@ import { dist } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Boss, Player, SimState } from '../state';
 import { standing } from './ghost';
+import { openGraves, witchGraves } from './bossMoves';
 import { fan } from './threats';
 
 // The Bone Witch, chapter 3's boss (docs/content.md "Maps"): she keeps her distance from
 // the hero and, every few seconds, raises her staff; then in turn she calls skeletons up out of
 // the ground around her (they split into bone crawlers when they fall, systems/snow.ts) or
 // throws a wide fan of bone bullets at him. A full guard of skeletons and she throws instead.
-// Empowered (chapter 4's mid-boss) she rests less, keeps a bigger guard and throws wider.
+// Empowered (chapter 4's mid-boss) she rests less, keeps a bigger guard and throws wider. From
+// act 4, hurt, she opens graves round the hero instead (systems/bossMoves.ts).
 
 /** Steps a witch that is not down; `target` is the nearest player. */
 export function stepWitch(s: SimState, b: Boss, target: Player, events: SimEvent[]): void {
@@ -35,8 +37,10 @@ export function stepWitch(s: SimState, b: Boss, target: Player, events: SimEvent
     b.t = 0;
     const k = b.empowered ? EMPOWERED_WITCH : WITCH;
     const room = k.maxSkeletons - standing(s, 'skeleton');
-    if (b.shots++ % 2 === 0 && room > 0) summon(s, b, Math.min(k.summon, room), events);
+    if (b.shots % 2 === 0 && room > 0 && witchGraves(s, b)) openGraves(s, b, target, room, events);
+    else if (b.shots % 2 === 0 && room > 0) summon(s, b, Math.min(k.summon, room), events);
     else fan(s, b.x, b.y, target.x, target.y, k.fan);
+    b.shots++;
     events.push({ type: 'bossCast', x: b.x, y: b.y });
     return;
   }

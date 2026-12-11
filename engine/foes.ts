@@ -152,6 +152,40 @@ export const WITCH = {
 };
 
 /**
+ * The acts' new boss moves (engine 66, docs/enemies.md "Bosses"), each from its act on (ACTS.leap,
+ * ACTS.geyser, ACTS.graves):
+ * - the Fallen Abbot below belowPercent of his health leaps instead of every other slam (and
+ *   whenever the hero is out of his slam's range): he marks a circle of `radius` on the hero, comes
+ *   down on it after THREATS.warn (HURT.leap) with a ring of `ring` bullets and lies winded for `winded`;
+ * - the Black Carp King's every other attack is a geyser chase: it rears for `rear`, then wells up
+ *   `count` geysers (circles of `radius`, HURT.geyser) one after another `every` apart on the spot the
+ *   hero stands on, and lies winded (CARP.recover) after the last;
+ * - the Bone Witch below belowPercent opens graves instead of calling skeletons up around her: a
+ *   circle on the hero and `count` more `dist` round him, each of `radius` (HURT.grave); each grave
+ *   that goes off, while fewer than her maxSkeletons stand, lets a skeleton out.
+ */
+export const ABBOT_LEAP = {
+  belowPercent: 50,
+  radius: toFp(230),
+  ring: 10,
+  winded: ticks(1.0),
+};
+
+export const CARP_GEYSER = {
+  rear: ticks(0.6),
+  count: 6,
+  every: ticks(0.35),
+  radius: toFp(150),
+};
+
+export const WITCH_GRAVES = {
+  belowPercent: 50,
+  count: 5,
+  dist: toFp(280),
+  radius: toFp(110),
+};
+
+/**
  * The paper effigy, chapter 4's splitter (systems/ghost.ts): a horde mob that, when it falls,
  * tears into `scraps` paper scraps side by side (while fewer than maxScraps stand). Scraps fall
  * for good and lie under the ground until another effigy tears, like the witch's shards.
@@ -181,6 +215,26 @@ export const DOOR_GOD = {
   radius: toFp(190),
   rest: ticks(1.6),
   cooldown: ticks(2.4),
+};
+
+/**
+ * The rock yaksha, chapter 5's elite (engine 66, systems/yaksha.ts): it keeps stopDist from the
+ * hero and, with him within `range` and its cooldown done, heaves a boulder overhead for `lift`
+ * and throws it at where he stands: a circle of `radius` marked for THREATS.warn while the boulder
+ * flies (HURT.boulder), which bursts on landing into a ring of `shards` bullets from its rim. It
+ * then stands for `rest`, arms empty.
+ */
+export const YAKSHA = {
+  hp: 600,
+  speed: perTick(130),
+  stopDist: toFp(380),
+  range: toFp(900),
+  lift: ticks(0.6),
+  radius: toFp(150),
+  shards: 8,
+  rest: ticks(1.0),
+  cooldown: ticks(2.4),
+  knockback: toFp(30),
 };
 
 /**
@@ -233,15 +287,15 @@ export const MONK = {
 };
 
 /**
- * Chapter 5's elite waves (every WAVES.eliteEvery) bring the earlier chapters' elites: one on
- * the first, so the step into the chapter is not a wall, then two at once, the pairs in turn;
- * the empowered ones in between are the bosses.
+ * Chapter 5's elite waves (every WAVES.eliteEvery) bring its own rock yaksha: alone on the first,
+ * so the step into the chapter is not a wall, then with an earlier chapter's elite, the pairs in
+ * turn; the empowered ones in between are the bosses.
  */
 export const ELITE_PAIRS: readonly (readonly EliteKind[])[] = [
-  ['charger'],
-  ['wolfLeader', 'toadKing'],
-  ['doorGod', 'charger'],
-  ['doorGod', 'wolfLeader'],
+  ['yaksha'],
+  ['yaksha', 'toadKing'],
+  ['doorGod', 'yaksha'],
+  ['yaksha', 'wolfLeader'],
 ];
 
 /** The empowered Underworld Judge, chapter 5's mid-boss: his own health and shorter rests. */

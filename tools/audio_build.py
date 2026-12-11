@@ -82,6 +82,12 @@ AUTHORS = [
     ('mix/chest-drawer-cup', 'Joseph Sardin / BigSoundBank (CC0)'),
     ('mix/chest-oiboo-coins', 'Oiboo, Kenney (CC0)'),
     ('mix/chest-box-sack', 'rubberduck, Amarikah (CC0)'),
+    # the night bell's toll pitched down; a serpent's hiss, then its splash; a whip crack over a
+    # chain; a low thud under crumbling stones
+    ('mix/night-toll-low', 'Joseph Sardin / BigSoundBank (CC0)'),
+    ('mix/serpent-hiss-splash', 'Joseph Sardin / BigSoundBank (CC0)'),
+    ('mix/leash-crack-chain', 'Joseph Sardin / BigSoundBank, rubberduck (CC0)'),
+    ('mix/boulder-thud-stones', 'Kenney, rubberduck (CC0)'),
     ('oga/music2/hot-springs-town', 'Kistol (CC0)'),
     ('oga/music2/looping-japanese-fight-track', 'Pepsidog (CC0)'),
     ('oga/music2/prepare-your-swords', 'bojidar-bg (CC0)'),

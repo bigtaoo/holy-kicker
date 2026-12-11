@@ -2,10 +2,12 @@ import { handed } from '../layout/hands';
 import type { UiFrame } from '../layout/uiLayout';
 
 // Where the run's HUD rows sit in a frame. A portrait frame stacks them in the top band: the
-// experience bar, the build strip, then the wave counter and the run buttons on their own row, then
-// the boss bar. A landscape run's frame (about 3400 units wide) has room to put the wave counter in
-// the top left corner and the buttons in the top right, level with the build strip, and the boss
-// bar just under it, so the fight keeps more of the screen. Pure, so it is tested without Pixi.
+// experience bar, the build strip, then the wave counter and the run buttons on their own row with the
+// column's lines under the counter. The boss bar sits just under the experience bar, over the build strip's
+// row (the strip fades while a bar is up, RunHud.setBarUp), so the column's lines never run into it. A
+// landscape run's frame (about 3400 units wide) has room to put the wave counter in the top left corner
+// and the buttons in the top right, level with the build strip, and the boss bar just under it, so the
+// fight keeps more of the screen. Pure, so it is tested without Pixi.
 
 export interface HudRows {
   /** The frame is a landscape run's. */
@@ -14,15 +16,22 @@ export interface HudRows {
   waveY: number;
   buttonsY: number;
   bossTop: number;
+  /** The boss plate's row (hudBanner.ts), on the right edge. */
+  plateY: number;
 }
 
-/** The portrait rows (bossBar.ts keeps the boss bar's own). */
-const TALL = { waveY: 300, buttonsY: 300, bossTop: 550 };
+/** The portrait rows (bossBar.ts keeps the boss bar's own): the bar's name clear under the experience beads. */
+const TALL = { waveY: 300, buttonsY: 300, bossTop: 150, plateY: 780 };
 /** Level with the build strip (RunHud's BUILD_Y), the boss bar's name clear under its pips. */
-const WIDE = { waveY: 150, buttonsY: 150, bossTop: 330 };
+const WIDE = { waveY: 150, buttonsY: 150, bossTop: 330, plateY: 560 };
 
 export function isWideFrame(f: Pick<UiFrame, 'w' | 'h'>): boolean {
   return f.w > f.h;
+}
+
+/** Whether the build strip gives its row to the boss bar (the portrait rows). */
+export function stripUnderBar(f: Pick<UiFrame, 'w' | 'h'>): boolean {
+  return hudRows(f).bossTop < TALL.waveY;
 }
 
 export function hudRows(f: Pick<UiFrame, 'w' | 'h'>): HudRows {

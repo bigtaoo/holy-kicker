@@ -154,6 +154,7 @@ export const monkDe: Table<typeof monkEn> = {
     turtle: 'Alter Weichpanzer',
     ogre: 'Schnee-Oger',
     puppeteer: 'Schattenspieler',
+    golem: 'Steinunhold',
   },
   story: {
     monk: 'Kleiner Mönch',
@@ -213,6 +214,7 @@ export const monkDe: Table<typeof monkEn> = {
       turtle: 'Ich war schon alt, als dieser Sumpf ein Fluss war. Klopf ruhig an meinen Panzer, kleiner Mönch.',
       ogre: 'Der Pass ist geschlossen. Der Wind sagt es.',
       puppeteer: 'Auf diesem Markt tanzt jeder an meinen Fäden. Finde mich, wenn du kannst.',
+      golem: 'Dieser Berg stand vor deinem Tempel. Er wird auch nach ihm stehen.',
     },
     finale: {
       bossBefore: 'Jeder Feind, den du je getreten hast, hier auf einmal. Und ich führe sie an.',

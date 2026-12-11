@@ -154,6 +154,7 @@ export const monkEn = {
     turtle: 'Old Softshell',
     ogre: 'Snow Ogre',
     puppeteer: 'Shadow Puppeteer',
+    golem: 'Stone Fiend',
   },
   story: {
     monk: 'Little monk',
@@ -213,6 +214,7 @@ export const monkEn = {
       turtle: 'I was old when this marsh was a river. Knock on my shell, little monk.',
       ogre: 'The pass is closed. The wind says so.',
       puppeteer: 'Everyone in this market dances on my strings. Find me, if you can.',
+      golem: 'This mountain stood before your temple. It will stand after.',
     },
     finale: {
       bossBefore: 'Every foe you ever kicked, here at once. And I lead them.',

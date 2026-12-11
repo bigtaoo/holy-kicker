@@ -7,7 +7,10 @@ import type { NightKind } from '@hk/engine';
 export const BOSS_SIZE = 300;
 
 /** Each night boss's height over the scene's `bossSize`. */
-export const NIGHT_SCALE: Record<NightKind, number> = { bell: 0.9, turtle: 0.8, ogre: 1.15, puppeteer: 1.1 };
+export const NIGHT_SCALE: Record<NightKind, number> = { bell: 0.9, turtle: 0.8, ogre: 1.15, puppeteer: 1.8, golem: 1.2 };
+
+/** The puppeteer's puppets keep the size he was drawn at before he grew (engine 66): a horde, not more bosses. */
+export const PUPPET_SCALE = 1.1;
 
 /** The flipped softshell: its sheet's y scale (negative: on its back) and how high it is lifted, in its heights. */
 export const FLIP_SY = -0.8;

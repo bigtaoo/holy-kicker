@@ -45,11 +45,13 @@ export const monkFoesFr: Table<typeof monkFoesEn> = {
     drum: { name: 'Démon tambour', line: 'Chaque battement accélère la horde.' },
     eyepillar: { name: 'Pilier à œil', line: 'Balaie le sol d’un rayon.' },
     hook: { name: 'Crochet d’âmes', line: 'Lance un crochet qui te tire vers lui.' },
+    yaksha: { name: 'Yaksha des rochers', line: 'Lance un rocher là où tu te tiens. Il vole en éclats.' },
     demon: { line: 'Ta propre ombre, qui t’attend au sommet.' },
     bell: { line: 'La vieille cloche du temple, réveillée affamée. Dessous ou loin, jamais dans son anneau.' },
     turtle: { line: 'Plus vieille que le marais. Sa carapace détourne chaque coup, jusqu’à ce qu’elle se retourne.' },
     ogre: { line: 'Fait descendre la tempête sur le col. Cache-toi derrière la glace.' },
     puppeteer: { line: 'Tire toutes les ficelles du marché. Une seule de ces silhouettes, c’est lui.' },
+    golem: { line: "Ouvre une faille dans le sol d'un coup de pied. Esquive-la, puis frappe-le tant qu'il est coincé." },
   },
   shareCard: {
     game: 'Holy Kicker',

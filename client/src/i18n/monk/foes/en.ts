@@ -45,11 +45,13 @@ export const monkFoesEn = {
     drum: { name: 'Drum Demon', line: 'Each beat drives the horde faster.' },
     eyepillar: { name: 'Eye Pillar', line: 'Sweeps a beam across the ground.' },
     hook: { name: 'Soul Hook', line: 'Throws a hook that drags you in.' },
+    yaksha: { name: 'Rock Yaksha', line: 'Hurls a boulder where you stand. It bursts into shards.' },
     demon: { line: 'Your own shadow, waiting at the peak.' },
     bell: { line: 'The old temple bell, woken hungry. Under it or far out, never in its ring.' },
     turtle: { line: 'Older than the marsh. Its shell turns every blow until it rolls over.' },
     ogre: { line: 'Calls the gale down the pass. Hide behind the ice.' },
     puppeteer: { line: 'Pulls every string in the market. Only one of the figures is him.' },
+    golem: { line: 'Stamps a crack across the ground. Dodge it, then hit it while it is stuck.' },
   },
   shareCard: {
     game: 'Holy Kicker',

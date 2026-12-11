@@ -4,7 +4,8 @@ import { actOf } from './chapters';
 // The acts' rules (docs/design.md "Acts"): every round of the maps is an act, and each act from
 // the second adds a rule to the earlier acts' ones. Act 2 (chapters 6–10) is played at night (the
 // client's alone), its horde takes in the next map's newcomers and its map's elite comes as a pair;
-// act 3 (11–15) gives the elites and bosses affixes; act 4 (16–20) ends on a boss rush. Hard mode
+// act 3 (11–15) gives the elites and bosses affixes; act 4 (16–20) ends on a boss rush. From act 2
+// the map bosses learn a move an act (ACTS.leap, geyser, graves). Hard mode
 // plays the same rules. Re-exported by config.ts.
 
 export const ACTS = {
@@ -25,6 +26,13 @@ export const ACTS = {
   rush: 4,
   rushLeadPercent: 50,
   rushAfter: ticks(1.5),
+  /**
+   * The acts from which the map bosses have a new move (foes.ts): the abbot's leap (act 2), the
+   * carp's geyser chase (act 3) and the witch's graves (act 4).
+   */
+  leap: 2,
+  geyser: 3,
+  graves: 4,
 };
 
 /** Whether chapter `chapter` plays the rule of act `act` (an ACTS field). */

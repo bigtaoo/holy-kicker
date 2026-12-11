@@ -118,6 +118,8 @@ interface PeakArt {
   drum: MobSheet | null;
   eyepillar: MobSheet | null;
   hook: MobSheet | null;
+  /** The rock yaksha, chapter 5's elite. */
+  yaksha: MobSheet | null;
 }
 
 interface GhostArt {

@@ -26,6 +26,11 @@ const POP = 0.25;
 /** The empowered carp's multiply tint. */
 const EMPOWERED_TINT = 0xb8a0e8;
 
+/** How tall the carp rears while it calls up geysers, and how it sways. */
+const REAR = 1.18;
+const REAR_SWAY = 0.05;
+const REAR_HZ = 2.5;
+
 export class CarpView {
   readonly view = new Container();
   private readonly bar = new BossBar('boss.carp');
@@ -74,7 +79,9 @@ export class CarpView {
     const m = this.sheet.meta;
     this.sprite.texture = this.sheet.textures[Math.floor(this.time * m.fps) % m.frames];
     const rise = Math.min(1, this.popped / POP);
-    this.sprite.scale.set(-this.facing * this.scale, this.scale * (0.55 + 0.45 * rise));
+    // calling up geysers (act 3, engine bossMoves.ts) it rears up tall and sways
+    const rear = b.phase === 'act' ? REAR + REAR_SWAY * Math.sin(this.time * REAR_HZ * 2 * Math.PI) : 1;
+    this.sprite.scale.set(-this.facing * this.scale, this.scale * (0.55 + 0.45 * rise) * rear);
     if (this.tint > 0) this.tint = Math.max(0, this.tint - dt);
     this.sprite.tint = flash(this.tint / HURT_TINT_TIME, b.empowered ? EMPOWERED_TINT : 0xffffff);
     if (b.empowered && !this.aura) {
@@ -101,6 +108,12 @@ export class CarpView {
   /** It dived at (x, y), world units: a splash where it went under. */
   dive(x: number, y: number): void {
     this.splash(x, y, 120);
+  }
+
+  /** A geyser is welling up at (x, y), world units: the water there starts to bubble (its circle is the threat layer's). */
+  geyser(x: number, y: number): void {
+    this.fx.emit({ shape: 'ring', x, y, vx: 0, vy: 0, life: 0.5, size0: 40, size1: 140, rotation: 0, spin: 0, drag: 1, color: SPLASH,
+      alpha: 0.8, aspect: 0.45 });
   }
 
   /** Its circle locked; the zone shows from the sim state. */

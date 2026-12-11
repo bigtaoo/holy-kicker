@@ -45,11 +45,13 @@ export const monkFoesVi: Table<typeof monkFoesEn> = {
     drum: { name: 'Quỷ Trống', line: 'Mỗi tiếng trống giục bầy quái nhanh hơn.' },
     eyepillar: { name: 'Cột Mắt', line: 'Quét tia sáng ngang mặt đất.' },
     hook: { name: 'Móc Câu Hồn', line: 'Quăng móc kéo bạn lại gần.' },
+    yaksha: { name: 'Dạ Xoa Đá', line: 'Ném tảng đá vào chỗ bạn đứng. Đá vỡ thành mảnh văng ra.' },
     demon: { line: 'Cái bóng của chính bạn, đang chờ trên đỉnh núi.' },
     bell: { line: 'Chuông chùa cổ thức dậy trong cơn đói. Đứng ngay dưới hoặc thật xa, đừng đứng trong vòng của nó.' },
     turtle: { line: 'Già hơn cả đầm lầy. Mai của nó đỡ mọi đòn cho đến khi nó lật ngửa.' },
     ogre: { line: 'Gọi cuồng phong tràn xuống đèo. Nấp sau tảng băng.' },
     puppeteer: { line: 'Giật mọi sợi dây trong chợ. Chỉ một trong các hình bóng là hắn.' },
+    golem: { line: 'Dậm nứt mặt đất thành một vệt. Né đi, rồi đánh khi nó còn kẹt.' },
   },
   shareCard: {
     game: 'Holy Kicker',

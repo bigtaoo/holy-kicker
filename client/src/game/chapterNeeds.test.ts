@@ -27,12 +27,16 @@ describe('piecesFor', () => {
   it('draws each night boss from its own sheet in the chapters it walks', () => {
     expect(sorted(piecesFor(8))).toEqual(['carp', 'ghost', 'late', 'marsh', 'ogre', 'snow', 'witch']);
     expect(sorted(piecesFor(9))).toEqual(['ghost', 'judge', 'late', 'marsh', 'peak', 'puppeteer', 'snow', 'witch']);
+    // map 5's own night boss, the stone fiend (engine 66)
+    expect(piecesFor(10).has('golem')).toBe(true);
+    expect(piecesFor(15).has('golem')).toBe(true);
+    expect(piecesFor(5).has('golem')).toBe(false);
   });
 
   it("adds the next map's horde from act 2, the shards from act 3 and the rush's bosses in act 4", () => {
     expect(sorted(piecesFor(11))).toEqual(['bell', 'late', 'marsh', 'peak', 'snow', 'temple', 'turtle']);
     expect(sorted(piecesFor(16))).toEqual(['bell', 'carp', 'late', 'marsh', 'peak', 'snow', 'temple']);
-    expect(sorted(piecesFor(20))).toEqual(['carp', 'ghost', 'judge', 'late', 'marsh', 'ogre', 'peak', 'snow', 'temple', 'witch']);
+    expect(sorted(piecesFor(20))).toEqual(['carp', 'ghost', 'golem', 'judge', 'late', 'marsh', 'peak', 'snow', 'temple', 'witch']);
   });
 });
 

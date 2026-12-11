@@ -6,7 +6,7 @@ import { marketPeakLines } from './marketPeakFx';
 import { beatRing, lane } from './telegraph';
 import { depthShade, settleWalk, swaysOnFeet } from './mobAnim';
 import { MobView, type MobLook } from './mobView';
-import { BOSS_SIZE, NIGHT_SCALE } from './nightSize';
+import { BOSS_SIZE, PUPPET_SCALE } from './nightSize';
 import { rimOffsets } from './outline';
 import { dangerColor, dangerShapes, vision } from '../ui/layout/vision';
 import { SHADOW_Z, ShadowBatch } from './shadow';
@@ -68,7 +68,7 @@ export const MOB_HEIGHT: Record<MobKind, number> = {
   serpent: 84,
   fuse: 80,
   // the puppeteer's puppets stand as tall as he does (drawn at the scene's bossSize, cast.ts)
-  puppet: BOSS_SIZE * NIGHT_SCALE.puppeteer,
+  puppet: BOSS_SIZE * PUPPET_SCALE,
 };
 const FOX_TINT = 0xc8a8ff;
 const VIOLET = 0xb04cff;

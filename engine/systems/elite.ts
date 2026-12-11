@@ -6,6 +6,7 @@ import { nearestPlayer, stepHorde, walkSpeed } from './horde';
 import { stepToadKing } from './marsh';
 import { stepDoorGod } from './ghost';
 import { howl } from './snow';
+import { stepYaksha } from './yaksha';
 
 // The elite, a charger (docs/enemies.md "Enemies"): it walks at the nearest hero, and once
 // one is within ELITE.chargeRange and its cooldown is done it stops and marks a lane at him
@@ -17,7 +18,8 @@ import { howl } from './snow';
 // Several elites (the mid-boss twins) take turns: one aims only while no other is charging.
 // Chapter 2's toad king (systems/marsh.ts) shoots instead. Chapter 3's wolf leader charges
 // faster and, every other time, howls instead (systems/snow.ts): the mobs around it run fast.
-// Chapter 4's door god shields itself and smashes (systems/ghost.ts).
+// Chapter 4's door god shields itself and smashes (systems/ghost.ts), chapter 5's rock yaksha
+// throws boulders (systems/yaksha.ts).
 
 /** Ticks a charge lasts. */
 export const DASH_TICKS = Math.ceil(ELITE.dashLength / ELITE.dashSpeed);
@@ -40,6 +42,7 @@ function stepElite(s: SimState, e: Elite, events: SimEvent[], hurt: HurtFn): voi
   }
   if (e.kind === 'toadKing') return stepToadKing(s, e);
   if (e.kind === 'doorGod') return stepDoorGod(s, e);
+  if (e.kind === 'yaksha') return stepYaksha(s, e, events);
   if (e.cd > 0) e.cd--;
   e.t++;
   if (e.phase === 'aim') {

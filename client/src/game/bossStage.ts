@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 import { AffixBadges } from './affixBadge';
 import { BOSS_BAR_H, BOSS_BAR_TOP } from './bossBar';
-import { FP, type Boss as BossState, type BossKind, type Prop, type SimEvent } from '@hk/engine';
+import { FP, isNight, type Boss as BossState, type BossKind, type Prop, type SimEvent } from '@hk/engine';
 import type { Boss } from './bossView';
 import type { CarpView } from './carpView';
 import type { DemonView } from './demonView';
@@ -24,6 +24,7 @@ export interface BossViews {
   turtle?: NightView;
   ogre?: NightView;
   puppeteer?: NightView;
+  golem?: NightView;
 }
 
 type BossLike = Boss | CarpView | StaffBossView | DemonView | NightView;
@@ -93,12 +94,16 @@ export class BossStage {
         return this.back(b);
       case 'night':
         return this.night(b)?.struck(e.move, e.x / FP, e.y / FP);
+      case 'bossMove':
+        if (e.move === 'leap') this.views.abbot?.leap();
+        else if (e.move === 'geyser') this.views.carp?.geyser(e.x / FP, e.y / FP);
+        return;
     }
   }
 
   /** Boss b's view when it is a night boss. */
   private night(b: BossState): NightView | undefined {
-    return b.kind === 'bell' || b.kind === 'turtle' || b.kind === 'ogre' || b.kind === 'puppeteer' ? this.views[b.kind] : undefined;
+    return isNight(b.kind) ? this.views[b.kind] : undefined;
   }
 
   dive(b: BossState, x: number, y: number): void {

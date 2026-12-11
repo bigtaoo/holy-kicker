@@ -45,11 +45,13 @@ export const monkFoesDe: Table<typeof monkFoesEn> = {
     drum: { name: 'Trommeldämon', line: 'Jeder Schlag treibt die Horde schneller an.' },
     eyepillar: { name: 'Augensäule', line: 'Fegt einen Strahl über den Boden.' },
     hook: { name: 'Seelenhaken', line: 'Wirft einen Haken, der dich heranzieht.' },
+    yaksha: { name: 'Fels-Yaksha', line: 'Schleudert einen Felsbrocken dorthin, wo du stehst. Er zerspringt in Splitter.' },
     demon: { line: 'Dein eigener Schatten, der auf dem Gipfel wartet.' },
     bell: { line: 'Die alte Tempelglocke, hungrig erwacht. Unter ihr oder weit weg, nie in ihrem Ring.' },
     turtle: { line: 'Älter als der Sumpf. Sein Panzer wehrt jeden Schlag ab, bis er sich auf den Rücken dreht.' },
     ogre: { line: 'Ruft den Sturm den Pass herab. Versteck dich hinter dem Eis.' },
     puppeteer: { line: 'Zieht alle Fäden auf dem Markt. Nur eine der Figuren ist er.' },
+    golem: { line: 'Stampft einen Riss in den Boden. Ausweichen, dann zuschlagen, solange er feststeckt.' },
   },
   shareCard: {
     game: 'Holy Kicker',
