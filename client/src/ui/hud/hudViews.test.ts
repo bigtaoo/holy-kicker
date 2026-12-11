@@ -14,6 +14,7 @@ import { COLORS } from '../widgets/colors';
 import type { StoryLine } from './story';
 import type { UiFrame } from '../layout/uiLayout';
 import { installHeadless } from '../../testkit/headless';
+import { double } from '../../testkit/double';
 
 installHeadless();
 
@@ -21,7 +22,7 @@ installHeadless();
 // screen and when it goes. Tests run with motion instant; a few turn it on to see the moving parts.
 
 const FRAME: UiFrame = { scale: 1, x: 0, y: 0, w: 1080, h: 1920 };
-const STORY = { who: 'story.monk', say: 'story.a2.open' } as unknown as StoryLine;
+const STORY = double<StoryLine>({ who: 'story.monk', say: 'story.a2.open' });
 
 function texts(node: Container): string[] {
   const out: string[] = [];

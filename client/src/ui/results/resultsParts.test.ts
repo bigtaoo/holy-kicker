@@ -4,13 +4,14 @@ import { t } from '../../i18n';
 import type { Reward } from '../../meta/progress';
 import { installHeadless } from '../../testkit/headless';
 import { rewardsPart } from './resultsParts';
+import { double } from '../../testkit/double';
 
 installHeadless();
 
 // The rewards part headless: the copper chip, and under it the incense altars' share when the run filled any.
 
 const icons = new Map([['copper', Texture.WHITE]]);
-const reward = (copper: number, altar: number): Reward => ({ copper, offering: 0, altar, drops: [], newcomer: false }) as unknown as Reward;
+const reward = (copper: number, altar: number): Reward => double<Reward>({ copper, offering: 0, altar, drops: [], newcomer: false });
 
 function texts(c: Container): string[] {
   return c.children.flatMap((k) => (k instanceof Text ? [k.text] : k instanceof Container ? texts(k) : []));

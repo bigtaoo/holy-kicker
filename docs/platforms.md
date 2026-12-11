@@ -64,6 +64,24 @@ portal:
   view rate) go to our server (server/; the dashboard and how to read it: docs/retention.md), and
   the lobby's settings panel says so in a short data notice whenever the game is online.
   Playgama's console has its own telemetry beside it.
+- **Deleting the player's data** (the privacy policy's "Your rights"): wherever the game talks to
+  our server, *Settings › Account & data › Delete my data* asks twice (the delete button swaps
+  sides between the two, so a double tap keeps the data), then `POST /v1/forget` deletes what the
+  server holds under the install (events, board runs and names, reports, collected replays, gift
+  code claims, the install's summary) and the cloud slot, at most once a minute per address
+  (server/src/forget.ts; `events` has an index on `install` for it). The cloud sync halts first,
+  nothing leaves the device from the request on, and once the server answers the device blanks
+  the save, its copies, the run in progress, the install id, the cloud code and the reports and
+  board runs waiting, then reloads as a new install (`client/src/net/forgetMe.ts`). Settings
+  (language, sound, the privacy answer) and an ad-free purchase stay. Without a connection nothing
+  is deleted anywhere and the panel says so. An emailed request still goes through the admin route.
+- **Leaderboard loadouts** are held against the player's own cloud save: a ranked run names its slot
+  (a pass written just before, `CloudSync.prove`), and the server refuses a run whose relic, monk,
+  sutras, technique, relic form, inscriptions or stats (gear, training, blessings) that save does not
+  account for; a run it cannot check (no slot: Playgama, the
+  slot not written in time) shows, flagged when its score is near the board's cap
+  (server/src/owned.ts, runRoutes.ts). One in ten unchecked challenge runs outside the top 100 is
+  re-simulated anyway.
 
 **WeChat share:** the capsule menu forwards to a chat (a 5:4 card cut from the store cover,
 `client/wechat/share/<lang>.jpg`, and a one-line pitch) and to Moments (the pitch over the icon).

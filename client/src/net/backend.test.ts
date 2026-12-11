@@ -1,8 +1,7 @@
 import { LIMITS } from '@hk/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Platform } from '../platform/types';
 import { MemoryStore } from '../meta/saveStore';
-import { Backend } from './backend';
+import { Backend, type BackendHost } from './backend';
 import { BoardOutbox } from './boardOutbox';
 
 // Backend: analytics batches, leaderboard runs and the install id, against a fake fetch.
@@ -12,14 +11,15 @@ interface Call {
   init: RequestInit;
 }
 
-function platform(kept = new Map<string, string>()): Platform & { hide: () => void } {
+function platform(kept = new Map<string, string>()): BackendHost & { hide: () => void } {
   const hides: (() => void)[] = [];
   return {
     host: 'crazygames',
     storage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) },
     onHide: (f: () => void) => void hides.push(f),
+    languages: () => ['en'],
     hide: () => hides.forEach((f) => f()),
-  } as unknown as Platform & { hide: () => void };
+  };
 }
 
 /** A fetch that answers each call with the next of `replies` (the last one repeats). */
@@ -205,6 +205,26 @@ describe('Backend', () => {
     expect(net.boardQueued('c2h')).toBe(false);
   });
 
+  it('names the cloud save a fresh sync wrote on a ranked run, and goes without when there is none', async () => {
+    const calls = server({ ok: true, body: { rank: 0 } }, { ok: true, body: { rank: 0 } }, { ok: true, body: { rank: 0 } }, { ok: true,
+      body: { rank: 0 } });
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en', new BoardOutbox(new MemoryStore()));
+    const run = { chapter: 2, hard: false, won: false, wave: 12, tenths: 4000, level: 9, kills: 500, monk: 'kicker', relic: 'ball' };
+    const replay = { engine: 48, config: { seed: 5 }, wave: 1, cmds: [1], tick: 300, hash: 7 };
+    let proof: string | null = 'ABCDEFGHJKMN';
+    net.proof = () => Promise.resolve(proof);
+    await net.submitRun(run, replay);
+    expect(sent(calls[0])).toMatchObject({ cloud: 'ABCDEFGHJKMN' });
+    await net.submitChallengeRun('d-1', run, replay);
+    expect(sent(calls[1])).toMatchObject({ challenge: 'd-1', cloud: 'ABCDEFGHJKMN' });
+    proof = null;
+    await net.submitRun(run, replay);
+    expect(sent(calls[2])).not.toHaveProperty('cloud');
+    net.proof = () => Promise.reject(new Error('down'));
+    await net.submitChallengeRun('d-1', run, replay);
+    expect(sent(calls[3])).not.toHaveProperty('cloud');
+  });
+
   it('holds events until sharing is on and drops them once it is off; the boards have their own switch', async () => {
     const calls = server({ ok: true, status: 204, body: { rows: [] } });
     const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en', new BoardOutbox(new MemoryStore()));
@@ -274,5 +294,29 @@ describe('Backend', () => {
     expect(await net.redeem('SNOW2026')).toBe('used up');
     expect(await net.redeem('SNOW2026')).toBe('unknown');
     expect(await net.redeem('SNOW2026')).toBeNull();
+  });
+  it('deletes the install with its cloud slot, sending nothing else from then on', async () => {
+    const calls = server({ ok: true, body: { events: 3 } });
+    const outbox = new BoardOutbox(new MemoryStore());
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en', outbox);
+    net.track('run_start');
+    expect(await net.forget('ABCDEFGHJKLM')).toBe(true);
+    expect(calls.map((c) => c.url)).toEqual(['https://api.test/v1/forget']);
+    expect(sent(calls[0])).toEqual({ install: net.install, code: 'ABCDEFGHJKLM' });
+    net.track('leave');
+    await net.flush();
+    expect(await net.live()).toBeNull();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('goes on as before when the server did not answer the deletion', async () => {
+    const calls = server({ ok: false, status: 503 }, { ok: true, status: 204 });
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en');
+    expect(await net.forget(null)).toBe(false);
+    expect(sent(calls[0])).toEqual({ install: net.install });
+    net.track('run_start');
+    await net.flush();
+    expect(calls).toHaveLength(2);
+    expect(await new Backend(platform(), null, '1.0.0', () => 'en').forget(null)).toBe(false);
   });
 });

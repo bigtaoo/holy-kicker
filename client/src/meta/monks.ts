@@ -8,7 +8,7 @@ import { monkOpen } from './unlocks';
 // chapter is cleared (BALANCE.unlocks.monks); the one
 // chosen plays every run (Shell passes it to the engine as RunConfig.monk).
 
-export function ownsMonk(save: SaveData, id: MonkId): boolean {
+export function ownsMonk(save: Pick<SaveData, 'monks'>, id: MonkId): boolean {
   return (save.monks & (1 << MONK_IDS.indexOf(id))) !== 0;
 }
 

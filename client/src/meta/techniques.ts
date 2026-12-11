@@ -1,6 +1,6 @@
 import { SPELL_IDS, SUTRA_IDS, type SpellId, type SutraId } from '@hk/engine';
 import type { SaveData } from './save';
-import { earnedSutras } from './unlocks';
+import { earnedSutras, type Progressed } from './unlocks';
 
 // Techniques (docs/mastery.md "Part 1"): a spell the hero starts a run with at level 1, picked in
 // the lobby by its badge beside the monk. A spell opens as a technique once the Codex has its evolution (a
@@ -14,7 +14,7 @@ const isSpell = (v: unknown): v is SpellId => SPELL_IDS.includes(v as SpellId);
 const needsSutra = (id: SpellId) => SUTRA_IDS.includes(id as SutraId);
 
 /** The techniques open to `save`, in spell order: its Codex's evolved spells (sutra spells with their sutra) and its first run's lesson. */
-export function openTechniques(save: SaveData): SpellId[] {
+export function openTechniques(save: Progressed & Pick<SaveData, 'lesson'>): SpellId[] {
   const sutras = earnedSutras(save);
   return SPELL_IDS.filter((id) => {
     if (needsSutra(id) && !sutras.includes(id as SutraId)) return false;

@@ -93,6 +93,8 @@ export interface ChallengeSettled {
   ranks?: readonly { relic: RelicId; rank: number }[];
 }
 
+/** What the flow asks of the backend. */
+export type ChallengeNet = Pick<Backend, 'online' | 'challenges' | 'challengeBoard' | 'challengeReplay' | 'submitChallengeRun'>;
 export class ChallengeFlow {
   private list: Challenge[] | null = null;
   /** Server time minus device time, from the last answer. */
@@ -111,7 +113,7 @@ export class ChallengeFlow {
   invite: Invite | null = null;
 
   constructor(
-    private readonly net: Backend,
+    private readonly net: ChallengeNet,
     /** The record came in (or changed): the lobby is drawn again. */
     private readonly changed: () => void,
     /** Dev (?challenge): offline, challenges made up on the device stand in for the server's. */
@@ -277,7 +279,7 @@ export class ChallengeFlow {
    * settle() and returns it (for the chapter boards). A resumed run (its first ticks are not in the
    * input history) and a run too long for the wire have none.
    */
-  capture(game: Game): ReplayWire | null {
+  capture(game: Pick<Game, 'resumed' | 'engine'>): ReplayWire | null {
     const replay = game.resumed ? null : takeReplay(game.engine, (game.engine.input as LocalInputSource).history, 1);
     const wire = replay && replay.cmds.length <= LIMITS.replayNumbers ? { ...replay, config: { ...replay.config } } : null;
     if (this.run) this.replay = wire;

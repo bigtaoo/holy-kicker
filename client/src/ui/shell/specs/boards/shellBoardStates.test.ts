@@ -143,11 +143,14 @@ describe('board states', () => {
     await tapWhenUp(rig, 'common.back');
     // back online: the next open sends it first, and the server has it to check
     srv.posts = null;
+    srv.verdict = () => 'hold';
     await openBoard(rig);
     expect(rig.texts()).not.toContain(t('board.queued'));
     expect(rig.texts()).toContain(t('board.pending'));
     await tapWhenUp(rig, 'common.back');
     // checked: the player's run leads the board
+    srv.verdict = () => 'pass';
+    await srv.settle();
     await openBoard(rig);
     const texts = rig.texts();
     expect(texts).toContain(t('board.you', { name: diceName(rig.store.load().dice) }));

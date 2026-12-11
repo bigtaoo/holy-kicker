@@ -81,6 +81,8 @@ export class MongoStore implements Store {
     await Promise.all([
       s.events.createIndex({ at: 1 }, { expireAfterSeconds: EVENTS_DAYS * 86_400 }),
       s.events.createIndex({ e: 1, day: 1 }),
+      // a player may delete their own data from the game (forget.ts): their events found without a scan
+      s.events.createIndex({ install: 1 }),
       s.installs.createIndex({ first: 1 }),
       s.active.createIndex({ day: 1 }),
       s.active.createIndex({ install: 1 }),
@@ -333,7 +335,6 @@ export class MongoStore implements Store {
   }
 
   async forget(install: string, tag: string): Promise<Forgotten> {
-    // events has no index by install (it would weigh on every write for a rare request): a scan
     const [events, installs, active, boards, challenges, names, reports] = await Promise.all([
       this.events.deleteMany({ install }),
       this.installs.deleteOne({ _id: install }),

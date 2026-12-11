@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { ENGINE_VERSION, type SimState } from '@hk/engine';
 import type { Challenge, ChallengeBoardReply, ChallengeList, ReplayWire } from '@hk/protocol';
 import { newSave, type SaveData } from '../../meta/save';
-import type { Backend, RunResult } from '../../net/backend';
+import type { RunResult } from '../../net/backend';
 import { dailySeed, ymdOf } from '@hk/protocol';
 import { ChallengeFlow, localDaily } from './challengeFlow';
+import { double } from '../../testkit/double';
 
 const HOUR = 3_600_000;
 const START = 20_379 * 24 * HOUR;
@@ -36,7 +37,9 @@ const weekly: Challenge = {
 const BOARD = `w2026-42-e${ENGINE_VERSION}-c2`;
 const player: SaveData = { ...newSave(), level: 3, firstRunDone: true, cleared: 1 };
 const run: RunResult = { chapter: 2, hard: false, won: false, wave: 8, tenths: 3000, level: 9, kills: 200, monk: 'kicker', relic: 'ball' };
-const ended = { config: { chapter: 2 }, players: [{ spells: [], relicId: 'ball', awakened: false }] } as unknown as SimState;
+const ended = double<SimState>({ config: { chapter: 2 }, players: [{ spells: [], relicId: 'ball', awakened: false }] });
+/** Stands in for the replay `capture` takes from a finished game. */
+const holdReplay = (flow: ChallengeFlow, replay: ReplayWire) => Reflect.set(flow, 'replay', replay);
 
 /** A backend answering `list` (null: no answer). */
 function fakeNet(list: ChallengeList | null) {
@@ -45,7 +48,7 @@ function fakeNet(list: ChallengeList | null) {
     challenges: vi.fn(async () => list),
     challengeBoard: vi.fn(async (_id: string): Promise<ChallengeBoardReply | null> => null),
     challengeReplay: vi.fn(async (_board: string, _tag: string): Promise<ReplayWire | null> => null),
-    submitChallengeRun: vi.fn(async () => ({ board: 'b', status: 'pending' as const, rank: 1, total: 1, tag: 0 })),
+    submitChallengeRun: vi.fn(async () => ({ board: 'b', status: 'pending' as const, rank: 1, total: 1, tag: 'x' })),
   };
 }
 
@@ -55,7 +58,7 @@ describe('challenge flow', () => {
   it('shows nothing until the record comes, then the daily on the server clock', async () => {
     const net = fakeNet({ now: START + 20 * HOUR, challenges: [daily] });
     const changed = vi.fn();
-    const flow = new ChallengeFlow(net as unknown as Backend, changed, false, false, () => START + 2 * HOUR);
+    const flow = new ChallengeFlow(net, changed, false, false, () => START + 2 * HOUR);
     expect(flow.daily(player)).toBeNull();
     flow.refresh();
     await settle();
@@ -70,7 +73,7 @@ describe('challenge flow', () => {
   it("makes the day's daily up offline or without an answer, and shows nothing below the unlock level or once the day closed", async () => {
     const offline = { ...fakeNet({ now: START, challenges: [daily] }), online: false };
     const changed = vi.fn();
-    const a = new ChallengeFlow(offline as unknown as Backend, changed, false, false, () => START + HOUR);
+    const a = new ChallengeFlow(offline, changed, false, false, () => START + HOUR);
     a.refresh();
     expect(offline.challenges).not.toHaveBeenCalled();
     expect(changed).toHaveBeenCalledOnce();
@@ -84,7 +87,7 @@ describe('challenge flow', () => {
     expect(changed).toHaveBeenCalledOnce();
 
     const net = fakeNet(null);
-    const silent = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const silent = new ChallengeFlow(net, () => {}, false, false, () => START);
     silent.refresh();
     await settle();
     expect(silent.daily(player)).toMatchObject({ local: true });
@@ -93,13 +96,13 @@ describe('challenge flow', () => {
     silent.refresh();
     await settle();
     expect(net.challenges).toHaveBeenCalledOnce(); // asked again only after a minute
-    const later = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START + 2 * 60_000);
+    const later = new ChallengeFlow(net, () => {}, false, false, () => START + 2 * 60_000);
     later.refresh();
     await settle();
     expect(later.daily(player)).toMatchObject({ local: false, challenge: daily });
 
     let now = START;
-    const b = new ChallengeFlow(fakeNet({ now: START, challenges: [daily] }) as unknown as Backend, () => {}, false, false, () => now);
+    const b = new ChallengeFlow(fakeNet({ now: START, challenges: [daily] }), () => {}, false, false, () => now);
     b.refresh();
     await settle();
     expect(b.daily({ ...player, level: 1 })).toBeNull();
@@ -109,7 +112,7 @@ describe('challenge flow', () => {
 
   it("settles a made-up daily as the server's: paid once a day, its best kept, the streak grown", async () => {
     const offline = { ...fakeNet(null), online: false };
-    const flow = new ChallengeFlow(offline as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(offline, () => {}, false, false, () => START);
     flow.refresh();
     const c = flow.daily(player)!.challenge;
     flow.begin(c);
@@ -125,7 +128,7 @@ describe('challenge flow', () => {
   });
 
   it('offers the board only to a player with a name on the boards', async () => {
-    const flow = new ChallengeFlow(fakeNet({ now: START, challenges: [daily] }) as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(fakeNet({ now: START, challenges: [daily] }), () => {}, false, false, () => START);
     flow.refresh();
     await settle();
     const play = vi.fn();
@@ -138,7 +141,7 @@ describe('challenge flow', () => {
 
   it('settles the run and sends only a counted, ranked run with its replay', async () => {
     const net = fakeNet({ now: START, challenges: [daily] });
-    const flow = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(net, () => {}, false, false, () => START);
     flow.begin(daily);
     const first = flow.settle(player, ended, run, 7, 200, true);
     expect(flow.run).toBeNull();
@@ -155,14 +158,14 @@ describe('challenge flow', () => {
 
   it('fetches the record again when the server refused a run made on its old engine, so the card says to update', async () => {
     const net = fakeNet({ now: START, challenges: [daily] });
-    const flow = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(net, () => {}, false, false, () => START);
     flow.refresh();
     await settle();
     // the server was deployed with the next engine during the run
     net.challenges.mockResolvedValue({ now: START, challenges: [{ ...daily, engine: ENGINE_VERSION + 1 }] });
     net.submitChallengeRun.mockResolvedValue('outdated' as never);
     flow.begin(daily);
-    (flow as unknown as { replay: ReplayWire }).replay = { engine: ENGINE_VERSION, config: {}, wave: 1, cmds: [], tick: 10, hash: 0 };
+    holdReplay(flow, { engine: ENGINE_VERSION, config: {}, wave: 1, cmds: [], tick: 10, hash: 0 });
     const settled = flow.settle(player, ended, run, 7, 200, true);
     expect(await settled.reply).toBe('outdated');
     await settle();
@@ -175,15 +178,15 @@ describe('weekly challenge flow', () => {
   const both = { now: START, challenges: [daily, weekly] };
 
   it('shows the weekly once chapter 1 is cleared, with the days and hours left and the best this week', async () => {
-    const flow = new ChallengeFlow(fakeNet({ ...both, now: START + 3 * HOUR }) as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(fakeNet({ ...both, now: START + 3 * HOUR }), () => {}, false, false, () => START);
     flow.refresh();
     await settle();
     expect(flow.weekly({ ...player, cleared: 0 })).toBeNull();
     expect(flow.weekly(player)).toMatchObject({ state: 'open', board: BOARD, best: 0, days: 1, hours: 21 });
     const played = { ...player, weeks: [{ id: weekly.id, board: BOARD, end: weekly.end, best: 17 }] };
     expect(flow.weekly(played)?.best).toBe(17);
-    const later = new ChallengeFlow(fakeNet({ now: START, challenges: [{ ...weekly, engine: ENGINE_VERSION + 1 }] }) as unknown as Backend,
-      () => {}, false, false, () => START);
+    const later = new ChallengeFlow(fakeNet({ now: START, challenges: [{ ...weekly, engine: ENGINE_VERSION + 1 }] }), () => {}, false,
+      false, () => START);
     later.refresh();
     await settle();
     expect(later.weekly(player)?.state).toBe('update');
@@ -191,7 +194,7 @@ describe('weekly challenge flow', () => {
   });
 
   it("opens the weekly to a newcomer past the first run who came on a friend's link for this week", async () => {
-    const flow = new ChallengeFlow(fakeNet(both) as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(fakeNet(both), () => {}, false, false, () => START);
     flow.refresh();
     await settle();
     const fresh = { ...player, cleared: 0 };
@@ -203,7 +206,7 @@ describe('weekly challenge flow', () => {
   });
 
   it('settles a weekly run into the week, keeping the best, paying nothing now', async () => {
-    const flow = new ChallengeFlow(fakeNet(both) as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(fakeNet(both), () => {}, false, false, () => START);
     flow.begin(weekly);
     const first = flow.settle(player, ended, run, 12, 100, true);
     expect(first.weekly).toEqual({ before: 0, id: weekly.id });
@@ -218,11 +221,11 @@ describe('weekly challenge flow', () => {
 
   it("sends every weekly run, one short of the week's best too (the server keeps the best)", async () => {
     const net = fakeNet(both);
-    const flow = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(net, () => {}, false, false, () => START);
     const replay = { engine: ENGINE_VERSION, config: {}, wave: 1, cmds: [], tick: 9000, hash: 1 } as ReplayWire;
     const play = (save: SaveData, r: RunResult, waves: number) => {
       flow.begin(weekly);
-      (flow as unknown as { replay: ReplayWire }).replay = replay;
+      holdReplay(flow, replay);
       return flow.settle(save, ended, r, waves, 100, true);
     };
     // fell on wave 8: sent, and the week has its run
@@ -242,10 +245,10 @@ describe('weekly challenge flow', () => {
   it('pays a closed week once its rank is in, asking once a session', async () => {
     const net = fakeNet(both);
     net.challengeBoard.mockResolvedValue(
-      { rows: [], total: 40, mine: { rank: 3, tag: 'x' }, pending: false } as unknown as ChallengeBoardReply,
+      double<ChallengeBoardReply>({ board: BOARD, rows: [], total: 40, mine: { rank: 3, tag: 'x' }, pending: false }),
     );
     const changed = vi.fn();
-    const flow = new ChallengeFlow(net as unknown as Backend, changed, false, false, () => START);
+    const flow = new ChallengeFlow(net, changed, false, false, () => START);
     flow.refresh();
     await settle();
     const old = { id: 'w2026-41', board: `w2026-41-e${ENGINE_VERSION}-c1`, end: WEEK, best: 30 };
@@ -267,18 +270,18 @@ describe('weekly challenge flow', () => {
 
   it('waits on a board still pending, and pays taking part alone for a week never sent', async () => {
     const net = fakeNet(both);
-    const flow = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(net, () => {}, false, false, () => START);
     flow.refresh();
     await settle();
     const old = { id: 'w2026-41', board: `w2026-41-e${ENGINE_VERSION}-c1`, end: WEEK, best: 30 };
-    net.challengeBoard.mockResolvedValue({ rows: [], total: 40, pending: true } as unknown as ChallengeBoardReply);
+    net.challengeBoard.mockResolvedValue({ board: BOARD, rows: [], total: 40, mine: null, pending: true });
     flow.lobby({ ...player, weeks: [old] }, true, vi.fn(), vi.fn(), vi.fn());
     await settle();
     expect(flow.lobby({ ...player, weeks: [old] }, true, vi.fn(), vi.fn(), vi.fn())?.claim ?? null).toBeNull();
-    const fresh = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const fresh = new ChallengeFlow(net, () => {}, false, false, () => START);
     fresh.refresh();
     await settle();
-    net.challengeBoard.mockResolvedValue({ rows: [], total: 40, pending: false } as unknown as ChallengeBoardReply);
+    net.challengeBoard.mockResolvedValue({ board: BOARD, rows: [], total: 40, mine: null, pending: false });
     fresh.lobby({ ...player, weeks: [old] }, false, vi.fn(), vi.fn(), vi.fn());
     await settle();
     expect(fresh.lobby({ ...player, weeks: [old] }, false, vi.fn(), vi.fn(), vi.fn())?.claim).toMatchObject({ rank: 0, tier: 0, jade: 10 });
@@ -286,7 +289,7 @@ describe('weekly challenge flow', () => {
 
   it('settles the open week at once under the dev switch, offline with a made-up rank', async () => {
     const net = { ...fakeNet(null), online: false };
-    const flow = new ChallengeFlow(net as unknown as Backend, () => {}, true, true, () => START);
+    const flow = new ChallengeFlow(net, () => {}, true, true, () => START);
     flow.refresh();
     await settle();
     const wk = flow.weekly(player)!;
@@ -298,7 +301,7 @@ describe('weekly challenge flow', () => {
 
   it('watches a top run only when its replay comes, on this engine', async () => {
     const net = fakeNet(both);
-    const flow = new ChallengeFlow(net as unknown as Backend, () => {}, false, false, () => START);
+    const flow = new ChallengeFlow(net, () => {}, false, false, () => START);
     flow.refresh();
     await settle();
     const watch = vi.fn();

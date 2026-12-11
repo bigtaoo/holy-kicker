@@ -1,15 +1,14 @@
 import { PERF_MID_SECS, type PropValue } from '@hk/protocol';
 import { describe, expect, it } from 'vitest';
 import type { MemSample } from '../game/memProbe';
-import type { Backend } from './backend';
 import { CTX_BOSS, CTX_WAVE } from '../game/perfMeter';
 import { hitchContext, PerfReport } from './perfReport';
 
 function setup() {
   const sent: Record<string, PropValue>[] = [];
   let hidden = () => {};
-  const net = { track: (_e: string, p: Record<string, PropValue>) => sent.push(p),
-    onHidden: (cb: () => void) => (hidden = cb) } as unknown as Backend;
+  const net = { track: (_e: string, p?: Record<string, PropValue>) => void (p && sent.push(p)),
+    onHidden: (cb: () => void) => void (hidden = cb) };
   const mem: MemSample = { tex: 100, texMB: 50, nodes: 2000 };
   const report = new PerfReport(net, () => ({ ...mem }));
   return { sent, mem, report, hide: () => hidden() };
@@ -56,7 +55,7 @@ describe('PerfReport', () => {
   });
 
   it('notes a boss or elite up and the first seconds of a wave', () => {
-    const s = { boss: null, elites: [], wave: 3, waveT: 0 } as unknown as Parameters<typeof hitchContext>[0];
+    const s = { boss: null, elites: [], wave: 3, waveT: 0 };
     expect(hitchContext(s)).toBe(CTX_WAVE);
     expect(hitchContext({ ...s, waveT: 1000 })).toBe(0);
     expect(hitchContext({ ...s, wave: 0 })).toBe(0);

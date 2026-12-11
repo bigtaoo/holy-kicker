@@ -6,6 +6,7 @@ import { loadSettings, updateSettings } from '../../meta/settings';
 import { fakeWxRuntime } from '../../testkit/fakeWxRuntime';
 import { NO_ADS } from '../types';
 import { WeChatPlatform } from './WeChatPlatform';
+import { double } from '../../testkit/double';
 
 // The WeChat host against a fake `wx` (testkit/fakeWxRuntime.ts): its storage, which throws when
 // the 10 MB store is full; going to the background and back; the text dialog; the device calls.
@@ -204,9 +205,9 @@ describe('WeChatPlatform dialog and device', () => {
     const down = vi.spyOn(stick, 'down');
     const up = vi.spyOn(stick, 'up');
     // what createApp does before Pixi's init, without the renderer
-    (p as unknown as { bridge: unknown }).bridge = { dispatch: vi.fn() };
-    const bridge = (p as unknown as { bridge: { dispatch: ReturnType<typeof vi.fn> } }).bridge;
-    p.bindStick({ canvas } as unknown as Application, stick);
+    const bridge = { dispatch: vi.fn() };
+    Reflect.set(p, 'bridge', bridge);
+    p.bindStick(double<Application>({ canvas }), stick);
     rt.touch('touchstart', { identifier: 1, clientX: 10, clientY: 20 });
     rt.touch('touchstart', { identifier: 2, clientX: 50, clientY: 60 });
     rt.touch('touchmove', { identifier: 1, clientX: 12, clientY: 20 }, { identifier: 2, clientX: 55, clientY: 60 });

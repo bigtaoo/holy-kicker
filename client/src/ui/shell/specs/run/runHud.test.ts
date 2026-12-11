@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_RATE } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
-import type { Container } from 'pixi.js';
 import { t } from '../../../../i18n';
 import { clockSecs, shownSecond } from '../../../hud/clearTime';
 import { liveRun, playUntil, untilOffer, type LiveRun } from '../../../../testkit/liveRun';
@@ -9,7 +8,7 @@ import { findTap } from '../../../../testkit/testShell';
 
 /** The width of the hero's health bar's fill (healthBar.ts: 110 at full health). */
 function hpFill(run: LiveRun): number {
-  return (run.game() as unknown as { healthBar: { fill: Container } }).healthBar.fill.width;
+  return run.game()['healthBar']['fill'].width;
 }
 
 describe('the HUD on a live run', { timeout: 30_000 }, () => {

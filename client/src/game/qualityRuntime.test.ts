@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Application } from 'pixi.js';
 import { LEVELS } from './quality';
 import { QualityRuntime, RESIZE_WAIT_MS } from './qualityRuntime';
+import { double } from '../testkit/double';
 
 const MID = LEVELS.findIndex((l) => l.name === 'mid');
 const LOW = LEVELS.findIndex((l) => l.name === 'low');
@@ -28,7 +29,7 @@ function rig(start = MID, density = 3) {
       return true;
     },
   };
-  rt.governor = governor as unknown as QualityRuntime['governor'];
+  rt.governor = double<QualityRuntime['governor']>(governor);
   let now = 0;
   const frames = (n: number) => {
     for (let i = 0; i < n; i++) loop(now += 1000 / 60);

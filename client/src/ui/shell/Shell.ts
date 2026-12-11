@@ -90,6 +90,8 @@ export class Shell {
   private faultedRun = false;
   /** Reports a frame that threw (boot.ts wires it to the `anomaly` event). */
   onFault: (err: unknown) => void = () => {};
+  /** Deletes the player's data and starts afresh (boot.ts, net/forgetMe.ts); null where there is no backend. */
+  forgetMe: (() => Promise<boolean>) | null = null;
   /** The lobby came on screen (boot.ts asks the kill switch again from here, net/gate.ts GateRecheck). */
   onLobby: () => void = () => {};
 
@@ -252,6 +254,7 @@ export class Shell {
       ...this.kit(),
       privacy: this.privacy,
       reminders: this.reminders,
+      forget: this.forgetMe,
       relobby: (save) => this.relobby(save),
       play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       settingsAgain: () => this.showLobby('settings'),

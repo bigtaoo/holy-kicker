@@ -4,6 +4,7 @@ import { setMotionInstant } from './policy';
 import { PANEL_CLOSE, PANEL_FROM } from '../lobby/lobbyMotionTiming';
 import { fadeAway, popIn } from './panelMotion';
 import { onUiSound, type UiCue } from '../widgets/uiSound';
+import { renderOnce } from '../../testkit/double';
 
 // A panel that is not rebuilt (the language picker) opens and closes timed by its own node.
 
@@ -12,7 +13,7 @@ let cues: UiCue[] = [];
 
 function frame(root: Container, s: number): void {
   clock += s * 1000;
-  (root.onRender as unknown as (() => void) | null)?.();
+  renderOnce(root);
 }
 
 function picker(): Container {

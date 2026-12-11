@@ -27,6 +27,11 @@ export interface RunEntry {
   /** The portal account's name (CrazyGames only), or the player's dice name; see NameEntry. */
   name?: string;
   dice?: number;
+  /**
+   * Set by the server, never sent: `cap`, a run no cloud save vouched for whose stats come near
+   * what any save can reach (owned.ts nearCap), for the operator to look at. Boards do not show it.
+   */
+  flag?: 'cap';
 }
 
 /**
@@ -35,6 +40,8 @@ export interface RunEntry {
  */
 export interface RunPost extends RunEntry {
   replay?: ReplayWire | null;
+  /** The restore code of the cloud save the client synced just before sending: its loadout is checked against it (owned.ts). */
+  cloud?: string;
 }
 
 /**
