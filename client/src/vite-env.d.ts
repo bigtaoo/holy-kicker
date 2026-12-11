@@ -16,3 +16,6 @@ declare const __HK_THEME__: string;
 
 /** The backend of this build's theme; each theme keeps its own players and numbers (build/theme.mjs). */
 declare const __HK_API__: string;
+
+/** The engine's ENGINE_VERSION, read from engine/Engine.ts at build time (build/buildId.mjs, src/engineVersion.ts). */
+declare const __HK_ENGINE__: number;

@@ -1,4 +1,4 @@
-import { RELIC_IDS } from '@hk/engine';
+import { RELIC_IDS } from '@hk/engine/relics';
 import { BALANCE } from './balance';
 import { ITEM_IDS, TIERS } from './gear';
 import { openInscriptions } from './inscriptions';

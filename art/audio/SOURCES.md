@@ -57,6 +57,20 @@ credit line is not CC0; the audition page still lists the CC-BY pack for compari
 | `oga/music2/hot-springs-town` | https://opengameart.org/content/hot-springs-town | Kistol | CC0 |
 | `oga/music2/samurai-champloo-insipired-loop` | https://opengameart.org/content/samurai-champloo-insipired-loop | omfgdude | CC0 |
 | `oga/music2/prepare-your-swords` | https://opengameart.org/content/prepare-your-swords | bojidar-bg | CC0 |
+| `bsb/g2/gong-very-strong-s1485.ogg` | https://bigsoundbank.com/gong-very-strong-s1485.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/trash-can-rolling-on-a-road-1-s1287.ogg` | https://bigsoundbank.com/trash-can-rolling-on-a-road-1-s1287.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/cracking-ice-2-s2206.ogg` | https://bigsoundbank.com/cracking-ice-2-s2206.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/whistling-of-the-wind-2-s0155.ogg` | https://bigsoundbank.com/whistling-of-the-wind-2-s0155.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/3-blows-at-the-theater-s1025.ogg` | https://bigsoundbank.com/3-blows-at-the-theater-s1025.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/whip-crack-1-s2949.ogg` | https://bigsoundbank.com/whip-crack-1-s2949.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/bass-tom-1-s2338.ogg` | https://bigsoundbank.com/bass-tom-1-s2338.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/match-s0004.ogg` | https://bigsoundbank.com/match-s0004.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/whoosh-4-s1796.ogg` | https://bigsoundbank.com/whoosh-4-s1796.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/splash-big-3-s1521.ogg` | https://bigsoundbank.com/splash-big-3-s1521.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/tombstone-opening-s0580.ogg` | https://bigsoundbank.com/tombstone-opening-s0580.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/church-bell-s0135.ogg` | https://bigsoundbank.com/church-bell-s0135.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/hisses-loud-short-s1169.ogg` | https://bigsoundbank.com/hisses-loud-short-s1169.html | Joseph Sardin (BigSoundBank) | CC0 |
+| `bsb/g2/splash-small-1-s1529.ogg` | https://bigsoundbank.com/splash-small-1-s1529.html | Joseph Sardin (BigSoundBank) | CC0 |
 
 The audition page also lists other CC0 candidates under `oga/lib3/` and `oga/music2/` (each
 folder is the slug of its opengameart.org/content page; `tools/audio_build.py` AUTHORS names
@@ -71,6 +85,26 @@ every author). They are not shipped.
   (`amix` with `normalize=0`); 2.5 s before the build trims it.
 - `mix/chest-drawer-cup.wav` and `mix/chest-box-sack.wav`: the same recipe with a BigSoundBank
   drawer and cup, and rubberduck's box with Amarikah's sack of gold; not shipped.
+
+### Night bosses, boss moves and the late ground (2026-12-11)
+
+The night bosses' blows, the new boss moves and the late mobs (`nightToll` … `fuseLit`,
+`bossLeap`, `geyser`, `grave`, `boulder` in `art/audio/picks.json`) are BigSoundBank recordings
+from `bsb/g2/` (each file is `https://bigsoundbank.com/UPLOAD/ogg/<id>.ogg`, the page above
+states CC0), except `nightQuake`, qubodup's `Earth Element Magic Spell_0.flac`. `bsb/g2/` holds
+about 30 more candidates from the same site, not shipped. Four are mixes, made with ffmpeg to
+one mono 44.1 kHz file:
+
+- `mix/night-toll-low.wav`: the first toll of `church-bell-s0135` (0–1.95 s) played at 0.7 speed
+  (`asetrate=44100*0.7`), so a deeper, slower bell, faded out over its last 0.55 s.
+- `mix/serpent-hiss-splash.wav`: `hisses-loud-short-s1169` from 0.05 s for 0.45 s (faded out over
+  0.15 s), then `splash-small-1-s1529` (its first 1.4 s, at 0.9 volume) 280 ms later
+  (`amix` with `normalize=0`).
+- `mix/leash-crack-chain.wav` (`nightLeash`): `whip-crack-1-s2949` from 0.15 s for 0.45 s, with
+  rubberduck's `chain_03.ogg` (`oga/lib3/80-cc0-rpg-sfx`) at 0.6 volume 40 ms later.
+- `mix/boulder-thud-stones.wav` (`boulder`): Kenney's `lowFrequency_explosion_001.ogg`
+  (`kenney/kenney_sci-fi-sounds`) at 0.8 volume, with rubberduck's `stones_03.ogg`
+  (`oga/lib3/80-cc0-rpg-sfx`) 30 ms later.
 
 ### Music by map (2026-12-10)
 

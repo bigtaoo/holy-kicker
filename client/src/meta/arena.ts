@@ -1,4 +1,4 @@
-import { ARENA } from '@hk/engine';
+import { ARENA } from '@hk/engine/arena';
 import type { RunSetup } from '../game/runSetup';
 import { BALANCE } from './balance';
 import { challengeBonus } from './challenge';

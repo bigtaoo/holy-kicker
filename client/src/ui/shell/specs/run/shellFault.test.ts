@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../../../i18n';
-import { loadRun } from '../../../../meta/resume';
+import { loadRun } from '../../../../meta/runKeep';
 import { NO_PORTAL, type Ads, type Portal } from '../../../../platform/types';
 import { liveRun, type LiveRun } from '../../../../testkit/liveRun';
 import { clearedChapterOne, deviceWith, endRun, rigShell, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';

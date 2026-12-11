@@ -154,6 +154,7 @@ export const corgiFr: Table<typeof corgiEn> = {
     turtle: 'Vieux Dos-blindé',
     ogre: 'Yéti du givre',
     puppeteer: 'Holo-filou',
+    golem: 'Titan sismique',
   },
   story: {
     monk: 'Commando',
@@ -213,6 +214,7 @@ export const corgiFr: Table<typeof corgiEn> = {
       turtle: 'J\'étais déjà vieux quand ce marais était une rivière. Frappe donc à ma carapace, chiot.',
       ogre: 'Le col est fermé. Le vent l\'a dit.',
       puppeteer: 'Ici, chaque insecte danse sur mon signal. Trouve-moi, si tu peux.',
+      golem: "Tu sens le sol trembler ? C'est juste moi qui marche.",
     },
     finale: {
       bossBefore: 'Toutes les bestioles que tu as dégommées, réunies ici. Et c’est moi qui les mène.',

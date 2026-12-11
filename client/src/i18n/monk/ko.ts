@@ -154,6 +154,7 @@ export const monkKo: Table<typeof monkEn> = {
     turtle: '늙은 자라',
     ogre: '설산 오거',
     puppeteer: '그림자 인형사',
+    golem: '석마',
   },
   story: {
     monk: '꼬마 스님',
@@ -213,6 +214,7 @@ export const monkKo: Table<typeof monkEn> = {
       turtle: '이 늪이 강이던 시절에도 난 늙었지. 내 등딱지를 두드려 보거라, 꼬마 스님.',
       ogre: '고개는 막혔다. 바람이 그렇게 말한다.',
       puppeteer: '이 시장에선 모두가 내 줄에 매달려 춤춘다. 찾을 수 있으면 찾아 봐라.',
+      golem: '이 산은 네 절보다 먼저 있었다. 절이 사라져도 남는다.',
     },
     finale: {
       bossBefore: '네가 걷어찬 모든 적이 여기 한꺼번에 모였다. 그리고 내가 이끈다.',

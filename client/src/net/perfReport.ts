@@ -1,4 +1,5 @@
-import { TICK_RATE, type SimState } from '@hk/engine';
+import type { SimState } from '@hk/engine';
+import { TICK_RATE } from '@hk/engine/math/fixed';
 import { perfTrouble, type PerfProps, type PropValue, type SessionDeviceProps } from '@hk/protocol';
 import type { Application, TextureSource } from 'pixi.js';
 import { countNodes, textureStats, type MemSample } from '../game/memProbe';

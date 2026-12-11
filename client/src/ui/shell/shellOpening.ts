@@ -1,7 +1,7 @@
 import { loadPic } from '../../art';
 import type { Art } from '../../game/artTypes';
 import type { SceneOptions } from '../../game/scene';
-import { dropRun, loadRun, type SavedRun } from '../../meta/resume';
+import { dropRun, loadLeftRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
 import { isTrialRun } from '../../meta/trialRun';
 import type { Backend } from '../../net/backend';
@@ -41,7 +41,7 @@ export interface OpeningHost {
 /** The first screen, settled once it is up (`direct`, ?direct: no lobby). */
 export async function firstScreen(h: OpeningHost, direct: boolean): Promise<void> {
   h.portal.loaded(); // before the first run's gameplayStart: CrazyGames ignores one sent while loading
-  let left = direct ? null : loadRun(h.platform.storage);
+  let left = direct ? null : await loadLeftRun(h.platform.storage);
   // a run left in its first waves is not worth a question: it starts over
   if (left && left.state.wave < RESUME_FROM_WAVE) {
     dropRun(h.platform.storage);

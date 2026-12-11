@@ -1,4 +1,7 @@
-import { FP, litTags, SOURCES, type SimState } from '@hk/engine';
+import type { SimState } from '@hk/engine';
+import { FP } from '@hk/engine/math/fixed';
+import { litTags } from '@hk/engine/synergy';
+import { SOURCES } from '@hk/engine/tally';
 import type { PropValue } from '@hk/protocol';
 import type { Attention } from '../platform/types';
 import type { TutorialStep } from '../ui/hud/tutorial';

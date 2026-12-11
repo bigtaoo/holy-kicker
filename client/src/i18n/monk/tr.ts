@@ -154,6 +154,7 @@ export const monkTr: Table<typeof monkEn> = {
     turtle: 'Yaşlı Yumuşak Kabuk',
     ogre: 'Kar Ogresi',
     puppeteer: 'Gölge Kuklacı',
+    golem: 'Taş İblis',
   },
   story: {
     monk: 'Küçük keşiş',
@@ -213,6 +214,7 @@ export const monkTr: Table<typeof monkEn> = {
       turtle: 'Bu bataklık bir nehirken ben zaten yaşlıydım. Kabuğumu çal bakalım, küçük keşiş.',
       ogre: 'Geçit kapandı. Rüzgâr öyle diyor.',
       puppeteer: 'Bu pazarda herkes benim iplerimde dans eder. Bulabilirsen bul beni.',
+      golem: 'Bu dağ tapınağından önce vardı. Ondan sonra da olacak.',
     },
     finale: {
       bossBefore: 'Tekmelediğin her düşman, hepsi bir arada. Ve onlara ben önderlik ediyorum.',

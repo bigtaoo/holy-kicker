@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '../../../../i18n';
-import { loadRun } from '../../../../meta/resume';
+import { loadRun } from '../../../../meta/runKeep';
 import { clearedChapterOne, deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 
 /** A chapter 2 run left at wave 5 when the game went to the background; the next launch's shell. */

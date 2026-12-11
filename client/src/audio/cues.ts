@@ -51,7 +51,25 @@ export type Cue =
   'windup' |
   'slam' |
   'bossDown' |
-  'blast'
+  'blast' |
+  // boss moves: a heavy leap, a geyser bursting up, a grave cracking open, a boulder shattering
+  'bossLeap' |
+  'geyser' |
+  'grave' |
+  'boulder' |
+  // the night bosses' blows (engine night.ts)
+  'nightToll' |
+  'nightDrop' |
+  'nightShell' |
+  'nightIce' |
+  'nightGale' |
+  'nightPuppet' |
+  'nightLeash' |
+  'nightQuake' |
+  // the late ground: a mask's mark, a serpent surfacing, a fuse lit
+  'maskMark' |
+  'serpent' |
+  'fuseLit'
   // the run
   | 'gem' |
   'levelUp' |
@@ -120,6 +138,24 @@ export const CUES: Record<Cue, CueDef> = {
   slam: { priority: 4, gain: 0.42, gap: 0.3 },
   bossDown: { priority: 5, gain: 0.8, gap: 1 },
   blast: { priority: 1, gain: 0.35, gap: 0.12 },
+  // a boss's own moves sit with its other blows, over the horde; a falling boulder is one of several
+  bossLeap: { priority: 3, gain: 0.55, gap: 0.4 },
+  geyser: { priority: 3, gain: 0.6, gap: 0.5 },
+  grave: { priority: 3, gain: 0.6, gap: 0.5 },
+  boulder: { priority: 3, gain: 0.5, gap: 0.25 },
+  // a night boss strikes every few seconds; its blows outrank the horde and stay apart
+  nightToll: { priority: 4, gain: 0.6, gap: 0.8 },
+  nightDrop: { priority: 4, gain: 0.7, gap: 0.8 },
+  nightShell: { priority: 3, gain: 0.6, gap: 0.6 },
+  nightIce: { priority: 4, gain: 0.6, gap: 0.5 },
+  nightGale: { priority: 3, gain: 0.55, gap: 1 },
+  nightPuppet: { priority: 3, gain: 0.55, gap: 0.8 },
+  nightLeash: { priority: 4, gain: 0.5, gap: 0.5 },
+  nightQuake: { priority: 4, gain: 0.65, gap: 0.6 },
+  // the late ground's marks, serpents and fuses come in numbers, so they are quiet and spaced
+  maskMark: { priority: 2, gain: 0.45, gap: 0.35 },
+  serpent: { priority: 2, gain: 0.45, gap: 0.4 },
+  fuseLit: { priority: 2, gain: 0.35, gap: 0.4 },
   gem: { priority: 1, gain: 0.18, gap: 0.07 },
   levelUp: { priority: 5, gain: 0.55, gap: 0.5 },
   pick: { priority: 5, gain: 0.45, gap: 0.2 },

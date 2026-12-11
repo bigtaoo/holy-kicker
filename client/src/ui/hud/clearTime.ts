@@ -1,4 +1,4 @@
-import { TICK_RATE } from '@hk/engine';
+import { TICK_RATE } from '@hk/engine/math/fixed';
 
 // A run's clock as the boards measure it: simulated time in tenths of a second, so pauses, the
 // level-up cards and ads do not count and fast-forward runs it faster. The results screen shows a

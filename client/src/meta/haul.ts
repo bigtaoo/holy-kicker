@@ -1,4 +1,5 @@
-import { MONK_IDS, type MonkId } from '@hk/engine';
+import type { MonkId } from '@hk/engine';
+import { MONK_IDS } from '@hk/engine/content';
 import { grantDye } from './dyes';
 import { addDrops, type Drop } from './gear';
 import type { SaveData } from './save';

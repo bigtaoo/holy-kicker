@@ -1,4 +1,5 @@
-import { SPELL_IDS, SUTRA_IDS, type SpellId, type SutraId } from '@hk/engine';
+import type { SpellId, SutraId } from '@hk/engine';
+import { SPELL_IDS, SUTRA_IDS } from '@hk/engine/content';
 import type { SaveData } from './save';
 import { earnedSutras, type Progressed } from './unlocks';
 

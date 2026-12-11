@@ -1,5 +1,5 @@
 import { Container, type Text } from 'pixi.js';
-import { mutatorOf } from '@hk/engine';
+import { mutatorOf } from '@hk/engine/mutators';
 import { BALANCE } from '../../meta/balance';
 import { reachedWave } from '../shell/run/runSummary';
 import type { WeekClaim } from '../../meta/weekly';

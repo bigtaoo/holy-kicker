@@ -154,6 +154,7 @@ export const monkZh: Table<typeof monkEn> = {
     turtle: '老鳖精',
     ogre: '雪魈',
     puppeteer: '影戏师',
+    golem: '石魔',
   },
   story: {
     monk: '小和尚',
@@ -213,6 +214,7 @@ export const monkZh: Table<typeof monkEn> = {
       turtle: '这片沼泽还是条河时我就老了。敲敲我的壳试试，小和尚。',
       ogre: '山口封了。风说的。',
       puppeteer: '鬼市里人人都在我线上跳舞。找得到我，算你本事。',
+      golem: '这座山在你的寺庙之前就在，寺庙没了它也还在。',
     },
     finale: {
       bossBefore: '你踢过的每一个对手都在这里，由我带领。',

@@ -155,6 +155,7 @@ export const corgiJa: Table<typeof corgiEn> = {
     turtle: '老いた甲羅背',
     ogre: 'フロストイエティ',
     puppeteer: 'ホロペテン師',
+    golem: '震地タイタン',
   },
   story: {
     monk: 'コマンドー',
@@ -214,6 +215,7 @@ export const corgiJa: Table<typeof corgiEn> = {
       turtle: 'この沼が川だった頃から、わしは年寄りじゃ。甲羅を叩いてみるがいい、子犬。',
       ogre: '峠は閉ざされた。風がそう言っている。',
       puppeteer: 'ここの虫はみんなわしの信号で踊る。見つけられるものなら見つけてみよ。',
+      golem: '地面が揺れてる？俺が歩いてるだけさ。',
     },
     finale: {
       bossBefore: 'お前が吹き飛ばした虫どもが、ここに勢ぞろいだ。率いるのはわたし。',

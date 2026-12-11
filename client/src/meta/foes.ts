@@ -1,5 +1,10 @@
-import { CHAPTER_BOSSES, CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, LATE, MAPS, WAVES, mapOf, underground, type BossKind, type EliteKind,
-  type MobKind, type SimState, isNight } from '@hk/engine';
+import type { BossKind, EliteKind, MobKind, SimState } from '@hk/engine';
+import { MAPS, mapOf } from '@hk/engine/chapters';
+import { CHAPTER_BOSSES, CHAPTER_ELITES, WAVES } from '@hk/engine/config';
+import { LATE } from '@hk/engine/maps';
+import { CHAPTER_MOBS, CHAPTER_PACKS } from '@hk/engine/mobs';
+import { isNight } from '@hk/engine/night';
+import { underground } from '@hk/engine/state';
 
 // The Codex's enemies (docs/design.md "Monster codex"): every horde mob, elite and boss the player
 // has met at least once, each on the map it first walks (its home). The save keeps their ids in
@@ -56,7 +61,9 @@ export const FOE_HOME: Readonly<Record<FoeId, number>> = {
   drum: 5,
   eyepillar: 5,
   hook: 5,
+  yaksha: 5,
   demon: 5,
+  golem: 5,
 };
 
 export const FOE_IDS = Object.keys(FOE_HOME) as FoeId[];
@@ -72,6 +79,9 @@ export function foeRank(id: FoeId): FoeRank {
 }
 
 const isLate = (id: FoeId): id is 'mask' | 'serpent' | 'fuse' => id === 'mask' || id === 'serpent' || id === 'fuse';
+
+/** Foes that came after the codex (engine 66 on: map 5's elite, and every night boss): no save from before it met them. */
+const isNewer = (id: FoeId): boolean => isNight(id) || id === 'yaksha';
 
 const isFoe = (v: unknown): v is FoeId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(FOE_HOME, v);
 
@@ -115,12 +125,13 @@ export function metBefore(cleared: number, best: readonly number[]): FoeId[] {
   });
   const out: string[] = [];
   for (let m = 0; m < MAPS; m++) {
-    // a late mob (chapter 11 on) only once its first chapter is cleared; no old save met a night boss
-    if (done[m]) out.push(...FOE_IDS.filter((id) => FOE_HOME[id] === m + 1 && !isNight(id) && (!isLate(id) || LATE[id].from <= cleared)));
+    // a late mob (chapter 11 on) only once its first chapter is cleared; no old save met a night boss or map 5's elite
+    if (done[m]) out.push(...FOE_IDS.filter((id) => FOE_HOME[id] === m + 1 && !isNewer(id) && (!isLate(id) || LATE[id].from <= cleared)));
     else if (reach[m] > 0) {
       for (const k of CHAPTER_MOBS[m]) if (k.from <= reach[m]) out.push(k.kind);
       if (CHAPTER_PACKS[m].from <= reach[m]) out.push(CHAPTER_PACKS[m].kind);
-      if (reach[m] >= WAVES.eliteEvery && m < CHAPTER_ELITES.length - 1) out.push(CHAPTER_ELITES[m]);
+      const elite = CHAPTER_ELITES[m];
+      if (reach[m] >= WAVES.eliteEvery && !isNewer(elite)) out.push(elite);
       out.push('chaser');
     }
   }

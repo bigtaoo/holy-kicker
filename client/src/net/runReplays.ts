@@ -1,4 +1,4 @@
-import { takeReplay, type Engine, type LocalInputSource } from '@hk/engine';
+import type { Engine, Replay } from '@hk/engine';
 import { LIMITS, type ReplayEnd } from '@hk/protocol';
 import type { Backend } from './backend';
 import { newId } from './events';
@@ -16,6 +16,8 @@ const RESEND_TICKS = 30 * 30;
 export interface ReplaySource {
   readonly engine: Engine;
   readonly resumed: boolean;
+  /** The run's replay so far (Game.replay: the engine's replay code waits in the run's chunk). */
+  replay(): Replay;
 }
 
 type Net = Pick<Backend, 'replaysWanted' | 'sendReplay' | 'onHidden'>;
@@ -55,7 +57,7 @@ export class RunReplays {
     const engine = src.engine;
     if (end === 'hidden' && engine.state.tick - this.sentTick < RESEND_TICKS) return;
     // taken now: the run goes on (or is gone) by the time the answer comes
-    const replay = takeReplay(engine, (engine.input as LocalInputSource).history, 1);
+    const replay = src.replay();
     if (replay.cmds.length > LIMITS.replayNumbers) return;
     this.sentTick = engine.state.tick;
     const run = this.run;

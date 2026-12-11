@@ -154,6 +154,7 @@ export const monkVi: Table<typeof monkEn> = {
     turtle: 'Ba Ba Già',
     ogre: 'Quỷ Tuyết',
     puppeteer: 'Bậc Thầy Rối Bóng',
+    golem: 'Thạch Ma',
   },
   story: {
     monk: 'Chú tiểu',
@@ -213,6 +214,7 @@ export const monkVi: Table<typeof monkEn> = {
       turtle: 'Ta đã già từ khi đầm lầy này còn là dòng sông. Gõ thử mai ta xem, chú tiểu.',
       ogre: 'Đèo đã đóng. Gió bảo thế.',
       puppeteer: 'Ở chợ này ai cũng nhảy múa trên dây của ta. Tìm được ta thì tìm đi.',
+      golem: 'Ngọn núi này có trước ngôi chùa của ngươi. Và sẽ còn sau nó.',
     },
     finale: {
       bossBefore: 'Mọi kẻ thù ngươi từng đá, đều ở đây cùng lúc. Và ta dẫn đầu.',

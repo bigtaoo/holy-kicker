@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-import { Engine, mapOf, quantizeMove, startAt, TICK_RATE, type MonkId, type PlayerCommand, type SimEvent, type SimState } from '@hk/engine';
+import { Engine, mapOf, quantizeMove, startAt, takeReplay, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand, type Replay,
+  type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -227,6 +228,11 @@ export class Game {
     this.v.elites?.bar?.layout(vp.playW, f.scale);
   }
 
+  /** The run's replay so far, from its input history (a resumed run's lacks the ticks before it). */
+  replay(): Replay {
+    return takeReplay(this.engine, (this.engine.input as LocalInputSource).history, 1);
+  }
+
   /** Brings the downed hero back on the next tick (the engine checks he has a revive left). */
   revive(): void {
     this.reviving = true;
@@ -307,6 +313,11 @@ export class Game {
     }
     frameWork.sim += performance.now() - start; // engine steps, with the reactions to their events
     this.draw(this.loop.alpha, real * speed, real);
+  }
+
+  /** A boss's or an elite's bar shows: a portrait frame's build strip gives its row to it (RunHud.setBarUp). */
+  get barUp(): boolean {
+    return this.bars.children.some((c) => c.visible);
   }
 
   /** Dev: the bot is still rushing to the ?from wave, so a recording waits. */

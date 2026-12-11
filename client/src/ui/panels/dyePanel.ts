@@ -1,5 +1,6 @@
 import { Circle, Container, Graphics } from 'pixi.js';
-import { MONK_IDS, type MonkId } from '@hk/engine';
+import type { MonkId } from '@hk/engine';
+import { MONK_IDS } from '@hk/engine/content';
 import { dyeColours } from '../../game/robeDye';
 import type { TaoAsset } from '../../game/tao/TaoActor';
 import { formatAmount, t, type Key } from '../../i18n';

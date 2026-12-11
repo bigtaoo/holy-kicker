@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import { BELL, FP, nightImmune, OGRE, PUPPETEER, TRIG_ONE, TURTLE, leashed, type Boss as BossState, type NightKind, type NightMove,
-  type Prop } from '@hk/engine';
+import { BELL, crackAt, FP, GOLEM, nightImmune, OGRE, PUPPETEER, TRIG_ONE, TURTLE, leashed, type Boss as BossState, type NightKind,
+  type NightMove, type Prop } from '@hk/engine';
 import { BossBar } from './bossBar';
 import { BossFall, placeFallen } from './bossFall';
 import type { FxPool } from './fx';
@@ -17,15 +17,18 @@ import { ZONE_TOP_Z } from './threatView';
 // marks on the floor (nightDecals.ts) and its bar, which goes grey with a padlock while no blow gets
 // through and pulses while blows count more. The bell rises before it drops and shakes while stuck;
 // the softshell squashes into its shell, spins, and lies on its back with crossed-out eyes; the
-// ogre's ice pillars stand among the bodies; the puppeteer's leash runs to the hero. Same surface
+// ogre's ice pillars stand among the bodies; the puppeteer's leash runs to the hero; the stone fiend
+// rears up while the circles of its crack light up one by one, and sags while stuck. Same surface
 // as the other boss views, so BossStage drives it.
 
 const OUTLINE = 0x140c18;
 const HURT_TINT_TIME = 0.15;
 /** Each boss's multiply tint over the stand-in sheet (no art of its own): verdigris, slate teal, grey-white fur, grey violet. */
-const STAND_IN_TINT: Record<NightKind, number> = { bell: 0x5fb0a0, turtle: 0x6f9a9a, ogre: 0xd8dde4, puppeteer: 0xa898c0 };
+const STAND_IN_TINT: Record<NightKind, number> = { bell: 0x5fb0a0, turtle: 0x6f9a9a, ogre: 0xd8dde4, puppeteer: 0xa898c0, golem: 0x9aa2ac };
 /** Each boss's strike colour, for the rings and puffs of its blows (cold, the enemies' side). */
-const STRIKE: Record<NightKind, number> = { bell: 0x7fd8c0, turtle: 0x9fe0e6, ogre: 0xdff2fa, puppeteer: 0xc8b8f0 };
+const STRIKE: Record<NightKind, number> = { bell: 0x7fd8c0, turtle: 0x9fe0e6, ogre: 0xdff2fa, puppeteer: 0xc8b8f0, golem: 0xb8c4d0 };
+/** How much the stone fiend rears up as it winds up its stamp. */
+const REAR = 0.12;
 /** How high the bell lifts before it drops, in world units. */
 const LIFT = 240;
 
@@ -116,6 +119,10 @@ export class NightView {
           this.drawEyes(sx > 0 ? 1 : -1);
         }
       } else if (this.kind === 'ogre' && weak) sy *= 1 + 0.04 * Math.sin(this.time * 6);
+      else if (this.kind === 'golem') {
+        if (b.phase === 'windup') sy *= 1 + REAR * Math.min(1, (b.t + alpha) / (n.move === 'quake' ? GOLEM.quakeWindup : GOLEM.rockWindup));
+        else if (weak) sy *= 0.94;
+      }
     }
     sp.scale.set(sx, sy);
     this.shadow.alpha = this.kind === 'bell' && sp.y < 0 ? 0.6 : 1;
@@ -153,6 +160,13 @@ export class NightView {
           if (q.kind === 'pillar' && q.solid && q.hp > 0) lees.push({ x: q.x / FP, y: q.y / FP, r: (q.radius + OGRE.leeMargin) / FP });
         }
         galeBand(g, x, y, n.dx / TRIG_ONE, n.dy / TRIG_ONE, OGRE.length / FP, OGRE.half / FP, lees, t / OGRE.gale);
+      }
+    } else if (this.kind === 'golem' && b.phase === 'windup' && n.move === 'quake') {
+      // the crack's circles light up from its feet out, the last as the stamp falls
+      const k = t / GOLEM.quakeWindup;
+      for (let i = 0; i < GOLEM.quakes; i++) {
+        const at = crackAt(b, i);
+        strikeCircle(g, at.x / FP, at.y / FP, GOLEM.quakeRadius / FP, Math.min(1, Math.max(0, k * GOLEM.quakes - i)) * 0.5);
       }
     } else if (this.kind === 'puppeteer' && leashed(b)) {
       leash(g, x, y, hx, hy, PUPPETEER.leashDist / FP, t / PUPPETEER.leash);
@@ -198,7 +212,10 @@ export class NightView {
     else if (move === 'gale') {
       for (let k = 0; k < 8; k++) this.fx.puff(x + (Math.random() - 0.5) * 300, y + (Math.random() - 0.5) * 300);
     } else if (move === 'leash') this.ring(x, y - 120, 40, 240, c, 0.3);
-    // the drop's landing is drawn once, by the boss slam it also sends (BossStage → impact)
+    else if (move === 'quake') {
+      this.ring(x, y, 60, 260, c, 0.4);
+      for (let k = 0; k < 6; k++) this.fx.puff(x + (k - 2.5) * 50, y + (k % 2) * 20);
+    } // the drop's landing is drawn once, by the boss slam it also sends (BossStage → impact)
     else if (move !== 'drop') this.ring(x, y, 40, 160, c, 0.3);
   }
 

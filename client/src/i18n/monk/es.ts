@@ -154,6 +154,7 @@ export const monkEs: Table<typeof monkEn> = {
     turtle: 'Vieja Caparazón Blando',
     ogre: 'Ogro de las nieves',
     puppeteer: 'Titiritero de sombras',
+    golem: 'Demonio de Piedra',
   },
   story: {
     monk: 'Pequeño monje',
@@ -213,6 +214,7 @@ export const monkEs: Table<typeof monkEn> = {
       turtle: 'Ya era vieja cuando este pantano era un río. Llama a mi caparazón, monjecito.',
       ogre: 'El paso está cerrado. Lo dice el viento.',
       puppeteer: 'En este mercado todos bailan colgados de mis hilos. Encuéntrame, si puedes.',
+      golem: 'Esta montaña estaba antes que tu templo. Y seguirá después.',
     },
     finale: {
       bossBefore: 'Todos los enemigos que pateaste, aquí a la vez. Y yo los guío.',

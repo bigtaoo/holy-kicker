@@ -20,6 +20,56 @@ week (`docs/live-ops.md` "Challenge records and engine versions"). The rule matt
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
+## Engine 66 — 2026-12-11 (ships in the big update aimed at Monday 2026-12-14)
+
+Boss variety (G2; docs/enemies.md "The map bosses' act moves", "Night bosses", "Chapter 5").
+
+- **Gameplay**
+  - The map bosses learn a move an act from act 2, each marked on the ground before it lands
+    (`ACTS.leap`, `geyser`, `graves`; `ABBOT_LEAP`, `CARP_GEYSER`, `WITCH_GRAVES` in `engine/foes.ts`):
+    the Fallen Abbot below half health leaps onto a circle on the hero (a ring of 10 bullets as he
+    lands, then winded 1 s) in place of every other slam; the Black Carp King's every other attack
+    from act 3 is a chase of 6 geysers welling up where the hero stands; the Bone Witch below half
+    health in act 4 opens 5 graves on and round the hero, each letting a skeleton out.
+  - Map 5 has its own elite, the rock yaksha (`YAKSHA`, 600 health): it throws a boulder at the
+    hero's spot, marked while it flies, which bursts into 8 shards. It comes alone on the first elite
+    wave, then paired with an earlier elite (`ELITE_PAIRS`), where map 5 used to bring two earlier
+    elites.
+  - Map 5 has its own night boss, the Stone Fiend (`GOLEM` in `engine/night.ts`, 2700 health): a
+    stamp sends a crack of 8 circles from it through the hero, then it stands stuck 1.6 s taking
+    150 %; or it throws a fan of 7 slow rocks. It takes map 5's three night slots (`NIGHT_SLOTS`:
+    chapters 10 and 15 wave 35, chapter 20 wave 20), where the bell, the puppeteer and the ogre stood.
+- **View and sound** (no rules change): the Shadow Puppeteer is drawn 1.8x as big (`NIGHT_SCALE`) so he
+  stands out among his puppets; in portrait the boss bar sits right under the bead bar, the build
+  strip fading out while it shows and the wave banner dropping below it, clear of the wave text and
+  the buttons; the night bosses and the late mobs have recorded CC0 sounds of their own
+  (`art/audio/SOURCES.md`).
+- **Bot numbers** (wins of 48, casual / skilled, kicker · fat · novice, seeds 1–48, the same gear as
+  engine 65's table):
+
+  | chapter | engine 65 | engine 66 |
+  | --- | --- | --- |
+  | 1 | 48/48 · 48/47 · 43/47 | 48/48 · 48/47 · 43/47 |
+  | 3 | 6/10 · 3/6 · 1/7 | 6/10 · 3/6 · 1/7 |
+  | 5 | 1/2 · 6/10 · 0/9 | 2/3 · 4/8 · 0/7 |
+  | 8 | 0/1 · 2/3 · 2/8 | 0/1 · 2/3 · 2/8 |
+  | 12 | 2/7 · 5/6 · 2/1 | 1/3 · 5/6 · 2/1 |
+  | 16 | 11/17 · 14/21 · 14/21 | 8/19 · 17/21 · 10/23 |
+  | 20 | 0/1 · 1/2 · 3/12 | 0/1 · 0/0 · 4/10 |
+
+  Summed wins 498 on engine 65, 485 on engine 66 (−2.6 %; casual 212 → 206, skilled 286 → 279). The
+  chapters without a changed boss (1, 3, 8) play out the same; the ones with one (5, the yaksha; 12,
+  the carp's geysers; 16 and 20, the abbot's leap and the witch's graves) lose a few wins, as the
+  plan allowed, and none rises overall.
+- **Engine and tools**
+  - `systems/bossMoves.ts` (the three act moves), `systems/yaksha.ts`, `systems/golem.ts`; all of their
+    strikes are ground zones (`zone` in the tally), the graves' with a mob in them (`raise`), the
+    boulder's with shards (`shards`), which `systems/threats.ts` lets out when the zone goes off.
+  - Art: the yaksha and the Stone Fiend are baked cutout rigs in the `ch5` pack (`art/monk/mobs/elite/`,
+    `art/monk/mobs/night/`), cold grey-violet with red eyes.
+  - Engine 65 is frozen for the server's old engines with its recorded replays
+    (`server/fixtures/engines/e65.mjs`).
+
 ## Engine 65 — 2026-12-11 (ships in the big update aimed at Monday 2026-12-14)
 
 Six new cards, a tag on every spell and passive, and synergies for holding several of one tag (G1;

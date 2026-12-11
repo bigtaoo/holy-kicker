@@ -45,11 +45,13 @@ export const monkFoesIt: Table<typeof monkFoesEn> = {
     drum: { name: 'Demone del Tamburo', line: 'Ogni rullo rende l’orda più veloce.' },
     eyepillar: { name: 'Pilastro dell’Occhio', line: 'Spazza il terreno con un raggio.' },
     hook: { name: 'Uncino delle Anime', line: 'Lancia un uncino che ti trascina a sé.' },
+    yaksha: { name: 'Yaksha di Roccia', line: 'Scaglia un masso dove ti trovi. Si spacca in schegge.' },
     demon: { line: 'La tua stessa ombra, che ti attende sulla vetta.' },
     bell: { line: 'La vecchia campana del tempio, svegliata dalla fame. Sotto o lontano, mai nel suo anello.' },
     turtle: { line: 'Più vecchia della palude. Il guscio respinge ogni colpo finché non si ribalta.' },
     ogre: { line: 'Chiama la bufera giù per il passo. Riparati dietro il ghiaccio.' },
     puppeteer: { line: 'Tira ogni filo del mercato. Solo una delle figure è lui.' },
+    golem: { line: 'Apre una crepa nel terreno con un pestone. Schivala, poi colpiscilo mentre è bloccato.' },
   },
   shareCard: {
     game: 'Holy Kicker',

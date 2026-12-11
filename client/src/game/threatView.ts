@@ -1,6 +1,8 @@
 import { Container, Graphics, Particle, ParticleContainer, Rectangle, Sprite, type Renderer, type Texture } from 'pixi.js';
 import { bakeTexture } from './bake';
-import { FP, THREATS, TICK_RATE, type Bullet, type Zone } from '@hk/engine';
+import type { Bullet, Zone } from '@hk/engine';
+import { THREATS } from '@hk/engine/config';
+import { FP, TICK_RATE } from '@hk/engine/math/fixed';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { SHADOW_Z } from './shadow';
@@ -9,6 +11,7 @@ import { dangerColor, vision } from '../ui/layout/vision';
 // Draws the sim's enemy attacks in one of the looks compared for readability: bullets are
 // baked into one texture and drawn by a ParticleContainer; zones are a few sprites each (a
 // warning disc with a hard edge, and an inner disc that grows to the edge as the blast nears).
+// A zone that bursts into shards (the rock yaksha's boulder) also shows its boulder dropping onto it.
 
 /** Looks compared for readability, chosen in the scene options. */
 export type BulletLook = 'red' | 'violet' | 'ink';
@@ -24,6 +27,9 @@ const BULLET: Record<BulletLook, { body: number; rim: number; core: number }> = 
 };
 const OUTLINE = 0x140c18;
 const RED = 0xff2b3d;
+/** The yaksha's boulder: cold grey stone, dropping from this high (world units) onto its zone. */
+const BOULDER = 0x8c96a0;
+const BOULDER_FALL = 520;
 /** A look's colours under the palette: a red–green one turns their red to its danger colour (vision.ts). */
 function seen(c: { body: number; rim: number; core: number }): { body: number; rim: number; core: number } {
   const danger = dangerColor(vision());
@@ -80,6 +86,8 @@ export class ThreatLayer {
   private readonly zones = new Container();
   private readonly zoneSprites: [Sprite, Sprite][] = [];
   private readonly zoneTex: [Texture, Texture];
+  /** The boulders over the zones that burst into shards. */
+  private readonly boulders = new Graphics();
   private readonly color: number;
 
   constructor(renderer: Renderer, world: Container, look: BulletLook, zoneLook: ZoneLook, layer: ZoneLayer, private readonly fx: FxPool) {
@@ -90,7 +98,8 @@ export class ThreatLayer {
     this.zoneTex = zoneTextures(renderer, this.color, zoneLook);
     // under: on the ground with the shadows, so the horde stands on it
     this.zones.zIndex = layer === 'under' ? SHADOW_Z + 0.5 : layer === 'over' ? ZONE_OVER_Z : ZONE_TOP_Z;
-    world.addChild(this.zones, this.bullets);
+    this.boulders.zIndex = BULLET_Z;
+    world.addChild(this.zones, this.bullets, this.boulders);
   }
 
   draw(bullets: readonly Bullet[], zones: readonly Zone[], alpha: number): void {
@@ -140,6 +149,23 @@ export class ThreatLayer {
       outer.scale.set(k * Math.min(1, 0.6 + (age / TICK_RATE) * 4));
       inner.scale.set(k * t);
     });
+    this.drawBoulders(zs, alpha);
+  }
+
+  /** Each shard zone's boulder, high over it at first and landing as the zone goes off. */
+  private drawBoulders(zs: readonly Zone[], alpha: number): void {
+    const g = this.boulders.clear();
+    for (const z of zs) {
+      if (!z.shards) continue;
+      const t = Math.min(1, Math.max(0, z.age + alpha) / THREATS.warn);
+      const r = (z.radius / FP) * 0.42;
+      const x = z.x / FP;
+      const y = z.y / FP - BOULDER_FALL * (1 - t * t) - r * 0.6;
+      g.circle(x, y, r + 7).fill(OUTLINE);
+      g.circle(x, y, r).fill(BOULDER);
+      // one hard cel shadow, low on its right
+      g.circle(x + r * 0.28, y + r * 0.3, r * 0.62).fill({ color: OUTLINE, alpha: 0.28 });
+    }
   }
 
   /** A zone went off at (x, y), world units. */

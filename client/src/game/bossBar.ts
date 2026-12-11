@@ -5,9 +5,9 @@ import { COLORS } from '../ui/widgets/colors';
 import { fit, label } from '../ui/widgets/text';
 import { meter } from '../ui/widgets/meter';
 
-// A boss's health bar across the top of the play area, under the build strip, the wave
-// counter, the last-fall and next-chest lines and the run buttons (RunHud, which end at about 460):
-// the name over a violet fill, drawn as the lobby's meter. The chapter boss has one; the mid-boss
+// A boss's health bar across the top of the play area, just under the experience beads in portrait (the
+// build strip fades while it shows, so the wave counter's lines below never meet it; hudLayout.ts), under the
+// build strip on a landscape frame: the name over a violet fill, drawn as the lobby's meter. The chapter boss has one; the mid-boss
 // twins share one. A boss that comes in at full health fills the bar up from empty; a hit flashes
 // it white (FLASH_GAP frames apart at least) and the lost health drains behind the fill as a white trail.
 // A night boss's bar (engine night.ts) also says when blows cannot get through (grey, a padlock at its
@@ -18,7 +18,7 @@ const VIOLET = 0xa064f0;
 const BAR_W = 760;
 const BAR_H = 28;
 /** The bar's top edge in HUD units (ui/layout/uiLayout.ts); its name sits above it, clear of the HUD's rows. */
-export const BOSS_BAR_TOP = 550;
+export const BOSS_BAR_TOP = 150;
 export const BOSS_BAR_H = BAR_H;
 /** A long name ("Black Carp King, Empowered" in some languages) shrinks to this width. */
 const NAME_W = 960;

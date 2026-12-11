@@ -9,7 +9,8 @@ import type { RunPast } from '../../../meta/falls';
 import type { Backend } from '../../../net/backend';
 import { runLeave } from '../../../net/leaveProps';
 import type { Ads, Portal } from '../../../platform/types';
-import { buildChanged, buildSlots, spellCharges, type Charge } from '../../hud/buildSlots';
+import { buildChanged, buildSlots } from '../../hud/buildSlots';
+import { spellCharges, type Charge } from '../../hud/spellCharges';
 import { cardText, pairsLine } from '../../cards/cardText';
 import { deathCause, nearestGoal, type DownInfo } from '../../hud/deathInfo';
 import type { RunHud } from '../../hud/RunHud';
@@ -88,7 +89,7 @@ function goalCountdown(wave: number, waveT: number, chest: number, last: number)
 }
 
 /** What the watch reads and drives of the run's game. */
-export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy'>;
+export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy' | 'barUp'>;
 
 export interface RunWatchDeps {
   chapter: number;
@@ -248,6 +249,7 @@ export class RunWatch {
       this.held = false;
       if (game.paused) d.hold!.start();
     }
+    hud.setBarUp(game.barUp);
     hud.update(dt);
     hud.setTick(s.tick);
     if ((this.foeWait -= dt) <= 0) {

@@ -12,3 +12,11 @@ Both drawings face the viewer, so they are baked with soft warps (`deform`: arms
 lady's tassels, a head bob) over the jiangshi's hop and squash rather than cut-out rig parts, which
 tore the front-facing figure apart. Rim baked in (elite outline), drawn 140 units tall (`cast.ts`).
 The corgi keeps its tinted horde sheet (`art.ts` loads these for the monk only).
+
+The Rock Yaksha (G2, engine 66), the map 5 elite: `yaksha.txt` → `yaksha_v1.png` (picked from five
+takes, the only clean boulder held overhead; it drew a tail despite the prompt, kept and swung by the
+rig), its eyes and teeth cooled by `python tools/recolor_warm.py yaksha_v1.png yaksha_v2.png 470 370 690
+510` plus a pass on the cream teeth → `yaksha_v2.png`, baked by `../yaksha.json` into
+`client/public/art/ch5/mobs/yaksha`. Unlike the jiangshi elites it is a side-on cut-out rig (head,
+`lift` for both arms and the boulder, tail) with `holes` seeds for the paper between the arms, head and
+boulder; elite rim baked in, drawn 240 units tall like the door god.

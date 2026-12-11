@@ -13,6 +13,7 @@ none drawn and tints the jiangshi instead (frozen).
 | Old Softshell | `turtle_v2.png` | `../softshell.json` | `client/public/art/ch2/mobs/softshell` |
 | Snow Ogre | `ogre_v3.png` | `../ogre.json` | `client/public/art/ch3/mobs/ogre` |
 | Shadow Puppeteer | `puppeteer_v2.png` | `../puppeteer.json` | `client/public/art/ch4/mobs/puppeteer` |
+| Stone Fiend | `golem_v2.png` | `../golem.json` | `client/public/art/ch5/mobs/golem` |
 
 - The drawings come from `tools/edit_image.sh art/monk/style_r3/enemy_jiangshi_fix.png <out> <name>.txt`
   (the prompt files here): the jiangshi's sticker style, cold colours, red eyes. The `_v1` files are
@@ -29,3 +30,8 @@ none drawn and tints the jiangshi instead (frozen).
 - The softshell's flipped pose draws one crossed-out eye where the sheet's eye sits: the spec's
   `"eyes"` (source px of the cut-out), which the bake writes into the sheet's meta for
   `nightView.ts` (`nightSize.ts flippedEyes`); a new drawing needs that point measured again.
+- `golem_v1.png` is the Stone Fiend as drawn (picked over a second take, deleted); `golem_v2.png` is it
+  with the orange eye cores and the cream teeth cooled by `python tools/recolor_warm.py golem_v1.png
+  golem_v2.png 380 280 680 460`. The spec seeds two `holes` (paper slivers by the right arm and knee)
+  and keeps the right arm's swing small, so the underlap at its fist stays hidden. Drawn 400 units
+  tall like the ogre.

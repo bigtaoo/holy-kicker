@@ -158,6 +158,7 @@ export const corgiEn: Table<typeof monkEn> = {
     turtle: 'Old Shellback',
     ogre: 'Frost Yeti',
     puppeteer: 'Holo Trickster',
+    golem: 'Quake Titan',
   },
   story: {
     monk: 'Commando',
@@ -217,6 +218,7 @@ export const corgiEn: Table<typeof monkEn> = {
       turtle: 'I was old when this bog was a river. Knock on my shell, puppy.',
       ogre: 'The pass is closed. The wind says so.',
       puppeteer: 'Every bug here dances to my signal. Find me, if you can.',
+      golem: 'Feel the ground shake? That is just me walking.',
     },
     finale: {
       bossBefore: 'Every bug you ever blasted, here at once. And I lead them.',

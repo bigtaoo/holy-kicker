@@ -1,4 +1,6 @@
-import { INSCRIPTION, marksPassive, TICK_RATE, type InscriptionId } from '@hk/engine';
+import type { InscriptionId } from '@hk/engine';
+import { INSCRIPTION, marksPassive } from '@hk/engine/inscriptions';
+import { TICK_RATE } from '@hk/engine/math/fixed';
 import { t } from '../../i18n';
 import { inscriptionGoal } from '../../meta/inscriptions';
 

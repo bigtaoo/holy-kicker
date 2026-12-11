@@ -1,6 +1,8 @@
 import { LIMITS, challengeBoardId, dailyChallenge, weekIdOf, weekStart, WEEK_MS, type Challenge, type ChallengeList, type ChallengeRunReply,
   type ReplayWire, type TopRun } from '@hk/protocol';
-import { ENGINE_VERSION, MUTATOR_IDS, takeReplay, type LocalInputSource, type RelicId, type Replay, type SimState } from '@hk/engine';
+import type { RelicId, Replay, SimState } from '@hk/engine';
+import { ENGINE_VERSION } from '../../engineVersion';
+import { MUTATOR_IDS } from '@hk/engine/mutators';
 import type { Game } from '../../game/Game';
 import { evolvedIn } from '../../meta/codex';
 import { challengeChapter, challengeDay, challengeState, dailyBestOf, hoursLeft, settleChallenge, streakJade, streakOn,
@@ -279,8 +281,8 @@ export class ChallengeFlow {
    * settle() and returns it (for the chapter boards). A resumed run (its first ticks are not in the
    * input history) and a run too long for the wire have none.
    */
-  capture(game: Pick<Game, 'resumed' | 'engine'>): ReplayWire | null {
-    const replay = game.resumed ? null : takeReplay(game.engine, (game.engine.input as LocalInputSource).history, 1);
+  capture(game: Pick<Game, 'resumed' | 'replay'>): ReplayWire | null {
+    const replay = game.resumed ? null : game.replay();
     const wire = replay && replay.cmds.length <= LIMITS.replayNumbers ? { ...replay, config: { ...replay.config } } : null;
     if (this.run) this.replay = wire;
     return wire;
