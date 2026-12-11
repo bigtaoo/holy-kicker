@@ -222,7 +222,6 @@ export const runPt: Table<typeof runEn> = {
   },
   codex: {
     title: 'Códice {n}/{total}',
-    unknown: '???',
     recipe: '{item} Nv.5 + {pair}',
     hint: 'Evolua uma vez numa partida para registrar',
     pick: 'Toque num registro para ler',

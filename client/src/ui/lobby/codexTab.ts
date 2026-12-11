@@ -2,16 +2,19 @@ import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
 import { TAGS, type SpellId, type SutraId } from '@hk/engine';
 import { codexEntries, type CodexEntry, type EvolveId } from '../../meta/codex';
-import { evolvedIcon, iconSprite, lockedLook, type IconSheet } from '../hud/buildBar';
+import { evolvedIcon, iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
 import { evolveDesc, sutraGoalText } from '../cards/cardText';
 import { tagGlyph } from '../hud/tagGlyph';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
+import { TEMPLE } from '../widgets/palette';
+import { silhouette } from '../widgets/silhouette';
 
 // The lobby's Codex tab: one cell per evolution and awakening, the item's icon with its paired
-// passive on the corner. Recorded ones show their evolved name; the rest "???". Tapping a cell
+// passive on the corner. Recorded ones show their evolved name; the rest their moonlit silhouette
+// on an unlit disc and a lock where the name goes (art-direction §7). Tapping a cell
 // shows it below (beside the grid in a landscape lobby): what it does (or how to record it) and
 // the recipe, which is never secret, so the Codex also teaches the pairs.
 
@@ -30,6 +33,12 @@ const DETAIL_H = 320;
 const HEAD_H = 110;
 const START_W = 320;
 const START_H = 96;
+/** A lock's size where a name not found yet would stand: in a cell, and as the detail's title. */
+const LOCK = 60;
+const LOCK_DETAIL = 72;
+/** A not-found evolution's silhouette: its shadows night, its highlights moonlit indigo. */
+const SHADE_DARK = 0x1c2246;
+const SHADE_LIGHT = 0x7682bc;
 
 /** The techniques (meta/techniques.ts) a found spell's detail can be started with: the open ones, the chosen one and how to pick. */
 export interface CodexStart {
@@ -104,7 +113,7 @@ export function codexTab(
     c.addChild(cell);
   });
   const shown = entries.find((e) => e.id === selected) ?? null;
-  const detail = wide ? detailPanel(shown, DETAIL_W, gridH, start) : detailPanel(shown, codexWidth(), DETAIL_H, start);
+  const detail = wide ? detailPanel(shown, icons, DETAIL_W, gridH, start) : detailPanel(shown, icons, codexWidth(), DETAIL_H, start);
   if (wide) detail.position.set(codexWidth(true) / 2 - DETAIL_W / 2, HEAD_H + gridH / 2);
   else detail.y = codexHeight(entries.length, cellH) - DETAIL_H / 2;
   c.addChild(detail);
@@ -121,11 +130,13 @@ function entryCell(e: CodexEntry, icons: IconSheet, selected: boolean, h: number
   const badge = new Container();
   badge.scale.set(s);
   badge.y = -h / 2 + 10 + ICON_R * s;
-  badge.addChild(new Graphics().circle(0, 0, ICON_R).fill(COLORS.panelLocked).stroke({ color: COLORS.outline, width: 8 })
-    .circle(0, 0, ICON_R - 4).stroke({ color: e.found ? GOLD : COLORS.dim, width: e.found ? 6 : 4 }));
+  badge.addChild(
+    new Graphics().circle(0, 0, ICON_R).fill(e.found ? COLORS.panelLocked : TEMPLE.nightDeep).stroke({ color: COLORS.outline, width: 8 })
+      .circle(0, 0, ICON_R - 4).stroke({ color: e.found ? GOLD : TEMPLE.inkMuted, width: e.found ? 6 : 4 }),
+  );
   const icon = evolvedIcon(icons, e.id, ICON_R * 1.6);
   if (icon) {
-    if (!e.found) lockedLook(icon, true);
+    if (!e.found) silhouette(icon, SHADE_DARK, SHADE_LIGHT);
     badge.addChild(icon);
   }
   // the paired passive, small on the lower right like the HUD's hint
@@ -136,8 +147,8 @@ function entryCell(e: CodexEntry, icons: IconSheet, selected: boolean, h: number
   const small = iconSprite(icons, e.pair, r * 1.5);
   if (small) pair.addChild(small);
   badge.addChild(pair);
-  const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 48, e.found ? GOLD : COLORS.dim), CELL_W - 40);
-  name.y = h / 2 - 36;
+  const name = e.found ? fit(label(t(`evolve.${e.id}.name`), 48, GOLD), CELL_W - 40) : lockIcon(icons, LOCK);
+  name.y = h / 2 - (e.found ? 36 : 10 + LOCK / 2);
   cell.addChild(badge, name);
   cell.eventMode = 'static';
   cell.cursor = 'pointer';
@@ -158,7 +169,7 @@ function startButton(e: CodexEntry, start: CodexStart | null): Container | null 
  * The picked entry in a panel `w` x `h`: a wide one (portrait) keeps the recipe on one line, a tall
  * one wraps it. A technique's button sits right of the name in a wide one, at the foot of a tall one.
  */
-function detailPanel(e: CodexEntry | null, w: number, h: number, start: CodexStart | null = null): Container {
+function detailPanel(e: CodexEntry | null, icons: IconSheet, w: number, h: number, start: CodexStart | null = null): Container {
   const c = new Container();
   c.addChild(panel(w, h));
   const tall = h > DETAIL_H;
@@ -174,7 +185,7 @@ function detailPanel(e: CodexEntry | null, w: number, h: number, start: CodexSta
   // a spell's tags (docs/cards.md), their glyphs left of the name; a relic has none
   const tags = e.relic ? [] : TAGS[e.id as SpellId];
   const tagsW = tags.length * 56;
-  const name = fit(label(e.found ? t(`evolve.${e.id}.name`) : t('codex.unknown'), 56, e.found ? GOLD : COLORS.dim), max - side - tagsW * 2);
+  const name = e.found ? fit(label(t(`evolve.${e.id}.name`), 56, GOLD), max - side - tagsW * 2) : lockIcon(icons, LOCK_DETAIL);
   name.position.set(-side / 2, -h / 2 + 56);
   tags.forEach((tag, i) => {
     const g = tagGlyph(tag, 24);

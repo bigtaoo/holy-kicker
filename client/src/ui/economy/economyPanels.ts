@@ -44,6 +44,8 @@ const SCENE_H = 300;
 const BAR_W = 760;
 /** A landscape patrol panel's two halves, this far either side of its middle. */
 const WIDE_COL = 460;
+/** A quick patrol button's width: room for its label, beside the ad badge, at the design minimum of 48. */
+const QUICK_W = 440;
 
 /** Hours as "3h 12m". */
 export function hoursText(hours: number): string {
@@ -78,7 +80,7 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
   const shift = SCENE_H + 40;
   // where the right-hand half starts: under the road, or level with what is stored
   const rTop = wide ? top - 520 - shift + 200 : top;
-  box.addChild(panel(wide ? 2 * WIDE_COL + 900 : 920, boxH));
+  box.addChild(panel(wide ? 2 * WIDE_COL + 960 : 1000, boxH));
   const title = label(t('patrol.title'), 72);
   title.y = top + 80;
   const stored = label('', 48);
@@ -140,7 +142,7 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
   if (adOk) {
     const ok = adsLeft > 0 && !playing;
     buttons.push(
-      button(playing ? '…' : t('patrol.quickAd', { n: adsLeft }), 400, 130,
+      button(playing ? '…' : t('patrol.quickAd', { n: adsLeft }), QUICK_W, 130,
         () => (adsLeft > 0 ? a.quick('ad') : a.toast(t('patrol.noneLeft'))), {
         fill: ok ? COLORS.saffron : COLORS.panelLocked,
         textFill: ok ? COLORS.text : COLORS.dim,
@@ -150,13 +152,13 @@ export function patrolPanel(save: SaveData, now: () => number, w: number, h: num
     );
   }
   const jadeOk = jadeLeft > 0 && save.jade >= P.quickJade;
-  buttons.push(button(t('patrol.quickJade', { jade: P.quickJade, n: jadeLeft }), 400, 130, () => {
+  buttons.push(button(t('patrol.quickJade', { jade: P.quickJade, n: jadeLeft }), QUICK_W, 130, () => {
     if (jadeLeft === 0) a.toast(t('patrol.noneLeft'));
     else if (save.jade < P.quickJade) a.toast(t('shop.noJade'));
     else a.quick('jade');
   }, { fill: jadeOk ? COLORS.jade : COLORS.panelLocked, textFill: jadeOk ? COLORS.outline : COLORS.dim, size: 48 }));
   buttons.forEach((b, i) => {
-    b.position.set(R + (i - (buttons.length - 1) / 2) * 430, y + 70);
+    b.position.set(R + (i - (buttons.length - 1) / 2) * (QUICK_W + 20), y + 70);
     box.addChild(b);
   });
   const back = button(t('common.back'), 400, 110, a.close, { fill: COLORS.panelLocked });

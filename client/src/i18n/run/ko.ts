@@ -222,7 +222,6 @@ export const runKo: Table<typeof runEn> = {
   },
   codex: {
     title: '도감 {n}/{total}',
-    unknown: '???',
     recipe: '{item} Lv.5 + {pair}',
     hint: '한 판에서 한 번 진화시키면 기록돼요',
     pick: '항목을 눌러 읽기',

@@ -219,7 +219,6 @@ export const runEn = {
   story: { quote: '"{text}"' },
   codex: {
     title: 'Codex {n}/{total}',
-    unknown: '???',
     recipe: '{item} Lv.5 + {pair}',
     hint: 'Evolve it once in a run to record it',
     pick: 'Tap an entry to read it',
