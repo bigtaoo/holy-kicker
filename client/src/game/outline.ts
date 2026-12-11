@@ -4,8 +4,10 @@ import type { SheetMeta } from './mobAnim';
 import { sliceSheet, type MobSheet } from './mobView';
 
 // The elites' sticker edge: a pale cold rim around the big foes, so they stand out of the
-// dark horde on the dark ground (the plain mobs go without: on all of them it glared). The
-// chapter elites have it baked into their sheets (tools/bake_mob.py "outline"); the jiangshi,
+// dark horde on the dark ground (a rim that pale on all the plain mobs glared). From act 3 the
+// plain horde wears a thinner, dimmer slate one (NIGHT_RIM): under the violet and the darkest
+// nights its ink edges sank into the ground. The
+// chapter elites have theirs baked into their sheets (tools/bake_mob.py "outline"); the jiangshi,
 // whose sheet the horde draws plain, gets it baked when a run
 // starts, from the sheet's own white flash copies (stamped around the frame in a ring, tinted,
 // under the frame), into a sheet whose frames are padded so a rim never bleeds into the next.
@@ -20,6 +22,17 @@ interface OutlineStyle {
 
 /** Pale teal-white: cold like the enemies, and far from the hero's saffron. */
 const ELITE_OUTLINE: OutlineStyle = { px: 7, color: 0xe2f2ee, steps: 12 };
+
+/**
+ * The plain horde's rim from act `fromAct`: a slate blue between the night ground and the elites'
+ * rim, its width a share of the drawing's height so every sheet shows the same width on screen.
+ */
+export const NIGHT_RIM = { fromAct: 3, share: 0.025, minPx: 2, color: 0x7a8aa6, steps: 10 } as const;
+
+/** The night rim for a sheet drawn `meta.height` px tall. */
+export function nightRim(meta: SheetMeta): OutlineStyle {
+  return { px: Math.max(NIGHT_RIM.minPx, Math.round(meta.height * NIGHT_RIM.share)), color: NIGHT_RIM.color, steps: NIGHT_RIM.steps };
+}
 
 /** `meta` with every frame grown by `pad` on each side (the drawing stays where it was in it). */
 export function paddedMeta(meta: SheetMeta, pad: number): SheetMeta {

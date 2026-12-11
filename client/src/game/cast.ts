@@ -1,5 +1,5 @@
 import type { Container, Renderer, Texture } from 'pixi.js';
-import { isNight, mapOf, midBossOf, rushOf, WAVES, type BossKind, type EliteKind, type MobKind, type NightKind } from '@hk/engine';
+import { actOf, isNight, mapOf, midBossOf, rushOf, WAVES, type BossKind, type EliteKind, type MobKind, type NightKind } from '@hk/engine';
 import { BossBar } from './bossBar';
 import { Boss } from './bossView';
 import { BossStage, type BossViews } from './bossStage';
@@ -13,7 +13,7 @@ import { NIGHT_SCALE } from './nightSize';
 import { NightView } from './nightView';
 import { fakeMobTypes } from './mobTypes';
 import type { MobLook, MobSheet } from './mobView';
-import { outlineSheet } from './outline';
+import { NIGHT_RIM, nightRim, outlineSheet } from './outline';
 import { eyeRecolor, lazyRecolor } from './eyeSheet';
 import { vision } from '../ui/layout/vision';
 import type { EliteColor, SceneOptions } from './scene';
@@ -56,21 +56,36 @@ const PUPPET_TINT = 0xc8b8f0;
 const PUPPET_ALPHA = 0.55;
 /** Chapter 4's lantern ghost floats a little taller than a toad squats. */
 const LANTERN_HEIGHT = 80;
+/** Kinds that never wear the night rim: the glowing wisps, and the puppets drawn from a boss's sheet. */
+const NO_RIM: ReadonlySet<MobKind> = new Set<MobKind>(['swarm', 'puppet']);
 
 /** The looks of every mob kind in chapter `chapter` (0 for the sandbox). */
 export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, chapter: number,
   shadowTex: Texture): Record<MobKind, MobLook[]> {
   // under a red–green palette the red eyes turn to its danger colour, each sheet baked when its kind first comes (eyeSheet.ts)
   const recolor = eyeRecolor(renderer, vision());
+  // from act 3 the horde wears the night rim (outline.ts), baked like the eyes when a kind first comes
+  const rimmed = new Map<MobSheet, MobSheet>();
+  const rim = chapter > 0 && actOf(chapter) >= NIGHT_RIM.fromAct ?
+    (sheet: MobSheet) =>
+      rimmed.get(sheet) ?? rimmed.set(sheet, sheet.meta.outline ? sheet : outlineSheet(renderer, sheet, nightRim(sheet.meta)))
+        .get(sheet)!
+    : null;
+  const bakeFor = (kind: MobKind) => {
+    const r = NO_RIM.has(kind) ? null : rim;
+    return r && recolor ? (sheet: MobSheet) => r(recolor(sheet)) : (r ?? recolor);
+  };
   const look = (sheet: MobSheet, kind: MobKind, shadow: [number, number], facesLeft = true, tint?: number,
     height = MOB_HEIGHT[kind]): MobLook => {
     const l: MobLook = { sheet, height, facesLeft, shadow, shadowTex, tint };
-    return recolor ? lazyRecolor(l, 'sheet', recolor) : l;
+    const bake = bakeFor(kind);
+    return bake ? lazyRecolor(l, 'sheet', bake) : l;
   };
   /** A look with a second sheet (a clam open, a tomb broken), set on it so a lazy sheet stays lazy. */
-  const withAlt = (l: MobLook, alt: MobSheet | undefined): MobLook => {
+  const withAlt = (l: MobLook, alt: MobSheet | undefined, kind: MobKind): MobLook => {
     l.alt = alt;
-    return recolor ? lazyRecolor(l, 'alt', recolor) : l;
+    const bake = bakeFor(kind);
+    return bake ? lazyRecolor(l, 'alt', bake) : l;
   };
   const jiangshi = fakeMobTypes(renderer, art.jiangshi, scene.types, scene.page, scene.mobRes);
   // the looks go by the chapter's map (chapter 7 is the marsh again)
@@ -123,15 +138,15 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     beast: [look(temple?.beast ?? art.jiangshi, 'beast', [44, 13])],
     // chapter 2's clam (shut, and open over its pearl), leech and mosquitoes; chapter 3's snowball,
     // frost child and ice tomb (frozen, and the jiangshi it frees)
-    clam: [withAlt(look(marsh?.clam ?? art.jiangshi, 'clam', [36, 10]), marsh?.clamOpen ?? undefined)],
+    clam: [withAlt(look(marsh?.clam ?? art.jiangshi, 'clam', [36, 10]), marsh?.clamOpen ?? undefined, 'clam')],
     leech: [look(marsh?.leech ?? art.jiangshi, 'leech', [32, 9])],
     mosquito: [look(marsh?.mosquito ?? art.jiangshi, 'mosquito', [14, 5])],
     snowball: [look(snow?.snowball ?? art.jiangshi, 'snowball', [36, 10])],
     frostchild: [look(snow?.frostchild ?? art.jiangshi, 'frostchild', [26, 8])],
-    icetomb: [withAlt(look(snow?.icetomb ?? art.jiangshi, 'icetomb', [34, 10]), snow?.icetombFree ?? undefined)],
+    icetomb: [withAlt(look(snow?.icetomb ?? art.jiangshi, 'icetomb', [34, 10]), snow?.icetombFree ?? undefined, 'icetomb')],
     // chapter 4's Wuchang pair (white, and black from the alt sheet), paper umbrella and ghost peddler;
     // chapter 5's drum demon, eye pillar and soul hook
-    wuchang: [withAlt(look(market?.wuchang ?? art.jiangshi, 'wuchang', [28, 9]), market?.wuchangBlack ?? undefined)],
+    wuchang: [withAlt(look(market?.wuchang ?? art.jiangshi, 'wuchang', [28, 9]), market?.wuchangBlack ?? undefined, 'wuchang')],
     umbrella: [look(market?.umbrella ?? art.jiangshi, 'umbrella', [24, 7])],
     peddler: [look(market?.peddler ?? art.jiangshi, 'peddler', [30, 9])],
     drum: [look(art.peak?.drum ?? art.jiangshi, 'drum', [38, 11])],
