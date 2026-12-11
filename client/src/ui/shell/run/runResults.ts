@@ -1,7 +1,9 @@
 import type { SimState, SpellId } from '@hk/engine';
 import { chapterLook } from '../../../chapterArt';
+import { wornRig } from '../../../game/dyedRig';
 import { BALANCE } from '../../../meta/balance';
 import { evolvedIn } from '../../../meta/codex';
+import { wornDye } from '../../../meta/dyes';
 import { bestTime, noteTime } from '../../../meta/clearTimes';
 import { eventRun } from '../../../meta/events';
 import { noteFall } from '../../../meta/falls';
@@ -19,6 +21,7 @@ import type { DownInfo } from '../../hud/deathInfo';
 import { menuBackdrop } from '../../lobby/lobbyBars';
 import { ResultsScreen } from '../../results/ResultsScreen';
 import type { RankNote } from '../../results/resultsParts';
+import type { PoseInput } from '../../results/resultsPose';
 import type { ShareOffer } from '../../share/shareOffer';
 import { dailyOffer, tomorrowFor, type SettleKit } from './runEnds';
 import { reachedWave } from './runSummary';
@@ -70,11 +73,11 @@ export function settleChapter(k: SettleKit, e: ChapterEnd): void {
   if (paid.firstClear || paid.intro) h.portal.celebrate();
   const share = k.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
   showResults(k, { ...paid, gift, time, tomorrow: tomorrowFor(h, save) }, waves, e.rank, s.outcome === 'lost' ? e.fall : null, cards,
-    buildReview(p), share);
+    buildReview(p), share, { rig: wornRig(h.art, p.monk, wornDye(save, p.monk)?.id ?? null), won });
 }
 
 function showResults(k: SettleKit, reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null,
-  cards: [SpellId, SpellId] | null, review: BuildReview | null, share: ShareOffer | null): void {
+  cards: [SpellId, SpellId] | null, review: BuildReview | null, share: ShareOffer | null, pose: PoseInput): void {
   const h = k.host;
   const { chapter, hard } = k;
   let leaving = false;
@@ -117,5 +120,5 @@ function showResults(k: SettleKit, reward: Reward, waves: number, rank: Promise<
     review,
     share,
   }, offered(k.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, fall, h.art.icons, h.device === 'desktop',
-    menuBackdrop(h.app.renderer, h.art.lobby)));
+    menuBackdrop(h.app.renderer, h.art.lobby), pose));
 }
