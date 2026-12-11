@@ -62,7 +62,11 @@ says nothing and waits for the next chance. When the device is offline (`navigat
 the panel redraws on the browser's `online` and `offline` events while it is open) on a build that
 has the backend, the panel carries a paper slip: offline, the
 progress is kept on this device and syncs by itself once the game is back online
-(`settings.offlineNotice`). A build that plays without the backend (Playgama's sandbox, the
+(`settings.offlineNotice`). When the device is online but the save server has not answered (a
+failed pull or push: `CloudSync.stalled()`), the slip says the server is out of reach for now and
+that the progress is kept here and syncs by itself once it answers (`settings.stalledNotice`);
+meanwhile boot retries every `SYNC_EVERY_MS` and at once when the browser comes back online
+(`CloudSync.reconnect()`), and the slip goes with the first sync that gets through. A build that plays without the backend (Playgama's sandbox, the
 GameDistribution build, development without `?api`) never syncs, so it shows no slip: that line
 would not be true there, and the panel is not offered unless ad privacy gives it a row.
 
