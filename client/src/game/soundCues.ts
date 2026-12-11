@@ -5,9 +5,22 @@ import type { Cue } from '../audio/cues';
 // are silent, so a future online match does not play everyone's feedback on every screen.
 
 const SPELL_CUES = { nova: 'nova', meteor: 'meteor', field: 'field', chain: 'zap' } as const;
-/** A night boss's blows (engine night.ts): the bell's drop is heard as its slam. */
-const NIGHT_CUES = { toll: 'bell', drop: null, spin: 'swish', breath: 'bossCast', ice: 'clang', gale: 'howl', play: 'summon',
-  leash: 'clang' } as const;
+/**
+ * A night boss's blows (engine night.ts), each with its own sound; the bell's drop also slams, so the
+ * crash rings over the thud; the Stone Fiend's rocks fly with the yaksha's boulder sound.
+ */
+const NIGHT_CUES = {
+  toll: 'nightToll',
+  drop: 'nightDrop',
+  spin: 'nightShell',
+  breath: 'bossCast',
+  ice: 'nightIce',
+  gale: 'nightGale',
+  play: 'nightPuppet',
+  leash: 'nightLeash',
+  quake: 'nightQuake',
+  rocks: 'boulder',
+} as const;
 
 export function eventCue(e: SimEvent, local: number): Cue | null {
   switch (e.type) {
@@ -53,6 +66,12 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'bossDown';
     case 'night':
       return NIGHT_CUES[e.move];
+    // the map bosses' act moves (engine bossMoves.ts): the abbot's leap, the carp's geysers, the witch's graves
+    case 'bossMove':
+      return e.move === 'leap' ? 'bossLeap' : e.move;
+    // the rock yaksha's throw (engine yaksha.ts); the landing is the zone's blast
+    case 'boulder':
+      return 'boulder';
     case 'bossBack':
     case 'bossNext':
       return 'splash';
@@ -148,13 +167,14 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
     // a level-up hand's actions: a reroll's new hand deals itself with its own sound, a ban stamps, a skip takes as a pick does
     case 'cards':
       return e.owner !== local ? null : e.action === 'ban' ? 'stamp' : e.action === 'skip' ? 'pick' : null;
-    // the late ground (engine late.ts, props.ts): a mark's wind-up, a serpent surfacing, a fuse lit,
-    // a hazard going off, a prop breaking; the altar and the soldiers have their own cues
+    // the late ground (engine late.ts, props.ts): a mask's drum mark, a serpent surfacing, a fuse
+    // lit, a hazard going off, a prop breaking; the altar and the soldiers have their own cues
     case 'maskMark':
+      return 'maskMark';
     case 'fuseLit':
-      return 'windup';
+      return 'fuseLit';
     case 'serpent':
-      return 'splash';
+      return 'serpent';
     case 'burst':
       return e.kind === 'fuse' ? 'boom' : e.kind === 'mask' ? 'slam' : 'thump';
     case 'propBreak':

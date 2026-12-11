@@ -203,6 +203,59 @@ export const VOICES: Record<Cue, (k: Kit) => void> = {
     k.noise(0.25, 0.8, { cut: 900, to: 200 });
     k.tone(110, 0.2, 0.6, { to: 50 });
   },
+  // a heavy body pushing off and flying: a low thud under a falling whoosh
+  bossLeap: (k) => {
+    k.tone(110, 0.18, 0.9, { to: 50 });
+    k.noise(0.4, 0.8, { type: 'bandpass', cut: 400, to: 1500, q: 1, attack: 0.08 });
+  },
+  geyser: (k) => {
+    k.tone(70, 0.3, 0.7, { to: 40 });
+    k.noise(0.7, 0.9, { cut: 600, to: 4000, attack: 0.05 });
+  },
+  // stone grinding apart over a low crack
+  grave: (k) => {
+    k.noise(0.6, 0.8, { type: 'bandpass', cut: 300, to: 900, q: 1.5, attack: 0.1 });
+    k.tone(75, 0.4, 0.8, { to: 40 });
+  },
+  boulder: (k) => {
+    k.tone(85, 0.35, 1, { to: 35 });
+    k.noise(0.4, 0.9, { cut: 2500, to: 200 });
+  },
+  nightToll: (k) => k.metal(110, BELL, 2.4, 0.9),
+  nightDrop: (k) => {
+    k.tone(70, 0.6, 1, { to: 28 });
+    k.noise(0.5, 0.9, { cut: 900, to: 100 });
+    k.metal(130, BELL, 2.2, 0.7, 0.02);
+  },
+  nightShell: (k) => k.noise(0.8, 0.9, { type: 'bandpass', cut: 250, to: 600, q: 2, attack: 0.1 }),
+  // ice cracking: quick high ticks over a glassy ring
+  nightIce: (k) => {
+    [0, 0.05, 0.12, 0.2].forEach((at) => k.noise(0.05, 0.8, { type: 'highpass', cut: 3000, at }));
+    k.metal(1900, [1, 2.7], 0.5, 0.3);
+  },
+  nightGale: (k) => k.noise(0.9, 0.9, { type: 'bandpass', cut: 400, to: 1200, q: 3, attack: 0.3 }),
+  // wooden knocks of a shadow play, then a small gong
+  nightPuppet: (k) => {
+    [0, 0.12, 0.24].forEach((at) => k.metal(520, WOOD, 0.08, 0.8, at));
+    k.metal(196, GONG, 1.2, 0.5, 0.36);
+  },
+  nightLeash: (k) => {
+    k.noise(0.04, 1, { type: 'highpass', cut: 2500 });
+    k.metal(880, [1, 2.17], 0.3, 0.5, 0.02);
+  },
+  nightQuake: (k) => {
+    k.tone(55, 0.9, 1, { to: 30, attack: 0.05 });
+    k.noise(0.8, 0.9, { cut: 500, to: 80, attack: 0.03 });
+  },
+  maskMark: (k) => {
+    k.tone(90, 0.3, 1, { to: 55 });
+    k.noise(0.05, 0.5, { cut: 1000 });
+  },
+  serpent: (k) => {
+    k.noise(0.25, 0.7, { type: 'highpass', cut: 3500 });
+    k.noise(0.3, 0.8, { cut: 2500, to: 350, at: 0.25 });
+  },
+  fuseLit: (k) => k.noise(0.6, 0.6, { type: 'bandpass', cut: 4500, q: 1, attack: 0.02 }),
   gem: (k) => k.tone(1300, 0.07, 0.6, { to: 1750 }),
   levelUp: (k) => [523, 659, 784, 1047].forEach((f, i) => k.tone(f, 0.3, 0.6, { type: 'triangle', at: i * 0.06 })),
   pick: (k) => {

@@ -45,11 +45,13 @@ export const monkFoesKo: Table<typeof monkFoesEn> = {
     drum: { name: '북 마귀', line: '북소리마다 무리가 더 빨라진다.' },
     eyepillar: { name: '눈알 기둥', line: '땅 위로 광선을 휩쓴다.' },
     hook: { name: '혼 갈고리', line: '갈고리를 던져 끌어당긴다.' },
+    yaksha: { name: '바위 야차', line: '서 있는 자리에 바위를 던진다. 떨어지면 파편이 튄다.' },
     demon: { line: '산꼭대기에서 기다리는 너 자신의 그림자.' },
     bell: { line: '굶주린 채 깨어난 옛 절의 종. 종 아래나 멀리로, 고리 안은 피하자.' },
     turtle: { line: '늪보다 오래되었다. 뒤집히기 전까진 등딱지가 모든 공격을 튕겨 낸다.' },
     ogre: { line: '고개에 폭풍을 불러온다. 얼음 뒤에 숨자.' },
     puppeteer: { line: '귀신 시장의 모든 줄을 조종한다. 그림자 중 진짜는 하나뿐.' },
+    golem: { line: '땅을 밟아 균열을 낸다. 피한 뒤 멈춰 있을 때 때려라.' },
   },
   shareCard: {
     game: 'Holy Kicker',

@@ -16,6 +16,9 @@ export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' 
   'fuse' | 'map' | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
 
 /** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
+/** The map bosses' act moves (engine 66). */
+export type BossMove = 'leap' | 'geyser' | 'grave';
+
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;
 
 /** What a hit landed on: a horde mob (by index), an elite or the boss. */
@@ -88,6 +91,10 @@ export type SimEvent =
   | { type: 'bossDive'; x: number; y: number }
   | { type: 'bossWindup' }
   | { type: 'bossSlam'; x: number; y: number; radius: number }
+  /** A map boss's act move (foes.ts ABBOT_LEAP, CARP_GEYSER, WITCH_GRAVES) marked its ground at (x, y). */
+  | { type: 'bossMove'; move: BossMove; x: number; y: number }
+  /** A rock yaksha at (x, y) threw its boulder at (tx, ty) (it lands as a ground zone). */
+  | { type: 'boulder'; x: number; y: number; tx: number; ty: number }
   | { type: 'bossDown' }
   | { type: 'bossBack' }
   /** The next boss of a boss rush (systems/waves.ts rushNext) came in. */

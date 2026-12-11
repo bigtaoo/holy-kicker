@@ -88,7 +88,7 @@ function goalCountdown(wave: number, waveT: number, chest: number, last: number)
 }
 
 /** What the watch reads and drives of the run's game. */
-export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy'>;
+export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy' | 'barUp'>;
 
 export interface RunWatchDeps {
   chapter: number;
@@ -248,6 +248,7 @@ export class RunWatch {
       this.held = false;
       if (game.paused) d.hold!.start();
     }
+    hud.setBarUp(game.barUp);
     hud.update(dt);
     hud.setTick(s.tick);
     if ((this.foeWait -= dt) <= 0) {

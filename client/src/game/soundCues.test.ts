@@ -70,10 +70,10 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'kickRing', owner: 0, x: 0, y: 0, radius: 1, n: 4 }, 0)).toBe('slam');
     expect(eventCue({ type: 'bellUp', owner: 1 }, 1)).toBe('bell');
   });
-  it('sounds the late ground: wind-ups, bursts by kind, breaking props, map mechanics', () => {
-    expect(eventCue({ type: 'maskMark', x: 0, y: 0 }, 0)).toBe('windup');
-    expect(eventCue({ type: 'fuseLit', x: 0, y: 0 }, 0)).toBe('windup');
-    expect(eventCue({ type: 'serpent', x: 0, y: 0 }, 0)).toBe('splash');
+  it('sounds the late ground: marks, serpents, fuses, bursts by kind, breaking props, map mechanics', () => {
+    expect(eventCue({ type: 'maskMark', x: 0, y: 0 }, 0)).toBe('maskMark');
+    expect(eventCue({ type: 'fuseLit', x: 0, y: 0 }, 0)).toBe('fuseLit');
+    expect(eventCue({ type: 'serpent', x: 0, y: 0 }, 0)).toBe('serpent');
     expect(eventCue({ type: 'burst', kind: 'fuse', x: 0, y: 0, radius: 1 }, 0)).toBe('boom');
     expect(eventCue({ type: 'burst', kind: 'mask', x: 0, y: 0, radius: 1 }, 0)).toBe('slam');
     expect(eventCue({ type: 'burst', kind: 'gas', x: 0, y: 0, radius: 1 }, 0)).toBe('thump');
@@ -83,10 +83,22 @@ describe('eventCue', () => {
     expect(eventCue({ type: 'mapEvent', kind: 'soldiers', x: 0, y: 0 }, 0)).toBe('howl');
     expect(eventCue({ type: 'mapEvent', kind: 'altar', x: 0, y: 0 }, 0)).toBe('woodfish');
   });
-  it("sounds the night bosses' blows, the bell's drop as its slam", () => {
-    expect(eventCue({ type: 'night', move: 'toll', x: 0, y: 0 }, 0)).toBe('bell');
-    expect(eventCue({ type: 'night', move: 'drop', x: 0, y: 0 }, 0)).toBeNull();
-    expect(eventCue({ type: 'night', move: 'gale', x: 0, y: 0 }, 0)).toBe('howl');
-    expect(eventCue({ type: 'night', move: 'leash', x: 0, y: 0 }, 0)).toBe('clang');
+  it("sounds each of the night bosses' blows", () => {
+    expect(eventCue({ type: 'night', move: 'toll', x: 0, y: 0 }, 0)).toBe('nightToll');
+    expect(eventCue({ type: 'night', move: 'drop', x: 0, y: 0 }, 0)).toBe('nightDrop');
+    expect(eventCue({ type: 'night', move: 'spin', x: 0, y: 0 }, 0)).toBe('nightShell');
+    expect(eventCue({ type: 'night', move: 'breath', x: 0, y: 0 }, 0)).toBe('bossCast');
+    expect(eventCue({ type: 'night', move: 'ice', x: 0, y: 0 }, 0)).toBe('nightIce');
+    expect(eventCue({ type: 'night', move: 'gale', x: 0, y: 0 }, 0)).toBe('nightGale');
+    expect(eventCue({ type: 'night', move: 'play', x: 0, y: 0 }, 0)).toBe('nightPuppet');
+    expect(eventCue({ type: 'night', move: 'leash', x: 0, y: 0 }, 0)).toBe('nightLeash');
+    expect(eventCue({ type: 'night', move: 'quake', x: 0, y: 0 }, 0)).toBe('nightQuake');
+    expect(eventCue({ type: 'night', move: 'rocks', x: 0, y: 0 }, 0)).toBe('boulder');
+  });
+  it("sounds the map bosses' act moves and the rock yaksha's throw", () => {
+    expect(eventCue({ type: 'bossMove', move: 'leap', x: 0, y: 0 }, 0)).toBe('bossLeap');
+    expect(eventCue({ type: 'bossMove', move: 'geyser', x: 0, y: 0 }, 0)).toBe('geyser');
+    expect(eventCue({ type: 'bossMove', move: 'grave', x: 0, y: 0 }, 0)).toBe('grave');
+    expect(eventCue({ type: 'boulder', x: 0, y: 0, tx: 1, ty: 1 }, 0)).toBe('boulder');
   });
 });

@@ -45,11 +45,13 @@ export const monkFoesPt: Table<typeof monkFoesEn> = {
     drum: { name: 'Demônio do Tambor', line: 'Cada batida deixa a horda mais rápida.' },
     eyepillar: { name: 'Pilar do Olho', line: 'Varre o chão com um raio.' },
     hook: { name: 'Gancho de Almas', line: 'Lança um gancho que puxa você.' },
+    yaksha: { name: 'Yaksha de Pedra', line: 'Arremessa uma rocha onde você está. Ela se parte em estilhaços.' },
     demon: { line: 'Sua própria sombra, esperando no pico.' },
     bell: { line: 'O velho sino do templo, que acordou faminto. Embaixo dele ou bem longe, nunca no seu anel.' },
     turtle: { line: 'Mais velha que o pântano. O casco desvia todo golpe até ela virar de costas.' },
     ogre: { line: 'Chama a ventania passo abaixo. Esconda-se atrás do gelo.' },
     puppeteer: { line: 'Puxa todos os fios do mercado. Só uma das figuras é ele.' },
+    golem: { line: 'Abre uma fenda no chão com uma pisada. Desvie e bata enquanto ele está preso.' },
   },
   shareCard: {
     game: 'Holy Kicker',

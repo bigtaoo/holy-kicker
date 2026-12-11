@@ -97,11 +97,12 @@ const PIECES: Record<ChapterPiece, Piece> = {
     },
     drop: (art) => void (art.marsh = null),
   },
-  // the night bosses (engine night.ts): the Soul-Eating Bell, Old Softshell, the Snow Ogre, the Shadow Puppeteer
+  // the night bosses (engine night.ts): the Soul-Eating Bell, Old Softshell, the Snow Ogre, the Shadow Puppeteer, the Stone Fiend
   bell: nightPiece('bell', 'ch1', 'art/ch1/mobs/bell'),
   turtle: nightPiece('turtle', 'ch2', 'art/ch2/mobs/softshell'),
   ogre: nightPiece('ogre', 'ch3', 'art/ch3/mobs/ogre'),
   puppeteer: nightPiece('puppeteer', 'ch4', 'art/ch4/mobs/puppeteer'),
+  golem: nightPiece('golem', 'ch5', 'art/ch5/mobs/golem'),
   // the Black Carp King
   carp: {
     pack: 'ch2',
@@ -165,7 +166,7 @@ const PIECES: Record<ChapterPiece, Piece> = {
   peak: {
     pack: 'ch5',
     async load(platform, { ground, deco }, art, got) {
-      const [cave, caveDeco, monk, shadow, demon, drum, eyepillar, hook] = await Promise.all([
+      const [cave, caveDeco, monk, shadow, demon, drum, eyepillar, hook, yaksha] = await Promise.all([
         ground === 'flat' ? null : Assets.load<Texture>('art/ch5/ground/cave.png'),
         deco === 'none' ? null : loadDeco(platform, 'art/ch5/ground/cave_deco'),
         sheet(platform, 'art/ch5/mobs/monk', got),
@@ -175,9 +176,11 @@ const PIECES: Record<ChapterPiece, Piece> = {
         monkSheet(platform, 'art/ch5/mobs/drum', got),
         monkSheet(platform, 'art/ch5/mobs/eyepillar', got),
         monkSheet(platform, 'art/ch5/mobs/hook', got),
+        // the rock yaksha, its elite
+        monkSheet(platform, 'art/ch5/mobs/yaksha', got),
       ]);
       art.stages[4] = { ground: cave, deco: caveDeco, style: PEAK_DECO, mist: null };
-      art.peak = { monk, shadow, demon, drum, eyepillar, hook };
+      art.peak = { monk, shadow, demon, drum, eyepillar, hook, yaksha };
     },
     drop: (art) => void (art.peak = null),
   },

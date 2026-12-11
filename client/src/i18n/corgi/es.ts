@@ -154,6 +154,7 @@ export const corgiEs: Table<typeof corgiEn> = {
     turtle: 'Viejo Lomo Blindado',
     ogre: 'Yeti de escarcha',
     puppeteer: 'Holoembaucador',
+    golem: 'Titán Sísmico',
   },
   story: {
     monk: 'Comando',
@@ -213,6 +214,7 @@ export const corgiEs: Table<typeof corgiEn> = {
       turtle: 'Ya era viejo cuando este pantano era un río. Llama a mi caparazón, cachorro.',
       ogre: 'El paso está cerrado. Lo dice el viento.',
       puppeteer: 'Aquí cada bicho baila al ritmo de mi señal. Encuéntrame, si puedes.',
+      golem: '¿Notas temblar el suelo? Solo soy yo caminando.',
     },
     finale: {
       bossBefore: 'Todos los bichos que reventaste, aquí a la vez. Y yo los dirijo.',

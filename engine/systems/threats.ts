@@ -46,7 +46,10 @@ export function threatSystem(s: SimState): void {
   }
 }
 
-/** Ages every zone; one at THREATS.warn goes off, hurting the players in it. */
+/**
+ * Ages every zone; one at THREATS.warn goes off, hurting the players in it (and letting out its mob or
+ * bursting into its shards, if it has them).
+ */
 export function zoneSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void {
   const p = THREATS;
   let w = 0;
@@ -58,6 +61,11 @@ export function zoneSystem(s: SimState, events: SimEvent[], hurt: HurtFn): void 
     }
     events.push({ type: 'blast', x: z.x, y: z.y, radius: z.radius });
     for (const pl of s.players) if (dist2(z.x - pl.x, z.y - pl.y) < z.radius * z.radius) hurt(pl.owner, z.hurt, 'zone', z.x, z.y);
+    if (z.raise) {
+      s.spawns.push({ kind: z.raise, x: z.x, y: z.y });
+      events.push({ type: 'summon', x: z.x, y: z.y });
+    }
+    if (z.shards) ring(s, z.x, z.y, z.radius, z.shards, 0);
   }
   s.zones.length = w;
 }

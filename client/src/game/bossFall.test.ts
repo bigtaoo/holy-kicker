@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BossFall, FALL_TIME, fallPose } from './bossFall';
+import { BossFall, FALL_TIME, fallPose, hopLift } from './bossFall';
 
 describe('boss fall', () => {
   it('stands until the blow, then sinks and is gone by the end', () => {
@@ -25,5 +25,14 @@ describe('boss fall', () => {
     expect(f.step(true, 0).alpha).toBe(0);
     expect(f.step(false, 0.1).alpha).toBe(1);
     expect(f.step(true, 0.1).alpha).toBe(1);
+  });
+
+  it('leaps up quickly and drops onto its circle', () => {
+    expect(hopLift(0)).toBe(0);
+    expect(hopLift(1)).toBeCloseTo(0);
+    expect(hopLift(-1)).toBe(0);
+    // the top comes after the middle, and the hero sees the boss high in the air
+    expect(hopLift(0.6)).toBeGreaterThan(hopLift(0.4));
+    expect(Math.max(...[0.3, 0.5, 0.6, 0.7].map(hopLift))).toBeGreaterThan(1);
   });
 });

@@ -154,6 +154,7 @@ export const monkIt: Table<typeof monkEn> = {
     turtle: 'Vecchia Guscio Molle',
     ogre: 'Orco delle nevi',
     puppeteer: 'Burattinaio d\'ombra',
+    golem: 'Demone di Pietra',
   },
   story: {
     monk: 'Piccolo monaco',
@@ -213,6 +214,7 @@ export const monkIt: Table<typeof monkEn> = {
       turtle: 'Ero già vecchia quando questa palude era un fiume. Bussa pure al mio guscio, monaco.',
       ogre: 'Il passo è chiuso. Lo dice il vento.',
       puppeteer: 'In questo mercato tutti ballano appesi ai miei fili. Trovami, se ci riesci.',
+      golem: "Questa montagna c'era prima del tuo tempio. Ci sarà anche dopo.",
     },
     finale: {
       bossBefore: 'Ogni nemico che hai preso a calci, qui tutti insieme. E li guido io.',

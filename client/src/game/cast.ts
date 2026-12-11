@@ -9,7 +9,7 @@ import { EliteCrowd, EliteView } from './eliteView';
 import type { FxPool } from './fx';
 import type { Art } from './Game';
 import { MOB_HEIGHT } from './hordeView';
-import { NIGHT_SCALE } from './nightSize';
+import { NIGHT_SCALE, PUPPET_SCALE } from './nightSize';
 import { NightView } from './nightView';
 import { fakeMobTypes } from './mobTypes';
 import type { MobLook, MobSheet } from './mobView';
@@ -44,6 +44,8 @@ const TONGUE_TINT = 0xc4b8e0;
 const EFFIGY_TINT = 0xe4f0ff;
 /** The door god, chapter 4's elite: a big statue. */
 const DOOR_GOD_HEIGHT = 155;
+/** The rock yaksha, chapter 5's elite: a little taller still, its boulder held over its head. */
+const YAKSHA_HEIGHT = 170;
 /** The Bone Witch is drawn a little taller than the abbot, the Underworld Judge taller still. */
 const WITCH_SCALE = 1.1;
 const JUDGE_SCALE = 1.2;
@@ -158,7 +160,7 @@ export function hordeLooks(renderer: Renderer, art: Art, scene: SceneOptions, ch
     serpent: [late ? look(late.serpent, 'serpent', [34, 10]) : look(marsh?.leech ?? art.jiangshi, 'serpent', [32, 9], true, LATE_TINT)],
     fuse: [late ? look(late.fuse, 'fuse', [30, 9]) : look(market?.lantern ?? art.jiangshi, 'fuse', [26, 8], true, LATE_TINT)],
     // the puppeteer's puppets: his own sheet, see-through lavender, casting no shadow
-    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT, scene.bossSize * NIGHT_SCALE.puppeteer),
+    puppet: [{ ...look(art.bosses.puppeteer ?? art.jiangshi, 'puppet', [0, 0], true, PUPPET_TINT, scene.bossSize * PUPPET_SCALE),
       alpha: PUPPET_ALPHA }],
   };
 }
@@ -180,6 +182,8 @@ export function makeElites(renderer: Renderer, world: Container, art: Art, scene
     toadKing: { sheet: art.marsh?.toadKing ?? art.jiangshi, height: TOAD_KING_HEIGHT, facesLeft: true, shadow: [70, 20], shadowTex },
     wolfLeader: { sheet: art.snow?.wolfLeader ?? art.jiangshi, height: WOLF_LEADER_HEIGHT, facesLeft: true, shadow: [64, 16], shadowTex },
     doorGod: { sheet: art.ghost?.doorGod ?? art.jiangshi, height: DOOR_GOD_HEIGHT, facesLeft: true, shadow: [60, 18], shadowTex },
+    yaksha: { sheet: art.peak?.yaksha ?? art.ghost?.doorGod ?? art.jiangshi, height: YAKSHA_HEIGHT, facesLeft: true, shadow: [58, 17],
+      shadowTex },
   };
   // the monk's second twin is the court lady (her rim baked in like the general's)
   const lady: MobLook | null = art.elites ? { ...looks.charger, sheet: art.elites.lady } : null;

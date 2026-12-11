@@ -155,6 +155,7 @@ export const corgiPl: Table<typeof corgiEn> = {
     turtle: 'Stary Pancernik',
     ogre: 'Mroźny yeti',
     puppeteer: 'Holo-kuglarz',
+    golem: 'Tytan Wstrząsów',
   },
   story: {
     monk: 'Komandos',
@@ -214,6 +215,7 @@ export const corgiPl: Table<typeof corgiEn> = {
       turtle: 'Byłem stary, gdy te bagna były rzeką. Zapukaj w moją skorupę, szczeniaku.',
       ogre: 'Przełęcz zamknięta. Tak mówi wiatr.',
       puppeteer: 'Tu każdy robal tańczy w rytm mojego sygnału. Znajdź mnie, jeśli zdołasz.',
+      golem: 'Czujesz, jak ziemia drży? To tylko ja idę.',
     },
     finale: {
       bossBefore: 'Każdy robal, którego rozwaliłeś, tu naraz. A ja im przewodzę.',

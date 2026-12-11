@@ -58,3 +58,13 @@ export class BossFall {
     return fallPose(this.t);
   }
 }
+
+const HOP_HEIGHT = 1.1;
+// above 1 the top comes late, so it hangs over the hero and drops hard onto its circle
+const HOP_EASE = 1.4;
+
+/** How high a leaping boss is, as a share of its height, `k` of the way (0..1) from take-off to landing: up, a hang, down hard. */
+export function hopLift(k: number): number {
+  const t = Math.min(1, Math.max(0, k));
+  return HOP_HEIGHT * Math.sin(Math.PI * Math.pow(t, HOP_EASE));
+}

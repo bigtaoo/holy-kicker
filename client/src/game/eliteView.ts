@@ -1,5 +1,5 @@
 import { Graphics, type Container, type Renderer, type Sprite } from 'pixi.js';
-import { DASH_TICKS, DOOR_GOD, ELITE, FP, THREATS, TOAD_KING, WOLF_LEADER, type Elite, type EliteKind } from '@hk/engine';
+import { DASH_TICKS, DOOR_GOD, ELITE, FP, THREATS, TOAD_KING, WOLF_LEADER, YAKSHA, type Elite, type EliteKind } from '@hk/engine';
 import { AffixBadges } from './affixBadge';
 import type { BossBar } from './bossBar';
 import type { FxPool } from './fx';
@@ -16,7 +16,8 @@ import { makeRing } from './stageArt';
 // down the same lane and, every other time, swells up to howl (the ring is howlFx). Chapter 4's
 // door god faces where it turns, not at the hero, and a pale arc on the ground marks the side
 // its shield guards; it rises and trembles while its halberd is up (the circle is the threat
-// layer's) and, winded, sags with the arc gone: the time to hit it from the front.
+// layer's) and, winded, sags with the arc gone: the time to hit it from the front. Chapter 5's rock
+// yaksha swells and trembles as it heaves its boulder; the throw itself is the threat layer's.
 
 const VIOLET = 0xb04cff;
 const OUTLINE = 0x140c18;
@@ -26,6 +27,7 @@ const STOP: Record<EliteKind, number> = {
   toadKing: TOAD_KING.stopDist / FP,
   wolfLeader: ELITE.stopDist / FP,
   doorGod: DOOR_GOD.stopDist / FP,
+  yaksha: YAKSHA.stopDist / FP,
 };
 const SHIELD = 0xd8f0ff;
 /** The door god's guarded arc on the ground: its radius (world units), flattened like the shadows. */
@@ -80,6 +82,7 @@ export class EliteView {
     this.badges.set(e?.affixes ?? 0, e?.guard ?? 0);
     const charger = this.kind === 'charger' || this.kind === 'wolfLeader';
     const statue = this.kind === 'doorGod';
+    const thrower = this.kind === 'yaksha';
     this.lane.visible = !!e && charger && (e.phase === 'aim' || e.phase === 'dash');
     if (!e) return;
     this.time += dt;
@@ -90,6 +93,8 @@ export class EliteView {
       0
       : statue && e.phase === 'aim' ?
       HOWL_SWELL * Math.min(1, (e.t + alpha) / THREATS.warn)
+      : thrower && e.phase === 'aim' ?
+      SWELL * Math.min(1, (e.t + alpha) / YAKSHA.lift)
       : !charger && e.phase === 'aim' ?
       SWELL * Math.min(1, (e.t + alpha) / TOAD_KING.windup)
       : e.phase === 'howl' ?
@@ -97,7 +102,7 @@ export class EliteView {
       : 0;
     if (twin) this.mob.swell += TWIN_SWELL;
     if (e.stun > 0 || e.phase === 'howl') speed = 0;
-    else if (statue && e.phase === 'aim') {
+    else if ((statue || thrower) && e.phase === 'aim') {
       speed = 0;
       x += Math.sin(this.time * 60) * 3;
     } else if (!charger) {

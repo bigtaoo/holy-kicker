@@ -45,11 +45,13 @@ export const monkFoesJa: Table<typeof monkFoesEn> = {
     drum: { name: '太鼓鬼', line: '太鼓を打つたびに群れが速くなる。' },
     eyepillar: { name: '目玉柱', line: '光線で地面をなぎ払う。' },
     hook: { name: '魂の鉤', line: '鉤を投げて引き寄せる。' },
+    yaksha: { name: '岩夜叉', line: '立っている場所に大岩を投げる。落ちると破片が飛び散る。' },
     demon: { line: '峰の頂で待つ、己自身の影。' },
     bell: { line: '飢えて目覚めた古寺の鐘。真下か遠くへ。輪の中に立つな。' },
     turtle: { line: '沼より古い。ひっくり返るまで、甲羅があらゆる攻撃をはじく。' },
     ogre: { line: '峠に暴風を呼び下ろす。氷の陰に隠れよう。' },
     puppeteer: { line: '鬼市の糸をすべて操る。人影のうち本物は一人だけ。' },
+    golem: { line: '地面に亀裂を踏み抜く。かわして、動けないうちに叩け。' },
   },
   shareCard: {
     game: 'Holy Kicker',

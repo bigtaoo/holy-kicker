@@ -196,19 +196,25 @@ export const HURT = {
   /** The Inner Demon's dark spell (a zone going off) and its landing after a staff leap. */
   demonSpell: 14,
   demonLeap: 20,
+  /** The act bosses' moves (foes.ts ABBOT_LEAP, CARP_GEYSER, WITCH_GRAVES): the abbot landing, a geyser, a grave opening. */
+  leap: 22,
+  geyser: 14,
+  grave: 12,
+  /** The rock yaksha's boulder landing (foes.ts YAKSHA; its shards are bullets). */
+  boulder: 16,
 };
 
 /**
  * The elite kinds: the big jiangshi charges, the toad king spits fans and poison pools, the
- * wolf leader charges and howls, the door god shields itself and smashes.
+ * wolf leader charges and howls, the door god shields itself and smashes, the rock yaksha throws
+ * boulders that burst.
  */
-export type EliteKind = 'charger' | 'toadKing' | 'wolfLeader' | 'doorGod';
+export type EliteKind = 'charger' | 'toadKing' | 'wolfLeader' | 'doorGod' | 'yaksha';
 
 /**
- * Each map's elite. Map 5
- * has none of its own: its elite waves bring two earlier ones at once (ELITE_PAIRS).
+ * Each map's elite. Map 5's elite waves bring its rock yaksha with an earlier one (ELITE_PAIRS).
  */
-export const CHAPTER_ELITES: readonly EliteKind[] = ['charger', 'toadKing', 'wolfLeader', 'doorGod', 'doorGod'];
+export const CHAPTER_ELITES: readonly EliteKind[] = ['charger', 'toadKing', 'wolfLeader', 'doorGod', 'yaksha'];
 
 /**
  * The boss kinds: the Fallen Abbot slams, the Black Carp King dives and surfaces, the Bone

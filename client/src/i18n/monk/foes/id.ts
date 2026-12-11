@@ -45,11 +45,13 @@ export const monkFoesId: Table<typeof monkFoesEn> = {
     drum: { name: 'Iblis Gendang', line: 'Tiap pukulan membuat gerombolan makin cepat.' },
     eyepillar: { name: 'Pilar Mata', line: 'Menyapukan sinar di atas tanah.' },
     hook: { name: 'Kait Jiwa', line: 'Melempar kait yang menyeretmu mendekat.' },
+    yaksha: { name: 'Yaksha Batu', line: 'Melempar batu besar ke tempatmu berdiri. Pecah jadi serpihan.' },
     demon: { line: 'Bayanganmu sendiri, menunggu di puncak.' },
     bell: { line: 'Lonceng kuil tua, bangun dalam lapar. Di bawahnya atau jauh, jangan di dalam cincinnya.' },
     turtle: { line: 'Lebih tua dari rawa. Cangkangnya menangkis tiap pukulan sampai ia terbalik.' },
     ogre: { line: 'Memanggil badai ke celah. Berlindung di balik es.' },
     puppeteer: { line: 'Menarik setiap tali di pasar. Hanya satu sosok yang benar-benar dia.' },
+    golem: { line: 'Menghentak retakan di tanah. Hindari, lalu pukul saat ia tersangkut.' },
   },
   shareCard: {
     game: 'Holy Kicker',

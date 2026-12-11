@@ -1,11 +1,11 @@
 import { Container, Sprite, type Renderer, type Texture } from 'pixi.js';
-import { BOSS, FP, TICK_RATE, type Boss as BossState } from '@hk/engine';
+import { BOSS, FP, THREATS, TICK_RATE, type Boss as BossState } from '@hk/engine';
 import { BossBar } from './bossBar';
-import { BossFall, placeFallen } from './bossFall';
+import { BossFall, hopLift, placeFallen } from './bossFall';
 import { DarkAura } from './darkAura';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
-import { makeShadow } from './shadow';
+import { makeShadow, sizeShadow } from './shadow';
 import { TaoActor, type TaoAsset } from './tao/TaoActor';
 import { ZONE_TOP_Z, zoneTextures } from './threatView';
 
@@ -79,6 +79,10 @@ export class Boss {
     }
     this.aura?.update(dt);
     placeFallen(this.view, this.shadow, pose, x, y);
+    // a leap (act 2, engine bossMoves.ts): up off the ground and down onto its circle, the shadow shrinking under it
+    const lift = b.phase === 'act' ? hopLift((b.t + alpha) / THREATS.warn) : 0;
+    this.view.y -= lift * this.height;
+    sizeShadow(this.shadow, this.height * 0.42, this.height * 0.11, 1 - 0.4 * Math.min(1, lift));
     if (this.tint > 0) this.tint = Math.max(0, this.tint - dt);
     this.actor.view.tint = flash(this.tint / HURT_TINT_TIME, b.empowered ? EMPOWERED_TINT : 0xffffff);
     this.drawZone(b, alpha);
@@ -96,6 +100,11 @@ export class Boss {
   windup(b: BossState): void {
     this.actor.play('slam', true);
     if (b.zoneX !== b.x) this.facing = b.zoneX < b.x ? -1 : 1;
+  }
+
+  /** The sim started a leap: the fists go up as it springs. */
+  leap(): void {
+    this.actor.play('slam', true);
   }
 
   /** A ball or spell hit. Returns the height to show the damage number at. */

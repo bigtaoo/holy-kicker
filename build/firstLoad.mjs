@@ -25,8 +25,10 @@ const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
  * (the replay watcher and the loadout import the engine), so new engine code weighs on the first screen.
  * Merged with A2, M-B and A3: 376.9; the gate keeps about 1 kB of room. Next to lighten: take the engine out
  * of the lobby's entry (the run and the replay watcher could fetch it as a chunk).
+ * G2 (engine 66): 379.0, the map bosses' act moves, the Stone Fiend and the rock yaksha with their words, all
+ * engine code; the gate keeps about 1 kB of room until the engine leaves the entry.
  */
-export const GATE_KB = 378;
+export const GATE_KB = 380;
 
 /** The scripts index.html loads up front: its module entries and modulepreload links, as paths in the dist. */
 export function htmlScripts(html) {
