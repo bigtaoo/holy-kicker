@@ -19,8 +19,10 @@ export interface PoseInput {
 
 /** The room under the header for the monk and his floor. */
 export const POSE_ROOM = 430;
+/** The least room under the header that still shows him whole on his floor (his head stands 326 up). */
+export const POSE_LEAST = 335;
 /** The monk's height in the scene. */
-const MONK_H = 300;
+const MONK_H = 290;
 /** The floor's depth under the horizon. */
 const FLOOR = 130;
 /** A won pose kicks once in this many seconds. */
@@ -54,7 +56,7 @@ export class ResultsPose {
     scene.mask = mask;
     const ground = h - FLOOR;
     scene.addChild(sky(w, ground), moon(-w / 2 + 130, 250), hall(w, ground), floor(w, h, ground));
-    const feet = ground + FLOOR * 0.55;
+    const feet = ground + FLOOR * 0.72;
     scene.addChild(glow(feet, input.won));
     const shadow = new Graphics().ellipse(0, feet, MONK_H * 0.32, MONK_H * 0.07).fill({ color: TEMPLE.outline, alpha: 0.35 });
     this.actor = new TaoActor(input.rig);

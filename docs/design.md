@@ -97,7 +97,10 @@ launch → load → silent sign-in → [first launch] title → PLAY → chapter
   A landscape chapter result (A2, 2026-12-11) gives its left half to a stage: the monk in a temple
   courtyard under the moon, framed by lacquer posts, idle with a kick every few seconds after a win
   and held in his hurt pose after a loss, with the header over him; the rewards, or on Build the
-  build list, fill the right column (`ui/results/resultsPose.ts`).
+  build list, fill the right column (`ui/results/resultsPose.ts`). Where they would overflow a
+  16:9 frame (a lost run's goal card, training tip, rewards and grit), the last of them stand under
+  the courtyard instead, revealed after the right column, so the panel keeps its full size and no
+  label shrinks under the minimum (`poseSplit` in `ui/results/resultsLayout.ts`).
 
 ## Chapters (the run)
 

@@ -19,8 +19,8 @@ import { uiSound } from '../widgets/uiSound';
 import { lessonPart, type LessonChoice } from './resultsTechnique';
 import { newcomerUnlocks, unlocksPart } from './resultsUnlocks';
 import { REVEAL, REVEALED, partIn } from './resultsReveal';
-import { fitScale, rowCentres, WIDE_GAP, WIDE_PAD, widePlan } from './resultsLayout';
-import { POSE_ROOM, ResultsPose, type PoseInput } from './resultsPose';
+import { fitScale, poseSplit, rowCentres, WIDE_PAD, wideBand, widePlan } from './resultsLayout';
+import { POSE_LEAST, POSE_ROOM, ResultsPose, type PoseInput } from './resultsPose';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { panelKey } from '../widgets/panelKeys';
 import { COLORS } from '../widgets/colors';
@@ -92,6 +92,8 @@ const INNER_W = 840;
 const GAP = 30;
 /** The buttons' gap in a landscape row. */
 const ROW_GAP = 30;
+/** The frame's margin round the landscape panel. */
+const WIDE_MARGIN = 40;
 
 export class ResultsScreen implements Screen {
   readonly results = true;
@@ -277,7 +279,7 @@ export class ResultsScreen implements Screen {
     const plan = widePlan(INNER_W, run.map(([, h]) => h), haul.map(([, h]) => h));
     const card = new Container();
     // the tabs and the Share button stand half over the top edge: room for them above a tall panel
-    const k = fitScale(plan.w, plan.h, f.w, f.h, tabs ? 90 : 40);
+    const k = fitScale(plan.w, plan.h, f.w, f.h, WIDE_MARGIN);
     card.scale.set(k);
     card.position.set(f.w / 2, f.h / 2);
     const rule = { color: COLORS.outline, alpha: 0.45, width: 4 };
@@ -307,15 +309,16 @@ export class ResultsScreen implements Screen {
   }
 
   /**
-   * Landscape with the run's monk: the header over his courtyard in the left column, as tall as the
-   * right column or the room he needs, whichever is more; the other parts down the right one in their
-   * order, so the reveal and the ceremony keep their timing.
+   * Landscape with the run's monk: the header over his courtyard heads the left column, the other parts
+   * go down the right one in their order, as many as fit the frame unshrunk; the last that do not stand
+   * under the courtyard (poseSplit), revealed after the right column, so the order holds.
    */
-  private posed(f: UiFrame, header: Part, right: Part[], tabs: boolean, pose: PoseInput): void {
-    const rightH = right.reduce((n, [, h]) => n + h, 0) + WIDE_GAP * Math.max(0, right.length - 1);
-    const stageH = Math.max(header[1] + POSE_ROOM, rightH);
+  private posed(f: UiFrame, header: Part, rest: Part[], tabs: boolean, pose: PoseInput): void {
+    const band = wideBand(f.h, WIDE_MARGIN);
+    const { keep, stageH } = poseSplit(header[1], rest.map(([, h]) => h), band, POSE_LEAST, POSE_ROOM);
     this.stage = new ResultsPose(pose, INNER_W, stageH);
-    this.wide(f, [[this.stage.view, stageH]], right, tabs);
+    const cut = rest.length - keep;
+    this.wide(f, [[this.stage.view, stageH], ...rest.slice(cut)], rest.slice(0, cut), tabs, keep);
     // the header stands over the sky, revealed first as before; the courtyard is the panel's own picture
     const [view] = header;
     this.parts[0] = [view, 0];
