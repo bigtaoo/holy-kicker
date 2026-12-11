@@ -53,7 +53,9 @@ class FakeDeck implements MusicDeck {
   setPaused() {}
 }
 
-function setup() {
+const LOBBY = { lobby: { path: 'audio/music/lobby.mp3', length: 64 } };
+
+function setup(music: object = LOBBY, packs: string[] = []) {
   let gesture = () => {};
   let other: (playing: boolean) => void = () => {};
   const ctx = fakeContext();
@@ -67,8 +69,11 @@ function setup() {
       onOtherAudio: (cb) => void (other = cb),
       musicDecks: () => decks,
     },
-    loadPack: () => Promise.resolve(),
-    readText: () => Promise.resolve(JSON.stringify({ music: { lobby: { path: 'audio/music/lobby.mp3', length: 64 } } })),
+    loadPack: (name) => {
+      packs.push(name);
+      return Promise.resolve();
+    },
+    readText: () => Promise.resolve(JSON.stringify({ music })),
     readBinary: () => Promise.reject(new Error('none')),
   };
   const sound = new Sound(host, 5, 5);
@@ -108,5 +113,18 @@ describe("Sound and the player's own music", () => {
     await settle();
     const master = (sound as unknown as { master: { gain: ReturnType<typeof param> } }).master.gain;
     expect(master.value).toBeCloseTo(0.8 * 0.6, 5);
+  });
+});
+
+describe('Sound and the music in a pack of its own', () => {
+  it("plays the battle music on a map until the map's pack has loaded, then its own track", async () => {
+    const packs: string[] = [];
+    const snow = { path: 'audio_maps/snow.mp3', length: 160, pack: 'audio_maps' };
+    const { sound, decks, start } = setup({ battle: { path: 'audio/music/battle.mp3', length: 68 }, snow }, packs);
+    start();
+    await settle();
+    expect(packs).toEqual(['audio', 'audio_maps']);
+    sound.flush('snow', 0);
+    expect(decks.map((d) => d.playing)).toContain('audio_maps/snow.mp3');
   });
 });

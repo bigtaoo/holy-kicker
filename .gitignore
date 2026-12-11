@@ -31,6 +31,7 @@ Thumbs.db
 client/wechat/js/
 client/wechat/art/
 client/wechat/audio/
+client/wechat/audio_maps/
 # Account-specific DevTools settings
 client/wechat/project.private.config.json
 
