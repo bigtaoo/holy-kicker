@@ -1,4 +1,4 @@
-import { MONK_LEAN, type Card, type PassiveId, type RelicId, type SpellId } from '../content';
+import { fixedHand, MONK_LEAN, type Card, type PassiveId, type RelicId, type SpellId } from '../content';
 import { inscriptionOf, type InscriptionId } from '../inscriptions';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist, dist2, toFp } from '../math/fixed';
@@ -11,6 +11,7 @@ import { cardHabit } from './cardHabit';
 import { groundDanger, groundGoal } from './groundSense';
 import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { nightDanger } from './nightSense';
+import { siteChoice, siteGoal, siteScore } from './siteSense';
 import { lightsTier, TAGS } from '../synergy';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -30,7 +31,7 @@ import { lightsTier, TAGS } from '../synergy';
 // `kitewide`, on a loop of 1500) keeps to that loop but steps round what is in the way (within
 // 45 degrees of it), the player who kites well. On the late ground (bot/groundSense.ts) every
 // style that looks steps out of hazards, and `skilled` and `casual` stand in a lit altar and break
-// the props near them when calm.
+// the props near them when calm; in a variety run they walk to a site near when calm (bot/siteSense.ts).
 
 export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle' | 'kite' | 'kitewide';
 
@@ -140,6 +141,7 @@ export class Bot {
     const p = s.players.find((q) => q.owner === this.owner)!;
     const cmd: PlayerCommand = { owner: this.owner, tick: s.tick + 1, moveBrad: 0, moveMag: 0 };
     if (p.offer.length > 0) {
+      if (siteHand(p)) return { ...cmd, pick: siteChoice(s, p, this.style === 'skilled') };
       const act = cardHabit(s, p);
       if (act) return { ...cmd, ...act };
       cmd.pick = this.choose(p, s.config.inscriptions ?? []);
@@ -173,7 +175,7 @@ export class Bot {
     if (this.style === 'circle') return loop(p);
     if (this.style === 'kite' || this.style === 'kitewide') return this.kite(s, p, close, this.style === 'kite' ? LOOP : LOOP_WIDE);
     const here = danger(s, p.x, p.y, close, true);
-    if (here < CALM) return groundGoal(s, p) ?? this.toGem(s, p);
+    if (here < CALM) return siteGoal(s, p) ?? groundGoal(s, p) ?? this.toGem(s, p);
     let best = here * 2;
     let bx = 0;
     let by = 0;
@@ -303,6 +305,7 @@ export function cardScore(p: Player, c: Card, ins: readonly InscriptionId[] = []
   // at a shrine: heal when hurt, else the free pick (the bot never bets)
   if (c.kind === 'shrine') return c.id === 'heal' ? (p.hp * 100 < p.maxHp * 60 ? 100 : 0) : c.id === 'insight' ? 60 : -100;
   if (c.kind === 'evolve') return 120;
+  if (c.kind === 'wayside' || c.kind === 'curse') return siteScore(p, c);
   if (c.kind === 'relic') return 70 + leanWant(p, c);
   const named = c.kind === 'spell' || c.kind === 'passive' ? inscriptionOf(c.id as Parameters<typeof inscriptionOf>[0]) : null;
   const want = (named !== null && ins.includes(named) ? INSCRIBED_WANT : 0) + leanWant(p, c) + tagWant(p, c);
@@ -344,6 +347,11 @@ export function suggestCard(p: Player, steer = false, ins: readonly InscriptionI
     if (d > 0 || (d === 0 && ownLevel(p, c) < ownLevel(p, p.offer[best]))) best = i;
   });
   return best;
+}
+
+/** True when `p`'s open hand is a site's (systems/variety.ts). */
+function siteHand(p: Player): boolean {
+  return fixedHand(p.offer[0].kind) && p.offer[0].kind !== 'shrine';
 }
 
 /** The `circle` style: toward a point a little ahead on the loop round the start. */

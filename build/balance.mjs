@@ -13,6 +13,8 @@ import { pathToFileURL } from 'node:url';
 // `tech=bomb` starts every run with that technique; `tech=fav` with the spell the bot raised highest on the same seed without one.
 // `form=1` plays the relic's first form; `ins=bolt,palm` plays with those inscriptions (RunConfig.inscriptions), the bot playing to them.
 // `from=35` plays the duel instead: each run up to the boss of wave 35 and its fight alone (engine/bot/duel.ts).
+// `variety` plays with run variety on (RunConfig.variety: sites, curses, more affixes; docs/run-variety.md), as a chapter
+// run does from engine 67.
 // The level-up card actions (reroll, ban, skip) follow balance.json "cards" as a real run does; `nocards` plays without them.
 const RELICS = ['ball', 'staff', 'fish', 'beads', 'bowl'];
 const [runs = '10', ...rest] = process.argv.slice(2);
@@ -35,6 +37,7 @@ const form = formArg ? Number(formArg.slice('form='.length)) : undefined;
 const insArg = rest.find((a) => a.startsWith('ins='));
 const inscriptions = insArg ? insArg.slice('ins='.length).split(',') : [];
 const noCards = rest.includes('nocards');
+const variety = rest.includes('variety');
 const fromArg = rest.find((a) => a.startsWith('from='));
 const from = fromArg ? Number(fromArg.slice('from='.length)) : 0;
 const rules = JSON.parse(readFileSync('client/src/meta/balance.json', 'utf8')).cards;
@@ -42,7 +45,8 @@ const cards = noCards || !rules
   ? undefined
   : { rerolls: rules.rerolls, adRerolls: rules.adRerolls, bans: rules.bans, skips: rules.skips, skipHeal: rules.skipHealPercent };
 const styles = rest.filter((a) =>
-  a !== 'nocards' && !RELICS.includes(a) && a !== sutraArg && a !== chArg && a !== bonusArg && a !== monkArg && a !== 'wide' &&
+  a !== 'nocards' && a !== 'variety' && !RELICS.includes(a) && a !== sutraArg && a !== chArg && a !== bonusArg && a !== monkArg &&
+  a !== 'wide' &&
   a !== techArg && a !== formArg && a !== insArg && a !== fromArg
 );
 
@@ -57,7 +61,7 @@ try {
   const lines = from
     ? duelReport(Number(runs), styles.length ? styles : ['casual', 'skilled'], chapter, from, bonus, cards)
     : balanceReport(Number(runs), styles.length ? styles : undefined, 50, relic, sutras, chapter, bonus, monk, wide, technique, form,
-      inscriptions, cards);
+      inscriptions, cards, variety);
   for (const line of lines) console.log(line);
   console.log(`(${((Date.now() - started) / 1000).toFixed(1)}s)`);
 } finally {

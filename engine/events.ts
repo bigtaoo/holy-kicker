@@ -1,6 +1,7 @@
 import type { BossKind, NightMove, SpellKind } from './config';
 import type { CardKind } from './content';
 import type { HazardKind, PropKind } from './hazard';
+import type { SiteKind } from './variety';
 
 // One-shot things that happened during a tick, the only channel from the sim to the view
 // (animations, effects, numbers, sounds). Rebuilt every tick; positions are FP. When several
@@ -15,10 +16,13 @@ import type { HazardKind, PropKind } from './hazard';
 export type HurtSource = 'mob' | 'crowd' | 'elite' | 'boss' | 'charge' | 'slam' | 'emerge' | 'bullet' | 'zone' | 'mask' | 'serpent' |
   'fuse' | 'map' | 'toll' | 'drop' | 'shell' | 'ice' | 'gale' | 'puppet';
 
-/** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
+/** What happened at a wayside site (the 'wayside' event). */
+export type WaysideResult = 'up' | 'gone' | 'open' | 'walk' | 'bought' | 'blood' | 'curse' | 'trial' | 'won' | 'lost';
+
 /** The map bosses' act moves (engine 66). */
 export type BossMove = 'leap' | 'geyser' | 'grave';
 
+/** How systems hurt a player: `value` before the chapter's scaling, from `src` standing at (x, y) (FP). */
 export type HurtFn = (owner: number, value: number, src: HurtSource, x: number, y: number) => void;
 
 /** What a hit landed on: a horde mob (by index), an elite or the boss. */
@@ -171,5 +175,13 @@ export type SimEvent =
   | { type: 'propBreak'; kind: PropKind; x: number; y: number }
   /** A map mechanic (systems/props.ts): the incense altar was lit or paid out, the ghost soldiers set off, at (x, y). */
   | { type: 'mapEvent'; kind: 'altar' | 'altarDone' | 'soldiers'; x: number; y: number }
+  /**
+   * Run variety (systems/variety.ts): a site came up, went unused, was opened or walked past; a ware
+   * bought, blood given, a curse taken; a bell's trial set, won or lost. At the site's spot (x, y).
+   */
+  | { type: 'wayside'; kind: SiteKind; result: WaysideResult; x: number; y: number }
+  /** A blink elite (engine 67) marked the spot (x, y) it appears on after AFFIX.blinkWarn, then appeared there. */
+  | { type: 'blinkMark'; id: number; x: number; y: number }
+  | { type: 'blink'; id: number; x: number; y: number }
   /** The chapter boss fell on the last wave: the run is won. */
   | { type: 'cleared' };

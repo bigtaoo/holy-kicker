@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesEn } from './foes';
+import { corgiSitesEn } from './sites';
 import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando in Japanese: the same keys as corgi/en.ts. The XP pickups are おやつ (treats),
@@ -457,5 +458,6 @@ export const corgiJa: Table<typeof corgiEn> = {
   // The Codex's enemies in English: the theme is frozen (docs/reskin.md "Frozen"); i18n/missing.test.ts exempts them.
   ...corgiFoesEn,
   ...corgiSynergyEn,
+  ...corgiSitesEn,
   controls: { kick: 'スーパーダイブ' },
 };

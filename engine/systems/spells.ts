@@ -1,4 +1,5 @@
 import { SPELLS } from '../config';
+import { curseHeal } from './curses';
 import { EVOLVE, FIRST_RUN_PICK, SPELL_CAST, SPELL_LEVELS } from '../content';
 import type { SimEvent } from '../events';
 import { dist2, TICK_RATE } from '../math/fixed';
@@ -230,7 +231,7 @@ export function spellSystem(s: SimState, events: SimEvent[]): void {
       credit(s, spellSource(f.spell ?? (f.pin ? 'palm' : 'incense')));
       area(s, events, by, f.x, f.y, f.radius, f.damage);
       if (f.heal > 0 && !by.dead && dist2(by.x - f.x, by.y - f.y) < f.radius * f.radius) {
-        by.hp = Math.min(by.maxHp, by.hp + Math.max(1, Math.trunc((by.maxHp * f.heal) / 1000)));
+        by.hp = Math.min(by.maxHp, by.hp + curseHeal(s, Math.max(1, Math.trunc((by.maxHp * f.heal) / 1000))));
       }
     }
     if (f.age < f.life) s.fields[w++] = f;

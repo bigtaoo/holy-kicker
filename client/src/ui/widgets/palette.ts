@@ -41,13 +41,16 @@ export const TEMPLE = {
 
 /**
  * The ribbon a paper card wears for its kind: a card's kind is told by this, never by the card's
- * own colour. Relic saffron, spell cinnabar, passive jade, shrine bronze, evolution gold.
+ * own colour. Relic saffron, spell cinnabar, passive jade, shrine bronze, a wayside site's rose (warm: the temple's
+ * offer), a curse's night indigo (the night's own colour: it feeds the enemy), evolution gold.
  */
 export const RIBBON: Record<CardKind, number> = {
   relic: 0xf0a020,
   spell: TEMPLE.cinnabar,
   passive: 0x4fd1a0,
   shrine: TEMPLE.bronze,
+  wayside: 0xd8607a,
+  curse: 0x2a3060,
   evolve: 0xffd860,
 };
 

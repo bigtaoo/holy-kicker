@@ -3,7 +3,7 @@ import type { CardKind } from '@hk/engine';
 import type { PickWire } from '@hk/protocol';
 import { evolvedIcon, iconSprite, type IconSheet } from '../hud/buildBar';
 import { PAPER_CARDS } from '../cards/cardDress';
-import { KIND_COLOR } from '../cards/cardPanel';
+import { KIND_COLOR } from '../cards/cardShape';
 import { SHRINE_ICON } from '../cards/cardText';
 import { TEMPLE } from '../widgets/palette';
 import { timelineLayout } from './replaySeek';

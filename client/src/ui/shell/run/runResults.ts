@@ -55,8 +55,8 @@ export function settleChapter(k: SettleKit, e: ChapterEnd): void {
   const time = won && counted ? { tenths: run.tenths, best: bestTime(h.save(), chapter, hard) } : null;
   const timed = won && counted ? noteTime(h.save(), chapter, hard, run.tenths) : h.save();
   const { reward, save: played } = settleRun(noteFall(timed, chapter, hard, s), { chapter, hard, waves, length: s.config.waves,
-    offerings: p.offerings, altars: s.ground?.altars ?? 0, evolved: evolvedIn(p), foes, kills: k.kills,
-    revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
+    offerings: p.offerings, altars: s.ground?.altars ?? 0, wayside: s.variety?.copper, curses: s.variety?.curses.map((c) => c.wave),
+    evolved: evolvedIn(p), foes, kills: k.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
   const after = afterRun(played, Date.now(), k.tally(s, waves, reward.stars, waves, chapter));
   const { gift } = after;
   // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid

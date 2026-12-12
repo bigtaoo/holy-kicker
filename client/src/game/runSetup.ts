@@ -23,6 +23,11 @@ export interface RunSetup {
   monk?: MonkId;
   /** A new player's first run (the engine's FIRST_RUN). */
   firstRun?: boolean;
+  /**
+   * Wayside sites, curse steles and the elites' affixes (the engine's RunConfig.variety): a chapter run's, never a
+   * challenge's or a trial's.
+   */
+  variety?: boolean;
   /** A fixed engine seed (a challenge's), over the dev switch's. */
   seed?: number;
   /** A challenge's mutator (the engine's mutators.ts). */
@@ -79,6 +84,7 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     // left off a portrait run, so its config stays as it was
     ...(setup.wide ? { wide: true } : {}),
     ...(setup.arena ? { arena: true } : {}),
+    ...(setup.variety ? { variety: true } : {}),
     ...(setup.technique ? { technique: setup.technique } : {}),
     ...(setup.form ? { form: setup.form } : {}),
     // left off a run without any, so its config stays as it was
@@ -97,5 +103,5 @@ function cardRulesOf(c: typeof BALANCE.cards): CardRules {
 export function setupOf(c: RunConfig): RunSetup {
   return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard,
     monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, technique: c.technique, form: c.form,
-    inscriptions: c.inscriptions };
+    inscriptions: c.inscriptions, variety: c.variety };
 }

@@ -1,4 +1,8 @@
 import { BALL, HARD, HERO, HURT, ladder, LADDER, rampChapter, TEMPLE, ZEN, type MobKind } from '../config';
+import { curseHurt } from './curses';
+import { siteCard } from './variety';
+import { fixedHand } from '../content';
+import { frostChill } from './affixMoves';
 import { burst, chill, frozen, snowballBlow } from './frost';
 import type { HurtSource, SimEvent } from '../events';
 import { MAG_FULL, type PlayerCommand } from '../input';
@@ -42,7 +46,8 @@ export function applyInput(s: SimState, events: SimEvent[], cmds: readonly Playe
     else if (c.skip) skip(s, events, p);
     else if (c.pick !== undefined && p.offer[c.pick | 0]) {
       const blast = p.hand;
-      pickCard(s, events, p, c.pick | 0);
+      if (fixedHand(p.offer[0].kind) && p.offer[0].kind !== 'shrine') siteCard(s, events, p, c.pick | 0);
+      else pickCard(s, events, p, c.pick | 0);
       if (blast) pickBlast(s, events, p);
     }
     if (c.kick) holyKick(s, events, p);
@@ -86,6 +91,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     }
     // a frost child's breath slows him (systems/frost.ts), a mask dancer's strike too (systems/running.ts)
     let top = Math.trunc((Math.trunc((HERO.speed * (100 + stat(p, 'speed'))) / 100) * chill(s, p)) / 100);
+    if (s.variety) top = Math.trunc((top * frostChill(s, p)) / 100);
     if (s.ground) top = groundTop(s, p, top);
     const speed = Math.trunc((p.moveMag * top) / MAG_FULL);
     const cos = cosB(p.moveBrad);
@@ -125,7 +131,7 @@ export function hurtPlayer(s: SimState, events: SimEvent[], owner: number, value
   p.hurtCd = Math.trunc((HERO.hurtCooldown * (100 + stat(p, 'guard'))) / 100);
   p.action = 'hurt';
   p.actionT = 0;
-  const dealt = s.config.waves > 0 ? Math.min(p.hp, chapterHurt(s.config.chapter, value, s.wave, s.config.hard)) : 0;
+  const dealt = s.config.waves > 0 ? Math.min(p.hp, curseHurt(s, chapterHurt(s.config.chapter, value, s.wave, s.config.hard))) : 0;
   p.hp -= dealt;
   p.lowest = Math.min(p.lowest, Math.trunc((p.hp * 100) / p.maxHp));
   events.push({ type: 'hurt', owner, value: dealt, src, x, y });

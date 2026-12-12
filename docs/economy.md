@@ -73,6 +73,35 @@ altar's copper on map 1 (content.md "Map mechanics") and a relic's mastery, 50 j
   48 000 a day came in with nothing to take it. The offering lamps ("Offering lamps" below) take it
   from chapter 10 on, for the rest of a long player's life.
 
+### Run variety (engine 67)
+
+A chapter run past the first (docs/run-variety.md) moves the run's copper three ways, all in waves of
+copper (`copperPerWave`, with training's copper bonus):
+
+- **The merchant** takes 2 (tea) or 3 (kick wine, a spare reroll) waves a ware; a run's two sites are two
+  different kinds, so it meets at most one merchant of two wares: at most 6 waves, and the run's copper never goes below 0.
+- **A won trial bell** pays 3 waves.
+- **A curse** pays `curseWavePercent` (50 %) of a wave for every wave cleared after it was taken; all the
+  curses together at most `curseCapPercent` (60 %) of the run's own wave copper. A chapter run has two
+  steles (waves 12 and 32), so a full clear with both curses earns 29 waves, under the cap's 30: the cap
+  does not bind with today's numbers and is there so a later stele or a longer hold cannot double a run.
+
+A full clear (50 waves), before training and the ad's doubling, progress chests not counted; the
+typical wayside is a merchant's two wares bought (−5 or −6 waves) and a bell won (+3), about −2 waves:
+
+| run | chapter 5 (30 a wave) | chapter 12 (65 a wave) |
+| --- | --- | --- |
+| engine 66 | 1500 | 3250 |
+| engine 67, curses walked past | 1440 (−4 %) | 3120 (−4 %) |
+| engine 67, one curse from wave 12 | 2025 (+35 %) | 4388 (+35 %) |
+| engine 67, both curses (12 and 32) | 2310 (+54 %) | 5005 (+54 %) |
+| the cap (60 % of the waves' copper) | 900 at most from curses | 1950 at most from curses |
+
+A run that takes no curse earns a little less than before (the merchant's goods are bought with the
+run's copper); a player who takes both curses and still clears earns half as much again, which pays for
+a run that is clearly harder (the bot proof in docs/changelog.md "Engine 67"). A lost run's curse pay
+stops at its last wave.
+
 ### Robe dyes
 
 `meta/dyes.ts`, `ui/panels/dyePanel.ts`, `game/robeDye.ts`, `game/robes.json`, `balance.json` `dyes`.

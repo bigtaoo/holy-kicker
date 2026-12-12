@@ -1,4 +1,4 @@
-import { createState, DEFAULT_RUN, newPlayer, SOURCES, type Source } from '@hk/engine';
+import { createState, DEFAULT_RUN, newPlayer, newVariety, SOURCES, type Source } from '@hk/engine';
 import { RUN_BUILD } from '@hk/protocol';
 import { describe, expect, it } from 'vitest';
 import { runBuild, runLeave, tallyLine } from './leaveProps';
@@ -51,6 +51,14 @@ describe('runLeave', () => {
         RUN_BUILD.tags.test(props.tags as string),
     ).toBe(true);
     expect(runBuild(s, 0)).not.toHaveProperty('travel');
+  });
+
+  it('adds the wayside sites, curses and affixed elites of a run with variety', () => {
+    const s = createState({ ...DEFAULT_RUN, waves: 50 });
+    s.players.push(newPlayer(0, 0, 0));
+    expect(runBuild(s, 0)).not.toHaveProperty('sites');
+    s.variety = { ...newVariety(), met: 3, opened: 2, affixes: 4, curses: [{ id: 'iron', wave: 12 }] };
+    expect(runBuild(s, 0)).toMatchObject({ sites: 3, opened: 2, curses: 1, affixes: 4 });
   });
 });
 

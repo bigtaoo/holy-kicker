@@ -11,6 +11,7 @@ import { sutraGoal } from '../../meta/unlocks';
 import { pairsOf, type IconId } from '../hud/buildSlots';
 import { inscriptionLine } from '../gear/inscriptionText';
 import { cardTags, type TagChip } from '../hud/synergyRows';
+import { siteText, type WareIcon } from './siteText';
 
 // What a level-up card says (docs/content.md "International players"): the name, "New!" or
 // the level step, and one short line per change with numbers, read from the engine's tables
@@ -25,8 +26,8 @@ export interface CardText {
   lines: string[];
   /** A one-time teaching line under the effect lines, in a quieter ink (the evolution badge's, runWatch.ts). */
   note?: string;
-  /** The item's icon, or a shrine blessing's (SHRINE_ICON); null for none. */
-  icon: IconId | ShrineIcon | null;
+  /** The item's icon, a shrine blessing's (SHRINE_ICON) or a ware's (WARE_ICON); null for a drawn shape. */
+  icon: IconId | ShrineIcon | WareIcon | null;
   /** What the item evolves with (shown small on the icon), see pairsOf. */
   pairs: IconId[];
   /** A spell's or passive's tags with the build's count once it is taken (synergyRows.ts); missing on the rest. */
@@ -221,10 +222,12 @@ function evolveText(id: SpellId | RelicId, form: FormId | undefined): CardText {
 
 /**
  * The text of `card` for player `p` (whose build says whether it is new or a level step); a new spell or
- * passive the run carries an inscription for (`ins`, RunConfig.inscriptions) says so in its note.
+ * passive the run carries an inscription for (`ins`, RunConfig.inscriptions) says so in its note. A wayside
+ * site's or a curse stele's card prices in `perWave`, a wave's copper in the run (siteText.ts).
  */
-export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = []): CardText {
+export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = [], perWave = 0): CardText {
   if (card.kind === 'shrine') return shrineText(card.id);
+  if (card.kind === 'wayside' || card.kind === 'curse') return siteText(card, perWave);
   // a relic's awakening reads its form; a spell's evolution has none
   if (card.kind === 'evolve') return evolveText(card.id as SpellId | RelicId, isRelic(card.id) ? p.form : undefined);
   const levelTag = (level: number) => t('card.level', { a: level, b: level + 1 });

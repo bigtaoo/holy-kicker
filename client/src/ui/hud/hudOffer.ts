@@ -1,3 +1,4 @@
+import { fixedHand } from '@hk/engine/content';
 import type { Container } from 'pixi.js';
 import type { Graphics } from 'pixi.js';
 import { ACT_ROOM, cardActionRow } from './cardActionRow';
@@ -200,7 +201,7 @@ export class HudOffer {
   /** The picked card's icon arcs from `from` to its slot, which shows its change as it lands; false when nothing flies. */
   private flyIcon(text: CardText, from: { x: number; y: number; size: number }): boolean {
     const kind = text.kind === 'spell' || text.kind === 'passive' || text.kind === 'relic' ? text.kind : null;
-    const icon = text.kind === 'shrine' ? null : text.icon;
+    const icon = fixedHand(text.kind) ? null : text.icon;
     const build = this.build();
     const to = icon ? build?.target(kind, icon) : null;
     const art = icon && to ? (text.kind === 'evolve' ? evolvedIcon : iconSprite)(this.icons, icon, from.size) : null;

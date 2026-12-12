@@ -335,7 +335,8 @@ Every attack draws a warning on the ground first (`client/src/game/nightDecals.t
 | 16–20 (act 4) | bell, softshell, ogre, puppeteer, stone fiend | old |
 
 - **Health** grows with the wave and the chapter like every mid-boss's (`waveFoeHp`, `LADDER`), and
-  act 3's two affixes ride on them too. The horde's 40 % hold while a boss stands applies.
+  act 3's two affixes ride on them too (with the run variety elites also roll frost, mending and
+  blink, and earlier: docs/run-variety.md "Elite affixes"). The horde's 40 % hold while a boss stands applies.
 - **Hurt** goes through `hurtPlayer` (scaled by the chapter, the guard after a hit applies). Its
   sources are `toll`, `drop`, `shell`, `ice`, `gale` and `puppet` in the tally (the Stone Fiend's crack is a `zone`); the death card calls
   a toll, an ice pillar or a gale a zone, a drop a slam, the shell a charge and a puppet's fan a bullet.

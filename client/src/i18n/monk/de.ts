@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesDe } from './foes/de';
+import { monkSitesDe } from './sites/de';
 import { monkSynergyDe } from './synergy/de';
 
 // Holy Kicker in German: the same keys as monk/en.ts.
@@ -456,4 +457,5 @@ export const monkDe: Table<typeof monkEn> = {
   },
   ...monkFoesDe,
   ...monkSynergyDe,
+  ...monkSitesDe,
 };

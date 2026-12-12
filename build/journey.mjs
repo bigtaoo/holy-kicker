@@ -7,13 +7,13 @@ import { buildDefine } from './buildId.mjs';
 
 // Prints a whole player journey through the meta game (client/src/meta/journey.ts): bots play
 // every run with the stats their save gives them, and the lobby is used between runs.
-// Usage: npm run journey [-- style] [runs=N] [days=N] [stars=N] [ads|noads] [nolobby] [seed=N] [monk=kicker|fat|novice]
+// Usage: npm run journey [-- style] [runs=N] [days=N] [stars=N] [ads|noads] [nolobby] [novariety] [seed=N] [monk=kicker|fat|novice]
 //   e.g. npm run journey -- casual runs=3 noads
 // stars=N: runs a session replays a cleared chapter short of three stars (default 1).
 const args = process.argv.slice(2);
 const num = (key, fallback) => Number(args.find((a) => a.startsWith(`${key}=`))?.slice(key.length + 1) ?? fallback);
 const plan = {
-  style: args.find((a) => !a.includes('=') && !['ads', 'noads', 'nolobby'].includes(a)) ?? 'casual',
+  style: args.find((a) => !a.includes('=') && !['ads', 'noads', 'nolobby', 'novariety'].includes(a)) ?? 'casual',
   runsPerSession: num('runs', 2),
   ads: !args.includes('noads'),
   days: num('days', 30),
@@ -21,6 +21,7 @@ const plan = {
   lobby: !args.includes('nolobby'),
   stars: num('stars', 1),
   monk: args.find((a) => a.startsWith('monk='))?.slice(5) ?? 'kicker',
+  variety: !args.includes('novariety'),
 };
 
 const BALANCE = JSON.parse(readFileSync(new URL('../client/src/meta/balance.json', import.meta.url), 'utf8'));

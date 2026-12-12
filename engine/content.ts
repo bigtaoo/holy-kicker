@@ -441,7 +441,13 @@ export const EVOLVE = {
   bombVolley: 3,
 };
 
-export type CardKind = 'relic' | 'spell' | 'passive' | 'shrine' | 'evolve';
+/** 'wayside' and 'curse' are engine 67's site hands (systems/variety.ts): a merchant's wares, the blood altar, a stele's curses. */
+export type CardKind = 'relic' | 'spell' | 'passive' | 'shrine' | 'evolve' | 'wayside' | 'curse';
+
+/** A hand of fixed cards (a shrine's or a site's): no reroll, ban or skip, never picked for the player. */
+export function fixedHand(kind: CardKind): boolean {
+  return kind === 'shrine' || kind === 'wayside' || kind === 'curse';
+}
 
 export type ShrineId = 'heal' | 'insight' | 'offering';
 /** A shrine offers all three, always in this order. */

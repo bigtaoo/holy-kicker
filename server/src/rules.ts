@@ -64,7 +64,10 @@ export function runBuildOk(p: Record<string, PropValue>): boolean {
     is('relicLv', (x) => isInt(x, 1, 5)) && is('awakened', (x) => typeof x === 'boolean') &&
     is('moving', (x) => isInt(x, 0, 100)) && is('travel', (x) => isInt(x, 0, RUN_BUILD.maxTravel)) &&
     ['dealt', 'felled'].every((k) => is(k, (x) => typeof x === 'string' && RUN_BUILD.tally.test(x))) &&
-    ['rerolls', 'adRerolls', 'bans', 'skips'].every((k) => is(k, (x) => isInt(x, 0, RUN_BUILD.maxActions))) &&
+    // the card actions, and the run variety's sites, curses and affixed elites (engine 67)
+    ['rerolls', 'adRerolls', 'bans', 'skips', 'sites', 'opened', 'curses', 'affixes'].every((k) =>
+      is(k, (x) => isInt(x, 0, RUN_BUILD.maxActions))
+    ) &&
     is('kicks', (x) => isInt(x, 0, RUN_BUILD.maxKicks));
 }
 

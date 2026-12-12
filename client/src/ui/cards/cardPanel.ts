@@ -20,7 +20,8 @@ import type { CardText } from './cardText';
 import { chipRow, CHIP_H } from '../hud/tagGlyph';
 import type { FrameName } from '../widgets/frames';
 import type { UiFrame } from '../layout/uiLayout';
-import { RIBBON, TEMPLE } from '../widgets/palette';
+import { TEMPLE } from '../widgets/palette';
+import { KIND_COLOR, shape } from './cardShape';
 import { COLORS } from '../widgets/colors';
 import { backdrop, isFramed, panel } from '../widgets/panel';
 import { fit, label } from '../widgets/text';
@@ -55,17 +56,6 @@ function mixGrey(light: number): number {
   return (v << 16) | (v << 8) | v;
 }
 
-/** A shrine's disc on the corgi's cards: temple lacquer, deeper than the danger red. */
-const SHRINE_RED = 0xb04a42;
-
-/** Each kind's colour: the monk's ribbons (palette.ts), the corgi's discs as they were. */
-export const KIND_COLOR: Record<CardKind, number> = PAPER_CARDS ? RIBBON : {
-  relic: COLORS.saffron,
-  spell: COLORS.slate,
-  passive: COLORS.jade,
-  shrine: SHRINE_RED,
-  evolve: COLORS.gold,
-};
 /** An evolution is a gold card: a warm panel with a bright rim. */
 const GOLD_PANEL = 0x5a4216;
 /** Each kind's lacquer frame (frames.ts): only an evolution has one (the monk's cards are paper,
@@ -75,40 +65,15 @@ const KIND_FRAME: Record<CardKind, FrameName | undefined> = {
   spell: undefined,
   passive: undefined,
   shrine: undefined,
+  wayside: undefined,
+  curse: undefined,
   evolve: 'card_evolve',
 };
 const GOLD_RIM = COLORS.gold;
 
-function shape(kind: CardKind): Graphics {
-  const g = iconDisc(kind, ICON_R, KIND_COLOR[kind]);
-  if (kind === 'relic') {
-    // the cuju: a ball with two seams
-    g.circle(0, 0, ICON_R * 0.55).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 6 });
-    g.moveTo(-ICON_R * 0.55, 0).lineTo(ICON_R * 0.55, 0).moveTo(0, -ICON_R * 0.55).lineTo(0, ICON_R * 0.55)
-      .stroke({ color: COLORS.outline, width: 5 });
-  } else if (kind === 'spell') {
-    g.star(0, 0, 5, ICON_R * 0.62, ICON_R * 0.28).fill(0xffffff).stroke({ color: COLORS.outline, width: 6 });
-  } else if (kind === 'evolve') {
-    // a rising arrow over a burst
-    const r = ICON_R * 0.62;
-    g.star(0, 0, 8, r, r * 0.62).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 6 });
-    g.poly([0, -r * 0.7, r * 0.42, -r * 0.1, r * 0.16, -r * 0.1, r * 0.16, r * 0.55, -r * 0.16, r * 0.55, -r * 0.16, -r * 0.1, -r * 0.42,
-      -r * 0.1])
-      .fill(COLORS.saffron).stroke({ color: COLORS.outline, width: 5 });
-  } else if (kind === 'shrine') {
-    // an incense flame
-    const r = ICON_R * 0.6;
-    g.poly([0, -r, r * 0.55, r * 0.15, 0, r * 0.7, -r * 0.55, r * 0.15]).fill(0xfff2d8).stroke({ color: COLORS.outline, width: 6 });
-  } else {
-    const r = ICON_R * 0.55;
-    g.poly([0, -r, r, 0, 0, r, -r, 0]).fill(0xffffff).stroke({ color: COLORS.outline, width: 6 });
-  }
-  return g;
-}
-
 function icon(text: CardText, icons: IconSheet): Container {
   const art = text.icon && (text.kind === 'evolve' ? evolvedIcon : iconSprite)(icons, text.icon, ICON_R * 1.5);
-  if (!art) return shape(text.kind);
+  if (!art) return shape(text.kind, ICON_R);
   const c = new Container();
   c.addChild(iconDisc(text.kind, ICON_R, KIND_COLOR[text.kind]), art);
   if (text.kind === 'evolve') {

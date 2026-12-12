@@ -1,4 +1,5 @@
 import { CASTER, HURT, WITCH, WOLF_LEADER, tempKind, type MobKind } from '../config';
+import { curseHp } from './curses';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { newMob, teleport, underground, type Mob, type SimState } from '../state';
@@ -66,7 +67,7 @@ export function joinIndex(s: SimState, kind: MobKind, x: number, y: number): num
   }
   const m = s.mobs[i];
   teleport(m, x, y);
-  m.hp = mobHp(s.wave, kind, s.config.chapter, s.config.hard);
+  m.hp = curseHp(s, mobHp(s.wave, kind, s.config.chapter, s.config.hard));
   m.stun = 0;
   m.haste = 0;
   m.t = 0;

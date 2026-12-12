@@ -1,4 +1,5 @@
 import { DROPS, HERO, SHRINE, ZEN, type RunConfig } from '../config';
+import { curseHeal } from './curses';
 import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, FIRST_RUN_DEALS, FIRST_RUN_PICK, FISH_AWAKENED, FISH_LEVELS,
   MAX_LEVEL, MONK_LEAN, RELIC_AWAKENED, RELIC_IDS, SPELL_EVOLVED, STAFF_AWAKENED, STAFF_LEVELS, MAX_PASSIVES, MAX_SPELLS, OFFER_SIZE,
   NEW_CARDS, OPENING_DEAL, PAIR_DEAL, PASSIVE_IDS, PASSIVES, RELIC_LEVELS, SHRINE_IDS, SPELL_CAST, SPELL_IDS, SPELL_LEVELS, SUTRA_IDS,
@@ -335,7 +336,7 @@ export function payBet(p: Player): void {
 }
 
 function shrineCard(s: SimState, p: Player, id: string): void {
-  if (id === 'heal') p.hp = Math.min(p.maxHp, p.hp + Math.trunc((p.maxHp * SHRINE.healPercent) / 100));
+  if (id === 'heal') p.hp = Math.min(p.maxHp, p.hp + curseHeal(s, Math.trunc((p.maxHp * SHRINE.healPercent) / 100)));
   else if (id === 'insight') p.offer = deal(s, p);
   else p.bet = true;
 }
@@ -350,7 +351,7 @@ export function buildSystem(s: SimState, events: SimEvent[]): void {
       p.regen += p.maxHp * regen;
       const gained = Math.trunc(p.regen / REGEN_UNIT);
       p.regen -= gained * REGEN_UNIT;
-      p.hp = Math.min(p.maxHp, p.hp + gained);
+      p.hp = Math.min(p.maxHp, p.hp + curseHeal(s, gained));
     }
     levelUp(s, events, p);
   }

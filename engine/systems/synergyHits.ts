@@ -1,4 +1,5 @@
 import { VOW_HASTE } from '../content';
+import { curseHeal } from './curses';
 import { TICK_RATE } from '../math/fixed';
 import type { Mob, Player, SimState } from '../state';
 import { BIG_SHARE, lit, sourceSpell, sourceTagged, summonSource, SYNERGY, TAGS } from '../synergy';
@@ -64,7 +65,7 @@ export function guardHeal(s: SimState, p: Player): void {
   const give = Math.min(SYNERGY.guardHeal, SYNERGY.guardHealCap - p.healGot);
   if (give <= 0) return;
   p.healGot += give;
-  p.hp = Math.min(p.maxHp, p.hp + Math.max(1, Math.trunc((p.maxHp * give) / 1000)));
+  p.hp = Math.min(p.maxHp, p.hp + curseHeal(s, Math.max(1, Math.trunc((p.maxHp * give) / 1000))));
 }
 
 /** Light IV: in Zen a light spell's cooldown runs this tick one extra step (SYNERGY.lightZenPercent of the ticks). */

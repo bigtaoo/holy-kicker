@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { corgiEn } from './en';
 import { corgiFoesZh } from './foes';
+import { corgiSitesZh } from './sites';
 import { corgiSynergyZh } from './synergy';
 
 // 柯基突击队, Simplified Chinese: the same keys as corgi/en.ts. The XP pickups are 零食 (treats),
@@ -456,4 +457,5 @@ export const corgiZh: Table<typeof corgiEn> = {
   },
   ...corgiFoesZh,
   ...corgiSynergyZh,
+  ...corgiSitesZh,
 };

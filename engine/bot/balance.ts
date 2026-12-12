@@ -43,6 +43,9 @@ export interface RunStats {
    * health the hero lost meanwhile.
    */
   fights: Fight[];
+  /** With variety: the wayside's copper (waves of it, + won, − spent) and the waves the curses were taken on. */
+  wayside: number;
+  curses: number[];
 }
 
 export interface Fight {
@@ -83,6 +86,7 @@ export function playChapter(
   inscriptions: readonly InscriptionId[] = [],
   cards?: CardRules,
   until = 0,
+  variety = false,
 ): RunStats {
   const config: RunConfig = {
     ...DEFAULT_RUN,
@@ -100,6 +104,7 @@ export function playChapter(
     ...(form ? { form } : {}),
     ...(inscriptions.length ? { inscriptions } : {}),
     ...(cards ? { cards } : {}),
+    ...(variety ? { variety } : {}),
   };
   const e = new Engine(config);
   const s = e.state;
@@ -121,6 +126,8 @@ export function playChapter(
     build: '',
     lowest: 100,
     favourite: null,
+    wayside: 0,
+    curses: [],
     running: 0,
     late: { mask: 0, serpent: 0, fuse: 0, map: 0 },
     fights: [],
@@ -182,6 +189,8 @@ export function playChapter(
   stats.lowest = p.lowest;
   stats.favourite =
     p.spells.reduce<{ id: SpellId; level: number } | null>((best, sp) => (best && best.level >= sp.level ? best : sp), null)?.id ?? null;
+  stats.wayside = s.variety?.copper ?? 0;
+  stats.curses = s.variety?.curses.map((c) => c.wave) ?? [];
   stats.build = [
     `${p.relicId}${p.relic}${p.awakened ? '*' : ''}`,
     ...p.spells.map((sp) => `${sp.id}${sp.level}${sp.evolved ? '*' : ''}${sp.ins ? '#' : ''}`),
@@ -223,6 +232,7 @@ export function balanceReport(
   form?: FormId,
   inscriptions: readonly InscriptionId[] = [],
   cards?: CardRules,
+  variety = false,
 ): string[] {
   // a misspelt spell, or a sutra's without its sutra, would play every run bare under a header naming it
   if (technique && technique !== 'fav' && !techniqueOf({ ...DEFAULT_RUN, sutras, technique }))
@@ -239,11 +249,11 @@ export function balanceReport(
         wide ? ', landscape' : ''
       }${tech}${form ? `, form ${form}` : ''}${inscriptions.length ? `, inscribed ${inscriptions.join(' ')}` : ''}${
         cards ? '' : ', no card actions'
-      }) ==`,
+      }${variety ? ', variety' : ''}) ==`,
     );
     for (let seed = 1; seed <= runs; seed++) {
       const play = (t: SpellId | null) =>
-        playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t, form, inscriptions, cards);
+        playChapter(seed, style, waves, 30, relic, sutras, chapter, bonus, false, monk, wide, t, form, inscriptions, cards, 0, variety);
       const before = technique === 'fav' ? play(null) : null;
       if (before) plain.push(before);
       const r = play(before ? before.favourite : (technique as SpellId | null));

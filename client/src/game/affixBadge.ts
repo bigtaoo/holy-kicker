@@ -5,13 +5,23 @@ import { badgeOffsets } from './actLook';
 // The affix badges (engine acts.ts AFFIX, act 3 on): code-drawn stickers, a dark disc with a
 // thick outline and the affix's sign in flat colour over one hard shadow. The shield is a blue
 // shield with a pip for each hit it still blocks, haste a yellow bolt, split two purple
-// circles, explode a red burst. Over an elite's head (eliteView.ts) and beside the boss bar
+// circles, explode a red burst; engine 67's three keep to the cold side (docs/run-variety.md):
+// frost a cyan snowflake, mending a teal cross, blink a pale violet ring round a dot.
+// Over an elite's head (eliteView.ts) and beside the boss bar
 // (bossStage.ts).
 
 const OUTLINE = 0x0b0e0c;
 const DISC = 0x241c30;
 const SHADOW = 0x0b0e0c;
-const COLOR: Record<Affix, number> = { shield: 0x58a8ff, haste: 0xffd23c, split: 0xa064f0, explode: 0xff4a4a };
+const COLOR: Record<Affix, number> = {
+  shield: 0x58a8ff,
+  haste: 0xffd23c,
+  split: 0xa064f0,
+  explode: 0xff4a4a,
+  frost: 0x7ce8ff,
+  mending: 0x4fd8b0,
+  blink: 0xc8b4ff,
+};
 const GAP = 8;
 
 /** The sign of `a` in a 64-unit badge centred on (0, 0). */
@@ -23,6 +33,20 @@ function sign(g: Graphics, a: Affix, dx: number, dy: number, fill: number): void
   else if (a === 'split') {
     g.circle(-9 + dx, 5 + dy, 11).fill(fill).stroke(line);
     g.circle(9 + dx, -6 + dy, 11).fill(fill).stroke(line);
+  } else if (a === 'frost') {
+    // three crossed bars: a snowflake
+    for (let k = 0; k < 3; k++) {
+      const t = (k / 3) * Math.PI;
+      const x = Math.cos(t) * 23;
+      const y = Math.sin(t) * 23;
+      g.moveTo(dx - x, dy - y).lineTo(dx + x, dy + y);
+    }
+    g.stroke({ color: OUTLINE, width: 13, cap: 'round' }).stroke({ color: fill, width: 6, cap: 'round' });
+  } else if (a === 'mending') {
+    g.poly(at([-7, -22, 7, -22, 7, -7, 22, -7, 22, 7, 7, 7, 7, 22, -7, 22, -7, 7, -22, 7, -22, -7, -7, -7])).fill(fill).stroke(line);
+  } else if (a === 'blink') {
+    g.circle(dx, dy, 19).stroke({ color: OUTLINE, width: 12 }).circle(dx, dy, 19).stroke({ color: fill, width: 5 });
+    g.circle(dx, dy, 7).fill(fill).stroke(line);
   } else {
     const pts: number[] = [];
     for (let k = 0; k < 16; k++) {

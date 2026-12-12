@@ -47,6 +47,8 @@ export interface JourneyPlan {
   from?: SaveData;
   /** Waves a run plays (BALANCE.waves when left out); a win still counts as a clear. Tests play short runs. */
   waves?: number;
+  /** Plays the run variety (engine 67; on when left out, as the game's chapter runs); false plays engine 66's runs. */
+  variety?: boolean;
   /** The monk every run is played as, owned from the start (the kicker when left out). */
   monk?: MonkId;
 }
@@ -237,12 +239,23 @@ export function journey(plan: JourneyPlan, log: (line: string) => void = () => {
           loadout(s).bonus,
           hard,
           s.monk,
+          false,
+          null,
+          undefined,
+          [],
+          undefined,
+          0,
+          plan.variety ?? true,
         );
         const waves = st.outcome === 'won' ? BALANCE.waves : st.wave - 1;
         runs++;
         const replay = chapter <= s.cleared;
         if (!replay) tries.push(waves);
-        const settled = settleRun(s, { chapter, hard, waves, lowest: st.lowest, revived: false }, rand);
+        const settled = settleRun(
+          s,
+          { chapter, hard, waves, lowest: st.lowest, revived: false, wayside: st.wayside, curses: st.curses },
+          rand,
+        );
         s = gained(t, s, plan.ads ? doubleCopper(settled.save, settled.reward) : settled.save);
         // the bot's stats have no elite or boss count: an elite every fifth wave, the boss at the end
         const won = st.outcome === 'won';

@@ -63,6 +63,12 @@ export interface Balance {
   offeringPercent: number;
   /** Each incense altar the run kept burning to its end (act 2's map 1) pays the copper of this many waves. */
   altarWaves: number;
+  /**
+   * A curse stele's pay (engine 67, docs/run-variety.md): this percent of a wave's copper for every wave
+   * cleared after a curse was taken, per curse, all of it at most `curseCapPercent` of the waves' copper.
+   */
+  curseWavePercent: number;
+  curseCapPercent: number;
   xpPerWave: number;
   levelXpBase: number;
   levelXpStep: number;

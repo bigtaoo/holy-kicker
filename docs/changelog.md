@@ -20,6 +20,70 @@ week (`docs/live-ops.md` "Challenge records and engine versions"). The rule matt
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
+## Engine 67 — 2026-12-12 (ships in the big update aimed at Monday 2026-12-14)
+
+Every run is different (G3; docs/run-variety.md). Only chapter runs past the first carry it
+(`RunConfig.variety`): never a first run, a challenge, the season trial, the arena or the sandbox, which
+play and hash exactly as engine 66.
+
+- **Gameplay**
+  - **Wayside sites** on waves 23 and 38, two different kinds of three a run (`VARIETY` in
+    `engine/variety.ts`): the wandering merchant sells two of healing tea (50 % health), kick wine
+    (the Holy Kick's charge full) and a spare reroll for 2–3 waves of the run's copper; the blood altar
+    takes 50 % of the current health for a level's pick; the trial bell sets *fell 40 foes in 20 s* or
+    *take no blow for 15 s*, paying 3 waves of copper. Standing 0.8 s in a site's ring opens it; it
+    waits 35 s; never on an elite, boss or shrine wave, and the bell's trial waits while a boss stands.
+  - **Curse steles** on waves 12 and 32 from chapter 2: two of six curses (iron flesh, sharp fangs,
+    swarm, restless dead, withering, marked) held to the run's end, each paying half a wave's copper for
+    every wave cleared after it (`curseWavePercent`, capped at `curseCapPercent` 60 % of the waves' copper;
+    docs/economy.md "Run variety").
+  - **Elite affixes** from chapter 3 (60 % one in chapters 3–5, always one in act 2; from act 3 the
+    act's own one as before and 50 % one more), and three new affixes: **frost** (the hero walks at
+    75 % near it), **mending** (regains health once left alone 2 s), **blink** (marks a circle by a far
+    hero and appears there 0.9 s later).
+- **View and sound**: warm code-drawn site stickers over a gold ring that fills while the hero stands
+  in it, an arrow at the screen's edge to a site off screen; wayside and curse cards (rose and night
+  indigo ribbons, a ware's price, a curse's pay); the trial's bar and the held curses' seals in the HUD;
+  the frost ring and the blink's circle; the results' *Wayside* and *Curses* copper lines; cues on a
+  site rising, opening and settling and on a blink. Text in all 15 languages, both themes.
+- **Bot numbers** (wins of 96, casual / skilled, kicker · fat · novice, seeds 1–96, engine 67 with
+  `variety` on, the same gear as engine 66's table):
+
+  | chapter | engine 66 | engine 67 |
+  | --- | --- | --- |
+  | 1 | 96/96 · 93/94 · 89/94 | 96/96 · 94/94 · 91/94 |
+  | 3 | 13/24 · 4/9 · 5/18 | 16/26 · 6/9 · 7/17 |
+  | 5 | 2/3 · 9/12 · 2/15 | 1/2 · 10/13 · 2/15 |
+  | 8 | 0/1 · 3/5 · 4/16 | 0/0 · 4/3 · 6/14 |
+  | 12 | 1/3 · 9/11 · 2/1 | 2/6 · 5/10 · 1/2 |
+  | 16 | 16/31 · 34/44 · 23/45 | 17/27 · 38/37 · 18/45 |
+  | 20 | 1/2 · 3/2 · 7/21 | 1/1 · 3/3 · 8/20 |
+
+  Summed wins 963 on engine 66, 960 on engine 67 (−0.3 %; casual 416 → 426, skilled 547 → 534); the
+  largest rise in a cell is +4. The gate: the sum may rise at most 1.5 % and no cell more than 5 on 96
+  seeds. It first stood at 48 seeds with no rise and no cell over +3, but at 48 seeds a sum carries
+  about ±5 wins of noise (variants that gave strictly less came out above ones that gave more), so the
+  gate was judging the draw; seeds 49–96 were added and the rise gated as a share. On the way: the first
+  build rose 485 → 540 on 48 seeds (the merchant's sutra page and the won trial's pick were cut); with
+  the affix chances raised and the altar at 50 %, three sites (waves 8, 23, 38) still rose 3.3 % on 96
+  seeds (963 → 995), and dropping the earliest, whose pick compounds longest, passed. The skilled bot
+  takes a curse (marked, restless dead, then swarm, over 70 % health), which costs it about 7 wins in
+  all; the casual bot walks past.
+
+  Kicker journeys (`build/journey.mjs`, seeds 1–5, 90 days, `novariety` for engine 66): median day of
+  the chapter 20 clear, casual 64 on both engines (engine 67: 51 56 64 70 73), skilled 41 → 42 (39 42 42 46 56).
+- **Engine and tools**
+  - `engine/variety.ts` (the `VARIETY` table, `varietyOn`), `systems/variety.ts` (sites, the bell's
+    trial, the stele), `systems/curses.ts`, `systems/affixMoves.ts` (frost, mending, blink),
+    `bot/siteSense.ts` (the bot walks to, buys at and dares sites); `AFFIXES` gains three at the end so
+    the old four keep their bits, and a run without `variety` rolls from those four as before.
+  - `run_end` carries `sites`, `opened`, `curses`, `affixes`, which the server's run rules accept
+    (docs/events.md).
+  - The old golden runs keep their hashes; one more golden plays with `variety` on. `build/balance.mjs`
+    takes `variety`, `build/journey.mjs` `novariety` (a journey plays as the game does, with it).
+  - Engine 66 is frozen for the server's old engines with its recorded replays
+    (`server/fixtures/engines/e66.mjs`).
+
 ## Engine 66 — 2026-12-11 (ships in the big update aimed at Monday 2026-12-14)
 
 Boss variety (G2; docs/enemies.md "The map bosses' act moves", "Night bosses", "Chapter 5").

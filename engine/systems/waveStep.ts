@@ -1,4 +1,5 @@
 // The wave tick and a wave's start (the rules: waves.ts): the horde grows, the elite, pack, rush
+import { curseHorde, curseHp } from './curses';
 // or boss comes, and the wave ends on time or on its kills. Kept apart from waves.ts, whose
 // tables and health curves the mob systems read, so it can spawn their mobs without a cycle.
 import { arenaRun } from '../arena';
@@ -62,16 +63,16 @@ export function beginWave(s: SimState, wave: number): void {
     // the mobs that rested out the boss fight come back
     if (m.hp === 0 && !tempKind(m.kind)) {
       recast(s, m, i);
-      m.hp = mobHp(wave, m.kind, s.config.chapter, s.config.hard);
+      m.hp = curseHp(s, mobHp(wave, m.kind, s.config.chapter, s.config.hard));
       resetMob(s, m);
       comeBack(s, p, m);
     }
   }
   // a first run's opening packs: the first pack's angle, or -1
   const packed1 = wave === 1 && s.config.firstRun && !arenaRun(s.config) ? s.ai.int(65536) : -1;
-  for (let n = s.mobs.length - extra; n < hordeSize(wave, s.config.chapter); n++) {
+  for (let n = s.mobs.length - extra; n < curseHorde(s, hordeSize(wave, s.config.chapter)); n++) {
     const kind = newcomer(s.config.chapter, wave, n);
-    const m = newMob(0, 0, mobHp(wave, kind, s.config.chapter, s.config.hard), kind);
+    const m = newMob(0, 0, curseHp(s, mobHp(wave, kind, s.config.chapter, s.config.hard)), kind);
     resetMob(s, m);
     // the first wave's start in view (WAVES.openingRing), in a first run as a few packs to mow
     // through (WAVES.openingPacks); the rest from just outside it
@@ -87,7 +88,9 @@ export function beginWave(s: SimState, wave: number): void {
   if (pack > 0) comeBack(s, p, at);
   for (let j = 0; j < pack; j++) {
     const r = k.spread;
-    s.mobs.push(newMob(at.x + s.ai.range(-r, r), at.y + s.ai.range(-r, r), mobHp(wave, k.kind, s.config.chapter, s.config.hard), k.kind));
+    s.mobs.push(
+      newMob(at.x + s.ai.range(-r, r), at.y + s.ai.range(-r, r), curseHp(s, mobHp(wave, k.kind, s.config.chapter, s.config.hard)), k.kind),
+    );
   }
   if (isEliteWave(wave, last) && s.elites.length === 0) {
     for (const kind of eliteKinds(s.config.chapter, wave, last, s.config.hard, s.config.mutator ?? null)) {
@@ -159,5 +162,5 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
 export function holds(s: SimState): boolean {
   const c = s.config;
   if (c.hard || c.chapter < PACE.from || s.waveT >= PACE.gateTicks) return false;
-  return s.waveKills * 100 < hordeSize(s.wave, c.chapter) * PACE.gatePercent;
+  return s.waveKills * 100 < curseHorde(s, hordeSize(s.wave, c.chapter)) * PACE.gatePercent;
 }

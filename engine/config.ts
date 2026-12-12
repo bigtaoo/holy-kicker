@@ -50,6 +50,12 @@ export interface RunConfig {
   hard: boolean;
   /** A new player's first run (FIRST_RUN). Missing in configs saved before it was kept. */
   firstRun?: boolean;
+  /**
+   * Run variety (variety.ts, engine 67): wayside sites, curse steles and the elites' affix chances.
+   * Set by the client for a chapter run past the first, never a challenge or the season trial; the
+   * engine ignores it on a first run, in the arena and the sandbox (varietyOn). Missing otherwise.
+   */
+  variety?: boolean;
   /** The challenge's mutator (mutators.ts), null or missing for none. */
   mutator?: MutatorId | null;
   /**
@@ -447,4 +453,5 @@ export * from './acts';
 export * from './foes';
 export * from './pace';
 export * from './maps';
+export * from './variety';
 export * from './night';

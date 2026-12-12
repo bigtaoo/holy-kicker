@@ -22,6 +22,8 @@
   ],
   "offeringPercent": 30,
   "altarWaves": 3,
+  "curseWavePercent": 50,
+  "curseCapPercent": 60,
   "xpPerWave": 2,
   "levelXpBase": 40,
   "levelXpStep": 20,

@@ -340,6 +340,13 @@ Between waves the horde pauses; three cards, pick one:
 The Offering is a bet against your own survival: it fits "copper is scarce" and gives
 skilled players a way to farm faster.
 
+## Wayside sites and curse steles (engine 67)
+
+Between the shrines, a chapter run past the first meets wayside sites (a wandering merchant, a blood
+altar, a trial bell) and, from chapter 2, curse steles that trade a harder run for copper. Their cards
+(`'wayside'` and `'curse'`) are dealt like a shrine's: no reroll, ban or skip. In
+[run-variety.md](run-variety.md).
+
 ## Enemies
 
 In [enemies.md](enemies.md): mobs, elites, bosses, "Late mobs" and "Night bosses".

@@ -30,6 +30,7 @@ export { frozen, rolled } from './systems/frost';
 export { chainOf, raging } from './systems/market';
 export { beamOf, hookLine } from './systems/peak';
 export { spellCooldown } from './systems/spells';
+export { bossUp } from './systems/waves';
 export { actionable, actionsLeft, bannable, cardRules } from './systems/cardActions';
 export { SOURCES, spellSource, totalDealt, type Source } from './tally';
 export { DASH_TICKS } from './systems/elite';

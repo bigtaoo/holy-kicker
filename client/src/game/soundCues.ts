@@ -1,4 +1,4 @@
-import type { SimEvent } from '@hk/engine';
+import type { SimEvent, WaysideResult } from '@hk/engine';
 import type { Cue } from '../audio/cues';
 
 // Which sound a sim event makes, if any. Another player's own actions (kicks, hurts, level-ups)
@@ -181,5 +181,34 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return e.kind === 'pillar' ? 'clang' : 'thump';
     case 'mapEvent':
       return e.kind === 'altarDone' ? 'bell' : e.kind === 'soldiers' ? 'howl' : 'woodfish';
+    // run variety (engine 67): a site rising and its outcomes; the bell's trial rung and settled
+    case 'wayside':
+      return waysideCue(e.result);
+    // a blink elite's mark on the ground, then its arrival
+    case 'blinkMark':
+      return 'windup';
+    case 'blink':
+      return 'swish';
+  }
+}
+
+function waysideCue(result: WaysideResult): Cue | null {
+  switch (result) {
+    case 'up':
+    case 'open':
+      return 'woodfish';
+    case 'trial':
+    case 'won':
+      return 'bell';
+    case 'bought':
+      return 'gem';
+    case 'blood':
+    case 'curse':
+      return 'slam';
+    case 'lost':
+      return 'bellBreak';
+    case 'gone':
+    case 'walk':
+      return null;
   }
 }

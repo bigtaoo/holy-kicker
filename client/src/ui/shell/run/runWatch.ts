@@ -1,5 +1,5 @@
-import { actionable, actionsLeft, cardRules, FP, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext, type Card, type HurtSource,
-  type Player, type SimEvent, type SimState } from '@hk/engine';
+import { actionable, actionsLeft, cardRules, fixedHand, FP, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext, type Card,
+  type HurtSource, bossUp, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, VARIETY } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../../i18n';
 import { BALANCE } from '../../../meta/balance';
@@ -93,6 +93,8 @@ export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | '
 
 export interface RunWatchDeps {
   chapter: number;
+  /** A wave's copper in this run (meta/progress copperPerWave): a wayside ware's price and a curse's pay read in it. */
+  perWave?: number;
   /** One of a new player's first runs (BALANCE.novice.runs): the suggested card wears a tag. */
   novice?: boolean;
   /** A new player (chapter 1 never cleared): the suggested card steers to the healing incense (steerScore). */
@@ -204,6 +206,17 @@ export class RunWatch {
     this.tiers = tiersOf(game.engine.state.players[0]);
   }
 
+  /** A wayside site's news (docs/run-variety.md): one stands near, its trial began, was won or lost. */
+  private wayside(kind: SiteKind, result: WaysideResult): void {
+    if (result === 'up') this.hud.say(t(`site.near.${kind}`));
+    else if (result === 'won') this.hud.say(t('site.trial.won'));
+    else if (result === 'lost') this.hud.say(t('site.trial.lost'));
+    else if (result === 'trial') {
+      const trial = this.game.engine.state.variety?.trial;
+      if (trial) this.hud.say(trial.kind === 'fell' ? t('site.trial.fell', { n: VARIETY.trial.kills }) : t('site.trial.unhit'));
+    }
+  }
+
   /** The run's events (Shell feeds them in from Game.onEvents): remembers the last blow that hurt. */
   see(events: readonly SimEvent[]): void {
     for (const e of events) {
@@ -224,6 +237,7 @@ export class RunWatch {
         this.game.slowMo();
         this.hud.say(t('card.gained', { name: cardText({ kind: e.kind, id: e.id }, this.game.engine.state.players[0]).name }));
       }
+      if (e.type === 'wayside') this.wayside(e.kind, e.result);
       // a pick that lights a synergy tier says which (docs/cards.md)
       if (e.type === 'pick' && e.owner === 0) {
         const p = this.game.engine.state.players[0];
@@ -317,6 +331,7 @@ export class RunWatch {
     }
     hud.setXp(p.level, p.xp / xpToNext(p.level));
     hud.setKick(p.charge, kickFull(p));
+    hud.setVariety(s.variety, bossUp(s));
     if (buildChanged(this.buildSeen, p)) hud.setBuild(buildSlots(p));
     hud.setCharges(spellCharges(p, this.charges));
     // offers come one after another (several levels at once, a shrine's insight), each a new list
@@ -326,17 +341,18 @@ export class RunWatch {
       // the first run's opening level-ups, and any before the player ever moved, take a card by
       // themselves: a modal over a fight the player has not touched yet lost desktop players (most
       // of those who left at the move hint had the cards up), and so did one every few seconds
-      // in the first half minute; a shrine's choice is always the player's
-      if ((this.autoPicks > 0 || this.tutorial?.step === 'move') && p.offer[0].kind !== 'shrine') {
+      // in the first half minute; a shrine's or a wayside site's choice is always the player's
+      const fixed = fixedHand(p.offer[0].kind);
+      if ((this.autoPicks > 0 || this.tutorial?.step === 'move') && !fixed) {
         this.autoPicks = Math.max(0, this.autoPicks - 1);
         const i = autoPick(p.offer);
         game.pick(i);
         // the hand-picked one says its name with its blast (see)
         if (!p.hand) hud.say(t('card.gained', { name: cardText(p.offer[i], p).name }));
       } else {
-        const title = p.offer[0].kind === 'shrine' ? t('card.shrine') : t('card.levelUp');
+        const title = offerTitle(s);
         const ins = this.game.engine.state.config.inscriptions ?? [];
-        const texts = p.offer.map((c) => cardText(c, p, ins));
+        const texts = p.offer.map((c) => cardText(c, p, ins, d.perWave));
         // the evolution badge, explained on the first card that wears one and has a line to spare (and no inscription note)
         const paired = d.pairHint?.due() ? texts.find((c) => c.pairs.length > 0 && c.lines.length < 3 && !c.note) : undefined;
         if (paired) {
@@ -345,7 +361,8 @@ export class RunWatch {
         }
         // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
         const hand = actionable(p) ? { ...actionsLeft(s, p), heal: cardRules(s.config).skipHeal } : null;
-        hud.showOffer(title, texts, suggestCard(p, !!this.d.steer, ins), !!this.d.novice, p.hand, hand);
+        // a site's hand wears no suggestion: its trade is the player's to weigh
+        hud.showOffer(title, texts, fixed ? -1 : suggestCard(p, !!this.d.steer, ins), !!this.d.novice && !fixed, p.hand, hand);
       }
     } else if (p.offer.length === 0 && this.shownOffer) {
       this.shownOffer = null;
@@ -393,4 +410,14 @@ export class RunWatch {
     this.fall = { cause, monk: s.players[0].monk, goal: this.d.past ? nearestGoal(s.wave, s.config.waves, this.d.past, this.first) : null };
     return this.fall;
   }
+}
+
+/** An offer's title: a shrine's blessing, a wayside site's trade (by what its cards are) or a level-up. */
+function offerTitle(s: SimState): string {
+  const offer = s.players[0].offer;
+  if (offer[0].kind === 'shrine') return t('card.shrine');
+  if (offer.some((c) => c.kind === 'curse')) return t('site.title.stele');
+  if (offer.some((c) => c.kind === 'wayside' && c.id === 'blood')) return t('site.title.blood');
+  if (offer[0].kind === 'wayside') return t('site.title.merchant');
+  return t('card.levelUp');
 }

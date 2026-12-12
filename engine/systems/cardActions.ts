@@ -1,5 +1,6 @@
 import type { CardRules, RunConfig } from '../config';
-import type { Card } from '../content';
+import { curseHeal } from './curses';
+import { fixedHand, type Card } from '../content';
 import type { SimEvent } from '../events';
 import type { Player, SimState } from '../state';
 import { dealPool, deal, handDone } from './build';
@@ -19,7 +20,7 @@ export function cardRules(c: RunConfig): CardRules {
 
 /** True while `p` has a level-up hand open that card actions apply to (not a shrine's). */
 export function actionable(p: Player): boolean {
-  return p.offer.length > 0 && !p.hand && p.offer[0].kind !== 'shrine';
+  return p.offer.length > 0 && !p.hand && !fixedHand(p.offer[0].kind);
 }
 
 /** Free rerolls left, ad rerolls left, bans left and skips left for `p`. */
@@ -73,7 +74,7 @@ export function skip(s: SimState, events: SimEvent[], p: Player): void {
   if (!actionable(p) || actionsLeft(s, p).skips === 0) return;
   p.skips++;
   p.offer = [];
-  p.hp = Math.min(p.maxHp, p.hp + Math.trunc((p.maxHp * cardRules(s.config).skipHeal) / 100));
+  p.hp = Math.min(p.maxHp, p.hp + curseHeal(s, Math.trunc((p.maxHp * cardRules(s.config).skipHeal) / 100)));
   events.push({ type: 'cards', owner: p.owner, action: 'skip' });
   handDone(s, events, p);
 }

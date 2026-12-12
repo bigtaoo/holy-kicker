@@ -47,10 +47,16 @@ export function actRule(chapter: number, act: number): boolean {
  * - split: every `steps`-th of its health lost (and its fall) sends out splitShards bone crawlers;
  * - explode: every `steps`-th of its health lost (and its fall) sends out a ring of explodeBullets
  *   bullets and marks a circle of explodeRadius on itself, which goes off after the usual warning.
- * A foe holds them as a bit mask in AFFIXES order.
+ * Engine 67's three, for elites of a variety run only (variety.ts; systems/affixMoves.ts):
+ * - frost: a hero within frostRadius walks at frostPercent of his speed;
+ * - mending: once not hurt for mendAfter it regains mendPerMille of its health every second;
+ * - blink: every blinkEvery, with the hero over blinkFar away, it marks a circle blinkBeside from
+ *   him and appears there blinkWarn later.
+ * A foe holds them as a bit mask in AFFIXES order; a run without variety rolls from the first OLD_AFFIXES.
  */
-export type Affix = 'shield' | 'haste' | 'split' | 'explode';
-export const AFFIXES: readonly Affix[] = ['shield', 'haste', 'split', 'explode'];
+export type Affix = 'shield' | 'haste' | 'split' | 'explode' | 'frost' | 'mending' | 'blink';
+export const AFFIXES: readonly Affix[] = ['shield', 'haste', 'split', 'explode', 'frost', 'mending', 'blink'];
+export const OLD_AFFIXES = 4;
 
 export const AFFIX = {
   shieldBlocks: 3,
@@ -62,6 +68,14 @@ export const AFFIX = {
   splitSpread: toFp(70),
   explodeBullets: 12,
   explodeRadius: toFp(190),
+  frostRadius: toFp(280),
+  frostPercent: 75,
+  mendAfter: ticks(2),
+  mendPerMille: 15,
+  blinkEvery: ticks(6),
+  blinkFar: toFp(500),
+  blinkBeside: toFp(240),
+  blinkWarn: ticks(0.9),
 };
 
 export function hasAffix(mask: number, a: Affix): boolean {

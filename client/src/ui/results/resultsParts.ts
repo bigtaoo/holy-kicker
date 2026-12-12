@@ -254,9 +254,18 @@ export function rewardsPart(r: Reward, total: number, icons: IconSheet, width: n
   chip.position.set(-(12 + copper.width) / 2, 60);
   c.addChild(chip);
   let y = 130;
-  // the incense altars' share of it (doubled with the rest once the ad paid), so standing in them shows its pay
-  if (r.altar > 0) {
-    const share = label(t('results.altar', { n: Math.round((r.altar * total) / Math.max(1, r.copper)) }), 48, COLORS.copper);
+  // the incense altars' share of it, the wayside's (spent or won) and the curses' (each doubled with the
+  // rest once the ad paid), so standing in an altar or taking a curse shows its pay
+  const of = (n: number) => Math.round((n * total) / Math.max(1, r.copper));
+  const wayside = of(r.wayside ?? 0);
+  const lines = [
+    r.altar > 0 && t('results.altar', { n: of(r.altar) }),
+    wayside !== 0 && t('site.results.wayside', { n: wayside > 0 ? `+${wayside}` : `${wayside}` }),
+    (r.curses ?? 0) > 0 && t('site.results.curses', { n: of(r.curses) }),
+  ];
+  for (const line of lines) {
+    if (!line) continue;
+    const share = label(line, 48, COLORS.copper);
     share.anchor.set(0.5, 0);
     share.y = y - 20;
     share.scale.set(Math.min(1, width / Math.max(1, share.width)));

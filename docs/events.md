@@ -319,6 +319,9 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `dealt` | string | Each damage source's share of the run's damage in percent, most first, `<source><percent>` comma-joined, at most 64 characters (`tallyLine`, `RUN_BUILD.tally`; docs/content.md "Build tally"). | always (empty before any damage) |
 | `felled` | string | Each source's kills, as `dealt`. | always |
 | `rerolls`, `adRerolls`, `bans`, `skips` | number | The card actions used this run (docs/content.md "Card actions"). | always |
+| `sites`, `opened` | number | The wayside sites and curse steles met, and those walked into (docs/run-variety.md). | runs with variety (engine 67: chapter runs past the first, not challenges, the trial or the arena) |
+| `curses` | number | The curses taken. | as `sites` |
+| `affixes` | number | The elites with an affix met. | as `sites` |
 | `kicks` | number | The hero's own Holy Kicks this run (`RunWatch.kicks`; `RUN_BUILD.maxKicks`). | runs played to the end in this launch (from the big update); not a run given up from the resume screen |
 | `gaveUp` | boolean | The run ended while still playing (given up). | always |
 | `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `chase`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts`). | lost runs, when known |

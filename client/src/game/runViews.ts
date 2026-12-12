@@ -1,5 +1,5 @@
 import { BlurFilter, type Application, type Container, type Texture } from 'pixi.js';
-import { beadsRings, inZen, isMidBoss, twinHp, type SimState } from '@hk/engine';
+import { beadsRings, inZen, isMidBoss, twinHp, varietyOn, type SimState } from '@hk/engine';
 import { Balls } from './ballView';
 import { StaffSwing } from './staffView';
 import { FishTaps } from './fishView';
@@ -18,6 +18,7 @@ import { HordeView } from './hordeView';
 import { HitFeedback } from './hitFeedback';
 import { AuraStack } from './aura';
 import { ZenRing } from './zenView';
+import { VarietyView } from './varietyView';
 import { hordeLooks, makeBosses, makeElites } from './cast';
 import { SpellView } from './spellView';
 import { ArsenalView } from './arsenalView';
@@ -51,6 +52,8 @@ export interface RunViews extends EventViews {
   bowls: BowlView;
   aura: AuraStack;
   zen: ZenRing;
+  /** Wayside sites and the elites' affix marks (engine 67); none on a run without variety. */
+  variety: VarietyView | null;
 }
 
 /** What the run's views are built from; `hero` already stands in `world`, under the views. */
@@ -111,8 +114,9 @@ export function makeRunViews(
   const downCam = new KillCamView(world, { hero: hero.view, horde, elites, boss }, shake);
   const lowHp = new LowHealthView(app.renderer, heartbeat);
   const kick = new KickView(world, (k) => horde.lookOf(k), fx.pool, shake, HERO_TOP_Z + 10);
+  const variety = varietyOn(s.config) ? new VarietyView(world, GROUND_FX_Z - 0.05, HERO_TOP_Z + 20) : null;
   return { hero, feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal, sutras, summons, kick,
-    hurt, elites, mist, corpses, groundFx, damage, ground, balls, beads, bowls, aura, zen };
+    hurt, elites, mist, corpses, groundFx, damage, ground, balls, beads, bowls, aura, zen, variety };
 }
 
 /** Draws the bodies and the hero's weapons and spells `alpha` of the way through the last tick, the hero at (hx, hy). */
@@ -138,6 +142,7 @@ export function drawBodies(v: RunViews, s: SimState, alpha: number, dt: number, 
   v.spells.drawBell(p.bell && !p.dead, hx, hy, heroZ, dt);
   v.zen.update(dt, inZen(p) && !p.dead, hx, hy);
   v.kick.draw(s.flyers, alpha, dt, hx, hy);
+  v.variety?.draw(s, alpha, dt, hx, hy, vp);
 }
 
 /** Draws the effects (on fxDt), the drops, the bullets, the ground and the boss, the effects round `alarm` faded. */

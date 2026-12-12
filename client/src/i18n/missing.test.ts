@@ -175,6 +175,12 @@ const EXEMPT: { why: string; theme?: Theme; keys: Record<string, string> }[] = [
       ].map((k) => [k, PAST_ZH]),
     ),
   },
+  {
+    why:
+      'the corgi\'s wayside sites and hazard totems of engine 67 past English and Chinese: the theme is frozen (docs/reskin.md "Frozen")',
+    theme: 'corgi',
+    keys: Object.fromEntries(['site.*', 'site.*.*', 'site.*.*.*'].map((k) => [k, PAST_ZH])),
+  },
 ];
 
 /** Strings with no word in them (numbers, signs, placeholders) say the same in every language. */

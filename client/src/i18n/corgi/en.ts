@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from '../monk/en';
 import { corgiFoesEn } from './foes';
+import { corgiSitesEn } from './sites';
 import { corgiSynergyEn } from './synergy';
 
 // Corgi Commando's words in English, the source of the corgi tables (docs/reskin.md has the
@@ -460,4 +461,5 @@ export const corgiEn: Table<typeof monkEn> = {
   },
   ...corgiFoesEn,
   ...corgiSynergyEn,
+  ...corgiSitesEn,
 };

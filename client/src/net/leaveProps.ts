@@ -45,6 +45,8 @@ export function runBuild(s: SimState, kills: number): Record<string, PropValue> 
     adRerolls: p.adRerolls,
     bans: p.bans,
     skips: p.skips,
+    // run variety (engine 67, docs/run-variety.md): sites met and opened, curses taken, affixed elites met
+    ...(s.variety && { sites: s.variety.met, opened: s.variety.opened, curses: s.variety.curses.length, affixes: s.variety.affixes }),
   };
 }
 

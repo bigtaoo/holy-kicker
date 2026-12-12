@@ -28,6 +28,10 @@ export interface RunResult {
   offerings?: number;
   /** Incense altars the run kept burning to their end (the engine's Ground.altars). */
   altars?: number;
+  /** Waves of copper won (a trial) or spent (the merchant) at wayside sites (the engine's Variety.copper, engine 67). */
+  wayside?: number;
+  /** The waves the run's curses were taken on (the engine's Variety.curses). */
+  curses?: number[];
   /** What the run evolved or awakened (codex.ts evolvedIn). */
   evolved?: EvolveId[];
   /** The enemies the run met (runWatch), for the Codex. */
@@ -53,6 +57,10 @@ export interface Reward {
   offering: number;
   /** The incense altars' share of `copper`. */
   altar: number;
+  /** The wayside sites' share of `copper`: negative when the merchant took more than the trials paid. */
+  wayside: number;
+  /** The curses' share of `copper`. */
+  curses: number;
   /** Progress chests this run reached for the first time, waiting in the lobby (progressChests.ts). */
   chests: ChestReward[];
   xp: number;
@@ -165,6 +173,18 @@ export function copperPerWave(chapter: number): number {
   return Math.round(BALANCE.copperPerWave * chapterMul(chapter));
 }
 
+/**
+ * A run's curse pay before training's bonus (docs/run-variety.md "Curses"): BALANCE.curseWavePercent of a
+ * wave's copper for each wave cleared after each curse was taken (the wave it was taken on counts), all of
+ * it at most BALANCE.curseCapPercent of the waves' own copper.
+ */
+export function cursePay(waves: number, taken: readonly number[], perWave: number): number {
+  let n = 0;
+  for (const w of taken) n += Math.max(0, waves - w + 1);
+  const pay = Math.round((n * perWave * BALANCE.curseWavePercent) / 100);
+  return Math.min(pay, Math.round((waves * perWave * BALANCE.curseCapPercent) / 100));
+}
+
 export function xpToNext(level: number): number {
   return BALANCE.levelXpBase + BALANCE.levelXpStep * (level - 1);
 }
@@ -212,7 +232,10 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   const more = 100 + (trainingStats(save).copper ?? 0);
   const offering = Math.round((base * BALANCE.offeringPercent * (run.offerings ?? 0) * more) / 10000);
   const altar = Math.round(((run.altars ?? 0) * BALANCE.altarWaves * copperPerWave(at) * more) / 100);
-  const copper = Math.round((base * more) / 100) + offering + altar;
+  const wayside = Math.round(((run.wayside ?? 0) * copperPerWave(at) * more) / 100);
+  const curses = Math.round((cursePay(waves, run.curses ?? [], copperPerWave(at)) * more) / 100);
+  // the merchant's price comes out of the run's copper, never below none
+  const copper = Math.max(0, Math.round((base * more) / 100) + offering + altar + wayside + curses);
 
   let level = save.level;
   let xp = save.xp + waves * BALANCE.xpPerWave;
@@ -265,6 +288,8 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
     copper,
     offering,
     altar,
+    wayside,
+    curses,
     chests,
     xp: waves * BALANCE.xpPerWave,
     levelsGained: level - save.level,

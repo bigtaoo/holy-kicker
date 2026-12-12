@@ -98,6 +98,8 @@ border, clearly apart):
 | Spell | cinnabar `#E8642A` | slate |
 | Passive | jade | jade |
 | Shrine | bronze `#9A6A2E` | `#B04A42` |
+| Wayside site (engine 67) | rose `#D8607A`: warm, the temple's offer | the same |
+| Curse (engine 67) | night indigo `#2A3060`: the night's colour, since a curse feeds the enemy | the same |
 | Evolution | gold, with the sheen | gold |
 
 A paper card (`ui/cards/cardDress.ts`): paper shaded from a lit top to aged paper at the foot with its

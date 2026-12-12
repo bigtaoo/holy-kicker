@@ -10,7 +10,7 @@ import { evolvedIn } from '../../../meta/codex';
 import { bestTime } from '../../../meta/clearTimes';
 import { runPast } from '../../../meta/falls';
 import { loadout } from '../../../meta/loadout';
-import { isCleared, runWaves, type Tab } from '../../../meta/progress';
+import { copperPerWave, isCleared, runWaves, stage, type Tab } from '../../../meta/progress';
 import { dropRun, type SavedRun } from '../../../meta/resume';
 import { keepRun, loadRun } from '../../../meta/runKeep';
 import type { SaveData } from '../../../meta/save';
@@ -184,6 +184,7 @@ export class RunFlow {
     const teach = !save.firstRunDone && h.scene.waves && !left && !h.scene.autoplay && !h.scene.record;
     this.watch = new RunWatch(game, hud, {
       chapter,
+      perWave: copperPerWave(stage(chapter, this.hard)),
       novice: save.runs < BALANCE.novice.runs,
       steer: save.cleared === 0,
       portal: h.portal,

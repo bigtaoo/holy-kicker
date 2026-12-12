@@ -161,6 +161,7 @@ the same rules.
   **haste** (cooldowns 1.5× and a wolf-leader howl every 5 s), **split** (bone crawlers at every
   quarter of health lost) and **explode** (a bullet ring and a marked circle at every quarter).
   Each shows a code-drawn sticker badge: over an elite's head, beside the boss bar for a boss.
+  With the run variety (engine 67, below) elites roll affixes earlier and from three more.
 - **Act 4 (16–20), boss rush**: the last wave brings the next map's boss at half health (the
   abbot instead of the Inner Demon), then the map's own, each 1.5 s after the one before falls;
   chapter 20 brings all five, the Inner Demon last.
@@ -169,6 +170,12 @@ the same rules.
   from 2 meets new faces. Each has one attack to read and an opening after it.
 - **The story moves with them**: an opening line per act and the act's own mid-boss and boss
   lines (`story.a{act}.*`, docs/content.md "Story").
+- **Run variety** (engine 67, docs/run-variety.md): a chapter run past the first, not a challenge, the
+  trial or the arena, meets wayside sites on waves 23 and 38 (a merchant selling for the run's
+  copper, a blood altar trading health for a pick, a trial bell), from chapter 2 a curse stele on waves
+  12 and 32 (a harder run for more copper), and elites with an affix from chapter 3, three more of them
+  (frost, mending, blink). The boss comes first: no site on an elite or boss wave, the bell's trial held
+  while a boss stands.
 
 ### Stars
 

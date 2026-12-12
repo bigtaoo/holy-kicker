@@ -1,6 +1,7 @@
 import type { Table } from '../index';
 import type { monkEn } from './en';
 import { monkFoesVi } from './foes/vi';
+import { monkSitesVi } from './sites/vi';
 import { monkSynergyVi } from './synergy/vi';
 
 // Holy Kicker in Vietnamese: the same keys as monk/en.ts.
@@ -455,4 +456,5 @@ export const monkVi: Table<typeof monkEn> = {
   },
   ...monkFoesVi,
   ...monkSynergyVi,
+  ...monkSitesVi,
 };

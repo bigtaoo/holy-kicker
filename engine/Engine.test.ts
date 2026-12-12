@@ -34,6 +34,8 @@ const FAT: RunConfig = { ...SNOW, monk: 'fat' };
 const NOVICE: RunConfig = { ...SNOW, monk: 'novice' };
 /** The challenge mutators (mutators.ts) on chapter 2. */
 const MUTATED: RunConfig[] = (['elites', 'swift', 'glass'] as const).map((mutator) => ({ ...MARSH, mutator }));
+/** Chapter 7 with run variety (engine 67): its first site, and elites with the new affixes. */
+const VARIED: RunConfig = { ...ACT2, variety: true };
 
 /** A scripted stick: circles, stops and dashes, the same for every run; takes any level-up card. */
 function stick(tick: number, owner = 0): PlayerCommand {
@@ -102,13 +104,16 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-11 for ENGINE_VERSION 66: map 5's own elite, the rock yaksha (systems/yaksha.ts), in its
+    // Recorded 2026-12-11 for ENGINE_VERSION 67: run variety (systems/variety.ts) is off unless RunConfig.variety
+    // asks, so every run here but VARIED kept its engine 66 hash; VARIED meets its first site (a bell) and
+    // elites with the new affixes.
+    // ENGINE_VERSION 66: map 5's own elite, the rock yaksha (systems/yaksha.ts), in its
     // elite waves (ELITE_PAIRS) and its own night boss, the Stone Fiend (systems/golem.ts); the map bosses' act
     // moves (systems/bossMoves.ts) come later than these runs reach, so only PEAK and HARD moved.
     // Earlier versions and what each one changed:
     // docs/changelog.md and this file's git history.
     // A change here is a rules change: bump the version.
-    expect(ENGINE_VERSION).toBe(66);
+    expect(ENGINE_VERSION).toBe(67);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
     expect(run(CHAPTER, 1800, 1800).hashes[0]).toBe(GOLDEN_CHAPTER);
     expect(run(MARSH, 4800, 4800).hashes[0]).toBe(GOLDEN_MARSH);
@@ -123,6 +128,7 @@ describe('Engine', () => {
     expect(run(FAT, 4800, 4800).hashes[0]).toBe(GOLDEN_FAT);
     expect(run(NOVICE, 4800, 4800).hashes[0]).toBe(GOLDEN_NOVICE);
     expect(MUTATED.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_MUTATED);
+    expect(run(VARIED, 4800, 4800).hashes[0]).toBe(GOLDEN_VARIED);
     // Some 70 000 ticks: a few seconds plain, far more under coverage instrumentation.
   }, 120_000);
 
@@ -135,7 +141,7 @@ describe('Engine', () => {
 
   it('steps the systems in the documented order', () => {
     expect(STEP_ORDER).toEqual(['input', 'movePlayers', 'horde', 'emerge', 'elite', 'boss', 'affixes', 'shots', 'kicks', 'balls', 'flyers',
-      'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'waves', 'spawns', 'arena']);
+      'rings', 'beads', 'bowls', 'spells', 'threats', 'maps', 'contact', 'drops', 'build', 'variety', 'waves', 'spawns', 'arena']);
   });
 });
 
@@ -152,3 +158,4 @@ const GOLDEN_HARD = 1005976873;
 const GOLDEN_FAT = 3797610632;
 const GOLDEN_NOVICE = 3560933974;
 const GOLDEN_MUTATED = [486863572, 1927913673, 915799280];
+const GOLDEN_VARIED = 1360718896;

@@ -2,6 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { BuildBar, type IconSheet } from './buildBar';
 import { buildKey, type BuildSlot } from './buildSlots';
 import type { Charge } from './spellCharges';
+import type { Variety } from '@hk/engine';
 import { panelKey } from '../widgets/panelKeys';
 import type { DownInfo } from './deathInfo';
 import { downPanel, type Down } from './downPanel';
@@ -16,6 +17,7 @@ import type { HandActs } from './cardActs';
 import { HudPause } from './hudPause';
 import { HudXp } from './hudXp';
 import { HudKick } from './hudKick';
+import { HudVariety } from './hudVariety';
 import type { CardText } from '../cards/cardText';
 import type { StoryLine } from './story';
 import type { Dir8 } from './gatherNudge';
@@ -50,6 +52,7 @@ export class RunHud implements Screen {
   private readonly xp = new HudXp();
   /** The Holy Kick's ring of beads. */
   private readonly kick = new HudKick();
+  private readonly variety = new HudVariety();
   private buttons: { pause: Container; fast: Container } | null = null;
   private frame: UiFrame | null = null;
   /** The wave counter and the dim lines under it. */
@@ -120,6 +123,7 @@ export class RunHud implements Screen {
     this.base.addChild(column);
     this.column.layout(column, hudRows(f).waveY);
     this.base.addChild(this.xp.build(f.w), this.kick.build(f, this.icons));
+    this.variety.build(this.base, f);
     this.banners.relayout();
     const build = (this.build = new BuildBar(this.icons));
     build.view.position.set(f.w / 2, BUILD_Y);
@@ -219,6 +223,11 @@ export class RunHud implements Screen {
     this.xp.set(level, share);
   }
 
+  /** The run's wayside trial and curses (engine 67), every frame; `bossUp` hides the trial. */
+  setVariety(v: Variety | undefined, bossUp: boolean): void {
+    this.variety.update(v, bossUp, this.barUp);
+  }
+
   /** The Holy Kick's charge out of `full`, every frame; undefined shows no ring. */
   setKick(charge: number | undefined, full: number): void {
     this.kick.set(charge, full);
@@ -300,7 +309,7 @@ export class RunHud implements Screen {
   }
 
   private stripHidden(): boolean {
-    return this.barUp && !!this.frame && stripUnderBar(this.frame) && !this.offer.open;
+    return (this.barUp || this.variety.shown) && !!this.frame && stripUnderBar(this.frame) && !this.offer.open;
   }
 
   update(dt: number): void {

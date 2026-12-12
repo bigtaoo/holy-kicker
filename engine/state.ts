@@ -8,6 +8,7 @@ import type { Player } from './player';
 import type { Palm, Cymbal, Dart, Talisman, Bomb, Knife, Ring, Bead, Lotus, Bowl } from './shots';
 import type { SpellId } from './content';
 import type { Dummy, Lantern, Lion } from './summons';
+import type { Variety } from './variety';
 
 export type { HeroAction, PassiveSlot, Player, SpellSlot } from './player';
 export { newPlayer } from './player';
@@ -88,6 +89,13 @@ export interface Elite extends Body {
   affixes: number;
   guard: number;
   guardT: number;
+  /** Mending (engine 67, systems/affixMoves.ts): ticks since it was last hurt. Missing without the affix. */
+  mendT?: number;
+  /** Blink: ticks since its last blink, and the spot it will appear on with the ticks of warning left (0: none marked). */
+  blinkT?: number;
+  blinkX?: number;
+  blinkY?: number;
+  blinkW?: number;
 }
 
 /** Still going, the chapter boss fell (won) or every hero is down (lost, until a revive). */
@@ -268,6 +276,8 @@ export interface SimState {
   flyers: Flyer[];
   /** From act 2, outside the arena and the sandbox (hazard.ts): hazards, props, the altar, the heroes' running. */
   ground?: Ground;
+  /** Run variety (variety.ts, systems/variety.ts): only on a run with RunConfig.variety, else missing (old runs hash as they did). */
+  variety?: Variety;
   volleyT: number;
   zoneT: number;
   spellT: number;

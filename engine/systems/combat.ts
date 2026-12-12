@@ -1,4 +1,5 @@
 import { BALL, DAMAGE, DOOR_GOD, ELITE, extraKind, mapOf, MARSH, MIX, TEMPLE, TOAD_KING, WOLF_LEADER, tempKind, YAKSHA } from '../config';
+import { curseHp } from './curses';
 import { EVOLVE } from '../content';
 import { inscribed, INSCRIPTION } from '../inscriptions';
 import type { SimEvent } from '../events';
@@ -319,7 +320,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
     return;
   }
   recast(s, m, i);
-  m.hp = mobHp(s.wave, m.kind, s.config.chapter, s.config.hard);
+  m.hp = curseHp(s, mobHp(s.wave, m.kind, s.config.chapter, s.config.hard));
   resetMob(s, m);
   // the opening's frail crowd comes back close, so the screen stays full
   comeBack(s, by, m, pct < 100 && !fewKind(m.kind));

@@ -1,6 +1,6 @@
 import { arenaSystem } from './arena';
 import { toFp } from './math/fixed';
-import { HERO, SETUP, type RunConfig } from './config';
+import { HERO, newVariety, SETUP, varietyOn, type RunConfig } from './config';
 import type { HurtFn, SimEvent } from './events';
 import { SpatialGrid } from './grid';
 import { LocalInputSource, type InputSource, type PlayerCommand } from './input';
@@ -26,6 +26,7 @@ import { mapSystem, setupGround } from './systems/props';
 import { emergeSystem, shooterSystem } from './systems/marsh';
 import { casterSystem, spawnSystem } from './systems/snow';
 import { beginWave, waveSystem } from './systems/waveStep';
+import { varietySystem } from './systems/variety';
 import { monkBonus } from './systems/monks';
 import { mutatorBonus } from './mutators';
 import { FORM, formFlag } from './forms';
@@ -35,7 +36,7 @@ import { credit, SRC_OTHER } from './tally';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 66;
+export const ENGINE_VERSION = 67;
 
 export const STEP_ORDER = [
   'input',
@@ -58,6 +59,7 @@ export const STEP_ORDER = [
   'contact',
   'drops',
   'build',
+  'variety',
   'waves',
   'spawns',
   'arena',
@@ -124,6 +126,7 @@ export class Engine {
     contactSystem(s, events);
     dropSystem(s, events);
     buildSystem(s, events);
+    varietySystem(s, events);
     waveSystem(s, events);
     spawnSystem(s);
     arenaSystem(s);
@@ -143,6 +146,7 @@ export class Engine {
 function setup(s: SimState): void {
   const c = s.config;
   setupGround(s);
+  if (varietyOn(c)) s.variety = newVariety();
   for (let i = 0; i < c.players; i++) {
     const p = newPlayer(i, i * SETUP.heroGap, 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);

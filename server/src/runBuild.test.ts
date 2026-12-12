@@ -26,6 +26,10 @@ describe('run_end build (RUN_BUILD)', () => {
     // the kicks the run's watch saw (the kickhint experiment)
     expect(runBuildOk({ kicks: 0 })).toBe(true);
     expect(runBuildOk({ kicks: 14 })).toBe(true);
+    // the run variety (engine 67)
+    expect(runBuildOk({ sites: 4, opened: 3, curses: 2, affixes: 9 })).toBe(true);
+    expect(runBuildOk({ sites: -1 })).toBe(false);
+    expect(runBuildOk({ curses: 'two' })).toBe(false);
     expect(checkBatch(batch({ chapter: 1, spells: 'palm2', moving: 50, travel: 9 }), NOW).ok).toBe(true);
   });
 

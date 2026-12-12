@@ -1,4 +1,5 @@
 import { monkFoesEn } from './foes/en';
+import { monkSitesEn } from './sites/en';
 import { monkSynergyEn } from './synergy/en';
 
 // Holy Kicker's words in English, the source of the theme tables (docs/reskin.md): only the
@@ -455,4 +456,5 @@ export const monkEn = {
   },
   ...monkFoesEn,
   ...monkSynergyEn,
+  ...monkSitesEn,
 };

@@ -1,4 +1,5 @@
 // The horde's tick: the shared walk (horde.ts), each map's own mob steps, pins and stuns, then
+import { curseSpeed } from './curses';
 // mobs left far behind or kept off screen come back around their hero. Kept apart from horde.ts,
 // which the map systems use for walking and spawning, so it can call them without a cycle.
 import { arenaRun } from '../arena';
@@ -53,7 +54,7 @@ function stunned(s: SimState): void {
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
   const c = s.config;
-  const speedOf = (i: number) => mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator);
+  const speedOf = (i: number) => curseSpeed(s, mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator));
   const stopOf = (i: number) => stopDist(s.mobs[i]);
   const still = (i: number) => mobStill(s.mobs[i]);
   const heavy = (i: number) => s.mobs[i].kind === 'beast' || s.mobs[i].kind === 'eyepillar';

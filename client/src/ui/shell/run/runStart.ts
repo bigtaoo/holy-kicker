@@ -48,6 +48,8 @@ export function runSetupFor(h: RunHost, save: SaveData, o: StartPick): RunSetup 
     // as the client's beats and chests are; a dev start of a long chapter is an ordinary run
     monk: h.scene.monk ?? save.monk,
     firstRun: !save.firstRunDone && waves > 0 && waves < BALANCE.waves,
+    // wayside sites, curses and affixed elites (docs/run-variety.md); the engine leaves them off a first run and the sandbox
+    variety: true,
     technique: runTechnique(save),
   });
 }
