@@ -2,8 +2,8 @@ import type { MusicDeck } from '../../audio/music';
 
 // A WeChat music deck (adapted from daydayup platform/wechat/weChatMusicDeck.ts): a long-lived
 // InnerAudioContext, the runtime's streaming player. It has no audio graph, so the level is
-// written straight into .volume. The file sits in the 'audio' subpackage, which Sound loads
-// (Platform.loadPack) before it asks for any track.
+// written straight into .volume. The file sits in the 'audio' subpackage, or for maps 3–5's
+// music in 'audio_maps', which Sound loads (Platform.loadPack) before it offers the track.
 export class WeChatMusicDeck implements MusicDeck {
   private readonly inner: WxInnerAudioContext;
   private playing = false;

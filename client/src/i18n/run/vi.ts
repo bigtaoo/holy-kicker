@@ -223,7 +223,6 @@ export const runVi: Table<typeof runEn> = {
   },
   codex: {
     title: 'Đồ giám {n}/{total}',
-    unknown: '???',
     recipe: '{item} Lv.5 + {pair}',
     hint: 'Tiến hóa một lần trong trận để ghi lại',
     pick: 'Chạm vào một mục để đọc',

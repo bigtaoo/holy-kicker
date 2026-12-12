@@ -27,6 +27,8 @@ const BLEED = 800;
 
 /** The picture on each tab (ids in the icon sheet). */
 const TAB_ICONS: Record<Tab, string> = { shop: 'shop', gear: 'robe', play: 'ball', train: 'tab_train', codex: 'codex' };
+/** The thin pictures drawn bigger to weigh as much as the round ones: the post (tall), the scroll (wide). */
+const TAB_GROW: Partial<Record<Tab, { k: number; dy: number }>> = { train: { k: 1.2, dy: -4 }, codex: { k: 1.4, dy: 0 } };
 
 /**
  * How far the backdrop steps back: saturation and contrast change, brightness factor. The monk's
@@ -397,9 +399,10 @@ export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons
       glow.position.copyFrom(cell.position);
       glow.label = 'tabGlow';
     }
-    const pic = iconSprite(icons, TAB_ICONS[tab], active ? 100 : 86);
+    const grow = TAB_GROW[tab] ?? { k: 1, dy: 0 };
+    const pic = iconSprite(icons, TAB_ICONS[tab], (active ? 100 : 86) * grow.k);
     if (pic) {
-      pic.y = active ? -38 : -30;
+      pic.y = (active ? -38 : -30) + grow.dy;
       if (active) pic.label = 'tabPic';
       if (lock) lockedLook(pic, true);
       cell.addChild(pic);

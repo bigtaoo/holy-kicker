@@ -222,7 +222,6 @@ export const runTr: Table<typeof runEn> = {
   },
   codex: {
     title: 'Kodeks {n}/{total}',
-    unknown: '???',
     recipe: '{item} Sv. 5 + {pair}',
     hint: 'Kaydetmek için bir turda bir kez evrimleştir',
     pick: 'Okumak için bir kayda dokun',

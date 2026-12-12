@@ -222,7 +222,6 @@ export const runZh: Table<typeof runEn> = {
   },
   codex: {
     title: '图鉴 {n}/{total}',
-    unknown: '？？？',
     recipe: '{item} Lv.5 + {pair}',
     hint: '在一局里进化一次即可记录',
     pick: '点一个条目查看',

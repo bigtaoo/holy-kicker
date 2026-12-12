@@ -222,7 +222,6 @@ export const runId: Table<typeof runEn> = {
   },
   codex: {
     title: 'Kodeks {n}/{total}',
-    unknown: '???',
     recipe: '{item} Lv.5 + {pair}',
     hint: 'Evolusikan sekali dalam permainan untuk mencatatnya',
     pick: 'Ketuk entri untuk membacanya',

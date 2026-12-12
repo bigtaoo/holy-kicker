@@ -21,9 +21,11 @@ const BODY = 0x2b3462;
 const BODY_SHADE = 0x222851;
 const PINE = 0x1d4646;
 const PINE_SHADE = 0x163636;
-const STONE_TOP = 0x4b5590;
-const STONE_FACE = 0x343c6e;
-const STONE_JOINT = 0x3a4378;
+/** Moonlit granite, greyer than the indigo mountain so the stair stands off it. */
+const STONE_TOP = 0x6e7088;
+const STONE_LIT = 0x8c8ea4;
+const STONE_FACE = 0x46475c;
+const STONE_JOINT = 0x2e2f40;
 const LIT_TOP = TEMPLE.paperAged;
 const LIT_FACE = 0xb08c4c;
 const LIT_JOINT = 0xc9a45c;
@@ -234,7 +236,7 @@ export function gateAt(m: MountainSpec, row: number): Pt {
   return { x: p.x - Math.sign(p.x) * GATE_IN, y: p.y };
 }
 
-/** Page row r's flight of steps: a sloped slab, its top face lit up to `flightLit` and the joints between its steps. */
+/** Page row r's flight of steps: one squared stone block under each node, its top flat and lit paper-gold once trained. */
 function step(g: Graphics, m: MountainSpec, r: number): void {
   const f = flightOf(m, r);
   const [a0, b0] = flightEnds(r, m.stair);
@@ -247,29 +249,28 @@ function step(g: Graphics, m: MountainSpec, r: number): void {
   const row = Math.min(m.stair.row, BOARD_ROW);
   const top = TOP_FACE * row * nodeScale(f, m.stair.flights);
   const face = FRONT_FACE * row;
-  const quad = (t0: number, t1: number, d0: number, d1: number) => {
-    const p = at(t0);
-    const q = at(t1);
-    return [p.x, p.y + d0, q.x, q.y + d0, q.x, q.y + d1, p.x, p.y + d1];
-  };
   const lit = flightLit(r, m.lit);
-  const litTo = lit >= 1 ? 1 + ext : lit;
-  // the whole slab's outline first, then its faces, then the lit part over them
-  g.poly(quad(-ext, 1 + ext, -top, top + face)).fill(STONE_FACE).stroke({ color: LINE, width: 5, join: 'round' });
-  g.poly(quad(-ext, 1 + ext, -top, top)).fill(STONE_TOP);
-  if (lit > 0) {
-    g.poly(quad(-ext, litTo, -top, top)).fill(LIT_TOP);
-    g.poly(quad(-ext, litTo, top, top + face)).fill(LIT_FACE);
+  const last = BOARD_COLS - 1;
+  // the flight climbs toward its far end: the higher blocks first, each lower one's edge over the one before
+  for (let i = last; i >= 0; i--) {
+    const y = at(i / last).y;
+    const xa = at(i === 0 ? -ext : (i - 0.5) / last).x;
+    const xb = at(i === last ? 1 + ext : (i + 0.5) / last).x;
+    const [x0, x1] = [Math.min(xa, xb), Math.max(xa, xb)];
+    const on = lit >= 1 || (i + 0.5) / last <= lit + 1e-6;
+    g.rect(x0, y - top, x1 - x0, 2 * top + face).fill(on ? LIT_FACE : STONE_FACE).stroke({ color: LINE, width: 5, join: 'round' });
+    g.rect(x0 + 2.5, y - top + 2.5, x1 - x0 - 5, 2 * top - 5).fill(on ? LIT_TOP : STONE_TOP);
+    // the worn back edge catches the moon; the riser's edge is the ink line
+    g.moveTo(x0 + 8, y - top + 8).lineTo(x1 - 8, y - top + 8).stroke({ color: on ? TEMPLE.paperLit : STONE_LIT, width: 4, cap: 'round' });
+    g.moveTo(x0, y + top).lineTo(x1, y + top).stroke({ color: LINE, width: 4 });
+    // a chipped corner on every third block, the same each time
+    if ((f * 7 + i * 3) % 3 === 0) {
+      const cx = (f + i) % 2 === 0 ? x0 + 12 : x1 - 12;
+      const d = cx < (x0 + x1) / 2 ? 1 : -1;
+      g.moveTo(cx, y + top + 4).lineTo(cx + d * 8, y + top + face * 0.55).lineTo(cx + d * 3, y + top + face - 3)
+        .stroke({ color: on ? LIT_JOINT : STONE_JOINT, width: 3, cap: 'round', join: 'round' });
+    }
   }
-  // the joints between the steps, halfway between the nodes
-  for (let i = 1; i < BOARD_COLS; i++) {
-    const t = (i - 0.5) / (BOARD_COLS - 1);
-    const p = at(t);
-    g.moveTo(p.x, p.y - top + 4).lineTo(p.x, p.y + top - 4).stroke({ color: t < litTo ? LIT_JOINT : STONE_JOINT, width: 4 });
-  }
-  const p = at(-ext);
-  const q = at(1 + ext);
-  g.moveTo(p.x, p.y + top).lineTo(q.x, q.y + top).stroke({ color: LINE, width: 4 });
 }
 
 /** A stone lantern on (p.x, p.y + 30): a foot, a post, the firebox (lit warm once its flight is trained) and a roof. */

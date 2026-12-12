@@ -5,19 +5,23 @@ import { seasonDye } from '../../meta/dyes';
 import type { SaveData } from '../../meta/save';
 import { thisTrial, trialChapter, trialCopper, trialMutator, trialOpen, trialWaiting } from '../../meta/trial';
 import type { TasksBox } from './achievePanel';
-import { iconSprite, type IconSheet } from '../hud/buildBar';
+import { iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
 import { dyeDisc, dyeName } from '../panels/dyePanel';
 import { reachedWave } from '../shell/run/runSummary';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
 import { fit, label } from '../widgets/text';
 import { SLIP_INK, paperSlip } from '../widgets/paperSlip';
+import { moonGateBack, moonGateLip } from '../widgets/moonGate';
+import { TEMPLE } from '../widgets/palette';
 
 // The season trial page of the tasks panel (meta/trial.ts, docs/economy.md "Season trial"): this
 // season's rules (the hard chapter, the mutator, no revives), the best wave this season, the
 // milestones as tiles (the wave, what it pays), the season's dye that the clear gives, the seasons
-// cleared, and one Claim for every milestone reached, or Start trial. Before chapter 20 is cleared
-// it shows what opens it. Builders only, like economyPanels.ts.
+// cleared, and one Claim for every milestone reached, or Start trial. The season's dye hangs in a
+// moon gate (under the prize in portrait, beside the milestones in landscape), its lip bronze and
+// a lock at its foot until chapter 20 is cleared, when the page shows what opens it. Builders
+// only, like economyPanels.ts.
 
 export interface TrialActions {
   claimTrial: () => void;
@@ -26,6 +30,26 @@ export interface TrialActions {
 
 const TILE_W = 280;
 const TILE_H = 200;
+/** The prize gate's radius: in portrait, where it has the page's foot to itself; beside the milestones in landscape. */
+const GATE_R = 110;
+const GATE_R_WIDE = 84;
+const GATE_LOCK = 72;
+
+/** The season's dye `dye` (a dye list index) in a moon gate of radius `r`; locked, its lip is bronze and a lock hangs at its foot. */
+function prizeGate(dye: number, r: number, open: boolean, icons: IconSheet): Container {
+  const c = new Container();
+  const look = { lip: open ? TEMPLE.goldLeaf : TEMPLE.bronze, glowAlpha: open ? 0.22 : 0.08 };
+  c.addChild(moonGateBack(r, look));
+  const disc = dyeDisc(BALANCE.dyes.list[dye].id, r - 18);
+  if (disc) c.addChild(disc);
+  c.addChild(moonGateLip(r, look));
+  if (!open) {
+    const lock = lockIcon(icons, GATE_LOCK);
+    lock.y = r + 6;
+    c.addChild(lock);
+  }
+  return c;
+}
 
 /** One milestone on a paper slip: the wave over what it pays; lit while it waits, faded once paid. */
 function stepTile(save: SaveData, season: number, i: number, reached: boolean, claimed: boolean, icons: IconSheet): Container {
@@ -90,6 +114,14 @@ export function trialRows(save: SaveData, now: number, box: TasksBox, top: numbe
   if (tr.cleared.length) line(t('trial.marks', { n: tr.cleared.length }), y0 + 825);
 
   const y = top + box.h - 230;
+  if (prize >= 0) {
+    const wide = box.w > TILE_W * steps.length + 2 * pitch;
+    const gate = prizeGate(prize, wide ? GATE_R_WIDE : GATE_R, open, icons);
+    // landscape: right of the milestones, halfway to the box's edge; portrait: between the prize and the foot
+    if (wide) gate.position.set((steps.length * pitch) / 2 + (box.w / 2 - (steps.length * pitch) / 2) / 2, y0 + 540);
+    else gate.y = (y0 + 870 + y - 80) / 2;
+    c.addChild(gate);
+  }
   const waiting = open ? trialWaiting(tr).length : 0;
   if (!open) line(t('trial.locked', { n: BALANCE.chapters }), y, COLORS.dim);
   else {

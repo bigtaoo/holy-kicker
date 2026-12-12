@@ -84,8 +84,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   (Settings › Controls, saved as `prefs.keys` and `prefs.pad`) and focus-ring menu navigation
   (`ui/shell/focusNav.ts`; docs/design.md "Controls").
   Recorded sounds: picks in `art/audio/audition.html` (`tools/audio_audition.py`) →
-  `art/audio/picks.json` → `python tools/audio_build.py` writes `client/public/audio/` (a WeChat
-  subpackage); sources and licenses in `art/audio/SOURCES.md`. The corgi set: both tools with
+  `art/audio/picks.json` → `python tools/audio_build.py` writes `client/public/audio/` (WeChat
+  subpackages `audio` and, for maps 3–5's music, `audio_maps`); sources and licenses in `art/audio/SOURCES.md`. The corgi set: both tools with
   `--theme corgi` (`tools/audio_corgi.py`, `art/audio/corgi/`) write `art/reskin/corgi/game/audio/`.
   Dev URL switches (development builds only; a release reads none of them): `?direct` skips the lobby, `?still` shows every UI motion at its end (docs/design.md "UI motion"), `?title` opens on the title screen (a new save does anyway), `?ads=fake` fakes an ad host (and a grey box for the lobby banner), `?store=fake` the iOS ad-free card, `?notify=fake` its reminders (the card after a run, the settings switch), `?ota=fake` (or `fail`) its hot-update prompt in the lobby, `?waves=0` (or any
   `?mobs=`) runs the engine sandbox: a fixed horde and a hero who cannot die, for stress tests.

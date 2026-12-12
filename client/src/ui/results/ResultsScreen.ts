@@ -94,6 +94,9 @@ const GAP = 30;
 const ROW_GAP = 30;
 /** The frame's margin round the landscape panel. */
 const WIDE_MARGIN = 40;
+/** The ad pair's label size, before it shrinks to fit; and the design minimum it may not shrink under (CLAUDE.md). */
+const PAIR_SIZE = 52;
+const MIN_TEXT = 48;
 
 export class ResultsScreen implements Screen {
   readonly results = true;
@@ -370,15 +373,21 @@ export class ResultsScreen implements Screen {
     const w = pair ? 450 : 640;
     const adText = busy ? '…' : t('results.double');
     // beside the ad under Power up, Collect's long label would shrink both; Lobby says the same there
-    const lastText = pair && step && last === lobby ? t('results.lobby') : last.text;
+    let lastText = pair && step && last === lobby ? t('results.lobby') : last.text;
     // the pair share one font size: the size at which the longer label (with the ad's badge) fits
-    let size = 52;
-    if (pair) {
-      const probe = button(adText, w, 140, () => {}, { video: !busy, size });
-      const other = button(lastText, w, 140, () => {}, { size });
-      size *= Math.min(buttonLabel(probe).scale.x, buttonLabel(other).scale.x);
+    const pairSize = (text: string): number => {
+      const probe = button(adText, w, 140, () => {}, { video: !busy, size: PAIR_SIZE });
+      const other = button(text, w, 140, () => {}, { size: PAIR_SIZE });
+      const k = Math.min(buttonLabel(probe).scale.x, buttonLabel(other).scale.x);
       probe.destroy({ children: true });
       other.destroy({ children: true });
+      return PAIR_SIZE * k;
+    };
+    let size = pair ? pairSize(lastText) : PAIR_SIZE;
+    // a Collect too long to keep both at the design minimum says Lobby instead, which collects the same
+    if (pair && size < MIN_TEXT && last === lobby && lastText !== t('results.lobby')) {
+      lastText = t('results.lobby');
+      size = pairSize(lastText);
     }
     const second = button(lastText, w, 140, last.act, { fill, size });
     second.position.set(pair ? x + w / 2 + 10 : x, y);

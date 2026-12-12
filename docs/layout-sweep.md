@@ -158,4 +158,9 @@ The baseline was recorded on 2026-10-26 with the 3:4 portrait column on desktop,
 re-recorded the same day for the landscape layouts on the wide viewports (581 → 571 findings),
 and again when the short desktop windows and the lobby's panels joined the stops (739 findings
 over the 252 screens, most of them tiny or small text on the new stops).
+A4 (2026-12-11) dropped 60 entries by hand (126 → 66): the patrol's quick buttons, an achievement
+name, a monk's unlock line and the results' Collect and Double buttons beside the ad now stay at 48.
+It did not `--update`, which would also have written in 46 tiny labels on the monks sheet that local
+main already shows (role lines, "Dye", "Playing", "# jade"), so the full sweep still reports those as
+NEW until someone fixes or accepts them.
 Any entry a change adds needs a reason in the commit.

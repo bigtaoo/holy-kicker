@@ -2,7 +2,7 @@ import type { Ads, AudioHost, Platform } from '../platform/types';
 import { CueGate, coalesceBoost } from './cueGate';
 import { CUES, type Cue } from './cues';
 import { MusicPlayer } from './music';
-import { SOUNDS_MANIFEST, SampleBank, parseManifest, type SoundManifest, type Track } from './samples';
+import { SOUNDS_MANIFEST, SampleBank, parseManifest, splitByPack, type SoundManifest, type Track } from './samples';
 import { Kit, VOICES, noiseBuffer } from './synth';
 import { VoiceBudget } from './voiceBudget';
 
@@ -196,8 +196,16 @@ export class Sound {
       if (!m || !this.host) return;
       const decks = this.host.musicDecks(ctx);
       if (decks) {
-        this.music = new MusicPlayer(decks, m.music);
-        this.music.setPaused(this.holds.has('hidden'));
+        // a map's track in a subpackage of its own plays the battle music until that arrives
+        const { now, later } = splitByPack(m.music);
+        const music = new MusicPlayer(decks, now);
+        this.music = music;
+        music.setPaused(this.holds.has('hidden'));
+        for (const [pack, tracks] of later) {
+          this.files.loadPack(pack).then(() => {
+            for (const t of tracks) music.add(t, m.music[t]!);
+          }).catch((err) => console.warn(`sound: the music pack ${pack} did not load`, err));
+        }
       }
       await this.bank.load(m, ctx, (path) => this.files.readBinary(path));
     }).catch((err) => console.warn('sound: the recordings did not load', err));

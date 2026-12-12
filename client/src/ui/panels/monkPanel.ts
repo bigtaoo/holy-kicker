@@ -114,11 +114,11 @@ function row(save: SaveData, id: MonkId, icons: IconSheet, a: MonkActions, W: nu
     c.addChild(b);
   } else if (!monkOpen(save, id)) {
     // not for sale before his chapter (docs/unlocks.md): a lock and the chapter that opens him
-    const lock = lockIcon(icons, 56);
-    lock.position.set(textX + 28, by);
-    const l = fit(label(t('tab.unlockChapter', { n: monkChapter(id) }), 48, COLORS.dim, { align: 'left' }), textW - 120);
+    const lock = lockIcon(icons, 44);
+    lock.position.set(textX + 22, by);
+    const l = fit(label(t('tab.unlockChapter', { n: monkChapter(id) }), 48, COLORS.dim, { align: 'left' }), textW - 46);
     l.anchor.set(0, 0.5);
-    l.position.set(textX + 70, by);
+    l.position.set(textX + 46, by);
     c.addChild(l, lock);
   } else {
     const afford = save.jade >= monkPrice(id);

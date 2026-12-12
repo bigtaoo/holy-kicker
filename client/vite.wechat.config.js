@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { relative, sep } from 'node:path';
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { engineAlias } from '../build/hkAlias.mjs';
 import { buildDefine } from '../build/buildId.mjs';
 import { sourceMaps } from '../build/sourceMaps.mjs';
@@ -58,10 +58,30 @@ const onlyEnZh = {
 // (art.ts loadChapterArt). The bought monks' rigs (public/art/monks) are a pack the same way,
 // 'monks' (art.ts loadMonkArt), and so are the mobs' sheets (art/mobs, 'mobs') and the abbot's rig
 // (art/boss_monk, 'boss_monk'), which art.ts loadArt fetches before it reads them. The recorded sounds and music (public/audio) are one more
-// subpackage, 'audio', which Sound loads at boot. build/checkWeChatPackage.mjs budgets each package.
+// subpackage, 'audio', which Sound loads at boot, except the music only maps 3–5 play (track.ts), which
+// is 'audio_maps': sounds.json names that pack on each of its tracks and Sound loads it after the rest,
+// so the two stay under 4 MB each at the web's own quality. build/checkWeChatPackage.mjs budgets each package.
 // The art only dev scene switches draw (src/platform/wechat/devOnlyArt.json: ?ground=earth,
 // ?face=white) stays out, since the WeChat entry always plays DEFAULT_SCENE.
 const DEV_ONLY = new Set(JSON.parse(readFileSync(fileURLToPath(new URL('./src/platform/wechat/devOnlyArt.json', import.meta.url)), 'utf8')));
+const MAP_MUSIC = ['snow', 'market', 'peak'];
+
+/** Moves the maps' music out of wechat/audio into the 'audio_maps' subpackage and points sounds.json at it. */
+function splitMapMusic(audioTo, mapsTo) {
+  const manifestPath = `${audioTo}/sounds.json`;
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  mkdirSync(mapsTo, { recursive: true });
+  for (const track of MAP_MUSIC) {
+    const def = manifest.music?.[track];
+    if (!def) continue;
+    const name = def.path.split('/').pop();
+    renameSync(`${audioTo}/music/${name}`, `${mapsTo}/${name}`);
+    manifest.music[track] = { ...def, path: `audio_maps/${name}`, pack: 'audio_maps' };
+  }
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 1)}\n`);
+  writeFileSync(`${mapsTo}/game.js`, '// audio_maps: the music of maps 3-5, loaded by wx.loadSubpackage\n');
+}
+
 const copyArt = {
   name: 'copy-art',
   closeBundle() {
@@ -78,12 +98,15 @@ const copyArt = {
     game.subpackages = packs.map((name) => ({ name, root: `art/${name}/` }));
     const audioFrom = fileURLToPath(new URL('./public/audio', import.meta.url));
     const audioTo = fileURLToPath(new URL('./wechat/audio', import.meta.url));
+    const mapsTo = fileURLToPath(new URL('./wechat/audio_maps', import.meta.url));
     rmSync(audioTo, { recursive: true, force: true });
+    rmSync(mapsTo, { recursive: true, force: true });
     if (existsSync(audioFrom)) {
       cpSync(audioFrom, audioTo, { recursive: true });
       writeFileSync(`${audioTo}/game.js`, '// audio: sounds and music, loaded by wx.loadSubpackage\n');
-      game.subpackages.push({ name: 'audio', root: 'audio/' });
-      packs.push('audio');
+      splitMapMusic(audioTo, mapsTo);
+      game.subpackages.push({ name: 'audio', root: 'audio/' }, { name: 'audio_maps', root: 'audio_maps/' });
+      packs.push('audio', 'audio_maps');
     }
     writeFileSync(gameJson, `${JSON.stringify(game, null, 2)}\n`);
     console.log(`  mirrored public/art and public/audio -> wechat (subpackages: ${packs.join(', ') || 'none'})`);

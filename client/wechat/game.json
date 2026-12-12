@@ -41,6 +41,10 @@
     {
       "name": "audio",
       "root": "audio/"
+    },
+    {
+      "name": "audio_maps",
+      "root": "audio_maps/"
     }
   ]
 }
