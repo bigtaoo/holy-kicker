@@ -14,12 +14,12 @@ function engine(monk: MonkId): Engine {
 
 describe('monks', () => {
   it('adds the monk stats to the gear', () => {
-    expect(monkBonus({ maxHp: 20, attack: 5 }, 'fat')).toEqual({ maxHp: 70, attack: 5, speed: -15 });
+    expect(monkBonus({ maxHp: 20, attack: 5 }, 'fat')).toEqual({ maxHp: 40, attack: 5, speed: -15 });
     expect(monkBonus({ maxHp: 20 }, 'novice')).toEqual({ maxHp: 20, speed: 20, xp: 15 });
-    expect(monkBonus({ maxHp: 20 }, 'kicker')).toEqual({ maxHp: 20, crit: 10, regen: 5 });
+    expect(monkBonus({ maxHp: 20 }, 'kicker')).toEqual({ maxHp: 35, crit: 10, regen: 5 });
     const fat = engine('fat').state.players[0];
     expect(fat.hp).toBe(maxHpOf(fat));
-    expect(fat.maxHp).toBe(Math.trunc((HERO.hp * 170) / 100));
+    expect(fat.maxHp).toBe(Math.trunc((HERO.hp * 140) / 100));
     expect(stat(engine('novice').state.players[0], 'speed')).toBe(20);
   });
 

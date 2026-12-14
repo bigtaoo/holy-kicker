@@ -51,6 +51,9 @@ export const pt: Table<typeof en> = {
     kicker: { stats: 'Chance de crítico +{crit}%, cura {regen}% da vida/s' },
     fat: { stats: 'Vida +{hp}%, velocidade −{speed}%' },
     novice: { stats: 'Velocidade +{speed}%, XP +{xp}%' },
+    own: 'Carta própria: {name} — {desc}',
+    cardOnly: 'Só {monk}',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'Loja',

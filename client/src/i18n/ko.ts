@@ -51,6 +51,9 @@ export const ko: Table<typeof en> = {
     kicker: { stats: '치명타 확률 +{crit}%, 초당 체력 {regen}% 회복' },
     fat: { stats: '체력 +{hp}%, 속도 −{speed}%' },
     novice: { stats: '속도 +{speed}%, 경험치 +{xp}%' },
+    own: '전용 카드: {name} — {desc}',
+    cardOnly: '{monk} 전용',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: '상점',

@@ -76,6 +76,9 @@ export const monkEs: Table<typeof monkEn> = {
       spell: 'Daño de hechizos {a} → {b}',
       big: 'Contra élites y jefes {a} → {b}',
       summon: 'Daño de invocaciones {a} → {b}',
+      critHit: 'Daño crítico {a} → {b}',
+      stomp: 'Daño del pisotón {a} → {b}',
+      stride: 'Daño en movimiento {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkEs: Table<typeof monkEn> = {
     oil: { name: 'Aceite de lámpara', desc: 'Daño de hechizos +{n}%', blurb: 'Tus hechizos pegan más fuerte' },
     quell: { name: 'Doma demonios', desc: 'Hechizos contra élites y jefes +{n}%', blurb: 'Tus hechizos quiebran élites y jefes' },
     vow: { name: 'Voto del templo', desc: 'Daño de invocaciones +{n}%, atacan un {m}% más rápido', blurb: 'Tus invocaciones luchan mejor' },
+    inch: { name: 'Golpe de una pulgada', desc: 'Los críticos hacen ×{x} en vez de ×3', blurb: 'Tus críticos golpean más fuerte' },
+    stomp: { name: 'Pisotón pesado', desc: 'Cada {s} s: {n}% de daño a tu alrededor y empuja a los enemigos', blurb: 'Pisas fuerte y apartas a la multitud' },
+    wind: { name: 'Viento veloz', desc: 'Daño +{n}% en movimiento, protección tras un golpe +{m}%', blurb: 'Muévete para golpear más fuerte' },
   },
   boss: {
     abbot: 'Abad caído',
@@ -341,6 +347,9 @@ export const monkEs: Table<typeof monkEn> = {
     spell: 'Daño de hechizos +{n}%',
     big: 'Hechizos contra élites y jefes +{n}%',
     summon: 'Daño de invocaciones +{n}%',
+    critHit: 'Daño crítico +{n}%',
+    stomp: 'Daño del pisotón {n}%',
+    stride: 'Daño en movimiento +{n}%',
   },
   train: {
     progress: 'Entrenamiento {n}/{total}',

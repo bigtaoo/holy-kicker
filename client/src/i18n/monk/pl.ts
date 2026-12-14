@@ -76,6 +76,9 @@ export const monkPl: Table<typeof monkEn> = {
       spell: 'Obrażenia zaklęć {a} → {b}',
       big: 'Przeciw elitom i bossom {a} → {b}',
       summon: 'Obrażenia przywołańców {a} → {b}',
+      critHit: 'Obrażenia krytyczne {a} → {b}',
+      stomp: 'Obrażenia tupnięcia {a} → {b}',
+      stride: 'Obrażenia w ruchu {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkPl: Table<typeof monkEn> = {
     oil: { name: 'Olej do lamp', desc: 'Obrażenia zaklęć +{n}%', blurb: 'Twoje zaklęcia biją mocniej' },
     quell: { name: 'Pogromca demonów', desc: 'Zaklęcia przeciw elitom i bossom +{n}%', blurb: 'Twoje zaklęcia łamią elity i bossów' },
     vow: { name: 'Ślub świątyni', desc: 'Obrażenia przywołańców +{n}%, atakują {m}% szybciej', blurb: 'Twoje przywołańce walczą lepiej' },
+    inch: { name: 'Cios z cala', desc: 'Krytyki zadają ×{x} zamiast ×3', blurb: 'Twoje krytyki biją mocniej' },
+    stomp: { name: 'Ciężkie tupnięcie', desc: 'Co {s} s: {n}% obrażeń wokół ciebie, odpycha wrogów', blurb: 'Tupiesz i odpychasz tłum' },
+    wind: { name: 'Rączy wiatr', desc: 'Obrażenia +{n}% w ruchu, ochrona po trafieniu +{m}%', blurb: 'Biegaj, by bić mocniej' },
   },
   boss: {
     abbot: 'Upadły Opat',
@@ -341,6 +347,9 @@ export const monkPl: Table<typeof monkEn> = {
     spell: 'Obrażenia zaklęć +{n}%',
     big: 'Zaklęcia przeciw elitom i bossom +{n}%',
     summon: 'Obrażenia przywołańców +{n}%',
+    critHit: 'Obrażenia krytyczne +{n}%',
+    stomp: 'Obrażenia tupnięcia {n}%',
+    stride: 'Obrażenia w ruchu +{n}%',
   },
   train: {
     progress: 'Trening {n}/{total}',

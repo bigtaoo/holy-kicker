@@ -9,10 +9,20 @@ describe('build slots', () => {
     p.spells.push({ id: 'bolt', level: 2, cd: 0, evolved: false });
     p.passives.push({ id: 'iron', level: 1 });
     const slots = buildSlots(p);
-    expect(slots.length).toBe(9);
-    expect(slots.map((s) => s.icon)).toEqual(['ball', 'bolt', null, null, null, 'iron', null, null, null]);
+    expect(slots.length).toBe(10);
+    expect(slots.map((s) => s.icon)).toEqual(['ball', 'bolt', null, null, null, 'iron', null, null, null, null]);
     expect(slots[1]).toMatchObject({ kind: 'spell', level: 2, state: 'normal', needs: null });
     expect(slots[2].state).toBe('empty');
+    // the monk's own card keeps a tenth badge of its own, taking none of the four
+    expect(slots[9]).toMatchObject({ kind: 'passive', state: 'empty', own: 'inch' });
+  });
+
+  it("puts the monk's own card on its own badge, after four other passives", () => {
+    const p = newPlayer(0, 0, 0);
+    p.monk = 'fat';
+    for (const id of ['stomp', 'iron', 'legs', 'eye', 'rice'] as const) p.passives.push({ id, level: 2 });
+    expect(buildSlots(p).slice(5).map((s) => s.icon)).toEqual(['iron', 'legs', 'eye', 'rice', 'stomp']);
+    expect(buildSlots(p)[9]).toMatchObject({ level: 2, state: 'normal', own: 'stomp' });
   });
 
   it('names the missing passive of a maxed spell, then shows it ready, then evolved', () => {

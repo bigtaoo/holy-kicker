@@ -65,6 +65,8 @@ export interface Player extends Body {
   /** Stats brought from outside the run (RunConfig.bonus, and the monk's), under the passives in the stack. */
   bonus: StatBonus;
   monk: MonkId;
+  /** Ticks to the fat monk's next Heavy Stomp (systems/stomp.ts). */
+  stompIn: number;
   /** Ticks up so far, those of them moving, and the ground covered (FP): how the run was played (run_end's kiting signal). */
   live: number;
   moved: number;
@@ -157,6 +159,7 @@ export function newPlayer(owner: number, x: number, y: number, hp = HERO.hp, rev
     halo: 0,
     bonus,
     monk,
+    stompIn: 0,
     charge: 0,
     chain: 0,
     kickDealt: 0,

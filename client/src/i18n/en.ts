@@ -51,6 +51,9 @@ export const en = {
     kicker: { stats: 'Crit chance +{crit}%, heal {regen}% health/s' },
     fat: { stats: 'Health +{hp}%, speed −{speed}%' },
     novice: { stats: 'Speed +{speed}%, XP +{xp}%' },
+    own: 'Own card: {name} — {desc}',
+    cardOnly: '{monk} only',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'Shop',

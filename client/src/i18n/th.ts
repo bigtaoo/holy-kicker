@@ -51,6 +51,9 @@ export const th: Table<typeof en> = {
     kicker: { stats: 'โอกาสคริ +{crit}%, ฟื้นฟู {regen}% พลังชีวิต/วิ' },
     fat: { stats: 'พลังชีวิต +{hp}%, ความเร็ว −{speed}%' },
     novice: { stats: 'ความเร็ว +{speed}%, XP +{xp}%' },
+    own: 'การ์ดเฉพาะ: {name} — {desc}',
+    cardOnly: 'เฉพาะ{monk}',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'ร้านค้า',

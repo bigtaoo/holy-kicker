@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS, DEFAULT_RUN, ELITE, HERO, HORDE, HURT, SHRINE, WAVES, type RunConfig } from '../config';
+import { MONK_STATS } from '../content';
 import { Engine } from '../Engine';
 import { TICK_RATE, toFp } from '../math/fixed';
 import { dropGem } from './drops';
@@ -101,7 +102,9 @@ describe('chapter run', () => {
     const s = e.state;
     expect(s).toMatchObject({ wave: 1, elites: [], boss: null, outcome: 'playing' });
     expect(s.mobs.length).toBe(hordeSize(1));
-    expect(s.players[0]).toMatchObject({ hp: HERO.hp, revives: 1 });
+    // full health: the kicker's own +15 % on the base (MONK_STATS)
+    expect(s.players[0]).toMatchObject({ hp: s.players[0].maxHp, revives: 1 });
+    expect(s.players[0].maxHp).toBe(Math.trunc((HERO.hp * (100 + (MONK_STATS.kicker.maxHp ?? 0))) / 100));
     // a level-up stands the sim still for the tick of its pick
     const types = idle(e, WAVES.ticks + 10);
     expect(types.filter((t) => t === 'wave')).toEqual(['wave']);
@@ -216,7 +219,7 @@ describe('chapter run', () => {
 
     touch(e);
     expect(e.step([still(e, { revive: true })]).map((v) => v.type)).toContain('revive');
-    expect(p).toMatchObject({ dead: false, hp: HERO.hp, revives: 0 });
+    expect(p).toMatchObject({ dead: false, hp: p.maxHp, revives: 0 });
     expect(s.outcome).toBe('playing');
     // the mob on him was sent back to the ring, and he is untouchable for a moment
     expect(Math.hypot(s.mobs[0].x - p.x, s.mobs[0].y - p.y)).toBeGreaterThan(HERO.reviveClear);
@@ -235,7 +238,7 @@ describe('chapter run', () => {
     touch(e);
     const ev = e.step([still(e)]);
     expect(ev).toContainEqual(expect.objectContaining({ type: 'hurt', owner: 0, value: 0 }));
-    expect(s.players[0].hp).toBe(HERO.hp);
+    expect(s.players[0].hp).toBe(s.players[0].maxHp);
     expect(s.wave).toBe(0);
     expect(s.elites[0].hp).toBe(ELITE.hp);
   });

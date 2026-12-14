@@ -51,7 +51,7 @@ export type SpellId =
 export const SPELL_IDS: readonly SpellId[] = ['palm', 'bolt', 'incense', 'bell', 'cymbal', 'lotus', 'halo', 'roar', 'talisman', 'bomb',
   'knives', 'lions', 'wooden', 'lanterns'];
 /** The cards engine 65 added (docs/cards.md): a first run never deals them. */
-export const NEW_CARDS: readonly string[] = ['lions', 'wooden', 'lanterns', 'oil', 'quell', 'vow'];
+export const NEW_CARDS: readonly string[] = ['lions', 'wooden', 'lanterns', 'oil', 'quell', 'vow', 'inch', 'stomp', 'wind'];
 
 /**
  * One spell level. `count` is palms (palm), jumps (bolt), cymbals (cymbal) or beams (halo); `radius` the
@@ -163,11 +163,12 @@ export const MONK_IDS: readonly MonkId[] = ['kicker', 'fat', 'novice'];
  * fewest of the three from chapter 8 on (docs/kick.md "Engine 63 changes"). Engine 64 halves it, his kick's
  * guard doing the rest, and gives him 0.5 % of his health back a second: with the least health of the three he
  * fell in chapter 20's late horde after the judge. The novice gets back the health he paid (docs/kick.md
- * "Engine 64 changes").
+ * "Engine 64 changes"). Engine 68 moves health from the fat monk (+50 % → +20 %) to the kicker (+15 %): with
+ * their own cards the fat monk cleared the journey in 39 days and the kicker in 66 (docs/monk-personality.md).
  */
 export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
-  kicker: { crit: 10, regen: 5 },
-  fat: { maxHp: 50, speed: -15 },
+  kicker: { crit: 10, regen: 5, maxHp: 15 },
+  fat: { maxHp: 20, speed: -15 },
   novice: { speed: 20, xp: 15 },
 };
 
@@ -181,9 +182,9 @@ export const MONK_STATS: Readonly<Record<MonkId, StatBonus>> = {
  * and the monk panel shows them.
  */
 export const MONK_LEAN: Readonly<Record<MonkId, readonly (SpellId | PassiveId | 'relic')[]>> = {
-  kicker: ['wrath', 'bomb', 'eye', 'relic', 'quell'],
-  fat: ['bell', 'palm', 'iron', 'halo', 'roar', 'wooden'],
-  novice: ['legs', 'lotus', 'incense', 'rice', 'lanterns'],
+  kicker: ['inch', 'wrath', 'bomb', 'eye', 'relic', 'quell'],
+  fat: ['stomp', 'bell', 'palm', 'iron', 'halo', 'roar', 'wooden'],
+  novice: ['wind', 'legs', 'lotus', 'incense', 'rice', 'lanterns'],
 };
 
 export type SutraId = 'lotus' | 'halo' | 'roar' | 'focus';
@@ -309,13 +310,18 @@ export type Stat =
   | 'attack'
   | 'spell'
   | 'big'
-  | 'summon';
+  | 'summon'
+  | 'critHit'
+  | 'stomp'
+  | 'stride';
 /**
  * `spell` (Lamp Oil): every spell hit, percent; `big` (Demon-Quelling): points onto the elite's and boss'
- * share (synergy.ts BIG_SHARE); `summon` (Temple Vow): summon damage, percent.
+ * share (synergy.ts BIG_SHARE); `summon` (Temple Vow): summon damage, percent. The monk cards (engine 68,
+ * monkCards.ts): `critHit` a crit's extra, percent of a hit; `stomp` the stomp's hit, percent; `stride`
+ * every hit while running, percent.
  */
 export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 'regen', 'crit', 'xp', 'magnet', 'duration', 'guard', 'attack',
-  'spell', 'big', 'summon'];
+  'spell', 'big', 'summon', 'critHit', 'stomp', 'stride'];
 
 /**
  * Stats the hero brings into a run from outside it (gear and training, docs/design.md "Meta
@@ -323,8 +329,10 @@ export const STATS: readonly Stat[] = ['cooldown', 'maxHp', 'speed', 'area', 're
  * only comes from here: it grows every hit by percent.
  */
 export type StatBonus = Readonly<Partial<Record<Stat, number>>>;
-export type PassiveId = 'calm' | 'iron' | 'legs' | 'eye' | 'rice' | 'wrath' | 'karma' | 'focus' | 'oil' | 'quell' | 'vow';
-export const PASSIVE_IDS: readonly PassiveId[] = ['calm', 'iron', 'legs', 'eye', 'rice', 'wrath', 'karma', 'focus', 'oil', 'quell', 'vow'];
+export type PassiveId = 'calm' | 'iron' | 'legs' | 'eye' | 'rice' | 'wrath' | 'karma' | 'focus' | 'oil' | 'quell' | 'vow' | 'inch' | 'stomp'
+  | 'wind';
+export const PASSIVE_IDS: readonly PassiveId[] = ['calm', 'iron', 'legs', 'eye', 'rice', 'wrath', 'karma', 'focus', 'oil', 'quell', 'vow',
+  'inch', 'stomp', 'wind'];
 
 export interface PassiveDef {
   stat: Stat;
@@ -352,6 +360,10 @@ export const PASSIVES: Readonly<Record<PassiveId, PassiveDef>> = {
   oil: { stat: 'spell', perLevel: 7 },
   quell: { stat: 'big', perLevel: 10 },
   vow: { stat: 'summon', perLevel: 15 },
+  // engine 68 (docs/monk-personality.md): each monk's own card, dealt to him alone (monkCards.ts MONK_CARD)
+  inch: { stat: 'critHit', perLevel: 30 },
+  stomp: { stat: 'stomp', perLevel: 30 },
+  wind: { stat: 'stride', perLevel: 8, also: { stat: 'guard', perLevel: 10 } },
 };
 
 /** Temple Vow: summons strike this much quicker per level, percent. */

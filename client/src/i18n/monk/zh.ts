@@ -76,6 +76,9 @@ export const monkZh: Table<typeof monkEn> = {
       spell: '法术伤害 {a} → {b}',
       big: '对精英和首领 {a} → {b}',
       summon: '召唤物伤害 {a} → {b}',
+      critHit: '暴击伤害 {a} → {b}',
+      stomp: '震地伤害 {a} → {b}',
+      stride: '移动时伤害 {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkZh: Table<typeof monkEn> = {
     oil: { name: '灯油', desc: '法术伤害 +{n}%', blurb: '法术打得更狠' },
     quell: { name: '伏魔', desc: '法术对精英和首领 +{n}%', blurb: '法术专克精英和首领' },
     vow: { name: '护法愿', desc: '召唤物伤害 +{n}%，出手快 {m}%', blurb: '召唤物更能打' },
+    inch: { name: '寸劲', desc: '暴击伤害由 ×3 变为 ×{x}', blurb: '暴击打得更狠' },
+    stomp: { name: '千斤坠', desc: '每 {s} 秒震地：周围敌人受 {n}% 伤害并被震开', blurb: '跺地震开围上来的敌人' },
+    wind: { name: '疾风', desc: '移动时伤害 +{n}%，受击后无敌 +{m}%', blurb: '边跑边打，打得更狠' },
   },
   boss: {
     abbot: '堕落方丈',
@@ -340,6 +346,9 @@ export const monkZh: Table<typeof monkEn> = {
     spell: '法术伤害 +{n}%',
     big: '法术对精英和首领 +{n}%',
     summon: '召唤物伤害 +{n}%',
+    critHit: '暴击伤害 +{n}%',
+    stomp: '震地伤害 {n}%',
+    stride: '移动时伤害 +{n}%',
   },
   train: {
     progress: '修炼 {n}/{total}',

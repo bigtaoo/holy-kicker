@@ -51,6 +51,9 @@ export const tr: Table<typeof en> = {
     kicker: { stats: 'Kritik şansı +%{crit}, saniyede %{regen} can yenile' },
     fat: { stats: 'Can +%{hp}, hız −%{speed}' },
     novice: { stats: 'Hız +%{speed}, TP +%{xp}' },
+    own: 'Kendi kartı: {name} — {desc}',
+    cardOnly: 'Yalnız {monk}',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'Dükkân',

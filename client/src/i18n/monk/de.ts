@@ -76,6 +76,9 @@ export const monkDe: Table<typeof monkEn> = {
       spell: 'Zauberschaden {a} → {b}',
       big: 'Gegen Elites und Bosse {a} → {b}',
       summon: 'Beschwörungsschaden {a} → {b}',
+      critHit: 'Kritischer Schaden {a} → {b}',
+      stomp: 'Stampfschaden {a} → {b}',
+      stride: 'Schaden in Bewegung {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkDe: Table<typeof monkEn> = {
     oil: { name: 'Lampenöl', desc: 'Zauberschaden +{n}%', blurb: 'Deine Zauber treffen härter' },
     quell: { name: 'Dämonenbann', desc: 'Zauber gegen Elites und Bosse +{n}%', blurb: 'Deine Zauber brechen Elites und Bosse' },
     vow: { name: 'Tempelgelübde', desc: 'Beschwörungsschaden +{n}%, greifen {m}% schneller an', blurb: 'Deine Beschwörungen kämpfen härter' },
+    inch: { name: 'Zoll-Schlag', desc: 'Kritische Treffer: ×{x} statt ×3', blurb: 'Deine kritischen Treffer schlagen härter' },
+    stomp: { name: 'Schwerer Stampfer', desc: 'Alle {s} s: {n}% Schaden um dich, stößt Feinde weg', blurb: 'Du stampfst auf und stößt die Menge zurück' },
+    wind: { name: 'Flinker Wind', desc: 'Schaden +{n}% in Bewegung, Schutz nach Treffer +{m}%', blurb: 'Bleib in Bewegung, um härter zu treffen' },
   },
   boss: {
     abbot: 'Gefallener Abt',
@@ -341,6 +347,9 @@ export const monkDe: Table<typeof monkEn> = {
     spell: 'Zauberschaden +{n}%',
     big: 'Zauber gegen Elites und Bosse +{n}%',
     summon: 'Beschwörungsschaden +{n}%',
+    critHit: 'Kritischer Schaden +{n}%',
+    stomp: 'Stampfschaden {n}%',
+    stride: 'Schaden in Bewegung +{n}%',
   },
   train: {
     progress: 'Training {n}/{total}',

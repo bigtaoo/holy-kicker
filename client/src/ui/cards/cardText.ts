@@ -1,8 +1,9 @@
 import type { FormId, Card, CardKind, InscriptionId, PassiveId, Stat, Player, RelicId, SpellId, SutraId } from '@hk/engine';
-import { SHRINE } from '@hk/engine/config';
+import { DAMAGE, SHRINE } from '@hk/engine/config';
 import { EVOLVE, MAX_LEVEL, PASSIVES, SPELL_CAST, SPELL_EVOLVED, SPELL_LEVELS, VOW_HASTE } from '@hk/engine/content';
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, STAFF_FORMS } from '@hk/engine/forms';
 import { TICK_RATE } from '@hk/engine/math/fixed';
+import { cardMonk, STOMP } from '@hk/engine/monkCards';
 import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, FISH, FISH_AWAKENED, FISH_LEVELS, RELIC_IDS, RELIC_LEVELS,
   STAFF_AWAKENED, STAFF_LEVELS } from '@hk/engine/relics';
 import { t } from '../../i18n';
@@ -126,18 +127,28 @@ function spellLines(id: SpellId, level: number): string[] {
   return lines;
 }
 
-function passiveDesc(id: PassiveId): string {
+/** A passive's line on a new card, its numbers filled in (also the monk panel's own-card line). */
+export function passiveDesc(id: PassiveId): string {
   const def = PASSIVES[id];
-  if (id === 'karma' || id === 'focus') return t(`passive.${id}.desc`, { n: def.perLevel, m: def.also!.perLevel });
+  if (id === 'karma' || id === 'focus' || id === 'wind') return t(`passive.${id}.desc`, { n: def.perLevel, m: def.also!.perLevel });
   if (id === 'vow') return t('passive.vow.desc', { n: def.perLevel, m: VOW_HASTE });
+  if (id === 'inch') return t('passive.inch.desc', { x: critTimes(def.perLevel) });
+  if (id === 'stomp') return t('passive.stomp.desc', { n: def.perLevel, s: seconds(STOMP.every) });
   // regen is per mille of max health per second
   return t(`passive.${id}.desc`, { n: id === 'rice' ? def.perLevel / 10 : def.perLevel });
 }
 
-/** A passive's stat at `level`, as the card shows it: "−16%", "+30%", or "1.2%" for regen. */
+/** A crit's multiplier with One-Inch Strike's `extra` percent of a hit: "3.25". */
+function critTimes(extra: number): number {
+  return (DAMAGE.critMul * 100 + extra) / 100;
+}
+
+/** A passive's stat at `level`, as the card shows it: "−16%", "+30%", "1.2%" for regen, "×3.5" for a crit, "120%" for the stomp. */
 function statValue(stat: Stat, perLevel: number, level: number): string {
   const n = perLevel * level;
   if (stat === 'regen') return `${n / 10}%`;
+  if (stat === 'critHit') return `×${critTimes(n)}`;
+  if (stat === 'stomp') return `${n}%`;
   return `${stat === 'cooldown' ? '−' : '+'}${n}%`;
 }
 
@@ -254,12 +265,19 @@ export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = 
     name: t(`passive.${id}.name`),
     tag: slot ? levelTag(slot.level) : t('card.new'),
     fresh: !slot,
-    // a new passive says in words what it is for before its number, which alone means little to a new player
-    lines: slot ? passiveLines(id, slot.level) : [t(`passive.${id}.blurb`), passiveDesc(id)],
+    // a new passive says in words what it is for before its number, which alone means little to a new player;
+    // a monk's own card says whose it is instead, its number already saying what it does
+    lines: slot ? passiveLines(id, slot.level) : cardMonk(id) ? [passiveDesc(id)] : [t(`passive.${id}.blurb`), passiveDesc(id)],
     ...item,
     tags: cardTags(id, p),
-    ...(slot ? {} : inscribed(id)),
+    ...(slot ? {} : { ...onlyNote(id), ...inscribed(id) }),
   };
+}
+
+/** A monk's own card says, when new, whose it is (docs/monk-personality.md). */
+function onlyNote(id: PassiveId): { note?: string } {
+  const monk = cardMonk(id);
+  return monk ? { note: t('monk.cardOnly', { monk: t(`monk.${monk}.name`) }) } : {};
 }
 
 /** The icon sheet's frames the shrine blessings wear: health, a level's worth of experience, the run's coins. */

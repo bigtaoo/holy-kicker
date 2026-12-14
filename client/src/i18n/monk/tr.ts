@@ -76,6 +76,9 @@ export const monkTr: Table<typeof monkEn> = {
       spell: 'Büyü hasarı {a} → {b}',
       big: 'Seçkinlere ve patronlara {a} → {b}',
       summon: 'Çağrı hasarı {a} → {b}',
+      critHit: 'Kritik hasar {a} → {b}',
+      stomp: 'Tepiş hasarı {a} → {b}',
+      stride: 'Hareket hasarı {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkTr: Table<typeof monkEn> = {
     oil: { name: 'Kandil Yağı', desc: 'Büyü hasarı +%{n}', blurb: 'Büyülerin daha sert vurur' },
     quell: { name: 'İblis Avcısı', desc: 'Seçkinlere ve patronlara büyü +%{n}', blurb: 'Büyülerin seçkinleri ve patronları kırar' },
     vow: { name: 'Tapınak Andı', desc: 'Çağrı hasarı +%{n}, %{m} daha sık saldırır', blurb: 'Çağrıların daha iyi dövüşür' },
+    inch: { name: 'Bir İnç Darbesi', desc: 'Kritikler ×3 yerine ×{x} vurur', blurb: 'Kritiklerin daha sert vurur' },
+    stomp: { name: 'Ağır Tepiş', desc: 'Her {s} sn: çevrene %{n} hasar, düşmanları iter', blurb: 'Yere basıp kalabalığı itersin' },
+    wind: { name: 'Çevik Rüzgâr', desc: 'Hareket ederken hasar +%{n}, darbe sonrası koruma +%{m}', blurb: 'Hareket et, daha sert vur' },
   },
   boss: {
     abbot: 'Düşmüş Başrahip',
@@ -340,6 +346,9 @@ export const monkTr: Table<typeof monkEn> = {
     spell: 'Büyü hasarı +%{n}',
     big: 'Seçkinlere ve patronlara büyü +%{n}',
     summon: 'Çağrı hasarı +%{n}',
+    critHit: 'Kritik hasar +%{n}',
+    stomp: 'Tepiş hasarı %{n}',
+    stride: 'Hareket hasarı +%{n}',
   },
   train: {
     progress: 'Talim {n}/{total}',

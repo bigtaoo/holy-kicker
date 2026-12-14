@@ -76,6 +76,9 @@ export const monkIt: Table<typeof monkEn> = {
       spell: 'Danni incantesimi {a} → {b}',
       big: 'Contro élite e boss {a} → {b}',
       summon: 'Danni evocazioni {a} → {b}',
+      critHit: 'Danni critici {a} → {b}',
+      stomp: 'Danni del pestone {a} → {b}',
+      stride: 'Danni in movimento {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkIt: Table<typeof monkEn> = {
     oil: { name: 'Olio da lampada', desc: 'Danni incantesimi +{n}%', blurb: 'I tuoi incantesimi colpiscono più forte' },
     quell: { name: 'Domademoni', desc: 'Incantesimi contro élite e boss +{n}%', blurb: 'I tuoi incantesimi spezzano élite e boss' },
     vow: { name: 'Voto del tempio', desc: 'Danni evocazioni +{n}%, attaccano il {m}% più spesso', blurb: 'Le tue evocazioni combattono meglio' },
+    inch: { name: 'Colpo di un pollice', desc: 'I critici fanno ×{x} invece di ×3', blurb: 'I tuoi critici colpiscono più forte' },
+    stomp: { name: 'Pestone pesante', desc: 'Ogni {s} s: {n}% di danni intorno a te, respinge i nemici', blurb: 'Pesti il suolo e respingi la folla' },
+    wind: { name: 'Vento rapido', desc: 'Danni +{n}% in movimento, protezione dopo un colpo +{m}%', blurb: 'Muoviti per colpire più forte' },
   },
   boss: {
     abbot: 'Abate Caduto',
@@ -341,6 +347,9 @@ export const monkIt: Table<typeof monkEn> = {
     spell: 'Danni incantesimi +{n}%',
     big: 'Incantesimi contro élite e boss +{n}%',
     summon: 'Danni evocazioni +{n}%',
+    critHit: 'Danni critici +{n}%',
+    stomp: 'Danni del pestone {n}%',
+    stride: 'Danni in movimento +{n}%',
   },
   train: {
     progress: 'Allenamento {n}/{total}',

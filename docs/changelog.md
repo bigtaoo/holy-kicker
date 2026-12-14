@@ -20,6 +20,57 @@ week (`docs/live-ops.md` "Challenge records and engine versions"). The rule matt
 challenges (engine 39); before that the number moved several times a day during development.
 Version 33 was never used (`13a30ac` went from 32 to 34).
 
+## Engine 68 — 2026-12-14 (ships in the big update aimed at Monday 2026-12-14)
+
+Monk personality (G4; docs/monk-personality.md): each monk has one passive only he is dealt, built to feed
+his own kick. A first run is never dealt one; it changes only by the stats below.
+
+- **Gameplay**
+  - **One-Inch Strike** 寸劲 (kicker, `inch`, stat `critHit`): a crit deals ×3 plus 30 % of a hit a level
+    (×3.3 to ×4.5). **Heavy Stomp** 千斤坠 (fat monk, `stomp`; `STOMP` in `engine/monkCards.ts`): every
+    1.5 s every mob near him takes 30 % of a hit a level and is shoved out; elites and the boss take it too.
+    **Swift Wind** 疾风 (novice, `wind`, stats `stride` and `guard`): while he moves his hits deal 8 % more
+    a level (a multiplier after the attack stat) and a blow leaves him untouchable 10 % longer a level.
+  - Only its monk is dealt it (`MONK_CARD`), in the pool, the opening deal and wayside sites; it is in his
+    `MONK_LEAN`. It takes none of the four passive slots and is still dealt once they are full.
+  - `MONK_STATS`: the fat monk's health +50 % → +20 %; the kicker gains health +15 %.
+- **View**: the card's "Kicker Monk only" note in the quieter ink; the Codex names a monk card's monk in its
+  tag's detail; the monk panel's "Own card" line with the card's icon, and the lean row starts with it; the
+  HUD build strip's tenth badge, faint with the card's icon until he has it; three new icons (sticker style,
+  `art/monk/icons/`). Text in all 15 languages, both themes. The Monks panel's layout findings are gone
+  (`build/layout-baseline.json` 24 lines shorter).
+- **Bot numbers** (wins of 96, casual / skilled, kicker · fat · novice, seeds 1–96, `variety` on):
+
+  | chapter | engine 67 | engine 68 |
+  | --- | --- | --- |
+  | 1 | 96/96 · 94/94 · 91/94 | 96/96 · 90/91 · 85/95 |
+  | 3 | 16/26 · 6/9 · 7/17 | 20/26 · 6/7 · 3/21 |
+  | 5 | 1/2 · 10/13 · 2/15 | 0/3 · 6/10 · 3/9 |
+  | 8 | 0/0 · 4/3 · 6/14 | 0/0 · 0/2 · 1/11 |
+  | 12 | 2/6 · 5/10 · 1/2 | 2/11 · 3/9 · 0/0 |
+  | 16 | 17/27 · 38/37 · 18/45 | 21/30 · 33/42 · 22/40 |
+  | 20 | 1/1 · 3/3 · 8/20 | 0/2 · 1/2 · 8/8 |
+
+  Summed wins 960 on engine 67, 915 on engine 68 (−4.7 %; casual 426 → 400, skilled 534 → 515; per monk
+  kicker 291 → 307, fat 329 → 302, novice 340 → 306); the largest rise in a cell is +5 (the kicker's
+  skilled chapter 12, 6 → 11). On the way: the first numbers (strike 40, stomp 35, wind 10 + guard 25,
+  the fat monk +35 % health) summed 941 but rose the kicker's casual chapter 3 by 7 and the novice's
+  casual chapter 16 by 8; the wind's guard at 20 % with the kicker's health still rose that chapter 16
+  by 12, and 10 % passed. The novice's chapter 12 stays at 0 (docs/monk-personality.md "Balance").
+
+  Journeys (`build/journey.mjs`, seeds 1–5, 90 days), median day of the chapter 20 clear, casual /
+  skilled: kicker 64/42 → 53/33 (engine 68: 52 53 53 56 56; 28 33 33 43 44), fat monk 39/30 → 42/32
+  (36 42 42 43 49; 28 31 32 33 37), novice 47/25 → 40/23 (32 40 40 42 48; 21 23 23 24 27). The spread
+  between the monks shrinks from 25 to 13 days casual and from 17 to 10 skilled.
+- **Engine and tools**
+  - `engine/monkCards.ts` (`MONK_CARD`, `STOMP`, `passiveSlots`), `systems/stomp.ts` (after the spells);
+    the stomp's damage books to the build tally's `monk` row.
+  - The bot's card habit never bans its monk's own card (docs/cards.md).
+  - Engine 67 is frozen into `server/fixtures/engines/` (the last three older engines: 65–67); the golden
+    hashes are recorded anew. 65, 66 and 67 play every frozen run alike (66's act moves start in act 2,
+    67's variety is off on them), so `oldEngines.test.ts` takes the current engine as the neighbour that
+    must play a run differently.
+
 ## Engine 67 — 2026-12-12 (ships in the big update aimed at Monday 2026-12-14)
 
 Every run is different (G3; docs/run-variety.md). Only chapter runs past the first carry it

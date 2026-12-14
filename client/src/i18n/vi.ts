@@ -51,6 +51,9 @@ export const vi: Table<typeof en> = {
     kicker: { stats: 'Tỉ lệ chí mạng +{crit}%, hồi {regen}% máu/s' },
     fat: { stats: 'Máu +{hp}%, tốc độ −{speed}%' },
     novice: { stats: 'Tốc độ +{speed}%, EXP +{xp}%' },
+    own: 'Thẻ riêng: {name} — {desc}',
+    cardOnly: 'Chỉ {monk}',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'Cửa hàng',

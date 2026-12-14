@@ -77,6 +77,9 @@ export const corgiZh: Table<typeof corgiEn> = {
       spell: '技能伤害 {a} → {b}',
       big: '对精英和首领 {a} → {b}',
       summon: '伙伴伤害 {a} → {b}',
+      critHit: '暴击伤害 {a} → {b}',
+      stomp: '震地伤害 {a} → {b}',
+      stride: '移动时伤害 {a} → {b}',
     },
   },
   evolve: {
@@ -140,6 +143,9 @@ export const corgiZh: Table<typeof corgiEn> = {
     oil: { name: '超频', desc: '技能伤害 +{n}%', blurb: '技能打得更狠' },
     quell: { name: '克星', desc: '技能对精英和首领 +{n}%', blurb: '技能专克精英和首领' },
     vow: { name: '团魂', desc: '伙伴伤害 +{n}%，出手快 {m}%', blurb: '伙伴更能打' },
+    inch: { name: '致命一咬', desc: '暴击伤害由 ×3 变为 ×{x}', blurb: '暴击打得更狠' },
+    stomp: { name: '震地扑', desc: '每 {s} 秒震地：周围虫子受 {n}% 伤害并被震开', blurb: '跺地震开围上来的虫子' },
+    wind: { name: '撒欢跑', desc: '移动时伤害 +{n}%，受击后无敌 +{m}%', blurb: '边跑边打，打得更狠' },
   },
   boss: {
     abbot: '泰坦甲虫',
@@ -341,6 +347,9 @@ export const corgiZh: Table<typeof corgiEn> = {
     spell: '技能伤害 +{n}%',
     big: '技能对精英和首领 +{n}%',
     summon: '伙伴伤害 +{n}%',
+    critHit: '暴击伤害 +{n}%',
+    stomp: '震地伤害 {n}%',
+    stride: '移动时伤害 +{n}%',
   },
   train: {
     progress: '训练营 {n}/{total}',

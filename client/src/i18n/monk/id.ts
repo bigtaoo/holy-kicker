@@ -76,6 +76,9 @@ export const monkId: Table<typeof monkEn> = {
       spell: 'Kerusakan jurus {a} → {b}',
       big: 'Ke elit dan bos {a} → {b}',
       summon: 'Kerusakan panggilan {a} → {b}',
+      critHit: 'Kerusakan kritis {a} → {b}',
+      stomp: 'Kerusakan hentakan {a} → {b}',
+      stride: 'Kerusakan saat bergerak {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkId: Table<typeof monkEn> = {
     oil: { name: 'Minyak Pelita', desc: 'Kerusakan jurus +{n}%', blurb: 'Jurusmu memukul lebih keras' },
     quell: { name: 'Penakluk Iblis', desc: 'Jurus ke elit dan bos +{n}%', blurb: 'Jurusmu menghancurkan elit dan bos' },
     vow: { name: 'Sumpah Kuil', desc: 'Kerusakan panggilan +{n}%, menyerang {m}% lebih cepat', blurb: 'Panggilanmu bertarung lebih kuat' },
+    inch: { name: 'Pukulan Satu Inci', desc: 'Kritis memberi ×{x}, bukan ×3', blurb: 'Kritismu makin keras' },
+    stomp: { name: 'Hentakan Berat', desc: 'Tiap {s} dtk: {n}% kerusakan di sekitarmu, mendorong musuh', blurb: 'Hentak tanah dan dorong kerumunan' },
+    wind: { name: 'Angin Gesit', desc: 'Kerusakan +{n}% saat bergerak, kebal usai kena +{m}%', blurb: 'Terus bergerak agar pukulan makin keras' },
   },
   boss: {
     abbot: 'Kepala Biara Sesat',
@@ -340,6 +346,9 @@ export const monkId: Table<typeof monkEn> = {
     spell: 'Kerusakan jurus +{n}%',
     big: 'Jurus ke elit dan bos +{n}%',
     summon: 'Kerusakan panggilan +{n}%',
+    critHit: 'Kerusakan kritis +{n}%',
+    stomp: 'Kerusakan hentakan {n}%',
+    stride: 'Kerusakan saat bergerak +{n}%',
   },
   train: {
     progress: 'Latihan {n}/{total}',

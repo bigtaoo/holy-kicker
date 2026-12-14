@@ -8,6 +8,7 @@ import { BEADS_AWAKENED, BEADS_LEVELS, BOWL_AWAKENED, BOWL_LEVELS, EVOLVE_PAIR, 
 import type { SimEvent } from '../events';
 import { BALL_FORMS, BEADS_FORMS, BOWL_FORMS, FISH_FORMS, formFlag, formRow, STAFF_FORMS, type FormFlag } from '../forms';
 import { pullGems } from './drops';
+import { cardMonk, dealtTo, passiveSlots } from '../monkCards';
 import { inscribed, inscribedRow, inscriptionOf, INSCRIPTION } from '../inscriptions';
 import { TICK_RATE } from '../math/fixed';
 import type { Player, SimState, SpellSlot } from '../state';
@@ -170,9 +171,12 @@ export function cardPool(p: Player, sutras: readonly SutraId[] = [], first = fal
     for (const id of SPELL_IDS) if (offered(id, sutras, first) && !p.spells.some((sp) => sp.id === id)) pool.push({ kind: 'spell', id });
   }
   for (const ps of p.passives) if (ps.level < MAX_LEVEL) pool.push({ kind: 'passive', id: ps.id });
-  if (p.passives.length < MAX_PASSIVES) {
-    for (const id of PASSIVE_IDS)
-      if (offered(id, sutras, first) && !p.passives.some((ps) => ps.id === id)) pool.push({ kind: 'passive', id });
+  // a monk card goes to its monk alone and takes no passive slot (monkCards.ts)
+  const open = passiveSlots(p.passives) < MAX_PASSIVES;
+  for (const id of PASSIVE_IDS) {
+    if ((open || cardMonk(id) !== null) && offered(id, sutras, first) && dealtTo(id, p.monk) && !p.passives.some((ps) => ps.id === id)) {
+      pool.push({ kind: 'passive', id });
+    }
   }
   return p.banned.length > 0 ? pool.filter((c) => !banned(p, c)) : pool;
 }

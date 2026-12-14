@@ -198,6 +198,11 @@ Each monk's lean gets the new card of its tag, so a monk's kick, his lean and a 
 
 Temple Lions, Lamp Oil and Temple Vow stay out of every lean.
 
+Engine 68 puts each monk's own card (docs/monk-personality.md) at the head of his lean: One-Inch
+Strike (`inch`, arms) for the kicker, Heavy Stomp (`stomp`, kungfu) for the fat monk, Swift Wind
+(`wind`, kungfu) for the novice. `cardPool` deals each to its monk only, so the tag counts above stay
+those of the shared pool; a monk's own card adds one to his tag's count.
+
 ## The pool, the first run, the opening
 
 - All six new cards are in the level-up pool from the start, on every monk, **except on a first
@@ -250,6 +255,8 @@ Temple Lions, Lamp Oil and Temple Vow stay out of every lean.
   with the offered one (at most 3 counted), and `TIER_WANT` 10 more when the pick would light a
   tier; both inside `choose`'s 0–24 noise, as `MONK_WANT` is, so the hint leans without deciding.
   `cardHabit.ts`: a new passive whose pair is missing is no longer banned if it would light a tier.
+  Nor is the monk's own card (engine 68, docs/monk-personality.md): it pairs with nothing, and the
+  ban threw away the run's perk.
 - **Proof** (the changelog gets the table): wins of 24, casual / skilled, kicker · fat · novice, on
   chapters 1, 3, 5, 8, 12, 16 and 20, engine 64 against 65, the same seeds and chapter gear (the R2
   table's shape), plus the journey's median day for chapter 20 per monk. **Pass**: the table's

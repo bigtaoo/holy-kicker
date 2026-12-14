@@ -188,7 +188,7 @@ export class BuildBar {
    * holding it, else the first empty one of `kind`; null when no slot takes it.
    */
   target(kind: BuildSlot['kind'] | null, icon: string): { x: number; y: number; size: number } | null {
-    let i = this.slots.findIndex((s) => s.slot.icon === icon);
+    let i = this.slots.findIndex((s) => s.slot.icon === icon || s.slot.own === icon);
     if (i < 0 && kind) i = this.slots.findIndex((s) => s.slot.kind === kind && s.slot.state === 'empty');
     return i >= 0 ? { x: this.view.x + this.slots[i].view.x, y: this.view.y, size: R * 1.6 } : null;
   }
@@ -261,6 +261,9 @@ export class BuildBar {
       .stroke({ color: COLORS.outline, width: 10 }).circle(0, 0, R - 4).stroke({ color: rim, width: slot.state === 'evolved' ? 6 : 4 }));
     if (empty) {
       c.alpha = 0.6;
+      // the monk's own card shows faintly what it will be
+      const ghost = slot.own && iconSprite(this.icons, slot.own, R * 1.6);
+      if (ghost) c.addChild(Object.assign(ghost, { alpha: 0.35 }));
       return sv;
     }
     if (slot.state === 'ready') {

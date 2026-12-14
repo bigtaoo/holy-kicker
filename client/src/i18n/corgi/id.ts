@@ -77,6 +77,9 @@ export const corgiId: Table<typeof corgiEn> = {
       spell: 'Gadget damage {a} → {b}',
       big: 'Vs elites and bosses {a} → {b}',
       summon: 'Buddy damage {a} → {b}',
+      critHit: 'Crit damage {a} → {b}',
+      stomp: 'Stomp damage {a} → {b}',
+      stride: 'Damage while moving {a} → {b}',
     },
   },
   evolve: {
@@ -140,6 +143,9 @@ export const corgiId: Table<typeof corgiEn> = {
     oil: { name: 'Overcharge', desc: 'Gadget damage +{n}%', blurb: 'Your gadgets hit harder' },
     quell: { name: 'Bug Buster', desc: 'Gadgets vs elites and bosses +{n}%', blurb: 'Your gadgets break elites and bosses' },
     vow: { name: 'Pack Spirit', desc: 'Buddy damage +{n}%, attack {m}% faster', blurb: 'Your buddies fight harder' },
+    inch: { name: 'Critical Chomp', desc: 'Crits deal ×{x} instead of ×3', blurb: 'Your crits hit harder' },
+    stomp: { name: 'Ground Pound', desc: 'Every {s}s: {n}% damage around you, shoving bugs away', blurb: 'You pound the ground and shove the swarm back' },
+    wind: { name: 'Zoomies', desc: 'Damage +{n}% while moving, invincibility after a hit +{m}%', blurb: 'Keep moving to hit harder' },
   },
   boss: {
     abbot: 'Kumbang Titan',
@@ -341,6 +347,9 @@ export const corgiId: Table<typeof corgiEn> = {
     spell: 'Gadget damage +{n}%',
     big: 'Gadgets vs elites and bosses +{n}%',
     summon: 'Buddy damage +{n}%',
+    critHit: 'Crit damage +{n}%',
+    stomp: 'Stomp damage {n}%',
+    stride: 'Damage while moving +{n}%',
   },
   train: {
     progress: 'Kamp Latihan {n}/{total}',

@@ -104,7 +104,10 @@ describe('Engine', () => {
   });
 
   it('matches the golden hashes for this engine version', () => {
-    // Recorded 2026-12-11 for ENGINE_VERSION 67: run variety (systems/variety.ts) is off unless RunConfig.variety
+    // Recorded 2026-12-14 for ENGINE_VERSION 68: each monk's own card (engine/monkCards.ts: One-Inch Strike,
+    // Heavy Stomp, Swift Wind) joins his pool and his lean, and MONK_STATS moves health from the fat monk to the
+    // kicker, so every run's picks and hits moved.
+    // ENGINE_VERSION 67: run variety (systems/variety.ts) is off unless RunConfig.variety
     // asks, so every run here but VARIED kept its engine 66 hash; VARIED meets its first site (a bell) and
     // elites with the new affixes.
     // ENGINE_VERSION 66: map 5's own elite, the rock yaksha (systems/yaksha.ts), in its
@@ -113,7 +116,7 @@ describe('Engine', () => {
     // Earlier versions and what each one changed:
     // docs/changelog.md and this file's git history.
     // A change here is a rules change: bump the version.
-    expect(ENGINE_VERSION).toBe(67);
+    expect(ENGINE_VERSION).toBe(68);
     expect(run(BUSY, 900, 900).hashes[0]).toBe(GOLDEN);
     expect(run(CHAPTER, 1800, 1800).hashes[0]).toBe(GOLDEN_CHAPTER);
     expect(run(MARSH, 4800, 4800).hashes[0]).toBe(GOLDEN_MARSH);
@@ -145,17 +148,17 @@ describe('Engine', () => {
   });
 });
 
-const GOLDEN = 933958511;
-const GOLDEN_CHAPTER = 3998814172;
-const GOLDEN_MARSH = 2084641722;
-const GOLDEN_SNOW = 2870902987;
-const GOLDEN_GHOST = 826627338;
-const GOLDEN_PEAK = 1897520262;
-const GOLDEN_ACT2 = 1013001021;
-const GOLDEN_ACT3 = 3479939333;
-const GOLDEN_LATE = 1566852427;
-const GOLDEN_HARD = 1005976873;
-const GOLDEN_FAT = 3797610632;
-const GOLDEN_NOVICE = 3560933974;
-const GOLDEN_MUTATED = [486863572, 1927913673, 915799280];
-const GOLDEN_VARIED = 1360718896;
+const GOLDEN = 2649436360;
+const GOLDEN_CHAPTER = 1696126;
+const GOLDEN_MARSH = 3017309029;
+const GOLDEN_SNOW = 2862299901;
+const GOLDEN_GHOST = 1643601470;
+const GOLDEN_PEAK = 1136659819;
+const GOLDEN_ACT2 = 3626075401;
+const GOLDEN_ACT3 = 3962838860;
+const GOLDEN_LATE = 1720246155;
+const GOLDEN_HARD = 2572325006;
+const GOLDEN_FAT = 3037384087;
+const GOLDEN_NOVICE = 2123167878;
+const GOLDEN_MUTATED = [1115682187, 839075704, 3386147873];
+const GOLDEN_VARIED = 2191926129;

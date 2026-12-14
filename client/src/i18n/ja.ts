@@ -51,6 +51,9 @@ export const ja: Table<typeof en> = {
     kicker: { stats: '会心率 +{crit}%、毎秒HPを{regen}%回復' },
     fat: { stats: 'HP +{hp}%、移動速度 −{speed}%' },
     novice: { stats: '移動速度 +{speed}%、経験値 +{xp}%' },
+    own: '専用カード：{name}——{desc}',
+    cardOnly: '{monk}専用',
+    codexOnly: '{name}（{monk}）',
   },
   tab: {
     shop: 'ショップ',

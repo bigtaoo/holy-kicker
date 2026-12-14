@@ -58,11 +58,19 @@ describe('training, tapped through', { timeout: 30_000 }, () => {
 const price = (id: 'fat' | 'novice') => t('shop.price', { jade: monkPrice(id) });
 const name = (id: string) => t(`monk.${id}.name` as never);
 
+/** Taps a monk's tile: the panel shows one monk's lines and button at a time (monkPanel.ts). */
+async function showMonk(rig: ShellRig, id: string): Promise<void> {
+  tapAt(rig.app.stage, buttonNear(rig, name(id), name(id)));
+  await rig.tick(2);
+}
+
 describe('monks, tapped through', { timeout: 30_000 }, () => {
   it('keeps each monk locked until his chapter is cleared', async () => {
     const rig = await lobbyRig({ jade: 5000 });
     await openMonks(rig);
+    await showMonk(rig, 'novice');
     expect(words(rig)).toContain(t('tab.unlockChapter', { n: monkChapter('novice') }));
+    await showMonk(rig, 'fat');
     expect(words(rig)).toContain(t('tab.unlockChapter', { n: monkChapter('fat') }));
     expect(words(rig)).not.toContain(price('novice'));
     expect(rig.faults).toEqual([]);
@@ -72,7 +80,9 @@ describe('monks, tapped through', { timeout: 30_000 }, () => {
     const jade = monkPrice('novice') + 20;
     const rig = await lobbyRig({ jade, cleared: monkChapter('novice'), chapter: monkChapter('novice') + 1 });
     await openMonks(rig);
+    await showMonk(rig, 'fat');
     expect(words(rig)).toContain(t('tab.unlockChapter', { n: monkChapter('fat') }));
+    await showMonk(rig, 'novice');
     const art = rig.shell['art'];
     expect(art.monks.novice).toBeUndefined();
     await doubleTap(rig, buttonNear(rig, price('novice'), name('novice')));
@@ -88,6 +98,7 @@ describe('monks, tapped through', { timeout: 30_000 }, () => {
     expect(again.store.load().monk).toBe('novice');
     expect(again.store.load().jade).toBe(20);
     await openMonks(again);
+    await showMonk(again, 'novice');
     expect(words(again)).not.toContain(price('novice'));
     expect([...rig.faults, ...again.faults]).toEqual([]);
   });
@@ -96,6 +107,7 @@ describe('monks, tapped through', { timeout: 30_000 }, () => {
     const jade = monkPrice('fat') - 1;
     const rig = await lobbyRig({ jade, cleared: monkChapter('fat'), chapter: monkChapter('fat') + 1 });
     await openMonks(rig);
+    await showMonk(rig, 'fat');
     tapAt(rig.app.stage, buttonNear(rig, price('fat'), name('fat')));
     await rig.tick(2);
     expect(words(rig)).toContain(t('shop.noJade'));
@@ -107,6 +119,7 @@ describe('monks, tapped through', { timeout: 30_000 }, () => {
   it('switches between owned monks, kept after a reload', async () => {
     const rig = await lobbyRig({ monks: 0b111, monk: 'fat', cleared: 10, chapter: 11 });
     await openMonks(rig);
+    await showMonk(rig, 'kicker');
     tapAt(rig.app.stage, buttonNear(rig, t('monk.play'), name('kicker')));
     await rig.tick(2);
     expect(rig.store.load().monk).toBe('kicker');

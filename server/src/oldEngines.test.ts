@@ -65,15 +65,18 @@ describe('the frozen old engines', () => {
   it('play each run on the engine it names, not a neighbour', async () => {
     const newest = Math.max(...VERSIONS);
     const runs = runsOf(newest);
-    // an older version plays at least one recorded run differently: the one before it, unless its
-    // bump only changed what these short runs never reach (61's night bosses, chapters 6 to 9)
+    // a neighbour plays at least one recorded run differently: the current engine or the version before,
+    // unless a bump only changed what these short runs never reach (61's night bosses, chapters 6 to 9;
+    // 66's act moves from act 2; 67's variety, off without RunConfig.variety), so 65 to 67 play alike
     const differs = async (v: number) => {
       const E = (await engineFor(v)) as EngineModule;
       return runs.some(({ run, replay }) => !resimulate({ ...replay, engine: v }, run, E, chapterConfig).ok);
     };
-    const older = VERSIONS.filter((v) => v < newest).sort((x, y) => y - x);
+    const current = CURRENT_ENGINE.ENGINE_VERSION;
+    expect(current).toBeGreaterThan(newest);
+    const near = [current, ...VERSIONS.filter((v) => v < newest).sort((x, y) => y - x)];
     let nearest: number | undefined;
-    for (const v of older)
+    for (const v of near)
       if (await differs(v)) {
         nearest = v;
         break;

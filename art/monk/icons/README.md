@@ -82,3 +82,12 @@ The three spells' pictures are also their summons in the world: `python tools/cu
 art/monk/icons/lions.jpg client/public/art/summons/lion.png 192` (wooden at 224, lantern at 192),
 drawn at mob size (80 to 100 units) by `client/src/game/summonView.ts` with the pose of
 `summonPose.ts` (a lion's pounce arc, the wooden man's turn, the lantern's sway and drift).
+
+The monks' own cards of engine 68 (2026-12-13, docs/monk-personality.md): `inch.jpg` (One-Inch Strike,
+a board snapped in two), `stomp.jpg` (Heavy Stomp, a footprint pressed into cracked stone) and
+`wind.jpg` (Swift Wind, a blue gust with a ginkgo leaf), packed at the end of the sheet after
+`vow.jpg`. They were pasted into the live sheet's last row rather than repacking it whole: a full
+repack from today's sources redraws jade, copper, lock and settings a little differently from the
+sheet in use. The first stomp (`r1/stomp_tile.jpg`, a round dent in a flagstone) read as a plate; the
+first wind (`r1/wind_white.jpg`) was mostly white streaks that the cutout removed with the
+background, so its prompt asks for solid blue bands.

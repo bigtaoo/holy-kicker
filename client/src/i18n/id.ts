@@ -51,6 +51,9 @@ export const id: Table<typeof en> = {
     kicker: { stats: 'Peluang kritis +{crit}%, pulih {regen}% darah/d' },
     fat: { stats: 'Darah +{hp}%, kecepatan −{speed}%' },
     novice: { stats: 'Kecepatan +{speed}%, XP +{xp}%' },
+    own: 'Kartu sendiri: {name} — {desc}',
+    cardOnly: 'Hanya {monk}',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'Toko',

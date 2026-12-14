@@ -76,6 +76,9 @@ export const monkKo: Table<typeof monkEn> = {
       spell: '술법 피해 {a} → {b}',
       big: '정예와 보스에게 {a} → {b}',
       summon: '소환수 피해 {a} → {b}',
+      critHit: '치명타 피해 {a} → {b}',
+      stomp: '발구르기 피해 {a} → {b}',
+      stride: '이동 중 피해 {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkKo: Table<typeof monkEn> = {
     oil: { name: '등유', desc: '술법 피해 +{n}%', blurb: '술법이 더 세게 때려요' },
     quell: { name: '항마', desc: '정예와 보스에게 술법 +{n}%', blurb: '술법이 정예와 보스를 부숴요' },
     vow: { name: '호법 서원', desc: '소환수 피해 +{n}%, 공격 {m}% 빠름', blurb: '소환수가 더 잘 싸워요' },
+    inch: { name: '촌경', desc: '치명타 ×3 → ×{x}', blurb: '치명타가 더 강해진다' },
+    stomp: { name: '천근추', desc: '{s}초마다 주변에 {n}% 피해, 적을 밀쳐낸다', blurb: '땅을 굴러 무리를 밀어낸다' },
+    wind: { name: '질풍', desc: '이동 중 피해 +{n}%, 피격 후 무적 +{m}%', blurb: '계속 움직이면 더 세게 친다' },
   },
   boss: {
     abbot: '타락한 방장',
@@ -340,6 +346,9 @@ export const monkKo: Table<typeof monkEn> = {
     spell: '술법 피해 +{n}%',
     big: '정예와 보스에게 술법 +{n}%',
     summon: '소환수 피해 +{n}%',
+    critHit: '치명타 피해 +{n}%',
+    stomp: '발구르기 피해 {n}%',
+    stride: '이동 중 피해 +{n}%',
   },
   train: {
     progress: '수련 {n}/{total}',

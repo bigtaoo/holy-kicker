@@ -76,6 +76,9 @@ export const monkVi: Table<typeof monkEn> = {
       spell: 'Sát thương phép {a} → {b}',
       big: 'Lên tinh anh và trùm {a} → {b}',
       summon: 'Sát thương triệu hồi {a} → {b}',
+      critHit: 'Sát thương chí mạng {a} → {b}',
+      stomp: 'Sát thương dậm đất {a} → {b}',
+      stride: 'Sát thương khi di chuyển {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkVi: Table<typeof monkEn> = {
     oil: { name: 'Dầu Đèn', desc: 'Sát thương phép +{n}%', blurb: 'Phép đánh mạnh hơn' },
     quell: { name: 'Phục Ma', desc: 'Phép lên tinh anh và trùm +{n}%', blurb: 'Phép khắc chế tinh anh và trùm' },
     vow: { name: 'Hộ Pháp Nguyện', desc: 'Sát thương triệu hồi +{n}%, đánh nhanh hơn {m}%', blurb: 'Triệu hồi chiến đấu mạnh hơn' },
+    inch: { name: 'Thốn Kình', desc: 'Chí mạng gây ×{x} thay vì ×3', blurb: 'Chí mạng mạnh hơn' },
+    stomp: { name: 'Thiên Cân Trụy', desc: 'Mỗi {s} giây: {n}% sát thương quanh bạn, đẩy lùi kẻ địch', blurb: 'Dậm đất đẩy lùi đám đông' },
+    wind: { name: 'Tật Phong', desc: 'Sát thương +{n}% khi di chuyển, bất tử sau khi trúng đòn +{m}%', blurb: 'Cứ di chuyển để đánh mạnh hơn' },
   },
   boss: {
     abbot: 'Phương Trượng Sa Ngã',
@@ -340,6 +346,9 @@ export const monkVi: Table<typeof monkEn> = {
     spell: 'Sát thương phép +{n}%',
     big: 'Phép lên tinh anh và trùm +{n}%',
     summon: 'Sát thương triệu hồi +{n}%',
+    critHit: 'Sát thương chí mạng +{n}%',
+    stomp: 'Sát thương dậm đất {n}%',
+    stride: 'Sát thương khi di chuyển +{n}%',
   },
   train: {
     progress: 'Tu luyện {n}/{total}',

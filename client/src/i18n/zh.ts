@@ -51,6 +51,9 @@ export const zh: Table<typeof en> = {
     kicker: { stats: '暴击率 +{crit}%，每秒回复 {regen}% 生命' },
     fat: { stats: '生命 +{hp}%，移速 −{speed}%' },
     novice: { stats: '移速 +{speed}%，经验 +{xp}%' },
+    own: '专属卡：{name}——{desc}',
+    cardOnly: '{monk}专属',
+    codexOnly: '{name}（{monk}）',
   },
   tab: {
     shop: '商店',

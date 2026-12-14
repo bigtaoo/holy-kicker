@@ -40,6 +40,9 @@ export const TAGS: Readonly<Record<SpellId | PassiveId, readonly Tag[]>> = {
   oil: ['fire'],
   quell: ['thunder', 'guard'],
   vow: ['guard'],
+  inch: ['arms'],
+  stomp: ['kungfu'],
+  wind: ['kungfu'],
 };
 
 /** The spells that are summons (the Guardians' tier 4 and Temple Vow raise them). */

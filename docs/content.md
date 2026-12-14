@@ -67,7 +67,8 @@ Names are working names; every name ships through the string table (en / zh-CN s
 - **Evolution:** spell at level 5 + its paired passive (any level) → the next level-up offers
   the evolved form as a gold card. **Awakening** works the same way for the relic.
 - First evolution of each pair is recorded in the Codex.
-- Portrait readability: few, large slots. The HUD shows 9 icons at most.
+- Portrait readability: few, large slots. The HUD shows 10 icons at most (9 until engine 68 gave each monk
+  his own card on a badge of its own).
 - **Implemented** (`engine/content.ts`, `engine/systems/build.ts`): the experience curve and
   pick 1 of 3, cuju levels 1–5, the five starting spells and the six starting passives of the
   time (eight and seven since, see "Spells" and "Passives"). The
@@ -233,8 +234,8 @@ jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `un
 
 | Monk | Price | Stats (`MONK_STATS`) | His Holy Kick (engine 62–64, `MONK_KICK` in `engine/kick.ts`, `systems/kickMoves.ts`) | Lean (`MONK_LEAN`) |
 |---|---|---|---|---|
-| Kicker Monk 蹴鞠僧 | free | crit chance +10 %, heals 0.5 % of his health a second (engine 64) | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit; with a boss up the kicked body flies at the boss; he stands untouchable 2 s after it (engine 64) | Wrath, Thunder Fire, Wisdom Eye, the relic |
-| Fat Monk 胖和尚 | 500 jade | health +50 %, speed −15 % | **Belly Bump** 肚撞: a kill within 320 of him fills 2; his kick throws every mob within 360 (the 12 nearest) straight out from him, 700 far, each through 4 mobs, as kicked bodies; he stands untouchable 2 s after it (engine 64) | Golden Bell, Buddha Palm, Iron Head, Halo Beam, Lion's Roar |
+| Kicker Monk 蹴鞠僧 | free | crit chance +10 %, heals 0.5 % of his health a second (engine 64), health +15 % (engine 68) | **Clean Strike** 正踢: a crit kill fills 2 of the charge (any other kill 1); the kick is the line kick, and it can crit; with a boss up the kicked body flies at the boss; he stands untouchable 2 s after it (engine 64) | Wrath, Thunder Fire, Wisdom Eye, the relic |
+| Fat Monk 胖和尚 | 500 jade | health +20 % (+50 % until engine 68), speed −15 % | **Belly Bump** 肚撞: a kill within 320 of him fills 2; his kick throws every mob within 360 (the 12 nearest) straight out from him, 700 far, each through 4 mobs, as kicked bodies; he stands untouchable 2 s after it (engine 64) | Golden Bell, Buddha Palm, Iron Head, Halo Beam, Lion's Roar |
 | Little Novice 小沙弥 | 300 jade | speed +20 %, XP +15 % (health −20 % until engine 64) | **Flying Kick** 飞踢: every 150 of ground he runs fills 1; his kick flies *him* 900 along the aim in 0.4 s, untouchable (1.5 s more after, engine 64: he lands in the horde), each mob within 110 of his path takes twice the kick's damage (engine 63) and is pushed 240 aside; an elite or the boss stops him (big damage, stun) | Arhat Legs, Lotus Steps, Incense Ring, Alms Rice |
 
 - The kick is the same button for all (Space, X, a quick tap; `KICK.full` 40, one point a kill);
@@ -248,6 +249,12 @@ jade a long-term sink, once their chapter is cleared (novice 5, fat monk 10; `un
   outside the sutras, which adds the fat monk's Golden Bell (engine 63; `openingSpells` in
   `systems/build.ts`).
 
+- **His own card** (engine 68, docs/monk-personality.md): each monk draws one passive the others never
+  see (`MONK_CARD` in `engine/monkCards.ts`), first in his lean: the kicker's **One-Inch Strike** 寸劲
+  (`inch`: his crits deal ×3.3 at level 1, +0.3 a level), the fat monk's **Heavy Stomp** 千斤坠 (`stomp`:
+  every 1.5 s, 30 % of a hit a level to everything within 260 of him, shoved 120 out), the novice's
+  **Swift Wind** 疾风 (`wind`: while he moves, his hits deal 8 % more a level, and a blow leaves him untouchable 10 % longer a level). Not on a first run (`NEW_CARDS`). It takes
+  none of the four passive slots: the build strip shows it on a tenth badge of its own. The card says "… only", the Codex names his monk, and his row on monk select shows it.
 - The monk's stats join the gear's and training's at the bottom of the stat stack (`monkBonus`),
   so a monk with −15 % speed and +15 % speed from gear has none left over.
 - A side step, a little ahead of the free kicker (balance runs: playtests.md "Monks").

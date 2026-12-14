@@ -76,6 +76,9 @@ export const monkEn = {
       spell: 'Spell damage {a} → {b}',
       big: 'Vs elites and bosses {a} → {b}',
       summon: 'Summon damage {a} → {b}',
+      critHit: 'Crit damage {a} → {b}',
+      stomp: 'Stomp damage {a} → {b}',
+      stride: 'Damage while moving {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkEn = {
     oil: { name: 'Lamp Oil', desc: 'Spell damage +{n}%', blurb: 'Your spells hit harder' },
     quell: { name: 'Demon-Quelling', desc: 'Spells vs elites and bosses +{n}%', blurb: 'Your spells break elites and bosses' },
     vow: { name: 'Temple Vow', desc: 'Summon damage +{n}%, attacks {m}% faster', blurb: 'Your summons fight harder' },
+    inch: { name: 'One-Inch Strike', desc: 'Crits deal ×{x} instead of ×3', blurb: 'Your crits hit harder' },
+    stomp: { name: 'Heavy Stomp', desc: 'Every {s}s: {n}% damage around you, shoving enemies away', blurb: 'You stamp the ground and shove the crowd back' },
+    wind: { name: 'Swift Wind', desc: 'Damage +{n}% while moving, invincibility after a hit +{m}%', blurb: 'Keep moving to hit harder' },
   },
   boss: {
     abbot: 'Fallen Abbot',
@@ -340,6 +346,9 @@ export const monkEn = {
     spell: 'Spell damage +{n}%',
     big: 'Spells vs elites and bosses +{n}%',
     summon: 'Summon damage +{n}%',
+    critHit: 'Crit damage +{n}%',
+    stomp: 'Stomp damage {n}%',
+    stride: 'Damage while moving +{n}%',
   },
   train: {
     progress: 'Training {n}/{total}',

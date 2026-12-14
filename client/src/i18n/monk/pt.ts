@@ -76,6 +76,9 @@ export const monkPt: Table<typeof monkEn> = {
       spell: 'Dano de magias {a} → {b}',
       big: 'Contra elites e chefes {a} → {b}',
       summon: 'Dano de invocações {a} → {b}',
+      critHit: 'Dano crítico {a} → {b}',
+      stomp: 'Dano do pisão {a} → {b}',
+      stride: 'Dano em movimento {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkPt: Table<typeof monkEn> = {
     oil: { name: 'Óleo de lamparina', desc: 'Dano de magias +{n}%', blurb: 'Suas magias batem mais forte' },
     quell: { name: 'Doma-demônios', desc: 'Magias contra elites e chefes +{n}%', blurb: 'Suas magias quebram elites e chefes' },
     vow: { name: 'Voto do templo', desc: 'Dano de invocações +{n}%, atacam {m}% mais rápido', blurb: 'Suas invocações lutam melhor' },
+    inch: { name: 'Golpe de uma polegada', desc: 'Críticos causam ×{x} em vez de ×3', blurb: 'Seus críticos batem mais forte' },
+    stomp: { name: 'Pisão pesado', desc: 'A cada {s} s: {n}% de dano ao seu redor, empurra os inimigos', blurb: 'Você pisa forte e empurra a multidão' },
+    wind: { name: 'Vento ligeiro', desc: 'Dano +{n}% em movimento, proteção após um golpe +{m}%', blurb: 'Continue se movendo para bater mais forte' },
   },
   boss: {
     abbot: 'Abade Caído',
@@ -341,6 +347,9 @@ export const monkPt: Table<typeof monkEn> = {
     spell: 'Dano de magias +{n}%',
     big: 'Magias contra elites e chefes +{n}%',
     summon: 'Dano de invocações +{n}%',
+    critHit: 'Dano crítico +{n}%',
+    stomp: 'Dano do pisão {n}%',
+    stride: 'Dano em movimento +{n}%',
   },
   train: {
     progress: 'Treino {n}/{total}',

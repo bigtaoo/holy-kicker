@@ -76,6 +76,9 @@ export const monkFr: Table<typeof monkEn> = {
       spell: 'Dégâts des sorts {a} → {b}',
       big: 'Contre élites et boss {a} → {b}',
       summon: 'Dégâts des invocations {a} → {b}',
+      critHit: 'Dégâts critiques {a} → {b}',
+      stomp: 'Dégâts du piétinement {a} → {b}',
+      stride: 'Dégâts en mouvement {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkFr: Table<typeof monkEn> = {
     oil: { name: 'Huile de lampe', desc: 'Dégâts des sorts +{n}%', blurb: 'Tes sorts frappent plus fort' },
     quell: { name: 'Dompte-démons', desc: 'Sorts contre élites et boss +{n}%', blurb: 'Tes sorts brisent élites et boss' },
     vow: { name: 'Vœu du temple', desc: 'Dégâts des invocations +{n}%, attaquent {m}% plus vite', blurb: 'Tes invocations se battent mieux' },
+    inch: { name: 'Frappe du pouce', desc: 'Les critiques font ×{x} au lieu de ×3', blurb: 'Tes critiques frappent plus fort' },
+    stomp: { name: 'Piétinement lourd', desc: 'Toutes les {s} s : {n}% de dégâts autour de toi, repousse les ennemis', blurb: 'Tu frappes le sol et repousses la foule' },
+    wind: { name: 'Vent vif', desc: 'Dégâts +{n}% en mouvement, protection après un coup +{m}%', blurb: 'Bouge pour frapper plus fort' },
   },
   boss: {
     abbot: 'Abbé déchu',
@@ -341,6 +347,9 @@ export const monkFr: Table<typeof monkEn> = {
     spell: 'Dégâts des sorts +{n}%',
     big: 'Sorts contre élites et boss +{n}%',
     summon: 'Dégâts des invocations +{n}%',
+    critHit: 'Dégâts critiques +{n}%',
+    stomp: 'Dégâts du piétinement {n}%',
+    stride: 'Dégâts en mouvement +{n}%',
   },
   train: {
     progress: 'Entraînement {n}/{total}',

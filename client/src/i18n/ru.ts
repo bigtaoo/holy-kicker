@@ -51,6 +51,9 @@ export const ru: Table<typeof en> = {
     kicker: { stats: 'Шанс крита +{crit}%, лечение {regen}% здоровья/с' },
     fat: { stats: 'Здоровье +{hp}%, скорость −{speed}%' },
     novice: { stats: 'Скорость +{speed}%, опыт +{xp}%' },
+    own: 'Своя карта: {name} — {desc}',
+    cardOnly: 'Только {monk}',
+    codexOnly: '{name} ({monk})',
   },
   tab: {
     shop: 'Лавка',

@@ -21,6 +21,7 @@ import { spawnPoint } from './systems/horde';
 import { hordeSystem } from './systems/hordeStep';
 import { applyInput, contactSystem, hurtPlayer, kickSystem, movePlayers } from './systems/players';
 import { spellSystem } from './systems/spells';
+import { stompSystem } from './systems/stomp';
 import { bulletSystem, threatSystem, zoneSystem } from './systems/threats';
 import { mapSystem, setupGround } from './systems/props';
 import { emergeSystem, shooterSystem } from './systems/marsh';
@@ -36,7 +37,7 @@ import { credit, SRC_OTHER } from './tally';
 // The system order below is part of the determinism contract (stepOrder in Engine.test.ts):
 // changing it, or any rule inside a system, changes every replay, so bump ENGINE_VERSION.
 
-export const ENGINE_VERSION = 67;
+export const ENGINE_VERSION = 68;
 
 export const STEP_ORDER = [
   'input',
@@ -120,6 +121,7 @@ export class Engine {
     beadSystem(s, events);
     bowlSystem(s, events);
     spellSystem(s, events);
+    stompSystem(s, events);
     if (s.config.threats) threatSystem(s);
     zoneSystem(s, events, hurt);
     mapSystem(s, events);

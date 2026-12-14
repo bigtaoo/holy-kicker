@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, HERO, MOB_KINDS, type RunConfig } from './config';
+import { MONK_STATS } from './content';
 import { Engine } from './Engine';
 import { MUTATOR_IDS, MUTATORS, mutatorBonus, mutatorOf, mutatorSpeed } from './mutators';
 import { gainXp } from './systems/build';
@@ -46,7 +47,9 @@ describe('mutators', () => {
     expect(mutatorBonus({ maxHp: 20 }, 'glass')).toEqual({ maxHp: -30, xp: 100 });
     expect(mutatorBonus({ maxHp: 20 }, 'elites')).toEqual({ maxHp: 20 });
     const p = new Engine({ ...RUN, mutator: 'glass' }).state.players[0];
-    expect([p.hp, p.maxHp]).toEqual([HERO.hp / 2, HERO.hp / 2]);
+    // half the base, and the kicker's own +15 % on top (MONK_STATS)
+    const max = Math.trunc((HERO.hp * (50 + (MONK_STATS.kicker.maxHp ?? 0))) / 100);
+    expect([p.hp, p.maxHp]).toEqual([max, max]);
     const q = new Engine(RUN).state.players[0];
     gainXp(p, 10);
     gainXp(q, 10);

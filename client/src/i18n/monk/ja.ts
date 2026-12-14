@@ -76,6 +76,9 @@ export const monkJa: Table<typeof monkEn> = {
       spell: '術のダメージ {a} → {b}',
       big: 'エリートとボスへ {a} → {b}',
       summon: '召喚のダメージ {a} → {b}',
+      critHit: 'クリティカルダメージ {a} → {b}',
+      stomp: '踏みつけダメージ {a} → {b}',
+      stride: '移動中のダメージ {a} → {b}',
     },
   },
   evolve: {
@@ -139,6 +142,9 @@ export const monkJa: Table<typeof monkEn> = {
     oil: { name: '灯油', desc: '術のダメージ +{n}%', blurb: '術の威力が上がる' },
     quell: { name: '伏魔', desc: 'エリートとボスへの術 +{n}%', blurb: '術がエリートとボスによく効く' },
     vow: { name: '護法願', desc: '召喚のダメージ +{n}%、攻撃が{m}%速い', blurb: '召喚がより強く戦う' },
+    inch: { name: '寸勁', desc: 'クリティカルが×3から×{x}に', blurb: 'クリティカルがより強力に' },
+    stomp: { name: '千斤墜', desc: '{s}秒ごとに周囲へ{n}%ダメージ、敵を押しのける', blurb: '地を踏み鳴らして群れを押し返す' },
+    wind: { name: '疾風', desc: '移動中のダメージ +{n}%、被弾後の無敵 +{m}%', blurb: '動き続けるほど強く打てる' },
   },
   boss: {
     abbot: '堕ちた方丈',
@@ -340,6 +346,9 @@ export const monkJa: Table<typeof monkEn> = {
     spell: '術のダメージ +{n}%',
     big: 'エリートとボスへの術 +{n}%',
     summon: '召喚のダメージ +{n}%',
+    critHit: 'クリティカルダメージ +{n}%',
+    stomp: '踏みつけダメージ {n}%',
+    stride: '移動中のダメージ +{n}%',
   },
   train: {
     progress: '修行 {n}/{total}',

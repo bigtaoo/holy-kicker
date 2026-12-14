@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { SPELL_IDS, TAG_IDS, TAGS, type PassiveId, type SpellId, type Tag } from '@hk/engine';
+import { cardMonk } from '@hk/engine/monkCards';
 import { t } from '../../i18n';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { bonusLine, tagName, tierMark } from '../hud/synergyRows';
@@ -136,5 +137,10 @@ function tagDetail(tag: Tag, w: number): Container {
   return c;
 }
 
-const cardName = (id: SpellId | PassiveId): string =>
-  SPELL_IDS.includes(id as SpellId) ? t(`spell.${id as 'palm'}.name`) : t(`passive.${id as 'eye'}.name`);
+/** A card's name; a monk's own card names its monk too (docs/monk-personality.md). */
+function cardName(id: SpellId | PassiveId): string {
+  if (SPELL_IDS.includes(id as SpellId)) return t(`spell.${id as 'palm'}.name`);
+  const name = t(`passive.${id as 'eye'}.name`);
+  const monk = cardMonk(id);
+  return monk ? t('monk.codexOnly', { name, monk: t(`monk.${monk}.name`) }) : name;
+}

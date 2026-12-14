@@ -1,11 +1,13 @@
 import type { PassiveId, Player, RelicId, SpellId } from '@hk/engine';
 import { EVOLVE_PAIR, MAX_LEVEL, MAX_PASSIVES, MAX_SPELLS } from '@hk/engine/content';
+import { cardMonk, MONK_CARD } from '@hk/engine/monkCards';
 
-// The build strip on the HUD (docs/content.md "Portrait readability": 9 icons at most): the
+// The build strip on the HUD (docs/content.md "Portrait readability": 10 icons at most): the
 // relic, then the spell slots, then the passive slots, empty ones included so the player sees
-// what is still open. A maxed item that waits for its paired passive names it, so the player
-// knows which card completes the evolution; an item taken under one of the run's inscriptions
-// wears its seal. Spell badges also show their recharge. Pure, so it is tested without Pixi.
+// what is still open, then the monk's own card (docs/monk-personality.md), which takes none of them:
+// a tenth badge, faint with its icon until he has it. A maxed item that waits for its paired
+// passive names it, so the player knows which card completes the evolution; an item taken under
+// one of the run's inscriptions wears its seal. Spell badges also show their recharge. Pure, so it is tested without Pixi.
 
 export type IconId = RelicId | SpellId | PassiveId;
 
@@ -21,6 +23,8 @@ export interface BuildSlot {
   needs: PassiveId | null;
   /** Taken under one of the run's inscriptions (docs/mastery.md Part 3), so it plays differently. */
   ins?: true;
+  /** The monk's own card this badge is kept for, held or not (monkCards.ts). */
+  own?: PassiveId;
 }
 
 function has(p: Player, id: PassiveId): boolean {
@@ -43,10 +47,17 @@ export function buildSlots(p: Player): BuildSlot[] {
       sp ? { kind: 'spell', icon: sp.id, level: sp.level, ...evolving(p, sp.id, sp.level, sp.evolved), ...inscribed(sp) } : empty('spell'),
     );
   }
+  const slotted = p.passives.filter((ps) => cardMonk(ps.id) === null);
   for (let i = 0; i < MAX_PASSIVES; i++) {
-    const ps = p.passives[i];
+    const ps = slotted[i];
     slots.push(ps ? { kind: 'passive', icon: ps.id, level: ps.level, state: 'normal', needs: null, ...inscribed(ps) } : empty('passive'));
   }
+  const own = MONK_CARD[p.monk];
+  const held = p.passives.find((ps) => ps.id === own);
+  slots.push({
+    ...(held ? { kind: 'passive', icon: own, level: held.level, state: 'normal', needs: null, ...inscribed(held) } : empty('passive')),
+    own,
+  });
   return slots;
 }
 

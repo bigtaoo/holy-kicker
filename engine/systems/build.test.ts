@@ -11,6 +11,8 @@ import { newElite, newMob } from '../state';
 import { cardPool, deal, dealPool, openShrine, stat } from './build';
 
 const CHAPTER: RunConfig = { ...DEFAULT_RUN, waves: 50 };
+/** The default monk's own health, in % (MONK_STATS). */
+const KICKER_HP = MONK_STATS.kicker.maxHp ?? 0;
 
 function cmd(e: Engine, extra: Partial<PlayerCommand> = {}): PlayerCommand {
   return { owner: 0, tick: e.nextTick, moveBrad: 0, moveMag: 0, ...extra };
@@ -206,7 +208,8 @@ describe('card pool', () => {
   it('drops maxed items and new ones once the slots are full', () => {
     const e = quiet();
     const p = e.state.players[0];
-    expect(cardPool(p).length).toBe(1 + 11 + 10);
+    // the 10 passives every monk is dealt and the kicker's own One-Inch Strike
+    expect(cardPool(p).length).toBe(1 + 11 + 11);
     // a first run never deals engine 65's cards
     expect(cardPool(p, [], true).length).toBe(1 + 8 + 7);
     p.relic = MAX_LEVEL;
@@ -225,6 +228,8 @@ describe('card pool', () => {
       { kind: 'spell', id: 'wooden' },
       { kind: 'spell', id: 'lanterns' },
       { kind: 'passive', id: 'calm' },
+      // his own card takes no slot (monkCards.ts), so it is still dealt
+      { kind: 'passive', id: 'inch' },
     ]);
   });
 
@@ -259,9 +264,11 @@ describe('build effects', () => {
     expect(stat(p, 'crit')).toBe(MONK_STATS.kicker.crit);
     p.hp = 50;
     p.offer = [{ kind: 'passive', id: 'iron' }];
+    const before = p.maxHp;
     e.step([cmd(e, { pick: 0 })]);
-    const max = Math.trunc((HERO.hp * (100 + PASSIVES.iron.perLevel)) / 100);
-    expect(p).toMatchObject({ maxHp: max, hp: 50 + max - HERO.hp });
+    // the kicker's own +15 % (MONK_STATS) adds under the passive
+    const max = Math.trunc((HERO.hp * (100 + KICKER_HP + PASSIVES.iron.perLevel)) / 100);
+    expect(p).toMatchObject({ maxHp: max, hp: 50 + max - before });
   });
 
   it('regenerates with Alms Rice', () => {
@@ -269,6 +276,7 @@ describe('build effects', () => {
     const p = e.state.players[0];
     p.passives = [{ id: 'rice', level: 5 }];
     p.bonus = { ...p.bonus, regen: 0 }; // the rice alone, not the kicker's own regen
+    p.maxHp = HERO.hp; // nor his own health
     p.hp = 50;
     for (let i = 0; i < TICK_RATE * 5; i++) e.step([cmd(e)]);
     // 0.4 % of 100 per level per second: 2 health a second at level 5
@@ -403,7 +411,7 @@ describe('stats from outside the run', () => {
   it('start the hero with the bonus health and add under the passives', () => {
     const e = new Engine({ ...CHAPTER, bonus: { maxHp: 20, crit: 3 } });
     const p = e.state.players[0];
-    expect(p.maxHp).toBe(Math.trunc((HERO.hp * 120) / 100));
+    expect(p.maxHp).toBe(Math.trunc((HERO.hp * (120 + KICKER_HP)) / 100));
     expect(p.hp).toBe(p.maxHp);
     const kicker = MONK_STATS.kicker.crit ?? 0;
     expect(stat(p, 'crit')).toBe(3 + kicker);

@@ -164,10 +164,14 @@ export function damage(
     return;
   }
   const crit = s.combat.chance(DAMAGE.critPercent + stat(by, 'crit'), 100);
-  const roll = s.combat.range(DAMAGE.min, DAMAGE.max) * (crit ? DAMAGE.critMul : 1);
+  // One-Inch Strike adds to a crit's multiplier; Swift Wind multiplies a hit while he runs, on top of the
+  // attack stat: added to it, the gear's attack would shrink each level to a few percent (monkCards.ts)
+  const base = s.combat.range(DAMAGE.min, DAMAGE.max);
+  const roll = crit ? Math.trunc((base * (DAMAGE.critMul * 100 + stat(by, 'critHit'))) / 100) : base;
   const elite = eliteAt(s, i);
   const kind = i < s.mobs.length ? 'mob' : elite ? 'elite' : 'boss';
-  const dealt = Math.max(1, Math.trunc((roll * hitPercent(s, by, pct) * (100 + stat(by, 'attack'))) / 10000));
+  const struck = Math.trunc((roll * hitPercent(s, by, pct) * (100 + stat(by, 'attack'))) / 10000);
+  const dealt = Math.max(1, by.moving ? Math.trunc((struck * (100 + stat(by, 'stride'))) / 100) : struck);
   const value = kind === 'boss' ? nightTakes(s.boss!, dealt) : dealt;
   events.push({ type: 'hit', kind, index: i, x: t.x, y: t.y, value, crit, ball: !!ball, bx: ball?.x ?? 0, by: ball?.y ?? 0 });
   if (kind === 'boss') {
