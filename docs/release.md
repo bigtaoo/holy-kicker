@@ -111,7 +111,8 @@ the 12-14 push. On that push:
 
 ## Playgama
 
-The monk lives in the **sandbox** (app `cmvb4gwc20b3skl0h3pd52i5a`), which plays offline: the
+The monk lives in the **sandbox** (app `cmxninde401c8ih0gouofcg5d`, a fresh app since 2026-12-14
+whose first build is 8c54214a; the first app, `cmvb4gwc20b3skl0h3pd52i5a`, was deleted that day; its telemetry is kept outside the repo), which plays offline: the
 sandbox's CSP blocks hk.gamestao.com, so it sends no events, has no boards and is not reached by
 the kill switch (`backendBlocked` in `client/src/platform/playgama/PlaygamaPlatform.ts`). The
 corgi (app `cmvnoj6ie1pbhh90h931z84la`) is in the **catalog** and frozen (docs/reskin.md "Frozen").

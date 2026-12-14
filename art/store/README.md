@@ -46,3 +46,13 @@ in, the ball bursting into it), then with `cover_key_landscape_ball.txt` (the fi
 ball in his hand). The portrait and square ones started as canvases at their shape with the monk
 cut from the landscape cover pasted bottom left and the ball and horde top right, repainted into one
 scene with `cover_key_merge.txt`. `cover_final.py` finishes them as before.
+
+Since 2026-12-14 the Playgama covers are `cover_horde2_{landscape,portrait,square}.png`: the blobs read
+as a children's game and are not in it. The landscape one is `cover_key_landscape.png` with cutouts of
+the game's mob concept art (`art/monk/mobs/*/*_v*.png`, through `tools/cutout.py`) pasted over the blob
+horde, back rows small and high, then repainted by `edit_image` into one picture; a second pass covered
+the blobs it left with more cutouts. Asking the edit alone to turn the blobs into ghosts redrew the
+blobs. The square is a collage of that cover's monk, ball and horde repainted with a short merge
+prompt (the long `cover_key_merge.txt` failed on every key and, on the portrait, turned the ghosts
+back into blobs); the portrait is a 2:3 crop of the square padded with sky and grass to 9:16 and
+blended by one more edit.

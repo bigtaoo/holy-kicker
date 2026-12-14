@@ -92,6 +92,17 @@ few kinds, so it reads at thumbnail size. Only the landscape cover, shown big on
 carries the logo: on the small grid thumbnails it would be unreadable and cover the horde, and the
 portal prints the title beside them.
 
+The monk's second Playgama app (2026-12-14, `docs/release.md`) carries new covers,
+`art/store/playgama/cover_{landscape,portrait,square}.png`: the painted key art with its smiling
+round blobs swapped for the game's own red-eyed ghosts (the wuchang, umbrella, water, lantern, masked
+and tongue ghosts, the gong demon, the shadow dog), so the cover promises the monsters the game
+shows; sources `art/store/cover_horde2_*.png`, made as `art/store/README.md` says. The form also has
+a trailer, `trailer_en_landscape.mp4` (18 s of a chapter-2 horde at wave 30 with kick chains up to
+x12, cut by `python tools/zoom_trailer.py` from a `tools/record_video.mjs` take, zoomed 1.35x so the
+monk, the mobs and the numbers read at card size, HUD cropped), and four screenshots (`shot_*.png`:
+the horde, a zoomed kick, the level-up cards, a boss). The trailer reaches the catalog only with a
+submit a moderator publishes.
+
 The corgi's first Playgama covers (`art/reskin/corgi/store/playgama_*.png`) were mascot posters,
 a big corgi face and no gameplay. Since 2026-10-26 ~07:57 UTC its Playgama app carries
 `draft_{landscape,portrait,square}.png` instead: a high top-down view with the corgi in the middle
