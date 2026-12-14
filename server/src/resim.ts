@@ -51,6 +51,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
   if (typeof bonus !== 'object' || bonus === null || Array.isArray(bonus)) return null;
   for (const [k, v] of Object.entries(bonus)) if (!oneOf(k, STATS) || !withinCap(caps, k, v)) return null;
   if (c.wide !== undefined && typeof c.wide !== 'boolean') return null;
+  // the run variety (engine 67): a chapter run's wayside sites, curse steles and affixed elites; rankedConfig refuses it
+  if (c.variety !== undefined && typeof c.variety !== 'boolean') return null;
   // the spell the hero started with (docs/mastery.md "Techniques"); the engine itself refuses one on a first run
   if (c.technique !== undefined && !oneOf(c.technique, E.SPELL_IDS)) return null;
   if (c.form !== undefined && c.form !== 1 && c.form !== 2) return null;
@@ -80,6 +82,8 @@ function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCap
     bonus: bonus,
     // a landscape screen's run; kept off a portrait one, as the client leaves it
     ...(c.wide === true ? { wide: true } : {}),
+    // kept off a run without it, as the client leaves it
+    ...(c.variety === true ? { variety: true } : {}),
     ...(c.technique !== undefined ? { technique: c.technique as RunConfig['technique'] } : {}),
     // a form run's; kept off a base relic's, as the client leaves it
     ...(c.form === 1 || c.form === 2 ? { form: c.form } : {}),
@@ -100,6 +104,8 @@ function sameCards(v: unknown): boolean {
 export function rankedConfig(c: Record<string, unknown>, _run?: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
   const base = commonConfig(c, E, CHALLENGE_CAPS);
   if (!base || !isInt(c.revives, 0, 0) || c.hard !== false || (c.firstRun !== undefined && c.firstRun !== false)) return null;
+  // a challenge is played without the run variety (client runSetup.ts)
+  if (base.variety) return null;
   const mutator = c.mutator ?? null;
   if (mutator !== null && !oneOf(mutator, E.MUTATOR_IDS)) return null;
   return { ...base, revives: 0, hard: false, firstRun: false, mutator };

@@ -24,7 +24,9 @@ export function playRun(c: Challenge, ticks = 2400, install = INSTALL): { run: R
 
 /** A real chapter-1 run as a client sends it to the chapter boards: all the waves, one revive; the bot gives up after `ticks`. */
 export function playChapter(ticks = 2400, install = INSTALL, seed = 99): { run: RunEntry; replay: ReplayWire } {
-  return play({ ...DEFAULT_RUN, seed, waves: LIMITS.waves, revives: 1, firstRun: false, mutator: null, chapter: 1 }, ticks, install);
+  // with the run variety, as the client plays every chapter run but a first one (client runSetup.ts)
+  return play({ ...DEFAULT_RUN, seed, waves: LIMITS.waves, revives: 1, firstRun: false, mutator: null, chapter: 1, variety: true }, ticks,
+    install);
 }
 
 /** A real arena run as a client sends it: chapter 1's horde inside walls, endless, no revive; the bot gives up after `ticks`. */

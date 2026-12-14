@@ -57,6 +57,11 @@ describe("a chapter run's replay", () => {
     expect(chapterConfig({ ...c, wide: true }, run)?.wide).toBe(true);
     expect(chapterConfig(c, run)).not.toHaveProperty('wide');
     expect(chapterConfig({ ...c, wide: 1 }, run)).toBeNull();
+    // the run variety (engine 67): kept, or left off as the client leaves it; the re-simulation must play it
+    expect(c.variety).toBe(true);
+    expect(chapterConfig(c, run)?.variety).toBe(true);
+    expect(chapterConfig({ ...c, variety: undefined }, run)).not.toHaveProperty('variety');
+    expect(chapterConfig({ ...c, variety: 1 }, run)).toBeNull();
     // a relic form (docs/mastery.md Part 2): 1 or 2, kept off a base relic's config
     expect(chapterConfig({ ...c, form: 2 }, run)?.form).toBe(2);
     expect(chapterConfig(c, run)).not.toHaveProperty('form');

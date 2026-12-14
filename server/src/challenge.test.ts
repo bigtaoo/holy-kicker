@@ -125,6 +125,13 @@ describe('re-simulation', () => {
     expect(rankedConfig({ ...c, inscriptions: ['palm'] }, undefined, { ...CURRENT_ENGINE, validInscriptions: undefined })).toBeNull();
   });
 
+  it('refuses the run variety, which no challenge is played with', () => {
+    const c = PLAYED.replay.config;
+    expect(rankedConfig(c)).not.toHaveProperty('variety');
+    expect(rankedConfig({ ...c, variety: true })).toBeNull();
+    expect(rankedConfig({ ...c, variety: false })).not.toBeNull();
+  });
+
   it('takes a technique (a spell the hero starts with) on a daily, and passes it to the engine', () => {
     const c = PLAYED.replay.config;
     expect(rankedConfig({ ...c, technique: 'bomb' })?.technique).toBe('bomb');
