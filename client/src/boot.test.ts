@@ -28,7 +28,12 @@ beforeEach(() => {
   for (const id of Object.keys(EXPERIMENTS)) delete EXPERIMENTS[id];
 });
 
+// the intervals a boot started (the backend's flush): left running, one fires in a later test and posts
+// that boot's events to the later test's fake server
+const intervals: ReturnType<typeof setInterval>[] = [];
+
 afterEach(() => {
+  intervals.splice(0).forEach((id) => clearInterval(id));
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -52,6 +57,8 @@ interface RigOptions {
   storage?: MemoryStore;
   country?: string;
   host?: Platform['host'];
+  /** The page's query, as parseScene reads it. */
+  query?: string;
 }
 
 function rig(o: RigOptions = {}) {
@@ -68,7 +75,13 @@ function rig(o: RigOptions = {}) {
   trace(log, Shell.prototype, 'start', (shell: Shell) => `shell start, perf ${shell.perf ? 'on' : 'off'}`);
   const stages: string[] = [];
   const go = async (stage?: (s: string, info?: string) => void) => {
-    const r = await boot(platform, parseScene(''), {
+    const every = globalThis.setInterval;
+    vi.spyOn(globalThis, 'setInterval').mockImplementation((...a: Parameters<typeof setInterval>) => {
+      const id = every(...a);
+      intervals.push(id);
+      return id;
+    });
+    const r = await boot(platform, parseScene(o.query ?? ''), {
       skipDetections: true,
       stage: (s, info) => {
         stages.push(s);
@@ -100,7 +113,7 @@ const unsent = { chapter: 1, hard: false, game: 'monk', wave: 30, tenths: 1000, 
 
 const stored = (kv: MemoryStore) => new SaveStore(kv).load();
 
-/** The title screen a new save opens on (it builds its buttons on the next frame, which these tests never draw). */
+/** The title screen ?title opens on (it builds its buttons on the next frame, which these tests never draw). */
 const onTitle = (shell: Shell) => shell['screen'] instanceof TitleScreen;
 
 /** `first20` enrolling on the web, and a roll that gives the `short` arm. */
@@ -110,7 +123,7 @@ function experimentOn(): void {
 }
 
 describe('boot order', () => {
-  it('a first launch: the privacy answer, the save, the arm, the title screen, then the cloud slot it makes', async () => {
+  it('a first launch: the privacy answer, the save, the arm, the first run, then the cloud slot it makes', async () => {
     const r = rig();
     const { shell, cloud } = await r.go();
     expect(r.ordered()).toEqual([
@@ -121,20 +134,19 @@ describe('boot order', () => {
       'shell start, perf on',
       'shell started',
       'GET /v1/beacon',
-      // no run is on yet (the title screen waits for PLAY): the pass makes the slot and writes the new save to it
+      // the first run is on: the pass makes the slot and leaves the save alone under it
       'POST /v1/cloud/new',
       'POST /v1/cloud/read',
-      'POST /v1/cloud/write',
     ]);
     expect(r.stages).toEqual(['probe', 'app', 'gl', 'art', 'shell', 'start', 'started']);
-    // a new save opens on the title screen (ui/title/TitleScreen.ts), whose PLAY starts the first run
-    expect(shell.place()).toBe('title');
-    expect(onTitle(shell)).toBe(true);
+    // a new save goes straight into its first run, no title screen in front of it
+    expect(shell.place()).toBe('run');
+    expect(onTitle(shell)).toBe(false);
     expect(cloud).not.toBeNull();
   });
 
-  it('tells the backend the title screen showed, and a player who leaves there left from it', async () => {
-    const r = rig();
+  it('tells the backend the title screen (?title) showed, and a player who leaves there left from it', async () => {
+    const r = rig({ query: '?title' });
     await r.go();
     r.platform.hide();
     await settle();
@@ -274,7 +286,7 @@ describe('the experiment arm and the cloud save', () => {
     expect(r.ordered().slice(2, 8)).toEqual(['save load', 'POST /v1/cloud/new', 'POST /v1/cloud/read', 'POST /v1/cloud/write', 'save load',
       'arm first20:short']);
     expect(stored(r.storage).arms).toEqual({ first20: 'short' });
-    expect(onTitle(shell)).toBe(true);
+    expect(shell.place()).toBe('run');
   });
 
   it('does not wait on the cloud for a player already in the experiment or past it', async () => {
@@ -314,7 +326,7 @@ describe('the experiment arm and the cloud save', () => {
     expect(ms).toBeLessThanOrEqual(4100);
     // no merged save came: the arm is rolled on the device's own
     expect(r.log).toContain('arm first20:short');
-    expect(onTitle((await booting).shell)).toBe(true);
+    expect((await booting).shell.place()).toBe('run');
   });
 });
 

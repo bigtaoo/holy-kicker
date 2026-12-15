@@ -186,8 +186,8 @@ export async function tapNamed(rig: ShellRig, name: string): Promise<void> {
 }
 
 /**
- * Past the title screen a fresh save opens on (ui/title/TitleScreen.ts): waits for its PLAY, taps
- * it, and waits for the first run. The corgi has no title screen, so its run is already on.
+ * Into a fresh save's first run: it starts straight away, or, under `?title`, once the title
+ * screen's PLAY (ui/title/TitleScreen.ts) is tapped; waits for the run either way.
  */
 export async function pastTitle(rig: ShellRig): Promise<void> {
   await rig.until(() => rig.shell.place() === 'run' || findTap(rig.app.stage, 'titlePlay') !== null);

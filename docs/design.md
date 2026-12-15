@@ -25,7 +25,7 @@ their own documents" below).
 ## Flow
 
 ```
-launch → load → silent sign-in → [first launch] title → PLAY → chapter 1 → results → lobby
+launch → load → silent sign-in → [first launch] chapter 1 → results → lobby
                                   [afterwards]  lobby → play → run → results → lobby
 ```
 

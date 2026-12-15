@@ -13,8 +13,18 @@ function backToLobby(rig: ShellRig): void {
 }
 
 describe('the shell, start to lobby', () => {
-  it('opens a fresh save on the title screen, then the first run, no lobby before it', async () => {
+  it('opens a fresh save straight on its first run, no title screen or lobby before it', async () => {
     const rig = await rigShell();
+    await rig.shell.start();
+    await rig.until(() => rig.shell.place() === 'run');
+    expect(rig.shell.run!.engine.state.config.chapter).toBe(1);
+    expect(rig.texts()).not.toContain(t('title.tagline'));
+    expect(rig.store.load().firstRunDone).toBe(false);
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('opens on the title screen under ?title, whose PLAY starts the first run', async () => {
+    const rig = await rigShell({ query: '?title' });
     await rig.shell.start();
     await rig.tick(3);
     expect(rig.shell.place()).toBe('title');

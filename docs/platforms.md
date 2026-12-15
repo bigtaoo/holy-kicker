@@ -25,7 +25,7 @@ portal:
 
 | Rule | Consequence here |
 |---|---|
-| New users land in gameplay within 1 click; ≤20 s to gameplay | First launch opens on the title screen (the monk's; docs/art-direction.md section 13), whose one button, PLAY, starts chapter 1; afterwards PLAY is the default lobby tab |
+| New users land in gameplay within 1 click; ≤20 s to gameplay | First launch goes straight into chapter 1's first run, no click before it (from 2026-12-08 to 12-15 a title screen stood in front of it; a new player belongs in the game at once); afterwards PLAY is the default lobby tab |
 | ≤50 MB initial download (≤20 MB for the mobile homepage) | Boot loads lobby + chapter 1 only; other chapters load in the background |
 | Ads only through the SDK, never interrupting gameplay | Interstitials only after a run's results (to the lobby or the next chapter, economy.md "Ads and monetization"); game muted and frozen during any ad |
 | Adblocked players play normally | Rewarded offers are hidden, not shown disabled |

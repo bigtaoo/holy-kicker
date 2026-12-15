@@ -309,11 +309,12 @@ to do.
 
 ## 13. Per screen
 
-- **Title (built 2026-12-08, `ui/title/`):** a new save opens on it (`?title` forces it). The night,
+- **Title (built 2026-12-08, `ui/title/`):** since 2026-12-15 only `?title` opens it (a new save goes straight into its first
+  run; it was a new save's first screen from 12-08; a new player belongs in the game at once). The night,
   the temple eave across the top with two red lanterns, the logo, a one-line tagline, and the monk
   under the moon kicking his ball out of the picture every few seconds. PLAY carries the ball and
   starts the first run. Portrait stacks it; landscape puts the logo and PLAY on the left and the
-  monk on the right. The monk's only; the corgi goes straight to its first run as before. The
+  monk on the right. The
   skyline (A2, 2026-12-11, `ui/title/titleTemples.ts`) is one flat silhouette: halls on stone
   podiums under concave roofs with upswept eaves and ridge tails, and a pagoda with a ringed spire.
 - **Lobby:**

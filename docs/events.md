@@ -229,8 +229,8 @@ the driver "last left the game from". The other props are not read.
 
 ## title
 
-The title screen showed: a new save's first screen (the monk's; the frozen corgi skips it), or
-any launch with `?title`. No props.
+The title screen showed: only a development launch with `?title` (a new save's first screen from
+2026-12-08 to 12-15; since then a new save goes straight into its first run). No props.
 
 **Fires**: `showTitle` (`client/src/ui/shell/shellOpening.ts`), as the screen goes up.
 

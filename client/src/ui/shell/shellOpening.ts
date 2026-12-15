@@ -7,15 +7,14 @@ import { isTrialRun } from '../../meta/trialRun';
 import type { Backend } from '../../net/backend';
 import type { Platform, Portal } from '../../platform/types';
 import type { Device } from '@hk/protocol';
-import { THEME } from '../../theme';
 import type { Screen } from '../layout/uiLayout';
 import { ResumeScreen } from '../results/ResumeScreen';
 import { TitleScreen } from '../title/TitleScreen';
 import type { LobbyArtLoad } from './lobbyArtLoad';
 import type { RunPick } from './run/runFlow';
 
-// The shell's (Shell.ts) first screen: the resume offer for a run left unfinished, the title screen
-// on a new save, straight into a run, or the lobby.
+// The shell's (Shell.ts) first screen: the resume offer for a run left unfinished, straight into a run
+// (a new save's first run, ?direct), the title screen (?title only), or the lobby.
 
 const RESUME_FROM_WAVE = 3; // the first wave a run left unfinished must have reached to be offered again on the next launch
 
@@ -49,8 +48,8 @@ export async function firstScreen(h: OpeningHost, direct: boolean): Promise<void
   }
   const save = h.save();
   if (left) offerResume(h, left);
-  // a new save opens on the title screen (the monk's; the frozen corgi goes straight in), PLAY starts its first run
-  else if (h.scene.title || (!direct && !save.firstRunDone && THEME !== 'corgi')) showTitle(h);
+  // a new save goes straight into its first run: a new player belongs in the game at once
+  else if (h.scene.title) showTitle(h);
   else if (direct || !save.firstRunDone)
     await h.play(h.scene.chapter || save.chapter, undefined, null, direct && h.scene.arena ? 'arena' : null);
   else {
