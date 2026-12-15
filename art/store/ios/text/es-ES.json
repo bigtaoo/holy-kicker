@@ -9,5 +9,78 @@
     "name": "Llega la Patada sagrada",
     "shortDescription": "¡Patea un fantasma y tumba a toda la horda!",
     "longDescription": "Novedad en la 1.1: ¡la Patada sagrada! Patea un fantasma contra la horda y derriba a todo el grupo como bolos."
+  },
+  "inAppPurchase": {
+    "name": "Tarjeta sin anuncios",
+    "description": "Recompensas sin anuncios y cero anuncios."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Estrellas",
+        "one": "estrella",
+        "many": "estrellas"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "oleada",
+        "many": "oleadas"
+      },
+      "hk.kills": {
+        "name": "Enemigos derrotados",
+        "one": "enemigo",
+        "many": "enemigos"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Primeros pasos",
+        "description": "Supera el capítulo 1."
+      },
+      "hk.clear5": {
+        "name": "Cinco tierras",
+        "description": "Supera el capítulo 5."
+      },
+      "hk.clear10": {
+        "name": "A medio camino",
+        "description": "Supera el capítulo 10."
+      },
+      "hk.clear20": {
+        "name": "Pico de los demonios",
+        "description": "Supera el capítulo 20."
+      },
+      "hk.hard1": {
+        "name": "Duro como el hierro",
+        "description": "Supera el capítulo difícil 1."
+      },
+      "hk.hard10": {
+        "name": "Rugido del león",
+        "description": "Supera el capítulo difícil 10."
+      },
+      "hk.kills10k": {
+        "name": "Diez mil fantasmas",
+        "description": "Derrota a 10.000 enemigos en total."
+      },
+      "hk.kills200k": {
+        "name": "Trueno del vajra",
+        "description": "Derrota a 200.000 enemigos en total."
+      },
+      "hk.runs100": {
+        "name": "Cien varitas de incienso",
+        "description": "Termina 100 partidas."
+      },
+      "hk.monks3": {
+        "name": "Todo el templo",
+        "description": "Consigue los 3 monjes."
+      },
+      "hk.streak7": {
+        "name": "Lámpara eterna",
+        "description": "Juega el desafío diario 7 días seguidos."
+      },
+      "hk.mastered1": {
+        "name": "Maestro de reliquias",
+        "description": "Domina 1 reliquia."
+      }
+    }
   }
 }

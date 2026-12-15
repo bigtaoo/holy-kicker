@@ -9,5 +9,78 @@
     "name": "È arrivato il Calcio sacro",
     "shortDescription": "Calcia un fantasma e abbatti tutta l’orda!",
     "longDescription": "Novità della 1.1: il Calcio sacro! Calcia un fantasma nell’orda e abbatti tutto il branco come birilli."
+  },
+  "inAppPurchase": {
+    "name": "Carta senza pubblicità",
+    "description": "Premi senza pubblicità, mai più pubblicità."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Stelle",
+        "one": "stella",
+        "many": "stelle"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "ondata",
+        "many": "ondate"
+      },
+      "hk.kills": {
+        "name": "Nemici sconfitti",
+        "one": "nemico",
+        "many": "nemici"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Primi passi",
+        "description": "Completa il capitolo 1."
+      },
+      "hk.clear5": {
+        "name": "Cinque terre",
+        "description": "Completa il capitolo 5."
+      },
+      "hk.clear10": {
+        "name": "A metà della vetta",
+        "description": "Completa il capitolo 10."
+      },
+      "hk.clear20": {
+        "name": "Picco dei demoni",
+        "description": "Completa il capitolo 20."
+      },
+      "hk.hard1": {
+        "name": "Duro come il ferro",
+        "description": "Completa il capitolo difficile 1."
+      },
+      "hk.hard10": {
+        "name": "Ruggito del leone",
+        "description": "Completa il capitolo difficile 10."
+      },
+      "hk.kills10k": {
+        "name": "Diecimila fantasmi",
+        "description": "Sconfiggi 10.000 nemici in totale."
+      },
+      "hk.kills200k": {
+        "name": "Tuono del vajra",
+        "description": "Sconfiggi 200.000 nemici in totale."
+      },
+      "hk.runs100": {
+        "name": "Cento bastoncini d’incenso",
+        "description": "Completa 100 partite."
+      },
+      "hk.monks3": {
+        "name": "Tutto il tempio",
+        "description": "Possiedi tutti i 3 monaci."
+      },
+      "hk.streak7": {
+        "name": "Lampada eterna",
+        "description": "Gioca la sfida del giorno per 7 giorni di fila."
+      },
+      "hk.mastered1": {
+        "name": "Maestro delle reliquie",
+        "description": "Padroneggia 1 reliquia."
+      }
+    }
   }
 }

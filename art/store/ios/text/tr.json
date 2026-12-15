@@ -9,5 +9,78 @@
     "name": "Kutsal Tekme geldi",
     "shortDescription": "Bir hayaleti sürüye fırlat, hepsini devir!",
     "longDescription": "1.1'de yeni: Kutsal Tekme! Bir hayaleti sürüye fırlat ve tüm sürüyü lobut gibi devir."
+  },
+  "inAppPurchase": {
+    "name": "Reklamsız kart",
+    "description": "Reklamsız ödüller ve artık hiç reklam yok."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Yıldızlar",
+        "one": "yıldız",
+        "many": "yıldız"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "dalga",
+        "many": "dalga"
+      },
+      "hk.kills": {
+        "name": "Yenilen düşmanlar",
+        "one": "düşman",
+        "many": "düşman"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "İlk adımlar",
+        "description": "1. bölümü geç."
+      },
+      "hk.clear5": {
+        "name": "Beş diyarın derinliği",
+        "description": "5. bölümü geç."
+      },
+      "hk.clear10": {
+        "name": "Zirvenin yarısı",
+        "description": "10. bölümü geç."
+      },
+      "hk.clear20": {
+        "name": "İblis zirvesi",
+        "description": "20. bölümü geç."
+      },
+      "hk.hard1": {
+        "name": "Demir gibi",
+        "description": "Zor 1. bölümü geç."
+      },
+      "hk.hard10": {
+        "name": "Aslan kükremesi",
+        "description": "Zor 10. bölümü geç."
+      },
+      "hk.kills10k": {
+        "name": "On bin hayalet",
+        "description": "Toplam 10.000 düşman yen."
+      },
+      "hk.kills200k": {
+        "name": "Vajra gök gürültüsü",
+        "description": "Toplam 200.000 düşman yen."
+      },
+      "hk.runs100": {
+        "name": "Yüz tütsü çubuğu",
+        "description": "100 tur bitir."
+      },
+      "hk.monks3": {
+        "name": "Bütün tapınak",
+        "description": "Tüm 3 keşişe sahip ol."
+      },
+      "hk.streak7": {
+        "name": "Sönmeyen kandil",
+        "description": "Günlük meydan okumayı 7 gün üst üste oyna."
+      },
+      "hk.mastered1": {
+        "name": "Emanet ustası",
+        "description": "1 emanette ustalaş."
+      }
+    }
   }
 }

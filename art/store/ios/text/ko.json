@@ -9,5 +9,78 @@
     "name": "성스러운 발차기 등장!",
     "shortDescription": "유령을 무리 속으로 차 넣어 한꺼번에 쓰러뜨리세요!",
     "longDescription": "1.1 신규: 성스러운 발차기! 유령을 무리 속으로 차 넣어 볼링 핀처럼 한꺼번에 쓰러뜨리세요."
+  },
+  "inAppPurchase": {
+    "name": "광고 제거 카드",
+    "description": "광고 없이 바로 보상, 광고는 이제 그만."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "별 합계",
+        "one": "개",
+        "many": "개"
+      },
+      "hk.arena": {
+        "name": "아레나",
+        "one": "웨이브",
+        "many": "웨이브"
+      },
+      "hk.kills": {
+        "name": "처치한 적",
+        "one": "마리",
+        "many": "마리"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "첫걸음",
+        "description": "1장 클리어."
+      },
+      "hk.clear5": {
+        "name": "다섯 땅 깊숙이",
+        "description": "5장 클리어."
+      },
+      "hk.clear10": {
+        "name": "산의 중턱",
+        "description": "10장 클리어."
+      },
+      "hk.clear20": {
+        "name": "마굴 돌파",
+        "description": "20장 클리어."
+      },
+      "hk.hard1": {
+        "name": "강철 무승",
+        "description": "어려움 1장 클리어."
+      },
+      "hk.hard10": {
+        "name": "사자후",
+        "description": "어려움 10장 클리어."
+      },
+      "hk.kills10k": {
+        "name": "만 마리 귀신",
+        "description": "누적 적 10,000마리 처치."
+      },
+      "hk.kills200k": {
+        "name": "금강의 벼락",
+        "description": "누적 적 200,000마리 처치."
+      },
+      "hk.runs100": {
+        "name": "향 백 개",
+        "description": "100판 완주."
+      },
+      "hk.monks3": {
+        "name": "온 절의 무승",
+        "description": "무승 3명 모두 보유."
+      },
+      "hk.streak7": {
+        "name": "꺼지지 않는 등불",
+        "description": "일일 도전을 7일 연속 플레이."
+      },
+      "hk.mastered1": {
+        "name": "법구의 달인",
+        "description": "법구 1개 숙련."
+      }
+    }
   }
 }

@@ -9,5 +9,78 @@
     "name": "Le Coup de pied sacré est là",
     "shortDescription": "Envoie un fantôme renverser toute la horde !",
     "longDescription": "Nouveau en 1.1 : le Coup de pied sacré ! Envoie un fantôme dans la horde et renverse-les tous comme des quilles."
+  },
+  "inAppPurchase": {
+    "name": "Carte sans pub",
+    "description": "Récompenses sans pub, et plus aucune pub."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Étoiles",
+        "one": "étoile",
+        "many": "étoiles"
+      },
+      "hk.arena": {
+        "name": "Arène",
+        "one": "vague",
+        "many": "vagues"
+      },
+      "hk.kills": {
+        "name": "Ennemis vaincus",
+        "one": "ennemi",
+        "many": "ennemis"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Premiers pas",
+        "description": "Termine le chapitre 1."
+      },
+      "hk.clear5": {
+        "name": "Au cœur des cinq terres",
+        "description": "Termine le chapitre 5."
+      },
+      "hk.clear10": {
+        "name": "À mi-chemin du sommet",
+        "description": "Termine le chapitre 10."
+      },
+      "hk.clear20": {
+        "name": "Pic des démons",
+        "description": "Termine le chapitre 20."
+      },
+      "hk.hard1": {
+        "name": "Dur comme le fer",
+        "description": "Termine le chapitre difficile 1."
+      },
+      "hk.hard10": {
+        "name": "Rugissement du lion",
+        "description": "Termine le chapitre difficile 10."
+      },
+      "hk.kills10k": {
+        "name": "Dix mille fantômes",
+        "description": "Vaincs 10 000 ennemis au total."
+      },
+      "hk.kills200k": {
+        "name": "Tonnerre du vajra",
+        "description": "Vaincs 200 000 ennemis au total."
+      },
+      "hk.runs100": {
+        "name": "Cent bâtons d’encens",
+        "description": "Termine 100 parties."
+      },
+      "hk.monks3": {
+        "name": "Tout le temple",
+        "description": "Possède les 3 moines."
+      },
+      "hk.streak7": {
+        "name": "Lampe éternelle",
+        "description": "Joue le défi du jour 7 jours d’affilée."
+      },
+      "hk.mastered1": {
+        "name": "Maître des reliques",
+        "description": "Maîtrise 1 relique."
+      }
+    }
   }
 }

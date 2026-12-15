@@ -9,5 +9,78 @@
     "name": "Święty kopniak już jest",
     "shortDescription": "Kopnij ducha w hordę i powal wszystkich!",
     "longDescription": "Nowość w 1.1: Święty kopniak! Kopnij ducha w hordę i powal całą zgraję jak kręgle."
+  },
+  "inAppPurchase": {
+    "name": "Karta bez reklam",
+    "description": "Nagrody bez reklam i koniec z reklamami."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Gwiazdki",
+        "one": "gwiazdka",
+        "many": "gwiazdek"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "fala",
+        "many": "fal"
+      },
+      "hk.kills": {
+        "name": "Pokonani wrogowie",
+        "one": "wróg",
+        "many": "wrogów"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Pierwsze kroki",
+        "description": "Ukończ rozdział 1."
+      },
+      "hk.clear5": {
+        "name": "Pięć krain w głąb",
+        "description": "Ukończ rozdział 5."
+      },
+      "hk.clear10": {
+        "name": "W pół drogi na szczyt",
+        "description": "Ukończ rozdział 10."
+      },
+      "hk.clear20": {
+        "name": "Szczyt demonów",
+        "description": "Ukończ rozdział 20."
+      },
+      "hk.hard1": {
+        "name": "Twardy jak żelazo",
+        "description": "Ukończ trudny rozdział 1."
+      },
+      "hk.hard10": {
+        "name": "Ryk lwa",
+        "description": "Ukończ trudny rozdział 10."
+      },
+      "hk.kills10k": {
+        "name": "Dziesięć tysięcy duchów",
+        "description": "Pokonaj łącznie 10 000 wrogów."
+      },
+      "hk.kills200k": {
+        "name": "Grom wadżry",
+        "description": "Pokonaj łącznie 200 000 wrogów."
+      },
+      "hk.runs100": {
+        "name": "Sto kadzidełek",
+        "description": "Ukończ 100 rozgrywek."
+      },
+      "hk.monks3": {
+        "name": "Cała świątynia",
+        "description": "Zdobądź wszystkich mnichów (3)."
+      },
+      "hk.streak7": {
+        "name": "Wieczna lampa",
+        "description": "Zagraj w wyzwanie dnia 7 dni z rzędu."
+      },
+      "hk.mastered1": {
+        "name": "Mistrz relikwii",
+        "description": "Opanuj relikwie: 1."
+      }
+    }
   }
 }

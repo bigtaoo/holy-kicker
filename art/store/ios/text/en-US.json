@@ -9,5 +9,78 @@
     "name": "The Holy Kick Is Here",
     "shortDescription": "Boot a ghost into the horde and bowl them over!",
     "longDescription": "New in 1.1: the Holy Kick! Boot a ghost into the horde and knock the whole pack down like pins."
+  },
+  "inAppPurchase": {
+    "name": "Ad-free card",
+    "description": "Rewards without the ads, and no ads at all."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Stars",
+        "one": "star",
+        "many": "stars"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "wave",
+        "many": "waves"
+      },
+      "hk.kills": {
+        "name": "Enemies Defeated",
+        "one": "enemy",
+        "many": "enemies"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "First Steps",
+        "description": "Clear chapter 1."
+      },
+      "hk.clear5": {
+        "name": "Five Lands Deep",
+        "description": "Clear chapter 5."
+      },
+      "hk.clear10": {
+        "name": "Halfway to the Peak",
+        "description": "Clear chapter 10."
+      },
+      "hk.clear20": {
+        "name": "Demon Peak",
+        "description": "Clear chapter 20."
+      },
+      "hk.hard1": {
+        "name": "Hard as Iron",
+        "description": "Clear hard chapter 1."
+      },
+      "hk.hard10": {
+        "name": "Lion’s Roar",
+        "description": "Clear hard chapter 10."
+      },
+      "hk.kills10k": {
+        "name": "Ten Thousand Ghosts",
+        "description": "Defeat 10,000 enemies in all."
+      },
+      "hk.kills200k": {
+        "name": "Thunder of the Vajra",
+        "description": "Defeat 200,000 enemies in all."
+      },
+      "hk.runs100": {
+        "name": "A Hundred Incense Sticks",
+        "description": "Finish 100 runs."
+      },
+      "hk.monks3": {
+        "name": "The Whole Temple",
+        "description": "Own all 3 monks."
+      },
+      "hk.streak7": {
+        "name": "Lamp Never Out",
+        "description": "Play the daily challenge 7 days in a row."
+      },
+      "hk.mastered1": {
+        "name": "Relic Master",
+        "description": "Master 1 relic."
+      }
+    }
   }
 }

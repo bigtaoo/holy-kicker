@@ -9,5 +9,78 @@
     "name": "Cú đá thánh đã đến!",
     "shortDescription": "Đá ma vào bầy, quật ngã cả lũ như bowling!",
     "longDescription": "Mới ở bản 1.1: Cú đá thánh! Đá một con ma ngược vào bầy và hạ gục cả đám như những con ki bowling."
+  },
+  "inAppPurchase": {
+    "name": "Thẻ không quảng cáo",
+    "description": "Nhận thưởng không cần xem, hết quảng cáo."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Tổng sao",
+        "one": "sao",
+        "many": "sao"
+      },
+      "hk.arena": {
+        "name": "Đấu trường",
+        "one": "đợt",
+        "many": "đợt"
+      },
+      "hk.kills": {
+        "name": "Kẻ địch đã hạ",
+        "one": "kẻ địch",
+        "many": "kẻ địch"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Bước đầu",
+        "description": "Qua chương 1."
+      },
+      "hk.clear5": {
+        "name": "Vào sâu năm cõi",
+        "description": "Qua chương 5."
+      },
+      "hk.clear10": {
+        "name": "Nửa đường lên đỉnh",
+        "description": "Qua chương 10."
+      },
+      "hk.clear20": {
+        "name": "Đỉnh quỷ",
+        "description": "Qua chương 20."
+      },
+      "hk.hard1": {
+        "name": "Cứng như sắt",
+        "description": "Qua chương khó 1."
+      },
+      "hk.hard10": {
+        "name": "Sư tử hống",
+        "description": "Qua chương khó 10."
+      },
+      "hk.kills10k": {
+        "name": "Vạn quỷ",
+        "description": "Hạ tổng cộng 10.000 kẻ địch."
+      },
+      "hk.kills200k": {
+        "name": "Sấm sét kim cang",
+        "description": "Hạ tổng cộng 200.000 kẻ địch."
+      },
+      "hk.runs100": {
+        "name": "Trăm nén hương",
+        "description": "Hoàn thành 100 trận."
+      },
+      "hk.monks3": {
+        "name": "Cả ngôi chùa",
+        "description": "Sở hữu cả 3 nhà sư."
+      },
+      "hk.streak7": {
+        "name": "Đèn không tắt",
+        "description": "Chơi thử thách hằng ngày 7 ngày liên tiếp."
+      },
+      "hk.mastered1": {
+        "name": "Bậc thầy pháp khí",
+        "description": "Tinh thông 1 pháp khí."
+      }
+    }
   }
 }

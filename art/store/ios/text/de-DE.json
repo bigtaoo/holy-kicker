@@ -9,5 +9,78 @@
     "name": "Der Heilige Tritt ist da",
     "shortDescription": "Tritt einen Geist in die Horde und kegle sie um!",
     "longDescription": "Neu in 1.1: der Heilige Tritt! Tritt einen Geist in die Horde und räum die ganze Meute ab wie Kegel."
+  },
+  "inAppPurchase": {
+    "name": "Werbefrei-Karte",
+    "description": "Belohnungen ohne Werbung, nie mehr Werbung."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Sterne",
+        "one": "Stern",
+        "many": "Sterne"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "Welle",
+        "many": "Wellen"
+      },
+      "hk.kills": {
+        "name": "Besiegte Feinde",
+        "one": "Feind",
+        "many": "Feinde"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Erste Schritte",
+        "description": "Schaffe Kapitel 1."
+      },
+      "hk.clear5": {
+        "name": "Fünf Lande tief",
+        "description": "Schaffe Kapitel 5."
+      },
+      "hk.clear10": {
+        "name": "Halber Weg zum Gipfel",
+        "description": "Schaffe Kapitel 10."
+      },
+      "hk.clear20": {
+        "name": "Dämonengipfel",
+        "description": "Schaffe Kapitel 20."
+      },
+      "hk.hard1": {
+        "name": "Hart wie Eisen",
+        "description": "Schaffe schweres Kapitel 1."
+      },
+      "hk.hard10": {
+        "name": "Löwengebrüll",
+        "description": "Schaffe schweres Kapitel 10."
+      },
+      "hk.kills10k": {
+        "name": "Zehntausend Geister",
+        "description": "Besiege insgesamt 10.000 Feinde."
+      },
+      "hk.kills200k": {
+        "name": "Donner des Vajra",
+        "description": "Besiege insgesamt 200.000 Feinde."
+      },
+      "hk.runs100": {
+        "name": "Hundert Räucherstäbchen",
+        "description": "Beende 100 Läufe."
+      },
+      "hk.monks3": {
+        "name": "Der ganze Tempel",
+        "description": "Besitze alle 3 Mönche."
+      },
+      "hk.streak7": {
+        "name": "Ewige Lampe",
+        "description": "Spiele die Tagesherausforderung 7 Tage in Folge."
+      },
+      "hk.mastered1": {
+        "name": "Reliquienmeister",
+        "description": "Meistere 1 Reliquie."
+      }
+    }
   }
 }

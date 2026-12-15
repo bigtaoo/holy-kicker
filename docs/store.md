@@ -446,9 +446,11 @@ should be nominated that early.
 From 1.1 (2026-12-15) the page is in the game's 15 languages: en-US, zh-Hans, de-DE, es-ES, es-MX,
 fr-FR, id, it, ja, ko, pl, pt-BR, ru, th, tr, vi (Spanish twice: Spain and Latin America). Each one's
 text is `art/store/ios/text/<locale>.json` (name, subtitle, keywords, promotional text, description,
-What's New, the event's card text), and the game's own string tables name its spells, relics and
-screens. `node tools/asc/localize.mjs 1.1 <eventId> --apply` brings App Store Connect in step with
-those files (without `--apply` it only lists what would change); the new languages share the
+What's New, the event's card text, the ad-free card's name and description, the Game Center texts),
+and the game's own string tables name its spells, relics and screens (the ad-free card and the
+achievements say what the shop and the game's own achievements say). `node tools/asc/localize.mjs 1.1 <eventId> --apply` brings App Store Connect in step with
+those files (without `--apply` it only lists what would change); an approved text that is changed
+(the ad-free card's) gets a draft beside it that goes to review with the version. The new languages share the
 English screenshots and previews and the event's art. Keywords never repeat a word of the name or
 subtitle: Apple indexes those already, so the 100 characters go on other words (en dropped horde,
 kung fu, monk and ghost for this). Outside en and zh the name stays HolyKicker.
@@ -457,8 +459,9 @@ kung fu, monk and ghost for this). Outside en and zh the name stays HolyKicker.
 
 1.1 brings Game Center leaderboards and achievements (`docs/ios.md` "Game Center: boards,
 achievements and the rating prompt"), made in App Store Connect by `node tools/asc/gameCenter.mjs
---apply` (a run again adds only what is missing): the boards Stars, Arena and Enemies Defeated, and
-12 achievements worth 710 of the 1000 points, in en-US and zh-Hans. Their badges are
+--apply` (a run again adds what is missing and brings changed texts in step): the boards Stars, Arena
+and Enemies Defeated, and 12 achievements worth 710 of the 1000 points, in every language of the page
+(the `gameCenter` part of the text files; Apple trims a leading space off a board's suffix). Their badges are
 `art/store/ios/gamecenter/<id>.png` (`python tools/asc/badges.py`: the game's icons on a lacquer
 disc in a bronze, silver or gold ring). They go live with the first version that lists them in its
 Game Center section, after App Review; an id, once live, can never be reused or removed.

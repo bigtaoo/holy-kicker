@@ -9,5 +9,78 @@
     "name": "Chegou o Chute sagrado",
     "shortDescription": "Chute um fantasma na horda e derrube todos!",
     "longDescription": "Novo na 1.1: o Chute sagrado! Chute um fantasma na horda e derrube o bando todo como pinos de boliche."
+  },
+  "inAppPurchase": {
+    "name": "Cartão sem anúncios",
+    "description": "Recompensas sem anúncios, e zero anúncios."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Estrelas",
+        "one": "estrela",
+        "many": "estrelas"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "onda",
+        "many": "ondas"
+      },
+      "hk.kills": {
+        "name": "Inimigos derrotados",
+        "one": "inimigo",
+        "many": "inimigos"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Primeiros passos",
+        "description": "Conclua o capítulo 1."
+      },
+      "hk.clear5": {
+        "name": "Cinco terras adentro",
+        "description": "Conclua o capítulo 5."
+      },
+      "hk.clear10": {
+        "name": "Meio caminho do pico",
+        "description": "Conclua o capítulo 10."
+      },
+      "hk.clear20": {
+        "name": "Pico dos demônios",
+        "description": "Conclua o capítulo 20."
+      },
+      "hk.hard1": {
+        "name": "Duro como ferro",
+        "description": "Conclua o capítulo difícil 1."
+      },
+      "hk.hard10": {
+        "name": "Rugido do leão",
+        "description": "Conclua o capítulo difícil 10."
+      },
+      "hk.kills10k": {
+        "name": "Dez mil fantasmas",
+        "description": "Derrote 10.000 inimigos no total."
+      },
+      "hk.kills200k": {
+        "name": "Trovão do vajra",
+        "description": "Derrote 200.000 inimigos no total."
+      },
+      "hk.runs100": {
+        "name": "Cem incensos",
+        "description": "Termine 100 partidas."
+      },
+      "hk.monks3": {
+        "name": "O templo inteiro",
+        "description": "Tenha todos os 3 monges."
+      },
+      "hk.streak7": {
+        "name": "Lâmpada eterna",
+        "description": "Jogue o desafio diário 7 dias seguidos."
+      },
+      "hk.mastered1": {
+        "name": "Mestre das relíquias",
+        "description": "Domine 1 relíquia."
+      }
+    }
   }
 }

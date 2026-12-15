@@ -9,5 +9,78 @@
     "name": "Tendangan Suci telah tiba",
     "shortDescription": "Tendang hantu ke gerombolan, robohkan semua!",
     "longDescription": "Baru di 1.1: Tendangan Suci! Tendang hantu ke gerombolan dan robohkan semuanya seperti pin boling."
+  },
+  "inAppPurchase": {
+    "name": "Kartu bebas iklan",
+    "description": "Hadiah tanpa iklan, dan tak ada iklan lagi."
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "Bintang",
+        "one": "bintang",
+        "many": "bintang"
+      },
+      "hk.arena": {
+        "name": "Arena",
+        "one": "gelombang",
+        "many": "gelombang"
+      },
+      "hk.kills": {
+        "name": "Musuh dikalahkan",
+        "one": "musuh",
+        "many": "musuh"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "Langkah pertama",
+        "description": "Tamatkan bab 1."
+      },
+      "hk.clear5": {
+        "name": "Lima negeri",
+        "description": "Tamatkan bab 5."
+      },
+      "hk.clear10": {
+        "name": "Separuh jalan",
+        "description": "Tamatkan bab 10."
+      },
+      "hk.clear20": {
+        "name": "Puncak iblis",
+        "description": "Tamatkan bab 20."
+      },
+      "hk.hard1": {
+        "name": "Sekeras besi",
+        "description": "Tamatkan bab sulit 1."
+      },
+      "hk.hard10": {
+        "name": "Auman singa",
+        "description": "Tamatkan bab sulit 10."
+      },
+      "hk.kills10k": {
+        "name": "Sepuluh ribu hantu",
+        "description": "Kalahkan total 10.000 musuh."
+      },
+      "hk.kills200k": {
+        "name": "Guntur vajra",
+        "description": "Kalahkan total 200.000 musuh."
+      },
+      "hk.runs100": {
+        "name": "Seratus batang dupa",
+        "description": "Selesaikan 100 permainan."
+      },
+      "hk.monks3": {
+        "name": "Seisi kuil",
+        "description": "Miliki semua 3 biksu."
+      },
+      "hk.streak7": {
+        "name": "Pelita abadi",
+        "description": "Mainkan tantangan harian 7 hari berturut-turut."
+      },
+      "hk.mastered1": {
+        "name": "Ahli pusaka",
+        "description": "Kuasai 1 pusaka."
+      }
+    }
   }
 }

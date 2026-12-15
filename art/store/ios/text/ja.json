@@ -9,5 +9,78 @@
     "name": "聖なる蹴り、登場！",
     "shortDescription": "亡霊を群れに蹴り込んで、まとめてなぎ倒せ！",
     "longDescription": "1.1の新要素、聖なる蹴り！亡霊を群れに蹴り返し、ボウリングのピンのように一気になぎ倒そう。"
+  },
+  "inAppPurchase": {
+    "name": "広告なしカード",
+    "description": "広告なしで報酬ゲット。広告は一切なし。"
+  },
+  "gameCenter": {
+    "leaderboards": {
+      "hk.stars": {
+        "name": "星の合計",
+        "one": "個",
+        "many": "個"
+      },
+      "hk.arena": {
+        "name": "アリーナ",
+        "one": "ウェーブ",
+        "many": "ウェーブ"
+      },
+      "hk.kills": {
+        "name": "倒した敵",
+        "one": "体",
+        "many": "体"
+      }
+    },
+    "achievements": {
+      "hk.clear1": {
+        "name": "はじめの一歩",
+        "description": "第1章をクリア。"
+      },
+      "hk.clear5": {
+        "name": "五つの地の奥へ",
+        "description": "第5章をクリア。"
+      },
+      "hk.clear10": {
+        "name": "峠の半ば",
+        "description": "第10章をクリア。"
+      },
+      "hk.clear20": {
+        "name": "魔窟踏破",
+        "description": "第20章をクリア。"
+      },
+      "hk.hard1": {
+        "name": "鉄の武僧",
+        "description": "ハード第1章をクリア。"
+      },
+      "hk.hard10": {
+        "name": "獅子吼",
+        "description": "ハード第10章をクリア。"
+      },
+      "hk.kills10k": {
+        "name": "万鬼退散",
+        "description": "累計で敵を10,000体倒す。"
+      },
+      "hk.kills200k": {
+        "name": "金剛の雷",
+        "description": "累計で敵を200,000体倒す。"
+      },
+      "hk.runs100": {
+        "name": "百本の線香",
+        "description": "プレイを100回完了。"
+      },
+      "hk.monks3": {
+        "name": "寺の全員集合",
+        "description": "武僧3人を全員そろえる。"
+      },
+      "hk.streak7": {
+        "name": "消えぬ灯",
+        "description": "デイリーチャレンジに7日連続で参加。"
+      },
+      "hk.mastered1": {
+        "name": "法具の達人",
+        "description": "法具を1個極める。"
+      }
+    }
   }
 }
