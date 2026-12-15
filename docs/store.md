@@ -382,6 +382,14 @@ Action and Casual, free, every storefront but mainland China.
 >
 > Game Center is optional: when signed in, the nickname shows in the lobby and on the chapter
 > leaderboards; otherwise the game rolls a random name.
+>
+> New in 1.1: the Holy Kick: when the ring on the HUD is full, a quick tap anywhere sends the monk to
+> kick an enemy into the horde behind it. When signed in to Game Center, each finished run reports to
+> three Game Center leaderboards (Stars, Arena, Enemies Defeated) and unlocks the 12 achievements as
+> they are earned. The rating prompt (Apple's requestReview) is asked at most once, after a player
+> first clears chapter 2 or a hard chapter. The Ad-free card is also promoted on the App Store page
+> from 1.1: buying it there opens the game and shows Apple's purchase sheet (test link:
+> itms-services://?action=purchaseIntent&bundleId=com.gamestao.holykicker&productIdentifier=com.gamestao.holykicker.adfree).
 
 ### Screenshots
 
@@ -465,6 +473,15 @@ and Enemies Defeated, and 12 achievements worth 710 of the 1000 points, in every
 `art/store/ios/gamecenter/<id>.png` (`python tools/asc/badges.py`: the game's icons on a lacquer
 disc in a bronze, silver or gold ring). They go live with the first version that lists them in its
 Game Center section, after App Review; an id, once live, can never be reused or removed.
+
+### Promoted in-app purchase
+
+From 1.1 the ad-free card is promoted on the product page, shown to everyone, with its own image
+`art/store/ios/iap_adfree_promo.png` (1024×1024, no text: the kicker sends the game's struck-through
+video badge flying; `python tools/asc/promo.py`). `node tools/asc/promote.mjs --apply` uploads the image
+(again with `--image`) and turns the promotion on; both go to App Review with the version. A purchase
+begun there reaches the app as a StoreKit `PurchaseIntent` (`docs/ios.md` "The ad-free card"), so the
+promotion needs a build with that shell (1.1's, built on Xcode 27).
 
 ### Scripts
 

@@ -1,7 +1,8 @@
 // Takes the App Store screenshots of one app in one language (docs/store.md "Screenshots").
-// usage: node tools/store_shots.mjs <monk|corgi> <en|zh> [--only horde,cards] [--seed 7] [--out dir] [--landscape]
+// usage: node tools/store_shots.mjs <monk|corgi> <lang> [--only horde,cards] [--seed 7] [--out dir] [--landscape]
 // (--landscape: a 1920x1080 desktop page instead, for web portals such as Poki; --header: App Store
-// Connect's 5244x2950 product page header, the scene without its HUD, as header_<lang>_<scene>.png.)
+// Connect's 5244x2950 product page header, the scene without its HUD, as header_<lang>_<scene>.png;
+// --snap N: the kick's N frames 100 ms apart instead of 4, to pick from.)
 // Needs the theme's dev server: `npm run dev` (port 5174) for monk, `npm run dev:new` (5184) for
 // corgi. It opens the system Chrome in a window of its own (a hidden page stops drawing) at
 // 393x852 and 3x, so every shot is the 6.1"/6.3" iPhone's 1179x2556. The balance bot plays each
@@ -15,8 +16,10 @@ import { STORE_SAVE } from './storeSave.mjs';
 
 const args = process.argv.slice(2);
 const [theme, lang] = args;
-if (!['monk', 'corgi'].includes(theme) || !['en', 'zh'].includes(lang)) {
-  console.error('usage: node tools/store_shots.mjs <monk|corgi> <en|zh> [--only horde,cards] [--seed N] [--out dir]');
+// the game's languages (client/src/i18n/index.ts)
+const LANGS = ['en', 'zh', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'ru', 'ja', 'ko', 'vi', 'tr', 'th', 'id'];
+if (!['monk', 'corgi'].includes(theme) || !LANGS.includes(lang)) {
+  console.error(`usage: node tools/store_shots.mjs <monk|corgi> <${LANGS.join('|')}> [--only horde,cards] [--seed N] [--out dir]`);
   process.exit(1);
 }
 const opt = (name, fallback) => {
@@ -145,9 +148,9 @@ try {
     const file = join(out, header ? `header_${lang}_${name}.png` : name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${LISTING.indexOf(name) + 1}_${name}.png`);
     await page.screenshot({ path: file });
     console.log(`saved ${file}`);
-    for (let k = 1; k < (scene.snap ?? 1); k++) {
+    for (let k = 1; k < (scene.snap ? Number(opt('snap', scene.snap)) : 1); k++) {
       await page.waitForTimeout(100);
-      const more = file.replace(/\.png$/, `-${'bcdefgh'[k - 1]}.png`);
+      const more = file.replace(/\.png$/, `-${'bcdefghijklmno'[k - 1]}.png`);
       await page.screenshot({ path: more });
       console.log(`saved ${more}`);
     }

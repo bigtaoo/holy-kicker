@@ -7,6 +7,8 @@ import StoreKit
 // server: the perk is local and StoreKit checks Apple's signature on the device, so an unverified
 // transaction counts for nothing. A transaction is finished once the page has been told. The page
 // sees the prices and what is owned, and asks to buy or restore; how that went comes back as a result.
+// A purchase begun on the App Store page (the promoted card, iOS 16.4 and later) arrives as a
+// PurchaseIntent and takes the same road as a tap's: Apple's sheet, then the state.
 final class Store {
 
     /// What this build sells; the page names the card by the same id (platform/ios/storeKit.ts).
@@ -37,9 +39,13 @@ final class Store {
     var onResult: ((String, String) -> Void)?
 
     private var updates: Task<Void, Never>?
+    private var intents: Task<Void, Never>?
     private var busy = false
 
-    deinit { updates?.cancel() }
+    deinit {
+        updates?.cancel()
+        intents?.cancel()
+    }
 
     /// Called at launch, before the page can ask for anything.
     func start() {
@@ -47,6 +53,14 @@ final class Store {
         updates = Task { [weak self] in
             for await result in StoreKit.Transaction.updates {
                 await self?.settle(result)
+            }
+        }
+        // a purchase begun on the App Store page; one that launched the app is delivered here too
+        if #available(iOS 16.4, *) {
+            intents = Task { [weak self] in
+                for await intent in PurchaseIntent.intents {
+                    await self?.purchase(intent.product.id)
+                }
             }
         }
         Task { @MainActor [weak self] in await self?.refresh(prices: true) }

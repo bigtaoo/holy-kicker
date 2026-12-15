@@ -315,6 +315,11 @@ Built (step 4) in `App/Store.swift`, `platform/ios/storeKit.ts`, `adFree.ts` and
   the first lobby on, so a reviewer finds the card without clearing a chapter.
 - Analytics: a new `iap` event (`what`: buy or restore, `item`: adfree, `outcome`), and the `ad`
   event gets `free: true` when the card paid it; the dashboard's "watched an ad" leaves those out.
+- Promoted on the App Store page from 1.1 (docs/store.md "Promoted in-app purchase"): a buy begun
+  there reaches the shell as a `PurchaseIntent` (iOS 16.4 and later; earlier systems just open
+  the app) and takes a tap's road; the page hears it as a change of state, not as a result. To
+  try it: `itms-services://?action=purchaseIntent&bundleId=com.gamestao.holykicker&productIdentifier=com.gamestao.holykicker.adfree`
+  opened on the phone with the TestFlight build installed.
 
 ## Reminders
 
