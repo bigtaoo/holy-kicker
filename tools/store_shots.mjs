@@ -38,13 +38,15 @@ const SAVE = {
 // Each scene: the url's switches, and when the bot has reached the moment to capture.
 const SCENES = {
   // a chapter 1 horde at wave 30
-  horde: { q: 'chapter=1&from=30', ready: (s) => s.wave >= 30, settle: 6000 },
+  // (a crowd, and the wave's banner gone: the rushed bot can clear the field, so wait for one;
+  // `still` is checked after the settle)
+  horde: { q: 'chapter=1&from=30', ready: (s) => s.wave >= 30 && s.mobs.length >= 150 && s.waveT >= 120, still: (s) => s.wave >= 30, settle: 600 },
   // the level-up cards, early in chapter 2 (held up while they fade in: the bot would pick at 1.3 s)
   cards: { q: 'chapter=2&from=8', ready: (s) => s.wave >= 8 && s.players[0].offer.length > 0, settle: 1500, hold: true },
   // the wave 20 mid-boss of chapter 1
-  boss: { q: 'chapter=1&from=20', ready: (s) => s.wave >= 20, settle: 11000 },
+  boss: { q: 'chapter=1&from=20', ready: (s) => s.wave >= 20 && s.elites.length > 0 && s.waveT >= 150, still: (s) => s.elites.length > 0, settle: 600 },
   // chapter 3 at wave 12
-  ch3: { q: 'chapter=3&from=12', ready: (s) => s.wave >= 12, settle: 6000 },
+  ch3: { q: 'chapter=3&from=12', ready: (s) => s.wave >= 12 && s.mobs.length >= 80 && s.waveT >= 120, still: (s) => s.wave >= 12, settle: 2000 },
   // the other day maps at wave 12, to judge their grounds (taken only when asked for with --only)
   ch2: { q: 'chapter=2&from=12', ready: (s) => s.wave >= 12, settle: 6000 },
   ch4: { q: 'chapter=4&from=12', ready: (s) => s.wave >= 12, settle: 6000 },
@@ -56,7 +58,9 @@ const SCENES = {
   iap: { q: 'store=fake', ready: null, settle: 3000, save: { firstRunDone: true, runs: 1 }, tap: [39, 822] },
 };
 const landscape = args.includes('--landscape');
-const only = opt('only', 'horde,cards,boss,ch3,lobby').split(',');
+// the listing's five, in the store's order (their file names' numbers)
+const LISTING = ['horde', 'cards', 'boss', 'ch3', 'lobby'];
+const only = opt('only', LISTING.join(',')).split(',');
 
 const browser = await chromium.launch({
   channel: 'chrome',
@@ -71,7 +75,7 @@ const browser = await chromium.launch({
 });
 mkdirSync(out, { recursive: true });
 try {
-  for (const [i, name] of Object.keys(SCENES).entries()) {
+  for (const name of Object.keys(SCENES)) {
     if (!only.includes(name)) continue;
     const scene = SCENES[name];
     const ctx = await browser.newContext(
@@ -111,7 +115,8 @@ try {
     }
     await page.waitForTimeout(scene.settle);
     // a bot that falls while the scene settles starts a fresh run, which is no shot either
-    if (scene.ready && !(await page.evaluate((src) => new Function('s', `return (${src})(s)`)(__shell.run.engine.state), scene.ready.toString()))) {
+    const still = scene.still ?? scene.ready;
+    if (still && !(await page.evaluate((src) => new Function('s', `return (${src})(s)`)(__shell.run.engine.state), still.toString()))) {
       throw new Error(`${name}: the bot fell while the scene settled; try another --seed`);
     }
     // a battle scene never catches level-up cards that came up while it settled
@@ -124,10 +129,11 @@ try {
       await page.waitForTimeout(1500);
     }
     await page.evaluate(() => {
+      // the dev fps and tick readout (client/src/game/devReadout.ts)
       const label = globalThis.__shell?.run?.label;
-      if (label) label.visible = false;
+      if (label) label.view.visible = false;
     });
-    const file = join(out, name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${i + 1}_${name}.png`);
+    const file = join(out, name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${LISTING.indexOf(name) + 1}_${name}.png`);
     await page.screenshot({ path: file });
     console.log(`saved ${file}`);
     await ctx.close();

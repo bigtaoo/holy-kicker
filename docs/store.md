@@ -373,12 +373,14 @@ Action and Casual, free, every storefront but mainland China.
 ### Screenshots
 
 Five per language in `art/store/ios/` (`en_*`, `zh_*`, retaken 2026-10-30 for the 20-chapter game
-and resubmission): a chapter 1 horde at wave 30, the level-up cards, the wave 20 twin jiangshi,
+and resubmission, and 2026-12-15 for 1.1's new look, seed 7): a chapter 1 horde at wave 30, the level-up cards, the wave 20 twin jiangshi,
 chapter 3's snow at wave 12, and the lobby of a save two chapters in, at App Store Connect's
 6.1"/6.3" iPhone size (1179×2556). `node tools/store_shots.mjs <monk|corgi> <en|zh>` takes such a
 set straight at that size (393×852 at 3×): the balance bot
 plays each scene (`?direct&autoplay&from=N&chapter=C&seed=S`) until its moment, the dev fps
-readout is hidden and the page is captured; the lobby seeds a save two chapters in. A bot that
+readout is hidden and the page is captured; the lobby seeds a save two chapters in. The battle scenes
+wait for a crowd on screen and the wave's banner to be gone, the boss for the twins standing (the
+rushed bot of engine 64 on can clear the field or fell the twins before an old fixed settle ended). A bot that
 falls on the way (or while the scene settles) fails the take, so it is run again with another
 `--seed` (`--only boss --seed 11` on 2026-10-30). `--only iap` takes
 App Review's screenshot of the ad-free card (the Shop tab with `?store=fake`). `--landscape` takes
