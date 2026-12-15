@@ -70,7 +70,8 @@ permissions:
 jobs:
   compile:
     if: inputs.job == 'compile'
-    runs-on: macos-26
+    # Xcode 27 (iOS 27 SDK): App Store Connect takes only iOS 27 SDK builds from April 2027 (ITMS-90725)
+    runs-on: xcode-27
     # 3 to 6 min when green (December 2026)
     timeout-minutes: 30
     steps:
@@ -110,7 +111,7 @@ jobs:
 
   release:
     if: inputs.job == 'release'
-    runs-on: macos-26
+    runs-on: xcode-27
     # archive, sign and upload; App Store Connect can be slow to take the upload
     timeout-minutes: 60
     steps:
