@@ -293,13 +293,18 @@ Action and Casual, free, every storefront but mainland China.
 > land overrun by ghosts, and every attack is automatic: you only steer.
 >
 > • Every level up, pick one of three upgrades: Buddha Palm, Vajra Bolt, Flying Cymbals and more.
+>   Reroll, ban or skip the cards you don't want.
 > • Max a spell and pair it with the right passive to evolve it into something much bigger.
-> • Survive 50 waves, elite monsters and two bosses to clear a chapter.
+> • The Holy Kick: boot a ghost so hard it bowls through the horde behind it. Each monk kicks his
+>   own way.
+> • Survive 50 waves, elite monsters and two bosses to clear a chapter. Wandering merchants, blood
+>   altars and curse steles make every run different.
 > • Between runs, merge the gear you find, train your monk and unlock relics: a staff, a wooden
 >   fish, prayer beads and an alms bowl, each of which changes how you play.
 > • 20 chapters across five lands lead from a ruined temple to Demon Peak, where the last enemy
 >   is yourself. Three stars and a hard mode in every chapter.
-> • Daily and weekly challenges, daily tasks, achievements and a codex to fill.
+> • An endless Arena, daily and weekly challenges, daily tasks, a merit book, achievements and a
+>   codex to fill.
 > • Plays offline, with no account and no sign-up. Climb each chapter's leaderboard under your
 >   Game Center nickname.
 >
@@ -311,12 +316,13 @@ Action and Casual, free, every storefront but mainland China.
 > 《蹴鞠僧》是一款单手操作的割草肉鸽游戏。一个乐呵呵的小和尚踢着蹴鞠，闯进妖魔横行的山野。
 > 攻击全是自动的，你只管走位。
 >
-> • 每次升级三选一：如来掌、金刚雷、飞钹……
+> • 每次升级三选一：如来掌、金刚雷、飞钹……不想要的卡可以重抽、禁用或跳过。
 > • 把法术升满，再配上对应的心法，就能进化成更强的形态。
-> • 撑过 50 波怪、精英和两个 Boss，才算打通一章。
+> • 圣踢：一脚把妖怪踢飞，撞穿身后一整列怪群。每个和尚踢法不同。
+> • 撑过 50 波怪、精英和两个 Boss，才算打通一章。云游商人、血祭坛、诅咒碑让每一局都不一样。
 > • 局外合成装备、修炼武僧、解锁新法器：禅杖、木鱼、念珠、钵盂，每件都会改变打法。
 > • 20 章、五片地界，从荒寺一路打到魔窟，最后的敌人是你自己。每章三星评级，另有困难模式。
-> • 每日、每周挑战，每日任务、成就，还有图鉴等你收集。
+> • 无尽竞技场，每日、每周挑战，每日任务、功德簿、成就，还有图鉴等你收集。
 > • 支持离线游玩，无需账号和注册。用 Game Center 昵称冲击每一章的排行榜。
 >
 > 广告都是可选的奖励视频，另有两局之间的短广告。一次性购买的去广告卡让所有广告奖励直接到账、
