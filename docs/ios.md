@@ -97,7 +97,7 @@ client/
 Every member is feature-detected so a newer JS bundle on an older shell degrades instead of
 throwing; `v` is raised when the shell gains calls (2 with Game Center, 3 with AdMob, 4 with the
 store, 5 with Game Center's signed identity for the cloud save, 6 with the reminders, 7 with the
-player's own music). Answers are pushed, not settled by id: the shell calls `_gameCenter(state)`,
+player's own music, 8 with Game Center's boards and achievements and the rating prompt). Answers are pushed, not settled by id: the shell calls `_gameCenter(state)`,
 `_adState(state)` and `_store(state)` whenever a state changes and when the page posts
 `gameCenter` / `adState` / `store` as it loads (a reloaded page asks again), `_adEvent(e)` as an ad
 the page asked for comes and goes, and `_storeResult(r)` when a buy or a restore is over.
@@ -139,6 +139,10 @@ interface HKNative {
   // pushed to _otherAudio when it changes and whenever the app becomes active
   otherAudio(): { playing: boolean } | null; // null until the shell has answered
   onOtherAudio(cb: (s: { playing: boolean }) => void): void;
+  // v8 ("Game Center: boards, achievements and the rating prompt"): scores and whole percents by
+  // their App Store Connect ids; dropped while no player is signed in
+  gameCenterReport(scores: Record<string, number>, achievements: Record<string, number>): void;
+  askReview(): void; // AppStore.requestReview (SKStoreReviewController before iOS 16)
   // shell (step 1, built)
   v: number;
   openUrl(url: string): void; // UIApplication.open, Safari; http(s) only
@@ -197,6 +201,25 @@ interface HKNative {
   against Node's (`build/goldenWebkit.mjs`) and a WebGL context lost and restored mid-run
   (`build/contextLoss.mjs`); ci.yml's header says how. On this machine:
   `npx playwright-core install webkit`, then `SMOKE_BROWSER=webkit node build/smoke.mjs ios`.
+
+## Game Center: boards, achievements and the rating prompt
+
+- Bridge v8 (1.1, from the build after 53). The page reads the save as `Shell.commit` hands it over
+  (`Platform.gameService.saved`, `platform/ios/gameServices.ts`) and sends Game Center only what
+  moved since it last did: three leaderboards (`hk.stars`, all stars of both modes; `hk.arena`,
+  the arena's best waves; `hk.kills`, enemies defeated) and twelve achievements, each one of the
+  game's own goals (`meta/achievements.ts` kinds) with its percent. Nothing goes while no player is
+  signed in; a sign-in sends the whole save once. Game Center keeps the best of each, so a value
+  from an older save on another phone changes nothing.
+- The ids live in `GC_BOARDS` and `GC_ACHIEVEMENTS` and in App Store Connect, which must hold them
+  first (made by `tools/asc/gameCenter.mjs`, docs/store.md "Game Center"); an id Game Center does
+  not know is dropped by GameKit without a word.
+- Apple's rating prompt is asked for after a chapter's first clear from chapter 2 on (or any first
+  hard clear), 2.5 s after the results open, and at most once in 60 days (the key `hk:reviewAsked`);
+  the system itself shows it at most three times a year and never in TestFlight builds.
+- **OTA**: `ota-ios`'s `min_bridge` defaults to the commit's `bridgeVersion`, 8 from here on. The
+  page feature-detects both calls, so a hot update for 1.0's shells (bridge 7) is run with
+  `min_bridge: 7` until 1.1 has replaced them.
 
 ## Game Center: the player's name
 

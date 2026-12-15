@@ -1,6 +1,7 @@
 // Takes the App Store screenshots of one app in one language (docs/store.md "Screenshots").
 // usage: node tools/store_shots.mjs <monk|corgi> <en|zh> [--only horde,cards] [--seed 7] [--out dir] [--landscape]
-// (--landscape: a 1920x1080 desktop page instead, for web portals such as Poki.)
+// (--landscape: a 1920x1080 desktop page instead, for web portals such as Poki; --header: App Store
+// Connect's 5244x2950 product page header, the scene without its HUD, as header_<lang>_<scene>.png.)
 // Needs the theme's dev server: `npm run dev` (port 5174) for monk, `npm run dev:new` (5184) for
 // corgi. It opens the system Chrome in a window of its own (a hidden page stops drawing) at
 // 393x852 and 3x, so every shot is the 6.1"/6.3" iPhone's 1179x2556. The balance bot plays each
@@ -62,7 +63,8 @@ const SCENES = {
   // the fake store's card (not one of the listing's six; taken only when asked for with --only)
   iap: { q: 'store=fake', ready: null, settle: 3000, save: { firstRunDone: true, runs: 1 }, tap: [39, 822] },
 };
-const landscape = args.includes('--landscape');
+const header = args.includes('--header');
+const landscape = header || args.includes('--landscape');
 // the listing's six, in the store's order (their file names' numbers)
 const LISTING = ['horde', 'kick', 'cards', 'boss', 'ch3', 'lobby'];
 const only = opt('only', LISTING.join(',')).split(',');
@@ -85,7 +87,7 @@ try {
     const scene = SCENES[name];
     const ctx = await browser.newContext(
       landscape
-        ? { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.2 }
+        ? header ? { viewport: { width: 2622, height: 1475 }, deviceScaleFactor: 2 } : { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.2 }
         : { viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
     );
     const settings = { locale: lang, dataSharing: 'no', noticeSeen: true };
@@ -133,12 +135,14 @@ try {
       await page.mouse.click(...scene.tap);
       await page.waitForTimeout(1500);
     }
-    await page.evaluate(() => {
+    await page.evaluate((bare) => {
       // the dev fps and tick readout (client/src/game/devReadout.ts)
       const label = globalThis.__shell?.run?.label;
       if (label) label.view.visible = false;
-    });
-    const file = join(out, name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${LISTING.indexOf(name) + 1}_${name}.png`);
+      // the header shows the world alone: the run's HUD (RunHud, held by the shell's run flow) goes
+      if (bare) for (const v of Object.values(globalThis.__shell ?? {})) if (v?.hud?.view) v.hud.view.visible = false;
+    }, header);
+    const file = join(out, header ? `header_${lang}_${name}.png` : name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${LISTING.indexOf(name) + 1}_${name}.png`);
     await page.screenshot({ path: file });
     console.log(`saved ${file}`);
     for (let k = 1; k < (scene.snap ?? 1); k++) {

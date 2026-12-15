@@ -1,6 +1,6 @@
 import type { Host } from '@hk/protocol';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
-import { NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type AudioHost, type Notifier, type Portal, type Store,
+import { NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type AudioHost, type GameService, type Notifier, type Portal, type Store,
   type TextAsk } from '../types';
 import { WebPlatform, browserStorage } from '../web/WebPlatform';
 import { webAudioHost } from '../web/webAudio';
@@ -8,6 +8,7 @@ import { adFree } from './adFree';
 import { AdMob } from './admob';
 import { hkNative, type HKNative } from './bridge';
 import { GameCenterAccount } from './gameCenter';
+import { gameCenterService } from './gameServices';
 import { MirrorStore } from './mirrorStore';
 import { nativeNotifier } from './notify';
 import { otherAudioFrom } from './otherAudio';
@@ -36,6 +37,7 @@ export class IosPlatform extends WebPlatform {
   override readonly adPrivacy: AdPrivacy;
   override readonly store: Store | null;
   override readonly notify?: Notifier;
+  readonly gameService?: GameService;
   override readonly audio: AudioHost | null;
   /** 2x, not a 3x iPhone's full density: corgi 1.0.3.2, the first bundle at 3x with MSAA on,
    *  never booted on an iPhone 15, and this rules the canvas's memory out (main.ios.ts reports
@@ -71,6 +73,13 @@ export class IosPlatform extends WebPlatform {
     this.store = storeKit.available() ? storeKit : null;
     this.ads = adFree(this.admob, () => storeKit.owned());
     this.adPrivacy = this.admob;
+    // Game Center's boards and achievements, and the rating prompt (gameServices.ts); a player who
+    // signs in later hears the whole save then
+    const service = gameCenterService(native, this.storage, () => gc.alias() !== null);
+    if (service) {
+      this.gameService = service;
+      gc.watchers.push(() => service.accountChanged());
+    }
     const notifier = nativeNotifier(native);
     if (notifier) this.notify = notifier;
     // the browser's audio (mixing with the player's music, webAudio.ts), and the shell's word

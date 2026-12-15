@@ -68,6 +68,16 @@ final class BridgeStateTests: XCTestCase {
         XCTAssertEqual(told, 0)
     }
 
+    func testGameCenterReportKeepsOnlyNumbers() {
+        // what the page sends with gameCenterReport (gameServices.ts): numbers by id, the rest dropped
+        let raw: [String: Any] = ["hk.kills": 1234, "hk.arena": -3, "bad": "7", "hk.stars": 12.9]
+        XCTAssertEqual(GameCenter.scores(raw), ["hk.kills": 1234, "hk.arena": 0, "hk.stars": 12])
+        XCTAssertEqual(GameCenter.percents(["hk.clear1": 100, "hk.clear5": 140, "hk.runs100": 37]),
+                       ["hk.clear1": 100, "hk.clear5": 100, "hk.runs100": 37])
+        XCTAssertEqual(GameCenter.scores(nil), [:])
+        XCTAssertEqual(GameCenter.percents("nope"), [:])
+    }
+
     // MARK: Notifications
 
     func testNotificationStatusNames() {

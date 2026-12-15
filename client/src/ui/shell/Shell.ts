@@ -241,6 +241,8 @@ export class Shell {
     this.store.save(save);
     // a rolled name reaches the boards from here
     this.names.sync(save);
+    // and the scores and achievements Game Center keeps (the iOS app)
+    this.platform.gameService?.saved(save);
   }
 
   /**

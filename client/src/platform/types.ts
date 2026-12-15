@@ -5,6 +5,7 @@ import type { DragStick, Vec2 } from '../game/dragStick';
 import type { HoverPointer } from '../game/hoverSteer';
 import type { InputHub } from '../game/input/inputHub';
 import type { Battery, DeviceInfo } from '../game/quality';
+import type { SaveData } from '../meta/save';
 import type { KeyValueStore } from '../meta/saveStore';
 
 // What the game needs from each host (web browser, CrazyGames, WeChat mini-game).
@@ -130,6 +131,16 @@ export interface Platform {
   readonly notify?: Notifier;
   /** A newer web layer the player can be asked to take (the iOS app's hot updates); unset elsewhere. */
   readonly updates?: AppUpdates;
+  /** The host's own game service (the iOS app's Game Center and rating prompt); unset elsewhere. */
+  readonly gameService?: GameService;
+}
+
+/** A host's game service: leaderboards and achievements read from the save, and the store's rating prompt. */
+export interface GameService {
+  /** The save as it was just committed; the service sends what moved since it last did. */
+  saved(save: SaveData): void;
+  /** A moment of success (a chapter's first clear): the host may ask the player to rate the game. */
+  askReview(): void;
 }
 
 /** A host's own leaderboards, fed beside the backend's. */

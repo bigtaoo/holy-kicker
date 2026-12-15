@@ -2,7 +2,8 @@ import GameKit
 import UIKit
 
 // Game Center for the bridge (docs/ios.md "Game Center"): the player's nickname for the boards,
-// and the signed identity the cloud save keys a player's slot on (bridge v5).
+// the signed identity the cloud save keys a player's slot on (bridge v5), and the leaderboards'
+// scores and the achievements (bridge v8).
 // Authentication starts at launch, so a player signed in to Game Center in Settings is signed in
 // silently. When Apple hands back its sign-in sheet instead, it is kept and never shown at launch:
 // the game offers it from a tap (settings), through signIn().
@@ -79,6 +80,37 @@ final class GameCenter {
                 ])
             }
         })
+    }
+
+    /// Sends scores to leaderboards and progress (percent) to achievements, by their App Store
+    /// Connect ids (bridge v8, client/src/platform/ios/gameServices.ts). Nothing goes while no player
+    /// is signed in: the page sends the whole save again after a sign-in. Game Center keeps each
+    /// board's best and each achievement's highest percent, so a lower value changes nothing.
+    func report(scores: [String: Int], achievements: [String: Double]) {
+        let player = GKLocalPlayer.local
+        guard player.isAuthenticated else { return }
+        for (id, score) in scores {
+            GKLeaderboard.submitScore(score, context: 0, player: player, leaderboardIDs: [id]) { _ in }
+        }
+        let done = achievements.map { id, percent -> GKAchievement in
+            let a = GKAchievement(identifier: id)
+            a.percentComplete = percent
+            a.showsCompletionBanner = percent >= 100
+            return a
+        }
+        if !done.isEmpty { GKAchievement.report(done) { _ in } }
+    }
+
+    /// The page's numbers for report(): whole, non-negative values under string ids; achievements
+    /// capped at 100. Anything else the page sent is dropped.
+    static func scores(_ raw: Any?) -> [String: Int] {
+        guard let dict = raw as? [String: Any] else { return [:] }
+        return dict.compactMapValues { v in (v as? NSNumber).map { max(0, $0.intValue) } }
+    }
+
+    static func percents(_ raw: Any?) -> [String: Double] {
+        guard let dict = raw as? [String: Any] else { return [:] }
+        return dict.compactMapValues { v in (v as? NSNumber).map { min(100, max(0, $0.doubleValue)) } }
     }
 
     private func publish(_ next: State) {

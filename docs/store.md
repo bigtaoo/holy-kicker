@@ -273,12 +273,13 @@ installs stay in the backend's data, counted under all hosts.
 
 The listing for the iPhone app (`docs/ios.md`), entered in App Store Connect 2026-10-09. en-US is
 the primary language; zh-Hans is the second localisation (mainland China is not a storefront).
+Since 1.1 the page speaks every language the game does (see "Languages" below).
 
 | Field | en-US | zh-Hans |
 |---|---|---|
 | Name (30) | HolyKicker (the record's; "Holy Kicker" was taken) | 蹴鞠僧 |
 | Subtitle (30) | Kung-fu monk vs ghost hordes | 单手割草，踢穿妖魔大军 |
-| Keywords (100) | roguelite,horde,survivor,bullet heaven,kung fu,shaolin,monk,ghost,offline,one hand,action,rpg,kick | 割草,肉鸽,幸存者,弹幕,和尚,武僧,功夫,少林,妖怪,僵尸,单机,离线,单手,动作,休闲,蹴鞠,圣踢,踢 |
+| Keywords (100) | roguelite,survivor,bullet heaven,shaolin,kick,demon,survival,martial arts,offline,one hand,rpg | 割草,肉鸽,幸存者,弹幕,和尚,武僧,功夫,少林,妖怪,僵尸,单机,离线,单手,动作,休闲,蹴鞠,圣踢,踢 |
 | Promotional text (170) | New in 1.1: the Holy Kick! Boot a ghost into the horde and watch it bowl them all down. Pick your upgrades, evolve your spells and survive 50 waves. | 1.1 新增圣踢：一脚把妖怪踢进怪群，撞倒一大片！三选一升级、进化法术，撑过 50 波！ |
 
 The keywords and promotional text changed for 1.1 (2026-12-15): "idle" (the game is not one)
@@ -402,6 +403,9 @@ App Review's screenshot of the ad-free card (the Shop tab with `?store=fake`). `
 the scenes on a 1920×1080 desktop page instead, for web portals: Poki's submission form got
 `corgi en --landscape --only horde,cards,boss --out art/reskin/corgi/poki` on 2026-11-03 (the horde
 again with `--seed 3`: the first take caught the death banner).
+`--header` takes App Store Connect's product page header ("Header and Search Results", 5244×2950,
+new in 2026): the scene on a 2622×1475 landscape page at 2× with the run's HUD hidden, saved as
+`header_<lang>_<scene>.png` (1.1's is the chapter 1 horde, `monk en --header --only horde`).
 
 ### App Preview
 
@@ -436,6 +440,34 @@ out by Dec 18: move them in App Store Connect if the review runs late.
 A featuring nomination (App Enhancements, publish date Dec 18 2026, the event linked) was
 submitted on 2026-12-15 under Nominations. Apple asks for three weeks' notice; the next big update
 should be nominated that early.
+
+### Languages
+
+From 1.1 (2026-12-15) the page is in the game's 15 languages: en-US, zh-Hans, de-DE, es-ES, es-MX,
+fr-FR, id, it, ja, ko, pl, pt-BR, ru, th, tr, vi (Spanish twice: Spain and Latin America). Each one's
+text is `art/store/ios/text/<locale>.json` (name, subtitle, keywords, promotional text, description,
+What's New, the event's card text), and the game's own string tables name its spells, relics and
+screens. `node tools/asc/localize.mjs 1.1 <eventId> --apply` brings App Store Connect in step with
+those files (without `--apply` it only lists what would change); the new languages share the
+English screenshots and previews and the event's art. Keywords never repeat a word of the name or
+subtitle: Apple indexes those already, so the 100 characters go on other words (en dropped horde,
+kung fu, monk and ghost for this). Outside en and zh the name stays HolyKicker.
+
+### Game Center
+
+1.1 brings Game Center leaderboards and achievements (`docs/ios.md` "Game Center: boards,
+achievements and the rating prompt"), made in App Store Connect by `node tools/asc/gameCenter.mjs
+--apply` (a run again adds only what is missing): the boards Stars, Arena and Enemies Defeated, and
+12 achievements worth 710 of the 1000 points, in en-US and zh-Hans. Their badges are
+`art/store/ios/gamecenter/<id>.png` (`python tools/asc/badges.py`: the game's icons on a lacquer
+disc in a bronze, silver or gold ring). They go live with the first version that lists them in its
+Game Center section, after App Review; an id, once live, can never be reused or removed.
+
+### Scripts
+
+`tools/asc/` talks to the App Store Connect API with the team's API key (`ascApi.mjs`; the .p8
+stays outside the repo, in `D:/cloud/ios/material/`, or wherever `ASC_KEY_PATH` says, with
+`ASC_KEY_ID` and `ASC_ISSUER_ID`).
 
 ## App Store: Corgi Commando
 

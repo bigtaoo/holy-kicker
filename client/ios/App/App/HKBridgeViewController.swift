@@ -1,6 +1,7 @@
 import UIKit
 import AVFoundation
 import Capacitor
+import StoreKit
 import WebKit
 
 // The root view controller: Capacitor's web view plus `window.HKNative`, the bridge the game reads
@@ -19,7 +20,7 @@ final class HKBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
 
     static let handlerName = "hk"
     /// Raised whenever the contract gains calls (HKNative.v in bridge.ts).
-    static let bridgeVersion = 7
+    static let bridgeVersion = 8
 
     private let keyStore = KeyStore()
     private let gameCenter = GameCenter()
@@ -96,6 +97,10 @@ final class HKBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
             gameCenter.signIn()
         case "gameCenterIdentity":
             gameCenter.identity { [weak self] answer in self?.push("_gameCenterIdentity", answer) }
+        case "gameCenterReport":
+            gameCenter.report(scores: GameCenter.scores(body["scores"]), achievements: GameCenter.percents(body["achievements"]))
+        case "askReview":
+            askReview()
         case "adState":
             push("_adState", adMob.state.json)
         case "showAd":
@@ -125,6 +130,17 @@ final class HKBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
             notifications.cancel(id: id)
         default:
             return
+        }
+    }
+
+    /// Apple's rating prompt (bridge v8): the system decides whether it shows (three times a year at
+    /// most) and the page only asks after a chapter's first clear (gameServices.ts).
+    private func askReview() {
+        guard let scene = view.window?.windowScene else { return }
+        if #available(iOS 16.0, *) {
+            AppStore.requestReview(in: scene)
+        } else {
+            SKStoreReviewController.requestReview(in: scene)
         }
     }
 
@@ -172,6 +188,8 @@ final class HKBridgeViewController: CAPBridgeViewController, WKScriptMessageHand
             onGameCenter: gc.on,
             gameCenterSignIn: function(){ post({ op: 'gameCenterSignIn' }); },
             gameCenterIdentity: function(){ post({ op: 'gameCenterIdentity' }); },
+            gameCenterReport: function(scores, achievements){ post({ op: 'gameCenterReport', scores: scores || {}, achievements: achievements || {} }); },
+            askReview: function(){ post({ op: 'askReview' }); },
             onGameCenterIdentity: gcId.on,
             adState: ad.get,
             onAdState: ad.on,

@@ -61,6 +61,11 @@ export interface HKNative {
   otherAudio(): OtherAudio | null;
   /** Called whenever that changes and whenever the app comes back to the front (v7). */
   onOtherAudio(cb: (state: OtherAudio) => void): void;
+  /** Sends scores to Game Center's leaderboards and progress (whole percent) to its achievements,
+   *  by id; the shell drops them while no player is signed in, and achievements already that far (v8). */
+  gameCenterReport(scores: Record<string, number>, achievements: Record<string, number>): void;
+  /** Asks StoreKit for Apple's rating prompt, which the system may or may not show (v8). */
+  askReview(): void;
 }
 
 /** Another app's audio as the shell sees it (HKBridgeViewController.swift). */

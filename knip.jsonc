@@ -12,7 +12,7 @@
   "ignoreUnresolved": ["^/src/"],
   "workspaces": {
     ".": {
-      "entry": ["build/*.mjs", "tools/*.mjs"],
+      "entry": ["build/*.mjs", "tools/*.mjs", "tools/asc/*.mjs"],
       "project": ["build/**/*.mjs", "tools/**/*.mjs"]
     },
     "client": {

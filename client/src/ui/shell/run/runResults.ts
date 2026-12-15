@@ -71,6 +71,8 @@ export function settleChapter(k: SettleKit, e: ChapterEnd): void {
   if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
   if (events.carried) h.net.track('claim', events.carried.track);
   if (paid.firstClear || paid.intro) h.portal.celebrate();
+  // a chapter cleared for the first time past the first one, or in hard mode: the moment to ask for a rating (iOS)
+  if (paid.firstClear && (chapter >= 2 || hard)) h.platform.gameService?.askReview();
   const share = k.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
   showResults(k, { ...paid, gift, time, tomorrow: tomorrowFor(h, save) }, waves, e.rank, s.outcome === 'lost' ? e.fall : null, cards,
     buildReview(p), share, { rig: wornRig(h.art, p.monk, wornDye(save, p.monk)?.id ?? null), won });

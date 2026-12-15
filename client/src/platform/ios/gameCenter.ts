@@ -12,6 +12,8 @@ const IDENTITY_WAIT_MS = 10_000;
 export class GameCenterAccount {
   /** Called whenever the nickname or the sign-in offer changes. */
   onChange: () => void = () => {};
+  /** Told of every change too, beside `onChange` (which main.ios.ts sets): the Game Center service. */
+  readonly watchers: (() => void)[] = [];
   private state: GameCenterState | null;
   private waiting: ((id: GcIdentity | null) => void)[] = [];
 
@@ -22,6 +24,7 @@ export class GameCenterAccount {
       if (next?.alias === this.state?.alias && next?.canSignIn === this.state?.canSignIn) return;
       this.state = next;
       this.onChange();
+      for (const w of this.watchers) w();
     });
     native?.onGameCenterIdentity?.call(native, (answer) => {
       const id = identityOf(answer);
