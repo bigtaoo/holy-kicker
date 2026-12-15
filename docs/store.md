@@ -278,8 +278,14 @@ the primary language; zh-Hans is the second localisation (mainland China is not 
 |---|---|---|
 | Name (30) | HolyKicker (the record's; "Holy Kicker" was taken) | 蹴鞠僧 |
 | Subtitle (30) | Kung-fu monk vs ghost hordes | 单手割草，踢穿妖魔大军 |
-| Keywords (100) | roguelite,horde,survivor,bullet heaven,kung fu,shaolin,monk,ghost,offline,one hand,action,rpg,idle | 割草,肉鸽,幸存者,弹幕,和尚,武僧,功夫,少林,妖怪,僵尸,单机,离线,单手,动作,休闲,蹴鞠 |
-| Promotional text (170) | One thumb, one monk, one magic ball, and a whole land of ghosts. Pick your upgrades, evolve your spells and survive 50 waves. | 一根手指、一个和尚、一颗蹴鞠，对上满山的妖魔鬼怪。三选一升级、进化法术，撑过 50 波！ |
+| Keywords (100) | roguelite,horde,survivor,bullet heaven,kung fu,shaolin,monk,ghost,offline,one hand,action,rpg,kick | 割草,肉鸽,幸存者,弹幕,和尚,武僧,功夫,少林,妖怪,僵尸,单机,离线,单手,动作,休闲,蹴鞠,圣踢,踢 |
+| Promotional text (170) | New in 1.1: the Holy Kick! Boot a ghost into the horde and watch it bowl them all down. Pick your upgrades, evolve your spells and survive 50 waves. | 1.1 新增圣踢：一脚把妖怪踢进怪群，撞倒一大片！三选一升级、进化法术，撑过 50 波！ |
+
+The keywords and promotional text changed for 1.1 (2026-12-15): "idle" (the game is not one)
+gave way to "kick", and both promotional texts announce the Holy Kick. Before that they read "One
+thumb, one monk, one magic ball, and a whole land of ghosts. ..." and "一根手指、一个和尚、一颗蹴鞠，对上满山的妖魔鬼怪。..."
+(promotional text can change at any time without a review; put the evergreen line back once 1.1
+is old news).
 
 Shared: Support URL and Marketing URL `https://gamestao.com/` (support@gamestao.com is on it),
 privacy policy `https://hk.gamestao.com/privacy`, copyright `2026 Tao Wang`, category Games →
@@ -378,13 +384,16 @@ Action and Casual, free, every storefront but mainland China.
 
 ### Screenshots
 
-Five per language in `art/store/ios/` (`en_*`, `zh_*`, retaken 2026-10-30 for the 20-chapter game
-and resubmission, and 2026-12-15 for 1.1's new look, seed 7): a chapter 1 horde at wave 30, the level-up cards, the wave 20 twin jiangshi,
+Six per language in `art/store/ios/` (`en_*`, `zh_*`, retaken 2026-10-30 for the 20-chapter game
+and resubmission, and 2026-12-15 for 1.1's new look, seed 7): a chapter 1 horde at wave 30, the
+Holy Kick's burst (second, added 2026-12-15 for 1.1), the level-up cards, the wave 20 twin jiangshi,
 chapter 3's snow at wave 12, and the lobby of a save two chapters in, at App Store Connect's
 6.1"/6.3" iPhone size (1179×2556). `node tools/store_shots.mjs <monk|corgi> <en|zh>` takes such a
 set straight at that size (393×852 at 3×): the balance bot
 plays each scene (`?direct&autoplay&from=N&chapter=C&seed=S`) until its moment, the dev fps
-readout is hidden and the page is captured; the lobby seeds a save two chapters in. The battle scenes
+readout is hidden and the page is captured; every scene plays with the save two chapters in
+(`tools/storeSave.mjs`, shared with the video recorder's `--seasoned`). The kick scene waits for the
+bot's kick and takes the frame of its burst. The battle scenes
 wait for a crowd on screen and the wave's banner to be gone, the boss for the twins standing (the
 rushed bot of engine 64 on can clear the field or fell the twins before an old fixed settle ended). A bot that
 falls on the way (or while the scene settles) fails the take, so it is run again with another
@@ -407,6 +416,26 @@ ffmpeg -ss 2 -t 28 -i art/store/video/raw/iphone-ch1-w25-s7.mp4 -i client/public
 
 The upload went through a two-pass 2.5 Mbit/s copy under 10 MB (the browser tool's limit);
 App Store Connect re-encodes it anyway. The cuts are not committed (`.gitignore`); remake them.
+
+Re-recorded 2026-12-15 for 1.1 so the Holy Kick shows: `node tools/record_video.mjs iphone --from 19
+--seconds 50 --chapter 1 --seed 7 --seasoned [--lang zh]` (the store's save two chapters in, so
+the monk has the Holy Kick and a seasoned build), cut the same way to 28 s from 5.6 s into the
+English take and 18.3 s into the Chinese one (where each opens on the fight, not a card panel).
+
+### In-App Event and featuring
+
+1.1 came with an In-App Event, "1.1 Holy Kick update" (badge Major Update, all storefronts, Dec 18
+2026 10:00 to Jan 15 2027 10:00 Berlin, published Dec 18, high priority, no deep link): en "The Holy
+Kick Is Here" / "Boot a ghost into the horde and bowl them over!", zh "圣踢来了" /
+"一脚把妖怪踢进怪群，撞倒一大片！". Its card is `art/store/ios/event/kick_card_1920x1080.png` (the
+Playgama landscape cover `art/store/cover_horde2_landscape.png` cut to 16:9) and its detail page
+`kick_detail_1080x1920.png` (the Playgama portrait cover); App Store events carry no logo or text
+in the art. An event goes to App Review with the version it ships with, and its dates assume 1.1 is
+out by Dec 18: move them in App Store Connect if the review runs late.
+
+A featuring nomination (App Enhancements, publish date Dec 18 2026, the event linked) was
+submitted on 2026-12-15 under Nominations. Apple asks for three weeks' notice; the next big update
+should be nominated that early.
 
 ## App Store: Corgi Commando
 

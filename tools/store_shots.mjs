@@ -10,6 +10,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { STORE_SAVE } from './storeSave.mjs';
 
 const args = process.argv.slice(2);
 const [theme, lang] = args;
@@ -27,13 +28,8 @@ const origin = theme === 'monk' ? 'http://localhost:5174' : 'http://localhost:51
 // the corgi's browser keys sit under its prefix (client/src/theme.ts)
 const key = (k) => (theme === 'monk' ? k : `${theme}:${k}`);
 
-// a save two chapters in, for the lobby and every run (a fresh save's first run ends at wave 20;
-// client/src/meta/save.ts fills in the rest)
-const SAVE = {
-  firstRunDone: true, level: 12, xp: 0, copper: 4200, jade: 160, chapter: 3, cleared: 2,
-  best: [50, 50, 24, 0, 0], chests: [31, 31, 3, 0, 0], opened: [31, 31, 3, 0, 0], runs: 9,
-  relic: 'ball', trained: 6, seen: 0xff,
-};
+// a save two chapters in, for the lobby and every run
+const SAVE = STORE_SAVE;
 
 // Each scene: the url's switches, and when the bot has reached the moment to capture.
 const SCENES = {
@@ -41,6 +37,15 @@ const SCENES = {
   // (a crowd, and the wave's banner gone: the rushed bot can clear the field, so wait for one;
   // `still` is checked after the settle)
   horde: { q: 'chapter=1&from=30', ready: (s) => s.wave >= 30 && s.mobs.length >= 150 && s.waveT >= 120, still: (s) => s.wave >= 30, settle: 600 },
+  // the Holy Kick in flight: a chain of kicked bodies bowling through a chapter 1 horde (taken the
+  // moment it is seen, `snap`: the flight lasts under a second, so `snap` frames 100 ms apart are
+  // saved, -b, -c, … after the first, to pick from)
+  kick: {
+    q: 'chapter=1&from=12',
+    ready: (s) => s.wave >= 12 && s.waveT >= 120 && s.flyers.length >= 6 && s.mobs.length >= 60 && s.players[0].offer.length === 0,
+    settle: 0,
+    snap: 4,
+  },
   // the level-up cards, early in chapter 2 (held up while they fade in: the bot would pick at 1.3 s)
   cards: { q: 'chapter=2&from=8', ready: (s) => s.wave >= 8 && s.players[0].offer.length > 0, settle: 1500, hold: true },
   // the wave 20 mid-boss of chapter 1
@@ -54,12 +59,12 @@ const SCENES = {
   ch7: { q: 'chapter=7&from=12', ready: (s) => s.wave >= 12, settle: 6000 },
   lobby: { q: '', ready: null, settle: 4000 },
   // App Review's screenshot of the ad-free purchase: the Shop tab of a new player's lobby, with
-  // the fake store's card (not one of the listing's five; taken only when asked for with --only)
+  // the fake store's card (not one of the listing's six; taken only when asked for with --only)
   iap: { q: 'store=fake', ready: null, settle: 3000, save: { firstRunDone: true, runs: 1 }, tap: [39, 822] },
 };
 const landscape = args.includes('--landscape');
-// the listing's five, in the store's order (their file names' numbers)
-const LISTING = ['horde', 'cards', 'boss', 'ch3', 'lobby'];
+// the listing's six, in the store's order (their file names' numbers)
+const LISTING = ['horde', 'kick', 'cards', 'boss', 'ch3', 'lobby'];
 const only = opt('only', LISTING.join(',')).split(',');
 
 const browser = await chromium.launch({
@@ -105,7 +110,7 @@ try {
           return new Function('s', `return (${src})(s)`)(run.engine.state);
         },
         scene.ready.toString(),
-        { polling: 100, timeout: 240000 },
+        { polling: scene.snap ? 'raf' : 100, timeout: 240000 },
       );
     }
     if (scene.hold) {
@@ -115,12 +120,12 @@ try {
     }
     await page.waitForTimeout(scene.settle);
     // a bot that falls while the scene settles starts a fresh run, which is no shot either
-    const still = scene.still ?? scene.ready;
+    const still = scene.snap ? null : (scene.still ?? scene.ready);
     if (still && !(await page.evaluate((src) => new Function('s', `return (${src})(s)`)(__shell.run.engine.state), still.toString()))) {
       throw new Error(`${name}: the bot fell while the scene settled; try another --seed`);
     }
     // a battle scene never catches level-up cards that came up while it settled
-    if (scene.ready && !scene.hold) {
+    if (scene.ready && !scene.hold && !scene.snap) {
       await page.waitForFunction(() => __shell.run.engine.state.players[0].offer.length === 0, null, { polling: 100, timeout: 30000 });
       await page.waitForTimeout(300);
     }
@@ -136,6 +141,12 @@ try {
     const file = join(out, name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${LISTING.indexOf(name) + 1}_${name}.png`);
     await page.screenshot({ path: file });
     console.log(`saved ${file}`);
+    for (let k = 1; k < (scene.snap ?? 1); k++) {
+      await page.waitForTimeout(100);
+      const more = file.replace(/\.png$/, `-${'bcdefgh'[k - 1]}.png`);
+      await page.screenshot({ path: more });
+      console.log(`saved ${more}`);
+    }
     await ctx.close();
   }
 } finally {
