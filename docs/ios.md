@@ -377,8 +377,8 @@ cloud (`capacitor.config.ts`: `autoUpdate: false`, `statsUrl: ''`).
   `bridgeVersion` in `HKBridgeViewController.swift` at that commit) is the oldest `HKNative.v` the
   bundle needs. That is the real gate: every shell reports it, and it rises with each new bridge
   call. `minNativeVersion` (input `min_native`, default `1.0`) compares the shell's
-  CFBundleShortVersionString, which stays `1.0` across builds, so it only tells marketing
-  versions apart.
+  CFBundleShortVersionString (the app's `version` in `apps.json`: Holy Kicker `1.0` at launch, `1.1`
+  from the 2026-12 update; the same across builds), so it only tells marketing versions apart.
 - **Stopping and taking back**: run `ota-ios` with action `stop` to publish a manifest that has
   no bundle in it (`stop: true`, no url or checksum, `minNativeVersion: "999"`), under the live
   version, so the next publish counts on from it. `revoke` (space-separated versions, added to the

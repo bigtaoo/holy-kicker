@@ -322,6 +322,35 @@ Action and Casual, free, every storefront but mainland China.
 > 广告都是可选的奖励视频，另有两局之间的短广告。一次性购买的去广告卡让所有广告奖励直接到账、
 > 不再播放任何广告；每日次数上限不变。
 
+### What's New in 1.1 (2026-12)
+
+**en**
+
+> The biggest update yet.
+>
+> • The Holy Kick: kick a ghost so hard it bowls through the horde behind it. Each monk kicks his
+>   own way and has a card only he is dealt.
+> • Arena: an endless fight inside walls, with its own leaderboard, open after your first chapter.
+> • New ghosts on every map, bosses that learn new moves, four night bosses, and from chapter 6
+>   every land plays by a rule of its own.
+> • Every run is different: a wandering merchant, blood altars, curse steles and elites with new powers. Reroll, ban
+>   or skip upgrade cards, and see what your build did after each run.
+> • New cards and synergies, techniques, relic forms and inscriptions to grow your monk.
+> • Daily tasks, a merit book, robe dyes and a seasonal trial.
+> • A fresh look for every screen, and new players start fighting the moment the game opens.
+
+**zh**
+
+> 史上最大的一次更新。
+>
+> • 圣踢：一脚把妖怪踢飞，撞穿身后一整列怪群。每个和尚踢法不同，还有只属于自己的卡。
+> • 竞技场：围墙里的无尽之战，独立排行榜，通关第一章后开放。
+> • 每张地图都有新妖怪，Boss 学会新招，四个夜间 Boss，第 6 章起每片地界都有自己的规则。
+> • 每局都不一样：云游商人、血祭坛、诅咒碑和带新能力的精英。升级卡可以重抽、禁用或跳过，每局结束看构筑效果。
+> • 新卡牌与羁绊，功法、法器形态和铭文让和尚越练越强。
+> • 每日任务、功德簿、袈裟染色和赛季试炼。
+> • 所有界面焕然一新；新玩家一打开游戏就直接开打。
+
 ### Review notes
 
 > No account or sign-in is needed. The first launch goes straight into a short first run of
