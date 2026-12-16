@@ -31,8 +31,10 @@ Three tests decide whether it stays (play ten arena runs each, then the bot numb
   chain, burst), events `kickReady`, `holyKick`, `kickChain`, `kickBurst`, `kickEnd`. The chain is
   bounded by `KICK.bodies` (bodies from one kick) and `KICK.pierce` (mobs one body flies through);
   an elite or the boss stops a body and makes it burst. `Player.kickDealt` tallies the kick's damage.
-- Input: Space (`platform.onKey`) and a tap of under `TAP_MS` that never leaves the stick's dead zone
-  (`dragStick.ts`). A left click is not wired yet; a tap on a HUD button may also kick.
+- Input: Space (`platform.onKey`), a finger on the HUD's bead ring (`DragStick.kickAt`, kicks at once
+  and never takes the stick), a quick tap of a second finger while the stick is held, and a tap of
+  under `TAP_MS` that never leaves the stick's dead zone (`dragStick.ts`). A left click is not wired
+  yet; a tap on a HUD button may also kick.
 - View (`client/src/game/kickView.ts`): the charge shows on the HUD alone, as a ring of twelve
   beads round the ball in the lower corner on the thumb's side, lit gold as it fills and glowing
   when ready (`client/src/ui/hud/hudKick.ts`; docs/art-direction.md section 12). A charge ring at the
@@ -181,7 +183,10 @@ at 40, no left click, the charge on the HUD's bead ring), "As built" wins.
 - **Desktop:** Space or a left click. Hover steering (`hoverSteer.ts`) uses only the pointer's
   position, so a click is free.
 - **Touch:** a quick tap anywhere (down and up within about 180 ms, moved less than the stick's dead
-  zone). Dragging is still the stick, so one thumb plays both. No on-screen button in the prototype.
+  zone), so one thumb plays both. The bead ring is a button: a finger landing on it (or a little
+  past it) kicks at once and never starts the stick there, which used to cover the ring and turn a
+  slow tap into a step (2026-12-16, found on WeChat). A second finger's quick tap kicks while the
+  first one steers.
 - **Engine:** `PlayerCommand.kick?: boolean`, a one-shot like `revive` and `pick` (`engine/input.ts`).
   It is ignored while the kick is not ready. Replays and lockstep carry it unchanged.
 

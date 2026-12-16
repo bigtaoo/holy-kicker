@@ -177,6 +177,8 @@ export class RunFlow {
       report: canReport(h.net, import.meta.env.DEV) ? () => reportProblem(h.platform, h.net, () => this.game, h.scene) : null,
     }, h.art.icons, h.device === 'desktop', () => h.platform.keysReach?.() ?? true,
       () => !!h.platform.input && (h.platform.input.padUsed || h.platform.input.keyUsed)));
+    // a finger on the kick's ring kicks, never steers (Game.ts clears this as the run ends)
+    h.stick.kickAt = () => hud.kickSpot();
     // the run adds itself to the stage; keep the UI above it
     h.raiseUi();
     h.setScreen(hud);

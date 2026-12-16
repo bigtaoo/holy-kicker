@@ -1,4 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
+import type { Spot } from '../../game/dragStick';
 import { sideX } from './hudLayout';
 import type { UiFrame } from '../layout/uiLayout';
 import { motionInstant } from '../motion/policy';
@@ -12,12 +13,15 @@ import { bump } from './hudFx';
 // ring of twelve prayer beads round the cuju in the bottom corner, lit one by one as kills fill
 // the charge; full, every bead turns gold and a lantern's warm light breathes behind the ball. Every
 // run has the kick (engine 62); each monk fills and spends it his own way (engine kick.ts MONK_KICK).
-// It shows, it takes no taps: a tap anywhere is the kick.
+// A finger on the ring kicks at once and never takes the stick (spot, DragStick.kickAt); a quick tap
+// anywhere else is the kick as well.
 
 export const KICK_BEADS = 12;
 const RING_R = 74;
 const BEAD_R = 14;
 const BALL = 96;
+/** The ring's tap reach past its outer beads, so a thumb need not land on it exactly. */
+const REACH = (RING_R + BEAD_R) * 1.3;
 /** Seconds of one breath of the ready glow. */
 const BREATH = 1.2;
 const UNLIT = TEMPLE.lacquerUnlit;
@@ -70,6 +74,15 @@ export class HudKick {
     this.lit = -1;
     this.draw(false);
     return v;
+  }
+
+  /** The ring's place and tap reach in screen pixels, null while it does not show. */
+  spot(): Spot | null {
+    const v = this.view;
+    if (!v || v.destroyed) return null;
+    for (let c: Container | null = v; c; c = c.parent) if (!c.visible) return null;
+    const p = v.getGlobalPosition();
+    return { x: p.x, y: p.y, r: REACH * Math.abs(v.worldTransform.a) };
   }
 
   /** The player's charge out of `full`, every frame; undefined (no hero to show) hides the ring. */

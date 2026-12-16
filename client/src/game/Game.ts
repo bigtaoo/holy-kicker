@@ -190,6 +190,7 @@ export class Game {
   destroy(): void {
     this.app.ticker.remove(this.onTick);
     this.stick.fixed = null;
+    this.stick.kickAt = null;
     this.offKey?.();
     this.v.kick.destroy();
     for (const c of [this.sides, this.playMask, this.root, this.v.lowHp.view, this.stickBase, this.stickKnob])

@@ -25,6 +25,44 @@ describe('DragStick', () => {
     expect(s.read()).toEqual({ x: 0, y: 0 });
   });
 
+  it("kicks at once on the kick's ring and never takes the stick there", () => {
+    const s = new DragStick(100);
+    let ring: { x: number; y: number; r: number } | null = { x: 900, y: 1700, r: 110 };
+    s.kickAt = () => ring;
+    s.down(1, 950, 1720);
+    expect(s.taps).toBe(1);
+    expect(s.origin()).toBeNull();
+    s.move(1, 700, 1500);
+    expect(s.read()).toEqual({ x: 0, y: 0 });
+    s.up(1);
+    expect(s.taps).toBe(1);
+    // a held tap there kicks too: no hurry, no dead zone
+    s.down(2, 900, 1700);
+    expect(s.taps).toBe(2);
+    // with the ring hidden the spot is plain ground again
+    ring = null;
+    s.down(3, 900, 1700);
+    expect(s.origin()).toEqual({ x: 900, y: 1700 });
+    expect(s.taps).toBe(2);
+  });
+
+  it('takes a quick tap of a second finger as the kick while the stick is held', () => {
+    let now = 0;
+    const s = new DragStick(100, 0.12, () => now);
+    s.down(1, 200, 1500);
+    s.move(1, 260, 1500);
+    s.down(2, 800, 600);
+    now += TAP_MS - 1;
+    s.up(2);
+    expect(s.taps).toBe(1);
+    expect(s.read()).toEqual({ x: 0.6, y: 0 });
+    // a slow second finger is no kick
+    s.down(3, 800, 600);
+    now += TAP_MS + 1;
+    s.up(3);
+    expect(s.taps).toBe(1);
+  });
+
   it('follows only the first finger and resets on release', () => {
     const s = new DragStick(100);
     s.down(1, 0, 0);

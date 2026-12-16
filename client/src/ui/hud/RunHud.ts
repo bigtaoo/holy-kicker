@@ -17,6 +17,7 @@ import type { HandActs } from './cardActs';
 import { HudPause } from './hudPause';
 import { HudXp } from './hudXp';
 import { HudKick } from './hudKick';
+import type { Spot } from '../../game/dragStick';
 import { HudVariety } from './hudVariety';
 import type { CardText } from '../cards/cardText';
 import type { StoryLine } from './story';
@@ -231,6 +232,11 @@ export class RunHud implements Screen {
   /** The Holy Kick's charge out of `full`, every frame; undefined shows no ring. */
   setKick(charge: number | undefined, full: number): void {
     this.kick.set(charge, full);
+  }
+
+  /** The kick's ring on screen, for the stick (DragStick.kickAt); null while it does not show. */
+  kickSpot(): Spot | null {
+    return this.kick.spot();
   }
 
   /** A gem of `tier` was picked up: a spark off the experience bar's end. */

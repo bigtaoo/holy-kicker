@@ -1,7 +1,8 @@
 // Virtual joystick: the stick centre is wherever the finger went down, or, fixed (the
 // accessibility page), a spot in a corner whose zone takes the thumb; a touch outside that zone is
-// a tap (the Holy Kick), even while the stick is held. Pure logic in screen pixels, fed by each
-// platform's pointer/touch events.
+// a tap (the Holy Kick), as is a second finger while the stick is held. A finger landing on the
+// kick's ring (the HUD's `kickAt`) kicks at once and never takes the stick, like a button. Pure
+// logic in screen pixels, fed by each platform's pointer/touch events.
 
 export interface Vec2 {
   x: number;
@@ -32,9 +33,18 @@ export function fixedStickAt(w: number, h: number, hand: 'right' | 'left', radiu
   return { x: onLeft ? inset : w - inset, y: h - radius * 2.4, zone: radius * 2.2 };
 }
 
+/** A round spot on screen, screen pixels. */
+export interface Spot {
+  x: number;
+  y: number;
+  r: number;
+}
+
 export class DragStick {
   /** The fixed stick's spot, or null for a floating stick (the run sets it each frame). */
   fixed: FixedStick | null = null;
+  /** Where the kick's ring is now, null while it does not show; set by the run, cleared after it. */
+  kickAt: (() => Spot | null) | null = null;
   /** A finger down outside the fixed stick's zone: a tap if lifted soon. */
   private tapId: number | null = null;
   private tapAt = 0;
@@ -56,8 +66,14 @@ export class DragStick {
   ) {}
 
   down(id: number, x: number, y: number): void {
+    const k = this.kickAt?.();
+    if (k && Math.hypot(x - k.x, y - k.y) <= k.r) {
+      this.taps++;
+      return;
+    }
     const f = this.fixed;
-    if (f && Math.hypot(x - f.x, y - f.y) > f.zone) {
+    // outside a fixed stick's zone, or a second finger beside a held stick: a tap if lifted soon
+    if ((f && Math.hypot(x - f.x, y - f.y) > f.zone) || (this.id !== null && id !== this.id)) {
       if (this.tapId === null) {
         this.tapId = id;
         this.tapAt = this.now();
