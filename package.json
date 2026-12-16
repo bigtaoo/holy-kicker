@@ -32,7 +32,7 @@
     "check": "npm run typecheck && npm run check:filelength && npm run check:cycles && npm run check:webp && npm run check:theme && npm run coverage && node build/together.mjs check:builds check:lint check:deadcode && npm run check:releaseswitches && npm run check:firstload",
     "check:builds": "npm run build -w server && npm run build:check -w client",
     "check:firstload": "node build/firstLoad.mjs --gate",
-    "check:shelved": "npm run build:wechat && npm run check:wechatpackage && npm run build:crazygames && npm run build:gamedistribution && node build/releaseSwitches.mjs dist-crazygames dist-gamedistribution wechat/js",
+    "check:shelved": "npm run build:wechat && npm run check:wechatpackage && node build/wechatLoad.mjs && npm run build:crazygames && npm run build:gamedistribution && node build/releaseSwitches.mjs dist-crazygames dist-gamedistribution wechat/js",
     "lint": "eslint --concurrency 4 engine client/src server/src build",
     "check:lint": "node build/checkLint.mjs",
     "format": "dprint fmt",

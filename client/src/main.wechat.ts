@@ -1,3 +1,5 @@
+// Browser globals Pixi's modules read as they load; first, before anything imports Pixi.
+import './platform/wechat/wxGlobals';
 // WeChat forbids eval / new Function. This swaps Pixi's generated shader/uniform code for
 // eval-free versions, so it must load before the renderer is constructed.
 import 'pixi.js/unsafe-eval';
