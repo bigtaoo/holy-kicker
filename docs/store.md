@@ -441,18 +441,30 @@ English take and 18.3 s into the Chinese one (where each opens on the fight, not
 
 ### In-App Event and featuring
 
-1.1 came with an In-App Event, "1.1 Holy Kick update" (badge Major Update, all storefronts, Dec 18
-2026 10:00 to Jan 15 2027 10:00 Berlin, published Dec 18, high priority, no deep link): en "The Holy
+1.1 came with an In-App Event, "1.1 Holy Kick update" (badge Major Update, all storefronts, Dec 23
+2026 10:00 to Jan 15 2027 10:00 Berlin, published Dec 23, high priority, no deep link): en "The Holy
 Kick Is Here" / "Boot a ghost into the horde and bowl them over!", zh "圣踢来了" /
-"一脚把妖怪踢进怪群，撞倒一大片！". Its card is `art/store/ios/event/kick_card_1920x1080.png` (the
-Playgama landscape cover `art/store/cover_horde2_landscape.png` cut to 16:9) and its detail page
-`kick_detail_1080x1920.png` (the Playgama portrait cover); App Store events carry no logo or text
-in the art. An event goes to App Review with the version it ships with, and its dates assume 1.1 is
-out by Dec 18: move them in App Store Connect if the review runs late.
+"一脚把妖怪踢进怪群，撞倒一大片！", and every other store language from its text file. Its card is
+`art/store/ios/event/kick_card_1920x1080.png` (the Playgama landscape cover
+`art/store/cover_horde2_landscape.png` cut to 16:9) and its detail page `kick_detail_1080x1920.png`
+(the Playgama portrait cover), the same in all 16 locales (a locale without them blocks the event);
+App Store events carry no logo or text in the art. Its dates assume 1.1 is out by Dec 23 (first set
+for Dec 18, moved when the review started late): move them if the review runs later.
 
-A featuring nomination (App Enhancements, publish date Dec 18 2026, the event linked) was
-submitted on 2026-12-15 under Nominations. Apple asks for three weeks' notice; the next big update
-should be nominated that early.
+The event did not go to review with 1.1: App Review refuses an event without a deep link
+(`ENTITY_ERROR.ATTRIBUTE.REQUIRED` on `deepLink`), and the app has no URL scheme or universal link
+for one to open, so any link would land in Safari. An event for a later update needs the shell to
+claim a scheme first (a new build), then the link in the event.
+
+A featuring nomination (App Enhancements, the event linked) was submitted on 2026-12-15 under
+Nominations, its publish date moved to Dec 23 and its locales to all 16 on 2026-12-16. Apple asks for
+three weeks' notice; the next big update should be nominated that early.
+
+1.1 (build 59) went to App Review on 2026-12-16 in one review submission with the version and the
+15 Game Center items (3 boards, 12 achievements, each a `gameCenter*Version` item; `ascApi.mjs`
+prints a state error's associated errors, which name what blocks an item). The ad-free card's new
+texts and the promotion image go separately, by `POST /v1/inAppPurchaseSubmissions` (the card itself
+was approved with 1.0).
 
 ### Languages
 

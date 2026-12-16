@@ -37,7 +37,13 @@ export async function asc(method, path, data) {
   if (res.status === 204) return null;
   const json = await res.json().catch(() => null);
   if (!res.ok) {
-    const why = json?.errors?.map((e) => `${e.code}: ${e.detail ?? e.title}`).join('; ') ?? res.statusText;
+    // A STATE_ERROR names its causes only in meta.associatedErrors, keyed by the resource at fault.
+    const linked = (e) =>
+      Object.values(e.meta?.associatedErrors ?? {})
+        .flat()
+        .map((a) => ` [${a.code}: ${a.detail ?? a.title}]`)
+        .join('');
+    const why = json?.errors?.map((e) => `${e.code}: ${e.detail ?? e.title}${linked(e)}`).join('; ') ?? res.statusText;
     throw new Error(`${method} ${path} → ${res.status} ${why}`);
   }
   return json;
