@@ -117,6 +117,11 @@ they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the
   questions (undecided)"); docs/kick.md "Still open".
 - **Not built, on purpose**: jade packs and a paid battle pass (docs/economy.md "Ads and
   monetization"); online co-op is a plan only ([coop.md](coop.md)).
+- **iOS deep link, then In-App Events**: the 1.1 event ("The Holy Kick Is Here", 6847541827, kept
+  as a draft) was dropped on 2026-12-16 because App Review requires an event deep link and the app
+  claims no URL scheme or universal link. A later shell build adds one (Capacitor's `appUrlOpen`,
+  a scheme in `Info.plist` or associated domains), then the next big update gets its event
+  (docs/store.md "In-App Event and featuring").
 - **Art left in section 15**: the paper slips for panel content, prices on lacquer buttons, the
   eave line on the bars and a few hard-coded fills (docs/art-direction.md section 15 step 4).
 

@@ -453,8 +453,9 @@ for Dec 18, moved when the review started late): move them if the review runs la
 
 The event did not go to review with 1.1: App Review refuses an event without a deep link
 (`ENTITY_ERROR.ATTRIBUTE.REQUIRED` on `deepLink`), and the app has no URL scheme or universal link
-for one to open, so any link would land in Safari. An event for a later update needs the shell to
-claim a scheme first (a new build), then the link in the event.
+for one to open, so any link would land in Safari. On 2026-12-16 the owner dropped it for 1.1 (it stays a
+draft); an event for a later update needs the shell to claim a scheme first (a new build), then the
+link in the event (docs/roadmap.md "Open").
 
 A featuring nomination (App Enhancements, the event linked) was submitted on 2026-12-15 under
 Nominations, its publish date moved to Dec 23 and its locales to all 16 on 2026-12-16. Apple asks for
