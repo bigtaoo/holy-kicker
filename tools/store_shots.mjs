@@ -2,7 +2,8 @@
 // usage: node tools/store_shots.mjs <monk|corgi> <lang> [--only horde,cards] [--seed 7] [--out dir] [--landscape]
 // (--landscape: a 1920x1080 desktop page instead, for web portals such as Poki; --header: App Store
 // Connect's 5244x2950 product page header, the scene without its HUD, as header_<lang>_<scene>.png;
-// --snap N: the kick's N frames 100 ms apart instead of 4, to pick from.)
+// --snap N: the kick's N frames 100 ms apart instead of 4, to pick from; --freeze: the kick
+// paused at its peak and taken once.)
 // Needs the theme's dev server: `npm run dev` (port 5174) for monk, `npm run dev:new` (5184) for
 // corgi. It opens the system Chrome in a window of its own (a hidden page stops drawing) at
 // 393x852 and 3x, so every shot is the 6.1"/6.3" iPhone's 1179x2556. The balance bot plays each
@@ -41,14 +42,20 @@ const SCENES = {
   // (a crowd, and the wave's banner gone: the rushed bot can clear the field, so wait for one;
   // `still` is checked after the settle)
   horde: { q: 'chapter=1&from=30', ready: (s) => s.wave >= 30 && s.mobs.length >= 150 && s.waveT >= 120, still: (s) => s.wave >= 30, settle: 600 },
-  // the Holy Kick in flight: a chain of kicked bodies bowling through a chapter 1 horde (taken the
-  // moment it is seen, `snap`: the flight lasts under a second, so `snap` frames 100 ms apart are
-  // saved, -b, -c, … after the first, to pick from)
+  // the Holy Kick in flight: a chain of kicked bodies bowling through a chapter 1 horde (`snap`:
+  // the flight lasts under a second, so `snap` frames 100 ms apart are saved, -b, -c, … after the
+  // first, to pick from; with --freeze the run is paused at its `peak` instead and taken once)
   kick: {
     q: 'chapter=1&from=12',
     ready: (s) => s.wave >= 12 && s.waveT >= 120 && s.flyers.length >= 6 && s.mobs.length >= 60 && s.players[0].offer.length === 0,
     settle: 0,
     snap: 4,
+    // with --freeze: the moment five of its bodies have flown a quarter of the way and are still on
+    // the screen (world units are 1000ths: 1300 units of flight, the frame 1080x1920 around the monk)
+    peak: (s) =>
+      s.flyers.filter((f) =>
+        f.travel * 4 <= f.range * 3 && Math.abs(f.x - s.players[0].x) < 500 * 1000 && Math.abs(f.y - s.players[0].y) < 850 * 1000
+      ).length >= 5,
   },
   // the level-up cards, early in chapter 2 (held up while they fade in: the bot would pick at 1.3 s)
   cards: { q: 'chapter=2&from=8', ready: (s) => s.wave >= 8 && s.players[0].offer.length > 0, settle: 1500, hold: true },
@@ -88,6 +95,7 @@ try {
   for (const name of Object.keys(SCENES)) {
     if (!only.includes(name)) continue;
     const scene = SCENES[name];
+    const frozen = Boolean(scene.peak) && args.includes('--freeze');
     const ctx = await browser.newContext(
       landscape
         ? header ? { viewport: { width: 2622, height: 1475 }, deviceScaleFactor: 2 } : { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.2 }
@@ -108,13 +116,17 @@ try {
     await page.goto(url);
     if (scene.ready) {
       await page.waitForFunction(
-        (src) => {
+        ([src, peak]) => {
           const run = globalThis.__shell?.run;
           if (!run) return false;
-          if (run.engine.state.outcome !== 'playing') throw new Error('the bot fell');
-          return new Function('s', `return (${src})(s)`)(run.engine.state);
+          const s = run.engine.state;
+          if (s.outcome !== 'playing') throw new Error('the bot fell');
+          const holds = (f) => new Function('s', `return (${f})(s)`)(s);
+          if (!holds(src) || (peak && !holds(peak))) return false;
+          if (peak) run.paused = true;
+          return true;
         },
-        scene.ready.toString(),
+        [scene.ready.toString(), frozen ? scene.peak.toString() : null],
         { polling: scene.snap ? 'raf' : 100, timeout: 240000 },
       );
     }
@@ -148,7 +160,7 @@ try {
     const file = join(out, header ? `header_${lang}_${name}.png` : name === 'iap' ? `iap_adfree_review_${lang}.png` : `${lang}_${LISTING.indexOf(name) + 1}_${name}.png`);
     await page.screenshot({ path: file });
     console.log(`saved ${file}`);
-    for (let k = 1; k < (scene.snap ? Number(opt('snap', scene.snap)) : 1); k++) {
+    for (let k = 1; k < (scene.snap && !frozen ? Number(opt('snap', scene.snap)) : 1); k++) {
       await page.waitForTimeout(100);
       const more = file.replace(/\.png$/, `-${'bcdefghijklmno'[k - 1]}.png`);
       await page.screenshot({ path: more });

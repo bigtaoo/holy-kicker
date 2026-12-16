@@ -397,12 +397,17 @@ Six per language in `art/store/ios/` (`en_*`, `zh_*`, retaken 2026-10-30 for the
 and resubmission, and 2026-12-15 for 1.1's new look, seed 7): a chapter 1 horde at wave 30, the
 Holy Kick's burst (second, added 2026-12-15 for 1.1), the level-up cards, the wave 20 twin jiangshi,
 chapter 3's snow at wave 12, and the lobby of a save two chapters in, at App Store Connect's
-6.1"/6.3" iPhone size (1179×2556). `node tools/store_shots.mjs <monk|corgi> <en|zh>` takes such a
+6.1"/6.3" iPhone size (1179×2556). `node tools/store_shots.mjs <monk|corgi> <lang>` takes such a
 set straight at that size (393×852 at 3×): the balance bot
 plays each scene (`?direct&autoplay&from=N&chapter=C&seed=S`) until its moment, the dev fps
 readout is hidden and the page is captured; every scene plays with the save two chapters in
 (`tools/storeSave.mjs`, shared with the video recorder's `--seasoned`). The kick scene waits for the
-bot's kick and takes the frame of its burst. The battle scenes
+bot's kick and takes the frame of its burst; with `--freeze` (every language's take since
+2026-12-15) it pauses the run the moment five kicked bodies are a quarter into their flight and on
+the screen, then captures that one frame. The bot's picks run on the clock, so a fixed tick after
+the kick lands on a different scene in each take; this moment comes out alike more often (de and es
+froze on en's very frame), not always, so a weak take is shot again and the best one kept (ko and th
+from three; tr's horde is seed 11) (`--snap N` instead keeps N frames 100 ms apart to choose from). The battle scenes
 wait for a crowd on screen and the wave's banner to be gone, the boss for the twins standing (the
 rushed bot of engine 64 on can clear the field or fell the twins before an old fixed settle ended). A bot that
 falls on the way (or while the scene settles) fails the take, so it is run again with another
@@ -458,8 +463,12 @@ What's New, the event's card text, the ad-free card's name and description, the 
 and the game's own string tables name its spells, relics and screens (the ad-free card and the
 achievements say what the shop and the game's own achievements say). `node tools/asc/localize.mjs 1.1 <eventId> --apply` brings App Store Connect in step with
 those files (without `--apply` it only lists what would change); an approved text that is changed
-(the ad-free card's) gets a draft beside it that goes to review with the version. The new languages share the
-English screenshots and previews and the event's art. Keywords never repeat a word of the name or
+(the ad-free card's) gets a draft beside it that goes to review with the version. Every language has its own six
+screenshots, taken in that language (`art/store/ios/<lang>_*.png`, the other 13 added 2026-12-15),
+and uploaded by `node tools/asc/screenshots.mjs 1.1 <lang…> --apply --preview <mp4>`: Spanish goes to
+both es-ES and es-MX, a locale that has screenshots already is left alone without `--replace`, and
+the new locales get the English preview, since a locale with screenshots of its own no longer falls
+back to en-US's video. The event's art is shared. Keywords never repeat a word of the name or
 subtitle: Apple indexes those already, so the 100 characters go on other words (en dropped horde,
 kung fu, monk and ghost for this). Outside en and zh the name stays HolyKicker.
 
