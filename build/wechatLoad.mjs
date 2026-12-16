@@ -1,10 +1,11 @@
 // Fails if the built WeChat bundle (client/wechat/js/game.js) throws while it loads. The bundle runs
 // in a bare VM context shaped like a mini-game: `wx` (a stub that answers every call), `GameGlobal`,
-// timers, `performance` and requestAnimationFrame, but no window, document or navigator. Node has a
+// timers and requestAnimationFrame, but no window, document, navigator or performance (iOS has none). Node has a
 // `navigator` of its own, so nothing else catches a module that reads a browser global the moment it
 // loads: Pixi 8.23 did (a Safari sniff), and the game stayed white on every phone
-// (platform/wechat/wxGlobals.ts). Only loading is judged; the boot that follows needs WebGL, which
-// the stub has not, so its failure is expected and ignored. Run after `npm run build:wechat`.
+// (platform/wechat/wxGlobals.ts). The boot that follows stops where it needs WebGL, which the stub
+// has not; until then a missing global (a ReferenceError it logs, as `performance` did on iOS)
+// fails the check too. Run after `npm run build:wechat`.
 import { existsSync, readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,7 @@ function stub() {
       if (typeof key === 'symbol' || key === 'then') return undefined;
       if (INFO_CALLS.has(key)) return () => ({ ...INFO });
       if (key === 'getStorageSync') return () => '';
+      if (key === 'getPerformance') return () => ({ now: () => performance.now() * 1000 });
       return stub();
     },
     apply: () => stub(),
@@ -34,17 +36,17 @@ function stub() {
   });
 }
 
-const quiet = { log() {}, info() {}, warn() {}, error() {}, debug() {} };
+const logged = [];
+const quiet = { log() {}, info() {}, warn() {}, debug() {}, error: (...args) => logged.push(args.map(String).join(' ')) };
 const ctx = {
   wx: stub(),
   console: quiet,
-  performance,
-  setTimeout: () => 0,
-  clearTimeout() {},
-  setInterval: () => 0,
-  clearInterval() {},
-  requestAnimationFrame: () => 0,
-  cancelAnimationFrame() {},
+  setTimeout,
+  clearTimeout,
+  setInterval,
+  clearInterval,
+  requestAnimationFrame: (frame) => setTimeout(() => frame(performance.now()), 16),
+  cancelAnimationFrame: clearTimeout,
 };
 ctx.GameGlobal = ctx;
 createContext(ctx);
@@ -58,4 +60,13 @@ try {
   console.error(`  ${err && err.name}: ${err && err.message}`);
   process.exit(1);
 }
-console.log('WeChat bundle loads without browser globals');
+// let the boot's promises run until it reaches WebGL
+await new Promise((done) => setTimeout(done, 2000));
+const missing = logged.find((line) => line.includes('ReferenceError'));
+if (missing) {
+  console.error('The WeChat boot reads a global a mini-game lacks:');
+  console.error(`  ${missing.split('\n')[0]}`);
+  process.exit(1);
+}
+console.log('WeChat bundle loads and boots up to WebGL without browser globals');
+process.exit(0);
