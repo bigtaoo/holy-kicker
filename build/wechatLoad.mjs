@@ -1,11 +1,13 @@
-// Fails if the built WeChat bundle (client/wechat/js/game.js) throws while it loads. The bundle runs
-// in a bare VM context shaped like a mini-game: `wx` (a stub that answers every call), `GameGlobal`,
-// timers and requestAnimationFrame, but no window, document, navigator or performance (iOS has none). Node has a
-// `navigator` of its own, so nothing else catches a module that reads a browser global the moment it
-// loads: Pixi 8.23 did (a Safari sniff), and the game stayed white on every phone
-// (platform/wechat/wxGlobals.ts). The boot that follows stops where it needs WebGL, which the stub
-// has not; until then a missing global (a ReferenceError it logs, as `performance` did on iOS)
-// fails the check too. Run after `npm run build:wechat`.
+// Fails if the built WeChat bundle (client/wechat/js/game.js) cannot load and boot in a mini-game.
+// The bundle runs in a bare VM context shaped like one: `wx` (a stub that answers every call, reads
+// the package's own files, loads every image and succeeds every callback API), `GameGlobal`, timers
+// and requestAnimationFrame, a WebGL context that draws nothing, but no window, document, navigator,
+// performance or URLSearchParams (iOS has none). Node has some of those of its own, so nothing else
+// catches a bundle that reads one: Pixi 8.23 read `navigator` at load and the game stayed white on
+// every phone, then the boot needed `performance`, listener functions on globalThis and its document,
+// and URLSearchParams (platform/wechat/wxGlobals.ts stands them in). The boot runs to the end (touch
+// handlers, share menu); any error it logs as failed fails the check. Run after `npm run build:wechat`;
+// WX_LOAD_VERBOSE=1 prints what it logged and which wx APIs it touched.
 import { existsSync, readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -18,26 +20,133 @@ if (!existsSync(BUNDLE)) {
 
 const INFO = { windowWidth: 390, windowHeight: 844, screenWidth: 390, screenHeight: 844, pixelRatio: 3, platform: 'ios', system: 'iOS 17',
   language: 'zh_CN', SDKVersion: '3.6.0', safeArea: { top: 47, bottom: 810, left: 0, right: 390, width: 390, height: 763 } };
+const asked = new Set();
 const INFO_CALLS = new Set(['getSystemInfoSync', 'getWindowInfo', 'getDeviceInfo', 'getAppBaseInfo']);
 
 /** A stand-in for any wx object: every property is another stand-in, every call answers one. */
 function stub() {
   return new Proxy(function() {}, {
     get(_, key) {
+      if (typeof key === 'string') asked.add(key);
       if (key === Symbol.toPrimitive) return () => 0;
       if (typeof key === 'symbol' || key === 'then') return undefined;
       if (INFO_CALLS.has(key)) return () => ({ ...INFO });
       if (key === 'getStorageSync') return () => '';
       if (key === 'getPerformance') return () => ({ now: () => performance.now() * 1000 });
+      if (key === 'createCanvas') return canvas;
+      if (key === 'readFileSync') return readPackage;
+      if (key === 'createImage') return image;
       return stub();
     },
-    apply: () => stub(),
+    // an API with callbacks succeeds (loadSubpackage, loadFont, …)
+    apply: (_, __, [options]) => {
+      if (options && typeof options.success === 'function') {
+        setTimeout(() => {
+          options.success(stub());
+          options.complete?.();
+        });
+      }
+      return stub();
+    },
     construct: () => stub(),
   });
 }
 
+const PACKAGE = fileURLToPath(new URL('../client/wechat/', import.meta.url));
+
+/** The package's own files, as the file system manager reads them. */
+function readPackage(path, encoding) {
+  const bytes = readFileSync(PACKAGE + String(path).replace(/^\/+/, ''));
+  return encoding ? bytes.toString(encoding) : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+
+/** Every wx.createCanvas(), in order, and which of them WebGL drew on: only the first is on screen. */
+const canvases = [];
+const drawnOn = new Set();
+function canvas() {
+  const c = stub();
+  const index = canvases.length;
+  canvases.push(new Error().stack.split('\n').slice(2, 6).join('\n'));
+  return new Proxy(c, {
+    get(target, key) {
+      if (key === 'getContext') {
+        return (type) => {
+          if (/webgl/.test(type)) {
+            drawnOn.add(index);
+            return webgl();
+          }
+          return stub();
+        };
+      }
+      return target[key];
+    },
+    set: (target, key, value) => Reflect.set(target, key, value),
+  });
+}
+
+/** wx.createImage(): loads whatever it is given, as a 64x64 picture. */
+function image() {
+  const img = { width: 64, height: 64, naturalWidth: 64, naturalHeight: 64, complete: false, onload: null, onerror: null };
+  let src = '';
+  Object.defineProperty(img, 'src', {
+    get: () => src,
+    set(value) {
+      src = value;
+      setTimeout(() => {
+        img.complete = true;
+        img.onload?.();
+      });
+    },
+  });
+  img.addEventListener = (type, fn) => {
+    if (type === 'load') setTimeout(() => src && fn());
+  };
+  img.removeEventListener = () => {};
+  return img;
+}
+
+/** A WebGL2 context that draws nothing but answers like one: distinct numbers for its constants,
+ *  success for every status, an empty program, so Pixi's renderer comes up and the boot runs on. */
+function webgl() {
+  const constants = new Map();
+  const constant = (name) => {
+    if (!constants.has(name)) constants.set(name, 0x8000 + constants.size);
+    return constants.get(name);
+  };
+  const program = new Set(['ACTIVE_ATTRIBUTES', 'ACTIVE_UNIFORMS', 'ACTIVE_UNIFORM_BLOCKS', 'ATTACHED_SHADERS']);
+  const answers = {
+    canvas: null,
+    drawingBufferWidth: 1170,
+    drawingBufferHeight: 2532,
+    isContextLost: () => false,
+    // as WeChat on iOS reports it: no stencil buffer, which Pixi 8.23's WebGL probe rejects
+    getContextAttributes: () => ({ alpha: true, antialias: false, stencil: false, depth: true, premultipliedAlpha: true }),
+    getSupportedExtensions: () => [],
+    getExtension: () => null,
+    getParameter: (p) => p === constant('VERSION') ? 'WebGL 2.0' : p === constant('SHADING_LANGUAGE_VERSION') ? 'WebGL GLSL ES 3.00' : 16,
+    getShaderPrecisionFormat: () => ({ precision: 23, rangeMin: 127, rangeMax: 127 }),
+    getShaderParameter: () => true,
+    getProgramParameter: (_, p) => [...program].some((name) => constant(name) === p) ? 0 : true,
+    getShaderInfoLog: () => '',
+    getProgramInfoLog: () => '',
+    checkFramebufferStatus: () => constant('FRAMEBUFFER_COMPLETE'),
+    getError: () => 0,
+    getUniformBlockIndex: () => 0,
+    getAttribLocation: () => -1,
+  };
+  return new Proxy({}, { get(_, key) {
+    if (typeof key === 'symbol') return undefined;
+    if (key in answers) return answers[key];
+    if (/^[A-Z0-9_]+$/.test(key)) return constant(key);
+    return () => ({});
+  } });
+}
+
 const logged = [];
-const quiet = { log() {}, info() {}, warn() {}, debug() {}, error: (...args) => logged.push(args.map(String).join(' ')) };
+const said = [];
+const quiet = { log: (...a) => said.push(a.join(' ')), info: (...a) => said.push(a.join(' ')),
+  warn: (...a) => said.push('W ' + a.join(' ')), debug() {},
+  error: (...args) => logged.push(args.map((a) => (a && a.stack ? `${a}\n${a.stack}` : String(a))).join(' ')) };
 const ctx = {
   wx: stub(),
   console: quiet,
@@ -60,13 +169,25 @@ try {
   console.error(`  ${err && err.name}: ${err && err.message}`);
   process.exit(1);
 }
-// let the boot's promises run until it reaches WebGL
-await new Promise((done) => setTimeout(done, 2000));
-const missing = logged.find((line) => line.includes('ReferenceError'));
-if (missing) {
-  console.error('The WeChat boot reads a global a mini-game lacks:');
-  console.error(`  ${missing.split('\n')[0]}`);
+// let the boot run to its end
+await new Promise((done) => setTimeout(done, 3000));
+if (process.env.WX_LOAD_VERBOSE) console.log([...said, ...logged, [...asked].join(' ')].join('\n'));
+const failed = logged.find((line) => /boot failed|ReferenceError/.test(line));
+if (failed) {
+  console.error('The WeChat boot fails in a mini-game (a browser global it lacks?):');
+  console.error(`  ${failed.split('\n').slice(0, 3).join('\n  ')}`);
   process.exit(1);
 }
-console.log('WeChat bundle loads and boots up to WebGL without browser globals');
+if (process.env.WX_LOAD_VERBOSE)
+  console.log(`canvases: ${canvases.length}, WebGL on ${[...drawnOn].join(',')}\n${canvases.join('\n--\n')}`);
+if (!drawnOn.has(0)) {
+  console.error('WebGL never reaches the first wx.createCanvas(), the only one on screen: the game draws off screen');
+  console.error(`  WebGL on canvases ${[...drawnOn].join(',') || 'none'} of ${canvases.length} (Pixi fell back to 2D?)`);
+  process.exit(1);
+}
+if (!asked.has('onTouchStart')) {
+  console.error('The WeChat boot did not get as far as listening for touches within 3 s');
+  process.exit(1);
+}
+console.log('WeChat bundle loads and boots in a mini-game without browser globals');
 process.exit(0);

@@ -8,6 +8,11 @@ afterEach(() => {
   vi.resetModules();
 });
 
+interface Listens {
+  addEventListener(type: string, fn: () => void): void;
+  removeEventListener(type: string, fn: () => void): void;
+}
+
 /** Loads the module afresh in a mini-game without navigator or performance, whose clock counts
  *  `perMs` ticks a millisecond; returns what it put on GameGlobal. */
 async function install(perMs: number) {
@@ -18,10 +23,17 @@ async function install(perMs: number) {
   vi.stubGlobal('GameGlobal', game);
   vi.stubGlobal('navigator', undefined);
   vi.stubGlobal('performance', undefined);
+  vi.stubGlobal('document', undefined);
+  vi.stubGlobal('URLSearchParams', undefined);
   vi.stubGlobal('wx', { getPerformance: () => ({ now: () => ms * perMs }) });
   await import('./wxGlobals');
   vi.restoreAllMocks();
-  return game as { navigator: { userAgent: string }; performance: { now(): number } };
+  return game as unknown as Listens & {
+    navigator: { userAgent: string };
+    performance: { now(): number };
+    document: Listens & { hidden: boolean };
+    URLSearchParams: typeof URLSearchParams;
+  };
 }
 
 describe('wxGlobals', () => {
@@ -40,10 +52,32 @@ describe('wxGlobals', () => {
     expect(game.performance.now()).toBe(1021);
   });
 
+  it('lets Pixi add and remove listeners on the global object and its document', async () => {
+    const game = await install(1000);
+    for (const target of [game, game.document]) {
+      expect(() => target.addEventListener('resize', () => {})).not.toThrow();
+      expect(() => target.removeEventListener('resize', () => {})).not.toThrow();
+    }
+    expect(game.document.hidden).toBe(false);
+  });
+
+  it('reads and writes queries as the boot and the backend do', async () => {
+    const Params = (await install(1000)).URLSearchParams;
+    const read = new Params('?api=http%3A%2F%2Fx&still&a=1+2');
+    expect([read.get('api'), read.has('still'), read.get('still'), read.get('a'), read.get('none')])
+      .toEqual(['http://x', true, '', '1 2', null]);
+    const built = new Params({ h: 'wechat', s: 'a b' });
+    built.set('ms', '12');
+    built.set('h', 'web');
+    expect(`${built}`).toBe('s=a%20b&ms=12&h=web');
+    expect(new Params().toString()).toBe('');
+  });
+
   it('leaves the globals of a host that has them alone', async () => {
-    const game: Record<string, unknown> = {};
+    const game: Record<string, unknown> = { addEventListener() {} };
     vi.stubGlobal('GameGlobal', game);
+    vi.stubGlobal('document', {});
     await import('./wxGlobals');
-    expect(game).toEqual({});
+    expect(Object.keys(game)).toEqual(['addEventListener']);
   });
 });

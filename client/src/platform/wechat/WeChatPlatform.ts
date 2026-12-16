@@ -1,4 +1,4 @@
-import { Application, DOMAdapter } from 'pixi.js';
+import { Application, DOMAdapter, WebGLRenderer } from 'pixi.js';
 import type { DragStick, Vec2 } from '../../game/dragStick';
 import type { Battery, DeviceInfo } from '../../game/quality';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
@@ -169,8 +169,7 @@ export class WeChatPlatform implements Platform {
 
     DOMAdapter.set(WeChatAdapter);
 
-    const app = new Application();
-    await app.init({
+    const options = {
       canvas: wxCanvas as unknown as HTMLCanvasElement,
       width: info.windowWidth,
       height: info.windowHeight,
@@ -178,9 +177,15 @@ export class WeChatPlatform implements Platform {
       antialias: msaa,
       resolution: Math.min(info.pixelRatio || 1, 2),
       autoDensity: false,
-      preference: 'webgl',
       manageImports: false,
-    });
+    };
+    // Application.init's own steps, with the WebGL renderer chosen here: Pixi 8.23's probe asks
+    // for a stencil buffer, WeChat on iOS gives none, and Pixi then drew with its 2D fallback on
+    // the screen canvas, which shows black (WebGL itself works there; only masks need a stencil).
+    const app = new Application();
+    app.renderer = new WebGLRenderer();
+    await app.renderer.init(options);
+    for (const plugin of Application._plugins) plugin.init.call(app, options);
     return app;
   }
 
