@@ -3,6 +3,13 @@ import './platform/wechat/wxGlobals';
 // WeChat forbids eval / new Function. This swaps Pixi's generated shader/uniform code for
 // eval-free versions, so it must load before the renderer is constructed.
 import 'pixi.js/unsafe-eval';
+// The renderer is made with manageImports: false (WeChatAdapter.ts), so Pixi never loads its
+// browser environment (pixi.js/browser), which is what registers the event system and the
+// filter system. Without the events no card or button took a tap (the stick reads touches
+// itself), and without the filters no filter drew. Only these two: the rest of the browser
+// environment (accessibility, DOM elements) reaches for a document.
+import 'pixi.js/events';
+import 'pixi.js/filters';
 import { boot } from './boot';
 import { DEFAULT_SCENE } from './game/scene';
 import { WeChatPlatform } from './platform/wechat/WeChatPlatform';

@@ -90,3 +90,15 @@ function tap(
     // best-effort, see doc comment above
   }
 }
+
+/** The screen canvas's place on screen, for Pixi's EventSystem: it maps a touch through
+ *  getBoundingClientRect only when the canvas `isConnected`, which a wx canvas is not, and else
+ *  takes the touch for canvas pixels and divides it by the resolution: on a 2x screen every tap
+ *  landed at half its place, so no card or button could be hit (the stick reads touches itself). */
+export function placeOnScreen(canvas: unknown, width: number, height: number): void {
+  const c = canvas as { getBoundingClientRect?: () => DOMRect; style?: Record<string, unknown>; isConnected?: boolean };
+  // always ours: a wx canvas may bring one of its own, which need not describe the screen
+  c.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width, height, right: width, bottom: height }) as DOMRect;
+  c.style ??= {};
+  if (!c.isConnected) Object.defineProperty(c, 'isConnected', { value: true, configurable: true });
+}

@@ -2,13 +2,14 @@ import { Application, DOMAdapter, WebGLRenderer } from 'pixi.js';
 import type { DragStick, Vec2 } from '../../game/dragStick';
 import type { Battery, DeviceInfo } from '../../game/quality';
 import { SafeStore, type KeyValueStore } from '../../meta/saveStore';
-import { NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads, type AudioHost, type Banner, type Insets, type Platform,
-  type Portal, type Store, type TextAsk } from '../types';
+import { NO_AD_PRIVACY, NO_BANNER, NO_PORTAL, type AdPrivacy, type Ads, type AppUpdates, type AudioHost, type Banner, type Insets,
+  type Platform, type Portal, type Store, type TextAsk } from '../types';
 import { WeChatAdapter } from './WeChatAdapter';
 import { weChatAds } from './weChatAds';
 import { weChatStore } from './weChatStorage';
+import { weChatUpdates } from './weChatUpdates';
 import { WeChatMusicDeck } from './weChatMusicDeck';
-import { installWeChatEventBridge, type WeChatEventBridge } from './weChatDomEvents';
+import { installWeChatEventBridge, placeOnScreen, type WeChatEventBridge } from './weChatDomEvents';
 
 // WeChat mini-game host (adapted from daydayup's WeChatPlatform).
 //  - The first wx.createCanvas() is the on-screen canvas; it is created before the adapter
@@ -25,6 +26,8 @@ export class WeChatPlatform implements Platform {
   readonly banner: Banner = NO_BANNER;
   readonly adPrivacy: AdPrivacy = NO_AD_PRIVACY;
   readonly store: Store | null = null;
+  /** A released version's update, offered from the lobby once WeChat has downloaded it. */
+  readonly updates: AppUpdates | undefined = weChatUpdates(wx.getUpdateManager?.());
   // wx.createWebAudioContext implements the Web Audio API; it is missing on old base
   // libraries, so it is feature-detected. No autoplay gate here, but a touch still resumes
   // a context the system suspended. The game's sound mixes with the player's own music rather
@@ -150,22 +153,7 @@ export class WeChatPlatform implements Platform {
     const info = wx.getWindowInfo();
 
     this.bridge = installWeChatEventBridge(wxCanvas);
-    const c = wxCanvas as unknown as {
-      getBoundingClientRect?: () => DOMRect;
-      style?: Record<string, unknown>;
-    };
-    c.getBoundingClientRect ??= () =>
-      ({
-        x: 0,
-        y: 0,
-        left: 0,
-        top: 0,
-        width: info.windowWidth,
-        height: info.windowHeight,
-        right: info.windowWidth,
-        bottom: info.windowHeight,
-      }) as DOMRect;
-    c.style ??= {};
+    placeOnScreen(wxCanvas, info.windowWidth, info.windowHeight);
 
     DOMAdapter.set(WeChatAdapter);
 

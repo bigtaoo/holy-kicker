@@ -98,7 +98,8 @@ function updatePanel(s: Exclude<UpdateStep, { step: 'none' }>, w: number, h: num
     no.position.set(BOX_W / 2 - 60 - 170, top + boxH - 120);
     box.addChild(yes, no);
   }
-  if (s.step === 'offer') {
+  // WeChat names no version
+  if (s.step === 'offer' && s.version) {
     const version = label(t('update.version', { v: s.version }), 48, COLORS.dim);
     version.y = top + 400;
     box.addChild(version);

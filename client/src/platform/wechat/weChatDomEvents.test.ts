@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeWxRuntime } from '../../testkit/fakeWxRuntime';
 import { WeChatAdapter } from './WeChatAdapter';
-import { installWeChatEventBridge } from './weChatDomEvents';
+import { installWeChatEventBridge, placeOnScreen } from './weChatDomEvents';
+import { double } from '../../testkit/double';
+import type { EventSystem } from 'pixi.js';
 
 // The two pieces that let Pixi run in the mini-game: the DOM adapter over `wx`, and the
 // listener registry that feeds touches to Pixi's EventSystem as a mouse.
@@ -85,5 +87,22 @@ describe('WeChatAdapter', () => {
     expect([WeChatAdapter.getBaseUrl(), WeChatAdapter.getFontFaceSet()]).toEqual(['', null]);
     await expect(WeChatAdapter.fetch('x.png')).rejects.toThrow('assets load via createImage');
     expect(() => WeChatAdapter.parseXML('<a/>')).toThrow('not implemented');
+  });
+});
+
+describe('placeOnScreen', () => {
+  it("lets Pixi's EventSystem map a touch to the same place on a 2x screen", async () => {
+    const { EventSystem } = await import('pixi.js');
+    const canvas: Record<string, unknown> = { width: 780, height: 1688 };
+    const map = (x: number, y: number) => {
+      const point = { x: 0, y: 0 };
+      EventSystem.prototype.mapPositionToPoint.call(double<EventSystem>({ domElement: canvas, resolution: 2 }), double(point), x, y);
+      return point;
+    };
+    // a wx canvas is not connected: Pixi takes the touch for canvas pixels and halves it
+    expect(map(195, 422)).toEqual({ x: 97.5, y: 211 });
+    placeOnScreen(canvas, 390, 844);
+    expect(map(195, 422)).toEqual({ x: 195, y: 422 });
+    expect(map(390, 844)).toEqual({ x: 390, y: 844 });
   });
 });

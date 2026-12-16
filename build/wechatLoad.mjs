@@ -6,7 +6,8 @@
 // catches a bundle that reads one: Pixi 8.23 read `navigator` at load and the game stayed white on
 // every phone, then the boot needed `performance`, listener functions on globalThis and its document,
 // and URLSearchParams (platform/wechat/wxGlobals.ts stands them in). The boot runs to the end (touch
-// handlers, share menu); any error it logs as failed fails the check. Run after `npm run build:wechat`;
+// handlers, share menu); any error it logs as failed fails the check, and so does a bundle whose
+// Pixi has no event system (it took no tap at all on a phone). Run after `npm run build:wechat`;
 // WX_LOAD_VERBOSE=1 prints what it logged and which wx APIs it touched.
 import { existsSync, readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
@@ -67,8 +68,11 @@ function canvas() {
   const c = stub();
   const index = canvases.length;
   canvases.push(new Error().stack.split('\n').slice(2, 6).join('\n'));
+  // what the game sets on it (size, listener functions) stays, as on a wx canvas
+  const own = new Map();
   return new Proxy(c, {
     get(target, key) {
+      if (own.has(key)) return own.get(key);
       if (key === 'getContext') {
         return (type) => {
           if (/webgl/.test(type)) {
@@ -80,7 +84,8 @@ function canvas() {
       }
       return target[key];
     },
-    set: (target, key, value) => Reflect.set(target, key, value),
+    set: (_, key, value) => (own.set(key, value), true),
+    defineProperty: (_, key, desc) => (own.set(key, desc.value), true),
   });
 }
 
@@ -158,6 +163,18 @@ const ctx = {
   cancelAnimationFrame: clearTimeout,
 };
 ctx.GameGlobal = ctx;
+// which events are listened for on the global: none until the bundle stands the function in
+// (wxGlobals.ts), then every registration through it is seen. Pixi's event system listens for
+// `mouseup` there; without that system no tap reaches a card or a button.
+const listened = new Set();
+let addListener;
+Object.defineProperty(ctx, 'addEventListener', {
+  get() {
+    const fn = addListener;
+    return fn && ((type, ...rest) => (listened.add(type), fn(type, ...rest)));
+  },
+  set: (fn) => void (addListener = fn),
+});
 createContext(ctx);
 // the boot is async and needs WebGL; its rejection is the stub's, not the bundle's
 process.on('unhandledRejection', () => {});
@@ -187,6 +204,11 @@ if (!drawnOn.has(0)) {
 }
 if (!asked.has('onTouchStart')) {
   console.error('The WeChat boot did not get as far as listening for touches within 3 s');
+  process.exit(1);
+}
+if (!listened.has('mouseup')) {
+  console.error("Pixi's event system never listens: no tap reaches a card or a button (is pixi.js/events imported?)");
+  console.error(`  listened for on the global: ${[...listened].join(', ') || 'nothing'}`);
   process.exit(1);
 }
 console.log('WeChat bundle loads and boots in a mini-game without browser globals');

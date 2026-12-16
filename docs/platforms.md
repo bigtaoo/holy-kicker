@@ -87,6 +87,13 @@ portal:
 `client/wechat/share/<lang>.jpg`, and a one-line pitch) and to Moments (the pitch over the icon).
 No share rewards: WeChat bans incentivised sharing.
 
+**WeChat updates:** WeChat checks for a newer release at each cold start and downloads it by
+itself, but takes it only at the next cold start. The lobby's update panel (the one the iOS app's
+hot updates use, `ui/panels/updatePrompt.ts`) offers it as soon as it is downloaded, with no
+version number (WeChat names none); Update restarts into it (`platform/wechat/weChatUpdates.ts`).
+A preview or trial build never hears of one: testing one, delete the old mini-game from 最近使用 or
+use the capsule's 重新进入小程序, since a game left in the background comes back on its old code.
+
 **GameDistribution** (`platform/gamedistribution/`, the corgi first): GD's own HTML5 SDK, not
 Bridge. GD forbids every ad, analytics or request but its own and any outgoing link, so this host
 is offline like WeChat (`apiBase` null, the backend's address left out of the bundle and the

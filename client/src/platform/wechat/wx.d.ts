@@ -291,6 +291,16 @@ interface Wx {
   onShareAppMessage?: (cb: () => { title?: string; imageUrl?: string; query?: string }) => void;
   /** Base library 2.11.3+: what a share to Moments shows (the icon unless `imageUrl`). */
   onShareTimeline?: (cb: () => { title?: string; imageUrl?: string; query?: string }) => void;
+  /** Base library 1.9.90+: the release's own update, checked by WeChat at each cold start (weChatUpdates.ts). */
+  getUpdateManager?: () => WxUpdateManager;
+}
+
+interface WxUpdateManager {
+  onCheckForUpdate(cb: (r: { hasUpdate: boolean }) => void): void;
+  /** The new version is downloaded; applyUpdate restarts the game into it. */
+  onUpdateReady(cb: () => void): void;
+  onUpdateFailed(cb: () => void): void;
+  applyUpdate(): void;
 }
 
 declare const wx: Wx;
