@@ -8,12 +8,16 @@ with both empty the build has no ads at all (`NO_ADS`, the state it ships in tod
 
 ## The AppID
 
-`client/wechat/project.config.json` holds `wx25a3b18a3e83ffce`, a mini-game account registered
-for another game and borrowed for testing. It can preview on a phone but must not release Holy
-Kicker: the account's name, category and filings belong to that game. The release needs a
-mini-game account of its own (individual subject, free, no virtual payment, so no 版号), which
-waits on a mainland phone number for the account, the 小程序备案 and the 软著 portal. Every
-console step below happens on that new account.
+`client/wechat/project.config.json` holds `wx25a3b18a3e83ffce`, the owner's individual mini-game
+account (认证 2026-03-23, category 游戏 > 休闲游戏). It was registered for another game, never
+released, and on 2026-12-17 was turned over to Holy Kicker: name 蹴鞠僧 (in review, up to 7 working
+days), the store icon as its avatar, the zh tagline as its intro. The short name (still 加加) can
+change once the name passes. Before release it needs the 小游戏备案 (about 10 working days; the
+signed 著作权自我声明 and 代备案授权书 in its draft were signed for the old name, so sign again):
+the build is offline, so it files as 单机 and, per the console, needs no 小程序备案 (the step with
+the MIIT text to a mainland phone). Do not rename the game or move the account during a filing, or
+both filings start over. The owner submits the trial build and the review; never click 发布 without
+their word.
 
 A phone preview (DevTools logged in, 设置 → 安全设置 → 服务端口 on), after `npm run build:wechat`:
 

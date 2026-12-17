@@ -16,7 +16,7 @@ and upload steps: CLAUDE.md "Layout" and [store.md](store.md); iOS: [ios.md](ios
 | iOS (Capacitor, AdMob, the ad-free card; docs/ios.md) | Live: the monk's app on the App Store, its web layer updated by hot updates; the corgi's app (Corgi Commando) built, not submitted |
 | CrazyGames (SDK v3) | Kept, not in use: neither game is on CrazyGames. The monk was turned down after its Basic Launch numbers missed the benchmarks, the corgi twice (2026-10-27, 2026-11-03) |
 | GameDistribution (GD's SDK, offline) | Kept, not in use: the corgi's draft was turned down (2026-11-03) |
-| WeChat mini-game | Shelved: no mainland account to publish it from yet; the build is kept and checked, not released (its ads: docs/wechat-ads.md) |
+| WeChat mini-game | Not released: the account (蹴鞠僧, renamed 2026-12-17) waits on its 小游戏备案; the build is kept and checked (the account and its ads: docs/wechat-ads.md) |
 
 The game first targeted CrazyGames, from the plumbing in `D:\daydayup`
 (`client/src/platform/crazygames/`, `design/20-game-portals.md`, which lists the platform
