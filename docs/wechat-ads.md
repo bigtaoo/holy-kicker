@@ -12,10 +12,12 @@ with both empty the build has no ads at all (`NO_ADS`, the state it ships in tod
 account (认证 2026-03-23, category 游戏 > 休闲游戏). It was registered for another game, never
 released, and on 2026-12-17 was turned over to Holy Kicker: name 蹴鞠僧 (in review, up to 7 working
 days), the store icon as its avatar, the zh tagline as its intro. The short name (still 加加) can
-change once the name passes. Before release it needs the 小游戏备案 (about 10 working days; the
-signed 著作权自我声明 and 代备案授权书 in its draft were signed for the old name, so sign again):
-the build is offline, so it files as 单机 and, per the console, needs no 小程序备案 (the step with
-the MIIT text to a mainland phone). Do not rename the game or move the account during a filing, or
+change once the name passes. Before release it needs the 小游戏备案 (about 10 working days). Its
+first page is filled in (动作类 › 动作角色扮演, 单机); the build is offline, so it files as 单机 and,
+per the console, needs no 小程序备案 (the step with the MIIT text to a mainland phone). The
+著作权自我声明 and 代备案授权书 it asks the admin to sign by QR print the account's current name,
+so they are signed only once 蹴鞠僧 has passed (a new signature replaces the old one); the form's
+next page opens after that. Do not rename the game or move the account during a filing, or
 both filings start over. The owner submits the trial build and the review; never click 发布 without
 their word.
 
