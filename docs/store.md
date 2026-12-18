@@ -465,7 +465,11 @@ three weeks' notice; the next big update should be nominated that early.
 15 Game Center items (3 boards, 12 achievements, each a `gameCenter*Version` item; `ascApi.mjs`
 prints a state error's associated errors, which name what blocks an item). The ad-free card's new
 texts and the promotion image go separately, by `POST /v1/inAppPurchaseSubmissions` (the card itself
-was approved with 1.0).
+was approved with 1.0). It was approved within two days and released by hand on 2026-12-18
+(`releaseType` MANUAL: `POST /v1/appStoreVersionReleaseRequests` naming the version; the public
+lookup showed 1.1 within the hour). Released at once rather than held for Christmas: the new page
+and the rating prompt should be up before the Dec 25 peak, and a shell fix would wait on a slow
+holiday review.
 
 ### Languages
 
