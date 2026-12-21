@@ -13,9 +13,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "mongodb": "^7.10.0"
+    "mongodb": "^7.10.1"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7"
+    "@types/node": "^22.20.8"
   }
 }
