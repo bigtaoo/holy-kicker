@@ -41,8 +41,8 @@ export interface Platform {
   /** Whether key presses reach the game now (a portal's iframe keeps them until a click in it); unset where they always do. */
   keysReach?(): boolean;
   /**
-   * Since launch: whether the game ever had the keys (`focus`) and whether any key or pointer went down in it
-   * (`input`); unset where the keys always reach it.
+   * Since launch: whether the game ever had the keys (`focus`), whether any key or pointer went down in it
+   * (`input`) and whether a mouse moved over it (`hover`); unset where the keys always reach it.
    */
   attention?(): Attention;
   /**
@@ -177,6 +177,8 @@ export interface TextAsk {
 export interface Attention {
   focus: boolean;
   input: boolean;
+  /** A mouse moved over the game with no button held (hover steering); not counted in `input`. */
+  hover: boolean;
 }
 
 export interface Insets {

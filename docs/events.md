@@ -198,6 +198,7 @@ The game went to the background (tab hidden, app switched). It is the last thing
 | `tutorial` | `move`, `auto`, `gems`, `done` | The first run's hint step (`TutorialStep`, `client/src/ui/hud/tutorial.ts`). | first run only |
 | `focus` | boolean | The game ever had the keyboard focus since launch. | first run, on hosts with `platform.attention` (the web platform and those built on it; not WeChat) |
 | `input` | boolean | Any key or click reached the game. | same as `focus` |
+| `hover` | boolean | A mouse moved over the game with no button held (it steers the hero, and lets a desktop first run held for the keys go); not counted in `input`. Since 2026-12-21. | same as `focus` |
 
 The run fields come from `runLeave` (`client/src/net/leaveProps.ts`).
 
@@ -207,7 +208,7 @@ The run fields come from `runLeave` (`client/src/net/leaveProps.ts`).
   "minutes on screen on day 0" and the "Experiments" table's day-0 minutes (`ArmRow.minutes`).
 - `place` (and `wave` in a run) give where day 0 last left, for the driver "last left the game
   from".
-- Not read: `tab`, `chapter`, `level`, `kills`, `card`, `tutorial`, `focus`, `input`.
+- Not read: `tab`, `chapter`, `level`, `kills`, `card`, `tutorial`, `focus`, `input`, `hover`.
 
 ## alive
 
@@ -222,7 +223,7 @@ unpaused play while the run is playing.
 | `chapter`, `wave`, `level`, `kills`, `card` | as `leave` | The run so far (`runLeave`). | always |
 | `tutorial` | as `leave` | The hint step. | first run only |
 
-`alive` never carries `focus` or `input`.
+`alive` never carries `focus`, `input` or `hover`.
 
 **Read by**: `foldDayZero` (`server/src/players.ts`). It sets "last left from: run, wave N" for
 the driver "last left the game from". The other props are not read.
@@ -686,7 +687,7 @@ Every progression and tutorial event also carries:
 
 - `device` (`ios`, `android`, `desktop`, `other`), `form` (Bridge's `mobile`, `tablet`,
   `desktop`, `unknown`) and `touch` (`deviceFields`);
-- `focus` and `input` (attention);
+- `focus`, `input` and `hover` (attention);
 - `experiment` and `variant` (`armFields`, from the envelope's `exp`), once the install is
   tagged.
 

@@ -204,9 +204,13 @@ export class RunFlow {
       end: () => this.end(),
       cheer: () => h.sound.play('cleared'),
       gong: () => h.sound.play('bell'),
-      // a desktop first run, or one back from a revive's ad, waits for the keys; a pause panel opened meanwhile keeps it until Resume
+      // a desktop first run, or one back from a revive's ad, waits for the keys or a mouse that steers (moved over the game,
+      // which a portal's iframe sees before any click); a pause panel opened meanwhile keeps it until Resume
       hold: h.device === 'desktop' && h.platform.keysReach
-        ? { reach: () => h.platform.keysReach!(), start: () => void (hud.pauseShown || this.setPaused(false)) }
+        ? {
+          reach: () => h.platform.keysReach!() || !!h.platform.hover?.read(),
+          start: () => void (hud.pauseShown || this.setPaused(false)),
+        }
         : undefined,
     }, !!teach);
     // the clock only where time already matters: a chapter cleared before on this track (against its best), or a challenge

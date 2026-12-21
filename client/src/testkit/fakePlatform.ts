@@ -3,6 +3,7 @@
  * art), no ads, portal or banner unless asked for, and every host call a test may care about
  * recorded in `calls`.
  */
+import type { HoverPointer } from '../game/hoverSteer';
 import { InputHub } from '../game/input/inputHub';
 import { MemoryStore } from '../meta/saveStore';
 import { fakeApp, readPublicText } from './headless';
@@ -23,6 +24,8 @@ export interface FakeHost {
   vibrate?: boolean;
   /** Whether the keys reach the game now (a portal's iframe before a click: false); always, when left out. */
   keysReach?: () => boolean;
+  /** A desktop mouse over the canvas, which steers once moved (Platform.hover). */
+  hover?: HoverPointer;
   /** A web host, where a sideways screen plays in landscape (Platform.sideways). */
   sideways?: boolean;
   /** A host that makes weekly invite links (https://game.test/?w=<code>) and copies: each copy is recorded in `calls` as `copy <text>`. */
@@ -59,6 +62,7 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
     bindStick() {},
     readKeys: () => input.move(),
     ...(host.keysReach && { keysReach: host.keysReach }),
+    ...(host.hover && { hover: host.hover }),
     ...(host.sideways && { sideways: true }),
     readText: async (path) => readPublicText(path),
     readBinary: async (path) => {

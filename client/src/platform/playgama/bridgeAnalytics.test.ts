@@ -4,7 +4,7 @@ import { bridgeAnalytics } from './bridgeAnalytics';
 
 function rig() {
   const track = vi.fn();
-  const seen: Attention = { focus: false, input: false };
+  const seen: Attention = { focus: false, input: false, hover: false };
   let hide = () => {};
   const a = bridgeAnalytics({ track }, 'test', (cb) => void (hide = cb), { device: 'desktop', form: 'desktop', touch: false },
     () => ({ ...seen }));
@@ -17,12 +17,13 @@ describe('bridgeAnalytics', () => {
     a.event('tutorial', { step: 'move', secs: 0 });
     seen.focus = true;
     seen.input = true;
+    seen.hover = true;
     a.event('tutorial', { step: 'auto', secs: 4 });
     expect(track.mock.calls).toEqual([
       ['tutorial_step', { step_id: 'move', step_index: 1, seconds: 0, device: 'desktop', form: 'desktop', touch: false, focus: false,
-        input: false }],
+        input: false, hover: false }],
       ['tutorial_step', { step_id: 'auto', step_index: 2, seconds: 4, device: 'desktop', form: 'desktop', touch: false, focus: true,
-        input: true }],
+        input: true, hover: true }],
     ]);
   });
 

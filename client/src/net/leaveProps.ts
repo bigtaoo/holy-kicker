@@ -20,7 +20,7 @@ export function runLeave(s: SimState, chapter: number, kills: number, tutorial: 
   const p = s.players[0];
   const run = { chapter, wave: Math.max(1, s.wave), level: p.level, kills, card: p.offer.length > 0 };
   if (!tutorial) return run;
-  return seen ? { ...run, tutorial, focus: seen.focus, input: seen.input } : { ...run, tutorial };
+  return seen ? { ...run, tutorial, focus: seen.focus, input: seen.input, hover: seen.hover } : { ...run, tutorial };
 }
 
 /**

@@ -54,7 +54,12 @@ launch → load → silent sign-in → [first launch] chapter 1 → results → 
   who lets go stands still. Mouse pointers only, off in the iOS app; it only feeds the move
   command, the engine never knows (`client/src/game/hoverSteer.ts`). Desktop players who never
   moved the hero were most of the first-minute leavers (playtests.md "Data readings"). The
-  desktop move hint shows the arrow keys with "or just move the mouse" under them.
+  desktop move hint shows the arrow keys with "or just move the mouse" under them. A desktop first
+  run (or one back from a revive's ad) stands still while a portal's iframe keeps the keys, under
+  "Click the game first, then use the keys"; a click or a mouse moving over the game lets it go
+  (the iframe sees the mouse before it has the focus), and the click line stays until the keys
+  reach the game. Until 2026-12-21 only the focus let it go, so the mouse the hint offered did
+  nothing: 7 of 28 Playgama players who loaded on 12-15..16 never had the focus and left there.
 - **Lobby features unlock gradually:**
 
 | Unlocks at | Feature |

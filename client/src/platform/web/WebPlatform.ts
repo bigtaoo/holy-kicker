@@ -42,7 +42,7 @@ export class WebPlatform implements Platform {
   private pads = false; // a gamepad was connected: it is read every frame
   /** Fed by mouse pointers only, so a touch screen never steers by it. */
   readonly hover?: HoverPointer = new HoverPointer();
-  private seen: Attention = { focus: false, input: false };
+  private seen: Attention = { focus: false, input: false, hover: false };
   readonly storage: KeyValueStore = new SafeStore(browserStorage());
   readonly portal: Portal = NO_PORTAL;
   readonly ads: Ads = import.meta.env.DEV && new URLSearchParams(location.search).get('ads') === 'fake' ? FAKE_ADS : NO_ADS;
@@ -238,6 +238,7 @@ export class WebPlatform implements Platform {
     canvas.addEventListener('pointermove', (e) => {
       stick.move(e.pointerId, e.clientX, e.clientY);
       if (!this.hover || e.pointerType !== 'mouse' || e.buttons !== 0) return;
+      this.seen.hover = true;
       // in app.screen units, also where the canvas is scaled by CSS (dev ?record)
       const r = canvas.getBoundingClientRect();
       if (r.width > 0 && r.height > 0)

@@ -4,6 +4,7 @@ import { t } from '../../../../i18n';
 import { TUTORIAL_AUTO, TUTORIAL_GEMS, TUTORIAL_MOVE } from '../../../hud/tutorial';
 import { liveRun, playUntil } from '../../../../testkit/liveRun';
 import { NO_PORTAL } from '../../../../platform/types';
+import { HoverPointer } from '../../../../game/hoverSteer';
 
 describe("the first run's tutorial on a live run", { timeout: 30_000 }, () => {
   it('asks the phone player to move, then teaches the kicks and the gems, then goes', async () => {
@@ -44,6 +45,23 @@ describe("the first run's tutorial on a live run", { timeout: 30_000 }, () => {
     reach = true;
     await run.ticks(TICK_RATE);
     expect(told).toEqual(['start']);
+    expect(run.faults).toEqual([]);
+  });
+
+  it('lets a held desktop first run go once the mouse moves over the game, the click hint staying until the keys reach it', async () => {
+    // a portal's iframe sees the mouse before any click gives it the keys; the hint says moving it is enough
+    const hover = new HoverPointer();
+    const told: string[] = [];
+    const portal = { ...NO_PORTAL, gameplayStart: () => told.push('start') };
+    const run = await liveRun({ save: {}, device: 'desktop', keysReach: () => false, hover, portal });
+    const at = run.sim().tick;
+    await run.tick(TICK_RATE);
+    expect(run.sim().tick).toBe(at);
+    hover.move(100, 100);
+    await run.ticks(TICK_RATE);
+    expect(run.sim().tick).toBeGreaterThan(at);
+    expect(told).toEqual(['start']);
+    expect(run.texts()).toContain(t('tutorial.click'));
     expect(run.faults).toEqual([]);
   });
 

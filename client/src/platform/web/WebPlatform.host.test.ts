@@ -124,7 +124,7 @@ describe('WebPlatform host calls', () => {
     const stick = new DragStick();
     const spy = { down: vi.spyOn(stick, 'down'), move: vi.spyOn(stick, 'move'), up: vi.spyOn(stick, 'up') };
     p.bindStick({ canvas } as unknown as Application, stick);
-    expect(p.attention()).toEqual({ focus: true, input: false });
+    expect(p.attention()).toEqual({ focus: true, input: false, hover: false });
     canvas.dispatch('pointerdown', { pointerId: 3, clientX: 10, clientY: 20 } as never);
     canvas.dispatch('pointermove', { pointerId: 3, clientX: 30, clientY: 20 } as never);
     canvas.dispatch('pointercancel', { pointerId: 3 } as never);
@@ -134,7 +134,7 @@ describe('WebPlatform host calls', () => {
     expect(p.readKeys()).toEqual({ x: 0, y: 0 });
   });
 
-  it('feeds the hover from a mouse with no button held, in screen units, never from touch', () => {
+  it('feeds the hover from a mouse with no button held, in screen units, never from touch, and notes it apart from input', () => {
     const p = platform();
     const canvas = Object.assign(b.document.createElement('canvas'), {
       getBoundingClientRect: () => ({ left: 100, top: 0, width: 500, height: 1000 }),
@@ -145,8 +145,10 @@ describe('WebPlatform host calls', () => {
     expect(hover.read()).toBeNull();
     canvas.dispatch('pointermove', { pointerId: 1, pointerType: 'mouse', buttons: 1, clientX: 200, clientY: 100 } as never);
     expect(hover.read()).toBeNull();
+    expect(p.attention().hover).toBe(false);
     canvas.dispatch('pointermove', { pointerId: 1, pointerType: 'mouse', buttons: 0, clientX: 200, clientY: 100 } as never);
     expect(hover.read()).toEqual({ x: 200, y: 200 });
+    expect(p.attention()).toMatchObject({ input: false, hover: true });
     // a click hands the steering to the drag
     canvas.dispatch('pointerdown', { pointerId: 1, pointerType: 'mouse', clientX: 200, clientY: 100 } as never);
     expect(hover.read()).toBeNull();
