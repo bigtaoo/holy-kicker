@@ -65,6 +65,25 @@ describe("the first run's tutorial on a live run", { timeout: 30_000 }, () => {
     expect(run.faults).toEqual([]);
   });
 
+  it('keeps the pause panel off a held first run that the portal pauses, so the mouse still starts it', async () => {
+    const hover = new HoverPointer();
+    const run = await liveRun({ save: {}, device: 'desktop', keysReach: () => false, hover });
+    const at = run.sim().tick;
+    run.platform.hide();
+    await run.tick(3);
+    expect(run.texts()).not.toContain(t('run.resume'));
+    expect(run.texts()).toContain(t('tutorial.click'));
+    expect(run.sim().tick).toBe(at);
+    hover.move(100, 100);
+    await run.ticks(TICK_RATE);
+    expect(run.sim().tick).toBeGreaterThan(at);
+    // once it plays, going to the background opens the panel as before
+    run.platform.hide();
+    await run.tick(3);
+    expect(run.texts()).toContain(t('run.resume'));
+    expect(run.faults).toEqual([]);
+  });
+
   it("takes the first run's opening level-ups itself and says what it gained", async () => {
     const run = await liveRun({ save: {} });
     run.steer('bot');

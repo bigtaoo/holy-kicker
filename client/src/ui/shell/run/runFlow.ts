@@ -111,9 +111,13 @@ export class RunFlow {
 
   constructor(private readonly host: RunHost) {}
 
-  /** The host went to the background: a fight waits on the pause panel, and is kept in case the game is closed for good. */
+  /**
+   * The host went to the background: a fight waits on the pause panel, and is kept in case the game is closed for good.
+   * A first run still held for the keys stands still already: a portal pausing it (Playgama does, as its page takes
+   * the focus for its consent dialog) must not put a menu over the click hint before the player has moved once.
+   */
   hidden(): void {
-    this.hud?.pauseForHost();
+    if (!this.watch?.held) this.hud?.pauseForHost();
     this.keep();
   }
 
