@@ -171,6 +171,27 @@ describe('PlaygamaPlatform portal', () => {
     expect(hidden).toHaveBeenCalledOnce();
   });
 
+  it('sends each boot step from a portal launch, and the last one reached when the boot fails', async () => {
+    const { host, p } = await platform();
+    p.bootStep('probe', 812.4);
+    p.bootStep('art', 1500);
+    p.bootStep('not-a-step', 1600);
+    p.bootFailed(2000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.tracked.map((t) => [t.event, t.data?.step_id, t.data?.step_index, t.data?.ms])).toEqual([
+      ['boot_step', 'probe', 1, 812],
+      ['boot_step', 'art', 4, 1500],
+      ['boot_failed', 'not-a-step', undefined, 2000],
+    ]);
+    expect(host.tracked[0].data).toMatchObject({ device: expect.any(String), form: expect.any(String) });
+    // a local preview stays out of the numbers
+    const mock = await platform({ id: 'mock' });
+    mock.p.bootStep('probe', 1);
+    mock.p.bootFailed(2);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mock.host.tracked).toEqual([]);
+  });
+
   it('reports a local preview as web and stays offline only in the sandbox', async () => {
     const mock = await platform({ id: 'mock' });
     expect([mock.p.host, mock.p.backendBlocked, mock.p.analytics]).toEqual(['web', false, undefined]);

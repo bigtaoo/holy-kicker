@@ -88,6 +88,8 @@ export function fakeBridge(o: { id?: string; rewarded?: boolean; interstitial?: 
   const subs = new Map<string, Listener[]>();
   const shows: string[] = [];
   const messages: string[] = [];
+  /** Bridge custom analytics events, in order. */
+  const tracked: { event: string; data?: Record<string, string | number | boolean> }[] = [];
   const on = (event: string, cb: Listener) => void subs.set(event, [...(subs.get(event) ?? []), cb]);
   const fire = (event: string, ...args: unknown[]) => subs.get(event)?.forEach((cb) => cb(...args));
   const sdk: BridgeShape = {
@@ -104,12 +106,13 @@ export function fakeBridge(o: { id?: string; rewarded?: boolean; interstitial?: 
       checkAdBlock: async () => o.adblock === true,
     },
     device: { type: 'mobile' },
-    analytics: { send: () => {} },
+    analytics: { send: (event: string, data?: Record<string, string | number | boolean>) => void tracked.push({ event, data }) },
   };
   return {
     sdk,
     shows,
     messages,
+    tracked,
     /** One state of the rewarded ad: loading, opened, rewarded, closed, failed. */
     rewarded: (...states: string[]) => states.forEach((s) => fire('rewarded_state_changed', s)),
     interstitial: (...states: string[]) => states.forEach((s) => fire('interstitial_state_changed', s)),

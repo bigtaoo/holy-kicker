@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armFields, deviceFields, GAP_MS, PerfSampler, progressionEvent, SAMPLE_MS, TARGET_FPS } from './telemetry';
+import { armFields, bootStepEvent, deviceFields, GAP_MS, PerfSampler, progressionEvent, SAMPLE_MS, TARGET_FPS } from './telemetry';
 
 describe('progressionEvent', () => {
   it('maps a run start to a bounded step', () => {
@@ -29,7 +29,26 @@ describe('progressionEvent', () => {
       seconds: 19 }]);
     // an older build's bare event meant done
     expect(progressionEvent('tutorial')).toEqual(['tutorial_completed', { step_id: 'done', step_index: 4, seconds: 0 }]);
-    for (const e of ['session', 'ad', 'iap', 'leave', 'perf', 'anomaly', 'buy'] as const) expect(progressionEvent(e, {})).toBeNull();
+    for (const e of ['session', 'ad', 'iap', 'perf', 'anomaly', 'buy'] as const) expect(progressionEvent(e, {})).toBeNull();
+  });
+
+  it("sends a run's beat and a leave with where the player was, keeping the place bounded", () => {
+    const run = { chapter: 2, wave: 7, level: 5, kills: 130, card: true };
+    expect(progressionEvent('alive', { ...run, tutorial: 'gems' })).toEqual(['run_alive', { chapter: 2, wave: 7, hero_level: 5, kills: 130,
+      card: true, tutorial: 'gems' }]);
+    expect(progressionEvent('leave', { place: 'run', secs: 95, ...run })).toEqual(['session_leave', { place: 'run', seconds: 95, chapter: 2,
+      wave: 7, hero_level: 5, kills: 130, card: true }]);
+    expect(progressionEvent('leave', { place: 'lobby', secs: 12, tab: 'gear' })).toEqual(['session_leave', { place: 'lobby', seconds: 12,
+      tab: 'gear' }]);
+    expect(progressionEvent('leave', { place: 'somewhere', secs: 3 })).toEqual(['session_leave', { place: 'other', seconds: 3 }]);
+  });
+});
+
+describe('bootStepEvent', () => {
+  it("numbers boot.ts's steps in order and drops any other", () => {
+    expect(bootStepEvent('probe', 640.6)).toEqual(['boot_step', { step_id: 'probe', step_index: 1, ms: 641 }]);
+    expect(bootStepEvent('started', 4000)).toEqual(['boot_step', { step_id: 'started', step_index: 8, ms: 4000 }]);
+    expect(bootStepEvent('script', 10)).toBeNull();
   });
 });
 

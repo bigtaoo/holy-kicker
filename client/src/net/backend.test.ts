@@ -70,6 +70,18 @@ describe('Backend', () => {
     expect(shared).toEqual([true, false, true]);
   });
 
+  it("tells a host's own analytics where the player left even offline, and only a host that has one listens", () => {
+    const seen: string[] = [];
+    const host = { ...platform(), analytics: { event: (e: string) => void seen.push(e), share: () => {}, frame: () => {} } };
+    const net = new Backend(host, null, '1.0.0', () => 'en');
+    net.onLeave(() => ({ place: 'lobby', secs: 4 }));
+    host.hide();
+    expect(seen).toEqual(['leave']);
+    const bare = platform();
+    new Backend(bare, null, '1.0.0', () => 'en').onLeave(() => ({ place: 'lobby', secs: 1 }));
+    expect(() => bare.hide()).not.toThrow();
+  });
+
   it('does nothing offline', async () => {
     const calls = server({ ok: true });
     const net = new Backend(platform(), null, '1.0.0', () => 'en');

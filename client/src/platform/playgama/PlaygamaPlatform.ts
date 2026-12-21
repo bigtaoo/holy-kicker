@@ -11,7 +11,7 @@ import { webAudioHost } from '../web/webAudio';
 import { BridgeStore, PlaygamaBridge } from './bridge';
 import { bridgeAnalytics } from './bridgeAnalytics';
 import { bridgeBoards } from './bridgeBoards';
-import { deviceFields } from './telemetry';
+import { bootStepEvent, deviceFields } from './telemetry';
 import { portalDevice } from '../portalDevice';
 import { THEME, type Theme } from '../../theme';
 
@@ -53,6 +53,10 @@ export class PlaygamaPlatform extends WebPlatform {
   readonly analytics?: HostAnalytics;
   readonly boards?: HostBoards;
   readonly backendBlocked: boolean;
+  /** Where a portal launch plays (deviceFields), for the boot's own events; null on a preview or the QA tool. */
+  private readonly where: Record<string, PropValue> | null = null;
+  /** The last boot step reached, which `bootFailed` names. */
+  private booted = 'script';
 
   private constructor(private readonly bridge: PlaygamaBridge, private readonly saves: BridgeStore | null) {
     super();
@@ -74,9 +78,10 @@ export class PlaygamaPlatform extends WebPlatform {
     const web = webAudioHost();
     this.audio = web && { ...web, onHostMute: (cb) => bridge.onMute(cb) };
     // only from the portal itself: a local preview and the QA tool stay out of the game's numbers
-    if (this.host === 'playgama')
-      this.analytics = bridgeAnalytics(bridge, __HK_BUILD__, (cb) => this.onHide(cb),
-        deviceFields(navigator.userAgent, navigator.maxTouchPoints || 0, bridge.deviceType()), () => this.attention());
+    if (this.host === 'playgama') {
+      const device = (this.where = deviceFields(navigator.userAgent, navigator.maxTouchPoints || 0, bridge.deviceType()));
+      this.analytics = bridgeAnalytics(bridge, __HK_BUILD__, (cb) => this.onHide(cb), device, () => this.attention());
+    }
     const rewardedOk = async () => bridge.rewardedSupported() && !(await bridge.hasAdblock());
     this.ads = {
       rewardedAvailable: rewardedOk,
@@ -84,6 +89,22 @@ export class PlaygamaPlatform extends WebPlatform {
       midgame: (started) => bridge.interstitial(started),
       adFree: () => false,
     };
+  }
+
+  /**
+   * A boot step as boot.ts reaches it (BootOptions.stage), to Playgama's telemetry from a portal launch: the
+   * launches that never get ready say how far they got. Before the save is read, so a player who turned
+   * sharing off sends these anonymous steps too, as Bridge's own telemetry runs then.
+   */
+  bootStep(stage: string, ms = performance.now()): void {
+    this.booted = stage;
+    const step = bootStepEvent(stage, ms);
+    if (this.where && step) this.bridge.track(step[0], { ...step[1], ...this.where });
+  }
+
+  /** The boot threw: `boot_failed` names the last step it reached (the error itself Bridge reports on its own). */
+  bootFailed(ms = performance.now()): void {
+    if (this.where) this.bridge.track('boot_failed', { step_id: this.booted, ms: Math.round(ms), ...this.where });
   }
 
   /** The platform's pause counts as going to the background too. */

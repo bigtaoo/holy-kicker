@@ -12,8 +12,10 @@ problem reports either). Their numbers are in Playgama's telemetry only: Bridge'
 ad events, plus ours through `bridge.analytics.send` (`client/src/platform/playgama/telemetry.ts`):
 `progression_started` / `_completed` / `_failed` per chapter and mode, the first run's tutorial
 funnel (`tutorial_step` as each hint comes up, `step_id` `move` / `auto` / `gems` with `step_index`
-1–3, then `tutorial_completed`, `done` and 4, each with `seconds` into the run), and a
-`performance_sample` every 30 s of battle. A run's end also carries that run's own stutters
+1–3, then `tutorial_completed`, `done` and 4, each with `seconds` into the run), a `run_alive` each
+minute of play and a `session_leave` as the page goes away (both with the wave; from 2026-12-21, so a
+session that ends mid-run says where), the boot's `boot_step`s (how far a launch that never got ready
+came), and a `performance_sample` every 30 s of battle. A run's end also carries that run's own stutters
 (`run_frame_count`, `run_fps_avg`, `run_frame_max_ms`, `run_frames_over_{100,250,500,1000}ms`, from
 c5277ab), so a funnel split by them shows whether stuttering runs are the ones given up. Each of ours also carries the player's device: `device`
 `ios` / `android` / `desktop` / `other`, `form` Bridge's `mobile` / `tablet` / `desktop` / `unknown`

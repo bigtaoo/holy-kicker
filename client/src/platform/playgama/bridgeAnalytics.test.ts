@@ -29,7 +29,7 @@ describe('bridgeAnalytics', () => {
 
   it('sends nothing once the player turned sharing off, nor events Playgama does not get', () => {
     const { a, track } = rig();
-    a.event('alive', { chapter: 1 });
+    a.event('perf', { chapter: 1 });
     a.share(false);
     a.event('run_start', { chapter: 1 });
     expect(track).not.toHaveBeenCalled();

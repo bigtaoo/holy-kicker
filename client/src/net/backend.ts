@@ -102,16 +102,19 @@ export class Backend {
     private readonly locale: () => string,
     private readonly outbox = new BoardOutbox(),
   ) {
+    // a host's own analytics hears the leave even where the backend is off (Playgama's sandbox)
+    if (base || platform.analytics) {
+      platform.onHide(() => {
+        if (this.leave) this.track('leave', this.leave());
+        for (const cb of this.hidden) cb();
+        void this.flushLast();
+      });
+    }
     if (!base) return;
     setInterval(() => {
       void this.flush();
       if (++this.ticks % RESEND_EVERY === 0) void this.resendBoards();
     }, FLUSH_EVERY * 1000);
-    platform.onHide(() => {
-      if (this.leave) this.track('leave', this.leave());
-      for (const cb of this.hidden) cb();
-      void this.flushLast();
-    });
   }
 
   /** The install's random id, made and kept the first time something needs it: a player who

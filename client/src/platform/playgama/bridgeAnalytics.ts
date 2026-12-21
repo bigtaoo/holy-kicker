@@ -4,9 +4,10 @@ import type { PlaygamaBridge } from './bridge';
 import { PerfSampler, RunStutter, armFields, progressionEvent } from './telemetry';
 
 // The game's one telemetry adapter for Playgama (telemetry.ts says what goes out): run events as
-// a progression funnel and `performance_sample`, both through Bridge's custom events until it has
-// system events. Nothing goes once the player turned sharing off; a held answer (the EEA before
-// the player says yes) does not stop it, as Bridge's own telemetry runs then too. Every event
+// a progression funnel, a run's per-minute beat and the session's leave, and `performance_sample`,
+// all through Bridge's custom events until it has system events. Nothing goes once the player
+// turned sharing off; a held answer (the EEA before the player says yes) does not stop it, as
+// Bridge's own telemetry runs then too. Every event
 // carries the player's device (deviceFields); the run and tutorial events also say whether the
 // game ever had the focus (`focus`: the keys could reach it) and the player ever pressed a key or
 // touched it (`input`), so a first run left unplayed tells "never got in" from "looked and left";

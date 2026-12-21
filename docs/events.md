@@ -682,8 +682,21 @@ through `platform.analytics.event`.
 | `run_end`, won | `progression_completed` | the above plus `wave`, `duration_sec`, `hero_level`, `kills`, and the run's stutters: `run_frame_count`, `run_fps_avg`, `run_frame_max_ms`, `run_frames_over_100ms`, `run_frames_over_250ms`, `run_frames_over_500ms`, `run_frames_over_1000ms` (`RunStutter`) |
 | `run_end`, not won | `progression_failed` | as completed, plus `reason`: `gave_up`, the death `cause`, or `unknown` |
 | `tutorial` | `tutorial_step`, or `tutorial_completed` for `done` | `step_id`, `step_index` (1–4), `seconds` |
+| `alive` | `run_alive` | `chapter`, `wave`, `hero_level`, `kills`, `card` (a card choice open), and on the first run `tutorial` (the hint up). Since 2026-12-21 |
+| `leave` | `session_leave` | `place` (`lobby`, `results`, `run`, `title`, `other`), `seconds` (on screen since the last), then in a run as `run_alive`, in the lobby `tab`. Since 2026-12-21; sent in the sandbox too, where our backend is off |
 
-Every progression and tutorial event also carries:
+Not mapped from our events, the boot's own steps go from `main.playgama.ts` (`PlaygamaPlatform.bootStep`,
+since 2026-12-21), so a launch that never got ready says how far it got:
+
+- `boot_step` as boot.ts reaches each step: `step_id` `probe`, `app`, `gl`, `art`, `gate` (only when the
+  kill switch shows its page), `shell`, `start`, `started` with `step_index` 1–8, and `ms` since the page
+  began loading (`bootStepEvent`). Bridge's own `game_ready` comes between `art` and `shell`.
+- `boot_failed` when the boot throws: `step_id` the last step reached (`script` before `probe`) and `ms`;
+  the error itself is in Bridge's error reports.
+- Both carry the device fields below, not attention or arms, and go before the save says whether the
+  player turned sharing off.
+
+Every mapped event also carries:
 
 - `device` (`ios`, `android`, `desktop`, `other`), `form` (Bridge's `mobile`, `tablet`,
   `desktop`, `unknown`) and `touch` (`deviceFields`);

@@ -1,7 +1,9 @@
 import { expPairs, type EventName, type PropValue } from '@hk/protocol';
 
 // What goes to Playgama's own telemetry (get_game_telemetry_guide): a progression funnel made from
-// the game's run events, the first run's tutorial funnel, and a `performance_sample` of the battle frames about every 30 active
+// the game's run events, the first run's tutorial funnel, a beat each minute of play and a leave (where a
+// player was as the page went away, so a session that ends mid-run still says where), the boot's steps
+// (how far a launch got before the game was ready), and a `performance_sample` of the battle frames about every 30 active
 // seconds. Bridge itself already counts sessions, playtime, ads and purchases, so nothing of
 // that is repeated. Pure, so the mapping and the sample's numbers are tested without Bridge.
 
@@ -29,9 +31,33 @@ function tutorialEvent(p: Props): [string, Props] {
   return [step_id === 'done' ? 'tutorial_completed' : 'tutorial_step', fields];
 }
 
+/**
+ * Where a run stands (net/leaveProps.ts runLeave): chapter, wave, hero level, kills, an open card
+ * choice and, on the first run, its hint.
+ */
+function runPlace(p: Props): Props {
+  return { chapter: Number(p.chapter) || 1, wave: Number(p.wave) || 0, hero_level: Number(p.level) || 0, kills: Number(p.kills) || 0,
+    card: p.card === true, ...(typeof p.tutorial === 'string' && { tutorial: p.tutorial }) };
+}
+
+/** The places a leave names (ui/shell/shellReports.ts Place); anything else is `other`. */
+const PLACES = new Set(['lobby', 'results', 'run', 'title', 'other']);
+
+/**
+ * A `leave` as `session_leave`: the place and the seconds the game was on screen since the last one,
+ * with the run's state in a run and the tab in the lobby.
+ */
+function leaveEvent(p: Props): [string, Props] {
+  const place = PLACES.has(String(p.place)) ? String(p.place) : 'other';
+  const tab: Props = place === 'lobby' && typeof p.tab === 'string' ? { tab: p.tab } : {};
+  return ['session_leave', { place, seconds: Number(p.secs) || 0, ...(place === 'run' ? runPlace(p) : tab) }];
+}
+
 /** The Playgama event for one of the game's own, or null for one Playgama does not get. */
 export function progressionEvent(e: EventName, p: Props = {}): [string, Props] | null {
   if (e === 'tutorial') return tutorialEvent(p);
+  if (e === 'alive') return ['run_alive', runPlace(p)];
+  if (e === 'leave') return leaveEvent(p);
   const build = { monk: String(p.monk ?? ''), relic: String(p.relic ?? '') };
   if (e === 'run_start') return ['progression_started', { ...step(p), ...build }];
   if (e !== 'run_end') return null;
@@ -39,6 +65,18 @@ export function progressionEvent(e: EventName, p: Props = {}): [string, Props] |
     hero_level: Number(p.level) || 0, kills: Number(p.kills) || 0 };
   if (p.won) return ['progression_completed', result];
   return ['progression_failed', { ...result, reason: p.gaveUp ? 'gave_up' : String(p.cause ?? 'unknown') }];
+}
+
+/** boot.ts's steps in order: `gate` only when the kill switch shows its page, `started` once the first screen is up. */
+const BOOT_STEPS = ['probe', 'app', 'gl', 'art', 'gate', 'shell', 'start', 'started'] as const;
+
+/**
+ * A boot step as `boot_step` with the milliseconds since the page began loading (download included),
+ * so a launch that never got ready says the last step it reached; null for a step not in the list.
+ */
+export function bootStepEvent(stage: string, ms: number): [string, Props] | null {
+  const index = (BOOT_STEPS as readonly string[]).indexOf(stage);
+  return index < 0 ? null : ['boot_step', { step_id: stage, step_index: index + 1, ms: Math.round(ms) }];
 }
 
 /**
