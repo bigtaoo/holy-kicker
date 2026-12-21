@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CueGate, coalesceBoost } from './cueGate';
-import { CUES } from './cues';
+import { CUES, GROUPS } from './cues';
 import { VoiceBudget } from './voiceBudget';
 
 const noop = () => {};
@@ -32,6 +32,31 @@ describe('CueGate', () => {
     g.add('cleared');
     g.add('kick');
     expect(g.flush(0).map((c) => c.cue)).toEqual(['cleared', 'kick', 'hit']);
+  });
+
+  it('gives a group one beat: the first cue in its order plays, the rest of the group waits out the gap', () => {
+    const g = new CueGate();
+    for (const cue of ['hit', 'pop', 'crit', 'kick'] as const) g.add(cue);
+    expect(g.flush(0)).toEqual([{ cue: 'kick', count: 1 }, { cue: 'crit', count: 1 }]);
+    // another impact inside the beat is dropped, even one whose own gap has passed
+    g.add('hit');
+    expect(g.flush(GROUPS.impact.gap / 2)).toEqual([]);
+    g.add('hit');
+    g.add('crit');
+    expect(g.flush(GROUPS.impact.gap + 0.01)).toEqual([{ cue: 'hit', count: 1 }]);
+  });
+
+  it('keeps the groups apart: an impact and a spell share no beat', () => {
+    const g = new CueGate();
+    for (const cue of ['hit', 'bloom', 'zap', 'boom'] as const) g.add(cue);
+    expect(g.flush(0).map((c) => c.cue).sort()).toEqual(['boom', 'hit']);
+    // every cue a group's order names is in that group, and every grouped cue is in its group's order
+    for (const [name, group] of Object.entries(GROUPS)) {
+      for (const cue of group.order) expect(CUES[cue].group).toBe(name);
+    }
+    for (const [cue, def] of Object.entries(CUES)) {
+      if (def.group) expect(GROUPS[def.group].order).toContain(cue);
+    }
   });
 
   it('forgets pending cues on clear', () => {

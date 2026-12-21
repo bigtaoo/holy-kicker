@@ -6,6 +6,9 @@
 //   (peak-normalised by tools/audio_build.py) where a cue has one, else for its synth voice.
 // gap: seconds before the same cue may sound again; anything sooner is dropped, so a horde
 //   dying at once is one pop, not two hundred.
+// group: cues that also share one beat (GROUPS): within the group's gap only one of them sounds,
+//   the first in its order, so hits, crits and kills are one patter, and six spells one rhythm, rather than
+//   a dozen sounds on top of each other.
 
 export type Cue =
   // the hero and his relics
@@ -90,11 +93,31 @@ export interface CueDef {
   priority: number;
   gain: number;
   gap: number;
+  group?: CueGroup;
 }
+
+export type CueGroup = 'impact' | 'spell';
+
+/**
+ * The shared beats. Runs asked for 40 (the first run) to 170 (a full build in chapter 5) sounds a
+ * second and played 21 to 28 of them, each inside its own gap but all on top of each other, 7 to 9 at
+ * once. Hits, crits, kills and kicked bodies were most of it: one impact every 0.15 s is a patter the
+ * ear can follow. A full build's spells were the rest: one cast every 0.2 s is a rhythm. The order is
+ * who wins a beat: a crit over a kill over a kicked body over a plain hit, a rare big cast over a
+ * steady small one. Kicks, the hero's hurts, bosses, the night and the UI stay out of every group.
+ */
+export const GROUPS: Record<CueGroup, { gap: number; order: readonly Cue[] }> = {
+  impact: { gap: 0.15, order: ['crit', 'pop', 'thump', 'hit'] },
+  spell: {
+    gap: 0.2,
+    order: ['roar', 'nova', 'meteor', 'boom', 'blades', 'talisman', 'rise', 'lantern', 'field', 'zap', 'bloom', 'pounce', 'seal', 'bomblet',
+      'toss'],
+  },
+};
 
 export const CUES: Record<Cue, CueDef> = {
   kick: { priority: 2, gain: 0.5, gap: 0.08 },
-  thump: { priority: 1, gain: 0.45, gap: 0.06 },
+  thump: { priority: 1, gain: 0.45, gap: 0.06, group: 'impact' },
   swish: { priority: 2, gain: 0.7, gap: 0.1 },
   woodfish: { priority: 2, gain: 0.3, gap: 0.1 },
   // every stop enters Zen, so it stays soft and spaced out
@@ -104,32 +127,34 @@ export const CUES: Record<Cue, CueDef> = {
   revive: { priority: 5, gain: 0.6, gap: 1 },
   // the low-health warning; the fastest heart beats about every 0.45 s, so it sits under a hit
   heartbeat: { priority: 3, gain: 0.25, gap: 0.35 },
-  hit: { priority: 0, gain: 0.22, gap: 0.07 },
-  crit: { priority: 1, gain: 0.3, gap: 0.12 },
-  pop: { priority: 0, gain: 0.3, gap: 0.06 },
+  hit: { priority: 0, gain: 0.22, gap: 0.07, group: 'impact' },
+  // a crit's ring is long, so even in the impact beat it comes at most two or three times a second
+  crit: { priority: 1, gain: 0.3, gap: 0.4, group: 'impact' },
+  pop: { priority: 0, gain: 0.3, gap: 0.06, group: 'impact' },
   eliteDown: { priority: 4, gain: 0.7, gap: 0.3 },
   clang: { priority: 2, gain: 0.4, gap: 0.15 },
-  nova: { priority: 2, gain: 0.45, gap: 0.2 },
-  meteor: { priority: 2, gain: 0.5, gap: 0.2 },
-  field: { priority: 1, gain: 0.22, gap: 0.3 },
-  zap: { priority: 1, gain: 0.19, gap: 0.12 },
-  bloom: { priority: 1, gain: 0.3, gap: 0.15 },
-  roar: { priority: 2, gain: 0.5, gap: 0.3 },
+  nova: { priority: 2, gain: 0.45, gap: 0.2, group: 'spell' },
+  meteor: { priority: 2, gain: 0.5, gap: 0.2, group: 'spell' },
+  field: { priority: 1, gain: 0.22, gap: 0.3, group: 'spell' },
+  zap: { priority: 1, gain: 0.19, gap: 0.12, group: 'spell' },
+  bloom: { priority: 1, gain: 0.3, gap: 0.15, group: 'spell' },
+  roar: { priority: 2, gain: 0.5, gap: 0.3, group: 'spell' },
   bell: { priority: 2, gain: 0.4, gap: 0.5 },
   bellBreak: { priority: 3, gain: 0.5, gap: 0.3 },
-  // the cluster bomb: thrown, the big blast, then its bomblets crackling (one sound for the lot)
-  toss: { priority: 1, gain: 0.35, gap: 0.15 },
-  boom: { priority: 2, gain: 0.55, gap: 0.18 },
-  bomblet: { priority: 1, gain: 0.3, gap: 0.09 },
+  // the cluster bomb: thrown (a soft whoosh), the big blast, then its bomblets crackling (one sound for the lot);
+  // it goes off every second or so, so the blast is under the kicks rather than a steady rumble over them
+  toss: { priority: 1, gain: 0.15, gap: 0.15, group: 'spell' },
+  boom: { priority: 2, gain: 0.4, gap: 0.18, group: 'spell' },
+  bomblet: { priority: 1, gain: 0.3, gap: 0.09, group: 'spell' },
   // the talismans flying out, and the Heavenly Seal's bursts, which come many a second
-  talisman: { priority: 2, gain: 0.4, gap: 0.2 },
-  seal: { priority: 1, gain: 0.25, gap: 0.1 },
+  talisman: { priority: 2, gain: 0.4, gap: 0.2, group: 'spell' },
+  seal: { priority: 1, gain: 0.25, gap: 0.1, group: 'spell' },
   // the Blade Circle volleying
-  blades: { priority: 2, gain: 0.45, gap: 0.2 },
+  blades: { priority: 2, gain: 0.45, gap: 0.2, group: 'spell' },
   // the lions pounce on every cast, so quiet and spaced; a dummy and a lantern volley come seconds apart
-  pounce: { priority: 1, gain: 0.35, gap: 0.25 },
-  rise: { priority: 2, gain: 0.45, gap: 0.3 },
-  lantern: { priority: 2, gain: 0.35, gap: 0.3 },
+  pounce: { priority: 1, gain: 0.35, gap: 0.25, group: 'spell' },
+  rise: { priority: 2, gain: 0.45, gap: 0.3, group: 'spell' },
+  lantern: { priority: 2, gain: 0.35, gap: 0.3, group: 'spell' },
   splash: { priority: 1, gain: 0.9, gap: 0.2 },
   howl: { priority: 3, gain: 0.68, gap: 0.8 },
   summon: { priority: 2, gain: 0.26, gap: 0.3 },
@@ -156,7 +181,8 @@ export const CUES: Record<Cue, CueDef> = {
   maskMark: { priority: 2, gain: 0.45, gap: 0.35 },
   serpent: { priority: 2, gain: 0.45, gap: 0.4 },
   fuseLit: { priority: 2, gain: 0.35, gap: 0.4 },
-  gem: { priority: 1, gain: 0.18, gap: 0.07 },
+  // a gem's tick is short; a hoovered field of them is a rattle at most eight a second
+  gem: { priority: 1, gain: 0.18, gap: 0.12 },
   levelUp: { priority: 5, gain: 0.55, gap: 0.5 },
   pick: { priority: 5, gain: 0.45, gap: 0.2 },
   wave: { priority: 3, gain: 0.54, gap: 1 },
