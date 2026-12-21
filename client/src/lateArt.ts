@@ -28,6 +28,15 @@ export function lateArtReady(): boolean {
 }
 
 /**
+ * Keeps every late load queued until `until` settles (boot.ts: the first screen is up), so the
+ * late art does not share a slow network with the code and art that screen still waits on.
+ */
+export function holdLate(until: Promise<unknown>): void {
+  const before = pending;
+  pending = Promise.all([before, until.catch(() => undefined)]).then(() => undefined);
+}
+
+/**
  * Starts `load` once the late loads before it are in, trying again until it works (a lost
  * request must not keep the fox away for good).
  */

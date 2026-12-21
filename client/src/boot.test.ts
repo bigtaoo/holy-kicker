@@ -129,6 +129,8 @@ describe('boot order', () => {
     expect(r.ordered()).toEqual([
       'sharing send',
       'boards on',
+      // read twice: boot asks early whether the first screen is a run (its code comes in beside the art)
+      'save load',
       'save load',
       'arm -',
       'shell start, perf on',
@@ -178,6 +180,7 @@ describe('boot order', () => {
       'sharing send',
       'boards on',
       'POST /v1/runs',
+      'save load',
       'save load',
       'arm -',
       'shell start, perf on',

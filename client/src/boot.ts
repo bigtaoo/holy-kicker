@@ -30,7 +30,7 @@ import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/widgets/fonts
 import { Shell } from './ui/shell/Shell';
 import { deviceOffline, watchNetwork } from './ui/layout/media';
 import { setStill } from './ui/motion/policy';
-import { lateArt } from './lateArt';
+import { holdLate, lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
 
 // Boot shared by every entry: the language, the renderer, the art, then the shell. The
@@ -144,6 +144,11 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   // a game in China opens on the health advice for games (WeChat; ui/panels/healthAdvice.ts)
   const advice = platform.host === 'wechat' ? healthAdvice(app, () => platform.safeInsets()) : null;
   useWebp(await webp);
+  // a new save's first screen is a run: its code comes in beside the art rather than after it, and the
+  // late art (lateArt.ts) waits for the first screen instead of sharing a slow network with both
+  if (opts.direct || !store.current().firstRunDone) void import('./ui/shell/run/runKit').catch(() => null);
+  let shown = () => {};
+  holdLate(new Promise<void>((done) => (shown = done)));
   // WeChat ships its art in the package and the iOS app on the device: only the web waits on a network
   stage('art');
   const art = await loadArt(platform, scene, (k) => bootBar(0.35 + 0.55 * k), platform.host !== 'wechat' && platform.host !== 'ios');
@@ -200,6 +205,7 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   stage('start');
   await shell.start(opts.direct);
   stage('started');
+  shown();
   // the page's loading screen (index.html) goes once the first screen is up; no page on WeChat
   if (typeof document !== 'undefined') document.getElementById?.('boot')?.remove();
   advice?.close();
