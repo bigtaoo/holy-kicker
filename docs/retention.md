@@ -211,6 +211,9 @@ ordered by the device's `t`), Newgrounds build 81b1aee (10-18) and Playgama buil
   Phones went on playing behind the popup and came back to a pause panel mid-wave 1, seen in the QA
   of a2c6ecee; from the build after it a touch device's first run on Playgama (`Platform.covered`)
   waits for the first finger (`ui/shell/run/startHold.ts`). Judge it by touch users who moved.
+  The desktop hold leaked too: the game focuses itself as it boots, so `keysReach()` was true behind the
+  popup (14 of 26 desktop players on 12-15 and 12-16 began with `focus: true, input: false`). Under
+  `covered` the focus no longer counts: a desktop waits for a mouse move, a click, a key or a pad since the run began.
   Its `performance_sample`s had 3x the monk's frames over 50 ms; a local first minute on a
   throttled CPU found no 1 s freeze in either build, only 150–400 ms stalls when the quality
   governor resized the canvas mid-fight (fc98cdb now waits for a calm frame). Sandbox builds:

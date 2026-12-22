@@ -44,6 +44,8 @@ export class InputHub {
 
   /** Whether a key went down since launch (a touch device with a keyboard gets the controls page). */
   keyUsed = false;
+  /** Keys and pad buttons put down so far, repeats left out (a new one shows as a change). */
+  presses = 0;
 
   /** A raw key went down; returns whether the game uses it (the page then keeps it from scrolling). */
   keyDown(raw: string, repeat: boolean): boolean {
@@ -55,6 +57,7 @@ export class InputHub {
       return true;
     }
     this.keyUsed = true;
+    if (!repeat) this.presses++;
     this.held.add(raw);
     const code = remapKey(this.keys, raw);
     if (code === null) return false;
@@ -83,6 +86,7 @@ export class InputHub {
         capture({ button });
       } :
       undefined);
+    this.presses += keys.filter((k) => !k.repeat).length;
     for (const k of keys) for (const cb of [...this.listeners]) cb(k.code, k.repeat);
   }
 

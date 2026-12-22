@@ -16,11 +16,14 @@ export const HOVER_FULL = 220;
 export class HoverPointer {
   private at: Vec2 | null = null;
   private armed = false;
+  /** Moves over the canvas so far (a new one shows as a change). */
+  moves = 0;
 
   /** The mouse moved over the canvas with no button held. */
   move(x: number, y: number): void {
     this.at = { x, y };
     this.armed = true;
+    this.moves++;
   }
 
   /** The mouse left the canvas, or the window lost the focus. */

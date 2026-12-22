@@ -42,7 +42,7 @@ export interface Platform {
   keysReach?(): boolean;
   /**
    * The host lays a page of its own over the game as it opens (Playgama's consent dialog) and says nothing when it
-   * goes, so a touch device's first run waits for a finger (ui/shell/run/startHold.ts); unset elsewhere.
+   * goes, so a first run waits for a finger, the mouse, a key or a pad (ui/shell/run/startHold.ts); unset elsewhere.
    */
   readonly covered?: boolean;
   /**

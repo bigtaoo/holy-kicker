@@ -84,6 +84,29 @@ describe("the first run's tutorial on a live run", { timeout: 30_000 }, () => {
     expect(run.faults).toEqual([]);
   });
 
+  it("holds a desktop's first run under a portal's own page though the game took the focus, until the mouse moves over it", async () => {
+    const hover = new HoverPointer();
+    let focus = true;
+    const told: string[] = [];
+    const portal = { ...NO_PORTAL, gameplayStart: () => told.push('start') };
+    const run = await liveRun({ save: {}, device: 'desktop', keysReach: () => focus, covered: true, hover, portal });
+    const at = run.sim().tick;
+    await run.tick(TICK_RATE);
+    // a click on the portal's page takes the focus and pauses the game: no pause panel over the hint
+    focus = false;
+    run.platform.hide();
+    await run.tick(TICK_RATE);
+    expect(run.sim().tick).toBe(at);
+    expect(run.texts()).not.toContain(t('run.resume'));
+    expect(run.texts()).toContain(t('tutorial.click'));
+    expect(told).toEqual([]);
+    hover.move(100, 100);
+    await run.ticks(TICK_RATE);
+    expect(run.sim().tick).toBeGreaterThan(at);
+    expect(told).toEqual(['start']);
+    expect(run.faults).toEqual([]);
+  });
+
   it("holds a phone's first run under a portal's own page until a finger comes down, which steers at once", async () => {
     const told: string[] = [];
     const portal = { ...NO_PORTAL, gameplayStart: () => told.push('start') };
