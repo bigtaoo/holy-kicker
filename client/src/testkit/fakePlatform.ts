@@ -3,6 +3,7 @@
  * art), no ads, portal or banner unless asked for, and every host call a test may care about
  * recorded in `calls`.
  */
+import type { DragStick } from '../game/dragStick';
 import type { HoverPointer } from '../game/hoverSteer';
 import { InputHub } from '../game/input/inputHub';
 import { MemoryStore } from '../meta/saveStore';
@@ -24,6 +25,8 @@ export interface FakeHost {
   vibrate?: boolean;
   /** Whether the keys reach the game now (a portal's iframe before a click: false); always, when left out. */
   keysReach?: () => boolean;
+  /** A portal that opens with its own page over the game (Platform.covered). */
+  covered?: boolean;
   /** A desktop mouse over the canvas, which steers once moved (Platform.hover). */
   hover?: HoverPointer;
   /** A web host, where a sideways screen plays in landscape (Platform.sideways). */
@@ -39,7 +42,9 @@ export interface FakeHost {
   invitedWith?: string;
 }
 
-export type FakePlatform = Platform & { input: InputHub; calls: string[]; hide(): void; press(code: string, repeat?: boolean): void };
+/** `finger()` is the stick the shell bound its touches to. */
+export type FakePlatform = Platform & { input: InputHub; calls: string[]; finger(): DragStick; hide(): void;
+  press(code: string, repeat?: boolean): void };
 
 export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): FakePlatform {
   const calls: string[] = [];
@@ -47,7 +52,9 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
   // the keys and a pad go through the web hosts' hub; press() is a key going down and up again
   // (a test holds a key with input.keyDown and drives a pad with input.padFrame)
   const input = new InputHub();
+  let stick: DragStick | null = null;
   return {
+    finger: () => stick!,
     calls,
     hide: () => hides.forEach((cb) => cb()),
     press: (code, repeat = false) => {
@@ -59,9 +66,10 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
     host: 'web',
     probe: async () => ({ mobile: true, tablet: false, memory: 4, cores: 4, gpu: 'headless' }) as never,
     createApp: async () => fakeApp(),
-    bindStick() {},
+    bindStick: (_app, s) => void (stick = s),
     readKeys: () => input.move(),
     ...(host.keysReach && { keysReach: host.keysReach }),
+    ...(host.covered && { covered: true }),
     ...(host.hover && { hover: host.hover }),
     ...(host.sideways && { sideways: true }),
     readText: async (path) => readPublicText(path),

@@ -208,6 +208,9 @@ ordered by the device's `t`), Newgrounds build 81b1aee (10-18) and Playgama buil
   keys do not reach the game until a click. **Fix**: a desktop first run whose keys cannot reach it
   (`keysReach()` false) stands still on the click hint until they can (RunWatchDeps.hold); Playgama
   run and tutorial events now carry `focus` / `input` too, so the next read tells the two apart.
+  Phones went on playing behind the popup and came back to a pause panel mid-wave 1, seen in the QA
+  of a2c6ecee; from the build after it a touch device's first run on Playgama (`Platform.covered`)
+  waits for the first finger (`ui/shell/run/startHold.ts`). Judge it by touch users who moved.
   Its `performance_sample`s had 3x the monk's frames over 50 ms; a local first minute on a
   throttled CPU found no 1 s freeze in either build, only 150–400 ms stalls when the quality
   governor resized the canvas mid-fight (fc98cdb now waits for a calm frame). Sandbox builds:

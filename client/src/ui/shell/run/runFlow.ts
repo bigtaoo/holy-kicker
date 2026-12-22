@@ -38,6 +38,7 @@ import { canReport, reportProblem } from '../../panels/problemReport';
 import type { PlayerName } from '../../challenge/playerName';
 import type { DownInfo } from '../../hud/deathInfo';
 import { DOWN_AD_WAIT_MS, RunWatch } from './runWatch';
+import { startReach } from './startHold';
 import { keepable } from './runSummary';
 import { runEnd } from './runEnd';
 import { runShare, type WeeklyLink } from './runShare';
@@ -113,8 +114,8 @@ export class RunFlow {
 
   /**
    * The host went to the background: a fight waits on the pause panel, and is kept in case the game is closed for good.
-   * A first run still held for the keys stands still already: a portal pausing it (Playgama does, as its page takes
-   * the focus for its consent dialog) must not put a menu over the click hint before the player has moved once.
+   * A first run still held for the player (startHold.ts) stands still already: a portal pausing it (Playgama does, as
+   * its page takes the focus for its consent dialog) must not put a menu over the move hint before the player has moved.
    */
   hidden(): void {
     if (!this.watch?.held) this.hud?.pauseForHost();
@@ -188,6 +189,7 @@ export class RunFlow {
     h.setScreen(hud);
     // the first run teaches moving; a replayed first chapter, a resumed run or a dev bot's does not
     const teach = !save.firstRunDone && h.scene.waves && !left && !h.scene.autoplay && !h.scene.record;
+    const reach = startReach(h.platform, h.stick, h.device === 'desktop');
     this.watch = new RunWatch(game, hud, {
       chapter,
       perWave: copperPerWave(stage(chapter, this.hard)),
@@ -208,14 +210,8 @@ export class RunFlow {
       end: () => this.end(),
       cheer: () => h.sound.play('cleared'),
       gong: () => h.sound.play('bell'),
-      // a desktop first run, or one back from a revive's ad, waits for the keys or a mouse that steers (moved over the game,
-      // which a portal's iframe sees before any click); a pause panel opened meanwhile keeps it until Resume
-      hold: h.device === 'desktop' && h.platform.keysReach
-        ? {
-          reach: () => h.platform.keysReach!() || !!h.platform.hover?.read(),
-          start: () => void (hud.pauseShown || this.setPaused(false)),
-        }
-        : undefined,
+      // a pause panel opened while the run waits keeps it until Resume
+      hold: reach ? { reach, start: () => void (hud.pauseShown || this.setPaused(false)) } : undefined,
     }, !!teach);
     // the clock only where time already matters: a chapter cleared before on this track (against its best), or a challenge
     // the arena's against its best's time

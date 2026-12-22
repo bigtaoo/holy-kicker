@@ -29,10 +29,11 @@ import { litToasts, tiersOf } from '../../hud/synergyRows';
 // stops and starts again. The first run plays from its first frame, input or not: the kicks are
 // automatic and the opening horde starts in kick range, so the first kills come within a second
 // (a frozen screen waiting for a key lost desktop players who never pressed one). The one wait is
-// a desktop whose keys cannot reach the game yet (a portal's iframe before a click in it, often
-// under the portal's own consent popup): that run stands still on the click hint until they do,
-// since the fight played on unsteered there and most such first runs ended on the move hint. A
-// revive's ad leaves the keys with the portal page too, so any run back from one waits the same way.
+// a player who cannot reach the game yet (startHold.ts): a desktop whose keys go to the portal's page
+// until a click in its iframe, and a phone in a portal that opens with its own consent popup over the
+// game, until the first touch. That run stands still on the move hint, since the fight played on
+// unsteered under the popup and most such first runs ended on that hint. A revive's ad leaves the keys
+// with the portal page too, so any desktop run back from one waits the same way.
 
 /** Seconds of play between two `alive` beats: a run whose page dies with no `leave` still says how far it got. */
 export const ALIVE_EVERY = 60;
@@ -124,8 +125,8 @@ export interface RunWatchDeps {
   /** Plays the temple bell of a synergy tier lighting. */
   gong?(): void;
   /**
-   * A desktop: whether the keys reach the game now, and what starts a run held until they do (a first run, or
-   * one back from a revive's ad).
+   * Whether the player has reached the game (startHold.ts), and what starts a run held until then (a first run,
+   * or one back from a revive's ad).
    */
   hold?: { reach(): boolean; start(): void };
 }
@@ -182,7 +183,7 @@ export class RunWatch {
   /** What the build strip was last drawn from (buildChanged), and the recharges filled in place every frame. */
   private readonly buildSeen: unknown[] = [];
   private readonly charges: (Charge | null)[] = [];
-  /** The run stands still until the keys reach the game (RunWatchDeps.hold). */
+  /** The run stands still until the player reaches the game (RunWatchDeps.hold). */
   held: boolean;
   /** The enemies seen on the field this run, for the Codex (foes.ts), looked over once a second. */
   readonly foes = new Set<FoeId>();

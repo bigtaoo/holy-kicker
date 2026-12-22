@@ -41,6 +41,11 @@ export interface Platform {
   /** Whether key presses reach the game now (a portal's iframe keeps them until a click in it); unset where they always do. */
   keysReach?(): boolean;
   /**
+   * The host lays a page of its own over the game as it opens (Playgama's consent dialog) and says nothing when it
+   * goes, so a touch device's first run waits for a finger (ui/shell/run/startHold.ts); unset elsewhere.
+   */
+  readonly covered?: boolean;
+  /**
    * Since launch: whether the game ever had the keys (`focus`), whether any key or pointer went down in it
    * (`input`) and whether a mouse moved over it (`hover`); unset where the keys always reach it.
    */

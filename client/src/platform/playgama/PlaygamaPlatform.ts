@@ -42,6 +42,7 @@ export function catalogInvite(theme: Theme, platformId: string | null, code: str
 
 export class PlaygamaPlatform extends WebPlatform {
   override readonly host: Host;
+  readonly covered = true;
   override readonly storage: KeyValueStore;
   override readonly portal: Portal;
   override readonly ads: Ads;

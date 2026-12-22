@@ -84,6 +84,41 @@ describe("the first run's tutorial on a live run", { timeout: 30_000 }, () => {
     expect(run.faults).toEqual([]);
   });
 
+  it("holds a phone's first run under a portal's own page until a finger comes down, which steers at once", async () => {
+    const told: string[] = [];
+    const portal = { ...NO_PORTAL, gameplayStart: () => told.push('start') };
+    const run = await liveRun({ save: {}, covered: true, portal });
+    const at = run.sim().tick;
+    await run.tick(TICK_RATE);
+    // the portal pauses the game as its page takes the focus: no pause panel over the hint
+    run.platform.hide();
+    await run.tick(TICK_RATE);
+    expect(run.sim().tick).toBe(at);
+    expect(run.texts()).toContain(t('tutorial.move'));
+    expect(run.texts()).not.toContain(t('run.resume'));
+    expect(told).toEqual([]);
+    const x = run.sim().players[0].x;
+    run.platform.finger().down(1, 200, 600);
+    run.platform.finger().move(1, 400, 600);
+    await run.ticks(TICK_RATE);
+    expect(run.sim().players[0].x).toBeGreaterThan(x);
+    expect(told).toEqual(['start']);
+    // from here on the background opens the panel as before
+    run.platform.hide();
+    await run.tick(3);
+    expect(run.texts()).toContain(t('run.resume'));
+    expect(run.faults).toEqual([]);
+  });
+
+  it("starts a phone's first run at once where no portal covers it, and a later run under one", async () => {
+    for (const o of [{ save: {} }, { covered: true }]) {
+      const run = await liveRun(o);
+      const at = run.sim().tick;
+      await run.ticks(TICK_RATE);
+      expect(run.sim().tick).toBeGreaterThan(at);
+    }
+  });
+
   it("takes the first run's opening level-ups itself and says what it gained", async () => {
     const run = await liveRun({ save: {} });
     run.steer('bot');
