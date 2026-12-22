@@ -60,6 +60,7 @@ export const corgiIt: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Carico! Premi {key}: Superbalzo',
     kickTap: 'Carico! Tocca: Superbalzo',
+    kickClick: 'Carico! Clicca: Superbalzo',
     auto: 'La tua arma spara da sola',
     gems: 'Raccogli i bocconcini per salire di livello',
     gather: 'Bocconcini ovunque! Passaci sopra',

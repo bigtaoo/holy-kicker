@@ -60,6 +60,7 @@ export const monkVi: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Đã nạp! Nhấn {key}: Cú đá thánh',
     kickTap: 'Đã nạp! Chạm: Cú đá thánh',
+    kickClick: 'Đã nạp! Bấm chuột: Cú đá thánh',
     auto: 'Cú đá của bạn là tự động',
     gems: 'Nhặt đá quý để lên cấp',
     gather: 'Đá quý đầy đất! Đi nhặt đi',

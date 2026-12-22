@@ -22,7 +22,7 @@ import { HudVariety } from './hudVariety';
 import type { CardText } from '../cards/cardText';
 import type { StoryLine } from './story';
 import type { Dir8 } from './gatherNudge';
-import { tutorialHint, type HintStep, type TutorialHint } from './tutorialHint';
+import { hintLine, tutorialHint, type HintStep, type TutorialHint } from './tutorialHint';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import type { ReviveOffer, RunActions } from './runActions';
 import { COLORS } from '../widgets/colors';
@@ -407,8 +407,7 @@ export class RunHud implements Screen {
   /** The hint low on the screen, under the fight (tutorialHint.ts). */
   private drawTutorial(f: UiFrame): void {
     const hint = (this.hint = tutorialHint(this.tutorial, f.w, this.keys ? this.keysReach : null, this.gatherDir, this.kickKey));
-    hint.view.position.set(f.w / 2,
-      f.h * (this.tutorial === 'move' || this.tutorial === 'gather' || this.tutorial === 'kick' ? 0.78 : 0.88));
+    hint.view.position.set(f.w / 2, f.h * hintLine(this.tutorial, f.w > f.h));
     hint.update(this.clock);
     this.overlay.addChild(hint.view);
   }

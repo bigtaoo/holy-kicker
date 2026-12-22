@@ -60,6 +60,7 @@ export const monkJa: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'チャージ完了！{key}で聖なる蹴り',
     kickTap: 'チャージ完了！タップで聖なる蹴り',
+    kickClick: 'チャージ完了！クリックで聖なる蹴り',
     auto: 'キックは自動で出る',
     gems: 'ジェムを拾ってレベルアップ',
     gather: 'ジェムがたまってる！歩いて拾おう',

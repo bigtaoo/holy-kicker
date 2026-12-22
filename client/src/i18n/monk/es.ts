@@ -60,6 +60,7 @@ export const monkEs: Table<typeof monkEn> = {
   tutorial: {
     kickKey: '¡Cargado! Pulsa {key}: Patada sagrada',
     kickTap: '¡Cargado! Toca: Patada sagrada',
+    kickClick: '¡Cargado! Haz clic: Patada sagrada',
     auto: 'Tus patadas son automáticas',
     gems: 'Recoge las gemas para subir de nivel',
     gather: '¡Gemas por el suelo! Pasa por encima',

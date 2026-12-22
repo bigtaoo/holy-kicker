@@ -61,6 +61,7 @@ export const corgiPl: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Naładowane! Naciśnij {key}: Superskok',
     kickTap: 'Naładowane! Stuknij: Superskok',
+    kickClick: 'Naładowane! Kliknij: Superskok',
     auto: 'Twoja broń strzela sama',
     gems: 'Zbieraj smakołyki, by awansować',
     gather: 'Pełno smakołyków! Podejdź i zbierz',

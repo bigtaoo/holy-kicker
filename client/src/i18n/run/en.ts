@@ -150,7 +150,8 @@ export const runEn = {
     move: 'Drag anywhere to move',
     keys: 'Move with WASD or the arrow keys',
     mouse: 'or just move the mouse',
-    click: 'Click the game first, then use the keys',
+    hover: 'Move the mouse to walk',
+    click: 'Click the game to use the keys',
   },
   build: {
     tab: 'Build',

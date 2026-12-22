@@ -151,7 +151,8 @@ export const runIt: Table<typeof runEn> = {
     move: 'Trascina ovunque per muoverti',
     keys: 'Muoviti con WASD o le frecce',
     mouse: 'o muovi semplicemente il mouse',
-    click: 'Clicca prima sul gioco per usare i tasti',
+    hover: 'Muovi il mouse per camminare',
+    click: 'Clicca sul gioco per usare i tasti',
   },
   build: {
     tab: 'Build',

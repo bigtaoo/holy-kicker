@@ -61,6 +61,7 @@ export const corgiTh: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'ชาร์จเต็ม! กด {key}: ซูเปอร์กระโจน',
     kickTap: 'ชาร์จเต็ม! แตะ: ซูเปอร์กระโจน',
+    kickClick: 'ชาร์จเต็ม! คลิก: ซูเปอร์กระโจน',
     auto: 'อาวุธยิงอัตโนมัติ',
     gems: 'เก็บขนมเพื่อเลเวลอัป',
     gather: 'ขนมกองเต็มเลย! เดินไปเก็บสิ',

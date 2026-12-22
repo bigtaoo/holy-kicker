@@ -152,7 +152,8 @@ export const runDe: Table<typeof runEn> = {
     move: 'Zieh irgendwo, um dich zu bewegen',
     keys: 'Bewege dich mit WASD oder den Pfeiltasten',
     mouse: 'oder bewege einfach die Maus',
-    click: 'Klicke zuerst ins Spiel, dann gehen die Tasten',
+    hover: 'Bewege die Maus, um zu laufen',
+    click: 'Klicke ins Spiel, dann gehen die Tasten',
   },
   build: {
     tab: 'Build',

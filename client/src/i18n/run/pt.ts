@@ -151,7 +151,8 @@ export const runPt: Table<typeof runEn> = {
     move: 'Arraste em qualquer lugar para se mover',
     keys: 'Mova-se com WASD ou as setas',
     mouse: 'ou apenas mova o mouse',
-    click: 'Clique no jogo primeiro para usar as teclas',
+    hover: 'Mova o mouse para andar',
+    click: 'Clique no jogo para usar as teclas',
   },
   build: {
     tab: 'Build',

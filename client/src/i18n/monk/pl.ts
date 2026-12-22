@@ -60,6 +60,7 @@ export const monkPl: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Naładowane! Naciśnij {key}: Święty kopniak',
     kickTap: 'Naładowane! Stuknij: Święty kopniak',
+    kickClick: 'Naładowane! Kliknij: Święty kopniak',
     auto: 'Twoje kopnięcia są automatyczne',
     gems: 'Zbieraj klejnoty, by awansować',
     gather: 'Pełno klejnotów! Podejdź i zbierz',

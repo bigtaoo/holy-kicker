@@ -60,6 +60,7 @@ export const corgiEs: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: '¡Cargado! Pulsa {key}: Superasalto',
     kickTap: '¡Cargado! Toca: Superasalto',
+    kickClick: '¡Cargado! Haz clic: Superasalto',
     auto: 'Tu arma dispara sola',
     gems: 'Recoge las golosinas para subir de nivel',
     gather: '¡Golosinas por el suelo! Pasa por encima',

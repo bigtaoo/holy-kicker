@@ -60,6 +60,7 @@ export const corgiFr: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Chargé ! Appuie sur {key} : Super bond',
     kickTap: 'Chargé ! Touche l’écran : Super bond',
+    kickClick: 'Chargé ! Clique : Super bond',
     auto: 'Ton arme tire toute seule',
     gems: 'Ramasse les friandises pour monter de niveau',
     gather: 'Des friandises partout ! Va les ramasser',

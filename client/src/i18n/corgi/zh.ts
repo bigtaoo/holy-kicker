@@ -61,6 +61,7 @@ export const corgiZh: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: '充能完毕！按 {key} 使出超级飞扑',
     kickTap: '充能完毕！轻点屏幕使出超级飞扑',
+    kickClick: '充能完毕！点一下鼠标使出超级飞扑',
     auto: '武器会自动开火',
     gems: '捡起零食来升级',
     gather: '零食堆满了，走过去捡！',

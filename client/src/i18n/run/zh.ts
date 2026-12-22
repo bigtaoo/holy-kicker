@@ -151,7 +151,8 @@ export const runZh: Table<typeof runEn> = {
     move: '按住屏幕任意处拖动来移动',
     keys: '用 WASD 或方向键移动',
     mouse: '也可以直接移动鼠标',
-    click: '先点一下游戏画面，键盘才能用',
+    hover: '移动鼠标来走动',
+    click: '点一下游戏画面，键盘也能用',
   },
   build: {
     tab: '构筑',

@@ -152,7 +152,8 @@ export const runPl: Table<typeof runEn> = {
     move: 'Przeciągnij gdziekolwiek, by się ruszać',
     keys: 'Poruszaj się klawiszami WASD lub strzałkami',
     mouse: 'albo po prostu ruszaj myszą',
-    click: 'Najpierw kliknij grę, potem działają klawisze',
+    hover: 'Ruszaj myszą, aby iść',
+    click: 'Kliknij grę, aby używać klawiszy',
   },
   build: {
     tab: 'Zestaw',

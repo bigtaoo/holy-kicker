@@ -61,6 +61,7 @@ export const corgiTr: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Doldu! {key} tuşuna bas: Süper Atılış',
     kickTap: 'Doldu! Dokun: Süper Atılış',
+    kickClick: 'Doldu! Tıkla: Süper Atılış',
     auto: 'Silahın kendiliğinden ateş eder',
     gems: 'Seviye atlamak için ikramları topla',
     gather: 'İkramlar birikti! Üzerinden geç',

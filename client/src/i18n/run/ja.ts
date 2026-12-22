@@ -151,7 +151,8 @@ export const runJa: Table<typeof runEn> = {
     move: '画面のどこでもドラッグで移動',
     keys: 'WASD か矢印キーで移動',
     mouse: 'マウスを動かすだけでもOK',
-    click: 'まずゲーム画面をクリックしてください',
+    hover: 'マウスを動かして移動',
+    click: 'ゲーム画面をクリックするとキーも使えます',
   },
   build: {
     tab: 'ビルド',

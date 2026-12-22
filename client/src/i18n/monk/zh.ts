@@ -60,6 +60,7 @@ export const monkZh: Table<typeof monkEn> = {
   tutorial: {
     kickKey: '充能完毕！按 {key} 使出圣踢',
     kickTap: '充能完毕！轻点屏幕使出圣踢',
+    kickClick: '充能完毕！点一下鼠标使出圣踢',
     auto: '踢球是自动的',
     gems: '捡起宝石来升级',
     gather: '宝石堆满了，走过去捡！',

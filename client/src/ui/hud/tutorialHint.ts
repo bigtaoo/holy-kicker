@@ -10,8 +10,9 @@ import { keyName } from '../panels/controlNames';
 // The move step shows how to move on this device: on a touch screen a finger tracing a sideways
 // figure eight ("drag anywhere": any way, not only left and right); on a desktop the arrow keys pressed in turn, with the mouse as the
 // small second line: the hero follows a hovering mouse (game/hoverSteer.ts), no click or drag. In a portal's
-// iframe the keys only reach the game after a click in it, so until then a pulsing line over the
-// keys asks for that click and the keys stand dimmed. The gather step is no tutorial step but a
+// iframe the keys only reach the game after a click in it, so until then the hint shows what works already, a
+// mouse pointer tracing the eight (or a click, for the kick), with the click that brings the keys as the small
+// line; it turns to the keys the moment they reach the game. The gather step is no tutorial step but a
 // nudge for a hero standing still among gems (gatherNudge.ts), on the same line, showing the
 // way to the most of them: the key or two for that way pressed again and again, or the finger
 // dragging that way. The kick step (kickHint.ts) is no tutorial step either: once the Holy Kick
@@ -19,6 +20,14 @@ import { keyName } from '../panels/controlNames';
 
 /** A line the HUD shows low on the screen: a tutorial step, the gather nudge or the kick's hint. */
 export type HintStep = TutorialStep | 'gather' | 'kick';
+
+/**
+ * How far down the screen the hint's line sits (a share of its height). The steps with a picture over the line sit
+ * higher, but on a wide screen, which is short, low enough to keep the picture off the hero and his health bar.
+ */
+export function hintLine(step: HintStep, wide: boolean): number {
+  return step !== 'move' && step !== 'gather' && step !== 'kick' ? 0.88 : wide ? 0.84 : 0.78;
+}
 
 /** The arrow keys in the order the hint presses them, and how long each stays down. */
 export const KEY_ORDER = ['up', 'right', 'down', 'left'] as const;
@@ -68,52 +77,94 @@ export interface TutorialHint {
 export function tutorialHint(step: HintStep, width: number, keys: (() => boolean) | null, dir: Dir8 = 2, kickKey = 'Space'): TutorialHint {
   const view = new Container();
   view.eventMode = 'none';
-  if (step === 'kick') return kickHint(view, width, keys ? kickKey : null);
-  const move = step === 'move';
-  const lines = !move
-    ? [t(step === 'auto' ? 'tutorial.auto' : step === 'gather' ? 'tutorial.gather' : 'tutorial.gems')]
-    : keys
-    ? [t('tutorial.keys'), t('tutorial.mouse')]
-    : [t('tutorial.move')];
+  if (keys) return byReach(view, keys, () => keyHint(step, width, dir, kickKey), () => mouseHint(step, width, dir));
+  if (step === 'kick') return tapHint(view, width, t('tutorial.kickTap'));
+  addLines(view, width, [lineOf(step) ?? t('tutorial.move')]);
+  if (step === 'gather') return dragging(view, dir, finger());
+  return step === 'move' ? swaying(view, finger()) : { view, update() {} };
+}
+
+/** The line of a step that reads the same on every device; null for the move step. */
+function lineOf(step: HintStep): string | null {
+  return step === 'move' ? null : t(step === 'auto' ? 'tutorial.auto' : step === 'gather' ? 'tutorial.gather' : 'tutorial.gems');
+}
+
+/** One hint while the keys reach the game and another while they do not, turning as that changes. */
+function byReach(view: Container, reach: () => boolean, keys: () => TutorialHint, mouse: () => TutorialHint): TutorialHint {
+  const [on, off] = [keys(), mouse()];
+  view.addChild(on.view, off.view);
+  const update = (clock: number) => {
+    const now = reach();
+    on.view.visible = now;
+    off.view.visible = !now;
+    (now ? on : off).update(clock);
+  };
+  update(0);
+  return { view, update };
+}
+
+function keyHint(step: HintStep, width: number, dir: Dir8, kickKey: string): TutorialHint {
+  const view = new Container();
+  if (step === 'kick') return pressHint(view, width, kickKey);
+  const line = lineOf(step);
+  addLines(view, width, line ? [line] : [t('tutorial.keys'), t('tutorial.mouse')]);
+  if (step === 'gather') return arrowKeys(view, (clock) => (Math.floor(clock / KEY_HOLD) % 2 === 0 ? dirKeys(dir) : []));
+  return step === 'move' ? arrowKeys(view, (clock) => [litKey(clock)]) : { view, update() {} };
+}
+
+/** What a desktop can do before the keys reach the game: the mouse steers and a click kicks. */
+function mouseHint(step: HintStep, width: number, dir: Dir8): TutorialHint {
+  const view = new Container();
+  if (step === 'kick') return tapHint(view, width, t('tutorial.kickClick'));
+  const line = lineOf(step);
+  addLines(view, width, line ? [line] : [t('tutorial.hover'), t('tutorial.click')]);
+  if (step === 'gather') return dragging(view, dir, pointer());
+  return step === 'move' ? swaying(view, pointer()) : { view, update() {} };
+}
+
+/** The hint's words: the first line large, a second small and saffron. */
+function addLines(view: Container, width: number, lines: string[]): void {
   lines.forEach((text, i) => {
     const l = fit(label(text, i === 0 ? 60 : 48, i === 0 ? COLORS.text : COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } }),
       width - 80);
     l.y = i * 80;
     view.addChild(l);
   });
-  if (step === 'gather') {
-    const ways = dirKeys(dir);
-    return keys ? arrowKeys(view, width, keys, (clock) => (Math.floor(clock / KEY_HOLD) % 2 === 0 ? ways : [])) : draggingFinger(view, dir);
-  }
-  if (!move) return { view, update() {} };
-  return keys ? arrowKeys(view, width, keys, (clock) => [litKey(clock)]) : swayingFinger(view);
 }
 
-/** The kick's line over its key, pressed again and again (`key` null on a touch screen: a finger tapping). */
-function kickHint(view: Container, width: number, key: string | null): TutorialHint {
-  const l = fit(
-    label(key ? t('tutorial.kickKey', { key: keyName(key) }) : t('tutorial.kickTap'), 60, COLORS.text, {
-      stroke: { color: COLORS.outline, width: 10 },
-    }),
-    width - 80,
-  );
-  view.addChild(l);
-  if (!key) {
-    const pad = new Container();
-    pad.y = -150;
-    const ring = new Graphics().circle(0, 0, 60).stroke({ color: COLORS.saffron, width: 8 });
-    const hand = new Graphics().circle(0, 0, 46).fill({ color: COLORS.text, alpha: 0.85 }).stroke({ color: COLORS.outline, width: 8 });
-    pad.addChild(ring, hand);
-    view.addChild(pad);
-    const update = (clock: number) => {
-      const k = (clock % 0.9) / 0.9;
-      hand.scale.set(k < 0.2 ? 1 - k : 0.8 + Math.min(0.2, k - 0.2));
-      ring.scale.set(1 + k * 0.9);
-      ring.alpha = k < 0.2 ? 0 : 1 - k;
-    };
-    update(0);
-    return { view, update };
-  }
+/** A fingertip, as the touch hints draw it. */
+function finger(): Graphics {
+  return new Graphics().circle(0, 0, 46).fill({ color: COLORS.text, alpha: 0.85 }).stroke({ color: COLORS.outline, width: 8 });
+}
+
+/** A mouse pointer, its tip at the origin. */
+function pointer(): Graphics {
+  return new Graphics().poly([0, 0, 0, 92, 21, 72, 36, 106, 55, 98, 40, 65, 68, 65]).fill(COLORS.text).stroke({ color: COLORS.outline,
+    width: 8, join: 'round' });
+}
+
+/** The kick's `line` under a finger tapping again and again (a click looks the same). */
+function tapHint(view: Container, width: number, line: string): TutorialHint {
+  addLines(view, width, [line]);
+  const pad = new Container();
+  pad.y = -150;
+  const ring = new Graphics().circle(0, 0, 60).stroke({ color: COLORS.saffron, width: 8 });
+  const hand = finger();
+  pad.addChild(ring, hand);
+  view.addChild(pad);
+  const update = (clock: number) => {
+    const k = (clock % 0.9) / 0.9;
+    hand.scale.set(k < 0.2 ? 1 - k : 0.8 + Math.min(0.2, k - 0.2));
+    ring.scale.set(1 + k * 0.9);
+    ring.alpha = k < 0.2 ? 0 : 1 - k;
+  };
+  update(0);
+  return { view, update };
+}
+
+/** The kick's line under its key, pressed again and again. */
+function pressHint(view: Container, width: number, key: string): TutorialHint {
+  addLines(view, width, [t('tutorial.kickKey', { key: keyName(key) })]);
   const name = keyName(key);
   const w = Math.max(KEY * 3, name.length * 34 + 80);
   const cap = (pressed: boolean) => {
@@ -141,8 +192,8 @@ function kickHint(view: Container, width: number, key: string | null): TutorialH
   return { view, update };
 }
 
-/** A finger dragging from the track's middle out the way `dir` points, again and again. */
-function draggingFinger(view: Container, dir: Dir8): TutorialHint {
+/** `hand` (a finger or the mouse) dragging from the track's middle out the way `dir` points, again and again. */
+function dragging(view: Container, dir: Dir8, hand: Graphics): TutorialHint {
   const turn = (dir * Math.PI) / 4;
   const pad = new Container();
   pad.y = -200;
@@ -151,7 +202,6 @@ function draggingFinger(view: Container, dir: Dir8): TutorialHint {
     new Graphics().roundRect(0, -6, 150, 12, 6).fill({ color: COLORS.text, alpha: 0.35 }),
   );
   pad.children[1].rotation = turn;
-  const hand = new Graphics().circle(0, 0, 46).fill({ color: COLORS.text, alpha: 0.85 }).stroke({ color: COLORS.outline, width: 8 });
   pad.addChild(hand);
   view.addChild(pad);
   const update = (clock: number) => {
@@ -163,8 +213,8 @@ function draggingFinger(view: Container, dir: Dir8): TutorialHint {
   return { view, update };
 }
 
-/** A finger tracing the sideways eight over its track, round and round. */
-function swayingFinger(view: Container): TutorialHint {
+/** `hand` (a finger or the mouse) tracing the sideways eight over its track, round and round. */
+function swaying(view: Container, hand: Graphics): TutorialHint {
   const pad = new Container();
   pad.y = -200;
   const track = new Graphics();
@@ -174,7 +224,6 @@ function swayingFinger(view: Container): TutorialHint {
     else track.lineTo(p.x, p.y);
   }
   track.stroke({ color: COLORS.text, width: 12, alpha: 0.35, cap: 'round', join: 'round' });
-  const hand = new Graphics().circle(0, 0, 46).fill({ color: COLORS.text, alpha: 0.85 }).stroke({ color: COLORS.outline, width: 8 });
   pad.addChild(track, hand);
   view.addChild(pad);
   const update = (clock: number) => {
@@ -185,7 +234,7 @@ function swayingFinger(view: Container): TutorialHint {
   return { view, update };
 }
 
-function arrowKeys(view: Container, width: number, reach: () => boolean, lit: (clock: number) => readonly ArrowKey[]): TutorialHint {
+function arrowKeys(view: Container, lit: (clock: number) => readonly ArrowKey[]): TutorialHint {
   const cluster = new Container();
   cluster.y = -110 - 2 * KEY - GAP;
   const caps = new Map<ArrowKey, { up: Container; down: Container }>();
@@ -200,15 +249,7 @@ function arrowKeys(view: Container, width: number, reach: () => boolean, lit: (c
     caps.set(key, { up, down });
   }
   view.addChild(cluster);
-  const click = fit(label(t('tutorial.click'), 56, COLORS.saffron, { stroke: { color: COLORS.outline, width: 10 } }), width - 80);
-  click.y = cluster.y - 70;
-  const base = click.scale.x;
-  view.addChild(click);
   const update = (clock: number) => {
-    const off = !reach();
-    click.visible = off;
-    click.scale.set(base * (1 + 0.06 * Math.sin(clock * 6)));
-    cluster.alpha = off ? 0.4 : 1;
     const down = lit(clock);
     for (const [key, cap] of caps) {
       cap.up.visible = !down.includes(key);

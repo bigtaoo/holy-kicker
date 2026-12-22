@@ -60,6 +60,7 @@ export const monkId: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Terisi! Tekan {key}: Tendangan Suci',
     kickTap: 'Terisi! Ketuk: Tendangan Suci',
+    kickClick: 'Terisi! Klik: Tendangan Suci',
     auto: 'Tendanganmu otomatis',
     gems: 'Ambil permata untuk naik level',
     gather: 'Banyak permata! Jalan ke sana untuk ambil',

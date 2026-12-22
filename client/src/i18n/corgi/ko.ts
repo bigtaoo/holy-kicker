@@ -61,6 +61,7 @@ export const corgiKo: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: '충전 완료! {key}: 슈퍼 덮치기',
     kickTap: '충전 완료! 탭: 슈퍼 덮치기',
+    kickClick: '충전 완료! 클릭: 슈퍼 덮치기',
     auto: '무기는 자동으로 발사돼요',
     gems: '간식을 주워 레벨 업',
     gather: '간식이 쌓였어요! 걸어가서 주워요',

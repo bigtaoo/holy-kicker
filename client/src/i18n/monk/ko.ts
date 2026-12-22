@@ -60,6 +60,7 @@ export const monkKo: Table<typeof monkEn> = {
   tutorial: {
     kickKey: '충전 완료! {key}: 성스러운 발차기',
     kickTap: '충전 완료! 탭: 성스러운 발차기',
+    kickClick: '충전 완료! 클릭: 성스러운 발차기',
     auto: '발차기는 자동이에요',
     gems: '보석을 주워 레벨 업',
     gather: '보석이 쌓였어요! 걸어가서 주워요',

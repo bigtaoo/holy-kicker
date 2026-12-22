@@ -61,6 +61,7 @@ export const corgiPt: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Carregado! Aperte {key}: Superbote',
     kickTap: 'Carregado! Toque: Superbote',
+    kickClick: 'Carregado! Clique: Superbote',
     auto: 'Sua arma dispara sozinha',
     gems: 'Pegue os petiscos para subir de nível',
     gather: 'Petiscos por toda parte! Vá pegá-los',

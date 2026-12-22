@@ -151,7 +151,8 @@ export const runId: Table<typeof runEn> = {
     move: 'Geser di mana saja untuk bergerak',
     keys: 'Bergerak dengan WASD atau tombol panah',
     mouse: 'atau cukup gerakkan mouse',
-    click: 'Klik game dulu, lalu pakai tombolnya',
+    hover: 'Gerakkan mouse untuk berjalan',
+    click: 'Klik game untuk memakai tombol',
   },
   build: {
     tab: 'Build',

@@ -61,6 +61,7 @@ export const corgiJa: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'チャージ完了！{key}でスーパーダイブ',
     kickTap: 'チャージ完了！タップでスーパーダイブ',
+    kickClick: 'チャージ完了！クリックでスーパーダイブ',
     auto: '武器は自動で撃つ',
     gems: 'おやつを拾ってレベルアップ',
     gather: 'おやつがたまってる！歩いて拾おう',

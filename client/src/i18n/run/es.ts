@@ -152,6 +152,7 @@ export const runEs: Table<typeof runEn> = {
     move: 'Arrastra en cualquier parte para moverte',
     keys: 'Muévete con WASD o las flechas',
     mouse: 'o simplemente mueve el ratón',
+    hover: 'Mueve el ratón para andar',
     click: 'Haz clic en el juego para usar las teclas',
   },
   build: {

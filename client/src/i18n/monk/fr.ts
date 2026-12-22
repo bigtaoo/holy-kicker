@@ -60,6 +60,7 @@ export const monkFr: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Chargé ! Appuie sur {key} : Coup de pied sacré',
     kickTap: 'Chargé ! Touche l’écran : Coup de pied sacré',
+    kickClick: 'Chargé ! Clique : Coup de pied sacré',
     auto: 'Tes coups de pied sont automatiques',
     gems: 'Ramasse les gemmes pour monter de niveau',
     gather: 'Des gemmes partout ! Va les ramasser',

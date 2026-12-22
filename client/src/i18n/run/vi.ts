@@ -152,7 +152,8 @@ export const runVi: Table<typeof runEn> = {
     move: 'Kéo ở bất kỳ đâu để di chuyển',
     keys: 'Di chuyển bằng WASD hoặc phím mũi tên',
     mouse: 'hoặc chỉ cần di chuột',
-    click: 'Bấm vào game trước rồi dùng phím',
+    hover: 'Di chuột để di chuyển',
+    click: 'Bấm vào game để dùng phím',
   },
   build: {
     tab: 'Lối chơi',

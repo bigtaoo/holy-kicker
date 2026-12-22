@@ -60,6 +60,7 @@ export const monkEn = {
   tutorial: {
     kickKey: 'Charged! Press {key} for a Holy Kick',
     kickTap: 'Charged! Tap for a Holy Kick',
+    kickClick: 'Charged! Click for a Holy Kick',
     auto: 'Your kicks are automatic',
     gems: 'Grab the gems to level up',
     gather: 'Gems piling up! Walk over them',

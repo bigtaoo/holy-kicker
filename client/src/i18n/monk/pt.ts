@@ -60,6 +60,7 @@ export const monkPt: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Carregado! Aperte {key}: Chute sagrado',
     kickTap: 'Carregado! Toque: Chute sagrado',
+    kickClick: 'Carregado! Clique: Chute sagrado',
     auto: 'Seus chutes são automáticos',
     gems: 'Pegue as gemas para subir de nível',
     gather: 'Gemas por toda parte! Vá pegá-las',

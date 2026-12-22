@@ -64,6 +64,7 @@ export const corgiEn: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Charged! Press {key} for a Super Pounce',
     kickTap: 'Charged! Tap for a Super Pounce',
+    kickClick: 'Charged! Click for a Super Pounce',
     auto: 'Your weapon fires on its own',
     gems: 'Grab the treats to level up',
     gather: 'Treats piling up! Walk over them',

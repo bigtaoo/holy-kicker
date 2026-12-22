@@ -60,6 +60,7 @@ export const monkDe: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Aufgeladen! {key} drücken: Heiliger Tritt',
     kickTap: 'Aufgeladen! Tippen: Heiliger Tritt',
+    kickClick: 'Aufgeladen! Klicken: Heiliger Tritt',
     auto: 'Deine Tritte gehen automatisch',
     gems: 'Sammle die Edelsteine zum Aufsteigen',
     gather: 'Edelsteine liegen herum! Lauf drüber',

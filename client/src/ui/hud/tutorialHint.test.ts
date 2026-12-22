@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { EIGHT, KEY_HOLD, KEY_ORDER, dirKeys, eightAt, litKey } from './tutorialHint';
+import { t } from '../../i18n';
+import { installHeadless } from '../../testkit/headless';
+import { textsIn } from '../../testkit/testShell';
+import { keyName } from '../panels/controlNames';
+import { EIGHT, KEY_HOLD, KEY_ORDER, dirKeys, eightAt, hintLine, litKey, tutorialHint, type HintStep } from './tutorialHint';
+
+installHeadless();
 
 describe('arrow key hint', () => {
   it('presses the keys round in turn, each for KEY_HOLD', () => {
@@ -31,5 +37,35 @@ describe('touch move hint', () => {
       expect(at(lobe + 0.25).y).toBeCloseTo(-EIGHT.h);
     }
     expect(at(1).x).toBeCloseTo(at(0).x);
+  });
+});
+
+describe('the hint while the keys cannot reach the game', () => {
+  const KICK_KEY = t('tutorial.kickKey', { key: keyName('Space') });
+
+  it.each<[HintStep, string, string]>([
+    ['move', t('tutorial.hover'), t('tutorial.keys')],
+    ['kick', t('tutorial.kickClick'), KICK_KEY],
+  ])('asks for the mouse in the %s step and turns to the keys as they reach it, and back', (step, mouse, keys) => {
+    let reach = false;
+    const hint = tutorialHint(step, 2560, () => reach);
+    expect(textsIn(hint.view)).toContain(mouse);
+    expect(textsIn(hint.view)).not.toContain(keys);
+    reach = true;
+    hint.update(1);
+    expect(textsIn(hint.view)).toContain(keys);
+    expect(textsIn(hint.view)).not.toContain(mouse);
+    reach = false;
+    hint.update(2);
+    expect(textsIn(hint.view)).toContain(mouse);
+  });
+
+  it('asks a touch screen for a tap, never a click', () => {
+    expect(textsIn(tutorialHint('kick', 1080, null).view)).toEqual([t('tutorial.kickTap')]);
+  });
+
+  it('stays off the hero and his health bar on a wide screen', () => {
+    // the hero stands at the middle of the 1440 units, his bar ends about 110 under it; the keys reach 348 over the line
+    for (const step of ['move', 'gather'] as const) expect(1440 * hintLine(step, true) - 348).toBeGreaterThan(720 + 110);
   });
 });

@@ -61,6 +61,7 @@ export const corgiId: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Terisi! Tekan {key}: Terkaman Super',
     kickTap: 'Terisi! Ketuk: Terkaman Super',
+    kickClick: 'Terisi! Klik: Terkaman Super',
     auto: 'Senjatamu menembak otomatis',
     gems: 'Ambil camilan untuk naik level',
     gather: 'Banyak camilan! Jalan ke sana untuk ambil',

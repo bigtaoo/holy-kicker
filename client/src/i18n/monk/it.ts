@@ -60,6 +60,7 @@ export const monkIt: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Carico! Premi {key}: Calcio sacro',
     kickTap: 'Carico! Tocca: Calcio sacro',
+    kickClick: 'Carico! Clicca: Calcio sacro',
     auto: 'I tuoi calci sono automatici',
     gems: 'Raccogli le gemme per salire di livello',
     gather: 'Gemme ovunque! Passaci sopra',

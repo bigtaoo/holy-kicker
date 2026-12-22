@@ -151,7 +151,8 @@ export const runFr: Table<typeof runEn> = {
     move: 'Fais glisser n’importe où pour bouger',
     keys: 'Déplace-toi avec ZQSD/WASD ou les flèches',
     mouse: 'ou bouge simplement la souris',
-    click: 'Clique d’abord dans le jeu pour utiliser les touches',
+    hover: 'Bouge la souris pour avancer',
+    click: 'Clique dans le jeu pour utiliser les touches',
   },
   build: {
     tab: 'Build',

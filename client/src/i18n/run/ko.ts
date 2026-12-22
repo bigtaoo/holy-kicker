@@ -151,7 +151,8 @@ export const runKo: Table<typeof runEn> = {
     move: '아무 곳이나 드래그해서 이동',
     keys: 'WASD 또는 방향키로 이동',
     mouse: '마우스를 움직이기만 해도 돼요',
-    click: '먼저 게임 화면을 클릭하세요',
+    hover: '마우스를 움직여 이동',
+    click: '게임 화면을 클릭하면 키보드도 쓸 수 있어요',
   },
   build: {
     tab: '빌드',

@@ -60,6 +60,7 @@ export const corgiDe: Table<typeof corgiEn> = {
   tutorial: {
     kickKey: 'Aufgeladen! {key} drücken: Supersprung',
     kickTap: 'Aufgeladen! Tippen: Supersprung',
+    kickClick: 'Aufgeladen! Klicken: Supersprung',
     auto: 'Deine Waffe feuert automatisch',
     gems: 'Sammle die Leckerli zum Aufsteigen',
     gather: 'Leckerli liegen herum! Lauf drüber',

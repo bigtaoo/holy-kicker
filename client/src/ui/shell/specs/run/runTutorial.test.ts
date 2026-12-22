@@ -40,10 +40,15 @@ describe("the first run's tutorial on a live run", { timeout: 30_000 }, () => {
     const at = run.sim().tick;
     await run.tick(TICK_RATE);
     expect(run.sim().tick).toBe(at);
+    // what works already leads, the click that brings the keys under it
+    expect(run.texts()).toContain(t('tutorial.hover'));
     expect(run.texts()).toContain(t('tutorial.click'));
+    expect(run.texts()).not.toContain(t('tutorial.keys'));
     expect(told).not.toContain('start');
     reach = true;
     await run.ticks(TICK_RATE);
+    expect(run.texts()).toContain(t('tutorial.keys'));
+    expect(run.texts()).not.toContain(t('tutorial.click'));
     expect(told).toEqual(['start']);
     expect(run.faults).toEqual([]);
   });

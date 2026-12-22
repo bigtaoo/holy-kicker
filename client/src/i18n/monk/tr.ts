@@ -60,6 +60,7 @@ export const monkTr: Table<typeof monkEn> = {
   tutorial: {
     kickKey: 'Doldu! {key} tuşuna bas: Kutsal Tekme',
     kickTap: 'Doldu! Dokun: Kutsal Tekme',
+    kickClick: 'Doldu! Tıkla: Kutsal Tekme',
     auto: 'Tekmelerin otomatik',
     gems: 'Seviye atlamak için mücevherleri topla',
     gather: 'Mücevherler birikti! Üzerinden geç',

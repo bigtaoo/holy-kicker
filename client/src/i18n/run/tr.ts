@@ -151,7 +151,8 @@ export const runTr: Table<typeof runEn> = {
     move: 'Hareket için herhangi bir yeri sürükle',
     keys: 'WASD ya da ok tuşlarıyla yürü',
     mouse: 'ya da sadece fareyi oynat',
-    click: 'Önce oyuna tıkla, sonra tuşları kullan',
+    hover: 'Yürümek için fareyi oynat',
+    click: 'Tuşlar için oyuna tıkla',
   },
   build: {
     tab: 'Yapı',
