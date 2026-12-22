@@ -3,7 +3,7 @@
     { "who": "gamestao", "what": "Design, code and art" }
   ],
   "sound": [
-    { "who": "Kenney", "what": "kenney.nl audio packs", "licence": "CC0", "src": ["kenney/"] },
+    { "who": "Kenney", "what": "kenney.nl audio packs", "licence": "CC0", "src": ["kenney/", "mix/bomb"] },
     { "who": "qubodup", "what": "Hits, impacts, swishes, spells, ghost voices", "licence": "CC0", "theme": "monk",
       "src": ["oga/lib/37-hitspunches", "oga/lib/5-break-crunch-impacts", "oga/lib/swish-bamboo-stick-weapon-swhoshes", "oga/lib/earth-element-magic-spell", "oga/lib/ghost-monster-voice-moaning-growling"] },
     { "who": "ezwa", "what": "Water splashes", "licence": "CC0", "theme": "monk", "src": ["oga/lib/6-short-water-splashes"] },

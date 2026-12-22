@@ -88,6 +88,8 @@ AUTHORS = [
     ('mix/serpent-hiss-splash', 'Joseph Sardin / BigSoundBank (CC0)'),
     ('mix/leash-crack-chain', 'Joseph Sardin / BigSoundBank, rubberduck (CC0)'),
     ('mix/boulder-thud-stones', 'Kenney, rubberduck (CC0)'),
+    # the bomb's dry thump and its bomblets' knock
+    ('mix/bomb', 'Kenney (CC0)'),
     ('oga/music2/hot-springs-town', 'Kistol (CC0)'),
     ('oga/music2/looping-japanese-fight-track', 'Pepsidog (CC0)'),
     ('oga/music2/prepare-your-swords', 'bojidar-bg (CC0)'),

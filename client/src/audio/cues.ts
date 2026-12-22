@@ -141,8 +141,8 @@ export const CUES: Record<Cue, CueDef> = {
   roar: { priority: 2, gain: 0.5, gap: 0.3, group: 'spell' },
   bell: { priority: 2, gain: 0.4, gap: 0.5 },
   bellBreak: { priority: 3, gain: 0.5, gap: 0.3 },
-  // the cluster bomb: thrown (a soft whoosh), the big blast, then its bomblets crackling (one sound for the lot);
-  // it goes off every second or so, so the blast is under the kicks rather than a steady rumble over them
+  // the cluster bomb: thrown (a soft whoosh), a dry thump, then its bomblets' knocks (one sound for the lot);
+  // it goes off every second or so, so the blast is under the kicks and has no tail: noise that lingers there is heard as hiss
   toss: { priority: 1, gain: 0.15, gap: 0.15, group: 'spell' },
   boom: { priority: 2, gain: 0.4, gap: 0.18, group: 'spell' },
   bomblet: { priority: 1, gain: 0.3, gap: 0.09, group: 'spell' },

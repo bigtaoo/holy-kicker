@@ -158,13 +158,14 @@ export const VOICES: Record<Cue, (k: Kit) => void> = {
   // paper lanterns lifting on a breath of flame
   lantern: (k) => k.noise(0.45, 0.7, { type: 'bandpass', cut: 300, to: 900, q: 0.8, attack: 0.15 }),
   toss: (k) => k.noise(0.22, 0.8, { type: 'bandpass', cut: 500, to: 1800, q: 1.2, attack: 0.06 }),
+  // a dry thump: noise only for the crack, since a noise tail is heard as hiss
   boom: (k) => {
-    k.tone(70, 0.5, 1, { to: 30 });
-    k.noise(0.5, 1, { cut: 2200, to: 150 });
+    k.tone(110, 0.3, 1, { to: 40 });
+    k.noise(0.08, 0.7, { cut: 2200, to: 300 });
   },
   bomblet: (k) => {
-    k.noise(0.1, 0.9, { cut: 2600, to: 500 });
-    k.noise(0.08, 0.6, { cut: 2000, to: 400, at: 0.06 });
+    k.tone(190, 0.12, 0.9, { to: 90 });
+    k.noise(0.04, 0.5, { cut: 2000, to: 400 });
   },
   // paper fluttering out: quick bandpassed noise ticks
   talisman: (k) => [0, 0.04, 0.09].forEach((at) => k.noise(0.07, 0.7, { type: 'bandpass', cut: 1800, to: 3200, q: 3, at })),

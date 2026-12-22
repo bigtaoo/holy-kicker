@@ -9,7 +9,7 @@ credit in the game and on the store page; the game has no credits screen, so CC-
 not used (art/audio/picks.json has the shipped picks). `tools/audio_build.py` refuses a pick whose
 credit line is not CC0; the audition page still lists the CC-BY pack for comparison only. (Until
 2026-10-22 `boom` was `oga/magic8/04_Fire_explosion_04_medium.wav`; it is now Kenney's
-`explosionCrunch_001`, the closest CC0 match.)
+`explosionCrunch_001`, the closest CC0 match; since 2026-12-22 it is a mix, below.)
 
 | Folder | Source | Author | License |
 |---|---|---|---|
@@ -105,6 +105,22 @@ one mono 44.1 kHz file:
 - `mix/boulder-thud-stones.wav` (`boulder`): Kenney's `lowFrequency_explosion_001.ogg`
   (`kenney/kenney_sci-fi-sounds`) at 0.8 volume, with rubberduck's `stones_03.ogg`
   (`oga/lib3/80-cc0-rpg-sfx`) 30 ms later.
+
+### The bomb (2026-12-22)
+
+`boom` and `bomblet` were Kenney's `explosionCrunch_001` and `_002`: crackling noise that stayed
+loud for a second, heard as hiss in a fight. Both are now short, dry mixes of Kenney's CC0 packs,
+made with ffmpeg to one mono 44.1 kHz file (`amix` with `normalize=0`, then `asoftclip=type=tanh`,
+which gives the low thump the overtones a phone's speaker can carry):
+
+- `mix/bomb-thump-dry.wav` (`boom`, 0.45 s): `impactPunch_heavy_000` (`kenney_impact-sounds`);
+  `lowFrequency_explosion_001` (`kenney_sci-fi-sounds`) at 0.8 volume, its quiet start trimmed at
+  -30 dB, faded out from 0.12 s over 0.26 s; and only the first 0.09 s of `explosionCrunch_001`, faded
+  out (`curve=exp`) and low-passed at 3.5 kHz, for the crack. Then volume 2 into the soft clip,
+  a 4 kHz low-pass and a fade over the last 0.2 s.
+- `mix/bomblet-knock-dry.wav` (`bomblet`, 0.2 s): `impactPunch_medium_001`, with the first 0.05 s
+  of `explosionCrunch_002` low-passed at 3 kHz at half volume, played 1.12 times as fast, volume 1.8
+  into the soft clip, faded over its last 0.1 s.
 
 ### Music by map (2026-12-10)
 
