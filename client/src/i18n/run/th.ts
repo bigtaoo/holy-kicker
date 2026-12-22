@@ -11,6 +11,7 @@ export const runTh: Table<typeof runEn> = {
     giveUp: 'ยอมแพ้',
     giveUpConfirm: 'แตะอีกครั้งเพื่อยอมแพ้',
     nextChest: 'หีบถัดไป: เวฟ {wave}',
+    chestNow: 'จบเวฟนี้ได้หีบ',
     chestEarned: 'ได้หีบแล้ว!',
     chestLater: 'จบรอบแล้วไปเปิดที่ล็อบบี้',
     switch: { music: 'ดนตรี', effects: 'เสียงเอฟเฟกต์', shake: 'จอสั่น', haptics: 'การสั่น' },

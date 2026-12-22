@@ -20,7 +20,7 @@ function fakeHud(): RunHud & { calls: Record<string, unknown[][]> } {
 function watch(teach: boolean, past?: RunPast, cam = { busy: false }, offer = { free: 0, ad: false }, steer = false,
   hold?: { reach(): boolean; start(): void }, waves = 50, gong?: () => void) {
   const game: WatchedGame = { engine: new Engine({ ...DEFAULT_RUN, waves, firstRun: teach }), paused: false, barUp: false,
-    downCamBusy: () => cam.busy, pick: vi.fn(), slowMo: vi.fn(), endSlowMo: vi.fn() };
+    barsCovered: false, downCamBusy: () => cam.busy, pick: vi.fn(), slowMo: vi.fn(), endSlowMo: vi.fn() };
   const hud = fakeHud();
   const portal = { gameplayStart: vi.fn(), gameplayStop: vi.fn() };
   const net = { track: vi.fn() };
@@ -51,6 +51,17 @@ describe('RunWatch', () => {
     for (let i = 0; i < 60; i++) w.update(1 / 30);
     expect(game.paused).toBe(false);
     expect(w.tutorial?.step).toBe('move');
+  });
+
+  it('takes the move hint away when the monk falls, and back up on a revive', () => {
+    const { game, hud, w } = watch(true);
+    w.update(1 / 30);
+    game.engine.state.outcome = 'lost';
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial?.at(-1)?.[0]).toBe('done');
+    game.engine.state.outcome = 'playing';
+    w.update(1 / 30);
+    expect(hud.calls.setTutorial?.at(-1)?.[0]).toBe('move');
   });
 
   it('holds a desktop first run still while the keys cannot reach the game, and starts it once they can', () => {
@@ -253,8 +264,8 @@ describe('RunWatch', () => {
 
   it('in the kickhint spot arm, slows the game as the hint first shows, keeps it up and ends the beat on the kick', () => {
     const { hud } = watch(false);
-    const game: WatchedGame = { engine: new Engine(DEFAULT_RUN), paused: false, barUp: false, downCamBusy: () => false, pick: vi.fn(),
-      slowMo: vi.fn(), endSlowMo: vi.fn() };
+    const game: WatchedGame = { engine: new Engine(DEFAULT_RUN), paused: false, barUp: false, barsCovered: false, downCamBusy: () => false,
+      pick: vi.fn(), slowMo: vi.fn(), endSlowMo: vi.fn() };
     const kickHint = { due: () => true, done: vi.fn(), key: 'Space', spot: true };
     const w = new RunWatch(game, hud, { chapter: 1, portal: { gameplayStart: vi.fn(), gameplayStop: vi.fn() },
       ads: { rewardedAvailable: vi.fn() }, net: { track: vi.fn() }, freeRevives: () => 0, kills: () => 0, keepRun: vi.fn(), end: vi.fn(),

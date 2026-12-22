@@ -55,6 +55,24 @@ describe('HudBanner', () => {
     expect(overlay.children).toHaveLength(0);
   });
 
+  it("takes the boss bar's place on a landscape frame only, until its lines fade", () => {
+    const b = new HudBanner(new Container());
+    b.draw(new Container(), FRAME);
+    b.announce(20, 'boss', null, null, false, false);
+    expect(b.overBar).toBe(false);
+    b.draw(new Container(), { ...FRAME, w: 2560, h: 1440 });
+    expect(b.overBar).toBe(true);
+    // unseen behind the cards, it takes nothing
+    b.update(0, true, false);
+    expect(b.overBar).toBe(false);
+    b.update(1.6, false, false);
+    expect(b.up).toBe(true);
+    expect(b.overBar).toBe(false);
+    // a story line alone stands under the monk, clear of the bar
+    b.speak(STORY);
+    expect(b.overBar).toBe(false);
+  });
+
   it('slides the plate in and out when motion plays', () => {
     setMotionInstant(false);
     const fx = new Container();
@@ -264,6 +282,18 @@ describe('HudColumn countdown', () => {
     expect(goal().style.fill).toBe(COLORS.saffron);
     col.setNextChest(5);
     expect(goal().style.fill).toBe(COLORS.gold);
+  });
+
+  it('says the wave being fought pays the chest, not that the chest is a wave away', () => {
+    const col = new HudColumn(20, false);
+    const view = new Container();
+    col.layout(view, 300);
+    col.setWave(19);
+    col.setNextChest(20);
+    const goal = () => (view.children[3] as Text).text;
+    expect(goal()).toBe(t('run.nextChest', { wave: 20 }));
+    col.setWave(20);
+    expect(goal()).toBe(t('run.chestNow'));
   });
 
   it('starts saffron on a last-seconds number and stays so over a relayout', () => {

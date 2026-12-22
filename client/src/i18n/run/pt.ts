@@ -11,6 +11,7 @@ export const runPt: Table<typeof runEn> = {
     giveUp: 'Desistir',
     giveUpConfirm: 'Toque de novo para desistir',
     nextChest: 'Próximo baú: onda {wave}',
+    chestNow: 'Baú após esta onda',
     chestEarned: 'Baú conquistado!',
     chestLater: 'Abra no lobby depois da partida',
     switch: { music: 'Música', effects: 'Efeitos', shake: 'Tremor', haptics: 'Vibração' },

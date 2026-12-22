@@ -4,7 +4,7 @@ import type { BossStage } from './bossStage';
 import { nearestElite, type EliteCrowd } from './eliteView';
 import type { HordeView } from './hordeView';
 import type { Vec } from './camera';
-import { IDLE_SHOT, KillCam, focusPoint, mixColor, mulColor, type KillCamShot } from './killCam';
+import { IDLE_SHOT, KillCam, focusPoint, mixColor, mulColor, tagY, type KillCamShot } from './killCam';
 import { SHADOW_Z } from './shadow';
 import type { Shake } from './shake';
 import { t } from '../i18n';
@@ -187,10 +187,9 @@ export class KillCamView {
     if (flash > 0) this.bars.rect(l, top, w, h).fill({ color: 0xffffff, alpha: 0.75 * flash });
     this.tag.visible = mix > 0;
     this.tag.alpha = mix;
-    // over the struck point, and never lower than just above the spotlight, so the rings and
-    // effects around the figures inside it stay clear of the words
     const over = this.mark.y - this.mark.r * ASPECT - (this.foe ? 190 : 110);
-    this.tag.position.set(this.mark.x, Math.min(over, oy - ry - TAG_H / 2 - 10));
+    // a wide view's top holds the build and the boss bar, which would cover the words
+    this.tag.position.set(this.mark.x, tagY(over, oy, ry, TAG_H / 2 + 10, hw > hh ? cy + hh * (1 - 2 * BARS) : null));
   }
 
   private paint(): void {

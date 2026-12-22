@@ -8,7 +8,7 @@ import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 
 // The banner across the middle of a run (RunHud.announce): its lines top down, the first (the
-// wave) white and big, the rest saffron, and under them a story line with who says it. It slams
+// wave) white and big, the rest saffron, and under the monk a story line with who says it. It slams
 // in from big over an ink stroke brushed behind the wave (hudMotion.ts bannerPose); a boss wave's
 // ink and warning are red-purple.
 
@@ -20,6 +20,11 @@ export const BOSS_WARN = 0xff5f9e;
 export interface WaveBanner {
   box: Container;
   burst: RecordBurstView | null;
+  /** How far its lines reach over and under the first one's middle (the box's origin). */
+  up: number;
+  down: number;
+  /** The story line with who says it, its top at its origin; the caller places it (hudLayout.ts subtitleY). */
+  story: Container | null;
   /**
    * Poses the banner `age` seconds after it came up (the slam and the ink; the cheer's burst has
    * its own) and returns its alpha coming in, for the caller to fade out by.
@@ -43,6 +48,7 @@ export function waveBanner(w: number, lines: readonly [string, number][], story:
   let y = 0;
   let inkW = 0;
   let inkH = 0;
+  let down = 0;
   for (const [i, [text, size]] of lines.entries()) {
     const warn = boss && i === lines.length - 1 && i > 0;
     const color = size > 90 ? COLORS.text : warn ? BOSS_WARN : COLORS.saffron;
@@ -61,11 +67,14 @@ export function waveBanner(w: number, lines: readonly [string, number][], story:
       l.y = y;
       box.addChild(l);
     }
+    down = y + size / 2;
     y += size + 24;
   }
+  let said: Container | null = null;
   if (story) {
+    said = new Container();
     const who = label(t(story.who), 48, COLORS.saffron, { stroke: { color: COLORS.outline, width: 8 } });
-    who.y = y + 16;
+    who.y = 24;
     const say = label(t('story.quote', { text: t(story.say) }), 52, COLORS.text, {
       stroke: { color: COLORS.outline, width: 8 },
       wordWrap: true,
@@ -74,7 +83,8 @@ export function waveBanner(w: number, lines: readonly [string, number][], story:
     });
     say.anchor.set(0.5, 0);
     say.y = who.y + 44;
-    box.addChild(who, say);
+    said.addChild(who, say);
+    box.addChild(said);
   }
   box.eventMode = 'none';
   let drawn = -1;
@@ -90,7 +100,7 @@ export function waveBanner(w: number, lines: readonly [string, number][], story:
     return pose.alpha;
   };
   box.alpha = update(age);
-  return { box, burst, update };
+  return { box, burst, up: (lines[0]?.[1] ?? 0) / 2, down, story: said, update };
 }
 
 /** A brush stroke `full` wide and `h` high, drawn from its left end to `len`: a slanted body with a ragged tail. */

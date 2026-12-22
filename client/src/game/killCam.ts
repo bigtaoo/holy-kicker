@@ -75,6 +75,16 @@ export function focusPoint(hx: number, hy: number, sx: number, sy: number, reach
   return { x: hx + (dx * k) / 2, y: hy + (dy * k) / 2 };
 }
 
+/**
+ * Where the cause tag stands: over the struck point (`over`), and never lower than just above the
+ * spotlight (centre `oy`, half height `ry`, the tag's own half height and gap `half`), so the rings
+ * and effects around the figures stay clear of the words. With a `floor` (a wide view, whose top
+ * holds the HUD) it stands under the spotlight instead, clear of that floor.
+ */
+export function tagY(over: number, oy: number, ry: number, half: number, floor: number | null): number {
+  return floor === null ? Math.min(over, oy - ry - half) : Math.min(oy + ry + half, floor - half);
+}
+
 /** The kill cam's clock: started when the hero goes down, idle again once it has played. */
 export class KillCam {
   private t = -1;

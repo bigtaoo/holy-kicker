@@ -746,8 +746,11 @@ others fall away, all within the old exit's 0.32 s (`cardPick.ts`, `sealTimeline
 picked card grows and flashes while the others sink. Either way its icon flies to its slot on
 the build strip (`buildBar.ts`), which redraws slot by slot: a new item pops in, new pips light in
 turn, an evolution turns the rim gold with a burst. A wave's banner slams down from big; a boss
-wave slides a name plate in at the right edge and an elite defeated is stamped with rays, all
-off the middle of the field (`hudBanner.ts`). The boss bar fills up as its boss comes in, flashes
+wave slides a name plate in at the right edge and an elite defeated is stamped with rays
+(`hudBanner.ts`). The camera keeps the monk in the middle, so nothing is said on him: the banner and
+the stamp stand over his head (in landscape the boss bar steps aside for the banner), a story line
+reads as a subtitle under his feet (`hudLayout.ts` `bannerY`, `subtitleY`), and the kick's count
+stands at his shoulder. The boss bar fills up as its boss comes in, flashes
 white on a hit and drains behind as a trail (`game/bossBar.ts`). The next-chest countdown turns
 saffron in its last seconds.
 

@@ -11,6 +11,7 @@ export const runFr: Table<typeof runEn> = {
     giveUp: 'Abandonner',
     giveUpConfirm: 'Touche encore pour abandonner',
     nextChest: 'Prochain coffre : vague {wave}',
+    chestNow: 'Coffre après cette vague',
     chestEarned: 'Coffre gagné !',
     chestLater: 'Ouvre-le dans le lobby après la partie',
     switch: { music: 'Musique', effects: 'Effets', shake: 'Secousses', haptics: 'Vibration' },

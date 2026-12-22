@@ -11,6 +11,7 @@ export const runPl: Table<typeof runEn> = {
     giveUp: 'Poddaj się',
     giveUpConfirm: 'Dotknij ponownie, by się poddać',
     nextChest: 'Następna skrzynia: fala {wave}',
+    chestNow: 'Skrzynia po tej fali',
     chestEarned: 'Skrzynia zdobyta!',
     chestLater: 'Otwórz ją w lobby po rozgrywce',
     switch: { music: 'Muzyka', effects: 'Efekty', shake: 'Wstrząsy', haptics: 'Wibracje' },

@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../../i18n';
-import { hudRows } from './hudLayout';
+import { bannerY, hudRows, isWideFrame, subtitleY } from './hudLayout';
 import { PLATE_TIME, plateOffset } from './hudMotion';
 import { motionInstant } from '../motion/policy';
 import { outCubic } from '../motion/ease';
@@ -16,8 +16,8 @@ import { fit, label } from '../widgets/text';
 /** Which warning a wave's banner carries. */
 export type WaveWarning = 'boss' | 'elite' | null;
 
-// What the HUD announces (RunHud): the banner across the middle when a wave starts or a line is
-// said (waveBanner.ts), a boss's name plate sliding in at the right edge on a boss wave, and the
+// What the HUD announces (RunHud): the banner over the monk's head when a wave starts or a line is
+// said, a story line under his feet (waveBanner.ts), a boss's name plate sliding in at the right edge on a boss wave, and the
 // stamp for an elite defeated. The banner lives in the HUD's overlay and waits out a panel unseen;
 // the plate and the stamp live in the HUD's effects layer. None of it stops the run.
 
@@ -30,6 +30,7 @@ const STAMP_TIME = 1.8;
 const STAMP_FADE = 0.4;
 const STAMP_FROM = 1.7;
 const STAMP_SLAM = 0.14;
+const STAMP_SIZE = 84;
 /** The plate's ink, and its widest. */
 const PLATE_INK = 0x3a1030;
 const PLATE_W = 560;
@@ -60,6 +61,12 @@ export class HudBanner {
   /** A banner is up, seen or waiting. */
   get up(): boolean {
     return this.banner !== null;
+  }
+
+  /** A banner's lines stand where a landscape frame has its boss bar, which steps aside until they fade. */
+  get overBar(): boolean {
+    const b = this.banner;
+    return !!b && b.lines.length > 0 && !!this.drawn?.box.visible && !!this.frame && isWideFrame(this.frame) && b.t > BANNER_FADE;
   }
 
   /**
@@ -93,11 +100,11 @@ export class HudBanner {
     this.stampView = null;
     const f = this.frame;
     if (!f) return;
-    const words = fit(label(line, 84, COLORS.gold, { stroke: { color: COLORS.outline, width: 12 } }), f.w - 160);
+    const words = fit(label(line, STAMP_SIZE, COLORS.gold, { stroke: { color: COLORS.outline, width: 12 } }), f.w - 160);
     const burst = new RecordBurstView(words);
     const view = new Container();
     view.addChild(burst.view);
-    view.position.set(f.w / 2, f.h * 0.36);
+    view.position.set(f.w / 2, bannerY(f, STAMP_SIZE / 2, STAMP_SIZE / 2));
     view.rotation = -0.06;
     view.eventMode = 'none';
     this.fx.addChild(view);
@@ -164,7 +171,8 @@ export class HudBanner {
   private drawBanner(parent: Container, f: UiFrame): void {
     const b = this.banner!;
     const d = (this.drawn = waveBanner(f.w, b.lines, b.story, b.record, b.age, b.boss));
-    d.box.position.set(f.w / 2, f.h * 0.36);
+    d.box.position.set(f.w / 2, bannerY(f, d.up, d.down));
+    if (d.story) d.story.y = subtitleY(f) - d.box.y;
     d.box.alpha = Math.min(1, b.t / BANNER_FADE) * d.update(b.age);
     d.box.visible = !this.held;
     parent.addChild(d.box);

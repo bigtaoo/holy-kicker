@@ -11,6 +11,7 @@ export const runVi: Table<typeof runEn> = {
     giveUp: 'Bỏ cuộc',
     giveUpConfirm: 'Chạm lần nữa để bỏ cuộc',
     nextChest: 'Rương tiếp theo: đợt {wave}',
+    chestNow: 'Rương sau đợt này',
     chestEarned: 'Nhận được rương!',
     chestLater: 'Mở ở sảnh sau khi chơi xong',
     switch: { music: 'Nhạc', effects: 'Âm thanh', shake: 'Rung màn hình', haptics: 'Rung' },

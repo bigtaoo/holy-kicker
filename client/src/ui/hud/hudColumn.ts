@@ -146,7 +146,8 @@ export class HudColumn {
     lastFallText.visible = lines && this.lastFall > 0;
     lastFallText.text = t('run.lastFall', { wave: this.lastFall });
     goalText.visible = lines && (this.nextChest > 0 || this.goalLine !== null);
-    goalText.text = this.goalLine ?? t('run.nextChest', { wave: this.nextChest });
+    goalText.text = this.goalLine ??
+      (this.nextChest === this.wave ? t('run.chestNow') : t('run.nextChest', { wave: this.nextChest }));
     // the last seconds burn saffron, from whatever number the line starts on and over a relayout
     const hot = this.goalSecs !== null && countdownPulses(this.goalSecs);
     if (hot !== this.hot) {

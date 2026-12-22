@@ -11,6 +11,7 @@ export const runRu: Table<typeof runEn> = {
     giveUp: 'Сдаться',
     giveUpConfirm: 'Нажми ещё раз, чтобы сдаться',
     nextChest: 'Следующий сундук: волна {wave}',
+    chestNow: 'Сундук после этой волны',
     chestEarned: 'Сундук получен!',
     chestLater: 'Открой его в лобби после забега',
     switch: { music: 'Музыка', effects: 'Звуки', shake: 'Тряска', haptics: 'Вибрация' },

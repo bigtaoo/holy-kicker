@@ -11,6 +11,7 @@ export const runId: Table<typeof runEn> = {
     giveUp: 'Menyerah',
     giveUpConfirm: 'Ketuk lagi untuk menyerah',
     nextChest: 'Peti berikutnya: gelombang {wave}',
+    chestNow: 'Peti setelah gelombang ini',
     chestEarned: 'Peti didapat!',
     chestLater: 'Buka di lobi setelah permainan',
     switch: { music: 'Musik', effects: 'Efek', shake: 'Getar layar', haptics: 'Getaran' },

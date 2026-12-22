@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { LEFT_HAND_SHIFT, cardSpots, cardWidth, cardsInRow, hudRows, sideX, stripUnderBar } from './hudLayout';
+import { LEFT_HAND_SHIFT, bannerY, cardSpots, cardWidth, cardsInRow, hudRows, sideX, stripUnderBar, subtitleY } from './hudLayout';
 import { uiFrame } from '../layout/uiLayout';
 
 describe('hud layout', () => {
@@ -19,6 +19,19 @@ describe('hud layout', () => {
       expect(rows.waveY).toBeLessThan(300);
       expect(rows.bossTop).toBeGreaterThan(rows.waveY);
       expect(stripUnderBar(uiFrame(computeViewport(w, h, true)))).toBe(false);
+    }
+  });
+
+  it('says things over the monk and under him, not on him', () => {
+    for (const [w, h, wide] of [[390, 844, false], [390, 693, false], [1280, 720, true], [1024, 768, true]] as const) {
+      const f = uiFrame(computeViewport(w, h, wide));
+      // a wave with its elite warning: 96 px, then 64
+      const y = bannerY(f, 48, 152);
+      expect(y + 152).toBeLessThanOrEqual(f.h / 2 - 200);
+      expect(y - 48).toBeGreaterThanOrEqual(hudRows(f).wide ? 250 : 380);
+      expect(subtitleY(f)).toBeGreaterThan(f.h / 2 + 100);
+      // more lines than fit start at the top and run on down
+      expect(bannerY(f, 48, 900) - 48).toBe(hudRows(f).wide ? 250 : 380);
     }
   });
 

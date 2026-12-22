@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { IDLE_SHOT, KILL_CAM, KillCam, focusPoint, killCamLength, mixColor, mulColor, shotAt } from './killCam';
+import { IDLE_SHOT, KILL_CAM, KillCam, focusPoint, killCamLength, mixColor, mulColor, shotAt, tagY } from './killCam';
+
+describe('tagY', () => {
+  it('stands above the spotlight, or over a struck point still higher', () => {
+    expect(tagY(300, 600, 200, 50, null)).toBe(300);
+    expect(tagY(500, 600, 200, 50, null)).toBe(350);
+  });
+
+  it('stands under the spotlight in a wide view, inside its floor', () => {
+    expect(tagY(300, 600, 200, 50, 1100)).toBe(850);
+    expect(tagY(300, 600, 200, 50, 880)).toBe(830);
+  });
+});
 
 describe('shotAt', () => {
   it('freezes with a flash as the blow lands', () => {

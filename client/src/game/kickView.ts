@@ -10,7 +10,7 @@ import type { Shake } from './shake';
 import { LOCAL } from './simEvents';
 
 // The Holy Kick's look (engine kick.ts, docs/kick.md): the kicked bodies
-// spinning through the horde with a short trail, a "×7" over the monk as the chain grows, a beat of
+// spinning through the horde with a short trail, a "×7" at his shoulder as the chain grows, a beat of
 // hit-stop on the kick and a gold burst where a body meets a wall, an elite or the boss. The fat
 // monk's belly bump rolls saffron rings out over the ground; the novice's flying kick leaves a
 // trail of dust and white streaks behind him, and a gold ring where he comes down. The charge
@@ -23,6 +23,9 @@ const SPIN = 2.2;
 const HIT_STOP = 0.06;
 /** How long the chain counter stays up after its last step. */
 const COUNTER_TIME = 0.9;
+/** Where it stands from the monk's feet: over his right shoulder. */
+const COUNTER_X = 130;
+const COUNTER_Y = 130;
 const GOLD = COLORS.gold;
 const SAFFRON = 0xffb030;
 /** Ground rings are drawn squashed like the spell fields (spellView.ts). */
@@ -130,7 +133,8 @@ export class KickView {
     const s = this.counter.scale.x;
     this.counter.scale.set(s + (1 - s) * Math.min(1, dt * 12));
     this.counter.alpha = Math.min(1, this.counterT / 0.25);
-    this.counter.position.set(hx, hy - 200);
+    // beside his head, over neither his face nor the banner above it (ui/hud/hudLayout.ts)
+    this.counter.position.set(hx + COUNTER_X, hy - COUNTER_Y);
   }
 
   /** Dust at the flying novice's feet and white streaks thrown back from his chest. */

@@ -11,6 +11,7 @@ export const runJa: Table<typeof runEn> = {
     giveUp: 'あきらめる',
     giveUpConfirm: 'もう一度タップであきらめる',
     nextChest: '次の宝箱：ウェーブ {wave}',
+    chestNow: 'このウェーブの後に宝箱',
     chestEarned: '宝箱ゲット！',
     chestLater: 'プレイ後にロビーで開けよう',
     switch: { music: '音楽', effects: '効果音', shake: '画面揺れ', haptics: '振動' },

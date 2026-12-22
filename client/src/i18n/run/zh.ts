@@ -11,6 +11,7 @@ export const runZh: Table<typeof runEn> = {
     giveUp: '放弃',
     giveUpConfirm: '再点一次放弃',
     nextChest: '下个宝箱：第 {wave} 波',
+    chestNow: '打完这波得宝箱',
     chestEarned: '获得宝箱！',
     chestLater: '本局结束后回大厅领取',
     switch: { music: '音乐', effects: '音效', shake: '震屏', haptics: '振动' },

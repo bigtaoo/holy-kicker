@@ -11,6 +11,7 @@ export const runTr: Table<typeof runEn> = {
     giveUp: 'Pes et',
     giveUpConfirm: 'Pes etmek için tekrar dokun',
     nextChest: 'Sonraki sandık: {wave}. dalga',
+    chestNow: 'Bu dalgadan sonra sandık',
     chestEarned: 'Sandık kazandın!',
     chestLater: 'Oyun bitince lobide aç',
     switch: { music: 'Müzik', effects: 'Efektler', shake: 'Ekran sarsıntısı', haptics: 'Titreşim' },

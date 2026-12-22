@@ -29,6 +29,26 @@ export function isWideFrame(f: Pick<UiFrame, 'w' | 'h'>): boolean {
   return f.w > f.h;
 }
 
+/**
+ * The camera keeps the monk in the middle of the frame: what the HUD says goes over his head or under his
+ * health bar, never on him. HEAD is from the middle up to clear his kick count (game/kickView.ts), FEET down to
+ * clear the bar.
+ */
+const HEAD = 220;
+const FEET = 170;
+/** The highest a banner may start: under the portrait wave counter, or the landscape build strip. */
+const BANNER_TOP = { tall: 380, wide: 250 };
+
+/** The middle of a banner's first line, its lines' block `up` over that middle and `down` under it: standing on the monk's head room. */
+export function bannerY(f: Pick<UiFrame, 'w' | 'h'>, up: number, down: number): number {
+  return Math.max((isWideFrame(f) ? BANNER_TOP.wide : BANNER_TOP.tall) + up, f.h / 2 - HEAD - down);
+}
+
+/** The top of what is said under the monk: a story line, like a subtitle. */
+export function subtitleY(f: Pick<UiFrame, 'h'>): number {
+  return f.h / 2 + FEET;
+}
+
 /** Whether the build strip gives its row to the boss bar (the portrait rows). */
 export function stripUnderBar(f: Pick<UiFrame, 'w' | 'h'>): boolean {
   return hudRows(f).bossTop < TALL.waveY;

@@ -11,6 +11,7 @@ export const runIt: Table<typeof runEn> = {
     giveUp: 'Arrenditi',
     giveUpConfirm: 'Tocca di nuovo per arrenderti',
     nextChest: 'Prossimo forziere: ondata {wave}',
+    chestNow: 'Forziere dopo questa ondata',
     chestEarned: 'Forziere ottenuto!',
     chestLater: 'Aprilo nella lobby a fine partita',
     switch: { music: 'Musica', effects: 'Effetti', shake: 'Scossoni', haptics: 'Vibrazione' },

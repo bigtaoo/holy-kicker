@@ -225,7 +225,7 @@ at 40, no left click, the charge on the HUD's bead ring), "As built" wins.
 - The monk's kick pose (hero_tao.json "kick"), held a beat longer with a hit-stop of about 60 ms
   on contact. A flyer is the mob's own frame spinning with a short smear and an ink trail. Each hit
   flashes white, and the screen shakes a little on a wall slam.
-- A chain counter over the hero (×2, ×3 …) in the display font. The scale follows `effectHeat`, as
+- A chain counter at the hero's shoulder, clear of his face and of the banner over him (×2, ×3 …) in the display font. The scale follows `effectHeat`, as
   the damage numbers do, so late waves keep only the big ones.
 - Sound: one heavy kick cue, a rising pitch per chain step, one slam.
 - Both layouts: the charge ring sits on the HUD's level bar in portrait and beside the portrait in

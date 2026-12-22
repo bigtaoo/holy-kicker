@@ -314,6 +314,11 @@ export class RunHud implements Screen {
     this.barUp = up;
   }
 
+  /** A banner stands on the boss bar's place (landscape): the game keeps the bar out of it (Game.barsCovered). */
+  get barCovered(): boolean {
+    return this.banners.overBar;
+  }
+
   private stripHidden(): boolean {
     return (this.barUp || this.variety.shown) && !!this.frame && stripUnderBar(this.frame) && !this.offer.open;
   }

@@ -36,9 +36,12 @@ import { lateHold } from '../lateArt';
 import { LOCAL, reactTo } from './simEvents';
 import { drawBodies, drawEffects, HERO_TOP_Z, makeRunViews, type RunViews } from './runViews';
 import { ALARM_TIME, alarmLevel, type Alarm } from './threat';
+import { motionInstant } from '../ui/motion/policy';
 
 /** How far the boss's affix badges hang under its bar, UI units. */
 const BADGES_BELOW_BAR = 90;
+/** Seconds the bars take to step aside for a banner, and to come back. */
+const BARS_FADE = 0.15;
 
 /** A level-up hand's card action the player sends (the engine's systems/cardActions.ts). */
 export type CardAct = Pick<PlayerCommand, 'reroll' | 'ad' | 'ban' | 'skip'>;
@@ -77,6 +80,8 @@ export class Game {
   private readonly root = new Container();
   /** The boss and elite bars, laid out in the HUD's units under its rows (and the notch). */
   private readonly bars = new Container();
+  /** A banner stands where the bars do: they fade out until it goes. */
+  barsCovered = false;
   /**
    * The HUD's band with no bar, with an elite's bar, and with the boss's bar and its badges (Game.layout),
    * and the world's transform the numbers fade under it by.
@@ -386,6 +391,9 @@ export class Game {
     const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
+    this.bars.alpha = motionInstant() ?
+      (this.barsCovered ? 0 : 1)
+      : Math.max(0, Math.min(1, this.bars.alpha + (this.barsCovered ? -real : real) / BARS_FADE));
     // the numbers fade under the HUD by this frame's camera, once the bars for this frame are shown
     const hud = this.hudView;
     const eliteBar = this.v.elites?.bar?.view;

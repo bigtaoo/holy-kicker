@@ -87,14 +87,15 @@ const RANK: Goal['kind'][] = ['clear', 'chest', 'best', 'shrine'];
  * The nearest goal of a run that fell on `wave` of a chapter of `last` waves: a new best when it
  * beat the chapter's, else whichever of the next unclaimed progress chest, beating the best, the
  * next shrine and the chapter clear is the fewest waves away (the short first run, `first`, pays
- * its first chest sooner: chestWaves). Null in the sandbox.
+ * its first chest sooner: chestWaves). Null in the sandbox. The short run's last wave clears no
+ * chapter, so there the chest it pays is named instead.
  */
 export function nearestGoal(wave: number, last: number, past: RunPast, first = false): Goal | null {
   if (last <= 0) return null;
   const cleared = Math.max(0, wave - 1);
   if (past.best > 0 && cleared > past.best) return { kind: 'record', wave: Math.min(wave, last), n: 0 };
   // chests, the best and the clear count waves cleared; a shrine waits at the start of its wave
-  const goals: Goal[] = [{ kind: 'clear', wave: last, n: last - cleared }];
+  const goals: Goal[] = first ? [] : [{ kind: 'clear', wave: last, n: last - cleared }];
   const chests = chestWaves(first);
   const chest = chests.findIndex((w, k) => !(past.chests & (1 << k)) && w > cleared);
   if (chest >= 0) goals.push({ kind: 'chest', wave: chests[chest], n: chests[chest] - cleared });
@@ -106,5 +107,5 @@ export function nearestGoal(wave: number, last: number, past: RunPast, first = f
     }
   }
   goals.sort((a, b) => a.n - b.n || RANK.indexOf(a.kind) - RANK.indexOf(b.kind));
-  return goals[0];
+  return goals[0] ?? null;
 }

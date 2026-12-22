@@ -56,6 +56,9 @@ describe('nearestGoal', () => {
     // fell on its chest's own wave: one wave short of it, not of the usual first chest
     expect(nearestGoal(at, BALANCE.firstRun.waves, past(), true)).toEqual({ kind: 'chest', wave: at, n: 1 });
     expect(nearestGoal(at, BALANCE.firstRun.waves, past())?.wave).toBe(BALANCE.chests[0].wave);
+    // its last wave clears no chapter: the chest that wave pays, not a chapter finished
+    const last = BALANCE.firstRun.waves;
+    expect(nearestGoal(last, last, past(0, 0b1), true)).toEqual({ kind: 'chest', wave: last, n: 1 });
   });
 
   it('skips claimed chests and picks the nearest of the rest', () => {

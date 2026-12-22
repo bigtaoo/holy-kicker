@@ -10,6 +10,7 @@ export const runEn = {
     giveUp: 'Give up',
     giveUpConfirm: 'Tap again to give up',
     nextChest: 'Next chest: wave {wave}',
+    chestNow: 'Chest after this wave',
     chestEarned: 'Chest earned!',
     chestLater: 'Open it in the lobby after the run',
     switch: { music: 'Music', effects: 'Sound effects', shake: 'Screen shake', haptics: 'Vibration' },

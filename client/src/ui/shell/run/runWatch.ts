@@ -90,7 +90,7 @@ function goalCountdown(wave: number, waveT: number, chest: number, last: number)
 }
 
 /** What the watch reads and drives of the run's game. */
-export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy' | 'barUp'>;
+export type WatchedGame = Pick<Game, 'engine' | 'paused' | 'pick' | 'slowMo' | 'endSlowMo' | 'downCamBusy' | 'barUp' | 'barsCovered'>;
 
 export interface RunWatchDeps {
   chapter: number;
@@ -266,6 +266,7 @@ export class RunWatch {
     }
     hud.setBarUp(game.barUp);
     hud.update(dt);
+    game.barsCovered = hud.barCovered;
     hud.setTick(s.tick);
     if ((this.foeWait -= dt) <= 0) {
       this.foeWait = 1;
@@ -321,8 +322,18 @@ export class RunWatch {
     this.kick = stepKickHint(this.kick, dt, !this.held && !teaching && !game.paused && p.offer.length === 0 && s.outcome === 'playing',
       spot);
     if (spot && kickWas === 'armed' && this.kick.phase === 'up') game.slowMo('kick');
-    // a held run shows the keys and asks for the click
-    const hint = this.held ? 'move' : teaching ? this.tutorial!.step : this.kick.phase === 'up' ? 'kick' : nudge ? 'gather' : 'done';
+    // a held run shows the keys and asks for the click; a fallen monk is told nothing
+    const hint = this.held
+      ? 'move'
+      : s.outcome !== 'playing'
+      ? 'done'
+      : teaching
+      ? this.tutorial!.step
+      : this.kick.phase === 'up'
+      ? 'kick'
+      : nudge
+      ? 'gather'
+      : 'done';
     if (hint !== this.hint)
       hud.setTutorial(this.hint = hint, hint === 'gather' ? gatherDir(s.gems.filter((g) => !g.flying), p.x, p.y, GATHER.reach * FP) : 2);
     // each step as it is reached, so a funnel shows which one first runs end on, and how long in

@@ -11,6 +11,7 @@ export const runDe: Table<typeof runEn> = {
     giveUp: 'Aufgeben',
     giveUpConfirm: 'Nochmal tippen zum Aufgeben',
     nextChest: 'Nächste Truhe: Welle {wave}',
+    chestNow: 'Truhe nach dieser Welle',
     chestEarned: 'Truhe verdient!',
     chestLater: 'Nach dem Lauf in der Lobby öffnen',
     switch: { music: 'Musik', effects: 'Effekte', shake: 'Wackeln', haptics: 'Vibration' },
