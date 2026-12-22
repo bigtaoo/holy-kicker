@@ -129,6 +129,9 @@ export class WebPlatform implements Platform {
     return insets;
   }
 
+  /** Told when the focus goes while the player plays by the keys. */
+  private readonly keysLost: (() => void)[] = [];
+
   onHide(cb: () => void): void {
     // once per time away: a portal that swaps the game's iframe out (another game picked on its
     // page) fires only pagehide in it, a closed tab fires both
@@ -208,10 +211,7 @@ export class WebPlatform implements Platform {
       if (this.input.keyDown(e.code, e.repeat)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.input.keyUp(e.code));
-    window.addEventListener('blur', () => {
-      this.input.blur();
-      this.hover?.leave();
-    });
+    window.addEventListener('blur', () => this.blurred());
     // a pad shows itself once a button on it is pressed; from then on it is read before each frame
     window.addEventListener('gamepadconnected', () => (this.pads = true));
     this.pads = readPad() !== null;
@@ -256,6 +256,18 @@ export class WebPlatform implements Platform {
 
   keysReach(): boolean {
     return document.hasFocus();
+  }
+
+  onKeysLost(cb: () => void): void {
+    this.keysLost.push(cb);
+  }
+
+  /** The window lost the focus: no key or mouse steers on. */
+  blurred(): void {
+    // a mouse that still steers needs no keys
+    if (this.input.keyUsed && !this.hover?.read()) { for (const cb of this.keysLost) cb(); }
+    this.input.blur();
+    this.hover?.leave();
   }
 
   attention(): Attention {

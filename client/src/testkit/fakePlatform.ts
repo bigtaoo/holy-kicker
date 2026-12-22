@@ -43,12 +43,13 @@ export interface FakeHost {
 }
 
 /** `finger()` is the stick the shell bound its touches to. */
-export type FakePlatform = Platform & { input: InputHub; calls: string[]; finger(): DragStick; hide(): void;
+export type FakePlatform = Platform & { input: InputHub; calls: string[]; finger(): DragStick; hide(): void; loseKeys(): void;
   press(code: string, repeat?: boolean): void };
 
 export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): FakePlatform {
   const calls: string[] = [];
   const hides: (() => void)[] = [];
+  const keysLost: (() => void)[] = [];
   // the keys and a pad go through the web hosts' hub; press() is a key going down and up again
   // (a test holds a key with input.keyDown and drives a pad with input.padFrame)
   const input = new InputHub();
@@ -57,6 +58,7 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
     finger: () => stick!,
     calls,
     hide: () => hides.forEach((cb) => cb()),
+    loseKeys: () => keysLost.forEach((cb) => cb()),
     press: (code, repeat = false) => {
       input.keyDown(code, repeat);
       input.keyUp(code);
@@ -83,6 +85,7 @@ export function fakePlatform(host: FakeHost = {}, storage = new MemoryStore()): 
     languages: () => host.languages ?? ['en'],
     safeInsets: () => ({ top: 0, bottom: 0 }),
     onHide: (cb) => void hides.push(cb),
+    onKeysLost: (cb) => void keysLost.push(cb),
     onBattery() {},
     portal: host.portal ?? NO_PORTAL,
     ads: host.ads ?? NO_ADS,

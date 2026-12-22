@@ -142,6 +142,8 @@ export class Shell {
       this.reminders?.sync();
       this.updates?.hidden();
     });
+    // nor is a fight the player can no longer steer: Resume takes a click, which brings the keys back
+    platform.onKeysLost?.(() => this.runs?.hidden());
     app.stage.addChild(this.screens.ui);
     app.ticker.add(() => this.tick());
     net.track('session', { runs: this.save.runs, level: this.save.level, device: this.device, ...deviceProps,

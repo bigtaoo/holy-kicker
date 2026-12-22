@@ -69,6 +69,26 @@ describe('WebPlatform host calls', () => {
     expect(await platform({ deviceMemory: 8 }).probe()).toMatchObject({ mobile: false, tablet: false, cores: 8, memoryGB: 8 });
   });
 
+  it('tells of lost keys only while the player plays by them', () => {
+    const p = platform();
+    const lost = vi.fn();
+    p.onKeysLost(lost);
+    // a player with the mouse alone never had them
+    p.blurred();
+    expect(lost).not.toHaveBeenCalled();
+    p.input.keyDown('KeyD', false);
+    expect(p.readKeys().x).toBe(1);
+    p.blurred();
+    expect(lost).toHaveBeenCalledTimes(1);
+    // the key's release goes elsewhere, so it must not walk on by itself
+    expect(p.readKeys()).toEqual({ x: 0, y: 0 });
+    // back to the mouse: it steers without the focus, and only the blur itself stops it
+    p.hover!.move(100, 100);
+    p.blurred();
+    expect(lost).toHaveBeenCalledTimes(1);
+    expect(p.hover!.read()).toBeNull();
+  });
+
   it('buzzes only on a touch device', () => {
     const buzz = vi.fn();
     expect(platform({ vibrate: buzz }).vibrate).toBeUndefined();

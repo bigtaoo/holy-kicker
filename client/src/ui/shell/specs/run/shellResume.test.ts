@@ -21,6 +21,26 @@ async function leftRun(): Promise<ShellRig> {
   return next;
 }
 
+it('a fight the keys no longer reach waits on the pause panel until Resume', async () => {
+  const rig = await rigShell({ storage: deviceWith(clearedChapterOne()) });
+  await rig.shell.start();
+  await rig.until(() => rig.shell.place() === 'lobby');
+  // in the lobby nothing is running to stop
+  rig.platform.loseKeys();
+  await tapNamed(rig, 'play');
+  await rig.until(() => rig.shell.place() === 'run');
+  await rig.tick(3);
+  expect(rig.shell.run!.paused).toBe(false);
+  rig.platform.loseKeys();
+  await rig.tick(1);
+  expect(rig.shell.run!.paused).toBe(true);
+  expect(rig.texts()).toContain(t('run.resume'));
+  rig.platform.press('Escape');
+  await rig.tick(2);
+  expect(rig.shell.run!.paused).toBe(false);
+  expect(rig.faults).toEqual([]);
+});
+
 describe('a kept run', () => {
   it('is offered on the next launch and goes on where it was left', async () => {
     const rig = await leftRun();

@@ -41,6 +41,11 @@ export interface Platform {
   /** Whether key presses reach the game now (a portal's iframe keeps them until a click in it); unset where they always do. */
   keysReach?(): boolean;
   /**
+   * The keys stopped reaching a player who plays by them, with the game still on screen (a click on the portal's
+   * page beside the game, or in another window); unset where they always do.
+   */
+  onKeysLost?(cb: () => void): void;
+  /**
    * The host lays a page of its own over the game as it opens (Playgama's consent dialog) and says nothing when it
    * goes, so a first run waits for a finger, the mouse, a key or a pad (ui/shell/run/startHold.ts); unset elsewhere.
    */

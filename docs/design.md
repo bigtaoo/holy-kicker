@@ -797,6 +797,10 @@ frame (`WebPlatform.ts`); iOS and WeChat have no pad.
   (or Select) and P pause, B and Escape resume; X and Space throw the Holy Kick (every run, engine 62).
   On the cards, left and right walk the focus and A or Enter takes the card; once a pad or key
   was used, the cards show their key caps even on a touch screen.
+- **Focus lost.** A run whose player plays by the keys pauses as the window loses the focus (a click on a portal's
+  page beside the game, another window): the monk would stand still in the horde while the fight went on, and Resume
+  takes a click, which brings the keys back (`Platform.onKeysLost`). A mouse steering the monk plays on: it needs no
+  focus. A hidden tab pauses either way.
 - **Menus.** The first D-pad, stick or arrow press shows a gold ring on the screen's first control
   (`ui/shell/focusNav.ts`, the geometry in `ui/layout/focusGeom.ts`): the directions walk it to the
   nearest control that way, A or Enter taps it, B or Escape taps the open panel's Back (or the
