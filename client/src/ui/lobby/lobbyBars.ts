@@ -434,14 +434,16 @@ export function tabBar(w: number, h: number, save: SaveData, current: Tab, icons
   return c;
 }
 
-/** A saffron arrow over `tab`'s cell, pointing down at it; the lobby bobs it by its pivot. */
+/**
+ * A gold arrow over `tab`'s cell, pointing down at it; the lobby bobs it by its pivot. It starts under
+ * PLAY, in another colour: in saffron and over the button's edge it read as a part of the button.
+ */
 export function hintArrow(w: number, h: number, tab: Tab): Container {
   const c = new Container();
   const { x0, tw } = tabCells(w, h, TABS.length);
-  c.position.set(x0 + tw * TABS.indexOf(tab), h - TAB_H + 15);
+  c.position.set(x0 + tw * TABS.indexOf(tab), h - TAB_H + 22);
   c.addChild(new Graphics()
-    .poly([-24, -95, 24, -95, 24, -50, 52, -50, 0, 5, -52, -50, -24, -50]).fill(COLORS.saffron).stroke({ color: COLORS.outline,
-      width: 7 }));
+    .poly([-20, -58, 20, -58, 20, -34, 48, -34, 0, 12, -48, -34, -20, -34]).fill(COLORS.gold).stroke({ color: COLORS.outline, width: 7 }));
   c.eventMode = 'none';
   return c;
 }

@@ -99,6 +99,24 @@ describe('the level-up card panel', () => {
     expect(new Set(mixed.map((tag) => tag.y)).size).toBe(1);
   });
 
+  it("drops a card's chips clear of the row above only when that row runs over them", () => {
+    const chipY = (lines: string[]) => {
+      const tags = [{ tag: 'fire', n: 1, goal: 2, lights: false, tier: 0 }] as CardText['tags'];
+      const panel = cardPanel(FRAME, 'Level up', [{ ...text('A'), lines, tags }], new Map(), () => {});
+      const all: Text[] = [];
+      const walk = (n: Container) => {
+        if ('text' in n) all.push(n as Text);
+        for (const c of n.children) walk(c);
+      };
+      walk(panel.view);
+      const at = (s: string) => all.find((l) => l.text === s)!.getGlobalPosition().y;
+      return all.find((l) => /^1\s*\/\s*2$/.test(l.text))!.getGlobalPosition().y - at(lines[1]);
+    };
+    const clear = chipY(['Short', 'five']);
+    // one row at the headless ruler's 0.55 em a letter, its end over the chips
+    expect(chipY(['A row that runs so far', 'five'])).toBeGreaterThan(clear);
+  });
+
   it("prints a card's teaching note under its effects in the quieter ink", () => {
     const card = { ...text('A'), note: 'Evolves with B' };
     const panel = cardPanel(FRAME, 'Level up', [card], new Map(), () => {});

@@ -109,6 +109,8 @@ const LINE_GAP = 8;
 const LINE_H = 58;
 /** The least room between a row's text and the chips at its end. */
 const CHIP_SPACE = 24;
+/** How far the chips sit below their row's middle when the row above runs over them, clear of its letters. */
+const CHIP_DROP = 18;
 
 /**
  * Up to three effect lines, at 48 and wrapped to the card's text column rather than squeezed: a new
@@ -123,6 +125,8 @@ function effectLines(text: CardText, wrapW: number, note = true): { block: Conta
   if (note && text.note && rows.length < 3) rows.push({ line: text.note, ink: CARD_INK.tag });
   // the last row's width, for the chips to sit at its end
   let last = { w: wrapW, y: 0 };
+  // and the row's above it, which may run over the chips
+  let above = 0;
   for (const { line, ink } of rows) {
     const l = label(line, 48, ink, { align: 'left', wordWrap: true, wordWrapWidth: wrapW, breakWords: true, lineHeight: LINE_H });
     // no lone short word on the last row, and no word split to avoid one (balancedWrap.ts)
@@ -136,6 +140,7 @@ function effectLines(text: CardText, wrapW: number, note = true): { block: Conta
     l.y = y;
     block.addChild(l);
     const widths = CanvasTextMetrics.measureText(line, l.style, undefined, true).lineWidths;
+    above = widths.length > 1 ? widths[widths.length - 2] : y > 0 ? last.w : 0;
     last = { w: widths[widths.length - 1] ?? wrapW, y: y + l.height - LINE_H / 2 };
     y += l.height + LINE_GAP;
   }
@@ -144,8 +149,9 @@ function effectLines(text: CardText, wrapW: number, note = true): { block: Conta
   if (text.tags && text.tags.length > 0) {
     const chips = chipRow(text.tags, wrapW);
     if (rows.length > 0 && last.w + CHIP_SPACE + chips.width <= wrapW) {
-      chips.view.position.set(wrapW - chips.width, last.y);
-      y += (CHIP_H - LINE_H) / 2;
+      const drop = above + CHIP_SPACE > wrapW - chips.width ? CHIP_DROP : 0;
+      chips.view.position.set(wrapW - chips.width, last.y + drop);
+      y += (CHIP_H - LINE_H) / 2 + drop;
     } else {
       chips.view.y = y + CHIP_H / 2 + 4;
       y += CHIP_H + 4 + LINE_GAP;

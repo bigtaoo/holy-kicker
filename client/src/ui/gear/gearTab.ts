@@ -7,7 +7,7 @@ import { lockedLook, type IconSheet } from '../hud/buildBar';
 import { gearIcon } from './gearIcons';
 import { itemName, mergeReady, TIER_COLORS, tierName } from './gearText';
 import { statLines } from './statText';
-import { DOLL_H, gearDoll, HERO_FEET, WIDE_REACH } from './gearDoll';
+import { DOLL_H, gearDoll, HERO_FEET, WIDE_GAP, WIDE_REACH } from './gearDoll';
 import { CARD_STROKE } from '../lobby/playCard';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
@@ -44,6 +44,10 @@ const SIDE_STATS_X = -(WIDE_REACH + 36 + SIDE_STATS_W / 2);
 const ROW_H = 58;
 const MERGE_W = 440;
 const MERGE_H = 110;
+/** In a landscape frame it stands between the lowest plaques, clear of both. */
+const SIDE_MERGE_W = WIDE_GAP - 24;
+/** How far under a landscape's stats card the line saying how merging works stands. */
+const HOW_GAP = 28;
 /** The doll's least gap under the stats panel, and how far its bottom stays above the tab bar. */
 const DOLL_GAP = 30;
 const DOLL_FLOOR = 30;
@@ -114,7 +118,8 @@ export interface GearStand {
  * size, so he holds still between the tabs), and "Merge all" where PLAY stands when anything can
  * merge (a quiet line saying how merging works when nothing can). Without `stand` the doll rests
  * on the tab's floor. A landscape frame (`side`) is too short for the panel over the doll: it
- * stands in one column to the doll's left, the doll from the tab's top.
+ * stands in one column to the doll's left, the doll from the tab's top, and the quiet line goes
+ * under the panel: between the lowest plaques there is only room for the button.
  */
 export function gearTab(save: SaveData, icons: IconSheet, actions: GearActions, room: number, stand?: GearStand, side = false): Container {
   const c = new Container();
@@ -133,14 +138,15 @@ export function gearTab(save: SaveData, icons: IconSheet, actions: GearActions, 
   }
   const at = stand?.button ?? Math.min(room - MERGE_H / 2, feet + 30 + MERGE_H / 2);
   if (anyMerge(save)) {
-    const all = button(t('gear.mergeAll'), MERGE_W, MERGE_H, () => actions.mergeAll(), { size: 52, textFill: COLORS.outline });
+    const all = button(t('gear.mergeAll'), side ? SIDE_MERGE_W : MERGE_W, MERGE_H, () => actions.mergeAll(), { size: 52,
+      textFill: COLORS.outline });
     all.y = at;
     c.addChild(all);
   } else {
     const how = label(t('gear.howMerge').replace(/(\d) /g, '$1 '), 48, COLORS.text, { ...CARD_STROKE, wordWrap: true,
-      wordWrapWidth: MERGE_W, breakWords: true, lineHeight: 54 });
+      wordWrapWidth: side ? SIDE_STATS_W : MERGE_W, breakWords: true, lineHeight: 54 });
     how.alpha = 0.8;
-    how.y = at;
+    how.position.set(side ? SIDE_STATS_X : 0, side ? h + HOW_GAP + how.height / 2 : at);
     c.addChild(how);
   }
   c.addChild(card);

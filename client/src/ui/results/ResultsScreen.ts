@@ -55,6 +55,10 @@ import type { ShareOffer } from '../share/shareOffer';
 // run past the short first one also gives its build review (hud/buildPage.ts) on a second tab of
 // the card (Summary, Build), the tabs sitting on the card's top edge so the summary keeps its size.
 
+/** How far the tabs stand up from the card's edge, clear of the title under them, and their middle's least distance from the top. */
+const TABS_UP = 18;
+const TABS_TOP = 48;
+
 export interface ResultsActions {
   /** Plays the rewarded ad and pays the bonus; resolves whether it was paid. */
   double(): Promise<boolean>;
@@ -268,8 +272,8 @@ export class ResultsScreen implements Screen {
       this.skip();
       this.relayout();
     }, INNER_W * k);
-    // a touch low, so a card that starts 40 from the frame's top keeps the pills on screen
-    tabs.position.set(x, edge + 2);
+    // raised off the title under them, as far as a card that starts at the frame's top keeps the pills on screen
+    tabs.position.set(x, Math.max(edge - TABS_UP, Math.min(edge + 2, TABS_TOP)));
     return tabs;
   }
 

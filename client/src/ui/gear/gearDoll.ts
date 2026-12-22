@@ -37,6 +37,8 @@ const WIDE_SIDE_X = 382;
 const WIDE_TEXT_W = 370;
 /** How far a landscape doll's labels reach from its middle (the stats card stands beyond them, gearTab.ts). */
 export const WIDE_REACH = WIDE_SIDE_X + WIDE_TEXT_W / 2 + PLAQUE_PAD;
+/** The open floor between a landscape doll's two columns of plaques. */
+export const WIDE_GAP = 2 * (WIDE_SIDE_X - WIDE_TEXT_W / 2 - PLAQUE_PAD);
 const NAME_SIZE = 48;
 const NAME_LINE = 52;
 const TIER_SIZE = 48;
