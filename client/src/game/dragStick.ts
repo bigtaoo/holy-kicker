@@ -11,6 +11,8 @@ export interface Vec2 {
 
 /** A tap is a touch lifted within this many ms. */
 export const TAP_MS = 180;
+/** A mouse click may be held this long, if the mouse rests: walking with the mouse needs no button. */
+export const CLICK_MS = 500;
 /** The stick's reach from where the drag began, in logical units (Game.ts draws it this big). */
 export const STICK_RADIUS = 70;
 
@@ -54,10 +56,15 @@ export class DragStick {
   private vec: Vec2 = { x: 0, y: 0 };
   /** Fingers put down so far (a new tap shows as a change). */
   presses = 0;
-  /** Quick taps so far: down and up within TAP_MS, never out of the dead zone (the Holy Kick). */
+  /**
+   * Quick taps so far (the Holy Kick): a finger down and up within TAP_MS, never out of the dead zone.
+   * A mouse steers by hovering, so its click counts while it moves too, and up to CLICK_MS at rest.
+   */
   taps = 0;
   private downAt = 0;
   private moved = false;
+  /** The press is a mouse button, not a finger. */
+  private mouse = false;
 
   constructor(
     private readonly radius = 70,
@@ -65,7 +72,7 @@ export class DragStick {
     private readonly now: () => number = () => performance.now(),
   ) {}
 
-  down(id: number, x: number, y: number): void {
+  down(id: number, x: number, y: number, mouse = false): void {
     const k = this.kickAt?.();
     if (k && Math.hypot(x - k.x, y - k.y) <= k.r) {
       this.taps++;
@@ -84,6 +91,7 @@ export class DragStick {
     this.presses++;
     this.downAt = this.now();
     this.moved = false;
+    this.mouse = mouse;
     this.id = id;
     this.ox = f ? f.x : x;
     this.oy = f ? f.y : y;
@@ -119,7 +127,8 @@ export class DragStick {
       return;
     }
     if (id !== this.id) return;
-    if (!this.moved && this.now() - this.downAt < TAP_MS) this.taps++;
+    const held = this.now() - this.downAt;
+    if (this.moved ? this.mouse && held < TAP_MS : held < (this.mouse ? CLICK_MS : TAP_MS)) this.taps++;
     this.id = null;
     this.vec = { x: 0, y: 0 };
   }

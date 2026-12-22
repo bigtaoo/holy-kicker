@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DragStick, TAP_MS, fixedStickAt } from './dragStick';
+import { CLICK_MS, DragStick, TAP_MS, fixedStickAt } from './dragStick';
 
 describe('DragStick', () => {
   it('is idle until a finger goes down', () => {
@@ -75,6 +75,27 @@ describe('DragStick', () => {
     s.up(1);
     expect(s.read()).toEqual({ x: 0, y: 0 });
     expect(s.origin()).toBeNull();
+  });
+
+  it('takes an unhurried mouse click as the kick, and a quick one while the mouse moves, but no drag', () => {
+    const c = { t: 0 };
+    const s = new DragStick(100, 0.12, () => c.t);
+    const click = (held: number, to: number, mouse: boolean) => {
+      const before = s.taps;
+      s.down(1, 0, 0, mouse);
+      s.move(1, to, 0);
+      c.t += held;
+      s.up(1);
+      return s.taps - before;
+    };
+    expect(click(CLICK_MS - 1, 0, true)).toBe(1);
+    expect(click(CLICK_MS + 1, 0, true)).toBe(0);
+    // the mouse steers as it moves, so a click on the way is still a click; a held one is a drag
+    expect(click(TAP_MS - 1, 80, true)).toBe(1);
+    expect(click(TAP_MS + 1, 80, true)).toBe(0);
+    // a finger's rules stay as they were, also after a mouse
+    expect(click(TAP_MS + 1, 0, false)).toBe(0);
+    expect(click(TAP_MS - 1, 80, false)).toBe(0);
   });
 
   it('counts a quick tap that stays in the dead zone, not a slow press or a drag', () => {

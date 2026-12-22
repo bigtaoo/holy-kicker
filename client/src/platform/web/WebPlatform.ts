@@ -231,7 +231,7 @@ export class WebPlatform implements Platform {
       // in a portal's iframe the keys go to the portal page until the game has the focus
       window.focus();
       this.hover?.quiet();
-      stick.down(e.pointerId, e.clientX, e.clientY);
+      stick.down(e.pointerId, e.clientX, e.clientY, e.pointerType === 'mouse');
       // Keep receiving moves when the finger or mouse leaves the canvas mid-drag.
       canvas.setPointerCapture(e.pointerId);
     });

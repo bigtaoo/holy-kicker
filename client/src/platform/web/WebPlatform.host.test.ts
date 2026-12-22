@@ -128,10 +128,13 @@ describe('WebPlatform host calls', () => {
     canvas.dispatch('pointerdown', { pointerId: 3, clientX: 10, clientY: 20 } as never);
     canvas.dispatch('pointermove', { pointerId: 3, clientX: 30, clientY: 20 } as never);
     canvas.dispatch('pointercancel', { pointerId: 3 } as never);
-    expect([spy.down.mock.calls, spy.move.mock.calls, spy.up.mock.calls]).toEqual([[[3, 10, 20]], [[3, 30, 20]], [[3]]]);
+    expect([spy.down.mock.calls, spy.move.mock.calls, spy.up.mock.calls]).toEqual([[[3, 10, 20, false]], [[3, 30, 20]], [[3]]]);
     expect(canvas.captured).toEqual([3]);
     expect(p.attention().input).toBe(true);
     expect(p.readKeys()).toEqual({ x: 0, y: 0 });
+    // a mouse says so: its click may be slower than a finger's tap
+    canvas.dispatch('pointerdown', { pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 6 } as never);
+    expect(spy.down).toHaveBeenLastCalledWith(1, 5, 6, true);
   });
 
   it('feeds the hover from a mouse with no button held, in screen units, never from touch, and notes it apart from input', () => {

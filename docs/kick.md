@@ -181,7 +181,9 @@ at 40, no left click, the charge on the HUD's bead ring), "As built" wins.
 #### Input
 
 - **Desktop:** Space or a left click. Hover steering (`hoverSteer.ts`) uses only the pointer's
-  position, so a click is free.
+  position, so a click is free: it kicks when held up to half a second with the mouse at rest, or let go
+  within 180 ms while it moves (2026-12-22; it had a finger's rules, so an unhurried click, or one made
+  while steering, did nothing).
 - **Touch:** a quick tap anywhere (down and up within about 180 ms, moved less than the stick's dead
   zone), so one thumb plays both. The bead ring is a button: a finger landing on it (or a little
   past it) kicks at once and never starts the stick there, which used to cover the ring and turn a
