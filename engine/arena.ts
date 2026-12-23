@@ -5,7 +5,7 @@ import { teleport } from './state';
 
 // The arena (docs/design.md "Arena"): an endless run inside walls, the ground for co-op later.
 // Heroes start in the middle of a square ARENA.half either way from it; nobody walks out (every
-// step ends with arenaSystem pulling heroes, mobs, elites and the boss back inside), and the
+// step ends with walls.ts arenaSystem pulling heroes, mobs, elites and the boss back inside), and the
 // horde comes in only through ARENA.gates in the walls, never on a ring around the hero, so
 // no mob ever appears from nowhere and two heroes far apart share one field.
 
@@ -45,18 +45,6 @@ export const ARENA_GATES: readonly { x: number; y: number }[] = (() => {
   ];
 })();
 
-/** Clamps `v` to the arena's inside on one axis. */
-function inside(v: number): number {
-  const lim = ARENA.half - ARENA.inset;
-  return v < -lim ? -lim : v > lim ? lim : v;
-}
-
-/** Pulls `b` back inside the walls (a body already inside is left alone). */
-export function keepIn(b: Body): void {
-  b.x = inside(b.x);
-  b.y = inside(b.y);
-}
-
 /** Whether a gate lies on a living hero's screen. */
 function gateSeen(s: SimState, gx: number, gy: number): boolean {
   const v = s.config.wide === true ? VIEW_WIDE : VIEW;
@@ -86,13 +74,4 @@ export function gatePoint(s: SimState, b: Body): void {
   const x = sideWall ? gate.x - Math.sign(gate.x) * depth : gate.x + along;
   const y = sideWall ? gate.y + along : gate.y - Math.sign(gate.y) * depth;
   teleport(b, x, y);
-}
-
-/** The arena's last step: everything that moved is back inside the walls. */
-export function arenaSystem(s: SimState): void {
-  if (!arenaRun(s.config)) return;
-  for (const p of s.players) keepIn(p);
-  for (const m of s.mobs) keepIn(m);
-  for (const e of s.elites) keepIn(e);
-  if (s.boss) keepIn(s.boss);
 }

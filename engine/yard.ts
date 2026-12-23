@@ -17,16 +17,20 @@ export const YARD = {
   gatePercent: 56,
   gateHalf: toFp(110),
   /** How far in from its wall a gate lets a mob in. */
-  gateDepth: toFp(160),
+  gateDepth: toFp(220),
   /** The side the horde comes from changes this often, and shows this long ahead. */
   sideTicks: ticks(10),
   warnTicks: ticks(2),
   /** Of the mobs coming in, this percent use the current side's gates, the rest any gate. */
-  sidePercent: 75,
+  sidePercent: 60,
   /** The horde on the field, in percent of the wave's. */
   hordePercent: 130,
-  /** A wave ends once the wave's horde has been felled this percent over, or at the latest after gateTicks. */
-  killPercent: 600,
+  /**
+   * A wave ends once the wave's horde has been felled this percent over, or at the latest after
+   * gateTicks. Fewer do in the bigger landscape yard, which the horde takes longer to cross.
+   */
+  killPercent: 850,
+  killPercentWide: 600,
   gateTicks: ticks(22.5),
   /** Mode 'five': the yards of a run and the waves of each. */
   yards: 5,
@@ -35,6 +39,8 @@ export const YARD = {
   pauseTicks: ticks(1.5),
   /** Where the hero enters a yard: this far in from the middle of the bottom wall. */
   entrance: toFp(260),
+  /** Nothing hurts him for this long as he enters: a mob may come in right beside him. */
+  enterGuard: ticks(1),
 };
 
 /** 'five': YARD.yards yards of YARD.waves waves each; 'single': all waves in one yard. */

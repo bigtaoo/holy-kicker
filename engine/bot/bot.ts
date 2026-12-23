@@ -12,6 +12,7 @@ import { groundDanger, groundGoal } from './groundSense';
 import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { nightDanger } from './nightSense';
 import { siteChoice, siteGoal, siteScore } from './siteSense';
+import { campSpot, yardStride } from './yardSense';
 import { lightsTier, TAGS } from '../synergy';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -29,14 +30,16 @@ import { lightsTier, TAGS } from '../synergy';
 // who outruns the horde instead of fighting it; `circle` runs round and round where the run
 // began, whatever is in the way, the player who kites the whole horde in one loop; `kite` (and
 // `kitewide`, on a loop of 1500) keeps to that loop but steps round what is in the way (within
-// 45 degrees of it), the player who kites well. On the late ground (bot/groundSense.ts) every
-// style that looks steps out of hazards, and `skilled` and `casual` stand in a lit altar and break
-// the props near them when calm; in a variety run they walk to a site near when calm (bot/siteSense.ts).
+// 45 degrees of it), the player who kites well; `corner` and `gate` camp in a yard
+// (bot/yardSense.ts). On the late ground (bot/groundSense.ts) every style that looks steps out of
+// hazards, and `skilled` and `casual` stand in a lit altar and break the props near them when calm; in
+// a variety run they walk to a site near when calm (bot/siteSense.ts).
 
-export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle' | 'kite' | 'kitewide';
+export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle' | 'kite' | 'kitewide' | 'corner' | 'gate';
 
 /** Ticks between a style's decisions: a skilled player reacts at once, a casual one late. */
-const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 0, straight: 3, circle: 3, kite: 3, kitewide: 3 };
+const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 0, straight: 3, circle: 3, kite: 3, kitewide: 3, corner: 3,
+  gate: 3 };
 
 /** How far ahead a step is judged, and the reach of each kind of danger. */
 const LOOK = toFp(260);
@@ -173,6 +176,7 @@ export class Bot {
     const close = CLOSE_IN[p.relicId];
     if (this.style === 'straight') return this.onward(s, p, close);
     if (this.style === 'circle') return loop(p);
+    if (this.style === 'corner' || this.style === 'gate') return campSpot(s, p, this.style);
     if (this.style === 'kite' || this.style === 'kitewide') return this.kite(s, p, close, this.style === 'kite' ? LOOP : LOOP_WIDE);
     const here = danger(s, p.x, p.y, close, true);
     if (here < CALM) return siteGoal(s, p) ?? groundGoal(s, p) ?? this.toGem(s, p);
@@ -181,8 +185,7 @@ export class Bot {
     let by = 0;
     for (let k = 0; k < DIRS; k++) {
       const a = (k * BRAD_FULL) / DIRS;
-      const dx = Math.trunc((cosB(a) * LOOK) / TRIG_ONE);
-      const dy = Math.trunc((sinB(a) * LOOK) / TRIG_ONE);
+      const [dx, dy] = yardStride(s, p, Math.trunc((cosB(a) * LOOK) / TRIG_ONE), Math.trunc((sinB(a) * LOOK) / TRIG_ONE));
       let d = danger(s, p.x + dx, p.y + dy, close, true) + danger(s, p.x + (dx >> 1), p.y + (dy >> 1), close, true);
       if (k === this.lastDir) d -= d >> 3;
       if (d < best) {
@@ -215,8 +218,7 @@ export class Bot {
     let out: [number, number] = [0, 0];
     for (let k = way - 2; k <= way + 2; k++) {
       const a = (((k + DIRS) % DIRS) * BRAD_FULL) / DIRS;
-      const dx = Math.trunc((cosB(a) * LOOK) / TRIG_ONE);
-      const dy = Math.trunc((sinB(a) * LOOK) / TRIG_ONE);
+      const [dx, dy] = yardStride(s, p, Math.trunc((cosB(a) * LOOK) / TRIG_ONE), Math.trunc((sinB(a) * LOOK) / TRIG_ONE));
       // the straight way wins a tie, and a little more
       const d = danger(s, p.x + dx, p.y + dy, close) + danger(s, p.x + (dx >> 1), p.y + (dy >> 1), close) + Math.abs(k - way) * CALM;
       if (best < 0 || d < best) {

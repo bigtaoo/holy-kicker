@@ -2,7 +2,7 @@ import { HORDE, mapOf, MARKET } from '../config';
 import type { SimEvent } from '../events';
 import { dist } from '../math/fixed';
 import { BRAD_FULL, BRAD_QUARTER, cosB, sinB, TRIG_ONE } from '../math/trig';
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import { teleport, type Mob, type Player, type SimState } from '../state';
 import { dropGem } from './drops';
 import { standing } from './ghost';
@@ -37,7 +37,7 @@ export function raging(m: Mob): boolean {
 
 function marketWave(s: SimState, wave: number, from: number, every: number): boolean {
   const c = s.config;
-  if (c.waves === 0 || arenaRun(c) || mapOf(c.chapter) !== 4 || wave < from || (wave - from) % every !== 0) return false;
+  if (c.waves === 0 || walledRun(c) || mapOf(c.chapter) !== 4 || wave < from || (wave - from) % every !== 0) return false;
   return !isBossWave(wave, c.waves) && !isMidBoss(wave, c.waves);
 }
 

@@ -1,4 +1,4 @@
-import { ARENA, arenaRun } from '../arena';
+import { walledRun, wallLimit, within } from '../walls';
 import type { SimEvent } from '../events';
 import { KICK, kickReady, MONK_KICK, type Flyer } from '../kick';
 import { dist, dist2 } from '../math/fixed';
@@ -74,11 +74,11 @@ function fly(s: SimState, events: SimEvent[], f: Flyer): boolean {
   f.x += f.vx;
   f.y += f.vy;
   f.travel -= KICK.speed;
-  if (arenaRun(s.config)) {
-    const lim = ARENA.half - ARENA.inset;
-    if (Math.abs(f.x) > lim || Math.abs(f.y) > lim) {
-      f.x = Math.max(-lim, Math.min(lim, f.x));
-      f.y = Math.max(-lim, Math.min(lim, f.y));
+  if (walledRun(s.config)) {
+    const lim = wallLimit(s.config);
+    if (Math.abs(f.x) > lim.w || Math.abs(f.y) > lim.h) {
+      f.x = within(f.x, lim.w);
+      f.y = within(f.y, lim.h);
       burst(s, events, p, f, true);
       return false;
     }

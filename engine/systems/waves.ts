@@ -4,6 +4,7 @@ import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS
   type MobKind, type Pack } from '../config';
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
+import { YARD } from '../yard';
 
 // The chapter's waves (docs/design.md "Chapters"): each lasts WAVES.ticks; the horde grows
 // at the start of every wave (the map's kinds joining it, CHAPTER_MOBS, and wisp or wolf
@@ -212,4 +213,5 @@ export function isEliteWave(wave: number, last: number): boolean {
 export function startAt(s: SimState, wave: number): void {
   s.wave = wave - 1;
   s.waveT = PACE.gateTicks - 1;
+  if (s.config.yard === 'five' && s.yard) s.yard.n = Math.max(1, Math.trunc((s.wave - 1) / YARD.waves) + 1);
 }

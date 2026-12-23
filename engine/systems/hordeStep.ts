@@ -2,7 +2,7 @@
 import { curseSpeed } from './curses';
 // mobs left far behind or kept off screen come back around their hero. Kept apart from horde.ts,
 // which the map systems use for walking and spawning, so it can call them without a cycle.
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import { HORDE, PACE } from '../config';
 import type { SimEvent } from '../events';
 import { SpatialGrid } from '../grid';
@@ -71,7 +71,7 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   // ice pillars stand in the way (systems/props.ts)
   if (s.ground?.props.length) { for (const m of s.mobs) if (m.hp > 0) pushOut(s.ground.props, m); }
   // walls keep every mob near: nothing is left behind or outrun
-  if (arenaRun(c)) return;
+  if (walledRun(c)) return;
   const far = HORDE.respawnDist * HORDE.respawnDist;
   const lagging = c.chapter >= PACE.from;
   let back = lagging && s.tick % PACE.lagEvery === 0;

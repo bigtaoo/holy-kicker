@@ -1,4 +1,4 @@
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import { LATE, MAP_RULES, type RunConfig } from '../config';
 import type { HurtSource, SimEvent } from '../events';
 import { inHazard, type Hazard, type HazardKind, type Prop } from '../hazard';
@@ -19,7 +19,7 @@ import { mobHp } from './waves';
 
 /** Whether a run of `c` has the late ground: from act 2, a chapter (not the sandbox), not the arena. */
 export function groundOn(c: RunConfig): boolean {
-  return c.waves > 0 && !arenaRun(c) && c.chapter >= MAP_RULES.from;
+  return c.waves > 0 && !walledRun(c) && c.chapter >= MAP_RULES.from;
 }
 
 /** How a hazard kind hurts a hero, for the death screen and the kill cam. */

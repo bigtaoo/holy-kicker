@@ -14,7 +14,7 @@ import { FORM } from '../forms';
 import { bowlInAir, throwBowl } from './bowl';
 import { bigTarget, bossIndex, kickTarget, launchBall, markOf, nearestTarget, targetAt } from './combat';
 import { spawnPoint } from './horde';
-import { arenaRun, keepIn } from '../arena';
+import { keepIn, walledRun } from '../walls';
 import { dashStep } from './kickMoves';
 import { runFill } from '../kick';
 import { breakBell, pickBlast } from './spells';
@@ -81,7 +81,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     if (p.dash) {
       // the novice's Flying Kick carries him instead of his legs
       dashStep(s, events, p);
-      if (arenaRun(s.config)) keepIn(p);
+      if (walledRun(s.config)) keepIn(s.config, p);
       p.moving = true;
       p.live++;
       p.moved++;
@@ -101,7 +101,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     p.vy += Math.trunc(((ty - p.vy) * ease) / 1000);
     p.x += p.vx;
     p.y += p.vy;
-    if (arenaRun(s.config)) keepIn(p);
+    if (walledRun(s.config)) keepIn(s.config, p);
     if (s.ground) groundMove(s, p, top);
     p.moving = p.moveMag > HERO.moveMag;
     p.live++;

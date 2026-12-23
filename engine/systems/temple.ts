@@ -1,7 +1,7 @@
 import { mapOf, TEMPLE, VIEW, VIEW_WIDE } from '../config';
 import type { SimEvent } from '../events';
 import { dist } from '../math/fixed';
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import type { Mob, Player, SimState } from '../state';
 import { nearestGem, takeGem } from './drops';
 import { splitInto, standing } from './ghost';
@@ -28,7 +28,7 @@ export function jarBreaks(s: SimState, x: number, y: number): void {
 export function ratWave(s: SimState, wave: number): boolean {
   const c = s.config;
   const r = TEMPLE.rats;
-  if (c.waves === 0 || arenaRun(c) || mapOf(c.chapter) !== 1 || wave < r.from || (wave - r.from) % r.every !== 0) return false;
+  if (c.waves === 0 || walledRun(c) || mapOf(c.chapter) !== 1 || wave < r.from || (wave - r.from) % r.every !== 0) return false;
   return !isBossWave(wave, c.waves) && !isMidBoss(wave, c.waves);
 }
 

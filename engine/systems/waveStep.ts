@@ -2,7 +2,7 @@
 import { curseHorde, curseHp } from './curses';
 // or boss comes, and the wave ends on time or on its kills. Kept apart from waves.ts, whose
 // tables and health curves the mob systems read, so it can spawn their mobs without a cycle.
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import { ACTS, type BossKind, ELITE, extraKind, PACE, tempKind, WAVES } from '../config';
 import type { SimEvent } from '../events';
 import { body, newElite, newMob, type SimState } from '../state';
@@ -17,6 +17,7 @@ import { nightDown } from './nightBoss';
 import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 import { resetMob } from './marsh';
 import { ratTide, ratWave } from './temple';
+import { hordeOf, waveQuota, yardOver, yardTick } from './yardStep';
 import { bossOf, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf, mobHp,
   newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
 
@@ -68,9 +69,12 @@ export function beginWave(s: SimState, wave: number): void {
       comeBack(s, p, m);
     }
   }
+  const base = curseHorde(s, hordeSize(wave, s.config.chapter));
+  const horde = s.yard ? hordeOf(base) : base;
+  if (s.yard) s.yard.quota = waveQuota(base, s.config.wide === true);
   // a first run's opening packs: the first pack's angle, or -1
-  const packed1 = wave === 1 && s.config.firstRun && !arenaRun(s.config) ? s.ai.int(65536) : -1;
-  for (let n = s.mobs.length - extra; n < curseHorde(s, hordeSize(wave, s.config.chapter)); n++) {
+  const packed1 = wave === 1 && s.config.firstRun && !walledRun(s.config) ? s.ai.int(65536) : -1;
+  for (let n = s.mobs.length - extra; n < horde; n++) {
     const kind = newcomer(s.config.chapter, wave, n);
     const m = newMob(0, 0, curseHp(s, mobHp(wave, kind, s.config.chapter, s.config.hard)), kind);
     resetMob(s, m);
@@ -78,7 +82,7 @@ export function beginWave(s: SimState, wave: number): void {
     // through (WAVES.openingPacks); the rest from just outside it
     if (wave === 1 && packed1 >= 0)
       packPoint(s.ai, p.x, p.y, m, n, packed1, WAVES.openingPacks, WAVES.openingRingMin, WAVES.openingRingMax, WAVES.openingPackSpread);
-    else if (wave === 1 && !arenaRun(s.config)) ringPoint(s.ai, p.x, p.y, m, WAVES.openingRingMin, WAVES.openingRingMax);
+    else if (wave === 1 && !walledRun(s.config)) ringPoint(s.ai, p.x, p.y, m, WAVES.openingRingMin, WAVES.openingRingMax);
     else comeBack(s, p, m);
     s.mobs.push(m);
   }
@@ -108,12 +112,12 @@ export function beginWave(s: SimState, wave: number): void {
     s.boss = newBoss(at.x, at.y, waveFoeHp(bossOf(kind, true).hp, s.config.chapter, wave, s.config.hard), true, kind);
     arm(s, s.boss, true);
   } else if (isMidBoss(wave, last)) {
-    // the twins come from opposite sides of the hero (in the arena, each through a gate)
+    // the twins come from opposite sides of the hero (inside walls, each through a gate)
     const hp = twinHp(s.config.chapter, wave, s.config.hard);
     const a = newElite(0, 0, s.nextId++, hp);
     spawnPoint(s, p.x, p.y, a);
     const b = newElite(2 * p.x - a.x, 2 * p.y - a.y, s.nextId++, hp, ELITE.cooldown + WAVES.twinDelay);
-    if (arenaRun(s.config)) spawnPoint(s, p.x, p.y, b);
+    if (walledRun(s.config)) spawnPoint(s, p.x, p.y, b);
     s.elites.push(a, b);
   } else if (isBossWave(wave, last) && !s.boss) {
     // the chapter's boss, or the first of its rush with the rest to follow
@@ -123,12 +127,22 @@ export function beginWave(s: SimState, wave: number): void {
   }
 }
 
+function nextWave(s: SimState, events: SimEvent[]): void {
+  beginWave(s, s.wave + 1);
+  events.push({ type: 'wave', wave: s.wave });
+}
+
 export function waveSystem(s: SimState, events: SimEvent[]): void {
   const last = s.config.waves;
   if (last === 0 || s.outcome !== 'playing') return;
   if (s.players.every((p) => p.dead)) {
     s.outcome = 'lost';
     return;
+  }
+  if (s.yard) {
+    const step = yardTick(s, s.yard, events);
+    if (step === 'next') nextWave(s, events);
+    if (step !== 'fight') return;
   }
   s.waveT++;
   if (isMidBoss(s.wave, last) && (s.elites.length > 0 || (s.boss && s.boss.phase !== 'down'))) return;
@@ -143,11 +157,14 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
     events.push({ type: 'cleared' });
     return;
   }
+  if (s.yard) {
+    if (yardOver(s, s.yard, events)) nextWave(s, events);
+    return;
+  }
   if (s.waveT < WAVES.ticks || holds(s)) return;
   // the gems the wave left on the field fly in before the next one starts
   sweepGems(s);
-  beginWave(s, s.wave + 1);
-  events.push({ type: 'wave', wave: s.wave });
+  nextWave(s, events);
   if (ratWave(s, s.wave)) ratTide(s, s.players[0], events);
   if (mosquitoWave(s, s.wave)) mosquitoRing(s, s.players[0], events);
   if (pairWave(s, s.wave)) pairUp(s, s.players[0], events);

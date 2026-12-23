@@ -1,4 +1,4 @@
-import { arenaRun, keepIn } from '../arena';
+import { keepIn, walledRun } from '../walls';
 import { THREATS } from '../config';
 import type { SimEvent } from '../events';
 import { dist } from '../math/fixed';
@@ -125,5 +125,5 @@ function tether(s: SimState, b: Boss, p: Player): void {
   p.x = b.x + Math.trunc((dx * PUPPETEER.leashDist) / d);
   p.y = b.y + Math.trunc((dy * PUPPETEER.leashDist) / d);
   if (s.ground) pushOut(s.ground.props, p);
-  if (arenaRun(s.config)) keepIn(p);
+  if (walledRun(s.config)) keepIn(s.config, p);
 }

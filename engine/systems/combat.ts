@@ -303,10 +303,8 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   fillCharge(s, events, by, killFill(by, m.x, m.y, crit));
   guardHeal(s, by);
   if (!bursting && firesBurst(s, by)) burst(s, events, by, m.x, m.y);
-  const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
-  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
-  if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
-  m.ate = 0;
+  const pct = gemPercent(s, m);
+  leaveGems(s, m, gem);
   m.stun = 0;
   if (!fewKind(m.kind) && !tempKind(m.kind)) s.waveKills++;
   if (tempKind(m.kind)) {
@@ -328,6 +326,19 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   resetMob(s, m);
   // the opening's frail crowd comes back close, so the screen stays full
   comeBack(s, by, m, pct < 100 && !fewKind(m.kind));
+}
+
+/** How many in a hundred of mob m's kind leave a gem. */
+function gemPercent(s: SimState, m: Mob): number {
+  return fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
+}
+
+/** Mob m, down, leaves its gem (`gem`: unless it was swallowed) and what it ate. */
+export function leaveGems(s: SimState, m: Mob, gem: boolean): void {
+  const pct = gemPercent(s, m);
+  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
+  if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
+  m.ate = 0;
 }
 
 /** Gems mob m drops: a tomb beast several, a clam its pearl, the rest one. */

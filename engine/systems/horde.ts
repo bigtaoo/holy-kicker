@@ -4,7 +4,7 @@ import { dist, dist2, isqrt } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Prng } from '../math/prng';
 import { teleport, type Body, type Mob, type Player, type SimState } from '../state';
-import { arenaRun, gatePoint } from '../arena';
+import { walledRun, wallPoint } from '../walls';
 
 // Horde movement: every mob walks toward its nearest player, then soft collision moves it out
 // of any neighbour closer than the separation radius (resolving overlap in position holds up
@@ -159,7 +159,7 @@ export function ringPoint(rand: Prng, cx: number, cy: number, b: Body, min = HOR
  * phone view (ringPoint), or on a landscape run past WIDE_RING's box.
  */
 export function spawnPoint(s: SimState, cx: number, cy: number, b: Body): void {
-  if (arenaRun(s.config)) return gatePoint(s, b);
+  if (walledRun(s.config)) return wallPoint(s, b);
   if (!wideRun(s)) return ringPoint(s.ai, cx, cy, b);
   const a = s.ai.int(65536);
   const c = cosB(a);
@@ -186,9 +186,9 @@ export function respawnPoint(rand: Prng, p: Player, m: Body, close = false, wide
   teleport(m, p.x + Math.trunc((c * r) / TRIG_ONE), p.y + Math.trunc((sn * r) / TRIG_ONE));
 }
 
-/** Mob `m` comes back around player `p` (respawnPoint), or in an arena through a gate. */
+/** Mob `m` comes back around player `p` (respawnPoint), or inside walls through a gate. */
 export function comeBack(s: SimState, p: Player, m: Body, close = false): void {
-  if (arenaRun(s.config)) gatePoint(s, m);
+  if (walledRun(s.config)) wallPoint(s, m);
   else respawnPoint(s.ai, p, m, close, wideRun(s));
 }
 

@@ -1,4 +1,4 @@
-import { arenaSystem } from './arena';
+import { arenaSystem } from './walls';
 import { toFp } from './math/fixed';
 import { HERO, newVariety, SETUP, varietyOn, type RunConfig } from './config';
 import type { HurtFn, SimEvent } from './events';
