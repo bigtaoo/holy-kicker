@@ -6,6 +6,7 @@ export const runIt: Table<typeof runEn> = {
     level: 'Liv.{level}',
     wave: 'Ondata {wave}/{total}',
     hardWave: 'Difficile · ondata {wave}/{total}',
+    yard: 'Cortile {n}/{total}',
     paused: 'Pausa',
     resume: 'Riprendi',
     giveUp: 'Arrenditi',

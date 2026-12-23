@@ -6,6 +6,7 @@ export const runZh: Table<typeof runEn> = {
     level: 'Lv.{level}',
     wave: '第 {wave}/{total} 波',
     hardWave: '困难 · 第 {wave}/{total} 波',
+    yard: '第 {n}/{total} 院',
     paused: '暂停',
     resume: '继续',
     giveUp: '放弃',

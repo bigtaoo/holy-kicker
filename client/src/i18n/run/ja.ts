@@ -6,6 +6,7 @@ export const runJa: Table<typeof runEn> = {
     level: 'Lv.{level}',
     wave: 'ウェーブ {wave}/{total}',
     hardWave: 'ハード · ウェーブ {wave}/{total}',
+    yard: '中庭 {n}/{total}',
     paused: '一時停止',
     resume: '再開',
     giveUp: 'あきらめる',

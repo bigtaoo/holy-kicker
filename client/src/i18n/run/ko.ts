@@ -6,6 +6,7 @@ export const runKo: Table<typeof runEn> = {
     level: 'Lv.{level}',
     wave: '웨이브 {wave}/{total}',
     hardWave: '어려움 · 웨이브 {wave}/{total}',
+    yard: '마당 {n}/{total}',
     paused: '일시정지',
     resume: '계속',
     giveUp: '포기',

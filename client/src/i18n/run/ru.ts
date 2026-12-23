@@ -6,6 +6,7 @@ export const runRu: Table<typeof runEn> = {
     level: 'Ур. {level}',
     wave: 'Волна {wave}/{total}',
     hardWave: 'Сложно · волна {wave}/{total}',
+    yard: 'Двор {n}/{total}',
     paused: 'Пауза',
     resume: 'Продолжить',
     giveUp: 'Сдаться',

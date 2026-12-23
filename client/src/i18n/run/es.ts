@@ -6,6 +6,7 @@ export const runEs: Table<typeof runEn> = {
     level: 'Nv.{level}',
     wave: 'Oleada {wave}/{total}',
     hardWave: 'Difícil · oleada {wave}/{total}',
+    yard: 'Patio {n}/{total}',
     paused: 'Pausa',
     resume: 'Reanudar',
     giveUp: 'Rendirse',

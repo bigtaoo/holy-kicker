@@ -300,7 +300,8 @@ export class Shell {
     this.perf?.tapped();
     return this.withArt(chapter,
       left?.state.config.monk ?? (typeof c === 'string' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ??
-        this.save.monk, () => {
+        // the yard prototype plays a fresh account's first run, the kicker's
+        (c === 'yard' ? 'kicker' : this.save.monk), () => {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);

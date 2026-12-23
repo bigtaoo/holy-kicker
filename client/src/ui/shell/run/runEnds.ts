@@ -1,4 +1,4 @@
-import { ARENA, TICK_RATE, WAVES, type SimState } from '@hk/engine';
+import { ARENA, TICK_RATE, WAVES, yardCount, type SimState } from '@hk/engine';
 import { settleArena as settleArenaRun } from '../../../meta/arena';
 import { countRun, evolvedIn } from '../../../meta/codex';
 import { mergeFoes, type FoeId } from '../../../meta/foes';
@@ -11,6 +11,8 @@ import { afterRun } from '../../../meta/welcome';
 import type { RunResult } from '../../../net/backend';
 import { offered } from '../../../net/offers';
 import type { InterPlace, PropValue } from '@hk/protocol';
+import { t } from '../../../i18n';
+import { tenthsOf } from '../../hud/clearTime';
 import { menuBackdrop } from '../../lobby/lobbyBars';
 import { ArenaResultsScreen } from '../../results/ArenaResultsScreen';
 import { ChallengeResultsScreen } from '../../results/ChallengeResultsScreen';
@@ -19,7 +21,7 @@ import type { RankNote } from '../../results/resultsParts';
 import type { CardKind } from '../../share/shareCard';
 import type { ShareOffer } from '../../share/shareOffer';
 import type { RunHost } from './runFlow';
-import { reachedWave } from './runSummary';
+import { clearedWaves, reachedWave } from './runSummary';
 import { weeklyInvite, weeklyLink, type WeeklyLink } from './runShare';
 
 // The ends of the runs that are not a chapter's (runResults.ts settles those): a daily or weekly
@@ -107,6 +109,27 @@ export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: nu
     again: () => h.play(ARENA.chapter, undefined, 'again', 'arena'), share: k.share(s, run, 'arena', run.wave) },
     offered(k.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, h.art.icons, h.device === 'desktop',
     menuBackdrop(h.app.renderer, h.art.lobby)));
+}
+
+/**
+ * A run of the yard prototype's end (?direct&yard): how far it came, on the arena's card, with nothing paid, kept, reported
+ * or ranked, and again in the same mode.
+ */
+export function settleYard(h: RunHost, s: SimState): void {
+  h.perf()?.end();
+  const wave = reachedWave(clearedWaves(s), s.config.waves);
+  const title = s.yard && s.config.yard === 'five'
+    ? t('run.yard', { n: s.yard.n, total: yardCount(s.config) })
+    : t('run.wave', { wave, total: s.config.waves });
+  h.setScreen(new ArenaResultsScreen(
+    { wave, tenths: tenthsOf(s.tick), reward: { copper: 0, before: { waves: 0, tenths: 0 }, newBest: false }, title },
+    { double: async () => false, next: () => h.showLobby(), again: () => h.play(1, undefined, 'again', 'yard') },
+    Promise.resolve(false),
+    Promise.resolve(null),
+    h.art.icons,
+    h.device === 'desktop',
+    menuBackdrop(h.app.renderer, h.art.lobby),
+  ));
 }
 
 /** Today's daily challenge, offered after a lost chapter run while it is still to play today. */

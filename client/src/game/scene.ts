@@ -3,7 +3,7 @@
 // variants can be compared side by side. WeChat and a
 // bare URL get the defaults.
 
-import type { FormId, MonkId, RelicId, SpellKind } from '@hk/engine';
+import type { FormId, MonkId, RelicId, SpellKind, YardMode } from '@hk/engine';
 import { CHAPTERS } from '@hk/engine/chapters';
 import { SPELL_KINDS } from '@hk/engine/config';
 import { MONK_IDS } from '@hk/engine/content';
@@ -14,6 +14,10 @@ import { GEM_PALETTE, GEM_PALETTES, type GemPalette } from './dropView';
 import { CRIT_LOOKS, type CritLook } from './damage';
 import { BULLET_LOOKS, type BulletLook, type ZoneLayer, type ZoneLook } from './threatView';
 import { BOSS_SIZE } from './nightSize';
+
+/** The yard prototype's modes (?yard=): the engine's two, and the same run on the open map. */
+type YardPick = YardMode | 'open';
+const YARD_PICKS: readonly YardPick[] = ['five', 'single', 'open'];
 
 type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';
 const GROUNDS: readonly GroundKind[] = ['earth', 'earth_soft', 'grass', 'flat'];
@@ -109,6 +113,11 @@ export interface SceneOptions {
   hard: boolean;
   /** Dev: with ?direct, the first screen is an arena run (meta/arena.ts) instead of a chapter's (?arena). */
   arena: boolean;
+  /**
+   * Dev, a prototype: with ?direct, the first screen is a fresh account's first run in the walled yards (?yard: five of
+   * them, ?yard=single: one for the whole run) or, to compare with, on the open map (?yard=open).
+   */
+  yard: YardPick | null;
   /** Dev: the first screen is the title screen a new save opens on, whatever the save says (?title; ui/title/TitleScreen.ts). */
   title: boolean;
   /** Dev: offline, the lobby shows a daily and a weekly challenge made up on the device (?challenge; online the server's records win). */
@@ -185,6 +194,7 @@ export const DEFAULT_SCENE: SceneOptions = {
   bare: false,
   hard: false,
   arena: false,
+  yard: null,
   title: false,
   challenge: false,
   settleWeeks: false,
@@ -257,6 +267,7 @@ export function parseScene(query: string): SceneOptions {
     bare: q.has('bare'),
     hard: q.has('hard'),
     arena: q.has('arena'),
+    yard: q.has('yard') ? YARD_PICKS.find((y) => y === q.get('yard')) ?? 'five' : DEFAULT_SCENE.yard,
     title: q.has('title'),
     challenge: q.has('challenge'),
     settleWeeks: q.get('challenge') === 'settle',

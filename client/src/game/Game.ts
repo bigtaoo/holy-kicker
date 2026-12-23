@@ -29,6 +29,7 @@ import type { Art } from './artTypes';
 import { wornRig } from './dyedRig';
 import { frameWork } from './frameWork';
 import { openingZoom, SlowMo, type BeatKind } from './slowMo';
+import { YardView } from './yardView';
 import { drawStick, heroBacking, hurtTint, layStage, makeRing, sideGround, stickSprites } from './stageArt';
 import { DevReadout } from './devReadout';
 import { sortSteadily } from './steadySort';
@@ -95,6 +96,8 @@ export class Game {
   private readonly hero: HeroView;
   /** The bodies, weapons, spells and effects in the world, the kill cam and the low-health look (runViews.ts). */
   private readonly v: RunViews;
+  /** The yard prototype's walls and gates (yardView.ts); null on any other run. */
+  private readonly yard: YardView | null;
   /** World point the camera centres on; trails the hero under the smooth camera. */
   private readonly camPos = { x: 0, y: 0 };
   readonly shake = new Shake(); // the shell turns it off for players who set it so
@@ -159,7 +162,7 @@ export class Game {
 
     sortSteadily(this.world);
     const stage = art.stages[Math.min(mapOf(setup.chapter), art.stages.length) - 1];
-    const mist = layStage(this.world, app.renderer, stage, { chapter: setup.chapter, cam: this.camPos,
+    const { ground, mist } = layStage(this.world, app.renderer, stage, { chapter: setup.chapter, cam: this.camPos,
       heroAt: () => this.hero.view.position, deco: scene.deco, mist: scene.mist, arena: !!s.config.arena });
     const shadowTex = shadowTexture(app.renderer);
     const monk = setup.monk ?? 'kicker';
@@ -174,6 +177,7 @@ export class Game {
         this.hurtFlash = HURT_FLASH;
         this.alarmT = ALARM_TIME;
       } });
+    this.yard = s.yard ? new YardView(this.world, ground, setup.chapter, !!s.config.wide, s.yard) : null;
     this.taps = stick.taps;
     this.offKey = platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true));
 
@@ -380,6 +384,11 @@ export class Game {
     const fxDt = this.slow.kind === 'elite' ? real : dt;
     drawEffects(this.v, s, alpha, dt, fxDt, hx, hy, this.alarm);
 
+    // into another yard the camera cuts with the hero, in the dark
+    if (s.yard && this.yard?.draw(s.yard, alpha, dt)) {
+      this.camPos.x = hx;
+      this.camPos.y = hy;
+    }
     const vp = this.vp; // camera: eases after the hero, on whole pixels; locked on in a paused replay, whose seek passes no view time
     ease(this.camPos, hx, hy, dt,
       (this.scene.cam === 'lock' || (this.watchEnd > 0 && this.paused) ? LOCKED_CAMERA : SMOOTH_CAMERA).camEase);
@@ -389,6 +398,7 @@ export class Game {
     const cam = this.v.downCam.frame(this.camPos, vp.playW / vp.scale, vp.playH / vp.scale);
     // the first run starts a little closer, so its opening crowd fills the screen
     const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
+    this.yard?.clamp(cam, vp.playW / 2 / k, vp.playH / 2 / k);
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
     this.bars.alpha = motionInstant() ?

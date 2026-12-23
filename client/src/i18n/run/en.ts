@@ -5,6 +5,7 @@ export const runEn = {
     level: 'Lv.{level}',
     wave: 'Wave {wave}/{total}',
     hardWave: 'Hard · wave {wave}/{total}',
+    yard: 'Yard {n}/{total}',
     paused: 'Paused',
     resume: 'Resume',
     giveUp: 'Give up',

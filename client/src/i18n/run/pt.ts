@@ -6,6 +6,7 @@ export const runPt: Table<typeof runEn> = {
     level: 'Nv.{level}',
     wave: 'Onda {wave}/{total}',
     hardWave: 'Difícil · onda {wave}/{total}',
+    yard: 'Pátio {n}/{total}',
     paused: 'Pausado',
     resume: 'Continuar',
     giveUp: 'Desistir',

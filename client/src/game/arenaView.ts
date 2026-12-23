@@ -1,8 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { ARENA_GATES, FP } from '@hk/engine';
-import { GATE_OPEN, HALF, WALL, gatePosts, wallPieces, type Rect } from './arenaWalls';
+import { ARENA_FIELD, WALL, gatePosts, inSideWall, wallPieces, type Field, type Rect } from './arenaWalls';
 
-// The arena's walls on the ground (docs/design.md "Arena"), in the sticker style: the field outside
+// The arena's walls on the ground (docs/design.md "Arena"), and a yard's (yardView.ts), in the sticker style: the field outside
 // them darkened, deeper right behind the wall; a thick-outlined wall of dressed stone blocks in two
 // staggered courses, each block lit along its top-left edge, casting one hard shadow down and right;
 // and at every gate two capped pillars round a soft cold glow, where the horde comes in (enemies are
@@ -18,17 +17,17 @@ const OUTLINE = 0x1d1a17;
 const GATE_GLOW = 0x6a4cc0;
 const GATE_RING = 0x9a86e8;
 /** How far past the walls the darkness reaches: past any screen, whatever the zoom. */
-const FAR = 6000;
+export const FAR = 6000;
 /** A block's length along the wall; the two courses are offset by half of it. */
 const BLOCK = 104;
 /** The hard shadow's offset, down and right (light from the top left). */
 const SHADOW_X = 10;
 const SHADOW_Y = 18;
 
-/** The four bands round the square from `edge` out to FAR. */
-function ring(g: Graphics, edge: number): Graphics {
-  g.rect(-FAR, -FAR, 2 * FAR, FAR - edge).rect(-FAR, edge, 2 * FAR, FAR - edge);
-  return g.rect(-FAR, -edge, FAR - edge, 2 * edge).rect(edge, -edge, FAR - edge, 2 * edge);
+/** The four bands round the rectangle of half size `w` by `h` out to `out` past it (`outY` above and below). */
+function ring(g: Graphics, w: number, h: number, out: number, outY = out): Graphics {
+  g.rect(-w - out, -h - outY, 2 * (w + out), outY).rect(-w - out, h, 2 * (w + out), outY);
+  return g.rect(-w - out, -h, out, 2 * h).rect(w, -h, out, 2 * h);
 }
 
 /** One wall piece: two courses of staggered blocks, mortar between, each block lit on its top and left. */
@@ -55,35 +54,44 @@ function stones(g: Graphics, r: Rect): void {
   }
 }
 
-/** The walls, pillars, gate glows and the darkened outside, in world units, to lie flat on the ground. */
+/** The arena's walls, pillars, gate glows and the darkened outside, in world units, to lie flat on the ground. */
 export function arenaWalls(): Container {
   const view = new Container();
-  const edge = HALF + WALL;
-  const dark = ring(new Graphics(), edge).fill({ color: OUTSIDE, alpha: 0.5 });
+  view.addChild(outside(ARENA_FIELD), gateGlow(ARENA_FIELD, ARENA_FIELD.gates), stoneWalls(ARENA_FIELD));
+  return view;
+}
+
+/** The darkness outside a field's walls. */
+export function outside(f: Field): Graphics {
+  const w = f.w + WALL;
+  const h = f.h + WALL;
+  const dark = ring(new Graphics(), w, h, FAR - w, FAR - h).fill({ color: OUTSIDE, alpha: 0.5 });
   // a deeper band right behind the wall, so the stone stands against the night outside
   // in three steps, so it fades out rather than ending on a line
-  for (const d of [40, 80, 120]) {
-    dark.rect(-edge - d, -edge - d, 2 * (edge + d), d).rect(-edge - d, edge, 2 * (edge + d), d);
-    dark.rect(-edge - d, -edge, d, 2 * edge).rect(edge, -edge, d, 2 * edge);
-    dark.fill({ color: OUTSIDE, alpha: 0.09 });
-  }
+  for (const d of [40, 80, 120]) ring(dark, w, h, d).fill({ color: OUTSIDE, alpha: 0.09 });
+  return dark;
+}
 
+/** The soft cold glow at `gates` of a field. */
+export function gateGlow(f: Field, gates: Field['gates']): Graphics {
   const glow = new Graphics();
-  for (const g of ARENA_GATES) {
-    const gx = g.x / FP;
-    const gy = g.y / FP;
-    const side = Math.abs(gx) === HALF;
-    const w = side ? WALL + 200 : GATE_OPEN;
-    const h = side ? GATE_OPEN : WALL + 200;
+  for (const g of gates) {
+    const side = inSideWall(f, g);
+    const w = side ? WALL + 200 : f.open;
+    const h = side ? f.open : WALL + 200;
     // a soft falloff in a few steps, brightest at the threshold, and a thin ring round its heart
     for (const [k, a] of [[1, 0.1], [0.8, 0.1], [0.6, 0.12], [0.4, 0.14]] as const)
-      glow.ellipse(gx, gy, (w / 2) * k, (h / 2) * k).fill({ color: GATE_GLOW, alpha: a });
-    glow.ellipse(gx, gy, (w / 2) * 0.55, (h / 2) * 0.55).stroke({ color: GATE_RING, width: 5, alpha: 0.45 });
+      glow.ellipse(g.x, g.y, (w / 2) * k, (h / 2) * k).fill({ color: GATE_GLOW, alpha: a });
+    glow.ellipse(g.x, g.y, (w / 2) * 0.55, (h / 2) * 0.55).stroke({ color: GATE_RING, width: 5, alpha: 0.45 });
   }
+  return glow;
+}
 
+/** A field's walls and the pillars either side of its gates. */
+export function stoneWalls(f: Field): Graphics {
   const walls = new Graphics();
-  const pieces = wallPieces();
-  const posts = gatePosts();
+  const pieces = wallPieces(f);
+  const posts = gatePosts(f);
   // the one hard shadow, down and right, under the stone
   for (const r of [...pieces, ...posts]) walls.rect(r.x + SHADOW_X, r.y + SHADOW_Y, r.w, r.h);
   walls.fill({ color: OUTLINE, alpha: 0.32 });
@@ -100,6 +108,5 @@ export function arenaWalls(): Container {
     const cy = p.y + p.h / 2;
     walls.rect(cx - 2, p.y + 26, 4, p.h - 40).rect(p.x + 20, cy + 2, p.w - 40, 4).fill({ color: MORTAR, alpha: 0.8 });
   }
-  view.addChild(dark, glow, walls);
-  return view;
+  return walls;
 }

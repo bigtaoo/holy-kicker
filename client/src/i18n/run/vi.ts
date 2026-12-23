@@ -6,6 +6,7 @@ export const runVi: Table<typeof runEn> = {
     level: 'Lv.{level}',
     wave: 'Đợt {wave}/{total}',
     hardWave: 'Khó · đợt {wave}/{total}',
+    yard: 'Sân {n}/{total}',
     paused: 'Tạm dừng',
     resume: 'Tiếp tục',
     giveUp: 'Bỏ cuộc',

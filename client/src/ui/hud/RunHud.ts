@@ -189,6 +189,11 @@ export class RunHud implements Screen {
     this.column.setTimer(best);
   }
 
+  /** The yard the hero is in, of how many, and how far through it he is in percent (hudColumn.ts). */
+  setYard(n: number, total: number, done: number): void {
+    this.column.setYard(n, total, done);
+  }
+
   /** The simulated tick the clock reads. */
   setTick(tick: number): void {
     this.column.setTick(tick);

@@ -1,5 +1,5 @@
 import { HERO_EASE_LOCKED, HERO_EASE_SMOOTH, type CardRules, type FormId, type InscriptionId, type MonkId, type MutatorId, type RelicId,
-  type RunConfig, type SpellId, type StatBonus, type SutraId } from '@hk/engine';
+  type RunConfig, type SpellId, type StatBonus, type SutraId, type YardMode } from '@hk/engine';
 import { BALANCE } from '../meta/balance';
 import { wornDye } from '../meta/dyes';
 import type { SaveData } from '../meta/save';
@@ -36,6 +36,8 @@ export interface RunSetup {
   wide?: boolean;
   /** Played in the walled arena (the engine's RunConfig.arena, meta/arena.ts). */
   arena?: boolean;
+  /** Played in the walled yards (the engine's RunConfig.yard, a prototype behind ?direct&yard). */
+  yard?: YardMode;
   /** The spell the hero starts with (the engine's RunConfig.technique, meta/techniques.ts). */
   technique?: SpellId | null;
   /** The relic's form (the engine's RunConfig.form, meta/mastery.ts), none for the base relic. */
@@ -84,6 +86,7 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     // left off a portrait run, so its config stays as it was
     ...(setup.wide ? { wide: true } : {}),
     ...(setup.arena ? { arena: true } : {}),
+    ...(setup.yard ? { yard: setup.yard } : {}),
     ...(setup.variety ? { variety: true } : {}),
     ...(setup.technique ? { technique: setup.technique } : {}),
     ...(setup.form ? { form: setup.form } : {}),
@@ -102,6 +105,6 @@ function cardRulesOf(c: typeof BALANCE.cards): CardRules {
 /** The setup a run's config was made from (a resumed run's, meta/resume.ts). */
 export function setupOf(c: RunConfig): RunSetup {
   return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard,
-    monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, technique: c.technique, form: c.form,
-    inscriptions: c.inscriptions, variety: c.variety };
+    monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, yard: c.yard, technique: c.technique,
+    form: c.form, inscriptions: c.inscriptions, variety: c.variety };
 }

@@ -57,6 +57,7 @@ describe('parseScene', () => {
       bare: false,
       hard: false,
       arena: false,
+      yard: null,
       monk: null,
       autoplay: false,
       record: 0,
@@ -69,6 +70,9 @@ describe('parseScene', () => {
     });
     expect(parseScene('?mist=0').mist).toBe(false);
     expect(parseScene('?arena')).toMatchObject({ arena: true });
+    expect(parseScene('?direct&yard').yard).toBe('five');
+    expect(parseScene('?yard=single').yard).toBe('single');
+    expect(parseScene('?yard=open').yard).toBe('open');
     expect(parseScene('?arm=first20:short').arm).toBe('first20:short');
     expect(parseScene('?spells=nova,lava,chain&rate=3&stack=6&ringfx=quad&blur=1&fxbudget=2')).toMatchObject({
       spells: ['nova', 'chain'],

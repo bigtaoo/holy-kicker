@@ -13,7 +13,7 @@ import { loadout } from '../../../meta/loadout';
 import { copperPerWave, isCleared, runWaves, stage, type Tab } from '../../../meta/progress';
 import { dropRun, type SavedRun } from '../../../meta/resume';
 import { keepRun, loadRun } from '../../../meta/runKeep';
-import type { SaveData } from '../../../meta/save';
+import { newSave, type SaveData } from '../../../meta/save';
 import { runTally, type RunTally } from '../../../meta/taskPool';
 import { isTrialRun, trialRun } from '../../../meta/trialRun';
 import { loadSettings, toldOnce } from '../../../meta/settings';
@@ -42,7 +42,7 @@ import { startReach } from './startHold';
 import { keepable } from './runSummary';
 import { runEnd } from './runEnd';
 import { runShare, type WeeklyLink } from './runShare';
-import { settleArena, settleChallenge, settleTrial, type SettleKit } from './runEnds';
+import { settleArena, settleChallenge, settleTrial, settleYard, type SettleKit } from './runEnds';
 import { settleChapter } from './runResults';
 import { runSetupFor, trackStart } from './runStart';
 import type { CardKind } from '../../share/shareCard';
@@ -89,8 +89,8 @@ export interface RunHost {
   raiseUi(): void;
 }
 
-/** What a run that is not a chapter's plays: a daily or weekly challenge, the arena, or the season trial. */
-export type RunPick = Challenge | 'arena' | 'trial' | null;
+/** What a run that is not a chapter's plays: a daily or weekly challenge, the arena, the season trial, or the yard prototype. */
+export type RunPick = Challenge | 'arena' | 'trial' | 'yard' | null;
 
 /** Seconds between two buzzes: a swarm's hits would otherwise rattle the phone without a break. */
 const BUZZ_GAP = 0.4;
@@ -103,6 +103,7 @@ export class RunFlow {
   private met: FoeId[] = [];
   chapter = 1;
   private hard = false; // the run in play is hard mode
+  private yard = false; // it is the yard prototype's (?direct&yard), which leaves nothing behind
   /** Free revives (training) left in this run; they come before the rewarded-ad one. */
   private freeRevives = 0;
   kills = 0; // enemies defeated in this run, for the daily tasks
@@ -125,26 +126,30 @@ export class RunFlow {
   /** `pick`: a run of that daily challenge (its own setup, no revives, never kept for the next launch), or of the arena (the same). */
   start(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, pick: RunPick = null): void {
     const h = this.host;
-    const save = h.save();
+    const yard = (this.yard = !left && pick === 'yard');
+    // the yard prototype plays a fresh account's first run, whatever the save says
+    const save = yard ? newSave() : h.save();
     const arena = !left && pick === 'arena';
     const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
     // a trial kept and resumed looks as a fresh one: none of the hard chapter's record, no clock
     const trialing = left ? isTrialRun(left.state.config) : !!trial;
     const c = h.challenge.begin(left || typeof pick === 'string' ? null : pick);
     this.chapter = chapter; // a trial's caller passes trialChapter, whose art is loaded
-    this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && (h.scene.hard || save.hard));
+    this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && !yard && (h.scene.hard || save.hard));
     h.setScreen(null);
     // no run draws the lobby
     h.freeLobbyArt();
     const lo = loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena || trial ? 0 : lo.freeRevives;
-    const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo };
+    const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo,
+      yard: yard && h.scene.yard !== 'open' ? h.scene.yard ?? undefined : undefined };
     const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, runSetupFor(h, save, begun), left?.state));
-    h.replays.begin(game, rankedRun(h.scene) && !h.scene.record);
+    const ranked = rankedRun(h.scene) && !h.scene.record && !yard;
+    h.replays.begin(game, ranked);
     this.kills = left?.kills ?? 0;
     this.downs = { elites: left?.elites ?? 0, bosses: left?.bosses ?? 0 };
-    h.perf()?.start(rankedRun(h.scene) && !h.scene.record, chapter);
+    h.perf()?.start(ranked, chapter);
     const quality = h.quality();
     if (quality) game.applyQuality(quality);
     // the system's reduce-motion wish turns it off for the run; the pause switch can still turn it on
@@ -227,6 +232,7 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
+    if (yard) return;
     if (!left) trackStart(h, save, s, begun, from, trialing);
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
@@ -235,7 +241,7 @@ export class RunFlow {
   private keep(): void {
     const s = this.game?.engine.state;
     const { scene, platform, challenge } = this.host;
-    if (!s || !keepable(s, scene, !!challenge.run)) return;
+    if (!s || this.yard || !keepable(s, scene, !!challenge.run)) return;
     keepRun(platform.storage, { state: s, freeRevives: this.freeRevives, kills: this.kills, ...this.downs });
   }
 
@@ -317,6 +323,7 @@ export class RunFlow {
     this.met = [...(this.watch?.foes ?? [])];
     const kicks = this.watch?.kicks ?? null;
     this.watch = null;
+    if (this.yard) return settleYard(this.host, s);
     this.settle(s, fall, replay, kicks);
   }
 

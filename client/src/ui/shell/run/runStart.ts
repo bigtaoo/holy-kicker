@@ -1,4 +1,4 @@
-import { SUTRA_IDS, techniqueOf, type SimState } from '@hk/engine';
+import { SUTRA_IDS, techniqueOf, type SimState, type YardMode } from '@hk/engine';
 import { withDye, setupOf, type RunSetup } from '../../../game/runSetup';
 import { BALANCE } from '../../../meta/balance';
 import { arenaSetup } from '../../../meta/arena';
@@ -25,6 +25,8 @@ export interface StartPick {
   /** The challenge it plays, if any. */
   readonly c: Challenge | null;
   readonly arena: boolean;
+  /** The yards a run of the prototype plays in, if any (?direct&yard). */
+  readonly yard?: YardMode;
   /** The season trial's setup, if it is one. */
   readonly trial: RunSetup | null;
   readonly loadout: Loadout;
@@ -51,6 +53,7 @@ export function runSetupFor(h: RunHost, save: SaveData, o: StartPick): RunSetup 
     // wayside sites, curses and affixed elites (docs/run-variety.md); the engine leaves them off a first run and the sandbox
     variety: true,
     technique: runTechnique(save),
+    ...(o.yard && { yard: o.yard }),
   });
 }
 

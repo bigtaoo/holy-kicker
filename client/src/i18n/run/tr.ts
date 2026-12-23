@@ -6,6 +6,7 @@ export const runTr: Table<typeof runEn> = {
     level: 'Sv. {level}',
     wave: 'Dalga {wave}/{total}',
     hardWave: 'Zor · dalga {wave}/{total}',
+    yard: 'Avlu {n}/{total}',
     paused: 'Duraklatıldı',
     resume: 'Sürdür',
     giveUp: 'Pes et',

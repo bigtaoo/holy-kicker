@@ -1,5 +1,6 @@
 import { actionable, actionsLeft, cardRules, fixedHand, FP, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext, type Card,
-  type HurtSource, bossUp, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, VARIETY } from '@hk/engine';
+  type HurtSource, bossUp, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, VARIETY, yardCount,
+  yardProgress } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../../i18n';
 import { BALANCE } from '../../../meta/balance';
@@ -268,6 +269,7 @@ export class RunWatch {
     hud.update(dt);
     game.barsCovered = hud.barCovered;
     hud.setTick(s.tick);
+    if (s.yard) hud.setYard(s.yard.n, yardCount(s.config), yardProgress(s));
     if ((this.foeWait -= dt) <= 0) {
       this.foeWait = 1;
       noteFoes(s, this.foes);

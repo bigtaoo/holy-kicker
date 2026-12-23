@@ -163,6 +163,9 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         drumFx(v.fx.pool, e.x / FP, e.y / FP);
         v.horde.beat(e.x / FP, e.y / FP, e.radius / FP);
         break;
+      case 'yardOpen': // the doors swing open
+        v.shake.blow();
+        break;
       case 'hooked':
         hookedFx(v.fx.pool, e.x / FP, e.y / FP);
         break;

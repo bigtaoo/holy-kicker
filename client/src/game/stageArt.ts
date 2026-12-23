@@ -39,7 +39,7 @@ export interface StageArt {
 /** White at 0, a soft red at 1. */
 /**
  * Lays a map on the world: its ground, its props (unless `deco` is 'none'; 'props' leaves out the
- * plants), the arena's walls over the props, and its mist. Returns the mist to update, or null.
+ * plants), the arena's walls over the props, and its mist. Returns the ground and the mist to update, or null.
  */
 export function layStage(world: Container, renderer: Renderer, stage: StageArt, o: {
   chapter: number;
@@ -48,8 +48,8 @@ export function layStage(world: Container, renderer: Renderer, stage: StageArt, 
   deco: DecoMode;
   mist: boolean;
   arena: boolean;
-}): Mist | null {
-  world.addChild(stageGround(stage.ground, o.cam, o.chapter));
+}): { ground: Container; mist: Mist | null } {
+  const ground = world.addChild(stageGround(stage.ground, o.cam, o.chapter));
   if (stage.deco && o.deco !== 'none') {
     const deco = makeDeco(stage.deco, o.deco === 'props', stage.style, o.cam, o.heroAt, nightTint(o.chapter));
     world.addChild(deco).zIndex = SHADOW_Z - 1;
@@ -58,7 +58,7 @@ export function layStage(world: Container, renderer: Renderer, stage: StageArt, 
   if (o.arena) world.addChild(arenaWalls()).zIndex = SHADOW_Z - 0.5;
   const mist = stage.mist && o.mist ? new Mist(renderer, stage.mist, o.cam) : null;
   if (mist) world.addChild(mist.view);
-  return mist;
+  return { ground, mist };
 }
 
 export function hurtTint(k: number): number {

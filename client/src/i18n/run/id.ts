@@ -6,6 +6,7 @@ export const runId: Table<typeof runEn> = {
     level: 'Lv.{level}',
     wave: 'Gelombang {wave}/{total}',
     hardWave: 'Sulit · gelombang {wave}/{total}',
+    yard: 'Halaman {n}/{total}',
     paused: 'Jeda',
     resume: 'Lanjut',
     giveUp: 'Menyerah',

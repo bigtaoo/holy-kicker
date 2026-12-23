@@ -37,6 +37,8 @@ export interface ArenaRun {
   wave: number;
   tenths: number;
   reward: ArenaReward;
+  /** A run that pays nothing (the yard prototype's): the title over its card, which shows no copper. */
+  title?: string;
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -134,7 +136,7 @@ export class ArenaResultsScreen implements Screen {
       l.y = y;
       c.addChild(l);
     };
-    add(t('arena.title'), 68, COLORS.saffron, 20);
+    add(this.run.title ?? t('arena.title'), 68, COLORS.saffron, 20);
     const big = label(String(wave), 170, reward.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
     big.y = 160;
     c.addChild(big);
@@ -168,7 +170,7 @@ export class ArenaResultsScreen implements Screen {
       add(t(MISS[rank]), 48, COLORS.dim, y + 30);
       y += 130;
     }
-    c.addChild(this.paid(y + 20));
+    if (this.run.title === undefined) c.addChild(this.paid(y + 20));
     if (this.offer === 'paid') add(t('results.doubled'), 48, COLORS.copper, y + 104);
     return c;
   }

@@ -6,6 +6,7 @@ export const runFr: Table<typeof runEn> = {
     level: 'Nv.{level}',
     wave: 'Vague {wave}/{total}',
     hardWave: 'Difficile · vague {wave}/{total}',
+    yard: 'Cour {n}/{total}',
     paused: 'Pause',
     resume: 'Reprendre',
     giveUp: 'Abandonner',

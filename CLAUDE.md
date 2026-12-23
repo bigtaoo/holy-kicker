@@ -92,6 +92,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?wave=N` starts a chapter run at wave N (shrines on 5, 15, …; elites every 5th; mid-bosses 20 and 35), `?chapter=N` plays chapter N; `?relic=staff` (or `fish`, `beads`, `bowl`) plays
   the run with that relic whatever the save says, `?form=1` (or `2`) in its form A (or B) (docs/mastery.md Part 2); `?sutras` gives every run all four sutras; `?learn=talisman,bomb:5` starts the run with those spells;
   `?bare` plays without the stats from gear and training (and without inscriptions); `?hard` plays the run in hard mode; `?direct&arena` plays the walled arena (docs/design.md "Arena"; `?arena` alone does nothing);
+  `?direct&yard` plays the yard prototype: chapter 1's first run (20 waves) in five walled yards, `=single` in one yard,
+  `=open` the same run on the open map to compare (nothing is saved; `?yard` alone does nothing);
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
   and a weekly challenge made up on the device when offline (online the server's record wins);
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.

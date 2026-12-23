@@ -6,6 +6,7 @@ export const runTh: Table<typeof runEn> = {
     level: 'Lv.{level}',
     wave: 'เวฟ {wave}/{total}',
     hardWave: 'ยาก · เวฟ {wave}/{total}',
+    yard: 'ลาน {n}/{total}',
     paused: 'หยุดชั่วคราว',
     resume: 'เล่นต่อ',
     giveUp: 'ยอมแพ้',
