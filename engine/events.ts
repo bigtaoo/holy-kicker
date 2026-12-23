@@ -144,6 +144,9 @@ export type SimEvent =
   | { type: 'cards'; owner: number; action: 'reroll' | 'ban' | 'skip'; ad?: boolean; id?: string }
   /** A wave began (not sent for wave 1, which the run starts on). */
   | { type: 'wave'; wave: number }
+  /** The yard prototype (yard.ts): yard `yard` is done and its doors open; the horde now comes from side `side`. */
+  | { type: 'yardOpen'; yard: number }
+  | { type: 'yardSide'; side: number }
   /** Holy Kick (kick.ts): a player's charge filled; they kicked body `id` toward (dx, dy); a body launched
    * the `n`th of its kick's chain at (x, y); a body burst at (x, y) on a wall (`wall`) or a big foe; the kick's last body came down. */
   | { type: 'kickReady'; owner: number }
