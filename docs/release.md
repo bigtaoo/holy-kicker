@@ -132,6 +132,8 @@ MCP server is signed in (`/mcp` in the session).
 3. Upload it through the console MCP: `start_archive_upload`, then a `PUT` of the zip to the URL
    it returns, then `confirm_archive_upload`, then `get_archive_status` until it reports PASSED.
    Name the archive after the build id (`holy-kicker-<sha>`).
+   An archive whose check ends `NOT_CHECKED` / `ANALYSIS_FAILED` cannot be published: upload it again. On
+   2026-12-22 the build 318227af ended that way three times, cause unknown, though it played clean in the QA tool.
 4. Make it the live archive. For the **sandbox**, follow `get_launch_steps` for the current
    tool, and `get_publications` shows which archive is live. For the **catalog**, use
    `send_playgama_catalog_update`. It changes the game for every catalog player and cannot be

@@ -252,6 +252,14 @@ The UI sounds like the temple's own objects:
 
 The cues go through the existing table and rate limits (`src/audio`).
 
+**In a fight, sounds are short and dry.** A run's hits and spells go off several times a second, so a
+sound that rings on, or whose noise lingers, piles up into hiss:
+
+- A cue that repeats every second or so is done in about 0.3 s, and any crackle or noise in it stays in its first
+  0.1 s (the bomb is a dry thump, its bomblets short knocks; the mixes are in `art/audio/SOURCES.md`).
+- Hits share one beat and spells another (`GROUPS` in `client/src/audio/cues.ts`), so a crowd falling is a
+  patter, not a din. Kicks, hurts, bosses, the night and the UI stay out of both, so a crowd never drowns them.
+
 ## 10. Motion character
 
 The rules in docs/design.md "UI motion" stand; this is how the materials move:

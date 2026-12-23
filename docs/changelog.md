@@ -70,6 +70,19 @@ his own kick. A first run is never dealt one; it changes only by the stats below
     hashes are recorded anew. 65, 66 and 67 play every frozen run alike (66's act moves start in act 2,
     67's variety is off on them), so `oldEngines.test.ts` takes the current engine as the neighbour that
     must play a run differently.
+- **On the web since, the engine unchanged** (2026-12-21 to 2026-12-22)
+  - **First run**: it starts at the player's own input. A mouse moved over the game is enough on a desktop
+    (`953bce99`); on Playgama a phone waits for the first finger (`bf525e77`) and a desktop for the mouse, a
+    click, a key or a pad (`a8fd2e6f`), so no run plays on behind the consent dialog, and a portal's pause no longer
+    covers the held run (`007d650f`). Its code loads beside the art (`f2b38f33`).
+  - **Controls**: an unhurried click, or one made while steering, kicks too (`f4712fd4`); a run played by the
+    keys pauses when the window loses the focus (`e774abe7`).
+  - **Sound**: hits share one beat and spells another (`a2c6ecee`); the bomb is a dry thump and its bomblets
+    short knocks, with no noise tail (`fede27e0`; docs/art-direction.md "Sound").
+  - **Layout**: the banners, the story line, the kick's count and the death's cause keep clear of the monk
+    and the HUD, and the goal line says when a chest is due after this wave (`318227af`); the card chips, the
+    lobby's arrow, the results tabs and the gear tab's merge line keep clear of their neighbours (`b3e947ca`).
+  - **Telemetry**: the run's beat, the leave and the boot steps go to Playgama's (`9755ef7e`; docs/events.md).
 
 ## Engine 67 — 2026-12-12 (ships in the big update aimed at Monday 2026-12-14)
 
