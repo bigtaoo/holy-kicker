@@ -21,11 +21,12 @@ export function yardStride(s: SimState, p: Player, dx: number, dy: number): [num
 }
 
 /**
- * The signs a style walks to, the wanted first (docs/yard-design.md "Doors"): the safe ones, and for a
- * skilled player the two that pay most before them.
+ * The signs a style walks to, the wanted first (docs/yard-design.md "Doors"): the safe ones for a casual
+ * player. A skilled one knows what they are worth: the Coin's double experience first, the Elite's chest
+ * before the lesser safe ones, and the Stele, whose curse pays only copper, last.
  */
 const SAFE_FIRST: readonly SignId[] = ['sutra', 'coin', 'medicine', 'merchant', 'bell', 'blood', 'elite', 'stele'];
-const BOLD_FIRST: readonly SignId[] = ['elite', 'stele', ...SAFE_FIRST];
+const BOLD_FIRST: readonly SignId[] = ['coin', 'sutra', 'elite', 'medicine', 'merchant', 'bell', 'blood', 'stele'];
 /** Under this percent of his health any style wants the Medicine. */
 const MEDICINE_UNDER = 60;
 

@@ -40,12 +40,18 @@ describe("the bots at a yard's doors", () => {
     }
   });
 
-  it('take the safe sign as a casual player, the elites and the stele as a skilled one', () => {
+  it('take the safe sign as a casual player', () => {
     for (const risky of ['elite', 'stele'] as const)
-      for (const safe of ['sutra', 'coin', 'medicine', 'merchant'] as const) {
-        expect(chosen([risky, safe], 100, false)).toBe(safe);
-        expect(chosen([safe, risky], 100, true)).toBe(risky);
-      }
+      for (const safe of ['sutra', 'coin', 'medicine', 'merchant'] as const) expect(chosen([risky, safe], 100, false)).toBe(safe);
+  });
+
+  it('take what makes the run strongest as a skilled one: the coin, then the sutra, then the elites, never the stele', () => {
+    expect(chosen(['sutra', 'coin'], 100, true)).toBe('coin');
+    expect(chosen(['elite', 'sutra'], 100, true)).toBe('sutra');
+    for (const other of ['medicine', 'merchant', 'bell', 'blood'] as const) {
+      expect(chosen([other, 'elite'], 100, true)).toBe('elite');
+      expect(chosen(['stele', other], 100, true)).toBe(other);
+    }
   });
 
   it('walk to the hall by its only door', () => {

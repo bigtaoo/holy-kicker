@@ -169,7 +169,8 @@ A sign says two things: what waits in the next yard and what clearing it pays.
   go. Their cards, numbers and bots stay; their waves (5, 12, 15, 23, …) go. The shrine's Offering is
   dropped: the stele is the same bet.
 - Bots pick a door as they pick a shrine card (`engine/bot`: Medicine under 60 % health, then by
-  style: the casual one safe signs, the skilled one the Elite and the Stele).
+  style: the casual one safe signs, the skilled one the Coin and the Sutra, then the Elite; the Stele
+  last, since its curse pays only copper).
 - **Co-op**: the door a majority of the living heroes stands at after 10 s *(tune)* opens; the host's
   on a tie.
 
@@ -397,21 +398,27 @@ portrait | landscape):
 | # | Verdict | Numbers |
 |---|---|---|
 | P1 | **Passes**, without gate fire | The gate camper wins 0, 0, 1 of 24 in chapters 3, 8, 13, the casual mover 13, 11, 11; landscape 0, 0, 0 against 5, 8, 7 |
-| P2, casual | **Passes in portrait; landscape on the edge** | 46, 52, 42, 58 % in chapters 3, 8, 13, 18 (48 seeds); landscape 39, 49, 43, 56 % (96 seeds, and its two halves differ by up to 15 points) |
-| P2, skilled | **Fails** | 65, 58, 58, 52 %; landscape 59, 51, 55, 56 %, where over 80 % is asked. See below |
+| P2, casual | **Passes**; landscape's chapter 3 near the edge (43 % of all 144 seeds) | 46, 52, 42, 58 % in chapters 3, 8, 13, 18 (48 seeds), 54, 54, 48, 56 % on 48 others; landscape 39, 49, 43, 56 % (96 seeds) and 50, 48, 54, 56 % (48 others) |
+| P2, skilled | **Passes**, with a better bot | 98, 96, 98, 92 %; landscape 96, 94, 98, 94 % (48 seeds). See below |
 | P3 | **Passes** | In 1-1 the standing bot reaches the hall in every run, lives 150 s in 100 % and wins none; the casual bot wins 100 %, in both layouts. It was the entrance |
 | P4 | **Passes**, without the late mobs' rule | The two circling bots win 33 and 21, 8 and 0, 17 and 13 % against 54, 46, 46 %; landscape 13 and 4, 13 and 13, 8 and 8 % against 21, 33, 29 % |
 | P5 | **Open**: the owner's phone | — |
 | P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1085, open field at 250 % 2226, empty yard 2064; landscape 1016, 2091, 1719 |
 | P8 | **Passes** | Median 3.1 s, p90 4.6 s; landscape 2.9 s, 4.5 s |
-| Length | **Passes** for stages 2 to 5; stage 1 at the edge | Stage 3: median 5:19, p90 6:21; landscape 5:18, 6:23. Stage 1: 4:55, 5:53 |
+| Length | **Passes** for stage 3; the others 1 to 10 s short of 5:00 | Stage 3: median 5:07, p90 6:25; landscape 5:13, 6:28. Stages 1, 2, 4, 5 in portrait: 4:50, 4:57, 4:56, 4:59, p90 at most 6:10 (48 seeds; 12 had put 2 to 5 inside) |
 | Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 94 % or more; landscape 90 % or more. The still and corner bots fell 46 to 81 % of the mover's kills; landscape 61 to 80 % |
 
-**P2's skilled half.** No number in `STAGE` separates the two bots: what helps one helps the other as
-much. The skilled bot differs from the casual one by dodging better. It is hurt a sixth to a third
-less, but it fells 6 to 9 % fewer mobs, which costs it levels, and more of its hurt comes at the walls.
-The line needs a decision: a lower line for this bot, a skilled
-bot that also builds and chooses doors better, or more in the game that rewards skill.
+**P2's skilled half.** The first measurement failed (52 to 65 %), and no number in `STAGE` could mend
+it: what helps one bot helps the other as much. The bot was at fault. It dodged only what was close,
+which drove it into the walls, left its cards partly to chance and walked through the Stele's door, which pays
+nothing that wins. It now looks a second ahead, keeps off the walls with the horde in reach, takes the
+Coin first and builds towards evolutions ([yard.md](yard.md) "The stages"). It is hurt a third to a
+half as much as the casual bot and in landscape's chapter 3 fells as many mobs, elsewhere more. So a
+stage rewards skill: about 95 % against about 50 % on the same numbers. Two things it shows for later steps:
+
+- **The doors are uneven.** Choosing them better was worth about 15 points of the win rate by itself. The Coin (double
+  experience) is far the strongest sign, the Stele never worth it to win.
+- **The top has little left to beat**: stage 3 at this difficulty hardly tests such a player; hard mode (Y3) must.
 
 Not for bots: whether a person likes choosing doors, and whether the reward strip keeps people playing
 (the share of won stages followed by another, against today's 71 % after a results screen). Those are

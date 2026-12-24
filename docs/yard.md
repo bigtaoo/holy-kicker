@@ -101,39 +101,53 @@ Stage 3 with the journey's gear (2026-12-24). Casual and skilled on 48 seeds, th
 
 | | | kills/min | mobs on screen | hurt/min | won | median, p90 |
 |---|---|---|---|---|---|---|
-| **Portrait** ch 3 | casual | 894 | 13.7 | 71 | 46 % | 5:14, 6:13 |
-| | skilled | 839 | 14.1 | 48 | 65 % | 5:37, 7:05 |
+| **Portrait** ch 3 | casual | 941 | 13.4 | 66 | 54 % | 4:52, 6:18 |
+| | skilled | 983 | 14.4 | 21 | 98 % | 5:13, 6:43 |
 | | gate | 840 | 14.0 | 230 | 0 % | |
 | | circling | 1054 | 15.7 | 77 | 33 % | 4:46, 7:12 |
-| ch 8 | casual | 851 | 17.9 | 105 | 52 % | 5:26, 6:47 |
-| | skilled | 798 | 19.4 | 73 | 58 % | 5:32, 6:33 |
+| ch 8 | casual | 917 | 17.2 | 100 | 54 % | 4:36, 6:17 |
+| | skilled | 1049 | 18.6 | 39 | 96 % | 4:47, 6:06 |
 | | gate | 1362 | 25.7 | 239 | 0 % | |
 | | circling | 1095 | 20.5 | 141 | 8 % | 6:12, 6:12 |
-| ch 13 | casual | 828 | 20.7 | 128 | 42 % | 5:06, 6:31 |
-| | skilled | 765 | 21.4 | 92 | 58 % | 5:30, 6:26 |
+| ch 13 | casual | 827 | 20.8 | 140 | 48 % | 5:05, 6:02 |
+| | skilled | 1046 | 22.1 | 65 | 98 % | 4:32, 5:54 |
 | | gate | 1343 | 28.9 | 293 | 4 % | 3:36, 3:36 |
 | | circling | 1026 | 21.3 | 168 | 17 % | 5:02, 5:48 |
-| ch 18 | casual | 713 | 24.3 | 187 | 58 % | 5:34, 6:07 |
-| | skilled | 667 | 24.4 | 157 | 52 % | 5:33, 6:30 |
-| **Landscape** ch 3 | casual | 723 | 24.6 | 73 | 31 % | 4:59, 6:21 |
-| | skilled | 658 | 25.5 | 49 | 63 % | 5:41, 7:33 |
-| ch 8 | casual | 732 | 27.2 | 100 | 48 % | 5:10, 6:17 |
-| | skilled | 665 | 28.7 | 72 | 60 % | 5:20, 7:32 |
-| ch 13 | casual | 675 | 31.6 | 140 | 38 % | 5:11, 6:15 |
-| | skilled | 615 | 33.6 | 108 | 58 % | 5:32, 6:49 |
-| ch 18 | casual | 583 | 36.2 | 232 | 56 % | 5:31, 6:54 |
-| | skilled | 541 | 37.9 | 178 | 54 % | 5:41, 6:49 |
+| ch 18 | casual | 718 | 24.2 | 200 | 56 % | 4:59, 6:19 |
+| | skilled | 1008 | 27.8 | 98 | 92 % | 4:30, 5:46 |
+| **Landscape** ch 3 | casual | 760 | 22.9 | 64 | 50 % | 4:46, 5:58 |
+| | skilled | 755 | 19.4 | 21 | 96 % | 5:23, 6:59 |
+| ch 8 | casual | 759 | 28.0 | 99 | 48 % | 4:52, 6:21 |
+| | skilled | 796 | 23.8 | 44 | 94 % | 5:09, 6:49 |
+| ch 13 | casual | 669 | 30.2 | 133 | 54 % | 4:58, 6:33 |
+| | skilled | 795 | 27.7 | 65 | 98 % | 4:47, 6:03 |
+| ch 18 | casual | 593 | 36.1 | 212 | 56 % | 5:06, 6:05 |
+| | skilled | 779 | 35.0 | 112 | 94 % | 4:41, 5:54 |
 
-With a second landscape set of 48 seeds the casual bot's 31, 48, 38 and 56 % become 39, 49, 43 and 56 %.
+The casual bot on other seeds: 46, 52, 42 and 58 % in portrait (48 seeds), 39, 49, 43 and 56 % in landscape (96).
 
-The other stages in portrait, 12 seeds a chapter (3, 8, 13, 18), casual and skilled wins in percent:
+**The skilled bot** plays a stage to a plan of its own (`engine/bot/stagePlay.ts`); its play on the open field and in the
+prototype's modes, and every other bot, are as before, run for run. Until then it won 58 % in portrait and 54 % in
+landscape. Added one after another on the same 24 seeds a chapter, the four chapters together:
+
+| | portrait | landscape |
+|---|---|---|
+| dodging only what is close, chance in its cards, the Elite's and the Stele's door first | 58 % | 54 % |
+| the Coin's and the Sutra's door first, the Stele's last | 73 % | 70 % |
+| looks 1.3 s ahead along 16 ways, but runs along the walls and fells 30 % fewer | 81 % | 82 % |
+| off the walls, the horde kept in reach, cards to a plan (48 fresh seeds) | 96 % | 95 % |
+
+The plan for the cards is to deepen the spells it has, take the passives their evolutions need, and take Alms Rice.
+
+The other stages in portrait, 12 seeds a chapter (3, 8, 13, 18), casual and skilled wins in percent;
+the times are the casual bot's on 48 seeds, 1-1 among them:
 
 | Stage | casual | skilled | median, p90 |
 |---|---|---|---|
-| 1 | 83, 83, 100, 92 | 92, 100, 92, 83 | 4:55, 5:53 |
-| 2 | 67, 100, 75, 92 | 67, 100, 92, 83 | 5:06, 5:49 |
-| 4 | 50, 75, 50, 42 | 67, 100, 75, 50 | 5:16, 5:52 |
-| 5 | 67, 42, 42, 33 | 83, 50, 50, 33 | 5:03, 6:08 |
+| 1 | 75, 83, 92, 100 | 100, 92, 100, 92 | 4:50, 5:59 |
+| 2 | 67, 92, 100, 100 | 100, 92, 100, 92 | 4:57, 6:04 |
+| 4 | 58, 83, 58, 58 | 100, 92, 92, 92 | 4:56, 6:07 |
+| 5 | 67, 75, 42, 67 | 92, 83, 92, 92 | 4:59, 6:10 |
 
 In stage 5 of chapter 8 the mover keeps 89 % of the empty yard's kills (90 % asked); everywhere else the hard rules hold.
 
