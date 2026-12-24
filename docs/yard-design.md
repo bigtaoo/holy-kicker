@@ -127,7 +127,7 @@ What changes for the full game:
   260 units from a wall whose gates let mobs in 220 deep: the standing-still bot won 4 of 24 runs in
   five yards against 24 of 24 in one yard, and I read that as the entrance, not the yards. Check P3.)
   Yard 1 starts in the middle with all four walls live, which keeps the first run's opening packs.
-- **A cap on mobs on the field** (`YARD.fieldMax`, 220; the phone test P5 may still lower it). Later
+- **A cap on mobs on the field** (`YARD.fieldMax`, 220; the frame test P5 leaves it there). Later
   chapters grow by mob health, kinds and hurt, not by count: the horde curve of a stage tops out at
   the cap in every chapter.
 - **No arrow to a lit gate that is off screen.** The owner turned it down on 2026-12-24; the gate's
@@ -402,11 +402,28 @@ portrait | landscape):
 | P2, skilled | **Passes**, with a better bot | 98, 96, 98, 92 %; landscape 96, 94, 98, 94 % (48 seeds). See below |
 | P3 | **Passes** | In 1-1 the standing bot reaches the hall in every run, lives 150 s in 100 % and wins none; the casual bot wins 100 %, in both layouts. It was the entrance |
 | P4 | **Passes**, without the late mobs' rule | The two circling bots win 33 and 21, 8 and 0, 17 and 13 % against 54, 46, 46 %; landscape 13 and 4, 13 and 13, 8 and 8 % against 21, 33, 29 % |
-| P5 | **Open**: the owner's phone | — |
+| P5 | **Passes in a browser**; no real phone or iPhone measured | Mostly 180 to 214 mobs on a phone-sized page, CPU slowed 4×: no frame over 37 ms, 0.1 to 0.3 % of frames with over 16.7 ms of work (open field 0.1 %). At 6×: 1.5 to 6.4 % (open field 0.6 %). See below |
 | P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1085, open field at 250 % 2226, empty yard 2064; landscape 1016, 2091, 1719 |
 | P8 | **Passes** | Median 3.1 s, p90 4.6 s; landscape 2.9 s, 4.5 s |
 | Length | **Passes** for stage 3; the others 1 to 10 s short of 5:00 | Stage 3: median 5:07, p90 6:25; landscape 5:13, 6:28. Stages 1, 2, 4, 5 in portrait: 4:50, 4:57, 4:56, 4:59, p90 at most 6:10 (48 seeds; 12 had put 2 to 5 inside) |
 | Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 94 % or more; landscape 90 % or more. The still and corner bots fell 46 to 81 % of the mover's kills; landscape 61 to 80 % |
+
+**P5, the frames.** The owner chose the browser over a phone: Chrome at 390×844, 3× pixels, the CPU
+slowed, the bot playing yard 4 of chapters 18 and 20 (180 to 214 mobs alive; in one run 120 to 133) against
+waves 17 to 19 of chapter 18's open field (100 to 120 mobs). The test's own clock tops out at 56 fps.
+
+- **4× (a rough stand-in for a mid-range to weak phone)**: 56 fps throughout, always on the quality tier a phone starts on.
+- **6×**: 56 fps here too, but a real 60 Hz screen would drop the frames that need over 16.7 ms: 1.5 to
+  6.4 % of a run, up to 12 % in the fullest wave. The saver tier helps little (4.2 % against 5.7 %): the time goes into
+  the mobs, not the pixels. The page never steps down, since the average holds.
+- **10× (slower than the phones we aim at)**: down to the 30 fps tier within half a minute, then near 30, not
+  even: 18 % of wave 16's frames need over 33 ms. The open field, with half the mobs, has 2 %.
+- **Single long frames** (54 to 72 ms at 6×, at most 36 ms at 4×) come as the hall opens: the banner's and the boss's
+  names drawn for the first time, with some 20 mobs about. One pause of 0.4 s at the same place showed in one
+  run of eight and not in the three that repeated it; the open field had one of 0.3 s. Neither is explained.
+
+`fieldMax` therefore stays at 220. If real phones stutter, it is the first number to lower. What a slowed
+desktop cannot show: a phone's graphics chip, its heat, and Safari.
 
 **P2's skilled half.** The first measurement failed (52 to 65 %), and no number in `STAGE` could mend
 it: what helps one bot helps the other as much. The bot was at fault. It dodged only what was close,

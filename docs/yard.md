@@ -76,9 +76,8 @@ What the lines do not say:
 
 **The size.** The first yard was 1800x1800 and 2800x1600 with 130 % of the horde; playing it, there was no
 room to run. A bigger yard alone thins the crowd (landscape 3400x2000 at 130 %: 68 % of the open field's
-mobs near the hero, a median of 7:12), so the horde grew with it. At wave 18 a desktop holds 60 fps as before;
-a phone-sized page with the CPU slowed 4 times averages 39 to 56 fps against 42 to 57, with a few more
-single long frames. Not measured on a real phone.
+mobs near the hero, a median of 7:12), so the horde grew with it. It costs a weak phone some
+room and a mid-range one nothing that shows: P5 in [yard-design.md](yard-design.md) "What Y1 found" (a slowed desktop, no real phone).
 
 ## The stages
 
