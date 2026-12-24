@@ -1,7 +1,7 @@
 import { Assets, type Renderer, type Texture } from 'pixi.js';
 import type { MonkId, NightKind } from '@hk/engine';
 import { mapOf } from '@hk/engine/chapters';
-import { loadDeco, loadMonkArt, loadSheet, loadTao } from './art';
+import { loadDeco, loadMonkArt, loadSheet, loadTao, loadYardArt } from './art';
 import { warmTextures } from './gpuWarm';
 import { lateArt, lateArtReady, loadLate } from './lateArt';
 import type { Art } from './game/Game';
@@ -26,7 +26,7 @@ export { lateArt };
 // draws, so a player back in chapter 1 after the Demon Peak does not carry all five chapters'
 // hordes. The grounds and props stay: they are small, and `art.stages` is indexed by chapter.
 
-type Scene = Pick<SceneOptions, 'ground' | 'deco'>;
+type Scene = Pick<SceneOptions, 'ground' | 'deco' | 'yard'>;
 
 interface Piece {
   /** The art pack it comes from, a WeChat subpackage. */
@@ -248,7 +248,8 @@ async function freeChapterArt(art: Art, chapter: number): Promise<void> {
 export async function loadRunArt(renderer: Renderer, platform: Platform, scene: Scene, art: Art, chapter: number,
   monk: MonkId): Promise<void> {
   await freeChapterArt(art, chapter);
-  await Promise.all([loadChapterArt(platform, scene, art, chapter), loadMonkArt(platform, art, monk)]);
+  await Promise.all([loadChapterArt(platform, scene, art, chapter), loadMonkArt(platform, art, monk),
+    scene.yard && scene.yard !== 'open' ? loadYardArt(platform, art) : null]);
   warmTextures(renderer, art);
   // art that joined the late queue (the temple mobs) uploads once it is in, not on its first draw
   if (!lateArtReady()) void lateArt().then(() => warmTextures(renderer, art));

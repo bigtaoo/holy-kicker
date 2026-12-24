@@ -29,7 +29,9 @@ the walls and gates (shared with the arena) in `engine/walls.ts`.
 on a phone in the same network `http://<the computer's address>:5204/` with `?direct&yard` (five yards),
 `?direct&yard=single` (one yard) or `?direct&yard=open` (the same run on the open field). Each is a fresh
 account's first run whatever the save says, and leaves nothing in it. The view is
-`client/src/game/yardView.ts` (walls, gate light, the dark between yards) over the pure `yardLook.ts`.
+`client/src/game/yardView.ts` (the camera, the dark between yards) over the pure `yardLook.ts`; `yardWalls.ts` draws the
+walls and the gates' light where the pure `yardPlan.ts` puts them. Their art (`client/public/art/yard/`) is generated and
+cut by `tools/yard_walls.py` (sources: `art/monk/ground/yard/README.md`), and loads only for a run in a yard.
 
 ## Measuring
 

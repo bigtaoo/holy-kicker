@@ -59,6 +59,8 @@ export interface Art {
   peak: PeakArt | null;
   /** The late mobs and the maps' props (art pack ch1): null until a run from chapter 6 on loads them, and in the corgi's builds. */
   late: LateArt | null;
+  /** The yard prototype's walls and gates (tools/yard_walls.py): only once a run in a yard loads them. */
+  yard?: YardArt;
   /**
    * The baked bosses, each loaded only for the two chapters that fight it (its own, and the
    * next as the empowered mid-boss) and freed again when a run of a chapter far from those starts.
@@ -83,6 +85,16 @@ export interface LateArt {
   serpent: MobSheet;
   fuse: MobSheet;
   /** altar, bubble, pillar, vent, soldier and patch (a soft disc to tint). */
+  props: ReadonlyMap<string, Texture>;
+}
+
+export interface YardArt {
+  /** The wall's face under its coping, seamless along x, and the coping from above, seamless along y. */
+  front: Texture;
+  side: Texture;
+  /** The light through a gate, white to tint. */
+  mist: Texture;
+  /** gate, post and flame. */
   props: ReadonlyMap<string, Texture>;
 }
 

@@ -177,7 +177,7 @@ export class Game {
         this.hurtFlash = HURT_FLASH;
         this.alarmT = ALARM_TIME;
       } });
-    this.yard = s.yard ? new YardView(this.world, ground, setup.chapter, !!s.config.wide, s.yard) : null;
+    this.yard = s.yard && art.yard ? new YardView(this.world, ground, setup.chapter, !!s.config.wide, s.yard, art.yard) : null;
     this.taps = stick.taps;
     this.offKey = platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true));
 

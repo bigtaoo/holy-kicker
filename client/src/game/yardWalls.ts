@@ -1,0 +1,147 @@
+import { Container, Graphics, Sprite, TilingSprite, type Texture } from 'pixi.js';
+import { YARD_SIDES } from '@hk/engine';
+import { outside } from './arenaView';
+import type { YardArt } from './artTypes';
+import type { Field } from './arenaWalls';
+import { ARCH, FRONT_H, GATE, LAMP, SIDE_W, WINDOW, YARD_ART, yardPlan, type Mouth, type Prop } from './yardPlan';
+
+// Draws a yard's walls and gates (yardPlan.ts says where) from its art (tools/yard_walls.py): stone
+// under a tiled coping, archways in the top wall, lantern posts at the other gates. A side the horde
+// comes from burns ghost fire in its lanterns and pours violet mist through its gates over the ground.
+// Everything is made once; a frame sets the sides' alphas and drifts the mist and the flames.
+
+const LIGHT = 0x8f78ea;
+const LIGHT_HEART = 0xd6ccff;
+/** The dark in an archway, behind its light. */
+const HOLLOW = 0x0a0c14;
+const SHADE = 0x0b0d14;
+/** The wall's hard shadow on the yard's ground. */
+const SHADE_W = 26;
+/** The opening's share of the mist's picture (MIST_OPEN in tools/yard_walls.py), and how far it reaches into the yard. */
+const MIST = { open: 0.6, reach: 300 };
+/** The mist's slow swell and the flames' flicker, in radians a second. */
+const SWELL = 1.6;
+const FLICKER = 9;
+/** A window's flame, in world units. */
+const FLAME_H = 46;
+
+export class YardWalls {
+  readonly view = new Container();
+  /** Each side's light: the mist and glow under the walls, the flames in the lanterns over them. */
+  private readonly low = YARD_SIDES.map(() => new Container());
+  private readonly high = YARD_SIDES.map(() => new Container());
+  private readonly mists: Sprite[] = [];
+  private readonly flames: Sprite[] = [];
+  private time = 0;
+
+  constructor(f: Field, private readonly art: YardArt) {
+    const plan = yardPlan(f);
+    const shade = new Graphics();
+    // the light falls from the top left: the top and the left wall shade the yard's edge
+    shade.rect(-f.w, -f.h, 2 * f.w, SHADE_W).rect(-f.w, -f.h + SHADE_W, SHADE_W, 2 * f.h - SHADE_W).fill({ color: SHADE, alpha: 0.3 });
+    const hollows = new Graphics();
+    this.view.addChild(outside(f), shade, hollows, ...this.low);
+    for (const m of plan.mouths) this.mouth(f, m);
+    // the top wall, the side walls over its foot, the bottom wall over theirs
+    for (const w of plan.fronts) if (w.y < 0) this.tile(art.front, w.x, w.y, w.w, FRONT_H);
+    for (const w of plan.flanks) this.tile(art.side, w.x, w.y, SIDE_W, w.h);
+    for (const w of plan.fronts) if (w.y > 0) this.tile(art.front, w.x, w.y, w.w, FRONT_H);
+    for (const p of plan.props) {
+      if (p.kind === 'gate') arch(hollows, p, HOLLOW, 1);
+      this.prop(p);
+    }
+    this.view.addChild(...this.high);
+  }
+
+  /** Side `side`'s light at `level`, 0 to 1. */
+  light(side: number, level: number): void {
+    this.low[side].alpha = level;
+    this.high[side].alpha = level;
+  }
+
+  /** The mist and the flames `dt` seconds on. */
+  drift(dt: number): void {
+    this.time += dt;
+    for (let i = 0; i < this.mists.length; i++) {
+      const s = this.mists[i];
+      // the two layers at a gate swell against each other
+      const swell = 1 + 0.08 * Math.sin(this.time * SWELL + i * Math.PI + (i >> 1) * 0.9);
+      s.scale.y = (MIST.reach * (i % 2 ? 0.6 : 1) * swell) / s.texture.height;
+    }
+    for (let i = 0; i < this.flames.length; i++) {
+      const s = this.flames[i];
+      s.scale.y = s.scale.x * (1.02 + 0.1 * Math.sin(this.time * FLICKER + i * 2.1));
+    }
+  }
+
+  private tile(texture: Texture, x: number, y: number, width: number, height: number): void {
+    const s = new TilingSprite({ texture, width, height });
+    s.tileScale.set(YARD_ART);
+    // laid from the world's grid, so the stretches either side of a gate line up
+    if (texture === this.art.front) s.tilePosition.x = -x;
+    else s.tilePosition.y = -y;
+    s.position.set(x, y);
+    this.view.addChild(s);
+  }
+
+  private prop(p: Prop): void {
+    const s = new Sprite(this.art.props.get(p.kind));
+    s.anchor.set(0.5, 1);
+    s.position.set(p.x, p.y);
+    const size = p.kind === 'gate' ? GATE : LAMP;
+    s.setSize(size.w, size.h);
+    this.view.addChild(s);
+    if (p.side < 0) return;
+    if (p.kind === 'gate') {
+      const g = new Graphics();
+      arch(g, p, LIGHT, 0.75);
+      this.low[p.side].addChild(g);
+      return;
+    }
+    const y = p.y - WINDOW.up;
+    const glow = new Graphics().rect(p.x - WINDOW.w, y - WINDOW.h, 2 * WINDOW.w, 2 * WINDOW.h).fill({ color: LIGHT, alpha: 0.55 });
+    const flame = new Sprite(this.art.props.get('flame'));
+    flame.anchor.set(0.5, 1);
+    flame.position.set(p.x, y + WINDOW.h - 2);
+    flame.scale.set(FLAME_H / flame.texture.height);
+    this.flames.push(flame);
+    this.high[p.side].addChild(glow, flame);
+  }
+
+  /** The light in a gate's opening and the mist it pours into the yard. */
+  private mouth(f: Field, m: Mouth): void {
+    const at = new Container();
+    at.position.set(m.x, m.y);
+    at.rotation = m.turn;
+    // an archway is narrower than the other gates' openings, and brightest at its foot; elsewhere the
+    // light runs back through the wall. The walls, posts and gatehouses stand over its spread.
+    const top = m.turn === 0;
+    const open = top ? 2 * ARCH.half * GATE.w : f.open;
+    if (top) at.addChild(this.mist(open, -ARCH.h * GATE.h, LIGHT_HEART, 0.8));
+    else at.addChild(this.mist(open, -(Math.abs(m.turn) === Math.PI ? FRONT_H : SIDE_W) * 1.2, LIGHT, 1));
+    const deep = this.mist(open, MIST.reach, LIGHT, 1);
+    const heart = this.mist(open, MIST.reach * 0.6, LIGHT_HEART, 0.55);
+    heart.scale.x *= -0.86;
+    this.mists.push(deep, heart);
+    at.addChild(deep, heart);
+    this.low[m.side].addChild(at);
+  }
+
+  /** The light from a threshold `open` wide, `reach` far (negative: up the picture, through the wall). */
+  private mist(open: number, reach: number, tint: number, alpha: number): Sprite {
+    const s = new Sprite(this.art.mist);
+    s.anchor.set(0.5, 0);
+    s.tint = tint;
+    s.alpha = alpha;
+    s.scale.set(open / MIST.open / s.texture.width, reach / s.texture.height);
+    return s;
+  }
+}
+
+/** The opening of the gatehouse `p`, filled. */
+function arch(g: Graphics, p: Prop, color: number, alpha: number): void {
+  const x = p.x + ARCH.x * GATE.w;
+  const r = ARCH.half * GATE.w + 3;
+  const top = p.y - ARCH.h * GATE.h;
+  g.moveTo(x - r, p.y - 4).lineTo(x - r, top + r).arc(x, top + r, r, Math.PI, 0).lineTo(x + r, p.y - 4).closePath().fill({ color, alpha });
+}

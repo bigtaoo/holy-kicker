@@ -294,6 +294,11 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
   leaves it out).
   Their red and brown wood, the pagoda's violet fire and the temple's old sand and wood props are
   graded to a cold blue-grey (`tools/cool_prop.py`): violet stays the enemies' attacks.
+- **The yard's walls are cold stone under dark tiles, and only the horde's gates burn** (the yard
+  prototype, `game/yardWalls.ts`, `art/monk/ground/yard/README.md`). The top wall shows its face and
+  has archways; the bottom wall shows its coping first, so it hides none of the field; the side walls
+  are seen from above, their gates between stone lanterns. Violet light through a gate and ghost fire
+  in its lanterns say where the horde comes from; every other lantern stays all but dark.
 - No full-screen effects in a run (docs/design.md "Ambient life").
 
 ## 12. The kick

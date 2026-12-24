@@ -221,6 +221,18 @@ export async function loadMonkArt(platform: Platform, art: Art, monk: MonkId): P
   art.monks[monk] = await loadTao(platform, `art/monks/${monk}`);
 }
 
+/** Loads the yard prototype's walls and gates into `art`. */
+export async function loadYardArt(platform: Platform, art: Art): Promise<void> {
+  if (art.yard) return;
+  const [front, side, mist, props] = await Promise.all([
+    loadPic('art/yard/front.png'),
+    loadPic('art/yard/side.png'),
+    loadPic('art/yard/mist.png'),
+    loadDeco(platform, 'art/yard/props'),
+  ]);
+  art.yard = { front, side, mist, props: props.frames };
+}
+
 /**
  * Gives `tex` mipmaps, for art drawn well below its own size: a phone shows the mobs, the rigs
  * and the icons at a quarter to a half of their texels, and shrinking without mipmaps picks

@@ -1,7 +1,8 @@
 import { ARENA, ARENA_GATES, FP, YARD, yardGates, yardHalf } from '@hk/engine';
 
-// The walls round a walled field, the arena's or a yard's, as rectangles in world units (arenaView.ts draws them): a band
-// just outside the engine's field on every side, broken where the gates are, and a post either side of each gate.
+// The walls round a walled field as rectangles in world units: a band just outside the engine's field on
+// every side, broken where the gates are, and a post either side of each gate. arenaView.ts draws the
+// arena's; a yard has its field and gates here and its own walls in yardPlan.ts.
 
 export interface Rect {
   x: number;

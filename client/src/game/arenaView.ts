@@ -73,7 +73,7 @@ export function outside(f: Field): Graphics {
 }
 
 /** The soft cold glow at `gates` of a field. */
-export function gateGlow(f: Field, gates: Field['gates']): Graphics {
+function gateGlow(f: Field, gates: Field['gates']): Graphics {
   const glow = new Graphics();
   for (const g of gates) {
     const side = inSideWall(f, g);
@@ -88,7 +88,7 @@ export function gateGlow(f: Field, gates: Field['gates']): Graphics {
 }
 
 /** A field's walls and the pillars either side of its gates. */
-export function stoneWalls(f: Field): Graphics {
+function stoneWalls(f: Field): Graphics {
   const walls = new Graphics();
   const pieces = wallPieces(f);
   const posts = gatePosts(f);
