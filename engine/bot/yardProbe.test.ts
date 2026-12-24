@@ -27,7 +27,7 @@ describe('yard probe', () => {
 
   it('weighs the wall zone by the shape of the yard', () => {
     for (const wide of [false, true]) {
-      expect(wallShare(wide)).toBeGreaterThan(30);
+      expect(wallShare(wide)).toBeGreaterThan(25);
       expect(wallShare(wide)).toBeLessThan(45);
     }
   });

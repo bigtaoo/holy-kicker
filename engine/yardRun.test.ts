@@ -31,8 +31,8 @@ const gateAt = (c: RunConfig, b: Body) =>
 function almostDone(c: RunConfig, wave: number): Engine {
   const e = new Engine(c);
   startAt(e.state, wave);
-  // a yard's first wave starts once the doors of the one before have shut
-  for (let i = 0; i <= YARD.pauseTicks && e.state.wave < wave; i++) idle(e);
+  // a yard's first wave starts once the doors of the one before have shut (a level-up card on the way holds the pause)
+  for (let i = 0; i <= YARD.pauseTicks * 2 && e.state.wave < wave; i++) idle(e);
   expect(e.state.wave).toBe(wave);
   e.state.waveKills = e.state.yard!.quota;
   return e;
