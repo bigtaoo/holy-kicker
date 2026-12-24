@@ -23,7 +23,7 @@ function farGate(s: SimState, b: Body, n = 0, of = 1): void {
 function foeIn(s: SimState): void {
   const c = s.config;
   const wave = ofStage(c, STAGE.hall.wave);
-  const pct = ofStage(c, STAGE.hall.hp);
+  const pct = c.firstRun ? STAGE.hall.firstHp : ofStage(c, STAGE.hall.hp);
   if (c.stage === 5) {
     const [first, ...rest] = rushOf(c.chapter);
     s.rush = rest;

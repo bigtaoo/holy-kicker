@@ -229,9 +229,9 @@ export class RunHud implements Screen {
     this.xp.set(level, share);
   }
 
-  /** The run's wayside trial and curses (engine 67), every frame; `bossUp` hides the trial. */
-  setVariety(v: Variety | undefined, bossUp: boolean): void {
-    this.variety.update(v, bossUp, this.barUp);
+  /** The run's wayside trial and curses (engine 67), every frame; `bossUp` hides the trial, `kills` is what a felling one asks for. */
+  setVariety(v: Variety | undefined, bossUp: boolean, kills?: number): void {
+    this.variety.update(v, bossUp, this.barUp, kills);
   }
 
   /** The Holy Kick's charge out of `full`, every frame; undefined shows no ring. */

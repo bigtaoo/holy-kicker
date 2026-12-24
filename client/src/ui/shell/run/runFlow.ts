@@ -129,7 +129,7 @@ export class RunFlow {
     const yard = (this.yard = !left && pick === 'yard');
     const stagePick = yard ? h.scene.stage : null;
     // the yard prototype and stage 1-1 play a fresh account's first run, whatever the save says; a later stage plays with
-    // the save's gear and training
+    // the gear it was tuned with (dev/stageKit.ts), else the save's
     const fresh = yard && (!stagePick || isFirstStage(stagePick));
     const save = fresh ? newSave() : h.save();
     const arena = !left && pick === 'arena';

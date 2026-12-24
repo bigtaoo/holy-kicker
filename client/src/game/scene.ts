@@ -3,7 +3,7 @@
 // variants can be compared side by side. WeChat and a
 // bare URL get the defaults.
 
-import type { FormId, MonkId, RelicId, SpellKind, YardMode } from '@hk/engine';
+import type { FormId, MonkId, RelicId, SpellKind, StatBonus, SutraId, YardMode } from '@hk/engine';
 import { CHAPTERS } from '@hk/engine/chapters';
 import { SPELL_KINDS } from '@hk/engine/config';
 import { MONK_IDS } from '@hk/engine/content';
@@ -133,6 +133,8 @@ export interface SceneOptions {
   yard: YardPick | null;
   /** The stage ?yard=C-S plays: chapter C's stage S; 1-1 for a bare ?yard and one that names no mode. */
   stage: StagePick | null;
+  /** The gear that stage plays with in place of the save's (dev/stageKit.ts; the entry sets it); null the save's own. */
+  kit: { readonly bonus: StatBonus; readonly sutras: readonly SutraId[] } | null;
   /** Dev: the first screen is the title screen a new save opens on, whatever the save says (?title; ui/title/TitleScreen.ts). */
   title: boolean;
   /** Dev: offline, the lobby shows a daily and a weekly challenge made up on the device (?challenge; online the server's records win). */
@@ -211,6 +213,7 @@ export const DEFAULT_SCENE: SceneOptions = {
   arena: false,
   yard: null,
   stage: null,
+  kit: null,
   title: false,
   challenge: false,
   settleWeeks: false,
@@ -284,6 +287,7 @@ export function parseScene(query: string): SceneOptions {
     hard: q.has('hard'),
     arena: q.has('arena'),
     ...parseYard(q.get('yard')),
+    kit: null,
     title: q.has('title'),
     challenge: q.has('challenge'),
     settleWeeks: q.get('challenge') === 'settle',

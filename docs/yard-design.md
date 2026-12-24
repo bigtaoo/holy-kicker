@@ -24,7 +24,7 @@ an elite or a boss, five to six minutes long.** A chapter is five stages.
 
 What the prototype settled:
 
-- **The mowing is stronger inside walls, not weaker.** At 2400×2400 (3400×2000 in landscape) with
+- **The mowing is stronger inside walls, not weaker.** At 2400×2400 (3400×2000 in landscape, 3200×2000 since Y1) with
   250 % of the open field's mobs, a moving hero fells 1.9× (landscape 1.5×) the open field's kills a
   minute and sees 54–64 % more mobs on screen.
 - **It is not tower defence.** A hero who stands still or camps a corner fells 57–84 % of what a mover
@@ -80,12 +80,13 @@ yard 1 ─ doors ─ yard 2 ─ doors ─ yard 3 ─ doors ─ yard 4 ─ hall d
 ```
 
 - **A yard** is four waves. A wave ends when its quota of kills is felled (850 % of the wave's horde
-  in portrait, 650 % in landscape, the fallen coming back through the gates) or after 22.5 s. About
+  in portrait, 680 % in landscape, the fallen coming back through the gates) or after 22.5 s. About
   65 s a yard.
 - **An elite** walks in through a gate in each of yards 2, 3 and 4 (the engine's every fifth wave, as
   the prototype played it).
-- **The hall** has no waves: its foe comes in through the far gate after 3 s *(tune)* and the gates
-  feed a lighter horde (60 % *(tune)* of yard 4's last wave) until it falls. The stage is won on that
+- **The hall** has no waves: its foe comes in through the far gate after 3 s and the gates
+  feed a lighter horde (12 % of yard 4's last wave: 60 % fed a run so many levels that its foe fell
+  before anybody had seen it) until it falls. The stage is won on that
   tick, and what still stands drops with it, as a chapter boss's fall does now.
 - **Length**: 4 × 65 s + three door walks + a hall of 40–80 s is about 6 minutes; the prototype's
   20 waves took a median 5:26 (p90 5:52). Pass line: median 5–6.5 minutes, p90 under 8, in every
@@ -109,7 +110,8 @@ Chapter 1's first stage is the first run (section 10).
 
 As the prototype built it (`YARD` in `engine/yard.ts`, rules in `engine/systems/yardStep.ts`):
 
-- **Size** 2400×2400 in portrait, 3400×2000 in landscape: a little over two screens either way, so
+- **Size** 2400×2400 in portrait, 3200×2000 in landscape (the prototype's 3400 left a mover 95 % of the
+  open field's near mobs): a little over two screens either way, so
   there is room to run and the walls are always near enough to use. Smaller (1800²) had no room;
   bigger without more mobs thinned the crowd.
 - **Gates**: three in each wall. One wall is **lit**: 60 % of the horde enters through its gates, the
@@ -125,7 +127,7 @@ What changes for the full game:
   260 units from a wall whose gates let mobs in 220 deep: the standing-still bot won 4 of 24 runs in
   five yards against 24 of 24 in one yard, and I read that as the entrance, not the yards. Check P3.)
   Yard 1 starts in the middle with all four walls live, which keeps the first run's opening packs.
-- **A cap on mobs on the field** (`YARD.fieldMax`, 220 *(tune)*, set by the phone test P5). Later
+- **A cap on mobs on the field** (`YARD.fieldMax`, 220; the phone test P5 may still lower it). Later
   chapters grow by mob health, kinds and hurt, not by count: the horde curve of a stage tops out at
   the cap in every chapter.
 - **No arrow to a lit gate that is off screen.** The owner turned it down on 2026-12-24; the gate's
@@ -152,7 +154,7 @@ A sign says two things: what waits in the next yard and what clearing it pays.
 | **Elite** | one elite more | a pick of two cards' worth: a level in each of two picks | 1-2 |
 | **Merchant** | the plain horde | the wandering merchant's two wares, for the run's copper | 1-2 |
 | **Blood altar** | the plain horde | give half the health for a pick, or walk on | chapter 1 cleared |
-| **Bell** | the trial runs in it (fell N in 20 s, or no blow for 15 s) | one more yard's copper if won | chapter 1 cleared |
+| **Bell** | the trial runs in it (fell 200 in 20 s, or no blow for 15 s) | one more yard's copper if won | chapter 1 cleared |
 | **Stele** | a curse from here to the stage's end | the curse's copper (half a yard's for every yard cleared under it) | chapter 2 |
 | **The map's mark** | the map's mechanic at work (section 6) | a free pick | act 2 |
 
@@ -242,10 +244,13 @@ Obstacles are the reason for walls, and the largest unproven part (P6).
   unlock tied to "chapter N cleared" stays where it is ([unlocks.md](unlocks.md)).
 - **A stage starts at level 1.** The build does not carry from stage to stage: a stage is a whole run.
 - **Difficulty.** A chapter's `LADDER` percents stay the chapter's. Inside it the five stages take a
-  share of the chapter's extra (over 100 %): 40, 70, 100, 130, 160 % *(tune)*, ramped in over the
-  stage's waves as `CHAPTER_RAMP` does over 50 today. Mob health by wave is the chapter curve of 50
-  waves pressed into a stage's 16 and its hall. These are tables in the engine (`STAGE`), set by the
-  journey bot, not formulas to trust.
+  share of the chapter's extra (over 100 %), ramped in over the stage's waves as `CHAPTER_RAMP` does
+  over 50 today: 40, 48, 60, 72, 86 % for hurts and foes, and 19, 20, 23, 25, 29 % for the mobs'
+  health. (This page first asked for 40, 70, 100, 130, 160 % of both. Pressing the curve into 16
+  waves already hardens the mobs three times as fast: at those shares the casual bot won 1 of 48 third stages.) Mob health by
+  wave is the chapter's curve up to wave 42 (wave 20 in 1-1) pressed into a stage's 16 waves and its
+  hall. On top a hurt takes 150, 170, 170, 180, 180 % by stage, 95 % of that in landscape. These are
+  tables in the engine (`STAGE`), set by the bots of `npm run yard`, not formulas to trust.
 - **The targets** ([design.md](design.md) "Pacing targets"), restated per stage:
   - the first run (1-1) is won by most new players;
   - chapter 1 is cleared on the first or second day;
@@ -317,7 +322,7 @@ that counts, opens 1-2 and pays a chest.
 - No obstacles, no choice of doors: one door each time (Sutra, Medicine, Sutra), so the first run
   teaches one thing, walking through the warm door.
 - Its hall is one big jiangshi. The twins are 1-2's.
-- **A hero who has not moved** keeps the entrance guard (no hurt) until he moves, up to 3 s *(tune)*,
+- **A hero who has not moved** keeps the entrance guard (no hurt) until he moves, up to 3 s,
   and the move hint shows as now. Nearly half of Playgama's newcomers do not move at first; the
   first run must not kill them at a door.
 - Pass lines: the standing-still bot survives 150 s in at least 90 % of seeds and falls before the
@@ -365,13 +370,14 @@ the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/grou
   top third).
 - Every screen in both layouts: the HUD's yard bar, the reward strip, the lobby's chapter path.
 - Landscape's casual mover saw 95 % of the open field's near mobs in the prototype (the line is
-  100 %): the landscape quota or density is tuned in Y1 before anything is built on it.
+  100 %): a yard 3200 wide with a quota of 680 % brings 109 % (Y1).
 
 ## 13. Proof
 
 What the prototype did not measure, as checks with a pass line and the fix if it fails. `npm run yard`
 runs them; a decision takes 24 seeds; later chapters use the journey's gear templates. "The empty
-yard" is the prototype's casual mover in the same chapter and shape.
+yard" is the prototype's casual mover in the same chapter and shape. **Y1's results** stand below the
+table (2026-12-24; the tables behind them are in [yard.md](yard.md) "The stages").
 
 | # | Question | Pass | If it fails |
 |---|---|---|---|
@@ -384,6 +390,28 @@ yard" is the prototype's casual mover in the same chapter and shape.
 | P7 | Do walls or density make the mowing? The prototype changed both at once | An open field at 250 % for comparison (one bot run, no design depends on it) | — |
 | P8 | Do doors cost the run its pace? | The door walk under 6 s median for the casual bot; a person's first run needs no text to find the door | A beam from the hero's feet to the door after 4 s |
 | P9 | Is the journey still about 60 days? | `npm run journey`: chapter 20 between day 55 and 65 for the casual player | Stage shares, grit, drop rates |
+
+**What Y1 found** (stage 3 of the chapter where none is named, first tries, the journey's gear;
+portrait | landscape):
+
+| # | Verdict | Numbers |
+|---|---|---|
+| P1 | **Passes**, without gate fire | The gate camper wins 0, 0, 1 of 24 in chapters 3, 8, 13, the casual mover 13, 11, 11; landscape 0, 0, 0 against 5, 8, 7 |
+| P2, casual | **Passes in portrait; landscape on the edge** | 46, 52, 42, 58 % in chapters 3, 8, 13, 18 (48 seeds); landscape 39, 49, 43, 56 % (96 seeds, and its two halves differ by up to 15 points) |
+| P2, skilled | **Fails** | 65, 58, 58, 52 %; landscape 59, 51, 55, 56 %, where over 80 % is asked. See below |
+| P3 | **Passes** | In 1-1 the standing bot reaches the hall in every run, lives 150 s in 100 % and wins none; the casual bot wins 100 %, in both layouts. It was the entrance |
+| P4 | **Passes**, without the late mobs' rule | The two circling bots win 33 and 21, 8 and 0, 17 and 13 % against 54, 46, 46 %; landscape 13 and 4, 13 and 13, 8 and 8 % against 21, 33, 29 % |
+| P5 | **Open**: the owner's phone | — |
+| P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1085, open field at 250 % 2226, empty yard 2064; landscape 1016, 2091, 1719 |
+| P8 | **Passes** | Median 3.1 s, p90 4.6 s; landscape 2.9 s, 4.5 s |
+| Length | **Passes** for stages 2 to 5; stage 1 at the edge | Stage 3: median 5:19, p90 6:21; landscape 5:18, 6:23. Stage 1: 4:55, 5:53 |
+| Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 94 % or more; landscape 90 % or more. The still and corner bots fell 46 to 81 % of the mover's kills; landscape 61 to 80 % |
+
+**P2's skilled half.** No number in `STAGE` separates the two bots: what helps one helps the other as
+much. The skilled bot differs from the casual one by dodging better. It is hurt a sixth to a third
+less, but it fells 6 to 9 % fewer mobs, which costs it levels, and more of its hurt comes at the walls.
+The line needs a decision: a lower line for this bot, a skilled
+bot that also builds and chooses doors better, or more in the game that rewards skill.
 
 Not for bots: whether a person likes choosing doors, and whether the reward strip keeps people playing
 (the share of won stages followed by another, against today's 71 % after a results screen). Those are

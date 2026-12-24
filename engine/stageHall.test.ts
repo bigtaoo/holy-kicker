@@ -35,6 +35,11 @@ describe("a stage's hall", () => {
     expect(foe(3, 4)).toMatch(/^0 \w+ true$/);
   });
 
+  it("makes the first run's foe last longer than the same stage's later", () => {
+    const hp = (firstRun: boolean) => atFoe(1, 1, firstRun).state.elites[0].maxHp;
+    expect(hp(true)).toBeGreaterThan(hp(false));
+  });
+
   it('is won as the foe falls, and not before', () => {
     const e = atFoe(1, 1);
     const s = e.state;

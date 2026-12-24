@@ -26,7 +26,7 @@ const HUD_ROOM = { tall: 150, wide: 60 };
  * While the doors stand open the view leans this far up to them, and may go `room` further past the wall:
  * the signs hang clear of the HUD's rows.
  */
-const DOOR_VIEW = { tall: { lean: 300, room: 220 }, wide: { lean: 200, room: 240 } };
+const DOOR_VIEW = { tall: { lean: 300, room: 220 }, wide: { lean: 320, room: 240 } };
 /**
  * Seconds the camera stays on the hero as a yard changes: his step to its entrance is drawn between two
  * ticks, so one frame's cut would land on the way.

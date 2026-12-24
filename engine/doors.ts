@@ -1,7 +1,8 @@
 import type { RunConfig } from './config';
 import { toFp } from './math/fixed';
 import { mix32, Prng } from './math/prng';
-import { STAGE } from './stage';
+import { STAGE, stageRun } from './stage';
+import { VARIETY } from './variety';
 
 // The doors between a stage's yards (docs/yard-design.md "Doors"): after a yard's last wave two gates
 // of the north wall turn into doors, each under a sign that says what waits in the next yard and what
@@ -61,6 +62,8 @@ export const SIGN_YARD = {
   /** The wave of its yard the Elite's second elite comes on, and the one the Bell's trial starts with. */
   eliteWave: 2,
   bellWave: 2,
+  /** What the Bell's felling trial asks for: a yard's horde falls five times as fast as the open field's (VARIETY.trial.kills). */
+  bellKills: 200,
   /**
    * The swarm yard: the map's pack kind alone, this many percent of the yard's mobs (up to
    * YARD.fieldMax) at this percent of the kind's health, each leaving `gems` times a horde mob's gem.
@@ -68,6 +71,11 @@ export const SIGN_YARD = {
    */
   coin: { horde: 150, hp: 50, gems: 2 },
 };
+
+/** Mobs a run's felling trial asks for. */
+export function trialKills(c: RunConfig): number {
+  return stageRun(c) ? SIGN_YARD.bellKills : VARIETY.trial.kills;
+}
 
 /** A first run's doors, one after each yard. */
 const FIRST_OFFERS: readonly SignId[] = ['sutra', 'medicine', 'sutra'];

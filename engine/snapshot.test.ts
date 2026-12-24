@@ -4,6 +4,7 @@ import { DEFAULT_RUN, type RunConfig } from './config';
 import { Engine, ENGINE_VERSION } from './Engine';
 import { hashState } from './hash';
 import { resumeEngine, restoreState, takeSnapshot, type Snapshot } from './snapshot';
+import { stageConfig } from './stage';
 
 // A run left mid-fight and picked up again: through JSON and back, the restored engine must
 // step on tick for tick as the one it was taken from.
@@ -48,6 +49,22 @@ describe('snapshot', () => {
     for (const relic of ['staff', 'fish', 'beads', 'bowl'] as const) goesOn({ ...CHAPTER, relic, seed: 5 }, 1800, 450);
     goesOn({ ...CHAPTER, chapter: 3, hard: true, monk: 'fat', sutras: ['roar', 'focus'] }, 2400, 600);
   }, 60_000);
+
+  it("goes on with a stage's run, over the doors of its yards", () => {
+    const stage: RunConfig = { ...DEFAULT_RUN, ...stageConfig(3, 2), seed: 6 };
+    const doorsAt = (n: number): number => {
+      const e = new Engine(stage);
+      let at = 0;
+      play(e, new Bot(0, 'skilled', stage.seed), 4500, (t) => {
+        if (!at && e.state.yard!.n === n && e.state.yard!.stage!.doors.length > 0) at = t + 1;
+      });
+      return at;
+    };
+    const at = doorsAt(1);
+    expect(at).toBeGreaterThan(0);
+    // taken with the doors open, played on into the next yard
+    goesOn(stage, at, 1500);
+  }, 30_000);
 
   it('shares nothing with the live state', () => {
     const e = new Engine(CHAPTER);

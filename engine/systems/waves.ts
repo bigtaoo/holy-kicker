@@ -5,7 +5,7 @@ import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
 import { YARD } from '../yard';
-import { curveWave, hallWave, runHp, runLadder, stageRun } from '../stage';
+import { curveWave, hallWave, runHp, runLadder, STAGE, stageRun } from '../stage';
 
 // The chapter's waves (docs/design.md "Chapters"): each lasts WAVES.ticks; the horde grows
 // at the start of every wave (the map's kinds joining it, CHAPTER_MOBS, and wisp or wolf
@@ -100,7 +100,7 @@ export function runNewcomer(c: RunConfig, wave: number, n: number): MobKind {
 export function runFoeHp(c: RunConfig, hp: number, wave: number): number {
   if (!stageRun(c)) return waveFoeHp(hp, c.chapter, wave, c.hard);
   const own = Math.trunc((hp * (100 + WAVES.foeHpPerWave * (wave - WAVES.foeHpWave))) / 100);
-  return Math.trunc((own * runLadder(c, LADDER.foe, HARD.foe)) / 100);
+  return Math.trunc((own * runLadder(c, LADDER.foe, STAGE.share, HARD.foe)) / 100);
 }
 
 /**

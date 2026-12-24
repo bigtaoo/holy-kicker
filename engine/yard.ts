@@ -11,7 +11,7 @@ import type { SimState } from './state';
 export const YARD = {
   /** Half the field inside the walls: on a phone, and on a landscape screen (RunConfig.wide). */
   half: { w: toFp(1200), h: toFp(1200) },
-  halfWide: { w: toFp(1700), h: toFp(1000) },
+  halfWide: { w: toFp(1600), h: toFp(1000) },
   /** How near a wall a body's centre gets. */
   inset: toFp(60),
   /** Three gates in every wall: one in the middle and one either side, this percent of the way to the corner. */
@@ -33,7 +33,7 @@ export const YARD = {
    * gateTicks. Fewer do in the bigger landscape yard, which the horde takes longer to cross.
    */
   killPercent: 850,
-  killPercentWide: 650,
+  killPercentWide: 680,
   gateTicks: ticks(22.5),
   /** Mode 'five': the yards of a run and the waves of each. */
   yards: 5,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot/bot';
 import { CURSE_IDS, DEFAULT_RUN, MIX, tempKind, VARIETY, type RunConfig } from './config';
-import { SIGN_YARD, type SignId } from './doors';
+import { SIGN_YARD, trialKills, type SignId } from './doors';
 import { Engine } from './Engine';
 import type { SimEvent } from './events';
 import { hashState } from './hash';
@@ -192,6 +192,12 @@ describe('behind the doors', () => {
       if (id === 'blood') expect(p.offer.length).toBeGreaterThan(0);
       expect(r.copper).toBe(0);
     }
+  });
+
+  it('Bell asks a stage for more kills than the open field is asked for', () => {
+    expect(trialKills(stage(2, 1))).toBe(SIGN_YARD.bellKills);
+    expect(trialKills({ ...stage(2, 1), stage: undefined })).toBe(VARIETY.trial.kills);
+    expect(SIGN_YARD.bellKills).toBeGreaterThan(VARIETY.trial.kills);
   });
 
   it('Bell sets its trial from wave 2 on, and pays a yard of copper only if it is won', () => {

@@ -39,15 +39,16 @@ export interface StartPick {
 export function runSetupFor(h: RunHost, save: SaveData, o: StartPick): RunSetup {
   const { chapter, waves, left, c, arena, trial } = o;
   const { bonus, freeRevives, inscriptions } = o.loadout;
+  const kit = o.stage && h.scene.kit; // a stage's link brings its own gear, not the save's
   return withDye(save, left ? setupOf(left.state.config) : c ? challengeSetup(save, c) : arena ? arenaSetup(save) : trial ?? {
     chapter,
     waves,
     revives: BALANCE.revives + freeRevives,
     relic: h.scene.relic ?? save.relic,
     ...(h.scene.form ? { form: h.scene.form } : formOf(save, h.scene.relic ?? save.relic)),
-    sutras: h.scene.sutras ? SUTRA_IDS : earnedSutras(save),
-    bonus: h.scene.bare ? {} : bonus,
-    inscriptions: h.scene.bare ? [] : inscriptions,
+    sutras: h.scene.sutras ? SUTRA_IDS : kit ? kit.sutras : earnedSutras(save),
+    bonus: h.scene.bare ? {} : kit ? kit.bonus : bonus,
+    inscriptions: h.scene.bare || kit ? [] : inscriptions,
     hard: o.hard,
     // the engine's first run (its packs, magnet, dealt cards and hand pick) is the short one only,
     // as the client's beats and chests are; a dev start of a long chapter is an ordinary run

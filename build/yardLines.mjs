@@ -122,7 +122,7 @@ function noMore(c, casual, rivals) {
  * only those chapters, `stage` stands for them (1-1 for chapter 1), `gear` overrides what the hero brings, and
  * `rows` prints the groups' own tables too.
  */
-export async function judgeLines({ names, seeds, screens, chapters, stage = STAGE, gear, rows }, probe, wallShare) {
+export async function judgeLines({ names, seeds, from = 1, screens, chapters, stage = STAGE, gear, rows }, probe, wallShare) {
   const wanted = names ? names.split(',') : LINE_NAMES;
   const unknown = wanted.filter((k) => !LINES[k]);
   if (unknown.length) throw new Error(`no line ${unknown.join(' ')}: ${LINE_NAMES.join(' ')}`);
@@ -135,7 +135,8 @@ export async function judgeLines({ names, seeds, screens, chapters, stage = STAG
     screens.flatMap((screen) => {
       const at = chapter === 1 ? 1 : stage;
       const setup = setupOf(chapter, field === 'stage' ? at : undefined, gear ?? usualGear(chapter, at));
-      return Array.from({ length: seeds }, (_, i) => ({ group, screen, field, style, seed: i + 1, wide: screen === 'landscape', setup }));
+      return Array.from({ length: seeds },
+        (_, i) => ({ group, screen, field, style, seed: from + i, wide: screen === 'landscape', setup }));
     })
   );
   const { done, played } = await playJobs(jobs, probe);

@@ -1,11 +1,11 @@
 {
-  "engine": 98.44,
+  "engine": 98.57,
   "server": 90.5,
-  "client": 94,
+  "client": 94.18,
   "client/meta": 99.03,
   "client/net": 93.91,
-  "client/platform": 88.88,
-  "client/game": 91.3,
-  "client/ui": 95.53,
-  "client/audio": 90.33
+  "client/platform": 89.02,
+  "client/game": 91.77,
+  "client/ui": 95.63,
+  "client/audio": 90.63
 }

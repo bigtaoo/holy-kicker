@@ -5,7 +5,7 @@ import { clock, print, printFights, printRuns, setupOf, summary, usualGear } fro
 
 // The yards' measurement (engine/yard.ts, engine/stage.ts, engine/bot/yardProbe.ts). Two ways to call it:
 //
-// npm run yard -- lines[=P1,P2,...] [seeds=N] [ch=3,8] [stage=N] [gear=...] [portrait|landscape] [rows]
+// npm run yard -- lines[=P1,P2,...] [seeds=N] [from=N] [ch=3,8] [stage=N] [gear=...] [portrait|landscape] [rows]
 //   The pass lines of the stages (docs/yard-design.md "Proof"; build/yardLines.mjs): P1 P2 P3 P4 P7 P8 length
 //   mow stand. 12 seeds to try a number, 24 (the default here) to settle it; `rows` prints what they rest on.
 //
@@ -26,7 +26,7 @@ const STYLES = ['casual', 'skilled', 'still', 'corner', 'gate', 'kite', 'kitewid
 const PROTOTYPE_STYLES = ['casual', 'skilled', 'still', 'corner', 'gate'];
 const SCREENS = ['portrait', 'landscape'];
 const WORDS = ['lines', 'rows', 'runs'];
-const OPTIONS = ['lines', 'seeds', 'ch', 'stage', 'gear'];
+const OPTIONS = ['lines', 'seeds', 'from', 'ch', 'stage', 'gear'];
 
 await main();
 
@@ -53,8 +53,8 @@ async function main() {
     const { wallShare } = await import(probe.url);
     if (Object.keys(edits).length) console.log(`with ${Object.entries(edits).map(([k, v]) => `${k}=${v}`).join(' ')}`);
     const { jobs, played } = lines
-      ? await judgeLines({ names: options.lines, seeds, screens, chapters, stage, gear: options.gear, rows: words.includes('rows') }, probe,
-        wallShare)
+      ? await judgeLines({ names: options.lines, seeds, from: Number(options.from ?? 1), screens, chapters, stage, gear: options.gear,
+        rows: words.includes('rows') }, probe, wallShare)
       : await sideBySide({ seeds, screens, chapter: chapters?.[0], stage, gear: options.gear, pick, runs: words.includes('runs') }, probe,
         wallShare);
     console.log(`\n(${jobs} runs, ${played} played now, ${((Date.now() - started) / 1000).toFixed(0)} s)`);

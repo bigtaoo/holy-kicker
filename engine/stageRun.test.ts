@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot/bot';
+import { LADDER } from './chapters';
 import { DEFAULT_RUN, type RunConfig } from './config';
 import { drawOffers } from './doors';
 import { Engine } from './Engine';
 import type { SimEvent } from './events';
 import { TICK_RATE } from './math/fixed';
 import { startAt } from './systems/waves';
-import { curveWave, hallWave, runHurt, STAGE, stageConfig } from './stage';
+import { chargePercent, curveWave, hallWave, runHp, runHurt, runLadder, STAGE, stageConfig } from './stage';
 import { YARD } from './yard';
 
 // A stage from its first yard to the end of its hall (stage.ts, systems/yardStep.ts, doorStep.ts, hallStep.ts).
@@ -75,5 +76,26 @@ describe('a stage', () => {
     expect([curveWave(c, 1), curveWave(c, STAGE.waves + 1)]).toEqual([1, STAGE.reach[0]]);
     expect(hallWave(c, STAGE.waves + 1)).toBe(true);
     expect(runHurt(stage(8, 5), 17)).toBeGreaterThan(runHurt(c, 17));
+    expect(runHp(stage(8, 5), 17)).toBeGreaterThan(runHp(c, 17));
+  });
+
+  it("takes its own share of the chapter's extra, less of it for health", () => {
+    const extra = (n: number, shares: readonly number[]) => runLadder(stage(8, n), LADDER.hurt, shares, 100) - 100;
+    const whole = LADDER.hurt[7] - 100;
+    for (let n = 1; n <= STAGE.count; n++) {
+      expect(extra(n, STAGE.share)).toBe(Math.trunc((whole * STAGE.share[n - 1]) / 100));
+      expect(extra(n, STAGE.hpShare)).toBeLessThan(extra(n, STAGE.share));
+    }
+    // off a stage the chapter's own percent stands
+    expect(runLadder({ ...DEFAULT_RUN, chapter: 8 }, LADDER.hurt, STAGE.share, 100)).toBe(LADDER.hurt[7]);
+  });
+
+  it('hurts a little less in landscape, and its first foe charges harder only in the first hall', () => {
+    const c = stage(8, 3);
+    expect(runHurt({ ...c, wide: true }, 17)).toBe(Math.trunc((runHurt(c, 17) * STAGE.hurtWide) / 100));
+    const first = { ...stage(1, 1), firstRun: true };
+    expect([chargePercent(first, STAGE.waves), chargePercent(first, STAGE.waves + 1)]).toEqual([100, STAGE.hall.firstCharge]);
+    expect(chargePercent(stage(1, 1), STAGE.waves + 1)).toBe(100);
+    expect(chargePercent({ ...DEFAULT_RUN, firstRun: true }, STAGE.waves + 1)).toBe(100);
   });
 });

@@ -59,6 +59,7 @@ describe('parseScene', () => {
       arena: false,
       yard: null,
       stage: null,
+      kit: null,
       monk: null,
       autoplay: false,
       record: 0,

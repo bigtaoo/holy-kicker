@@ -1,5 +1,5 @@
 import { actionable, actionsLeft, cardRules, fixedHand, FP, hallWave, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext,
-  type Card, type HurtSource, bossUp, STAGE, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, VARIETY,
+  type Card, type HurtSource, bossUp, STAGE, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, trialKills,
   yardCount } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../../i18n';
@@ -216,7 +216,10 @@ export class RunWatch {
     else if (result === 'lost') this.hud.say(t('site.trial.lost'));
     else if (result === 'trial') {
       const trial = this.game.engine.state.variety?.trial;
-      if (trial) this.hud.say(trial.kind === 'fell' ? t('site.trial.fell', { n: VARIETY.trial.kills }) : t('site.trial.unhit'));
+      if (trial)
+        this.hud.say(
+          trial.kind === 'fell' ? t('site.trial.fell', { n: trialKills(this.game.engine.state.config) }) : t('site.trial.unhit'),
+        );
     }
   }
 
@@ -348,7 +351,7 @@ export class RunWatch {
     }
     hud.setXp(p.level, p.xp / xpToNext(p.level));
     hud.setKick(p.charge, kickFull(p));
-    hud.setVariety(s.variety, bossUp(s));
+    hud.setVariety(s.variety, bossUp(s), trialKills(s.config));
     if (buildChanged(this.buildSeen, p)) hud.setBuild(buildSlots(p));
     hud.setCharges(spellCharges(p, this.charges));
     // offers come one after another (several levels at once, a shrine's insight), each a new list

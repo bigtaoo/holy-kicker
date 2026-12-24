@@ -1,7 +1,7 @@
 import { CURSE_IDS, SITE_KINDS, VARIETY, WARE_IDS, type CurseId, type SiteKind, type Variety, type WareId } from '../config';
 import type { Card } from '../content';
 import type { SimEvent, WaysideResult } from '../events';
-import { SIGN_YARD } from '../doors';
+import { SIGN_YARD, trialKills } from '../doors';
 import { dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
@@ -161,7 +161,7 @@ function trialStep(s: SimState, v: Variety, events: SimEvent[]): void {
   t.left--;
   if (t.kind === 'fell') {
     for (const e of events) if (e.type === 'mobDown' || e.type === 'eliteDown') t.felled++;
-    won = t.felled >= VARIETY.trial.kills;
+    won = t.felled >= trialKills(s.config);
     lost = !won && t.left <= 0;
   } else {
     const hp = healthOf(s);
