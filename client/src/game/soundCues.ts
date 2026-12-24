@@ -117,6 +117,13 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'slam';
     case 'yardSide':
       return null;
+    // a stage's doors (engine stage.ts): a bell as their light comes up, a step through one, the hall's foe
+    case 'doorsOpen':
+      return 'bell';
+    case 'doorTaken':
+      return 'swish';
+    case 'hallFoe':
+      return 'bossCast';
     case 'cleared':
       return 'cleared';
     // the Holy Kick (engine kick.ts): a heavy kick, a thump per body sent on, a boom on a burst;

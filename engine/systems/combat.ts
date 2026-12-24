@@ -24,7 +24,7 @@ import { split } from './snow';
 import { firesBurst, guardHeal, hitPercent, thunderStun } from './synergyHits';
 import { SYNERGY } from '../synergy';
 import { jarBreaks } from './temple';
-import { bossThins, fewKind, mobHp, newcomer, openingShare } from './waves';
+import { bossThins, fewKind, openingShare, runMobHp, runNewcomer } from './waves';
 
 // Hit targets and damage. Targets are numbered: the horde mobs first (by index), then the
 // elites, then the boss, so a ball can remember "the one I hit last" as a plain integer.
@@ -322,7 +322,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
     return;
   }
   recast(s, m, i);
-  m.hp = curseHp(s, mobHp(s.wave, m.kind, s.config.chapter, s.config.hard));
+  m.hp = curseHp(s, runMobHp(s.config, s.wave, m.kind));
   resetMob(s, m);
   // the opening's frail crowd comes back close, so the screen stays full
   comeBack(s, by, m, pct < 100 && !fewKind(m.kind));
@@ -352,7 +352,7 @@ function gemsOf(m: Mob): number {
  * joining later (maps 4 and 5 keep their mobs' kinds).
  */
 export function recast(s: SimState, m: Mob, n: number): void {
-  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) <= 3) m.kind = newcomer(s.config.chapter, s.wave, n);
+  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) <= 3) m.kind = runNewcomer(s.config, s.wave, n);
 }
 
 function aim(b: Ball, tx: number, ty: number): void {

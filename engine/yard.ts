@@ -1,5 +1,6 @@
 import { ticks, toFp } from './math/fixed';
 import type { RunConfig } from './config';
+import type { StageRun } from './stage';
 import type { SimState } from './state';
 
 // The yard prototype (branch yard-prototype; not in any release): chapter 1's first run of twenty
@@ -25,6 +26,8 @@ export const YARD = {
   sidePercent: 60,
   /** The horde on the field, in percent of the wave's: room to run needs this many to stay a crowd. */
   hordePercent: 250,
+  /** A stage's yards never hold more mobs than this, whatever the wave: what a phone can draw. */
+  fieldMax: 220,
   /**
    * A wave ends once the wave's horde has been felled this percent over, or at the latest after
    * gateTicks. Fewer do in the bigger landscape yard, which the horde takes longer to cross.
@@ -62,6 +65,8 @@ export interface Yard {
   pause: number;
   /** The kills (SimState.waveKills) that end the wave. */
   quota: number;
+  /** A stage run's own state (stage.ts), missing in the prototype's runs. */
+  stage?: StageRun;
 }
 
 export interface YardGate {

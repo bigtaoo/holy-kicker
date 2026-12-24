@@ -41,10 +41,10 @@ export class HudColumn {
   /** The seconds the countdown line shows (null for none), and whether it is pulsing. */
   private goalSecs: number | null = null;
   private hot = false;
-  /** The yard the hero is in (0 on any run without), the run's yards and how far through this one he is in percent. */
+  /** The yard the hero is in (0 on any run without), the run's yards and how far through this one he is in percent (null in the hall). */
   private yard = 0;
   private yards = 0;
-  private yardDone = 0;
+  private yardDone: number | null = 0;
   private yardBar: YardBar | null = null;
   /** The wave counter's row (hudLayout.ts). */
   private top = 0;
@@ -84,15 +84,19 @@ export class HudColumn {
     this.refresh();
   }
 
-  /** The hero is in yard `n` of `total` (0 for a run without yards), `done` percent of the way through it; cheap to call every frame. */
-  setYard(n: number, total: number, done: number): void {
-    if (n !== this.yard || total !== this.yards) {
+  /**
+   * The hero is in yard `n` of `total` (0 for a run without yards), `done` percent of the way through it, or
+   * null in a stage's hall, which has no bar; cheap to call every frame.
+   */
+  setYard(n: number, total: number, done: number | null): void {
+    const hall = (done === null) !== (this.yardDone === null);
+    this.yardDone = done;
+    if (n !== this.yard || total !== this.yards || hall) {
       this.yard = n;
       this.yards = total;
       this.refresh();
     }
-    this.yardDone = done;
-    this.yardBar?.set(done);
+    if (done !== null) this.yardBar?.set(done);
   }
 
   /** The run's clock against a best time in tenths (0 for the time alone); null hides it. */
@@ -160,7 +164,7 @@ export class HudColumn {
     const lines = on && !this.hushed;
     // a run of several yards counts those; an arena run (no last wave) counts up alone
     waveText.text = this.yards > 1 ?
-      t('run.yard', { n: this.yard, total: this.yards })
+      t(this.yardDone === null ? 'run.hall' : 'run.yard', { n: this.yard, total: this.yards })
       : this.total === 0 ?
       t('arena.wave', { wave: this.wave })
       : this.hard === 'trial' ?
@@ -182,11 +186,14 @@ export class HudColumn {
     if (this.yard > 0 && !this.yardBar && this.view) {
       const bar = (this.yardBar = new YardBar());
       bar.view.position.set(44, this.top + BAR_DOWN);
-      bar.set(this.yardDone);
       this.view.addChild(bar.view);
     }
-    if (this.yardBar) this.yardBar.view.visible = on;
-    let y = this.top + FIRST_DOWN + (this.yard > 0 ? BAR_ROOM : 0);
+    const bar = this.yard > 0 && this.yardDone !== null;
+    if (this.yardBar) {
+      this.yardBar.view.visible = on && bar;
+      this.yardBar.set(this.yardDone ?? 0);
+    }
+    let y = this.top + FIRST_DOWN + (bar ? BAR_ROOM : 0);
     for (const l of [timerText, lastFallText, goalText]) {
       l.y = y;
       if (l.visible) y += STEP;

@@ -5,7 +5,7 @@ import { dist, dist2 } from '../math/fixed';
 import { newMob, teleport, underground, type Mob, type SimState } from '../state';
 import { splitInto } from './ghost';
 import { nearestPlayer } from './horde';
-import { mobHp } from './waves';
+import { runMobHp } from './waves';
 
 // Chapter 3's mob mechanics (docs/enemies.md "Enemies"): the ice wraith, a zone caster, stops
 // at range and every few seconds marks a frost circle where the hero stands, which goes off
@@ -67,7 +67,7 @@ export function joinIndex(s: SimState, kind: MobKind, x: number, y: number): num
   }
   const m = s.mobs[i];
   teleport(m, x, y);
-  m.hp = curseHp(s, mobHp(s.wave, kind, s.config.chapter, s.config.hard));
+  m.hp = curseHp(s, runMobHp(s.config, s.wave, kind));
   m.stun = 0;
   m.haste = 0;
   m.t = 0;

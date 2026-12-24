@@ -5,6 +5,9 @@ leaderboard, and `ENGINE_VERSION` stays where it was, since a run without `RunCo
 the same bit as before. It asks one thing: **played in a small walled yard, does today's first run
 still feel like mowing, or does it turn into standing still?**
 
+The owner played it on 2026-12-24 and judged the direction right; the design of the full game built
+on it is [yard-design.md](yard-design.md), and this page stays the record of what was measured.
+
 Only the field, the spawning and the end of a wave differ from the first run (chapter 1, 20 waves,
 the twins at the end). Mob kinds, health, elite waves and level-up cards are the same.
 

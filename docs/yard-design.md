@@ -1,0 +1,436 @@
+# Yards: the run as five walled yards
+
+Status: **design, approved with its seven decisions (section 15), not built** (2026-12-24). The owner played the prototype
+([yard.md](yard.md), branch `yard-prototype`) and chose to go on to the full design without a second
+prototype round. So this document carries what the prototype did not measure as numbered checks
+("Proof", section 13) that gate each step of the build, with the fix ready where a check may fail.
+
+Numbers marked *(tune)* are starting values. Numbers without the mark were measured by the prototype's
+bots (24 seeds, chapter 1, no gear; the tables are in [yard.md](yard.md)).
+
+## 1. Why
+
+Two problems of the open field, on the web portals and on phones:
+
+1. **A run is too long.** A chapter is 50 waves, about 13 minutes, more from chapter 3. Portal sessions
+   are short (Playgama's average is under 5 minutes), a death late in a run costs ten minutes, and the
+   build only comes together in the last third.
+2. **A field without an edge has no place to put things.** Obstacles, goals, a second hero, a race:
+   each needs a bounded space. On an endless field the horde spawns on a ring round one hero, so
+   every such feature fights the spawn rule first (co-op needs a leash, [coop.md](coop.md) section 5).
+
+The answer is one change of form: **a run is a stage of five walled yards, the last one a hall with
+an elite or a boss, five to six minutes long.** A chapter is five stages.
+
+What the prototype settled:
+
+- **The mowing is stronger inside walls, not weaker.** At 2400×2400 (3400×2000 in landscape) with
+  250 % of the open field's mobs, a moving hero fells 1.9× (landscape 1.5×) the open field's kills a
+  minute and sees 54–64 % more mobs on screen.
+- **It is not tower defence.** A hero who stands still or camps a corner fells 57–84 % of what a mover
+  does and takes longer; moving through the horde is the best way to play.
+- **A short run completes a build.** Five and a half minutes reach level 30 (landscape 27), the level a
+  50-wave chapter ends on.
+- Five yards and one yard play within 5 % of each other, so the yard can be the unit that carries
+  obstacles, choices and the boss.
+
+## 2. Pillars
+
+Every rule below is checked against these. The first two answer the owner's worry (the mowing feel
+lost, or the game turned into tower defence) and are measured by bots, not argued.
+
+1. **Mowing first.** Nothing added to a yard (obstacles, goals, hazards, doors) may take the casual
+   mover's kills a minute or mobs on screen more than 10 % under the empty yard's.
+2. **The hero goes to the horde.** Nothing in a yard is defended, nothing but a hero is attacked, and no
+   goal asks him to stay in one spot longer than 8 s. A bot that stands still or camps must fell less
+   than one that moves, in every yard kind.
+3. **Short and whole.** A stage is 5–6 minutes, ends on a named foe, and reaches a finished build
+   (an evolution by the fourth yard for a player who picks toward one).
+4. **Walls are for play.** A wall or an obstacle is something to kick a body into, to step behind or to
+   run round; one that only narrows the field is cut.
+5. **One rule set for one to four heroes.** The horde enters through gates, never round a hero, so the
+   same yard plays solo and co-op.
+
+## 3. Words
+
+| Word | Meaning | Player sees |
+|---|---|---|
+| **Yard** | One walled field, about a minute of play | "Yard 2/5" on the HUD |
+| **Hall** | A stage's fifth yard, with its elite, mid-boss or boss | The hall's name, the foe's bar |
+| **Stage** | One run: four yards and a hall | "3-2" (chapter 3, stage 2) |
+| **Chapter** | Five stages on one map; the fifth holds the chapter boss | As now |
+| **Door** | The way from a cleared yard to the next, with a sign | A warm-lit archway |
+| **Gate** | Where the horde comes in | A cold-lit archway |
+
+Waves stay an engine word. The HUD of a stage run shows the yard counter and a bar that fills with
+kills until the doors open; no wave number (the wave counters contradicted each other in the newcomer
+audit of 2026-11-06, and a yard has one goal to show).
+
+The fiction is the temple's own: a Chinese temple is a row of courtyards on one axis, gate to main
+hall, so the monk walks in through the mountain gate and fights his way yard by yard to the hall. The
+other four maps need their own enclosure (section 12). World words go into both themes' tables; the
+corgi's are written (zone, vault) though its art stays frozen.
+
+## 4. The stage
+
+```
+yard 1 ─ doors ─ yard 2 ─ doors ─ yard 3 ─ doors ─ yard 4 ─ hall door ─ hall
+ horde   choose   horde    choose   horde   choose   horde               foe + horde
+                  + elite           + elite          + elite
+```
+
+- **A yard** is four waves. A wave ends when its quota of kills is felled (850 % of the wave's horde
+  in portrait, 650 % in landscape, the fallen coming back through the gates) or after 22.5 s. About
+  65 s a yard.
+- **An elite** walks in through a gate in each of yards 2, 3 and 4 (the engine's every fifth wave, as
+  the prototype played it).
+- **The hall** has no waves: its foe comes in through the far gate after 3 s *(tune)* and the gates
+  feed a lighter horde (60 % *(tune)* of yard 4's last wave) until it falls. The stage is won on that
+  tick, and what still stands drops with it, as a chapter boss's fall does now.
+- **Length**: 4 × 65 s + three door walks + a hall of 40–80 s is about 6 minutes; the prototype's
+  20 waves took a median 5:26 (p90 5:52). Pass line: median 5–6.5 minutes, p90 under 8, in every
+  chapter.
+- **Losing** pays by yards cleared (section 9). One rewarded-ad revive a stage, as now.
+- **Left mid-way**, a stage is offered again at the next launch (`meta/resume.ts`, unchanged).
+
+### The hall by stage
+
+| Stage | Hall | From today's chapter |
+|---|---|---|
+| 1 | The map's elite (a pair from act 2) | the elite waves |
+| 2 | The first mid-boss | wave 20 |
+| 3 | The map's elite with the previous map's (affixes by act as now) | waves 15, 30, 45 |
+| 4 | The second mid-boss (a night boss from act 2) | wave 35 |
+| 5 | **The chapter boss** (act 4: the boss rush) | wave 50 |
+
+Chapter 1's first stage is the first run (section 10).
+
+## 5. The yard
+
+As the prototype built it (`YARD` in `engine/yard.ts`, rules in `engine/systems/yardStep.ts`):
+
+- **Size** 2400×2400 in portrait, 3400×2000 in landscape: a little over two screens either way, so
+  there is room to run and the walls are always near enough to use. Smaller (1800²) had no room;
+  bigger without more mobs thinned the crowd.
+- **Gates**: three in each wall. One wall is **lit**: 60 % of the horde enters through its gates, the
+  rest through the others. The lit wall changes every 10 s and shows 2 s ahead (the gate's light
+  through the archway), so the hero always knows where the crowd will be thickest and goes there.
+- **Density**: 250 % of the open field's mobs on the field.
+- **The camera** stops at the walls.
+
+What changes for the full game:
+
+- **The wall the hero came in through has no gates.** From yard 2 on he enters by the south door and
+  the horde comes from the other three walls; the lit wall turns among those. (The prototype put him
+  260 units from a wall whose gates let mobs in 220 deep: the standing-still bot won 4 of 24 runs in
+  five yards against 24 of 24 in one yard, and I read that as the entrance, not the yards. Check P3.)
+  Yard 1 starts in the middle with all four walls live, which keeps the first run's opening packs.
+- **A cap on mobs on the field** (`YARD.fieldMax`, 220 *(tune)*, set by the phone test P5). Later
+  chapters grow by mob health, kinds and hurt, not by count: the horde curve of a stage tops out at
+  the cap in every chapter.
+- **No arrow to a lit gate that is off screen.** The owner turned it down on 2026-12-24; the gate's
+  light and the crowd itself show the way. Doors are a different matter and have a fallback (P8).
+- **The elite countdown** on the HUD counts the yard's waves by kills, not by the clock (the
+  prototype's was wrong in yards).
+- **Co-op size**: one yard for everybody, whatever their screens: 3400×2400 *(tune)* for two heroes.
+
+### Doors
+
+When a yard's last wave ends: every mob bursts and leaves its gems, the gems fly in, the yard's reward
+is paid (a card panel only where there is something to choose), and **two gates of the north wall
+turn into doors**: the cold light goes warm and a sign hangs over each. The hero walks through one.
+There is no panel and no timer; the sim runs on an empty yard. After yard 4 the middle gate opens
+alone: the hall door, larger, with the foe's mark over it.
+
+A sign says two things: what waits in the next yard and what clearing it pays.
+
+| Sign | The next yard | Pays when it is cleared | From |
+|---|---|---|---|
+| **Sutra** | the plain horde | a free pick (the shrine's Insight) | always |
+| **Medicine** | the plain horde | 50 % health (the shrine's Heal) | always |
+| **Coin** | a swarm yard: frail mobs, half again as many | one more yard's copper | the second run |
+| **Elite** | one elite more | a pick of two cards' worth: a level in each of two picks | 1-2 |
+| **Merchant** | the plain horde | the wandering merchant's two wares, for the run's copper | 1-2 |
+| **Blood altar** | the plain horde | give half the health for a pick, or walk on | chapter 1 cleared |
+| **Bell** | the trial runs in it (fell N in 20 s, or no blow for 15 s) | one more yard's copper if won | chapter 1 cleared |
+| **Stele** | a curse from here to the stage's end | the curse's copper (half a yard's for every yard cleared under it) | chapter 2 |
+| **The map's mark** | the map's mechanic at work (section 6) | a free pick | act 2 |
+
+- The two signs of a pair differ, and at least one is Sutra, Medicine or Coin: nobody is forced into
+  danger. A stage shows each risky sign at most once.
+- The offers come from a PRNG stream of their own (the seed fixes them, so a challenge's doors are the
+  same for everyone and a replay plays them again).
+- Yard 1 has no sign; its reward is fixed (nothing in the first run, a free pick afterwards).
+- Three choices a stage. Today a 13-minute chapter has nine (five shrines, two sites, two steles), so
+  the rate is the same.
+- This is where the shrines, the wayside sites and the curse steles of [run-variety.md](run-variety.md)
+  go. Their cards, numbers and bots stay; their waves (5, 12, 15, 23, …) go. The shrine's Offering is
+  dropped: the stele is the same bet.
+- Bots pick a door as they pick a shrine card (`engine/bot`: Medicine under 60 % health, then by
+  style: the casual one safe signs, the skilled one the Elite and the Stele).
+- **Co-op**: the door a majority of the living heroes stands at after 10 s *(tune)* opens; the host's
+  on a tie.
+
+## 6. Yard kinds
+
+All built from what the game has; no new mob, elite or boss.
+
+| Kind | What is different | What it asks |
+|---|---|---|
+| **Horde** | nothing | mow |
+| **Swarm** (Coin) | the map's swarm kind and its frail mobs, 150 % of the count, double gems | mow harder: the reward yard |
+| **Elite** | a second elite on wave 2 | keep moving with two to read |
+| **Trial** (Bell) | the bell's trial during waves 2–3 | a short sprint or a clean 15 s |
+| **Cursed** (Stele) | the curse on the horde to the end of the stage | a harder run for copper |
+| **The map's** | the map's mechanic, denser than on the open field | below |
+
+The maps' mechanics ([content.md](content.md) "Map mechanics") were written for a field with no edge
+and get better with one:
+
+| Map | In a yard |
+|---|---|
+| 1 Ruined Temple | **Incense altar**: one lights in a different corner each wave; 8 s in its ring pays. It moves, so it sends the hero across the yard and never holds him |
+| 2 Misty Marsh | **Gas bubbles** drift in from the gates; kicked into the lit side they clear the doorway |
+| 3 Snow Pass | **Ice pillars** are part of the yard's plan (section 7): cover, then a freeze to spend |
+| 4 Ghost Market | **The ghost soldiers** march in through one gate and out through the one opposite: a lane the player learns to read from the gate's light |
+| 5 Demon Peak | **Ghost-fire vents** lie at fixed places of the plan instead of round the hero |
+
+No yard asks the hero to defend a thing or to hold a place for the length of a wave (pillar 2). The
+goals written on 2026-12-23 that did (hold the bell 45 s, break the altars that feed the horde) are
+dropped: the first is the tower-defence yard, the second sends the hero to camp the gates.
+
+## 7. Obstacles
+
+Obstacles are the reason for walls, and the largest unproven part (P6).
+
+- **Kinds.**
+  - *Stone* (a wall piece, a pillar, a great bell): stops walkers, bullets and kicked bodies; a kicked
+    body bursts on it, as on the arena's walls. This is what makes the Holy Kick a positional move.
+  - *Water* (a pond, a pit): stops walkers. Flyers and ghosts cross it (night crows, wisps, the
+    mosquito ring, the water ghost rises from it). Bullets and kicked bodies fly over.
+  - *Breakable* (jars, a stall, a snow heap): the engine's props. A touch of 6 ticks or a kicked body
+    breaks it; some hold gems or a heal.
+- **Grid.** A yard is a grid of 80-unit cells (30×30, or 42×25 in landscape). Obstacles fill whole
+  cells.
+- **Finding the way.** One flow field over the grid, a breadth-first pass from every living hero's cell
+  at once (about a thousand cells, integers only), remade when a hero changes cell and at most every
+  6 ticks. A mob with a clear line to its hero walks straight at him as now, so an open yard plays
+  exactly as the prototype; a mob with stone or water in the way follows the field. Flyers ignore
+  water; ghosts ignore both. The field is the same for one hero and for four.
+- **Rules for a plan** (checked by a test over the whole table, not by eye):
+  - obstacles cover at most 12 % of the cells;
+  - no passage narrower than four cells (320: a hero is 120, and a pile needs room to pile);
+  - every free cell reaches every gate and door (no pockets);
+  - nothing within three cells of a gate or door, so the horde pours in freely;
+  - the south third is open, so a hero entering can read the yard before it closes on him.
+- **Plans are written by anchors, not by cells**: a plan lists pieces at percent positions of the yard
+  ("a pillar row at 30 % and 70 % across, a pond in the middle"), resolved to cells for the portrait,
+  landscape and co-op sizes, and mirrored left-right by the seed. About eight plans a map and six
+  shared *(tune)*, each tagged with the chapters it may appear in.
+- **Shapes** come from plans, not from new walls: a ring (a large block in the middle), a bridge (two
+  halves joined by two wide gaps), an avenue (two long rows). The outer wall stays a rectangle, so the
+  wall code, the camera and the gates do not change.
+- **Where they appear.** None in stages 1-1 and 1-2. From 1-3 on, in yards 2–4 of a stage; yard 1 is
+  always open (the build is weakest there). Boss halls have no stone or water in the first version:
+  the bosses' moves (the judge's lines, the carp's dives, the abbot's slam) were drawn for open
+  ground. Elite halls may have pillars.
+
+## 8. Chapters and the journey
+
+- **20 chapters × 5 stages = 100 stages.** Chapter c plays map ((c − 1) mod 5) + 1 and the acts add
+  their rules as now (`engine/chapters.ts`, `acts.ts`). Clearing stage 5 clears the chapter; every
+  unlock tied to "chapter N cleared" stays where it is ([unlocks.md](unlocks.md)).
+- **A stage starts at level 1.** The build does not carry from stage to stage: a stage is a whole run.
+- **Difficulty.** A chapter's `LADDER` percents stay the chapter's. Inside it the five stages take a
+  share of the chapter's extra (over 100 %): 40, 70, 100, 130, 160 % *(tune)*, ramped in over the
+  stage's waves as `CHAPTER_RAMP` does over 50 today. Mob health by wave is the chapter curve of 50
+  waves pressed into a stage's 16 and its hall. These are tables in the engine (`STAGE`), set by the
+  journey bot, not formulas to trust.
+- **The targets** ([design.md](design.md) "Pacing targets"), restated per stage:
+  - the first run (1-1) is won by most new players;
+  - chapter 1 is cleared on the first or second day;
+  - a stage takes 1–4 tries; a chapter's fifth stage may take more;
+  - a casual player clears chapter 20 around day 60, as now (`npm run journey`).
+  Minutes played to the end stay about the same: today 20 chapters of several 13-minute tries, then
+  100 stages of a few 6-minute ones.
+- **Stars** per stage, the same three (cleared; without a revive; health never under 50 %). 300 in
+  all. The six star blessings move from every 10 stars to every 50. **Hard mode** opens per chapter
+  at 12 of its 15 stars *(tune)* and plays its five stages with the `HARD` percents.
+- **Grit** gathers on the first uncleared stage; its steps are retuned for fewer tries a stage.
+- **What goes.** In a stage run the open field's late rules have nothing to do: kill-gated waves are
+  the yard's own rule, mobs cannot be outrun inside walls, so `PACE.lag*` and the chase hurt are off.
+  The late mobs of act 3 stay as mobs. Whether a hero can still win by circling inside a yard is
+  check P4.
+
+## 9. The meta around a stage
+
+- **Copper per minute stays.** A cleared yard pays 40 × the chapter's multiplier, so a stage pays 200
+  in chapter 1 for about 5.5 minutes where the chapter paid 500 for 13. A lost stage pays its cleared
+  yards: every session pays, however short.
+- **Gear drops per minute stay**: a stage's drop chances are the chapter's scaled by its length; a
+  chapter's fifth stage always drops one.
+- **Chests**: one per stage on its first clear, five a chapter as now (they replace the chests of waves
+  10–50), opened on the lobby's chapter card.
+- **Results.** Each results screen today loses about 29 % of players, win or lose, and a stage ends
+  2.4 times as often as a chapter. So **a won stage has no results screen**: the hall's far door
+  opens, the rewards show on a strip over the HUD (copper, the drop, stars, the chest, the ad's
+  double), and two buttons stand under it: **Next stage** (the default; walk through the door and the
+  next stage loads behind it) and **Lobby**. The full results screen stays for a lost stage (with
+  "Power up & play again"), for a chapter's fifth stage and for whatever opens a new thing (a relic,
+  a monk, hard mode).
+- **Interstitial ads** keep their pacing by minutes, not by runs.
+- **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
+  its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
+- **The HUD** of a stage: the yard counter and the kill bar where the wave line was.
+- **Daily challenge**: one stage of the furthest chapter (its second, the first mid-boss), the day's
+  seed, doors and mutator: what it is today (20 waves to the mid-boss) in the new form.
+- **Weekly challenge**: one boss stage with the fixed loadout, unlimited tries, ranked by clear time.
+  It was a 13-minute chapter; a 6-minute stage means more tries and a tighter board.
+- **Season trial**: the season's hard chapter with its mutator and no revives; the milestones move
+  from waves 20, 35 and 50 to its stages 2, 4 and 5.
+- **Boards**: one per chapter and mode, the fifth stage's clear time. The other stages keep a personal
+  best. A hundred boards would each be empty at our traffic.
+- **Arena** becomes the endless yard: one yard with the yard's rules (size, lit side, density), waves
+  without end, its own board. It replaces both the 3200 arena, where the bots fell half the kills, and
+  the 50-wave chapter as the long run.
+- **The open-field chapters are retired** one release after the stages ship (section 14). Until then
+  they are the fallback behind the kill switch.
+- **Save, version 11.** A cleared chapter becomes its five stages cleared with the chapter's stars. On
+  the first uncleared chapter, a best wave of 10, 20, 30 or 40 clears stages 1 to 4 with one star.
+  Claimed chests map one to one (wave 10 → stage 1, … wave 50 → stage 5). Hard mode the same. Clear
+  times and the old boards are not carried (a stage's time is not a chapter's). Grit moves to the
+  first uncleared stage. Old saves in the corpus test (`client/src/meta`) get a stage-shaped
+  expectation each.
+- **Server.** `RunConfig` carries the stage; the re-simulation, the limits and the dashboard's rows go
+  by stage ("3-2", hard "H3-2"). `run_start` and `run_end` carry `stage`, the yards cleared and the
+  doors taken; new events only for the door (`door`, with both signs and the one taken), which is the
+  one new decision we need to read ([events.md](events.md)).
+
+## 10. The first run
+
+Stage 1-1, and unlike today's short first run **it is a real clear**: the first session ends on a win
+that counts, opens 1-2 and pays a chest.
+
+- Its opening is today's: the horde in packs under a closer camera, the first hand-picked card with
+  its blast, the hit-stop on the first elite ([design.md](design.md) "The first three minutes"). The
+  goal line names the yard's doors, then the hall.
+- No obstacles, no choice of doors: one door each time (Sutra, Medicine, Sutra), so the first run
+  teaches one thing, walking through the warm door.
+- Its hall is one big jiangshi. The twins are 1-2's.
+- **A hero who has not moved** keeps the entrance guard (no hurt) until he moves, up to 3 s *(tune)*,
+  and the move hint shows as now. Nearly half of Playgama's newcomers do not move at first; the
+  first run must not kill them at a door.
+- Pass lines: the standing-still bot survives 150 s in at least 90 % of seeds and falls before the
+  hall (it should lose, late); the casual bot wins at least 90 %.
+
+## 11. Co-op in a yard
+
+[coop.md](coop.md) stands (two players, room code, lockstep relay, each hero's own loadout and
+rewards, the engine and server work). The yard changes these parts of it:
+
+| coop.md | With yards |
+|---|---|
+| A leash between heroes (section 5) | Not needed: the walls are the leash. An arrow at the screen's edge points to the friend |
+| Newcomers and bosses spawn round a living hero | Gates. Nothing spawns in view by rule, and no code asks which hero is hero 0 |
+| `wide` per hero for the spawn ring | One yard size for the room; only the cameras differ |
+| The host chooses the chapter | The host chooses the stage; a clear counts for the guest only if the guest had that stage open |
+| A downed hero is raised by the friend standing by (3 s) | The same, and everybody down is raised when a yard is cleared: a yard is the unit of failing together |
+| Level-up cards: the world runs, the picker is shielded, 10 s (decision 1, option C) | **Kept as written.** On 2026-12-23 I proposed holding level-ups until the yard is cleared; a yard brings about six levels, and six panels in a row at a door is worse than C |
+| Shrine cards | Door rewards: each hero gets the reward; a panel has the 10 s limit |
+| Scaling by a co-op factor | The same, on the yard's density and the cap `fieldMax` (two heroes on a phone still obey the cap) |
+
+Up to four heroes is a matter of yard size and the cap, not of rules; the first version stays at two.
+Versus is not designed here: every stage has a seed and a clear time, so a friend's link to "beat my
+3-5" comes from the weekly's link code almost for free, and real-time versus waits for co-op's data.
+
+## 12. Look
+
+The prototype's temple yard (stone walls, archways, lanterns, the horde's light through the gates) is
+the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`.
+
+| Map | The enclosure | Stone / water / breakable |
+|---|---|---|
+| 1 Ruined Temple | courtyard walls, archways with stone lanterns | stele and fallen bell / lotus pond / jars |
+| 2 Misty Marsh | a palisade of stakes and reeds, plank gates | stilt posts / open water / reed bundles |
+| 3 Snow Pass | the mountain gate's walls under snow | ice pillars / a frozen crevasse / snow heaps |
+| 4 Ghost Market | a street block, paifang gates with blue lanterns | stalls' stone bases / a well / effigy stands |
+| 5 Demon Peak | a cave chamber, cracks glowing purple | rock teeth / a pit of ghost fire / bone piles |
+
+- Doors are warm (gold light, a paper sign in the UI's own style); gates are cold. It is the art rule
+  the game already has: warm is the hero's, cold is the enemy's.
+- Signs are icons from the existing sheet where one fits (the gourd, the scroll, the coin string, the
+  stele), nine in all, readable at 48 units.
+- Obstacles follow the sticker rule (thick outline, flat colour, one hard shadow) and stay cold or
+  neutral; nothing an obstacle does may hide a mob behind it (a mob behind stone shows through its
+  top third).
+- Every screen in both layouts: the HUD's yard bar, the reward strip, the lobby's chapter path.
+- Landscape's casual mover saw 95 % of the open field's near mobs in the prototype (the line is
+  100 %): the landscape quota or density is tuned in Y1 before anything is built on it.
+
+## 13. Proof
+
+What the prototype did not measure, as checks with a pass line and the fix if it fails. `npm run yard`
+runs them; a decision takes 24 seeds; later chapters use the journey's gear templates. "The empty
+yard" is the prototype's casual mover in the same chapter and shape.
+
+| # | Question | Pass | If it fails |
+|---|---|---|---|
+| P1 | Does the gate camper win the later chapters? In chapter 1 it fells 145–155 % of the mover's kills and finishes 30 % sooner, at 3–6× the hurt, which chapter 1 forgives | In chapters 3, 8 and 13 its wins are no higher than the casual mover's | **Gate fire**: a lit gate's light burns a hero who stands in it past 2 s. The light is already the warning. Second: the lit side's mobs come in at a run and spread |
+| P2 | Does the difficulty hold with 5× the hurt a minute? Chapter 1 cannot tell: everything wins | The casual bot wins 40–60 % of first tries at chapters 3, 8, 13 and 18 with the template gear; the skilled one over 80 % | The stage shares and `LADDER.hurt` for stages; this is tuning, expected |
+| P3 | Was the standing-still hero's death the entrance? | With the entered wall gateless, the still bot in five yards does as well as in one (24 of 24 in chapter 1's first stage up to the hall) | Enter deeper (500 from the wall); a longer guard |
+| P4 | Can a hero still win by circling, inside walls? Not measured in the prototype | The circling bots win no more than the casual one, in chapters 3, 8, 13 | The act 3 late mobs' rule from chapter 3 on in yards |
+| P5 | Does a phone hold the frame rate? Measured only on a desktop slowed 4× | A real mid-range phone and an iPhone: no long frames at the cap on the saver tier and above, a steady 30 below it | Lower `fieldMax`, raise mob health to keep the kills' worth |
+| P6 | Do obstacles keep the mowing? | Each plan: kills a minute and mobs on screen at least 90 % of the empty yard's; every mob reaches a hero within 6 s of entering; the still and corner bots still fell less than the mover | Cut the plan; lower the cover limit |
+| P7 | Do walls or density make the mowing? The prototype changed both at once | An open field at 250 % for comparison (one bot run, no design depends on it) | — |
+| P8 | Do doors cost the run its pace? | The door walk under 6 s median for the casual bot; a person's first run needs no text to find the door | A beam from the hero's feet to the door after 4 s |
+| P9 | Is the journey still about 60 days? | `npm run journey`: chapter 20 between day 55 and 65 for the casual player | Stage shares, grit, drop rates |
+
+Not for bots: whether a person likes choosing doors, and whether the reward strip keeps people playing
+(the share of won stages followed by another, against today's 71 % after a results screen). Those are
+read from players after the release.
+
+## 14. Build order
+
+Each step ends on its checks; a step that fails them is fixed before the next starts. Days are working
+days at this autumn's pace and are estimates.
+
+| Step | Work | Checks | Days |
+|---|---|---|---|
+| **Y1 Rules** | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
+| **Y2 Obstacles** | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
+| **Y3 Journey** | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
+| **Y4 Client and meta** | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
+| **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
+
+Y2's engine work, Y4's art for the four other maps and the lobby's chapter path can run as parallel
+sessions once Y1 has passed, each on its own files. Y3 needs Y2's plans to exist, since obstacles move
+the difficulty.
+
+The engine keeps the promise the prototype made until Y5: a run without a stage in its config plays
+bit for bit as engine 68, so nothing shipped changes while this is built on a branch.
+
+## 15. Decisions
+
+The owner took all seven as recommended on 2026-12-24; the design above is written to them.
+
+1. **100 stages (20 × 5)** rather than 20 long stages or a new chapter count. It keeps every unlock,
+   act and map where it is and only cuts each chapter in five.
+2. **Retire the 50-wave open-field chapters** one release after the stages ship; the endless yard is
+   the long run. Keeping both means balancing 20 chapters twice for ever.
+3. **Doors are walked through, with no panel.** A choice made by moving fits a game about moving, and
+   it adds no pause. The cost is that a sign must be read at a glance (nine icons).
+4. **A won stage has no results screen**, only the strip and Next stage. It is the main answer to
+   more, shorter runs meaning more places to leave.
+5. **The weekly is one boss stage by time**, not a three-stage gauntlet.
+6. **Co-op keeps coop.md's cards** (the world runs, the picker is shielded), not level-ups held to the
+   door.
+7. **Release to everyone at once**, with the old chapters as the way back.
+
+## 16. What this does not do
+
+- It does not bring players: the covers' click rates and the portals' rejections are a different
+  problem.
+- It adds no mob, elite, boss, spell, relic or currency. Everything in a yard exists today.
+- It does not make the corgi's art: the corgi stays frozen and gets the words only.
+- Real-time versus and matchmaking are not in it.

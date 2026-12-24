@@ -122,6 +122,8 @@ const EXEMPT: { why: string; theme?: Theme; keys: Record<string, string> }[] = [
       'inscribe.title': 'fr',
       'passive.karma.name': 'de fr es it pl tr id',
       'shop.price': 'fr es pt',
+      'site.sign.elite': 'de pt',
+      'site.sign.sutra': 'de es fr id it pl pt tr',
       'technique.label': 'fr',
       'train.progress': 'de',
     },

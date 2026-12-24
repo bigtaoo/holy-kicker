@@ -25,6 +25,21 @@ describe('yard probe', () => {
     expect(r.seconds).toBeGreaterThan(60);
   });
 
+  it('measures a stage: its yards, its doors and where it ended', () => {
+    const r = playYard('stage', 'casual', 2, false, { chapter: 1, stage: 1, first: true });
+    expect(r).toMatchObject({ won: true, yard: 5, alive: true });
+    expect(r.yards).toHaveLength(5);
+    expect(r.doors).toHaveLength(4);
+    expect(r.signs[3]).toBe('hall');
+    for (const t of r.doors) expect(t).toBeGreaterThan(1);
+    // the fights leave out the time the doors stood open
+    const fought = r.rooms.reduce((a, x) => a + x.seconds, 0);
+    expect(fought + r.doors.reduce((a, b) => a + b, 0)).toBeCloseTo(r.seconds, 0);
+    expect(r.rooms.reduce((a, x) => a + x.kills, 0)).toBe(r.kills);
+    expect(Object.values(r.hurtBy).reduce((a, b) => a + b, 0)).toBe(r.hurt);
+    expect(r.most).toBeGreaterThan(r.screen);
+  });
+
   it('weighs the wall zone by the shape of the yard', () => {
     for (const wide of [false, true]) {
       expect(wallShare(wide)).toBeGreaterThan(25);

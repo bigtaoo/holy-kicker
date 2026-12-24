@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesTh: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'พ่อค้าเร่', blood: 'แท่นบูชาเลือด', bell: 'ระฆังทดสอบ', stele: 'ศิลาคำสาป' },
+    sign: {
+      sutra: 'พระสูตร',
+      medicine: 'ยา',
+      coin: 'เหรียญ',
+      elite: 'อีลีท',
+      merchant: 'พ่อค้า',
+      blood: 'แท่นบูชาเลือด',
+      bell: 'ระฆังทดสอบ',
+      stele: 'ศิลาคำสาป',
+      hall: 'โถงใหญ่',
+    },
     title: { merchant: 'พ่อค้าเร่', blood: 'แท่นบูชาเลือด', stele: 'ศิลาคำสาป' },
     near: { merchant: 'มีพ่อค้ารออยู่ใกล้ๆ', blood: 'มีแท่นบูชาเลือดอยู่ใกล้ๆ', bell: 'มีระฆังทดสอบแขวนอยู่ใกล้ๆ', stele: 'ศิลาคำสาปผุดขึ้นใกล้ๆ' },
     ware: {

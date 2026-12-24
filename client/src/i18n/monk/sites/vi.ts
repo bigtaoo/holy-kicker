@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesVi: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Thương nhân lang thang', blood: 'Bàn thờ máu', bell: 'Chuông thử thách', stele: 'Bia nguyền rủa' },
+    sign: {
+      sutra: 'Kinh Phật',
+      medicine: 'Thuốc',
+      coin: 'Đồng xu',
+      elite: 'Tinh anh',
+      merchant: 'Thương nhân',
+      blood: 'Bàn thờ máu',
+      bell: 'Chuông thử thách',
+      stele: 'Bia nguyền rủa',
+      hall: 'Đại điện',
+    },
     title: { merchant: 'Thương nhân lang thang', blood: 'Bàn thờ máu', stele: 'Bia nguyền rủa' },
     near: { merchant: 'Có thương nhân chờ gần đây', blood: 'Có bàn thờ máu gần đây', bell: 'Có chuông thử thách gần đây',
       stele: 'Bia nguyền rủa trồi lên gần đây' },

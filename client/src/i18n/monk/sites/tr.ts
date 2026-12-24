@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesTr: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Gezgin tüccar', blood: 'Kan sunağı', bell: 'Sınav çanı', stele: 'Lanet taşı' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'İlaç',
+      coin: 'Sikke',
+      elite: 'Seçkin',
+      merchant: 'Tüccar',
+      blood: 'Kan sunağı',
+      bell: 'Sınav çanı',
+      stele: 'Lanet taşı',
+      hall: 'Salon',
+    },
     title: { merchant: 'Gezgin tüccar', blood: 'Kan sunağı', stele: 'Lanet taşı' },
     near: { merchant: 'Yakında bir tüccar bekliyor', blood: 'Yakında bir kan sunağı var', bell: 'Yakında bir sınav çanı asılı',
       stele: 'Yakında bir lanet taşı yükseldi' },

@@ -1,6 +1,6 @@
-import { actionable, actionsLeft, cardRules, fixedHand, FP, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext, type Card,
-  type HurtSource, bossUp, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, VARIETY, yardCount,
-  yardProgress } from '@hk/engine';
+import { actionable, actionsLeft, cardRules, fixedHand, FP, hallWave, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext,
+  type Card, type HurtSource, bossUp, STAGE, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, VARIETY,
+  yardCount } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../../i18n';
 import { BALANCE } from '../../../meta/balance';
@@ -13,10 +13,11 @@ import type { Ads, Portal } from '../../../platform/types';
 import { buildChanged, buildSlots } from '../../hud/buildSlots';
 import { spellCharges, type Charge } from '../../hud/spellCharges';
 import { cardText, pairsLine } from '../../cards/cardText';
-import { deathCause, nearestGoal, type DownInfo } from '../../hud/deathInfo';
+import { deathCause, fallWave, nearestGoal, type DownInfo } from '../../hud/deathInfo';
 import type { RunHud } from '../../hud/RunHud';
 import { GATHER, GatherNudge, gatherDir } from '../../hud/gatherNudge';
 import { CLEAR_LINE_TIME, clearLine, waveLine } from '../../hud/story';
+import { hallFoes, stageBar, stageGoal } from '../../hud/stageGoal';
 import type { HintStep } from '../../hud/tutorialHint';
 import { newTutorial, stepTutorial, type Tutorial, type TutorialStep } from '../../hud/tutorial';
 import { newKickHint, seeKick, stepKickHint, type KickHint } from '../../hud/kickHint';
@@ -239,6 +240,7 @@ export class RunWatch {
         this.game.slowMo();
         this.hud.say(t('card.gained', { name: cardText({ kind: e.kind, id: e.id }, this.game.engine.state.players[0]).name }));
       }
+      if (e.type === 'hallFoe') this.hud.say(hallFoes(this.game.engine.state));
       if (e.type === 'wayside') this.wayside(e.kind, e.result);
       // a pick that lights a synergy tier says which (docs/cards.md)
       if (e.type === 'pick' && e.owner === 0) {
@@ -269,12 +271,13 @@ export class RunWatch {
     hud.update(dt);
     game.barsCovered = hud.barCovered;
     hud.setTick(s.tick);
-    if (s.yard) hud.setYard(s.yard.n, yardCount(s.config), yardProgress(s));
+    if (s.yard) hud.setYard(s.yard.n, yardCount(s.config), stageBar(s));
     if ((this.foeWait -= dt) <= 0) {
       this.foeWait = 1;
       noteFoes(s, this.foes);
     }
-    if (s.wave !== this.shownWave) {
+    if (s.yard?.stage) this.stage(s);
+    else if (s.wave !== this.shownWave) {
       // the last run's fall stays marked until this run gets past it, which the banner cheers;
       // clearing more waves than the chapter's best ever did is cheered louder (a new record)
       const fell = d.past?.fell ?? 0;
@@ -394,7 +397,9 @@ export class RunWatch {
       if (this.clearWait === null) {
         this.clearWait = CLEAR_LINE_TIME;
         d.portal.gameplayStop();
-        hud.speak(clearLine(d.chapter, s.wave, s.config.waves));
+        // a stage's hall falls without a word but the chapter's last, the boss's
+        if (s.yard?.stage && s.config.stage !== STAGE.count) hud.say(t('run.hallClear'));
+        else hud.speak(clearLine(d.chapter, s.wave, s.config.waves));
       }
       this.clearWait -= dt;
       if (this.clearWait <= 0) d.end();
@@ -417,10 +422,23 @@ export class RunWatch {
     }
   }
 
+  /** A stage's run on the HUD (stageGoal.ts): its yards and kills, never its waves; the hall says so as he comes in. */
+  private stage(s: SimState): void {
+    const { hud } = this;
+    if (s.wave !== this.shownWave) {
+      this.shownWave = s.wave;
+      hud.setWave(s.wave);
+      if (hallWave(s.config, s.wave)) hud.say(t('site.sign.hall'), t('run.hallComes'));
+      else if (isEliteWave(s.wave, s.config.waves)) hud.say(t('run.elite'));
+    }
+    const goal = stageGoal(s);
+    hud.setNextChest(0, goal?.line ?? null, goal?.n ?? null);
+  }
+
   /** What felled the hero just now, and the nearest goal the run fell short of. */
   private fallInfo(): DownInfo {
     const s = this.game.engine.state;
-    const cause = deathCause(this.lastBlow, s.players[0].level, s.wave);
+    const cause = deathCause(this.lastBlow, s.players[0].level, fallWave(s));
     this.fall = { cause, monk: s.players[0].monk, goal: this.d.past ? nearestGoal(s.wave, s.config.waves, this.d.past, this.first) : null };
     return this.fall;
   }

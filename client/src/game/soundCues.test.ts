@@ -29,6 +29,12 @@ describe('eventCue', () => {
     expect(eventCue({ ...hit, ball: true, crit: true }, 0)).toBe('crit');
   });
 
+  it("sounds a stage's doors opening, his way through one and the hall's foe", () => {
+    expect(eventCue({ type: 'doorsOpen', yard: 1 }, 0)).toBe('bell');
+    expect(eventCue({ type: 'doorTaken', yard: 1, sign: 'sutra' }, 0)).toBe('swish');
+    expect(eventCue({ type: 'hallFoe' }, 0)).toBe('bossCast');
+  });
+
   it('gives every spell a voice', () => {
     for (const kind of ['nova', 'meteor', 'field', 'chain'] as const) {
       expect(eventCue({ type: 'cast', kind, x: 0, y: 0, radius: 1 }, 0)).not.toBeNull();

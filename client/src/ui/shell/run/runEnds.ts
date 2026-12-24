@@ -123,7 +123,7 @@ export function settleYard(h: RunHost, s: SimState): void {
     : t('run.wave', { wave, total: s.config.waves });
   h.setScreen(new ArenaResultsScreen(
     { wave, tenths: tenthsOf(s.tick), reward: { copper: 0, before: { waves: 0, tenths: 0 }, newBest: false }, title },
-    { double: async () => false, next: () => h.showLobby(), again: () => h.play(1, undefined, 'again', 'yard') },
+    { double: async () => false, next: () => h.showLobby(), again: () => h.play(s.config.chapter, undefined, 'again', 'yard') },
     Promise.resolve(false),
     Promise.resolve(null),
     h.art.icons,

@@ -58,6 +58,7 @@ describe('parseScene', () => {
       hard: false,
       arena: false,
       yard: null,
+      stage: null,
       monk: null,
       autoplay: false,
       record: 0,
@@ -70,9 +71,10 @@ describe('parseScene', () => {
     });
     expect(parseScene('?mist=0').mist).toBe(false);
     expect(parseScene('?arena')).toMatchObject({ arena: true });
-    expect(parseScene('?direct&yard').yard).toBe('five');
-    expect(parseScene('?yard=single').yard).toBe('single');
-    expect(parseScene('?yard=open').yard).toBe('open');
+    for (const mode of ['five', 'single', 'open']) expect(parseScene(`?yard=${mode}`)).toMatchObject({ yard: mode, stage: null });
+    expect(parseScene('?direct&yard=8-3')).toMatchObject({ yard: 'five', stage: { chapter: 8, stage: 3 } });
+    for (const q of ['', '=', '=1-1', '=1', '=0-1', '=21-1', '=3-6', '=3-0', '=1.5-2', '=x-y'])
+      expect(parseScene(`?direct&yard${q}`), q).toMatchObject({ yard: 'five', stage: { chapter: 1, stage: 1 } });
     expect(parseScene('?arm=first20:short').arm).toBe('first20:short');
     expect(parseScene('?spells=nova,lava,chain&rate=3&stack=6&ringfx=quad&blur=1&fxbudget=2')).toMatchObject({
       spells: ['nova', 'chain'],

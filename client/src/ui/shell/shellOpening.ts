@@ -50,7 +50,7 @@ export async function firstScreen(h: OpeningHost, direct: boolean): Promise<void
   if (left) offerResume(h, left);
   // a new save goes straight into its first run: a new player belongs in the game at once
   else if (h.scene.title) showTitle(h);
-  else if (direct && h.scene.yard) await h.play(1, undefined, null, 'yard');
+  else if (direct && h.scene.yard) await h.play(h.scene.stage?.chapter ?? 1, undefined, null, 'yard');
   else if (direct || !save.firstRunDone)
     await h.play(h.scene.chapter || save.chapter, undefined, null, direct && h.scene.arena ? 'arena' : null);
   else {

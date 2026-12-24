@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesDe: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Wanderhändler', blood: 'Blutaltar', bell: 'Prüfungsglocke', stele: 'Fluchstele' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Medizin',
+      coin: 'Münze',
+      elite: 'Elite',
+      merchant: 'Händler',
+      blood: 'Blutaltar',
+      bell: 'Prüfungsglocke',
+      stele: 'Fluchstele',
+      hall: 'Die Halle',
+    },
     title: { merchant: 'Wanderhändler', blood: 'Blutaltar', stele: 'Fluchstele' },
     near: { merchant: 'Ein Händler wartet in der Nähe', blood: 'Ein Blutaltar steht in der Nähe',
       bell: 'Eine Prüfungsglocke hängt in der Nähe', stele: 'Eine Fluchstele erhebt sich' },

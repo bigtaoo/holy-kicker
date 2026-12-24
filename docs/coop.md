@@ -4,6 +4,8 @@ Status: **design, not started** (2026-11-03). Two friends play one chapter run t
 device, joined by a room code or an invite link. There is no matchmaking, no PvP and no co-op leaderboard.
 The goal is the one thing the other games of the genre on our portals lack. Nothing here is built yet.
 Sections 1 to 4 are the decisions to take before any code; each one has a recommendation.
+If the run becomes walled yards ([yard-design.md](yard-design.md) section 11), the leash and the spawn ring round a
+hero go, and the stage replaces the chapter; that page lists what changes here.
 
 ## Why it is cheap for us
 

@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesPl: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Wędrowny kupiec', blood: 'Ołtarz krwi', bell: 'Dzwon próby', stele: 'Przeklęta stela' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Lekarstwo',
+      coin: 'Moneta',
+      elite: 'Elita',
+      merchant: 'Kupiec',
+      blood: 'Ołtarz krwi',
+      bell: 'Dzwon próby',
+      stele: 'Przeklęta stela',
+      hall: 'Sala',
+    },
     title: { merchant: 'Wędrowny kupiec', blood: 'Ołtarz krwi', stele: 'Przeklęta stela' },
     near: { merchant: 'W pobliżu czeka kupiec', blood: 'W pobliżu stoi ołtarz krwi', bell: 'W pobliżu wisi dzwon próby',
       stele: 'W pobliżu wyrasta przeklęta stela' },

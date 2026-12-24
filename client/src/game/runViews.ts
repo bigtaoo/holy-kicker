@@ -1,5 +1,5 @@
 import { BlurFilter, type Application, type Container, type Texture } from 'pixi.js';
-import { beadsRings, inZen, isMidBoss, twinHp, varietyOn, type SimState } from '@hk/engine';
+import { beadsRings, inZen, type SimState } from '@hk/engine';
 import { Balls } from './ballView';
 import { StaffSwing } from './staffView';
 import { FishTaps } from './fishView';
@@ -12,6 +12,7 @@ import { ThreatLayer } from './threatView';
 import { GroundView } from './groundView';
 import { FxLayer, GROUND_FX_Z, GROUND_PREWARM } from './fxView';
 import { Corpses } from './mobView';
+import { eliteBar } from './eliteBar';
 import type { EliteCrowd } from './eliteView';
 import { KickView } from './kickView';
 import { HordeView } from './hordeView';
@@ -114,7 +115,7 @@ export function makeRunViews(
   const downCam = new KillCamView(world, { hero: hero.view, horde, elites, boss }, shake);
   const lowHp = new LowHealthView(app.renderer, heartbeat);
   const kick = new KickView(world, (k) => horde.lookOf(k), fx.pool, shake, HERO_TOP_Z + 10);
-  const variety = varietyOn(s.config) ? new VarietyView(world, GROUND_FX_Z - 0.05, HERO_TOP_Z + 20) : null;
+  const variety = s.variety ? new VarietyView(world, GROUND_FX_Z - 0.05, HERO_TOP_Z + 20) : null;
   return { hero, feedback, staff, fish, downCam, lowHp, fx, horde, boss, shake, threats, drops, spells, arsenal, sutras, summons, kick,
     hurt, elites, mist, corpses, groundFx, damage, ground, balls, beads, bowls, aura, zen, variety };
 }
@@ -125,8 +126,7 @@ export function drawBodies(v: RunViews, s: SimState, alpha: number, dt: number, 
   const p = s.players[0];
   const heroZ = v.hero.view.zIndex;
   v.horde.draw(s.mobs, alpha, dt, hx, hy, vp);
-  v.elites?.draw(v.horde.routed ? [] : s.elites, alpha, dt, hx, hy, isMidBoss(s.wave, s.config.waves),
-    2 * twinHp(s.config.chapter, s.wave, s.config.hard), !!s.config.firstRun);
+  v.elites?.draw(v.horde.routed ? [] : s.elites, alpha, dt, hx, hy, eliteBar(s));
   v.corpses.update(dt);
   v.mist?.update(dt);
   v.balls.sync(s.balls, alpha, dt);

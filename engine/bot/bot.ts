@@ -12,7 +12,7 @@ import { groundDanger, groundGoal } from './groundSense';
 import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { nightDanger } from './nightSense';
 import { siteChoice, siteGoal, siteScore } from './siteSense';
-import { campSpot, yardStride } from './yardSense';
+import { campSpot, doorChoice, doorGoal, lapGoal, yardStride } from './yardSense';
 import { lightsTier, TAGS } from '../synergy';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -31,14 +31,16 @@ import { lightsTier, TAGS } from '../synergy';
 // began, whatever is in the way, the player who kites the whole horde in one loop; `kite` (and
 // `kitewide`, on a loop of 1500) keeps to that loop but steps round what is in the way (within
 // 45 degrees of it), the player who kites well; `corner` and `gate` camp in a yard
-// (bot/yardSense.ts). On the late ground (bot/groundSense.ts) every style that looks steps out of
-// hazards, and `skilled` and `casual` stand in a lit altar and break the props near them when calm; in
+// (bot/yardSense.ts), where the circling styles lap along the walls. In a stage every style, `still`
+// too, walks to one of the doors that open after a yard and settles on it. On the late ground
+// (bot/groundSense.ts) every style that looks steps out of hazards, and `skilled` and `casual` stand in
+// a lit altar and break the props near them when calm; in
 // a variety run they walk to a site near when calm (bot/siteSense.ts).
 
 export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle' | 'kite' | 'kitewide' | 'corner' | 'gate';
 
 /** Ticks between a style's decisions: a skilled player reacts at once, a casual one late. */
-const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 0, straight: 3, circle: 3, kite: 3, kitewide: 3, corner: 3,
+const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 3, straight: 3, circle: 3, kite: 3, kitewide: 3, corner: 3,
   gate: 3 };
 
 /** How far ahead a step is judged, and the reach of each kind of danger. */
@@ -51,6 +53,9 @@ const LOOP = toFp(900);
 const LOOP_AHEAD = BRAD_FULL / 12;
 /** The `kitewide` style's loop. */
 const LOOP_WIDE = toFp(1500);
+/** In a yard the loops follow its walls instead, this far inside them: clear of the gates, and right through them. */
+const LAP = toFp(300);
+const LAP_WIDE = toFp(100);
 /**
  * A close relic lets the big ones come `near`, inside its reach; being further than `chase`
  * from one counts as danger too (the bot goes after it). null: keep away (the cuju).
@@ -133,6 +138,8 @@ export class Bot {
   private lastDir = -1;
   private nextDir = -1;
   private held: [number, number] = [0, 0];
+  /** The gate of the stage's door it has settled on, -1 while none stands open. */
+  private door = -1;
   /** How it spends a full Holy Kick charge in a kick run (bot/kickAim.ts). */
   kick: KickHabit = 'aim';
 
@@ -150,7 +157,8 @@ export class Bot {
       cmd.pick = this.choose(p, s.config.inscriptions ?? []);
       return cmd;
     }
-    if (p.dead || this.style === 'still') return cmd;
+    if (this.door < 0 || !s.yard?.stage?.doors.length) this.door = doorChoice(s, p, this.style === 'skilled');
+    if (p.dead || (this.style === 'still' && this.door < 0)) return cmd;
     if (wantsKick(s, p, this.kick)) cmd.kick = true;
     if (s.tick % REACTION[this.style] === 0) this.held = this.heading(s, p);
     const [dx, dy] = this.held;
@@ -173,9 +181,10 @@ export class Bot {
    * toward the nearest gem, or nowhere.
    */
   private heading(s: SimState, p: Player): [number, number] {
+    if (this.door >= 0) return doorGoal(s, p, this.door);
     const close = CLOSE_IN[p.relicId];
     if (this.style === 'straight') return this.onward(s, p, close);
-    if (this.style === 'circle') return loop(p);
+    if (this.style === 'circle') return s.yard ? lapGoal(s, p, LAP, LOOP_AHEAD) : loop(p);
     if (this.style === 'corner' || this.style === 'gate') return campSpot(s, p, this.style);
     if (this.style === 'kite' || this.style === 'kitewide') return this.kite(s, p, close, this.style === 'kite' ? LOOP : LOOP_WIDE);
     const here = danger(s, p.x, p.y, close, true);
@@ -206,9 +215,7 @@ export class Bot {
 
   /** The `kite` styles: round the loop of radius `r` about the start, stepping round what is in the way. */
   private kite(s: SimState, p: Player, close: CloseIn | null, r: number): [number, number] {
-    const a = (atan2B(p.y, p.x) + LOOP_AHEAD) & 65535;
-    const tx = Math.trunc((cosB(a) * r) / TRIG_ONE) - p.x;
-    const ty = Math.trunc((sinB(a) * r) / TRIG_ONE) - p.y;
+    const [tx, ty] = s.yard ? lapGoal(s, p, r === LOOP ? LAP : LAP_WIDE, LOOP_AHEAD) : loop(p, r);
     return this.around(s, p, close, Math.trunc(((atan2B(ty, tx) & 65535) * DIRS + (BRAD_FULL >> 1)) / BRAD_FULL) % DIRS);
   }
 
@@ -356,8 +363,8 @@ function siteHand(p: Player): boolean {
   return fixedHand(p.offer[0].kind) && p.offer[0].kind !== 'shrine';
 }
 
-/** The `circle` style: toward a point a little ahead on the loop round the start. */
-function loop(p: Player): [number, number] {
+/** Toward a point a little ahead on the loop of radius `r` round the start (the `circle` and `kite` styles). */
+function loop(p: Player, r = LOOP): [number, number] {
   const a = (atan2B(p.y, p.x) + LOOP_AHEAD) & 65535;
-  return [Math.trunc((cosB(a) * LOOP) / TRIG_ONE) - p.x, Math.trunc((sinB(a) * LOOP) / TRIG_ONE) - p.y];
+  return [Math.trunc((cosB(a) * r) / TRIG_ONE) - p.x, Math.trunc((sinB(a) * r) / TRIG_ONE) - p.y];
 }

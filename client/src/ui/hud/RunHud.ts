@@ -189,8 +189,8 @@ export class RunHud implements Screen {
     this.column.setTimer(best);
   }
 
-  /** The yard the hero is in, of how many, and how far through it he is in percent (hudColumn.ts). */
-  setYard(n: number, total: number, done: number): void {
+  /** The yard the hero is in, of how many, and how far through it he is in percent, null for a stage's hall (hudColumn.ts). */
+  setYard(n: number, total: number, done: number | null): void {
     this.column.setYard(n, total, done);
   }
 
@@ -275,8 +275,8 @@ export class RunHud implements Screen {
   }
 
   /** One short line across the middle: a card the first run took or its player picked first, its first elite down. */
-  say(line: string): void {
-    this.banners.say(line);
+  say(line: string, under: string | null = null): void {
+    this.banners.say(line, under);
   }
 
   /** A stamp with rays where the banner goes: the first elite down. */

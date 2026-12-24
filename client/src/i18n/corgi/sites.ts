@@ -7,6 +7,17 @@ import type { monkSitesEn } from '../monk/sites/en';
 export const corgiSitesEn: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Supply Drone', blood: 'Overcharge Pad', bell: 'Challenge Beacon', stele: 'Hazard Totem' },
+    sign: {
+      sutra: 'Codex',
+      medicine: 'Medkit',
+      coin: 'Bolts',
+      elite: 'Elite',
+      merchant: 'Supply Drone',
+      blood: 'Overcharge Pad',
+      bell: 'Beacon',
+      stele: 'Hazard Totem',
+      hall: 'The Hall',
+    },
     title: { merchant: 'Supply drone', blood: 'Overcharge pad', stele: 'Hazard totem' },
     near: {
       merchant: 'A supply drone hovers nearby',
@@ -39,6 +50,17 @@ export const corgiSitesEn: Table<typeof monkSitesEn> = {
 export const corgiSitesZh: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: '补给无人机', blood: '超载平台', bell: '挑战信标', stele: '危险图腾' },
+    sign: {
+      sutra: '训练手册',
+      medicine: '医疗包',
+      coin: '螺丝',
+      elite: '精英',
+      merchant: '补给无人机',
+      blood: '超载平台',
+      bell: '挑战信标',
+      stele: '危险图腾',
+      hall: '大厅',
+    },
     title: { merchant: '补给无人机', blood: '超载平台', stele: '危险图腾' },
     near: { merchant: '附近有架补给无人机', blood: '附近有个超载平台', bell: '附近有个挑战信标', stele: '附近升起危险图腾' },
     ware: {

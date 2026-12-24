@@ -1,49 +1,29 @@
 // The wave tick and a wave's start (the rules: waves.ts): the horde grows, the elite, pack, rush
-import { curseHorde, curseHp } from './curses';
 // or boss comes, and the wave ends on time or on its kills. Kept apart from waves.ts, whose
 // tables and health curves the mob systems read, so it can spawn their mobs without a cycle.
+import { curseHorde, curseHp } from './curses';
 import { walledRun } from '../walls';
-import { ACTS, type BossKind, ELITE, extraKind, PACE, tempKind, WAVES } from '../config';
+import { ACTS, ELITE, extraKind, PACE, tempKind, WAVES, type EliteKind, type MobKind } from '../config';
 import type { SimEvent } from '../events';
 import { body, newElite, newMob, type SimState } from '../state';
+import { SIGN_YARD } from '../doors';
 import { arm } from './affixes';
 import { mosquitoRing, mosquitoWave } from './bog';
 import { newBoss } from './boss';
 import { openShrine, payBet } from './build';
+import { coinYard, frail } from './coinYard';
 import { recast } from './combat';
 import { sweepGems } from './drops';
 import { comeBack, packPoint, ringPoint, spawnPoint } from './horde';
-import { nightDown } from './nightBoss';
 import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 import { resetMob } from './marsh';
+import { hallTick } from './hallStep';
+import { retire, rushBoss, rushNext } from './rush';
 import { ratTide, ratWave } from './temple';
-import { hordeOf, waveQuota, yardOver, yardTick } from './yardStep';
-import { bossOf, chapterPack, eliteKinds, foeHp, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf, mobHp,
-  newcomer, newEliteOf, rushOf, twinHp, waveFoeHp } from './waves';
-
-/** The boss on the field gives way to a new one: a night boss that never fell takes its puppets and pillars with it. */
-function retire(s: SimState): void {
-  if (s.boss?.night && s.boss.phase !== 'down') nightDown(s, s.boss);
-}
-
-/** A rush boss of kind `kind` comes in on the ring around the hero, `lead` with ACTS.rushLeadPercent of its health. */
-function rushBoss(s: SimState, kind: BossKind, lead: boolean): void {
-  retire(s);
-  const p = s.players[0];
-  const at = body(0, 0);
-  spawnPoint(s, p.x, p.y, at);
-  const hp = foeHp(bossOf(kind, false).hp, s.config.chapter, s.config.hard);
-  s.boss = newBoss(at.x, at.y, Math.trunc((hp * (lead ? ACTS.rushLeadPercent : 100)) / 100), false, kind);
-  arm(s, s.boss, true);
-}
-
-/** The next boss of the rush comes (the one before has fallen ACTS.rushAfter ago). */
-export function rushNext(s: SimState, events: SimEvent[]): void {
-  const kind = s.rush.shift();
-  if (!kind) return;
-  rushBoss(s, kind, s.rush.length > 0);
-  events.push({ type: 'bossNext', kind });
-}
+import { hallWave, stageRun, yardWave } from '../stage';
+import { burstHorde, waveQuota, yardHorde, yardOver, yardTick } from './yardStep';
+import { bossOf, chapterElite, chapterPack, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf,
+  newEliteOf, runMobHp, runNewcomer, rushOf, twinHp, waveFoeHp } from './waves';
 
 /** Starts wave `wave`: the horde grows to its size, and its elite or boss arrives. */
 export function beginWave(s: SimState, wave: number): void {
@@ -55,28 +35,37 @@ export function beginWave(s: SimState, wave: number): void {
   // newcomers come from just outside the view, like respawns (an emerger waits under the
   // ground there, to rise next to the hero later); packs and summons are on top
   const k = chapterPack(s.config.chapter);
+  // in a swarm yard the pack's kind is the horde
+  const coin = coinYard(s);
+  const outside = coin ? tempKind : extraKind;
+  const health = (kind: MobKind) => {
+    const hp = curseHp(s, runMobHp(s.config, wave, kind));
+    return coin && kind === k.kind ? frail(hp) : hp;
+  };
   let extra = 0;
   let packed = 0;
+  const base = curseHorde(s, hordeSize(hallWave(s.config, wave) ? wave - 1 : wave, s.config.chapter));
+  const horde = s.yard ? yardHorde(s, wave, base) : base;
+  // a stage's yard may hold fewer than the one before: the rest of them rest on
+  let room = stageRun(s.config) ? horde - s.mobs.filter((m) => m.hp > 0 && !outside(m.kind)).length : s.mobs.length;
   for (let i = 0; i < s.mobs.length; i++) {
     const m = s.mobs[i];
-    if (extraKind(m.kind)) extra++;
+    if (outside(m.kind)) extra++;
     if (m.kind === k.kind) packed++;
     // the mobs that rested out the boss fight come back
-    if (m.hp === 0 && !tempKind(m.kind)) {
+    if (m.hp === 0 && !tempKind(m.kind) && (outside(m.kind) || room-- > 0)) {
       recast(s, m, i);
-      m.hp = curseHp(s, mobHp(wave, m.kind, s.config.chapter, s.config.hard));
+      m.hp = health(m.kind);
       resetMob(s, m);
       comeBack(s, p, m);
     }
   }
-  const base = curseHorde(s, hordeSize(wave, s.config.chapter));
-  const horde = s.yard ? hordeOf(base) : base;
   if (s.yard) s.yard.quota = waveQuota(base, s.config.wide === true);
   // a first run's opening packs: the first pack's angle, or -1
   const packed1 = wave === 1 && s.config.firstRun && !walledRun(s.config) ? s.ai.int(65536) : -1;
   for (let n = s.mobs.length - extra; n < horde; n++) {
-    const kind = newcomer(s.config.chapter, wave, n);
-    const m = newMob(0, 0, curseHp(s, mobHp(wave, kind, s.config.chapter, s.config.hard)), kind);
+    const kind = coin ? k.kind : runNewcomer(s.config, wave, n);
+    const m = newMob(0, 0, health(kind), kind);
     resetMob(s, m);
     // the first wave's start in view (WAVES.openingRing), in a first run as a few packs to mow
     // through (WAVES.openingPacks); the rest from just outside it
@@ -93,17 +82,17 @@ export function beginWave(s: SimState, wave: number): void {
   for (let j = 0; j < pack; j++) {
     const r = k.spread;
     s.mobs.push(
-      newMob(at.x + s.ai.range(-r, r), at.y + s.ai.range(-r, r), curseHp(s, mobHp(wave, k.kind, s.config.chapter, s.config.hard)), k.kind),
+      newMob(at.x + s.ai.range(-r, r), at.y + s.ai.range(-r, r), health(k.kind), k.kind),
     );
   }
-  if (isEliteWave(wave, last) && s.elites.length === 0) {
-    for (const kind of eliteKinds(s.config.chapter, wave, last, s.config.hard, s.config.mutator ?? null)) {
-      const e = newEliteOf(s, kind);
-      spawnPoint(s, p.x, p.y, e);
-      arm(s, e, false);
-      s.elites.push(e);
-    }
+  if (hallWave(s.config, wave)) return;
+  const more = eliteSign(s, wave);
+  if (isEliteWave(wave, last) && s.elites.length <= (more === 'came' ? 1 : 0)) {
+    const kinds = eliteKinds(s.config.chapter, wave, last, s.config.hard, s.config.mutator ?? null);
+    // a stage's yard takes one of them
+    for (const kind of stageRun(s.config) ? kinds.slice(0, 1) : kinds) eliteIn(s, kind);
   }
+  if (more === 'comes') eliteIn(s, chapterElite(s.config.chapter));
   if (isMidBoss(wave, last) && s.config.chapter >= 2) {
     // the previous chapter's boss, empowered (the demon, on the temple map from chapter 6, as it is)
     spawnPoint(s, p.x, p.y, at);
@@ -127,9 +116,34 @@ export function beginWave(s: SimState, wave: number): void {
   }
 }
 
+/** An elite of `kind` comes in. */
+function eliteIn(s: SimState, kind: EliteKind): void {
+  const p = s.players[0];
+  const e = newEliteOf(s, kind);
+  spawnPoint(s, p.x, p.y, e);
+  arm(s, e, false);
+  s.elites.push(e);
+}
+
+/**
+ * Behind an Elite door one elite more comes on the yard's SIGN_YARD.eliteWave, beside those the waves
+ * bring: whether it comes on `wave`, or has come before.
+ */
+function eliteSign(s: SimState, wave: number): 'comes' | 'came' | null {
+  const w = yardWave(wave) - SIGN_YARD.eliteWave;
+  if (s.yard?.stage?.sign !== 'elite' || w < 0) return null;
+  return w === 0 ? 'comes' : 'came';
+}
+
 function nextWave(s: SimState, events: SimEvent[]): void {
   beginWave(s, s.wave + 1);
   events.push({ type: 'wave', wave: s.wave });
+}
+
+function win(s: SimState, events: SimEvent[]): void {
+  s.outcome = 'won';
+  for (const p of s.players) payBet(p);
+  events.push({ type: 'cleared' });
 }
 
 export function waveSystem(s: SimState, events: SimEvent[]): void {
@@ -145,6 +159,13 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
     if (step !== 'fight') return;
   }
   s.waveT++;
+  if (s.yard?.stage && hallWave(s.config, s.wave)) {
+    if (hallTick(s, s.yard.stage, events)) {
+      burstHorde(s, events);
+      win(s, events);
+    }
+    return;
+  }
   if (isMidBoss(s.wave, last) && (s.elites.length > 0 || (s.boss && s.boss.phase !== 'down'))) return;
   if (s.wave === last) {
     if (s.boss && s.boss.phase !== 'down') return;
@@ -152,9 +173,7 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
       if (!s.boss || s.boss.t >= ACTS.rushAfter) rushNext(s, events);
       return;
     }
-    s.outcome = 'won';
-    for (const p of s.players) payBet(p);
-    events.push({ type: 'cleared' });
+    win(s, events);
     return;
   }
   if (s.yard) {

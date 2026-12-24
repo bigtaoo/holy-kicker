@@ -3,7 +3,7 @@
 import { ARENA, arenaRun, gatePoint } from './arena';
 import type { RunConfig } from './config';
 import { teleport, type Body, type SimState } from './state';
-import { YARD, yardGates, yardHalf, yardRun } from './yard';
+import { YARD, yardGates, yardHalf, yardRun, type Yard } from './yard';
 
 export interface WallLimit {
   w: number;
@@ -40,16 +40,19 @@ export function keepIn(c: RunConfig, b: Body): void {
 
 /** Puts `b` in one of the walls' gates, where a mob, an elite or a boss comes in. */
 export function wallPoint(s: SimState, b: Body): void {
-  if (s.yard) yardPoint(s, s.yard.side, b);
+  if (s.yard) yardPoint(s, s.yard, b);
   else gatePoint(s, b);
 }
 
+/** A stage's sides with gates from yard 2 on: the bottom wall, which the hero came in by, has none. */
+const LATER_SIDES = [0, 1, 3];
+
 /**
- * Puts `b` in a gate of the yard: YARD.sidePercent percent of the time one of side `side`'s, else
+ * Puts `b` in a gate of yard `y`: YARD.sidePercent percent of the time one of its side's, else
  * any, seen or not (the yard is hardly bigger than the screen, and the lit gates say where from).
  */
-function yardPoint(s: SimState, side: number, b: Body): void {
-  const at = s.ai.int(100) < YARD.sidePercent ? side : s.ai.int(4);
+function yardPoint(s: SimState, y: Yard, b: Body): void {
+  const at = s.ai.int(100) < YARD.sidePercent ? y.side : y.stage && y.n > 1 ? LATER_SIDES[s.ai.int(LATER_SIDES.length)] : s.ai.int(4);
   const g = yardGates(s.config.wide === true)[at * 3 + s.ai.int(3)];
   const along = s.ai.range(-YARD.gateHalf, YARD.gateHalf);
   const depth = YARD.inset + s.ai.range(0, YARD.gateDepth);

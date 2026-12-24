@@ -3,7 +3,7 @@ import type { MonkId } from '@hk/engine';
 import type { Art, Game } from '../../game/Game';
 import { DragStick, STICK_RADIUS } from '../../game/dragStick';
 import type { LevelSettings, QualityMode } from '../../game/quality';
-import type { SceneOptions } from '../../game/scene';
+import { isFirstStage, type SceneOptions } from '../../game/scene';
 import { BALANCE } from '../../meta/balance';
 import { EXPERIMENTS, enroll, experimentTag, forcedArms } from '../../meta/experiments';
 import { backQuiet } from '../../meta/back';
@@ -300,8 +300,8 @@ export class Shell {
     this.perf?.tapped();
     return this.withArt(chapter,
       left?.state.config.monk ?? (typeof c === 'string' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ??
-        // the yard prototype plays a fresh account's first run, the kicker's
-        (c === 'yard' ? 'kicker' : this.save.monk), () => {
+        // the yard prototype and stage 1-1 play a fresh account's first run, the kicker's
+        (c === 'yard' && (!this.scene.stage || isFirstStage(this.scene.stage)) ? 'kicker' : this.save.monk), () => {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);

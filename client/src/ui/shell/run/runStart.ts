@@ -1,5 +1,6 @@
-import { SUTRA_IDS, techniqueOf, type SimState, type YardMode } from '@hk/engine';
+import { stageConfig, SUTRA_IDS, techniqueOf, type SimState, type YardMode } from '@hk/engine';
 import { withDye, setupOf, type RunSetup } from '../../../game/runSetup';
+import { isFirstStage, type StagePick } from '../../../game/scene';
 import { BALANCE } from '../../../meta/balance';
 import { arenaSetup } from '../../../meta/arena';
 import { challengeSetup } from '../../../meta/challenge';
@@ -27,6 +28,8 @@ export interface StartPick {
   readonly arena: boolean;
   /** The yards a run of the prototype plays in, if any (?direct&yard). */
   readonly yard?: YardMode;
+  /** The stage it plays (?direct&yard=C-S), if one. */
+  readonly stage?: StagePick | null;
   /** The season trial's setup, if it is one. */
   readonly trial: RunSetup | null;
   readonly loadout: Loadout;
@@ -54,6 +57,8 @@ export function runSetupFor(h: RunHost, save: SaveData, o: StartPick): RunSetup 
     variety: true,
     technique: runTechnique(save),
     ...(o.yard && { yard: o.yard }),
+    // a stage has its own yards and waves, and only the first of all is a first run
+    ...(o.stage && { ...stageConfig(o.stage.chapter, o.stage.stage), firstRun: isFirstStage(o.stage) }),
   });
 }
 

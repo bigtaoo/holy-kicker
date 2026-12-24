@@ -1,5 +1,6 @@
 import type { BossKind, NightMove, SpellKind } from './config';
 import type { CardKind } from './content';
+import type { SignId } from './doors';
 import type { HazardKind, PropKind } from './hazard';
 import type { SiteKind } from './variety';
 
@@ -147,6 +148,10 @@ export type SimEvent =
   /** The yard prototype (yard.ts): yard `yard` is done and its doors open; the horde now comes from side `side`. */
   | { type: 'yardOpen'; yard: number }
   | { type: 'yardSide'; side: number }
+  /** A stage (stage.ts): the doors of cleared yard `yard` opened; a hero walked through the one signed `sign`; the hall's foe came in. */
+  | { type: 'doorsOpen'; yard: number }
+  | { type: 'doorTaken'; yard: number; sign: SignId | 'hall' }
+  | { type: 'hallFoe' }
   /** Holy Kick (kick.ts): a player's charge filled; they kicked body `id` toward (dx, dy); a body launched
    * the `n`th of its kick's chain at (x, y); a body burst at (x, y) on a wall (`wall`) or a big foe; the kick's last body came down. */
   | { type: 'kickReady'; owner: number }

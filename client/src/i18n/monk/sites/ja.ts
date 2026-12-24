@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesJa: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: '行商人', blood: '血の祭壇', bell: '試練の鐘', stele: '呪いの石碑' },
+    sign: {
+      sutra: '経典',
+      medicine: '薬',
+      coin: '銅銭',
+      elite: 'エリート',
+      merchant: '行商人',
+      blood: '血の祭壇',
+      bell: '試練の鐘',
+      stele: '呪いの石碑',
+      hall: '広間',
+    },
     title: { merchant: '行商人', blood: '血の祭壇', stele: '呪いの石碑' },
     near: { merchant: '近くに行商人がいる', blood: '近くに血の祭壇がある', bell: '近くに試練の鐘がある',
       stele: '近くに呪いの石碑が現れた' },

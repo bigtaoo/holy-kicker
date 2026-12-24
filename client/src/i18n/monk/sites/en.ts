@@ -3,6 +3,18 @@
 export const monkSitesEn = {
   site: {
     name: { merchant: 'Wandering Merchant', blood: 'Blood Altar', bell: 'Trial Bell', stele: 'Curse Stele' },
+    /** Over a yard's door (docs/yard-design.md "Doors"), short: what waits behind it. */
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Medicine',
+      coin: 'Coin',
+      elite: 'Elite',
+      merchant: 'Merchant',
+      blood: 'Blood Altar',
+      bell: 'Trial Bell',
+      stele: 'Curse Stele',
+      hall: 'The Hall',
+    },
     /** The offer's title over a site's cards. */
     title: { merchant: 'Wandering merchant', blood: 'Blood altar', stele: 'Curse stele' },
     /** Said when one appears. */

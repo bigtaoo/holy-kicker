@@ -1,5 +1,6 @@
 import { TICK_RATE, YARD, yardWarns, type Yard } from '@hk/engine';
 import type { Vec } from './camera';
+import { foeNear } from './doorPlan';
 
 // How a yard looks (the yard prototype, engine yard.ts), the pure part: how bright each side's gates
 // burn, the short dark while the hero changes yards, each yard's ground tint, and the camera kept
@@ -17,6 +18,9 @@ const DIM_MAX = 0.85;
 export function gateLevel(y: Yard, side: number, alpha: number): number {
   // the doors are open: no horde comes
   if (y.pause > 0) return 0;
+  // the hall's foe is on its way: the far wall alone lights up
+  const near = foeNear(y, alpha);
+  if (near > 0) return side === 0 ? near : 0;
   if (side === y.side) return 1;
   if (side !== y.next || !yardWarns(y)) return GATE_DIM;
   // the blink starts dim, so nothing jumps as the warning begins

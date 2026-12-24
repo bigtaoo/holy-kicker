@@ -17,6 +17,7 @@ import { spawnPoint } from './horde';
 import { keepIn, walledRun } from '../walls';
 import { dashStep } from './kickMoves';
 import { runFill } from '../kick';
+import { curveWave, runHurt } from '../stage';
 import { breakBell, pickBlast } from './spells';
 import { fishStart, tap } from './fish';
 import { openingShare } from './waves';
@@ -131,7 +132,7 @@ export function hurtPlayer(s: SimState, events: SimEvent[], owner: number, value
   p.hurtCd = Math.trunc((HERO.hurtCooldown * (100 + stat(p, 'guard'))) / 100);
   p.action = 'hurt';
   p.actionT = 0;
-  const dealt = s.config.waves > 0 ? Math.min(p.hp, curseHurt(s, chapterHurt(s.config.chapter, value, s.wave, s.config.hard))) : 0;
+  const dealt = s.config.waves > 0 ? Math.min(p.hp, curseHurt(s, Math.trunc((value * runHurt(s.config, s.wave)) / 100))) : 0;
   p.hp -= dealt;
   p.lowest = Math.min(p.lowest, Math.trunc((p.hp * 100) / p.maxHp));
   events.push({ type: 'hurt', owner, value: dealt, src, x, y });
@@ -244,7 +245,9 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
 /** A horde mob's blow this wave; a mob of chapter 1's bigger opening horde hits for its share (openingShare). */
 export function mobHurt(s: SimState): number {
   return Math.max(1,
-    Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
+    Math.trunc(
+      ((HURT.mob + Math.trunc(curveWave(s.config, s.wave) / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100,
+    ));
 }
 
 /**

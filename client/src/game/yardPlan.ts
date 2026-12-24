@@ -21,7 +21,7 @@ export const WINDOW = { x: 0, up: LAMP.h * 0.475, w: 22, h: 26 };
 /** How far a post stands over the opening's edge, so it hides the wall's cut end. */
 const LAP = 14;
 /** How far below the wall's foot a post's stands. */
-const STEP = 8;
+export const STEP = 8;
 
 /** A stretch of the top or bottom wall (its top left corner), `w` long. */
 interface Front {

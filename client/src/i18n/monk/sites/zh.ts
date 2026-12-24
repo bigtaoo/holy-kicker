@@ -5,6 +5,17 @@ import type { monkSitesEn } from './en';
 export const monkSitesZh: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: '云游商人', blood: '血祭坛', bell: '试炼钟', stele: '诅咒碑' },
+    sign: {
+      sutra: '经书',
+      medicine: '良药',
+      coin: '铜钱',
+      elite: '精英',
+      merchant: '云游商人',
+      blood: '血祭坛',
+      bell: '试炼钟',
+      stele: '诅咒碑',
+      hall: '大殿',
+    },
     title: { merchant: '云游商人', blood: '血祭坛', stele: '诅咒碑' },
     near: { merchant: '附近有位云游商人', blood: '附近立着一座血祭坛', bell: '附近挂着一口试炼钟', stele: '附近升起一块诅咒碑' },
     ware: {

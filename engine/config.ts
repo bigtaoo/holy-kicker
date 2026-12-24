@@ -71,6 +71,8 @@ export interface RunConfig {
   arena?: boolean;
   /** A yard prototype run (yard.ts): a small walled field in five yards or one. Missing on every other run. */
   yard?: YardMode;
+  /** A stage run (stage.ts): stage 1 to 5 of `chapter`, four yards and a hall, with yard 'five'. Missing on every other run. */
+  stage?: number;
   /**
    * The technique (docs/mastery.md "Techniques"): a spell every hero starts the run with at
    * level 1, raised by later level-ups as usual. Never on a first run; a sutra's spell only with

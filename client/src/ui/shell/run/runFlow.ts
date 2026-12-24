@@ -3,7 +3,7 @@ import { techniqueOf, type SimState } from '@hk/engine';
 import { FAST_SPEED, Game, type Art } from '../../../game/Game';
 import type { DragStick } from '../../../game/dragStick';
 import type { LevelSettings } from '../../../game/quality';
-import { rankedRun, type SceneOptions } from '../../../game/scene';
+import { isFirstStage, rankedRun, type SceneOptions } from '../../../game/scene';
 import { eventCue } from '../../../game/soundCues';
 import { BALANCE } from '../../../meta/balance';
 import { evolvedIn } from '../../../meta/codex';
@@ -127,8 +127,11 @@ export class RunFlow {
   start(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, pick: RunPick = null): void {
     const h = this.host;
     const yard = (this.yard = !left && pick === 'yard');
-    // the yard prototype plays a fresh account's first run, whatever the save says
-    const save = yard ? newSave() : h.save();
+    const stagePick = yard ? h.scene.stage : null;
+    // the yard prototype and stage 1-1 play a fresh account's first run, whatever the save says; a later stage plays with
+    // the save's gear and training
+    const fresh = yard && (!stagePick || isFirstStage(stagePick));
+    const save = fresh ? newSave() : h.save();
     const arena = !left && pick === 'arena';
     const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
     // a trial kept and resumed looks as a fresh one: none of the hard chapter's record, no clock
@@ -142,7 +145,7 @@ export class RunFlow {
     const lo = loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena || trial ? 0 : lo.freeRevives;
-    const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo,
+    const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo, stage: stagePick,
       yard: yard && h.scene.yard !== 'open' ? h.scene.yard ?? undefined : undefined };
     const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, runSetupFor(h, save, begun), left?.state));
     const ranked = rankedRun(h.scene) && !h.scene.record && !yard;
@@ -193,7 +196,7 @@ export class RunFlow {
     h.raiseUi();
     h.setScreen(hud);
     // the first run teaches moving; a replayed first chapter, a resumed run or a dev bot's does not
-    const teach = !save.firstRunDone && h.scene.waves && !left && !h.scene.autoplay && !h.scene.record;
+    const teach = !save.firstRunDone && h.scene.waves && (fresh || !yard) && !left && !h.scene.autoplay && !h.scene.record;
     const reach = startReach(h.platform, h.stick, h.device === 'desktop');
     this.watch = new RunWatch(game, hud, {
       chapter,
@@ -206,7 +209,7 @@ export class RunFlow {
       ads: { ...h.ads,
         rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
       // a challenge earns none of the chapter's chests and leaves its best and its last fall alone
-      past: c || arena || trialing ? undefined : runPast(save, chapter, this.hard),
+      past: c || arena || trialing || stagePick ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
       pairHint: toldOnce(h.platform.storage, 'pairsTold'),

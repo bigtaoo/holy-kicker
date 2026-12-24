@@ -1,10 +1,11 @@
 import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS, EMPOWERED_JUDGE, DOOR_GOD, EMPOWERED_WITCH, JUDGE,
   CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED, EMPOWERED_CARP, HARD, HORDE, isNight, NIGHT_TABLES, nightSlot, ladder,
   LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, YAKSHA, type BossKind, type EliteKind,
-  type MobKind, type Pack } from '../config';
+  type MobKind, type Pack, type RunConfig } from '../config';
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
 import { YARD } from '../yard';
+import { curveWave, hallWave, runHp, runLadder, stageRun } from '../stage';
 
 // The chapter's waves (docs/design.md "Chapters"): each lasts WAVES.ticks; the horde grows
 // at the start of every wave (the map's kinds joining it, CHAPTER_MOBS, and wisp or wolf
@@ -46,10 +47,20 @@ export function openingShare(wave: number, chapter: number): number {
  * sandbox (wave 0) horde has 1.
  */
 export function mobHp(wave: number, kind: MobKind = 'chaser', chapter = 1, hard = false): number {
+  return kindHp(kind, wave, chapterHp(chapter, wave, hard), fewKind(kind) ? 100 : openingShare(wave, chapter));
+}
+
+/** Health of a mob of `kind` at wave `wave`, `ladderPct` percent for the chapter and `share` percent for a crowded opening. */
+function kindHp(kind: MobKind, wave: number, ladderPct: number, share: number): number {
   const n = wave - 1;
   const hp = wave > 0 ? HORDE.hp + Math.trunc((HORDE.hpStep * n + HORDE.hpSquare * n * n) / 1000) : 1;
-  const share = fewKind(kind) ? 100 : openingShare(wave, chapter);
-  return Math.max(1, Math.trunc((hp * MOB_KINDS[kind].hpPercent * chapterHp(chapter, wave, hard) * share) / 1000000));
+  return Math.max(1, Math.trunc((hp * MOB_KINDS[kind].hpPercent * ladderPct * share) / 1000000));
+}
+
+/** mobHp for run `c`: on a stage the 50 waves' curve pressed into its own (stage.ts). */
+export function runMobHp(c: RunConfig, wave: number, kind: MobKind = 'chaser'): number {
+  if (!stageRun(c)) return mobHp(wave, kind, c.chapter, c.hard);
+  return kindHp(kind, curveWave(c, wave), runHp(c, wave), fewKind(kind) ? 100 : openingShare(wave, c.chapter));
 }
 
 /** The small kinds that come many at once (wisps, ice shards, effigy scraps, rats, mosquitoes), outside the horde's count. */
@@ -78,6 +89,18 @@ export function newcomer(chapter: number, wave: number, n: number): MobKind {
     }
   }
   return 'chaser';
+}
+
+/** The kind of the n-th mob of run `c`'s horde joining on its wave `wave`. */
+export function runNewcomer(c: RunConfig, wave: number, n: number): MobKind {
+  return newcomer(c.chapter, curveWave(c, wave), n);
+}
+
+/** Health `hp` of an elite or mid-boss of run `c` coming on wave `wave` of the chapters' curve. */
+export function runFoeHp(c: RunConfig, hp: number, wave: number): number {
+  if (!stageRun(c)) return waveFoeHp(hp, c.chapter, wave, c.hard);
+  const own = Math.trunc((hp * (100 + WAVES.foeHpPerWave * (wave - WAVES.foeHpWave))) / 100);
+  return Math.trunc((own * runLadder(c, LADDER.foe, HARD.foe)) / 100);
 }
 
 /**
@@ -150,8 +173,8 @@ export function bossOf(kind: BossKind, empowered: boolean): { hp: number } {
 }
 
 /** A fresh elite of kind `kind` for this run. Exported for `waveStep.ts` (the import-cycle split). */
-export function newEliteOf(s: SimState, kind: EliteKind) {
-  const hp = (n: number) => waveFoeHp(n, s.config.chapter, s.wave, s.config.hard);
+export function newEliteOf(s: SimState, kind: EliteKind, wave = curveWave(s.config, s.wave), pct = 100) {
+  const hp = (n: number) => Math.trunc((runFoeHp(s.config, n, wave) * pct) / 100);
   if (kind === 'toadKing') return newElite(0, 0, s.nextId++, hp(TOAD_KING.hp), TOAD_KING.cooldown, kind);
   if (kind === 'wolfLeader') return newElite(0, 0, s.nextId++, hp(WOLF_LEADER.hp), ELITE.cooldown, kind);
   if (kind === 'doorGod') return newElite(0, 0, s.nextId++, hp(DOOR_GOD.hp), DOOR_GOD.cooldown, kind);
@@ -188,13 +211,15 @@ export function rushOf(chapter: number): BossKind[] {
 export function bossUp(s: SimState): boolean {
   const last = s.config.waves;
   if (!isBossWave(s.wave, last)) return false;
+  if (hallWave(s.config, s.wave)) return s.elites.length > 0 || s.rush.length > 0 || (s.boss !== null && s.boss.phase !== 'down');
   return (s.boss !== null && s.boss.phase !== 'down') || (s.wave === last && s.rush.length > 0) ||
     (isMidBoss(s.wave, last) && s.elites.length > 0);
 }
 
 /** A boss stands and the standing horde is still above WAVES.bossHordePercent of the wave's. */
 export function bossThins(s: SimState): boolean {
-  if (!bossUp(s)) return false;
+  // a hall's own horde is already the lighter one
+  if (!bossUp(s) || stageRun(s.config)) return false;
   let standing = 0;
   for (const m of s.mobs) if (!underground(m)) standing++;
   return standing * 100 > hordeSize(s.wave, s.config.chapter) * WAVES.bossHordePercent;

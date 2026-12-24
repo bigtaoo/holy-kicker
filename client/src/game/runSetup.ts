@@ -38,6 +38,8 @@ export interface RunSetup {
   arena?: boolean;
   /** Played in the walled yards (the engine's RunConfig.yard, a prototype behind ?direct&yard). */
   yard?: YardMode;
+  /** Which of its chapter's stages those yards are (the engine's RunConfig.stage, stage.ts), 1 to 5. */
+  stage?: number;
   /** The spell the hero starts with (the engine's RunConfig.technique, meta/techniques.ts). */
   technique?: SpellId | null;
   /** The relic's form (the engine's RunConfig.form, meta/mastery.ts), none for the base relic. */
@@ -87,6 +89,7 @@ export function runConfig(scene: SceneOptions, seed: number, setup: RunSetup): R
     ...(setup.wide ? { wide: true } : {}),
     ...(setup.arena ? { arena: true } : {}),
     ...(setup.yard ? { yard: setup.yard } : {}),
+    ...(setup.stage ? { stage: setup.stage } : {}),
     ...(setup.variety ? { variety: true } : {}),
     ...(setup.technique ? { technique: setup.technique } : {}),
     ...(setup.form ? { form: setup.form } : {}),
@@ -105,6 +108,6 @@ function cardRulesOf(c: typeof BALANCE.cards): CardRules {
 /** The setup a run's config was made from (a resumed run's, meta/resume.ts). */
 export function setupOf(c: RunConfig): RunSetup {
   return { chapter: c.chapter, waves: c.waves, revives: c.revives, relic: c.relic, sutras: c.sutras, bonus: c.bonus, hard: c.hard,
-    monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, yard: c.yard, technique: c.technique,
-    form: c.form, inscriptions: c.inscriptions, variety: c.variety };
+    monk: c.monk, firstRun: c.firstRun, mutator: c.mutator, wide: c.wide, arena: c.arena, yard: c.yard, stage: c.stage,
+    technique: c.technique, form: c.form, inscriptions: c.inscriptions, variety: c.variety };
 }

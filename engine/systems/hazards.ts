@@ -9,7 +9,7 @@ import { clamShut } from './bog';
 import { downMob } from './combat';
 import { frozen } from './frost';
 import { hurtPlayer, mobHurt } from './players';
-import { mobHp } from './waves';
+import { runMobHp } from './waves';
 
 // Danger on the ground (hazard.ts; tuning in maps.ts; the heroes' running in running.ts). A hazard warns,
 // then strikes on its beat: heroes inside are hurt like by any blow (scaled by the chapter, once
@@ -34,7 +34,7 @@ export function blowPct(s: SimState, pct: number): number {
 
 /** `pct` percent of a mob's health this wave. */
 export function hpPct(s: SimState, pct: number): number {
-  return Math.max(1, Math.trunc((mobHp(s.wave, 'chaser', s.config.chapter, s.config.hard) * pct) / 100));
+  return Math.max(1, Math.trunc((runMobHp(s.config, s.wave) * pct) / 100));
 }
 
 /** The hero the map's mechanics follow and book to: the first one standing, the first one when all are down. */

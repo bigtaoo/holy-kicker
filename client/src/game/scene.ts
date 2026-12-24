@@ -8,6 +8,7 @@ import { CHAPTERS } from '@hk/engine/chapters';
 import { SPELL_KINDS } from '@hk/engine/config';
 import { MONK_IDS } from '@hk/engine/content';
 import { RELIC_IDS } from '@hk/engine/relics';
+import { STAGE } from '@hk/engine/stage';
 import type { RingMode } from './spells';
 import { QUALITY_MODES, type QualityMode } from './quality';
 import { GEM_PALETTE, GEM_PALETTES, type GemPalette } from './dropView';
@@ -18,6 +19,17 @@ import { BOSS_SIZE } from './nightSize';
 /** The yard prototype's modes (?yard=): the engine's two, and the same run on the open map. */
 type YardPick = YardMode | 'open';
 const YARD_PICKS: readonly YardPick[] = ['five', 'single', 'open'];
+
+/** A stage of a chapter (docs/yard-design.md): four yards and a hall. */
+export interface StagePick {
+  chapter: number;
+  stage: number;
+}
+
+/** 1-1, which plays as a first run. */
+export function isFirstStage(p: StagePick): boolean {
+  return p.chapter === 1 && p.stage === 1;
+}
 
 type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';
 const GROUNDS: readonly GroundKind[] = ['earth', 'earth_soft', 'grass', 'flat'];
@@ -114,10 +126,13 @@ export interface SceneOptions {
   /** Dev: with ?direct, the first screen is an arena run (meta/arena.ts) instead of a chapter's (?arena). */
   arena: boolean;
   /**
-   * Dev, a prototype: with ?direct, the first screen is a fresh account's first run in the walled yards (?yard: five of
-   * them, ?yard=single: one for the whole run) or, to compare with, on the open map (?yard=open).
+   * Dev, a prototype: with ?direct, the first screen is a run in the walled yards: a stage's (?yard=3-2, see `stage`), or a
+   * fresh account's first run in five yards (?yard=five), in one (?yard=single) or, to compare with, on the open map
+   * (?yard=open).
    */
   yard: YardPick | null;
+  /** The stage ?yard=C-S plays: chapter C's stage S; 1-1 for a bare ?yard and one that names no mode. */
+  stage: StagePick | null;
   /** Dev: the first screen is the title screen a new save opens on, whatever the save says (?title; ui/title/TitleScreen.ts). */
   title: boolean;
   /** Dev: offline, the lobby shows a daily and a weekly challenge made up on the device (?challenge; online the server's records win). */
@@ -195,6 +210,7 @@ export const DEFAULT_SCENE: SceneOptions = {
   hard: false,
   arena: false,
   yard: null,
+  stage: null,
   title: false,
   challenge: false,
   settleWeeks: false,
@@ -267,7 +283,7 @@ export function parseScene(query: string): SceneOptions {
     bare: q.has('bare'),
     hard: q.has('hard'),
     arena: q.has('arena'),
-    yard: q.has('yard') ? YARD_PICKS.find((y) => y === q.get('yard')) ?? 'five' : DEFAULT_SCENE.yard,
+    ...parseYard(q.get('yard')),
     title: q.has('title'),
     challenge: q.has('challenge'),
     settleWeeks: q.get('challenge') === 'settle',
@@ -277,6 +293,17 @@ export function parseScene(query: string): SceneOptions {
     record: num(q.get('record'), 1, 120, DEFAULT_SCENE.record),
     from: Math.min(50, intAtLeast(q.get('from'), 1, DEFAULT_SCENE.from)),
   };
+}
+
+/** What ?yard asks for: one of the prototype's modes, or a stage's five yards. */
+function parseYard(v: string | null): Pick<SceneOptions, 'yard' | 'stage'> {
+  if (v === null) return { yard: DEFAULT_SCENE.yard, stage: DEFAULT_SCENE.stage };
+  const mode = YARD_PICKS.find((y) => y === v);
+  if (mode) return { yard: mode, stage: null };
+  const [, c, n] = /^(\d+)-(\d+)$/.exec(v) ?? [];
+  const [chapter, stage] = [Number(c), Number(n)];
+  const named = chapter >= 1 && chapter <= CHAPTERS && stage >= 1 && stage <= STAGE.count;
+  return { yard: 'five', stage: named ? { chapter, stage } : { chapter: 1, stage: 1 } };
 }
 
 function intAtLeast(v: string | null, min: number, fallback: number): number {

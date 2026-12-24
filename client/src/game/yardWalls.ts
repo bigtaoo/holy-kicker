@@ -3,7 +3,7 @@ import { YARD_SIDES } from '@hk/engine';
 import { outside } from './arenaView';
 import type { YardArt } from './artTypes';
 import type { Field } from './arenaWalls';
-import { ARCH, FRONT_H, GATE, LAMP, SIDE_W, WINDOW, YARD_ART, yardPlan, type Mouth, type Prop } from './yardPlan';
+import { ARCH, FRONT_H, GATE, LAMP, SIDE_W, STEP, WINDOW, YARD_ART, yardPlan, type Mouth, type Prop } from './yardPlan';
 
 // Draws a yard's walls and gates (yardPlan.ts says where) from its art (tools/yard_walls.py): stone
 // under a tiled coping, archways in the top wall, lantern posts at the other gates. A side the horde
@@ -12,6 +12,9 @@ import { ARCH, FRONT_H, GATE, LAMP, SIDE_W, WINDOW, YARD_ART, yardPlan, type Mou
 
 const LIGHT = 0x8f78ea;
 const LIGHT_HEART = 0xd6ccff;
+/** A door's light: warm, the hero's (docs/art-direction.md). */
+const DOOR_LIGHT = 0xf2ab34;
+const DOOR_HEART = 0xfff0c4;
 /** The dark in an archway, behind its light. */
 const HOLLOW = 0x0a0c14;
 const SHADE = 0x0b0d14;
@@ -30,6 +33,8 @@ export class YardWalls {
   /** Each side's light: the mist and glow under the walls, the flames in the lanterns over them. */
   private readonly low = YARD_SIDES.map(() => new Container());
   private readonly high = YARD_SIDES.map(() => new Container());
+  /** The doors' light, in the top wall's archways under its stone. */
+  private readonly doors = new Container();
   private readonly mists: Sprite[] = [];
   private readonly flames: Sprite[] = [];
   private time = 0;
@@ -40,7 +45,7 @@ export class YardWalls {
     // the light falls from the top left: the top and the left wall shade the yard's edge
     shade.rect(-f.w, -f.h, 2 * f.w, SHADE_W).rect(-f.w, -f.h + SHADE_W, SHADE_W, 2 * f.h - SHADE_W).fill({ color: SHADE, alpha: 0.3 });
     const hollows = new Graphics();
-    this.view.addChild(outside(f), shade, hollows, ...this.low);
+    this.view.addChild(outside(f), shade, hollows, ...this.low, this.doors);
     for (const m of plan.mouths) this.mouth(f, m);
     // the top wall, the side walls over its foot, the bottom wall over theirs
     for (const w of plan.fronts) if (w.y < 0) this.tile(art.front, w.x, w.y, w.w, FRONT_H);
@@ -57,6 +62,18 @@ export class YardWalls {
   light(side: number, level: number): void {
     this.low[side].alpha = level;
     this.high[side].alpha = level;
+  }
+
+  /** A door's warm light in the top wall's archway at (x, y), on the field's edge, and over the ground before it; dark until shown. */
+  door(x: number, y: number): Container {
+    const at = new Container();
+    const g = new Graphics();
+    arch(g, { x: 0, y: STEP }, DOOR_LIGHT, 1);
+    at.addChild(g, ...this.archLight(DOOR_LIGHT, DOOR_HEART));
+    at.position.set(x, y);
+    at.alpha = 0;
+    this.doors.addChild(at);
+    return at;
   }
 
   /** The mist and the flames `dt` seconds on. */
@@ -116,15 +133,27 @@ export class YardWalls {
     // an archway is narrower than the other gates' openings, and brightest at its foot; elsewhere the
     // light runs back through the wall. The walls, posts and gatehouses stand over its spread.
     const top = m.turn === 0;
-    const open = top ? 2 * ARCH.half * GATE.w : f.open;
-    if (top) at.addChild(this.mist(open, -ARCH.h * GATE.h, LIGHT_HEART, 0.8));
-    else at.addChild(this.mist(open, -(Math.abs(m.turn) === Math.PI ? FRONT_H : SIDE_W) * 1.2, LIGHT, 1));
-    const deep = this.mist(open, MIST.reach, LIGHT, 1);
-    const heart = this.mist(open, MIST.reach * 0.6, LIGHT_HEART, 0.55);
-    heart.scale.x *= -0.86;
-    this.mists.push(deep, heart);
-    at.addChild(deep, heart);
+    if (top) at.addChild(...this.archLight(LIGHT, LIGHT_HEART));
+    else {
+      at.addChild(this.mist(f.open, -(Math.abs(m.turn) === Math.PI ? FRONT_H : SIDE_W) * 1.2, LIGHT, 1),
+        ...this.pour(f.open, LIGHT, LIGHT_HEART));
+    }
     this.low[m.side].addChild(at);
+  }
+
+  /** The light through an archway, brightest at its foot, and what it pours out. */
+  private archLight(tint: number, heart: number): Sprite[] {
+    const open = 2 * ARCH.half * GATE.w;
+    return [this.mist(open, -ARCH.h * GATE.h, heart, 0.8), ...this.pour(open, tint, heart)];
+  }
+
+  /** The two layers of mist over the ground before an opening `open` wide. */
+  private pour(open: number, tint: number, heart: number): Sprite[] {
+    const deep = this.mist(open, MIST.reach, tint, 1);
+    const near = this.mist(open, MIST.reach * 0.6, heart, 0.55);
+    near.scale.x *= -0.86;
+    this.mists.push(deep, near);
+    return [deep, near];
   }
 
   /** The light from a threshold `open` wide, `reach` far (negative: up the picture, through the wall). */
@@ -139,7 +168,7 @@ export class YardWalls {
 }
 
 /** The opening of the gatehouse `p`, filled. */
-function arch(g: Graphics, p: Prop, color: number, alpha: number): void {
+function arch(g: Graphics, p: { x: number; y: number }, color: number, alpha: number): void {
   const x = p.x + ARCH.x * GATE.w;
   const r = ARCH.half * GATE.w + 3;
   const top = p.y - ARCH.h * GATE.h;

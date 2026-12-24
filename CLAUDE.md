@@ -125,7 +125,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   questions), and split out of it `economy.md` (economy, dyes, trial, lamps, ads), `live-ops.md`
   (retention, live ops, challenges), `platforms.md` (platforms, saves, server, kill switch),
   `content.md` (relics, monks, spells, maps), `enemies.md` (mobs, elites, bosses, night bosses), `kick.md` (the Holy Kick, current design and its
-  history), `mastery.md`, `unlocks.md`; `events.md` lists every analytics event from the code;
+  history), `mastery.md`, `unlocks.md`; `yard-design.md` (designed, not built: the run as a stage of five walled yards;
+  `yard.md` is its prototype's record); `events.md` lists every analytics event from the code;
   `roadmap.md` holds what is built and what is left; `README.md` lists the rest.
 - `art/` — source art and style exploration; `tools/` — art scripts.
 - `build/` — check scripts. Release builds write hidden source maps, moved out of the package into
