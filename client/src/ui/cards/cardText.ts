@@ -234,11 +234,11 @@ function evolveText(id: SpellId | RelicId, form: FormId | undefined): CardText {
 /**
  * The text of `card` for player `p` (whose build says whether it is new or a level step); a new spell or
  * passive the run carries an inscription for (`ins`, RunConfig.inscriptions) says so in its note. A wayside
- * site's or a curse stele's card prices in `perWave`, a wave's copper in the run (siteText.ts).
+ * site's or a curse stele's card prices in `perWave`, a wave's copper in the run, and the altar's gives `trade` picks (siteText.ts).
  */
-export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = [], perWave = 0): CardText {
+export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = [], perWave = 0, trade = 1): CardText {
   if (card.kind === 'shrine') return shrineText(card.id);
-  if (card.kind === 'wayside' || card.kind === 'curse') return siteText(card, perWave);
+  if (card.kind === 'wayside' || card.kind === 'curse') return siteText(card, perWave, trade);
   // a relic's awakening reads its form; a spell's evolution has none
   if (card.kind === 'evolve') return evolveText(card.id as SpellId | RelicId, isRelic(card.id) ? p.form : undefined);
   const levelTag = (level: number) => t('card.level', { a: level, b: level + 1 });

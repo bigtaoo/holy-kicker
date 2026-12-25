@@ -20,27 +20,59 @@ export const STAGE = {
   reach: [42, 42, 42, 42, 42],
   /** The same for a first run (1-1). */
   firstReach: 20,
-  /** Each stage's share of its chapter's LADDER extra (over 100 %) for hurts and foes, in percent. */
-  share: [40, 48, 60, 72, 86],
-  /** The same for the health of its mobs (LADDER.hp): far less, since the pressed curve alone hardens them three times as fast. */
-  hpShare: [19, 20, 23, 25, 29],
+  /** Each stage's share of its chapter's LADDER extra (over 100 %) for hurts and foes, in percent.
+   * Level, so that one table of hurts serves every chapter: what sets the stages apart is `hurt`. */
+  share: [18, 18, 18, 18, 18],
+  /** The same for the health of its mobs (LADDER.hp): about as much, since the pressed curve alone hardens them three times as fast. */
+  hpShare: [14, 16, 18, 20, 22],
   /** What a hurt takes in a stage, in percent of the open field's. */
-  hurt: [150, 170, 170, 180, 180],
+  hurt: [216, 239, 262, 280, 296],
   /** The same in a landscape yard, in percent of that: its casual bot is hurt as much and fells less. */
-  hurtWide: 95,
+  hurtWide: 82,
+  /** What a hurt takes in a first run (1-1), instead of the first stage's: its crowd is a new player's. */
+  firstHurt: 150,
+  /** The kills that end a wave of a first run's, in percent of what YARD asks of its horde. */
+  firstKills: 105,
+  /**
+   * The horde of a stage's yards, as thick from a yard's first wave as from its last and in every chapter
+   * alike: a later stage is harder by its mobs' health, kinds and blows, not by their number. A first run
+   * (1-1) keeps the chapter's own waves (YARD.hordePercent, openingShare).
+   */
+  horde: {
+    /** Mobs on the field on each wave of a yard, never more than YARD.fieldMax. */
+    field: [205, 210, 215, 220],
+    /** The kills that end a wave, by yard: more as the hero grows; in a landscape yard this percent of them. */
+    kills: [740, 920, 820, 720],
+    killsWide: 80,
+    /** A wave waits this long for them (a first run's YARD.gateTicks). */
+    gateTicks: ticks(18),
+    /** Of its mobs that fall, this percent leave a gem, by yard: a crowd this thick would level him far too fast. */
+    gems: [40, 45, 55, 70],
+    /** What a mob's blow takes, in percent. */
+    blow: 80,
+  },
+  /**
+   * From chapter `from` a hero who has kept running takes `hurt` percent more from a blow for every `every`
+   * ticks of it, up to `most` times: walls or not, a wide loop would else see him through a yard. Each tick he
+   * does not run takes `fade` ticks back. One who fights, turning and stopping, hardly ever runs 5 s on end;
+   * what counts as a run is the late ground's (maps.ts RUN).
+   */
+  chase: { from: 3, every: ticks(10), fade: 2, hurt: 25, most: 4 },
   hall: {
     /** From the hero's entrance to the foe's, through the far gate. */
     foeTicks: ticks(3),
     /** The horde the hall's gates feed, in percent of yard 4's last wave. */
-    hordePercent: 12,
+    hordePercent: 75,
+    /** Of the hall's mobs that fall, this percent leave a gem: he is there to fell its foe, not to grow. */
+    gems: 12,
     /** The wave of today's chapter each stage's foe is taken from, for its health and a mid-boss's kind. */
     wave: [15, 20, 45, 35, 50],
     /** The foe's health, in percent of that wave's. */
-    hp: [1400, 380, 1500, 270, 190],
+    hp: [2150, 360, 1120, 380, 460],
     /** The same for a first run's (1-1). */
-    firstHp: 2500,
+    firstHp: 1600,
     /** What its charge takes there, in percent: a hero who moves is hardly ever in its way, one who only stands falls to it. */
-    firstCharge: 220,
+    firstCharge: 317,
   },
   /** A first run's hero who has not moved since he entered a yard keeps the entrance guard this long at most. */
   stillTicks: ticks(3),
@@ -64,6 +96,10 @@ export interface StageRun {
   hands: (SiteKind | null)[];
   /** He came through a stele's door: the yard's first wave waits until its curses are chosen. */
   entering: boolean;
+  /** The Elite door's own elite while it stands (Elite.id), its two picks owed when it falls; null else. */
+  hunt: number | null;
+  /** Each hero's running (systems/running.ts), by owner: his eased way and the ticks he has kept it up. */
+  runs: { x: number; y: number; t: number }[];
   /** Yards cleared. */
   cleared: number;
   /** In the hall: ticks until the foe comes in, 0 once it has. */
@@ -96,6 +132,16 @@ export function yardWave(wave: number): number {
   return ((wave - 1) % YARD.waves) + 1;
 }
 
+/** Whether the run's yards hold STAGE.horde's horde: every stage but a first run's. */
+export function stageHorde(c: RunConfig): boolean {
+  return stageRun(c) && !c.firstRun;
+}
+
+/** Entry of the yard wave `wave` is in, in a STAGE.horde table of the four yards; the hall's is the last one's. */
+export function ofYard(table: readonly number[], wave: number): number {
+  return table[Math.min(Math.trunc((Math.max(wave, 1) - 1) / YARD.waves), table.length - 1)];
+}
+
 /** The wave of a chapter's own 50 that wave `wave` of the run stands on: on a stage the curve pressed into its waves, else itself. */
 export function curveWave(c: RunConfig, wave: number): number {
   if (!stageRun(c) || wave < 1) return wave;
@@ -115,7 +161,7 @@ export function runLadder(c: RunConfig, table: readonly number[], shares: readon
 export function runHurt(c: RunConfig, wave: number): number {
   const pct = rampChapter(runLadder(c, LADDER.hurt, STAGE.share, HARD.hurt), curveWave(c, wave));
   if (!stageRun(c)) return pct;
-  const own = Math.trunc((pct * ofStage(c, STAGE.hurt)) / 100);
+  const own = Math.trunc((pct * (c.firstRun ? STAGE.firstHurt : ofStage(c, STAGE.hurt))) / 100);
   return c.wide ? Math.trunc((own * STAGE.hurtWide) / 100) : own;
 }
 

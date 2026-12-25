@@ -1,4 +1,5 @@
 import { fixedHand, MONK_LEAN, type Card, type PassiveId, type SpellId } from '../content';
+import type { SignId } from '../doors';
 import { inscriptionOf, type InscriptionId } from '../inscriptions';
 import { MAG_FULL, type PlayerCommand } from '../input';
 import { dist2, toFp } from '../math/fixed';
@@ -11,7 +12,7 @@ import { groundGoal } from './groundSense';
 import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { siteChoice, siteGoal, siteScore } from './siteSense';
 import { planWant, roam } from './stagePlay';
-import { campSpot, doorChoice, doorGoal, lapGoal, yardStride } from './yardSense';
+import { campSpot, doorChoice, doorGoal, type DoorHabit, lapGoal, onScreen, yardStride } from './yardSense';
 import { lightsTier, TAGS } from '../synergy';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -24,7 +25,9 @@ import { lightsTier, TAGS } from '../synergy';
 // the wooden fish or the prayer beads it goes after the elite and the boss and lets them into the relic's reach
 // (it still runs from a slam).
 // `skilled` re-decides every tenth of a second, `casual` every 0.4 s and holds the stick in
-// between; `still` never moves: the floor of what a build alone survives; `straight` holds
+// between; `human` plays like `skilled` with a person's limits, slower to react and seeing only what the
+// screen shows; `greedy` is `casual` with a taste for the Coin's door; `still` never moves: the floor of what
+// a build alone survives; `straight` holds
 // on one way the whole run (swerving at most 60 degrees round what is in the way), the player
 // who outruns the horde instead of fighting it; `circle` runs round and round where the run
 // began, whatever is in the way, the player who kites the whole horde in one loop; `kite` (and
@@ -37,11 +40,28 @@ import { lightsTier, TAGS } from '../synergy';
 // a lit altar and break the props near them when calm; in
 // a variety run they walk to a site near when calm (bot/siteSense.ts).
 
-export type BotStyle = 'skilled' | 'casual' | 'still' | 'straight' | 'circle' | 'kite' | 'kitewide' | 'corner' | 'gate';
+/**
+ * `human` is `skilled` with a person's limits (HUMAN_REACTION, his own screen), `greedy` a `casual` who
+ * takes a stage's Coin door first.
+ */
+export type BotStyle =
+  | 'skilled'
+  | 'human'
+  | 'casual'
+  | 'greedy'
+  | 'still'
+  | 'straight'
+  | 'circle'
+  | 'kite'
+  | 'kitewide'
+  | 'corner'
+  | 'gate';
 
-/** Ticks between a style's decisions: a skilled player reacts at once, a casual one late. */
-const REACTION: Record<BotStyle, number> = { skilled: 3, casual: 12, still: 3, straight: 3, circle: 3, kite: 3, kitewide: 3, corner: 3,
-  gate: 3 };
+/** Ticks between a style's decisions, 3 where it is not named: a skilled player reacts at once, a casual one late. */
+const REACTION: Partial<Record<BotStyle, number>> = { casual: 12, greedy: 12 };
+const QUICK = 3;
+/** The `human` style decides again after 6 to 9 ticks, 0.2 to 0.3 s. */
+const HUMAN_REACTION = { least: 6, spread: 4 };
 
 /** How far ahead a step is judged. */
 const LOOK = toFp(260);
@@ -67,25 +87,33 @@ export class Bot {
   private door = -1;
   /** How it spends a full Holy Kick charge in a kick run (bot/kickAim.ts). */
   kick: KickHabit = 'aim';
+  /** The sign it walks to wherever a stage's doors show it; without one, its style's own order (doorChoice). */
+  want?: SignId;
+  /** When the `human` style decides next. */
+  private nextAt = 0;
+  private readonly skilled: boolean;
+  private readonly doors: DoorHabit;
 
   constructor(readonly owner: number, readonly style: BotStyle, seed: number) {
     this.rng = new Prng(seed ^ 0x51ed27);
+    this.skilled = style === 'skilled' || style === 'human';
+    this.doors = this.skilled ? 'bold' : style === 'greedy' ? 'greedy' : 'safe';
   }
 
   command(s: SimState): PlayerCommand {
     const p = s.players.find((q) => q.owner === this.owner)!;
     const cmd: PlayerCommand = { owner: this.owner, tick: s.tick + 1, moveBrad: 0, moveMag: 0 };
     if (p.offer.length > 0) {
-      if (siteHand(p)) return { ...cmd, pick: siteChoice(s, p, this.style === 'skilled') };
+      if (siteHand(p)) return { ...cmd, pick: siteChoice(s, p, this.skilled) };
       const act = cardHabit(s, p);
       if (act) return { ...cmd, ...act };
       cmd.pick = this.choose(p, s.config.inscriptions ?? [], this.plans(s));
       return cmd;
     }
-    if (this.door < 0 || !s.yard?.stage?.doors.length) this.door = doorChoice(s, p, this.style === 'skilled');
+    if (this.door < 0 || !s.yard?.stage?.doors.length) this.door = doorChoice(s, p, this.doors, this.want);
     if (p.dead || (this.style === 'still' && this.door < 0)) return cmd;
     if (wantsKick(s, p, this.kick)) cmd.kick = true;
-    if (s.tick % REACTION[this.style] === 0) this.held = this.heading(s, p);
+    if (this.decides(s.tick)) this.held = this.heading(this.style === 'human' ? seen(s, p) : s, p);
     const [dx, dy] = this.held;
     if (dx !== 0 || dy !== 0) {
       cmd.moveBrad = atan2B(dy, dx) & 65535;
@@ -102,7 +130,14 @@ export class Bot {
 
   /** Whether it plays to the skilled player's plan (bot/stagePlay.ts): in the stages only, the open field's reports stay comparable. */
   private plans(s: SimState): boolean {
-    return this.style === 'skilled' && !!s.yard?.stage;
+    return this.skilled && !!s.yard?.stage;
+  }
+
+  private decides(tick: number): boolean {
+    if (this.style !== 'human') return tick % (REACTION[this.style] ?? QUICK) === 0;
+    if (tick < this.nextAt) return false;
+    this.nextAt = tick + HUMAN_REACTION.least + this.rng.int(HUMAN_REACTION.spread);
+    return true;
   }
 
   /**
@@ -202,6 +237,12 @@ export class Bot {
     });
     return best;
   }
+}
+
+/** The run as the player's screen shows it: the mobs, gems and shots beyond its edges left out. */
+function seen(s: SimState, p: Player): SimState {
+  const shown = onScreen(s, p);
+  return { ...s, mobs: s.mobs.filter(shown), gems: s.gems.filter(shown), bullets: s.bullets.filter(shown), elites: s.elites.filter(shown) };
 }
 
 /**

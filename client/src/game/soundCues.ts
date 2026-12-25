@@ -112,7 +112,7 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return e.owner === local ? 'pick' : null;
     case 'wave':
       return 'wave';
-    // the yard prototype (engine yard.ts): its doors open with the crowd blown up; a side's turn is quiet
+    // a yard (engine yard.ts): its doors open with the crowd blown up; a side's turn is quiet
     case 'yardOpen':
       return 'slam';
     case 'yardSide':

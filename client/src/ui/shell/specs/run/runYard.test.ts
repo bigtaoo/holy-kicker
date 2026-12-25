@@ -1,7 +1,8 @@
-import { FP, STAGE, YARD, yardCount, yardGates } from '@hk/engine';
+import { FP, STAGE, YARD, yardCount, yardGates, type SimEvent } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import { t } from '../../../../i18n';
 import type { SaveData } from '../../../../meta/save';
+import { loadSettings } from '../../../../meta/settings';
 import { liveRun } from '../../../../testkit/liveRun';
 import { clearedChapterOne, deviceWith, endRun, rawKeys, rigShell, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 
@@ -100,6 +101,63 @@ describe('a stage run', { timeout: 60000 }, () => {
     expect(rig.store.load()).toEqual(before);
     expect(rawKeys(rig.texts())).toEqual([]);
     expect(rig.faults).toEqual([]);
+  });
+
+  it.each([['?direct&yard=8-3', false], ['?direct&chapter=1', true]])('%s: a kick puts the hint away on the device: %s',
+    async (query, told) => {
+      const run = await liveRun({ query });
+      const kick = { type: 'holyKick', owner: 0 } as unknown as SimEvent;
+      run.game().onEvents([kick]);
+      expect(loadSettings(run.platform.storage).kickTold).toBe(told);
+    });
+
+  it('shows both signs whole while its doors stand open, and changes yards in the dark, not at once', async () => {
+    const run = await liveRun({ query: '?direct&yard=8-3&wave=4' });
+    run.steer('still');
+    await run.untilSim((s) => s.wave === 4);
+    const s = run.sim();
+    s.waveKills = s.yard!.quota;
+    await run.untilSim((x) => x.yard!.stage!.doors.length > 0, 600);
+    // the cards are their own tests' to show
+    s.yard!.stage!.picks.fill(0);
+    s.gems.length = 0;
+    await run.ticks(30);
+    const game = run.game();
+    const yard = game['yard']!;
+    const signs = yard['doors']!['signs'];
+    const { width, height } = game['app'].screen;
+    const gates = yardGates(!!s.config.wide);
+    const p = s.players[0];
+    for (const { gate } of s.yard!.stage!.doors) {
+      p.x = p.px = gates[gate].x;
+      p.y = p.py = gates[gate].y + 200 * FP;
+      for (let i = 0; i < 120; i++) game['draw'](1, 1 / 60, 1 / 60);
+      const band = game['hudView'].band!;
+      for (const sign of signs.children) {
+        const b = sign.getBounds();
+        expect(b.x).toBeGreaterThan(0);
+        expect(b.x + b.width).toBeLessThan(width);
+        expect(b.y).toBeGreaterThan(Math.max(band.bottom, band.column) + game['vp'].playY);
+        expect(b.y + b.height).toBeLessThan(height);
+      }
+    }
+
+    // through the door he stands at: the dark has fallen by the change, and clears with the run stopped
+    const dark = yard['dark'];
+    expect(dark.visible).toBe(false);
+    let before = 0;
+    run.steer({ x: 0, y: -1 });
+    await run.untilSim((x) => {
+      if (x.yard!.n === 1) before = dark.visible ? dark.alpha : 0;
+      return x.yard!.n === 2;
+    }, 600);
+    run.steer('still');
+    expect(before).toBeGreaterThan(0.5);
+    game['draw'](1, 0, 1 / 60);
+    expect(dark.alpha).toBe(1);
+    for (let i = 0; i < 15; i++) game['draw'](1, 0, 1 / 60);
+    expect(dark.visible).toBe(false);
+    expect(run.faults).toEqual([]);
   });
 
   it('goes from the horde through a door, and into the hall, with its yards on the HUD and no wave', async () => {

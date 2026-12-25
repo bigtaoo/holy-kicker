@@ -2,7 +2,7 @@ import { TICK_RATE, YARD, yardWarns, type Yard } from '@hk/engine';
 import type { Vec } from './camera';
 import { foeNear } from './doorPlan';
 
-// How a yard looks (the yard prototype, engine yard.ts), the pure part: how bright each side's gates
+// How a yard looks (engine yard.ts), the pure part: how bright each side's gates
 // burn, the short dark while the hero changes yards, each yard's ground tint, and the camera kept
 // inside the walls. No Pixi here, so it is tested next to the source; yardView.ts draws it.
 
@@ -10,9 +10,10 @@ import { foeNear } from './doorPlan';
 export const GATE_DIM = 0.22;
 /** The next side's gates blink this many times a second while they warn. */
 const BLINK_HZ = 2.5;
-/** Real seconds from dark to clear at a yard's change, and the dark's depth; it falls as fast before it. */
+/** Seconds the dark takes to fall before a yard's change, and to clear after it. */
 export const DIM_HALF = 0.15;
-const DIM_MAX = 0.85;
+/** Real seconds it stays whole after the change: his step to the entrance is drawn over a tick, and the camera cuts. */
+export const DIM_HOLD = 0.05;
 
 /** How bright side `side`'s gates burn, 0 to 1, `alpha` of the way through the last tick. */
 export function gateLevel(y: Yard, side: number, alpha: number): number {
@@ -29,14 +30,14 @@ export function gateLevel(y: Yard, side: number, alpha: number): number {
 }
 
 /**
- * The dark over the field, 0 to 1: it falls over the last ticks of the pause, is darkest as the hero
- * stands in the next yard, and clears again. `since` is the seconds since the yard last changed.
+ * The dark over the field, 0 to 1: it falls as the change comes near, is whole as the hero stands in the
+ * next yard, and clears again. `since` is the seconds since the yard last changed. A stage holds its pause
+ * while the doors stand open and changes as he walks through one, `through` seconds from now (throughIn).
  */
-export function yardDim(y: Yard, alpha: number, since: number): number {
-  const out = since < DIM_HALF ? 1 - since / DIM_HALF : 0;
-  const left = (y.pause - alpha) / TICK_RATE;
-  const into = y.pause > 0 && left < DIM_HALF ? 1 - Math.max(0, left) / DIM_HALF : 0;
-  return DIM_MAX * Math.max(out, into);
+export function yardDim(y: Yard, alpha: number, since: number, through = Infinity): number {
+  const out = 1 - Math.max(0, since - DIM_HOLD) / DIM_HALF;
+  const left = y.stage ? through : y.pause > 0 ? (y.pause - alpha) / TICK_RATE : Infinity;
+  return Math.max(0, Math.min(1, Math.max(out, 1 - left / DIM_HALF)));
 }
 
 /** The ground's multiply tint by yard: as drawn, then dew blue, moss, dusk violet and dry straw. */

@@ -279,7 +279,7 @@ export interface SimState {
   ground?: Ground;
   /** Run variety (variety.ts, systems/variety.ts): only on a run with RunConfig.variety, else missing (old runs hash as they did). */
   variety?: Variety;
-  /** The yard prototype (yard.ts): only on a run with RunConfig.yard, else missing. */
+  /** The walled yard he is in (yard.ts): only on a run with RunConfig.yard, else missing. */
   yard?: Yard;
   volleyT: number;
   zoneT: number;

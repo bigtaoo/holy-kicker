@@ -60,7 +60,7 @@ export function beginWave(s: SimState, wave: number): void {
       comeBack(s, p, m);
     }
   }
-  if (s.yard) s.yard.quota = waveQuota(base, s.config.wide === true);
+  if (s.yard) s.yard.quota = waveQuota(s, wave, base);
   // a first run's opening packs: the first pack's angle, or -1
   const packed1 = wave === 1 && s.config.firstRun && !walledRun(s.config) ? s.ai.int(65536) : -1;
   for (let n = s.mobs.length - extra; n < horde; n++) {
@@ -92,7 +92,7 @@ export function beginWave(s: SimState, wave: number): void {
     // a stage's yard takes one of them
     for (const kind of stageRun(s.config) ? kinds.slice(0, 1) : kinds) eliteIn(s, kind);
   }
-  if (more === 'comes') eliteIn(s, chapterElite(s.config.chapter));
+  if (more === 'comes') s.yard!.stage!.hunt = eliteIn(s, chapterElite(s.config.chapter));
   if (isMidBoss(wave, last) && s.config.chapter >= 2) {
     // the previous chapter's boss, empowered (the demon, on the temple map from chapter 6, as it is)
     spawnPoint(s, p.x, p.y, at);
@@ -116,13 +116,14 @@ export function beginWave(s: SimState, wave: number): void {
   }
 }
 
-/** An elite of `kind` comes in. */
-function eliteIn(s: SimState, kind: EliteKind): void {
+/** An elite of `kind` comes in; its id. */
+function eliteIn(s: SimState, kind: EliteKind): number {
   const p = s.players[0];
   const e = newEliteOf(s, kind);
   spawnPoint(s, p.x, p.y, e);
   arm(s, e, false);
   s.elites.push(e);
+  return e.id;
 }
 
 /**

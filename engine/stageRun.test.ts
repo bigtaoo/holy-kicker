@@ -5,10 +5,15 @@ import { DEFAULT_RUN, type RunConfig } from './config';
 import { drawOffers } from './doors';
 import { Engine } from './Engine';
 import type { SimEvent } from './events';
+import { hashState } from './hash';
+import { MAG_FULL, type PlayerCommand } from './input';
 import { TICK_RATE } from './math/fixed';
-import { startAt } from './systems/waves';
+import { BRAD_FULL } from './math/trig';
+import { blowShare, gemShare, hordeSize, openingShare, runMobHp, startAt } from './systems/waves';
+import type { SimState } from './state';
+import { hurtPlayer } from './systems/players';
 import { chargePercent, curveWave, hallWave, runHp, runHurt, runLadder, STAGE, stageConfig } from './stage';
-import { YARD } from './yard';
+import { YARD, yardHalf } from './yard';
 
 // A stage from its first yard to the end of its hall (stage.ts, systems/yardStep.ts, doorStep.ts, hallStep.ts).
 
@@ -20,6 +25,15 @@ const stage = (chapter: number, n: number, more: Partial<RunConfig> = {}): RunCo
   ...stageConfig(chapter, n),
   ...more,
 });
+
+/** The health of a hero no blow fells, not even an ungeared one's in hard mode. */
+const HARDY = 1_000_000;
+
+/** Whether `b` stands inside the walls. */
+function inYard(s: SimState, b: { x: number; y: number }): boolean {
+  const h = yardHalf(s.config.wide === true);
+  return Math.abs(b.x) <= h.w && Math.abs(b.y) <= h.h;
+}
 
 /** Plays a hero whom nothing kills to the end of the stage; every event goes to `see`. */
 function play(c: RunConfig, see: (e: Engine, events: SimEvent[]) => void = () => {}): Engine {
@@ -53,6 +67,34 @@ describe('a stage', () => {
     expect(most).toBeLessThanOrEqual(YARD.fieldMax + 40);
   });
 
+  it.each([['hard mode', { hard: true }], ['two heroes', { players: 2 }]] as [string, Partial<RunConfig>][])(
+    'is played to its end in %s, and again the same from its commands',
+    (_, more) => {
+      const c = stage(6, 3, more);
+      const e = new Engine(c);
+      const bots = Array.from({ length: c.players }, (_n, o) => new Bot(o, 'casual', c.seed + o));
+      const log: PlayerCommand[][] = [];
+      const yards = new Set<number>();
+      while (e.state.outcome === 'playing' && e.state.tick < 20 * 60 * TICK_RATE) {
+        for (const p of e.state.players) p.hp = p.maxHp = HARDY;
+        const commands = bots.map((b) => b.command(e.state));
+        log.push(commands);
+        e.step(commands);
+        yards.add(e.state.yard!.n);
+        // both go through the door together: nobody is left outside the walls
+        if (e.state.tick % 90 === 0) { for (const p of e.state.players) expect(inYard(e.state, p)).toBe(true); }
+      }
+      expect(e.state.outcome).toBe('won');
+      expect([...yards]).toEqual([1, 2, 3, 4, 5]);
+      const again = new Engine(c);
+      for (const commands of log) {
+        for (const p of again.state.players) p.hp = p.maxHp = HARDY;
+        again.step(commands);
+      }
+      expect(hashState(again.state)).toBe(hashState(e.state));
+    },
+  );
+
   it('opens no gate in the wall the hero came in by', () => {
     const e = new Engine(stage(1, 1));
     const bot = new Bot(0, 'casual', 5);
@@ -79,13 +121,38 @@ describe('a stage', () => {
     expect(runHp(stage(8, 5), 17)).toBeGreaterThan(runHp(c, 17));
   });
 
-  it("takes its own share of the chapter's extra, less of it for health", () => {
+  it('is as full from its first wave as in its last, in every chapter alike', () => {
+    for (const chapter of [1, 8, 18]) {
+      const s = new Engine(stage(chapter, 2)).state;
+      expect(s.mobs).toHaveLength(STAGE.horde.field[0]);
+      expect(s.yard!.quota).toBe(STAGE.horde.kills[0]);
+      // the open field's shares of a crowded opening are not a stage's: its mobs are whole, its gems and blows its own
+      expect(runMobHp(s.config, 1)).toBeGreaterThanOrEqual(runMobHp({ ...s.config, chapter: 1 }, 1));
+      expect(gemShare(s.config, 1)).toBe(STAGE.horde.gems[0]);
+      expect(blowShare(s.config, 1)).toBe(STAGE.horde.blow);
+    }
+    const c = stage(8, 2);
+    expect([4, 5, 12, 16].map((w) => gemShare(c, w))).toEqual([0, 1, 2, 3].map((i) => STAGE.horde.gems[i]));
+    expect(gemShare(c, 17)).toBe(STAGE.hall.gems);
+    expect(new Engine(stage(8, 2, { wide: true })).state.yard!.quota)
+      .toBe(Math.trunc((STAGE.horde.kills[0] * STAGE.horde.killsWide) / 100));
+    for (const n of STAGE.horde.field) expect(n).toBeLessThanOrEqual(YARD.fieldMax);
+  });
+
+  it("leaves a first run the chapter's own waves", () => {
+    const c = stage(1, 1, { firstRun: true });
+    expect(new Engine(c).state.mobs).toHaveLength(Math.trunc((hordeSize(1, 1) * YARD.hordePercent) / 100));
+    expect(gemShare(c, 1)).toBe(openingShare(1, 1));
+    expect(blowShare(c, 1)).toBe(openingShare(1, 1));
+  });
+
+  it("takes its own share of the chapter's extra, more of it for health from stage to stage", () => {
     const extra = (n: number, shares: readonly number[]) => runLadder(stage(8, n), LADDER.hurt, shares, 100) - 100;
     const whole = LADDER.hurt[7] - 100;
     for (let n = 1; n <= STAGE.count; n++) {
       expect(extra(n, STAGE.share)).toBe(Math.trunc((whole * STAGE.share[n - 1]) / 100));
-      expect(extra(n, STAGE.hpShare)).toBeLessThan(extra(n, STAGE.share));
     }
+    expect(extra(STAGE.count, STAGE.hpShare)).toBeGreaterThan(extra(1, STAGE.hpShare));
     // off a stage the chapter's own percent stands
     expect(runLadder({ ...DEFAULT_RUN, chapter: 8 }, LADDER.hurt, STAGE.share, 100)).toBe(LADDER.hurt[7]);
   });
@@ -97,5 +164,52 @@ describe('a stage', () => {
     expect([chargePercent(first, STAGE.waves), chargePercent(first, STAGE.waves + 1)]).toEqual([100, STAGE.hall.firstCharge]);
     expect(chargePercent(stage(1, 1), STAGE.waves + 1)).toBe(100);
     expect(chargePercent({ ...DEFAULT_RUN, firstRun: true }, STAGE.waves + 1)).toBe(100);
+  });
+});
+
+describe("a stage's blows on a hero who keeps running", () => {
+  /** What one blow takes from a hero who has kept running for `t` ticks. */
+  const blow = (c: RunConfig, t: number) => {
+    const s = new Engine(c).state;
+    const p = s.players[0];
+    p.maxHp = p.hp = 1_000_000;
+    p.hurtCd = 0;
+    s.yard!.stage!.runs[0].t = t;
+    hurtPlayer(s, [], 0, 1000);
+    return p.maxHp - p.hp;
+  };
+
+  it('grow with every spell of it from chapter 3 on', () => {
+    const { from, every, hurt, most } = STAGE.chase;
+    const c = stage(from, 3);
+    const calm = blow(c, every - 1);
+    const at = (n: number) => Math.trunc((calm * (100 + n * hurt)) / 100);
+    expect(blow(c, every)).toBe(at(1));
+    expect(blow(c, 3 * every)).toBe(at(3));
+    expect(blow(c, most * every)).toBe(at(most));
+    const early = stage(from - 1, 3);
+    expect(blow(early, most * every)).toBe(blow(early, 0));
+  });
+
+  it('count him running round a wide loop up to a most, through a stumble, and fade once he stands', () => {
+    const { every, fade, most } = STAGE.chase;
+    const e = new Engine(stage(3, 3));
+    const p = e.state.players[0];
+    const run = e.state.yard!.stage!.runs[0];
+    const go = (moveMag: number, i: number): void => {
+      p.hp = p.maxHp;
+      e.step([{ owner: 0, tick: e.state.tick, moveBrad: (i * 240) % BRAD_FULL, moveMag, pick: 0 }]);
+    };
+    for (let i = 0; i < 4 * TICK_RATE; i++) go(MAG_FULL, i);
+    expect(run.t).toBeGreaterThan(TICK_RATE);
+    expect(run.t).toBeLessThanOrEqual(4 * TICK_RATE);
+    run.t = every * most - 1;
+    for (let i = 0; i < 3; i++) go(MAG_FULL, i);
+    expect(run.t).toBe(every * most);
+    for (let i = 0; i < TICK_RATE; i++) go(0, i);
+    expect(run.t).toBeGreaterThanOrEqual(every * most - fade * TICK_RATE);
+    expect(run.t).toBeLessThan(every * most);
+    for (let i = 0; i < Math.trunc((every * most) / fade); i++) go(0, i);
+    expect(run.t).toBe(0);
   });
 });

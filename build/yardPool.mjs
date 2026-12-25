@@ -39,21 +39,31 @@ function tuned(source, edits, wide) {
   return out;
 }
 
-/** The STAGE table's source with the command line's numbers in it: `stage.reach=30` for every stage, `stage.hurt=100,110,...` one each. */
+/**
+ * The STAGE table's source with the command line's numbers in it: `stage.reach=30` for every stage,
+ * `stage.hurt=100,110,...` one each, `stage.hall.gems=20` in a group.
+ */
 function tunedStage(source, edits) {
   let out = source;
   for (const [key, value] of Object.entries(edits).filter(([k]) => k.startsWith(STAGE_KEY))) {
-    const name = key.slice(STAGE_KEY.length);
+    // `stage.hall.gems` is the first `gems` from the group `hall` on
+    const path = key.slice(STAGE_KEY.length).split('.');
+    const name = path.pop();
+    const from = path.length ? out.search(new RegExp(`\\b${path[0]}: \\{`)) : 0;
+    if (from < 0) throw new Error(`no group ${path[0]} in the STAGE table`);
+    const head = out.slice(0, from);
+    let tail = out.slice(from);
     const list = new RegExp(`\\b${name}: \\[([\\d, ]+)\\]`);
     const one = new RegExp(`\\b${name}: ((?:ticks\\()?)[\\d.]+`);
     const given = value.split(',').map(Number);
-    if (list.test(out)) {
-      out = out.replace(list, (_, now) => {
+    if (list.test(tail)) {
+      tail = tail.replace(list, (_, now) => {
         const all = now.split(',');
         return `${name}: [${all.map((_n, i) => given[i] ?? given[given.length - 1]).join(', ')}]`;
       });
-    } else if (one.test(out)) out = out.replace(one, `${name}: $1${given[0]}`);
+    } else if (one.test(tail)) tail = tail.replace(one, `${name}: $1${given[0]}`);
     else throw new Error(`no number ${name} in the STAGE table`);
+    out = head + tail;
   }
   return out;
 }
@@ -141,13 +151,21 @@ function onWorkers(jobs, url, done) {
   let next = 0;
   let left = jobs.length;
   return new Promise((resolve, reject) => {
+    let stopping = false;
     const workers = Array.from({ length: count }, () => new Worker(new URL(import.meta.url), { workerData: { yardProbe: url } }));
-    const stop = () => Promise.all(workers.map((w) => w.terminate()));
+    const stop = () => {
+      stopping = true;
+      return Promise.all(workers.map((w) => w.terminate()));
+    };
     for (const w of workers) {
       const feed = () => {
         if (next < jobs.length) w.postMessage({ i: next, job: jobs[next++] });
       };
       w.on('error', (e) => void stop().then(() => reject(e)));
+      // one that ends by itself takes its run with it: without this the others finish and the tool waits for ever
+      w.on('exit', (code) => {
+        if (!stopping) void stop().then(() => reject(new Error(`a worker ended with code ${code}, ${left} runs were still to come`)));
+      });
       w.on('message', ({ i, r }) => {
         done(jobs[i], r);
         if (--left === 0) void stop().then(resolve);

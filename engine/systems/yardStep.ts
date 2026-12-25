@@ -1,22 +1,19 @@
-// The yard prototype's rules (its numbers, field and state: yard.ts): the horde's side turns, a wave
+// The yards' rules (their numbers, field and state: yard.ts): the horde's side turns, a wave
 // ends on its kills, and in mode 'five' the doors open after every YARD.waves waves: the horde blows
 // up, its gems fly in, and after a pause the hero enters the next yard. waveStep.ts runs them and
 // starts the waves.
 import { SETUP } from '../config';
-import { SIGN_YARD } from '../doors';
 import type { SimEvent } from '../events';
 import { teleport, underground, type SimState } from '../state';
-import { hallWave, STAGE, type StageRun } from '../stage';
-import { YARD, YARD_SIDES, yardHalf, type Yard } from '../yard';
+import { hallWave, ofYard, STAGE, stageHorde, type StageRun, yardWave } from '../stage';
+import { ENTRANCE_SIDE, LATER_SIDES, YARD, YARD_SIDES, yardHalf, type Yard } from '../yard';
 import { choosing } from './build';
 import { castYard, coinGem, coinYard } from './coinYard';
 import { leaveGems } from './combat';
-import { dealPicks, doorTaken, enterSign, newStage, setDoors } from './doorStep';
+import { curseHorde } from './curses';
+import { dealPicks, doorTaken, enterSign, newStage, payHunt, setDoors } from './doorStep';
 import { sweepGems } from './drops';
 import { spawnPoint } from './horde';
-
-/** The side the hero enters a yard by (YARD_SIDES 'bottom'). */
-const ENTRANCE_SIDE = YARD_SIDES.indexOf('bottom');
 
 /** Ticks a rest topped up every tick lasts. */
 const TOP_UP = 2;
@@ -38,27 +35,41 @@ export function newYard(s: SimState, n: number): Yard {
 /** The side a stage's horde turns to after `side`: from yard 2 on never the wall the hero came in by, which has no gates. */
 function nextSide(s: SimState, n: number, side: number): number {
   if (n === 1) return otherSide(s, side);
-  const open = YARD_SIDES.map((_, i) => i).filter((i) => i !== side && i !== ENTRANCE_SIDE);
+  const open = LATER_SIDES.filter((i) => i !== side);
   return open[s.ai.int(open.length)];
 }
 
-/** The mobs wave `wave`'s `horde` keeps in a yard: in a stage never more than YARD.fieldMax, more in a swarm yard and fewer in its hall. */
+/**
+ * The mobs wave `wave` keeps in a yard, `horde` being the chapter's own on it: a stage has a table of its own,
+ * never more than YARD.fieldMax, and fewer in its hall.
+ */
 export function yardHorde(s: SimState, wave: number, horde: number): number {
-  const own = Math.trunc((horde * YARD.hordePercent) / 100);
+  const own = stageHorde(s.config)
+    ? curseHorde(s, STAGE.horde.field[yardWave(Math.min(wave, STAGE.waves)) - 1])
+    : Math.trunc((horde * YARD.hordePercent) / 100);
   if (!s.yard?.stage) return own;
-  const held = Math.min(coinYard(s) ? Math.trunc((own * SIGN_YARD.coin.horde) / 100) : own, YARD.fieldMax);
+  const held = Math.min(own, YARD.fieldMax);
   return hallWave(s.config, wave) ? Math.trunc((held * STAGE.hall.hordePercent) / 100) : held;
 }
 
-/** The kills that end a wave of `horde`. */
-export function waveQuota(horde: number, wide: boolean): number {
-  return Math.trunc((horde * (wide ? YARD.killPercentWide : YARD.killPercent)) / 100);
+/** The kills that end wave `wave`, `horde` being the chapter's own horde on it. */
+export function waveQuota(s: SimState, wave: number, horde: number): number {
+  const wide = s.config.wide === true;
+  if (stageHorde(s.config)) {
+    const kills = curseHorde(s, ofYard(STAGE.horde.kills, wave));
+    return wide ? Math.trunc((kills * STAGE.horde.killsWide) / 100) : kills;
+  }
+  const kills = Math.trunc((horde * (wide ? YARD.killPercentWide : YARD.killPercent)) / 100);
+  return s.yard?.stage ? Math.trunc((kills * STAGE.firstKills) / 100) : kills;
 }
 
 /** A yard's tick: 'fight' while the horde is on, 'wait' while its doors stand open, 'next' as the next yard's first wave is due. */
 export function yardTick(s: SimState, y: Yard, events: SimEvent[]): 'fight' | 'wait' | 'next' {
   const st = y.stage;
-  if (st) dealPicks(s, st, events);
+  if (st) {
+    payHunt(s, st);
+    dealPicks(s, st, events);
+  }
   if (st?.entering) {
     if (st.hands.includes('stele') || choosing(s)) return 'wait';
     st.entering = false;
@@ -99,7 +110,7 @@ export function yardTick(s: SimState, y: Yard, events: SimEvent[]): 'fight' | 'w
  * last wave the doors open instead, and it starts in the next yard.
  */
 export function yardOver(s: SimState, y: Yard, events: SimEvent[]): boolean {
-  if (s.waveKills < y.quota && s.waveT < YARD.gateTicks) return false;
+  if (s.waveKills < y.quota && s.waveT < (stageHorde(s.config) ? STAGE.horde.gateTicks : YARD.gateTicks)) return false;
   if (s.config.yard === 'five' && s.wave % YARD.waves === 0) {
     openDoors(s, y, events);
     return false;
@@ -172,8 +183,9 @@ function enterYard(s: SimState, n: number): void {
     list.length = 0;
   const st = s.yard.stage;
   if (st && n === YARD.yards) {
-    // the hall is its foe's: no elite follows him in
+    // the hall is its foe's: no elite follows him in, and one still hunted pays nothing any more
     s.elites.length = 0;
+    st.hunt = null;
     st.foeT = STAGE.hall.foeTicks;
   }
   if (st) st.stillT = s.config.firstRun ? STAGE.stillTicks : 0;

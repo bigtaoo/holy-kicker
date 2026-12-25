@@ -55,8 +55,8 @@ export const SIGNS: Readonly<Record<SignId, SignRule>> = {
 
 /** What the signs do to their yard and what they pay (docs/yard-design.md "Doors"). */
 export const SIGN_YARD = {
-  /** Free picks an Elite and a Sutra yard pay. */
-  picks: { sutra: 1, elite: 2 },
+  /** Free picks a cleared Sutra yard pays, the Elite door's elite as it falls, and the altar for the blood given it. */
+  picks: { sutra: 1, elite: 2, blood: 2 },
   /** Copper a yard pays on top, in percent of a yard's: Coin, a won Bell, and every yard cleared under a Stele's curse. */
   copper: { coin: 100, bell: 100, stele: 50 },
   /** The wave of its yard the Elite's second elite comes on, and the one the Bell's trial starts with. */
@@ -64,17 +64,23 @@ export const SIGN_YARD = {
   bellWave: 2,
   /** What the Bell's felling trial asks for: a yard's horde falls five times as fast as the open field's (VARIETY.trial.kills). */
   bellKills: 200,
+  /** Health a Medicine door gives as he comes through it, and as its yard is cleared, in percent of the most a hero has. */
+  heal: { enter: 50, clear: 100 },
   /**
-   * The swarm yard: the map's pack kind alone, this many percent of the yard's mobs (up to
-   * YARD.fieldMax) at this percent of the kind's health, each leaving `gems` times a horde mob's gem.
-   * It takes as many kills as a plain yard, so a wave of it brings `gems` times the experience.
+   * The swarm yard: the map's pack kind alone at this percent of its health, each leaving this percent
+   * of a horde mob's gem. It is as full as a plain yard, which is near YARD.fieldMax already.
    */
-  coin: { horde: 150, hp: 50, gems: 2 },
+  coin: { hp: 50, gems: 150 },
 };
 
 /** Mobs a run's felling trial asks for. */
 export function trialKills(c: RunConfig): number {
   return stageRun(c) ? SIGN_YARD.bellKills : VARIETY.trial.kills;
+}
+
+/** Picks a run's blood altar gives for the blood: one at the wayside, more behind a door, which costs a yard. */
+export function bloodPicks(c: RunConfig): number {
+  return stageRun(c) ? SIGN_YARD.picks.blood : 1;
 }
 
 /** A first run's doors, one after each yard. */

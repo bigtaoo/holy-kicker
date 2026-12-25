@@ -1,14 +1,16 @@
+import { VIEW, VIEW_WIDE } from '../config';
 import type { SignId } from '../doors';
 import { toFp } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
 import { wallLimit, within } from '../walls';
-import { YARD, yardGates } from '../yard';
+import { YARD, yardGates, yardHalf } from '../yard';
 
 // What the bots know of a yard's walls (yard.ts): a step into a wall gets nowhere, so it is judged
 // where it ends (yardStride); the two styles that try to beat the yard by standing: `corner` in the
 // nearest corner, `gate` in the gate the horde is coming through; the lap the circling styles run
-// along the walls (lapGoal); and which of a stage's doors a style walks to (doorChoice).
+// along the walls (lapGoal); which of a stage's doors a style walks to (doorChoice); and what of the
+// yard a player's screen shows (onScreen).
 
 /** Standing this near its spot, a camping bot stops. */
 const ARRIVED = toFp(20);
@@ -22,22 +24,40 @@ export function yardStride(s: SimState, p: Player, dx: number, dy: number): [num
 
 /**
  * The signs a style walks to, the wanted first (docs/yard-design.md "Doors"): the safe ones for a casual
- * player. A skilled one knows what they are worth: the Coin's double experience first, the Elite's chest
- * before the lesser safe ones, and the Stele, whose curse pays only copper, last.
+ * player, the Sutra before the Coin or, `greedy`, the Coin before all. A skilled one knows what they are
+ * worth: the Coin's double experience first, the Elite's chest before the lesser safe ones, and the Stele,
+ * whose curse pays only copper, last.
  */
-const SAFE_FIRST: readonly SignId[] = ['sutra', 'coin', 'medicine', 'merchant', 'bell', 'blood', 'elite', 'stele'];
-const BOLD_FIRST: readonly SignId[] = ['coin', 'sutra', 'elite', 'medicine', 'merchant', 'bell', 'blood', 'stele'];
+const DOOR_ORDER = {
+  safe: ['sutra', 'coin', 'medicine', 'merchant', 'bell', 'blood', 'elite', 'stele'],
+  greedy: ['coin', 'sutra', 'medicine', 'merchant', 'bell', 'blood', 'elite', 'stele'],
+  bold: ['coin', 'sutra', 'elite', 'medicine', 'merchant', 'bell', 'blood', 'stele'],
+} as const satisfies Record<string, readonly SignId[]>;
+export type DoorHabit = keyof typeof DOOR_ORDER;
 /** Under this percent of his health any style wants the Medicine. */
 const MEDICINE_UNDER = 60;
 
-/** The gate of the door `p` walks to among those standing open, -1 while none does. */
-export function doorChoice(s: SimState, p: Player, bold: boolean): number {
+/**
+ * The gate of the door `p` walks to among those standing open, -1 while none does. With `want` he takes that sign
+ * wherever it shows, hurt or not: how the tool weighs one sign against a bot's usual choice.
+ */
+export function doorChoice(s: SimState, p: Player, habit: DoorHabit, want?: SignId): number {
   const doors = s.yard?.stage?.doors ?? [];
   if (doors.length === 0) return -1;
   const hurt = p.hp * 100 < p.maxHp * MEDICINE_UNDER;
-  const order = bold ? BOLD_FIRST : SAFE_FIRST;
-  const rank = (sign: SignId | 'hall') => (sign === 'hall' || (hurt && sign === 'medicine') ? -1 : order.indexOf(sign));
+  const order: readonly SignId[] = DOOR_ORDER[habit];
+  const rank = (sign: SignId | 'hall') => sign === want ? -2 : sign === 'hall' || (hurt && sign === 'medicine') ? -1 : order.indexOf(sign);
   return doors.reduce((best, d) => (rank(d.sign) < rank(best.sign) ? d : best)).gate;
+}
+
+/** Whether a thing is on the screen of `p`'s player. In a yard the camera stops at the walls, like the client's. */
+export function onScreen(s: SimState, p: Player): (o: { x: number; y: number }) => boolean {
+  const wide = s.config.wide === true;
+  const v = wide ? VIEW_WIDE : VIEW;
+  const half = yardHalf(wide);
+  const cx = s.yard ? within(p.x, Math.max(0, half.w - v.halfW)) : p.x;
+  const cy = s.yard ? within(p.y, Math.max(0, half.h - v.halfH)) : p.y;
+  return (o) => Math.abs(o.x - cx) <= v.halfW && Math.abs(o.y - cy) <= v.halfH;
 }
 
 /** The way into the door in gate `gate`. */

@@ -1,7 +1,7 @@
 import { YARD_SIDES } from '@hk/engine';
 import { inSideWall, type Field } from './arenaWalls';
 
-// Where a yard's walls and gates stand (the yard prototype), in world units, without Pixi; yardWalls.ts
+// Where a yard's walls and gates stand (engine yard.ts), in world units, without Pixi; yardWalls.ts
 // draws it. The view looks down at a slant, so the walls differ by side: the top one stands up past the
 // field with an archway at each gate; the bottom one shows its coping first and its face below that, so
 // it hides none of the field; the side ones are seen from above. Their gates open between two lantern posts.

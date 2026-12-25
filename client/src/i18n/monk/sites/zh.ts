@@ -9,7 +9,7 @@ export const monkSitesZh: Table<typeof monkSitesEn> = {
       sutra: '经书',
       medicine: '良药',
       coin: '铜钱',
-      elite: '精英',
+      elite: '猎杀精英',
       merchant: '云游商人',
       blood: '血祭坛',
       bell: '试炼钟',
@@ -24,7 +24,7 @@ export const monkSitesZh: Table<typeof monkSitesEn> = {
       reroll: { name: '备用重抽', desc: '多一次卡牌重抽' },
     },
     price: '花费 {n} 铜钱',
-    give: { name: '献血', desc: '失去 {n}% 生命', more: '然后选一张卡' },
+    give: { name: '献血', desc: '失去 {n}% 生命', more: '然后选一张卡', moreMany: '然后选 {n} 张卡' },
     walk: { name: '离开', desc: '什么都不拿' },
     curse: {
       iron: { name: '铁皮', desc: '敌人生命 +{n}%' },

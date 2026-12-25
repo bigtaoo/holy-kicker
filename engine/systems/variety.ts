@@ -1,7 +1,7 @@
 import { CURSE_IDS, SITE_KINDS, VARIETY, WARE_IDS, type CurseId, type SiteKind, type Variety, type WareId } from '../config';
 import type { Card } from '../content';
 import type { SimEvent, WaysideResult } from '../events';
-import { SIGN_YARD, trialKills } from '../doors';
+import { bloodPicks, SIGN_YARD, trialKills } from '../doors';
 import { dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
@@ -245,6 +245,8 @@ export function siteCard(s: SimState, events: SimEvent[], p: Player, index: numb
   } else if (card.id === 'blood') {
     p.hp = Math.max(1, p.hp - Math.max(1, Math.trunc((p.hp * VARIETY.bloodPercent) / 100)));
     p.offer = deal(s, p);
+    const st = s.yard?.stage;
+    if (st) st.picks[p.owner] += bloodPicks(s.config) - 1;
     result = 'blood';
   } else if (card.id !== 'walk') {
     ware(s, events, p, card.id as WareId);

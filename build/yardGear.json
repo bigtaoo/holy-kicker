@@ -1,5 +1,5 @@
 {
-  "about": "What the casual journey's hero brings as he first reaches each chapter: the stats of his gear and training as the chapter before was cleared, and the sutras he has earned by then (client/src/meta/unlocks.ts). From `npm run journey -- casual days=70`, engine 68, 2026-12-24; the lines 'chN cleared on day ...' are chapter N+1's.",
+  "about": "What the casual journey's hero brings as he first reaches each chapter: the stats of his gear and training as the chapter before was cleared, and the sutras he has earned by then (client/src/meta/unlocks.ts). From `npm run journey -- casual days=130`, engine 68, 2026-12-24; the lines 'chN cleared on day ...' are chapter N+1's.",
   "chapters": {
     "2": { "bonus": { "maxHp": 11, "speed": 3, "regen": 3, "crit": 1, "xp": 7, "magnet": 10, "attack": 9 }, "sutras": ["lotus"] },
     "3": { "bonus": { "cooldown": 3, "maxHp": 19, "speed": 5, "regen": 3, "crit": 4, "xp": 11, "magnet": 20, "attack": 22 }, "sutras": ["lotus", "roar"] },
@@ -17,6 +17,9 @@
     "15": { "bonus": { "cooldown": 10, "maxHp": 156, "speed": 21, "area": 14, "regen": 14, "crit": 20, "xp": 26, "magnet": 120, "duration": 10, "guard": 35, "attack": 154 }, "sutras": ["lotus", "halo", "roar", "focus"] },
     "16": { "bonus": { "cooldown": 10, "maxHp": 159, "speed": 21, "area": 14, "regen": 14, "crit": 20, "xp": 28, "magnet": 125, "duration": 10, "guard": 35, "attack": 185 }, "sutras": ["lotus", "halo", "roar", "focus"] },
     "17": { "bonus": { "cooldown": 13, "maxHp": 179, "speed": 23, "area": 14, "regen": 14, "crit": 24, "xp": 28, "magnet": 150, "duration": 10, "guard": 45, "attack": 207 }, "sutras": ["lotus", "halo", "roar", "focus"] },
-    "18": { "bonus": { "cooldown": 13, "maxHp": 192, "speed": 23, "area": 14, "regen": 18, "crit": 27, "xp": 28, "magnet": 150, "duration": 10, "guard": 45, "attack": 226 }, "sutras": ["lotus", "halo", "roar", "focus"] }
+    "18": { "bonus": { "cooldown": 13, "maxHp": 192, "speed": 23, "area": 14, "regen": 18, "crit": 27, "xp": 28, "magnet": 150, "duration": 10, "guard": 45, "attack": 226 }, "sutras": ["lotus", "halo", "roar", "focus"] },
+    "19": { "bonus": { "cooldown": 13, "maxHp": 192, "speed": 23, "area": 14, "regen": 18, "crit": 27, "xp": 30, "magnet": 155, "duration": 10, "guard": 45, "attack": 226 }, "sutras": ["lotus", "halo", "roar", "focus"] },
+    "20": { "bonus": { "cooldown": 13, "maxHp": 192, "speed": 23, "area": 14, "regen": 18, "crit": 27, "xp": 35, "magnet": 155, "duration": 10, "guard": 45, "attack": 242 }, "sutras": ["lotus", "halo", "roar", "focus"] },
+    "21": { "bonus": { "cooldown": 13, "maxHp": 229, "speed": 25, "area": 14, "regen": 23, "crit": 29, "xp": 40, "magnet": 165, "duration": 10, "guard": 55, "attack": 259 }, "sutras": ["lotus", "halo", "roar", "focus"] }
   }
 }

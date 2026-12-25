@@ -9,7 +9,7 @@ export const monkSitesRu: Table<typeof monkSitesEn> = {
       sutra: 'Сутра',
       medicine: 'Лекарство',
       coin: 'Монета',
-      elite: 'Элита',
+      elite: 'Охота на элиту',
       merchant: 'Торговец',
       blood: 'Алтарь крови',
       bell: 'Колокол',
@@ -25,7 +25,7 @@ export const monkSitesRu: Table<typeof monkSitesEn> = {
       reroll: { name: 'Запасная замена', desc: 'Ещё одна замена карт' },
     },
     price: 'Стоит {n} меди',
-    give: { name: 'Отдать кровь', desc: 'Потеряй {n}% здоровья', more: 'и выбери карту' },
+    give: { name: 'Отдать кровь', desc: 'Потеряй {n}% здоровья', more: 'и выбери карту', moreMany: 'и выбери {n} карты' },
     walk: { name: 'Пройти мимо', desc: 'Ничего не брать' },
     curse: {
       iron: { name: 'Железная плоть', desc: 'У врагов на {n}% больше здоровья' },

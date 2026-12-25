@@ -4,10 +4,11 @@ import { DOORS, type Door, type SignId } from '../doors';
 import { Engine } from '../Engine';
 import { stageConfig } from '../stage';
 import type { SimState } from '../state';
+import { toFp } from '../math/fixed';
 import { wallLimit } from '../walls';
 import { YARD, yardGates } from '../yard';
 import { Bot, type BotStyle } from './bot';
-import { doorChoice, lapGoal } from './yardSense';
+import { doorChoice, type DoorHabit, lapGoal, onScreen } from './yardSense';
 
 const stage = (wide = false) => new Engine({ ...DEFAULT_RUN, seed: 5, revives: 0, ...stageConfig(3, 3), ...(wide ? { wide } : {}) }).state;
 
@@ -21,41 +22,53 @@ function open(s: SimState, signs: (SignId | 'hall')[], hp = 100): SimState {
   return s;
 }
 
-const chosen = (signs: (SignId | 'hall')[], hp: number, bold: boolean) => {
+const chosen = (signs: (SignId | 'hall')[], hp: number, habit: DoorHabit, want?: SignId) => {
   const s = open(stage(), signs, hp);
-  return s.yard!.stage!.doors.find((d) => d.gate === doorChoice(s, s.players[0], bold))?.sign;
+  return s.yard!.stage!.doors.find((d) => d.gate === doorChoice(s, s.players[0], habit, want))?.sign;
 };
 
 describe("the bots at a yard's doors", () => {
   it('choose no door while none stands open', () => {
     const s = stage();
-    expect(doorChoice(s, s.players[0], true)).toBe(-1);
+    expect(doorChoice(s, s.players[0], 'bold')).toBe(-1);
   });
 
   it('take the Medicine when hurt, whatever stands beside it', () => {
-    for (const bold of [false, true]) {
-      expect(chosen(['elite', 'medicine'], 59, bold)).toBe('medicine');
-      expect(chosen(['medicine', 'sutra'], 30, bold)).toBe('medicine');
-      expect(chosen(['medicine', 'sutra'], 60, bold)).toBe('sutra');
+    for (const habit of ['safe', 'greedy', 'bold'] as const) {
+      expect(chosen(['elite', 'medicine'], 59, habit)).toBe('medicine');
+      expect(chosen(['medicine', 'sutra'], 30, habit)).toBe('medicine');
+      expect(chosen(['medicine', 'sutra'], 60, habit)).toBe('sutra');
     }
   });
 
   it('take the safe sign as a casual player', () => {
     for (const risky of ['elite', 'stele'] as const)
-      for (const safe of ['sutra', 'coin', 'medicine', 'merchant'] as const) expect(chosen([risky, safe], 100, false)).toBe(safe);
+      for (const safe of ['sutra', 'coin', 'medicine', 'merchant'] as const) expect(chosen([risky, safe], 100, 'safe')).toBe(safe);
   });
 
   it('take what makes the run strongest as a skilled one: the coin, then the sutra, then the elites, never the stele', () => {
-    expect(chosen(['sutra', 'coin'], 100, true)).toBe('coin');
-    expect(chosen(['elite', 'sutra'], 100, true)).toBe('sutra');
+    expect(chosen(['sutra', 'coin'], 100, 'bold')).toBe('coin');
+    expect(chosen(['elite', 'sutra'], 100, 'bold')).toBe('sutra');
     for (const other of ['medicine', 'merchant', 'bell', 'blood'] as const) {
-      expect(chosen([other, 'elite'], 100, true)).toBe('elite');
-      expect(chosen(['stele', other], 100, true)).toBe(other);
+      expect(chosen([other, 'elite'], 100, 'bold')).toBe('elite');
+      expect(chosen(['stele', other], 100, 'bold')).toBe(other);
     }
   });
 
+  it('put the Coin before the Sutra as a greedy casual one', () => {
+    expect(chosen(['sutra', 'coin'], 100, 'safe')).toBe('sutra');
+    expect(chosen(['sutra', 'coin'], 100, 'greedy')).toBe('coin');
+    expect(chosen(['elite', 'medicine'], 100, 'greedy')).toBe('medicine');
+  });
+
+  it('take a sign they are told to want wherever it shows, hurt or not, and their own order elsewhere', () => {
+    expect(chosen(['medicine', 'stele'], 20, 'safe', 'stele')).toBe('stele');
+    expect(chosen(['medicine', 'sutra'], 100, 'safe', 'stele')).toBe('sutra');
+    expect(chosen(['hall'], 100, 'safe', 'stele')).toBe('hall');
+  });
+
   it('walk to the hall by its only door', () => {
-    expect(chosen(['hall'], 20, false)).toBe('hall');
+    expect(chosen(['hall'], 20, 'safe')).toBe('hall');
   });
 
   it('settle on one door for as long as the doors stand open', () => {
@@ -108,5 +121,35 @@ describe('the lap along the walls', () => {
       }
       expect(sides.size).toBe(4);
     }
+  });
+});
+
+describe('what the human style plays by', () => {
+  it('is its own screen, the camera held at the walls', () => {
+    const s = stage();
+    const p = s.players[0];
+    [p.x, p.y] = [0, toFp(1150)];
+    const shown = onScreen(s, p);
+    expect(shown({ x: 0, y: p.y })).toBe(true);
+    // the camera stops at the wall, so the far side of a square yard is out of a portrait screen to the left only
+    expect(shown({ x: toFp(-1100), y: p.y })).toBe(false);
+    expect(shown({ x: 0, y: toFp(-1150) })).toBe(false);
+  });
+
+  it('decides later than the skilled one, and not on a beat', () => {
+    const e = new Engine({ ...DEFAULT_RUN, seed: 5, revives: 0, ...stageConfig(3, 3) });
+    const bot = new Bot(0, 'human', 5);
+    const turns: number[] = [];
+    let last = '';
+    while (e.state.tick < 1200 && e.state.outcome === 'playing') {
+      const c = bot.command(e.state);
+      const way = `${c.moveBrad} ${c.moveMag}`;
+      if (way !== last) turns.push(e.state.tick);
+      last = way;
+      e.step([c]);
+    }
+    const gaps = turns.slice(1).map((t, i) => t - turns[i]).filter((g) => g > 0);
+    expect(gaps.length).toBeGreaterThan(20);
+    expect(new Set(gaps).size).toBeGreaterThan(2);
   });
 });

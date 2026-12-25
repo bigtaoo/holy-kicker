@@ -3,10 +3,10 @@ import type { RunConfig } from './config';
 import type { StageRun } from './stage';
 import type { SimState } from './state';
 
-// The yard prototype (branch yard-prototype; not in any release): chapter 1's first run of twenty
-// waves in a small walled yard. The horde comes in through gates in the walls, most of it through
-// one side at a time, and a wave ends on its kills. This file holds its numbers, its field and its
-// state; the rules run in systems/yardStep.ts.
+// The walled yards a stage (stage.ts) is played in: the horde comes in through gates in the walls, most of
+// it through one side at a time, and a wave ends on its kills. This file holds the yards' numbers, their
+// field and their state; the rules run in systems/yardStep.ts. Without a stage a yard run is the empty yards
+// alone, chapter 1's first run of twenty waves with no doors: what `npm run yard` measures a stage against.
 
 export const YARD = {
   /** Half the field inside the walls: on a phone, and on a landscape screen (RunConfig.wide). */
@@ -52,6 +52,10 @@ export type YardMode = 'five' | 'single';
 /** The walls and their gates, clockwise. */
 export const YARD_SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
+/** The side the hero enters a yard by. From a stage's yard 2 on its wall has no gates: the others are LATER_SIDES. */
+export const ENTRANCE_SIDE = YARD_SIDES.indexOf('bottom');
+export const LATER_SIDES: readonly number[] = YARD_SIDES.map((_, i) => i).filter((i) => i !== ENTRANCE_SIDE);
+
 /** A yard run's own state (SimState.yard), missing on every other run. */
 export interface Yard {
   /** The yard the hero is in, from 1. */
@@ -65,7 +69,7 @@ export interface Yard {
   pause: number;
   /** The kills (SimState.waveKills) that end the wave. */
   quota: number;
-  /** A stage run's own state (stage.ts), missing in the prototype's runs. */
+  /** A stage run's own state (stage.ts), missing in the empty yards. */
   stage?: StageRun;
 }
 

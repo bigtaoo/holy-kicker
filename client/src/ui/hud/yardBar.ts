@@ -3,7 +3,7 @@ import { COLORS } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
 import { beadRow, litBeads } from './beads';
 
-// How far the hero is through a yard (the yard prototype, engine yard.ts yardProgress), under the
+// How far the hero is through a yard (engine yard.ts yardProgress), under the
 // HUD's wave line: a slim string of prayer beads on a red cord like the experience bar's
 // (docs/art-direction.md section 6), lit one by one.
 

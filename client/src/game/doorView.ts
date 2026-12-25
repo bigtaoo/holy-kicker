@@ -6,7 +6,9 @@ import { SLIP_INK, paperSlip } from '../ui/widgets/paperSlip';
 import { fit, label } from '../ui/widgets/text';
 import { TEMPLE } from '../ui/widgets/palette';
 import type { Field } from './arenaWalls';
-import { DOOR_GATES, doorLevel, doorMarks, nearestDoor, wayLevel, type DoorMark } from './doorPlan';
+import type { Vec } from './camera';
+import { doorCam, doorZoom, signSpots, type DoorSight, type SignSize } from './doorCam';
+import { DOOR_GATES, doorLevel, doorMarks, nearestDoor, throughIn, wayLevel, type DoorMark } from './doorPlan';
 import { SHADOW_Z } from './shadow';
 import type { YardWalls } from './yardWalls';
 
@@ -14,10 +16,12 @@ import type { YardWalls } from './yardWalls';
 // middle one alone for the hall, lit gold, each under a paper sign with its picture and its name. A
 // hero who lingers sees a soft light on the ground from his feet towards the nearest one.
 
-/** The sign's middle over the gate's threshold, and its size, in world units. */
-const SIGN = { up: 232, w: 250, h: 188, pad: 26, most: 420, icon: 104, iconY: -28, nameY: 58 };
+/** The sign's size, in UI units: it is drawn at one size on screen, whatever the camera's zoom. */
+const SIGN = { w: 250, h: 188, pad: 26, most: 420, icon: 104, iconY: -28, nameY: 58 };
 /** The cords it hangs by, and how far it sways (radians) and how fast (a second). */
 const CORD = { up: 46, in: 44, width: 8 };
+/** The sign's whole height with its cords. */
+const SIGN_TALL = CORD.up + SIGN.h;
 const SWAY = { turn: 0.025, speed: 1.7 };
 /** The light towards the door: where it starts from the hero's feet, how long and wide it is, and how far short of the door it stops. */
 const WAY = { from: 90, long: 520, near: 34, far: 96, stop: 120, alpha: 0.5, bands: 10 };
@@ -27,6 +31,8 @@ export class DoorView {
   private readonly signs = new Container();
   private readonly way = new Container();
   private marks: readonly DoorMark[] = [];
+  /** Each sign's width, by its name. */
+  private sizes: SignSize[] = [];
   private time = 0;
 
   constructor(world: Container, walls: YardWalls, private readonly field: Field, private readonly icons: ReadonlyMap<string, Texture>,
@@ -56,12 +62,35 @@ export class DoorView {
     this.show(nearestDoor(this.marks, hx, hy), wayLevel(y.stage.openT, alpha), hx, hy);
   }
 
+  /** Seconds until a hero at `at`, moving `step` a tick, is through a door `openT` ticks open; Infinity when he is not on his way. */
+  through(openT: number, alpha: number, at: Vec, step: Vec): number {
+    return this.marks.length > 0 ? throughIn(this.marks, openT, alpha, at, step) : Infinity;
+  }
+
+  /** The zoom and the camera's middle that show the open doors to a hero at `at`. */
+  view(at: Vec, v: DoorSight): { zoom: number; cam: Vec } {
+    const zoom = doorZoom(this.marks, v, SIGN_TALL);
+    return { zoom, cam: doorCam(at, this.marks, v, zoom, SIGN_TALL) };
+  }
+
+  /** Hangs the signs for this frame's camera, its middle at `cam`. */
+  place(cam: Vec, v: DoorSight, zoom: number): void {
+    signSpots(this.marks, this.sizes, cam, v, zoom).forEach((at, k) => {
+      this.signs.children[k].position.set(at.x, at.y);
+      this.signs.children[k].scale.set(at.scale);
+    });
+  }
+
   private hang(marks: readonly DoorMark[]): void {
     this.marks = marks;
     this.way.visible = false;
     for (const l of this.lights) l.alpha = 0;
     for (const old of this.signs.removeChildren()) old.destroy({ children: true });
-    for (const m of marks) this.signs.addChild(sign(m, this.icons.get(m.icon)));
+    this.sizes = marks.map((m) => {
+      const { view, w } = sign(m, this.icons.get(m.icon));
+      this.signs.addChild(view);
+      return { w, h: SIGN_TALL };
+    });
   }
 
   /** The light towards `door`, `level` strong, no longer than the way there. */
@@ -76,8 +105,8 @@ export class DoorView {
   }
 }
 
-/** A door's sign: a paper slip on two cords, its picture over its name. It turns about where it hangs. */
-function sign(m: DoorMark, texture: Texture | undefined): Container {
+/** A door's sign, `w` wide: a paper slip on two cords, its picture over its name. It turns about where it hangs. */
+function sign(m: DoorMark, texture: Texture | undefined): { view: Container; w: number } {
   const at = new Container();
   const name = fit(label(t(`site.sign.${m.sign}`), 52, SLIP_INK.text), SIGN.most, 64);
   const w = Math.max(SIGN.w, name.width + 2 * SIGN.pad);
@@ -101,9 +130,7 @@ function sign(m: DoorMark, texture: Texture | undefined): Container {
   body.addChild(name);
   body.y = SIGN.h / 2 + CORD.up;
   at.addChild(body);
-  at.scale.set(m.size);
-  at.position.set(m.x, m.y - SIGN.up - body.y * m.size);
-  return at;
+  return { view: at, w };
 }
 
 /** The light on the ground, along x from the hero: bands that widen and fade towards the door. */

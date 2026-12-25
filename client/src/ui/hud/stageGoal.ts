@@ -29,6 +29,11 @@ export function eliteKills(s: SimState): number | null {
   return signed || isEliteWave(wave + 1, s.config.waves) ? Math.max(0, yard.quota - s.waveKills) : null;
 }
 
+/** The count to the elite steps in tens and goes one by one from ten, so the line turns over a few times, not on every kill. */
+export function goalStep(kills: number): number {
+  return kills > 10 ? Math.ceil(kills / 10) * 10 : kills;
+}
+
 /** The line under the counter: which way on while doors stand open, else how near the elite is; `n` the number it counts down. */
 export function stageGoal(s: SimState): { line: string; n: number | null } | null {
   const doors = s.yard?.stage?.doors ?? [];
@@ -36,8 +41,10 @@ export function stageGoal(s: SimState): { line: string; n: number | null } | nul
     const key: Key = doors[0].sign === 'hall' ? 'run.toHall' : doors.length > 1 ? 'run.doors' : 'run.door';
     return { line: t(key), n: null };
   }
-  const n = eliteKills(s);
-  return n === null ? null : { line: t('run.eliteKills', { n }), n };
+  const left = eliteKills(s);
+  if (left === null) return null;
+  const n = goalStep(left);
+  return { line: t('run.eliteKills', { n }), n };
 }
 
 /** The names of whoever holds the hall, once in it. */

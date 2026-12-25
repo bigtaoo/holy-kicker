@@ -37,7 +37,7 @@ export interface ArenaRun {
   wave: number;
   tenths: number;
   reward: ArenaReward;
-  /** A run that pays nothing (the yard prototype's): the title over its card, which shows no copper. */
+  /** A run that pays nothing (a yard run's, ?direct&yard): the title over its card, which shows no copper. */
   title?: string;
 }
 

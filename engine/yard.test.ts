@@ -4,7 +4,7 @@ import { Engine } from './Engine';
 import { hashState } from './hash';
 import { YARD, yardCount, yardGates, yardHalf, yardProgress, yardRun, yardWarns } from './yard';
 
-// The yard prototype: a first run inside a small walled field (yard.ts).
+// The empty yards: a first run inside a small walled field (yard.ts).
 
 const FIVE: RunConfig = { ...DEFAULT_RUN, seed: 11, waves: 20, chapter: 1, revives: 0, firstRun: true, yard: 'five' };
 

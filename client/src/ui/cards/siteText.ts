@@ -25,9 +25,9 @@ function curseLine(id: CurseId): string {
 
 /**
  * A site's card; `perWave` is a wave's copper in this run (meta/progress copperPerWave), which
- * prices the wares and the curses' pay.
+ * prices the wares and the curses' pay; `trade` the picks the altar gives for the blood (doors.ts bloodPicks).
  */
-export function siteText(card: Card, perWave: number): CardText {
+export function siteText(card: Card, perWave: number, trade = 1): CardText {
   const base = { kind: card.kind, tag: '', fresh: false, icon: null, pairs: [] };
   if (card.kind === 'curse') {
     const id = card.id as CurseId;
@@ -36,7 +36,8 @@ export function siteText(card: Card, perWave: number): CardText {
   }
   if (card.id === 'walk') return { ...base, name: t('site.walk.name'), lines: [t('site.walk.desc')] };
   if (card.id === 'blood') {
-    return { ...base, name: t('site.give.name'), lines: [t('site.give.desc', { n: VARIETY.bloodPercent }), t('site.give.more')] };
+    const more = trade > 1 ? t('site.give.moreMany', { n: trade }) : t('site.give.more');
+    return { ...base, name: t('site.give.name'), lines: [t('site.give.desc', { n: VARIETY.bloodPercent }), more] };
   }
   const id = card.id as WareId;
   const desc = id === 'tea' ? t('site.ware.tea.desc', { n: VARIETY.merchant.teaPercent }) : t(`site.ware.${id}.desc`);

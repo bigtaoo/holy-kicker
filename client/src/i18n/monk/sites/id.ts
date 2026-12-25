@@ -9,7 +9,7 @@ export const monkSitesId: Table<typeof monkSitesEn> = {
       sutra: 'Sutra',
       medicine: 'Obat',
       coin: 'Koin',
-      elite: 'Elit',
+      elite: 'Buru Elit',
       merchant: 'Pedagang',
       blood: 'Altar darah',
       bell: 'Lonceng ujian',
@@ -25,7 +25,7 @@ export const monkSitesId: Table<typeof monkSitesEn> = {
       reroll: { name: 'Kocok ulang cadangan', desc: 'Satu kocok ulang kartu lagi' },
     },
     price: 'Harga {n} tembaga',
-    give: { name: 'Beri darah', desc: 'Kehilangan {n}% nyawa', more: 'lalu pilih kartu' },
+    give: { name: 'Beri darah', desc: 'Kehilangan {n}% nyawa', more: 'lalu pilih kartu', moreMany: 'lalu pilih {n} kartu' },
     walk: { name: 'Lewati', desc: 'Tidak ambil apa pun' },
     curse: {
       iron: { name: 'Daging besi', desc: 'Nyawa musuh +{n}%' },

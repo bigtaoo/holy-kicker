@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_RATE, YARD, type Yard } from '@hk/engine';
-import { DIM_HALF, GATE_DIM, clampAxis, clampView, gateLevel, yardDim, yardTint } from './yardLook';
+import { DIM_HALF, DIM_HOLD, GATE_DIM, clampAxis, clampView, gateLevel, yardDim, yardTint } from './yardLook';
 
 const yard = (o: Partial<Yard> = {}): Yard => ({ n: 1, side: 0, next: 2, sideT: YARD.sideTicks, pause: 0, quota: 100, ...o });
 
@@ -34,13 +34,23 @@ describe('the dark between yards', () => {
     expect(yardDim(yard({ pause: YARD.pauseTicks }), 0, late)).toBe(0);
     const falling = [4, 3, 2, 1].map((pause) => yardDim(yard({ pause }), 0, late));
     for (let i = 1; i < falling.length; i++) expect(falling[i]).toBeGreaterThan(falling[i - 1]);
-    const peak = yardDim(yard({ n: 2 }), 0, 0);
-    expect(peak).toBeGreaterThanOrEqual(yardDim(yard({ pause: 1 }), 1, late));
-    expect(yardDim(yard({ n: 2 }), 0, DIM_HALF / 2)).toBeCloseTo(peak / 2, 6);
-    expect(yardDim(yard({ n: 2 }), 0, DIM_HALF)).toBe(0);
+    // whole at the change and a moment after it, so the camera's cut is never seen
+    expect(yardDim(yard({ n: 2 }), 0, 0)).toBe(1);
+    expect(yardDim(yard({ n: 2 }), 0, DIM_HOLD)).toBe(1);
+    expect(yardDim(yard({ n: 2 }), 0, DIM_HOLD + DIM_HALF / 2)).toBeCloseTo(0.5, 6);
+    expect(yardDim(yard({ n: 2 }), 0, DIM_HOLD + DIM_HALF)).toBeCloseTo(0, 6);
     // both halves together: three tenths of a second
     expect(2 * DIM_HALF).toBeCloseTo(0.3, 6);
     expect(YARD.pauseTicks / TICK_RATE).toBeGreaterThan(DIM_HALF);
+  });
+
+  it('falls in a stage as the hero comes to a door, whatever its held pause says', () => {
+    const late = 1000;
+    const held = yard({ pause: 1, stage: {} as Yard['stage'] });
+    expect(yardDim(held, 1, late)).toBe(0);
+    expect(yardDim(held, 1, late, DIM_HALF)).toBe(0);
+    expect(yardDim(held, 1, late, DIM_HALF / 2)).toBeCloseTo(0.5, 6);
+    expect(yardDim(held, 1, late, 0)).toBe(1);
   });
 });
 

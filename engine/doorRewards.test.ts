@@ -7,10 +7,10 @@ import type { SimEvent } from './events';
 import { hashState } from './hash';
 import { TICK_RATE } from './math/fixed';
 import { resumeEngine, takeSnapshot } from './snapshot';
-import { stageConfig, yardWave } from './stage';
+import { STAGE, stageConfig, yardWave } from './stage';
 import { coinGem, frail } from './systems/coinYard';
 import { closeTrial, varietySystem } from './systems/variety';
-import { chapterPack, fewKind, openingShare, runMobHp, startAt } from './systems/waves';
+import { chapterPack, fewKind, gemShare, runMobHp, startAt } from './systems/waves';
 import { YARD } from './yard';
 
 // What each sign does to the yard behind its door and what clearing that yard pays (doors.ts,
@@ -82,13 +82,16 @@ const wayside = (events: SimEvent[]) => events.flatMap((v) => (v.type === 'waysi
 const take = (id: string) => (ids: string[]) => ids.indexOf(id);
 
 describe('behind the doors', () => {
-  it('Sutra pays a free pick, Medicine half the health, neither any copper', () => {
+  it('Sutra pays a free pick, Medicine heals at its door and as it is cleared, neither any copper', () => {
     const r = new Run(stage(1, 2), [['sutra'], ['medicine']]).enter();
     expect(r.st.picks).toEqual([0]);
     r.clear();
     expect(r.st.picks).toEqual([SIGN_YARD.picks.sutra]);
-    r.enter();
     r.heal = false;
+    const hero = r.s.players[0];
+    hero.hp = Math.trunc(hero.maxHp / 4);
+    r.enter();
+    expect(hero.hp).toBeGreaterThan(Math.trunc(hero.maxHp * 0.6));
     let before = 0;
     r.until((events) => {
       const p = r.s.players[0];
@@ -104,15 +107,13 @@ describe('behind the doors', () => {
     expect(r.copper).toBe(0);
   });
 
-  it.each([1, 3])('Coin is a swarm yard, frail and with double gems, and pays a yard of copper (chapter %i)', (chapter) => {
-    const plain = new Run(stage(chapter, 2), [['sutra']]).enter();
+  it.each([1, 3])('Coin is a swarm yard, frail and with richer gems, and pays a yard of copper (chapter %i)', (chapter) => {
     const r = new Run(stage(chapter, 2), [['coin'], ['sutra']]).enter();
     const { kind } = chapterPack(chapter);
     const crowd = (x: Run) => x.s.mobs.filter((m) => m.hp > 0 && !tempKind(m.kind));
     expect(new Set(crowd(r).map((m) => m.kind))).toEqual(new Set([kind]));
-    // half again as many as a plain yard, unless the field is full
-    const horde = plain.s.mobs.filter((m) => m.hp > 0 && m.kind !== kind).length;
-    expect(crowd(r)).toHaveLength(Math.min(YARD.fieldMax, Math.trunc((horde * SIGN_YARD.coin.horde) / 100)));
+    // as full as a plain yard
+    expect(crowd(r)).toHaveLength(STAGE.horde.field[0]);
     let kills = 0;
     r.until((events) => r.s.wave === 6 || events.some((v) => v.type === 'doorsOpen'), (events) => {
       kills += events.filter((v) => v.type === 'mobDown').length;
@@ -130,19 +131,19 @@ describe('behind the doors', () => {
     expect(crowd(r).length).toBeLessThanOrEqual(YARD.fieldMax + 40);
   });
 
-  it.each([1, 3])('a swarm yard’s mob leaves twice a horde mob’s gem (chapter %i)', (chapter) => {
+  it.each([1, 3])('a swarm yard’s mob leaves more than a horde mob’s gem (chapter %i)', (chapter) => {
     const s = new Run(stage(chapter, 2), [['coin']]).enter().s;
     s.gems.length = 0;
     const m = s.mobs.find((q) => q.hp > 0 && q.kind === chapterPack(chapter).kind)!;
-    const share = openingShare(s.wave, chapter);
+    const share = gemShare(s.config, s.wave);
     const n = 2000;
     for (let i = 0; i < n; i++) coinGem(s, m, 0, 0);
     const own = fewKind(m.kind) ? MIX.swarmGemPercent : share;
     const got = s.gems.reduce((sum, g) => sum + g.value, 0);
-    expect(Math.abs((got * 100) / n + own - 2 * share)).toBeLessThan(5);
+    expect(Math.abs((got * 100) / n + own - (SIGN_YARD.coin.gems * share) / 100)).toBeLessThan(5);
   });
 
-  it('Elite brings one more on wave 2 of any yard, and pays two picks', () => {
+  it('Elite brings one more on wave 2 of any yard', () => {
     for (const yard of [1, 2, 3]) {
       // the elites that have come by the yard's second wave
       const run = (sign: SignId) => {
@@ -158,8 +159,60 @@ describe('behind the doors', () => {
       };
       const more = run('elite');
       expect(more.came).toBe(run('medicine').came + 1);
-      if (yard === 3) expect(more.r.clear().st.picks).toEqual([SIGN_YARD.picks.elite]);
+      expect(more.r.s.elites.map((e) => e.id)).toContain(more.r.st.hunt);
     }
+  });
+
+  describe('the Elite door’s two picks', () => {
+    /** Behind an Elite door that leads out of yard `yard`, its elite there; `keep` holds it up, `fall` fells it. */
+    const hunt = (yard: number) => {
+      const r = new Run(stage(1, 2), [['elite'], ['elite'], ['elite']], yard).enter();
+      r.st.offers = [['medicine'], ['medicine'], ['medicine']];
+      const prey = () => r.s.elites.find((e) => e.id === r.st.hunt);
+      const keep = () => {
+        const e = prey();
+        if (e) e.hp = 1e7;
+      };
+      r.until(() => prey() !== undefined);
+      keep();
+      return { r, prey, keep, fall: () => r.s.elites.splice(r.s.elites.indexOf(prey()!), 1) };
+    };
+    /** Picks owed after the next tick, the one it has just dealt among them. */
+    const owed = (r: Run) => {
+      const p = r.s.players[0];
+      p.offer = [];
+      r.until(() => true);
+      return r.st.picks[0] + (p.offer.length > 0 ? 1 : 0);
+    };
+
+    it('come as it falls, not as the yard is cleared', () => {
+      const { r, prey, keep, fall } = hunt(1);
+      r.clear(keep);
+      expect(prey()).toBeDefined();
+      expect(owed(r)).toBe(0);
+      fall();
+      expect(owed(r)).toBe(SIGN_YARD.picks.elite);
+      expect(r.st.hunt).toBeNull();
+    });
+
+    it('come in the next yard too, where it follows him', () => {
+      const { r, prey, keep, fall } = hunt(1);
+      r.clear(keep).enter(keep);
+      expect(r.s.yard!.n).toBe(3);
+      expect(prey()).toBeDefined();
+      fall();
+      expect(owed(r)).toBe(SIGN_YARD.picks.elite);
+    });
+
+    it('are gone once he enters the hall with it still up', () => {
+      const { r, prey, keep } = hunt(3);
+      r.clear(keep);
+      expect(prey()).toBeDefined();
+      r.until(() => r.s.yard!.n === YARD.yards, keep);
+      expect(r.st.hunt).toBeNull();
+      expect(r.s.elites).toHaveLength(0);
+      expect(owed(r)).toBe(0);
+    });
   });
 
   it('Merchant sells one of two wares for the run’s copper, on credit too', () => {
@@ -177,7 +230,7 @@ describe('behind the doors', () => {
     expect(r.copper).toBe(-VARIETY.merchant.price[wares[0] as keyof typeof VARIETY.merchant.price]);
   });
 
-  it('Blood altar trades half the health for a pick, or nothing', () => {
+  it('Blood altar trades half the health for its picks, or nothing', () => {
     for (const id of ['blood', 'walk']) {
       const r = new Run(stage(2, 1), [['blood'], ['medicine']]).enter().clear();
       const seen: string[] = [];
@@ -190,6 +243,7 @@ describe('behind the doors', () => {
       expect(seen).toEqual(['blood open', `blood ${id}`]);
       expect(p.hp).toBe(id === 'blood' ? p.maxHp - Math.trunc(p.maxHp / 2) : p.maxHp);
       if (id === 'blood') expect(p.offer.length).toBeGreaterThan(0);
+      expect(r.st.picks).toEqual([id === 'blood' ? SIGN_YARD.picks.blood - 1 : 0]);
       expect(r.copper).toBe(0);
     }
   });

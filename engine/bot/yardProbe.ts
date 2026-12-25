@@ -1,19 +1,20 @@
-import { DEFAULT_RUN, VIEW, VIEW_WIDE, type RunConfig } from '../config';
+import { DEFAULT_RUN, type RunConfig } from '../config';
 import type { SutraId } from '../content';
+import type { SignId } from '../doors';
 import { Engine } from '../Engine';
 import type { HurtSource } from '../events';
 import { TICK_RATE, toFp } from '../math/fixed';
 import { stageConfig } from '../stage';
 import type { SimState } from '../state';
-import { within } from '../walls';
 import { YARD, yardGates, yardHalf, type YardMode } from '../yard';
 import { Bot, type BotStyle } from './bot';
+import { onScreen } from './yardSense';
 
-// One bot run of a stage (stage.ts), of the prototype's empty yards (yard.ts) or of the open field, and
+// One bot run of a stage (stage.ts), of the empty yards (yard.ts) or of the open field, and
 // the numbers the yards are judged by (build/yard.mjs and build/yardLines.mjs print them side by side).
 
 /**
- * 'stage': four yards with doors and a hall; 'five' and 'single': the prototype's empty yards; 'open':
+ * 'stage': four yards with doors and a hall; 'five' and 'single': the empty yards; 'open':
  * today's field; 'dense': that field with DENSE percent of the horde, which only the tool's own bundle
  * of the engine knows how to play (build/yardPool.mjs).
  */
@@ -29,6 +30,8 @@ export interface ProbeSetup {
   /** The stats of his gear and training, and the sutras he has earned (build/yardGear.json). */
   bonus?: RunConfig['bonus'];
   sutras?: SutraId[];
+  /** The sign the bot walks to wherever a door shows it (Bot.want). */
+  sign?: SignId;
 }
 
 /** What one yard's fight came to, its doors' time left out. Sums, so runs can be pooled: `screen` and `near` over `samples`. */
@@ -38,6 +41,8 @@ interface RoomStats {
   screen: number;
   near: number;
   samples: number;
+  /** The levels the hero gained in it, its doors' gifts included. */
+  levels: number;
 }
 
 export interface YardRunStats {
@@ -115,18 +120,15 @@ function inLitGate(s: SimState, wide: boolean): boolean {
   });
 }
 
-/** The mobs on screen and near the hero. In a yard the camera stops at the walls, like the client's. */
-function count(s: SimState, wide: boolean): [number, number] {
+/** The mobs on screen and near the hero. */
+function count(s: SimState): [number, number] {
   const p = s.players[0];
-  const v = wide ? VIEW_WIDE : VIEW;
-  const half = yardHalf(wide);
-  const cx = s.yard ? within(p.x, Math.max(0, half.w - v.halfW)) : p.x;
-  const cy = s.yard ? within(p.y, Math.max(0, half.h - v.halfH)) : p.y;
+  const shown = onScreen(s, p);
   let screen = 0;
   let near = 0;
   for (const m of s.mobs) {
     if (m.hp <= 0) continue;
-    if (Math.abs(m.x - cx) <= v.halfW && Math.abs(m.y - cy) <= v.halfH) screen++;
+    if (shown(m)) screen++;
     if (Math.abs(m.x - p.x) <= NEAR && Math.abs(m.y - p.y) <= NEAR) near++;
   }
   return [screen, near];
@@ -146,6 +148,7 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);
+  bot.want = setup?.sign;
   const r: YardRunStats = { won: false, timeout: false, wave: 1, level: 1, seconds: 0, kills: 0, hurt: 0, screen: 0, near: 0, moving: 0,
     wallTime: 0, wallHurt: 0, yards: [], late: 0, yard: 0, rooms: [], most: 0, doors: [], signs: [], alive: false, gateTime: 0,
     hurtBy: {} };
@@ -160,10 +163,10 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
     if (inLitGate(s, wide)) r.gateTime++;
     // the doors' time belongs to no fight
     const fights = !s.yard || (s.yard.pause === 0 && !s.yard.stage?.entering);
-    const room = (r.rooms[(s.yard?.n ?? 1) - 1] ??= { seconds: 0, kills: 0, screen: 0, near: 0, samples: 0 });
+    const room = (r.rooms[(s.yard?.n ?? 1) - 1] ??= { seconds: 0, kills: 0, screen: 0, near: 0, samples: 0, levels: 0 });
     if (fights) room.seconds += 1 / TICK_RATE;
     if (s.tick % SAMPLE === 0) {
-      const [screen, near] = count(s, wide);
+      const [screen, near] = count(s);
       r.screen += screen;
       r.near += near;
       samples++;
@@ -174,8 +177,9 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
         room.samples++;
       }
     }
-    const before = { kills: s.waveKills, quota: s.yard?.quota ?? 0 };
+    const before = { kills: s.waveKills, quota: s.yard?.quota ?? 0, level: s.players[0].level };
     const events = e.step([command]);
+    room.levels += s.players[0].level - before.level;
     const doors = events.some((v) => v.type === 'yardOpen');
     if (doors) {
       r.yards.push((s.tick - opened) / TICK_RATE);

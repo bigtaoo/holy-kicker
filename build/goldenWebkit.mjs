@@ -28,6 +28,7 @@ import { DEFAULT_RUN } from './engine/config';
 import { Engine, ENGINE_VERSION } from './engine/Engine';
 import { hashState } from './engine/hash';
 import { ReplayInputSource, quantizeMove } from './engine/input';
+import { stageConfig } from './engine/stage';
 
 const BUSY = { ...DEFAULT_RUN, seed: 1234, mobs: 120, threats: true, spells: ['nova', 'meteor', 'field', 'chain'], spellRate: 2, drops: 50 };
 const CHAPTER = { ...DEFAULT_RUN, seed: 77, waves: 50, threats: true };
@@ -40,6 +41,7 @@ const RUNS = [
   ['act3', { ...MARSH, chapter: 12 }, 4800], ['hard', { ...PEAK, hard: true }, 4800],
   ['fat', { ...SNOW, monk: 'fat' }, 4800], ['novice', { ...SNOW, monk: 'novice' }, 4800],
   ...['elites', 'swift', 'glass'].map((mutator) => [mutator, { ...MARSH, mutator }, 4800]),
+  ['stage', { ...MARSH, ...stageConfig(8, 3), revives: 9 }, 4800],
 ];
 
 function stick(tick, owner) {

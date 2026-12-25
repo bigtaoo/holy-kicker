@@ -9,7 +9,7 @@ export const monkSitesVi: Table<typeof monkSitesEn> = {
       sutra: 'Kinh Phật',
       medicine: 'Thuốc',
       coin: 'Đồng xu',
-      elite: 'Tinh anh',
+      elite: 'Săn tinh anh',
       merchant: 'Thương nhân',
       blood: 'Bàn thờ máu',
       bell: 'Chuông thử thách',
@@ -25,7 +25,7 @@ export const monkSitesVi: Table<typeof monkSitesEn> = {
       reroll: { name: 'Đổi thêm', desc: 'Thêm một lần đổi thẻ' },
     },
     price: 'Giá {n} đồng',
-    give: { name: 'Hiến máu', desc: 'Mất {n}% máu', more: 'rồi chọn một thẻ' },
+    give: { name: 'Hiến máu', desc: 'Mất {n}% máu', more: 'rồi chọn một thẻ', moreMany: 'rồi chọn {n} thẻ' },
     walk: { name: 'Đi tiếp', desc: 'Không lấy gì' },
     curse: {
       iron: { name: 'Da sắt', desc: 'Kẻ địch thêm {n}% máu' },

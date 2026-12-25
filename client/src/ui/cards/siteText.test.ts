@@ -28,6 +28,8 @@ describe('siteText', () => {
 
   it('names the blood trade and the walk past', () => {
     expect(siteText({ kind: 'wayside', id: 'blood' }, 10).lines[0]).toContain(String(VARIETY.bloodPercent));
+    expect(siteText({ kind: 'wayside', id: 'blood' }, 10).lines[1]).toBe('then pick a card');
+    expect(siteText({ kind: 'wayside', id: 'blood' }, 10, 2).lines[1]).toBe('then pick 2 cards');
     expect(siteText({ kind: 'wayside', id: 'walk' }, 10).name).not.toMatch(/^site\./);
   });
 });

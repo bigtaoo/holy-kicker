@@ -1,6 +1,5 @@
 // The doors of a stage (their signs and numbers: doors.ts): what stands open after a yard, which one a
 // hero walks through, and what a cleared yard pays. yardStep.ts runs them; the swarm yard is coinYard.ts.
-import { SHRINE } from '../config';
 import { DOORS, drawOffers, SIGN_YARD, type Door } from '../doors';
 import type { SimEvent } from '../events';
 import { STAGE, stageRun, type StageRun } from '../stage';
@@ -24,6 +23,8 @@ export function newStage(s: SimState): StageRun | undefined {
     picks: new Array<number>(c.players).fill(0),
     hands: new Array<SiteKind | null>(c.players).fill(null),
     entering: false,
+    hunt: null,
+    runs: Array.from({ length: c.players }, () => ({ x: 0, y: 0, t: 0 })),
     cleared: 0,
     foeT: 0,
     stillT: c.firstRun ? STAGE.stillTicks : 0,
@@ -45,17 +46,29 @@ export function setDoors(s: SimState, y: Yard, st: StageRun, events: SimEvent[])
 /**
  * What clearing yard `y` pays: a free pick for the first one (not in a first run), else what its sign
  * said. The Merchant's wares and the altar's trade come as cards (dealPicks), the Bell has paid as its
- * trial was won, and a curse of the Stele's pays for every yard cleared under it.
+ * trial was won, the Elite pays as it falls (payHunt), and a curse of the Stele's pays for every yard
+ * cleared under it.
  */
 function payYard(s: SimState, y: Yard, st: StageRun): void {
   const { sign } = st;
-  const picks = y.n === 1 ? (s.config.firstRun ? 0 : 1) : sign === 'sutra' || sign === 'elite' ? SIGN_YARD.picks[sign] : 0;
+  const picks = y.n === 1 ? (s.config.firstRun ? 0 : 1) : sign === 'sutra' ? SIGN_YARD.picks.sutra : 0;
   st.picks = st.picks.map((n) => n + picks);
   if (sign === 'merchant' || sign === 'blood') st.hands.fill(sign);
   if (sign === 'coin') yardCopper(s, SIGN_YARD.copper.coin);
   if (s.variety && s.variety.curses.length > 0) yardCopper(s, SIGN_YARD.copper.stele);
-  if (sign !== 'medicine') return;
-  for (const p of s.players) if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + curseHeal(s, Math.trunc((p.maxHp * SHRINE.healPercent) / 100)));
+  if (sign === 'medicine') medicine(s, SIGN_YARD.heal.clear);
+}
+
+/** The Medicine door gives every living hero `percent` percent of his health back. */
+function medicine(s: SimState, percent: number): void {
+  for (const p of s.players) if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + curseHeal(s, Math.trunc((p.maxHp * percent) / 100)));
+}
+
+/** The Elite door's elite has fallen, in its own yard or a later one it followed the hero to: its picks are owed now. */
+export function payHunt(s: SimState, st: StageRun): void {
+  if (st.hunt === null || s.elites.some((e) => e.id === st.hunt)) return;
+  st.hunt = null;
+  st.picks = st.picks.map((n) => n + SIGN_YARD.picks.elite);
 }
 
 /** The cards and the free picks owed are dealt one hand at a time, each once the hand before it is done. */
@@ -74,8 +87,9 @@ export function dealPicks(s: SimState, st: StageRun, events: SimEvent[]): void {
   }
 }
 
-/** A hero has come through the door of the sign st.sign: the Stele's curses are owed to one of them before the first wave. */
+/** A hero has come through the door of the sign st.sign: Medicine heals at once, the Stele's curses are owed before wave one. */
 export function enterSign(s: SimState, st: StageRun): void {
+  if (st.sign === 'medicine') medicine(s, SIGN_YARD.heal.enter);
   if (st.sign !== 'stele') return;
   st.hands[(s.players.find((p) => !p.dead) ?? s.players[0]).owner] = 'stele';
   st.entering = true;

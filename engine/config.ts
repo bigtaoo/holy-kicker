@@ -69,7 +69,7 @@ export interface RunConfig {
    * no last wave. Missing on chapter runs.
    */
   arena?: boolean;
-  /** A yard prototype run (yard.ts): a small walled field in five yards or one. Missing on every other run. */
+  /** A run in walled yards (yard.ts): four and a hall with `stage`, else the empty yards, five or one. Missing on every other run. */
   yard?: YardMode;
   /** A stage run (stage.ts): stage 1 to 5 of `chapter`, four yards and a hall, with yard 'five'. Missing on every other run. */
   stage?: number;

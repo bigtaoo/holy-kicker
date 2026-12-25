@@ -1,5 +1,6 @@
 import { LATE, MAP_RULES, RUN } from '../config';
-import type { Prop } from '../hazard';
+import type { Prop, Run } from '../hazard';
+import { STAGE, type StageRun } from '../stage';
 import { dist, isqrt } from '../math/fixed';
 import type { Body, Player, SimState } from '../state';
 
@@ -18,10 +19,31 @@ export function groundTop(s: SimState, p: Player, top: number): number {
 /** After hero p moved at most `top` a tick: his running eases on, solid props push him out. */
 export function groundMove(s: SimState, p: Player, top: number): void {
   const r = s.ground!.runs[p.owner];
+  r.t = runs(r, p, top) ? r.t + 1 : 0;
+  pushOut(s.ground!.props, p);
+}
+
+/** Hero p moved at most `top` a tick: his eased way goes on; whether it is still a run. */
+function runs(r: Omit<Run, 'slow'>, p: Player, top: number): boolean {
   r.x += (p.vx - r.x) >> RUN.ease;
   r.y += (p.vy - r.y) >> RUN.ease;
-  r.t = top > 0 && dist(r.x, r.y) * 100 >= top * RUN.runPercent ? r.t + 1 : 0;
-  pushOut(s.ground!.props, p);
+  return top > 0 && dist(r.x, r.y) * 100 >= top * RUN.runPercent;
+}
+
+/**
+ * The same in a stage's yards (StageRun.runs), where there is no late ground. Out of his run the count fades
+ * instead of starting over: a circling hero is struck just when the horde has broken his stride.
+ */
+export function stageMove(st: StageRun, p: Player, top: number): void {
+  const r = st.runs[p.owner];
+  r.t = runs(r, p, top) ? Math.min(r.t + 1, STAGE.chase.every * STAGE.chase.most) : Math.max(r.t - STAGE.chase.fade, 0);
+}
+
+/** Percent of a blow hero p takes in the yards of a stage for the run he has kept up: circling is no way through one (STAGE.chase). */
+export function stageChase(s: SimState, p: Player): number {
+  const st = s.yard?.stage;
+  if (!st || s.config.chapter < STAGE.chase.from) return 100;
+  return 100 + STAGE.chase.hurt * Math.trunc(st.runs[p.owner].t / STAGE.chase.every);
 }
 
 /** Hero p is down: his running starts over. */

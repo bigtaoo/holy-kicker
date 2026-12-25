@@ -1,6 +1,6 @@
-import { actionable, actionsLeft, cardRules, fixedHand, FP, hallWave, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES, xpToNext,
-  type Card, type HurtSource, bossUp, STAGE, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult, trialKills,
-  yardCount } from '@hk/engine';
+import { bloodPicks, actionable, actionsLeft, cardRules, fixedHand, FP, hallWave, isBossWave, isEliteWave, kickFull, TICK_RATE, WAVES,
+  xpToNext, type Card, type HurtSource, bossUp, STAGE, type Player, type SimEvent, type SimState, type SiteKind, type WaysideResult,
+  trialKills, yardCount } from '@hk/engine';
 import { suggestCard } from '@hk/engine/bot/bot';
 import { t } from '../../../i18n';
 import { BALANCE } from '../../../meta/balance';
@@ -372,7 +372,7 @@ export class RunWatch {
       } else {
         const title = offerTitle(s);
         const ins = this.game.engine.state.config.inscriptions ?? [];
-        const texts = p.offer.map((c) => cardText(c, p, ins, d.perWave));
+        const texts = p.offer.map((c) => cardText(c, p, ins, d.perWave, bloodPicks(this.game.engine.state.config)));
         // the evolution badge, explained on the first card that wears one and has a line to spare (and no inscription note)
         const paired = d.pairHint?.due() ? texts.find((c) => c.pairs.length > 0 && c.lines.length < 3 && !c.note) : undefined;
         if (paired) {

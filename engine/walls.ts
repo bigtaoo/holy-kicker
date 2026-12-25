@@ -3,7 +3,7 @@
 import { ARENA, arenaRun, gatePoint } from './arena';
 import type { RunConfig } from './config';
 import { teleport, type Body, type SimState } from './state';
-import { YARD, yardGates, yardHalf, yardRun, type Yard } from './yard';
+import { LATER_SIDES, YARD, yardGates, yardHalf, yardRun, type Yard } from './yard';
 
 export interface WallLimit {
   w: number;
@@ -15,7 +15,7 @@ const yardLimit = (wide: boolean): WallLimit => ({ w: yardHalf(wide).w - YARD.in
 const YARD_LIMIT = yardLimit(false);
 const YARD_LIMIT_WIDE = yardLimit(true);
 
-/** Whether a run is played inside walls: the arena or the yard prototype. */
+/** Whether a run is played inside walls: the arena or the yards. */
 export function walledRun(c: RunConfig): boolean {
   return arenaRun(c) || yardRun(c);
 }
@@ -43,9 +43,6 @@ export function wallPoint(s: SimState, b: Body): void {
   if (s.yard) yardPoint(s, s.yard, b);
   else gatePoint(s, b);
 }
-
-/** A stage's sides with gates from yard 2 on: the bottom wall, which the hero came in by, has none. */
-const LATER_SIDES = [0, 1, 3];
 
 /**
  * Puts `b` in a gate of yard `y`: YARD.sidePercent percent of the time one of its side's, else

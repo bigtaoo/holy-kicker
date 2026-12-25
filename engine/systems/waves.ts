@@ -5,7 +5,7 @@ import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
 import { YARD } from '../yard';
-import { curveWave, hallWave, runHp, runLadder, STAGE, stageRun } from '../stage';
+import { curveWave, hallWave, ofYard, runHp, runLadder, STAGE, stageHorde, stageRun } from '../stage';
 
 // The chapter's waves (docs/design.md "Chapters"): each lasts WAVES.ticks; the horde grows
 // at the start of every wave (the map's kinds joining it, CHAPTER_MOBS, and wisp or wolf
@@ -42,6 +42,17 @@ export function openingShare(wave: number, chapter: number): number {
   return Math.trunc((waveHorde(wave) * 100) / hordeSize(wave, chapter));
 }
 
+/** How many in a hundred of the horde mobs felled on wave `wave` of run `c` leave a gem: a crowded opening's share, a stage's own. */
+export function gemShare(c: RunConfig, wave: number): number {
+  if (hallWave(c, wave)) return STAGE.hall.gems;
+  return stageHorde(c) ? ofYard(STAGE.horde.gems, wave) : openingShare(wave, c.chapter);
+}
+
+/** The share of its blow a horde mob hits for on wave `wave` of run `c`, in percent, as gemShare. */
+export function blowShare(c: RunConfig, wave: number): number {
+  return stageHorde(c) ? STAGE.horde.blow : openingShare(wave, c.chapter);
+}
+
 /**
  * Health of a mob of `kind` that joins or comes back on wave `wave` of chapter `chapter`; the
  * sandbox (wave 0) horde has 1.
@@ -60,7 +71,7 @@ function kindHp(kind: MobKind, wave: number, ladderPct: number, share: number): 
 /** mobHp for run `c`: on a stage the 50 waves' curve pressed into its own (stage.ts). */
 export function runMobHp(c: RunConfig, wave: number, kind: MobKind = 'chaser'): number {
   if (!stageRun(c)) return mobHp(wave, kind, c.chapter, c.hard);
-  return kindHp(kind, curveWave(c, wave), runHp(c, wave), fewKind(kind) ? 100 : openingShare(wave, c.chapter));
+  return kindHp(kind, curveWave(c, wave), runHp(c, wave), fewKind(kind) || stageHorde(c) ? 100 : openingShare(wave, c.chapter));
 }
 
 /** The small kinds that come many at once (wisps, ice shards, effigy scraps, rats, mosquitoes), outside the horde's count. */

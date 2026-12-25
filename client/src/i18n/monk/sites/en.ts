@@ -8,7 +8,7 @@ export const monkSitesEn = {
       sutra: 'Sutra',
       medicine: 'Medicine',
       coin: 'Coin',
-      elite: 'Elite',
+      elite: 'Elite Hunt',
       merchant: 'Merchant',
       blood: 'Blood Altar',
       bell: 'Trial Bell',
@@ -30,7 +30,7 @@ export const monkSitesEn = {
       reroll: { name: 'Spare Reroll', desc: 'One more card reroll' },
     },
     price: 'Costs {n} copper',
-    give: { name: 'Give Blood', desc: 'Lose {n}% of your health', more: 'then pick a card' },
+    give: { name: 'Give Blood', desc: 'Lose {n}% of your health', more: 'then pick a card', moreMany: 'then pick {n} cards' },
     walk: { name: 'Walk On', desc: 'Take nothing' },
     curse: {
       iron: { name: 'Iron Flesh', desc: 'Enemies have {n}% more health' },

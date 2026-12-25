@@ -221,7 +221,7 @@ export async function loadMonkArt(platform: Platform, art: Art, monk: MonkId): P
   art.monks[monk] = await loadTao(platform, `art/monks/${monk}`);
 }
 
-/** Loads the yard prototype's walls and gates into `art`. */
+/** Loads the yards' walls and gates into `art`. */
 export async function loadYardArt(platform: Platform, art: Art): Promise<void> {
   if (art.yard) return;
   const [front, side, mist, props] = await Promise.all([

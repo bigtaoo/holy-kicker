@@ -1,5 +1,5 @@
 // The swarm yard behind a Coin door (doors.ts SIGN_YARD.coin): the map's pack kind takes the horde's
-// place, frail and half again as many, and every one of them leaves a double gem. The mobs keep
+// place, frail, and every one of them leaves more than a horde mob's gem. The mobs keep
 // their places in s.mobs and change kind while they rest between two yards.
 import { MIX, tempKind } from '../config';
 import { SIGN_YARD, type SignId } from '../doors';
@@ -9,7 +9,7 @@ import type { Mob, SimState } from '../state';
 import { MOB_GEM } from './combat';
 import { curseHp } from './curses';
 import { dropGem } from './drops';
-import { chapterPack, fewKind, openingShare, runMobHp, runNewcomer } from './waves';
+import { chapterPack, fewKind, gemShare, runMobHp, runNewcomer } from './waves';
 
 /** Whether the hero is in a swarm yard. */
 export function coinYard(s: SimState): boolean {
@@ -33,10 +33,10 @@ export function frail(hp: number): number {
   return Math.max(1, Math.trunc((hp * SIGN_YARD.coin.hp) / 100));
 }
 
-/** What mob `m`, down, leaves on top of its kind's own gem to make it SIGN_YARD.coin.gems of a horde mob's. */
+/** What mob `m`, down, leaves on top of its kind's own gem to make it SIGN_YARD.coin.gems percent of a horde mob's. */
 export function coinGem(s: SimState, m: Mob, x: number, y: number): void {
-  const share = openingShare(s.wave, s.config.chapter);
-  const owed = share * SIGN_YARD.coin.gems - (fewKind(m.kind) ? MIX.swarmGemPercent : share);
+  const share = gemShare(s.config, s.wave);
+  const owed = Math.trunc((share * SIGN_YARD.coin.gems) / 100) - (fewKind(m.kind) ? MIX.swarmGemPercent : share);
   const gems = Math.trunc(owed / 100) + (s.drop.chance(owed % 100, 100) ? 1 : 0);
   if (gems > 0) dropGem(s, x, y, MOB_GEM * gems);
 }

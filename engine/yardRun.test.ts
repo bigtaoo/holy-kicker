@@ -12,7 +12,7 @@ import { curseHorde } from './systems/curses';
 import { hordeSize, startAt } from './systems/waves';
 import { YARD, yardGates } from './yard';
 
-// The yard prototype's rules (systems/yardStep.ts, walls.ts): the walls, the gates and their side,
+// The yards' rules (systems/yardStep.ts, walls.ts): the walls, the gates and their side,
 // a wave's end on its kills, and the doors that open after every fourth wave.
 
 const FIVE: RunConfig = { ...DEFAULT_RUN, seed: 11, waves: 20, chapter: 1, revives: 0, firstRun: true, yard: 'five' };

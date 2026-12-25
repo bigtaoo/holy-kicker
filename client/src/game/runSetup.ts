@@ -36,7 +36,7 @@ export interface RunSetup {
   wide?: boolean;
   /** Played in the walled arena (the engine's RunConfig.arena, meta/arena.ts). */
   arena?: boolean;
-  /** Played in the walled yards (the engine's RunConfig.yard, a prototype behind ?direct&yard). */
+  /** Played in the walled yards (the engine's RunConfig.yard, so far only behind ?direct&yard). */
   yard?: YardMode;
   /** Which of its chapter's stages those yards are (the engine's RunConfig.stage, stage.ts), 1 to 5. */
   stage?: number;

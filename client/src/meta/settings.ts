@@ -93,12 +93,22 @@ export function saveSettings(kv: KeyValueStore, s: Settings): void {
   kv.setItem(SETTINGS_KEY, JSON.stringify(s));
 }
 
-/** Changes some settings and stores the result. */
-/** A once-per-device flag of the settings, as a hint uses it: due until it is done. */
-export function toldOnce(kv: KeyValueStore, key: 'pairsTold' | 'kickTold'): { due(): boolean; done(): void } {
-  return { due: () => !loadSettings(kv)[key], done: () => void updateSettings(kv, { [key]: true }) };
+/**
+ * A once-per-device flag of the settings, as a hint uses it: due until it is done. Without `keep` (a dev
+ * run that leaves nothing behind) it is done for this run alone and the device never hears of it.
+ */
+export function toldOnce(kv: KeyValueStore, key: 'pairsTold' | 'kickTold', keep = true): { due(): boolean; done(): void } {
+  let told = false;
+  return {
+    due: () => !told && !loadSettings(kv)[key],
+    done: () => {
+      if (keep) updateSettings(kv, { [key]: true });
+      else told = true;
+    },
+  };
 }
 
+/** Changes some settings and stores the result. */
 export function updateSettings(kv: KeyValueStore, change: Partial<Settings>): Settings {
   const s = { ...loadSettings(kv), ...change };
   saveSettings(kv, s);

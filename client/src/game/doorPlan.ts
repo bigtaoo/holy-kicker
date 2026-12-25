@@ -1,4 +1,5 @@
-import { DOORS, STAGE, TICK_RATE, type Door, type SignId } from '@hk/engine';
+import { DOORS, FP, STAGE, TICK_RATE, YARD, type Door, type SignId } from '@hk/engine';
+import type { Vec } from './camera';
 
 // The doors a yard opens (docs/yard-design.md "Doors", engine doors.ts), the pure part: where each door
 // stands and what its sign shows, how its light comes up, and the light that shows a hero who lingers
@@ -64,6 +65,25 @@ export function nearestDoor(marks: readonly DoorMark[], x: number, y: number): D
   let best: DoorMark | null = null;
   for (const m of marks) if (!best || Math.hypot(m.x - x, m.y - y) < Math.hypot(best.x - x, best.y - y)) best = m;
   return best;
+}
+
+/**
+ * Seconds until a hero at `at`, moving `step` a tick (world units), goes through one of the open doors, as
+ * the engine takes them (doorStep.ts); Infinity while his way leads through none.
+ */
+export function throughIn(marks: readonly DoorMark[], openT: number, alpha: number, at: Vec, step: Vec): number {
+  let ticks = Infinity;
+  for (const m of marks) {
+    const up = reach(at.y - m.y - DOORS.depth / FP, -step.y);
+    const across = reach(Math.abs(at.x - m.x) - DOORS.halfW / FP, at.x < m.x ? step.x : -step.x);
+    ticks = Math.min(ticks, Math.max(up, across));
+  }
+  return Math.max(ticks, YARD.pauseTicks - openT - alpha) / TICK_RATE;
+}
+
+/** Ticks to cover `far` at `speed` a tick: none once there, Infinity when it is not getting any nearer. */
+function reach(far: number, speed: number): number {
+  return far <= 0 ? 0 : speed > 0 ? far / speed : Infinity;
 }
 
 /** The gates that ever turn into doors. */

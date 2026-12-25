@@ -9,7 +9,7 @@ export const monkSitesEs: Table<typeof monkSitesEn> = {
       sutra: 'Sutra',
       medicine: 'Medicina',
       coin: 'Moneda',
-      elite: 'Élite',
+      elite: 'Caza de élite',
       merchant: 'Mercader',
       blood: 'Altar de sangre',
       bell: 'Campana',
@@ -25,7 +25,7 @@ export const monkSitesEs: Table<typeof monkSitesEn> = {
       reroll: { name: 'Cambio extra', desc: 'Un cambio de cartas más' },
     },
     price: 'Cuesta {n} cobre',
-    give: { name: 'Dar sangre', desc: 'Pierde el {n}% de tu salud', more: 'y elige una carta' },
+    give: { name: 'Dar sangre', desc: 'Pierde el {n}% de tu salud', more: 'y elige una carta', moreMany: 'y elige {n} cartas' },
     walk: { name: 'Seguir', desc: 'No tomar nada' },
     curse: {
       iron: { name: 'Carne de hierro', desc: 'Enemigos con {n}% más salud' },

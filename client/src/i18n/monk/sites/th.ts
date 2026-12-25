@@ -9,7 +9,7 @@ export const monkSitesTh: Table<typeof monkSitesEn> = {
       sutra: 'พระสูตร',
       medicine: 'ยา',
       coin: 'เหรียญ',
-      elite: 'อีลีท',
+      elite: 'ล่าอีลีท',
       merchant: 'พ่อค้า',
       blood: 'แท่นบูชาเลือด',
       bell: 'ระฆังทดสอบ',
@@ -24,7 +24,7 @@ export const monkSitesTh: Table<typeof monkSitesEn> = {
       reroll: { name: 'สุ่มใหม่สำรอง', desc: 'สุ่มการ์ดใหม่เพิ่ม 1 ครั้ง' },
     },
     price: 'ราคา {n} ทองแดง',
-    give: { name: 'ถวายเลือด', desc: 'เสียพลังชีวิต {n}%', more: 'แล้วเลือกการ์ด' },
+    give: { name: 'ถวายเลือด', desc: 'เสียพลังชีวิต {n}%', more: 'แล้วเลือกการ์ด', moreMany: 'แล้วเลือกการ์ด {n} ใบ' },
     walk: { name: 'เดินผ่าน', desc: 'ไม่รับอะไร' },
     curse: {
       iron: { name: 'เนื้อเหล็ก', desc: 'ศัตรูพลังชีวิต +{n}%' },

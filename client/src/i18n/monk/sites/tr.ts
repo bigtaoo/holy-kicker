@@ -9,7 +9,7 @@ export const monkSitesTr: Table<typeof monkSitesEn> = {
       sutra: 'Sutra',
       medicine: 'İlaç',
       coin: 'Sikke',
-      elite: 'Seçkin',
+      elite: 'Seçkin Avı',
       merchant: 'Tüccar',
       blood: 'Kan sunağı',
       bell: 'Sınav çanı',
@@ -25,7 +25,7 @@ export const monkSitesTr: Table<typeof monkSitesEn> = {
       reroll: { name: 'Yedek yenileme', desc: 'Bir kart yenilemesi daha' },
     },
     price: '{n} bakır',
-    give: { name: 'Kan ver', desc: 'Canının %{n} kadarını kaybet', more: 'sonra bir kart seç' },
+    give: { name: 'Kan ver', desc: 'Canının %{n} kadarını kaybet', more: 'sonra bir kart seç', moreMany: 'sonra {n} kart seç' },
     walk: { name: 'Devam et', desc: 'Hiçbir şey alma' },
     curse: {
       iron: { name: 'Demir et', desc: 'Düşmanların canı %{n} fazla' },

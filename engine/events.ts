@@ -145,7 +145,7 @@ export type SimEvent =
   | { type: 'cards'; owner: number; action: 'reroll' | 'ban' | 'skip'; ad?: boolean; id?: string }
   /** A wave began (not sent for wave 1, which the run starts on). */
   | { type: 'wave'; wave: number }
-  /** The yard prototype (yard.ts): yard `yard` is done and its doors open; the horde now comes from side `side`. */
+  /** The walled yards (yard.ts): yard `yard` is done and its doors open; the horde now comes from side `side`. */
   | { type: 'yardOpen'; yard: number }
   | { type: 'yardSide'; side: number }
   /** A stage (stage.ts): the doors of cleared yard `yard` opened; a hero walked through the one signed `sign`; the hall's foe came in. */

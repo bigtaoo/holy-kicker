@@ -59,7 +59,7 @@ export interface Art {
   peak: PeakArt | null;
   /** The late mobs and the maps' props (art pack ch1): null until a run from chapter 6 on loads them, and in the corgi's builds. */
   late: LateArt | null;
-  /** The yard prototype's walls and gates (tools/yard_walls.py): only once a run in a yard loads them. */
+  /** The yards' walls and gates (tools/yard_walls.py): only once a run in a yard loads them. */
   yard?: YardArt;
   /**
    * The baked bosses, each loaded only for the two chapters that fight it (its own, and the

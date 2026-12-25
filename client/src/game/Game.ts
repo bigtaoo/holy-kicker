@@ -1,6 +1,6 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-import { Engine, mapOf, quantizeMove, startAt, takeReplay, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand, type Replay,
-  type SimEvent, type SimState } from '@hk/engine';
+import { Engine, FP, mapOf, quantizeMove, startAt, takeReplay, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand,
+  type Replay, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -88,6 +88,7 @@ export class Game {
    * and the world's transform the numbers fade under it by.
    */
   private hudBands: [HudBand, HudBand, HudBand] | null = null;
+  private uiScale = 1; // screen pixels per UI unit
   private readonly hudView: HudView = { band: null, x: 0, y: 0, k: 1 };
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
   private readonly playMask = new Graphics();
@@ -96,7 +97,7 @@ export class Game {
   private readonly hero: HeroView;
   /** The bodies, weapons, spells and effects in the world, the kill cam and the low-health look (runViews.ts). */
   private readonly v: RunViews;
-  /** The yard prototype's walls and gates (yardView.ts); null on any other run. */
+  /** The yards' walls, gates and doors (yardView.ts); null on any other run. */
   private readonly yard: YardView | null;
   /** World point the camera centres on; trails the hero under the smooth camera. */
   private readonly camPos = { x: 0, y: 0 };
@@ -229,6 +230,7 @@ export class Game {
     const f = uiFrame(vp, this.platform.safeInsets());
     // a landscape frame lifts the bars to just under the build strip (hudLayout.ts)
     this.bars.y = f.y - vp.playY + (hudRows(f).bossTop - BOSS_BAR_TOP) * f.scale;
+    this.uiScale = f.scale;
     const rows = hudRows(f);
     const shift = handed() === 'left' ? LEFT_HAND_SHIFT : 0;
     const band = (bar: number) => hudBand(f.x - vp.playX, f.y - vp.playY, f.scale, rows.waveY, bar, shift);
@@ -385,7 +387,7 @@ export class Game {
     drawEffects(this.v, s, alpha, dt, fxDt, hx, hy, this.alarm);
 
     // into another yard the camera cuts with the hero, in the dark
-    if (s.yard && this.yard?.draw(s.yard, alpha, dt, hx, hy)) {
+    if (s.yard && this.yard?.draw(s.yard, alpha, dt, real, { x: hx, y: hy }, { x: (p.x - p.px) / FP, y: (p.y - p.py) / FP })) {
       this.camPos.x = hx;
       this.camPos.y = hy;
     }
@@ -397,18 +399,21 @@ export class Game {
     // the kill cam eases in toward the killing blow
     const cam = this.v.downCam.frame(this.camPos, vp.playW / vp.scale, vp.playH / vp.scale);
     // the first run starts a little closer, so its opening crowd fills the screen
-    const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
-    this.yard?.clamp(cam, vp.playW / 2 / k, vp.playH / 2 / k);
+    let k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
+    const hud = this.hudView;
+    const eliteBar = this.v.elites?.bar?.view;
+    const bossUp = this.bars.children.some((c) => c.visible && c !== eliteBar);
+    hud.band = this.hudBands?.[bossUp ? 2 : eliteBar?.visible ? 1 : 0] ?? null;
+    if (this.yard) {
+      const under = hud.band ? Math.max(hud.band.bottom, hud.band.column) : 0;
+      k *= this.yard.frame(cam, { w: vp.playW / 2 / k, h: vp.playH / 2 / k, hud: under / k, ui: this.uiScale / k });
+    }
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
     this.bars.alpha = motionInstant() ?
       (this.barsCovered ? 0 : 1)
       : Math.max(0, Math.min(1, this.bars.alpha + (this.barsCovered ? -real : real) / BARS_FADE));
-    // the numbers fade under the HUD by this frame's camera, once the bars for this frame are shown
-    const hud = this.hudView;
-    const eliteBar = this.v.elites?.bar?.view;
-    const bossUp = this.bars.children.some((c) => c.visible && c !== eliteBar);
-    hud.band = this.hudBands?.[bossUp ? 2 : eliteBar?.visible ? 1 : 0] ?? null;
+    // the numbers fade under the HUD by this frame's camera
     hud.x = this.world.x;
     hud.y = this.world.y;
     hud.k = this.world.scale.y;

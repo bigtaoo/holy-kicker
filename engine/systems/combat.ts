@@ -24,7 +24,7 @@ import { split } from './snow';
 import { firesBurst, guardHeal, hitPercent, thunderStun } from './synergyHits';
 import { SYNERGY } from '../synergy';
 import { jarBreaks } from './temple';
-import { bossThins, fewKind, openingShare, runMobHp, runNewcomer } from './waves';
+import { bossThins, fewKind, gemShare, runMobHp, runNewcomer } from './waves';
 
 // Hit targets and damage. Targets are numbered: the horde mobs first (by index), then the
 // elites, then the boss, so a ball can remember "the one I hit last" as a plain integer.
@@ -330,7 +330,7 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
 
 /** How many in a hundred of mob m's kind leave a gem. */
 function gemPercent(s: SimState, m: Mob): number {
-  return fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
+  return fewKind(m.kind) ? MIX.swarmGemPercent : gemShare(s.config, s.wave);
 }
 
 /** Mob m, down, leaves its gem (`gem`: unless it was swallowed) and what it ate. */

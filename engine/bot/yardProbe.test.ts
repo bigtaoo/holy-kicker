@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { YARD } from '../yard';
 import { playYard, wallShare } from './yardProbe';
 
-// The numbers `npm run yard` judges the prototype by. One seed each: the verdict itself takes 24.
+// The numbers `npm run yard` judges the yards by. One seed each: the verdict itself takes 24.
 
 describe('yard probe', () => {
   it('measures a run through the five yards', () => {

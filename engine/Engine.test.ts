@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, type RunConfig } from './config';
 import { Engine, ENGINE_VERSION, STEP_ORDER } from './Engine';
 import { hashState } from './hash';
+import { stageConfig } from './stage';
 import { LocalInputSource, ReplayInputSource, quantizeMove, type PlayerCommand } from './input';
 
 // The determinism contract: the same config and commands give the same state, bit for bit,
@@ -36,6 +37,9 @@ const NOVICE: RunConfig = { ...SNOW, monk: 'novice' };
 const MUTATED: RunConfig[] = (['elites', 'swift', 'glass'] as const).map((mutator) => ({ ...MARSH, mutator }));
 /** Chapter 7 with run variety (engine 67): its first site, and elites with the new affixes. */
 const VARIED: RunConfig = { ...ACT2, variety: true };
+
+/** A stage in walled yards (stage.ts): chapter 8's third, its waves by kills, its doors and the next yards behind them. */
+const STAGE_RUN: RunConfig = { ...MARSH, ...stageConfig(8, 3), revives: 9 };
 
 /** A scripted stick: circles, stops and dashes, the same for every run; takes any level-up card. */
 function stick(tick: number, owner = 0): PlayerCommand {
@@ -132,7 +136,8 @@ describe('Engine', () => {
     expect(run(NOVICE, 4800, 4800).hashes[0]).toBe(GOLDEN_NOVICE);
     expect(MUTATED.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_MUTATED);
     expect(run(VARIED, 4800, 4800).hashes[0]).toBe(GOLDEN_VARIED);
-    // Some 70 000 ticks: a few seconds plain, far more under coverage instrumentation.
+    expect(run(STAGE_RUN, 4800, 4800).hashes[0]).toBe(GOLDEN_STAGE);
+    // Some 75 000 ticks: a few seconds plain, far more under coverage instrumentation.
   }, 120_000);
 
   it('plays a chapter the same way twice', () => {
@@ -162,3 +167,4 @@ const GOLDEN_FAT = 3037384087;
 const GOLDEN_NOVICE = 2123167878;
 const GOLDEN_MUTATED = [1115682187, 839075704, 3386147873];
 const GOLDEN_VARIED = 2191926129;
+const GOLDEN_STAGE = 396065982;

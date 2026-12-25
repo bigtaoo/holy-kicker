@@ -3,7 +3,7 @@ import { DEFAULT_RUN, DOORS, Engine, LocalInputSource, STAGE, stageConfig, start
 import { describe, expect, it } from 'vitest';
 import { eliteBar } from '../../game/eliteBar';
 import { t } from '../../i18n';
-import { eliteKills, hallFoes, stageBar, stageGoal } from './stageGoal';
+import { eliteKills, goalStep, hallFoes, stageBar, stageGoal } from './stageGoal';
 
 /** A stage of `chapter` run on from wave `wave` until `done`: its cards passed over, the hero stood in each door as it opens. */
 function run(chapter: number, stage: number, wave: number, done: (s: SimState) => boolean): SimState {
@@ -40,9 +40,17 @@ describe('stageGoal', () => {
   it('counts the kills still needed on the wave before the elite, not seconds', () => {
     const s = at(1, 2, 9);
     s.waveKills = s.yard!.quota - 12;
-    expect(stageGoal(s)).toEqual({ line: t('run.eliteKills', { n: 12 }), n: 12 });
+    expect(eliteKills(s)).toBe(12);
+    expect(stageGoal(s)).toEqual({ line: t('run.eliteKills', { n: 20 }), n: 20 });
+    s.waveKills += 3;
+    expect(stageGoal(s)).toEqual({ line: t('run.eliteKills', { n: 9 }), n: 9 });
     s.wave = 10;
     expect(eliteKills(s)).toBeNull();
+  });
+
+  it('steps the count in tens, then one by one from ten', () => {
+    expect([43, 41, 40, 31, 30, 21, 20, 11].map(goalStep)).toEqual([50, 50, 40, 40, 30, 30, 20, 20]);
+    expect([10, 9, 1, 0].map(goalStep)).toEqual([10, 9, 1, 0]);
   });
 
   it("counts towards the one the Elite's sign brings, in that yard alone", () => {
