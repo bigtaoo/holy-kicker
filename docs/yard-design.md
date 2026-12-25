@@ -292,6 +292,7 @@ Obstacles are the reason for walls, and the largest unproven part (P6).
 - **Interstitial ads** keep their pacing by minutes, not by runs.
 - **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
+  Built behind `?path` with made-up progress (docs/design.md "Chapter path"); the save is not wired yet.
 - **The HUD** of a stage: the yard counter and the kill bar where the wave line was.
 - **Daily challenge**: one stage of the furthest chapter (its second, the first mid-boss), the day's
   seed, doors and mutator: what it is today (20 waves to the mid-boss) in the new form.

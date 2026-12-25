@@ -659,6 +659,38 @@ line rather than shrinking (only a single word wider than the column shrinks), a
 says how merging works. What the gear adds up to is a light card under the doll. The tab's top is
 at y = 0 and `gearHeight` is its whole height.
 
+### Chapter path (behind `?path` until the save keeps stages)
+
+When chapters become five short stages (docs/yard-design.md section 9), the chapter card shows them
+as a path: four paper lanterns on an arch of prayer beads and the chapter's boss in the moon gate
+under it (the user's pick of three layouts, 2026-12-25). Its facts and places are in
+`ui/lobby/stagePath.ts`, the drawing in `ui/lobby/stagePathView.ts`.
+
+- **Lit means done or ready.** A cleared stage and the next one burn, and the cord to them is red
+  with gold beads; a locked stage's lantern is out and its cord dark. The boss is a shape in the
+  night behind a lock until its hall opens. The next stage breathes a little.
+- **One saffron ring**, round the stage PLAY starts; PLAY names it ("PLAY 3-3", "PLAY H3-3" in hard
+  mode). The next stage is picked at first; a tap on any other open stage picks that one. In a
+  chapter all cleared it is the first stage still short of three stars, else the boss.
+- **A locked stage says why**: it shakes and a line names the stage to clear first.
+- Stars stand under each stage, the chapter's total under the title, and one line at the foot says
+  how the three are won, in their order.
+- **A chest at each stage's corner**: dark until the stage is cleared, on a saffron disc with a red
+  dot while it waits, gone once taken. It opens on a tap of its own, apart from its stage.
+- The arrows and the title are the wave card's (`ui/lobby/chapterHead.ts`); the leaderboard's button
+  stands at the total's right.
+- Landscape has less room over PLAY than the card is tall, so there it moves up to stay clear of it.
+- **A short portrait frame gets the arch pressed flat** (`FLAT` in `stagePath.ts`, 440 units high like the
+  wave card instead of 610; `pathForm` in `lobbyLayout.ts` picks it): on a 16:9 phone, above all over the
+  banner ad, the full arch would squeeze the monk and push the rails' labels onto PLAY. The chapter's
+  total and the leaderboard's button go to the card's foot and the line about the stars is left out.
+- In portrait the taller card pushes the rails down, so the technique's badge gives way to their labels
+  (`badgeDy`).
+
+`?path` (development only) shows it with made-up progress: `=new`, `=half` (the default), `=done` or
+`=hard`. PLAY still starts the wave chapter. The bosses' faces are cut from their own art by
+`tools/boss_faces.py`.
+
 ## Ambient life
 
 The battlefield should never look frozen, even on an empty screen:

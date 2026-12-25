@@ -415,6 +415,7 @@ export class LobbyScreen implements Screen {
       techniques: this.techniques,
       patrolLook: () => this.patrolLook(),
       toast: (text) => this.showToast(text),
+      relayout: () => this.relayout(),
       forms: () => {
         this.sheet = 'forms';
         this.relayout();

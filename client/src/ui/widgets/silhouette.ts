@@ -25,12 +25,12 @@ export function silhouetteMatrix(dark: number, light: number): number[] {
 /** One filter per pair of tones, shared by every silhouette in them. */
 const filters = new Map<string, ColorMatrixFilter>();
 
-/** Draws `view` as its silhouette between `dark` and `light`. */
-export function silhouette(view: Container, dark: number, light: number): void {
-  const key = `${dark}:${light}`;
+/** Draws `view` as its silhouette between `dark` and `light`; `sharp` at the screen's own resolution, for a large picture. */
+export function silhouette(view: Container, dark: number, light: number, sharp = false): void {
+  const key = `${dark}:${light}:${sharp}`;
   let f = filters.get(key);
   if (!f) {
-    f = new ColorMatrixFilter();
+    f = new ColorMatrixFilter(sharp ? { resolution: 'inherit' } : {});
     f.matrix = silhouetteMatrix(dark, light) as ColorMatrixFilter['matrix'];
     filters.set(key, f);
   }
