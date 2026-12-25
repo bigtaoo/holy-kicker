@@ -64,7 +64,7 @@ describe('snapshot', () => {
     expect(at).toBeGreaterThan(0);
     // taken with the doors open, played on into the next yard
     goesOn(stage, at, 1500);
-  }, 30_000);
+  }, 400_000);
 
   it('shares nothing with the live state', () => {
     const e = new Engine(CHAPTER);

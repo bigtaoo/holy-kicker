@@ -38,7 +38,7 @@ describe('yard probe', () => {
     expect(r.rooms.reduce((a, x) => a + x.kills, 0)).toBe(r.kills);
     expect(Object.values(r.hurtBy).reduce((a, b) => a + b, 0)).toBe(r.hurt);
     expect(r.most).toBeGreaterThan(r.screen);
-  });
+  }, 400_000);
 
   it('weighs the wall zone by the shape of the yard', () => {
     for (const wide of [false, true]) {

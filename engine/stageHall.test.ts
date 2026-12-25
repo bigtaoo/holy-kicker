@@ -35,9 +35,12 @@ describe("a stage's hall", () => {
     expect(foe(3, 4)).toMatch(/^0 \w+ true$/);
   });
 
-  it("makes the first run's foe last longer than the same stage's later", () => {
+  it("gives the first run's foe a health of its own, less than the same stage's later", () => {
+    // a newcomer brings no gear: the same foe would keep them in the hall for longer than a yard
     const hp = (firstRun: boolean) => atFoe(1, 1, firstRun).state.elites[0].maxHp;
-    expect(hp(true)).toBeGreaterThan(hp(false));
+    const [first, later] = [hp(true), hp(false)];
+    expect(first).toBeLessThan(later);
+    expect(first / later).toBeCloseTo(STAGE.hall.firstHp / STAGE.hall.hp[0], 2);
   });
 
   it('is won as the foe falls, and not before', () => {

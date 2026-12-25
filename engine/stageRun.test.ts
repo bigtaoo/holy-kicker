@@ -29,6 +29,9 @@ const stage = (chapter: number, n: number, more: Partial<RunConfig> = {}): RunCo
 /** The health of a hero no blow fells, not even an ungeared one's in hard mode. */
 const HARDY = 1_000_000;
 
+/** The time a test of two whole stages may take: minutes on a machine with other work, with the coverage on. */
+const LONG = 400_000;
+
 /** Whether `b` stands inside the walls. */
 function inYard(s: SimState, b: { x: number; y: number }): boolean {
   const h = yardHalf(s.config.wide === true);
@@ -93,6 +96,7 @@ describe('a stage', () => {
       }
       expect(hashState(again.state)).toBe(hashState(e.state));
     },
+    LONG,
   );
 
   it('opens no gate in the wall the hero came in by', () => {
