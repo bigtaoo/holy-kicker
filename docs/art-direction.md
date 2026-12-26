@@ -298,7 +298,8 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
   prototype, `game/yardWalls.ts`, `art/monk/ground/yard/README.md`). The top wall shows its face and
   has archways; the bottom wall shows its coping first, so it hides none of the field; the side walls
   are seen from above, their gates between stone lanterns. Violet light through a gate and ghost fire
-  in its lanterns say where the horde comes from; every other lantern stays all but dark.
+  in its lanterns say where the horde comes from; every other lantern stays all but dark. What stands in a yard is as
+  cold as its walls and thick-outlined; only the doors the hero may take are warm.
 - No full-screen effects in a run (docs/design.md "Ambient life").
 
 ## 12. The kick

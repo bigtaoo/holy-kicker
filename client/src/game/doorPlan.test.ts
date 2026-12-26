@@ -1,25 +1,22 @@
-import { readFileSync } from 'node:fs';
 import { DOORS, FP, SIGN_IDS, STAGE, TICK_RATE, YARD, type Door } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
-import { doorLevel, doorMarks, foeNear, nearestDoor, SIGN_ICON, throughIn, wayLevel } from './doorPlan';
+import { readPublicText } from '../testkit/headless';
+import { doorLevel, doorMarks, foeNear, nearestDoor, signIcon, throughIn, wayLevel } from './doorPlan';
 
 const GATES = [-600, 0, 600].map((x) => ({ x, y: -900 }));
 const PAIR: Door[] = [{ gate: 0, sign: 'sutra' }, { gate: 2, sign: 'coin' }];
 
 describe('doorPlan', () => {
-  it('has a drawn picture for every sign and the hall', () => {
-    const sheet = JSON.parse(readFileSync(new URL('../../public/art/icons/icons.json', import.meta.url), 'utf8')) as {
-      frames: { name: string }[];
-    };
-    const names = sheet.frames.map((f) => f.name);
-    for (const sign of [...SIGN_IDS, 'hall'] as const) expect(names).toContain(SIGN_ICON[sign]);
-    expect(new Set(Object.values(SIGN_ICON)).size).toBe(SIGN_IDS.length + 1);
+  it('has a drawn picture for every sign and the hall, and a mark of its own for each map', () => {
+    const { frames } = JSON.parse(readPublicText('art/yard/signs.json')) as { frames: { name: string }[] };
+    const icons = [1, 2, 3, 4, 5].flatMap((map) => [...SIGN_IDS, 'hall' as const].map((sign) => signIcon(sign, map)));
+    expect([...new Set(icons)].sort()).toEqual(frames.map((f) => f.name).sort());
   });
 
   it("stands each sign in its gate, the hall's larger", () => {
-    const marks = doorMarks(PAIR, GATES);
+    const marks = doorMarks(PAIR, GATES, 1);
     expect(marks.map((m) => [m.x, m.y, m.sign])).toEqual([[-600, -900, 'sutra'], [600, -900, 'coin']]);
-    const [hall] = doorMarks([{ gate: 1, sign: 'hall' }], GATES);
+    const [hall] = doorMarks([{ gate: 1, sign: 'hall' }], GATES, 1);
     expect(hall.x).toBe(0);
     expect(hall.size).toBeGreaterThan(marks[0].size);
   });
@@ -32,14 +29,14 @@ describe('doorPlan', () => {
   });
 
   it('points at the nearer door, or at none', () => {
-    const marks = doorMarks(PAIR, GATES);
+    const marks = doorMarks(PAIR, GATES, 1);
     expect(nearestDoor(marks, 50, 0)?.sign).toBe('coin');
     expect(nearestDoor(marks, -50, 0)?.sign).toBe('sutra');
     expect(nearestDoor([], 0, 0)).toBeNull();
   });
 
   it('tells how soon the hero goes through a door, and only while he heads for one', () => {
-    const marks = doorMarks(PAIR, GATES);
+    const marks = doorMarks(PAIR, GATES, 1);
     const [line, half] = [-900 + DOORS.depth / FP, DOORS.halfW / FP];
     const at = (x: number, y: number, step: { x: number; y: number }, openT = YARD.pauseTicks) =>
       throughIn(marks, openT, 0, { x, y }, step);

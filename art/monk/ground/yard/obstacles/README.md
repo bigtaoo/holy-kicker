@@ -1,7 +1,8 @@
 # The yard's obstacles
 
 Stones, ponds and breakables for the five maps (`docs/yard-design.md`, sections 7 and 12). They are
-source art: nothing here is shipped or wired into the game yet (step Y4). `sheets/<map>.jpg` shows
+source art: `python tools/pack_yard.py` packs each map's into the sheet the game loads with a yard run
+(`stones.png` in the map's yard folder; drawn by `client/src/game/stoneView.ts` and `jarView.ts`). `sheets/<map>.jpg` shows
 every piece of a map at one pixel a world unit on that map's ground, with the hero (120) and mobs.
 
 | map | stone | water | breakable |

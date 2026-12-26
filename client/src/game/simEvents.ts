@@ -1,4 +1,5 @@
 import { DROPS, EVOLVE, FP, MARSH, TICK_RATE, type SimEvent, type SimState } from '@hk/engine';
+import { mapOf } from '@hk/engine/chapters';
 import type { ArsenalView } from './arsenalView';
 import { latchFx, mosquitoFx, snowburstFx, thawFx } from './bogFrostFx';
 import type { BossStage } from './bossStage';
@@ -136,7 +137,7 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         burstFx(v.fx.pool, e.kind, e.x / FP, e.y / FP, e.radius / FP);
         break;
       case 'jarBreak':
-        jarBreakFx(v.fx.pool, e.x / FP, e.y / FP);
+        jarBreakFx(v.fx.pool, mapOf(s.config.chapter), e.x / FP, e.y / FP);
         break;
       case 'propBreak':
         propBreakFx(v.fx.pool, e.kind, e.x / FP, e.y / FP);

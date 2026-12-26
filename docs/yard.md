@@ -35,7 +35,8 @@ on a phone in the same network `http://<the computer's address>:5204/` with `?di
 account's first run whatever the save says, and leaves nothing in it. The view is
 `client/src/game/yardView.ts` (the camera, the dark between yards) over the pure `yardLook.ts`; `yardWalls.ts` draws the
 walls and the gates' light where the pure `yardPlan.ts` puts them. Their art (`client/public/art/yard/`) is generated and
-cut by `tools/yard_walls.py` (sources: `art/monk/ground/yard/README.md`), and loads only for a run in a yard.
+cut by `tools/yard_walls.py` (sources: `art/monk/ground/yard/README.md`), and loads only for a run in a yard. `stoneView.ts` and `jarView.ts`
+draw what stands inside, `doorView.ts` the doors (sheets packed by `tools/pack_yard.py`).
 
 ## Measuring
 

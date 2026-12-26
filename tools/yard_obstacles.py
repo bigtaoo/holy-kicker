@@ -6,7 +6,7 @@ usage: python tools/yard_obstacles.py [map ...]
   <map>/<kind>.png   the sprite at 1.25 texels a world unit, exactly as wide as its footprint and as
                      tall as the footprint's depth plus the height it stands
   sheets/<map>.jpg   every piece at 1 pixel a world unit with the hero and mobs, some behind a stone
-Nothing here goes to client/public: the game takes the sprites in when the obstacles get their art."""
+pack_yard.py packs the sprites for the game: run it after this."""
 import json
 import sys
 from functools import cache

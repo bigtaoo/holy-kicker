@@ -52,10 +52,11 @@ describe('loadYardArt', () => {
     const load = vi.spyOn(Assets, 'load');
     const unload = vi.spyOn(Assets, 'unload').mockResolvedValue(undefined);
     const art = {} as Art;
-    const loaded = () => load.mock.calls.map(([path]) => path as unknown as string).filter((path) => path !== 'art/yard/mist.png').sort();
+    const shared = ['art/yard/mist.png', 'art/yard/signs.png'];
+    const loaded = () => load.mock.calls.map(([path]) => path as unknown as string).filter((path) => !shared.includes(path)).sort();
 
     await loadYardArt(platform, art, 1);
-    expect(loaded()).toEqual(['art/yard/front.png', 'art/yard/props.png', 'art/yard/side.png']);
+    expect(loaded()).toEqual(['art/yard/front.png', 'art/yard/props.png', 'art/yard/side.png', 'art/yard/stones.png']);
     expect(packs).not.toHaveBeenCalled();
     expect(art.yard!.front.height * YARD_ART).toBeCloseTo(FRONT_H, 0);
 
@@ -66,9 +67,9 @@ describe('loadYardArt', () => {
 
     await loadYardArt(platform, art, 3);
     expect(packs.mock.calls).toEqual([['ch3']]);
-    expect(loaded()).toEqual(['art/ch3/yard/front.png', 'art/ch3/yard/props.png', 'art/ch3/yard/side.png']);
+    expect(loaded()).toEqual(['art/ch3/yard/front.png', 'art/ch3/yard/props.png', 'art/ch3/yard/side.png', 'art/ch3/yard/stones.png']);
     expect(unload.mock.calls.map(([path]) => path as unknown as string)).toEqual(['art/yard/front.png', 'art/yard/side.png',
-      'art/yard/props.png']);
+      'art/yard/props.png', 'art/yard/stones.png']);
     expect(art.yard!.set).toBe(yardSet(3));
     expect(art.yard!.side.width * YARD_ART).toBeCloseTo(SIDE_W, 0);
     expect([...art.yard!.props.keys()]).toEqual(['gate', 'post', 'flame']);

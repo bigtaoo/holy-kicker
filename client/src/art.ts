@@ -230,16 +230,18 @@ export async function loadYardArt(platform: Platform, art: Art, map: number): Pr
   const set = yardSet(map);
   if (art.yard?.set === set) return;
   if (set.pack) await platform.loadPack(set.pack);
-  const [front, side, mist, props] = await Promise.all([
+  const [front, side, mist, props, stones, signs] = await Promise.all([
     loadPic(`${set.dir}/front.png`),
     loadPic(`${set.dir}/side.png`),
     loadPic('art/yard/mist.png'),
     loadDeco(platform, `${set.dir}/props`),
+    loadDeco(platform, `${set.dir}/stones`),
+    loadDeco(platform, 'art/yard/signs'),
   ]);
   // one map's set at a time: the last run's goes (no run is on screen while one loads)
   const old = art.yard?.set.dir;
-  art.yard = { set, front, side, mist, props: props.frames };
-  if (old) await Promise.all(['front', 'side', 'props'].map((name) => Assets.unload(`${old}/${name}.png`)));
+  art.yard = { set, front, side, mist, props: props.frames, stones: stones.frames, signs: signs.frames };
+  if (old) await Promise.all(['front', 'side', 'props', 'stones'].map((name) => Assets.unload(`${old}/${name}.png`)));
 }
 
 /**

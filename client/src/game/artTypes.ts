@@ -99,6 +99,10 @@ export interface YardArt {
   mist: Texture;
   /** gate, post and flame. */
   props: ReadonlyMap<string, Texture>;
+  /** What stands in the yard, by its picture (stonePlan.ts), and `breakable`. */
+  stones: ReadonlyMap<string, Texture>;
+  /** The doors' signs, every map's (doorPlan.ts signIcon). */
+  signs: ReadonlyMap<string, Texture>;
 }
 
 interface MarshArt {

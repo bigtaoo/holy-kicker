@@ -257,8 +257,9 @@ or differs from it:
 - The state holds the plan's number, whether it is mirrored, and the jars; the cells follow from those.
 - 46 plans: six for any map and eight a map, each from a chapter on. Two yards running never have the same one.
 - Four jars stand in a yard with a plan. A hero beside one for 6 ticks breaks it, as does a kicked body. One in four heals 12 %, the others
-  spill gems. The stalls and snow heaps are art for Y4.
-- The stones and ponds are drawn plainly from the plan's blocks until Y4's art.
+  spill gems. Each map draws a thing of its own (section 12).
+- Every size of block the plans use has a picture on every map (`client/src/game/stonePlan.ts`), exactly on the ground the engine
+  blocks. Its test fails when a plan brings a new size: draw it first (`tools/yard_obstacles.py`, then `tools/pack_yard.py`).
 
 ## 8. Chapters and the journey
 
@@ -384,7 +385,8 @@ Versus is not designed here: every stage has a seed and a clear time, so a frien
 ## 12. Look
 
 The prototype's temple yard (stone walls, archways, lanterns, the horde's light through the gates) is
-the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`.
+the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`. `tools/yard_obstacles.py`
+draws what stands inside, and `tools/pack_yard.py` packs it and the doors' signs for the game.
 
 | Map | The enclosure | Stone / water / breakable |
 |---|---|---|
@@ -396,11 +398,12 @@ the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/grou
 
 - Doors are warm (gold light, a paper sign in the UI's own style); gates are cold. It is the art rule
   the game already has: warm is the hero's, cold is the enemy's.
-- Signs are icons from the existing sheet where one fits (the gourd, the scroll, the coin string, the
-  stele), nine in all, readable at 48 units.
+- Signs have a sheet of their own (`art/yard/signs.png`; the choices in `art/monk/ui/signs/README.md`), readable at
+  48 units. The map's mark shows the very thing that haunts that map; only the coin is the lobby's.
 - Obstacles follow the sticker rule (thick outline, flat colour, one hard shadow) and stay cold or
   neutral; nothing an obstacle does may hide a mob behind it (a mob behind stone shows through its
-  top third).
+  top third). They take under half of the ground's night (`STONE_NIGHT` in `yardView.ts`): they are painted cold, like the
+  walls, and all of it turned them blue.
 - Every screen in both layouts: the HUD's yard bar, the reward strip, the lobby's chapter path.
 - Landscape's casual mover saw 95 % of the open field's near mobs in the prototype (the line is
   100 %): a yard 3200 wide brings 109 % (Y1). A stage's horde of its own (`STAGE.horde`) has it far above.
@@ -473,6 +476,11 @@ waves 17 and 18 of chapter 18's open field (99 to 121 mobs); only runs with noth
   of a wave's frames need over 33 ms (Y1 18 %). The open field runs at 51 fps.
 - **Single long frames** of 52 to 71 ms at 6×, mostly as the hall opens. Both runs at 10× had one pause of 0.4 to 0.5 s that our own
   work does not explain; Y1 had one, too.
+- **The obstacles' pictures** (Y4, 2026-12-26) cost at most 2 to 3 % of a frame's work: shown and hidden in turns of 45 frames within the same
+  runs at 6× (18-5 twice, 20-5 once, yard 4, up to 254 mobs), the median frame needs 0.5 to 1 ms more with them. Whole runs with the new walls,
+  signs and obstacles, yard 4 of 18-5, 30 s each, taken while the computer was quiet: at 4× 56.5 fps, 2.7 % of frames over 16.7 ms, the longest
+  20 ms; at 6× 56 and 58 fps, 11 and 15.5 %, the longest 53 and 50 ms. That is somewhat more frames over 16.7 ms than in the lines above;
+  the obstacles alone do not explain it, and three runs do not tell whether the walls, the signs or the day do. Measure again before the release.
 
 `fieldMax` stays at 220. It holds the horde only: the mobs that others leave behind or split into come on top, and with a hero who does not die
 the field stands at 245 to 274 for minutes in chapters 8 to 18. The frames were measured at up to 244, not at that peak.
@@ -498,7 +506,7 @@ days at this autumn's pace and are estimates.
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
 | **Y3 Journey** | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path is behind `?path`, save v11 is in) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
 | **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 

@@ -2,7 +2,7 @@
 
 The ten signs that hang over a yard's doors (`docs/yard-design.md` section 6) borrow icons that
 already mean something else. This folder judges them, redraws the ones that fail and keeps the
-candidates. Nothing here ships: putting the chosen ones into the icon sheet is step Y4.
+candidates. `python tools/pack_yard.py` packs the chosen cells into `client/public/art/yard/signs.png`.
 
 - `sheet_now.png`: the borrowed icons on their signs. `sheet_compare.png`: before and after, and all
   ten side by side. Sizes: enlarged, landscape (94 px), the 48 px the design asks for, a phone's 37 CSS
@@ -42,14 +42,11 @@ The other variants, and why not:
 - `r1/`: a sword for the altar's dagger, a hall with a white hole for a door, a skull whose crown grew
   horns, a map with a tiny cross, a stele with too thin a crack.
 
-## For Y4
+## In the game
 
 - Map's mark takes one icon per map: `mark_c_altar` (1), `mark_c_bubble` (2), `mark_c_pillar` (3),
   `mark_c_soldier` (4), `mark_c_vent` (5). They are cut from `client/public/art/ch1/ground/late.png`
-  (the soldier to his head and banner), so `SIGN_ICON.mark` in `client/src/game/doorPlan.ts` becomes a
-  lookup by map; the sign wants a name of its own too (`client/src/i18n/monk/sites/`).
+  (the soldier to his head and banner). `signIcon` in `client/src/game/doorPlan.ts` picks the map's.
 - The sizes hold down to 37 px, but `mark_c_soldier` is the weakest of the set; look at it first on a phone.
-- `pack_icons.py` works from the sources, so it needs the hole seeds in `export.py` and that script's two
-  touch-ups (the hall's eyes turned red, the dollar sign off the merchant's coin). Handing it the `.png`
-  cells skips both: `cutout()` keeps an alpha that is already there. `optical()` leaves the cells
-  at or near their size.
+- The pack takes the `.png` cells, never the sources: `export.py` turned the hall's eyes red and took the
+  dollar sign off the merchant's coin.

@@ -36,7 +36,7 @@ export class DoorView {
   private time = 0;
 
   constructor(world: Container, walls: YardWalls, private readonly field: Field, private readonly icons: ReadonlyMap<string, Texture>,
-    top: number) {
+    private readonly map: number, top: number) {
     for (const gate of DOOR_GATES) this.lights[gate] = walls.door(field.gates[gate].x, field.gates[gate].y);
     this.way.addChild(wayLight());
     this.way.visible = false;
@@ -49,7 +49,7 @@ export class DoorView {
   draw(y: Yard, alpha: number, dt: number, hx: number, hy: number): void {
     const doors = y.stage?.doors ?? [];
     // set once as they open and once as he walks through: a yard's doors never change while they stand
-    if (doors.length !== this.marks.length) this.hang(doorMarks(doors, this.field.gates));
+    if (doors.length !== this.marks.length) this.hang(doorMarks(doors, this.field.gates, this.map));
     if (this.marks.length === 0 || !y.stage) return;
     this.time += dt;
     const up = doorLevel(y.stage.openT, alpha);

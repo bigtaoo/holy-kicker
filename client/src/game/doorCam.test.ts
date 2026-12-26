@@ -20,7 +20,7 @@ const WIDTHS = [340, 472];
 
 const doors = (wide: boolean, hall: boolean): DoorMark[] =>
   doorMarks(hall ? [{ gate: 1, sign: 'hall' }] : [{ gate: 0, sign: 'sutra' }, { gate: 2, sign: 'coin' }],
-    yardGates(wide).map((g) => ({ x: g.x / FP, y: g.y / FP })));
+    yardGates(wide).map((g) => ({ x: g.x / FP, y: g.y / FP })), 1);
 
 /** Where a hero may stand: the middle, before each door, and the corners. */
 function places(wide: boolean): [string, Vec][] {
