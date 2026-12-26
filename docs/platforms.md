@@ -75,7 +75,7 @@ portal:
   board runs waiting, then reloads as a new install (`client/src/net/forgetMe.ts`). Settings
   (language, sound, the privacy answer) and an ad-free purchase stay. Without a connection nothing
   is deleted anywhere and the panel says so. An emailed request still goes through the admin route.
-- **Stage boards** (docs/yard-design.md; no client sends to them yet) are apart from the open field's:
+- **Stage boards** (docs/yard-design.md; no release sends to them yet) are apart from the open field's:
   `s<N>` for chapter N, `s<N>h` in hard mode, by its fifth stage's clear time (server/README.md "Stage runs").
 - **Leaderboard loadouts** are held against the player's own cloud save: a ranked run names its slot
   (a pass written just before, `CloudSync.prove`), and the server refuses a run whose relic, monk,

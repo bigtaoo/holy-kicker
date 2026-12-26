@@ -93,7 +93,7 @@ The batch is built by `Backend.batch` (`net/backend.ts`) and checked by `checkBa
 | Prop value | string of at most 64 chars (`LIMITS.propString`), a finite number, or a boolean | `checkProps` |
 | Event time `t` | at most 7 days late (`LIMITS.late`), 1 day early (`LIMITS.early`) | `checkEvent` |
 | Event name | one of `EVENT_NAMES`; anything else fails the whole batch | `checkEvent` |
-| Shapes per event | `run_end` build fields (`runBuildOk`); `waves` and `form` on runs, `offer` places and outcomes, interstitial `ad` places (`wireOk`); `stage`, `yards`, `doors` and the `door` event ([Stage runs](#stage-runs-not-sent-yet)) | `server/src/rules.ts` |
+| Shapes per event | `run_end` build fields (`runBuildOk`); `waves` and `form` on runs, `offer` places and outcomes, interstitial `ad` places (`wireOk`); `stage`, `yards`, `doors` and the `door` event ([Stage runs](#stage-runs)) | `server/src/rules.ts` |
 | Client queue | 300 events (`QUEUE_CAP`, `client/src/net/events.ts`); past that the oldest are dropped | `EventQueue.push` |
 | Anomalies | 3 of each kind per session (`ANOMALY_CAP`); 20 stashed offline (`STASH_MAX`, `client/src/net/anomalyStash.ts`) | `AnomalyCap` in `client/src/net/anomaly.ts` |
 | Perf `mid` snapshots | at most 5 a run (`PERF_MID_MAX`), one look every 180 battle seconds (`PERF_MID_SECS`), sent only when `perfTrouble`; no snapshot under 5 s (`PERF_MIN_SECS`, `client/src/game/perfMeter.ts`) | `PerfReport` in `client/src/net/perfReport.ts` |
@@ -196,6 +196,7 @@ The game went to the background (tab hidden, app switched). It is the last thing
 | `level` | number | The hero's level. | in a run |
 | `kills` | number | The run's kills. | in a run |
 | `card` | boolean | A level-up card choice was open. | in a run |
+| `stage` | number 1–5 | The stage of its chapter ([Stage runs](#stage-runs)). | in a stage run |
 | `tutorial` | `move`, `auto`, `gems`, `done` | The first run's hint step (`TutorialStep`, `client/src/ui/hud/tutorial.ts`). | first run only |
 | `focus` | boolean | The game ever had the keyboard focus since launch. | first run, on hosts with `platform.attention` (the web platform and those built on it; not WeChat) |
 | `input` | boolean | Any key or click reached the game. | same as `focus` |
@@ -222,6 +223,7 @@ unpaused play while the run is playing.
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `chapter`, `wave`, `level`, `kills`, `card` | as `leave` | The run so far (`runLeave`). | always |
+| `stage` | as `leave` | The stage. | in a stage run |
 | `tutorial` | as `leave` | The hint step. | first run only |
 
 `alive` never carries `focus`, `input` or `hover`.
@@ -273,6 +275,7 @@ instead.
 | `chapter` | number | The chapter played. | always |
 | `hard` | boolean | Hard mode. | always |
 | `waves` | number | Waves the run has: 50 for a chapter, fewer for a short first run or a daily, 999 for the arena (`wireOk`, `server/src/rules.ts`). | always |
+| `stage` | number 1–5 | The stage of its chapter ([Stage runs](#stage-runs)). | stage runs |
 | `monk` | string | The monk played. | always |
 | `relic` | string | The relic carried. | always |
 | `form` | 1 or 2 | The relic form (docs/mastery.md Part 2). | a relic form is set |
@@ -312,7 +315,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `relic` | string | The relic. | always |
 | `waves` | number | Waves the run had (as `run_start`). | always |
 | `spells` | string | The final spells, `<id><level>[+]`, comma-joined (`RUN_BUILD.spells`). | always |
-| `passives` | string | The final passives, `<id><level>`, comma-joined. | always |
+| `passives` | string | The final passives, `<id><level>`, comma-joined: at most five, four slots and the monk's own card, which takes none (`RUN_BUILD.passives`). | always |
 | `tags` | string | The synergy tags lit at the end, `<tag><count>`, most first, comma-joined (engine `litTags`, `RUN_BUILD.tags`; docs/cards.md). | from engine 65 (empty when none) |
 | `relicLv` | number 1–5 | The relic's level. | always |
 | `awakened` | boolean | The relic awakened. | always |
@@ -329,6 +332,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `chase`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts`). | lost runs, when known |
 | `challenge` | string | The challenge id. | challenge runs |
 | `arena` | `true` | An arena run. | arena runs |
+| `stage`, `yards`, `doors` | number 1–5, number 0–4, string | The stage, the yards cleared and the signs taken ([Stage runs](#stage-runs)). | stage runs |
 
 **Read by**:
 
@@ -363,19 +367,23 @@ A run kept from an earlier launch picked up again. It sends no `run_start`.
 | `chapter` | number | The run's chapter. |
 | `hard` | boolean | Hard mode. |
 | `wave` | number | The wave it resumes on, at least 1. |
+| `stage` | number 1–5 | The stage of its chapter; stage runs only ([Stage runs](#stage-runs)). |
 
 **Read by**:
 
 - `foldDayZero` (`server/src/players.ts`) treats it like `alive`: last seen in a run at `wave`.
 - Not read: `chapter`, `hard`.
 
-## Stage runs (not sent yet)
+## Stage runs
 
-**No client sends any of this yet.** The server takes and reads it, for the redesign that plays a
-chapter as five stages of four walled yards and a hall (docs/yard-design.md, `server/src/stageWire.ts`).
+A chapter played as five stages of four walled yards and a hall (docs/yard-design.md,
+`server/src/stageWire.ts`): a run whose state holds a stage (`s.yard.stage`). No release plays
+one yet; until then only a stage's development link does (`?direct&yard=8-3`), whose events go to the
+dev server alone. The prototype yards (`=five`, `=single`, `=open`) have no stage and send no run events.
 A malformed field fails its batch, as any other. Events without a `stage` are the open field's.
 
-Fields on the run events, beside the ones each sends today:
+Fields on the run events, beside the ones each sends for every run (`stageProps` and `stageEndProps`,
+`client/src/net/stageProps.ts`):
 
 | Prop | Type | Meaning | On |
 |---|---|---|---|
@@ -387,6 +395,9 @@ Fields on the run events, beside the ones each sends today:
 A stage run's `waves` is 17: four waves a yard and the hall.
 
 `door`, one per door walked through between two yards. The hall's door carries no sign and sends none.
+
+**Fires**: `RunFlow.onEvent` (`client/src/ui/shell/run/runFlow.ts`) on the engine's `doorTaken`, with
+`doorProps` (`client/src/net/stageProps.ts`).
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -629,6 +640,7 @@ battle seconds (`PERF_MIN_SECS`).
 | `work95`, `workMax`, `sim95`, `view95`, `draw95` | number | Frame work in ms: p95, max, and p95 of engine, view and draw. | always |
 | `nth` | number | Runs started since launch, this one included. | always |
 | `chapter` | number | The run's chapter. | always |
+| `stage`, `hard` | number 1–5, boolean | The stage of its chapter, and hard mode ([Stage runs](#stage-runs)). | stage runs |
 | `tex`, `texUp`, `texMB` | number | GPU texture sources, their change since the run's first battle frame, and their MB. | always |
 | `nodes`, `nodesUp` | number | Display objects on stage and their change. | always |
 | `ready` | number | Ms from the tap on Play (or again, next, Resume) to the first battle frame. | a tap started the run |

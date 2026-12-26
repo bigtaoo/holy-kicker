@@ -25,6 +25,7 @@ import type { Backend, RunResult } from '../../../net/backend';
 import { runBuild } from '../../../net/leaveProps';
 import { offered } from '../../../net/offers';
 import type { PerfReport } from '../../../net/perfReport';
+import { doorProps, stageProps } from '../../../net/stageProps';
 import type { RunReplays } from '../../../net/runReplays';
 import type { Challenge, Device, InterPlace, OfferPlace, PropValue, ReplayWire } from '@hk/protocol';
 import { timerShown } from '../../hud/clearTime';
@@ -40,7 +41,7 @@ import type { DownInfo } from '../../hud/deathInfo';
 import { DOWN_AD_WAIT_MS, RunWatch } from './runWatch';
 import { startReach } from './startHold';
 import { keepable } from './runSummary';
-import { runEnd } from './runEnd';
+import { runEnd, type RunEnd } from './runEnd';
 import { runShare, type WeeklyLink } from './runShare';
 import { settleArena, settleChallenge, settleTrial, settleYard, type SettleKit } from './runEnds';
 import { settleChapter } from './runResults';
@@ -152,7 +153,7 @@ export class RunFlow {
     h.replays.begin(game, ranked);
     this.kills = left?.kills ?? 0;
     this.downs = { elites: left?.elites ?? 0, bosses: left?.bosses ?? 0 };
-    h.perf()?.start(ranked, chapter);
+    h.perf()?.start(ranked, chapter, game.engine.state.config);
     const quality = h.quality();
     if (quality) game.applyQuality(quality);
     // the system's reduce-motion wish turns it off for the run; the pause switch can still turn it on
@@ -163,6 +164,8 @@ export class RunFlow {
         if (e.type === 'mobDown') this.kills++;
         else if (e.type === 'eliteDown') this.downs.elites++;
         else if (e.type === 'bossDown') this.downs.bosses++;
+        const door = doorProps(game.engine.state, e);
+        if (door) h.net.track('door', door);
         const cue = eventCue(e, 0);
         if (cue) h.sound.play(cue);
         if (cue === 'levelUp' || cue === 'hurt') this.buzz(cue === 'hurt');
@@ -236,7 +239,8 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
-    if (yard) return;
+    // the prototype's plain yards report nothing, a stage's link does
+    if (yard && !stagePick) return;
     if (!left) trackStart(h, save, s, begun, from, trialing);
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
@@ -327,7 +331,11 @@ export class RunFlow {
     this.met = [...(this.watch?.foes ?? [])];
     const kicks = this.watch?.kicks ?? null;
     this.watch = null;
-    if (this.yard) return settleYard(this.host, s);
+    if (this.yard) {
+      // a stage's link reports its run, and no more: its gear is the link's own, so it is on no board
+      if (stageProps(s).stage) this.report(s, false, fall, replay, kicks);
+      return settleYard(this.host, s);
+    }
     this.settle(s, fall, replay, kicks);
   }
 
@@ -344,34 +352,41 @@ export class RunFlow {
   // the resume screen).
   private settle(s: SimState, fall: DownInfo | null = null, replay: ReplayWire | null = null, kicks: number | null = null): void {
     const h = this.host;
-    const cause = fall?.cause;
     dropRun(h.platform.storage);
     const seen = new Set(this.met);
     noteFoes(s, seen);
     const foes = [...seen];
     this.met = [];
+    const { end, rank } = this.report(s, rankedRun(h.scene), fall, replay, kicks);
+    const { run, waves, counted } = end;
+    if (end.challenge) return settleChallenge(this.kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
+    if (s.config.arena) return settleArena(this.kit, s, run, waves, rank, foes);
+    if (isTrialRun(s.config)) return settleTrial(this.kit, s, waves, foes);
+    settleChapter(this.kit, { s, run, waves, counted, rank, fall, foes });
+  }
+
+  /** Tells the backend of the run that ended in `s`: its `run_end`, and its entry where it goes on a board (never when not `ranked`). */
+  private report(s: SimState, ranked: boolean, fall: DownInfo | null, replay: ReplayWire | null,
+    kicks: number | null): { end: RunEnd; rank: Promise<RankNote> } {
+    const h = this.host;
     const end = runEnd({
       s,
       chapter: this.chapter,
       hard: this.hard,
       kills: this.kills,
-      ranked: rankedRun(h.scene),
+      ranked,
       challenge: h.challenge.run,
       name: h.names.board(h.save()),
       named: h.names.ranked(),
       online: h.net.online,
-      cause,
+      cause: fall?.cause,
       build: kicks === null ? runBuild(s, this.kills) : { ...runBuild(s, this.kills), kicks },
     });
-    const { run, waves, counted } = end;
     h.perf()?.end();
     h.net.track('run_end', end.track);
     const rank: Promise<RankNote> = end.board ? h.net.submitRun(end.board, replay) : Promise.resolve(end.note);
     void h.net.flush();
-    if (end.challenge) return settleChallenge(this.kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
-    if (s.config.arena) return settleArena(this.kit, s, run, waves, rank, foes);
-    if (isTrialRun(s.config)) return settleTrial(this.kit, s, waves, foes);
-    settleChapter(this.kit, { s, run, waves, counted, rank, fall, foes });
+    return { end, rank };
   }
 
   /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached, `stars` won, `invite` the weekly dare. */

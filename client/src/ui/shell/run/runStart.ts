@@ -9,6 +9,7 @@ import { formOf } from '../../../meta/mastery';
 import { earnedSutras } from '../../../meta/progress';
 import type { SavedRun } from '../../../meta/resume';
 import type { SaveData } from '../../../meta/save';
+import { stageProps } from '../../../net/stageProps';
 import { runTechnique } from '../../../meta/techniques';
 import type { Challenge } from '@hk/protocol';
 import type { RunHost } from './runFlow';
@@ -72,6 +73,7 @@ export function trackStart(h: RunHost, save: SaveData, s: SimState, o: StartPick
     chapter,
     hard: o.hard,
     waves: s.config.waves,
+    ...stageProps(s),
     monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk,
     relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic,
     ...(s.config.form && { form: s.config.form }),

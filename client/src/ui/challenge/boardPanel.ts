@@ -1,5 +1,5 @@
 import { Container, type Text } from 'pixi.js';
-import { boardId, DICE, packDice, topPercent, unpackDice, type BoardReply, type BoardRow, type ChallengeBoardReply,
+import { boardId, DICE, packDice, stageBoardId, topPercent, unpackDice, type BoardReply, type BoardRow, type ChallengeBoardReply,
   type TopRun } from '@hk/protocol';
 import { ARENA } from '@hk/engine/arena';
 import { t } from '../../i18n';
@@ -97,11 +97,11 @@ export class BoardUi {
   constructor(private readonly fetchBoard: FetchBoard | null, private readonly relayout: () => void,
     private readonly icons: IconSheet = new Map()) {}
 
-  /** The button that opens chapter `chapter`'s board, or null offline. */
-  button(chapter: number, hard: boolean): Container | null {
+  /** The button that opens chapter `chapter`'s board (`stages`: the clear times of its last stage), or null offline. */
+  button(chapter: number, hard: boolean, stages = false): Container | null {
     if (!this.fetchBoard) return null;
     const name = chapterName(chapter);
-    const view = { id: boardId(chapter, hard, THEME), title: t('board.title', { n: chapter, name }),
+    const view = { id: (stages ? stageBoardId : boardId)(chapter, hard, THEME), title: t('board.title', { n: chapter, name }),
       sub: hard ? t('lobby.hard') : t('lobby.normal'), color: hard ? COLORS.danger : COLORS.text };
     return button(t('board.button'), 200, 80, () => this.show(view), { fill: COLORS.panelLocked, size: 48 });
   }
