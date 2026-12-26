@@ -36,6 +36,8 @@ export const ko: Table<typeof en> = {
     normal: '일반',
     hard: '어려움',
     hardTitle: '어려움 {n}: {name}',
+    starRule: '클리어 · 부활 없이 · 체력 {n}% 이상',
+    stageLocked: '먼저 {stage} 클리어',
   },
   arena: {
     title: '아레나',

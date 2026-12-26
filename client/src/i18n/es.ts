@@ -36,6 +36,8 @@ export const es: Table<typeof en> = {
     normal: 'Normal',
     hard: 'Difícil',
     hardTitle: 'Difícil {n}: {name}',
+    starRule: 'Vencer · Sin caer · PV {n}%+',
+    stageLocked: 'Supera antes {stage}',
   },
   arena: {
     title: 'Arena',

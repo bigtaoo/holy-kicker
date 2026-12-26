@@ -22,9 +22,9 @@ import { fit, label } from '../widgets/text';
 /** The badge's slip: drawn this wide, then scaled. */
 const SLIP_W = 180;
 const SLIP_SCALE = 0.7;
-/** The badge's centre from the monk's feet: beside his knees, clear of his arms and the rails. */
-const AT = { dx: 330, dy: -150 };
-const AT_PORTRAIT = { dx: 220, dy: -150 };
+/** The badge's centre from the monk's feet: beside his knees, clear of his arms and the rails (its height: PlaySpots.badgeDy). */
+const DX = 330;
+const DX_PORTRAIT = 220;
 const NAME_W = 320;
 const TILE_W = 300;
 /** The gap between tiles, room for the chosen one's halo. */
@@ -42,15 +42,14 @@ export class TechniqueUi {
 
   constructor(private readonly deps: TechniqueDeps) {}
 
-  /** The badge beside the monk whose feet stand at `feet`, labelled when `wide`; none while no technique is open. */
-  badge(feet: { x: number; y: number }, wide: boolean): Container[] {
+  /** The badge beside the monk whose feet stand at `feet`, `dy` from them, labelled when `wide`; none while no technique is open. */
+  badge(feet: { x: number; y: number }, dy: number, wide: boolean): Container[] {
     const save = this.deps.save();
     if (openTechniques(save).length === 0) return [];
     const chosen = runTechnique(save);
     const c = new Container();
     c.label = 'technique';
-    const at = wide ? AT : AT_PORTRAIT;
-    c.position.set(feet.x + at.dx, feet.y + at.dy);
+    c.position.set(feet.x + (wide ? DX : DX_PORTRAIT), feet.y + dy);
     const slip = techniqueSlip(this.deps.icons(), chosen, SLIP_W, 'none', !!chosen);
     slip.scale.set(SLIP_SCALE);
     c.addChild(slip);

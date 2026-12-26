@@ -7,6 +7,7 @@ import type { SaveData } from '../../meta/save';
 import { deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 import { TAB_H, TOP_H } from '../lobby/lobbyLayout';
 import { LobbyScreen } from '../lobby/LobbyScreen';
+import { setPathDemo } from '../lobby/pathDemo';
 import type { Screen } from './uiLayout';
 
 // The layout sweep (build/layoutSweep.mjs) judges every screen in a real browser, but it needs a
@@ -105,6 +106,11 @@ const PANELS: Record<string, (s: LobbyScreen) => void> = {
     s.openTab('gear');
     s['gearOpen'] = 'robe';
   },
+  // the chapter card as the yard stages' path, behind its dev switch
+  path: (s) => {
+    setPathDemo('half');
+    s.openTab('play');
+  },
   // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
   // a late player 40 lamps in with copper for the next
   lamps: (s) => {
@@ -144,6 +150,7 @@ function reset(s: LobbyScreen): void {
   s['gearOpen'] = null;
   s['econ']['modal'] = null;
   s['challenge']['open'] = false;
+  setPathDemo(null);
 }
 
 async function show(rig: ShellRig, open: (s: LobbyScreen) => void): Promise<LobbyScreen> {

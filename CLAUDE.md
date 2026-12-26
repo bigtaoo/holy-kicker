@@ -97,6 +97,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
   and a weekly challenge made up on the device when offline (online the server's record wins);
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.
+  `?path` (or `=new`, `=done`, `=hard`) shows the lobby's chapter card as the yard stages' path with made-up progress (docs/design.md "Chapter path");
   `?gate=stop` (or `reload`) shows the kill switch's page instead of the game (docs/platforms.md "Kill switch"; `node build/gate.mjs` sets its rules on the server).
   `?arm=<id>:<arm>` puts the save in that arm of an experiment in the table whatever the save says (`docs/experiments.md`).
   `?autoplay` lets the balance bot play (`&from=N` rushes it to wave N first); `?record=SECONDS` records the run to a

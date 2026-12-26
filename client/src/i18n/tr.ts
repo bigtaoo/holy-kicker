@@ -36,6 +36,8 @@ export const tr: Table<typeof en> = {
     normal: 'Normal',
     hard: 'Zor',
     hardTitle: 'Zor {n}: {name}',
+    starRule: 'Geç · Dirilmeden · Can %{n}+',
+    stageLocked: 'Önce {stage} bölümünü geç',
   },
   arena: {
     title: 'Arena',

@@ -9,12 +9,16 @@ import type { EconomyUi } from '../economy/lobbyEconomy';
 import type { PatrolLook } from '../economy/economyPanels';
 import { spot } from '../layout/spots';
 import { arenaCard, showsArena } from './arenaCard';
+import { chestsWaitingIn } from '../../meta/progressChests';
 import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
 import type { LobbyActions } from './lobbyActions';
-import { isWide, PLAY_H, PLAY_W, playSpots } from './lobbyLayout';
+import { eventWidth, isWide, pathForm, PLAY_H, PLAY_W, playSpots } from './lobbyLayout';
 import { playButton, type PlayButton } from './lobbyPlay';
 import { LobbyFigure } from './lobbyStage';
+import { pathDemo } from './pathDemo';
 import { relicRow } from './playCard';
+import { pickOf, stageName } from './stagePath';
+import { pickMoved, stagePathCard } from './stagePathView';
 import type { TechniqueUi } from './techniqueRow';
 
 // The lobby's Play tab (docs/design.md "Lobby layout"): the chapter (or arena) card, the monk on
@@ -30,6 +34,8 @@ export interface PlayTabDeps {
   techniques: TechniqueUi;
   patrolLook: () => PatrolLook;
   toast(text: string): void;
+  /** Draws the lobby again where it stands. */
+  relayout(): void;
   /** Opens the relic's form panel. */
   forms(): void;
 }
@@ -58,11 +64,37 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
   };
   const switched = hasTrackSwitch(d.save);
   const arena = showsArena(d.save);
-  const card = arena ? arenaCard(deps) : chapterCard(deps, n, open);
+  // dev: ?path shows the chapter as its stage path, with made-up progress (pathDemo.ts)
+  const demo = import.meta.env.DEV && !arena ? pathDemo(n, d.save.hard) : null;
+  const picked = demo ? pickOf(demo.path, demo.picked) : null;
   // the event card (eventCard.ts) under the chapter card, when an event shows: the monk stands a little shorter
-  const withEvent = playSpots(w, h, card.height, switched, true);
-  const event = arena ? null : d.econ.eventCard(withEvent.event.w);
-  const at = event ? withEvent : playSpots(w, h, card.height, switched);
+  const event = arena ? null : d.econ.eventCard(eventWidth(w, h));
+  const form = pathForm(w, h, switched, event !== null);
+  const card = demo ?
+    stagePathCard({
+      icons: d.icons,
+      form,
+      path: demo.path,
+      picked,
+      ranks: open ? d.boards.button(n, demo.path.hard) : null,
+      playable: playableChapters(d.save),
+      waiting: (dir) => (dir < 0 ? chestsWaitingIn(d.save, d.save.hard, 1, n - 1) : chestsWaitingIn(d.save, d.save.hard, n + 1)),
+      select: (c) => d.actions.selectChapter(c),
+      pick: (i) => {
+        demo.picked = i;
+        pickMoved();
+        d.relayout();
+      },
+      openChest: (i) => {
+        demo.path.stages[i].chest = 'taken';
+        d.relayout();
+      },
+      toast: (text) => d.toast(text),
+    })
+    : arena
+    ? arenaCard(deps)
+    : chapterCard(deps, n, open);
+  const at = playSpots(w, h, demo ? form.h : card.height, switched, event !== null, demo !== null);
   if (switched) {
     const sw = trackSwitch(deps);
     sw.position.set(at.trackSwitch.x, at.trackSwitch.y);
@@ -81,10 +113,11 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
   figure.view.position.set(at.feet.x, at.feet.y);
   const relics = relicRow(d.save, d.icons, (id) => d.actions.selectRelic(id), at.relicW, () => d.forms());
   relics.position.set(at.feet.x, at.feet.y + 5);
-  view.addChild(figure.view, relics, ...d.techniques.badge(at.feet, isWide(w, h)));
+  view.addChild(figure.view, relics, ...d.techniques.badge(at.feet, at.badgeDy, isWide(w, h)));
   let play: PlayButton | null = null;
   if (open || arena) {
-    play = playButton(t('lobby.play'), PLAY_W, PLAY_H, () => (arena ? d.actions.playArena() : d.actions.play(n)));
+    const word = demo && picked !== null ? `${t('lobby.play')} ${stageName(n, picked, demo.path.hard)}` : t('lobby.play');
+    play = playButton(word, PLAY_W, PLAY_H, () => (arena ? d.actions.playArena() : d.actions.play(n)));
     play.view.position.set(at.play.x, at.play.y);
     play.view.label = 'play'; // tests tell it from the Play tab, which reads the same in Chinese
     view.addChild(spot('play', play.view));
