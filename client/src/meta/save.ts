@@ -20,13 +20,14 @@ import { newTrial, parseTrial, type Trial } from './trial';
 import { newBack, parseBack, type Back } from './back';
 import { keepCodes } from './codes';
 import { newProgress, parseProgress, type EventProgress } from './events';
+import { newStages, readStages, type StageTrack } from './stages';
 
 // The player's progress (docs/platforms.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
 // Settings such as the language are not part of it: they stay on the device (settings.ts); the
 // accessibility and control choices are (prefs.ts), so they follow the player.
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 /** Bits per word of `achieved`: 30 keeps every word a small positive integer. */
 export const ACHIEVED_BITS = 30;
 /** Chapters a save before version 6 had; clearing them all opened hard mode on every one. */
@@ -153,6 +154,9 @@ export interface SaveData {
   event: EventProgress;
   /** Offering lamps lit (lamps.ts). */
   lamps: number;
+  /** The yard stages' progress and hard mode's (stages.ts); it holds at least what the chapter fields above show. */
+  stages: StageTrack;
+  hardStages: StageTrack;
 }
 
 export function newSave(): SaveData {
@@ -223,6 +227,8 @@ export function newSave(): SaveData {
     codes: [],
     event: newProgress(),
     lamps: 0,
+    stages: newStages(),
+    hardStages: newStages(),
   };
 }
 
@@ -312,6 +318,8 @@ function owned(monks: number, id: unknown): boolean {
  * Version 8 had no enemy codex or prefs: the enemies its clears and best waves surely met are
  * filled in (foes.ts metBefore), the prefs start at their defaults.
  * Version 9 had no robe dyes or season trial: none owned, none worn, no trial played.
+ * Version 10 had no yard stages: its chapters' clears, best waves and opened chests become theirs
+ * (stages.ts readStages); no clear time carries over, and the grit stays, now the first uncleared stage's.
  * A save without the last falls reads as none fallen yet, one without clear times as none timed.
  * A save without stored sutras is from before the re-paced unlocks (docs/unlocks.md): it keeps
  * the relics and sutras the old gates gave (unlocks.ts keepUnlocks).
@@ -373,7 +381,9 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
   const hard = raw.hard === true && stars[chapter - 1] >= 3;
   const monks = bits(raw.monks, MONK_IDS.length, 1) | 1;
   const chests = bitsPer(raw.chests, BALANCE.chests.length);
+  const opened = openedOf(raw.opened, chests);
   const hardChests = bitsPer(raw.hardChests, BALANCE.chests.length);
+  const hardOpened = openedOf(raw.hardOpened, hardChests);
   const save: SaveData = {
     version: SAVE_VERSION,
     firstRunDone: raw.firstRunDone === true,
@@ -387,7 +397,7 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     best,
     stars,
     chests,
-    opened: openedOf(raw.opened, chests),
+    opened,
     runs: int(raw.runs, 0, max, 0),
     // the worn relic and the relics' copies: keepUnlocks below
     relic: 'ball',
@@ -409,7 +419,7 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     hardBest,
     hardStars,
     hardChests,
-    hardOpened: openedOf(raw.hardOpened, hardChests),
+    hardOpened,
     fell: ints(raw.fell, 0, BALANCE.waves),
     hardFell: ints(raw.hardFell, 0, BALANCE.waves),
     times: ints(raw.times, 0, max),
@@ -444,6 +454,9 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     codes: Array.isArray(raw.codes) ? keepCodes(raw.codes) : [],
     event: parseProgress(raw.event),
     lamps: int(raw.lamps, 0, BALANCE.lamps.count, 0),
+    // a best wave counts up to the first uncleared chapter, the last one that could be played
+    stages: readStages(raw.stages, { best: best.map((b, i) => (i > cleared ? 0 : b)), stars, opened }),
+    hardStages: readStages(raw.hardStages, { best: hardBest, stars: hardStars, opened: hardOpened }),
   };
   const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);
   return { ...kept, technique: techniqueOf(raw.technique, openTechniques(kept)) };

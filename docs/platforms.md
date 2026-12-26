@@ -132,12 +132,12 @@ WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-s
 portal, so a host can be added without touching the game.
 
 **Save contents** (well under 50 KB; the full list is `SaveData` in `client/src/meta/save.ts`,
-version 10): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
+version 11): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
 training nodes bought, per-chapter best wave, stars, times, claimed chests and last fall (the
 wave of the latest lost run, cleared by a win), the same for hard mode, unlocked relics / sutras /
 codex entries, monks, relic mastery and forms, inscriptions, the technique, the enemy codex
 (`foes`), daily tasks and ad counts, the week's goals, the merit path's season, the challenge
-weeks and streak, the arena's best, patrol start time, lifetime kills and claimed achievements,
+weeks and streak, the arena's best, the yard stages' stars, times and chests, patrol start time, lifetime kills and claimed achievements,
 experiment arms, accessibility and control prefs, dyes, the season trial, the return gift
 (`lastDay`, `back`), redeemed gift codes, the event track, the offering lamps, save version.
 Fields added without a version bump (M3's and M4's) take their defaults on load.

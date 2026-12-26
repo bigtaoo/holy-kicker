@@ -8,7 +8,9 @@ import { lampsCost } from './lamps';
 import { leaderOf, mergeSaves } from './saveMerge';
 import { trainCost } from './training';
 import { MemoryStore, SAVE_KEY, SaveStore } from './saveStore';
-import { earnedSutras, unlockedRelics } from './unlocks';
+import { hardOpenAt, isCleared } from './progress';
+import { chapterCleared, hardStagesOpen, stageBlessings, stageChestWaiting, stageCleared, stageNumber, type StageTrack } from './stages';
+import { earnedSutras, starTotal, unlockedRelics } from './unlocks';
 
 // Properties of the cloud merge (docs/cloud-save.md "Merging two saves") and of writing a save
 // back past a newer build's fields ("Older builds"), over random saves from saveArb. Each case
@@ -63,6 +65,12 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   for (const k of ['times', 'hardTimes'] as const) x[k].forEach((t, i) => t && expect(m[k][i], `${k}[${i}]`).toBeLessThanOrEqual(t));
   for (const k of ['chests', 'opened', 'hardChests', 'hardOpened', 'achieved'] as const) expect(wordsCover(m[k], x[k]), k).toBe(true);
   for (const k of ['monks', 'seen'] as const) expect(covers(m[k], x[k]), k).toBe(true);
+  for (const k of ['stages', 'hardStages'] as const) {
+    expect(atLeast(m[k].stars, x[k].stars), `${k} stars`).toBe(true);
+    expect(wordsCover(m[k].claimed, x[k].claimed), `${k} chests`).toBe(true);
+    x[k].times.forEach((t, i) => t && expect(m[k].times[i], `${k} time ${i}`).toBeGreaterThan(0));
+    x[k].times.forEach((t, i) => t && expect(m[k].times[i], `${k} time ${i}`).toBeLessThanOrEqual(t));
+  }
   expect(m.codex).toEqual(expect.arrayContaining(x.codex));
   expect(m.foes).toEqual(expect.arrayContaining(x.foes));
   x.dyes.owned.forEach((words, i) => expect(wordsCover(m.dyes.owned[i], words), `dyes ${i}`).toBe(true));
@@ -153,7 +161,7 @@ describe('mergeSaves, over random pairs', () => {
         expect(ba[k], k).toEqual(b[k]);
       }
       const progress = ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'codex', 'monks', 'achieved', 'times',
-        'bestStreak', 'firstDay'] as const;
+        'bestStreak', 'firstDay', 'stages', 'hardStages'] as const;
       for (const k of progress) expect(ab[k], k).toEqual(ba[k]);
     });
   });
@@ -175,11 +183,46 @@ describe('mergeSaves, over random pairs', () => {
       const c = play(r, a);
       const one = mergeSaves(mergeSaves(a, b), c);
       const two = mergeSaves(a, mergeSaves(c, b));
-      for (const k of ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'monks', 'achieved'] as const)
+      for (const k of ['cleared', 'best', 'stars', 'chests', 'opened', 'runs', 'kills', 'monks', 'achieved', 'stages',
+        'hardStages'] as const)
         expect(one[k], k).toEqual(two[k]);
       expect([...one.codex].sort()).toEqual([...two.codex].sort());
       expect(earnedSutras(one)).toEqual(earnedSutras(two));
       expect(unlockedRelics(one)).toEqual(unlockedRelics(two));
+    });
+  });
+});
+
+describe('an older save, from before the yard stages', () => {
+  /** `s` as the version 10 build stored it: the same player, its stages unknown to that build. */
+  const before = (s: SaveData) => readSave({ ...s, version: 10, stages: undefined, hardStages: undefined });
+
+  it('loses no star blessing, no hard mode and no waiting chest', () => {
+    forSeeds((r) => {
+      const s = before(randomSave(r));
+      expect(stageBlessings(s)).toBeGreaterThanOrEqual(BALANCE.blessings.filter((b) => starTotal(s) >= b.stars).length);
+      for (let c = 1; c <= BALANCE.chapters; c++) {
+        expect(chapterCleared(s, c, false), `chapter ${c}`).toBe(isCleared(s, c));
+        expect(chapterCleared(s, c, true), `hard ${c}`).toBe(isCleared(s, c, true));
+        expect(hardStagesOpen(s, c), `hard mode ${c}`).toBe(hardOpenAt(s, c));
+        for (let k = 1; k <= BALANCE.stages.perChapter; k++) {
+          const waits = !(s.opened[c - 1] & (1 << (k - 1)));
+          if (stageCleared(s, stageNumber(c, k), false))
+            expect(stageChestWaiting(s, stageNumber(c, k), false), `chest ${c}-${k}`).toBe(waits);
+        }
+      }
+      expect([...s.stages.times, ...s.hardStages.times].some(Boolean)).toBe(false);
+    });
+  });
+
+  it('merges with a save of this version into the union of both, both ways round', () => {
+    forSeeds((r) => {
+      const { a, b } = pair(r);
+      const old = before(a);
+      const m = mergeSaves(old, b);
+      keepsProgress(m, old);
+      keepsProgress(m, b);
+      for (const k of ['stages', 'hardStages'] as const) expect(mergeSaves(b, old)[k], k).toEqual(m[k]);
     });
   });
 });
@@ -235,6 +278,11 @@ describe('keep, over saves a newer build wrote', () => {
         if (bit >= 2 ** BALANCE.dyes.list.length) expect(covers(keptDyes.owned[0][0], bit), 'dyes').toBe(true);
       expect(keptDyes.owned[0].length, 'dyes').toBeGreaterThanOrEqual(dyes.owned[0].length);
       if ('shine' in dyes) expect(keptDyes).toHaveProperty('shine');
+      const stages = raw.stages as StageTrack;
+      const keptStages = out.stages as StageTrack;
+      expect(Object.keys(keptStages)).toEqual(expect.arrayContaining(Object.keys(stages)));
+      expect(keptStages.stars.length, 'stages').toBe(stages.stars.length);
+      expect(wordsCover(keptStages.claimed, stages.claimed), 'stage chests').toBe(true);
       const gear = raw.gear as Record<string, number[]>;
       const kept = out.gear as Record<string, number[]>;
       if (gear.hat) expect(kept.hat).toEqual(gear.hat);
