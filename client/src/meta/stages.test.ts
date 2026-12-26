@@ -67,6 +67,15 @@ describe('the yard stages of an older save', () => {
     expect([1, 2, 6, 7, 8].map((n) => stageChestWaiting(s, n, true))).toEqual([true, false, false, true, false]);
   });
 
+  it("keep the short first run's chest until stage 1 is cleared", () => {
+    // that run gives chapter 1's first chest at wave 5, while stage 1 counts as cleared from wave 10
+    const s = old({ best: [7], chests: [1], opened: [0] });
+    expect([firstUncleared(s), stageChestWaiting(s, 1, false)]).toEqual([1, false]);
+    const on = yards([1]);
+    expect([firstUncleared(on), stageChestWaiting(on, 1, false)]).toEqual([2, true]);
+    expect(stageChestWaiting(readSave({ ...s, best: [10] }), 1, false)).toBe(true);
+  });
+
   it('come out the same upgraded twice, and grow with the open field afterwards', () => {
     const s = old({ cleared: 1, best: [50, 31], stars: [3], chests: [31, 7], opened: [31, 1] });
     expect(s.version).toBe(SAVE_VERSION);
