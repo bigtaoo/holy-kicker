@@ -525,6 +525,7 @@ The owner took all seven as recommended on 2026-12-24; the design above is writt
   guards, the peddler and the shrines that open by wave are written to waves of the 50-wave chapter;
   `waveStep.ts`'s `waveSystem` returns before them in any yard, so no stage has one. Whether each gets a
   yard of its own, a place in the plans or none at all is not decided.
+  A proposal: [yard-map-waves.md](yard-map-waves.md).
 
 ## 17. What this does not do
 
