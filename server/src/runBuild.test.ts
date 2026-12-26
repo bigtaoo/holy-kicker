@@ -18,6 +18,8 @@ describe('run_end build (RUN_BUILD)', () => {
       true,
     );
     expect(runBuildOk({ dealt: '', felled: '' })).toBe(true);
+    // four passives and the monk's own card, which takes no slot (engine 68)
+    expect(runBuildOk({ passives: 'wrath5,rice5,eye2,calm1,inch1' })).toBe(true);
     // the synergy tags lit (engine 65)
     expect(runBuildOk({ tags: 'fire4,thunder2' })).toBe(true);
     expect(runBuildOk({ tags: '' })).toBe(true);
@@ -40,6 +42,7 @@ describe('run_end build (RUN_BUILD)', () => {
       { spells: 'Palm1' },
       { spells: 5 },
       { passives: 'eye1+' },
+      { passives: 'wrath5,rice5,eye2,calm1,inch1,focus1' },
       { relicLv: 0 },
       { relicLv: 2.5 },
       { awakened: 'yes' },

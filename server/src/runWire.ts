@@ -14,7 +14,8 @@
  */
 export const RUN_BUILD = {
   spells: /^(?:[a-z]{2,12}[1-5]\+?(?:,[a-z]{2,12}[1-5]\+?){0,3})?$/,
-  passives: /^(?:[a-z]{2,12}[1-5](?:,[a-z]{2,12}[1-5]){0,3})?$/,
+  /** Four slots and the monk's own card, which takes none (engine monkCards.ts passiveSlots, engine 68): five at most. */
+  passives: /^(?:[a-z]{2,12}[1-5](?:,[a-z]{2,12}[1-5]){0,4})?$/,
   maxTravel: 100_000,
   /** The synergy tags lit at the end (engine synergy.ts litTags): `<tag><count>`, most first, at most the six tags. */
   tags: /^(?:[a-z]{2,8}\d{1,2}(?:,[a-z]{2,8}\d{1,2}){0,5})?$/,
