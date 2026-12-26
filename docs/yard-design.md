@@ -432,7 +432,7 @@ named; 96 seeds; portrait | landscape):
 | P2, stages 1 and 5 | Numbers only | Casual 51 to 77 % in stages 1, 16 to 72 % in stages 5; landscape 47 to 84 %, 13 to 77 %. Outside the reference: 3-5 (72 %) and 18-1 in landscape (84 %) too easy; 3-1 (51 %, landscape 47 %), 13-5 in landscape (32 %) and 18-5 (16 %, landscape 13 %) too hard; 18-5 is the skilled bot's worst, too (63 %). That is Y3's curve |
 | P3 | **Passes** | In 1-1, which has no stones, the standing bot lives 150 s and reaches the hall in every run and wins none; a single yard as long: 100 %. The casual bot wins 98 %, landscape 100 %. The prototype's five bare yards, with no entrance rule, let it live as long in 7 % |
 | P4 | **Passes, with the late mobs' rule** | The two circling bots win 0 to 56 % where the casual one wins 16 to 75 %; landscape 0 to 43 % against 13 to 84 %. Before `STAGE.chase` they won more than he did in chapter 3 |
-| P5 | **Not yet measured at this horde** | At most 250 to 273 mobs on the field, against Y1's 213 to 222 |
+| P5 | **Holds in a slowed browser**; no real phone or iPhone measured | 205 to 244 mobs on a phone-sized page. CPU slowed 4×: up to 0.3 % of frames with over 16.7 ms of work, none over 36 ms. At 6×: 3.7 to 12.7 %, the average holds. At 10×: the 30 fps tier, at 27.5 to 28.5. See "The frames" |
 | P6 | **Passes**, all 46 plans | Each plan under all four yards, 24 seeds, against the same stage with open ones: kills a minute 91 to 102 %, mobs on screen 92 to 104 %, landscape 92 to 103 %, 96 to 106 %. The still and corner bots fell 15 to 82 % of the mover's kills, landscape 29 to 73 %. **Not as first asked:** "every mob within 6 s" fails without a stone in sight (77 to 87 % of the mobs of an open yard take longer), so the line compares: at most 5 points more of them are late among the stones, landscape 3 |
 | P7 | Numbers only (Y1): **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1085, open field at 250 % 2226, empty yard 2064; landscape 1016, 2091, 1719 |
 | P8 | **Passes** | Median 3.1 s, p90 4.7 s; landscape 3.0 s, 4.8 s |
@@ -455,7 +455,21 @@ some stages, held 8 to 15 % of yard 4's. Measured again with the new lines, Y1's
 - **P2's stage 3 stands near an edge in places.** The four chapters share one share, health and hurt a stage, so easing 8-3 eases 3-3 too.
   Y3 gives each stage its own row.
 
-**The frames.** Y1 measured them with up to 222 mobs in a slowed browser ([yard.md](yard.md)); this horde peaks at 273 and is measured next.
+**The frames** (P5). Chrome at 390×844, 3× pixels, the CPU slowed, the bot playing yard 4 and the hall of 8-5, 18-5 and 20-5 against
+waves 17 and 18 of chapter 18's open field (99 to 121 mobs); only runs with nothing else on the computer count. The test's own clock tops out at 57 fps.
+
+- **4× (a rough stand-in for a mid-range to weak phone)**: 56 to 57 fps throughout, 0 to 0.2 % of frames with over 16.7 ms of work
+  (the open field 0.2 %), the longest 19 ms; with the hall 0.3 % and 36 ms. As in Y1.
+- **6×**: 56 to 57 fps and never a step down in quality, but a real 60 Hz screen would drop the frames that need over 16.7 ms: 3.7 to 12.7 %
+  of a run, 22 % in the worst wave (Y1 1.5 to 6.4 %, 12 %; the open field 0.7 %). The saver tier brings 2.9 to 5.5 %.
+- **10× (slower than the phones we aim at)**: down to the 30 fps tier within half a minute, then 27.5 to 28.5 fps, just short of it: 6 to 17 %
+  of a wave's frames need over 33 ms (Y1 18 %). The open field runs at 51 fps.
+- **Single long frames** of 52 to 71 ms at 6×, mostly as the hall opens. Both runs at 10× had one pause of 0.4 to 0.5 s that our own
+  work does not explain; Y1 had one, too.
+
+`fieldMax` stays at 220. It holds the horde only: the mobs that others leave behind or split into come on top, and with a hero who does not die
+the field stands at 245 to 274 for minutes in chapters 8 to 18. The frames were measured at up to 244, not at that peak.
+What a slowed desktop cannot show: a phone's graphics chip, its heat, and Safari. If a real phone stutters, `STAGE.horde.field` is the first number to lower.
 
 **P2's skilled half.** Y1's first measurement failed (52 to 65 %) with the bot at fault: it dodged only what was close,
 which drove it into the walls, and left its doors and cards partly to chance. It now looks a second ahead, keeps off the walls with the horde
