@@ -77,6 +77,14 @@ it('writes the fixture', async () => {
     over.dyes = { owned: [[0b1000001], [0b10], []], worn: [7, 2, 0], at: 1796720400000 };
     over.trial = { season: 1, best: 37, claimed: 0b1, cleared: [0] };
   }
+  if (has('stages')) {
+    // version 11's yard stages, past what the chapters show: 8-1 at three stars, 8-4 at two, hard 3-1 at two, each
+    // with a time and its chest claimed
+    const track = fresh.stages as { stars: number[] };
+    const list = (at: Record<number, number>) => track.stars.map((_, i) => at[i] ?? 0);
+    over.stages = { stars: list({ 35: 3, 38: 2 }), times: list({ 35: 1480, 38: 1655 }), claimed: per((i) => (i === 7 ? 0b1001 : 0)) };
+    over.hardStages = { stars: list({ 10: 2 }), times: list({ 10: 1710 }), claimed: per((i) => (i === 2 ? 1 : 0)) };
+  }
   const monks = (engine as unknown as { MONK_IDS?: string[] }).MONK_IDS;
   if (monks && !monks.includes('fat')) over.monk = monks[1];
   const stored = save.parseSave(JSON.stringify({ ...fresh, ...over })) as unknown as Record<string, unknown>;

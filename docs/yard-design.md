@@ -311,7 +311,11 @@ Obstacles are the reason for walls, and the largest unproven part (P6).
   Claimed chests map one to one (wave 10 → stage 1, … wave 50 → stage 5). Hard mode the same. Clear
   times and the old boards are not carried (a stage's time is not a chapter's). Grit moves to the
   first uncleared stage. Old saves in the corpus test (`client/src/meta`) get a stage-shaped
-  expectation each.
+  expectation each. *Built (2026-12-25, `client/src/meta/stages.ts`).* A cleared stage is one with a
+  star, so the save holds stars, times and claimed chests per stage and no clears of their own. The
+  chapters' worth is added on every read, not only on the upgrade: until the open field is retired its
+  runs write the chapter fields alone, and they must count here too. The other way round is for Y4: a
+  stage cleared in the yards does not yet show in the chapter fields.
 - **Server.** `RunConfig` carries the stage; the re-simulation, the limits and the dashboard's rows go
   by stage ("3-2", hard "H3-2"). `run_start` and `run_end` carry `stage`, the yards cleared and the
   doors taken; new events only for the door (`door`, with both signs and the one taken), which is the

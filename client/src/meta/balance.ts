@@ -37,6 +37,11 @@ export interface Balance {
   hardStage: number;
   /** A run's third star: the hero's health never under `lowest` percent (progress.ts runStars). */
   stars: { lowest: number };
+  /**
+   * The yard stages (stages.ts): how many a chapter has, the chapter's stars that open its hard mode, and
+   * the stars from one star blessing to the next.
+   */
+  stages: { perChapter: number; hardStars: number; blessingStars: number };
   waves: number;
   /** Rewarded-ad revives per run; wave length and the wave plan are engine rules (engine/config.ts). */
   revives: number;
