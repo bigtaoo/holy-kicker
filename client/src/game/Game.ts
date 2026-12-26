@@ -12,7 +12,8 @@ import { BOSS_BAR_H, BOSS_BAR_TOP } from './bossBar';
 import { hudBand, type HudBand } from './damage';
 import { ELITE_HEIGHT } from './cast';
 import { learnSpells } from '../dev/learn';
-import { makeShadow, shadowTexture } from './shadow';
+import { heroShadowPose } from './heroShadow';
+import { makeShadow, shadowTexture, sizeShadow } from './shadow';
 import type { SceneOptions } from './scene';
 import type { LevelSettings } from './quality';
 import { computeViewport, type Viewport, wideScreen } from './viewport';
@@ -93,6 +94,10 @@ export class Game {
   private readonly sides: Container;
   private readonly label = new DevReadout();
   private readonly hero: HeroView;
+  /** His ground shadow, in the world under the horde, where the figures' own are (heroShadow.ts). */
+  private readonly heroShadow: Sprite;
+  private readonly heroTall: number;
+  private readonly shadowPose = { x: 0, y: 0, rx: 0, ry: 0 };
   /** The bodies, weapons, spells and effects in the world, the kill cam and the low-health look (runViews.ts). */
   private readonly v: RunViews;
   /** World point the camera centres on; trails the hero under the smooth camera. */
@@ -163,9 +168,11 @@ export class Game {
       heroAt: () => this.hero.view.position, deco: scene.deco, mist: scene.mist, arena: !!s.config.arena });
     const shadowTex = shadowTexture(app.renderer);
     const monk = setup.monk ?? 'kicker';
-    this.hero = makeHero(wornRig(art, monk, setup.dye ?? null), Math.round((HERO_HEIGHT * MONK_HEIGHT[monk]) / 100));
+    this.heroTall = Math.round((HERO_HEIGHT * MONK_HEIGHT[monk]) / 100);
+    this.hero = makeHero(wornRig(art, monk, setup.dye ?? null), this.heroTall);
+    this.heroShadow = makeShadow(shadowTex, 0, 0); // sized and placed every frame
     this.healthBar = new HealthBar(starMarkAt(setup));
-    this.world.addChild(makeShadow(shadowTex, 34, 11), this.hero.view, this.healthBar.view);
+    this.world.addChild(this.heroShadow, this.hero.view, this.healthBar.view);
     this.healthBar.view.visible = chapter;
     if (scene.ring) this.hero.view.addChildAt(makeRing(app.renderer, 0xffb030), 0);
     if (scene.heroBack) this.hero.view.addChildAt(heroBacking(app.renderer, HERO_HEIGHT), 0);
@@ -387,6 +394,10 @@ export class Game {
     const sh = this.shake.step(real); // real time, not sim time
     // the kill cam eases in toward the killing blow
     const cam = this.v.downCam.frame(this.camPos, vp.playW / vp.scale, vp.playH / vp.scale);
+    // after it, as it tips a downed hero over and the shadow goes under the body
+    const shade = heroShadowPose(this.shadowPose, hx, hy, this.hero.view.rotation, this.heroTall);
+    this.heroShadow.position.set(shade.x, shade.y);
+    sizeShadow(this.heroShadow, shade.rx, shade.ry);
     // the first run starts a little closer, so its opening crowd fills the screen
     const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
     this.world.scale.set(k);
