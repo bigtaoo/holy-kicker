@@ -83,13 +83,17 @@ const TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg'
   '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8' };
 
 const OTHER_WORDS = '\0hk-theme-other-words';
+/** All an i18n/<theme>/ module exports, empty: index.ts lays them over the shared tables only when THEME is theirs. */
+const OTHER_TABLES = `export const MORE = {};
+${Object.keys(THEMES).map((t) => `export const ${t.toUpperCase()} = { en: {} };`).join('\n')}`;
 
 /**
- * In a build, the other theme's words past English (client/src/i18n/<other>/more.ts) become an empty
- * map. i18n/index.ts picks its theme's map by THEME, which the build folds, but the bundler still
- * builds a chunk for every language the other map names, and those chunks pull the other theme's
- * Codex words into the entry (3.9 kB gzip of the monk's first screen, 2026-12-10). Tests and the dev
- * server keep both, so a test can still play the corgi by mocking THEME.
+ * In a build, the other theme's words (client/src/i18n/<other>/, its English and the map of its other
+ * languages in more.ts) become empty. i18n/index.ts picks its theme's by THEME, but the bundler
+ * drops neither side: it still builds a chunk for every language the other map names, and those
+ * chunks pull the other theme's Codex words into the entry (3.9 kB gzip of the monk's first screen,
+ * 2026-12-10), and the other English stays in it whole (2.1 kB, 2026-12-26). Tests and the dev server
+ * keep both, so a test can still play the corgi by mocking THEME.
  */
 function otherThemeWords(name) {
   const other = Object.keys(THEMES).filter((t) => t !== name);
@@ -102,9 +106,9 @@ function otherThemeWords(name) {
     },
     resolveId(source, importer) {
       if (!build || !importer || !/[\\/]i18n[\\/]index\.ts$/.test(importer)) return null;
-      return other.some((t) => source === `./${t}/more`) ? OTHER_WORDS : null;
+      return other.some((t) => source === `./${t}` || source === `./${t}/more`) ? OTHER_WORDS : null;
     },
-    load: (id) => (id === OTHER_WORDS ? 'export const MORE = {};' : null),
+    load: (id) => (id === OTHER_WORDS ? OTHER_TABLES : null),
   };
 }
 

@@ -1,13 +1,13 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container } from 'pixi.js';
 import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
-import { daysLeft, eventStepCopper, eventStepDye, eventWaiting, isOn, type EventDef, type EventProgress } from '../../meta/events';
+import { eventStepCopper, eventStepDye, eventWaiting, isOn, type EventDef, type EventProgress } from '../../meta/events';
 import type { SaveData } from '../../meta/save';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
 import { dyeDisc, dyeName } from '../panels/dyePanel';
+import { eventDaysLine, lanternGlyph } from './economyBits';
 import { isWideFrame } from '../hud/hudLayout';
 import { COLORS } from '../widgets/colors';
-import { TEMPLE } from '../widgets/palette';
 import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
 import { meter } from '../widgets/meter';
@@ -39,13 +39,6 @@ export function stepPay(save: SaveData, i: number, claimed = false): [string, st
   if (s.drops) return ['chest', `×${s.drops}`];
   if (s.jade) return ['jade', formatAmount(s.jade)];
   return ['copper', formatAmount(eventStepCopper(save, i))];
-}
-
-/** The line under the count: days left while it runs, days left to claim once it ended. */
-export function eventDaysLine(e: EventDef, now: number): string {
-  const n = daysLeft(e, now);
-  if (isOn(e, now)) return n > 0 ? t('event.endsIn', { n }) : t('event.lastDay');
-  return n > 0 ? t('event.claimFor', { n }) : t('event.claimLast');
 }
 
 export function eventPanel(save: SaveData, e: EventDef, p: EventProgress, now: number, w: number, h: number, icons: IconSheet,
@@ -129,25 +122,4 @@ export function eventPanel(save: SaveData, e: EventDef, p: EventProgress, now: n
   box.addChild(back);
   root.addChild(box);
   return root;
-}
-
-/**
- * A paper lantern `size` tall, drawn rather than cut so it needs no sheet frame: a red body with
- * two ribs, gold caps, a cord and a tassel, a thick outline and one hard shadow (docs/art-direction.md).
- */
-export function lanternGlyph(size: number): Graphics {
-  const s = size / 140;
-  const ink = { color: TEMPLE.outline, width: 7 * s };
-  const g = new Graphics();
-  g.moveTo(0, -70 * s).lineTo(0, -50 * s).stroke(ink);
-  g.ellipse(0, 0, 50 * s, 42 * s).fill(TEMPLE.vermilion);
-  // the cel shadow: the lower right of the body a step darker
-  g.ellipse(10 * s, 8 * s, 40 * s, 34 * s).fill(TEMPLE.inkRed);
-  g.ellipse(-6 * s, -4 * s, 40 * s, 36 * s).fill(TEMPLE.vermilion);
-  g.ellipse(0, 0, 50 * s, 42 * s).stroke(ink);
-  g.ellipse(0, 0, 22 * s, 42 * s).stroke({ color: TEMPLE.inkRed, width: 5 * s });
-  for (const cy of [-46, 40])
-    g.roundRect(-26 * s, cy * s, 52 * s, 12 * s, 4 * s).fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 5 * s });
-  g.moveTo(0, 52 * s).lineTo(0, 70 * s).stroke({ color: TEMPLE.goldLeaf, width: 8 * s, cap: 'round' });
-  return g;
 }
