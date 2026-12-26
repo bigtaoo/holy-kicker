@@ -16,8 +16,11 @@ Pipeline (`python make_tao.py` here):
 - Faces: `<monk>_head.png` (a 400 px crop of the head) redrawn with `face_hurt.txt` and
   `face_strain.txt` -> `<monk>_face_*_v1.png`, aligned by tools/face_variant.py. A missing one
   falls back to the plain face.
+  The head's `hidden` area is the face's own outline: every face's edge fades out, and over a hole
+  the figure's dark outline would show through as a box round the face.
 - `<monk>_tao.json` (written by make_tao.py from `../rig/hero_tao.json`) -> `<monk>.tao` and
   `client/public/art/monks/<monk>/`, the `monks` art pack (WeChat subpackage). Scale 0.35, the
   novice 0.32; in the run the novice is 88 % of the hero's height (Game.ts MONK_HEIGHT).
+- `python tools/feather_face.py fat novice` (from the repo's root) once after each `make_tao.py`: the rest face's edge.
 - Portraits for the lobby: `monk_<id>.png` -> `client/public/art/icons/monks.png`
   (`python tools/pack_icons.py --cell 256 --name monks client/public/art/icons monk_kicker.png monk_fat.png monk_novice.png`).
