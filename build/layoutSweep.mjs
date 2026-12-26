@@ -5,6 +5,7 @@
 // fails the sweep, one that went away is reported as fixed. Not part of `npm run check`.
 //   npm run sweep:layout                          every viewport, against this checkout's own dev server
 //   npm run sweep:layout -- --only 390x844,1100x574
+//   npm run sweep:layout -- --stops stage         only the stops whose name starts so (they must not need one before them)
 //   npm run sweep:layout -- --update              record what it saw as the new baseline
 //   npm run sweep:layout -- --url http://localhost:5174/   a dev server already running
 //   npm run sweep:layout -- --now 2026-11-06T12:00Z   another day's goals and challenges (not for --update)
@@ -77,12 +78,16 @@ const PANELS = {
 /** The runs judged: chapter 6's wave 6, played by the bot on a fixed seed so its level-ups offer the same cards each sweep. */
 const RUN_QUERY = 'direct&autoplay&wave=11&seed=7&ads=fake';
 
+/** A yard stage: chapter 8's third, whose signs, pays and results are the dev switch's (docs/yard.md). */
+const STAGE_QUERY = 'direct&autoplay&yard=8-3&seed=7&ads=fake';
+
 const args = process.argv.slice(2);
 const opt = (name) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
 const only = opt('only')?.split(',');
+const stopsFrom = opt('stops') ?? '';
 const update = args.includes('--update');
 const headless = args.includes('--headless');
 const out = join(ROOT, opt('out') ?? 'layout-report');
@@ -314,6 +319,48 @@ function stops(url) {
         await settle(page, 3000);
       },
     },
+    {
+      // the yard bar in place of the wave, in the stage's third yard
+      screen: 'stage.hud',
+      go: async (page) => {
+        await openRun(page, url, STAGE_QUERY);
+        await pickAny(page);
+        await page.evaluate(() => {
+          const { yard } = __shell.run.engine.state;
+          yard.n = 3;
+          yard.stage.cleared = 2;
+          __shell.run.paused = true;
+        });
+      },
+    },
+    {
+      screen: 'stage.lost',
+      go: async (page) => {
+        await page.evaluate(() => {
+          __shell.run.paused = false;
+        });
+        await downHero(page);
+        await until(page, () => __shell.runs.watch?.downShown === true);
+        await settle(page, 2500);
+        await page.keyboard.press('Escape');
+        await until(page, () => __shell.place() === 'results');
+        await settle(page, 2500);
+      },
+    },
+    {
+      // the rewards over the open hall
+      screen: 'stage.won',
+      go: async (page) => {
+        await openRun(page, url, STAGE_QUERY);
+        await page.evaluate(() => {
+          const s = __shell.run.engine.state;
+          s.wave = s.config.waves;
+          s.outcome = 'won';
+        });
+        await until(page, () => !!__shell.runs.hud.strip, undefined, 60_000);
+        await settle(page, 3000);
+      },
+    },
   ];
 }
 
@@ -349,7 +396,7 @@ async function sweepViewport(browser, url, storage, vp) {
   const reports = [];
   const failed = [];
   try {
-    for (const stop of stops(url)) {
+    for (const stop of stops(url).filter((s) => s.screen.startsWith(stopsFrom))) {
       try {
         await stop.go(page);
         await settle(page);

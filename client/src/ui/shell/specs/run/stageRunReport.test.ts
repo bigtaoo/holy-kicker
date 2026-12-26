@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { API, boardServer } from '../../../../testkit/boardServer';
 import { liveRun, type LiveRun } from '../../../../testkit/liveRun';
 import { sentPosts } from '../../../../testkit/sentPosts';
-import { endRun, findTap, tap } from '../../../../testkit/testShell';
+import { endRun, findTap, tap, tapWhenUp } from '../../../../testkit/testShell';
 import { t } from '../../../../i18n';
 import type { SavedRun } from '../../../../meta/resume';
 import { computeViewport } from '../../../../game/viewport';
@@ -58,6 +58,71 @@ describe('a stage run', { timeout: 60_000 }, () => {
     expect(sent.events('door')).toEqual([{ ...at, yard: 1, signs, took }]);
     expect(sent.events('leave')).toEqual([expect.objectContaining({ place: 'run', chapter: 8, stage: 3 })]);
     expect(sent.events('run_end')).toEqual([expect.objectContaining({ ...at, won: false, yards: 1, doors: took, waves: 17 })]);
+    expect(sent.to('/v1/runs')).toEqual([]);
+    expect(run.faults).toEqual([]);
+  });
+
+  // a won stage ends on the strip over its open hall, not on the results: its end is told as the strip comes up,
+  // so a page closed there still counts, and no way off it tells it again
+  it.each<[string, (run: LiveRun) => Promise<void>]>([
+    ['Next stage', async (run) => {
+      await tapWhenUp(run, 'results.nextStage');
+      await run.until(() => run.shell.run?.engine.state.config.stage === 4);
+    }],
+    ['the far door', async (run) => {
+      await run.tick(60);
+      run.steer({ x: 0, y: -1 });
+      await run.until(() => run.shell.run?.engine.state.config.stage === 4);
+    }],
+    ['the lobby', async (run) => {
+      await tapWhenUp(run, 'results.lobby');
+      await run.until(() => run.shell.place() === 'lobby');
+    }],
+    ['a fault', async (run) => {
+      run.shell.fault(new Error('made up'));
+      await run.until(() => run.shell.place() === 'results');
+    }],
+  ])('tells a won stage once, as its strip comes up, left by %s', async (way, off) => {
+    boardServer();
+    const sent = sentPosts(API);
+    const run = await liveRun({ query: '?direct&yard=8-3', api: API });
+    run.steer('still');
+    const s = run.sim();
+    delete s.yard!.plot;
+    Object.assign(s.players[0], { x: 0, px: 0, y: 0, py: 0 });
+    Object.assign(s.yard!.stage!, { cleared: 4, taken: ['coin', 'elite', 'sutra'] });
+    endRun(run, 'won');
+    await run.until(() => run.texts().filter((x) => x === t('results.nextStage')).length === 2);
+    await run.net.flush();
+    const at = { chapter: 8, hard: false, stage: 3 };
+    const told = [expect.objectContaining({ ...at, won: true, yards: 4, doors: 'coin,elite,sutra', waves: 17 })];
+    expect(run.shell.place()).toBe('run');
+    expect(sent.events('run_end')).toEqual(told);
+
+    await off(run);
+    await run.tick(10);
+    await run.net.flush();
+    expect(sent.events('run_end')).toEqual(told);
+    const starts = [expect.objectContaining(at)];
+    if (way === 'Next stage' || way === 'the far door') starts.push(expect.objectContaining({ ...at, stage: 4 }));
+    expect(sent.events('run_start')).toEqual(starts);
+    expect(sent.to('/v1/runs')).toEqual([]);
+    if (way !== 'a fault') expect(run.faults).toEqual([]);
+  });
+
+  it('tells a won fifth stage once, on its way to the results, and each stage gone on to tells its own end', async () => {
+    boardServer();
+    const sent = sentPosts(API);
+    const run = await liveRun({ query: '?direct&yard=8-4', api: API });
+    run.steer('still');
+    endRun(run, 'won');
+    await tapWhenUp(run, 'results.nextStage');
+    await run.until(() => run.shell.run?.engine.state.config.stage === 5);
+    endRun(run, 'won');
+    await run.until(() => run.shell.place() === 'results');
+    await run.tick(10);
+    await run.net.flush();
+    expect(sent.events('run_end')).toEqual([4, 5].map((stage) => expect.objectContaining({ chapter: 8, stage, won: true })));
     expect(sent.to('/v1/runs')).toEqual([]);
     expect(run.faults).toEqual([]);
   });

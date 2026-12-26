@@ -309,12 +309,19 @@ or differs from it:
   double), and two buttons stand under it: **Next stage** (the default; walk through the door and the
   next stage loads behind it) and **Lobby**. The full results screen stays for a lost stage (with
   "Power up & play again"), for a chapter's fifth stage and for whatever opens a new thing (a relic,
-  a monk, hard mode).
+  a monk, hard mode). *Built (2026-12-26, `client/src/ui/hud/stageStrip.ts`, `game/wonWalk.ts`)*, on a
+  made-up reward (`client/src/dev/stageRewardDemo.ts`) until a stage's pay is wired in; without a reward a
+  won stage falls back to the results screen. The strip lies at the foot of the screen, not over the HUD: the door is
+  north and the thumb is south. The walk to the door is the view's alone, so the run and its replay end
+  where the hall's foe fell. The run's `run_end` is sent as the strip comes up (`RunFlow.wonStage`); its pay and its
+  save belong at the same place. The ad's double is not on the strip yet.
 - **Interstitial ads** keep their pacing by minutes, not by runs.
 - **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
   Built behind `?path` with made-up progress (docs/design.md "Chapter path"); the save is not wired yet.
-- **The HUD** of a stage: the yard counter and the kill bar where the wave line was.
+- **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
+  `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
+  small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
 - **Daily challenge**: one stage of the furthest chapter (its second, the first mid-boss), the day's
   seed, doors and mutator: what it is today (20 waves to the mid-boss) in the new form.
 - **Weekly challenge**: one boss stage with the fixed loadout, unlimited tries, ranked by clear time.
@@ -506,7 +513,7 @@ days at this autumn's pace and are estimates.
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
 | **Y3 Journey** | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path is behind `?path`, save v11 is in) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path is behind `?path`, save v11 is in; the yard bar and the reward strip are built on `yard-hud`, on made-up pay) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
 | **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 

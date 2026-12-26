@@ -4,7 +4,7 @@ import { auditLayout, AUDIT_DEFAULTS, type AuditFinding } from '../../dev/layout
 import { t } from '../../i18n';
 import type { Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
-import { deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
+import { deviceWith, endRun, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 import { TAB_H, TOP_H } from '../lobby/lobbyLayout';
 import { LobbyScreen } from '../lobby/LobbyScreen';
 import { setPathDemo } from '../lobby/pathDemo';
@@ -273,6 +273,30 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     await tapWhenUp(rig, 'build.tab');
     await rig.tick(3);
     found.push(...judged(rig, scale()).map((f) => `results.build: ${f}`));
+    expect(found).toEqual([]);
+    expect(rig.faults).toEqual([]);
+  });
+
+  it("keeps a stage's yard bar, its reward strip and a lost one's results inside the frame", { timeout: 30_000 }, async () => {
+    const rig = await rigAt(w, h, '?direct&yard=8-3');
+    await rig.shell.start(true);
+    await rig.until(() => rig.shell.place() === 'run');
+    await rig.tick(30);
+    const scale = () => rig.shell['screen']?.view.scale.x ?? 1;
+    const found = judged(rig, scale()).map((f) => `stage.hud: ${f}`);
+    endRun(rig, 'won');
+    await rig.until(() => rig.texts().includes(t('results.lobby')));
+    await rig.tick(60);
+    found.push(...judged(rig, scale()).map((f) => `stage.won: ${f}`));
+    await tapWhenUp(rig, 'results.nextStage');
+    await rig.until(() => rig.shell.run?.engine.state.config.stage === 4);
+    rig.shell.run!.engine.state.players[0].revives = 0;
+    endRun(rig, 'lost');
+    await rig.until(() => rig.shell.place() === 'results' || rig.texts().includes(t('run.giveUp')));
+    if (rig.shell.place() === 'run') await tapWhenUp(rig, 'run.giveUp');
+    await rig.until(() => rig.shell.place() === 'results');
+    await rig.tick(30);
+    found.push(...judged(rig, scale()).map((f) => `stage.lost: ${f}`));
     expect(found).toEqual([]);
     expect(rig.faults).toEqual([]);
   });

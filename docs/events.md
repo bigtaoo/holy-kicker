@@ -382,6 +382,10 @@ one yet; until then only a stage's development link does (`?direct&yard=8-3`), w
 dev server alone. The prototype yards (`=five`, `=single`, `=open`) have no stage and send no run events.
 A malformed field fails its batch, as any other. Events without a `stage` are the open field's.
 
+A stage's `run_end` is sent once, by `RunFlow.tellStage`: for a won stage that ends on its reward strip as the
+strip comes up, so a page closed there still counts; for a lost stage, a fifth stage or one given up as it goes
+on to the results. A `leave` while the strip is up still says `place: 'run'`, with its `run_end` already sent.
+
 Fields on the run events, beside the ones each sends for every run (`stageProps` and `stageEndProps`,
 `client/src/net/stageProps.ts`):
 

@@ -115,6 +115,8 @@ export interface RunWatchDeps {
   keepRun(): void;
   /** The run is over (won, after the monk's line). */
   end(): void;
+  /** A won run about to end: true when it goes on by itself (a stage's reward strip, the hall open), and `end` is not called. */
+  won?(): boolean;
   /** Whether the evolution badge is still to be explained on a card, once per device. */
   pairHint?: { due(): boolean; done(): void };
   /**
@@ -274,7 +276,7 @@ export class RunWatch {
     hud.update(dt);
     game.barsCovered = hud.barCovered;
     hud.setTick(s.tick);
-    if (s.yard) hud.setYard(s.yard.n, yardCount(s.config), stageBar(s));
+    if (s.yard) hud.setYard(s.yard.n, yardCount(s.config), stageBar(s), !!s.yard.stage);
     if ((this.foeWait -= dt) <= 0) {
       this.foeWait = 1;
       noteFoes(s, this.foes);
@@ -404,8 +406,9 @@ export class RunWatch {
         if (s.yard?.stage && s.config.stage !== STAGE.count) hud.say(t('run.hallClear'));
         else hud.speak(clearLine(d.chapter, s.wave, s.config.waves));
       }
+      if (this.clearWait <= 0) return;
       this.clearWait -= dt;
-      if (this.clearWait <= 0) d.end();
+      if (this.clearWait <= 0 && !d.won?.()) d.end();
     } else if (s.outcome === 'lost' && !this.downShown && !game.downCamBusy()) {
       this.downShown = true;
       d.portal.gameplayStop();

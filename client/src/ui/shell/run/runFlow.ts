@@ -32,6 +32,8 @@ import { timerShown } from '../../hud/clearTime';
 import type { ChallengeFlow } from '../../challenge/challengeFlow';
 import type { RankNote } from '../../results/resultsParts';
 import { RunHud } from '../../hud/RunHud';
+import { endsOnStrip, stripFoot } from '../../hud/stageStrip';
+import { demoStageReward } from '../../../dev/stageRewardDemo';
 import { runSwitches } from '../../hud/pausePanel';
 import { kickSpot } from '../../hud/kickHint';
 import { keepLanguage } from '../../panels/settingsPanel';
@@ -105,6 +107,7 @@ export class RunFlow {
   chapter = 1;
   private hard = false; // the run in play is hard mode
   private yard = false; // it is the yard prototype's (?direct&yard), which leaves nothing behind
+  private told = false; // its `run_end` is out: a won stage's goes as the strip comes up, before the run leaves the screen
   /** Free revives (training) left in this run; they come before the rewarded-ad one. */
   private freeRevives = 0;
   kills = 0; // enemies defeated in this run, for the daily tasks
@@ -129,6 +132,7 @@ export class RunFlow {
     const h = this.host;
     const yard = (this.yard = !left && pick === 'yard');
     const stagePick = yard ? h.scene.stage : null;
+    this.told = false;
     // the yard prototype and stage 1-1 play a fresh account's first run, whatever the save says; a later stage plays with
     // the gear it was tuned with (dev/stageKit.ts), else the save's
     const fresh = yard && (!stagePick || isFirstStage(stagePick));
@@ -220,6 +224,7 @@ export class RunFlow {
         spot: kickSpot(save) },
       keepRun: () => this.keep(),
       end: () => this.end(),
+      won: () => this.wonStage(),
       cheer: () => h.sound.play('cleared'),
       gong: () => h.sound.play('bell'),
       // a pause panel opened while the run waits keeps it until Resume
@@ -316,26 +321,71 @@ export class RunFlow {
     }
   }
 
-  /** Ends the run in play as a give-up: paid out, and on to its results. */
-  end(): void {
-    if (!this.game) return;
-    const s = this.game.engine.state;
-    const replay = this.host.challenge.capture(this.game);
+  /**
+   * A won stage: its reward strip comes up over the open hall, and the run ends by one of its buttons or
+   * the hero walking on (docs/yard-design.md section 9). False when it ends on the results instead.
+   */
+  private wonStage(): boolean {
+    const { host: h, game, hud } = this;
+    const at = this.yard ? h.scene.stage : null;
+    // nothing pays a stage yet: a development build shows made-up rewards
+    const reward = import.meta.env.DEV && at ? demoStageReward(at.stage) : null;
+    if (!game || !hud || !at || !endsOnStrip(at.stage, reward)) return false;
+    // told now, as the page may be closed on the strip
+    this.tellStage(game);
+    const leave = (then: () => void) => {
+      if (this.game !== game) return;
+      this.close(game);
+      then();
+    };
+    const next = () => leave(() => {
+      h.scene.stage = { ...at, stage: at.stage + 1 };
+      h.play(at.chapter, undefined, 'next', 'yard');
+    });
+    hud.showStrip(reward, { next, lobby: () => leave(() => h.showLobby()) });
+    game.openWay(stripFoot, next);
+    return true;
+  }
+
+  /** What the run in play leaves for its end: read while it still stands, once. */
+  private left(game: Game) {
+    const replay = this.host.challenge.capture(game);
     void this.host.replays.end();
-    this.game.destroy();
+    return { fall: this.watch?.fall ?? null, replay, kicks: this.watch?.kicks ?? null };
+  }
+
+  /** Reports a stage's run, once, and no more: a link's gear is its own, so it is on no board. Nothing for a prototype yard. */
+  private tellStage(game: Game): void {
+    const s = game.engine.state;
+    if (this.told || !stageProps(s).stage) return;
+    this.told = true;
+    const { fall, replay, kicks } = this.left(game);
+    this.report(s, false, fall, replay, kicks);
+  }
+
+  /** Takes the run in play off screen, over. */
+  private close(game: Game): void {
+    game.destroy();
     this.game = null;
     this.hud = null;
     // the death panel already told the portal
     if (!this.watch?.downShown) this.host.portal.gameplayStop();
-    const fall = this.watch?.fall ?? null;
     this.met = [...(this.watch?.foes ?? [])];
-    const kicks = this.watch?.kicks ?? null;
     this.watch = null;
+  }
+
+  /** Ends the run in play as a give-up: paid out, and on to its results. */
+  end(): void {
+    const game = this.game;
+    if (!game) return;
+    const s = game.engine.state;
     if (this.yard) {
-      // a stage's link reports its run, and no more: its gear is the link's own, so it is on no board
-      if (stageProps(s).stage) this.report(s, false, fall, replay, kicks);
+      this.tellStage(game);
+      this.close(game);
       return settleYard(this.host, s);
     }
+    const { fall, replay, kicks } = this.left(game);
+    this.close(game);
     this.settle(s, fall, replay, kicks);
   }
 
