@@ -6,7 +6,7 @@ import { gritBonus } from '../../meta/loadout';
 import { hardOpenAt, isCleared, playableChapters, track } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
 import { trialChapter, trialMutator, trialOpen } from '../../meta/trial';
-import type { BoardUi } from '../challenge/boardPanel';
+import type { BoardUi } from '../challenge/boardUi';
 import { lockIcon, type IconSheet } from '../hud/buildBar';
 import { cardLinesLayout, CHESTS_TOP } from './chapterCardLayout';
 import { chapterArrows, chapterTitle } from './chapterHead';

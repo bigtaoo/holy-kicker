@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '../../i18n';
 import { installHeadless } from '../../testkit/headless';
 import { findTap, tap } from '../../testkit/testShell';
-import { BoardUi, resultOf } from './boardPanel';
+import { resultOf } from './boardPanel';
+import { BoardUi } from './boardUi';
 
 // A board row's result: a clear shows its bare time to a tenth, a loss the wave it fell on.
 

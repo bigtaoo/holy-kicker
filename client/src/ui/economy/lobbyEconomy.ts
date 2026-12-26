@@ -16,10 +16,8 @@ import type { ItemId } from '../../meta/gear';
 import { CARD_W, chestCard, shopSpots } from './shopCards';
 import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
-import { lampTitle } from './lampPanel';
-import { hoursText, type Live, type Tick } from './economyPanels';
-import { haulChest } from './haulCeremony';
-import { haulPanel } from './haulPanel';
+import { haulChest, hoursText, lampTitle } from './economyBits';
+import type { Live, Tick } from './economyPanels';
 import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 import type { EconomyHost } from './economyHost';
@@ -85,7 +83,8 @@ export class EconomyUi {
   }
 
   update(dt: number): void {
-    if (this.haul) this.haulAge += dt;
+    // a haul paid before its popup's code is there opens from the start once it is
+    if (this.haul && LOBBY_KIT.get()) this.haulAge += dt;
     for (const f of this.ticks) f(dt);
     this.clock += dt;
     if (this.clock < 1) return;
@@ -187,13 +186,13 @@ export class EconomyUi {
 
   overlay(w: number, h: number): Container | null {
     // the panels come with the lobby's later parts (lobbyKit.ts); one asked for before they are there draws once they are
-    const kit = this.modal ? LOBBY_KIT.now(() => this.host.relayout()) : null;
-    if (!kit && !this.haul) return null;
+    const kit = this.modal || this.haul ? LOBBY_KIT.now(() => this.host.relayout()) : null;
+    if (!kit) return null;
     const c = new Container();
-    const panel = this.modal && kit && kit.modalPanel(this.modal, this.acts(), w, h);
+    const panel = this.modal && kit.modalPanel(this.modal, this.acts(), w, h);
     if (panel) c.addChild(panel);
     if (this.haul) {
-      const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
+      const haul = kit.haulPanel(this.haul, this.host.icons, w, h, () => {
         this.haul = null;
         this.host.relayout();
       }, this.haulChest);

@@ -8,7 +8,7 @@ import { lobbyRig, reload } from '../../../../testkit/lobbyRig';
 import { BALANCE } from '../../../../meta/balance';
 import { weekClaim } from '../../../../meta/weekly';
 import { findTap, tap, tapWhenUp, textsIn, type ShellRig } from '../../../../testkit/testShell';
-import { diceName } from '../../../challenge/boardPanel';
+import { diceName } from '../../../challenge/boardNames';
 
 // The weekly challenge's board as a player meets it: the challenge panel's weekly tab, Ranks,
 // the top runs with their Watch buttons and the chosen one's pick timeline, and a top run's

@@ -1,10 +1,11 @@
 import { Container, Graphics } from 'pixi.js';
-import { formatAmount, t, type Key } from '../../i18n';
+import { formatAmount, t } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { lampBlock, lampDye, lampPrice, nextTitleAt, titleCount, titleRank } from '../../meta/lamps';
 import type { SaveData } from '../../meta/save';
 import { THEME } from '../../theme';
 import type { TasksBox } from './achievePanel';
+import { lampTitle } from './economyBits';
 import { dyeDisc } from '../panels/dyePanel';
 import { COLORS } from '../widgets/colors';
 import { TEMPLE } from '../widgets/palette';
@@ -25,11 +26,6 @@ export interface LampActions {
 }
 
 const TILE_H = 180;
-
-/** Title `rank`'s name (1 for the first). */
-export function lampTitle(rank: number): string {
-  return t(`lamps.titles.t${rank}` as Key);
-}
 
 /**
  * A butter lamp: a gold bowl on a foot and a flame (a cold wick while unlit), in the sticker

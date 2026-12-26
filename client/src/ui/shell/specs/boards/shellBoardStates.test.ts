@@ -3,7 +3,7 @@ import { t } from '../../../../i18n';
 import { API, boardServer, type BoardServer } from '../../../../testkit/boardServer';
 import { lobbyRig } from '../../../../testkit/lobbyRig';
 import { endRun, findTap, tapLabel, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
-import { diceName } from '../../../challenge/boardPanel';
+import { diceName } from '../../../challenge/boardNames';
 
 // What the chapter board says when it cannot show the player's run, or anything: the boards
 // turned off, the consent region, no backend, a link that fails or never answers, and the

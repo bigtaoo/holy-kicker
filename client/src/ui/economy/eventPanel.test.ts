@@ -9,7 +9,8 @@ import { dyeIndex, grantDye } from '../../meta/dyes';
 import { newProgress, type EventDef } from '../../meta/events';
 import { newSave } from '../../meta/save';
 import { dyeName } from '../panels/dyePanel';
-import { eventDaysLine, eventPanel, stepPay } from './eventPanel';
+import { eventDaysLine } from './economyBits';
+import { eventPanel, stepPay } from './eventPanel';
 import { haulPanel } from './haulPanel';
 import { textOf } from '../../testkit/double';
 

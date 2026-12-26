@@ -10,7 +10,7 @@ import { playTap } from '../widgets/button';
 import { COLORS } from '../widgets/colors';
 import { panel } from '../widgets/panel';
 import { fit, label } from '../widgets/text';
-import { eventDaysLine, lanternGlyph } from './eventPanel';
+import { eventDaysLine, lanternGlyph } from './economyBits';
 
 // The Play tab's event card (meta/events.ts) under the chapter card: the event that runs, its
 // name, and for a lantern track the lanterns against the last step and the days left (once it

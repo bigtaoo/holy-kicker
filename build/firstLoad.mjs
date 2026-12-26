@@ -30,6 +30,10 @@ const CLIENT = fileURLToPath(new URL('../client/', import.meta.url));
  * values from their own modules (`@hk/engine/<module>`, never the barrel; engine/README.md), its engine version is a
  * build constant (client/src/engineVersion.ts) and a kept run's snapshot code loads only when there is one
  * (meta/runKeep.ts). The gate keeps about 4 kB of room.
+ * 2026-12-26: 346.4 to 322.2, the panels a tap opens (settings, the economy's, the boards' and the challenges')
+ * moved whole into lobbyKit.ts, with their state and the few helpers the lobby draws with split off into small
+ * modules (economyBits.ts, storedSettings.ts, boardUi.ts, challengeUi.ts), and the other theme's English left out
+ * of the build. The gate stays, room for the yard stages (docs/yard-design.md).
  */
 export const GATE_KB = 350;
 

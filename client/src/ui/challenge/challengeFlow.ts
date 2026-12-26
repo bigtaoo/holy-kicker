@@ -13,7 +13,7 @@ import { claimWeek, closedWeeks, settleWeekly, weekClaim, weekOf, weeklyState, t
   type WeeklyState } from '../../meta/weekly';
 import type { Backend, RunResult } from '../../net/backend';
 import { THEME } from '../../theme';
-import type { ChallengeLobby } from './challengePanel';
+import type { ChallengeLobby } from './challengeUi';
 import type { ReplayView } from './replayWatch';
 import type { Tomorrow } from '../../meta/tomorrow';
 
