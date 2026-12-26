@@ -14,6 +14,9 @@ export { MUTATOR_IDS, MUTATORS, mutatorOf, type MutatorId } from './mutators';
 export { ARENA, ARENA_GATES, arenaRun } from './arena';
 export { YARD, YARD_SIDES, yardCount, yardGates, yardHalf, yardProgress, yardRun, yardWarns, type Yard, type YardGate,
   type YardMode } from './yard';
+export { type Block, type Terrain } from './terrain';
+export { terrainOf, type Jar } from './obstacles';
+export { JARS } from './systems/jars';
 export { curveWave, hallWave, STAGE, stageConfig, stageRun, type StageRun } from './stage';
 export { bloodPicks, DOORS, SIGN_IDS, trialKills, type Door, type SignId } from './doors';
 export { KICK, kickFull, kickReady, type Flyer } from './kick';

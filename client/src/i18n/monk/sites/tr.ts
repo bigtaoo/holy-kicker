@@ -14,6 +14,7 @@ export const monkSitesTr: Table<typeof monkSitesEn> = {
       blood: 'Kan sunağı',
       bell: 'Sınav çanı',
       stele: 'Lanet taşı',
+      mark: 'Perili avlu',
       hall: 'Salon',
     },
     title: { merchant: 'Gezgin tüccar', blood: 'Kan sunağı', stele: 'Lanet taşı' },

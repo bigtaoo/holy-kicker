@@ -3,6 +3,7 @@ import { SpatialGrid } from '../grid';
 import { dist, dist2, isqrt } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Prng } from '../math/prng';
+import type { Gait, Way } from '../obstacles';
 import { teleport, type Body, type Mob, type Player, type SimState } from '../state';
 import { walledRun, wallPoint } from '../walls';
 
@@ -34,6 +35,9 @@ export interface MoveParams {
   still?: (i: number) => boolean;
   /** Mob i shoves through the crowd: it neither waits behind nor makes way for a neighbour (a tomb beast). */
   heavy?: (i: number) => boolean;
+  /** The way round what stands in the yard (obstacles.ts), missing on open ground, and how mob i gets about. */
+  way?: Way;
+  gait?: (i: number) => Gait;
   /** 0 turns separation off. */
   sep: number;
   queue: boolean;
@@ -77,11 +81,14 @@ export function stepHorde(mobs: Body[], players: readonly Player[], p: MoveParam
     m.py = m.y;
     if (p.still?.(i)) continue;
     const t = nearestPlayer(players, m.x, m.y);
-    const dx = t.x - m.x;
-    const dy = t.y - m.y;
+    const round = p.way?.(m, t, p.gait?.(i) ?? 'walk') ?? null;
+    const dx = (round ?? t).x - m.x;
+    const dy = (round ?? t).y - m.y;
     const d = dist(dx, dy);
     const heavy = p.heavy?.(i) === true;
-    if (d > (p.stopOf ? p.stopOf(i) : p.stopDist) && !(p.queue && separate && !heavy && blocked(mobs, i, dx, dy, d, p.sep, grid!))) {
+    // on its way round a stone nobody queues: all make for the same corner, and one file round it would thin the horde
+    if (d > (round ? 0 : p.stopOf ? p.stopOf(i) : p.stopDist) &&
+      !(p.queue && !round && separate && !heavy && blocked(mobs, i, dx, dy, d, p.sep, grid!))) {
       const v = p.speedOf ? p.speedOf(i) : p.speed;
       m.x += Math.trunc((dx * v) / d);
       m.y += Math.trunc((dy * v) / d);

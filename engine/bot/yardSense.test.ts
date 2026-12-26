@@ -146,6 +146,8 @@ describe('what the human style plays by', () => {
       const way = `${c.moveBrad} ${c.moveMag}`;
       if (way !== last) turns.push(e.state.tick);
       last = way;
+      // with no gear he would fall early: it is his turns that count
+      e.state.players[0].hp = e.state.players[0].maxHp;
       e.step([c]);
     }
     const gaps = turns.slice(1).map((t, i) => t - turns[i]).filter((g) => g > 0);

@@ -92,8 +92,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?wave=N` starts a chapter run at wave N (shrines on 5, 15, …; elites every 5th; mid-bosses 20 and 35), `?chapter=N` plays chapter N; `?relic=staff` (or `fish`, `beads`, `bowl`) plays
   the run with that relic whatever the save says, `?form=1` (or `2`) in its form A (or B) (docs/mastery.md Part 2); `?sutras` gives every run all four sutras; `?learn=talisman,bomb:5` starts the run with those spells;
   `?bare` plays without the stats from gear and training (and without inscriptions); `?hard` plays the run in hard mode; `?direct&arena` plays the walled arena (docs/design.md "Arena"; `?arena` alone does nothing);
-  `?direct&yard` plays the yard prototype: chapter 1's first run (20 waves) in five walled yards, `=single` in one yard,
-  `=open` the same run on the open map to compare (nothing is saved; `?yard` alone does nothing);
+  `?direct&yard=8-3` plays stage 3 of chapter 8 in walled yards (`?direct&yard` stage 1-1; the prototype's `=five`, `=single`, `=open`: docs/yard.md;
+  nothing is saved, `?yard` alone does nothing);
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
   and a weekly challenge made up on the device when offline (online the server's record wins);
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.
@@ -125,8 +125,8 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   questions), and split out of it `economy.md` (economy, dyes, trial, lamps, ads), `live-ops.md`
   (retention, live ops, challenges), `platforms.md` (platforms, saves, server, kill switch),
   `content.md` (relics, monks, spells, maps), `enemies.md` (mobs, elites, bosses, night bosses), `kick.md` (the Holy Kick, current design and its
-  history), `mastery.md`, `unlocks.md`; `yard-design.md` (designed, not built: the run as a stage of five walled yards;
-  `yard.md` is its prototype's record); `events.md` lists every analytics event from the code;
+  history), `mastery.md`, `unlocks.md`; `yard-design.md` (the run as a stage of five walled yards, in no release yet;
+  `yard.md` is the record of what is built and measured); `events.md` lists every analytics event from the code;
   `roadmap.md` holds what is built and what is left; `README.md` lists the rest.
 - `art/` — source art and style exploration; `tools/` — art scripts.
 - `build/` — check scripts. Release builds write hidden source maps, moved out of the package into

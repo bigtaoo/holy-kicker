@@ -14,6 +14,7 @@ export const monkSitesPl: Table<typeof monkSitesEn> = {
       blood: 'Ołtarz krwi',
       bell: 'Dzwon próby',
       stele: 'Przeklęta stela',
+      mark: 'Nawiedzony dziedziniec',
       hall: 'Sala',
     },
     title: { merchant: 'Wędrowny kupiec', blood: 'Ołtarz krwi', stele: 'Przeklęta stela' },

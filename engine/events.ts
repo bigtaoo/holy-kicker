@@ -181,6 +181,8 @@ export type SimEvent =
   | { type: 'burst'; kind: HazardKind; x: number; y: number; radius: number }
   /** A prop broke at (x, y) (systems/props.ts). */
   | { type: 'propBreak'; kind: PropKind; x: number; y: number }
+  /** A yard's jar broke at (x, y) (systems/jars.ts) and `heals`, or spilt gems. */
+  | { type: 'jarBreak'; x: number; y: number; heals: boolean }
   /** A map mechanic (systems/props.ts): the incense altar was lit or paid out, the ghost soldiers set off, at (x, y). */
   | { type: 'mapEvent'; kind: 'altar' | 'altarDone' | 'soldiers'; x: number; y: number }
   /**

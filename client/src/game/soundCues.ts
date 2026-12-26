@@ -189,6 +189,8 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'serpent';
     case 'burst':
       return e.kind === 'fuse' ? 'boom' : e.kind === 'mask' ? 'slam' : 'thump';
+    case 'jarBreak':
+      return 'clang';
     case 'propBreak':
       return e.kind === 'pillar' ? 'clang' : 'thump';
     case 'mapEvent':

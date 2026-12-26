@@ -24,7 +24,9 @@ describe('the signs over the doors', () => {
     expect(openIn(1, 1)).toEqual(['sutra', 'medicine', 'coin']);
     expect(openIn(1, 2).sort()).toEqual(['coin', 'elite', 'medicine', 'merchant', 'sutra']);
     expect(openIn(1, 5)).toHaveLength(5);
-    expect(openIn(2, 1)).toHaveLength(SIGN_IDS.length);
+    // the map's rule comes with act 2
+    expect(openIn(2, 1).sort()).toEqual(SIGN_IDS.filter((id) => id !== 'mark').sort());
+    expect(openIn(6, 1)).toHaveLength(SIGN_IDS.length);
   });
 
   it('come in pairs that differ, a safe one among them, each risky one once a stage at most', () => {

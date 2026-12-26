@@ -14,6 +14,7 @@ export const monkSitesZh: Table<typeof monkSitesEn> = {
       blood: '血祭坛',
       bell: '试炼钟',
       stele: '诅咒碑',
+      mark: '凶院',
       hall: '大殿',
     },
     title: { merchant: '云游商人', blood: '血祭坛', stele: '诅咒碑' },

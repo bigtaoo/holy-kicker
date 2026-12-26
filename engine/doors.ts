@@ -1,4 +1,5 @@
 import type { RunConfig } from './config';
+import { MAP_RULES } from './maps';
 import { toFp } from './math/fixed';
 import { mix32, Prng } from './math/prng';
 import { STAGE, stageRun } from './stage';
@@ -10,7 +11,7 @@ import { VARIETY } from './variety';
 // The rules run in systems/doorStep.ts, the swarm yard's in systems/coinYard.ts; the cards, the trial and
 // the curses are the wayside sites' (systems/variety.ts).
 
-export const SIGN_IDS = ['sutra', 'medicine', 'coin', 'elite', 'merchant', 'blood', 'bell', 'stele'] as const;
+export const SIGN_IDS = ['sutra', 'medicine', 'coin', 'elite', 'merchant', 'blood', 'bell', 'stele', 'mark'] as const;
 export type SignId = (typeof SIGN_IDS)[number];
 
 export interface Door {
@@ -51,12 +52,13 @@ export const SIGNS: Readonly<Record<SignId, SignRule>> = {
   blood: { from: [2, 1], weight: 2, risky: true },
   bell: { from: [2, 1], weight: 3, risky: true },
   stele: { from: [2, 1], weight: 3, risky: true },
+  mark: { from: [MAP_RULES.from, 1], weight: 3, risky: true },
 };
 
 /** What the signs do to their yard and what they pay (docs/yard-design.md "Doors"). */
 export const SIGN_YARD = {
-  /** Free picks a cleared Sutra yard pays, the Elite door's elite as it falls, and the altar for the blood given it. */
-  picks: { sutra: 1, elite: 2, blood: 2 },
+  /** Free picks: paid by a cleared Sutra or map's-mark yard, by the Elite door's elite as it falls, by the altar for blood. */
+  picks: { sutra: 1, mark: 1, elite: 2, blood: 2 },
   /** Copper a yard pays on top, in percent of a yard's: Coin, a won Bell, and every yard cleared under a Stele's curse. */
   copper: { coin: 100, bell: 100, stele: 50 },
   /** The wave of its yard the Elite's second elite comes on, and the one the Bell's trial starts with. */

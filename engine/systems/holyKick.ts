@@ -4,10 +4,12 @@ import { KICK, kickReady, MONK_KICK, type Flyer } from '../kick';
 import { dist, dist2 } from '../math/fixed';
 import { atan2B, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Player } from '../player';
+import { inStone } from '../obstacles';
 import { playerOf, type SimState } from '../state';
 import { choosing } from './build';
 import { bossIndex, downMob, eliteAt, targetAt } from './combat';
 import { superArmor } from './elite';
+import { kickJars } from './jars';
 import { felled, hurt, kickable, kickPose, launch } from './kickHit';
 import { bellyBump, flyingKick } from './kickMoves';
 import { creditTo, SRC_KICK } from '../tally';
@@ -82,6 +84,11 @@ function fly(s: SimState, events: SimEvent[], f: Flyer): boolean {
       burst(s, events, p, f, true);
       return false;
     }
+  }
+  kickJars(s, events, f.x, f.y);
+  if (inStone(s, f.x, f.y)) {
+    burst(s, events, p, f, true);
+    return false;
   }
   const last = bossIndex(s);
   for (let i = 0; i <= last; i++) {

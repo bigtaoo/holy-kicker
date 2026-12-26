@@ -14,6 +14,7 @@ export const monkSitesTh: Table<typeof monkSitesEn> = {
       blood: 'แท่นบูชาเลือด',
       bell: 'ระฆังทดสอบ',
       stele: 'ศิลาคำสาป',
+      mark: 'ลานผีสิง',
       hall: 'โถงใหญ่',
     },
     title: { merchant: 'พ่อค้าเร่', blood: 'แท่นบูชาเลือด', stele: 'ศิลาคำสาป' },

@@ -11,6 +11,7 @@ const SOUL = 0xc8a8ff;
 const TEAL = 0x58e4f4;
 const GAS = 0x9cc4ac;
 const ICE = 0xc8ecff;
+const CLAY = 0x8f8aa0;
 const SMOKE = 0x8c96aa;
 const GOLD = 0xf2b33d;
 const GOLD_LIT = 0xfff0b0;
@@ -47,6 +48,16 @@ export function burstFx(fx: FxPool, kind: HazardKind, x: number, y: number, r: n
   }
   // a fuse ghost goes up in smoke, a vent throws its steam up
   if (kind === 'fuse' || kind === 'vent') smoke(fx, x, y, kind === 'fuse' ? 8 : 5, kind === 'fuse' ? SMOKE : ICE);
+}
+
+/** A jar broke at (x, y): its shards fly low. */
+export function jarBreakFx(fx: FxPool, x: number, y: number): void {
+  for (let k = 0; k < 9; k++) {
+    const a = -Math.PI * (0.05 + 0.9 * Math.random());
+    const v = 140 + Math.random() * 200;
+    fx.emit({ shape: 'spark', x, y: y - 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.45, size0: 22, size1: 8,
+      rotation: Math.random() * Math.PI, spin: 9, drag: 0.07, color: CLAY, alpha: 1 });
+  }
 }
 
 /** A prop broke at (x, y): a gas bubble bursts wet, an ice pillar shatters into shards. */

@@ -14,6 +14,7 @@ export const monkSitesIt: Table<typeof monkSitesEn> = {
       blood: 'Altare di sangue',
       bell: 'Campana',
       stele: 'Stele maledetta',
+      mark: 'Corte stregata',
       hall: 'La sala',
     },
     title: { merchant: 'Mercante errante', blood: 'Altare di sangue', stele: 'Stele maledetta' },

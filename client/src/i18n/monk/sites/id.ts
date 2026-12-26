@@ -14,6 +14,7 @@ export const monkSitesId: Table<typeof monkSitesEn> = {
       blood: 'Altar darah',
       bell: 'Lonceng ujian',
       stele: 'Prasasti kutukan',
+      mark: 'Halaman angker',
       hall: 'Aula',
     },
     title: { merchant: 'Pedagang kelana', blood: 'Altar darah', stele: 'Prasasti kutukan' },

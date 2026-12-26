@@ -12,7 +12,7 @@ import { groundGoal } from './groundSense';
 import { dashAim, wantsKick, type KickHabit } from './kickAim';
 import { siteChoice, siteGoal, siteScore } from './siteSense';
 import { planWant, roam } from './stagePlay';
-import { campSpot, doorChoice, doorGoal, type DoorHabit, lapGoal, onScreen, yardStride } from './yardSense';
+import { campSpot, doorChoice, doorGoal, type DoorHabit, lapGoal, onScreen, roundTo, yardStride } from './yardSense';
 import { lightsTier, TAGS } from '../synergy';
 
 // A bot that plays a chapter for the balance report (bot/balance.ts), and later perhaps a
@@ -221,7 +221,7 @@ export class Bot {
         gy = g.y - p.y;
       }
     }
-    return [gx, gy];
+    return roundTo(s, p, [gx, gy]);
   }
 
   /** Spells first while slots are open, then levels on what it has, with a little chance, or to a `plan` instead of it. */

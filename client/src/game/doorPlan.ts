@@ -22,6 +22,7 @@ export const SIGN_ICON: Readonly<Record<SignId | 'hall', string>> = {
   merchant: 'patrol',
   blood: 'bowl',
   bell: 'bell',
+  mark: 'incense',
   stele: 'vow',
   hall: 'roar',
 };

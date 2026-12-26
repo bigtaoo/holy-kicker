@@ -4,6 +4,7 @@
 // starts the waves.
 import { SETUP } from '../config';
 import type { SimEvent } from '../events';
+import { newPlot } from '../obstacles';
 import { teleport, underground, type SimState } from '../state';
 import { hallWave, ofYard, STAGE, stageHorde, type StageRun, yardWave } from '../stage';
 import { ENTRANCE_SIDE, LATER_SIDES, YARD, YARD_SIDES, yardHalf, type Yard } from '../yard';
@@ -13,7 +14,9 @@ import { leaveGems } from './combat';
 import { curseHorde } from './curses';
 import { dealPicks, doorTaken, enterSign, newStage, payHunt, setDoors } from './doorStep';
 import { sweepGems } from './drops';
+import { jarStep, layJars } from './jars';
 import { spawnPoint } from './horde';
+import { markYard } from './yardMark';
 
 /** Ticks a rest topped up every tick lasts. */
 const TOP_UP = 2;
@@ -29,6 +32,8 @@ export function newYard(s: SimState, n: number): Yard {
   const side = n > 1 ? otherSide(s, ENTRANCE_SIDE) : s.ai.int(YARD_SIDES.length);
   const y: Yard = { n, side, next: stage ? nextSide(s, n, side) : otherSide(s, side), sideT: YARD.sideTicks, pause: 0, quota: 0 };
   if (stage) y.stage = stage;
+  const plot = newPlot(s, n);
+  if (plot) y.plot = plot;
   return y;
 }
 
@@ -66,6 +71,7 @@ export function waveQuota(s: SimState, wave: number, horde: number): number {
 /** A yard's tick: 'fight' while the horde is on, 'wait' while its doors stand open, 'next' as the next yard's first wave is due. */
 export function yardTick(s: SimState, y: Yard, events: SimEvent[]): 'fight' | 'wait' | 'next' {
   const st = y.stage;
+  jarStep(s, events);
   if (st) {
     payHunt(s, st);
     dealPicks(s, st, events);
@@ -87,6 +93,7 @@ export function yardTick(s: SimState, y: Yard, events: SimEvent[]): 'fight' | 'w
     events.push({ type: 'doorTaken', yard: y.n, sign: door.sign });
     enterYard(s, y.n + 1);
     castYard(s, st, from);
+    markYard(s, st);
     enterSign(s, st);
     return st.entering ? 'wait' : 'next';
   }
@@ -169,6 +176,7 @@ export function burstHorde(s: SimState, events: SimEvent[]): void {
 /** The heroes stand at the entrance of yard `n`, with nothing left of the fight behind them; the elites come after through a gate. */
 function enterYard(s: SimState, n: number): void {
   s.yard = newYard(s, n);
+  layJars(s);
   const { h } = yardHalf(s.config.wide === true);
   s.players.forEach((p, i) => {
     teleport(p, i * SETUP.heroGap, h - YARD.entrance);

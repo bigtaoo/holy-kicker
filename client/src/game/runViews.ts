@@ -1,5 +1,5 @@
 import { BlurFilter, type Application, type Container, type Texture } from 'pixi.js';
-import { beadsRings, inZen, type SimState } from '@hk/engine';
+import { beadsRings, inZen, MAP_RULES, type SimState } from '@hk/engine';
 import { Balls } from './ballView';
 import { StaffSwing } from './staffView';
 import { FishTaps } from './fishView';
@@ -97,7 +97,8 @@ export function makeRunViews(
   const threats = scene.threats || chapter
     ? new ThreatLayer(app.renderer, world, scene.bullet, scene.zone, scene.zoneLayer, fx.pool)
     : null;
-  const ground = s.ground ? new GroundView(world, art.late) : null;
+  // a stage's yards have one behind the map's mark alone
+  const ground = s.ground || (s.yard?.stage && setup.chapter >= MAP_RULES.from) ? new GroundView(world, art.late) : null;
   const horde = new HordeView(world, hordeLooks(app.renderer, art, scene, setup.chapter, shadowTex), scene, fx.pool);
   // in a chapter the elite and boss arrive later, so their views wait hidden
   const elites = s.elites.length > 0 || chapter ? makeElites(app.renderer, world, art, scene, chapter, shadowTex, HERO_TOP_Z) : null;
@@ -151,6 +152,6 @@ export function drawEffects(v: RunViews, s: SimState, alpha: number, dt: number,
   v.groundFx.update(fxDt, [], alarm);
   v.drops.draw(s.gems, alpha);
   v.threats?.draw(s.bullets, s.zones, alpha);
-  if (s.ground) v.ground?.draw(s.ground, s.mobs, alpha);
+  v.ground?.draw(s.ground, s.mobs, alpha);
   v.boss?.draw(s.boss, alpha, dt, hx, hy, s.ground?.props);
 }

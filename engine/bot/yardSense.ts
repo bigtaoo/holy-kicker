@@ -1,7 +1,10 @@
 import { VIEW, VIEW_WIDE } from '../config';
 import type { SignId } from '../doors';
+import { clearLine, flowTo, wayFrom } from '../flow';
+import { cellAt, cellX, cellY } from '../terrain';
 import { toFp } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
+import { CLEAR, clearOf, terrainOf } from '../obstacles';
 import type { Player, SimState } from '../state';
 import { wallLimit, within } from '../walls';
 import { YARD, yardGates, yardHalf } from '../yard';
@@ -15,11 +18,31 @@ import { YARD, yardGates, yardHalf } from '../yard';
 /** Standing this near its spot, a camping bot stops. */
 const ARRIVED = toFp(20);
 
-/** The step (dx, dy) from `p` as far as the yard's walls let it go; as it is on any other run. */
+/** A long step is walked in pieces this long, so it slides along a stone and never leaps it. */
+const PIECE = toFp(60);
+
+/** The step (dx, dy) from `p` as far as the yard's walls, stones and ponds let it go; as it is on any other run. */
 export function yardStride(s: SimState, p: Player, dx: number, dy: number): [number, number] {
   if (!s.yard) return [dx, dy];
   const lim = wallLimit(s.config);
-  return [within(p.x + dx, lim.w) - p.x, within(p.y + dy, lim.h) - p.y];
+  if (!terrainOf(s)) return [within(p.x + dx, lim.w) - p.x, within(p.y + dy, lim.h) - p.y];
+  const at = { x: p.x, y: p.y, px: p.x, py: p.y };
+  const n = Math.max(1, Math.trunc(Math.max(Math.abs(dx), Math.abs(dy)) / PIECE));
+  for (let i = 0; i < n; i++) {
+    at.x = within(at.x + Math.trunc(dx / n), lim.w);
+    at.y = within(at.y + Math.trunc(dy / n), lim.h);
+    clearOf(s, at, CLEAR.hero);
+  }
+  return [at.x - p.x, at.y - p.y];
+}
+
+/** The way (dx, dy) from `p` to a place he wants to be, round what stands between. */
+export function roundTo(s: SimState, p: Player, [dx, dy]: [number, number]): [number, number] {
+  const g = terrainOf(s);
+  if (!g || clearLine(g, p.x, p.y, p.x + dx, p.y + dy, false)) return [dx, dy];
+  const at = cellAt(g, p.x, p.y);
+  const next = wayFrom(flowTo(g, [cellAt(g, p.x + dx, p.y + dy)], false), at);
+  return next === at ? [dx, dy] : [cellX(g, next) - p.x, cellY(g, next) - p.y];
 }
 
 /**
@@ -29,9 +52,9 @@ export function yardStride(s: SimState, p: Player, dx: number, dy: number): [num
  * whose curse pays only copper, last.
  */
 const DOOR_ORDER = {
-  safe: ['sutra', 'coin', 'medicine', 'merchant', 'bell', 'blood', 'elite', 'stele'],
-  greedy: ['coin', 'sutra', 'medicine', 'merchant', 'bell', 'blood', 'elite', 'stele'],
-  bold: ['coin', 'sutra', 'elite', 'medicine', 'merchant', 'bell', 'blood', 'stele'],
+  safe: ['sutra', 'coin', 'medicine', 'merchant', 'bell', 'mark', 'blood', 'elite', 'stele'],
+  greedy: ['coin', 'sutra', 'medicine', 'merchant', 'bell', 'mark', 'blood', 'elite', 'stele'],
+  bold: ['coin', 'sutra', 'elite', 'medicine', 'mark', 'merchant', 'bell', 'blood', 'stele'],
 } as const satisfies Record<string, readonly SignId[]>;
 export type DoorHabit = keyof typeof DOOR_ORDER;
 /** Under this percent of his health any style wants the Medicine. */
@@ -63,7 +86,7 @@ export function onScreen(s: SimState, p: Player): (o: { x: number; y: number }) 
 /** The way into the door in gate `gate`. */
 export function doorGoal(s: SimState, p: Player, gate: number): [number, number] {
   const g = yardGates(s.config.wide === true)[gate];
-  return [g.x - p.x, g.y - p.y];
+  return roundTo(s, p, [g.x - p.x, g.y - p.y]);
 }
 
 /** The way to a point `ahead` (brads) of `p` on the lap round the yard, an oval `margin` inside its walls. */
@@ -73,7 +96,7 @@ export function lapGoal(s: SimState, p: Player, margin: number, ahead: number): 
   const h = lim.h - margin;
   // the angle as if the oval were a circle: each axis in shares of its own half
   const a = (atan2B(Math.trunc((p.y * TRIG_ONE) / h), Math.trunc((p.x * TRIG_ONE) / w)) + ahead) & (BRAD_FULL - 1);
-  return [Math.trunc((cosB(a) * w) / TRIG_ONE) - p.x, Math.trunc((sinB(a) * h) / TRIG_ONE) - p.y];
+  return roundTo(s, p, [Math.trunc((cosB(a) * w) / TRIG_ONE) - p.x, Math.trunc((sinB(a) * h) / TRIG_ONE) - p.y]);
 }
 
 /** The way to a camping style's spot, nowhere once there. Outside a yard it stands where it is. */
@@ -89,5 +112,5 @@ export function campSpot(s: SimState, p: Player, style: 'corner' | 'gate'): [num
   }
   const dx = x - p.x;
   const dy = y - p.y;
-  return Math.abs(dx) <= ARRIVED && Math.abs(dy) <= ARRIVED ? [0, 0] : [dx, dy];
+  return Math.abs(dx) <= ARRIVED && Math.abs(dy) <= ARRIVED ? [0, 0] : roundTo(s, p, [dx, dy]);
 }

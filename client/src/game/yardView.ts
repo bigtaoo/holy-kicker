@@ -1,5 +1,5 @@
 import { Sprite, Texture, type Container } from 'pixi.js';
-import { YARD_SIDES, type Yard } from '@hk/engine';
+import { JARS, mapOf, YARD_SIDES, type Terrain, type Yard } from '@hk/engine';
 import { lerp } from '../ui/motion/ease';
 import { multiplyTint, nightTint } from './actLook';
 import { FAR } from './arenaView';
@@ -9,7 +9,9 @@ import type { Vec } from './camera';
 import type { DoorSight } from './doorCam';
 import { doorLevel } from './doorPlan';
 import { DoorView } from './doorView';
+import { JarView } from './jarView';
 import { SHADOW_Z } from './shadow';
+import { StoneView } from './stoneView';
 import { clampView, DIM_HALF, gateLevel, yardDim, yardTint, type Bounds } from './yardLook';
 import { FRONT_H, SIDE_W } from './yardPlan';
 import { YardWalls } from './yardWalls';
@@ -36,6 +38,8 @@ export class YardView {
   private readonly walls: YardWalls;
   /** A stage's doors; the empty yards have none. */
   private readonly doors: DoorView | null;
+  private readonly stones: StoneView;
+  private readonly jars: JarView;
   /** Each side's light, eased. */
   private readonly levels: number[];
   private readonly dark = new Sprite(Texture.WHITE);
@@ -47,9 +51,9 @@ export class YardView {
   /** Real seconds since the yard last changed; a run opens on its first with no dark. */
   private since = Infinity;
 
-  /** `ground` is the stage's, tinted by yard under its chapter's night. */
+  /** `ground` is the stage's, tinted by yard under its chapter's night; `plan` gives the stones and ponds of the yard he is in. */
   constructor(world: Container, private readonly ground: Container, private readonly chapter: number, wide: boolean, y: Yard, art: YardArt,
-    icons: ReadonlyMap<string, Texture>) {
+    icons: ReadonlyMap<string, Texture>, private readonly plan: () => Terrain | null) {
     const f = yardField(wide);
     const [x, y0] = [f.w + SIDE_W + PAST_WALL, f.h + FRONT_H + PAST_WALL];
     this.bounds = { left: -x, right: x, top: -y0 - HUD_ROOM[wide ? 'wide' : 'tall'], bottom: y0 };
@@ -64,8 +68,11 @@ export class YardView {
     this.dark.zIndex = DIM_Z;
     world.addChild(this.walls.view, this.dark);
     this.doors = y.stage ? new DoorView(world, this.walls, f, icons, DIM_Z - 1) : null;
+    const map = mapOf(chapter);
+    this.stones = new StoneView(world, map);
+    this.jars = new JarView(world, map);
     this.n = y.n;
-    this.tint();
+    this.enter();
   }
 
   /**
@@ -80,13 +87,14 @@ export class YardView {
       this.walls.light(side, this.levels[side]);
     }
     this.walls.drift(dt);
+    this.jars.draw(y.plot?.jars ?? [], JARS.hp, this.night(), dt);
     this.doors?.draw(y, alpha, dt, at.x, at.y);
     this.open = y.stage && y.stage.doors.length > 0 ? doorLevel(y.stage.openT, alpha) : 0;
     const entered = y.n !== this.n;
     this.since = entered ? 0 : this.since + real;
     if (entered) {
       this.n = y.n;
-      this.tint();
+      this.enter();
     }
     const through = this.doors && y.stage ? this.doors.through(y.stage.openT, alpha, at, step) : Infinity;
     // a hero who turns away at the door takes the dark back as gently as it clears
@@ -114,7 +122,13 @@ export class YardView {
     return zoom;
   }
 
-  private tint(): void {
-    this.ground.tint = multiplyTint(nightTint(this.chapter), yardTint(this.n));
+  /** The ground's colour and the stones of the yard he is in. */
+  private enter(): void {
+    this.ground.tint = this.night();
+    this.stones.lay(this.plan(), this.night());
+  }
+
+  private night(): number {
+    return multiplyTint(nightTint(this.chapter), yardTint(this.n));
   }
 }

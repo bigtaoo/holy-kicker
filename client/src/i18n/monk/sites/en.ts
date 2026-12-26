@@ -13,6 +13,7 @@ export const monkSitesEn = {
       blood: 'Blood Altar',
       bell: 'Trial Bell',
       stele: 'Curse Stele',
+      mark: 'Haunted Yard',
       hall: 'The Hall',
     },
     /** The offer's title over a site's cards. */

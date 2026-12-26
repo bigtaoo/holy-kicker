@@ -51,7 +51,7 @@ export function setDoors(s: SimState, y: Yard, st: StageRun, events: SimEvent[])
  */
 function payYard(s: SimState, y: Yard, st: StageRun): void {
   const { sign } = st;
-  const picks = y.n === 1 ? (s.config.firstRun ? 0 : 1) : sign === 'sutra' ? SIGN_YARD.picks.sutra : 0;
+  const picks = y.n === 1 ? (s.config.firstRun ? 0 : 1) : sign === 'sutra' || sign === 'mark' ? SIGN_YARD.picks[sign] : 0;
   st.picks = st.picks.map((n) => n + picks);
   if (sign === 'merchant' || sign === 'blood') st.hands.fill(sign);
   if (sign === 'coin') yardCopper(s, SIGN_YARD.copper.coin);

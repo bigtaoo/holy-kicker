@@ -8,6 +8,7 @@ import type { SimEvent } from '../events';
 import { SpatialGrid } from '../grid';
 import { dist, dist2 } from '../math/fixed';
 import { mutatorSpeed } from '../mutators';
+import { gaitOf, waysOf } from '../obstacles';
 import { type Player, type SimState, underground } from '../state';
 import { bogSystem } from './bog';
 import { frostSystem, mobSpeed } from './frost';
@@ -57,9 +58,10 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   const speedOf = (i: number) => curseSpeed(s, mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator));
   const stopOf = (i: number) => stopDist(s.mobs[i]);
   const still = (i: number) => mobStill(s.mobs[i]);
+  const gait = (i: number) => gaitOf(s.mobs[i].kind);
   const heavy = (i: number) => s.mobs[i].kind === 'beast' || s.mobs[i].kind === 'eyepillar';
   stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell,
-    queue: c.queue }, grid);
+    queue: c.queue, way: waysOf(s), gait }, grid);
   templeSystem(s, events);
   bogSystem(s, events);
   frostSystem(s, events);

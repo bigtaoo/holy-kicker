@@ -26,7 +26,7 @@ export const STAGE = {
   /** The same for the health of its mobs (LADDER.hp): about as much, since the pressed curve alone hardens them three times as fast. */
   hpShare: [14, 16, 18, 20, 22],
   /** What a hurt takes in a stage, in percent of the open field's. */
-  hurt: [216, 239, 262, 280, 296],
+  hurt: [232, 257, 282, 301, 318],
   /** The same in a landscape yard, in percent of that: its casual bot is hurt as much and fells less. */
   hurtWide: 82,
   /** What a hurt takes in a first run (1-1), instead of the first stage's: its crowd is a new player's. */
@@ -68,7 +68,7 @@ export const STAGE = {
     /** The wave of today's chapter each stage's foe is taken from, for its health and a mid-boss's kind. */
     wave: [15, 20, 45, 35, 50],
     /** The foe's health, in percent of that wave's. */
-    hp: [2150, 360, 1120, 380, 460],
+    hp: [2080, 360, 1120, 380, 540],
     /** The same for a first run's (1-1). */
     firstHp: 1600,
     /** What its charge takes there, in percent: a hero who moves is hardly ever in its way, one who only stands falls to it. */

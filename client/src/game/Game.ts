@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-import { Engine, FP, mapOf, quantizeMove, startAt, takeReplay, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand,
+import { Engine, FP, mapOf, quantizeMove, startAt, takeReplay, terrainOf, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand,
   type Replay, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
@@ -178,7 +178,9 @@ export class Game {
         this.hurtFlash = HURT_FLASH;
         this.alarmT = ALARM_TIME;
       } });
-    this.yard = s.yard && art.yard ? new YardView(this.world, ground, setup.chapter, !!s.config.wide, s.yard, art.yard, art.icons) : null;
+    this.yard = s.yard && art.yard ?
+      new YardView(this.world, ground, setup.chapter, !!s.config.wide, s.yard, art.yard, art.icons, () => terrainOf(this.engine.state)) :
+      null;
     this.taps = stick.taps;
     this.offKey = platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true));
 

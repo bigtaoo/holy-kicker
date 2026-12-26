@@ -14,6 +14,7 @@ export const monkSitesVi: Table<typeof monkSitesEn> = {
       blood: 'Bàn thờ máu',
       bell: 'Chuông thử thách',
       stele: 'Bia nguyền rủa',
+      mark: 'Sân ma ám',
       hall: 'Đại điện',
     },
     title: { merchant: 'Thương nhân lang thang', blood: 'Bàn thờ máu', stele: 'Bia nguyền rủa' },

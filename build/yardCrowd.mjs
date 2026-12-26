@@ -7,7 +7,7 @@ import { fights, median, pct, share, sum } from './yardStats.mjs';
 export const SCREEN_FLOOR = 18;
 
 /** The signs weighed (engine/doors.ts SIGN_IDS), each by a casual bot who takes it wherever it shows. */
-export const SIGN_NAMES = ['sutra', 'medicine', 'coin', 'elite', 'merchant', 'bell', 'blood', 'stele'];
+export const SIGN_NAMES = ['sutra', 'medicine', 'coin', 'elite', 'merchant', 'bell', 'blood', 'stele', 'mark'];
 /** How far, in points, a sign may move the casual bot's wins. */
 const SWAY = 12;
 

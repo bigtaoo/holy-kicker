@@ -2,6 +2,7 @@
 // is kept inside them, and the horde comes in only through their gates.
 import { ARENA, arenaRun, gatePoint } from './arena';
 import type { RunConfig } from './config';
+import { obstacleSystem } from './obstacles';
 import { teleport, type Body, type SimState } from './state';
 import { LATER_SIDES, YARD, yardGates, yardHalf, yardRun, type Yard } from './yard';
 
@@ -66,4 +67,5 @@ export function arenaSystem(s: SimState): void {
   for (const m of s.mobs) keepIn(c, m);
   for (const e of s.elites) keepIn(c, e);
   if (s.boss) keepIn(c, s.boss);
+  obstacleSystem(s);
 }

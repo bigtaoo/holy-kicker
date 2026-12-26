@@ -14,6 +14,7 @@ import { FORM } from '../forms';
 import { bowlInAir, throwBowl } from './bowl';
 import { bigTarget, bossIndex, kickTarget, launchBall, markOf, nearestTarget, targetAt } from './combat';
 import { spawnPoint } from './horde';
+import { CLEAR, clearOf } from '../obstacles';
 import { keepIn, walledRun } from '../walls';
 import { dashStep } from './kickMoves';
 import { runFill } from '../kick';
@@ -84,6 +85,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
       // the novice's Flying Kick carries him instead of his legs
       dashStep(s, events, p);
       if (walledRun(s.config)) keepIn(s.config, p);
+      clearOf(s, p, CLEAR.hero);
       p.moving = true;
       p.live++;
       p.moved++;
@@ -104,6 +106,7 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     p.x += p.vx;
     p.y += p.vy;
     if (walledRun(s.config)) keepIn(s.config, p);
+    clearOf(s, p, CLEAR.hero);
     if (s.ground) groundMove(s, p, top);
     if (s.yard?.stage) stageMove(s.yard.stage, p, top);
     p.moving = p.moveMag > HERO.moveMag;

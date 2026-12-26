@@ -21,11 +21,12 @@ export class GroundView {
     this.props = new PropView(world, art);
   }
 
-  draw(g: Ground, mobs: readonly Mob[], alpha: number): void {
+  /** `g`: none in a stage's yard without the map's mark, which clears the last one's. */
+  draw(g: Ground | undefined, mobs: readonly Mob[], alpha: number): void {
     const f = this.floor.clear();
-    if (g.altar) drawAltar(f, g.altar);
+    if (g?.altar) drawAltar(f, g.altar);
     this.props.draw(g, alpha, f);
-    for (const h of g.hazards) drawHazard(f, h, alpha);
+    if (g) { for (const h of g.hazards) drawHazard(f, h, alpha); }
     for (const m of mobs) if (m.kind === 'fuse' || m.kind === 'mask') drawLateMark(f, m, alpha);
   }
 }

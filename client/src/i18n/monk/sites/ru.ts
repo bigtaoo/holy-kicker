@@ -14,6 +14,7 @@ export const monkSitesRu: Table<typeof monkSitesEn> = {
       blood: 'Алтарь крови',
       bell: 'Колокол',
       stele: 'Проклятая стела',
+      mark: 'Проклятый двор',
       hall: 'Зал',
     },
     title: { merchant: 'Странствующий торговец', blood: 'Алтарь крови', stele: 'Проклятая стела' },

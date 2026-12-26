@@ -4,8 +4,9 @@ import type { SignId } from '../doors';
 import { Engine } from '../Engine';
 import type { HurtSource } from '../events';
 import { TICK_RATE, toFp } from '../math/fixed';
+import { PLANS } from '../plans';
 import { stageConfig } from '../stage';
-import type { SimState } from '../state';
+import type { Mob, SimState } from '../state';
 import { YARD, yardGates, yardHalf, type YardMode } from '../yard';
 import { Bot, type BotStyle } from './bot';
 import { onScreen } from './yardSense';
@@ -30,6 +31,8 @@ export interface ProbeSetup {
   /** The stats of his gear and training, and the sutras he has earned (build/yardGear.json). */
   bonus?: RunConfig['bonus'];
   sutras?: SutraId[];
+  /** The plan every yard stands on (RunConfig.plan), 'none' for open yards. */
+  plan?: string;
   /** The sign the bot walks to wherever a door shows it (Bot.want). */
   sign?: SignId;
 }
@@ -72,6 +75,9 @@ export interface YardRunStats {
   rooms: RoomStats[];
   /** The most mobs alive at once. */
   most: number;
+  /** The mobs that came, and those of them that LATE_MOB seconds had not brought near the hero, nor felled. */
+  mobs: number;
+  slow: number;
   /** Seconds from a stage's doors opening until he walked through one, and the signs he took. */
   doors: number[];
   signs: string[];
@@ -86,6 +92,8 @@ export interface YardRunStats {
 export const WALL_ZONE = toFp(200);
 const NEAR = toFp(300);
 const MAX_MINUTES = 12;
+/** The seconds within which a mob should have come near the hero (docs/yard-design.md P6). */
+const LATE_MOB = 6;
 /** Mobs are counted this often. */
 const SAMPLE = TICK_RATE / 2;
 /** The seconds a new player's first run must last even for a hero who stands still (docs/yard-design.md "The first run"). */
@@ -134,9 +142,33 @@ function count(s: SimState): [number, number] {
   return [screen, near];
 }
 
+/** The plans a stage's yards may stand on, and the first chapter of each. */
+export const planList = (): { id: string; from: number }[] => PLANS.map(({ id, from }) => ({ id, from }));
+
+/** Follows every mob from its coming until it is near the hero, down, or late; `look` is called at each sample. */
+function follow(r: YardRunStats): (s: SimState) => void {
+  const came = new WeakMap<Mob, number>();
+  return (s) => {
+    const p = s.players[0];
+    for (const m of s.mobs) {
+      if (m.hp <= 0) continue;
+      const at = came.get(m);
+      if (at === undefined) {
+        came.set(m, s.tick);
+        r.mobs++;
+      } else if (at >= 0) {
+        const near = Math.abs(m.x - p.x) <= NEAR && Math.abs(m.y - p.y) <= NEAR;
+        const late = !near && s.tick - at > LATE_MOB * TICK_RATE;
+        if (late) r.slow++;
+        if (near || late) came.set(m, -1);
+      }
+    }
+  };
+}
+
 /** What a field sets in its run's config. */
 function fieldConfig(field: YardField, setup: ProbeSetup): Partial<RunConfig> & { probeHorde?: number } {
-  if (field === 'stage') return stageConfig(setup.chapter, setup.stage ?? 1);
+  if (field === 'stage') return { ...stageConfig(setup.chapter, setup.stage ?? 1), ...(setup.plan ? { plan: setup.plan } : {}) };
   if (field === 'dense') return { probeHorde: DENSE };
   return field === 'open' ? {} : { yard: field };
 }
@@ -150,9 +182,10 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
   const bot = new Bot(0, style, seed);
   bot.want = setup?.sign;
   const r: YardRunStats = { won: false, timeout: false, wave: 1, level: 1, seconds: 0, kills: 0, hurt: 0, screen: 0, near: 0, moving: 0,
-    wallTime: 0, wallHurt: 0, yards: [], late: 0, yard: 0, rooms: [], most: 0, doors: [], signs: [], alive: false, gateTime: 0,
-    hurtBy: {} };
+    wallTime: 0, wallHurt: 0, yards: [], late: 0, yard: 0, rooms: [], most: 0, mobs: 0, slow: 0, doors: [], signs: [], alive: false,
+    gateTime: 0, hurtBy: {} };
   let samples = 0;
+  const track = follow(r);
   let opened = 0;
   let doorsAt = 0;
   while (s.outcome === 'playing' && s.tick < MAX_MINUTES * 60 * TICK_RATE) {
@@ -166,6 +199,7 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
     const room = (r.rooms[(s.yard?.n ?? 1) - 1] ??= { seconds: 0, kills: 0, screen: 0, near: 0, samples: 0, levels: 0 });
     if (fights) room.seconds += 1 / TICK_RATE;
     if (s.tick % SAMPLE === 0) {
+      if (fights) track(s);
       const [screen, near] = count(s);
       r.screen += screen;
       r.near += near;

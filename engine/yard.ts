@@ -1,5 +1,6 @@
 import { ticks, toFp } from './math/fixed';
 import type { RunConfig } from './config';
+import type { Plot } from './obstacles';
 import type { StageRun } from './stage';
 import type { SimState } from './state';
 
@@ -69,6 +70,8 @@ export interface Yard {
   pause: number;
   /** The kills (SimState.waveKills) that end the wave. */
   quota: number;
+  /** What stands in it (obstacles.ts), missing in an open yard. */
+  plot?: Plot;
   /** A stage run's own state (stage.ts), missing in the empty yards. */
   stage?: StageRun;
 }

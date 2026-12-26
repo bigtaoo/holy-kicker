@@ -2,6 +2,7 @@ import { HURT, NIGHT_HURT, THREATS } from '../config';
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2, FP } from '../math/fixed';
 import { atan2B, BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
+import { inStone } from '../obstacles';
 import type { SimState } from '../state';
 import { nearestPlayer } from './horde';
 
@@ -28,7 +29,7 @@ export function bulletSystem(s: SimState, hurt: HurtFn): void {
         hit = true;
       }
     }
-    if (!hit && b.age < p.bulletLife) s.bullets[w++] = b;
+    if (!hit && b.age < p.bulletLife && !inStone(s, b.x, b.y)) s.bullets[w++] = b;
   }
   s.bullets.length = w;
 }

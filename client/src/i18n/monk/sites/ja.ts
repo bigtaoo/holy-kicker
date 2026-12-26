@@ -14,6 +14,7 @@ export const monkSitesJa: Table<typeof monkSitesEn> = {
       blood: '血の祭壇',
       bell: '試練の鐘',
       stele: '呪いの石碑',
+      mark: '怪異の庭',
       hall: '広間',
     },
     title: { merchant: '行商人', blood: '血の祭壇', stele: '呪いの石碑' },

@@ -1,15 +1,19 @@
 import { constants, setPriority } from 'node:os';
 import { judgeLines } from './yardLines.mjs';
+import { judgePlans } from './yardPlans.mjs';
 import { openProbe, playJobs } from './yardPool.mjs';
 import { SIGN_NAMES } from './yardCrowd.mjs';
 import { clock, habit, print, printFights, printRooms, printRuns, setupOf, summary, usualGear } from './yardStats.mjs';
 
-// The yards' measurement (engine/yard.ts, engine/stage.ts, engine/bot/yardProbe.ts). Two ways to call it:
+// The yards' measurement (engine/yard.ts, engine/stage.ts, engine/bot/yardProbe.ts). Three ways to call it:
 //
 // npm run yard -- lines[=P1,P2:3,length:1/5,...] [seeds=N] [from=N] [ch=3,8] [stage=1,3,5] [gear=...] [portrait|landscape] [rows]
 //   The pass lines of the stages (docs/yard-design.md "Proof"; build/yardLines.mjs): P1 P2 P3 P4 P7 P8 length yards hall
 //   mow crowd stand signs, on stages 1, 3 and 5 of their chapters or on those named, for all lines or after a line's
 //   name. 24 seeds (the default here) to try a number, 96 to settle it; `rows` prints what they rest on.
+//
+// npm run yard -- plans[=ring,avenue,...] [seeds=N] [from=N] [gear=...] [portrait|landscape]
+//   P6: every plan of stones and ponds (engine/plans.ts) beside the same stage in open yards (build/yardPlans.mjs).
 //
 // npm run yard [-- SEEDS] [open|five|single|stage|dense ...] [style ...] [ch=N] [stage=N] [sign=S] [gear=...] [portrait|landscape] [runs]
 //   Bots side by side on the same seeds. As it is: the prototype's run (chapter 1's first, twenty waves) on the
@@ -29,8 +33,8 @@ const PROTOTYPE = ['open', 'five', 'single'];
 const STYLES = ['casual', 'greedy', 'skilled', 'human', 'still', 'corner', 'gate', 'kite', 'kitewide', 'circle'];
 const PROTOTYPE_STYLES = ['casual', 'skilled', 'still', 'corner', 'gate'];
 const SCREENS = ['portrait', 'landscape'];
-const WORDS = ['lines', 'rows', 'runs'];
-const OPTIONS = ['lines', 'seeds', 'from', 'ch', 'stage', 'gear', 'sign'];
+const WORDS = ['lines', 'plans', 'rows', 'runs'];
+const OPTIONS = ['lines', 'plans', 'seeds', 'from', 'ch', 'stage', 'gear', 'sign'];
 
 await main();
 
@@ -46,7 +50,8 @@ async function main() {
   if (unknown.length) throw new Error(`unknown argument ${unknown.join(' ')}`);
   const pick = (all, usual = all) => (all.some((x) => words.includes(x)) ? all.filter((x) => words.includes(x)) : usual);
   const lines = 'lines' in options || words.includes('lines');
-  const seeds = Number(options.seeds ?? args.find((a) => /^\d+$/.test(a)) ?? (lines ? 24 : 12));
+  const plans = 'plans' in options || words.includes('plans');
+  const seeds = Number(options.seeds ?? args.find((a) => /^\d+$/.test(a)) ?? (lines || plans ? 24 : 12));
   const screens = pick(SCREENS);
   if ('size' in edits && screens.length > 1) throw new Error('size= needs one screen: portrait or landscape');
   const chapters = options.ch?.split(',').map(Number);
@@ -57,11 +62,14 @@ async function main() {
   const started = Date.now();
   const probe = await openProbe(edits, screens[0] === 'landscape');
   try {
-    const { wallShare } = await import(probe.url);
+    const { wallShare, planList } = await import(probe.url);
     if (Object.keys(edits).length) console.log(`with ${Object.entries(edits).map(([k, v]) => `${k}=${v}`).join(' ')}`);
-    const { jobs, played } = lines
-      ? await judgeLines({ names: options.lines, seeds, from: Number(options.from ?? 1), screens, chapters, stages, gear: options.gear,
-        rows: words.includes('rows') }, probe, wallShare)
+    const from = Number(options.from ?? 1);
+    const { jobs, played } = plans
+      ? await judgePlans({ names: options.plans, seeds, from, screens, gear: options.gear }, probe, planList())
+      : lines
+      ? await judgeLines({ names: options.lines, seeds, from, screens, chapters, stages, gear: options.gear, rows: words.includes('rows') },
+        probe, wallShare)
       : await sideBySide({ seeds, screens, chapter: chapters?.[0], stage: stages?.[0], signs, gear: options.gear, pick,
         runs: words.includes('runs') }, probe, wallShare);
     console.log(`\n(${jobs} runs, ${played} played now, ${((Date.now() - started) / 1000).toFixed(0)} s)`);

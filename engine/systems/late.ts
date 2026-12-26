@@ -19,7 +19,7 @@ import { nearestPlayer, spawnPoint } from './horde';
 
 /** The late mobs' own step, after the horde's (from act 3, on the late ground only). */
 export function lateSystem(s: SimState, events: SimEvent[]): void {
-  if (!s.ground || s.config.chapter < LATE.mask.from) return;
+  if (!s.ground || s.yard || s.config.chapter < LATE.mask.from) return;
   if (s.tick % LATE.joinEvery === 0) joinLate(s);
   for (const m of s.mobs) {
     if (m.hp <= 0 || !lateKind(m.kind)) continue;

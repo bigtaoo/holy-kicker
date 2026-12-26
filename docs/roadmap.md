@@ -117,10 +117,10 @@ they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the
   questions (undecided)"); docs/kick.md "Still open".
 - **Not built, on purpose**: jade packs and a paid battle pass (docs/economy.md "Ads and
   monetization"); online co-op is a plan only ([coop.md](coop.md)).
-- **Yards (designed, not built)**: a run becomes a stage of five walled yards, 5–6 minutes, a
+- **Yards (being built, in no release)**: a run becomes a stage of five walled yards, 5–6 minutes, a
   chapter five stages ([yard-design.md](yard-design.md), 2026-12-24; build order Y1–Y6 and the
-  checks that gate each step in its sections 13 and 14). The prototype behind it is on the branch
-  `yard-prototype` only ([yard.md](yard.md)); nothing of it is in a release.
+  checks that gate each step in its sections 13 and 14). The rules (Y1) and the obstacles (Y2) are built, on the
+  branch `yard-prototype` only ([yard.md](yard.md)).
 - **iOS deep link, then In-App Events**: the 1.1 event ("The Holy Kick Is Here", 6847541827, kept
   as a draft) was dropped on 2026-12-16 because App Review requires an event deep link and the app
   claims no URL scheme or universal link. A later shell build adds one (Capacitor's `appUrlOpen`,

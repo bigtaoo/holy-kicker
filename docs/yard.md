@@ -106,6 +106,10 @@ groups. Medians are true medians; won and lost runs are timed apart. Win rates m
 - **Three casual ways to pick a door**: the casual bot takes the Sutra before the Coin, `greedy` the Coin first; P2 judges both.
   `human` is the skilled bot with a person's limits: it reacts in 6 to 9 ticks and sees only the screen. It is reported
   beside the skilled one and nothing is tuned for it.
+- **`npm run yard -- plans`** judges the yards' ground (P6): the casual bot in stage 3 with one plan under all four yards, against the same stage
+  in empty yards, each in the plan's first chapter. `plans=ring` tries one, `seeds=8` a quick look. The line is relative for the mobs' way:
+  in an empty yard, too, about four mobs in five take more than 6 s to reach a hero who keeps moving, so "every mob within 6 s", as the design first had
+  it, tells nothing.
 - **`sign=bell`** (or `sign=all`) makes the casual bot walk through that door whenever it stands open. The `signs` line compares
   it with the bot's own choice **on the seeds where the sign came up**: the other seeds play the same either way.
 
@@ -113,51 +117,45 @@ The tables' columns: the casual bot's wins with the Sutra's and with the Coin's 
 bot's won runs (median and p90 of the length, each yard's median time, the hall's share of the run and its mobs against
 yard 4's); then his mobs on screen and kills a minute, against the open map's in the same chapter, and the first yard's mobs against the whole stage's.
 
-**Y1.5's rules** (2026-12-25, 96 seeds):
+**Y2's rules** (2026-12-26, 96 seeds, stones and ponds in yards 2 to 4 from 1-3 on; Y1.5's numbers, the same stages in empty yards, are in
+commit `35fb607b`):
 
 | | casual, Sutra/Coin first | skilled | median, p90 | yards, s | hall: time, mobs | on screen (of the open map) | kills | first yard |
 |---|---|---|---|---|---|---|---|---|
 | **Portrait** 1-1 | – | – | 5:15, 5:47 | 69 58 58 59 | 19 %, 65 % | – | – | – |
-| 1-3 | – | – | 5:35, 6:11 | 68 70 69 67 | 18 %, 82 % | – | – | – |
-| 1-5 | – | – | 5:15, 5:47 | 66 70 70 65 | 12 %, 80 % | – | – | – |
-| 3-1 | 56/56 % | 91 % | 5:36, 6:25 | 67 66 69 68 | 21 %, 76 % | 29.9 (251 %) | 339 % | 146 % |
-| 3-3 | 57/51 % | 92 % | 5:33, 6:06 | 66 69 69 71 | 17 %, 78 % | 28.9 (258 %) | 341 % | 143 % |
-| 3-5 | 83/85 % | 98 % | 5:10, 5:42 | 67 67 69 67 | 13 %, 75 % | 28.4 (272 %) | 333 % | 141 % |
-| 8-1 | 70/71 % | 94 % | 5:32, 6:12 | 64 64 69 72 | 17 %, 88 % | 31.8 (230 %) | 430 % | 121 % |
-| 8-3 | 51/57 % | 85 % | 5:25, 5:51 | 64 62 71 72 | 16 %, 82 % | 31.8 (233 %) | 421 % | 118 % |
-| 8-5 | 54/59 % | 90 % | 5:08, 5:32 | 61 61 72 72 | 12 %, 85 % | 33.1 (246 %) | 399 % | 116 % |
-| 13-1 | 59/63 % | 96 % | 5:13, 5:43 | 64 63 72 72 | 14 %, 87 % | 32.6 (221 %) | 498 % | 109 % |
-| 13-3 | 48/49 % | 88 % | 5:20, 5:41 | 65 64 72 72 | 12 %, 82 % | 33.6 (230 %) | 461 % | 103 % |
-| 13-5 | 49/52 % | 81 % | 5:09, 5:37 | 63 61 72 72 | 11 %, 76 % | 35.1 (239 %) | 425 % | 98 % |
-| 18-1 | 77/82 % | 96 % | 5:16, 5:40 | 62 66 72 72 | 11 %, 94 % | 35.7 (231 %) | 536 % | 95 % |
-| 18-3 | 50/52 % | 94 % | 5:14, 5:40 | 63 71 72 72 | 11 %, 82 % | 37.9 (248 %) | 501 % | 90 % |
-| 18-5 | 23/22 % | 71 % | 5:46, 6:10 | 62 67 72 72 | 18 %, 83 % | 40.1 (259 %) | 451 % | 88 % |
+| 1-3 | – | – | 5:25, 6:23 | 68 71 71 68 | 18 %, 74 % | – | – | – |
+| 1-5 | – | – | 5:15, 6:06 | 67 70 69 68 | 14 %, 79 % | – | – | – |
+| 3-1 | 51/52 % | 90 % | 5:37, 6:26 | 66 69 70 69 | 20 %, 71 % | 30.4 (256 %) | 341 % | 143 % |
+| 3-3 | 55/58 % | 89 % | 5:26, 6:02 | 66 63 70 67 | 18 %, 74 % | 29.4 (262 %) | 342 % | 141 % |
+| 3-5 | 72/71 % | 95 % | 5:15, 5:54 | 67 64 68 66 | 17 %, 72 % | 28.5 (273 %) | 332 % | 141 % |
+| 8-1 | 73/72 % | 94 % | 5:23, 5:54 | 64 64 68 71 | 16 %, 82 % | 31.7 (229 %) | 443 % | 121 % |
+| 8-3 | 52/50 % | 86 % | 5:18, 5:51 | 64 62 69 71 | 15 %, 81 % | 32.1 (235 %) | 427 % | 117 % |
+| 8-5 | 56/58 % | 84 % | 5:10, 5:34 | 64 64 68 72 | 13 %, 81 % | 33.2 (246 %) | 407 % | 116 % |
+| 13-1 | 60/58 % | 94 % | 5:15, 5:49 | 64 67 70 72 | 14 %, 84 % | 32.6 (222 %) | 509 % | 109 % |
+| 13-3 | 45/44 % | 86 % | 5:10, 5:43 | 64 70 72 72 | 12 %, 76 % | 33.6 (230 %) | 477 % | 103 % |
+| 13-5 | 48/47 % | 86 % | 5:09, 5:42 | 64 65 72 72 | 12 %, 76 % | 34.5 (235 %) | 432 % | 100 % |
+| 18-1 | 75/77 % | 96 % | 5:09, 5:35 | 62 66 72 72 | 11 %, 88 % | 35.3 (228 %) | 549 % | 97 % |
+| 18-3 | 43/44 % | 89 % | 5:12, 5:32 | 63 69 72 72 | 10 %, 77 % | 37.8 (247 %) | 518 % | 91 % |
+| 18-5 | 16/18 % | 63 % | 5:43, 6:18 | 62 62 72 72 | 17 %, 80 % | 39.4 (254 %) | 463 % | 89 % |
 | **Landscape** 1-1 | – | – | 5:22, 6:20 | 65 61 58 60 | 20 %, 56 % | – | – | – |
-| 1-3 | – | – | 5:44, 6:18 | 66 70 71 68 | 19 %, 72 % | – | – | – |
-| 1-5 | – | – | 5:19, 6:02 | 64 71 72 69 | 14 %, 68 % | – | – | – |
-| 3-1 | 54/51 % | 90 % | 5:46, 6:33 | 65 69 71 67 | 21 %, 65 % | 48.8 (263 %) | 264 % | 130 % |
-| 3-3 | 57/67 % | 89 % | 5:32, 6:19 | 65 66 71 71 | 21 %, 65 % | 47.4 (268 %) | 265 % | 130 % |
-| 3-5 | 80/78 % | 96 % | 5:16, 5:42 | 65 66 69 68 | 16 %, 66 % | 47.5 (283 %) | 267 % | 127 % |
-| 8-1 | 61/61 % | 92 % | 5:36, 6:19 | 62 65 70 72 | 20 %, 79 % | 51.3 (250 %) | 348 % | 111 % |
-| 8-3 | 39/43 % | 82 % | 5:30, 6:00 | 61 66 71 72 | 17 %, 75 % | 53.7 (265 %) | 340 % | 107 % |
-| 8-5 | 56/58 % | 84 % | 5:18, 5:43 | 63 68 72 72 | 13 %, 79 % | 54.1 (271 %) | 326 % | 105 % |
-| 13-1 | 64/64 % | 94 % | 5:27, 5:55 | 60 65 72 72 | 17 %, 81 % | 54.2 (251 %) | 391 % | 101 % |
-| 13-3 | 45/48 % | 85 % | 5:22, 5:51 | 59 64 72 72 | 15 %, 78 % | 55.7 (257 %) | 372 % | 99 % |
-| 13-5 | 46/50 % | 86 % | 5:12, 5:38 | 61 66 72 72 | 12 %, 78 % | 56.5 (261 %) | 341 % | 95 % |
-| 18-1 | 81/85 % | 97 % | 5:18, 5:51 | 61 68 72 72 | 13 %, 80 % | 58.2 (259 %) | 426 % | 91 % |
-| 18-3 | 57/57 % | 94 % | 5:19, 5:42 | 58 71 72 72 | 12 %, 72 % | 60.7 (266 %) | 399 % | 89 % |
-| 18-5 | 22/23 % | 77 % | 5:46, 6:26 | 59 68 72 72 | 20 %, 79 % | 62.9 (279 %) | 361 % | 86 % |
+| 1-3 | – | – | 5:46, 6:29 | 66 72 72 69 | 20 %, 66 % | – | – | – |
+| 1-5 | – | – | 5:29, 6:02 | 63 72 71 68 | 16 %, 73 % | – | – | – |
+| 3-1 | 47/48 % | 92 % | 5:41, 6:27 | 65 69 70 68 | 21 %, 61 % | 49.6 (267 %) | 274 % | 128 % |
+| 3-3 | 57/59 % | 91 % | 5:36, 6:10 | 65 69 70 68 | 20 %, 58 % | 48.8 (275 %) | 269 % | 127 % |
+| 3-5 | 77/77 % | 97 % | 5:18, 5:47 | 65 67 69 67 | 18 %, 62 % | 48.8 (291 %) | 267 % | 123 % |
+| 8-1 | 61/61 % | 92 % | 5:31, 6:16 | 61 66 67 72 | 20 %, 71 % | 52.4 (256 %) | 356 % | 109 % |
+| 8-3 | 45/46 % | 81 % | 5:27, 5:51 | 61 62 70 71 | 18 %, 69 % | 53.9 (266 %) | 346 % | 106 % |
+| 8-5 | 48/52 % | 82 % | 5:10, 5:40 | 64 66 72 69 | 14 %, 70 % | 55.6 (278 %) | 339 % | 102 % |
+| 13-1 | 54/56 % | 94 % | 5:21, 5:59 | 61 67 71 72 | 16 %, 71 % | 54.7 (253 %) | 407 % | 100 % |
+| 13-3 | 40/41 % | 86 % | 5:15, 5:47 | 56 69 71 72 | 16 %, 67 % | 56.8 (262 %) | 381 % | 97 % |
+| 13-5 | 32/32 % | 86 % | 5:23, 5:39 | 59 71 72 72 | 13 %, 67 % | 57.8 (267 %) | 352 % | 93 % |
+| 18-1 | 84/83 % | 99 % | 5:14, 5:44 | 61 70 72 72 | 13 %, 74 % | 58.6 (261 %) | 442 % | 91 % |
+| 18-3 | 51/52 % | 86 % | 5:13, 5:47 | 58 71 72 72 | 12 %, 68 % | 61.8 (271 %) | 413 % | 88 % |
+| 18-5 | 13/15 % | 70 % | 5:59, 6:48 | 60 65 72 72 | 21 %, 69 % | 64.2 (285 %) | 378 % | 85 % |
 
-Stage 3 on 192 seeds (1 to 96 as above, and 97 to 192), the runs won, casual with the Sutra first / the Coin first, then the skilled bot and the one with a player's reactions:
-
-| | Portrait | Landscape |
-|---|---|---|
-| 3-3 | 52/51 %, 91 %, 91 % | 53/60 %, 91 %, 90 % |
-| 8-3 | 49/56 %, 84 %, 89 % | 43/44 %, 84 %, 85 % |
-| 13-3 | 48/50 %, 87 %, 85 % | 46/49 %, 89 %, 86 % |
-| 18-3 | 52/57 %, 92 %, 85 % | 59/59 %, 92 %, 88 % |
-
-The second 96 seeds were added because the first 96 left two landscape cells outside the line (3-3 with the Coin 67 %, 8-3 with the Sutra 39 %). Taken alone the second half also has cells just outside, 18-3 with 61 % in both layouts. On 96 seeds a cell near 50 % is known only to about ±10 points, so eight or sixteen cells seldom all stay inside; the 192 are what the line is judged on, and 3-3 and 18-3 in landscape stand at its very top.
+Stage 3 in portrait on 192 seeds, the casual bot with the Sutra first / the Coin first, then the skilled bot and the one with a player's
+reactions: 3-3 52/56 %, 88 %, 91 %; 8-3 52/49 %, 86 %, 85 %; 13-3 49/49 %, 86 %, 80 %; 18-3 45/49 %, 88 %, 83 %. Landscape is judged
+on the 96 of the table. 13-3 with 40 and 41 % stands there at the line's very bottom, and a cell near 50 % is known on 96 seeds only to about ±10 points.
 
 1-1 is played as a first run, by the casual bot alone: he wins 98 % (landscape 100 %), the standing one none.
 
@@ -233,4 +231,8 @@ What filling the stages (Y1.5) tried:
   chapter 3. Blows that grow while he runs hardly touched them as long as any stop set the count back to nothing: they stop for
   a moment all the time. A count that fades two ticks for every tick of standing did it, and costs the casual bot little.
 - **1-1 has its own hurt** (`firstHurt`). Tuned with the other first stages, its casual bot fell from 100 to 83 % of its runs won.
+- **Stones plug where mobs queue** (Y2). On open ground a mob waits behind the one ahead; at the corner of a wall all of them wait for the same
+  few cells. 25 of 46 plans lost more than a tenth of the mowing until mobs on their way round a stone stopped queueing.
+- **Stones also shelter** (Y2). With part of the horde behind them at any time the casual bot won about 8 points more, so `STAGE.hurt`
+  went up by 7.5 %. The first and the last stage's hall foe (`hall.hp`) were set again for the length.
 - **Win rates swing by the seeds.** 24 seeds move by 10 points, 96 by 5: a number within that of an edge is settled on 192.

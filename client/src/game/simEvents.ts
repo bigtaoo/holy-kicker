@@ -11,7 +11,7 @@ import type { HitFeedback } from './hitFeedback';
 import type { HordeView } from './hordeView';
 import type { KickView } from './kickView';
 import type { KillCamView } from './killCamView';
-import { altarFx, burstFx, lateMobFx, propBreakFx, soldiersFx } from './groundFx';
+import { altarFx, burstFx, jarBreakFx, lateMobFx, propBreakFx, soldiersFx } from './groundFx';
 import { drumFx, escapeFx, hookedFx, pairFx, peddlerFx, rageFx } from './marketPeakFx';
 import type { LowHealthView } from './lowHealthView';
 import type { Shake } from './shake';
@@ -134,6 +134,9 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       // the late ground (groundFx.ts): its blows, props breaking, the map's moments, the late mobs winding up
       case 'burst':
         burstFx(v.fx.pool, e.kind, e.x / FP, e.y / FP, e.radius / FP);
+        break;
+      case 'jarBreak':
+        jarBreakFx(v.fx.pool, e.x / FP, e.y / FP);
         break;
       case 'propBreak':
         propBreakFx(v.fx.pool, e.kind, e.x / FP, e.y / FP);

@@ -14,6 +14,7 @@ export const monkSitesKo: Table<typeof monkSitesEn> = {
       blood: '피의 제단',
       bell: '시련의 종',
       stele: '저주의 비석',
+      mark: '흉가 마당',
       hall: '전당',
     },
     title: { merchant: '떠돌이 상인', blood: '피의 제단', stele: '저주의 비석' },

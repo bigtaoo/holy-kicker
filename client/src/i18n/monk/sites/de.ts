@@ -14,6 +14,7 @@ export const monkSitesDe: Table<typeof monkSitesEn> = {
       blood: 'Blutaltar',
       bell: 'Prüfungsglocke',
       stele: 'Fluchstele',
+      mark: 'Spukhof',
       hall: 'Die Halle',
     },
     title: { merchant: 'Wanderhändler', blood: 'Blutaltar', stele: 'Fluchstele' },

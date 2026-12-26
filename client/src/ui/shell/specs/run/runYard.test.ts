@@ -172,7 +172,7 @@ describe('a stage run', { timeout: 60000 }, () => {
     expect(run.texts()).toContain(t('run.yard', { n: 1, total: STAGE.count }));
     expect(waves()).toEqual([]);
 
-    // made-up state: the yard's last wave is felled, so its doors open and he walks to the left one
+    // made-up state: the yard's last wave is felled, so its doors open and he walks to one whose sign deals no cards
     const clear = async () => {
       const s = run.sim();
       s.waveKills = s.yard!.quota;
@@ -185,7 +185,9 @@ describe('a stage run', { timeout: 60000 }, () => {
     };
     const enter = async (n: number) => {
       const s = run.sim();
-      const { gate } = s.yard!.stage!.doors[0];
+      // a pair has at least one of these three (engine/doors.ts); the way to the hall is a door alone
+      const { doors } = s.yard!.stage!;
+      const { gate } = doors.find((d) => ['sutra', 'medicine', 'coin'].includes(d.sign)) ?? doors[0];
       const door = yardGates(!!s.config.wide)[gate];
       s.players[0].x = door.x;
       s.players[0].y = door.y + 200 * FP;
