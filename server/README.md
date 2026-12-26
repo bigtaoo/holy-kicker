@@ -32,7 +32,7 @@ before names) goes by a dice name made from its tag.
 | `POST /v1/cloud/new`, `/gc`, `/read`, `/write` | the silent cloud save (src/cloudSave.ts, store src/cloudVault.ts, wire src/cloudWire.ts): make a slot, find or make a Game Center player's slot from a signed identity, read a slot, write it with the revision it merged from (409 with the slot's save on a stale one). Bodies, answers and limits: docs/cloud-save.md "The server" |
 | `GET /v1/boards/c<N>[h]` | top 50 of chapter N (h: hard), plus the caller's own row (header `x-hk-install`); `GET /v1/boards/arena` the arena's (a `RunEntry` with `arena: true`, ranked by waves, then time survived) |
 | `GET /v1/boards/s<N>[h]` | top 50 of chapter N played in stages: its fifth stage's clear time, fastest first ("Stage runs" below) |
-| `GET /v1/challenge` | the open challenges (`ChallengeList`, src/challengeWire.ts) and the server's clock: today's daily, made from the UTC date (src/challenge.ts `dailyOf`: id `d20261019`, seed, chapter `furthest`, 20 waves (`DAILY_WAVES`), the server's `ENGINE_VERSION`), and this week's weekly (`weeklyOf`: id `w2026-43`, Monday 00:00 UTC to Monday, its relic, monk, sutras and chapter picked by hand in src/weeklies.ts, else a rotation) |
+| `GET /v1/challenge` | the open challenges (`ChallengeList`, src/challengeWire.ts) and the server's clock: today's daily, made from the UTC date (src/challenge.ts `dailyOf`: id `d20261019`, seed, chapter `furthest`, 20 waves (`DAILY_WAVES`), the server's `ENGINE_VERSION`), and this week's weekly (`weeklyOf`: id `w2026-43`, Monday 00:00 UTC to Monday, its relic, monk, sutras and chapter picked by hand in src/weeklies.ts, else a rotation). `?engine=<ENGINE_VERSION>` names the engine the client plays on, for the challenges as stages ("Stage challenges" below; off, so nobody gets them yet) |
 | `POST /v1/challenge/runs` | a `ChallengeRun`: the challenge id, a `RunEntry` and its replay (up to 3 MB). Checked against the record (src/challenge.ts: still open or closed at most 2 h ago (`LATE_MS`); `misfit`: the same engine version, the record's seed and waves, no revives, normal mode, a replay from wave 1, the run's chapter, relic and monk matching the replay's; a weekly's also its loadout: that relic and monk with no form, exactly its sutras, no stat bonus, no technique and no inscriptions), then, a daily's, checked for ownership as `POST /v1/runs` is (`cloud`, a `flag: 'cap'` near the cap; a weekly's fixed loadout needs none), then kept once per install per board (`<challenge>-e<engine>-c<chapter>`): a run that would rank in the top 100 (`RESIM_TOP`) waits `pending` for re-simulation, and one in ten of the rest (`SPOT_SHARE`, a spot check) too; the others enter unverified (a weekly keeps each install's best run instead: `lower` for one no better) → `{ board, status: pending \| ranked \| repeat \| lower, rank, total, tag }` |
 | `GET /v1/challenge/boards/<board>` | top 50 of a challenge board, plus the caller's own row (`mine`, header `x-hk-install`) and whether it is still `pending`; a weekly's also lists its top 3 verified runs (`top`: tag, pick timeline, whether a replay is kept). Rows here and on the chapter boards carry `mark` (1–3), the tier their install reached in last week's weekly (src/marks.ts) |
 | `GET /v1/challenge/boards/<board>/replays/<tag>` | the `ReplayWire` of a weekly top-3 run, to watch; 404 for any other |
@@ -95,8 +95,22 @@ and nothing of them is kept, neither row nor replay (the client keeps those stag
 board run is re-simulated as above, with `stageRunConfig` in place of the chapter's rules: the
 engine's own `stageConfig` for that chapter and stage, no development field (`plan`), the same stat
 caps, up to 3 revives; the first run's config only on 1-1 in normal mode. The verdict is `config` when
-the replay's stage is another than the entry's, or when an older engine has no stages. A challenge
-takes no stage run yet.
+the replay's stage is another than the entry's, or when an older engine has no stages.
+
+**Stage challenges** (docs/live-ops.md "As stages"; off, no release's client can play them). The daily
+as stage 2 of the player's furthest chapter and the weekly as the fifth stage of its chapter, both 17
+waves: a record with a `stage` is one, a record without is today's. One constant turns them on,
+`STAGE_CHALLENGES_FROM` in src/challenge.ts: null, or the first `ENGINE_VERSION` whose client plays
+them. `GET /v1/challenge` answers stage records only to a client that names such an engine
+(`?engine=`); one that names none, a malformed one or an older one gets today's records, and a run is
+checked against the form its replay's engine was given. Set it in the push that raises
+`ENGINE_VERSION`: boards are per engine, so no board then mixes the two forms. A stage challenge's run
+is refused (`misfit`) with `stage` when its entry or config is for another stage or for none (or is a
+stage on today's record), and with `config` when its config is not the engine's own `stageConfig` with
+the record's seed and mutator: no revives, no `variety`, no more stats than `CHALLENGE_CAPS`. Both are
+checked at the door, since a run outside the top 100 enters without a re-simulation. The doors offered
+need no field: they follow from seed, chapter and stage. Boards, ids, limits and re-simulation are the
+other challenges' (below).
 
 **Older engines.** A client not yet updated, or a run queued across a deploy, records on an older
 `ENGINE_VERSION`. The bundle carries the last 3 engines before the current one (`OLD_ENGINE_COUNT`

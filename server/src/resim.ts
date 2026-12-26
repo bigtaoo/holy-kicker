@@ -102,19 +102,34 @@ function sameCards(v: unknown): boolean {
   return Object.keys(o).length === keys.length && keys.every((k) => o[k] === CARD_RULES[k]);
 }
 
-/** Whether a config is of a run in walled yards: a stage (stageRunConfig), or the engine's sandbox yards, which no player plays. */
+/** Whether a config is of a run in walled yards: a stage (stageRules), or the engine's sandbox yards, which no player plays. */
 const yarded = (c: Record<string, unknown>) => c.yard !== undefined || c.stage !== undefined;
 
-/** The replay's config as a RunConfig a challenge run could have had, or null: no revives, normal mode, a known mutator or none. */
-export function rankedConfig(c: Record<string, unknown>, _run?: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
-  if (yarded(c)) return null;
+/**
+ * What engine `E` sets up for stage `stage` of the chapter `base` plays, or null when the config is not that
+ * stage's: its number, walled yards and waves, and no arena.
+ */
+function stageRules(c: Record<string, unknown>, base: Common, stage: number, E: EngineModule): Partial<RunConfig> | null {
+  if (!E.stageConfig || !isInt(stage, 1, STAGES.count) || c.stage !== stage || c.arena !== undefined) return null;
+  const rules = E.stageConfig(base.chapter, stage);
+  return c.yard === rules.yard && base.waves === rules.waves ? rules : null;
+}
+
+/**
+ * The replay's config as a RunConfig the challenge run `run` could have had, or null: no revives, normal mode,
+ * a known mutator or none, and the run's stage if it names one (which challenge that fits: challenge.ts misfit).
+ */
+export function rankedConfig(c: Record<string, unknown>, run?: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+  const stage = run?.stage;
+  if (stage === undefined && yarded(c)) return null;
   const base = commonConfig(c, E, CHALLENGE_CAPS);
   if (!base || !isInt(c.revives, 0, 0) || c.hard !== false || (c.firstRun !== undefined && c.firstRun !== false)) return null;
   // a challenge is played without the run variety (client runSetup.ts)
   if (base.variety) return null;
   const mutator = c.mutator ?? null;
   if (mutator !== null && !oneOf(mutator, E.MUTATOR_IDS)) return null;
-  return { ...base, revives: 0, hard: false, firstRun: false, mutator };
+  const rules = stage === undefined ? {} : stageRules(c, base, stage, E);
+  return rules && { ...base, ...rules, revives: 0, hard: false, firstRun: false, mutator };
 }
 
 /** Revives a chapter run may start with: the one every run has (balance.json `revives`) and the two training gives (`reviveNodes`). */
@@ -146,11 +161,11 @@ export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: Engi
  */
 function stageRunConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
   const { chapter, stage } = run;
-  if (!E.stageConfig || !isInt(stage, 1, STAGES.count) || c.stage !== stage || c.arena !== undefined) return null;
+  if (stage === undefined) return null;
   const base = commonConfig(c, E, chapterCaps(chapter, run.hard));
   if (!base || base.chapter !== chapter || base.relic !== run.relic || base.monk !== run.monk) return null;
-  const rules = E.stageConfig(chapter, stage);
-  if (c.yard !== rules.yard || base.waves !== rules.waves) return null;
+  const rules = stageRules(c, base, stage, E);
+  if (!rules) return null;
   if (!isInt(c.revives, 0, CHAPTER_REVIVES) || c.hard !== run.hard || (c.mutator ?? null) !== null) return null;
   if (c.firstRun !== undefined && typeof c.firstRun !== 'boolean') return null;
   if (c.firstRun === true && (chapter !== 1 || stage !== 1 || run.hard)) return null;
