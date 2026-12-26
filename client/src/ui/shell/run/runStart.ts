@@ -59,8 +59,9 @@ export function runSetupFor(h: RunHost, save: SaveData, o: StartPick): RunSetup 
     variety: true,
     technique: runTechnique(save),
     ...(o.yard && { yard: o.yard }),
-    // a stage has its own yards and waves, and only the first of all is a first run
-    ...(o.stage && { ...stageConfig(o.stage.chapter, o.stage.stage), firstRun: isFirstStage(o.stage) }),
+    // a stage has its own yards and waves, and only the first of all is a first run (the save's own first, from the lobby)
+    ...(o.stage &&
+      { ...stageConfig(o.stage.chapter, o.stage.stage), firstRun: isFirstStage(o.stage) && !(o.stage.live && save.firstRunDone) }),
   });
 }
 

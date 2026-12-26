@@ -659,7 +659,7 @@ line rather than shrinking (only a single word wider than the column shrinks), a
 says how merging works. What the gear adds up to is a light card under the doll. The tab's top is
 at y = 0 and `gearHeight` is its whole height.
 
-### Chapter path (behind `?path` until the save keeps stages)
+### Chapter path (behind `?stages` until the stages are released)
 
 When chapters become five short stages (docs/yard-design.md section 9), the chapter card shows them
 as a path: four paper lanterns on an arch of prayer beads and the chapter's boss in the moon gate
@@ -687,8 +687,9 @@ under it (the user's pick of three layouts, 2026-12-25). Its facts and places ar
 - In portrait the taller card pushes the rails down, so the technique's badge gives way to their labels
   (`badgeDy`).
 
-`?path` (development only) shows it with made-up progress: `=new`, `=half` (the default), `=done` or
-`=hard`. PLAY still starts the wave chapter. The bosses' faces are cut from their own art by
+It shows the save's own stages, normal or hard (`pathOf` in `stagePath.ts`), and PLAY starts the picked one. `?stages`
+(development only, `meta/stagesLive.ts`) turns it on; without it the lobby shows and plays the wave chapters, whose
+progress counts on the path too. The bosses' faces are cut from their own art by
 `tools/boss_faces.py`.
 
 ## Ambient life

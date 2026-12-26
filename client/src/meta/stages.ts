@@ -5,7 +5,8 @@ import type { SaveData } from './save';
 // BALANCE.stages.perChapter short stages, numbered 1 to 100 through the whole game. The save keeps
 // one track for normal and one for hard mode. The open field's chapter fields stay beside them while
 // it is the way back, and every read adds what they show to the stages (readStages), so a chapter
-// played on the open field, or by an older build, counts here too. Nothing plays the stages yet.
+// played on the open field, or by an older build, counts here too; withChapters does the same during a
+// session. The other way round, a stage won in the yards reaches the chapter fields in stageClear.ts.
 
 const PER = BALANCE.stages.perChapter;
 const STAGES = BALANCE.chapters * PER;
@@ -65,7 +66,19 @@ export function readStages(raw: unknown, chapters: ChapterTrack): StageTrack {
   };
 }
 
-const track = (save: SaveData, hard: boolean) => (hard ? save.hardStages : save.stages);
+/** What the open field's normal chapters show; a best wave counts up to the first uncleared chapter, the last one that could be played. */
+export function normalChapters({ cleared, best, stars, opened }: Pick<SaveData, 'cleared' | 'best' | 'stars' | 'opened'>): ChapterTrack {
+  return { best: best.map((b, i) => (i > cleared ? 0 : b)), stars, opened };
+}
+
+/** The save with what its chapter fields show in its stages, as its next read would give it: for whatever writes those fields. */
+export function withChapters(save: SaveData): SaveData {
+  return { ...save, stages: readStages(save.stages, normalChapters(save)),
+    hardStages: readStages(save.hardStages, { best: save.hardBest, stars: save.hardStars, opened: save.hardOpened }) };
+}
+
+/** One mode's stages of a save. */
+export const stageTrack = (save: SaveData, hard: boolean): StageTrack => (hard ? save.hardStages : save.stages);
 
 /** The number of a chapter's stage `k` (1 to 5). */
 export function stageNumber(chapter: number, k: number): number {
@@ -78,7 +91,7 @@ function chapterOf(n: number): number {
 }
 
 export function stageCleared(save: SaveData, n: number, hard: boolean): boolean {
-  return (track(save, hard).stars[n - 1] ?? 0) > 0;
+  return (stageTrack(save, hard).stars[n - 1] ?? 0) > 0;
 }
 
 /** The first uncleared stage, the one lost tries gather grit on (`save.grit`); null once all are cleared. */
@@ -98,7 +111,7 @@ export function stageStars(save: SaveData): number {
 }
 
 /** Whether a chapter's hard mode is open: BALANCE.stages.hardStars of its 15 stars. */
-export function hardStagesOpen(save: SaveData, chapter: number): boolean {
+export function hardStagesOpen(save: Pick<SaveData, 'stages'>, chapter: number): boolean {
   const from = stageNumber(chapter, 1) - 1;
   return save.stages.stars.slice(from, from + PER).reduce((sum, s) => sum + s, 0) >= BALANCE.stages.hardStars;
 }
@@ -115,7 +128,7 @@ export function stageOpen(save: SaveData, n: number, hard: boolean): boolean {
 /** Whether stage `n`'s first-clear chest waits: the stage is cleared and its chest not claimed. */
 export function stageChestWaiting(save: SaveData, n: number, hard: boolean): boolean {
   const chapter = chapterOf(n);
-  return stageCleared(save, n, hard) && !(track(save, hard).claimed[chapter - 1] & (1 << (n - stageNumber(chapter, 1))));
+  return stageCleared(save, n, hard) && !(stageTrack(save, hard).claimed[chapter - 1] & (1 << (n - stageNumber(chapter, 1))));
 }
 
 /** How many of BALANCE.blessings the stages' stars have earned, one every BALANCE.stages.blessingStars. */

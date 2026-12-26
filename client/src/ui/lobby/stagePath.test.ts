@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { along, ARCH, BOSS, canPick, CHEST, cords, firstPick, FLAT, LANTERN_H, LANTERN_W, openedBy, PATH_W, pickOf, PICKED, STAGES,
+import { newSave } from '../../meta/save';
+import { newStages, stageNumber } from '../../meta/stages';
+import { along, ARCH, BOSS, canPick, CHEST, cords, firstPick, FLAT, LANTERN_H, LANTERN_W, openedBy, PATH_W, pathOf, pickOf, PICKED, STAGES,
   stageName, stageSpot, STAR, STARS_MAX, starsWon, type ChapterPath, type PathStage } from './stagePath';
 
 const stage = (state: PathStage['state'], stars = 0, chest: PathStage['chest'] = 'none'): PathStage => ({ state, stars, chest });
@@ -12,6 +14,19 @@ const path = (stages: PathStage[], patch: Partial<ChapterPath> = {}): ChapterPat
 });
 
 describe('the chapter path', () => {
+  it('reads a chapter off the save, on either track', () => {
+    const track = newStages();
+    track.stars.fill(3, 0, 10);
+    [3, 1].forEach((n, i) => (track.stars[stageNumber(3, i + 1) - 1] = n));
+    track.claimed[2] = 0b01;
+    const save = { ...newSave(), stages: track };
+    expect(pathOf(save, 3, false)).toEqual(path([stage('cleared', 3, 'taken'), stage('cleared', 1, 'waiting'), stage('next')]));
+    // hard mode opens with twelve stars of a chapter's fifteen
+    expect(pathOf(save, 3, true)).toEqual(path([], { hard: true }));
+    expect(pathOf(save, 2, true)).toEqual(path([stage('next')], { chapter: 2, hard: true }));
+    expect(pathOf(save, 4, false)).toEqual(path([], { chapter: 4 }));
+  });
+
   it('picks the next stage first, then an open one', () => {
     expect(firstPick(path([stage('next')]))).toBe(0);
     expect(firstPick(path([stage('cleared', 1), stage('open'), stage('next')]))).toBe(2);

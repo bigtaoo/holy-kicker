@@ -29,7 +29,7 @@ export function eventDaysLine(e: EventDef, now: number): string {
 export function haulChest(p: Readonly<Record<string, unknown>>): string | null {
   if (p.item === 'chest') return p.kind === 'copper' ? 'chest' : `chest_${String(p.kind)}`;
   if (p.what === 'gift') return 'chest_free';
-  if (p.what === 'progressChest') return 'chest';
+  if (p.what === 'progressChest' || p.what === 'stageChest') return 'chest';
   return null;
 }
 

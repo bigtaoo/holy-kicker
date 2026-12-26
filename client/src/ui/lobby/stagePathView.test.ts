@@ -1,19 +1,27 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
 import type { SaveData } from '../../meta/save';
-import { lobbyRig, tapAt } from '../../testkit/lobbyRig';
+import { newStages, stageNumber, type StageTrack } from '../../meta/stages';
+import { setStagesLive } from '../../meta/stagesLive';
+import { lobbyRig, reload, tapAt } from '../../testkit/lobbyRig';
 import { findTap, rawKeys, tap, type ShellRig } from '../../testkit/testShell';
-import { setPathDemo } from './pathDemo';
 
-/** The stage path on the lobby's chapter card, driven through the dev switch that shows it (pathDemo.ts). */
+/** The stage path on the lobby's chapter card, showing a save's stages behind the dev switch (meta/stagesLive.ts). */
 
-afterEach(() => setPathDemo(null));
+afterEach(() => setStagesLive(false));
 
 const play = (stage: string) => `${t('lobby.play')} ${stage}`;
 
-async function pathRig(kind: string, patch: Partial<SaveData> = {}): Promise<ShellRig> {
-  setPathDemo(kind);
-  return lobbyRig({ cleared: 3, chapter: 3, stars: [3, 3, 1], ...patch });
+/** A track with chapter 3's stages won with these stars, over whatever the chapter fields are worth. */
+function third(...stars: number[]): StageTrack {
+  const track = newStages();
+  stars.forEach((s, i) => (track.stars[stageNumber(3, i + 1) - 1] = s));
+  return track;
+}
+
+async function pathRig(patch: Partial<SaveData> = {}): Promise<ShellRig> {
+  setStagesLive(true);
+  return lobbyRig({ cleared: 2, chapter: 3, stars: [3, 3], stages: third(3, 2), ...patch });
 }
 
 /** Taps the stage or chest named `name` where it is drawn, so whatever covers it takes the tap instead. */
@@ -30,7 +38,7 @@ describe('the stage path card', () => {
   });
 
   it('picks the next stage at first and another open one on a tap', async () => {
-    const rig = await pathRig('half');
+    const rig = await pathRig();
     expect(rig.texts()).toContain(play('3-3'));
     expect(rig.texts()).toContain('5 / 15');
     expect(rawKeys(rig.texts())).toEqual([]);
@@ -40,33 +48,41 @@ describe('the stage path card', () => {
   });
 
   it('says what opens a locked stage and keeps the pick', async () => {
-    const rig = await pathRig('half');
+    const rig = await pathRig();
     await tapNode(rig, 'stage_5');
     expect(rig.texts()).toContain(t('lobby.stageLocked', { stage: '3-4' }));
     expect(rig.texts()).toContain(play('3-3'));
   });
 
-  it('opens a waiting chest by a tap of its own', async () => {
-    const rig = await pathRig('half');
+  it('opens a waiting chest by a tap of its own, once', async () => {
+    const rig = await pathRig();
+    const before = rig.store.load().copper;
     await tapNode(rig, 'stage_chest_2');
-    expect(findTap(rig.app.stage, 'stage_chest_2')).toBeNull();
-    expect(rig.texts()).toContain(play('3-3'));
+    expect(rig.store.load().copper).toBeGreaterThan(before);
+    expect(rig.store.load().stages.claimed[2]).toBe(0b10);
+    const again = await reload(rig);
+    expect(findTap(again.app.stage, 'stage_chest_2')).toBeNull();
+    expect(findTap(again.app.stage, 'stage_chest_1')).not.toBeNull();
+    expect(again.texts()).toContain(play('3-3'));
     // a chest not earned yet takes no taps
-    expect(findTap(rig.app.stage, 'stage_chest_4')).toBeNull();
+    expect(findTap(again.app.stage, 'stage_chest_4')).toBeNull();
   });
 
   it('names the stages of a finished chapter and of hard mode', async () => {
-    const done = await pathRig('done');
+    const won = { cleared: 3, stars: [3, 3, 1], stages: third(3, 1, 2, 3, 3) };
+    const done = await pathRig(won);
     // the first stage with stars left to win
     expect(done.texts()).toContain(play('3-2'));
-    expect(done.texts()).toContain('11 / 15');
-    const hard = await pathRig('hard');
-    expect(hard.texts()).toContain(play('H3-5'));
+    expect(done.texts()).toContain('12 / 15');
+    // twelve stars open its hard mode, whose stages are not begun
+    const hard = await pathRig({ ...won, hard: true });
+    expect(hard.texts()).toContain(play('H3-1'));
+    expect(hard.texts()).toContain('0 / 15');
   });
 
   it('starts over with the chapter beside it', async () => {
-    const rig = await pathRig('new');
-    expect(rig.texts()).toContain(play('3-1'));
+    const rig = await pathRig({ stars: [3, 2] });
+    await tapNode(rig, 'stage_1');
     tap(findTap(rig.app.stage, '‹')!);
     await rig.tick(3);
     expect(rig.texts()).toContain(play('2-1'));

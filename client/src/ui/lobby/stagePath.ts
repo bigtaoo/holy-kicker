@@ -2,6 +2,9 @@
 // stages as the lobby's card shows them, four lanterns on an arch of beads and the boss in the moon
 // gate under it. The card is fed by this plain data alone; stagePathView.ts draws it.
 
+import type { SaveData } from '../../meta/save';
+import { stageChestWaiting, stageCleared, stageNumber, stageOpen, stageTrack } from '../../meta/stages';
+
 /** `next` is the one PLAY offers; `open` is one that can be played but is neither cleared nor next. */
 type StageState = 'locked' | 'open' | 'next' | 'cleared';
 /** A stage's one chest: none earned yet, waiting to be opened, or taken. */
@@ -25,6 +28,22 @@ export interface ChapterPath {
 export const STAGES = 5;
 /** The boss's place among the stages. */
 export const BOSS = STAGES - 1;
+
+/** Chapter `chapter` as the save has it on its normal or hard track. */
+export function pathOf(save: SaveData, chapter: number, hard: boolean): ChapterPath {
+  const { stars } = stageTrack(save, hard);
+  let next = false;
+  const stages = Array.from({ length: STAGES }, (_, i): PathStage => {
+    const n = stageNumber(chapter, i + 1);
+    if (stageCleared(save, n, hard))
+      return { state: 'cleared', stars: stars[n - 1], chest: stageChestWaiting(save, n, hard) ? 'waiting' : 'taken' };
+    if (!stageOpen(save, n, hard)) return { state: 'locked', stars: 0, chest: 'none' };
+    const state = next ? 'open' : 'next';
+    next = true;
+    return { state, stars: 0, chest: 'none' };
+  });
+  return { chapter, hard, stages };
+}
 
 export const canPick = (s: PathStage | undefined): boolean => s !== undefined && s.state !== 'locked';
 

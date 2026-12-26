@@ -404,6 +404,8 @@ export class LobbyScreen implements Screen {
     if (this.frame && !this.view.destroyed) this.layout(this.frame);
   }
 
+  private readonly stagePick: { picked: number | null } = { picked: null };
+
   private playTab(w: number, h: number): void {
     const tab = playTab(this.view, w, h, {
       save: this.save,
@@ -416,6 +418,7 @@ export class LobbyScreen implements Screen {
       patrolLook: () => this.patrolLook(),
       toast: (text) => this.showToast(text),
       relayout: () => this.relayout(),
+      stage: this.stagePick,
       forms: () => {
         this.sheet = 'forms';
         this.relayout();

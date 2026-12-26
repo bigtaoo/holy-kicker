@@ -546,6 +546,7 @@ callbacks are set in `EconomyUi.overlay`.
 | `goal` | the tasks panel's `claimGoal` → `EconomyUi.claim` | `goal` (index), `kind` |
 | `achievement` | the tasks panel's `claim` and `claimAll` → `EconomyUi.claim` | `goal` (index); `all: true` from Claim all (one event per achievement) |
 | `progressChest` | `EconomyUi.progressChest` → `EconomyUi.pay` | `chapter`, `hard`, `index`, plus the haul |
+| `stageChest` | `EconomyUi.stageChest` → `EconomyUi.pay` (a yard stage's chest; development only for now) | `chapter`, `hard`, `index` (0 to 4), plus the haul |
 | `weekBonus` | the tasks panel's `weekBonus` → `EconomyUi.pay` | the haul |
 | `merit` | the tasks panel's `claimMerit` → `EconomyUi.pay` | the haul |
 | `trial` | the tasks panel's `claimTrial` → `EconomyUi.pay` (docs/economy.md "Season trial") | the haul (a dye it gives shows as a toast, not a prop) |
@@ -783,13 +784,13 @@ Where the event doc comment in `server/src/eventWire.ts` (above `EVENT_NAMES`, a
    `<platformId>/<version>` (`PlaygamaPlatform.sessionProps`).
 2. **`claim` `what`**: the comment lists `task`, `bonus`, `goal`, `weekBonus`, `merit`,
    `achievement`, `patrol`, `back`, `event` and `code`. The code also sends:
-   - `progressChest` (`chapter`, `hard`, `index`);
+   - `progressChest` and `stageChest` (`chapter`, `hard`, `index`);
    - `gift` (`n`, `monk`, and the haul);
    - `trial` (the haul);
    - `streak` (`n`, `jade`).
    The comment's summary "a daily task, achievement or patrol" undersells it.
 3. **The haul**: the comment says chests and patrols carry `copper`, `jade` and `drops`. The
-   `weekBonus`, `merit`, `gift`, `progressChest`, `trial`, `back`, `code` and `event` claims carry
+   `weekBonus`, `merit`, `gift`, `progressChest`, `stageChest`, `trial`, `back`, `code` and `event` claims carry
    them too (an event prize carried into a run does not).
 4. **`ad` `at`**: the comment says `lobby`, `revive` or `double`. The code never sends `lobby`.
    Rewarded ads use `revive`, `reroll`, `double`, `challenge_double`, `patrol_double`,

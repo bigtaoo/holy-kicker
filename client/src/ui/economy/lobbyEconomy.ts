@@ -7,6 +7,8 @@ import { lampBlock, lampPrice, lightLamp } from '../../meta/lamps';
 import type { Haul } from '../../meta/haul';
 import { collectPatrol, patrolHours, quickPatrol, type QuickPay } from '../../meta/patrol';
 import { openProgressChest } from '../../meta/progressChests';
+import { openStageChest } from '../../meta/stageClear';
+import { stageNumber } from '../../meta/stages';
 import type { SaveData } from '../../meta/save';
 import { OfferLog } from '../../net/offers';
 import { schedule } from '../../meta/events';
@@ -129,6 +131,12 @@ export class EconomyUi {
   /** Opens a progress chest the runs reached (progressChests.ts) and shows what it paid. */
   progressChest(chapter: number, hard: boolean, index: number): void {
     this.pay(openProgressChest(this.host.save(), chapter, hard, index), 'claim', { what: 'progressChest', chapter, hard, index });
+  }
+
+  /** Opens the chest of a chapter's won stage `index` (0 to 4; meta/stageClear.ts) and shows what it paid. */
+  stageChest(chapter: number, hard: boolean, index: number): void {
+    const opened = openStageChest(this.host.save(), stageNumber(chapter, index + 1), hard);
+    this.pay(opened, 'claim', { what: 'stageChest', chapter, hard, index });
   }
 
   /**

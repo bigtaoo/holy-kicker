@@ -2,6 +2,8 @@ import type { Container } from 'pixi.js';
 import { t } from '../../i18n';
 import { playableChapters } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
+import { stageChestsIn } from '../../meta/stageClear';
+import { stagesLive } from '../../meta/stagesLive';
 import type { IconSheet } from '../hud/buildBar';
 import type { BoardUi } from '../challenge/boardUi';
 import type { ChallengeUi } from '../challenge/challengeUi';
@@ -9,15 +11,13 @@ import type { EconomyUi } from '../economy/lobbyEconomy';
 import type { PatrolLook } from '../economy/economyPanels';
 import { spot } from '../layout/spots';
 import { arenaCard, showsArena } from './arenaCard';
-import { chestsWaitingIn } from '../../meta/progressChests';
 import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
 import type { LobbyActions } from './lobbyActions';
 import { eventWidth, isWide, pathForm, PLAY_H, PLAY_W, playSpots } from './lobbyLayout';
 import { playButton, type PlayButton } from './lobbyPlay';
 import { LobbyFigure } from './lobbyStage';
-import { pathDemo } from './pathDemo';
 import { relicRow } from './playCard';
-import { pickOf, stageName } from './stagePath';
+import { pathOf, pickOf, stageName } from './stagePath';
 import { pickMoved, stagePathCard } from './stagePathView';
 import type { TechniqueUi } from './techniqueRow';
 
@@ -36,6 +36,8 @@ export interface PlayTabDeps {
   toast(text: string): void;
   /** Draws the lobby again where it stands. */
   relayout(): void;
+  /** The stage the player picked on the path, null for the one it offers; a lobby made anew starts without one. */
+  stage: { picked: number | null };
   /** Opens the relic's form panel. */
   forms(): void;
 }
@@ -64,37 +66,34 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
   };
   const switched = hasTrackSwitch(d.save);
   const arena = showsArena(d.save);
-  // dev: ?path shows the chapter as its stage path, with made-up progress (pathDemo.ts)
-  const demo = import.meta.env.DEV && !arena ? pathDemo(n, d.save.hard) : null;
-  const picked = demo ? pickOf(demo.path, demo.picked) : null;
+  // the chapter as its five yard stages, once they are played (meta/stagesLive.ts)
+  const path = stagesLive() && !arena ? pathOf(d.save, n, d.save.hard) : null;
+  const picked = path ? pickOf(path, d.stage.picked) : null;
   // the event card (eventCard.ts) under the chapter card, when an event shows: the monk stands a little shorter
   const event = arena ? null : d.econ.eventCard(eventWidth(w, h));
   const form = pathForm(w, h, switched, event !== null);
-  const card = demo ?
+  const card = path ?
     stagePathCard({
       icons: d.icons,
       form,
-      path: demo.path,
+      path,
       picked,
-      ranks: open ? d.boards.button(n, demo.path.hard) : null,
+      ranks: open ? d.boards.button(n, path.hard, true) : null,
       playable: playableChapters(d.save),
-      waiting: (dir) => (dir < 0 ? chestsWaitingIn(d.save, d.save.hard, 1, n - 1) : chestsWaitingIn(d.save, d.save.hard, n + 1)),
+      waiting: (dir) => (dir < 0 ? stageChestsIn(d.save, path.hard, 1, n - 1) : stageChestsIn(d.save, path.hard, n + 1)),
       select: (c) => d.actions.selectChapter(c),
       pick: (i) => {
-        demo.picked = i;
+        d.stage.picked = i;
         pickMoved();
         d.relayout();
       },
-      openChest: (i) => {
-        demo.path.stages[i].chest = 'taken';
-        d.relayout();
-      },
+      openChest: (i) => d.econ.stageChest(n, path.hard, i),
       toast: (text) => d.toast(text),
     })
     : arena
     ? arenaCard(deps)
     : chapterCard(deps, n, open);
-  const at = playSpots(w, h, demo ? form.h : card.height, switched, event !== null, demo !== null);
+  const at = playSpots(w, h, path ? form.h : card.height, switched, event !== null, path !== null);
   if (switched) {
     const sw = trackSwitch(deps);
     sw.position.set(at.trackSwitch.x, at.trackSwitch.y);
@@ -116,8 +115,12 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
   view.addChild(figure.view, relics, ...d.techniques.badge(at.feet, at.badgeDy, isWide(w, h)));
   let play: PlayButton | null = null;
   if (open || arena) {
-    const word = demo && picked !== null ? `${t('lobby.play')} ${stageName(n, picked, demo.path.hard)}` : t('lobby.play');
-    play = playButton(word, PLAY_W, PLAY_H, () => (arena ? d.actions.playArena() : d.actions.play(n)));
+    const word = path && picked !== null ? `${t('lobby.play')} ${stageName(n, picked, path.hard)}` : t('lobby.play');
+    play = playButton(word, PLAY_W, PLAY_H, () => {
+      if (arena) d.actions.playArena();
+      else if (path && picked !== null) d.actions.playStage(n, picked + 1, path.hard);
+      else d.actions.play(n);
+    });
     play.view.position.set(at.play.x, at.play.y);
     play.view.label = 'play'; // tests tell it from the Play tab, which reads the same in Chinese
     view.addChild(spot('play', play.view));

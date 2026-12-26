@@ -13,6 +13,8 @@ import type { SettingsActions } from '../panels/settingsPanel';
 
 export interface LobbyActions {
   play(chapter: number): void;
+  /** Stage 1 to 5 of a chapter in the yards (meta/stagesLive.ts). */
+  playStage(chapter: number, stage: number, hard: boolean): void;
   playArena(): void;
   chooseArena(): void; // the arena (meta/arena.ts): its run; the card shows it
   /** This season's trial run (meta/trial.ts), from the tasks panel's Trial page. */

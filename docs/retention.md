@@ -344,7 +344,7 @@ traffic in the window: the "experiment" box does not narrow it. It reads two exi
   `DYE_COPPER_FROM`, 10,000, or more, `server/src/eventWire.ts`, kept below every copper price by
   a client test). A copper chest reports 0 spent: the copper it costs is not sent.
 - **Claims**: one row per kind (`task`, `bonus`, `goal`, `weekBonus`, `merit`, `achievement`,
-  `patrol`, `progressChest`, `gift`, `streak`, `trial`, `back`, `code`, `event`), the return gift
+  `patrol`, `progressChest`, `stageChest`, `gift`, `streak`, `trial`, `back`, `code`, `event`), the return gift
   split by its tier, a gift code by its group, an event by its id, with the jade, copper and gear
   drops they paid.
 

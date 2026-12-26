@@ -20,7 +20,7 @@ import { newTrial, parseTrial, type Trial } from './trial';
 import { newBack, parseBack, type Back } from './back';
 import { keepCodes } from './codes';
 import { newProgress, parseProgress, type EventProgress } from './events';
-import { newStages, readStages, type StageTrack } from './stages';
+import { hardStagesOpen, newStages, normalChapters, readStages, type StageTrack } from './stages';
 
 // The player's progress (docs/platforms.md "Save contents"). Plain JSON, versioned; parseSave
 // turns whatever a store hands back (nothing, garbage, an older version) into a valid save.
@@ -374,14 +374,16 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     i) => (i >= cleared ? 0 : old && cleared >= OLD_CHAPTERS && i < OLD_CHAPTERS ? 3 : Math.max(1, s))
   );
   if (old) { for (let i = 0; i < int(raw.hardCleared, 0, OLD_CHAPTERS, 0) && cleared >= OLD_CHAPTERS; i++) hardBest[i] = BALANCE.waves; }
-  // hard mode only where its three stars are
-  for (let i = 0; i < hardBest.length; i++) if (stars[i] < 3) hardBest[i] = 0;
-  const hardStars = ints(raw.hardStars, 0, 3).map((s, i) => (hardBest[i] >= BALANCE.waves ? Math.max(1, s) : 0));
-  const chapter = int(raw.chapter, 1, Math.min(BALANCE.chapters, cleared + 1), 1);
-  const hard = raw.hard === true && stars[chapter - 1] >= 3;
-  const monks = bits(raw.monks, MONK_IDS.length, 1) | 1;
   const chests = bitsPer(raw.chests, BALANCE.chests.length);
   const opened = openedOf(raw.opened, chests);
+  const stages = readStages(raw.stages, normalChapters({ cleared, best, stars, opened }));
+  // hard mode only where its stars are: three on the open field's chapter, or twelve on its five stages
+  const hardAt = (i: number) => stars[i] >= 3 || hardStagesOpen({ stages }, i + 1);
+  for (let i = 0; i < hardBest.length; i++) if (!hardAt(i)) hardBest[i] = 0;
+  const hardStars = ints(raw.hardStars, 0, 3).map((s, i) => (hardBest[i] >= BALANCE.waves ? Math.max(1, s) : 0));
+  const chapter = int(raw.chapter, 1, Math.min(BALANCE.chapters, cleared + 1), 1);
+  const hard = raw.hard === true && hardAt(chapter - 1);
+  const monks = bits(raw.monks, MONK_IDS.length, 1) | 1;
   const hardChests = bitsPer(raw.hardChests, BALANCE.chests.length);
   const hardOpened = openedOf(raw.hardOpened, hardChests);
   const save: SaveData = {
@@ -454,8 +456,7 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     codes: Array.isArray(raw.codes) ? keepCodes(raw.codes) : [],
     event: parseProgress(raw.event),
     lamps: int(raw.lamps, 0, BALANCE.lamps.count, 0),
-    // a best wave counts up to the first uncleared chapter, the last one that could be played
-    stages: readStages(raw.stages, { best: best.map((b, i) => (i > cleared ? 0 : b)), stars, opened }),
+    stages,
     hardStages: readStages(raw.hardStages, { best: hardBest, stars: hardStars, opened: hardOpened }),
   };
   const kept = keepUnlocks(save, raw.relic, raw.sutras === undefined);

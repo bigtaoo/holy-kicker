@@ -15,6 +15,7 @@ import { t } from '../../../i18n';
 import { tenthsOf } from '../../hud/clearTime';
 import { stageBar } from '../../hud/stageGoal';
 import { menuBackdrop } from '../../lobby/lobbyBars';
+import { stageName } from '../../lobby/stagePath';
 import { ArenaResultsScreen } from '../../results/ArenaResultsScreen';
 import { ChallengeResultsScreen } from '../../results/ChallengeResultsScreen';
 import type { ResultsActions } from '../../results/ResultsScreen';
@@ -113,8 +114,8 @@ export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: nu
 }
 
 /**
- * A run of the yard prototype's end (?direct&yard): how far it came, on the arena's card, with nothing paid, kept, reported
- * or ranked, and again in the same mode.
+ * A yard run's end (?direct&yard, or a stage from the lobby): how far it came, on the arena's card, with nothing paid, and
+ * again in the same mode. A stage was reported, and a won one of the lobby's kept, before this (runFlow.ts, stageEnd.ts).
  */
 export function settleYard(h: RunHost, s: SimState): void {
   h.perf()?.end();
@@ -124,7 +125,7 @@ export function settleYard(h: RunHost, s: SimState): void {
     ? { n: s.yard.n, total: yardCount(s.config), done: stageBar(s), cleared: s.yard.stage.cleared }
     : undefined;
   const title = at
-    ? t('results.stage', { n: `${at.chapter}-${at.stage}` })
+    ? t('results.stage', { n: stageName(at.chapter, at.stage - 1, !!at.hard) })
     : s.yard && s.config.yard === 'five'
     ? t('run.yard', { n: s.yard.n, total: yardCount(s.config) })
     : t('run.wave', { wave, total: s.config.waves });

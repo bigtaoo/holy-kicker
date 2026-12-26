@@ -24,11 +24,19 @@ const YARD_PICKS: readonly YardPick[] = ['five', 'single', 'open'];
 export interface StagePick {
   chapter: number;
   stage: number;
+  hard?: boolean;
+  /** Picked in the lobby (meta/stagesLive.ts): played with the save and kept in it. A link's stage is neither. */
+  live?: boolean;
 }
 
 /** 1-1, which plays as a first run. */
 export function isFirstStage(p: StagePick): boolean {
   return p.chapter === 1 && p.stage === 1;
+}
+
+/** Whether a yard run plays as a fresh account's first: the prototype's yards and a link's 1-1, whatever the save says. */
+export function playsFresh(p: StagePick | null): boolean {
+  return !p || (isFirstStage(p) && !p.live);
 }
 
 type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';

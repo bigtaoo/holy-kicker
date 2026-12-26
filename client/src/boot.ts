@@ -29,7 +29,7 @@ import { privacyToast } from './ui/panels/privacyUi';
 import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/widgets/fonts';
 import { Shell } from './ui/shell/Shell';
 import { deviceOffline, watchNetwork } from './ui/layout/media';
-import { setPathDemo } from './ui/lobby/pathDemo';
+import { setStagesLive } from './meta/stagesLive';
 import { setStill } from './ui/motion/policy';
 import { holdLate, lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
@@ -105,8 +105,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   const query = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   // dev: ?still shows every UI tween's end at once (ui/motion/policy.ts)
   if (import.meta.env.DEV) setStill(query.has('still'));
-  // dev: ?path shows the chapter card as its five stages (ui/lobby/pathDemo.ts)
-  if (import.meta.env.DEV) setPathDemo(query.get('path'));
+  // dev: ?stages puts the yard stages in the lobby, played and kept with the save (meta/stagesLive.ts)
+  if (import.meta.env.DEV) setStagesLive(query.has('stages'));
   const api = apiBase(platform.host, import.meta.env.DEV, query, import.meta.env.VITE_HK_API);
   // a host that blocks the backend plays offline, but its own analytics still follow the privacy answer
   const base = platform.backendBlocked ? null : api;

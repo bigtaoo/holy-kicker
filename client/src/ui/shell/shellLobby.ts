@@ -51,6 +51,7 @@ export interface ShellLobbyHost {
   /** Keeps `save` and draws the lobby again with it. */
   relobby(save: SaveData): void;
   play(chapter: number, c?: RunPick): void;
+  playStage(chapter: number, stage: number, hard: boolean): void;
   /** Draws the lobby again on its settings panel (after a language change). */
   settingsAgain(): void;
   setQuality(mode: QualityMode): void;
@@ -82,6 +83,7 @@ function lobbyActions(h: ShellLobbyHost): LobbyActions {
   const { platform, net, names } = h;
   return {
     play: (chapter) => h.play(chapter),
+    playStage: (chapter, stage, hard) => h.playStage(chapter, stage, hard),
     playArena: () => h.play(ARENA.chapter, 'arena'),
     playTrial: () => h.play(trialChapter(h.save()), 'trial'),
     chooseArena: () => h.relobby(chooseArena(h.save())),
