@@ -8,6 +8,7 @@ landscape layouts: a change may fix findings but may not add one. It is not part
 ```
 npm run sweep:layout                                  every viewport
 npm run sweep:layout -- --only 390x844,1100x574       just those
+npm run sweep:layout -- --stops stage                 only the stops whose name starts so
 npm run sweep:layout -- --update                      record what it saw as the baseline
 npm run sweep:layout -- --url http://localhost:5174/  a dev server already running
 npm run sweep:layout -- --headless                    no window
@@ -64,6 +65,9 @@ The stops on each viewport:
 | `run.down` | the hero's hp set to 0 once no level-up is open; with `ads=fake` the revive panel shows |
 | `results.lost` | Escape on the death panel |
 | `results.won` | a second run, set to its last wave and `won` |
+| `stage.hud` | `?direct&autoplay&yard=8-3&seed=7&ads=fake`, set to its third yard: the yard bar in the HUD |
+| `stage.lost` | the hero falls: the results with the yards cleared |
+| `stage.won` | a second stage run, set to `won`: the reward strip over the open hall |
 
 The run is judged on the shell's UI layer only. The world moves, and its damage numbers
 are not layout.

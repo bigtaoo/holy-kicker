@@ -2,6 +2,8 @@ import { Container, type Text, type Texture } from 'pixi.js';
 import { t } from '../../i18n';
 import type { ArenaReward } from '../../meta/arena';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
+import { StageStringView } from '../hud/stageStringView';
+import { STAGE_STRING_W } from '../hud/stageString';
 import { clockTenths } from '../hud/clearTime';
 import { menuCover } from '../lobby/lobbyBars';
 import { blockTop } from './ResultsScreen';
@@ -39,6 +41,8 @@ export interface ArenaRun {
   reward: ArenaReward;
   /** A run that pays nothing (a yard run's, ?direct&yard): the title over its card, which shows no copper. */
   title?: string;
+  /** A stage's: its string of yards as the run left it, in place of the wave (stageString.ts), and how many he cleared. */
+  yards?: { n: number; total: number; done: number | null; cleared: number };
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -47,6 +51,17 @@ const CARD_W = 920;
 const INNER_W = 840;
 const BTN_W = 450;
 const BTN_H = 140;
+
+/** A stage's string of yards, large and centred. */
+function stageLine(y: NonNullable<ArenaRun['yards']>): Container {
+  const string = new StageStringView();
+  string.set(y.n, y.total, y.done);
+  const c = new Container();
+  c.addChild(string.view);
+  c.pivot.x = STAGE_STRING_W / 2;
+  c.scale.set(1.65);
+  return c;
+}
 
 export class ArenaResultsScreen implements Screen {
   readonly results = true;
@@ -130,18 +145,21 @@ export class ArenaResultsScreen implements Screen {
   /** The card's contents, centred on x 0 with their top at y 0. */
   private body(): Container {
     const c = new Container();
-    const { wave, tenths, reward } = this.run;
+    const { wave, tenths, reward, yards } = this.run;
     const add = (text: string, size: number, fill: number, y: number) => {
       const l = fit(label(text, size, fill, { wordWrap: true, wordWrapWidth: INNER_W, breakWords: true }), INNER_W);
       l.y = y;
       c.addChild(l);
     };
     add(this.run.title ?? t('arena.title'), 68, COLORS.saffron, 20);
-    const big = label(String(wave), 170, reward.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
+    const big = yards
+      ? stageLine(yards)
+      : label(String(wave), 170, reward.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
     big.y = 160;
     c.addChild(big);
     this.big = big;
-    add(t('results.waves'), 48, COLORS.dim, 270);
+    // the hall is the string's last bead, not a yard
+    add(yards ? t('results.yards', { n: yards.cleared, total: yards.total - 1 }) : t('results.waves'), 48, COLORS.dim, 270);
     add(t('arena.survived', { time: clockTenths(tenths) }), 56, COLORS.text, 350);
     let y = 440;
     // the best (or a new one) and the board's place, side by side

@@ -1,5 +1,4 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
-import type { Yard } from '@hk/engine';
 import { t } from '../i18n';
 import { motionInstant } from '../ui/motion/policy';
 import { SLIP_INK, paperSlip } from '../ui/widgets/paperSlip';
@@ -8,7 +7,7 @@ import { TEMPLE } from '../ui/widgets/palette';
 import type { Field } from './arenaWalls';
 import type { Vec } from './camera';
 import { doorCam, doorZoom, signSpots, type DoorSight, type SignSize } from './doorCam';
-import { DOOR_GATES, doorLevel, doorMarks, nearestDoor, throughIn, wayLevel, type DoorMark } from './doorPlan';
+import { DOOR_GATES, doorLevel, doorMarks, nearestDoor, throughIn, wayLevel, type DoorMark, type DoorSign } from './doorPlan';
 import { SHADOW_Z } from './shadow';
 import type { YardWalls } from './yardWalls';
 
@@ -45,21 +44,20 @@ export class DoorView {
     world.addChild(this.way, this.signs);
   }
 
-  /** This frame's doors, `alpha` of the way through the last tick, the hero's feet at (hx, hy) in world units. */
-  draw(y: Yard, alpha: number, dt: number, hx: number, hy: number): void {
-    const doors = y.stage?.doors ?? [];
+  /** This frame's open `doors`, open for `openT` ticks, `alpha` of the way through the last tick, the hero's feet at (hx, hy). */
+  draw(doors: readonly { gate: number; sign: DoorSign }[], openT: number, alpha: number, dt: number, hx: number, hy: number): void {
     // set once as they open and once as he walks through: a yard's doors never change while they stand
     if (doors.length !== this.marks.length) this.hang(doorMarks(doors, this.field.gates, this.map));
-    if (this.marks.length === 0 || !y.stage) return;
+    if (this.marks.length === 0) return;
     this.time += dt;
-    const up = doorLevel(y.stage.openT, alpha);
+    const up = doorLevel(openT, alpha);
     for (const d of doors) this.lights[d.gate].alpha = up;
     const still = motionInstant();
     this.signs.children.forEach((s, k) => {
       s.alpha = up;
       s.rotation = still ? 0 : SWAY.turn * Math.sin(this.time * SWAY.speed + k * 2);
     });
-    this.show(nearestDoor(this.marks, hx, hy), wayLevel(y.stage.openT, alpha), hx, hy);
+    this.show(nearestDoor(this.marks, hx, hy), wayLevel(openT, alpha), hx, hy);
   }
 
   /** Seconds until a hero at `at`, moving `step` a tick, is through a door `openT` ticks open; Infinity when he is not on his way. */
@@ -108,7 +106,7 @@ export class DoorView {
 /** A door's sign, `w` wide: a paper slip on two cords, its picture over its name. It turns about where it hangs. */
 function sign(m: DoorMark, texture: Texture | undefined): { view: Container; w: number } {
   const at = new Container();
-  const name = fit(label(t(`site.sign.${m.sign}`), 52, SLIP_INK.text), SIGN.most, 64);
+  const name = fit(label(m.sign === 'next' ? t('results.nextStage') : t(`site.sign.${m.sign}`), 52, SLIP_INK.text), SIGN.most, 64);
   const w = Math.max(SIGN.w, name.width + 2 * SIGN.pad);
   const cords = new Graphics();
   for (const side of [-1, 1]) {
@@ -118,6 +116,7 @@ function sign(m: DoorMark, texture: Texture | undefined): { view: Container; w: 
   cords.stroke({ color: TEMPLE.outline, width: CORD.width, cap: 'round' });
   const body = new Container();
   body.addChild(cords, paperSlip(w, SIGN.h, 'lit', 18, TEMPLE.lacquer));
+  if (m.sign === 'next') body.addChild(onward());
   if (texture) {
     const icon = new Sprite(texture);
     icon.anchor.set(0.5);
@@ -131,6 +130,14 @@ function sign(m: DoorMark, texture: Texture | undefined): { view: Container; w: 
   body.y = SIGN.h / 2 + CORD.up;
   at.addChild(body);
   return { view: at, w };
+}
+
+/** The picture of the way on: an arrow up through the door. */
+function onward(): Graphics {
+  const g = new Graphics().poly([0, -46, 44, 2, 18, 2, 18, 42, -18, 42, -18, 2, -44, 2])
+    .fill(TEMPLE.goldLeaf).stroke({ color: TEMPLE.outline, width: 9, join: 'round' });
+  g.y = SIGN.iconY;
+  return g;
 }
 
 /** The light on the ground, along x from the hero: bands that widen and fade towards the door. */

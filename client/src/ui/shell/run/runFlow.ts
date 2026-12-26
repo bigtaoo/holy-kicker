@@ -31,6 +31,8 @@ import { timerShown } from '../../hud/clearTime';
 import type { ChallengeFlow } from '../../challenge/challengeFlow';
 import type { RankNote } from '../../results/resultsParts';
 import { RunHud } from '../../hud/RunHud';
+import { endsOnStrip, stripFoot } from '../../hud/stageStrip';
+import { demoStageReward } from '../../../dev/stageRewardDemo';
 import { runSwitches } from '../../hud/pausePanel';
 import { kickSpot } from '../../hud/kickHint';
 import { keepLanguage } from '../../panels/settingsPanel';
@@ -217,6 +219,7 @@ export class RunFlow {
         spot: kickSpot(save) },
       keepRun: () => this.keep(),
       end: () => this.end(),
+      won: () => this.wonStage(),
       cheer: () => h.sound.play('cleared'),
       gong: () => h.sound.play('bell'),
       // a pause panel opened while the run waits keeps it until Resume
@@ -312,13 +315,36 @@ export class RunFlow {
     }
   }
 
-  /** Ends the run in play as a give-up: paid out, and on to its results. */
-  end(): void {
-    if (!this.game) return;
-    const s = this.game.engine.state;
-    const replay = this.host.challenge.capture(this.game);
+  /**
+   * A won stage: its reward strip comes up over the open hall, and the run ends by one of its buttons or
+   * the hero walking on (docs/yard-design.md section 9). False when it ends on the results instead.
+   */
+  private wonStage(): boolean {
+    const { host: h, game, hud } = this;
+    const at = this.yard ? h.scene.stage : null;
+    // nothing pays a stage yet: a development build shows made-up rewards
+    const reward = import.meta.env.DEV && at ? demoStageReward(at.stage) : null;
+    if (!game || !hud || !at || !endsOnStrip(at.stage, reward)) return false;
+    const leave = (then: () => void) => {
+      if (this.game !== game) return;
+      h.perf()?.end();
+      this.close(game);
+      then();
+    };
+    const next = () => leave(() => {
+      h.scene.stage = { ...at, stage: at.stage + 1 };
+      h.play(at.chapter, undefined, 'next', 'yard');
+    });
+    hud.showStrip(reward, { next, lobby: () => leave(() => h.showLobby()) });
+    game.openWay(stripFoot, next);
+    return true;
+  }
+
+  /** Takes the run in play off screen, over; what it left for its results. */
+  private close(game: Game) {
+    const replay = this.host.challenge.capture(game);
     void this.host.replays.end();
-    this.game.destroy();
+    game.destroy();
     this.game = null;
     this.hud = null;
     // the death panel already told the portal
@@ -327,6 +353,14 @@ export class RunFlow {
     this.met = [...(this.watch?.foes ?? [])];
     const kicks = this.watch?.kicks ?? null;
     this.watch = null;
+    return { fall, replay, kicks };
+  }
+
+  /** Ends the run in play as a give-up: paid out, and on to its results. */
+  end(): void {
+    if (!this.game) return;
+    const s = this.game.engine.state;
+    const { fall, replay, kicks } = this.close(this.game);
     if (this.yard) return settleYard(this.host, s);
     this.settle(s, fall, replay, kicks);
   }

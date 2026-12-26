@@ -7,6 +7,7 @@ import { stopTweens, tween } from '../motion/nodeTween';
 import { motionInstant } from '../motion/policy';
 import { COLORS } from '../widgets/colors';
 import { label } from '../widgets/text';
+import { StageStringView } from './stageStringView';
 import { YardBar } from './yardBar';
 
 const STROKE = { stroke: { color: COLORS.outline, width: 8 } };
@@ -16,6 +17,9 @@ const STEP = 60;
 /** The yard's bar under the wave counter, and the room it takes from the lines below. */
 const BAR_DOWN = 52;
 const BAR_ROOM = 26;
+/** A stage's string of beads is taller (stageStringView.ts). */
+const STRING_DOWN = 62;
+const STRING_ROOM = 48;
 
 /**
  * The HUD's top-left column: the wave counter, then the run's clock (where it is shown), the
@@ -46,6 +50,9 @@ export class HudColumn {
   private yards = 0;
   private yardDone: number | null = 0;
   private yardBar: YardBar | null = null;
+  /** The run is a stage: its yards and hall hang on one string of beads in the bar's place. */
+  private staged = false;
+  private string: StageStringView | null = null;
   /** The wave counter's row (hudLayout.ts). */
   private top = 0;
   private hushed = false;
@@ -74,6 +81,7 @@ export class HudColumn {
     view.addChild(wave, timer, fell, goal);
     this.second = -1;
     this.yardBar = null;
+    this.string = null;
     this.view = view;
     this.refresh();
   }
@@ -86,10 +94,12 @@ export class HudColumn {
 
   /**
    * The hero is in yard `n` of `total` (0 for a run without yards), `done` percent of the way through it, or
-   * null in a stage's hall, which has no bar; cheap to call every frame.
+   * null in a stage's hall; a `stage` run shows them all on one string of beads (stageString.ts). Cheap to call
+   * every frame.
    */
-  setYard(n: number, total: number, done: number | null): void {
-    const hall = (done === null) !== (this.yardDone === null);
+  setYard(n: number, total: number, done: number | null, stage = false): void {
+    const hall = (done === null) !== (this.yardDone === null) || stage !== this.staged;
+    this.staged = stage;
     this.yardDone = done;
     if (n !== this.yard || total !== this.yards || hall) {
       this.yard = n;
@@ -97,6 +107,7 @@ export class HudColumn {
       this.refresh();
     }
     if (done !== null) this.yardBar?.set(done);
+    this.string?.set(n, total, done);
   }
 
   /** The run's clock against a best time in tenths (0 for the time alone); null hides it. */
@@ -183,21 +194,35 @@ export class HudColumn {
       this.hot = hot;
       goalText.style.fill = hot ? COLORS.saffron : COLORS.gold;
     }
-    if (this.yard > 0 && !this.yardBar && this.view) {
-      const bar = (this.yardBar = new YardBar());
-      bar.view.position.set(44, this.top + BAR_DOWN);
-      this.view.addChild(bar.view);
-    }
-    const bar = this.yard > 0 && this.yardDone !== null;
-    if (this.yardBar) {
-      this.yardBar.view.visible = on && bar;
-      this.yardBar.set(this.yardDone ?? 0);
-    }
-    let y = this.top + FIRST_DOWN + (bar ? BAR_ROOM : 0);
+    let y = this.top + FIRST_DOWN + this.yardRoom(this.view, on);
     for (const l of [timerText, lastFallText, goalText]) {
       l.y = y;
       if (l.visible) y += STEP;
     }
+  }
+
+  /** Hangs the yard's bar, or a stage's string, under the counter, and gives the room it takes from the lines below. */
+  private yardRoom(view: Container | null, on: boolean): number {
+    if (this.yard === 0 || !view) return 0;
+    if (this.staged) {
+      if (!this.string) {
+        this.string = new StageStringView();
+        this.string.view.position.set(44, this.top + STRING_DOWN);
+        view.addChild(this.string.view);
+      }
+      this.string.view.visible = on;
+      this.string.set(this.yard, this.yards, this.yardDone);
+      return STRING_ROOM;
+    }
+    if (!this.yardBar) {
+      this.yardBar = new YardBar();
+      this.yardBar.view.position.set(44, this.top + BAR_DOWN);
+      view.addChild(this.yardBar.view);
+    }
+    const bar = this.yardDone !== null;
+    this.yardBar.view.visible = on && bar;
+    this.yardBar.set(this.yardDone ?? 0);
+    return bar ? BAR_ROOM : 0;
   }
 
   private timerLabel(): void {

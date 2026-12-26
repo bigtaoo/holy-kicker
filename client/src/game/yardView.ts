@@ -7,7 +7,7 @@ import { yardField } from './arenaWalls';
 import type { YardArt } from './artTypes';
 import type { Vec } from './camera';
 import type { DoorSight } from './doorCam';
-import { doorLevel } from './doorPlan';
+import { doorLevel, WAY_OUT } from './doorPlan';
 import { DoorView } from './doorView';
 import { JarView } from './jarView';
 import { SHADOW_Z } from './shadow';
@@ -49,6 +49,8 @@ export class YardView {
   private readonly bounds: Bounds;
   /** How far open the doors are, 0 to 1. */
   private open = 0;
+  /** Ticks the way out of a won stage's hall stands open; null while there is none. */
+  wayOut: number | null = null;
   private n: number;
   private dim = 0;
   /** Real seconds since the yard last changed; a run opens on its first with no dark. */
@@ -90,15 +92,17 @@ export class YardView {
     }
     this.walls.drift(dt);
     this.jars.draw(y.plot?.jars ?? [], JARS.hp, softTint(this.night(), STONE_NIGHT), dt);
-    this.doors?.draw(y, alpha, dt, at.x, at.y);
-    this.open = y.stage && y.stage.doors.length > 0 ? doorLevel(y.stage.openT, alpha) : 0;
+    const doors = this.wayOut === null ? y.stage?.doors ?? [] : WAY_OUT;
+    const openT = this.wayOut ?? y.stage?.openT ?? 0;
+    this.doors?.draw(doors, openT, alpha, dt, at.x, at.y);
+    this.open = doors.length > 0 ? doorLevel(openT, alpha) : 0;
     const entered = y.n !== this.n;
     this.since = entered ? 0 : this.since + real;
     if (entered) {
       this.n = y.n;
       this.enter();
     }
-    const through = this.doors && y.stage ? this.doors.through(y.stage.openT, alpha, at, step) : Infinity;
+    const through = this.doors ? this.doors.through(openT, alpha, at, step) : Infinity;
     // a hero who turns away at the door takes the dark back as gently as it clears
     this.dim = Math.max(yardDim(y, alpha, this.since, through), this.dim - real / DIM_HALF);
     this.dark.visible = this.dim > 0;

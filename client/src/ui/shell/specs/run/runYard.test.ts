@@ -96,9 +96,61 @@ describe('a stage run', { timeout: 60000 }, () => {
     expect(config(rig)).toMatchObject({ chapter: 1, stage: 1, yard: 'five', waves: STAGE.waves + 1, firstRun: true, monk: 'kicker' });
     const before = rig.store.load();
     endRun(rig, 'won');
-    await rig.until(() => rig.shell.place() === 'results');
+    await rig.until(() => rig.texts().includes(t('results.lobby')));
     await rig.tick(30);
     expect(rig.store.load()).toEqual(before);
+    await tapWhenUp(rig, 'results.lobby');
+    await rig.until(() => rig.shell.place() === 'lobby');
+    expect(rawKeys(rig.texts())).toEqual([]);
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('ends a won stage on its rewards over the open hall, and goes on into the next', async () => {
+    const rig = await open('?direct&yard=8-3', true);
+    await rig.until(() => rig.shell.place() === 'run');
+    endRun(rig, 'won');
+    await tapWhenUp(rig, 'results.nextStage');
+    await rig.until(() => rig.shell.run?.engine.state.config.stage === 4);
+    expect(config(rig)).toMatchObject({ chapter: 8, yard: 'five' });
+    expect(rig.shell.place()).toBe('run');
+    // the last of the chapter keeps the results
+    endRun(rig, 'won');
+    await tapWhenUp(rig, 'results.nextStage');
+    await rig.until(() => rig.shell.run?.engine.state.config.stage === 5);
+    endRun(rig, 'won');
+    await rig.until(() => rig.shell.place() === 'results');
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('goes on into the next stage as the hero walks through the door', async () => {
+    const run = await liveRun({ query: '?direct&yard=8-3' });
+    run.steer('still');
+    const s = run.sim();
+    if (s.yard) delete s.yard.plot;
+    Object.assign(s.players[0], { x: 0, px: 0, y: 0, py: 0 });
+    endRun(run, 'won');
+    await run.until(() => run.texts().filter((x) => x === t('results.nextStage')).length === 2);
+    await run.tick(60);
+    run.steer({ x: 0, y: -1 });
+    await run.until(() => run.shell.run?.engine.state.config.stage === 4);
+    expect(run.faults).toEqual([]);
+  });
+
+  it('shows a lost stage on the results with the yards it cleared', async () => {
+    const rig = await open('?direct&yard=8-3', true);
+    await rig.until(() => rig.shell.place() === 'run');
+    const s = rig.shell.run!.engine.state;
+    s.yard!.n = 3;
+    s.yard!.stage!.cleared = 2;
+    s.players[0].revives = 0;
+    endRun(rig, 'lost');
+    await rig.until(() => rig.shell.place() === 'results' || rig.texts().includes(t('run.giveUp')));
+    if (rig.shell.place() === 'run') await tapWhenUp(rig, 'run.giveUp');
+    await rig.until(() => rig.shell.place() === 'results');
+    await rig.tick(30);
+    expect(rig.texts()).toContain(t('results.stage', { n: '8-3' }));
+    expect(rig.texts()).toContain(t('results.yards', { n: 2, total: 4 }));
+    expect(rig.texts()).not.toContain(t('results.waves'));
     expect(rawKeys(rig.texts())).toEqual([]);
     expect(rig.faults).toEqual([]);
   });
