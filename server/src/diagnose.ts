@@ -1,4 +1,5 @@
-import { droppedBelowPhone, errorMsg, groupBy, has, middle, newestFirst, num, pacingOf, type AnomalyCount, type PerfSnap } from './perf';
+import { droppedBelowPhone, errorMsg, groupBy, has, middle, newestFirst, num, pacingOf, stageOfSnap, type AnomalyCount,
+  type PerfSnap } from './perf';
 
 // The /dash "Diagnosis": rules over the window's perf snapshots and anomaly counts (perf.ts) that
 // name what looks wrong, where, with the numbers, and where in the client to look. Pure, so both
@@ -10,7 +11,7 @@ export interface Finding {
   level: 'bad' | 'warn';
   /**
    * Which rule fired (leak_in_run, leak_across_runs, heap_high, memory_warning, webgl_lost, stalls, errors,
-   * slow_device, hitches, fps_regression).
+   * slow_device, slow_stage, hitches, fps_regression).
    */
   rule: string;
   /** The build, device class, device + GPU or error source it is about. */
@@ -55,7 +56,7 @@ const STALLS_MIN = 3;
 const ERROR_BAD = 5;
 const ERROR_WARN = 2;
 const TOP_ERRORS = 5;
-/** slow_device: a device + GPU group whose median p5 is under this. */
+/** slow_device, slow_stage: a device + GPU group, or a device class in one stage, whose median p5 is under this. */
 const SLOW_P5 = 30;
 /** hitches: a device + GPU group with this many frames missing a refresh per battle minute (protocol PerfProps `hitch`). */
 const HITCHES_PER_MIN = 6;
@@ -277,6 +278,30 @@ function hitches(snaps: PerfSnap[]): Finding[] {
   return out;
 }
 
+/**
+ * A stage (docs/yard-design.md) whose median p5 is under SLOW_P5 on a device class that holds it in its other
+ * battles: the stage is heavy, not the device (slow_device names those).
+ */
+function slowStages(snaps: PerfSnap[]): Finding[] {
+  const out: Finding[] = [];
+  const p5 = (xs: PerfSnap[]) => middle(xs.map((s) => num(s.p.p5)));
+  for (const [device, xs] of groupBy(finals(snaps), (s) => s.device)) {
+    for (const [stage, here] of groupBy(xs.filter((s) => stageOfSnap(s) !== ''), stageOfSnap)) {
+      const rest = xs.filter((s) => stageOfSnap(s) !== stage);
+      if (here.length < MIN_SNAPS || rest.length < MIN_SNAPS || p5(here) >= SLOW_P5 || p5(rest) < SLOW_P5) continue;
+      out.push({
+        level: 'warn',
+        rule: 'slow_stage',
+        where: `stage ${stage} on ${device}`,
+        n: here.length,
+        detail: `Median p5 ${p5(here)} fps in this stage's ${here.length} runs, ${p5(rest)} in the ${rest.length} others on ${device}.`,
+        hint: 'The stage is heavy: its horde, its plan of stone and water, or its map mechanic (engine/stage.ts, docs/yard-design.md).',
+      });
+    }
+  }
+  return out;
+}
+
 /** Per device class, the newest two builds with REGRESSION_MIN snapshots each: a p5 drop after a deploy. */
 function fpsRegression(snaps: PerfSnap[]): Finding[] {
   const out: Finding[] = [];
@@ -310,6 +335,7 @@ export function diagnose(snaps: PerfSnap[], anomalies: AnomalyCount[]): Finding[
     ...stalls(measured, anomalies),
     ...errors(anomalies),
     ...slowDevices(measured),
+    ...slowStages(measured),
     ...hitches(measured),
     ...fpsRegression(measured),
   ].sort((a, b) =>

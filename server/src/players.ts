@@ -1,5 +1,5 @@
 import type { Audience } from './audience';
-import { LIMITS, boardId, expPairs, type ClientEvent, type EventBatch, type Game, type Host } from './protocol';
+import { LIMITS, STAGES, boardId, expPairs, type ClientEvent, type EventBatch, type Game, type Host } from './protocol';
 
 // What the backend remembers about each install for retention: the day it was first seen, the
 // later days it came back, what it did on its first day (day 0) and how it got through each board.
@@ -88,9 +88,13 @@ export function retag(p: Pick<Player, 'exp' | 'tester'>, b: Pick<EventBatch, 'ex
   return exp.exp || tester.tester ? { ...exp, ...tester } : null;
 }
 
-/** A `run_end` that cleared its chapter: won, as long as the chapter (runWire.ts RUN_BUILD on `waves`), and no season trial. */
+/**
+ * A `run_end` that cleared its chapter: won, no season trial, and as long as the chapter (runWire.ts RUN_BUILD on
+ * `waves`) or, of a chapter in stages, its last stage (stageWire.ts).
+ */
 export function cleared(p: Record<string, unknown>): boolean {
-  return p.won === true && (p.waves === undefined || p.waves === LIMITS.waves) && p.trial !== true;
+  if (p.won !== true || p.trial === true) return false;
+  return p.stage === undefined ? p.waves === undefined || p.waves === LIMITS.waves : p.stage === STAGES.count;
 }
 
 /** Runs finished on a board up to and including the first won one, and the day of that win after `first` (-1: not yet). */
@@ -189,6 +193,8 @@ export function foldProgress(progress: Record<string, Progress> | undefined, eve
     if (ev.e !== 'run_end') continue;
     const p = ev.p ?? {};
     const chapter = num(p.chapter);
+    // a stage run is no try at the open field's chapter (stageStats.ts counts those)
+    if (p.stage !== undefined) continue;
     // an arena run (its waves past a chapter's) is no step through the chapters, nor a season trial (a hard
     // chapter replayed with a mutator)
     if (chapter < 1 || chapter > LIMITS.chapters || Number(p.waves) > LIMITS.waves || p.trial === true) continue;

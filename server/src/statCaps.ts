@@ -8,7 +8,7 @@ import balance from '../../client/src/meta/balance.json';
 //   blessings   every star blessing (unlocks.ts blessingBonus)
 //   grit        the most tries' worth, on the first uncleared chapter (loadout.ts gritBonus)
 //   novice      a new player's head start, on chapter 1 in normal mode only (loadout.ts noviceBonus)
-// A chapter run may carry all five; a challenge or arena run only the first three. The cap is no
+// A chapter or stage run may carry all five; a challenge or arena run only the first three. The cap is no
 // tighter per chapter than that: a player with everything can replay any chapter, and grit belongs
 // to whichever chapter is the frontier. No source is negative, so neither is any stat.
 
