@@ -1,6 +1,7 @@
-import { CHALLENGE_ID, CLOUD_LIMITS, EVENT_NAMES, EXP_TAG, HOSTS, INTER_PLACES, LIMITS, OFFER_OUTCOMES, OFFER_PLACES, REPLAY_ENDS,
-  RUN_BUILD, checkName, isDice, isGame, keptGame, readCode, type Game, type ChallengeRun, type ClientEvent, type EventBatch, type BoardName,
-  type Host, type PropValue, type Report, type ReplayWire, type RunEntry, type RunReplay } from './protocol';
+import { CHALLENGE_ID, CLOUD_LIMITS, DOORS_OFFERED, DOORS_TAKEN, EVENT_NAMES, EXP_TAG, HOSTS, INTER_PLACES, LIMITS, OFFER_OUTCOMES,
+  OFFER_PLACES, REPLAY_ENDS, RUN_BUILD, STAGES, checkName, isDice, isDoorSign, isGame, keptGame, readCode, yardsFit, type Game,
+  type ChallengeRun, type ClientEvent, type EventBatch, type BoardName, type Host, type PropValue, type Report, type ReplayWire,
+  type RunEntry, type RunReplay, type StageFields } from './protocol';
 
 // Checks what clients send before anything is stored. Pure: each check takes the parsed JSON
 // (unknown) and returns the clean value or the reason it was refused. Anything unexpected is
@@ -55,6 +56,36 @@ function checkProps(v: unknown): Record<string, PropValue> | null {
   return out;
 }
 
+const isStage = (v: unknown): v is number => isInt(v, 1, STAGES.count);
+
+/** The stage a `run_start` or `run_end` names and how far it came: the yards and doors only beside a stage. */
+function stageEventOk(p: Record<string, PropValue>): boolean {
+  if (p.stage === undefined) return p.yards === undefined && p.doors === undefined;
+  return isStage(p.stage) && (p.yards === undefined || isInt(p.yards, 0, STAGES.yards)) &&
+    (p.doors === undefined || (typeof p.doors === 'string' && DOORS_TAKEN.test(p.doors)));
+}
+
+/** A `door` event: where the doors stood, their signs and the one he went through. */
+function doorOk(p: Record<string, PropValue>): boolean {
+  return isInt(p.chapter, 1, LIMITS.chapters) && (p.hard === undefined || typeof p.hard === 'boolean') && isStage(p.stage) &&
+    isInt(p.yard, 1, STAGES.yards - 1) && typeof p.signs === 'string' && DOORS_OFFERED.test(p.signs) && isDoorSign(p.took) &&
+    p.signs.split(',').includes(p.took);
+}
+
+/**
+ * The stage fields of a run that ended on `wave`: none for an open-field run, null for ones no stage run
+ * can have. Never dropped: a field this server does not take refuses the run.
+ */
+function stageOf(v: Record<string, unknown>, wave: number, won: boolean): StageFields | null {
+  const { stage, yards, doors } = v;
+  if (stage === undefined) return yards === undefined && doors === undefined ? {} : null;
+  if (!isStage(stage) || wave > STAGES.waves || (won && wave !== STAGES.waves)) return null;
+  if (yards !== undefined && !isInt(yards, 0, STAGES.yards)) return null;
+  if (doors !== undefined && !(Array.isArray(doors) && doors.length < STAGES.yards && doors.every(isDoorSign))) return null;
+  if (yards !== undefined && !yardsFit(wave, yards, doors?.length)) return null;
+  return { stage, ...(yards !== undefined ? { yards } : {}), ...(doors !== undefined ? { doors: [...doors] } : {}) };
+}
+
 /** A `run_end`'s build fields (RUN_BUILD), where present: each must have its shape. */
 export function runBuildOk(p: Record<string, PropValue>): boolean {
   const is = (k: string, ok: (x: PropValue) => boolean) => p[k] === undefined || ok(p[k]);
@@ -71,19 +102,25 @@ export function runBuildOk(p: Record<string, PropValue>): boolean {
     is('kicks', (x) => isInt(x, 0, RUN_BUILD.maxKicks));
 }
 
+/** The events besides `run_start`, `run_end` and `door` that name the stage of the run they were sent in. */
+const STAGE_EVENTS: ReadonlySet<string> = new Set(['run_resume', 'leave', 'alive', 'perf']);
+
 const oneOf = (list: readonly string[]) => (x: PropValue) => typeof x === 'string' && list.includes(x);
 
 /**
- * The fields runWire.ts names (a run's `waves`, an offer's place and outcome, an interstitial's), where
- * present: each must have its shape.
+ * The fields runWire.ts names (a run's `waves`, an offer's place and outcome, an interstitial's) and
+ * stageWire.ts's (a run's stage, yards and doors), where present: each must have its shape. A `door` has them all.
  */
 export function wireOk(e: string, p: Record<string, PropValue>): boolean {
   const is = (k: string, ok: (x: PropValue) => boolean) => p[k] === undefined || ok(p[k]);
   if (e === 'run_start' || e === 'run_end')
-    return is('waves', (x) => x === LIMITS.arenaWaves || isInt(x, 0, LIMITS.waves)) && is('form', (x) => x === 1 || x === 2);
+    return is('waves', (x) => x === LIMITS.arenaWaves || isInt(x, 0, LIMITS.waves)) && is('form', (x) => x === 1 || x === 2) &&
+      stageEventOk(p);
+  if (e === 'door') return doorOk(p);
   if (e === 'offer') return oneOf(OFFER_PLACES)(p.at) && oneOf(OFFER_OUTCOMES)(p.outcome);
   if (e === 'ad' && p.kind !== undefined) return p.kind === 'inter' && oneOf(INTER_PLACES)(p.at);
-  return true;
+  // an `anomaly`'s `stage` is another thing: the step a launch reached (perfWire.ts AnomalyProps)
+  return !STAGE_EVENTS.has(e) || is('stage', isStage);
 }
 
 function checkEvent(v: unknown, now: number): ClientEvent | null {
@@ -119,7 +156,7 @@ export function checkBatch(v: unknown, now: number): Checked<EventBatch> {
 
 /**
  * A run for the leaderboard; a run that could not have happened is refused. A won run ends on
- * the chapter's last wave; a challenge run may be won earlier (a daily's 20), which misfit
+ * the chapter's last wave, or its stage's; a challenge run may be won earlier (a daily's 20), which misfit
  * checks against its challenge (`anyWin`).
  */
 export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
@@ -133,8 +170,12 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
   const arena = v.arena === true;
   if (v.arena !== undefined && typeof v.arena !== 'boolean') return { ok: false, reason: 'bad board' };
   if (arena && (v.chapter !== 1 || v.hard || v.won)) return { ok: false, reason: 'bad board' };
-  if (!isInt(v.wave, 1, arena ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== LIMITS.waves))
+  const last = v.stage === undefined ? LIMITS.waves : STAGES.waves;
+  if (!isInt(v.wave, 1, arena ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== last))
     return { ok: false, reason: 'bad wave' };
+  // a challenge has no stage yet, nor has the arena
+  const stage = stageOf(v, v.wave, v.won);
+  if (!stage || (stage.stage !== undefined && (arena || anyWin))) return { ok: false, reason: 'bad stage' };
   if (!isInt(v.tenths, v.wave * LIMITS.minSecondsPerWave * 10, LIMITS.maxSeconds * 10)) return { ok: false, reason: 'bad time' };
   if (!isInt(v.level, 1, LIMITS.maxLevel) || !isInt(v.kills, 0, LIMITS.maxKills)) return { ok: false, reason: 'bad stats' };
   if (!isShort(v.monk, 16) || !isShort(v.relic, 16)) return { ok: false, reason: 'bad build' };
@@ -157,6 +198,7 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
       monk: v.monk,
       relic: v.relic,
       ...(arena ? { arena } : {}),
+      ...stage,
       ...(name ?? {}),
     },
   };

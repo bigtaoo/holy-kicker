@@ -22,7 +22,8 @@ export interface Store {
    * Takes a run for its chapter board (boardDocs.ts boardUpdate). A new best with a replay the
    * server can check waits for its re-simulation (`pending`, made `at`; settleBoardRun); one
    * without is not kept (`unverified`). The rank is where the run (or the install's standing
-   * best, for `lower`) places among the shown rows: provisional until it is verified.
+   * best, for `lower`) places among the shown rows: provisional until it is verified. A stage run no
+   * board takes (stageWire.ts ranks) is `unranked`: nothing of it is kept, its name neither.
    */
   submitRun(run: RunEntry, tag: string, replay: ReplayWire | null, now: number): Promise<RunTaken>;
   /** Keeps the name the boards show for `tag`: a portal account's or a dice name. */
@@ -108,7 +109,7 @@ export interface RunTaken {
   rank: number;
   /** A new best for the install, kept and waiting for its re-simulation (`pending`); never for a run not kept. */
   best: boolean;
-  status: 'pending' | 'lower' | 'unverified';
+  status: 'pending' | 'lower' | 'unverified' | 'unranked';
   at: number;
 }
 

@@ -3,11 +3,11 @@ import { boardReplay } from './boardDocs';
 import { challengeFor, misfit } from './challenge';
 import type { CloudVault } from './cloudVault';
 import { holdingsOf, nearCap, unowned, type RunKind } from './owned';
-import { challengeBoardId, type ReplayWire, type RunEntry } from './protocol';
+import { challengeBoardId, ranks, type ReplayWire, type RunEntry } from './protocol';
 import type { Deps, Reply } from './routes';
 import { checkChallengeRun, checkRunPost } from './rules';
 
-// The ranked runs' routes (docs/platforms.md "Leaderboards"): a chapter or arena run for its board,
+// The ranked runs' routes (docs/platforms.md "Leaderboards"): a chapter, stage or arena run for its board,
 // a challenge run for its challenge's. Before a run is kept, its loadout is held against the cloud
 // save its client names (owned.ts): a run claiming what the save does not own is refused; a run whose
 // save cannot be read is kept, flagged `cap` when its stats come near what any save can reach. A
@@ -56,7 +56,8 @@ export async function runRoute(method: string, path: string, body: unknown, d: D
     if (!c.ok) return bad(c.reason);
     const { replay, cloud } = c.value;
     if (!d.allow('install', c.value.run.install)) return INSTALL_LIMITED;
-    const kept = (d.boardReplay ?? boardReplay)(c.value.run, replay);
+    // a stage run no board takes: nothing to check, nothing kept
+    const kept = !ranks(c.value.run) ? null : (d.boardReplay ?? boardReplay)(c.value.run, replay);
     const run = kept ? await vetted(d, cloud, c.value.run, kept, c.value.run.arena ? 'challenge' : c.value.run) : c.value.run;
     if (typeof run === 'string') return bad(`not owned: ${run}`);
     const tag = tagOf(run.install);

@@ -9,7 +9,8 @@ Where the events go: the client sends them to `POST /v1/events` at hk.gamestao.c
 stores each event in the Mongo `events` collection, kept 90 days (`perf` and `anomaly` 28 days).
 It folds each batch into the install's record (`server/src/players.ts`). The dashboard at
 https://hk.gamestao.com/dash reads `GET /v1/stats` (`server/src/stats.ts`, `server/src/perf.ts`,
-`server/src/diagnose.ts`, and `server/src/liveStats.ts` for shares, card opens and event claims). How to read the dashboard: [retention.md](retention.md). The endpoints, the
+`server/src/diagnose.ts`, `server/src/liveStats.ts` for shares, card opens and event claims, and
+`server/src/stageStats.ts` for stage runs). How to read the dashboard: [retention.md](retention.md). The endpoints, the
 storage and the dashboard's data: [server/README.md](../server/README.md).
 
 All paths below are relative to the repository root. `client/src/` is written out once per table
@@ -92,7 +93,7 @@ The batch is built by `Backend.batch` (`net/backend.ts`) and checked by `checkBa
 | Prop value | string of at most 64 chars (`LIMITS.propString`), a finite number, or a boolean | `checkProps` |
 | Event time `t` | at most 7 days late (`LIMITS.late`), 1 day early (`LIMITS.early`) | `checkEvent` |
 | Event name | one of `EVENT_NAMES`; anything else fails the whole batch | `checkEvent` |
-| Shapes per event | `run_end` build fields (`runBuildOk`); `waves` and `form` on runs, `offer` places and outcomes, interstitial `ad` places (`wireOk`) | `server/src/rules.ts` |
+| Shapes per event | `run_end` build fields (`runBuildOk`); `waves` and `form` on runs, `offer` places and outcomes, interstitial `ad` places (`wireOk`); `stage`, `yards`, `doors` and the `door` event ([Stage runs](#stage-runs-not-sent-yet)) | `server/src/rules.ts` |
 | Client queue | 300 events (`QUEUE_CAP`, `client/src/net/events.ts`); past that the oldest are dropped | `EventQueue.push` |
 | Anomalies | 3 of each kind per session (`ANOMALY_CAP`); 20 stashed offline (`STASH_MAX`, `client/src/net/anomalyStash.ts`) | `AnomalyCap` in `client/src/net/anomaly.ts` |
 | Perf `mid` snapshots | at most 5 a run (`PERF_MID_MAX`), one look every 180 battle seconds (`PERF_MID_SECS`), sent only when `perfTrouble`; no snapshot under 5 s (`PERF_MIN_SECS`, `client/src/game/perfMeter.ts`) | `PerfReport` in `client/src/net/perfReport.ts` |
@@ -367,6 +368,44 @@ A run kept from an earlier launch picked up again. It sends no `run_start`.
 
 - `foldDayZero` (`server/src/players.ts`) treats it like `alive`: last seen in a run at `wave`.
 - Not read: `chapter`, `hard`.
+
+## Stage runs (not sent yet)
+
+**No client sends any of this yet.** The server takes and reads it, for the redesign that plays a
+chapter as five stages of four walled yards and a hall (docs/yard-design.md, `server/src/stageWire.ts`).
+A malformed field fails its batch, as any other. Events without a `stage` are the open field's.
+
+Fields on the run events, beside the ones each sends today:
+
+| Prop | Type | Meaning | On |
+|---|---|---|---|
+| `stage` | number 1–5 | The stage of its chapter. | `run_start`, `run_resume`, `run_end`, `leave`, `alive`, `perf` |
+| `hard` | boolean | Hard mode (`run_start`, `run_resume` and `run_end` send it already). | `perf` |
+| `yards` | number 0–4 | Yards cleared: 4 for a run that reached the hall or won. | `run_end` |
+| `doors` | string | The signs taken, in order, comma-joined, empty for none (`coin,elite,sutra`). | `run_end` |
+
+A stage run's `waves` is 17: four waves a yard and the hall.
+
+`door`, one per door walked through between two yards. The hall's door carries no sign and sends none.
+
+| Prop | Type | Meaning |
+|---|---|---|
+| `chapter` | number | The chapter. |
+| `hard` | boolean | Hard mode. |
+| `stage` | number 1–5 | The stage. |
+| `yard` | number 1–3 | The yard it leaves. |
+| `signs` | string | The signs offered, comma-joined, in any order: two, one alone on a first run. |
+| `took` | `sutra`, `medicine`, `coin`, `elite`, `merchant`, `blood`, `bell`, `stele`, `mark` | The sign taken, one of `signs` (`DOOR_SIGNS`, the engine's `SIGN_IDS`). |
+
+**Read by**:
+
+- `tallyStage` (`server/src/stageStats.ts`) folds `run_end` (`chapter`, `hard`, `stage`, `trial`, `won`,
+  `gaveUp`, `tenths`, `yards`) and `door` (all but `yard`) into the dashboard's "Stages" section. A
+  stage run's `run_end` stays out of "Boards" and "First clears" (`foldProgress`), and counts as a
+  cleared chapter only when it won stage 5 (`cleared`, `server/src/players.ts`).
+- `perfOf` (`server/src/perf.ts`) makes frame rates by stage of `perf`'s `chapter`, `hard` and `stage`,
+  and `diagnose` (`server/src/diagnose.ts`) the finding `slow_stage`.
+- Not read: `doors` on `run_end`, `yard` on `door`, `stage` on the other events.
 
 ## ad
 

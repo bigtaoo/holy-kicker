@@ -19,7 +19,7 @@ const run = (o: Partial<RunEntry> = {}): RunEntry => ({ install: 'install00001',
   won: false, wave: 10, tenths: 900, level: 5, kills: 0, monk: 'novice', relic: 'staff', ...o });
 
 /** A fresh store per test, closed (and its data dropped) after it. */
-function fresh<T>(open: Open<T>): () => T {
+export function fresh<T>(open: Open<T>): () => T {
   let cur: { it: T; done?: () => Promise<void> } | null = null;
   beforeEach(async () => {
     cur = await open();

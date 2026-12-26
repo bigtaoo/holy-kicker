@@ -29,6 +29,7 @@ section h2 { font-size: 15px; margin: 0 0 4px; }
 .kpi span { color: var(--dim); font-size: 12px; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.list, td.list { text-align: left; white-space: normal; min-width: 200px; }
 th:first-child, td:first-child { text-align: left; }
 th { color: var(--dim); font-weight: 600; font-size: 12px; }
 .cell { border-radius: 4px; padding: 2px 6px; }
@@ -136,6 +137,7 @@ function render(s) {
     section('Who comes back the next day', 'Installs whose next day is over, split by what they did on day 0. The bar is the share back on day 1, the line the average. Groups with fewer than 20 installs are noise.', drivers(s, ret[0].p)),
     section('Where the first run ended', 'The wave new players\' first finished run ended on, and the share of them back the next day. A pile-up at one wave is a difficulty wall.', firstRun(s)),
     section('Boards', 'All finished runs in the window, and the waves the lost ones ended on: light for died, blue for given up. Labelled waves are bosses (mid-bosses on 20 and 35, the chapter boss on 50); a spike there is a boss wall. A row marked short is runs shorter than the chapter (the first run\'s 20 waves, a daily): never a clear. A row marked trial is season trial runs (the hard chapter with the season\'s mutator), kept out of the hard chapter\'s row and its clears.', boards(s)),
+    section('Stages', 'Runs of chapters in stages (docs/yard-design.md), by stage: 3-2 is chapter 3\u2019s second, H3-2 the same in hard mode; the boards above are the open field\u2019s only. Won and lost length are the medians of the runs won and lost (given up counts as lost). Yards cleared is the share of the runs that ended with 0 to 4 yards behind them: 4 reached the hall. Doors: each pair of signs offered and which was taken; a first run\u2019s doors offer one sign and are left out.', stages(s)),
     section('First clears', 'Of the new installs in the window: how many finished a run on a board, how many have cleared it, and the median days since their first day and runs (the won one too) it took them. Players still stuck are not in the medians, so read them with the clear share. Choose a long window for the last chapters.', clears(s)),
     section('Economy', 'What the lobby sold and what it paid out in the window, counted by event over the whole traffic (the experiment box does not narrow it). Buys: by item and how (a chest by how it was opened, a patrol by how it was paid, results for the results\u2019 power-up), with the copper and jade spent and what a chest or patrol paid back. Claims: by kind, a return gift by its tier, a gift code and an event by id, with what they paid. Installs: how many different installs sent them (docs/retention.md \u201cEconomy\u201d).', economy(s)),
     section('Live ops', 'Share cards sent from the results (ok: the sheet sent it, the picture saved, the link copied) and the launches their links brought; the rewards of each event claimed step by step in the window; every gift code\'s uses so far (all time, not the window). Codes and events change with build/codes.mjs and build/live.mjs (docs/retention.md).', liveOps(s)),
@@ -247,7 +249,7 @@ function perf(s) {
   const p = s.perf;
   if (!p?.byDevice.length) return '<p class="hint">No perf snapshots in the window.</p>';
   const worst = p.worst.length ? `<h3 style="font-size:13px;margin:12px 0 2px">Worst snapshots (30+ battle seconds, lowest p5)</h3><table><tr><th>day</th><th>host</th><th>build</th><th>device</th><th>system</th><th>gpu</th><th>mem GB</th><th>cores</th><th>secs</th><th>fps</th><th>p5</th><th>lowest level</th><th>mobs</th>${PACING_TH}<th>texture MB</th><th>nodes</th></tr>${p.worst.map((w) => `<tr><td>${esc(w.day)}</td><td>${esc(w.host)}</td><td>${esc(w.build)}</td><td>${esc(w.device)}</td><td>${esc(w.os)}</td><td>${esc(w.gpu)}</td><td>${w.mem || '?'}</td><td>${w.cores || '?'}</td><td>${w.secs}</td><td>${fpsCell(w.fps)}</td><td>${fpsCell(w.p5)}</td><td>${esc(w.lvMin)}</td><td>${w.mobs}</td>${pacingCells(w.pacing)}<td>${orDash(w.texMB)}</td><td>${orDash(w.nodes)}</td></tr>`).join('')}</table>` : '';
-  return `${perfTable('device', p.byDevice)}${perfTable('system', p.byOs)}${perfTable('build', p.byBuild)}${worst}`;
+  return `${perfTable('device', p.byDevice)}${perfTable('system', p.byOs)}${perfTable('build', p.byBuild)}${perfTable('stage', p.byStage || [])}${worst}`;
 }
 
 function anomalies(s) {
@@ -361,6 +363,45 @@ function lostChart(b) {
       ${boss || w % 10 === 0 || w === 1 ? `<text x="${x}" y="${H - 2}"${boss ? ' style="fill:var(--bad);font-weight:700"' : ''}>${w}</text>` : ''}</g>`;
   }).join('');
   return `<h3 style="font-size:13px;margin:12px 0 2px">${esc(b.board)} · ${lost} lost</h3><svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="none" style="height:90px">${bars}<text x="2" y="10">${max}</text></svg>`;
+}
+
+const clock = (secs) => (secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : '–');
+
+/** Per stage its runs, lengths and yards cleared, then the doors over all stages (src/stageStats.ts). */
+function stages(s) {
+  const list = s.stages || [];
+  if (!list.length) return '<p class="hint">No stage runs in the window.</p>';
+  const table = `<table><tr><th>stage</th><th>runs</th><th>won</th><th>win rate</th><th>gave up</th><th>won length</th><th>lost length</th>${[0, 1, 2, 3, 4].map((y) => `<th>${y} yards</th>`).join('')}<th class="list">doors taken</th></tr>${list.map((r) => {
+    const told = r.yards.reduce((a, n) => a + n, 0);
+    const taken = new Map();
+    for (const d of r.doors) taken.set(d.took, (taken.get(d.took) || 0) + d.n);
+    return `<tr><td>${esc(r.stage)}</td><td>${r.runs}</td><td>${r.won}</td><td>${fmt(pct(r.won, r.runs))}</td><td>${r.gaveUp}</td><td>${clock(r.wonSecs)}</td><td>${clock(r.lostSecs)}</td>${r.yards.map((n) => `<td>${fmt(pct(n, told))}</td>`).join('')}<td class="list">${esc([...taken].sort((a, b) => b[1] - a[1]).map(([sign, n]) => `${sign} ${n}`).join(', ')) || '–'}</td></tr>`;
+  }).join('')}</table>`;
+  return table + doors(list);
+}
+
+/** How often each sign was taken when it stood beside another, and each pair's split. */
+function doors(list) {
+  const pairs = new Map(), signs = new Map();
+  for (const { signs: pair, took, n } of list.flatMap((r) => r.doors)) {
+    const both = pair.split(',');
+    if (both.length < 2) continue;
+    const p = pairs.get(pair) || { n: 0, first: 0 };
+    p.n += n;
+    if (took === both[0]) p.first += n;
+    pairs.set(pair, p);
+    for (const sign of new Set(both)) {
+      const g = signs.get(sign) || { offered: 0, taken: 0 };
+      g.offered += n;
+      if (sign === took) g.taken += n;
+      signs.set(sign, g);
+    }
+  }
+  if (!pairs.size) return '';
+  const rate = (g) => pct(g.taken, g.offered) || 0;
+  const bySign = `<div><h3>By sign</h3><table><tr><th>sign</th><th>offered</th><th>taken</th></tr>${[...signs].sort((a, b) => rate(b[1]) - rate(a[1])).map(([sign, g]) => `<tr><td>${esc(sign)}</td><td>${g.offered}</td><td>${fmt(pct(g.taken, g.offered))}</td></tr>`).join('')}</table></div>`;
+  const byPair = `<div><h3>By pair</h3><table><tr><th>signs</th><th>offered</th><th>took the first</th></tr>${[...pairs].sort((a, b) => b[1].n - a[1].n).map(([pair, p]) => `<tr><td>${esc(pair.replace(',', ' or '))}</td><td>${p.n}</td><td>${fmt(pct(p.first, p.n))}</td></tr>`).join('')}</table></div>`;
+  return `<div class="drivers" style="margin-top:12px">${bySign}${byPair}</div>`;
 }
 
 function clears(s) {
