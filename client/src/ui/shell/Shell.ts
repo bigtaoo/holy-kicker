@@ -353,6 +353,8 @@ export class Shell {
     void this.withArt(v.replay.config.chapter, v.replay.config.monk, async () => {
       const { replayScreen } = await import('./run/runKit');
       const { app, platform, art, scene, stick, sound, quality } = this;
+      // the lobby goes at once, as for a run: left up under the wipe it would draw the art freed below
+      this.setScreen(null);
       this.setScreen(
         replayScreen(v, { app, platform, art, scene, stick, sound, quality, ui: this.screens.ui, back: () => this.showLobby() }),
       );
