@@ -11,6 +11,7 @@ export const monkEn = {
     chapterTitle: 'Chapter {n}: {name}',
     unlockAtChapter: 'Clear chapter {n} to unlock',
     hardLocked: 'Clear this chapter with 3 stars to open hard mode',
+    hardLockedStages: 'Earn {n} of {of} stars in this chapter to open hard mode',
     relic: 'Relic',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkEn = {
     cleared: 'Chapter cleared!',
     hardCleared: 'Hard chapter cleared!',
     hardUnlocked: '3 stars! Hard mode open for this chapter',
+    hardUnlockedStages: '{n} stars! Hard mode open for this chapter',
     copper: 'Copper +{n}',
     nextChapter: 'Next chapter',
     grit: 'Grit ×{n}: the next try here is stronger',

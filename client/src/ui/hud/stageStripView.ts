@@ -1,5 +1,6 @@
 import { Container, type Text } from 'pixi.js';
 import { t } from '../../i18n';
+import { lanternGlyph } from '../economy/economyBits';
 import { GEAR_TILE, gearTiles } from '../gear/gearTiles';
 import type { Screen, UiFrame } from '../layout/uiLayout';
 import { spot } from '../layout/spots';
@@ -11,15 +12,17 @@ import { panelKey } from '../widgets/panelKeys';
 import { starRow } from '../widgets/stars';
 import { label } from '../widgets/text';
 import { iconSprite, type IconSheet } from './buildBar';
-import { stripPlan, type StageReward } from './stageStrip';
+import { shownCopper, stripPlan, type DoubleOffer, type StageReward } from './stageStrip';
 
 // The strip of a won stage (stageStrip.ts says what is on it and where): the slip rises in, its stars stamp
 // down, the rewards come in one after another and the two buttons last. The field above stays live, so the
-// strip takes no taps but the buttons'.
+// strip takes no taps but the buttons'. Where the host has an ad, a small "x2" beside the copper plays it;
+// the way on stays open meanwhile.
 
-/** A reward's icon, the gap to its number and the number's size; the chest's icon and the coins in it. */
+/** A reward's icon, the gap to its number and the number's size; the chest's icon; the ad's button. */
 const CHIP = { icon: 92, gap: 10, text: 64 };
-const CHEST = { icon: 124, gap: 14 };
+const CHEST = 124;
+const DOUBLE = { w: 216, h: 112, text: 60 };
 /** The first star lands this long after the slip starts to rise, each later one this much after it. */
 const STAMP = { first: 0.35, gap: 0.16 };
 
@@ -27,6 +30,8 @@ export interface StageStripActions {
   /** On to the next stage: the default button, and what the open door does. */
   next: () => void;
   lobby: () => void;
+  /** Plays the ad that doubles the copper; true once it paid. */
+  double?: () => Promise<boolean>;
 }
 
 export class StageStripView implements Screen {
@@ -34,12 +39,19 @@ export class StageStripView implements Screen {
   private readonly reveal = new StepReveal();
   /** A button was pressed: nothing leaves twice. */
   private left = false;
+  private frame: UiFrame | null = null;
+  private offer: DoubleOffer = 'hidden';
 
   constructor(private readonly reward: StageReward, private readonly actions: StageStripActions, private readonly icons: IconSheet,
     /** A desktop: the buttons show their keys. */
-    private readonly keys: boolean) {}
+    private readonly keys: boolean,
+    /** Whether an ad is there to double the copper. */
+    adAvailable: Promise<boolean> = Promise.resolve(false)) {
+    if (actions.double && reward.copper > 0) void adAvailable.then((ok) => ok && this.setOffer('offered'));
+  }
 
   layout(f: UiFrame): void {
+    this.frame = f;
     this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.reveal.reset();
     const items = this.items();
@@ -58,10 +70,10 @@ export class StageStripView implements Screen {
     this.reveal.rise(stars, 0);
     stars.children.slice(0, this.reward.stars).forEach((s, i) => this.reveal.stamp(s, STAMP.first + i * STAMP.gap));
 
-    items.forEach(({ view, counts }, i) => {
+    items.forEach(({ view, counts, live }, i) => {
       view.position.set(p.items[i].x, p.items[i].y);
       view.scale.set(p.scale);
-      view.eventMode = 'none';
+      if (!live) view.eventMode = 'none';
       this.view.addChild(view);
       const at = this.reveal.rise(view, 3 + i);
       for (const c of counts) this.reveal.count(c.text, c.total, at + 0.1);
@@ -99,14 +111,37 @@ export class StageStripView implements Screen {
     this.view.destroy({ children: true });
   }
 
-  /** What was paid, left to right: the copper, the chest with what it held, the gear. */
+  /** What was paid, left to right: the copper with the ad that doubles it, the lanterns, the chest waiting in the lobby, the gear. */
   private items(): Item[] {
-    const { copper, chest, drops } = this.reward;
+    const { chest, drops, lanterns } = this.reward;
+    const copper = shownCopper(this.reward, this.offer);
     const items: Item[] = [];
-    if (copper > 0) items.push(chip(this.icons, 'copper', copper, COLORS.copper));
-    if (chest) items.push(chestItem(this.icons, chest));
+    if (copper > 0) items.push(chip(iconSprite(this.icons, 'copper', CHIP.icon), CHIP.icon, `+${copper}`, COLORS.copper, copper));
+    if (this.offer === 'offered' || this.offer === 'playing') items.push(this.doubleItem());
+    if (lanterns) items.push(chip(lanternGlyph(CHIP.icon), CHIP.icon, `+${lanterns}`, COLORS.saffron, lanterns));
+    if (chest) items.push(chip(iconSprite(this.icons, 'chest', CHEST), CHEST, t('gear.count', { n: 1 }), COLORS.jade));
     for (const view of gearTiles(drops, this.icons)) items.push({ view, w: GEAR_TILE, counts: [] });
     return items;
+  }
+
+  /** The ad's button, about its middle like every reward. */
+  private doubleItem(): Item {
+    const b = button(this.offer === 'playing' ? '…' : '×2', DOUBLE.w, DOUBLE.h, () => this.double(), { size: DOUBLE.text, video: true });
+    const view = new Container();
+    view.addChild(spot('double', b));
+    return { view, w: DOUBLE.w, counts: [], live: true };
+  }
+
+  private double(): void {
+    if (this.offer !== 'offered' || !this.actions.double) return;
+    this.setOffer('playing');
+    void this.actions.double().then((paid) => this.setOffer(paid ? 'paid' : 'offered'), () => this.setOffer('offered'));
+  }
+
+  /** An ad may end after the way on was taken: nothing is left to draw then. */
+  private setOffer(offer: DoubleOffer): void {
+    this.offer = offer;
+    if (this.frame && !this.view.destroyed) this.layout(this.frame);
   }
 
   private leave(go: () => void): void {
@@ -121,42 +156,22 @@ interface Item {
   view: Container;
   w: number;
   counts: { text: Text; total: number }[];
+  /** It takes taps. */
+  live?: boolean;
 }
 
-/** An icon with "+n" beside it. */
-function chip(icons: IconSheet, id: string, total: number, color: number): Item {
+/** An icon `size` wide with `text` beside it, which counts up to `total` when there is one. */
+function chip(icon: Container | null, size: number, text: string, color: number, total?: number): Item {
   const inner = new Container();
-  const s = iconSprite(icons, id, CHIP.icon);
-  if (s) {
-    s.x = CHIP.icon / 2;
-    inner.addChild(s);
+  if (icon) {
+    icon.x = size / 2;
+    inner.addChild(icon);
   }
-  const text = label(`+${total}`, CHIP.text, color, { stroke: { color: COLORS.outline, width: 8 } });
-  text.anchor.set(0, 0.5);
-  text.x = CHIP.icon + CHIP.gap;
-  inner.addChild(text);
-  return centred(inner, text.x + text.width, [{ text, total }]);
-}
-
-/** The chest and what was in it. */
-function chestItem(icons: IconSheet, held: { copper: number; jade: number }): Item {
-  const inner = new Container();
-  const s = iconSprite(icons, 'chest', CHEST.icon);
-  if (s) {
-    s.x = CHEST.icon / 2;
-    inner.addChild(s);
-  }
-  let x = CHEST.icon;
-  const counts: Item['counts'] = [];
-  for (const c of [held.copper > 0 && chip(icons, 'copper', held.copper, COLORS.copper),
-    held.jade > 0 && chip(icons, 'jade', held.jade, COLORS.jade)]) {
-    if (!c) continue;
-    c.view.x = x + CHEST.gap + c.w / 2;
-    x += CHEST.gap + c.w;
-    inner.addChild(c.view);
-    counts.push(...c.counts);
-  }
-  return centred(inner, x, counts);
+  const line = label(text, CHIP.text, color, { stroke: { color: COLORS.outline, width: 8 } });
+  line.anchor.set(0, 0.5);
+  line.x = size + CHIP.gap;
+  inner.addChild(line);
+  return centred(inner, line.x + line.width, total === undefined ? [] : [{ text: line, total }]);
 }
 
 /** `inner`, laid out from x 0 to `w`, about its middle. */

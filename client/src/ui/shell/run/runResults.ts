@@ -10,6 +10,7 @@ import { noteFall } from '../../../meta/falls';
 import type { FoeId } from '../../../meta/foes';
 import { doubleCopper, settleRun, type Reward } from '../../../meta/progress';
 import { lessonCards, takeLesson } from '../../../meta/techniques';
+import type { SaveData } from '../../../meta/save';
 import { trainNode } from '../../../meta/training';
 import { lobbyWaiting, lossStep, takeStep, waitingCount } from '../../../meta/waiting';
 import { afterRun } from '../../../meta/welcome';
@@ -57,31 +58,87 @@ export function settleChapter(k: SettleKit, e: ChapterEnd): void {
   const { reward, save: played } = settleRun(noteFall(timed, chapter, hard, s), { chapter, hard, waves, length: s.config.waves,
     offerings: p.offerings, altars: s.ground?.altars ?? 0, wayside: s.variety?.copper, curses: s.variety?.curses.map((c) => c.wave),
     evolved: evolvedIn(p), foes, kills: k.kills, revived: p.revives < s.config.revives, lowest: p.lowest, relic: p.relicId });
+  const { paid, cards } = payRun(k, s, { reward, played, waves, won });
+  const share = k.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
+  showResults(k, { ...paid, time }, {
+    waves,
+    rank: e.rank,
+    fall: s.outcome === 'lost' ? e.fall : null,
+    cards,
+    review: buildReview(p),
+    share,
+    pose: poseOf(k, s),
+    again: () => h.play(chapter, undefined, 'again'),
+    // a first clear's way on is the chapter it opened
+    onward: reward.firstClear && (h.save().chapter !== chapter || h.save().hard !== hard)
+      ? { chapter: h.save().chapter, go: () => h.play(h.save().chapter, undefined, 'next') }
+      : null,
+  });
+}
+
+/** The hero as his results pose him: the run's monk in the dye he wears. */
+export function poseOf(k: SettleKit, s: SimState): PoseInput {
+  const { monk } = s.players[0];
+  return { rig: wornRig(k.host.art, monk, wornDye(k.host.save(), monk)?.id ?? null), won: s.outcome === 'won' };
+}
+
+/** A run settled into its reward and the save it made, `won` when it finished its chapter. */
+export interface Settled {
+  reward: Reward;
+  played: SaveData;
+  /** The waves it counted as. */
+  waves: number;
+  won: boolean;
+}
+
+/**
+ * What a run brings beside its own pay, a chapter's and a stage's alike: the task boards, the first
+ * run's gift and lesson, a running event's extras. It is all committed here, before anything shows it,
+ * so closing the tab afterwards keeps it.
+ */
+export function payRun(k: SettleKit, s: SimState,
+  { reward, played, waves, won }: Settled): { paid: Reward; cards: [SpellId, SpellId] | null } {
+  const h = k.host;
+  const { chapter, hard } = k;
   const after = afterRun(played, Date.now(), k.tally(s, waves, reward.stars, waves, chapter));
   const { gift } = after;
   // a running event's lanterns and a copper bounty's extra (meta/events.ts), shown with the copper the run paid
   const events = eventRun(after.save, Date.now(), { waves, hard, won, copper: reward.copper });
-  const paid = { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent,
-    carried: events.carried?.haul };
   // the first run's lesson: its two technique cards, the first one taken until the player taps the other
-  const cards = s.config.firstRun ? lessonCards(p.spells) : null;
+  const cards = s.config.firstRun ? lessonCards(s.players[0].spells) : null;
   const save = cards ? takeLesson(events.save, cards[0]) : events.save;
-  // paid before the results show, so closing the tab now keeps the reward
   h.commit(save);
   if (gift) h.net.track('claim', { what: 'gift', n: 0, copper: gift.copper, jade: gift.jade, drops: gift.drops.length });
   if (events.carried) h.net.track('claim', events.carried.track);
-  if (paid.firstClear || paid.intro) h.portal.celebrate();
+  if (reward.firstClear || reward.intro) h.portal.celebrate();
   // a chapter cleared for the first time past the first one, or in hard mode: the moment to ask for a rating (iOS)
-  if (paid.firstClear && (chapter >= 2 || hard)) h.platform.gameService?.askReview();
-  const share = k.share(s, run, 'chapter', reachedWave(waves, reward.intro ? waves : BALANCE.waves), won ? reward.stars : 0);
-  showResults(k, { ...paid, gift, time, tomorrow: tomorrowFor(h, save) }, waves, e.rank, s.outcome === 'lost' ? e.fall : null, cards,
-    buildReview(p), share, { rig: wornRig(h.art, p.monk, wornDye(save, p.monk)?.id ?? null), won });
+  if (reward.firstClear && (chapter >= 2 || hard)) h.platform.gameService?.askReview();
+  return {
+    paid: { ...reward, copper: reward.copper + events.bonus, lanterns: events.lanterns, bounty: events.percent,
+      carried: events.carried?.haul, gift, tomorrow: tomorrowFor(h, save) },
+    cards,
+  };
 }
 
-function showResults(k: SettleKit, reward: Reward, waves: number, rank: Promise<RankNote>, fall: DownInfo | null,
-  cards: [SpellId, SpellId] | null, review: BuildReview | null, share: ShareOffer | null, pose: PoseInput): void {
+/** What the results show beside the reward, and where they lead. */
+export interface ResultsPage {
+  waves: number;
+  rank: Promise<RankNote>;
+  fall: DownInfo | null;
+  cards: [SpellId, SpellId] | null;
+  review: BuildReview | null;
+  share: ShareOffer | null;
+  pose: PoseInput;
+  /** Starts the same chapter or stage again. */
+  again: () => void;
+  /** What the run opened, to go on to in place of playing again: its chapter (for the preview) and what starts it. */
+  onward: { chapter: number; go: () => void; label?: 'results.nextStage' } | null;
+}
+
+/** Shows a paid run's results, a chapter's or a stage's. */
+export function showResults(k: SettleKit, reward: Reward, page: ResultsPage): void {
   const h = k.host;
-  const { chapter, hard } = k;
+  const { waves, rank, fall, cards, review, share, pose, onward } = page;
   let leaving = false;
   // the interstitial sits on the break after the results (adPacing.ts: at most one every few minutes of play), never
   // inside a run, never after the first run (the tutorial) and never on Play again, which keeps the player playing
@@ -90,9 +147,6 @@ function showResults(k: SettleKit, reward: Reward, waves: number, rank: Promise<
     leaving = true;
     void (at && h.save().runs > 1 ? h.ads.midgame(k.inter(at)) : Promise.resolve()).then(then);
   };
-  // a lost run's way back is the same chapter again (not the tutorial: firstRunDone is set), a first clear's the chapter it opened
-  const save = h.save();
-  const opened = reward.firstClear && (save.chapter !== chapter || save.hard !== hard);
   h.setScreen(new ResultsScreen(reward, waves, {
     double: async () => {
       const paid = await h.rewarded('double');
@@ -100,24 +154,23 @@ function showResults(k: SettleKit, reward: Reward, waves: number, rank: Promise<
       return paid;
     },
     next: (tab) => leave(() => h.showLobby(tab), 'results_lobby'),
-    again: !reward.firstClear
-      ? () => leave(() => h.play(chapter, undefined, 'again'), null)
-      : opened
-      ? () => leave(() => h.play(h.save().chapter, undefined, 'next'), 'results_next')
-      : null,
+    // a lost run's way back is the same chapter again (not the tutorial: firstRunDone is set), a first clear's the chapter it opened
+    again: onward ? () => leave(onward.go, 'results_next') : reward.firstClear ? null : () => leave(page.again, null),
+    onward: onward && (onward.label ?? 'results.nextChapter'),
     waiting: () => waitingCount(lobbyWaiting(h.save(), Date.now())),
-    step: () => (reward.firstClear ? null : lossStep(h.save())),
+    step: () => (reward.firstClear || onward ? null : lossStep(h.save())),
     upgrade: (step) =>
       leave(() => {
         const done = takeStep(h.save(), step);
         h.commit(done.save);
         for (const node of done.trained) h.net.track('buy', { item: 'train', node, spent: trainNode(node).cost, from: 'results' });
         if (step.tab === 'gear') h.net.track('buy', { item: 'merge', n: step.n, spent: done.spent, from: 'results' });
-        h.play(chapter, undefined, 'again');
+        page.again();
       }, null),
-    daily: fall ? dailyOffer(h, leave) : null,
+    // the challenge is the shorter run beside a chapter's fifty waves, not beside a stage
+    daily: fall && !reward.stage ? dailyOffer(h, leave) : null,
     // the opened chapter's art, loaded now for its preview and the run Next chapter starts
-    preview: opened ? chapterLook(h.platform, h.scene, h.art, save.chapter).catch(() => null) : undefined,
+    preview: reward.firstClear && onward ? chapterLook(h.platform, h.scene, h.art, onward.chapter).catch(() => null) : undefined,
     lesson: cards && { cards, chosen: () => h.save().technique, pick: (id) => h.commit(takeLesson(h.save(), id)) },
     review,
     share,

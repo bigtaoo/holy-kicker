@@ -10,6 +10,7 @@ import { evolvedIn } from '../../../meta/codex';
 import { bestTime } from '../../../meta/clearTimes';
 import { runPast } from '../../../meta/falls';
 import { loadout } from '../../../meta/loadout';
+import { stageLoadout } from '../../../meta/stageSettle';
 import { copperPerWave, isCleared, runWaves, stage, type Tab } from '../../../meta/progress';
 import { dropRun, type SavedRun } from '../../../meta/resume';
 import { keepRun, loadRun } from '../../../meta/runKeep';
@@ -32,7 +33,7 @@ import { timerShown } from '../../hud/clearTime';
 import type { ChallengeFlow } from '../../challenge/challengeFlow';
 import type { RankNote } from '../../results/resultsParts';
 import { RunHud } from '../../hud/RunHud';
-import { endsOnStrip, stripFoot, type StageReward } from '../../hud/stageStrip';
+import { endsOnStrip, stripFoot } from '../../hud/stageStrip';
 import { runSwitches } from '../../hud/pausePanel';
 import { kickSpot } from '../../hud/kickHint';
 import { keepLanguage } from '../../panels/settingsPanel';
@@ -47,7 +48,7 @@ import { runShare, type WeeklyLink } from './runShare';
 import { settleArena, settleChallenge, settleTrial, settleYard, type SettleKit } from './runEnds';
 import { settleChapter } from './runResults';
 import { runSetupFor, trackStart } from './runStart';
-import { endStage, stageBest } from './stageEnd';
+import { endStage, stageBest, stripDouble, type StageOut } from './stageEnd';
 import type { CardKind } from '../../share/shareCard';
 import type { ShareOffer } from '../../share/shareOffer';
 import type { Screen } from '../../layout/uiLayout';
@@ -108,7 +109,8 @@ export class RunFlow {
   private hard = false; // the run in play is hard mode
   private yard = false; // it is in the yards (?direct&yard, or a stage from the lobby): not kept for the next launch
   private ranked = false; // a run under the normal rules, which may go on a board; a link's yards never
-  private told = false; // its `run_end` is out: a won stage's goes as the strip comes up, before the run leaves the screen
+  /** A stage's end, reported and paid: a won one's as its strip comes up, before the run leaves the screen. */
+  private told: StageOut | null = null;
   /** Free revives (training) left in this run; they come before the rewarded-ad one. */
   private freeRevives = 0;
   kills = 0; // enemies defeated in this run, for the daily tasks
@@ -133,7 +135,7 @@ export class RunFlow {
     const h = this.host;
     const yard = (this.yard = !left && pick === 'yard');
     const stagePick = yard ? h.scene.stage : null;
-    this.told = false;
+    this.told = null;
     const live = !!stagePick?.live; // a stage from the lobby: the save's own run
     // the yard prototype and a link's 1-1 play a fresh account's first run, whatever the save says; a link's later stage
     // plays with the gear it was tuned with (dev/stageKit.ts), else the save's
@@ -149,7 +151,7 @@ export class RunFlow {
     h.setScreen(null);
     // no run draws the lobby
     h.freeLobbyArt();
-    const lo = loadout(save, chapter, this.hard);
+    const lo = live && stagePick ? stageLoadout(save, stagePick) : loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena || trial ? 0 : lo.freeRevives;
     const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo, stage: stagePick,
@@ -334,7 +336,7 @@ export class RunFlow {
     const at = this.yard ? h.scene.stage : null;
     if (!game || !hud || !at) return false;
     // told and kept now, as the page may be closed on the strip
-    const reward = this.tellStage(game);
+    const reward = this.tellStage(game)?.strip ?? null;
     if (!endsOnStrip(at.stage, reward)) return false;
     const leave = (then: () => void) => {
       if (this.game !== game) return;
@@ -345,7 +347,8 @@ export class RunFlow {
       h.scene.stage = { ...at, stage: at.stage + 1 };
       h.play(at.chapter, undefined, 'next', 'yard');
     });
-    hud.showStrip(reward, { next, lobby: () => leave(() => h.showLobby()) });
+    const { double, available } = stripDouble(this.kit, reward);
+    hud.showStrip(reward, { next, lobby: () => leave(() => h.showLobby()), double }, available);
     game.openWay(stripFoot, next);
     return true;
   }
@@ -357,15 +360,17 @@ export class RunFlow {
     return { fall: this.watch?.fall ?? null, replay, kicks: this.watch?.kicks ?? null };
   }
 
-  /** Reports a stage's run and keeps a won one (stageEnd.ts), once: what its strip shows. Nothing for a prototype yard. */
-  private tellStage(game: Game): StageReward | null {
+  /** Reports a stage's run and pays it (stageEnd.ts), once: what its strip or its results show. Nothing for a prototype yard. */
+  private tellStage(game: Game): StageOut | null {
     const s = game.engine.state;
     const at = this.host.scene.stage;
-    if (this.told || !at || !stageProps(s).stage) return null;
-    this.told = true;
+    if (this.told || !at || !stageProps(s).stage) return this.told;
     const { fall, replay, kicks } = this.left(game);
-    this.report(s, this.ranked, fall, replay, kicks);
-    return s.outcome === 'won' ? endStage(this.host, s, at) : null;
+    const foes = new Set(this.watch?.foes);
+    noteFoes(s, foes);
+    const { end, rank } = this.report(s, this.ranked, fall, replay, kicks);
+    this.told = endStage(this.kit, { s, at, waves: end.waves, rank, fall, foes: [...foes] });
+    return this.told;
   }
 
   /** Takes the run in play off screen, over. */
@@ -385,9 +390,9 @@ export class RunFlow {
     if (!game) return;
     const s = game.engine.state;
     if (this.yard) {
-      this.tellStage(game);
+      const results = this.tellStage(game)?.results;
       this.close(game);
-      return settleYard(this.host, s);
+      return results ? results() : settleYard(this.host, s);
     }
     const { fall, replay, kicks } = this.left(game);
     this.close(game);

@@ -1,16 +1,26 @@
-import type { SimState } from '@hk/engine';
-import { demoStageReward } from '../../../dev/stageRewardDemo';
+import { yardCount, type SimState } from '@hk/engine';
 import type { StagePick } from '../../../game/scene';
-import { runStars } from '../../../meta/progress';
+import { BALANCE } from '../../../meta/balance';
+import { evolvedIn } from '../../../meta/codex';
+import type { FoeId } from '../../../meta/foes';
+import { doubleCopper, runStars } from '../../../meta/progress';
 import type { SaveData } from '../../../meta/save';
-import { clearStage } from '../../../meta/stageClear';
-import { stageCleared, stageNumber, stageTrack } from '../../../meta/stages';
+import { settleStage } from '../../../meta/stageSettle';
+import { stageCleared, stageNumber, stageOpen, stageTrack } from '../../../meta/stages';
+import { offered } from '../../../net/offers';
 import { tenthsOf } from '../../hud/clearTime';
+import { buildReview } from '../../hud/buildReview';
+import type { DownInfo } from '../../hud/deathInfo';
+import { stageBar } from '../../hud/stageGoal';
 import type { StageReward } from '../../hud/stageStrip';
-import type { RunHost } from './runFlow';
+import { stageName } from '../../lobby/stagePath';
+import type { RankNote } from '../../results/resultsParts';
+import type { SettleKit } from './runEnds';
+import { payRun, poseOf, showResults, type ResultsPage } from './runResults';
 
-// What a won yard stage leaves behind (docs/yard-design.md section 9), called once per run by runFlow.ts, for the
-// strip in the hall and for the results after a chapter's fifth stage alike.
+// What a finished yard stage leaves behind (docs/yard-design.md section 9), called once per run by runFlow.ts:
+// a stage from the lobby is paid and counted like a chapter's run (meta/stageSettle.ts, runResults.ts payRun),
+// for the strip in the hall and for the results alike; one from a link (?direct&yard=8-3) keeps and pays nothing.
 
 /** The time the run's clock runs against: the stage's best, 0 for one cleared without a time, null (no clock) before its first clear. */
 export function stageBest(save: SaveData, at: StagePick): number | null {
@@ -18,20 +28,84 @@ export function stageBest(save: SaveData, at: StagePick): number | null {
   return stageCleared(save, n, hard) ? stageTrack(save, hard).times[n - 1] : null;
 }
 
-/**
- * Keeps the stage `at` won in `s` and says what the strip shows for it. A link's stage (?direct&yard=8-3) plays with
- * gear of its own and keeps nothing.
- *
- * The pay goes in here: meta/stagePay.ts works out copper, drops and grit from this run and the save as it was before
- * the clear, they join `clear.save` in the one commit below, and what they were takes the made-up reward's place.
- */
-export function endStage(h: RunHost, s: SimState, at: StagePick): StageReward | null {
-  // nothing pays a stage yet: a development build shows made-up rewards, any other none, so it ends on the results
-  const shown = import.meta.env.DEV ? demoStageReward(at.stage) : null;
-  if (!at.live) return shown;
+/** The stage run that ended in `s`, as RunFlow saw it. */
+export interface StageEnd {
+  readonly s: SimState;
+  readonly at: StagePick;
+  /** Waves of the run fully cleared, for what felled him. */
+  readonly waves: number;
+  readonly rank: Promise<RankNote>;
+  readonly fall: DownInfo | null;
+  /** The enemies it met, for the Codex. */
+  readonly foes: FoeId[];
+}
+
+export interface StageOut {
+  /** What a won stage's strip shows; null for a lost one. */
+  strip: StageReward | null;
+  /** Shows the paid stage's results; null for a link's, which has none. */
+  results: (() => void) | null;
+}
+
+/** Settles the stage run `e`: a stage from the lobby is paid and kept at once, before the strip or the results show it. */
+export function endStage(k: SettleKit, e: StageEnd): StageOut {
+  const h = k.host;
+  const { s, at } = e;
   const p = s.players[0];
-  const stars = runStars(true, p.revives < s.config.revives, p.lowest);
-  const clear = clearStage(h.save(), { chapter: at.chapter, stage: at.stage, hard: !!at.hard, stars, tenths: tenthsOf(s.tick) });
-  h.commit(clear.save);
-  return shown && { ...shown, stars, opens: clear.opens };
+  const won = s.outcome === 'won';
+  const revived = p.revives < s.config.revives;
+  if (!at.live) {
+    const stars = runStars(won, revived, p.lowest);
+    return { strip: won ? { stars, copper: 0, drops: [], chest: false } : null, results: null };
+  }
+  const n = stageNumber(at.chapter, at.stage);
+  const before = h.save();
+  const best = stageBest(before, at) ?? 0;
+  const tenths = tenthsOf(s.tick);
+  const cleared = s.yard?.stage?.cleared ?? 0;
+  const { save, reward, waves, opens } = settleStage(before, { chapter: at.chapter, stage: at.stage, hard: at.hard, won, yards: cleared,
+    lowest: p.lowest, revived, tenths, evolved: evolvedIn(p), foes: e.foes, kills: k.kills, relic: p.relicId });
+  const total = yardCount(s.config);
+  // the lanterns' clear bonus is a chapter's, so its last stage's
+  const { paid, cards } = payRun(k, s, { reward, played: save, waves, won: won && at.stage === BALANCE.stages.perChapter });
+  const { stars, copper, drops, lanterns } = paid;
+  return {
+    strip: won
+      ? { stars, copper, drops, lanterns, chest: paid.chests.length > 0, opens: opens || !!paid.gift || !!cards || !!paid.carried }
+      : null,
+    results: () =>
+      showResults(k, { ...paid, time: won ? { tenths, best } : null,
+        stage: { name: stageName(at.chapter, at.stage - 1, !!at.hard), n: s.yard?.n ?? 1, total, done: stageBar(s),
+          cleared: won ? total - 1 : cleared } }, { waves: e.waves, rank: e.rank, fall: won ? null : e.fall, cards, review: buildReview(p),
+        share: null, pose: poseOf(k, s), again: () => h.play(at.chapter, undefined, 'again', 'yard'),
+        onward: won ? nextStage(k, at, n + 1) : null }),
+  };
+}
+
+/** The way on from a won stage: stage `n` of the path, when it is open. */
+function nextStage(k: SettleKit, at: StagePick, n: number): ResultsPage['onward'] {
+  const h = k.host;
+  if (!stageOpen(h.save(), n, !!at.hard)) return null;
+  const chapter = Math.ceil(n / BALANCE.stages.perChapter);
+  return {
+    chapter,
+    label: chapter === at.chapter ? 'results.nextStage' : undefined,
+    go: () => {
+      h.scene.stage = { ...at, chapter, stage: n - (chapter - 1) * BALANCE.stages.perChapter };
+      h.play(chapter, undefined, 'next', 'yard');
+    },
+  };
+}
+
+/** The strip's ad that doubles the copper, by the results' own offer: what plays it and whether there is one. */
+export function stripDouble(k: SettleKit, reward: StageReward): { double: () => Promise<boolean>; available: Promise<boolean> } {
+  const h = k.host;
+  return {
+    double: async () => {
+      const paid = await h.rewarded('double');
+      if (paid) h.commit(doubleCopper(h.save(), reward));
+      return paid;
+    },
+    available: reward.copper > 0 ? offered(k.track, 'double', h.ads.rewardedAvailable()) : Promise.resolve(false),
+  };
 }

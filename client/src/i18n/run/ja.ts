@@ -254,6 +254,7 @@ export const runJa: Table<typeof runEn> = {
     lobby: 'ロビーへ',
     stage: 'ステージ {n}',
     nextStage: '次のステージへ',
+    stageCleared: 'ステージクリア！',
     yards: '制圧した中庭 {n}/{total}',
     mergeStep: '合成できる装備 ×{n}',
     goMerge: '合成へ',

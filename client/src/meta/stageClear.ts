@@ -8,8 +8,8 @@ import { earnedSutras, newUnlocks, sutraBits, unlockedRelics, type Unlock } from
 
 // A yard stage won (docs/yard-design.md section 9): its stars and time go into the stage track, and what
 // that is worth on the open field into the chapter fields, which the lobby and the unlocks still read.
-// What the stage pays (copper, xp, drops, grit) is not here: it goes in where this is called
-// (ui/shell/run/stageEnd.ts).
+// What the stage pays (copper, xp, drops, grit) is not here: meta/stageSettle.ts puts the two together.
+// Its chest is paid here alone, by the tap on the lobby's path (openStageChest).
 
 const PER = BALANCE.stages.perChapter;
 

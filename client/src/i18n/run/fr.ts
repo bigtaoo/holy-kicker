@@ -254,6 +254,7 @@ export const runFr: Table<typeof runEn> = {
     lobby: 'Retour au lobby',
     stage: 'Niveau {n}',
     nextStage: 'Niveau suivant',
+    stageCleared: 'Niveau terminé !',
     yards: 'Cours nettoyées : {n}/{total}',
     mergeStep: 'Équipement à fusionner ×{n}',
     goMerge: 'Fusionner',

@@ -254,6 +254,7 @@ export const runTh: Table<typeof runEn> = {
     lobby: 'กลับล็อบบี้',
     stage: 'ด่าน {n}',
     nextStage: 'ด่านถัดไป',
+    stageCleared: 'ผ่านด่านแล้ว!',
     yards: 'เคลียร์ลานแล้ว {n}/{total}',
     mergeStep: 'อุปกรณ์ที่รวมได้ ×{n}',
     goMerge: 'ไปรวม',

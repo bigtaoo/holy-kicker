@@ -11,6 +11,7 @@ export const monkKo: Table<typeof monkEn> = {
     chapterTitle: '{n}장: {name}',
     unlockAtChapter: '{n}장 클리어 시 해금',
     hardLocked: '이 장을 별 3개로 클리어하면 어려움 모드가 열려요',
+    hardLockedStages: '이 장에서 별 {of}개 중 {n}개를 모으면 어려움 모드가 열려요',
     relic: '법구',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkKo: Table<typeof monkEn> = {
     cleared: '장 클리어!',
     hardCleared: '어려움 장 클리어!',
     hardUnlocked: '별 3개! 이 장의 어려움 모드 열림',
+    hardUnlockedStages: '별 {n}개! 이 장의 어려움 모드 열림',
     copper: '동전 +{n}',
     nextChapter: '다음 장',
     grit: '불굴 ×{n}: 여기서 다음 도전은 더 강해져요',

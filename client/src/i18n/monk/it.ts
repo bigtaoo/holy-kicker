@@ -11,6 +11,7 @@ export const monkIt: Table<typeof monkEn> = {
     chapterTitle: 'Capitolo {n}: {name}',
     unlockAtChapter: 'Completa il capitolo {n} per sbloccarlo',
     hardLocked: 'Completa questo capitolo con 3 stelle per aprire la modalità difficile',
+    hardLockedStages: 'Ottieni {n} stelle su {of} in questo capitolo per aprire la modalità difficile',
     relic: 'Reliquia',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkIt: Table<typeof monkEn> = {
     cleared: 'Capitolo completato!',
     hardCleared: 'Capitolo difficile completato!',
     hardUnlocked: '3 stelle! Modalità difficile del capitolo aperta',
+    hardUnlockedStages: '{n} stelle! Modalità difficile del capitolo aperta',
     copper: 'Rame +{n}',
     nextChapter: 'Capitolo successivo',
     grit: 'Tenacia ×{n}: il prossimo tentativo qui è più forte',

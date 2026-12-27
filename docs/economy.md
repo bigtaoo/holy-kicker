@@ -44,6 +44,9 @@ altar's copper on map 1 (content.md "Map mechanics") and a relic's mastery, 50 j
 - Patrol gives mostly gear and only a little copper (*tune*: 5 % of a full clear of the highest
   cleared chapter per hour, one item per 6 h, 12 h cap).
 - Rewarded ad on results doubles copper; this is the main ad placement.
+- **Yard stages** (in no release yet, `?stages`): a cleared yard pays as `stages.yardWaves` open-field waves in copper, xp and
+  drops, a lost stage the yards it cleared; a stage's chest is paid by the tap on the lobby's path, grit
+  belongs to the first uncleared stage alone (docs/yard-design.md section 9, `client/src/meta/stageSettle.ts`).
 - **Copper chests** (shop, `balance.json` `shop.copperChest`): 3 a day, each one piece of gear
   from the highest cleared chapter for 500 × the chapter multiplier, what a full clear of that
   chapter pays. Training is gated by level (node n needs level n), not by copper, so in the
@@ -201,7 +204,7 @@ and nothing a run reads (no stats, no jade, no engine).
 | Placement | Where | Note |
 |---|---|---|
 | Revive | Run | Once per run |
-| Double results | Results | Main revenue |
+| Double results | Results, and beside the copper on a won yard stage's strip (docs/yard-design.md section 9; in no release yet) | Main revenue |
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
 | Reroll | Run, level-up hand | 2 per run, only once the 2 free rerolls are spent (docs/content.md "Card actions"); hidden offline and on an ad-free host or after the ad-free card (`AdHost.adFree`) |

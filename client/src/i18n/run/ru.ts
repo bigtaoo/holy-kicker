@@ -255,6 +255,7 @@ export const runRu: Table<typeof runEn> = {
     lobby: 'В лобби',
     stage: 'Уровень {n}',
     nextStage: 'Следующий уровень',
+    stageCleared: 'Уровень пройден!',
     yards: 'Зачищено дворов: {n}/{total}',
     mergeStep: 'Снаряжение для слияния ×{n}',
     goMerge: 'Слить',

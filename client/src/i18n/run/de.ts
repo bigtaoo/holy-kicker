@@ -255,6 +255,7 @@ export const runDe: Table<typeof runEn> = {
     lobby: 'Zur Lobby',
     stage: 'Level {n}',
     nextStage: 'Nächstes Level',
+    stageCleared: 'Level geschafft!',
     yards: 'Höfe geräumt: {n}/{total}',
     mergeStep: 'Ausrüstung zum Verschmelzen ×{n}',
     goMerge: 'Verschmelzen',

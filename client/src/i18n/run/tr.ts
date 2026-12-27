@@ -254,6 +254,7 @@ export const runTr: Table<typeof runEn> = {
     lobby: 'Lobiye dön',
     stage: 'Seviye {n}',
     nextStage: 'Sonraki seviye',
+    stageCleared: 'Seviye geçildi!',
     yards: 'Temizlenen avlular: {n}/{total}',
     mergeStep: 'Birleştirilebilir ekipman ×{n}',
     goMerge: 'Birleştir',

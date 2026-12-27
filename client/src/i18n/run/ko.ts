@@ -254,6 +254,7 @@ export const runKo: Table<typeof runEn> = {
     lobby: '로비로',
     stage: '스테이지 {n}',
     nextStage: '다음 스테이지',
+    stageCleared: '스테이지 클리어!',
     yards: '정리한 마당 {n}/{total}',
     mergeStep: '합성 가능한 장비 ×{n}',
     goMerge: '합성하기',

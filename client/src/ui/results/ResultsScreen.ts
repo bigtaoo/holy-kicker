@@ -64,8 +64,10 @@ export interface ResultsActions {
   double(): Promise<boolean>;
   /** To the lobby; `tab` opens it on that tab. */
   next(tab?: Tab): void;
-  /** Plays the same chapter again (Next chapter: the one a first clear opened); null where the results lead to the lobby only. */
+  /** Plays the same chapter again (with `onward`: what the run opened); null where the results lead to the lobby only. */
   again: (() => void) | null;
+  /** What `again` is called when it goes on to something the run opened. */
+  onward?: 'results.nextChapter' | 'results.nextStage' | null;
   /** How many things wait in the lobby now, asked at each layout (doubled copper may buy training). */
   waiting(): number;
   /** The one step in the lobby that makes the next run go further (pointed to after a loss). */
@@ -346,17 +348,16 @@ export class ResultsScreen implements Screen {
     const busy = this.offer === 'playing';
     const n = this.actions.waiting();
     const lobby = { text: n > 0 ? t('results.collect', { n }) : t('results.lobby'), act: () => this.actions.next() };
-    const again = this.actions.again;
+    const { again, onward = this.reward.firstClear ? 'results.nextChapter' : null } = this.actions;
     // the short first run's way on is the full chapter, named as its goal
     // a run of the same chapter again with copper to spend powers up first in the same tap
-    const step = again && !this.reward.intro && !this.reward.firstClear && this.actions.upgrade ? this.actions.step() : null;
+    const step = again && !this.reward.intro && !onward && this.actions.upgrade ? this.actions.step() : null;
     const upgrade = this.actions.upgrade;
     const replay = again && (step && upgrade
       ? { text: t('results.powerAgain'), act: () => upgrade(step) }
-      : { text: this.reward.intro ? t('results.introGo', { n: 1 }) : t(this.reward.firstClear ? 'results.nextChapter' : 'results.again'),
-        act: again });
+      : { text: this.reward.intro ? t('results.introGo', { n: 1 }) : t(onward ?? 'results.again'), act: again });
     // a first clear goes on, as does a power-up; a loss with something else to collect leads there, else straight back in
-    const rows = !replay ? [lobby] : this.reward.firstClear || n === 0 || step ? [replay, lobby] : [lobby, replay];
+    const rows = !replay ? [lobby] : onward || n === 0 || step ? [replay, lobby] : [lobby, replay];
     this.primary = rows[0].act;
     // the buttons left to right as a row sets them, [view, width]
     const line: [Container, number][] = [];

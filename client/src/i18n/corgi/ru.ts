@@ -12,6 +12,7 @@ export const corgiRu: Table<typeof corgiEn> = {
     chapterTitle: 'Планета {n}: {name}',
     unlockAtChapter: 'Пройди планету {n}, чтобы открыть',
     hardLocked: 'Пройди планету на 3 звезды, чтобы открыть сложный режим',
+    hardLockedStages: 'Собери {n} из {of} звёзд на этой планете, чтобы открыть сложный режим',
     relic: 'Оружие',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiRu: Table<typeof corgiEn> = {
     cleared: 'Планета пройдена!',
     hardCleared: 'Сложная планета пройдена!',
     hardUnlocked: '3 звезды! Сложный режим планеты открыт',
+    hardUnlockedStages: '{n} звёзд! Сложный режим планеты открыт',
     copper: 'Болты +{n}',
     nextChapter: 'Следующая планета',
     grit: 'Упорство ×{n}: следующая попытка на этой планете сильнее',

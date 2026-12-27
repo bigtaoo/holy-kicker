@@ -64,7 +64,7 @@ describe.each(FRAMES)("a won stage's strip on %s", (_, f) => {
 });
 
 describe('which won stages end on the strip', () => {
-  const reward: StageReward = { stars: 2, copper: 10, drops: [], chest: null };
+  const reward: StageReward = { stars: 2, copper: 10, drops: [], chest: false };
 
   it('is each but the last of a chapter, one that opens something new, and one with nothing to show', () => {
     expect(Array.from({ length: STAGE.count }, (_, i) => endsOnStrip(i + 1, reward))).toEqual([true, true, true, true, false]);

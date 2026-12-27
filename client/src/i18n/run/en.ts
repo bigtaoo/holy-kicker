@@ -251,6 +251,7 @@ export const runEn = {
     lobby: 'Back to lobby',
     stage: 'Stage {n}',
     nextStage: 'Next stage',
+    stageCleared: 'Stage cleared!',
     yards: 'Yards cleared: {n} of {total}',
     mergeStep: 'Gear ready to merge ×{n}',
     goMerge: 'Go merge',

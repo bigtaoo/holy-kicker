@@ -306,29 +306,45 @@ or differs from it:
 - **Gear drops per minute stay**: a stage's drop chances are the chapter's scaled by its length; a
   chapter's fifth stage always drops one.
 - **Chests**: one per stage on its first clear, five a chapter as now (they replace the chests of waves
-  10–50), opened on the lobby's chapter card.
+  10–50), opened on the lobby's chapter card. *Decided (2026-12-27)*: **the tap on the lobby's path is the one
+  place that pays it** (`openStageChest` in `client/src/meta/stageClear.ts`). Winning only sets it waiting: the
+  strip and the results show a chest without its contents counted into the copper, `stagePay` names what is in it,
+  and nothing else adds it. The claim is kept per stage with its open-field twin, so a chest an old save opened stays
+  opened. A chest no one opens waits; it is a reason to come by the lobby.
 - **Results.** Each results screen today loses about 29 % of players, win or lose, and a stage ends
   2.4 times as often as a chapter. So **a won stage has no results screen**: the hall's far door
   opens, the rewards show on a strip over the HUD (copper, the drop, stars, the chest, the ad's
   double), and two buttons stand under it: **Next stage** (the default; walk through the door and the
   next stage loads behind it) and **Lobby**. The full results screen stays for a lost stage (with
   "Power up & play again"), for a chapter's fifth stage and for whatever opens a new thing (a relic,
-  a monk, hard mode). *Built (2026-12-26, `client/src/ui/hud/stageStrip.ts`, `game/wonWalk.ts`)*, on a
-  made-up reward (`client/src/dev/stageRewardDemo.ts`) until a stage's pay is wired in; without a reward a
-  won stage falls back to the results screen. The strip lies at the foot of the screen, not over the HUD: the door is
+  a monk, hard mode). *Built (2026-12-26, `client/src/ui/hud/stageStrip.ts`, `game/wonWalk.ts`;
+  real pay since 2026-12-27, below)*. The strip lies at the foot of the screen, not over the HUD: the door is
   north and the thumb is south. The walk to the door is the view's alone, so the run and its replay end
   where the hall's foe fell. The run's `run_end` is sent as the strip comes up (`RunFlow.tellStage`), and
-  `endStage` in `ui/shell/run/stageEnd.ts` keeps it in the same moment; its pay goes in there. The ad's double is not on the strip yet.
+  `endStage` in `ui/shell/run/stageEnd.ts` pays and keeps it in the same moment, so a page closed on the strip loses nothing.
+- **What a stage pays** *(built 2026-12-27, `settleStage` in `client/src/meta/stageSettle.ts`)*. Copper, xp and drops are
+  `stagePay`'s, reckoned on the save as it was before the clear; a lost stage pays the yards it cleared. They go
+  into one save with the clear and the grit. The grit belongs to the first uncleared stage alone, in and out: only there
+  does it strengthen the hero, only a loss there adds to it, only its clear ends it. Won or lost, the stage counts what a
+  chapter's run counts, by the same code (`creditRun` in `progress.ts`, `payRun` in `ui/shell/run/runResults.ts`): runs,
+  kills, foes and the Codex, the relic's mastery, daily tasks and weekly goals (a cleared yard as `stages.yardWaves` waves),
+  techniques, achievements, lanterns and an event's bounty. The lanterns' bonus for a clear is a chapter's, so
+  the fifth stage's. A stage from a link (`?direct&yard=8-3`) pays and keeps nothing.
+- **The ad's double** follows the results' rules (the placement `double`, the same host checks): on the strip it is a
+  small ×2 button beside the copper, gone once used or where there is no ad. The copper shown is already kept, and the ad adds as
+  much again when it is seen to the end. Next stage and Lobby stay live while it plays.
+- **A won stage goes on to the full results instead of the strip** when it opened something they have to name (the
+  chapter's first clear, a relic, a monk, a spell, hard mode by its twelfth star) or brought a gift or lesson cards.
+  Their main button leads to the next stage, after a fifth one to the next chapter. A lost stage's results do not
+  point to the daily challenge: a stage is already the short run it offers.
 - **Interstitial ads** keep their pacing by minutes, not by runs.
 - **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
   *Built (2026-12-26)* on the save's own stages, behind the development switch `?stages` (docs/design.md
   "Chapter path"). **What has to change when the stages ship**: `stagesLive` in `client/src/meta/stagesLive.ts`
-  answers true; the pay is in (`endStage`, and `openStageChest` in `meta/stageClear.ts`, which pays the open
-  field's chest until then); a new save's first run is stage 1-1 (section 10), not the short open-field run; a stage
-  closed halfway can be resumed (`RunFlow.keep` skips the yards); the results of a fifth stage name what it opened;
-  hard mode's locked line asks for 12 of 15 stars (`lobby.hardLocked` still says 3); a won stage counts
-  for the tasks, the records of foes and the sutras earned by runs.
+  answers true; a new save's first run is stage 1-1 (section 10), not the short open-field run; a stage
+  closed halfway can be resumed (`RunFlow.keep` skips the yards). Done since (2026-12-27): the pay, what a stage counts, what a
+  fifth stage's results name, and hard mode's locked line, which asks for 12 of the 15 stars (`lobby.hardLockedStages`).
 - **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
   `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
   small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
@@ -524,7 +540,7 @@ days at this autumn's pace and are estimates.
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
 | **Y3 Journey** (done) | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`, on made-up pay) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`; a stage's real pay, its counts and the ad's double on `yard-pay`, 2026-12-27) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
 | **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 

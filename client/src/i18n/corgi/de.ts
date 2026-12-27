@@ -11,6 +11,7 @@ export const corgiDe: Table<typeof corgiEn> = {
     chapterTitle: 'Planet {n}: {name}',
     unlockAtChapter: 'Schaffe Planet {n} zum Freischalten',
     hardLocked: 'Schaffe diesen Planeten mit 3 Sternen für den schweren Modus',
+    hardLockedStages: 'Hol dir {n} von {of} Sternen auf diesem Planeten für den schweren Modus',
     relic: 'Waffe',
   },
   monk: {
@@ -253,6 +254,7 @@ export const corgiDe: Table<typeof corgiEn> = {
     cleared: 'Planet geschafft!',
     hardCleared: 'Schwerer Planet geschafft!',
     hardUnlocked: '3 Sterne! Schwerer Modus für diesen Planeten offen',
+    hardUnlockedStages: '{n} Sterne! Schwerer Modus für diesen Planeten offen',
     copper: 'Schrauben +{n}',
     nextChapter: 'Nächster Planet',
     grit: 'Biss ×{n}: Der nächste Versuch auf diesem Planeten ist stärker',

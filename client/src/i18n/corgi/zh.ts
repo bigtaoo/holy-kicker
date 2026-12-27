@@ -12,6 +12,7 @@ export const corgiZh: Table<typeof corgiEn> = {
     chapterTitle: '星球 {n}：{name}',
     unlockAtChapter: '通关星球 {n} 解锁',
     hardLocked: '三星通关本星球解锁困难模式',
+    hardLockedStages: '在本星球拿到 {n}/{of} 颗星解锁困难模式',
     relic: '武器',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiZh: Table<typeof corgiEn> = {
     cleared: '星球通关！',
     hardCleared: '困难星球通关！',
     hardUnlocked: '三星！本星球困难模式已解锁',
+    hardUnlockedStages: '集齐 {n} 颗星！本星球困难模式已解锁',
     copper: '螺丝 +{n}',
     nextChapter: '下一颗星球',
     grit: '愈挫愈勇 ×{n}：下次挑战这颗星球更强',

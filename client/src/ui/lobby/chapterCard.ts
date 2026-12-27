@@ -5,6 +5,7 @@ import { arenaOpen, showsArena } from '../../meta/arena';
 import { gritBonus } from '../../meta/loadout';
 import { hardOpenAt, isCleared, playableChapters, track } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
+import { stagesLive } from '../../meta/stagesLive';
 import { trialChapter, trialMutator, trialOpen } from '../../meta/trial';
 import type { BoardUi } from '../challenge/boardUi';
 import { lockIcon, type IconSheet } from '../hud/buildBar';
@@ -52,6 +53,12 @@ export function hasTrackSwitch(save: SaveData): boolean {
   return save.cleared > 0;
 }
 
+/** How a hard mode still locked opens: by the chapter's three stars, or by enough of its stages' (meta/stagesLive.ts). */
+const hardLockedText = () =>
+  stagesLive()
+    ? t('lobby.hardLockedStages', { n: BALANCE.stages.hardStars, of: BALANCE.stages.perChapter * 3 })
+    : t('lobby.hardLocked');
+
 /** Normal, hard and (once open) the arena side by side, the shown one lit, the tracks not shown
  *  badged with the chests waiting on them; a hard mode still locked shows a lock and says how to open it. */
 export function trackSwitch(d: ChapterCardDeps): Container {
@@ -64,7 +71,7 @@ export function trackSwitch(d: ChapterCardDeps): Container {
     const on = !arena && d.save.hard === hard;
     const locked = hard && !open;
     const b = button(t(key), w, 90, () => {
-      if (locked) d.toast(t('lobby.hardLocked'));
+      if (locked) d.toast(hardLockedText());
       else if (!on) d.chooseTrack(hard);
     }, { fill: on ? (hard ? COLORS.danger : COLORS.saffron) : COLORS.panelLocked, size: 52, textFill: on ? COLORS.text : COLORS.dim });
     b.x = (i - (three ? 1 : 0.5)) * step;

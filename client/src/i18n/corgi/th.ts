@@ -12,6 +12,7 @@ export const corgiTh: Table<typeof corgiEn> = {
     chapterTitle: 'ดาวที่ {n}: {name}',
     unlockAtChapter: 'ผ่านดาวที่ {n} เพื่อปลดล็อก',
     hardLocked: 'ผ่านดาวเคราะห์นี้ 3 ดาวเพื่อเปิดโหมดยาก',
+    hardLockedStages: 'เก็บ {n} จาก {of} ดาวบนดาวเคราะห์นี้เพื่อเปิดโหมดยาก',
     relic: 'อาวุธ',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiTh: Table<typeof corgiEn> = {
     cleared: 'ผ่านดาวแล้ว!',
     hardCleared: 'ผ่านดาวโหมดยากแล้ว!',
     hardUnlocked: '3 ดาว! เปิดโหมดยากของดาวเคราะห์นี้แล้ว',
+    hardUnlockedStages: '{n} ดาว! เปิดโหมดยากของดาวเคราะห์นี้แล้ว',
     copper: 'น็อต +{n}',
     nextChapter: 'ดาวถัดไป',
     grit: 'ใจสู้ ×{n}: ครั้งหน้าที่นี่จะแกร่งขึ้น',

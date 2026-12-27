@@ -254,6 +254,7 @@ export const runId: Table<typeof runEn> = {
     lobby: 'Kembali ke lobi',
     stage: 'Tahap {n}',
     nextStage: 'Tahap berikutnya',
+    stageCleared: 'Tahap selesai!',
     yards: 'Halaman dibersihkan: {n}/{total}',
     mergeStep: 'Perlengkapan siap digabung ×{n}',
     goMerge: 'Gabung',

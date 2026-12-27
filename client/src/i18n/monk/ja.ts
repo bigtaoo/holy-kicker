@@ -11,6 +11,7 @@ export const monkJa: Table<typeof monkEn> = {
     chapterTitle: '第{n}章：{name}',
     unlockAtChapter: '第{n}章クリアで解放',
     hardLocked: 'この章を星3でクリアするとハードモード解放',
+    hardLockedStages: 'この章で星を{of}個中{n}個集めるとハードモード解放',
     relic: '法具',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkJa: Table<typeof monkEn> = {
     cleared: '章クリア！',
     hardCleared: 'ハード章クリア！',
     hardUnlocked: '星3！この章のハードモード解放',
+    hardUnlockedStages: '星{n}個！この章のハードモード解放',
     copper: '銅銭 +{n}',
     nextChapter: '次の章へ',
     grit: '不屈 ×{n}：次の挑戦はもっと強くなる',

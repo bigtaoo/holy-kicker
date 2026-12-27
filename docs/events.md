@@ -433,7 +433,8 @@ An ad that played. A rewarded ad is reported only when it paid; an interstitial 
   - `reroll`: the run HUD's `adReroll` in `RunFlow.start` (docs/content.md "Card actions");
   - `challenge_double`: `settleChallenge` (`client/src/ui/shell/run/runEnds.ts`);
   - `double`: `settleArena` (`client/src/ui/shell/run/runEnds.ts`, arena results) and
-    `showResults` (`client/src/ui/shell/run/runResults.ts`, chapter results);
+    `showResults` (`client/src/ui/shell/run/runResults.ts`, chapter and yard stage results) and `stripDouble`
+    (`client/src/ui/shell/run/stageEnd.ts`, a won yard stage's strip);
   - `patrol_double`, `patrol_quick` and `lobby_chest`: `EconomyUi.watch`
     (`client/src/ui/economy/lobbyEconomy.ts`), from `EconomyUi.collect`, `EconomyUi.quick` and
     `EconomyUi.open`.
@@ -468,7 +469,7 @@ A rewarded ad offered (drawn with an ad ready or not), and what came of it.
     `patrol_quick`) in `client/src/ui/economy/lobbyEconomy.ts`. Each place is reported once a
     launch.
   - run offers through `offered` (`client/src/net/offers.ts`), from `RunFlow.start` (`revive`,
-    `reroll`), `settleChallenge` (`challenge_double`), and `settleArena` and `showResults`
+    `reroll`), `settleChallenge` (`challenge_double`), and `settleArena`, `showResults` and `stripDouble`
     (`double`). A double is reported only when there is copper to double.
 - `taken` or `failed`: `rewardedAd` (`client/src/ui/shell/shellReports.ts`, through `Shell.rewarded`), after each rewarded ad
   was tried.

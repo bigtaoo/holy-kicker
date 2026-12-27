@@ -181,7 +181,7 @@ export function stageJourney(plan: StagePlan, play: (run: StageTry) => StageOutc
           firstRunDone: true,
           gear: grantRelics(addDrops(s.gear, pay.drops), relics),
         };
-        s = gained(t, s, plan.ads ? doubleCopper(paid, { copper: pay.copper } as Parameters<typeof doubleCopper>[1]) : paid);
+        s = gained(t, s, plan.ads ? doubleCopper(paid, { copper: pay.copper }) : paid);
         stars[n - 1] = Math.max(stars[n - 1], pay.stars);
         if (fresh) {
           tries++;
