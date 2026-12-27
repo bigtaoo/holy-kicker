@@ -575,7 +575,7 @@ The owner took all seven as recommended on 2026-12-24; the design above is writt
 ## 16. Open questions
 
 - **The late mobs do not come in a stage.** The mask, the serpent and the fuse of chapters 11 and up are left out of every yard
-  (`lateSystem` returns there). Whether stages get them is not decided.
+  (`lateSystem` returns there). Whether stages get them is not decided; proposal: [yard-late-mobs.md](yard-late-mobs.md).
 
 Answered: the maps' set waves come through the gates, without the peddler and the wave shrines
 ([yard-map-waves.md](yard-map-waves.md), built 2026-12-27).
