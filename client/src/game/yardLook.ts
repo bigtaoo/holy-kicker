@@ -1,33 +1,40 @@
-import { TICK_RATE, YARD, yardWarns, type Yard } from '@hk/engine';
+import { setEntering, TICK_RATE, YARD, YARD_SIDES, yardGates, yardWarns, type Yard } from '@hk/engine';
 import type { Vec } from './camera';
 import { foeNear } from './doorPlan';
 
-// How a yard looks (engine yard.ts), the pure part: how bright each side's gates
-// burn, the short dark while the hero changes yards, each yard's ground tint, and the camera kept
+// How a yard looks (engine yard.ts), the pure part: how bright each gate
+// burns, the short dark while the hero changes yards, each yard's ground tint, and the camera kept
 // inside the walls. No Pixi here, so it is tested next to the source; yardView.ts draws it.
 
 /** Gates the horde does not come through just now: seen, but out of the way. */
 export const GATE_DIM = 0.22;
 /** The next side's gates blink this many times a second while they warn. */
 const BLINK_HZ = 2.5;
+const GATES_A_SIDE = yardGates(false).length / YARD_SIDES.length;
 /** Seconds the dark takes to fall before a yard's change, and to clear after it. */
 export const DIM_HALF = 0.15;
 /** Real seconds it stays whole after the change: his step to the entrance is drawn over a tick, and the camera cuts. */
 export const DIM_HOLD = 0.05;
 
-/** How bright side `side`'s gates burn, 0 to 1, `alpha` of the way through the last tick. */
-export function gateLevel(y: Yard, side: number, alpha: number): number {
+/** How bright gate `gate` burns (its index in yardGates), 0 to 1, `alpha` of the way through the last tick. */
+export function gateLevel(y: Yard, gate: number, alpha: number): number {
+  const side = Math.floor(gate / GATES_A_SIDE);
   // the doors are open: no horde comes
   if (y.pause > 0) return 0;
   // the hall's foe is on its way: the far wall alone lights up
   const near = foeNear(y, alpha);
   if (near > 0) return side === 0 ? near : 0;
+  // the map's own set wave by its own gates: they blink until it comes, even among the horde's lit ones
+  if (y.set && y.set.left > 0 && y.set.gates.includes(gate))
+    return setEntering(y.set) ? 1 : blink((YARD.sideTicks - y.sideT + alpha) / TICK_RATE);
   if (side === y.side) return 1;
   if (side !== y.next || !yardWarns(y)) return GATE_DIM;
   // the blink starts dim, so nothing jumps as the warning begins
-  const secs = (YARD.warnTicks - y.sideT + alpha) / TICK_RATE;
-  return GATE_DIM + (1 - GATE_DIM) * (0.5 - 0.5 * Math.cos(2 * Math.PI * BLINK_HZ * secs));
+  return blink((YARD.warnTicks - y.sideT + alpha) / TICK_RATE);
 }
+
+/** A warning light `secs` on, from dim to full and back. */
+const blink = (secs: number) => GATE_DIM + (1 - GATE_DIM) * (0.5 - 0.5 * Math.cos(2 * Math.PI * BLINK_HZ * secs));
 
 /**
  * The dark over the field, 0 to 1: it falls as the change comes near, is whole as the hero stands in the

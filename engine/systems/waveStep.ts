@@ -19,6 +19,7 @@ import { pairUp, pairWave, peddlerComes, peddlerWave } from './market';
 import { resetMob } from './marsh';
 import { hallTick } from './hallStep';
 import { retire, rushBoss, rushNext } from './rush';
+import { setHeld, setStep } from './setPiece';
 import { ratTide, ratWave } from './temple';
 import { hallWave, stageRun, yardWave } from '../stage';
 import { burstHorde, waveQuota, yardHorde, yardOver, yardTick } from './yardStep';
@@ -47,7 +48,8 @@ export function beginWave(s: SimState, wave: number): void {
   const base = curseHorde(s, hordeSize(hallWave(s.config, wave) ? wave - 1 : wave, s.config.chapter));
   const horde = s.yard ? yardHorde(s, wave, base) : base;
   // a stage's yard may hold fewer than the one before: the rest of them rest on
-  let room = stageRun(s.config) ? horde - s.mobs.filter((m) => m.hp > 0 && !outside(m.kind)).length : s.mobs.length;
+  // those resting for a set piece still on the field come back as it is over
+  let room = s.yard?.set ? 0 : stageRun(s.config) ? horde - s.mobs.filter((m) => m.hp > 0 && !outside(m.kind)).length : s.mobs.length;
   for (let i = 0; i < s.mobs.length; i++) {
     const m = s.mobs[i];
     if (outside(m.kind)) extra++;
@@ -60,7 +62,7 @@ export function beginWave(s: SimState, wave: number): void {
       comeBack(s, p, m);
     }
   }
-  if (s.yard) s.yard.quota = waveQuota(s, wave, base);
+  if (s.yard) s.yard.quota = waveQuota(s, wave, base) - setHeld(s, wave);
   // a first run's opening packs: the first pack's angle, or -1
   const packed1 = wave === 1 && s.config.firstRun && !walledRun(s.config) ? s.ai.int(65536) : -1;
   for (let n = s.mobs.length - extra; n < horde; n++) {
@@ -167,6 +169,7 @@ export function waveSystem(s: SimState, events: SimEvent[]): void {
     }
     return;
   }
+  if (s.yard) setStep(s, s.yard, events);
   if (isMidBoss(s.wave, last) && (s.elites.length > 0 || (s.boss && s.boss.phase !== 'down'))) return;
   if (s.wave === last) {
     if (s.boss && s.boss.phase !== 'down') return;

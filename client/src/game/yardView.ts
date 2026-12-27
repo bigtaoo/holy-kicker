@@ -1,5 +1,5 @@
 import { Sprite, Texture, type Container } from 'pixi.js';
-import { JARS, mapOf, YARD_SIDES, type Terrain, type Yard } from '@hk/engine';
+import { JARS, mapOf, type Terrain, type Yard } from '@hk/engine';
 import { lerp } from '../ui/motion/ease';
 import { multiplyTint, nightTint, softTint } from './actLook';
 import { FAR } from './arenaView';
@@ -43,7 +43,7 @@ export class YardView {
   private readonly doors: DoorView | null;
   private readonly stones: StoneView;
   private readonly jars: JarView;
-  /** Each side's light, eased. */
+  /** Each gate's light, eased. */
   private readonly levels: number[];
   private readonly dark = new Sprite(Texture.WHITE);
   private readonly bounds: Bounds;
@@ -63,8 +63,8 @@ export class YardView {
     const [x, y0] = [f.w + SIDE_W + PAST_WALL, f.h + FRONT_H + PAST_WALL];
     this.bounds = { left: -x, right: x, top: -y0 - HUD_ROOM[wide ? 'wide' : 'tall'], bottom: y0 };
     this.walls = new YardWalls(f, art);
-    this.levels = YARD_SIDES.map((_, side) => gateLevel(y, side, 1));
-    this.levels.forEach((level, side) => this.walls.light(side, level));
+    this.levels = f.gates.map((_, gate) => gateLevel(y, gate, 1));
+    this.levels.forEach((level, gate) => this.walls.light(gate, level));
     this.walls.view.zIndex = SHADOW_Z - 0.5;
     this.dark.anchor.set(0.5);
     this.dark.setSize(2 * FAR, 2 * FAR);
@@ -86,9 +86,9 @@ export class YardView {
    */
   draw(y: Yard, alpha: number, dt: number, real: number, at: Vec, step: Vec): boolean {
     const k = 1 - Math.exp(-dt / LIGHT_EASE);
-    for (let side = 0; side < this.levels.length; side++) {
-      this.levels[side] += (gateLevel(y, side, alpha) - this.levels[side]) * k;
-      this.walls.light(side, this.levels[side]);
+    for (let gate = 0; gate < this.levels.length; gate++) {
+      this.levels[gate] += (gateLevel(y, gate, alpha) - this.levels[gate]) * k;
+      this.walls.light(gate, this.levels[gate]);
     }
     this.walls.drift(dt);
     this.jars.draw(y.plot?.jars ?? [], JARS.hp, softTint(this.night(), STONE_NIGHT), dt);

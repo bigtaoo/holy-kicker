@@ -106,6 +106,8 @@ as it lands, then shrinks and drifts up as it fades (0.65 s), keeping its tint.
   second sheet, open and freed, `MobView.useAlt`; sources in `art/monk/mobs/marsh/` and `snow/`,
   concepts in `art/review/snow_marsh_mobs_concepts.png`). The corgi, frozen, draws them as its jiangshi.
   Bot runs: playtests.md "Enemies". If the marsh feels a chore, shorten `MARSH.clam.shut` first.
+- **In a stage of yards** the rat tide (30, three abreast), the mosquitoes (12) and the Wuchang pair come through the gates on waves 7 and 11
+  (`STAGE.set`, `engine/systems/setPiece.ts`); the peddler does not come there: [yard-map-waves.md](yard-map-waves.md).
 - **The ghost market's and Demon Peak's newer mobs** (`MARKET`, `PEAK` and `CHAPTER_MOBS` in
   `engine/mobs.ts`, `engine/systems/market.ts` and `peak.ts`, ENGINE_VERSION 57, 2026-12-05). Maps 4
   and 5 get three kinds each, like the marsh and the snow. The market: **Wuchang pairs** (from wave

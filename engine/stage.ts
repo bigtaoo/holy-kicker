@@ -1,10 +1,10 @@
 import { CHAPTER_RAMP, ladder, LADDER, rampChapter } from './chapters';
 import type { RunConfig } from './config';
 import type { Door, SignId } from './doors';
-import { ticks } from './math/fixed';
+import { ticks, toFp } from './math/fixed';
 import { HARD_HURT, ofChapter, ofRow, STAGE_ROWS } from './stageRows';
 import type { SiteKind } from './variety';
-import { YARD } from './yard';
+import { YARD, type SetPiece, type Yard } from './yard';
 
 // Stages (docs/yard-design.md): a chapter is five stages, each a whole run of four yards and a hall
 // (RunConfig.stage with yard 'five'). This file holds their numbers and the difficulty of a stage's
@@ -60,6 +60,21 @@ export const STAGE = {
    * what counts as a run is the late ground's (maps.ts RUN).
    */
   chase: { from: 3, every: ticks(10), fade: 2, hurt: 25, most: 8 },
+  /**
+   * The map's own set wave, twice a stage but 1-1 (docs/yard-map-waves.md; systems/setPiece.ts): map 1's rat tide,
+   * map 2's mosquitoes, map 4's Wuchang pair. It stands in for `held` mobs of the horde, which rest from its
+   * warning until it is over, and the wave ends on as many kills fewer.
+   */
+  set: {
+    waves: [7, 11],
+    /** From the wave's start to its entrance, and how long its gates warn before. */
+    at: ticks(3),
+    warn: ticks(1.5),
+    /** A tide of so many, `abreast` to a row and `apart` between them; how close the rows follow is TEMPLE.rats.gap. */
+    rats: { count: 30, held: 30, abreast: 3, apart: toFp(80) },
+    mosquitoes: { count: 12, held: 12 },
+    pair: { count: 2, held: 5 },
+  },
   hall: {
     /** From the hero's entrance to the foe's, through the far gate. */
     foeTicks: ticks(3),
@@ -136,6 +151,17 @@ export function yardWave(wave: number): number {
 export function stageHorde(c: RunConfig): boolean {
   return stageRun(c) && !c.firstRun;
 }
+
+/** Whether a mob of the horde that has just fallen rests for yard `y`'s set piece (STAGE.set); it is counted then. */
+export function restsForSet(y: Yard | undefined): boolean {
+  const set = y?.set;
+  if (!set || set.rest >= STAGE.set[set.kind].held) return false;
+  set.rest++;
+  return true;
+}
+
+/** Whether a set piece has begun to come in; until then its gates warn. */
+export const setEntering = (set: SetPiece): boolean => set.left < STAGE.set[set.kind].count;
 
 /** The health of the foe of the run's hall, in percent of its wave's (STAGE.hall.wave). */
 export function hallHp(c: RunConfig): number {

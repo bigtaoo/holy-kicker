@@ -183,7 +183,9 @@ function pickLines(names, chapters, stages) {
     // a line kept to some stages is played there unless its own stages are named
     const kept = asked?.filter((st) => !line.places || line.places.includes(st));
     const at = own ? asked : line.places ? kept ?? line.places : asked ?? STAGES;
-    const cs = line.chapters.filter((c) => !chapters || chapters.includes(c));
+    // the lines of the later game are judged on any chapter named, chapter 1's own only there
+    const ofLater = line.chapters.includes(TUNED[0]);
+    const cs = !chapters ? line.chapters : ofLater ? chapters : line.chapters.filter((c) => chapters.includes(c));
     return { key, ...line, places: cs.flatMap((c) => at.map((st) => [c, st])) };
   }).filter((l) => l.places.length);
 }

@@ -60,11 +60,11 @@ export type SimEvent =
   | { type: 'emerge'; index: number; x: number; y: number }
   /** A wolf leader howled at (x, y): the mobs within `radius` run fast for a while. */
   | { type: 'howl'; x: number; y: number; radius: number }
-  /** A rat tide comes in at (x, y), running along `dir` (-1 left, 1 right). */
+  /** A rat tide comes in at (x, y), in a stage by the gate there, running along `dir` (-1 left, 1 right). */
   | { type: 'rats'; x: number; y: number; dir: number }
-  /** A ring of mosquitoes comes in around (x, y). */
-  | { type: 'mosquitoes'; x: number; y: number }
-  /** A Wuchang pair comes in around (x, y). */
+  /** Mosquitoes come in within `radius` of (x, y): in a ring round the hero, in a stage by the gate there. */
+  | { type: 'mosquitoes'; x: number; y: number; radius: number }
+  /** A Wuchang pair comes in around (x, y), in a stage by the two gates beside it. */
   | { type: 'pair'; x: number; y: number }
   /** The ghost peddler turns up at (x, y). */
   | { type: 'peddler'; x: number; y: number }

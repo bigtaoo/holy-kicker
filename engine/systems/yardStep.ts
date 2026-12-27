@@ -140,6 +140,7 @@ function stillGuard(s: SimState, st: StageRun): void {
  */
 function openDoors(s: SimState, y: Yard, events: SimEvent[]): void {
   y.pause = YARD.pauseTicks;
+  delete y.set;
   events.push({ type: 'yardOpen', yard: y.n });
   burstHorde(s, events);
   for (const e of s.elites) {

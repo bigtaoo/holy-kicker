@@ -41,9 +41,7 @@ export function ratTide(s: SimState, p: Player, events: SimEvent[] | null): void
   const life = Math.trunc((2 * half + r.count * r.gap) / r.speed) + 1;
   for (let k = 0; k < r.count; k++) {
     const m = join(s, 'rat', p.x + from * (half + k * r.gap), y + s.ai.range(-r.jitter, r.jitter));
-    m.vx = -from * r.speed;
-    m.vy = 0;
-    m.t = life;
+    startRat(m, -from, life);
   }
   events?.push({ type: 'rats', x: p.x + from * half, y, dir: -from });
 }
@@ -63,6 +61,13 @@ export function templeSystem(s: SimState, events: SimEvent[]): void {
     else if (m.kind === 'crow') stepCrow(s, m, events);
     else if (m.kind === 'hungry') stepHungry(s, m, events);
   }
+}
+
+/** Rat m starts its run: along x toward `dir`, for `life` ticks. */
+export function startRat(m: Mob, dir: number, life: number): void {
+  m.vx = dir * TEMPLE.rats.speed;
+  m.vy = 0;
+  m.t = life;
 }
 
 /** A rat runs on, and is gone (health 0, like a fallen shard) when its run is over. */

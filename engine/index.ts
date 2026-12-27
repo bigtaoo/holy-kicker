@@ -17,7 +17,7 @@ export { YARD, YARD_SIDES, yardCount, yardGates, yardHalf, yardProgress, yardRun
 export { type Block, type Terrain } from './terrain';
 export { terrainOf, type Jar } from './obstacles';
 export { JARS } from './systems/jars';
-export { curveWave, hallWave, STAGE, stageConfig, stageRun, type StageRun } from './stage';
+export { curveWave, hallWave, setEntering, STAGE, stageConfig, stageRun, type StageRun } from './stage';
 export { bloodPicks, DOORS, SIGN_IDS, trialKills, type Door, type SignId } from './doors';
 export { KICK, kickFull, kickReady, type Flyer } from './kick';
 export { SYNERGY, TAG_IDS, TAGS, countWith, lightsTier, litTags, tagCount, tierAt, type Tag } from './synergy';

@@ -134,6 +134,9 @@ What changes for the full game:
   cap. (Y1 still took the count from waves 1 to 16 of the open field: 30 mobs in its first wave, 142 in its last.)
 - **No arrow to a lit gate that is off screen.** The owner turned it down on 2026-12-24; the gate's
   light and the crowd itself show the way. Doors are a different matter and have a fallback (P8).
+- **The map's set wave** comes through the gates on the third wave of yards 2 and 3 (`STAGE.set`): map 1's rat tide from a side gate to
+  the one across, map 2's mosquitoes from the lit wall, map 4's Wuchang pair from two gates of it. Not in 1-1, nor behind the Coin,
+  Bell and Mark. Its gates blink 1.5 s ahead and as many of the horde rest meanwhile: [yard-map-waves.md](yard-map-waves.md).
 - **The elite countdown** on the HUD counts the yard's waves by kills, not by the clock (the
   prototype's was wrong in yards).
 - **Co-op size**: one yard for everybody, whatever their screens: 3400×2400 *(tune)* for two heroes.
@@ -571,10 +574,11 @@ The owner took all seven as recommended on 2026-12-24; the design above is writt
 
 ## 16. Open questions
 
-- **The maps' set waves do not come in a stage.** The rat tide, the mosquito ring, the black and white
-  guards, the peddler and the shrines that open by wave are written to waves of the 50-wave chapter;
-  `waveStep.ts`'s `waveSystem` returns before them in any yard, so no stage has one. Whether each gets a
-  yard of its own, a place in the plans or none at all is not decided.
+- **The late mobs do not come in a stage.** The mask, the serpent and the fuse of chapters 11 and up are left out of every yard
+  (`lateSystem` returns there). Whether stages get them is not decided.
+
+Answered: the maps' set waves come through the gates, without the peddler and the wave shrines
+([yard-map-waves.md](yard-map-waves.md), built 2026-12-27).
 
 ## 17. What this does not do
 

@@ -25,7 +25,8 @@ the walls and gates (shared with the arena) in `engine/walls.ts`.
 - Mode `five`: the doors open after waves 4, 8, 12 and 16. The small mobs burst, their gems fly to
   the hero, and after 1.5 s he stands at the entrance of the next yard. Elites come along through a
   gate. Mode `single` plays all 20 waves in one yard.
-- As in the arena: no shrines, ground hazards, run variety, rat tide or other set pieces.
+- As in the arena: no shrines, ground hazards, run variety, rat tide or other set pieces (a stage has the map's own set wave,
+  [yard-map-waves.md](yard-map-waves.md)).
 
 ## Playing it
 
@@ -296,4 +297,6 @@ What filling the stages (Y1.5) tried:
   few cells. 25 of 46 plans lost more than a tenth of the mowing until mobs on their way round a stone stopped queueing.
 - **Stones also shelter** (Y2). With part of the horde behind them at any time the casual bot won about 8 points more, so the hurts
   went up by 7.5 %. The first and the last stage's hall foe (now `hallHp` in `engine/stageRows.ts`) were set again for the length.
+- **A set wave that counts for no kill makes a stage harder** by the horde it stands in for: 24 mosquitoes took 5 points off map 2's
+  wins, 12 take 3 (`yard-map-waves.md` section 5).
 - **Win rates swing by the seeds.** 24 seeds move by 10 points, 96 by 5: a number within that of an edge is settled on 192.
