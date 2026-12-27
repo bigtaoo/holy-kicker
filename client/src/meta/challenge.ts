@@ -12,7 +12,7 @@ import { chapterMul, earnedSutras, playableChapters } from './progress';
 import type { SaveData } from './save';
 import { trainingStats } from './training';
 import type { RunSetup } from '../game/runSetup';
-import { weeklySetup, type WeeklyBalance } from './weekly';
+import { stageSetup, weeklySetup, type WeeklyBalance } from './weekly';
 import { blessingBonus } from './unlocks';
 import { runTechnique } from './techniques';
 
@@ -37,6 +37,8 @@ export interface ChallengeBalance {
   unlockLevel: number;
   /** Copper grows with the chapter played (progress.ts chapterMul); together about one full clear's copper. */
   milestones: Milestone[];
+  /** The same pay on a stage (docs/yard-design.md section 9), at the ends of three of its yards and of its hall. */
+  stageMilestones: Milestone[];
   /** The weekly's rewards (weekly.ts). */
   weekly: WeeklyBalance;
   /** The daily streak's bonus: `jade` per day of the streak, counted up to `cap` days. */
@@ -58,7 +60,7 @@ export function challengeChapter(save: SaveData, c: Challenge): number {
 }
 
 /**
- * What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves and
+ * What a run of `c` is set up with (a weekly: its fixed loadout, weekly.ts): the record's seed, waves, stage and
  * mutator, no revives, the player's relic, monk, sutras, technique, gear, inscriptions and training (no grit
  * or head start: they are not the same for everyone at a level).
  */
@@ -79,6 +81,7 @@ export function challengeSetup(save: SaveData, c: Challenge): RunSetup {
     technique: runTechnique(save),
     ...formOf(save),
     inscriptions: socketed(save),
+    ...stageSetup(c),
   };
 }
 
@@ -93,6 +96,11 @@ export function challengeBonus(save: SaveData): StatBonus {
     if (n) bonus[stat] = n;
   }
   return bonus;
+}
+
+/** The milestones of a daily: an open field's, or a stage's. */
+export function milestonesOf(stage: boolean): readonly Milestone[] {
+  return stage ? BALANCE.challenge.stageMilestones : BALANCE.challenge.milestones;
 }
 
 /** Milestone `m` as paid on chapter `chapter`. */
@@ -151,7 +159,9 @@ export interface ChallengeResult {
 export function settleChallenge(save: SaveData, c: Challenge, chapter: number,
   run: ChallengeResult): { save: SaveData; reward: ChallengeReward } {
   const counted = save.challenge !== c.id;
-  const reached = counted ? BALANCE.challenge.milestones.filter((m) => run.waves >= m.wave).map((m) => milestonePay(m, chapter)) : [];
+  const reached = counted
+    ? milestonesOf(c.stage !== undefined).filter((m) => run.waves >= m.wave).map((m) => milestonePay(m, chapter))
+    : [];
   const copper = reached.reduce((n, m) => n + m.copper, 0);
   const day = challengeDay(c);
   const streak = !counted ? 0 : save.streakDay === day - 1 ? save.streak + 1 : save.streakDay === day ? save.streak : 1;

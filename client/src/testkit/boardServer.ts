@@ -51,8 +51,11 @@ export interface BoardServer {
 const ANY_REPLAY: ReplayWire = { engine: ENGINE_VERSION, config: { seed: 5, waves: 50 }, wave: 1,
   cmds: [1, 0, 16384, 255, 0, 31, 0, 0, 0, 6], tick: 900, hash: 123456 };
 
-/** The server, with the client's fetch pointed at it (restored by vi.unstubAllGlobals). */
-export function boardServer(now: () => number = Date.now): BoardServer {
+/**
+ * The server, with the client's fetch pointed at it (restored by vi.unstubAllGlobals). `stagesFrom`: the engine
+ * from which its challenges are yard stages; as released (protocol STAGE_CHALLENGES_FROM) by default.
+ */
+export function boardServer(now: () => number = Date.now, stagesFrom?: number): BoardServer {
   const store = new MemoryStore();
   const queue = new ResimQueue(store, engineFor, now);
   const held: (() => void)[] = [];
@@ -109,6 +112,7 @@ export function boardServer(now: () => number = Date.now): BoardServer {
     resim,
     boardReplay: (_run, replay) => replay,
     marks: { current: async () => srv.marks },
+    ...(stagesFrom === undefined ? {} : { stagesFrom }),
   };
   const answer = (method: string, path: string, body: unknown, headers: Record<string, string>) => {
     const [pathname, query = ''] = path.split('?');

@@ -2,6 +2,7 @@ import { liveAnswer, ranks, REDEEM_STATUS, redeemAnswer } from '@hk/protocol';
 import type { BoardName, BoardReply, ChallengeBoardReply, ChallengeList, ChallengeRun, ChallengeRunReply, CodeRedeem, EventBatch, EventName,
   Host, LiveEvent, NameEntry, PropValue, RedeemAnswer, RedeemError, ReplayEnd, ReplayWire, Report, RunEntry, RunPost, RunReplay,
   RunReply } from '@hk/protocol';
+import { ENGINE_VERSION } from '../engineVersion';
 import type { Sharing } from '../meta/privacy';
 import type { Platform } from '../platform/types';
 import { THEME } from '../theme';
@@ -319,9 +320,12 @@ export class Backend {
     return (await this.send('GET', `/v1/boards/${id}`)) as BoardReply | null;
   }
 
-  /** The open challenges and the server's clock, or null offline (the lobby then shows no challenge card). */
+  /**
+   * The open challenges, in the form this engine plays (protocol STAGE_CHALLENGES_FROM), and the server's clock; null
+   * offline (no challenge card then).
+   */
   async challenges(): Promise<ChallengeList | null> {
-    const r = (await this.send('GET', '/v1/challenge')) as Partial<ChallengeList> | null;
+    const r = (await this.send('GET', `/v1/challenge?engine=${ENGINE_VERSION}`)) as Partial<ChallengeList> | null;
     return r && typeof r.now === 'number' && Array.isArray(r.challenges) ? (r as ChallengeList) : null;
   }
 

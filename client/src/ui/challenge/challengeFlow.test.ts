@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENGINE_VERSION, type SimState } from '@hk/engine';
 import type { Challenge, ChallengeBoardReply, ChallengeList, ReplayWire } from '@hk/protocol';
 import { newSave, type SaveData } from '../../meta/save';
 import type { RunResult } from '../../net/backend';
-import { dailySeed, ymdOf } from '@hk/protocol';
+import { DAILY_STAGE, STAGES, STAGE_CHALLENGES_FROM, WEEKLY_STAGE, dailySeed, ymdOf } from '@hk/protocol';
+import { dailyOf, playsStages } from '../../../../server/src/challenge';
+import { setStagesLive } from '../../meta/stagesLive';
 import { ChallengeFlow, localDaily } from './challengeFlow';
 import { double } from '../../testkit/double';
 
@@ -209,13 +211,13 @@ describe('weekly challenge flow', () => {
     const flow = new ChallengeFlow(fakeNet(both), () => {}, false, false, () => START);
     flow.begin(weekly);
     const first = flow.settle(player, ended, run, 12, 100, true);
-    expect(first.weekly).toEqual({ before: 0, id: weekly.id });
+    expect(first.weekly).toEqual({ before: 0, id: weekly.id, beforeTime: null });
     expect(first.reward).toMatchObject({ counted: true, copper: 0, jade: 0 });
     expect(first.save.weeks).toEqual([{ id: weekly.id, board: BOARD, end: weekly.end, best: 12 }]);
     expect(first.save.jade).toBe(player.jade);
     flow.begin(weekly);
     const second = flow.settle(first.save, ended, run, 9, 100, true);
-    expect(second.weekly).toEqual({ before: 12, id: weekly.id });
+    expect(second.weekly).toEqual({ before: 12, id: weekly.id, beforeTime: null });
     expect(second.save.weeks[0].best).toBe(12);
   });
 
@@ -314,5 +316,31 @@ describe('weekly challenge flow', () => {
     expect(await lobby.watch!(BOARD, top, 'Ann', 300)).toBe(true);
     expect(net.challengeReplay).toHaveBeenCalledWith(BOARD, 'abc');
     expect(watch).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ann', from: 300, picks: [] }));
+  });
+});
+
+// docs/yard-design.md section 9: the daily and the weekly as yard stages, by the switch the server has too
+describe('challenges as stages', () => {
+  afterEach(() => setStagesLive(false));
+
+  it('makes up the very daily the server lists, as a stage and as an open field', () => {
+    for (const stages of [false, true]) expect(localDaily(START, stages)).toEqual(dailyOf(START, ENGINE_VERSION, stages));
+  });
+
+  it('is an open field as released, and with ?stages alone', () => {
+    expect(STAGE_CHALLENGES_FROM).toBeNull();
+    setStagesLive(true);
+    expect(localDaily(START)).toEqual(dailyOf(START, ENGINE_VERSION, playsStages(ENGINE_VERSION)));
+    expect(localDaily(START)).not.toHaveProperty('stage');
+  });
+
+  it('?challenge with ?stages makes both up as stages', async () => {
+    setStagesLive(true);
+    const net = { ...fakeNet(null), online: false };
+    const flow = new ChallengeFlow(net, () => {}, true, false, () => START);
+    flow.refresh();
+    await settle();
+    expect(flow.daily(player)?.challenge).toMatchObject({ stage: DAILY_STAGE, waves: STAGES.waves });
+    expect(flow.weekly(player)?.challenge).toMatchObject({ stage: WEEKLY_STAGE, waves: STAGES.waves });
   });
 });

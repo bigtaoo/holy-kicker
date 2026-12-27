@@ -54,7 +54,7 @@ export interface Deps {
   boardReplay?: (run: RunEntry, replay: ReplayWire | null) => ReplayWire | null;
   /** Whether a challenge run is drawn for a spot check (app.ts draws SPOT_SHARE of them); none draws none. */
   spotCheck?: () => boolean;
-  /** The first engine whose clients play stage challenges, for the tests; challenge.ts STAGE_CHALLENGES_FROM without. */
+  /** The first engine whose clients play stage challenges, for the tests; protocol STAGE_CHALLENGES_FROM without. */
   stagesFrom?: number | null;
   /** Last week's weekly tiers by tag, for the marks beside the names on the boards (marks.ts WeekMarks); none without. */
   marks?: { current(): Promise<ReadonlyMap<string, number>> };

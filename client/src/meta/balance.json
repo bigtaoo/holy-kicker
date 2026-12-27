@@ -322,6 +322,12 @@
       { "wave": 15, "copper": 150, "jade": 2 },
       { "wave": 20, "copper": 200, "jade": 3 }
     ],
+    "stageMilestones": [
+      { "wave": 4, "copper": 50, "jade": 1 },
+      { "wave": 8, "copper": 100, "jade": 1 },
+      { "wave": 12, "copper": 150, "jade": 2 },
+      { "wave": 17, "copper": 200, "jade": 3 }
+    ],
     "weekly": { "participation": 10, "tiers": [10, 30, 80] },
     "streak": { "jade": 2, "cap": 7 }
   },

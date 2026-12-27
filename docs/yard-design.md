@@ -334,6 +334,7 @@ or differs from it:
   small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
 - **Daily challenge**: one stage of the furthest chapter (its second, the first mid-boss), the day's
   seed, doors and mutator: what it is today (20 waves to the mid-boss) in the new form.
+  *Built, with the weekly (2026-12-27)*, server and client, off behind one constant ([live-ops.md](live-ops.md) "As stages").
 - **Weekly challenge**: one boss stage with the fixed loadout, unlimited tries, ranked by clear time.
   It was a 13-minute chapter; a 6-minute stage means more tries and a tighter board.
 - **Season trial**: the season's hard chapter with its mutator and no revives; the milestones move

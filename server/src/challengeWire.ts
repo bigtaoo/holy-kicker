@@ -31,7 +31,7 @@ export interface Challenge {
   chapter: number | 'furthest';
   /**
    * The stage of the chapter it is played on (docs/yard-design.md): walled yards and `waves` 17. None:
-   * an open field, as every challenge a client that names no engine is listed (challenge.ts STAGE_CHALLENGES_FROM).
+   * an open field, as every challenge a client that names no engine is listed (STAGE_CHALLENGES_FROM).
    */
   stage?: number;
   /** Waves the run plays, a win on the last: 20 or the chapter's full 50 on an open field, a stage's 17. */
@@ -135,10 +135,25 @@ export function dailySeed(ymd: number): number {
   return 1 + ((h >>> 0) % 0x7ffffffe);
 }
 
+/**
+ * The release switch of the stage challenges, the server's and the client's one: the first ENGINE_VERSION whose
+ * clients play them; null: none does, and every client is listed open fields and makes one up offline. Set it to
+ * the new ENGINE_VERSION in the very push that raises it (server/README.md "Stage challenges"): boards are per
+ * engine, so on one engine a board must never have held the other form.
+ */
+export const STAGE_CHALLENGES_FROM: number | null = null;
+
+/** Whether a client on `engine` (null: it named none) gets the stage form from a server on `served`. */
+export function stageForm(engine: number | null, served: number, from: number | null = STAGE_CHALLENGES_FROM): boolean {
+  return from !== null && engine !== null && engine >= from && served >= from;
+}
+
 /** An open-field daily's waves. */
 export const DAILY_WAVES = 20;
 /** The stage a stage daily plays of each player's furthest chapter: its first mid-boss. */
 export const DAILY_STAGE = 2;
+/** The stage a stage weekly plays: the chapter's last, its boss. */
+export const WEEKLY_STAGE = STAGES.count;
 
 /**
  * The daily of the UTC day `ms` falls on, for `engine`, whose mutators (MUTATOR_IDS) take turns a

@@ -1,10 +1,15 @@
 import { Container, type Text } from 'pixi.js';
 import { mutatorOf } from '@hk/engine/mutators';
+import { STAGES, type Challenge } from '@hk/protocol';
 import { BALANCE } from '../../meta/balance';
 import { reachedWave } from '../shell/run/runSummary';
+import type { Invite } from '../../meta/invite';
 import type { WeekClaim } from '../../meta/weekly';
 import { t } from '../../i18n';
+import { chapterName } from '../../i18n/chapterName';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
+import { clockTenths } from '../hud/clearTime';
+import { stageName } from '../lobby/stagePath';
 import type { WeeklyView } from './challengeFlow';
 import { markMedal } from './weeklyBoard';
 import { COLORS } from '../widgets/colors';
@@ -37,13 +42,12 @@ export interface Rules {
 }
 
 /** Rule lines at size 48 in dim, each wrapped at `width` into even lines, stacked down from y 0. */
-export function ruleLines(keys: readonly string[], width: number): Container {
+export function ruleLines(lines: readonly string[], width: number): Container {
   const size = 48;
   const lineH = size + 10;
   const c = new Container();
   let y = 0;
-  keys.forEach((key, i) => {
-    const text = t(key as never);
+  lines.forEach((text, i) => {
     const l = label(text, size, COLORS.dim, { lineHeight: lineH });
     const one = l.width;
     if (one > width && !breakAtPause(l, text, width)) {
@@ -58,7 +62,7 @@ export function ruleLines(keys: readonly string[], width: number): Container {
     l.anchor.set(0.5, 0);
     l.y = y;
     c.addChild(l);
-    y += l.height + (i < keys.length - 1 ? 6 : 0);
+    y += l.height + (i < lines.length - 1 ? 6 : 0);
   });
   return c;
 }
@@ -78,9 +82,31 @@ ${text.slice(at).trimStart()}`;
   return false;
 }
 
+/** What a challenge on a stage plays, as the first of its rules; none on an open field. */
+export function stageRule(c: Challenge, chapter: number): string[] {
+  if (c.stage === undefined) return [];
+  return [t('challenge.stageRule', { stage: stageName(chapter, c.stage - 1, false), yards: STAGES.yards, waves: c.waves })];
+}
+
+/** Where a challenge is played, for its board's head: the chapter, or the stage with the chapter's name. */
+export function placeLine(c: Challenge, chapter: number): string {
+  const name = chapterName(chapter);
+  if (c.stage === undefined) return t('lobby.chapterTitle', { n: chapter, name });
+  return `${t('results.stage', { n: stageName(chapter, c.stage - 1, false) })} · ${name}`;
+}
+
+/** Where the weekly's rules start: under the mutator's line, or in its place. */
+const rulesTop = (w: WeeklyView): number => mutatorLine(w.challenge.mutator) ? 492 : 455;
+
+/** Where the weekly's rules end, down from the box's top: a stage's stand lower than the landscape box's foot was. */
+export const weeklyRulesEnd = (w: WeeklyView, rules: Rules): number => rulesTop(w) + rules.view.height;
+
 /** The weekly's rules: (with a mutator) they once had 46 a line, else 54; 24 more keeps them off the rewards title. */
 export function weeklyRules(w: WeeklyView, width: number): Rules {
-  const view = ruleLines(['weekly.rule1', 'weekly.rule2', 'weekly.rule3'], width - 100);
+  const view = ruleLines(
+    [...stageRule(w.challenge, w.challenge.loadout!.chapter), t('weekly.rule1'), t('weekly.rule2'), t('weekly.rule3')],
+    width - 100,
+  );
   return { view, grow: Math.max(0, view.height + 24 - 3 * (w.challenge.mutator ? 46 : 54)) };
 }
 
@@ -115,15 +141,18 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
   add(l.sutras.map((s) => t(`spell.${s}.name` as never)).join(' · '), 48, COLORS.dim, 412);
   const mutator = mutatorLine(w.challenge.mutator);
   if (mutator) add(mutator, 48, COLORS.saffron, 462);
-  rules.view.y = top + (mutator ? 492 : 455);
+  rules.view.y = top + rulesTop(w);
   box.addChild(rules.view);
   add(t('weekly.rewards'), 48, COLORS.text, 665);
   weeklyTiers().forEach((tier, i) => box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + 740 + i * 68, icons)));
   if (w.state === 'update') add(t('weekly.update'), 48, COLORS.danger, 1025);
-  else if (w.invite) add(inviteLine(w.invite.waves, w.best, w.challenge.waves), 48, COLORS.gold, 1025);
+  else if (w.invite) add(inviteLine(w.invite, w), 48, COLORS.gold, 1025);
   else
-    add(w.best > 0 ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) }) : t('weekly.noBest'), 48,
-      w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
+    add(w.time !== null ?
+      t('weekly.bestTime', { time: clockTenths(w.time) }) :
+      w.best > 0
+      ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) })
+      : t('weekly.noBest'), 48, w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
   let y = 1080;
   if (w.reply && w.state === 'open') {
     add(t('weekly.rank', { rank: w.reply.rank, total: w.reply.total }), 48, COLORS.text, y);
@@ -141,9 +170,19 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
 
 /**
  * A friend's run to beat, beside the player's best once there is one: both are waves cleared (the
- * link carries the friend's), named by the wave reached in a challenge of `last` waves.
+ * link carries the friend's), named by the wave reached. A stage is cleared often, so a friend who
+ * cleared it is raced against the clock.
  */
-function inviteLine(friend: number, best: number, last: number): string {
+export function inviteLine(invite: Invite, w: Pick<WeeklyView, 'best' | 'time' | 'challenge'>): string {
+  const last = w.challenge.waves;
+  const best = w.best;
+  if (w.challenge.stage !== undefined && invite.time !== null) {
+    const time = clockTenths(invite.time);
+    if (best <= 0) return t('weekly.friendTime', { time });
+    const marks = { friend: time, you: w.time === null ? t('board.wave', { wave: reachedWave(best, last) }) : clockTenths(w.time) };
+    return t(w.time !== null && w.time < invite.time ? 'weekly.friendBeaten' : 'weekly.friendVs', marks);
+  }
+  const friend = invite.waves;
   const named = { wave: reachedWave(friend, last), best: reachedWave(best, last) };
   if (best <= 0) return t('weekly.inviteBeat', named);
   return best > friend ? t('weekly.inviteBeaten', named) : t('weekly.inviteVs', named);
