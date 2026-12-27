@@ -39,6 +39,8 @@ client/wechat/project.private.config.json
 art/audio/source/
 art/audio/audition.html
 art/audio/corgi/audition.html
+# The yard sounds, old beside new, to compare by ear
+art/audio/yard-sounds.html
 
 # Tool run logs (art generation and the like)
 *.log
