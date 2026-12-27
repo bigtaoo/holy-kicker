@@ -1,4 +1,4 @@
-import type { SimState } from '@hk/engine';
+import type { RunConfig, SimState } from '@hk/engine';
 import { TICK_RATE } from '@hk/engine/math/fixed';
 import { perfTrouble, type PerfProps, type PropValue, type SessionDeviceProps } from '@hk/protocol';
 import type { Application, TextureSource } from 'pixi.js';
@@ -7,6 +7,7 @@ import type { BattleFrame } from '../game/frameWork';
 import { CTX_BOSS, CTX_WAVE, gpuClass, PerfMeter, type PerfSnapshot } from '../game/perfMeter';
 import type { DeviceInfo } from '../game/quality';
 import type { Backend } from './backend';
+import { stageProps } from './stageProps';
 
 // The `perf` event's sender (server/src/perfWire.ts PerfProps): one meter per real run, fed the
 // battle frames, snapshotted as the run ends and as the game goes to the background mid-run.
@@ -59,7 +60,8 @@ export class PerfReport {
   private nth = 0;
   /** What the game held at the run's first battle frame, once its scene is built. */
   private base: MemSample | null = null;
-  private chapter = 0;
+  /** Where the run is played: its chapter, and a stage run's stage and mode. */
+  private place: Pick<PerfProps, 'chapter' | 'stage' | 'hard'> = { chapter: 0 };
   /** When the player tapped to start the next run, and the ms from then to its first battle frame. */
   private tapAt: number | null = null;
   private ready: number | null = null;
@@ -76,12 +78,13 @@ export class PerfReport {
     this.tapAt = now;
   }
 
-  /** A run of `chapter` starts; `measured` is false for a dev sandbox or bot run. */
-  start(measured: boolean, chapter: number): void {
+  /** The run of `config` starts in `chapter`; `measured` is false for a dev sandbox or bot run. */
+  start(measured: boolean, chapter: number, config?: RunConfig): void {
     this.nth++;
     this.meter = measured ? new PerfMeter() : null;
     this.base = null;
-    this.chapter = chapter;
+    const at = config ? stageProps({ config }) : {};
+    this.place = { chapter, ...at, ...(at.stage && { hard: config?.hard }) };
     this.ready = null;
   }
 
@@ -117,7 +120,7 @@ export class PerfReport {
     const now = this.probe();
     const base = this.base;
     const props: PerfProps = { ...snap, nth: this.nth, tex: now.tex, texUp: now.tex - base.tex, texMB: now.texMB, nodes: now.nodes,
-      nodesUp: now.nodes - base.nodes, chapter: this.chapter };
+      nodesUp: now.nodes - base.nodes, ...this.place };
     if (this.ready !== null) props.ready = this.ready;
     if (now.heap !== undefined) {
       props.heap = now.heap;

@@ -249,7 +249,7 @@ export async function loadRunArt(renderer: Renderer, platform: Platform, scene: 
   monk: MonkId): Promise<void> {
   await freeChapterArt(art, chapter);
   await Promise.all([loadChapterArt(platform, scene, art, chapter), loadMonkArt(platform, art, monk),
-    scene.yard && scene.yard !== 'open' ? loadYardArt(platform, art) : null]);
+    scene.yard && scene.yard !== 'open' ? loadYardArt(platform, art, mapOf(chapter)) : null]);
   warmTextures(renderer, art);
   // art that joined the late queue (the temple mobs) uploads once it is in, not on its first draw
   if (!lateArtReady()) void lateArt().then(() => warmTextures(renderer, art));

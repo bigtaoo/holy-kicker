@@ -3,10 +3,11 @@ import { YARD_SIDES } from '@hk/engine';
 import { outside } from './arenaView';
 import type { YardArt } from './artTypes';
 import type { Field } from './arenaWalls';
-import { ARCH, FRONT_H, GATE, LAMP, SIDE_W, STEP, WINDOW, YARD_ART, yardPlan, type Mouth, type Prop } from './yardPlan';
+import { FRONT_H, SIDE_W, STEP, YARD_ART, yardPlan, type Mouth, type Prop } from './yardPlan';
+import type { YardSet } from './yardSets';
 
-// Draws a yard's walls and gates (yardPlan.ts says where) from its art (tools/yard_walls.py): stone
-// under a tiled coping, archways in the top wall, lantern posts at the other gates. A side the horde
+// Draws a yard's walls and gates (yardPlan.ts says where) from its map's art (yardSets.ts): a
+// wall under its coping, gatehouses in the top wall, lantern posts at the other gates. A side the horde
 // comes from burns ghost fire in its lanterns and pours violet mist through its gates over the ground.
 // Everything is made once; a frame sets the sides' alphas and drifts the mist and the flames.
 
@@ -25,7 +26,7 @@ const MIST = { open: 0.6, reach: 300 };
 /** The mist's slow swell and the flames' flicker, in radians a second. */
 const SWELL = 1.6;
 const FLICKER = 9;
-/** A window's flame, in world units. */
+/** A window's flame, in world units; a low window's is smaller. */
 const FLAME_H = 46;
 
 export class YardWalls {
@@ -52,7 +53,7 @@ export class YardWalls {
     for (const w of plan.flanks) this.tile(art.side, w.x, w.y, SIDE_W, w.h);
     for (const w of plan.fronts) if (w.y > 0) this.tile(art.front, w.x, w.y, w.w, FRONT_H);
     for (const p of plan.props) {
-      if (p.kind === 'gate') arch(hollows, p, HOLLOW, 1);
+      if (p.kind === 'gate') opening(hollows, this.art.set, p, HOLLOW, 1);
       this.prop(p);
     }
     this.view.addChild(...this.high);
@@ -68,7 +69,7 @@ export class YardWalls {
   door(x: number, y: number): Container {
     const at = new Container();
     const g = new Graphics();
-    arch(g, { x: 0, y: STEP }, DOOR_LIGHT, 1);
+    opening(g, this.art.set, { x: 0, y: STEP }, DOOR_LIGHT, 1);
     at.addChild(g, ...this.archLight(DOOR_LIGHT, DOOR_HEART));
     at.position.set(x, y);
     at.alpha = 0;
@@ -102,25 +103,27 @@ export class YardWalls {
   }
 
   private prop(p: Prop): void {
+    const { gate, lamp, window } = this.art.set;
     const s = new Sprite(this.art.props.get(p.kind));
     s.anchor.set(0.5, 1);
     s.position.set(p.x, p.y);
-    const size = p.kind === 'gate' ? GATE : LAMP;
+    const size = p.kind === 'gate' ? gate : lamp;
     s.setSize(size.w, size.h);
     this.view.addChild(s);
     if (p.side < 0) return;
     if (p.kind === 'gate') {
       const g = new Graphics();
-      arch(g, p, LIGHT, 0.75);
+      opening(g, this.art.set, p, LIGHT, 0.75);
       this.low[p.side].addChild(g);
       return;
     }
-    const y = p.y - WINDOW.up;
-    const glow = new Graphics().rect(p.x - WINDOW.w, y - WINDOW.h, 2 * WINDOW.w, 2 * WINDOW.h).fill({ color: LIGHT, alpha: 0.55 });
+    const x = p.x + window.x;
+    const y = p.y - window.up;
+    const glow = new Graphics().rect(x - window.w, y - window.h, 2 * window.w, 2 * window.h).fill({ color: LIGHT, alpha: 0.55 });
     const flame = new Sprite(this.art.props.get('flame'));
     flame.anchor.set(0.5, 1);
-    flame.position.set(p.x, y + WINDOW.h - 2);
-    flame.scale.set(FLAME_H / flame.texture.height);
+    flame.position.set(x, y + window.h - 2);
+    flame.scale.set(Math.min(FLAME_H, 1.8 * window.h) / flame.texture.height);
     this.flames.push(flame);
     this.high[p.side].addChild(glow, flame);
   }
@@ -143,8 +146,9 @@ export class YardWalls {
 
   /** The light through an archway, brightest at its foot, and what it pours out. */
   private archLight(tint: number, heart: number): Sprite[] {
-    const open = 2 * ARCH.half * GATE.w;
-    return [this.mist(open, -ARCH.h * GATE.h, heart, 0.8), ...this.pour(open, tint, heart)];
+    const { arch, gate } = this.art.set;
+    const open = 2 * arch.half * gate.w;
+    return [this.mist(open, -arch.h * gate.h, heart, 0.8), ...this.pour(open, tint, heart)];
   }
 
   /** The two layers of mist over the ground before an opening `open` wide. */
@@ -167,10 +171,13 @@ export class YardWalls {
   }
 }
 
-/** The opening of the gatehouse `p`, filled. */
-function arch(g: Graphics, p: { x: number; y: number }, color: number, alpha: number): void {
-  const x = p.x + ARCH.x * GATE.w;
-  const r = ARCH.half * GATE.w + 3;
-  const top = p.y - ARCH.h * GATE.h;
-  g.moveTo(x - r, p.y - 4).lineTo(x - r, top + r).arc(x, top + r, r, Math.PI, 0).lineTo(x + r, p.y - 4).closePath().fill({ color, alpha });
+/** The opening of the gatehouse `p` stands for, filled: under an arch, or square under a beam. */
+function opening(g: Graphics, { arch, gate }: YardSet, p: { x: number; y: number }, color: number, alpha: number): void {
+  const x = p.x + arch.x * gate.w;
+  const r = arch.half * gate.w + 3;
+  const top = p.y - arch.h * gate.h;
+  g.moveTo(x - r, p.y - 4);
+  if (arch.round) g.lineTo(x - r, top + r).arc(x, top + r, r, Math.PI, 0);
+  else g.lineTo(x - r, top).lineTo(x + r, top);
+  g.lineTo(x + r, p.y - 4).closePath().fill({ color, alpha });
 }

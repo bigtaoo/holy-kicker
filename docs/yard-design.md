@@ -257,8 +257,9 @@ or differs from it:
 - The state holds the plan's number, whether it is mirrored, and the jars; the cells follow from those.
 - 46 plans: six for any map and eight a map, each from a chapter on. Two yards running never have the same one.
 - Four jars stand in a yard with a plan. A hero beside one for 6 ticks breaks it, as does a kicked body. One in four heals 12 %, the others
-  spill gems. The stalls and snow heaps are art for Y4.
-- The stones and ponds are drawn plainly from the plan's blocks until Y4's art.
+  spill gems. Each map draws a thing of its own (section 12).
+- Every size of block the plans use has a picture on every map (`client/src/game/stonePlan.ts`), exactly on the ground the engine
+  blocks. Its test fails when a plan brings a new size: draw it first (`tools/yard_obstacles.py`, then `tools/pack_yard.py`).
 
 ## 8. Chapters and the journey
 
@@ -312,11 +313,25 @@ or differs from it:
   double), and two buttons stand under it: **Next stage** (the default; walk through the door and the
   next stage loads behind it) and **Lobby**. The full results screen stays for a lost stage (with
   "Power up & play again"), for a chapter's fifth stage and for whatever opens a new thing (a relic,
-  a monk, hard mode).
+  a monk, hard mode). *Built (2026-12-26, `client/src/ui/hud/stageStrip.ts`, `game/wonWalk.ts`)*, on a
+  made-up reward (`client/src/dev/stageRewardDemo.ts`) until a stage's pay is wired in; without a reward a
+  won stage falls back to the results screen. The strip lies at the foot of the screen, not over the HUD: the door is
+  north and the thumb is south. The walk to the door is the view's alone, so the run and its replay end
+  where the hall's foe fell. The run's `run_end` is sent as the strip comes up (`RunFlow.tellStage`), and
+  `endStage` in `ui/shell/run/stageEnd.ts` keeps it in the same moment; its pay goes in there. The ad's double is not on the strip yet.
 - **Interstitial ads** keep their pacing by minutes, not by runs.
 - **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
-- **The HUD** of a stage: the yard counter and the kill bar where the wave line was.
+  *Built (2026-12-26)* on the save's own stages, behind the development switch `?stages` (docs/design.md
+  "Chapter path"). **What has to change when the stages ship**: `stagesLive` in `client/src/meta/stagesLive.ts`
+  answers true; the pay is in (`endStage`, and `openStageChest` in `meta/stageClear.ts`, which pays the open
+  field's chest until then); a new save's first run is stage 1-1 (section 10), not the short open-field run; a stage
+  closed halfway can be resumed (`RunFlow.keep` skips the yards); the results of a fifth stage name what it opened;
+  hard mode's locked line asks for 12 of 15 stars (`lobby.hardLocked` still says 3); a won stage counts
+  for the tasks, the records of foes and the sutras earned by runs.
+- **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
+  `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
+  small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
 - **Daily challenge**: one stage of the furthest chapter (its second, the first mid-boss), the day's
   seed, doors and mutator: what it is today (20 waves to the mid-boss) in the new form.
 - **Weekly challenge**: one boss stage with the fixed loadout, unlimited tries, ranked by clear time.
@@ -335,7 +350,14 @@ or differs from it:
   Claimed chests map one to one (wave 10 → stage 1, … wave 50 → stage 5). Hard mode the same. Clear
   times and the old boards are not carried (a stage's time is not a chapter's). Grit moves to the
   first uncleared stage. Old saves in the corpus test (`client/src/meta`) get a stage-shaped
-  expectation each.
+  expectation each. *Built (2026-12-25, `client/src/meta/stages.ts`).* A cleared stage is one with a
+  star, so the save holds stars, times and claimed chests per stage and no clears of their own. The
+  chapters' worth is added on every read, not only on the upgrade: until the open field is retired its
+  runs write the chapter fields alone, and they must count here too. The other way round,
+  a won stage writes the chapter's best wave and, with all five, its clear and stars, a stage chest its open-field twin
+  (`client/src/meta/stageClear.ts`), so the unlocks read one truth. *Decided (2026-12-26):* the short
+  first run gives chapter 1's first chest at wave 5; a save that stopped at waves 5 to 9 with it unopened
+  gets it once stage 1 is cleared, not before.
 - **Server.** `RunConfig` carries the stage; the re-simulation, the limits and the dashboard's rows go
   by stage ("3-2", hard "H3-2"). `run_start` and `run_end` carry `stage`, the yards cleared and the
   doors taken; new events only for the door (`door`, with both signs and the one taken), which is the
@@ -381,7 +403,8 @@ Versus is not designed here: every stage has a seed and a clear time, so a frien
 ## 12. Look
 
 The prototype's temple yard (stone walls, archways, lanterns, the horde's light through the gates) is
-the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`.
+the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`. `tools/yard_obstacles.py`
+draws what stands inside, and `tools/pack_yard.py` packs it and the doors' signs for the game.
 
 | Map | The enclosure | Stone / water / breakable |
 |---|---|---|
@@ -393,11 +416,12 @@ the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/grou
 
 - Doors are warm (gold light, a paper sign in the UI's own style); gates are cold. It is the art rule
   the game already has: warm is the hero's, cold is the enemy's.
-- Signs are icons from the existing sheet where one fits (the gourd, the scroll, the coin string, the
-  stele), nine in all, readable at 48 units.
+- Signs have a sheet of their own (`art/yard/signs.png`; the choices in `art/monk/ui/signs/README.md`), readable at
+  48 units. The map's mark shows the very thing that haunts that map; only the coin is the lobby's.
 - Obstacles follow the sticker rule (thick outline, flat colour, one hard shadow) and stay cold or
   neutral; nothing an obstacle does may hide a mob behind it (a mob behind stone shows through its
-  top third).
+  top third). They take under half of the ground's night (`STONE_NIGHT` in `yardView.ts`): they are painted cold, like the
+  walls, and all of it turned them blue.
 - Every screen in both layouts: the HUD's yard bar, the reward strip, the lobby's chapter path.
 - Landscape's casual mover saw 95 % of the open field's near mobs in the prototype (the line is
   100 %): a yard 3200 wide brings 109 % (Y1). A stage's horde of its own (`STAGE.horde`) has it far above.
@@ -470,6 +494,11 @@ waves 17 and 18 of chapter 18's open field (99 to 121 mobs); only runs with noth
   of a wave's frames need over 33 ms (Y1 18 %). The open field runs at 51 fps.
 - **Single long frames** of 52 to 71 ms at 6×, mostly as the hall opens. Both runs at 10× had one pause of 0.4 to 0.5 s that our own
   work does not explain; Y1 had one, too.
+- **The obstacles' pictures** (Y4, 2026-12-26) cost at most 2 to 3 % of a frame's work: shown and hidden in turns of 45 frames within the same
+  runs at 6× (18-5 twice, 20-5 once, yard 4, up to 254 mobs), the median frame needs 0.5 to 1 ms more with them. Whole runs with the new walls,
+  signs and obstacles, yard 4 of 18-5, 30 s each, taken while the computer was quiet: at 4× 56.5 fps, 2.7 % of frames over 16.7 ms, the longest
+  20 ms; at 6× 56 and 58 fps, 11 and 15.5 %, the longest 53 and 50 ms. That is somewhat more frames over 16.7 ms than in the lines above;
+  the obstacles alone do not explain it, and three runs do not tell whether the walls, the signs or the day do. Measure again before the release.
 
 `fieldMax` stays at 220. It holds the horde only: the mobs that others leave behind or split into come on top, and with a hero who does not die
 the field stands at 245 to 274 for minutes in chapters 8 to 18. The frames were measured at up to 244, not at that peak.
@@ -495,7 +524,7 @@ days at this autumn's pace and are estimates.
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
 | **Y3 Journey** (done) | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`, on made-up pay) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
 | **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 

@@ -75,6 +75,8 @@ portal:
   board runs waiting, then reloads as a new install (`client/src/net/forgetMe.ts`). Settings
   (language, sound, the privacy answer) and an ad-free purchase stay. Without a connection nothing
   is deleted anywhere and the panel says so. An emailed request still goes through the admin route.
+- **Stage boards** (docs/yard-design.md; no release sends to them yet) are apart from the open field's:
+  `s<N>` for chapter N, `s<N>h` in hard mode, by its fifth stage's clear time (server/README.md "Stage runs").
 - **Leaderboard loadouts** are held against the player's own cloud save: a ranked run names its slot
   (a pass written just before, `CloudSync.prove`), and the server refuses a run whose relic, monk,
   sutras, technique, relic form, inscriptions or stats (gear, training, blessings) that save does not
@@ -132,12 +134,12 @@ WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-s
 portal, so a host can be added without touching the game.
 
 **Save contents** (well under 50 KB; the full list is `SaveData` in `client/src/meta/save.ts`,
-version 10): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
+version 11): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
 training nodes bought, per-chapter best wave, stars, times, claimed chests and last fall (the
 wave of the latest lost run, cleared by a win), the same for hard mode, unlocked relics / sutras /
 codex entries, monks, relic mastery and forms, inscriptions, the technique, the enemy codex
 (`foes`), daily tasks and ad counts, the week's goals, the merit path's season, the challenge
-weeks and streak, the arena's best, patrol start time, lifetime kills and claimed achievements,
+weeks and streak, the arena's best, the yard stages' stars, times and chests, patrol start time, lifetime kills and claimed achievements,
 experiment arms, accessibility and control prefs, dyes, the season trial, the return gift
 (`lastDay`, `back`), redeemed gift codes, the event track, the offering lamps, save version.
 Fields added without a version bump (M3's and M4's) take their defaults on load.

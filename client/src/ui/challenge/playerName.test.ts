@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { packDice, type BoardName } from '@hk/protocol';
 import { newSave } from '../../meta/save';
 import { MemoryStore } from '../../meta/saveStore';
-import { diceName } from './boardPanel';
+import { diceName } from './boardNames';
 import { PlayerName } from './playerName';
 
 // The player's name: the portal account's when signed in, none for a guest on a host with

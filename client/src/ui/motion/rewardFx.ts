@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { burstSparks, rayState } from './burstMath';
-import { jiggleAt } from '../economy/haulCeremony';
+import { jiggleAt } from './ease';
 import { drive } from './nodeTween';
 import { motionInstant } from './policy';
 import { GLOW_TIER } from '../results/resultsCeremony';

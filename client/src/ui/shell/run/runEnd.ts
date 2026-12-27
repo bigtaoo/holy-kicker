@@ -1,8 +1,9 @@
 import type { SimState } from '@hk/engine';
-import { LIMITS, type BoardName, type Challenge, type PropValue } from '@hk/protocol';
+import { LIMITS, ranks, type BoardName, type Challenge, type PropValue } from '@hk/protocol';
 import { BALANCE } from '../../../meta/balance';
 import { isTrialRun } from '../../../meta/trialRun';
 import type { RunResult } from '../../../net/backend';
+import { stageEndProps, stageFields } from '../../../net/stageProps';
 import { clearedWaves, runSummary } from './runSummary';
 
 // What an ended run counts for (runFlow.ts settle), pure: what `run_end` tracks, whether the run
@@ -41,7 +42,7 @@ export interface RunEnd {
   waves: number;
   /** A full chapter run under the normal rules: on its board and timed. */
   counted: boolean;
-  /** The chapter board's entry (with its name), or null when none is sent. */
+  /** The entry of the run's board (its chapter's, its chapter's stages' or the arena's), with its name; null when none is sent. */
   board: RunResult | null;
   /** Why a counted run has no rank: a portal guest. */
   note: 'guest' | null;
@@ -56,11 +57,14 @@ function plausible(run: Pick<RunResult, 'wave' | 'tenths'>): boolean {
 
 export function runEnd(i: RunEndInput): RunEnd {
   const { s, challenge: c } = i;
-  const run = runSummary(s, i.chapter, i.hard, i.kills);
+  const plain = runSummary(s, i.chapter, i.hard, i.kills);
+  // a stage run's stage, yards and doors; an open-field run gains nothing
+  const run = { ...plain, ...stageFields(s) };
   // a season trial's (meta/trialRun.ts) is on no board, nor timed
   const trial = isTrialRun(s.config);
   const track = {
-    ...run,
+    ...plain,
+    ...stageEndProps(s),
     waves: s.config.waves,
     ...i.build,
     gaveUp: s.outcome === 'playing',
@@ -73,7 +77,9 @@ export function runEnd(i: RunEndInput): RunEnd {
   const counted = i.ranked && !c && !trial && s.config.waves === BALANCE.waves;
   // an arena run (meta/arena.ts) goes to the arena's board, never counted as a chapter's
   const arena = s.config.arena === true;
-  const boarded = counted || (i.ranked && arena);
+  // a stage run is never counted as an open-field one; its chapter's stage board takes a won last stage only
+  const staged = run.stage !== undefined && !c && !trial && ranks(run);
+  const boarded = counted || (i.ranked && (arena || staged));
   const name = (boarded || (i.ranked && c)) && plausible(run) ? i.name : null;
   // a portal guest is told why the run is on no board
   const note = boarded && i.online && !i.named ? 'guest' : null;

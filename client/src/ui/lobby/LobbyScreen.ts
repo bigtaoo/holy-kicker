@@ -33,8 +33,8 @@ import { LOBBY_KIT, type LobbyKit } from './lobbyParts';
 import { DyeSheet } from './dyeSheet';
 import type { PlayerName } from '../challenge/playerName';
 import type { Screen, UiFrame } from '../layout/uiLayout';
-import { BoardUi } from '../challenge/boardPanel';
-import { ChallengeUi } from '../challenge/challengePanel';
+import { BoardUi } from '../challenge/boardUi';
+import { ChallengeUi } from '../challenge/challengeUi';
 import { consentCard, watched } from '../panels/privacyUi';
 import { redrawn, reminderCard } from '../shell/reminders';
 import { COLORS } from '../widgets/colors';
@@ -404,6 +404,8 @@ export class LobbyScreen implements Screen {
     if (this.frame && !this.view.destroyed) this.layout(this.frame);
   }
 
+  private readonly stagePick: { picked: number | null } = { picked: null };
+
   private playTab(w: number, h: number): void {
     const tab = playTab(this.view, w, h, {
       save: this.save,
@@ -415,6 +417,8 @@ export class LobbyScreen implements Screen {
       techniques: this.techniques,
       patrolLook: () => this.patrolLook(),
       toast: (text) => this.showToast(text),
+      relayout: () => this.relayout(),
+      stage: this.stagePick,
       forms: () => {
         this.sheet = 'forms';
         this.relayout();

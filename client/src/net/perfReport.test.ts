@@ -1,3 +1,4 @@
+import { DEFAULT_RUN, stageConfig } from '@hk/engine';
 import { PERF_MID_SECS, type PropValue } from '@hk/protocol';
 import { describe, expect, it } from 'vitest';
 import type { MemSample } from '../game/memProbe';
@@ -89,5 +90,18 @@ describe('PerfReport', () => {
     report.end();
     expect(sent[1]).toMatchObject({ chapter: 2 });
     expect(sent[1]).not.toHaveProperty('ready');
+  });
+
+  it("tells a stage run's stage and mode, and an open-field run's chapter alone", () => {
+    const { sent, report } = setup();
+    for (const config of [{ ...DEFAULT_RUN, ...stageConfig(3, 5), hard: true }, { ...DEFAULT_RUN, chapter: 3, hard: true }]) {
+      report.start(true, 3, config);
+      battle(report, 6);
+      report.end();
+    }
+    expect(sent[0]).toMatchObject({ chapter: 3, stage: 5, hard: true });
+    expect(sent[1]).toMatchObject({ chapter: 3 });
+    expect(sent[1]).not.toHaveProperty('stage');
+    expect(sent[1]).not.toHaveProperty('hard');
   });
 });

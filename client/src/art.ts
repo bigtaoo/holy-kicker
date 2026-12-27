@@ -221,16 +221,27 @@ export async function loadMonkArt(platform: Platform, art: Art, monk: MonkId): P
   art.monks[monk] = await loadTao(platform, `art/monks/${monk}`);
 }
 
-/** Loads the yards' walls and gates into `art`. */
-export async function loadYardArt(platform: Platform, art: Art): Promise<void> {
-  if (art.yard) return;
-  const [front, side, mist, props] = await Promise.all([
-    loadPic('art/yard/front.png'),
-    loadPic('art/yard/side.png'),
+/**
+ * Loads the walls and gates of map `map`'s yards into `art`, in place of another map's. The table of the sets
+ * comes with the run's code: it reaches the engine, which stays out of the first screen (engine/README.md).
+ */
+export async function loadYardArt(platform: Platform, art: Art, map: number): Promise<void> {
+  const { yardSet } = await import('./game/yardSets');
+  const set = yardSet(map);
+  if (art.yard?.set === set) return;
+  if (set.pack) await platform.loadPack(set.pack);
+  const [front, side, mist, props, stones, signs] = await Promise.all([
+    loadPic(`${set.dir}/front.png`),
+    loadPic(`${set.dir}/side.png`),
     loadPic('art/yard/mist.png'),
-    loadDeco(platform, 'art/yard/props'),
+    loadDeco(platform, `${set.dir}/props`),
+    loadDeco(platform, `${set.dir}/stones`),
+    loadDeco(platform, 'art/yard/signs'),
   ]);
-  art.yard = { front, side, mist, props: props.frames };
+  // one map's set at a time: the last run's goes (no run is on screen while one loads)
+  const old = art.yard?.set.dir;
+  art.yard = { set, front, side, mist, props: props.frames, stones: stones.frames, signs: signs.frames };
+  if (old) await Promise.all(['front', 'side', 'props', 'stones'].map((name) => Assets.unload(`${old}/${name}.png`)));
 }
 
 /**

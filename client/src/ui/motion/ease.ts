@@ -57,3 +57,11 @@ export function springRest(s: Spring, target: number, eps = 0.001): boolean {
   s.v = 0;
   return true;
 }
+
+/** A chest waiting to be opened jiggles now and then: its tilt and hop `t` seconds in, still between jiggles. */
+export function jiggleAt(t: number, period = 2.6): { rot: number; hop: number } {
+  const u = ((t % period) + period) % period;
+  const q = u / 0.5;
+  if (q >= 1) return { rot: 0, hop: 0 };
+  return { rot: 0.12 * Math.sin(q * 3 * 2 * Math.PI) * (1 - q), hop: 16 * Math.sin(Math.PI * q) };
+}

@@ -1,7 +1,7 @@
-import { LIMITS } from '@hk/protocol';
+import { LIMITS, stageBoardId } from '@hk/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryStore } from '../meta/saveStore';
-import { Backend, type BackendHost } from './backend';
+import { Backend, type BackendHost, type RunResult } from './backend';
 import { BoardOutbox } from './boardOutbox';
 
 // Backend: analytics batches, leaderboard runs and the install id, against a fake fetch.
@@ -186,6 +186,32 @@ describe('Backend', () => {
       { e: 'leave', t: expect.any(Number), n: 1, p: { place: 'run', secs: 42, wave: 7 } },
       { e: 'perf', t: expect.any(Number), n: 2, p: { why: 'leave', secs: 60 } },
     ]);
+  });
+
+  it("sends a stage run's entry only where a board takes it, and reads `unranked` as no place", async () => {
+    const calls = server({ ok: true, body: { board: 's3h', rank: 0, best: false, status: 'pending' } }, { ok: true,
+      body: { board: '', rank: 0, best: false, status: 'unranked' } });
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en', new BoardOutbox(new MemoryStore()));
+    const run = { chapter: 3, hard: true, won: true, wave: 17, tenths: 4000, level: 30, kills: 900, monk: 'kicker', relic: 'ball', stage: 5,
+      yards: 4, doors: ['coin', 'elite', 'sutra'] as const } satisfies Omit<RunResult, 'doors'> & { doors: readonly string[] };
+    const entry = { ...run, doors: [...run.doors] };
+    for (const off of [{ stage: 4 }, { stage: 1 }, { won: false, wave: 9, yards: 2, doors: entry.doors.slice(0, 2) }])
+      expect(await net.submitRun({ ...entry, ...off })).toBeNull();
+    expect(calls).toEqual([]);
+    await net.submitRun(entry);
+    expect(sent(calls[0])).toMatchObject({ stage: 5, yards: 4, doors: ['coin', 'elite', 'sutra'] });
+    expect(await net.submitRun(entry)).toBeNull();
+    expect(calls).toHaveLength(2);
+    // an answer: nothing is left to send again
+    expect(net.boardQueued('s3h')).toBe(false);
+  });
+
+  it('asks for the stage boards of a chapter', async () => {
+    const calls = server({ ok: true, body: { board: 's3', total: 0, top: [], mine: null } });
+    const net = new Backend(platform(), 'https://api.test', '1.0.0', () => 'en');
+    await net.board(stageBoardId(3, false, 'monk'));
+    await net.board(stageBoardId(3, true, 'monk'));
+    expect(calls.map((c) => c.url)).toEqual(['https://api.test/v1/boards/s3', 'https://api.test/v1/boards/s3h']);
   });
 
   it('enters a run with its replay and reads back its rank, or why it has none', async () => {

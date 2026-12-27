@@ -56,6 +56,13 @@ export function multiplyTint(a: number, b: number): number {
   return out;
 }
 
+/** `share` of the way from no tint to `tint`. */
+export function softTint(tint: number, share: number): number {
+  let out = 0;
+  for (const shift of [16, 8, 0]) out |= Math.round(255 - (255 - ((tint >> shift) & 0xff)) * share) << shift;
+  return out;
+}
+
 /** The centres of `n` badges `size` wide with `gap` between them, in a row centred on 0. */
 export function badgeOffsets(n: number, size: number, gap: number): number[] {
   const step = size + gap;

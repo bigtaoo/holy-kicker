@@ -63,6 +63,9 @@ export interface PerfProps {
   nth: number;
   /** The run's chapter (builds from 2026-10-22 on). */
   chapter?: number;
+  /** On a stage run, its stage (1 to 5) and mode, for the dashboard's rows by stage. */
+  stage?: number;
+  hard?: boolean;
   /** Ms from the tap on Play (or Play again, Next chapter, Resume) to the run's first battle frame:
    *  its art fetched, its scene built and first drawn. Absent for a run no tap started (`?direct`). */
   ready?: number;

@@ -5,6 +5,7 @@ import { dropRun, loadLeftRun, type SavedRun } from '../../meta/resume';
 import type { SaveData } from '../../meta/save';
 import { isTrialRun } from '../../meta/trialRun';
 import type { Backend } from '../../net/backend';
+import { stageProps } from '../../net/stageProps';
 import type { Platform, Portal } from '../../platform/types';
 import type { Device } from '@hk/protocol';
 import type { Screen } from '../layout/uiLayout';
@@ -79,7 +80,7 @@ export function offerResume(h: OpeningHost, left: SavedRun): void {
   if (outcome === 'won' || (outcome === 'lost' && players[0].revives === 0)) return giveUp();
   h.setScreen(
     new ResumeScreen({ chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial: isTrialRun(c) }, { resume: () => {
-      h.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave),
+      h.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave), ...stageProps(left.state),
         ...(isTrialRun(c) && { trial: true }) });
       void h.play(c.chapter, left);
     }, giveUp }, h.lobbyArt.ready().then(() => h.lobbyArt.bakeMenu()), h.device === 'desktop'),

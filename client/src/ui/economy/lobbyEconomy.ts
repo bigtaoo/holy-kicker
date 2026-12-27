@@ -7,6 +7,8 @@ import { lampBlock, lampPrice, lightLamp } from '../../meta/lamps';
 import type { Haul } from '../../meta/haul';
 import { collectPatrol, patrolHours, quickPatrol, type QuickPay } from '../../meta/patrol';
 import { openProgressChest } from '../../meta/progressChests';
+import { openStageChest } from '../../meta/stageClear';
+import { stageNumber } from '../../meta/stages';
 import type { SaveData } from '../../meta/save';
 import { OfferLog } from '../../net/offers';
 import { schedule } from '../../meta/events';
@@ -16,10 +18,8 @@ import type { ItemId } from '../../meta/gear';
 import { CARD_W, chestCard, shopSpots } from './shopCards';
 import type { TasksView } from './achievePanel';
 import { adFreeCard } from './adFreeCard';
-import { lampTitle } from './lampPanel';
-import { hoursText, type Live, type Tick } from './economyPanels';
-import { haulChest } from './haulCeremony';
-import { haulPanel } from './haulPanel';
+import { haulChest, hoursText, lampTitle } from './economyBits';
+import type { Live, Tick } from './economyPanels';
 import { COLORS } from '../widgets/colors';
 import { fit, label } from '../widgets/text';
 import type { EconomyHost } from './economyHost';
@@ -85,7 +85,8 @@ export class EconomyUi {
   }
 
   update(dt: number): void {
-    if (this.haul) this.haulAge += dt;
+    // a haul paid before its popup's code is there opens from the start once it is
+    if (this.haul && LOBBY_KIT.get()) this.haulAge += dt;
     for (const f of this.ticks) f(dt);
     this.clock += dt;
     if (this.clock < 1) return;
@@ -130,6 +131,12 @@ export class EconomyUi {
   /** Opens a progress chest the runs reached (progressChests.ts) and shows what it paid. */
   progressChest(chapter: number, hard: boolean, index: number): void {
     this.pay(openProgressChest(this.host.save(), chapter, hard, index), 'claim', { what: 'progressChest', chapter, hard, index });
+  }
+
+  /** Opens the chest of a chapter's won stage `index` (0 to 4; meta/stageClear.ts) and shows what it paid. */
+  stageChest(chapter: number, hard: boolean, index: number): void {
+    const opened = openStageChest(this.host.save(), stageNumber(chapter, index + 1), hard);
+    this.pay(opened, 'claim', { what: 'stageChest', chapter, hard, index });
   }
 
   /**
@@ -187,13 +194,13 @@ export class EconomyUi {
 
   overlay(w: number, h: number): Container | null {
     // the panels come with the lobby's later parts (lobbyKit.ts); one asked for before they are there draws once they are
-    const kit = this.modal ? LOBBY_KIT.now(() => this.host.relayout()) : null;
-    if (!kit && !this.haul) return null;
+    const kit = this.modal || this.haul ? LOBBY_KIT.now(() => this.host.relayout()) : null;
+    if (!kit) return null;
     const c = new Container();
-    const panel = this.modal && kit && kit.modalPanel(this.modal, this.acts(), w, h);
+    const panel = this.modal && kit.modalPanel(this.modal, this.acts(), w, h);
     if (panel) c.addChild(panel);
     if (this.haul) {
-      const haul = haulPanel(this.haul, this.host.icons, w, h, () => {
+      const haul = kit.haulPanel(this.haul, this.host.icons, w, h, () => {
         this.haul = null;
         this.host.relayout();
       }, this.haulChest);

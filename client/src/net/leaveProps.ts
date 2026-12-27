@@ -5,6 +5,7 @@ import { SOURCES } from '@hk/engine/tally';
 import type { PropValue } from '@hk/protocol';
 import type { Attention } from '../platform/types';
 import type { TutorialStep } from '../ui/hud/tutorial';
+import { stageProps } from './stageProps';
 
 // What a `leave` in a run carries beyond the place (server/src/eventWire.ts): how far into the
 // run the player got, so a quit in the first minute says whether it came after a few card
@@ -14,11 +15,14 @@ import type { TutorialStep } from '../ui/hud/tutorial';
 // shell passes the state. runBuild is what a `run_end` adds: the final build and how the run was
 // moved through (RUN_BUILD in the protocol).
 
-/** The run's part of a `leave`: chapter, wave, hero level, kills, an open card choice and (first run) the tutorial step and attention. */
+/**
+ * The run's part of a `leave`: chapter, wave, (a stage run) the stage, hero level, kills, an open card
+ * choice and (first run) the tutorial step and attention.
+ */
 export function runLeave(s: SimState, chapter: number, kills: number, tutorial: TutorialStep | null,
   seen?: Attention): Record<string, PropValue> {
   const p = s.players[0];
-  const run = { chapter, wave: Math.max(1, s.wave), level: p.level, kills, card: p.offer.length > 0 };
+  const run = { chapter, wave: Math.max(1, s.wave), level: p.level, kills, card: p.offer.length > 0, ...stageProps(s) };
   if (!tutorial) return run;
   return seen ? { ...run, tutorial, focus: seen.focus, input: seen.input, hover: seen.hover } : { ...run, tutorial };
 }

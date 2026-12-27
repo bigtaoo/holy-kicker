@@ -36,6 +36,8 @@ export const th: Table<typeof en> = {
     normal: 'ปกติ',
     hard: 'ยาก',
     hardTitle: 'ยาก {n}: {name}',
+    starRule: 'ผ่าน · ไม่ฟื้นคืนชีพ · พลังชีวิต {n}%+',
+    stageLocked: 'ผ่าน {stage} ก่อน',
   },
   arena: {
     title: 'สนามประลอง',

@@ -136,6 +136,10 @@ is never lost to "the last write wins":
   higher). The lamps and training nodes only the trailing save had were paid from its wallet,
   which the merge drops, so the leading wallet pays for them (`lampsCost`, `trainCost`; to 0 at
   most): taken for free, buying them on the second device and merging would make them free.
+- **The yard stages, normal and hard (`stages`, `hardStages`), take the best of both per stage**:
+  the most stars (a stage with a star is a cleared one), the fastest time, and the claimed chests
+  (OR). `readSave` then adds what the merged chapter fields are worth in stages
+  (`stages.ts` `readStages`), so a version 10 save counts against a version 11 one.
 - **The daily streak follows the save that played a daily last**: `streak` with its `streakDay`
   (the later day; the same day keeps the longer streak). `dailyBest` is the later daily's best
   (its id sorts by date; the same daily keeps the more waves).

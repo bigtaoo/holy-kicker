@@ -1,4 +1,5 @@
-import type { PropValue } from './protocol';
+import { STAGES, stageLabel, type PropValue } from './protocol';
+import { byStageLabel } from './stageStats';
 
 // The client's frame-rate snapshots (`perf`) and device trouble (`anomaly`) as the operator reads
 // them on /dash: per device class, system and build, the worst snapshots, and the anomalies by day.
@@ -113,6 +114,8 @@ export interface PerfStats {
   byOs: PerfRow[];
   /** Newest build first, so a regression after a deploy shows on top. */
   byBuild: PerfRow[];
+  /** Snapshots of stage runs (docs/yard-design.md) by stage, `3-2` and in hard mode `H3-2`, in play order. */
+  byStage: PerfRow[];
   /** The snapshots of at least WORST_MIN_SECS with the lowest p5. */
   worst: WorstSnap[];
 }
@@ -213,6 +216,12 @@ export function sessionDevice(p: Record<string, PropValue> | undefined): Pick<Pe
   return { gpu: typeof p?.gpu === 'string' && p.gpu ? p.gpu : 'unknown', mem: num(p?.mem), cores: num(p?.cores) };
 }
 
+/** The stage a snapshot's run played, `3-2` or in hard mode `H3-2`; '' for an open-field run. */
+export function stageOfSnap(s: PerfSnap): string {
+  const { chapter, stage, hard } = s.p;
+  return has(chapter) && has(stage) && stage >= 1 && stage <= STAGES.count ? stageLabel(chapter, stage, hard === true) : '';
+}
+
 const rows = (m: Map<string, PerfSnap[]>) => [...m].map(([label, xs]) => rowOf(label, xs));
 const bySize = (a: PerfRow, b: PerfRow) => b.snaps - a.snaps || a.label.localeCompare(b.label);
 
@@ -223,6 +232,7 @@ export function perfOf(all: PerfSnap[]): PerfStats {
     byDevice: rows(groupBy(snaps, (s) => s.device)).sort(bySize),
     byOs: rows(groupBy(snaps, (s) => s.os)).sort(bySize),
     byBuild: rows(groupBy(snaps, (s) => s.build)).sort((a, b) => newestFirst(a.label, b.label)),
+    byStage: rows(groupBy(snaps.filter((s) => stageOfSnap(s) !== ''), stageOfSnap)).sort((a, b) => byStageLabel(a.label, b.label)),
     worst: snaps
       .filter((s) => num(s.p.secs) >= WORST_MIN_SECS)
       .sort((a, b) => num(a.p.p5) - num(b.p.p5) || num(a.p.fps) - num(b.p.fps))

@@ -9,6 +9,7 @@ import { formOf } from '../../../meta/mastery';
 import { earnedSutras } from '../../../meta/progress';
 import type { SavedRun } from '../../../meta/resume';
 import type { SaveData } from '../../../meta/save';
+import { stageProps } from '../../../net/stageProps';
 import { runTechnique } from '../../../meta/techniques';
 import type { Challenge } from '@hk/protocol';
 import type { RunHost } from './runFlow';
@@ -58,8 +59,9 @@ export function runSetupFor(h: RunHost, save: SaveData, o: StartPick): RunSetup 
     variety: true,
     technique: runTechnique(save),
     ...(o.yard && { yard: o.yard }),
-    // a stage has its own yards and waves, and only the first of all is a first run
-    ...(o.stage && { ...stageConfig(o.stage.chapter, o.stage.stage), firstRun: isFirstStage(o.stage) }),
+    // a stage has its own yards and waves, and only the first of all is a first run (the save's own first, from the lobby)
+    ...(o.stage &&
+      { ...stageConfig(o.stage.chapter, o.stage.stage), firstRun: isFirstStage(o.stage) && !(o.stage.live && save.firstRunDone) }),
   });
 }
 
@@ -72,6 +74,7 @@ export function trackStart(h: RunHost, save: SaveData, s: SimState, o: StartPick
     chapter,
     hard: o.hard,
     waves: s.config.waves,
+    ...stageProps(s),
     monk: c?.loadout?.monk ?? h.scene.monk ?? save.monk,
     relic: c?.loadout?.relic ?? h.scene.relic ?? save.relic,
     ...(s.config.form && { form: s.config.form }),

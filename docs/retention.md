@@ -67,6 +67,9 @@ Bridge storage).
   not tell them apart yet, so they also count as runs on their chapter's board. The challenge boards
   themselves (`/v1/challenge/boards/…`, server/README.md) show how many played each day; how many
   of a day's active installs open the daily is the lever to watch once it ships.
+- **Stages**: the runs of chapters played in stages (docs/yard-design.md; none until a client sends
+  them), by stage, "3-2" and hard "H3-2": won, given up, median length, how many yards were cleared
+  before the end, and how often each door sign was taken when it was offered.
 - **First clears**: of the window's new installs, how many tried each board and cleared it, and
   the median days since their first day and runs it took. Only runs from 2026-10-07 on are
   counted, and installs still stuck are left out of the medians.
@@ -341,7 +344,7 @@ traffic in the window: the "experiment" box does not narrow it. It reads two exi
   `DYE_COPPER_FROM`, 10,000, or more, `server/src/eventWire.ts`, kept below every copper price by
   a client test). A copper chest reports 0 spent: the copper it costs is not sent.
 - **Claims**: one row per kind (`task`, `bonus`, `goal`, `weekBonus`, `merit`, `achievement`,
-  `patrol`, `progressChest`, `gift`, `streak`, `trial`, `back`, `code`, `event`), the return gift
+  `patrol`, `progressChest`, `stageChest`, `gift`, `streak`, `trial`, `back`, `code`, `event`), the return gift
   split by its tier, a gift code by its group, an event by its id, with the jade, copper and gear
   drops they paid.
 
@@ -399,6 +402,8 @@ The rules and their thresholds are constants at the top of `diagnose.ts`:
   phone quality level. Under `saver` are `slow` (battles capped at an even 30) and `crawl` (30
   and 0.75 resolution): a `lvMin` of either means the device could not hold saver, and the run
   kept going on less (`client/src/game/quality.ts`).
+- **slow_stage**: a stage ("3-2") whose median p5 is under 30 on a device class that holds 30 in its
+  other battles, 5+ runs on each side: the stage is heavy, not the device.
 - **fps_regression**: on a device class, the newest build's median p5 is 5+ fps below the build
   before it.
 
