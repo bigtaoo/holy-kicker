@@ -299,7 +299,7 @@ or differs from it:
   the yard's own rule, mobs cannot be outrun inside walls, so `PACE.lag*` is off. Of the late ground's
   chase rule a stage keeps the half about blows, for every mob and from chapter 3 on (`STAGE.chase`):
   they grow with the time a hero has kept running, and the count fades, not falls to nothing, when the
-  horde breaks his stride. The mask and the fuse of act 3 come by the gates, on top of the horde
+  horde breaks his stride. The late mobs of act 3 come by the gates, on top of the horde
   ([yard-late-mobs.md](yard-late-mobs.md)). Check P4 asked for it (Y1.5).
 
 ## 9. The meta around a stage
@@ -579,7 +579,7 @@ None. Answered:
 
 - The maps' set waves come through the gates, without the peddler and the wave shrines ([yard-map-waves.md](yard-map-waves.md),
   built 2026-12-27).
-- The late mobs of chapters 11 and up come in yards 2 to 4, all three; the trail serpent follows the other two ([yard-late-mobs.md](yard-late-mobs.md), built 2026-12-27).
+- The late mobs of chapters 11 and up come in yards 2 to 4, all three ([yard-late-mobs.md](yard-late-mobs.md), built 2026-12-27).
 
 ## 17. What this does not do
 

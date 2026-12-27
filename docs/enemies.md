@@ -287,7 +287,8 @@ code in `systems/late.ts`).
   (`LATE.chaseEvery`, `chaseMax`), and their blows on him by 25 % of their own, without end
   (`chaseHurt`: twice as hard after 80 s): the long circle draws more of them and ends; the
   fight never does.
-- **In a stage of walled yards** the mask and the fuse come by the gates in yards 2 to 4, their caps stay as they are, and `STAGE.chase` takes the place of `chaseHurt`: [yard-late-mobs.md](yard-late-mobs.md) (`STAGE.late`).
+- **In a stage of walled yards** they come by the gates in yards 2 to 4, their caps stay as they are, one serpent crosses
+  from gate to gate, and `STAGE.chase` takes the place of `chaseHurt`: [yard-late-mobs.md](yard-late-mobs.md) (`STAGE.late`).
 - While one acts (its clock `t` is not 0 and it is not resting) the horde step leaves it be
   (`still.ts lateStill`); otherwise it walks at the hero like any chaser.
 

@@ -42,7 +42,7 @@ const VARIED: RunConfig = { ...ACT2, variety: true };
 const STAGE_RUN: RunConfig = { ...MARSH, ...stageConfig(8, 3), revives: 9 };
 /** Stages of maps 1, 2 and 4 with a hero strong enough to meet their own set wave on wave 7 (systems/setPiece.ts). */
 const SET_RUNS: RunConfig[] = [6, 7, 9].map((c) => ({ ...STAGE_RUN, ...stageConfig(c, 3), bonus: { maxHp: 1_000_000 } }));
-/** Chapter 16's third stage with that hero: the late mobs come in its second yard, for a stick that runs LATE_PACE at a time. */
+/** Chapter 16's third stage with that hero: all three late mobs come in its second yard, for a stick that runs LATE_PACE at a time. */
 const LATE_YARDS: RunConfig = { ...STAGE_RUN, ...stageConfig(16, 3), bonus: { maxHp: 1_000_000 } };
 const LATE_PACE = 90;
 
@@ -176,4 +176,4 @@ const GOLDEN_MUTATED = [1115682187, 839075704, 3386147873];
 const GOLDEN_VARIED = 2191926129;
 const GOLDEN_STAGE = 3079158469;
 const GOLDEN_SETS = [2734450395, 696580619, 1113699633];
-const GOLDEN_LATE_YARDS = 3514625697;
+const GOLDEN_LATE_YARDS = 3338419698;

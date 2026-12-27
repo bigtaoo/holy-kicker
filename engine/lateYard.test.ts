@@ -3,9 +3,13 @@ import { DEFAULT_RUN, extraKind, LATE, lateKind, type MobKind, type RunConfig } 
 import { Engine } from './Engine';
 import type { SimEvent } from './events';
 import { quantizeMove, type PlayerCommand } from './input';
+import { terrainOf } from './obstacles';
+import { PLANS } from './plans';
 import { takeSnapshot } from './snapshot';
 import { lateYard, STAGE, stageConfig } from './stage';
 import { newMob, type Mob, type SimState } from './state';
+import { crossTicks, serpentGate } from './systems/late';
+import { LEFT, RIGHT } from './systems/setPiece';
 import { startAt } from './systems/waves';
 import { wallLimit } from './walls';
 import { YARD, yardGates } from './yard';
@@ -99,12 +103,13 @@ describe('which yards have them', () => {
 
   it('bring the kinds of their chapter, no more of each than stand there', () => {
     const { mask, fuse } = LATE;
-    for (const [chapter, caps] of [[11, [mask.cap, 0, 0]], [13, [mask.cap, 0, 0]], [16, [mask.cap2, 0, fuse.cap]]] as const)
+    const { serpents } = STAGE.late;
+    for (const [chapter, caps] of [[11, [mask.cap, 0, 0]], [13, [mask.cap, serpents, 0]], [16, [mask.cap2, serpents, fuse.cap]]] as const)
       expect([chapter, most(at(chapter), 300)]).toEqual([chapter, caps]);
   });
 
   it('are the same however long a hero runs, and for four heroes', () => {
-    const caps = [LATE.mask.cap2, 0, LATE.fuse.cap];
+    const caps = [LATE.mask.cap2, STAGE.late.serpents, LATE.fuse.cap];
     const ran = at(16);
     ran.state.ground!.runs[0].t = LATE.chaseEvery * 4;
     expect(most(ran, 90, round)).toEqual(caps);
@@ -132,7 +137,8 @@ describe.each(SCREENS)('coming in (landscape: %s)', (wide) => {
       if (s.yard!.pause > 0) return false;
       for (const m of s.mobs) {
         if (!lateKind(m.kind)) continue;
-        if (Math.abs(m.x) > lim.w || Math.abs(m.y) > lim.h) throw new Error(`${m.kind} outside`);
+        // a serpent's last step may end a little into the far wall's shade
+        if (Math.abs(m.x) > lim.w + LATE.serpent.speed || Math.abs(m.y) > lim.h) throw new Error(`${m.kind} outside`);
         if (seen.has(m)) continue;
         seen.add(m);
         came++;
@@ -143,7 +149,7 @@ describe.each(SCREENS)('coming in (landscape: %s)', (wide) => {
       }
       return true;
     }, round);
-    expect(came).toBeGreaterThanOrEqual(LATE.mask.cap2 + LATE.fuse.cap);
+    expect(came).toBeGreaterThanOrEqual(LATE.mask.cap2 + STAGE.late.serpents + LATE.fuse.cap);
   });
 
   it('puts a mask mark inside the walls, for a hero who runs along one', () => {
@@ -177,6 +183,59 @@ describe.each(SCREENS)('coming in (landscape: %s)', (wide) => {
   });
 });
 
+describe.each(SCREENS)('the trail serpent (landscape: %s)', (wide) => {
+  it('waits at a gate away from the hero, which is lit, then crosses to the one opposite', () => {
+    const e = at(13, WAVE, { wide });
+    const s = e.state;
+    const m = newMob(0, 0, HARD, 'serpent');
+    let from: SimEvent | undefined;
+    duel(e, m, 200, (events) => {
+      from = events.find((ev) => ev.type === 'serpent');
+      return !from;
+    }, round);
+    expect(from).toBeDefined();
+    const lit = serpentGate(s)!;
+    const g = yardGates(wide)[lit.gate];
+    expect(lit.t).toBeGreaterThan(STAGE.late.warn - 2);
+    expect(Math.sign(g.x)).not.toBe(Math.sign(s.players[0].x) || 1);
+    expect(m.y).toBe(g.y);
+    const { x } = m;
+    duel(e, m, lit.t, () => serpentGate(s) !== null, round);
+    expect(serpentGate(s)).toBeNull();
+    expect(Math.abs(m.x - x)).toBeLessThanOrEqual(LATE.serpent.speed);
+    duel(e, m, crossTicks(s) + 1, () => m.t < 0, round);
+    expect(m.t).toBeGreaterThan(0);
+    expect(m.y).toBe(g.y);
+    expect(Math.abs(m.x + x)).toBeLessThan(LATE.serpent.speed);
+    expect(s.ground!.hazards.some((h) => h.kind === 'trail')).toBe(true);
+  });
+
+  it('meets no stone or pond on its way, in every plan', () => {
+    const { state: s } = at(13, WAVE, { wide });
+    PLANS.forEach((plan, i) => {
+      for (const mirror of [false, true]) {
+        s.yard!.plot = { plan: i, mirror, jars: [] };
+        const { blocks } = terrainOf(s)!;
+        for (const [side, x] of [[RIGHT, -900_000], [LEFT, 900_000]]) {
+          for (const y of [-900_000, 0, 900_000]) {
+            const m = newMob(0, 0, HARD, 'serpent');
+            const e = at(13, WAVE, { wide });
+            e.state.yard!.plot = { plan: i, mirror, jars: [] };
+            Object.assign(e.state.players[0], { x, y });
+            Object.assign(e.state.ground!.runs[0], { x: 0, y: 10_000, t: LATE.serpent.run });
+            alone(e, m);
+            play(e, 2, () => m.t === 0, () => [0, 1]);
+            const { gate } = serpentGate(e.state)!;
+            expect(Math.floor(gate / 3) * 3).toBe(side);
+            const clear = !blocks.some((b) => Math.abs(b.y - m.y) < b.h + LATE.serpent.radius);
+            expect([plan.id, mirror, y, clear]).toEqual([plan.id, mirror, y, true]);
+          }
+        }
+      }
+    });
+  });
+});
+
 describe('beside the horde and a set wave', () => {
   it('stand in for none of it and count for no kill', () => {
     const e = at(16);
@@ -206,7 +265,7 @@ describe('beside the horde and a set wave', () => {
     for (const m of s.mobs) if (m.kind === 'rat') m.hp = 0;
     play(e, 60, () => s.yard!.set !== undefined);
     expect(s.yard!.set).toBeUndefined();
-    expect(most(e, 90)).toEqual([LATE.mask.cap2, 0, LATE.fuse.cap]);
+    expect(most(e, 90)).toEqual([LATE.mask.cap2, STAGE.late.serpents, LATE.fuse.cap]);
   });
 
   it('are gone with their marks and trails as the doors open', () => {

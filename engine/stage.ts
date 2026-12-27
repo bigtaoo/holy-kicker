@@ -76,8 +76,13 @@ export const STAGE = {
     mosquitoes: { count: 12, held: 12 },
     pair: { count: 2, held: 5 },
   },
-  /** The late mobs (docs/yard-late-mobs.md; systems/late.ts; their own numbers: maps.ts LATE) come from yard `yard` on to the hall. */
-  late: { yard: 2 },
+  /**
+   * The late mobs (docs/yard-late-mobs.md; systems/late.ts; their own numbers: maps.ts LATE) come from yard `yard` on
+   * to the hall. A yard is one screen, so one trail serpent stands where the open field has two, and it crosses from
+   * a side gate to the one opposite: the gate lights `warn` ahead, picked for the height he will be at in `ahead`
+   * ticks at his pace.
+   */
+  late: { yard: 2, serpents: 1, warn: ticks(1), ahead: ticks(1) },
   hall: {
     /** From the hero's entrance to the foe's, through the far gate. */
     foeTicks: ticks(3),

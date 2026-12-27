@@ -1,10 +1,11 @@
 # The late mobs in a stage
 
-Status: the mask and the fuse are **built** (2026-12-27); the owner chose all three the same day, and the serpent follows as a change of its own. In no release yet, like the stages
+Status: **built** (2026-12-27), all three, as proposed; the owner chose so the same day. In no release yet, like the stages
 themselves. "Wave" means a stage's wave, 1 to 16, then the hall.
 
-**In short:** the mask dancer and the fuse ghost come in the stages of chapters 11 to 20, in yards 2 to 4, on top of
-the horde, with the numbers they have in the open field. The mask and the fuse walk in by a gate and are kept inside the walls.
+**In short:** the mask dancer, the trail serpent and the fuse ghost come in the stages of chapters 11 to 20, in yards 2 to 4, on top of
+the horde, with the numbers they have in the open field. The mask and the fuse walk in by a gate and are kept inside the walls. The
+serpent runs from a side gate to the one opposite.
 
 ## 1. What was missing
 
@@ -38,7 +39,7 @@ late mobs of act 3 stay as mobs of act 3". An engine run confirmed it: chapters 
   them, and 16 runs cannot show what that does to wins. Not built; a later change if the fuse feels flat.
 - One change: its dash stops at a wall and it blows up there.
 
-**Trail serpent: to be rebuilt** (not in yet).
+**Trail serpent: rebuilt.**
 
 - In the open field it comes up out of the ground 700 ahead of the runner. Near a wall that is outside the yard, and it breaks the rule
   that nothing appears round a hero, on which co-op rests.
@@ -49,7 +50,7 @@ late mobs of act 3 stay as mobs of act 3". An engine run confirmed it: chapters 
 
 ## 3. The rules
 
-| | Mask dancer | Trail serpent (to come) | Fuse ghost |
+| | Mask dancer | Trail serpent | Fuse ghost |
 | --- | --- | --- | --- |
 | From chapter | 11 | 13 | 16 |
 | Standing at once | 1, from chapter 14 on 2 | 1 (open field 2) | 3 |
@@ -72,7 +73,7 @@ late mobs of act 3 stay as mobs of act 3". An engine run confirmed it: chapters 
 
 ## 4. What it cost
 
-Measured with `npm run yard` on 2026-12-27, the serpent in as well, with the gear of the stage journey. "Before" is the same seeds
+Measured with `npm run yard` on 2026-12-27, all three mobs built, with the gear of the stage journey. "Before" is the same seeds
 without them, where such runs were on record (chapters 11 to 14 and 16 to 19), and both with the old `hurt` of the three stages below.
 
 | Wins, percent, before → after | Portrait | Landscape | Runs each |
@@ -115,10 +116,10 @@ without them, where such runs were on record (chapters 11 to 14 and 16 to 19), a
 
 - **Engine:** `systems/late.ts`; the numbers that differ from the open field's are `STAGE.late` (`stage.ts`), and `lateYard` there says which
   yards have them. A yard that has them gets the late ground's state (`s.ground`) at its entrance (`systems/yardMark.ts`), and its marks
-  and trails go when the doors open. `sidePoint` (`walls.ts`) is the gate they come by.
-- **View:** nothing new. Art, sounds,
+  and trails go when the doors open. `sidePoint` (`walls.ts`) is the gate they come by, `clearLane` (`systems/setPiece.ts`) the serpent's way.
+- **View:** the serpent's gate lights up through `serpentGate` (`systems/late.ts`) and `gateLevel` (`client/src/game/yardLook.ts`). Art, sounds,
   marks and names are those of the open field.
 - **Nothing else moved:** runs without a stage and stages of chapters 1 to 10 play bit for bit as before (all earlier golden runs unchanged).
   `ENGINE_VERSION` stays 68, as for the set waves: the stages go out in a version of their own.
-- **Tests:** `engine/lateYard.test.ts` (which yards, gates, walls, kills, set waves, four
-  heroes) and a golden run of 16-3 (`Engine.test.ts`, `build/goldenWebkit.mjs`).
+- **Tests:** `engine/lateYard.test.ts` (which yards, gates, walls, the serpent's way in every plan on both screens, kills, set waves, four
+  heroes), the gate's light in `yardLook.test.ts`, and a golden run of 16-3 (`Engine.test.ts`, `build/goldenWebkit.mjs`).

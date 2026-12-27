@@ -12,7 +12,7 @@ import { DoorView } from './doorView';
 import { JarView } from './jarView';
 import { SHADOW_Z } from './shadow';
 import { StoneView } from './stoneView';
-import { clampView, DIM_HALF, gateLevel, yardDim, yardTint, type Bounds } from './yardLook';
+import { clampView, DIM_HALF, gateLevel, yardDim, yardTint, type Bounds, type Crossing } from './yardLook';
 import { FRONT_H, SIDE_W } from './yardPlan';
 import { YardWalls } from './yardWalls';
 
@@ -82,12 +82,13 @@ export class YardView {
   /**
    * This frame's light and dark, `alpha` of the way through the last tick; true while the camera stays on
    * the hero, just come into another yard. `at` are his feet and `step` his last tick's move, in world
-   * units. The dark clears by `real` time: a yard that opens on cards stops the run's.
+   * units. The dark clears by `real` time: a yard that opens on cards stops the run's. `crossing` is the
+   * trail serpent about to set off, whose gate blinks.
    */
-  draw(y: Yard, alpha: number, dt: number, real: number, at: Vec, step: Vec): boolean {
+  draw(y: Yard, alpha: number, dt: number, real: number, at: Vec, step: Vec, crossing: Crossing): boolean {
     const k = 1 - Math.exp(-dt / LIGHT_EASE);
     for (let gate = 0; gate < this.levels.length; gate++) {
-      this.levels[gate] += (gateLevel(y, gate, alpha) - this.levels[gate]) * k;
+      this.levels[gate] += (gateLevel(y, gate, alpha, crossing) - this.levels[gate]) * k;
       this.walls.light(gate, this.levels[gate]);
     }
     this.walls.drift(dt);

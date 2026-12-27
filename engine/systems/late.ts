@@ -6,12 +6,12 @@ import { TRIG_ONE } from '../math/trig';
 import { CLEAR, clearOf } from '../obstacles';
 import { lateYard, STAGE } from '../stage';
 import { body, teleport, type Mob, type Player, type SimState } from '../state';
-import { keepIn, sidePoint } from '../walls';
-import type { Yard } from '../yard';
+import { keepIn, sidePoint, wallLimit } from '../walls';
+import { YARD, yardGates, type Yard } from '../yard';
 import { standing } from './ghost';
 import { blowPct, hpPct, leadHero } from './hazards';
 import { nearestPlayer, spawnPoint } from './horde';
-import { setOn } from './setPiece';
+import { clearLane, LEFT, RIGHT, setOn } from './setPiece';
 
 // The late mobs (docs/enemies.md "Late mobs"; docs/design.md "Running is not a plan"; tuning in
 // LATE): from act 3 they come for a hero who keeps running (Player running, systems/running.ts)
@@ -21,8 +21,8 @@ import { setOn } from './setPiece';
 // - fuse ghost: below 0 lit, then dashing at (vx, vy) a tick (the last LATE.fuse.dash ticks), blowing up
 //   on the hero or at the end; above 0 counting down where it stands, next to a hero who stands.
 // While its clock runs (not 0, not resting) the horde step leaves it be (still.ts lateStill).
-// In a stage's yards (docs/yard-late-mobs.md; STAGE.late) the mask dancer and the fuse ghost come in by the
-// horde's gates and keep inside the walls; the trail serpent stays out of them.
+// In a stage's yards (docs/yard-late-mobs.md; STAGE.late) they come in by the horde's gates and keep inside
+// the walls, and a serpent waits at its lit gate for the first STAGE.late.warn ticks of its crossing.
 
 /** The late mobs' own step, after the horde's (from act 3, on the late ground only; in a stage while its horde is on). */
 export function lateSystem(s: SimState, events: SimEvent[]): void {
@@ -70,7 +70,7 @@ function joinLate(s: SimState): void {
     s.spawns.push({ kind, x: at.x, y: at.y });
   };
   add('mask', c >= LATE.mask.cap2From ? LATE.mask.cap2 : LATE.mask.cap);
-  if (c >= LATE.serpent.from && !s.yard) add('serpent', LATE.serpent.cap);
+  if (c >= LATE.serpent.from) add('serpent', s.yard ? STAGE.late.serpents : LATE.serpent.cap);
   if (c >= LATE.fuse.from) add('fuse', LATE.fuse.cap);
 }
 
@@ -120,6 +120,10 @@ function serpent(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
     return;
   }
   if (m.t < 0) {
+    if (m.t < -crossTicks(s)) {
+      m.t++;
+      return;
+    }
     m.x += m.vx;
     m.y += m.vy;
     if (m.t % k.drop === 0)
@@ -133,6 +137,10 @@ function serpent(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   const r = runOf(s, p);
   const d = dist(r.x, r.y);
   if (r.t < k.run || d === 0) return;
+  if (s.yard) {
+    if (!setDue(s, s.yard)) atGate(s, events, m, p, r.y);
+    return;
+  }
   // ahead of him and off to one side, crossing back over his line
   const hx = Math.trunc((r.x * TRIG_ONE) / d);
   const hy = Math.trunc((r.y * TRIG_ONE) / d);
@@ -144,6 +152,36 @@ function serpent(s: SimState, events: SimEvent[], m: Mob, p: Player): void {
   m.vy = -Math.trunc((py * k.speed) / TRIG_ONE);
   m.t = -k.cross;
   events.push({ type: 'serpent', x: m.x, y: m.y });
+}
+
+/** How long a serpent's crossing takes: in a yard from the side wall to the one opposite. */
+export function crossTicks(s: SimState): number {
+  const { speed, cross } = LATE.serpent;
+  return s.yard ? Math.ceil((2 * wallLimit(s.config).w) / speed) : cross;
+}
+
+/** Serpent m goes to the side gate away from hero p, on the clear way nearest the height he runs for (`vy` a tick), and lights it. */
+function atGate(s: SimState, events: SimEvent[], m: Mob, p: Player, vy: number): void {
+  const from = p.x > 0 ? LEFT : RIGHT;
+  const gate = yardGates(s.config.wide === true)[from + clearLane(s, LATE.serpent.radius, [p.y + vy * STAGE.late.ahead])];
+  const inward = -Math.sign(gate.x);
+  teleport(m, gate.x + inward * YARD.inset, gate.y);
+  m.vx = inward * LATE.serpent.speed;
+  m.vy = 0;
+  m.t = -(crossTicks(s) + STAGE.late.warn);
+  events.push({ type: 'serpent', x: m.x, y: m.y });
+}
+
+/** The gate a serpent waits at (an index of yardGates) and the ticks until it sets off, null while none does. */
+export function serpentGate(s: SimState): { gate: number; t: number } | null {
+  if (!s.yard) return null;
+  const cross = crossTicks(s);
+  const m = s.mobs.find((o) => o.kind === 'serpent' && o.hp > 0 && o.t < -cross);
+  if (!m) return null;
+  const gates = yardGates(s.config.wide === true);
+  const from = m.vx > 0 ? LEFT : RIGHT;
+  const near = (k: number) => Math.abs(gates[from + k].y - m.y);
+  return { gate: from + [0, 1, 2].reduce((best, k) => (near(k) < near(best) ? k : best)), t: -m.t - cross };
 }
 
 function fuse(s: SimState, events: SimEvent[], m: Mob, p: Player): void {

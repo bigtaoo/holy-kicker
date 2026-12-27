@@ -15,6 +15,22 @@ describe('gate light', () => {
       expect(now[gate]).toBe(level);
   });
 
+  it("blinks the gate a trail serpent waits at, on the horde's side too, and no other", () => {
+    for (const gate of [4, 0]) {
+      const seen: number[] = [];
+      for (let t = STAGE.late.warn; t > 0; t--) {
+        const now = Array.from({ length: 12 }, (_, i) => gateLevel(yard(), i, 0, { gate, t }));
+        seen.push(now[gate]);
+        now.forEach((level, i) => i !== gate && expect(level).toBe(lights(yard())[i]));
+      }
+      expect(seen[0]).toBe(GATE_DIM);
+      expect(Math.max(...seen)).toBeGreaterThan(0.95);
+      expect(Math.min(...seen)).toBeLessThan(GATE_DIM + 0.05);
+    }
+    // the doors are open: it is gone with the horde
+    expect(gateLevel(yard({ pause: 9 }), 4, 0, { gate: 4, t: 9 })).toBe(0);
+  });
+
   it("blinks the next side's gates while they warn, from dim to full and back", () => {
     const seen: number[] = [];
     for (let sideT = YARD.warnTicks; sideT > 0; sideT--) {

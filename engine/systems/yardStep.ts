@@ -173,7 +173,7 @@ export function burstHorde(s: SimState, events: SimEvent[]): void {
   s.spawns.length = 0;
   s.bullets.length = 0;
   s.zones.length = 0;
-  // a mask's mark would strike heroes who stand at the open doors
+  // a mask's mark or a serpent's trail would strike heroes who stand at the open doors
   if (s.yard && s.ground && lateYard(s.config, s.yard)) s.ground.hazards.length = 0;
   sweepGems(s);
 }

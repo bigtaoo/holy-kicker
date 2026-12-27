@@ -15,8 +15,8 @@ import { chain } from './market';
 import { join, joinIndex } from './snow';
 import { startRat } from './temple';
 
-const RIGHT = YARD_SIDES.indexOf('right') * 3;
-const LEFT = YARD_SIDES.indexOf('left') * 3;
+export const RIGHT = YARD_SIDES.indexOf('right') * 3;
+export const LEFT = YARD_SIDES.indexOf('left') * 3;
 /** Half the way a tide needs: its outer files, what they stray and a rat's own width. */
 export const LANE_HALF = STAGE.set.rats.apart + TEMPLE.rats.jitter + CLEAR.mob;
 /** The ticks between two rows of a tide. */
@@ -77,8 +77,11 @@ function gatesFor(s: SimState, y: Yard, kind: SetKind): number[] {
   return [at, at + 1];
 }
 
-/** The tide's way: of the three straight across from side gate to side gate, clear of stones and ponds, the nearest to a hero. */
-export function laneOf(s: SimState): number {
+/** The tide's way: the clear one nearest to a hero. */
+export const laneOf = (s: SimState): number => clearLane(s, LANE_HALF, s.players.filter((p) => !p.dead).map((p) => p.y));
+
+/** Of the three ways straight across from gate to gate, the one nearest to a height of `ys` and clear of stones and ponds by `half`. */
+export function clearLane(s: SimState, half: number, ys: readonly number[]): number {
   const gates = yardGates(s.config.wide === true);
   const blocks = terrainOf(s)?.blocks ?? [];
   // the lowest is clear in every plan (setPiece.test.ts)
@@ -86,10 +89,10 @@ export function laneOf(s: SimState): number {
   let best = Infinity;
   for (let k = 0; k < 3; k++) {
     const y = gates[RIGHT + k].y;
-    if (blocks.some((b) => Math.abs(b.y - y) < b.h + LANE_HALF)) continue;
-    for (const p of s.players) {
-      const d = Math.abs(p.y - y);
-      if (p.dead || d >= best) continue;
+    if (blocks.some((b) => Math.abs(b.y - y) < b.h + half)) continue;
+    for (const at of ys) {
+      const d = Math.abs(at - y);
+      if (d >= best) continue;
       best = d;
       lane = k;
     }

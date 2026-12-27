@@ -1,4 +1,4 @@
-import { setEntering, TICK_RATE, YARD, YARD_SIDES, yardGates, yardWarns, type Yard } from '@hk/engine';
+import { setEntering, STAGE, TICK_RATE, YARD, YARD_SIDES, yardGates, yardWarns, type Yard } from '@hk/engine';
 import type { Vec } from './camera';
 import { foeNear } from './doorPlan';
 
@@ -16,8 +16,11 @@ export const DIM_HALF = 0.15;
 /** Real seconds it stays whole after the change: his step to the entrance is drawn over a tick, and the camera cuts. */
 export const DIM_HOLD = 0.05;
 
+/** A trail serpent waiting at its gate: which one, and the ticks until it sets off across the yard (engine serpentGate). */
+export type Crossing = { gate: number; t: number } | null;
+
 /** How bright gate `gate` burns (its index in yardGates), 0 to 1, `alpha` of the way through the last tick. */
-export function gateLevel(y: Yard, gate: number, alpha: number): number {
+export function gateLevel(y: Yard, gate: number, alpha: number, crossing: Crossing = null): number {
   const side = Math.floor(gate / GATES_A_SIDE);
   // the doors are open: no horde comes
   if (y.pause > 0) return 0;
@@ -27,6 +30,8 @@ export function gateLevel(y: Yard, gate: number, alpha: number): number {
   // the map's own set wave by its own gates: they blink until it comes, even among the horde's lit ones
   if (y.set && y.set.left > 0 && y.set.gates.includes(gate))
     return setEntering(y.set) ? 1 : blink((YARD.sideTicks - y.sideT + alpha) / TICK_RATE);
+  // a trail serpent's gate blinks likewise until it sets off
+  if (crossing?.gate === gate) return blink((STAGE.late.warn - crossing.t + alpha) / TICK_RATE);
   if (side === y.side) return 1;
   if (side !== y.next || !yardWarns(y)) return GATE_DIM;
   // the blink starts dim, so nothing jumps as the warning begins

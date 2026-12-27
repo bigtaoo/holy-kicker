@@ -1,6 +1,6 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-import { Engine, FP, mapOf, quantizeMove, startAt, takeReplay, terrainOf, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand,
-  type Replay, type SimEvent, type SimState } from '@hk/engine';
+import { Engine, FP, mapOf, quantizeMove, serpentGate, startAt, takeReplay, terrainOf, TICK_RATE, type LocalInputSource, type MonkId,
+  type PlayerCommand, type Replay, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -418,7 +418,7 @@ export class Game {
     // into another yard the camera cuts with the hero, in the dark
     if (this.yard && walk) this.yard.wayOut = walk.openT;
     const step = walk?.step ?? { x: (p.x - p.px) / FP, y: (p.y - p.py) / FP };
-    if (s.yard && this.yard?.draw(s.yard, walk ? 0 : alpha, dt, real, { x: hx, y: hy }, step)) {
+    if (s.yard && this.yard?.draw(s.yard, walk ? 0 : alpha, dt, real, { x: hx, y: hy }, step, serpentGate(s))) {
       this.camPos.x = hx;
       this.camPos.y = hy;
     }
