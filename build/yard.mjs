@@ -15,12 +15,13 @@ import { clock, habit, print, printFights, printRooms, printRuns, setupOf, summa
 // npm run yard -- plans[=ring,avenue,...] [seeds=N] [from=N] [gear=...] [portrait|landscape]
 //   P6: every plan of stones and ponds (engine/plans.ts) beside the same stage in open yards (build/yardPlans.mjs).
 //
-// npm run yard [-- SEEDS] [open|five|single|stage|dense ...] [style ...] [ch=N] [stage=N] [sign=S] [gear=...] [portrait|landscape] [runs]
+// npm run yard [-- SEEDS] [open|five|single|stage|dense ...] [style ...] [ch=N] [stage=N] [sign=S] [gear=...]
+//                       [hard] [portrait|landscape] [runs]
 //   Bots side by side on the same seeds. As it is: the prototype's run (chapter 1's first, twenty waves) on the
 //   open field and in the empty yards, and the prototype's own pass lines. `stage` plays a chapter's stage, `dense` the
-//   open field with a yard's horde, `runs` lists every run. gear=journey (the casual journey's hero,
-//   his stats between two chapters' first visits by the stage: the default but in 1-1), none, or first (a new
-//   player's first run, the default in 1-1).
+//   open field with a yard's horde, `runs` lists every run. gear=journey (what the casual journey's hero
+//   brings to his first try at the stage: the default but in 1-1), none, or first (a new player's first run, the default
+//   in 1-1). `hard` plays the chapter in its hard mode.
 //   sign=bell (or sign=all, each in turn) also plays the styles taking that door wherever it shows, beside their usual choice.
 //
 // `killPercent=500 sidePercent=80 sideTicks=8 gateDepth=200` play with other numbers of the YARD table (in
@@ -33,7 +34,7 @@ const PROTOTYPE = ['open', 'five', 'single'];
 const STYLES = ['casual', 'greedy', 'skilled', 'human', 'still', 'corner', 'gate', 'kite', 'kitewide', 'circle'];
 const PROTOTYPE_STYLES = ['casual', 'skilled', 'still', 'corner', 'gate'];
 const SCREENS = ['portrait', 'landscape'];
-const WORDS = ['lines', 'plans', 'rows', 'runs'];
+const WORDS = ['lines', 'plans', 'rows', 'runs', 'hard'];
 const OPTIONS = ['lines', 'plans', 'seeds', 'from', 'ch', 'stage', 'gear', 'sign'];
 
 await main();
@@ -71,7 +72,7 @@ async function main() {
       ? await judgeLines({ names: options.lines, seeds, from, screens, chapters, stages, gear: options.gear, rows: words.includes('rows') },
         probe, wallShare)
       : await sideBySide({ seeds, screens, chapter: chapters?.[0], stage: stages?.[0], signs, gear: options.gear, pick,
-        runs: words.includes('runs') }, probe, wallShare);
+        hard: words.includes('hard'), runs: words.includes('runs') }, probe, wallShare);
     console.log(`\n(${jobs} runs, ${played} played now, ${((Date.now() - started) / 1000).toFixed(0)} s)`);
   } finally {
     probe.close();
@@ -79,7 +80,7 @@ async function main() {
 }
 
 /** Plays the fields and styles asked for on the same seeds and prints them beside each other. */
-async function sideBySide({ seeds, screens, chapter, stage, signs, gear, pick, runs }, probe, wallShare) {
+async function sideBySide({ seeds, screens, chapter, stage, signs, gear, pick, hard, runs }, probe, wallShare) {
   const prototype = chapter === undefined && stage === undefined && gear === undefined;
   const fields = pick(FIELDS, prototype ? PROTOTYPE : ['five', 'stage']);
   const styles = pick(STYLES, signs.length ? ['casual'] : PROTOTYPE_STYLES);
@@ -87,7 +88,7 @@ async function sideBySide({ seeds, screens, chapter, stage, signs, gear, pick, r
     stylesOn(field, styles).flatMap((s) => [s, ...(field === 'stage' ? signs.map((sign) => `${s}+${sign}`) : [])]);
   const c = chapter ?? 1;
   const kit = gear ?? usualGear(c, stage);
-  const setup = (field) => setupOf(c, stage ?? 1, kit, field === 'stage');
+  const setup = (field) => ({ ...setupOf(c, stage ?? 1, kit, field === 'stage'), ...(hard ? { hard } : {}) });
   const jobs = [];
   for (let seed = 1; seed <= seeds; seed++) {
     for (const screen of screens)

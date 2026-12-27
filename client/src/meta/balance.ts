@@ -37,6 +37,14 @@ export interface Balance {
   hardStage: number;
   /** A run's third star: the hero's health never under `lowest` percent (progress.ts runStars). */
   stars: { lowest: number };
+  /**
+   * The stages of a chapter (docs/yard-design.md "Meta progress"): the stars of its fifteen that open their hard mode,
+   * the stars from one blessing to the next, the waves of a chapter run a cleared yard (or the hall) pays like
+   * (stagePay.ts), the yards a lost try must have cleared to give grit, and what each such
+   * try adds to the next (less than a chapter run's: a stage is won in fewer tries).
+   */
+  stages: { perChapter: number; hardStars: number; blessingStars: number; yardWaves: number; gritYards: number;
+    grit: Partial<Record<Stat, number>> };
   waves: number;
   /** Rewarded-ad revives per run; wave length and the wave plan are engine rules (engine/config.ts). */
   revives: number;

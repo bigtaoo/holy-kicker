@@ -96,8 +96,8 @@ describe('behind the doors', () => {
     r.until((events) => {
       const p = r.s.players[0];
       if (events.some((v) => v.type === 'doorsOpen')) return true;
-      // hurt, but never near death
-      p.hp = Math.trunc(p.maxHp / 4);
+      // hurt, but not a single blow from death: he brought no gear
+      p.hp = Math.trunc(p.maxHp / 2);
       before = p.hp;
       return false;
     });
@@ -318,7 +318,8 @@ describe('behind the doors', () => {
 describe('a stage and the open field’s sites', () => {
   it('fires no shrine, site, stele or trial by wave', () => {
     // chapter 3 has them all; from wave 9, before its waves of a shrine (15) and a stele
-    const r = new Run(stage(3, 2), [['sutra'], ['medicine'], ['sutra']], 2);
+    // (with health to outlive any one blow: he brought no gear)
+    const r = new Run(stage(3, 2, { bonus: { maxHp: 1000 } }), [['sutra'], ['medicine'], ['sutra']], 2);
     r.until((events) => events.some((v) => v.type === 'hallFoe'), (events) => {
       expect(wayside(events)).toEqual([]);
       expect(r.s.variety!.site).toBeNull();

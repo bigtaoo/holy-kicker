@@ -45,7 +45,7 @@ function tuned(source, edits, wide) {
  */
 function tunedStage(source, edits) {
   let out = source;
-  for (const [key, value] of Object.entries(edits).filter(([k]) => k.startsWith(STAGE_KEY))) {
+  for (const [key, value] of Object.entries(edits).filter(([k]) => k.startsWith(STAGE_KEY) && !ROW.includes(k.slice(STAGE_KEY.length)))) {
     // `stage.hall.gems` is the first `gems` from the group `hall` on
     const path = key.slice(STAGE_KEY.length).split('.');
     const name = path.pop();
@@ -66,6 +66,26 @@ function tunedStage(source, edits) {
     out = head + tail;
   }
   return out;
+}
+
+/** The numbers of a stage's own row (engine/stageRows.ts): a job brings them itself, so that one bundle plays many. */
+const ROW = ['hurt', 'hpShare', 'hallHp'];
+
+/** What the command line says of the rows: `stage.hurt=100,110,...` one a stage, or one for all; null without. */
+function rowsOf(edits) {
+  const own = ROW.filter((k) => STAGE_KEY + k in edits);
+  if (!own.length) return null;
+  const lists = own.map((k) => [k, edits[STAGE_KEY + k].split(',').map(Number)]);
+  return (stage) => Object.fromEntries(lists.map(([k, all]) => [k, all[stage - 1] ?? all.at(-1)]));
+}
+
+/** stage.ts able to play a job's own row (yardProbe.ts ProbeSetup.row); without one a run is the engine's own. */
+function rowed(source) {
+  return ROW.reduce((out, k) => {
+    const call = `ofRow(c, STAGE_ROWS.${k})`;
+    if (out.split(call).length !== 2) throw new Error(`stage.ts no longer reads ${k} in one place: see rowed() in build/yardPool.mjs`);
+    return out.replace(call, `((c as { probeRow?: { ${k}?: number } }).probeRow?.${k} ?? ${call})`);
+  }, source);
 }
 
 /**
@@ -101,13 +121,13 @@ export async function openProbe(edits, wide) {
         name: 'yard-probe',
         setup: (b) => {
           swap(b, /engine[\\/]yard\.ts$/, (source) => tuned(source, edits, wide));
-          swap(b, /engine[\\/]stage\.ts$/, (source) => tunedStage(source, edits));
+          swap(b, /engine[\\/]stage\.ts$/, (source) => rowed(tunedStage(source, edits)));
           swap(b, /engine[\\/]systems[\\/]waveStep\.ts$/, dense);
         },
       }],
     });
     const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
-    return { url: pathToFileURL(file).href, hash, close };
+    return { url: pathToFileURL(file).href, hash, rows: rowsOf(edits), close };
   } catch (e) {
     close();
     throw e;
@@ -135,7 +155,9 @@ function openCache(hash) {
 /** Plays `jobs` ({ field, style, seed, wide, setup }), each once: every job with its run `r`, and how many were played now. */
 export async function playJobs(jobs, probe) {
   const cache = openCache(probe.hash);
-  const keyed = jobs.map((job) => ({ ...job, key: JSON.stringify([job.field, job.style, job.seed, job.wide, job.setup ?? null]) }));
+  const own = (job) => (probe.rows && job.field === 'stage' ? { ...job, setup: { ...job.setup, row: probe.rows(job.setup.stage) } } : job);
+  const keyOf = (job) => JSON.stringify([job.field, job.style, job.seed, job.wide, job.setup ?? null]);
+  const keyed = jobs.map(own).map((job) => ({ ...job, key: keyOf(job) }));
   const missing = [...new Map(keyed.filter((j) => !cache.runs.has(j.key)).map((j) => [j.key, j])).values()];
   await onWorkers(missing, probe.url, (job, r) => {
     cache.runs.set(job.key, r);

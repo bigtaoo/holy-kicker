@@ -100,9 +100,9 @@ its stages (`lines=P1,P2:3,length:1/5`; most take 1, 3 and 5 otherwise), `stage=
 time and levels among them. `stage.hurt=170` tries a number of the `STAGE` table without an edit, `stage.hall.gems=20` one of its
 groups. Medians are true medians; won and lost runs are timed apart. Win rates move by about 10 points between two sets of 24 seeds.
 
-- **The gear is a stand-in.** The journey bot knows when a chapter is first reached, not a stage. Until Y3 plays the
-  journey by stages, a stage's gear lies on the straight line from its chapter's first gear to the next one's
-  (`setupOf` in `build/yardStats.mjs`); `yardGear.json` holds chapter 21 only as the end of chapter 20's line.
+- **The gear is the journey's.** `build/yardGear.json` holds, for each of the hundred stages, what the casual journey's hero
+  brings to his first try there: the stats of his gear and training and the sutras he has earned ("The journey"). Grit is left out:
+  a first try has none.
 - **Three casual ways to pick a door**: the casual bot takes the Sutra before the Coin, `greedy` the Coin first; P2 judges both.
   `human` is the skilled bot with a person's limits: it reacts in 6 to 9 ticks and sees only the screen. It is reported
   beside the skilled one and nothing is tuned for it.
@@ -117,45 +117,44 @@ The tables' columns: the casual bot's wins with the Sutra's and with the Coin's 
 bot's won runs (median and p90 of the length, each yard's median time, the hall's share of the run and its mobs against
 yard 4's); then his mobs on screen and kills a minute, against the open map's in the same chapter, and the first yard's mobs against the whole stage's.
 
-**Y2's rules** (2026-12-26, 96 seeds, stones and ponds in yards 2 to 4 from 1-3 on; Y1.5's numbers, the same stages in empty yards, are in
-commit `35fb607b`):
+**Y3's rules** (2026-12-27, every stage with a row of its own; wins and lengths from 96 seeds, yards, hall and crowd from 24; the
+skilled bot stands where P2 judges him; Y2's numbers are in commit `20c17693`, Y1.5's, the same stages in empty yards, in `35fb607b`):
 
 | | casual, Sutra/Coin first | skilled | median, p90 | yards, s | hall: time, mobs | on screen (of the open map) | kills | first yard |
 |---|---|---|---|---|---|---|---|---|
-| **Portrait** 1-1 | – | – | 5:15, 5:47 | 69 58 58 59 | 19 %, 65 % | – | – | – |
-| 1-3 | – | – | 5:25, 6:23 | 68 71 71 68 | 18 %, 74 % | – | – | – |
-| 1-5 | – | – | 5:15, 6:06 | 67 70 69 68 | 14 %, 79 % | – | – | – |
-| 3-1 | 51/52 % | 90 % | 5:37, 6:26 | 66 69 70 69 | 20 %, 71 % | 30.4 (256 %) | 341 % | 143 % |
-| 3-3 | 55/58 % | 89 % | 5:26, 6:02 | 66 63 70 67 | 18 %, 74 % | 29.4 (262 %) | 342 % | 141 % |
-| 3-5 | 72/71 % | 95 % | 5:15, 5:54 | 67 64 68 66 | 17 %, 72 % | 28.5 (273 %) | 332 % | 141 % |
-| 8-1 | 73/72 % | 94 % | 5:23, 5:54 | 64 64 68 71 | 16 %, 82 % | 31.7 (229 %) | 443 % | 121 % |
-| 8-3 | 52/50 % | 86 % | 5:18, 5:51 | 64 62 69 71 | 15 %, 81 % | 32.1 (235 %) | 427 % | 117 % |
-| 8-5 | 56/58 % | 84 % | 5:10, 5:34 | 64 64 68 72 | 13 %, 81 % | 33.2 (246 %) | 407 % | 116 % |
-| 13-1 | 60/58 % | 94 % | 5:15, 5:49 | 64 67 70 72 | 14 %, 84 % | 32.6 (222 %) | 509 % | 109 % |
-| 13-3 | 45/44 % | 86 % | 5:10, 5:43 | 64 70 72 72 | 12 %, 76 % | 33.6 (230 %) | 477 % | 103 % |
-| 13-5 | 48/47 % | 86 % | 5:09, 5:42 | 64 65 72 72 | 12 %, 76 % | 34.5 (235 %) | 432 % | 100 % |
-| 18-1 | 75/77 % | 96 % | 5:09, 5:35 | 62 66 72 72 | 11 %, 88 % | 35.3 (228 %) | 549 % | 97 % |
-| 18-3 | 43/44 % | 89 % | 5:12, 5:32 | 63 69 72 72 | 10 %, 77 % | 37.8 (247 %) | 518 % | 91 % |
-| 18-5 | 16/18 % | 63 % | 5:43, 6:18 | 62 62 72 72 | 17 %, 80 % | 39.4 (254 %) | 463 % | 89 % |
-| **Landscape** 1-1 | – | – | 5:22, 6:20 | 65 61 58 60 | 20 %, 56 % | – | – | – |
-| 1-3 | – | – | 5:46, 6:29 | 66 72 72 69 | 20 %, 66 % | – | – | – |
-| 1-5 | – | – | 5:29, 6:02 | 63 72 71 68 | 16 %, 73 % | – | – | – |
-| 3-1 | 47/48 % | 92 % | 5:41, 6:27 | 65 69 70 68 | 21 %, 61 % | 49.6 (267 %) | 274 % | 128 % |
-| 3-3 | 57/59 % | 91 % | 5:36, 6:10 | 65 69 70 68 | 20 %, 58 % | 48.8 (275 %) | 269 % | 127 % |
-| 3-5 | 77/77 % | 97 % | 5:18, 5:47 | 65 67 69 67 | 18 %, 62 % | 48.8 (291 %) | 267 % | 123 % |
-| 8-1 | 61/61 % | 92 % | 5:31, 6:16 | 61 66 67 72 | 20 %, 71 % | 52.4 (256 %) | 356 % | 109 % |
-| 8-3 | 45/46 % | 81 % | 5:27, 5:51 | 61 62 70 71 | 18 %, 69 % | 53.9 (266 %) | 346 % | 106 % |
-| 8-5 | 48/52 % | 82 % | 5:10, 5:40 | 64 66 72 69 | 14 %, 70 % | 55.6 (278 %) | 339 % | 102 % |
-| 13-1 | 54/56 % | 94 % | 5:21, 5:59 | 61 67 71 72 | 16 %, 71 % | 54.7 (253 %) | 407 % | 100 % |
-| 13-3 | 40/41 % | 86 % | 5:15, 5:47 | 56 69 71 72 | 16 %, 67 % | 56.8 (262 %) | 381 % | 97 % |
-| 13-5 | 32/32 % | 86 % | 5:23, 5:39 | 59 71 72 72 | 13 %, 67 % | 57.8 (267 %) | 352 % | 93 % |
-| 18-1 | 84/83 % | 99 % | 5:14, 5:44 | 61 70 72 72 | 13 %, 74 % | 58.6 (261 %) | 442 % | 91 % |
-| 18-3 | 51/52 % | 86 % | 5:13, 5:47 | 58 71 72 72 | 12 %, 68 % | 61.8 (271 %) | 413 % | 88 % |
-| 18-5 | 13/15 % | 70 % | 5:59, 6:48 | 60 65 72 72 | 21 %, 69 % | 64.2 (285 %) | 378 % | 85 % |
+| **Portrait** 1-1 | 98 % | – | 5:15, 5:47 | 70 56 58 62 | 19 %, 63 % | – | – | – |
+| 1-3 | 62 % | – | 5:22, 5:56 | 64 68 64 68 | 13 %, 79 % | – | – | – |
+| 1-5 | 46 % | – | 5:13, 5:46 | 65 70 60 51 | 13 %, 70 % | – | – | – |
+| 3-1 | 59 % | – | 5:17, 5:51 | 67 65 65 64 | 16 %, 84 % | 25.9 (292 %) | 346 % | 142 % |
+| 3-3 | 50/46 % | 95 % | 5:24, 5:46 | 70 70 65 66 | 14 %, 78 % | 27.1 (304 %) | 349 % | 141 % |
+| 3-5 | 36 % | – | 5:20, 5:48 | 65 68 72 53 | 15 %, 65 % | 27.1 (310 %) | 345 % | 143 % |
+| 8-1 | 62 % | – | 5:11, 5:52 | 70 67 62 64 | 16 %, 91 % | 29.1 (219 %) | 435 % | 120 % |
+| 8-3 | 53/52 % | 92 % | 5:13, 5:45 | 69 66 65 54 | 18 %, 87 % | 30.4 (231 %) | 407 % | 116 % |
+| 8-5 | 44 % | – | 5:06, 5:39 | 68 65 70 70 | 13 %, 90 % | 31.5 (239 %) | 397 % | 112 % |
+| 13-1 | 58 % | – | 5:11, 5:41 | 66 65 66 68 | 15 %, 80 % | 29.8 (203 %) | 500 % | 112 % |
+| 13-3 | 50/52 % | 88 % | 5:14, 5:49 | 70 67 64 72 | 14 %, 83 % | 32.1 (218 %) | 476 % | 106 % |
+| 13-5 | 45 % | – | 5:19, 5:46 | 68 66 71 72 | 11 %, 81 % | 32.8 (225 %) | 455 % | 104 % |
+| 18-1 | 52 % | – | 5:11, 5:50 | 65 59 64 61 | 17 %, 94 % | 27.6 (183 %) | 664 % | 123 % |
+| 18-3 | 51/51 % | 86 % | 5:22, 5:58 | 66 68 66 72 | 16 %, 83 % | 29.4 (191 %) | 588 % | 105 % |
+| 18-5 | 41 % | – | 5:25, 5:56 | 70 65 72 72 | 15 %, 81 % | 31.3 (204 %) | 556 % | 100 % |
+| **Landscape** 1-1 | 100 % | – | 5:22, 6:20 | 65 65 65 63 | 20 %, 57 % | – | – | – |
+| 1-3 | 64 % | – | 5:31, 6:02 | 64 72 70 65 | 16 %, 57 % | – | – | – |
+| 1-5 | 61 % | – | 5:21, 5:54 | 62 71 67 67 | 13 %, 68 % | – | – | – |
+| 3-1 | 70 % | – | 5:14, 6:18 | 65 65 64 60 | 17 %, 59 % | 45.0 (305 %) | 277 % | 127 % |
+| 3-3 | 57/60 % | 92 % | 5:19, 5:50 | 68 69 65 64 | 15 %, 58 % | 46.5 (312 %) | 271 % | 123 % |
+| 3-5 | 46 % | – | 5:15, 5:48 | 67 64 72 62 | 15 %, 65 % | 48.5 (327 %) | 270 % | 123 % |
+| 8-1 | 57 % | – | 5:22, 5:54 | 68 66 66 60 | 20 %, 71 % | 50.3 (249 %) | 347 % | 109 % |
+| 8-3 | 52/51 % | 89 % | 5:26, 6:01 | 65 63 64 65 | 19 %, 74 % | 49.8 (249 %) | 326 % | 109 % |
+| 8-5 | 39 % | – | 5:08, 5:40 | 66 63 65 67 | 15 %, 78 % | 53.7 (268 %) | 332 % | 100 % |
+| 13-1 | 55 % | – | 5:13, 6:00 | 66 65 64 58 | 16 %, 70 % | 51.9 (243 %) | 419 % | 101 % |
+| 13-3 | 50/51 % | 88 % | 5:18, 6:12 | 67 71 70 70 | 15 %, 71 % | 54.5 (255 %) | 378 % | 94 % |
+| 13-5 | 39 % | – | 5:15, 5:53 | 67 71 72 72 | 12 %, 70 % | 56.7 (268 %) | 375 % | 94 % |
+| 18-1 | 52 % | – | 5:19, 6:01 | 60 64 68 64 | 19 %, 68 % | 49.8 (229 %) | 530 % | 108 % |
+| 18-3 | 48/47 % | 86 % | 5:23, 6:10 | 64 67 60 70 | 20 %, 72 % | 52.6 (234 %) | 466 % | 97 % |
+| 18-5 | 40 % | – | 5:28, 6:11 | 64 67 69 72 | 16 %, 67 % | 54.4 (242 %) | 444 % | 92 % |
 
-Stage 3 in portrait on 192 seeds, the casual bot with the Sutra first / the Coin first, then the skilled bot and the one with a player's
-reactions: 3-3 52/56 %, 88 %, 91 %; 8-3 52/49 %, 86 %, 85 %; 13-3 49/49 %, 86 %, 80 %; 18-3 45/49 %, 88 %, 83 %. Landscape is judged
-on the 96 of the table. 13-3 with 40 and 41 % stands there at the line's very bottom, and a cell near 50 % is known on 96 seeds only to about ±10 points.
+The bot with a player's reactions wins 96, 88, 91 and 88 % of 3-3, 8-3, 13-3 and 18-3 (landscape 94, 84, 90, 88 %). The skilled one wins stages 5 less
+often: 86, 80, 86 and 82 % in portrait. A cell near 50 % is known on 96 seeds only to about ±10 points.
 
 1-1 is played as a first run, by the casual bot alone: he wins 98 % (landscape 100 %), the standing one none.
 
@@ -211,6 +210,65 @@ landscape. Added one after another on Y1's rules and the same 24 seeds a chapter
 
 The plan for the cards is to deepen the spells it has, take the passives their evolutions need, and take Alms Rice.
 
+## The journey
+
+`npm run journey -- stages` plays whole journeys through the hundred stages (`client/src/meta/stageJourney.ts`,
+`build/stageJourney.mjs`): two sessions a day of four runs each (`runs=4`; in the first, `stars=2` of them go back for stars he
+lacks), the lobby between them as in the open field's journey, and each stage's pay, drops, chest, stars and grit by
+the rules of `client/src/meta/stagePay.ts`. The save he plays on is the real one, but the stage progress is the journey's own until the
+save knows stages (Y4). `seeds=6 days=90` says how many journeys and how long, `log` prints every day.
+
+- **`model=60,50,45,42,39`** puts win rates in the bots' place (a chapter's five stages; after a `/` those of the next chapters,
+  the last row for the rest). A hundred stages take seconds then, not hours: the way to see what a win rate, a pay or a drop comes to in days.
+  `grit=3` is what a loss there adds to the next try's win rate, in points, `clean=55` the clears in a hundred that bring the third star. Both are
+  measured: with the first guesses, 1 and 30, the model came out a week later than the bots.
+- **What it comes to** (13 journeys, seeds 61 to 73): chapter 20 on day 60 in the median, 55 to 65 in all; chapter 1 on day 1 or 2,
+  chapter 3 by day 8, chapter 10 by day 34. 476 runs, 38 minutes a day, 37 hours in all, 297 of the 300 stars. Seeds 41 to 53
+  came to day 61.
+- **`gear`** writes what the hero brought to each stage (the median of the journeys) into `yardGear.json`. The stages are tuned
+  with that gear and the gear comes from journeys at the tuned win rates, so after a change of either the other is made again.
+
+## Every stage its row
+
+What makes a stage hard is a table of its own, `engine/stageRows.ts`: twenty chapters by five stages.
+
+- **`hurt`** sets the win rate. **`hpShare`** (the share of the chapter's extra health) and **`hallHp`** (the health of the
+  hall's foe) set the length; they were chosen first, so that a stage takes 5 to 6 minutes, and then left alone.
+- **`HARD_HURT`** is what hard mode makes of a chapter's hurts. With it goes `STAGE.hardHp`, 160 %.
+
+**How the hurts were set.** The casual bot plays every stage with the journey's gear at several hurts, every stage on seeds of its own.
+A logistic fit over all the runs together (one slope, a level per stage, an effect per seed) gives the hurt at which he wins his target, and
+whole journeys then show how many tries each stage takes, grit and all. The even stages were moved until both were right.
+From chapter 4 on the targets are about 58, 27, 43 to 50, 25 and 39 % of first tries; the first three chapters are kinder. Tries a stage in the journeys:
+
+| chapter | stage 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 1 | 1.0 | 1.2 | 1.6 | 1.9 | 1.9 |
+| 2 | 1.3 | 2.2 | 1.5 | 2.4 | 2.5 |
+| 3 | 2.0 | 2.2 | 2.2 | 2.1 | 2.2 |
+| 4 to 20 | 1.8 | 3.8 | 1.8 | 3.6 | 2.2 |
+
+The second and the fourth stage, each ending at a mid-boss, are the hard ones: those of the first, third and fifth lie within P2's
+bands, so the journey's length is set by the other two. Won in 46 and 39 % of first tries they brought chapter 20 a week early,
+in 31 and 28 % still two days. They are gentler up to chapter 7, since a wall would cost players, who mostly leave in the
+first chapters. A few still take more than the design's four tries in the mean: 5-4, 14-2, 15-2 and 20-2 about five.
+
+**Grit is smaller in a stage** (`BALANCE.stages.grit`: 1 % attack and 1 % health for each loss, where a chapter's run gives 3 and 4). A stage is
+half as long as a chapter's run was and is won in fewer tries; the old step added 3 to 4 points of win rate a loss up to chapter 10, which made
+every second and third try easier than the stage was tuned to be. The new one adds about 1.
+
+Numbers between two neighbours differ more than their targets do, since what a stage asks differs more: its map, its elites, its hall and the
+gear that has just been won. A row is a measurement, not a curve; smoothing it makes stages too easy or too hard.
+
+- **Stages must not share their seeds.** The first round played all hundred on the same few; a kind seed lifted all of them at once, and
+  the next round, on others, disagreed by up to 20 points.
+- **Hard mode cannot take the open field's percents.** At 250 % health the timer ends the late yards and the hall kills:
+  the skilled bot won 88 to 100 % in chapter 1 and 0 to 13 % in chapters 8 and 12. At 160 %, and with a hurt per chapter, the
+  skilled bot with the gear of a chapter later wins about half of his tries (51 % in portrait, 45 % in landscape, five runs a stage and screen).
+
+After a change that moves the difficulty (a mob, a spell, a plan, the gear) the lines come first (`npm run yard -- lines`):
+only if they fail are the rows fitted again.
+
 ## Calibration
 
 What the calibration of the first, smaller yard tried: turning the side faster (6 s) helped the gate camper (168 % of the
@@ -224,15 +282,17 @@ What filling the stages (Y1.5) tried:
   in, and twice the horde showed hardly more of it. The field fills once each yard starts at `STAGE.horde.field` and the quota
   (`kills`) is high enough that the timer (`gateTicks`) ends a yard as often.
 - **More mobs are more gems and more hits.** The gem share (`horde.gems`) holds the levels down; with less mob health the
-  casual bot still won too often, so the hurt a mob does went up (`STAGE.hurt`).
+  casual bot still won too often, so the hurt a mob does went up (now `hurt` in `engine/stageRows.ts`).
 - **The hall keeps its horde and pays little for it** (`hall.gems`): Y1 had cut the horde itself to 12 % to starve the levels, which
   left the longest part of the run the emptiest.
 - **Circling needed a rule of its own** (`STAGE.chase`). Under the full field the circling bots won more than the casual one in
   chapter 3. Blows that grow while he runs hardly touched them as long as any stop set the count back to nothing: they stop for
   a moment all the time. A count that fades two ticks for every tick of standing did it, and costs the casual bot little.
+  Y3's harder 3-5 let them past him again in portrait (45 % of the runs won to his 36 %, on 192 seeds). Heavier or quicker steps
+  did not mend that; eight steps instead of four did (28 %), and no other bot's result changed by a single run.
 - **1-1 has its own hurt** (`firstHurt`). Tuned with the other first stages, its casual bot fell from 100 to 83 % of its runs won.
 - **Stones plug where mobs queue** (Y2). On open ground a mob waits behind the one ahead; at the corner of a wall all of them wait for the same
   few cells. 25 of 46 plans lost more than a tenth of the mowing until mobs on their way round a stone stopped queueing.
-- **Stones also shelter** (Y2). With part of the horde behind them at any time the casual bot won about 8 points more, so `STAGE.hurt`
-  went up by 7.5 %. The first and the last stage's hall foe (`hall.hp`) were set again for the length.
+- **Stones also shelter** (Y2). With part of the horde behind them at any time the casual bot won about 8 points more, so the hurts
+  went up by 7.5 %. The first and the last stage's hall foe (now `hallHp` in `engine/stageRows.ts`) were set again for the length.
 - **Win rates swing by the seeds.** 24 seeds move by 10 points, 96 by 5: a number within that of an edge is settled on 192.

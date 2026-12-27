@@ -1,7 +1,8 @@
-import { CHAPTER_RAMP, HARD, ladder, LADDER, rampChapter } from './chapters';
+import { CHAPTER_RAMP, ladder, LADDER, rampChapter } from './chapters';
 import type { RunConfig } from './config';
 import type { Door, SignId } from './doors';
 import { ticks } from './math/fixed';
+import { HARD_HURT, ofChapter, ofRow, STAGE_ROWS } from './stageRows';
 import type { SiteKind } from './variety';
 import { YARD } from './yard';
 
@@ -20,14 +21,13 @@ export const STAGE = {
   reach: [42, 42, 42, 42, 42],
   /** The same for a first run (1-1). */
   firstReach: 20,
-  /** Each stage's share of its chapter's LADDER extra (over 100 %) for hurts and foes, in percent.
-   * Level, so that one table of hurts serves every chapter: what sets the stages apart is `hurt`. */
-  share: [18, 18, 18, 18, 18],
-  /** The same for the health of its mobs (LADDER.hp): about as much, since the pressed curve alone hardens them three times as fast. */
-  hpShare: [14, 16, 18, 20, 22],
-  /** What a hurt takes in a stage, in percent of the open field's. */
-  hurt: [232, 257, 282, 301, 318],
-  /** The same in a landscape yard, in percent of that: its casual bot is hurt as much and fells less. */
+  /** A stage's share of its chapter's LADDER extra (over 100 %) for hurts and foes, in percent.
+   * Level: what sets the stages apart is their own hurt and mobs' health (stageRows.ts). */
+  share: 18,
+  /** Hard mode's percent of a mob's health on a stage: at HARD.hp the timer, not the kills, would open the late yards' gates.
+   * What it does to a hurt is each chapter's own (HARD_HURT); a foe takes HARD.foe, as in the open field. */
+  hardHp: 160,
+  /** What a hurt takes in a landscape yard, in percent of the stage's own: its casual bot is hurt as much and fells less. */
   hurtWide: 82,
   /** What a hurt takes in a first run (1-1), instead of the first stage's: its crowd is a new player's. */
   firstHurt: 150,
@@ -42,8 +42,10 @@ export const STAGE = {
     /** Mobs on the field on each wave of a yard, never more than YARD.fieldMax. */
     field: [205, 210, 215, 220],
     /** The kills that end a wave, by yard: more as the hero grows; in a landscape yard this percent of them. */
-    kills: [740, 920, 820, 720],
+    kills: [775, 965, 860, 755],
     killsWide: 80,
+    /** From this chapter on the later yards ask for fewer, in percent, one a yard: the mobs stand longer, and the clock ended them. */
+    late: { from: 8, percent: [108, 98, 92, 62] },
     /** A wave waits this long for them (a first run's YARD.gateTicks). */
     gateTicks: ticks(18),
     /** Of its mobs that fall, this percent leave a gem, by yard: a crowd this thick would level him far too fast. */
@@ -57,7 +59,7 @@ export const STAGE = {
    * does not run takes `fade` ticks back. One who fights, turning and stopping, hardly ever runs 5 s on end;
    * what counts as a run is the late ground's (maps.ts RUN).
    */
-  chase: { from: 3, every: ticks(10), fade: 2, hurt: 25, most: 4 },
+  chase: { from: 3, every: ticks(10), fade: 2, hurt: 25, most: 8 },
   hall: {
     /** From the hero's entrance to the foe's, through the far gate. */
     foeTicks: ticks(3),
@@ -67,9 +69,7 @@ export const STAGE = {
     gems: 12,
     /** The wave of today's chapter each stage's foe is taken from, for its health and a mid-boss's kind. */
     wave: [15, 20, 45, 35, 50],
-    /** The foe's health, in percent of that wave's. */
-    hp: [2080, 360, 1120, 380, 540],
-    /** The same for a first run's (1-1). */
+    /** A first run's foe's health (1-1), in percent of that wave's; the others' are STAGE_ROWS.hallHp. */
     firstHp: 1600,
     /** What its charge takes there, in percent: a hero who moves is hardly ever in its way, one who only stands falls to it. */
     firstCharge: 317,
@@ -137,6 +137,11 @@ export function stageHorde(c: RunConfig): boolean {
   return stageRun(c) && !c.firstRun;
 }
 
+/** The health of the foe of the run's hall, in percent of its wave's (STAGE.hall.wave). */
+export function hallHp(c: RunConfig): number {
+  return c.firstRun ? STAGE.hall.firstHp : ofRow(c, STAGE_ROWS.hallHp);
+}
+
 /** Entry of the yard wave `wave` is in, in a STAGE.horde table of the four yards; the hall's is the last one's. */
 export function ofYard(table: readonly number[], wave: number): number {
   return table[Math.min(Math.trunc((Math.max(wave, 1) - 1) / YARD.waves), table.length - 1)];
@@ -150,18 +155,18 @@ export function curveWave(c: RunConfig, wave: number): number {
 }
 
 /** The run's percent of a LADDER table: the chapter's, on a stage the stage's share of what it has over 100. */
-export function runLadder(c: RunConfig, table: readonly number[], shares: readonly number[], hardPct: number): number {
+export function runLadder(c: RunConfig, table: readonly number[], share: number, hardPct: number): number {
   if (!stageRun(c)) return ladder(table, c.chapter, c.hard, hardPct);
   const pct = ladder(table, c.chapter, false, 100);
-  const shared = 100 + Math.trunc(((pct - 100) * ofStage(c, shares)) / 100);
+  const shared = 100 + Math.trunc(((pct - 100) * share) / 100);
   return c.hard ? Math.trunc((shared * hardPct) / 100) : shared;
 }
 
 /** Percent of a hurt's value a hero takes on wave `wave` of the run. */
 export function runHurt(c: RunConfig, wave: number): number {
-  const pct = rampChapter(runLadder(c, LADDER.hurt, STAGE.share, HARD.hurt), curveWave(c, wave));
+  const pct = rampChapter(runLadder(c, LADDER.hurt, STAGE.share, ofChapter(c, HARD_HURT)), curveWave(c, wave));
   if (!stageRun(c)) return pct;
-  const own = Math.trunc((pct * (c.firstRun ? STAGE.firstHurt : ofStage(c, STAGE.hurt))) / 100);
+  const own = Math.trunc((pct * (c.firstRun ? STAGE.firstHurt : ofRow(c, STAGE_ROWS.hurt))) / 100);
   return c.wide ? Math.trunc((own * STAGE.hurtWide) / 100) : own;
 }
 
@@ -172,5 +177,5 @@ export function chargePercent(c: RunConfig, wave: number): number {
 
 /** Percent of its base health a mob of the run has on wave `wave`. */
 export function runHp(c: RunConfig, wave: number): number {
-  return rampChapter(runLadder(c, LADDER.hp, STAGE.hpShare, HARD.hp), Math.min(curveWave(c, wave), CHAPTER_RAMP.wave));
+  return rampChapter(runLadder(c, LADDER.hp, ofRow(c, STAGE_ROWS.hpShare), STAGE.hardHp), Math.min(curveWave(c, wave), CHAPTER_RAMP.wave));
 }
