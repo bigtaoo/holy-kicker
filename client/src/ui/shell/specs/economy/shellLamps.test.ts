@@ -8,7 +8,7 @@ import { newSave, type SaveData } from '../../../../meta/save';
 import { lobbyRig, words } from '../../../../testkit/lobbyRig';
 import { findTap, rawKeys, tap, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 import { dyeName } from '../../../panels/dyePanel';
-import { lampTitle } from '../../../economy/lampPanel';
+import { lampTitle } from '../../../economy/economyBits';
 
 // The offering lamps on the real Shell (docs/economy.md "Offering lamps"): the tasks panel's Lamps
 // page opens after chapter 10; each tap lights the next lamp for its copper, a title every 9 lamps

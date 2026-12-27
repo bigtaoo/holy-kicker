@@ -1,4 +1,4 @@
-import { DOORS, FP, STAGE, TICK_RATE, YARD, type Door, type SignId } from '@hk/engine';
+import { DOORS, FP, STAGE, TICK_RATE, YARD, type SignId } from '@hk/engine';
 import type { Vec } from './camera';
 
 // The doors a yard opens (docs/yard-design.md "Doors", engine doors.ts), the pure part: where each door
@@ -10,41 +10,37 @@ const RISE = 0.6;
 /** Seconds of open doors before the way is shown, and how long that light takes to come. */
 const WAY_AFTER = 4;
 const WAY_RISE = 0.8;
-/** The hall's sign is this much larger than a yard's. */
+/** The one door north, to the hall or out of it, has a sign this much larger than a yard's. */
 const HALL_SIZE = 1.3;
 
-/** Each sign's picture; the hall's stands in for its foe's mark until that is drawn. */
-export const SIGN_ICON: Readonly<Record<SignId | 'hall', string>> = {
-  sutra: 'codex',
-  medicine: 'train_hp',
-  coin: 'copper',
-  elite: 'wrath',
-  merchant: 'patrol',
-  blood: 'bowl',
-  bell: 'bell',
-  mark: 'incense',
-  stele: 'vow',
-  hall: 'roar',
-};
+/** What a door leads to: a yard by its sign, the hall, or from a won hall the next stage. */
+export type DoorSign = SignId | 'hall' | 'next';
+
+/** The way out of a won stage: the hall's middle gate, open to the next one. */
+export const WAY_OUT: readonly { gate: number; sign: DoorSign }[] = [{ gate: DOORS.single, sign: 'next' }];
+
+/** A sign's picture in the doors' sheet (tools/pack_yard.py): its own name, and the haunted yard's is what haunts map `map`. */
+export const signIcon = (sign: DoorSign, map: number): string => (sign === 'mark' ? `mark${map}` : sign);
 
 export interface DoorMark {
   /** The gate's middle on the field's edge, in world units. */
   x: number;
   y: number;
-  /** Its frame in the icon sheet. */
+  /** Its frame in the doors' sheet. */
   icon: string;
-  sign: SignId | 'hall';
+  sign: DoorSign;
   size: number;
 }
 
-/** The open doors, at the `gates` they stand in (world units, the engine's order). */
-export function doorMarks(doors: readonly Door[], gates: readonly { x: number; y: number }[]): DoorMark[] {
+/** The open doors on map `map`, at the `gates` they stand in (world units, the engine's order). */
+export function doorMarks(doors: readonly { gate: number; sign: DoorSign }[], gates: readonly { x: number; y: number }[],
+  map: number): DoorMark[] {
   return doors.map(({ gate, sign }) => ({
     x: gates[gate].x,
     y: gates[gate].y,
-    icon: SIGN_ICON[sign],
+    icon: signIcon(sign, map),
     sign,
-    size: sign === 'hall' ? HALL_SIZE : 1,
+    size: sign === 'hall' || sign === 'next' ? HALL_SIZE : 1,
   }));
 }
 

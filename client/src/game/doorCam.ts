@@ -7,12 +7,14 @@ import type { DoorMark } from './doorPlan';
 // is neither. So both signs can be read whole from anywhere in the yard. No Pixi here, so it is tested
 // next to the source; yardView.ts moves the camera by it and doorView.ts the signs.
 
-/** What a frame shows, in world units at no zoom: half the view's size, the HUD's bottom edge from the view's top, and a UI unit. */
+/** What a frame shows, in world units at no zoom: half the view's size, the HUD's bottom edge from
+ * the view's top, a UI unit, and what is covered at the view's foot (a won stage's strip). */
 export interface DoorSight {
   w: number;
   h: number;
   hud: number;
   ui: number;
+  foot?: number;
 }
 
 /** A sign's whole size with its cords, in UI units. */
@@ -35,7 +37,7 @@ export function doorZoom(marks: readonly DoorMark[], v: DoorSight, tall: number)
   let zoom = 1;
   for (const m of marks) {
     const across = v.w / (Math.abs(m.x) + EDGE.door);
-    const up = (2 * v.h - v.hud - (EDGE.top + tall * m.size) * v.ui) / (ROOM.below + SIGN_OVER - m.y);
+    const up = (2 * v.h - v.hud - (v.foot ?? 0) - (EDGE.top + tall * m.size) * v.ui) / (ROOM.below + SIGN_OVER - m.y);
     zoom = Math.min(zoom, across, up);
   }
   return Math.max(MIN_ZOOM, zoom);
@@ -51,7 +53,7 @@ export function doorCam(at: Vec, marks: readonly DoorMark[], v: DoorSight, zoom:
   for (const m of marks) top = Math.min(top, m.y - SIGN_OVER - (v.hud + (EDGE.top + tall * m.size) * v.ui) / zoom);
   return {
     x: Math.max(at.x + ROOM.side - w, Math.min(at.x - ROOM.side + w, 0)),
-    y: Math.max(at.y + ROOM.below - h, top + h),
+    y: Math.max(at.y + ROOM.below + (v.foot ?? 0) / zoom - h, top + h),
   };
 }
 

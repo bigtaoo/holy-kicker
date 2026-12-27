@@ -257,8 +257,9 @@ or differs from it:
 - The state holds the plan's number, whether it is mirrored, and the jars; the cells follow from those.
 - 46 plans: six for any map and eight a map, each from a chapter on. Two yards running never have the same one.
 - Four jars stand in a yard with a plan. A hero beside one for 6 ticks breaks it, as does a kicked body. One in four heals 12 %, the others
-  spill gems. The stalls and snow heaps are art for Y4.
-- The stones and ponds are drawn plainly from the plan's blocks until Y4's art.
+  spill gems. Each map draws a thing of its own (section 12).
+- Every size of block the plans use has a picture on every map (`client/src/game/stonePlan.ts`), exactly on the ground the engine
+  blocks. Its test fails when a plan brings a new size: draw it first (`tools/yard_obstacles.py`, then `tools/pack_yard.py`).
 
 ## 8. Chapters and the journey
 
@@ -268,14 +269,15 @@ or differs from it:
 - **A stage starts at level 1.** The build does not carry from stage to stage: a stage is a whole run.
 - **Difficulty.** A chapter's `LADDER` percents stay the chapter's. Inside it the five stages take a
   share of the chapter's extra (over 100 %), ramped in over the stage's waves as `CHAPTER_RAMP` does
-  over 50 today: 18 % for hurts and foes in every stage, and 14, 16, 18, 20, 22 % for the mobs'
-  health. (This page first asked for 40, 70, 100, 130, 160 % of both. Pressing the curve into 16
-  waves already hardens the mobs three times as fast: at those shares the casual bot won 1 of 48 third stages.) Mob health by
-  wave is the chapter's curve up to wave 42 (wave 20 in 1-1) pressed into a stage's 16 waves and its
-  hall. On top a hurt takes 232, 257, 282, 301, 318 % by stage, 82 % of that in landscape: the stages of a
-  chapter differ by this one, which the whole horde feels, and no longer by the share. A first run
-  (1-1) has a hurt of its own, 150 % (`firstHurt`), so that tuning the others leaves it alone. These are
-  tables in the engine (`STAGE`), set by the bots of `npm run yard`, not formulas to trust.
+  over 50 today: 18 % for hurts and foes in every stage, and 6 to 22 % for the mobs' health, less in the first
+  stage than in the fifth and less in the late chapters. (This page first asked for 40, 70, 100, 130, 160 % of both. Pressing the
+  curve into 16 waves already hardens the mobs three times as fast: at those shares the casual bot won 1 of 48 third stages.)
+  Mob health by wave is the chapter's curve up to wave 42 (wave 20 in 1-1) pressed into a stage's 16 waves and its hall.
+  On top **every one of the hundred stages has a hurt of its own**, 180 to 1155 % (82 % of that in landscape): the stages
+  differ by this one, which the whole horde feels, and no longer by the share. A first run
+  (1-1) has another, 150 % (`firstHurt`), so that tuning the others leaves it alone. From chapter 8 on the four yards ask for
+  108, 98, 92 and 62 % of the quota. These are tables in the engine (`STAGE`, `STAGE_ROWS`), set by the bots of `npm run yard`
+  and not by a formula ([yard.md](yard.md) "Every stage its row").
 - **The targets** ([design.md](design.md) "Pacing targets"), restated per stage:
   - the first run (1-1) is won by most new players;
   - chapter 1 is cleared on the first or second day;
@@ -285,8 +287,11 @@ or differs from it:
   100 stages of a few 6-minute ones.
 - **Stars** per stage, the same three (cleared; without a revive; health never under 50 %). 300 in
   all. The six star blessings move from every 10 stars to every 50. **Hard mode** opens per chapter
-  at 12 of its 15 stars *(tune)* and plays its five stages with the `HARD` percents.
-- **Grit** gathers on the first uncleared stage; its steps are retuned for fewer tries a stage.
+  at 12 of its 15 stars *(tune)*. It keeps the open field's harder foes (`HARD.foe`), but not its 250 % health and 122 % hurt: with
+  those the timer ended the late yards and even the skilled bot won 0 to 13 % in chapters 8 and 12. A hard stage has 160 % health
+  and a hurt per chapter, 100 to 335 % (`HARD_HURT`), at which the skilled bot with the gear of a chapter later wins about half of his tries.
+- **Grit** gathers on the first uncleared stage; a loss there adds 1 % attack and 1 % health, a quarter to a third of what it adds in a chapter's
+  run, since a stage takes fewer tries (`BALANCE.stages.grit`).
 - **What goes.** In a stage run the open field's late rules have nothing to do: kill-gated waves are
   the yard's own rule, mobs cannot be outrun inside walls, so `PACE.lag*` is off. Of the late ground's
   chase rule a stage keeps the half about blows, for every mob and from chapter 3 on (`STAGE.chase`):
@@ -308,11 +313,25 @@ or differs from it:
   double), and two buttons stand under it: **Next stage** (the default; walk through the door and the
   next stage loads behind it) and **Lobby**. The full results screen stays for a lost stage (with
   "Power up & play again"), for a chapter's fifth stage and for whatever opens a new thing (a relic,
-  a monk, hard mode).
+  a monk, hard mode). *Built (2026-12-26, `client/src/ui/hud/stageStrip.ts`, `game/wonWalk.ts`)*, on a
+  made-up reward (`client/src/dev/stageRewardDemo.ts`) until a stage's pay is wired in; without a reward a
+  won stage falls back to the results screen. The strip lies at the foot of the screen, not over the HUD: the door is
+  north and the thumb is south. The walk to the door is the view's alone, so the run and its replay end
+  where the hall's foe fell. The run's `run_end` is sent as the strip comes up (`RunFlow.tellStage`), and
+  `endStage` in `ui/shell/run/stageEnd.ts` keeps it in the same moment; its pay goes in there. The ad's double is not on the strip yet.
 - **Interstitial ads** keep their pacing by minutes, not by runs.
 - **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
-- **The HUD** of a stage: the yard counter and the kill bar where the wave line was.
+  *Built (2026-12-26)* on the save's own stages, behind the development switch `?stages` (docs/design.md
+  "Chapter path"). **What has to change when the stages ship**: `stagesLive` in `client/src/meta/stagesLive.ts`
+  answers true; the pay is in (`endStage`, and `openStageChest` in `meta/stageClear.ts`, which pays the open
+  field's chest until then); a new save's first run is stage 1-1 (section 10), not the short open-field run; a stage
+  closed halfway can be resumed (`RunFlow.keep` skips the yards); the results of a fifth stage name what it opened;
+  hard mode's locked line asks for 12 of 15 stars (`lobby.hardLocked` still says 3); a won stage counts
+  for the tasks, the records of foes and the sutras earned by runs.
+- **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
+  `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
+  small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
 - **Daily challenge**: one stage of the furthest chapter (its second, the first mid-boss), the day's
   seed, doors and mutator: what it is today (20 waves to the mid-boss) in the new form.
 - **Weekly challenge**: one boss stage with the fixed loadout, unlimited tries, ranked by clear time.
@@ -331,7 +350,14 @@ or differs from it:
   Claimed chests map one to one (wave 10 → stage 1, … wave 50 → stage 5). Hard mode the same. Clear
   times and the old boards are not carried (a stage's time is not a chapter's). Grit moves to the
   first uncleared stage. Old saves in the corpus test (`client/src/meta`) get a stage-shaped
-  expectation each.
+  expectation each. *Built (2026-12-25, `client/src/meta/stages.ts`).* A cleared stage is one with a
+  star, so the save holds stars, times and claimed chests per stage and no clears of their own. The
+  chapters' worth is added on every read, not only on the upgrade: until the open field is retired its
+  runs write the chapter fields alone, and they must count here too. The other way round,
+  a won stage writes the chapter's best wave and, with all five, its clear and stars, a stage chest its open-field twin
+  (`client/src/meta/stageClear.ts`), so the unlocks read one truth. *Decided (2026-12-26):* the short
+  first run gives chapter 1's first chest at wave 5; a save that stopped at waves 5 to 9 with it unopened
+  gets it once stage 1 is cleared, not before.
 - **Server.** `RunConfig` carries the stage; the re-simulation, the limits and the dashboard's rows go
   by stage ("3-2", hard "H3-2"). `run_start` and `run_end` carry `stage`, the yards cleared and the
   doors taken; new events only for the door (`door`, with both signs and the one taken), which is the
@@ -377,7 +403,8 @@ Versus is not designed here: every stage has a seed and a clear time, so a frien
 ## 12. Look
 
 The prototype's temple yard (stone walls, archways, lanterns, the horde's light through the gates) is
-the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`.
+the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/ground/yard/`. `tools/yard_obstacles.py`
+draws what stands inside, and `tools/pack_yard.py` packs it and the doors' signs for the game.
 
 | Map | The enclosure | Stone / water / breakable |
 |---|---|---|
@@ -389,11 +416,12 @@ the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/grou
 
 - Doors are warm (gold light, a paper sign in the UI's own style); gates are cold. It is the art rule
   the game already has: warm is the hero's, cold is the enemy's.
-- Signs are icons from the existing sheet where one fits (the gourd, the scroll, the coin string, the
-  stele), nine in all, readable at 48 units.
+- Signs have a sheet of their own (`art/yard/signs.png`; the choices in `art/monk/ui/signs/README.md`), readable at
+  48 units. The map's mark shows the very thing that haunts that map; only the coin is the lobby's.
 - Obstacles follow the sticker rule (thick outline, flat colour, one hard shadow) and stay cold or
   neutral; nothing an obstacle does may hide a mob behind it (a mob behind stone shows through its
-  top third).
+  top third). They take under half of the ground's night (`STONE_NIGHT` in `yardView.ts`): they are painted cold, like the
+  walls, and all of it turned them blue.
 - Every screen in both layouts: the HUD's yard bar, the reward strip, the lobby's chapter path.
 - Landscape's casual mover saw 95 % of the open field's near mobs in the prototype (the line is
   100 %): a yard 3200 wide brings 109 % (Y1). A stage's horde of its own (`STAGE.horde`) has it far above.
@@ -402,17 +430,17 @@ the pattern; `tools/yard_walls.py` makes a set from sources under `art/monk/grou
 
 What the prototype did not measure, as checks with a pass line and the fix if it fails. `npm run yard`
 runs them, each on stages 1, 3 and 5 of its chapters unless it names one, in portrait and in landscape: 24 seeds to
-try a number, 96 to settle one. The hero's gear is a stand-in until Y3's journey by stage: the casual journey's at the
-chapter's and at the next one's first visit, in a straight line between them by the stage. "The empty
+try a number, 96 to settle one. The hero's gear is what the casual journey through the stages (P9) brings to his first try
+at each (`build/yardGear.json`; until Y3 a stand-in from the open field's journey). "The empty
 yard" is the prototype's casual mover in the same chapter and shape. **The results** stand below the
-table (Y2, 2026-12-26; the tables behind them are in [yard.md](yard.md) "The stages").
+table (Y3, 2026-12-27; the tables behind them are in [yard.md](yard.md) "The stages").
 
 | # | Question | Pass | If it fails |
 |---|---|---|---|
 | P1 | Does the gate camper win the later chapters? In chapter 1 it fells 145–155 % of the mover's kills and finishes 30 % sooner, at 3–6× the hurt, which chapter 1 forgives | In stages 1, 3 and 5 of chapters 3, 8, 13 and 18 its wins are no higher than the casual mover's | **Gate fire**: a lit gate's light burns a hero who stands in it past 2 s. The light is already the warning. Second: the lit side's mobs come in at a run and spread |
 | P2 | Does the difficulty hold with 5× the hurt a minute? Chapter 1 cannot tell: everything wins | Stage 3 of chapters 3, 8, 13 and 18: the casual bot wins 40–60 % of first tries, whether it likes the Sutra's door best or the Coin's; the skilled one over 80 %. Stages 1 and 5 are reported against a reference, 55–80 % and 35–55 %: each stage's own difficulty is Y3's | The stage shares and `LADDER.hurt` for stages; this is tuning, expected |
 | P3 | Was the standing-still hero's death the entrance? | In 1-1, with the entered wall gateless: the still bot lives 150 s and comes as far as the hall in 90 % of its runs, wins none, and lives through the four yards as often as through a single one for as long; the casual bot wins 90 % | Enter deeper (500 from the wall); a longer guard |
-| P4 | Can a hero still win by circling, inside walls? Not measured in the prototype | The circling bots win no more than the casual one, in the same stages (in 1-1 everybody who moves wins) | The act 3 late mobs' rule from chapter 3 on in yards: in force since Y1.5, as blows that grow with the run (`STAGE.chase`) |
+| P4 | Can a hero still win by circling, inside walls? Not measured in the prototype | The circling bots win no more than the casual one, in the same stages (in 1-1 everybody who moves wins) | The act 3 late mobs' rule from chapter 3 on in yards: in force since Y1.5, as blows that grow with the run, since Y3 up to three times as hard (`STAGE.chase`) |
 | P5 | Does a phone hold the frame rate? Measured only on a desktop slowed 4× | A real mid-range phone and an iPhone: no long frames at the cap on the saver tier and above, a steady 30 below it | Lower `fieldMax`, raise mob health to keep the kills' worth |
 | P6 | Do obstacles keep the mowing? | Each plan: kills a minute and mobs on screen at least 90 % of the empty yard's; the share of mobs that take over 6 s from the gate to a hero at most 5 points above the empty yard's; the still and corner bots still fell less than the mover | Cut the plan; lower the cover limit |
 | P7 | Do walls or density make the mowing? The prototype changed both at once | An open field at 250 % for comparison (one bot run, no design depends on it) | — |
@@ -422,24 +450,25 @@ table (Y2, 2026-12-26; the tables behind them are in [yard.md](yard.md) "The sta
 | Signs | Is every door worth taking? | A casual bot that takes a sign wherever it shows wins within 12 points of the same seeds' usual rate | `SIGN_YARD` in `doors.ts` |
 | P9 | Is the journey still about 60 days? | `npm run journey`: chapter 20 between day 55 and 65 for the casual player | Stage shares, grit, drop rates |
 
-**What Y2 found** (stones and ponds in; first tries, the stand-in gear, stages 1, 3 and 5 of chapters 3, 8, 13 and 18 where none is
-named; 96 seeds; portrait | landscape):
+**What Y3 found** (every stage with its own row; first tries in the journey's gear, stages 1, 3 and 5 of chapters 3, 8, 13 and 18 where none
+is named; portrait | landscape; P3, P8, crowd, yards and the hard rules on 24 seeds, the rest on 96). P6 and P7 are Y2's:
 
 | # | Verdict | Numbers |
 |---|---|---|
-| P1 | **Passes**, closely in landscape's last stages | The gate camper wins 10 to 65 % where the casual mover wins 16 to 75 %; landscape 4 to 55 % against 13 to 84 %. On 96 seeds 13-5 and 18-5 in landscape failed by one run each (33 to 32, 14 to 13 %); on 192 they pass, 36 to 38 % and 13 to 15 %. Too close to call them settled: stage 5 is hard enough there for the gate to be no worse a place than any |
-| P2, stage 3 | **Passes** | The casual bot wins 43 to 58 % in portrait and 40 to 59 % in landscape, whichever sign he likes, the skilled one 86 to 89 % and 81 to 91 %. Portrait on 192 seeds: 45 to 56 %. 13-3 in landscape (40 and 41 %) is at the line's bottom |
-| P2, stages 1 and 5 | Numbers only | Casual 51 to 77 % in stages 1, 16 to 72 % in stages 5; landscape 47 to 84 %, 13 to 77 %. Outside the reference: 3-5 (72 %) and 18-1 in landscape (84 %) too easy; 3-1 (51 %, landscape 47 %), 13-5 in landscape (32 %) and 18-5 (16 %, landscape 13 %) too hard; 18-5 is the skilled bot's worst, too (63 %). That is Y3's curve |
-| P3 | **Passes** | In 1-1, which has no stones, the standing bot lives 150 s and reaches the hall in every run and wins none; a single yard as long: 100 %. The casual bot wins 98 %, landscape 100 %. The prototype's five bare yards, with no entrance rule, let it live as long in 7 % |
-| P4 | **Passes, with the late mobs' rule** | The two circling bots win 0 to 56 % where the casual one wins 16 to 75 %; landscape 0 to 43 % against 13 to 84 %. Before `STAGE.chase` they won more than he did in chapter 3 |
-| P5 | **Holds in a slowed browser**; no real phone or iPhone measured | 205 to 244 mobs on a phone-sized page. CPU slowed 4×: up to 0.3 % of frames with over 16.7 ms of work, none over 36 ms. At 6×: 3.7 to 12.7 %, the average holds. At 10×: the 30 fps tier, at 27.5 to 28.5. See "The frames" |
-| P6 | **Passes**, all 46 plans | Each plan under all four yards, 24 seeds, against the same stage with open ones: kills a minute 91 to 102 %, mobs on screen 92 to 104 %, landscape 92 to 103 %, 96 to 106 %. The still and corner bots fell 15 to 82 % of the mover's kills, landscape 29 to 73 %. **Not as first asked:** "every mob within 6 s" fails without a stone in sight (77 to 87 % of the mobs of an open yard take longer), so the line compares: at most 5 points more of them are late among the stones, landscape 3 |
-| P7 | Numbers only (Y1): **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1085, open field at 250 % 2226, empty yard 2064; landscape 1016, 2091, 1719 |
-| P8 | **Passes** | Median 3.1 s, p90 4.7 s; landscape 3.0 s, 4.8 s |
-| Crowd | **Passes** | 28 to 39 mobs on screen, 222 to 273 % of the open map's, landscape 49 to 64, 253 to 291 %. Kills a minute 332 to 549 %, landscape 267 to 442 %. The first yard alone 89 to 143 % of its stage, landscape 85 to 128 % |
-| Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 58 to 72 s, landscape 56 to 72 s. The hall 10 to 20 % of the run with 65 to 88 % of yard 4's mobs, landscape 12 to 21 %, 56 to 74 %. The whole 5:09 to 5:43, p90 at most 6:26, landscape 5:10 to 5:59, 6:48 |
-| Signs | **Passes**, in portrait on 192 seeds | Stage 3, casual, portrait / landscape, in points: Sutra 0 / −1, Medicine −9 / −9, Coin +1 / +2, Elite +4 / +8, Merchant −9 / −9, Bell −11 / −11, Blood −1 / −9, Stele −10 / −7, Mark −8 / −7. On 96 seeds Bell and Stele failed in portrait by a point (−13). Over the four chapters together; a single chapter swings by up to 30 on its few runs |
-| Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 91 % or more, landscape 101 % or more. The still and corner bots fell 39 to 64 % of the mover's kills, landscape 45 to 68 % |
+| P1 | **Passes** | The gate camper wins 8 to 47 % where the casual bot wins 36 to 63 %, landscape 3 to 34 % against 39 to 70 %. Closest in portrait: 40 % against 41 % in 18-5 |
+| P2, stage 3 | **Passes** | The casual bot wins 46 to 53 % in portrait and 47 to 60 % in landscape, whichever sign he likes, the skilled one 86 to 95 % and 86 to 92 % |
+| P2, stages 1 and 5 | Numbers only | Casual 52 to 62 % in stages 1, 36 to 45 % in stages 5; landscape 52 to 70 %, 39 to 46 %. Nothing is far outside the references of 55–80 % and 35–55 % any more; the skilled bot's lowest in portrait is 80 %, in 8-5 |
+| P3 | **Passes** | In 1-1 the standing bot lives 150 s and reaches the hall in every run and wins none; a single yard as long: 100 %. The casual bot wins 98 %, landscape 100 %. The prototype's five bare yards let it live as long in 21 % |
+| P4 | **Passes, with a longer chase** | The better of the two circling bots wins 26 to 35 % in chapter 3, where the casual bot wins 36 to 59 %, landscape 21 to 25 % against 46 to 70 %. In 3-5 in portrait they won 44 % against 36 % before the chase rule went from four steps to eight (section 8); it changed no other bot's wins. Chapters 8 to 18, measured with four steps: 5 to 26 % against 41 to 63 %, landscape 4 to 15 % against 39 to 57 %; with eight they pass on 24 seeds |
+| P5 | **To be measured again** before the release | See "The frames": Y2's hold; a first look at Y3's 18-5 on a busy computer showed 56 to 58 fps with more long frames |
+| P6 | **Passes**, all 46 plans (Y2) | Each plan under all four yards against the same stage with open ones: kills a minute 91 to 102 %, mobs on screen 92 to 104 %, landscape 92 to 103 %, 96 to 106 %. **Not as first asked:** "every mob within 6 s" fails without a stone in sight (77 to 87 % of the mobs of an open yard take longer), so the line compares: at most 5 points more of them are late among the stones, landscape 3 |
+| P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1028, open field at 250 % 2077, empty yard 1989; landscape 991, 1990, 1694 |
+| P8 | **Passes** | Median 2.9 s, p90 4.4 s; landscape 2.9 s, 4.6 s |
+| P9 | **Passes** | Chapter 20 on day 60 in the median of 13 journeys (55 to 65); the seeds before, day 61. 476 runs, 38 minutes a day |
+| Crowd | **Passes** | 26 to 33 mobs on screen, 183 to 310 % of the open map's, landscape 45 to 57, 229 to 327 %. Kills a minute 345 to 664 %, landscape 270 to 530 %. The first yard alone 100 to 143 % of its stage, landscape 92 to 127 % |
+| Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 51 to 72 s, landscape 58 to 72 s. The hall 11 to 19 % of the run with 63 to 94 % of yard 4's mobs, landscape 12 to 20 %, 57 to 78 %. The whole 5:06 to 5:25, p90 at most 5:58, landscape 5:08 to 5:31, 6:20 |
+| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2 |
+| Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 92 % or more, landscape 99 % or more. The still and corner bots fell 37 to 64 % of the mover's kills, landscape 42 to 70 % |
 
 **What Y1 had passed too easily.** It judged stage 3 only, by the gear of the chapter's first visit. Its length line passed
 by putting 1-1, where every run is won, in with stage 3. Its P3 checked less than the table asked for (neither the hall nor the single yard).
@@ -449,11 +478,10 @@ some stages, held 8 to 15 % of yard 4's. Measured again with the new lines, Y1's
 
 **What stays open.**
 
-- **From chapter 8 on the casual bot seldom reaches the quota** of yards 3 and 4: the timer ends them (a median of 72 s). The
-  yard does not drag for it, but "fell N" is then no goal he meets. Y3's table can lower those quotas.
-- **Stage 5 has no slack in chapters 13 and 18.** The casual bot wins so little there in landscape that P1 passes by two points. Y3 eases those stages.
-- **P2's stage 3 stands near an edge in places.** The four chapters share one share, health and hurt a stage, so easing 8-3 eases 3-3 too.
-  Y3 gives each stage its own row.
+- **The timer still ends the last yard of stages 3 and 5 in chapters 13 and 18** (a median of 72 s) for the casual bot. Elsewhere the lower
+  quotas from chapter 8 on (`STAGE.horde.late`) let him open the gates himself.
+- **A few even stages take about five tries** in the journeys (5-4, 14-2, 15-2, 20-2), one more than the design's four. Players will tell whether that is a wall.
+- **Taking the Elite's door wherever it shows is worth 12 points in portrait**, the most the line allows.
 
 **The frames** (P5). Chrome at 390×844, 3× pixels, the CPU slowed, the bot playing yard 4 and the hall of 8-5, 18-5 and 20-5 against
 waves 17 and 18 of chapter 18's open field (99 to 121 mobs); only runs with nothing else on the computer count. The test's own clock tops out at 57 fps.
@@ -466,6 +494,11 @@ waves 17 and 18 of chapter 18's open field (99 to 121 mobs); only runs with noth
   of a wave's frames need over 33 ms (Y1 18 %). The open field runs at 51 fps.
 - **Single long frames** of 52 to 71 ms at 6×, mostly as the hall opens. Both runs at 10× had one pause of 0.4 to 0.5 s that our own
   work does not explain; Y1 had one, too.
+- **The obstacles' pictures** (Y4, 2026-12-26) cost at most 2 to 3 % of a frame's work: shown and hidden in turns of 45 frames within the same
+  runs at 6× (18-5 twice, 20-5 once, yard 4, up to 254 mobs), the median frame needs 0.5 to 1 ms more with them. Whole runs with the new walls,
+  signs and obstacles, yard 4 of 18-5, 30 s each, taken while the computer was quiet: at 4× 56.5 fps, 2.7 % of frames over 16.7 ms, the longest
+  20 ms; at 6× 56 and 58 fps, 11 and 15.5 %, the longest 53 and 50 ms. That is somewhat more frames over 16.7 ms than in the lines above;
+  the obstacles alone do not explain it, and three runs do not tell whether the walls, the signs or the day do. Measure again before the release.
 
 `fieldMax` stays at 220. It holds the horde only: the mobs that others leave behind or split into come on top, and with a hero who does not die
 the field stands at 245 to 274 for minutes in chapters 8 to 18. The frames were measured at up to 244, not at that peak.
@@ -475,7 +508,7 @@ What a slowed desktop cannot show: a phone's graphics chip, its heat, and Safari
 which drove it into the walls, and left its doors and cards partly to chance. It now looks a second ahead, keeps off the walls with the horde
 in reach, takes the Coin first and builds towards evolutions ([yard.md](yard.md) "The stages"). `human`, the same bot with a person's
 reaction and a person's screen, wins within 10 points of it, so the skill the stage rewards is not reaction time. A stage rewards
-skill, about 90 % against about 50 % on the same numbers, and leaves such a player little to beat: hard mode (Y3) must.
+skill, about 90 % against about 50 % on the same numbers, and leaves such a player little to beat. That is hard mode's part: there he wins 48 % of his tries over all 100 stages (chapters 38 to 52 %, but 74 % in chapter 1 and 70 % in chapter 19).
 
 Not for bots: whether a person likes choosing doors, and whether the reward strip keeps people playing
 (the share of won stages followed by another, against today's 71 % after a results screen). Those are
@@ -490,8 +523,8 @@ days at this autumn's pace and are estimates.
 |---|---|---|---|
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
-| **Y3 Journey** | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y3 Journey** (done) | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`, on made-up pay) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
 | **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 

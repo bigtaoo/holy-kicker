@@ -3,7 +3,7 @@ import { techniqueOf, type SimState } from '@hk/engine';
 import { FAST_SPEED, Game, type Art } from '../../../game/Game';
 import type { DragStick } from '../../../game/dragStick';
 import type { LevelSettings } from '../../../game/quality';
-import { isFirstStage, rankedRun, type SceneOptions } from '../../../game/scene';
+import { playsFresh, rankedRun, type SceneOptions } from '../../../game/scene';
 import { eventCue } from '../../../game/soundCues';
 import { BALANCE } from '../../../meta/balance';
 import { evolvedIn } from '../../../meta/codex';
@@ -25,12 +25,14 @@ import type { Backend, RunResult } from '../../../net/backend';
 import { runBuild } from '../../../net/leaveProps';
 import { offered } from '../../../net/offers';
 import type { PerfReport } from '../../../net/perfReport';
+import { doorProps, stageProps } from '../../../net/stageProps';
 import type { RunReplays } from '../../../net/runReplays';
 import type { Challenge, Device, InterPlace, OfferPlace, PropValue, ReplayWire } from '@hk/protocol';
 import { timerShown } from '../../hud/clearTime';
 import type { ChallengeFlow } from '../../challenge/challengeFlow';
 import type { RankNote } from '../../results/resultsParts';
 import { RunHud } from '../../hud/RunHud';
+import { endsOnStrip, stripFoot, type StageReward } from '../../hud/stageStrip';
 import { runSwitches } from '../../hud/pausePanel';
 import { kickSpot } from '../../hud/kickHint';
 import { keepLanguage } from '../../panels/settingsPanel';
@@ -40,11 +42,12 @@ import type { DownInfo } from '../../hud/deathInfo';
 import { DOWN_AD_WAIT_MS, RunWatch } from './runWatch';
 import { startReach } from './startHold';
 import { keepable } from './runSummary';
-import { runEnd } from './runEnd';
+import { runEnd, type RunEnd } from './runEnd';
 import { runShare, type WeeklyLink } from './runShare';
 import { settleArena, settleChallenge, settleTrial, settleYard, type SettleKit } from './runEnds';
 import { settleChapter } from './runResults';
 import { runSetupFor, trackStart } from './runStart';
+import { endStage, stageBest } from './stageEnd';
 import type { CardKind } from '../../share/shareCard';
 import type { ShareOffer } from '../../share/shareOffer';
 import type { Screen } from '../../layout/uiLayout';
@@ -103,7 +106,9 @@ export class RunFlow {
   private met: FoeId[] = [];
   chapter = 1;
   private hard = false; // the run in play is hard mode
-  private yard = false; // it is the yard prototype's (?direct&yard), which leaves nothing behind
+  private yard = false; // it is in the yards (?direct&yard, or a stage from the lobby): not kept for the next launch
+  private ranked = false; // a run under the normal rules, which may go on a board; a link's yards never
+  private told = false; // its `run_end` is out: a won stage's goes as the strip comes up, before the run leaves the screen
   /** Free revives (training) left in this run; they come before the rewarded-ad one. */
   private freeRevives = 0;
   kills = 0; // enemies defeated in this run, for the daily tasks
@@ -128,9 +133,11 @@ export class RunFlow {
     const h = this.host;
     const yard = (this.yard = !left && pick === 'yard');
     const stagePick = yard ? h.scene.stage : null;
-    // the yard prototype and stage 1-1 play a fresh account's first run, whatever the save says; a later stage plays with
-    // the gear it was tuned with (dev/stageKit.ts), else the save's
-    const fresh = yard && (!stagePick || isFirstStage(stagePick));
+    this.told = false;
+    const live = !!stagePick?.live; // a stage from the lobby: the save's own run
+    // the yard prototype and a link's 1-1 play a fresh account's first run, whatever the save says; a link's later stage
+    // plays with the gear it was tuned with (dev/stageKit.ts), else the save's
+    const fresh = yard && playsFresh(stagePick);
     const save = fresh ? newSave() : h.save();
     const arena = !left && pick === 'arena';
     const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
@@ -138,7 +145,7 @@ export class RunFlow {
     const trialing = left ? isTrialRun(left.state.config) : !!trial;
     const c = h.challenge.begin(left || typeof pick === 'string' ? null : pick);
     this.chapter = chapter; // a trial's caller passes trialChapter, whose art is loaded
-    this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && !yard && (h.scene.hard || save.hard));
+    this.hard = left ? left.state.config.hard : !!trial || (yard ? !!stagePick?.hard : !c && !arena && (h.scene.hard || save.hard));
     h.setScreen(null);
     // no run draws the lobby
     h.freeLobbyArt();
@@ -148,11 +155,11 @@ export class RunFlow {
     const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo, stage: stagePick,
       yard: yard && h.scene.yard !== 'open' ? h.scene.yard ?? undefined : undefined };
     const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, runSetupFor(h, save, begun), left?.state));
-    const ranked = rankedRun(h.scene) && !h.scene.record && !yard;
+    const ranked = (this.ranked = rankedRun(h.scene) && !h.scene.record && (!yard || live));
     h.replays.begin(game, ranked);
     this.kills = left?.kills ?? 0;
     this.downs = { elites: left?.elites ?? 0, bosses: left?.bosses ?? 0 };
-    h.perf()?.start(ranked, chapter);
+    h.perf()?.start(ranked, chapter, game.engine.state.config);
     const quality = h.quality();
     if (quality) game.applyQuality(quality);
     // the system's reduce-motion wish turns it off for the run; the pause switch can still turn it on
@@ -163,6 +170,8 @@ export class RunFlow {
         if (e.type === 'mobDown') this.kills++;
         else if (e.type === 'eliteDown') this.downs.elites++;
         else if (e.type === 'bossDown') this.downs.bosses++;
+        const door = doorProps(game.engine.state, e);
+        if (door) h.net.track('door', door);
         const cue = eventCue(e, 0);
         if (cue) h.sound.play(cue);
         if (cue === 'levelUp' || cue === 'hurt') this.buzz(cue === 'hurt');
@@ -196,7 +205,7 @@ export class RunFlow {
     h.raiseUi();
     h.setScreen(hud);
     // the first run teaches moving; a replayed first chapter, a resumed run or a dev bot's does not
-    const teach = !save.firstRunDone && h.scene.waves && (fresh || !yard) && !left && !h.scene.autoplay && !h.scene.record;
+    const teach = !save.firstRunDone && h.scene.waves && (fresh || live || !yard) && !left && !h.scene.autoplay && !h.scene.record;
     const reach = startReach(h.platform, h.stick, h.device === 'desktop');
     this.watch = new RunWatch(game, hud, {
       chapter,
@@ -212,11 +221,12 @@ export class RunFlow {
       past: c || arena || trialing || stagePick ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
-      pairHint: toldOnce(h.platform.storage, 'pairsTold', !yard),
-      kickHint: { ...toldOnce(h.platform.storage, 'kickTold', !yard), key: h.platform.input?.keyBinds.kick[0] ?? 'Space',
+      pairHint: toldOnce(h.platform.storage, 'pairsTold', live || !yard),
+      kickHint: { ...toldOnce(h.platform.storage, 'kickTold', live || !yard), key: h.platform.input?.keyBinds.kick[0] ?? 'Space',
         spot: kickSpot(save) },
       keepRun: () => this.keep(),
       end: () => this.end(),
+      won: () => this.wonStage(),
       cheer: () => h.sound.play('cleared'),
       gong: () => h.sound.play('bell'),
       // a pause panel opened while the run waits keeps it until Resume
@@ -227,6 +237,8 @@ export class RunFlow {
     hud.setTimer(
       arena
         ? save.arenaBest.tenths
+        : stagePick?.live
+        ? stageBest(save, stagePick)
         : trialing
         ? null
         : timerShown(isCleared(save, chapter, this.hard), !!c)
@@ -236,7 +248,8 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
-    if (yard) return;
+    // the prototype's plain yards report nothing, a stage's link does
+    if (yard && !stagePick) return;
     if (!left) trackStart(h, save, s, begun, from, trialing);
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
@@ -312,22 +325,72 @@ export class RunFlow {
     }
   }
 
-  /** Ends the run in play as a give-up: paid out, and on to its results. */
-  end(): void {
-    if (!this.game) return;
-    const s = this.game.engine.state;
-    const replay = this.host.challenge.capture(this.game);
+  /**
+   * A won stage: its reward strip comes up over the open hall, and the run ends by one of its buttons or
+   * the hero walking on (docs/yard-design.md section 9). False when it ends on the results instead.
+   */
+  private wonStage(): boolean {
+    const { host: h, game, hud } = this;
+    const at = this.yard ? h.scene.stage : null;
+    if (!game || !hud || !at) return false;
+    // told and kept now, as the page may be closed on the strip
+    const reward = this.tellStage(game);
+    if (!endsOnStrip(at.stage, reward)) return false;
+    const leave = (then: () => void) => {
+      if (this.game !== game) return;
+      this.close(game);
+      then();
+    };
+    const next = () => leave(() => {
+      h.scene.stage = { ...at, stage: at.stage + 1 };
+      h.play(at.chapter, undefined, 'next', 'yard');
+    });
+    hud.showStrip(reward, { next, lobby: () => leave(() => h.showLobby()) });
+    game.openWay(stripFoot, next);
+    return true;
+  }
+
+  /** What the run in play leaves for its end: read while it still stands, once. */
+  private left(game: Game) {
+    const replay = this.host.challenge.capture(game);
     void this.host.replays.end();
-    this.game.destroy();
+    return { fall: this.watch?.fall ?? null, replay, kicks: this.watch?.kicks ?? null };
+  }
+
+  /** Reports a stage's run and keeps a won one (stageEnd.ts), once: what its strip shows. Nothing for a prototype yard. */
+  private tellStage(game: Game): StageReward | null {
+    const s = game.engine.state;
+    const at = this.host.scene.stage;
+    if (this.told || !at || !stageProps(s).stage) return null;
+    this.told = true;
+    const { fall, replay, kicks } = this.left(game);
+    this.report(s, this.ranked, fall, replay, kicks);
+    return s.outcome === 'won' ? endStage(this.host, s, at) : null;
+  }
+
+  /** Takes the run in play off screen, over. */
+  private close(game: Game): void {
+    game.destroy();
     this.game = null;
     this.hud = null;
     // the death panel already told the portal
     if (!this.watch?.downShown) this.host.portal.gameplayStop();
-    const fall = this.watch?.fall ?? null;
     this.met = [...(this.watch?.foes ?? [])];
-    const kicks = this.watch?.kicks ?? null;
     this.watch = null;
-    if (this.yard) return settleYard(this.host, s);
+  }
+
+  /** Ends the run in play as a give-up: paid out, and on to its results. */
+  end(): void {
+    const game = this.game;
+    if (!game) return;
+    const s = game.engine.state;
+    if (this.yard) {
+      this.tellStage(game);
+      this.close(game);
+      return settleYard(this.host, s);
+    }
+    const { fall, replay, kicks } = this.left(game);
+    this.close(game);
     this.settle(s, fall, replay, kicks);
   }
 
@@ -344,34 +407,41 @@ export class RunFlow {
   // the resume screen).
   private settle(s: SimState, fall: DownInfo | null = null, replay: ReplayWire | null = null, kicks: number | null = null): void {
     const h = this.host;
-    const cause = fall?.cause;
     dropRun(h.platform.storage);
     const seen = new Set(this.met);
     noteFoes(s, seen);
     const foes = [...seen];
     this.met = [];
+    const { end, rank } = this.report(s, rankedRun(h.scene), fall, replay, kicks);
+    const { run, waves, counted } = end;
+    if (end.challenge) return settleChallenge(this.kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
+    if (s.config.arena) return settleArena(this.kit, s, run, waves, rank, foes);
+    if (isTrialRun(s.config)) return settleTrial(this.kit, s, waves, foes);
+    settleChapter(this.kit, { s, run, waves, counted, rank, fall, foes });
+  }
+
+  /** Tells the backend of the run that ended in `s`: its `run_end`, and its entry where it goes on a board (never when not `ranked`). */
+  private report(s: SimState, ranked: boolean, fall: DownInfo | null, replay: ReplayWire | null,
+    kicks: number | null): { end: RunEnd; rank: Promise<RankNote> } {
+    const h = this.host;
     const end = runEnd({
       s,
       chapter: this.chapter,
       hard: this.hard,
       kills: this.kills,
-      ranked: rankedRun(h.scene),
+      ranked,
       challenge: h.challenge.run,
       name: h.names.board(h.save()),
       named: h.names.ranked(),
       online: h.net.online,
-      cause,
+      cause: fall?.cause,
       build: kicks === null ? runBuild(s, this.kills) : { ...runBuild(s, this.kills), kicks },
     });
-    const { run, waves, counted } = end;
     h.perf()?.end();
     h.net.track('run_end', end.track);
     const rank: Promise<RankNote> = end.board ? h.net.submitRun(end.board, replay) : Promise.resolve(end.note);
     void h.net.flush();
-    if (end.challenge) return settleChallenge(this.kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
-    if (s.config.arena) return settleArena(this.kit, s, run, waves, rank, foes);
-    if (isTrialRun(s.config)) return settleTrial(this.kit, s, waves, foes);
-    settleChapter(this.kit, { s, run, waves, counted, rank, fall, foes });
+    return { end, rank };
   }
 
   /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached, `stars` won, `invite` the weekly dare. */

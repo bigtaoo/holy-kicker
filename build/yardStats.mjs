@@ -19,9 +19,6 @@ const n = (x, w, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '-').padStart(w)
 
 const GEAR = JSON.parse(readFileSync(new URL('./yardGear.json', import.meta.url), 'utf8'));
 
-/** The stages of a chapter, over which the hero's gear grows from one chapter's to the next one's. */
-const STAGES = 5;
-
 /**
  * The hero of a run in `chapter`, geared for its `stage`; `staged`: the run is that stage, not a run of the whole
  * chapter by the same hero (yardProbe.ts ProbeSetup). `gear`: `journey`, what the casual journey brings
@@ -35,22 +32,11 @@ export function setupOf(chapter, stage, gear, staged = true) {
   return { chapter, ...journeyKit(chapter, stage), ...at };
 }
 
-/**
- * The stats and sutras of the casual journey's hero in a stage: from what he has as he first reaches the chapter to
- * what he has as he first reaches the next, a fifth of the way a stage. A stand-in until the stages have a journey of
- * their own (docs/yard-design.md "Build order", Y3); the sutras are the chapter's own.
- */
+/** What the casual stage journey's hero brings to his first try at a stage (`npm run journey -- stages gear`). */
 function journeyKit(chapter, stage) {
-  const [now, next] = [chapter, chapter + 1].map((c) => (c === 1 ? { bonus: {}, sutras: [] } : GEAR.chapters[c]));
-  if (!now || !next)
-    throw new Error(`no journey gear for chapter ${chapter}: build/yardGear.json knows ${Object.keys(GEAR.chapters).join(' ')}`);
-  const bonus = Object.fromEntries(
-    Object.keys({ ...now.bonus, ...next.bonus }).map((k) => {
-      const [a, b] = [now, next].map((kit) => kit.bonus[k] ?? 0);
-      return [k, Math.round(a + ((b - a) * (stage - 1)) / STAGES)];
-    }),
-  );
-  return { bonus, sutras: now.sutras };
+  const kit = GEAR.stages[`${chapter}-${stage}`];
+  if (!kit) throw new Error(`no journey gear for stage ${chapter}-${stage} in build/yardGear.json`);
+  return kit;
 }
 
 /** A style of the tool as a job's: `casual+bell` is the casual bot who walks to the Bell wherever it shows. */

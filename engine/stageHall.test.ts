@@ -3,6 +3,7 @@ import { Bot } from './bot/bot';
 import { DEFAULT_RUN } from './config';
 import { Engine } from './Engine';
 import { STAGE, stageConfig } from './stage';
+import { STAGE_ROWS } from './stageRows';
 import { startAt } from './systems/waves';
 import { YARD } from './yard';
 
@@ -40,7 +41,7 @@ describe("a stage's hall", () => {
     const hp = (firstRun: boolean) => atFoe(1, 1, firstRun).state.elites[0].maxHp;
     const [first, later] = [hp(true), hp(false)];
     expect(first).toBeLessThan(later);
-    expect(first / later).toBeCloseTo(STAGE.hall.firstHp / STAGE.hall.hp[0], 2);
+    expect(first / later).toBeCloseTo(STAGE.hall.firstHp / STAGE_ROWS.hallHp[0][0], 2);
   });
 
   it('is won as the foe falls, and not before', () => {

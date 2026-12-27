@@ -2,6 +2,7 @@ import { BALANCE } from './balance';
 import type { Haul } from './haul';
 import { chestPay, stage } from './progress';
 import type { SaveData } from './save';
+import { withChapters } from './stages';
 
 // The progress chests on each chapter's waves 10..50. A run that reaches one only unlocks it
 // (settleRun); the player opens it in the lobby, on the chapter card, so the results screen stays
@@ -43,7 +44,7 @@ export function openProgressChest(save: SaveData, chapter: number, hard: boolean
   const k = key(hard);
   const opened = save[k].map((o, i) => (i === chapter - 1 ? o | bit : o));
   return {
-    save: { ...save, [k]: opened, copper: save.copper + pay.copper, jade: save.jade + pay.jade },
+    save: withChapters({ ...save, [k]: opened, copper: save.copper + pay.copper, jade: save.jade + pay.jade }),
     haul: { copper: pay.copper, jade: pay.jade, drops: [] },
   };
 }

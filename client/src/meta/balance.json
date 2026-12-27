@@ -2,6 +2,7 @@
   "chapters": 20,
   "hardStage": 6,
   "stars": { "lowest": 50 },
+  "stages": { "perChapter": 5, "hardStars": 12, "blessingStars": 50, "yardWaves": 4, "gritYards": 1, "grit": {"attack": 1, "maxHp": 1} },
   "waves": 50,
   "revives": 1,
   "ads": { "interstitialMinutes": 3 },

@@ -1,15 +1,15 @@
 import { Container } from 'pixi.js';
 import { t, type Key } from '../../i18n';
-import { chapterName } from '../../i18n/chapterName';
 import { BALANCE } from '../../meta/balance';
 import { arenaOpen, showsArena } from '../../meta/arena';
 import { gritBonus } from '../../meta/loadout';
 import { hardOpenAt, isCleared, playableChapters, track } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
 import { trialChapter, trialMutator, trialOpen } from '../../meta/trial';
-import type { BoardUi } from '../challenge/boardPanel';
+import type { BoardUi } from '../challenge/boardUi';
 import { lockIcon, type IconSheet } from '../hud/buildBar';
 import { cardLinesLayout, CHESTS_TOP } from './chapterCardLayout';
+import { chapterArrows, chapterTitle } from './chapterHead';
 import { chestRow } from './chestRow';
 import { chestsWaitingIn } from '../../meta/progressChests';
 import { reachedWave } from '../shell/run/runSummary';
@@ -99,15 +99,7 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
   back.y = (370 + shift) / 2;
   card.addChild(back);
   const progress = track(save, hard);
-  const name = chapterName(n);
-  // one line only: a second would cover the line under it, so a long name shrinks instead
-  const title = fit(
-    label(hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 64, hard ? COLORS.danger : COLORS.text,
-      CARD_STROKE),
-    640,
-    100,
-  );
-  title.y = 70;
+  const title = chapterTitle(n, hard);
   // a cleared chapter shows its stars; otherwise the wave the best run reached (the save keeps
   // waves cleared, the chests count those; the leaderboard and the HUD name the wave reached)
   const best = progress.best[n - 1] ?? 0;
@@ -141,23 +133,13 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
     l.y = layout.ys[i];
     card.addChild(l);
   });
-  // chapter arrows: through the cleared chapters and the first uncleared one; once there is more
-  // than one, both stand, the one with nowhere to go faded, so the title stays centred between them
-  const playable = playableChapters(save);
-  const arrow = (dir: -1 | 1) => {
-    const target = n + dir;
-    if (playable < 2) return;
-    const can = target >= 1 && target <= playable;
-    const b = button(dir < 0 ? '‹' : '›', 90, 100, () => {
-      if (can) d.selectChapter(target);
-    }, { fill: COLORS.panelLocked, size: 80 });
-    b.position.set(dir * 385, 70);
-    if (!can) b.alpha = 0.3;
-    else b.addChild(badge(dir * 30, -50, dir < 0 ? chestsWaitingIn(save, hard, 1, n - 1) : chestsWaitingIn(save, hard, n + 1)));
-    card.addChild(b);
-  };
-  arrow(-1);
-  arrow(1);
+  const arrows = chapterArrows({
+    chapter: n,
+    playable: playableChapters(save),
+    waiting: (dir) => (dir < 0 ? chestsWaitingIn(save, hard, 1, n - 1) : chestsWaitingIn(save, hard, n + 1)),
+    select: (c) => d.selectChapter(c),
+  });
+  if (arrows.length > 0) card.addChild(...arrows);
   return card;
 }
 

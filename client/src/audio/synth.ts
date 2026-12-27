@@ -257,6 +257,37 @@ export const VOICES: Record<Cue, (k: Kit) => void> = {
     k.noise(0.3, 0.8, { cut: 2500, to: 350, at: 0.25 });
   },
   fuseLit: (k) => k.noise(0.6, 0.6, { type: 'bandpass', cut: 4500, q: 1, attack: 0.02 }),
+  // a yard's doors: the bar drawn in two rising knocks, then the leaves landing. A rhythm in wood, as no blow
+  // of the fight has one and the ready kick's bell is metal; the wood's band also carries on a phone's speaker
+  gateOpen: (k) => {
+    k.metal(430, WOOD, 0.12, 0.8);
+    k.metal(560, WOOD, 0.12, 0.8, 0.1);
+    k.metal(270, WOOD, 0.2, 0.7, 0.22);
+    k.tone(170, 0.2, 0.8, { to: 70, at: 0.22 });
+    k.noise(0.03, 0.4, { cut: 1200, at: 0.22 });
+  },
+  // the gate falling shut behind him: the same leaves, then the latch
+  gateShut: (k) => {
+    k.metal(230, WOOD, 0.16, 0.7);
+    k.tone(170, 0.16, 0.8, { to: 60 });
+    k.noise(0.03, 0.4, { cut: 1000 });
+    k.metal(760, WOOD, 0.07, 0.5, 0.13);
+  },
+  // the hall's drum, struck twice; its skin rings loud enough above 200 Hz for a phone's speaker
+  hallFoe: (k) => {
+    for (const [at, gain] of [[0, 0.6], [0.2, 1]] as const) {
+      k.tone(160, 0.36, gain * 0.8, { to: 90, at });
+      k.metal(260, [1, 1.59, 2.14], 0.18, gain * 0.8, at);
+      k.noise(0.02, gain * 0.4, { cut: 1800, at });
+    }
+  },
+  // clay giving way: a crack and two shards, dry
+  jar: (k) => {
+    k.noise(0.03, 0.8, { type: 'bandpass', cut: 2400, q: 0.8 });
+    k.metal(1150, [1, 1.47, 2.09], 0.08, 0.7);
+    k.metal(1700, [1, 1.47], 0.05, 0.4, 0.045);
+    k.metal(1400, [1, 1.47], 0.05, 0.3, 0.085);
+  },
   gem: (k) => k.tone(1300, 0.07, 0.6, { to: 1750 }),
   levelUp: (k) => [523, 659, 784, 1047].forEach((f, i) => k.tone(f, 0.3, 0.6, { type: 'triangle', at: i * 0.06 })),
   pick: (k) => {

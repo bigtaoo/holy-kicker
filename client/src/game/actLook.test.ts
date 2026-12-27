@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { badgeOffsets, multiplyTint, nightTint } from './actLook';
+import { badgeOffsets, multiplyTint, nightTint, softTint } from './actLook';
 
 describe('act looks', () => {
   it('keeps act 1 by day and darkens the later acts', () => {
@@ -38,6 +38,12 @@ describe('act looks', () => {
   it('multiplies tints channel by channel', () => {
     expect(multiplyTint(0xffffff, 0x123456)).toBe(0x123456);
     expect(multiplyTint(0x808080, 0xff0000)).toBe(0x800000);
+  });
+
+  it('takes a share of a tint', () => {
+    expect(softTint(0x204060, 0)).toBe(0xffffff);
+    expect(softTint(0x204060, 1)).toBe(0x204060);
+    expect(softTint(0x010101, 0.5)).toBe(0x808080);
   });
 
   it('centres a row of badges', () => {

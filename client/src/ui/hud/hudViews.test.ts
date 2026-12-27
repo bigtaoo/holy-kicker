@@ -267,14 +267,14 @@ describe('BuildBar', () => {
 });
 
 describe('HudColumn in a yard', () => {
-  const column = (yards: number) => {
+  const column = (yards: number, stage = false) => {
     const col = new HudColumn(20, false);
     const view = new Container();
     col.layout(view, 300);
     col.setWave(6);
     col.setNextChest(10);
     const goalY = view.children[3].y;
-    col.setYard(2, yards, 0);
+    col.setYard(2, yards, 0, stage);
     return { col, view, goalY, wave: () => (view.children[0] as Text).text };
   };
 
@@ -298,6 +298,26 @@ describe('HudColumn in a yard', () => {
     col.layout(turned, 150);
     expect((turned.children[0] as Text).text).toBe(t('run.yard', { n: 3, total: 5 }));
     expect(turned.children).toHaveLength(5);
+  });
+
+  it("hangs a stage's yards and hall on one string, through the hall and a new layout", () => {
+    const { col, view, goalY } = column(5, true);
+    const string = view.children[4];
+    expect(view.children[3].y).toBeGreaterThan(goalY);
+    // the beads and the cord, then a station for each other yard and the hall
+    expect(string.children).toHaveLength(5);
+    const drawn = string.children[0];
+    col.setYard(2, 5, 1, true);
+    expect(string.children[0]).toBe(drawn);
+    col.setYard(2, 5, 60, true);
+    expect(string.children[0]).not.toBe(drawn);
+    col.setYard(5, 5, null, true);
+    expect(string.children).toHaveLength(6);
+    expect(string.visible).toBe(true);
+    const turned = new Container();
+    col.layout(turned, 150);
+    expect((turned.children[0] as Text).text).toBe(t('run.hall', { n: 5, total: 5 }));
+    expect(turned.children[4].children).toHaveLength(6);
   });
 
   it('keeps counting waves when the run has a single yard', () => {

@@ -2,9 +2,10 @@ import { ENGINE_VERSION, TICK_RATE } from '@hk/engine';
 import { ahead, type Best, type NextRun } from './challengeDocs';
 import { KNOWN_ENGINES } from './engines';
 import { chapterConfig } from './resim';
-import { runScore, type ReplayWire, type RunEntry } from './protocol';
+import { ranks, runScore, type ReplayWire, type RunEntry } from './protocol';
+import type { RunTaken } from './store';
 
-// How chapter-board runs are kept, the same for both stores: one row per install per board with
+// How chapter-, stage- and arena-board runs are kept, the same for both stores: one row per install per board with
 // its best run. A new best counts only once re-simulated (resim.ts chapterConfig): it waits with
 // its replay as the row itself (`pending`, shown on no board) or beside the shown best as `next`,
 // so a refused run never costs the install the best it had. A refused run leaves its time in
@@ -78,6 +79,11 @@ export function boardUpdate(was: BoardDoc | null, best: Best, replay: ReplayWire
     return { ...kept, next: { score: best.score, run: best.run, at: best.at, replay } };
   }
   return { ...best, state: 'pending', replay };
+}
+
+/** What a store answers a stage run no board takes (stageWire.ts ranks), keeping nothing of it; null for a run that has a board. */
+export function unranked(run: RunEntry, at: number): RunTaken | null {
+  return ranks(run) ? null : { board: '', rank: 0, best: false, status: 'unranked', at };
 }
 
 /** The install's new run as the row it would be. */

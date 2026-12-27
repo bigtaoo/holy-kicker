@@ -9,7 +9,9 @@ import { WebPlatform } from './platform/web/WebPlatform';
 // The URL switches work in development only: a release plays the default scene, as the other hosts do.
 const scene = import.meta.env.DEV ? parseScene(location.search) : DEFAULT_SCENE;
 const start = () => boot(new WebPlatform(), scene, { direct: import.meta.env.DEV && new URLSearchParams(location.search).has('direct') });
-(import.meta.env.DEV && scene.stage ? stageKit(scene.stage.chapter).then((kit) => (scene.kit = kit)).then(start) : start())
+(import.meta.env.DEV && scene.stage
+  ? stageKit(scene.stage.chapter, scene.stage.stage).then((kit) => (scene.kit = kit)).then(start)
+  : start())
   .then((hooks) => {
     if (import.meta.env.DEV && scene.record)
       recordCanvas(hooks.app.canvas, scene.record, () => !!hooks.shell.run && !hooks.shell.run.rushing);

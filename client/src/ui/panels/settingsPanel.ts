@@ -1,11 +1,9 @@
 import { Container, Graphics } from 'pixi.js';
-import { getLocale, loadLocale, localeName, setLocale, t, type Key, type Locale } from '../../i18n';
+import { getLocale, localeName, t, type Key, type Locale } from '../../i18n';
 import { QUALITY_MODES, type QualityMode } from '../../game/quality';
-import type { Sound } from '../../audio/Sound';
-import type { KeyValueStore } from '../../meta/saveStore';
 import type { PrivacyUi } from '../../net/privacyChoice';
 import type { AdPrivacy, Portal } from '../../platform/types';
-import { loadSettings, updateSettings, VOLUME_STEPS } from '../../meta/settings';
+import { VOLUME_STEPS } from '../../meta/settings';
 import { accountOffered, accountPanel } from './accountPanel';
 import { accessPanel } from './accessPanel';
 import { controlsPanel } from './controlsPanel';
@@ -86,64 +84,13 @@ export interface SettingsActions {
   close(): void;
 }
 
+/** Kept with the stored settings (the shell imports it from there); the run's language switch asks for it here. */
+export { keepLanguage } from './storedSettings';
+
 export type SettingsPage = 'controls' | 'access' | 'credits';
 
 /** Taps on the version line that mark the install a tester (the dashboard leaves testers out, docs/experiments.md). */
 const TESTER_TAPS = 7;
-
-/** Switches to `locale` and stores it, once its table is in (a chunk that failed to load keeps the current language). */
-export async function keepLanguage(kv: KeyValueStore, locale: Locale): Promise<void> {
-  if (!(await loadLocale(locale))) return;
-  setLocale(locale);
-  updateSettings(kv, { locale });
-}
-
-/** The panel's actions over the stored settings and the sound; a new language (once stored) or quality mode also goes to `o`. */
-export function storedSettings(
-  kv: KeyValueStore,
-  sound: Pick<Sound, 'level' | 'musicLevel' | 'setVolume' | 'setMusicVolume'>,
-  o: Pick<SettingsActions,
-    'setLanguage' | 'setQuality' | 'privacy' | 'account' | 'adPrivacy' | 'copyId' | 'reminders' | 'version' | 'tester' | 'markTester'
-      | 'prefs' | 'input' | 'touch' | 'systemReduced' | 'offline' | 'onNetwork' | 'stalled' | 'forget'> & { canVibrate: boolean },
-): Omit<SettingsActions, 'close'> {
-  return {
-    setLanguage: (locale) => void keepLanguage(kv, locale).then(() => o.setLanguage(locale)),
-    volume: () => sound.level,
-    setVolume: (volume) => {
-      sound.setVolume(volume);
-      updateSettings(kv, { volume });
-    },
-    music: () => sound.musicLevel,
-    setMusic: (music) => {
-      sound.setMusicVolume(music);
-      updateSettings(kv, { music });
-    },
-    quality: () => loadSettings(kv).quality,
-    setQuality: (quality) => {
-      updateSettings(kv, { quality });
-      o.setQuality(quality);
-    },
-    shake: () => loadSettings(kv).shake,
-    setShake: (shake) => updateSettings(kv, { shake }),
-    haptics: o.canVibrate ? { on: () => loadSettings(kv).haptics, set: (haptics) => updateSettings(kv, { haptics }) } : undefined,
-    privacy: o.privacy,
-    account: o.account,
-    adPrivacy: o.adPrivacy,
-    copyId: o.copyId,
-    reminders: o.reminders,
-    version: o.version,
-    tester: o.tester,
-    markTester: o.markTester,
-    prefs: o.prefs,
-    input: o.input,
-    touch: o.touch,
-    systemReduced: o.systemReduced,
-    offline: o.offline,
-    onNetwork: o.onNetwork,
-    stalled: o.stalled,
-    forget: o.forget,
-  };
-}
 
 /** The build, dim; TESTER_TAPS taps on it mark the install a tester, which the line then says. */
 function versionLine(a: SettingsActions): Container {

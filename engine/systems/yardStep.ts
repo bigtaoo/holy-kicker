@@ -61,7 +61,9 @@ export function yardHorde(s: SimState, wave: number, horde: number): number {
 export function waveQuota(s: SimState, wave: number, horde: number): number {
   const wide = s.config.wide === true;
   if (stageHorde(s.config)) {
-    const kills = curseHorde(s, ofYard(STAGE.horde.kills, wave));
+    const { late } = STAGE.horde;
+    const own = s.config.chapter >= late.from ? ofYard(late.percent, wave) : 100;
+    const kills = curseHorde(s, Math.trunc((ofYard(STAGE.horde.kills, wave) * own) / 100));
     return wide ? Math.trunc((kills * STAGE.horde.killsWide) / 100) : kills;
   }
   const kills = Math.trunc((horde * (wide ? YARD.killPercentWide : YARD.killPercent)) / 100);

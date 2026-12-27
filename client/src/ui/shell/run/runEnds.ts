@@ -13,7 +13,9 @@ import { offered } from '../../../net/offers';
 import type { InterPlace, PropValue } from '@hk/protocol';
 import { t } from '../../../i18n';
 import { tenthsOf } from '../../hud/clearTime';
+import { stageBar } from '../../hud/stageGoal';
 import { menuBackdrop } from '../../lobby/lobbyBars';
+import { stageName } from '../../lobby/stagePath';
 import { ArenaResultsScreen } from '../../results/ArenaResultsScreen';
 import { ChallengeResultsScreen } from '../../results/ChallengeResultsScreen';
 import type { ResultsActions } from '../../results/ResultsScreen';
@@ -112,17 +114,23 @@ export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: nu
 }
 
 /**
- * A run of the yard prototype's end (?direct&yard): how far it came, on the arena's card, with nothing paid, kept, reported
- * or ranked, and again in the same mode.
+ * A yard run's end (?direct&yard, or a stage from the lobby): how far it came, on the arena's card, with nothing paid, and
+ * again in the same mode. A stage was reported, and a won one of the lobby's kept, before this (runFlow.ts, stageEnd.ts).
  */
 export function settleYard(h: RunHost, s: SimState): void {
   h.perf()?.end();
   const wave = reachedWave(clearedWaves(s), s.config.waves);
-  const title = s.yard && s.config.yard === 'five'
+  const at = s.yard?.stage ? h.scene.stage : null;
+  const yards = at && s.yard?.stage
+    ? { n: s.yard.n, total: yardCount(s.config), done: stageBar(s), cleared: s.yard.stage.cleared }
+    : undefined;
+  const title = at
+    ? t('results.stage', { n: stageName(at.chapter, at.stage - 1, !!at.hard) })
+    : s.yard && s.config.yard === 'five'
     ? t('run.yard', { n: s.yard.n, total: yardCount(s.config) })
     : t('run.wave', { wave, total: s.config.waves });
   h.setScreen(new ArenaResultsScreen(
-    { wave, tenths: tenthsOf(s.tick), reward: { copper: 0, before: { waves: 0, tenths: 0 }, newBest: false }, title },
+    { wave, tenths: tenthsOf(s.tick), reward: { copper: 0, before: { waves: 0, tenths: 0 }, newBest: false }, title, yards },
     { double: async () => false, next: () => h.showLobby(), again: () => h.play(s.config.chapter, undefined, 'again', 'yard') },
     Promise.resolve(false),
     Promise.resolve(null),

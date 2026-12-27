@@ -28,11 +28,17 @@ export interface ProbeSetup {
   stage?: number;
   /** A new player's first run. */
   first?: boolean;
+  /** The chapter's hard mode. */
+  hard?: boolean;
   /** The stats of his gear and training, and the sutras he has earned (build/yardGear.json). */
   bonus?: RunConfig['bonus'];
   sutras?: SutraId[];
+  relic?: RunConfig['relic'];
+  monk?: RunConfig['monk'];
   /** The plan every yard stands on (RunConfig.plan), 'none' for open yards. */
   plan?: string;
+  /** The stage's row of STAGE_ROWS with other numbers, in the tool's own bundle alone (build/yardPool.mjs). */
+  row?: { hurt?: number; hpShare?: number; hallHp?: number };
   /** The sign the bot walks to wherever a door shows it (Bot.want). */
   sign?: SignId;
 }
@@ -87,6 +93,11 @@ export interface YardRunStats {
   gateTime: number;
   /** The hurt by its source. */
   hurtBy: Partial<Record<HurtSource, number>>;
+  /** His lowest health over the run, in percent (a clear's stars). */
+  lowest: number;
+  /** The elites and the bosses he felled. */
+  elites: number;
+  bosses: number;
 }
 
 export const WALL_ZONE = toFp(200);
@@ -167,23 +178,27 @@ function follow(r: YardRunStats): (s: SimState) => void {
 }
 
 /** What a field sets in its run's config. */
-function fieldConfig(field: YardField, setup: ProbeSetup): Partial<RunConfig> & { probeHorde?: number } {
-  if (field === 'stage') return { ...stageConfig(setup.chapter, setup.stage ?? 1), ...(setup.plan ? { plan: setup.plan } : {}) };
+function fieldConfig(field: YardField, setup: ProbeSetup): Partial<RunConfig> & { probeHorde?: number; probeRow?: ProbeSetup['row'] } {
+  if (field === 'stage') {
+    return { ...stageConfig(setup.chapter, setup.stage ?? 1), ...(setup.plan ? { plan: setup.plan } : {}),
+      ...(setup.row ? { probeRow: setup.row } : {}) };
+  }
   if (field === 'dense') return { probeHorde: DENSE };
   return field === 'open' ? {} : { yard: field };
 }
 
 export function playYard(field: YardField, style: BotStyle, seed: number, wide: boolean, setup?: ProbeSetup): YardRunStats {
-  const { chapter, first, bonus, sutras } = setup ?? { chapter: 1, first: true };
+  const { chapter, first, hard, bonus, sutras, relic, monk } = setup ?? { chapter: 1, first: true };
   const config: RunConfig = { ...DEFAULT_RUN, seed, waves: 20, chapter, revives: 0, firstRun: first === true, ...(wide ? { wide } : {}),
-    ...(bonus ? { bonus } : {}), ...(sutras ? { sutras } : {}), ...fieldConfig(field, { ...setup, chapter }) };
+    ...(hard ? { hard } : {}), ...(bonus ? { bonus } : {}), ...(sutras ? { sutras } : {}), ...(relic ? { relic } : {}),
+    ...(monk ? { monk } : {}), ...fieldConfig(field, { ...setup, chapter }) };
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);
   bot.want = setup?.sign;
   const r: YardRunStats = { won: false, timeout: false, wave: 1, level: 1, seconds: 0, kills: 0, hurt: 0, screen: 0, near: 0, moving: 0,
     wallTime: 0, wallHurt: 0, yards: [], late: 0, yard: 0, rooms: [], most: 0, mobs: 0, slow: 0, doors: [], signs: [], alive: false,
-    gateTime: 0, hurtBy: {} };
+    gateTime: 0, hurtBy: {}, lowest: 100, elites: 0, bosses: 0 };
   let samples = 0;
   const track = follow(r);
   let opened = 0;
@@ -226,7 +241,9 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
       if (v.type === 'mobDown' && !doors) {
         r.kills++;
         room.kills++;
-      } else if (v.type === 'doorsOpen') doorsAt = s.tick;
+      } else if (v.type === 'eliteDown') r.elites++;
+      else if (v.type === 'bossDown') r.bosses++;
+      else if (v.type === 'doorsOpen') doorsAt = s.tick;
       else if (v.type === 'doorTaken') {
         r.doors.push((s.tick - doorsAt) / TICK_RATE);
         r.signs.push(v.sign);
@@ -246,6 +263,7 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
   r.wave = s.wave;
   r.level = s.players[0].level;
   r.seconds = s.tick / TICK_RATE;
+  r.lowest = s.players[0].lowest;
   r.screen /= Math.max(1, samples);
   r.near /= Math.max(1, samples);
   r.moving = (r.moving * 100) / ticks;

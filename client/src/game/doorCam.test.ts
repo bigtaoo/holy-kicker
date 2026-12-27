@@ -2,7 +2,7 @@ import { FP, yardGates, yardHalf } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
 import type { Vec } from './camera';
 import { doorCam, doorZoom, MIN_ZOOM, signSpots, type DoorSight } from './doorCam';
-import { doorMarks, type DoorMark } from './doorPlan';
+import { doorMarks, WAY_OUT, type DoorMark } from './doorPlan';
 
 // Both signs whole and clear of the HUD from every place a hero can stand, in the frames of a 375x812 phone
 // and a 1280x800 window (docs/yard-design.md "Doors").
@@ -20,7 +20,7 @@ const WIDTHS = [340, 472];
 
 const doors = (wide: boolean, hall: boolean): DoorMark[] =>
   doorMarks(hall ? [{ gate: 1, sign: 'hall' }] : [{ gate: 0, sign: 'sutra' }, { gate: 2, sign: 'coin' }],
-    yardGates(wide).map((g) => ({ x: g.x / FP, y: g.y / FP })));
+    yardGates(wide).map((g) => ({ x: g.x / FP, y: g.y / FP })), 1);
 
 /** Where a hero may stand: the middle, before each door, and the corners. */
 function places(wide: boolean): [string, Vec][] {
@@ -74,6 +74,19 @@ describe.each(SIGHTS)('the view on open doors, on %s', (_, wide, v) => {
         expect(b.left).toBeLessThan(door);
         expect(b.right).toBeGreaterThan(door);
       }
+    }
+  });
+});
+
+describe("a won stage's strip at the foot", () => {
+  it.each(SIGHTS)('keeps the hero above it, and his door in sight, on %s', (_, wide, v) => {
+    const marks = doorMarks(WAY_OUT, yardGates(wide).map((g) => ({ x: g.x / FP, y: g.y / FP })), 1);
+    const foot = (wide ? 420 : 520) * v.ui;
+    const sight = { ...v, foot };
+    const zoom = doorZoom(marks, sight, TALL);
+    for (const [where, at] of places(wide)) {
+      const cam = doorCam(at, marks, sight, zoom, TALL);
+      expect((at.y - cam.y) * zoom + v.h, where).toBeLessThan(2 * v.h - foot);
     }
   });
 });

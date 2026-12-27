@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeViewport } from '../../game/viewport';
-import { EVENT_H, EVENT_PLAY_GAP, isWide, PLAY_W, playSpots, RAIL_HIT, RAIL_R, RAIL_TEXT_W, tabCells, TOP_H } from './lobbyLayout';
+import { BADGE_HALF, EVENT_H, EVENT_PLAY_GAP, isWide, pathForm, PLAY_H, PLAY_W, playSpots, RAIL_HIT, RAIL_R, RAIL_TEXT_W, tabCells,
+  TOP_H } from './lobbyLayout';
+import { ARCH, FLAT, PATH_W } from './stagePath';
 import { uiFrame } from '../layout/uiLayout';
 
 /** The chapter card's width and height (chapterCard.ts) and a monk's half width at his tallest. */
@@ -78,6 +80,54 @@ describe('lobby layout', () => {
           expect(at.event.x + at.event.w / 2).toBeLessThan(at.rails[1][0].x - RAIL_HIT);
           expect(bottom).toBeLessThan(at.rails[0][0].y + RAIL_R);
         }
+      }
+    }
+  });
+
+  it('keeps the tall stage path between the switch and PLAY, clear of the monk', () => {
+    for (const [w, h, wide] of [[375, 812, false], [390, 844, false], [1280, 575, true], [1280, 800, true], [1024, 768, true]] as const) {
+      const f = uiFrame(computeViewport(w, h, wide));
+      for (const switched of [false, true]) {
+        for (const event of [false, true]) {
+          expect(pathForm(f.w, f.h, switched, event)).toBe(ARCH);
+          const at = playSpots(f.w, f.h, ARCH.h, switched, event, true);
+          expect(at.card.y).toBeGreaterThan(switched ? at.trackSwitch.y : TOP_H);
+          if (isWide(f.w, f.h)) {
+            expect(at.card.x + PATH_W / 2).toBeLessThan(at.feet.x - MONK_HALF);
+            expect(at.card.y + ARCH.h).toBeLessThanOrEqual(at.play.y - PLAY_H / 2 - 30);
+          } else expect(at.card.y + ARCH.h).toBeLessThan(at.feet.y - at.figureH);
+          if (event) expect(at.event.y - EVENT_H / 2).toBeGreaterThan(at.card.y + ARCH.h);
+        }
+      }
+    }
+  });
+
+  it('keeps the technique badge off the lower rail label beside the tall stage path', () => {
+    for (let h = 1700; h <= 2500; h += 25) {
+      for (const card of [ARCH, FLAT]) {
+        const at = playSpots(1080, h, card.h, true, false, true);
+        const [badge, name] = [at.feet.y + at.badgeDy, at.rails[1][1].y + RAIL_R + 40];
+        expect(Math.abs(badge - name), `${h}`).toBeGreaterThanOrEqual(BADGE_HALF + 34);
+        // beside him still: about over his feet, and no higher than his chest
+        expect(at.badgeDy).toBeLessThanOrEqual(-50);
+        expect(at.badgeDy).toBeGreaterThan(-290);
+      }
+    }
+    // without the path it stands where it always has
+    expect(playSpots(1080, 2338, 420, true).badgeDy).toBe(-150);
+  });
+
+  it('presses the stage path flat on a short phone over the banner ad, so the monk and the rails keep their room', () => {
+    for (const [w, h] of [[360, 640], [375, 667]]) {
+      const f = uiFrame(computeViewport(w, h), { top: 0, bottom: 50 });
+      for (const event of [false, true]) {
+        expect(pathForm(f.w, f.h, true, event)).toBe(FLAT);
+        const at = playSpots(f.w, f.h, FLAT.h, true, event, true);
+        const over = event ? at.event.y + EVENT_H / 2 : at.card.y + FLAT.h;
+        expect(over).toBeLessThanOrEqual(at.feet.y - at.figureH);
+        if (!event) expect(at.figureH).toBeGreaterThan(240);
+        // the lower rail button's label (lobbyRail.ts) over PLAY
+        expect(at.rails[0][1].y + RAIL_R + 64).toBeLessThanOrEqual(at.play.y - PLAY_H / 2);
       }
     }
   });

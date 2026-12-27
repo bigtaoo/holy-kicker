@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot/bot';
-import { LADDER } from './chapters';
+import { CHAPTERS, LADDER } from './chapters';
 import { DEFAULT_RUN, type RunConfig } from './config';
 import { drawOffers } from './doors';
 import { Engine } from './Engine';
@@ -13,6 +13,8 @@ import { blowShare, gemShare, hordeSize, openingShare, runMobHp, startAt } from 
 import type { SimState } from './state';
 import { hurtPlayer } from './systems/players';
 import { chargePercent, curveWave, hallWave, runHp, runHurt, runLadder, STAGE, stageConfig } from './stage';
+import { HARD_HURT, ofRow, STAGE_ROWS } from './stageRows';
+import { waveQuota } from './systems/yardStep';
 import { YARD, yardHalf } from './yard';
 
 // A stage from its first yard to the end of its hall (stage.ts, systems/yardStep.ts, doorStep.ts, hallStep.ts).
@@ -129,7 +131,8 @@ describe('a stage', () => {
     for (const chapter of [1, 8, 18]) {
       const s = new Engine(stage(chapter, 2)).state;
       expect(s.mobs).toHaveLength(STAGE.horde.field[0]);
-      expect(s.yard!.quota).toBe(STAGE.horde.kills[0]);
+      const { kills, late } = STAGE.horde;
+      expect(s.yard!.quota).toBe(Math.trunc((kills[0] * (chapter >= late.from ? late.percent[0] : 100)) / 100));
       // the open field's shares of a crowded opening are not a stage's: its mobs are whole, its gems and blows its own
       expect(runMobHp(s.config, 1)).toBeGreaterThanOrEqual(runMobHp({ ...s.config, chapter: 1 }, 1));
       expect(gemShare(s.config, 1)).toBe(STAGE.horde.gems[0]);
@@ -139,8 +142,20 @@ describe('a stage', () => {
     expect([4, 5, 12, 16].map((w) => gemShare(c, w))).toEqual([0, 1, 2, 3].map((i) => STAGE.horde.gems[i]));
     expect(gemShare(c, 17)).toBe(STAGE.hall.gems);
     expect(new Engine(stage(8, 2, { wide: true })).state.yard!.quota)
-      .toBe(Math.trunc((STAGE.horde.kills[0] * STAGE.horde.killsWide) / 100));
+      .toBe(Math.trunc((STAGE.horde.kills[0] * STAGE.horde.killsWide * STAGE.horde.late.percent[0]) / 10000));
     for (const n of STAGE.horde.field) expect(n).toBeLessThanOrEqual(YARD.fieldMax);
+  });
+
+  it('asks fewer kills of the later yards from the chapter on whose mobs hold out longer', () => {
+    const { late, kills } = STAGE.horde;
+    const quotas = (chapter: number) =>
+      kills.map((_, yard) => {
+        const s = new Engine(stage(chapter, 3)).state;
+        return waveQuota(s, yard * YARD.waves + 1, 0);
+      });
+    expect(quotas(late.from - 1)).toEqual(kills);
+    expect(quotas(late.from)).toEqual(kills.map((n, i) => Math.trunc((n * late.percent[i]) / 100)));
+    for (let i = 1; i < late.percent.length; i++) expect(late.percent[i]).toBeLessThanOrEqual(late.percent[i - 1]);
   });
 
   it("leaves a first run the chapter's own waves", () => {
@@ -150,15 +165,28 @@ describe('a stage', () => {
     expect(blowShare(c, 1)).toBe(openingShare(1, 1));
   });
 
-  it("takes its own share of the chapter's extra, more of it for health from stage to stage", () => {
-    const extra = (n: number, shares: readonly number[]) => runLadder(stage(8, n), LADDER.hurt, shares, 100) - 100;
-    const whole = LADDER.hurt[7] - 100;
-    for (let n = 1; n <= STAGE.count; n++) {
-      expect(extra(n, STAGE.share)).toBe(Math.trunc((whole * STAGE.share[n - 1]) / 100));
-    }
-    expect(extra(STAGE.count, STAGE.hpShare)).toBeGreaterThan(extra(1, STAGE.hpShare));
+  it("takes a share of the chapter's extra, and a hurt and mobs' health of its own", () => {
+    expect(runLadder(stage(8, 2), LADDER.hurt, STAGE.share, 100) - 100).toBe(Math.trunc(((LADDER.hurt[7] - 100) * STAGE.share) / 100));
     // off a stage the chapter's own percent stands
     expect(runLadder({ ...DEFAULT_RUN, chapter: 8 }, LADDER.hurt, STAGE.share, 100)).toBe(LADDER.hurt[7]);
+    for (const rows of Object.values(STAGE_ROWS)) {
+      expect(rows).toHaveLength(CHAPTERS);
+      for (const row of rows) expect(row).toHaveLength(STAGE.count);
+      expect(ofRow(stage(8, 4), rows)).toBe(rows[7][3]);
+      expect(ofRow({ ...DEFAULT_RUN, chapter: 99 }, rows)).toBe(rows[CHAPTERS - 1][0]);
+    }
+    expect(runHurt(stage(8, 3), 1)).toBe(Math.trunc((100 * STAGE_ROWS.hurt[7][2]) / 100));
+  });
+
+  it("hardens a hard stage by its own percents, not the open field's", () => {
+    expect(HARD_HURT).toHaveLength(CHAPTERS);
+    for (const p of HARD_HURT) expect(p).toBeGreaterThanOrEqual(100);
+    const hard = stage(4, 3, { hard: true });
+    expect(runLadder(hard, LADDER.hp, 18, 160)).toBe(Math.trunc((runLadder(stage(4, 3), LADDER.hp, 18, 160) * 160) / 100));
+    // ramped in over the waves like the chapter's own: nothing on the first, more than the percent at the end
+    expect([runHp(hard, 1), runHurt(hard, 1)]).toEqual([runHp(stage(4, 3), 1), runHurt(stage(4, 3), 1)]);
+    expect(runHp(hard, 17) * 100).toBeGreaterThan(runHp(stage(4, 3), 17) * STAGE.hardHp);
+    expect(runHurt(hard, 17) * 100).toBeGreaterThan(runHurt(stage(4, 3), 17) * HARD_HURT[3]);
   });
 
   it('hurts a little less in landscape, and its first foe charges harder only in the first hall', () => {

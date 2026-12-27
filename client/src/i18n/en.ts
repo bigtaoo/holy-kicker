@@ -36,6 +36,8 @@ export const en = {
     normal: 'Normal',
     hard: 'Hard',
     hardTitle: 'Hard {n}: {name}',
+    starRule: 'Clear · No revive · Health {n}%+',
+    stageLocked: 'Clear {stage} first',
   },
   arena: {
     title: 'Arena',

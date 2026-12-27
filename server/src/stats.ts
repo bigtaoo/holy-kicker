@@ -2,9 +2,11 @@ import { AUDIENCE_KEYS, type Audience } from './audience';
 import { diagnose, type Finding } from './diagnose';
 import { economyOf, type EconomyStats, type EconomyTally } from './economy';
 import { liveOf, type LiveStats, type LiveTally } from './liveStats';
+import { median } from './median';
 import { anomaliesOf, perfOf, type AnomalyCount, type AnomalyStats, type PerfSnap, type PerfStats } from './perf';
 import { LIMITS, boardId, type Game, type Host } from './protocol';
 import { RETURN_DAYS, counted, dayAfter, emptyDayZero, type DayZero, type Player, type Progress } from './players';
+import { stagesOf, type StageRow, type StageTally } from './stageStats';
 
 // The operator's numbers (GET /v1/stats, the /dash page): daily actives, retention cohorts, the
 // new-player funnel and what day 0 says about coming back. Pure: a store streams its players
@@ -64,6 +66,8 @@ export interface Stats {
   live: LiveStats;
   /** The lobby's buys by item, the copper and jade spent, and its claims by kind (src/economy.ts). */
   economy: EconomyStats;
+  /** Per stage of a chapter: its runs, how far they came and the doors chosen (src/stageStats.ts). */
+  stages: StageRow[];
 }
 
 /** Which installs the per-install numbers count (GET /v1/stats `exp=`, `testers=1`). */
@@ -119,7 +123,7 @@ export interface BeaconCount {
   t?: Record<string, number>;
 }
 
-/** Finished runs with the same outcome, as a store counts them. */
+/** Finished runs of the open field with the same outcome, as a store counts them (a stage run is stageStats.ts's). */
 export interface EndCount {
   chapter: number;
   hard: boolean;
@@ -279,7 +283,8 @@ export class StatsFold {
   }
 
   result(host: Host | null, game: Game, cohort: Cohort, counts: DayCounts, ends: EndCount[], beacons: BeaconCount[] = [],
-    snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map(), economy: EconomyTally = new Map()): Stats {
+    snaps: PerfSnap[] = [], anomalies: AnomalyCount[] = [], live: LiveTally = new Map(), economy: EconomyTally = new Map(),
+    stages: StageTally = new Map()): Stats {
     const at = (m: Map<string, number>, day: string) => m.get(day) ?? 0;
     return {
       today: this.today,
@@ -311,6 +316,7 @@ export class StatsFold {
       diagnosis: diagnose(snaps, anomalies),
       live: liveOf(live),
       economy: economyOf(economy),
+      stages: stagesOf(stages),
     };
   }
 }
@@ -355,19 +361,6 @@ export function boardsOf(ends: EndCount[]): Stats['boards'] {
       medianLostWave: median(r.lost),
       lost: [...r.at].sort(([a], [b]) => a - b).map(([wave, w]) => ({ wave, ...w })),
     }));
-}
-
-/** The median of weighted values [value, count]: the middle one, the upper of two. */
-function median(xs: [number, number][]): number {
-  const total = xs.reduce((s, [, n]) => s + n, 0);
-  if (total === 0) return 0;
-  const sorted = [...xs].sort(([a], [b]) => a - b);
-  let seen = 0;
-  for (const [v, n] of sorted) {
-    seen += n;
-    if (seen > Math.floor(total / 2)) return v;
-  }
-  return sorted[sorted.length - 1][0];
 }
 
 /** The window: `days` days ending on `to` (`?to=`) or `today`, whichever is earlier, oldest first. */

@@ -4,13 +4,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildDefine } from './buildId.mjs';
+import { stagesJourney } from './stageJourney.mjs';
 
 // Prints a whole player journey through the meta game (client/src/meta/journey.ts): bots play
 // every run with the stats their save gives them, and the lobby is used between runs.
 // Usage: npm run journey [-- style] [runs=N] [days=N] [stars=N] [ads|noads] [nolobby] [novariety] [seed=N] [monk=kicker|fat|novice]
 //   e.g. npm run journey -- casual runs=3 noads
 // stars=N: runs a session replays a cleared chapter short of three stars (default 1).
+// `stages` plays the hundred stages instead, with options of its own (build/stageJourney.mjs):
+//   e.g. npm run journey -- stages seeds=6
 const args = process.argv.slice(2);
+if (args.includes('stages')) {
+  await stagesJourney(args);
+  process.exit();
+}
 const num = (key, fallback) => Number(args.find((a) => a.startsWith(`${key}=`))?.slice(key.length + 1) ?? fallback);
 const plan = {
   style: args.find((a) => !a.includes('=') && !['ads', 'noads', 'nolobby', 'novariety'].includes(a)) ?? 'casual',

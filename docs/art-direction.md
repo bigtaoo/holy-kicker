@@ -260,6 +260,22 @@ sound that rings on, or whose noise lingers, piles up into hiss:
 - Hits share one beat and spells another (`GROUPS` in `client/src/audio/cues.ts`), so a crowd falling is a
   patter, not a din. Kicks, hurts, bosses, the night and the UI stay out of both, so a crowd never drowns them.
 
+**A stage's yards have sounds of their own** (`docs/yard.md`), dry like the fight's and in the temple's wood, clay and
+drum skin. The hand bell is taken: it says the Holy Kick is ready and the bell spell is up, every second or two in a
+fight, so nothing in a yard rings:
+
+| Moment | Cue | Sound |
+|---|---|---|
+| The yard is cleared, its doors swing open | `gateOpen` | The wooden bar knocked up twice, then the leaves landing |
+| Through a door, the gate shut behind | `gateShut` | A low wooden thud and the latch |
+| The hall's foe is here | `hallFoe` | A big drum struck twice, the second harder |
+| A jar breaks (also the ghost jar's) | `jar` | A crack of clay and two shards |
+
+- The doors open and their signs light in the same moment: one sound for both, and it is a rhythm, since a
+  fight's hits are single strokes. It sits between the bell and the kicks in loudness.
+- Silent: the side doors (`yardSide`), and the hall's far door, which opens under the win's temple bell.
+- Stones never break; a broken pillar keeps the map props' `clang`.
+
 ## 10. Motion character
 
 The rules in docs/design.md "UI motion" stand; this is how the materials move:
@@ -298,7 +314,8 @@ The rules in docs/design.md "UI motion" stand; this is how the materials move:
   prototype, `game/yardWalls.ts`, `art/monk/ground/yard/README.md`). The top wall shows its face and
   has archways; the bottom wall shows its coping first, so it hides none of the field; the side walls
   are seen from above, their gates between stone lanterns. Violet light through a gate and ghost fire
-  in its lanterns say where the horde comes from; every other lantern stays all but dark.
+  in its lanterns say where the horde comes from; every other lantern stays all but dark. What stands in a yard is as
+  cold as its walls and thick-outlined; only the doors the hero may take are warm.
 - No full-screen effects in a run (docs/design.md "Ambient life").
 
 ## 12. The kick

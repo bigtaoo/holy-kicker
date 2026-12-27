@@ -5,6 +5,7 @@ import type { FoeId } from './foes';
 import { addDrops, grantRelics, rollDrops, type Drop } from './gear';
 import { noteMastery } from './mastery';
 import type { SaveData } from './save';
+import { hardStagesOpen, withChapters } from './stages';
 import { trainingStats } from './training';
 import { earnedSutras, newUnlocks, sutraBits, unlockedRelics, type Unlock } from './unlocks';
 import type { Haul } from './haul';
@@ -136,9 +137,9 @@ export function isCleared(save: SaveData, chapter: number, hard = false): boolea
   return hard ? (save.hardBest[chapter - 1] ?? 0) >= BALANCE.waves : save.cleared >= chapter;
 }
 
-/** A chapter's hard mode opens with three stars on its normal mode. */
+/** A chapter's hard mode opens with three stars on its normal mode, or twelve on its five yard stages (stages.ts). */
 export function hardOpenAt(save: SaveData, chapter: number): boolean {
-  return (save.stars[chapter - 1] ?? 0) >= 3;
+  return (save.stars[chapter - 1] ?? 0) >= 3 || hardStagesOpen(save, chapter);
 }
 
 /** Hard chapters cleared, in any order. */
@@ -308,7 +309,7 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
     grit: tried ? grit : 0,
     nextChest: BALANCE.chests.find((_, k) => !(claimed & (1 << k)))?.wave ?? null,
   };
-  return { save: next, reward };
+  return { save: withChapters(next), reward };
 }
 
 /** The rewarded ad on the results screen pays the run's copper a second time. */

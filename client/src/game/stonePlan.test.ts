@@ -1,22 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { FP } from '@hk/engine';
-import { blockRect, courses, seams, stoneLook, stoneShape, TALL } from './stonePlan';
+import { PLANS } from '@hk/engine/plans';
+import { layTerrain } from '@hk/engine/terrain';
+import { readPublicText } from '../testkit/headless';
+import { blockRect, STONE_ART, stonePicture, stoneShade } from './stonePlan';
+import { YARD_SETS } from './yardSets';
 
 const wall = { kind: 'wall', x: 100 * FP, y: 200 * FP, w: 240 * FP, h: 80 * FP } as const;
+const blocks = PLANS.flatMap((p) => layTerrain(p.pieces, false, false).blocks);
 
-describe('stoneShape', () => {
-  it('stands the face on the near edge and lifts the top by its height', () => {
-    const s = stoneShape(wall);
-    const ground = blockRect(wall, 6);
-    expect(s.foot).toBe(ground.y + ground.h);
-    expect(s.face.y + s.face.h).toBe(s.foot);
-    expect(s.top.y).toBe(ground.y - TALL.wall);
-    expect(s.top.y + s.top.h).toBe(s.face.y);
+describe.each(YARD_SETS.map((set) => set.dir))("%s's stones and ponds", (dir) => {
+  const { frames } = JSON.parse(readPublicText(`${dir}/stones.json`)) as { frames: { name: string; w: number; h: number }[] };
+
+  it('have a picture for every piece of every plan, exactly on its ground', () => {
+    for (const b of blocks) {
+      const art = frames.find((f) => f.name === stonePicture(b))!;
+      const ground = blockRect(b);
+      expect(art.w * STONE_ART).toBeCloseTo(ground.w, 6);
+      const up = art.h * STONE_ART - ground.h;
+      if (b.kind === 'pond') expect(up).toBeCloseTo(0, 6);
+      else {
+        expect(up).toBeGreaterThan(40);
+        // a mob's feet get 36 near a stone and it is drawn 80 tall: its top third shows over every one
+        expect(up - 36).toBeLessThan((80 * 2) / 3);
+      }
+    }
   });
 
-  it('hides less than two thirds of a mob that stands behind it', () => {
-    // a mob's feet get 36 near a stone, and it is drawn 80 tall
-    for (const up of [TALL.wall, TALL.pillar]) expect(up - 6 - 36).toBeLessThan((80 * 2) / 3);
+  it('have the thing that breaks, no larger than a mob', () => {
+    const jar = frames.find((f) => f.name === 'breakable')!;
+    expect(Math.max(jar.w, jar.h) * STONE_ART).toBeLessThanOrEqual(80);
   });
 });
 
@@ -26,23 +39,8 @@ describe('blockRect', () => {
   });
 });
 
-describe('courses', () => {
-  it('lay every other row half a slab over', () => {
-    expect(courses({ x: 0, y: 0, w: 360, h: 240 }, 120)).toEqual([
-      { high: 120, seams: [120, 240] },
-      { high: 120, seams: [60, 180, 300] },
-    ]);
-  });
-});
-
-describe('seams', () => {
-  it('parts a wall evenly and leaves a short one whole', () => {
-    expect(seams(0, 480, 120)).toEqual([120, 240, 360]);
-    expect(seams(0, 100, 120)).toEqual([]);
-  });
-});
-
-it('gives every map its own stones', () => {
-  expect(new Set([1, 2, 3, 4, 5].map((m) => stoneLook(m).top)).size).toBe(5);
-  expect(stoneLook(6)).toBe(stoneLook(1));
+it('throws the shadow to the lower right, clear of the stone at its foot', () => {
+  const [r, s] = [blockRect(wall), stoneShade(blockRect(wall))];
+  expect([s.x - r.x, s.y - r.y]).toEqual([-4, 20]);
+  expect([s.x + s.w - (r.x + r.w), s.y + s.h - (r.y + r.h)]).toEqual([10, 12]);
 });

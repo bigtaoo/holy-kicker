@@ -2,7 +2,7 @@
 // gate a moment after the hero, the gates feed a lighter horde until it falls, and that wins the stage.
 import { ACTS, ELITE, WAVES } from '../config';
 import type { SimEvent } from '../events';
-import { ofStage, STAGE, type StageRun } from '../stage';
+import { hallHp, ofStage, STAGE, type StageRun } from '../stage';
 import { body, newElite, teleport, type Body, type SimState } from '../state';
 import { YARD, yardGates } from '../yard';
 import { arm } from './affixes';
@@ -23,7 +23,7 @@ function farGate(s: SimState, b: Body, n = 0, of = 1): void {
 function foeIn(s: SimState): void {
   const c = s.config;
   const wave = ofStage(c, STAGE.hall.wave);
-  const pct = c.firstRun ? STAGE.hall.firstHp : ofStage(c, STAGE.hall.hp);
+  const pct = hallHp(c);
   if (c.stage === 5) {
     const [first, ...rest] = rushOf(c.chapter);
     s.rush = rest;
@@ -65,7 +65,7 @@ export function hallTick(s: SimState, st: StageRun, events: SimEvent[]): boolean
   }
   if (s.elites.length > 0 || (s.boss && s.boss.phase !== 'down')) return false;
   if (s.rush.length > 0) {
-    if (!s.boss || s.boss.t >= ACTS.rushAfter) rushNext(s, events, ofStage(s.config, STAGE.hall.hp));
+    if (!s.boss || s.boss.t >= ACTS.rushAfter) rushNext(s, events, hallHp(s.config));
     return false;
   }
   return !bossUp(s);

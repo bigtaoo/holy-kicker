@@ -1,6 +1,7 @@
 import type { Texture } from 'pixi.js';
 import type { MobSheet } from './mobView';
 import type { StageArt } from './stageArt';
+import type { YardSet } from './yardSets';
 import type { MonkId, NightKind } from '@hk/engine';
 import type { TaoAsset } from './tao/TaoActor';
 import type { PatrolArt } from '../ui/economy/patrolScene';
@@ -89,6 +90,8 @@ export interface LateArt {
 }
 
 export interface YardArt {
+  /** Whose map's these are, and what the light has to fit in them. */
+  set: YardSet;
   /** The wall's face under its coping, seamless along x, and the coping from above, seamless along y. */
   front: Texture;
   side: Texture;
@@ -96,6 +99,10 @@ export interface YardArt {
   mist: Texture;
   /** gate, post and flame. */
   props: ReadonlyMap<string, Texture>;
+  /** What stands in the yard, by its picture (stonePlan.ts), and `breakable`. */
+  stones: ReadonlyMap<string, Texture>;
+  /** The doors' signs, every map's (doorPlan.ts signIcon). */
+  signs: ReadonlyMap<string, Texture>;
 }
 
 interface MarshArt {

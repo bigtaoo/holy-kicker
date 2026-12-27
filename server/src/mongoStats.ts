@@ -5,6 +5,7 @@ import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './p
 import { dayOf } from './rules';
 import { LIVE_PROPS, tallyLive, type LiveTally } from './liveStats';
 import { ECONOMY_PROPS, ECONOMY_SUMS, tallyEconomy, type EconomyTally } from './economy';
+import { STAGE_PROPS, tallyStage, type StageTally } from './stageStats';
 import { ALL_INSTALLS, StatsFold, arenaEnd, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount,
   type Stats } from './stats';
 
@@ -63,8 +64,9 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
     n: number };
   type Trouble = { _id: { day: string; build: string; kind: unknown; msg: unknown; src: unknown; level: unknown }; n: number };
   type LiveRow = { _id: { e: string } & Record<string, PropValue>; n: number };
+  type StageGroup = { _id: { e: string } & Record<string, PropValue>; n: number };
   type EconomyRow = { _id: { e: string; install: string; big: boolean } & Record<string, PropValue>; n: number } & Record<string, number>;
-  const [active, runs, [ends], beacons, perfDocs, trouble, liveRows, economyRows] = await Promise.all([
+  const [active, runs, [ends], beacons, perfDocs, trouble, liveRows, economyRows, stageRows] = await Promise.all([
     db.active.aggregate<Count>([{ $match: { day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }]).toArray(),
     db.events.aggregate<Count>([{ $match: { e: 'run_start', day: window, ...mine } }, { $group: { _id: '$day', n: { $sum: 1 } } }])
       .toArray(),
@@ -73,13 +75,11 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
       {
         $facet: {
           days: [{ $group: { _id: '$day', n: { $sum: 1 } } }],
-          outcomes: [{
-            $group: {
-              _id: { chapter: '$p.chapter', hard: '$p.hard', won: '$p.won', gaveUp: '$p.gaveUp', wave: '$p.wave', waves: '$p.waves',
-                trial: '$p.trial' },
-              n: { $sum: 1 },
-            },
-          }],
+          outcomes: [{ $match: { 'p.stage': { $exists: false } } }, { $group: {
+            _id: { chapter: '$p.chapter', hard: '$p.hard', won: '$p.won', gaveUp: '$p.gaveUp', wave: '$p.wave', waves: '$p.waves',
+              trial: '$p.trial' },
+            n: { $sum: 1 },
+          } }],
         },
       },
     ]).toArray(),
@@ -108,6 +108,11 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
           ...Object.fromEntries(ECONOMY_SUMS.map((k) => [k, { $sum: `$p.${k}` }])),
         },
       },
+    ]).toArray(),
+    // the stage runs' ends and their doors, grouped on every prop stageStats.ts tallyStage reads
+    db.events.aggregate<StageGroup>([
+      { $match: { day: window, ...mine, $or: [{ e: 'run_end', 'p.stage': { $exists: true } }, { e: 'door' }] } },
+      { $group: { _id: { e: '$e', ...Object.fromEntries(STAGE_PROPS.map((k) => [k, `$p.${k}`])) }, n: { $sum: 1 } } },
     ]).toArray(),
   ]);
   const map = (rows: Count[]) => new Map(rows.map((r) => [r._id, r.n]));
@@ -146,5 +151,7 @@ export async function mongoStats(db: StatsSource, days: number, now: number, hos
   for (const { _id: { e, ...p }, n } of liveRows) tallyLive(live, e, p, n);
   const economy: EconomyTally = new Map();
   for (const { _id: { e, install, big, ...p }, n, ...sums } of economyRows) tallyEconomy(economy, e, p, install, n, sums, big);
-  return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies, live, economy);
+  const stages: StageTally = new Map();
+  for (const { _id: { e, ...p }, n } of stageRows) tallyStage(stages, e, p, n);
+  return fold.result(host, game, cohort, counts, outcomes, loads, snaps, anomalies, live, economy, stages);
 }

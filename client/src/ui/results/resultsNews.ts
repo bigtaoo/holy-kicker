@@ -11,7 +11,7 @@ import { flowRows } from './resultsRows';
 import { starRow } from '../widgets/stars';
 import { statLines } from '../gear/statText';
 import { COLORS, shade } from '../widgets/colors';
-import { lanternGlyph } from '../economy/eventPanel';
+import { lanternGlyph } from '../economy/economyBits';
 import { label } from '../widgets/text';
 import { dyeName } from '../panels/dyePanel';
 

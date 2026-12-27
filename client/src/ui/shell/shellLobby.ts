@@ -19,12 +19,13 @@ import { chooseArena } from '../../meta/arena';
 import { trialChapter } from '../../meta/trial';
 import { chooseTrack, selectChapter } from '../../meta/progress';
 import { LobbyScreen, type LobbyActions } from '../lobby/LobbyScreen';
-import { noted } from '../challenge/boardPanel';
+import { noted } from '../challenge/boardUi';
 import type { ChallengeFlow } from '../challenge/challengeFlow';
 import type { PlayerName } from '../challenge/playerName';
 import type { ReplayView } from '../challenge/replayWatch';
 import { codesOffered, redeemCode } from '../panels/giftCode';
-import { storedSettings, type SettingsActions } from '../panels/settingsPanel';
+import type { SettingsActions } from '../panels/settingsPanel';
+import { storedSettings } from '../panels/storedSettings';
 import { deviceOffline, systemReducedMotion, touchOnly, watchNetwork } from '../layout/media';
 import type { ReminderBook } from './reminders';
 import type { RunPick } from './run/runFlow';
@@ -50,6 +51,7 @@ export interface ShellLobbyHost {
   /** Keeps `save` and draws the lobby again with it. */
   relobby(save: SaveData): void;
   play(chapter: number, c?: RunPick): void;
+  playStage(chapter: number, stage: number, hard: boolean): void;
   /** Draws the lobby again on its settings panel (after a language change). */
   settingsAgain(): void;
   setQuality(mode: QualityMode): void;
@@ -81,6 +83,7 @@ function lobbyActions(h: ShellLobbyHost): LobbyActions {
   const { platform, net, names } = h;
   return {
     play: (chapter) => h.play(chapter),
+    playStage: (chapter, stage, hard) => h.playStage(chapter, stage, hard),
     playArena: () => h.play(ARENA.chapter, 'arena'),
     playTrial: () => h.play(trialChapter(h.save()), 'trial'),
     chooseArena: () => h.relobby(chooseArena(h.save())),

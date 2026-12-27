@@ -72,7 +72,12 @@ export type Cue =
   // the late ground: a mask's mark, a serpent surfacing, a fuse lit
   'maskMark' |
   'serpent' |
-  'fuseLit'
+  'fuseLit' |
+  // a stage's yards: the doors unbarred, the gate falling shut behind him, the hall's foe drummed in, a jar cracking
+  'gateOpen' |
+  'gateShut' |
+  'hallFoe' |
+  'jar'
   // the run
   | 'gem' |
   'levelUp' |
@@ -181,6 +186,11 @@ export const CUES: Record<Cue, CueDef> = {
   maskMark: { priority: 2, gain: 0.45, gap: 0.35 },
   serpent: { priority: 2, gain: 0.45, gap: 0.4 },
   fuseLit: { priority: 2, gain: 0.35, gap: 0.4 },
+  // a yard's doors open and shut once: over the horde, and no louder than the kicks; a jar is one of several
+  gateOpen: { priority: 4, gain: 0.5, gap: 1 },
+  gateShut: { priority: 3, gain: 0.5, gap: 1 },
+  hallFoe: { priority: 4, gain: 0.5, gap: 1 },
+  jar: { priority: 2, gain: 0.35, gap: 0.1 },
   // a gem's tick is short; a hoovered field of them is a rattle at most eight a second
   gem: { priority: 1, gain: 0.18, gap: 0.12 },
   levelUp: { priority: 5, gain: 0.55, gap: 0.5 },

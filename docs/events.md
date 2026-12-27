@@ -9,7 +9,8 @@ Where the events go: the client sends them to `POST /v1/events` at hk.gamestao.c
 stores each event in the Mongo `events` collection, kept 90 days (`perf` and `anomaly` 28 days).
 It folds each batch into the install's record (`server/src/players.ts`). The dashboard at
 https://hk.gamestao.com/dash reads `GET /v1/stats` (`server/src/stats.ts`, `server/src/perf.ts`,
-`server/src/diagnose.ts`, and `server/src/liveStats.ts` for shares, card opens and event claims). How to read the dashboard: [retention.md](retention.md). The endpoints, the
+`server/src/diagnose.ts`, `server/src/liveStats.ts` for shares, card opens and event claims, and
+`server/src/stageStats.ts` for stage runs). How to read the dashboard: [retention.md](retention.md). The endpoints, the
 storage and the dashboard's data: [server/README.md](../server/README.md).
 
 All paths below are relative to the repository root. `client/src/` is written out once per table
@@ -92,7 +93,7 @@ The batch is built by `Backend.batch` (`net/backend.ts`) and checked by `checkBa
 | Prop value | string of at most 64 chars (`LIMITS.propString`), a finite number, or a boolean | `checkProps` |
 | Event time `t` | at most 7 days late (`LIMITS.late`), 1 day early (`LIMITS.early`) | `checkEvent` |
 | Event name | one of `EVENT_NAMES`; anything else fails the whole batch | `checkEvent` |
-| Shapes per event | `run_end` build fields (`runBuildOk`); `waves` and `form` on runs, `offer` places and outcomes, interstitial `ad` places (`wireOk`) | `server/src/rules.ts` |
+| Shapes per event | `run_end` build fields (`runBuildOk`); `waves` and `form` on runs, `offer` places and outcomes, interstitial `ad` places (`wireOk`); `stage`, `yards`, `doors` and the `door` event ([Stage runs](#stage-runs)) | `server/src/rules.ts` |
 | Client queue | 300 events (`QUEUE_CAP`, `client/src/net/events.ts`); past that the oldest are dropped | `EventQueue.push` |
 | Anomalies | 3 of each kind per session (`ANOMALY_CAP`); 20 stashed offline (`STASH_MAX`, `client/src/net/anomalyStash.ts`) | `AnomalyCap` in `client/src/net/anomaly.ts` |
 | Perf `mid` snapshots | at most 5 a run (`PERF_MID_MAX`), one look every 180 battle seconds (`PERF_MID_SECS`), sent only when `perfTrouble`; no snapshot under 5 s (`PERF_MIN_SECS`, `client/src/game/perfMeter.ts`) | `PerfReport` in `client/src/net/perfReport.ts` |
@@ -195,6 +196,7 @@ The game went to the background (tab hidden, app switched). It is the last thing
 | `level` | number | The hero's level. | in a run |
 | `kills` | number | The run's kills. | in a run |
 | `card` | boolean | A level-up card choice was open. | in a run |
+| `stage` | number 1–5 | The stage of its chapter ([Stage runs](#stage-runs)). | in a stage run |
 | `tutorial` | `move`, `auto`, `gems`, `done` | The first run's hint step (`TutorialStep`, `client/src/ui/hud/tutorial.ts`). | first run only |
 | `focus` | boolean | The game ever had the keyboard focus since launch. | first run, on hosts with `platform.attention` (the web platform and those built on it; not WeChat) |
 | `input` | boolean | Any key or click reached the game. | same as `focus` |
@@ -221,6 +223,7 @@ unpaused play while the run is playing.
 | Prop | Type | Meaning | When present |
 |---|---|---|---|
 | `chapter`, `wave`, `level`, `kills`, `card` | as `leave` | The run so far (`runLeave`). | always |
+| `stage` | as `leave` | The stage. | in a stage run |
 | `tutorial` | as `leave` | The hint step. | first run only |
 
 `alive` never carries `focus`, `input` or `hover`.
@@ -272,6 +275,7 @@ instead.
 | `chapter` | number | The chapter played. | always |
 | `hard` | boolean | Hard mode. | always |
 | `waves` | number | Waves the run has: 50 for a chapter, fewer for a short first run or a daily, 999 for the arena (`wireOk`, `server/src/rules.ts`). | always |
+| `stage` | number 1–5 | The stage of its chapter ([Stage runs](#stage-runs)). | stage runs |
 | `monk` | string | The monk played. | always |
 | `relic` | string | The relic carried. | always |
 | `form` | 1 or 2 | The relic form (docs/mastery.md Part 2). | a relic form is set |
@@ -311,7 +315,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `relic` | string | The relic. | always |
 | `waves` | number | Waves the run had (as `run_start`). | always |
 | `spells` | string | The final spells, `<id><level>[+]`, comma-joined (`RUN_BUILD.spells`). | always |
-| `passives` | string | The final passives, `<id><level>`, comma-joined. | always |
+| `passives` | string | The final passives, `<id><level>`, comma-joined: at most five, four slots and the monk's own card, which takes none (`RUN_BUILD.passives`). | always |
 | `tags` | string | The synergy tags lit at the end, `<tag><count>`, most first, comma-joined (engine `litTags`, `RUN_BUILD.tags`; docs/cards.md). | from engine 65 (empty when none) |
 | `relicLv` | number 1–5 | The relic's level. | always |
 | `awakened` | boolean | The relic awakened. | always |
@@ -328,6 +332,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `chase`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts`). | lost runs, when known |
 | `challenge` | string | The challenge id. | challenge runs |
 | `arena` | `true` | An arena run. | arena runs |
+| `stage`, `yards`, `doors` | number 1–5, number 0–4, string | The stage, the yards cleared and the signs taken ([Stage runs](#stage-runs)). | stage runs |
 
 **Read by**:
 
@@ -362,11 +367,60 @@ A run kept from an earlier launch picked up again. It sends no `run_start`.
 | `chapter` | number | The run's chapter. |
 | `hard` | boolean | Hard mode. |
 | `wave` | number | The wave it resumes on, at least 1. |
+| `stage` | number 1–5 | The stage of its chapter; stage runs only ([Stage runs](#stage-runs)). |
 
 **Read by**:
 
 - `foldDayZero` (`server/src/players.ts`) treats it like `alive`: last seen in a run at `wave`.
 - Not read: `chapter`, `hard`.
+
+## Stage runs
+
+A chapter played as five stages of four walled yards and a hall (docs/yard-design.md,
+`server/src/stageWire.ts`): a run whose state holds a stage (`s.yard.stage`). No release plays
+one yet; until then only a stage's development link does (`?direct&yard=8-3`), whose events go to the
+dev server alone. The prototype yards (`=five`, `=single`, `=open`) have no stage and send no run events.
+A malformed field fails its batch, as any other. Events without a `stage` are the open field's.
+
+A stage's `run_end` is sent once, by `RunFlow.tellStage`: for a won stage that ends on its reward strip as the
+strip comes up, so a page closed there still counts; for a lost stage, a fifth stage or one given up as it goes
+on to the results. A `leave` while the strip is up still says `place: 'run'`, with its `run_end` already sent.
+
+Fields on the run events, beside the ones each sends for every run (`stageProps` and `stageEndProps`,
+`client/src/net/stageProps.ts`):
+
+| Prop | Type | Meaning | On |
+|---|---|---|---|
+| `stage` | number 1–5 | The stage of its chapter. | `run_start`, `run_resume`, `run_end`, `leave`, `alive`, `perf` |
+| `hard` | boolean | Hard mode (`run_start`, `run_resume` and `run_end` send it already). | `perf` |
+| `yards` | number 0–4 | Yards cleared: 4 for a run that reached the hall or won. | `run_end` |
+| `doors` | string | The signs taken, in order, comma-joined, empty for none (`coin,elite,sutra`). | `run_end` |
+
+A stage run's `waves` is 17: four waves a yard and the hall.
+
+`door`, one per door walked through between two yards. The hall's door carries no sign and sends none.
+
+**Fires**: `RunFlow.onEvent` (`client/src/ui/shell/run/runFlow.ts`) on the engine's `doorTaken`, with
+`doorProps` (`client/src/net/stageProps.ts`).
+
+| Prop | Type | Meaning |
+|---|---|---|
+| `chapter` | number | The chapter. |
+| `hard` | boolean | Hard mode. |
+| `stage` | number 1–5 | The stage. |
+| `yard` | number 1–3 | The yard it leaves. |
+| `signs` | string | The signs offered, comma-joined, in any order: two, one alone on a first run. |
+| `took` | `sutra`, `medicine`, `coin`, `elite`, `merchant`, `blood`, `bell`, `stele`, `mark` | The sign taken, one of `signs` (`DOOR_SIGNS`, the engine's `SIGN_IDS`). |
+
+**Read by**:
+
+- `tallyStage` (`server/src/stageStats.ts`) folds `run_end` (`chapter`, `hard`, `stage`, `trial`, `won`,
+  `gaveUp`, `tenths`, `yards`) and `door` (all but `yard`) into the dashboard's "Stages" section. A
+  stage run's `run_end` stays out of "Boards" and "First clears" (`foldProgress`), and counts as a
+  cleared chapter only when it won stage 5 (`cleared`, `server/src/players.ts`).
+- `perfOf` (`server/src/perf.ts`) makes frame rates by stage of `perf`'s `chapter`, `hard` and `stage`,
+  and `diagnose` (`server/src/diagnose.ts`) the finding `slow_stage`.
+- Not read: `doors` on `run_end`, `yard` on `door`, `stage` on the other events.
 
 ## ad
 
@@ -492,6 +546,7 @@ callbacks are set in `EconomyUi.overlay`.
 | `goal` | the tasks panel's `claimGoal` → `EconomyUi.claim` | `goal` (index), `kind` |
 | `achievement` | the tasks panel's `claim` and `claimAll` → `EconomyUi.claim` | `goal` (index); `all: true` from Claim all (one event per achievement) |
 | `progressChest` | `EconomyUi.progressChest` → `EconomyUi.pay` | `chapter`, `hard`, `index`, plus the haul |
+| `stageChest` | `EconomyUi.stageChest` → `EconomyUi.pay` (a yard stage's chest; development only for now) | `chapter`, `hard`, `index` (0 to 4), plus the haul |
 | `weekBonus` | the tasks panel's `weekBonus` → `EconomyUi.pay` | the haul |
 | `merit` | the tasks panel's `claimMerit` → `EconomyUi.pay` | the haul |
 | `trial` | the tasks panel's `claimTrial` → `EconomyUi.pay` (docs/economy.md "Season trial") | the haul (a dye it gives shows as a toast, not a prop) |
@@ -590,6 +645,7 @@ battle seconds (`PERF_MIN_SECS`).
 | `work95`, `workMax`, `sim95`, `view95`, `draw95` | number | Frame work in ms: p95, max, and p95 of engine, view and draw. | always |
 | `nth` | number | Runs started since launch, this one included. | always |
 | `chapter` | number | The run's chapter. | always |
+| `stage`, `hard` | number 1–5, boolean | The stage of its chapter, and hard mode ([Stage runs](#stage-runs)). | stage runs |
 | `tex`, `texUp`, `texMB` | number | GPU texture sources, their change since the run's first battle frame, and their MB. | always |
 | `nodes`, `nodesUp` | number | Display objects on stage and their change. | always |
 | `ready` | number | Ms from the tap on Play (or again, next, Resume) to the first battle frame. | a tap started the run |
@@ -728,13 +784,13 @@ Where the event doc comment in `server/src/eventWire.ts` (above `EVENT_NAMES`, a
    `<platformId>/<version>` (`PlaygamaPlatform.sessionProps`).
 2. **`claim` `what`**: the comment lists `task`, `bonus`, `goal`, `weekBonus`, `merit`,
    `achievement`, `patrol`, `back`, `event` and `code`. The code also sends:
-   - `progressChest` (`chapter`, `hard`, `index`);
+   - `progressChest` and `stageChest` (`chapter`, `hard`, `index`);
    - `gift` (`n`, `monk`, and the haul);
    - `trial` (the haul);
    - `streak` (`n`, `jade`).
    The comment's summary "a daily task, achievement or patrol" undersells it.
 3. **The haul**: the comment says chests and patrols carry `copper`, `jade` and `drops`. The
-   `weekBonus`, `merit`, `gift`, `progressChest`, `trial`, `back`, `code` and `event` claims carry
+   `weekBonus`, `merit`, `gift`, `progressChest`, `stageChest`, `trial`, `back`, `code` and `event` claims carry
    them too (an event prize carried into a run does not).
 4. **`ad` `at`**: the comment says `lobby`, `revive` or `double`. The code never sends `lobby`.
    Rewarded ads use `revive`, `reroll`, `double`, `challenge_double`, `patrol_double`,
