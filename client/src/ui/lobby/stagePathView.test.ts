@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { t } from '../../i18n';
-import type { SaveData } from '../../meta/save';
+import { newSave, type SaveData } from '../../meta/save';
 import { newStages, stageNumber, type StageTrack } from '../../meta/stages';
+import { BALANCE } from '../../meta/balance';
 import { setStagesLive } from '../../meta/stagesLive';
 import { lobbyRig, reload, tapAt } from '../../testkit/lobbyRig';
-import { findTap, rawKeys, tap, type ShellRig } from '../../testkit/testShell';
+import { clearedChapterOne, deviceWith, findTap, rawKeys, rigShell, tap, type ShellRig } from '../../testkit/testShell';
+import { trialFoot } from './chapterCard';
 
 /** The stage path on the lobby's chapter card, showing a save's stages behind the dev switch (meta/stagesLive.ts). */
 
@@ -24,6 +26,17 @@ async function pathRig(patch: Partial<SaveData> = {}): Promise<ShellRig> {
   return lobbyRig({ cleared: 2, chapter: 3, stars: [3, 3], stages: third(3, 2), ...patch });
 }
 
+/** The same on a tall phone, where the card has room for its foot's line (lobbyLayout.ts pathForm). */
+async function tallRig(patch: Partial<SaveData>): Promise<ShellRig> {
+  setStagesLive(true);
+  const rig = await rigShell({ storage: deviceWith({ ...clearedChapterOne(), ...patch }) });
+  rig.app.renderer.screen.height = Math.round(rig.app.renderer.screen.width * (20 / 9));
+  await rig.shell.start();
+  await rig.until(() => rig.shell.place() === 'lobby');
+  await rig.tick(2);
+  return rig;
+}
+
 /** Taps the stage or chest named `name` where it is drawn, so whatever covers it takes the tap instead. */
 async function tapNode(rig: ShellRig, name: string): Promise<void> {
   tapAt(rig.app.stage, findTap(rig.app.stage, name)!);
@@ -35,6 +48,21 @@ describe('the stage path card', () => {
     const rig = await lobbyRig();
     expect(findTap(rig.app.stage, 'stage_1')).toBeNull();
     expect(rig.texts()).toContain(t('lobby.play'));
+  });
+
+  it("names the season's trial on the hard track, where the star rule stood", async () => {
+    const all = newStages().stars.map(() => 3);
+    const best = newSave().best.map(() => BALANCE.waves);
+    const save = { cleared: BALANCE.chapters, chapter: 1, best, stars: best.map(() => 3), stages: { ...newStages(), stars: all } };
+    const hard = await tallRig({ ...save, hard: true });
+    const line = trialFoot(hard.store.load())!;
+    expect(line).not.toBeNull();
+    const rule = t('lobby.starRule', { n: BALANCE.stars.lowest });
+    expect(hard.texts()).toContain(line);
+    expect(hard.texts()).not.toContain(rule);
+    const normal = await tallRig(save);
+    expect(normal.texts()).toContain(rule);
+    expect(normal.texts()).not.toContain(line);
   });
 
   it('picks the next stage at first and another open one on a tap', async () => {

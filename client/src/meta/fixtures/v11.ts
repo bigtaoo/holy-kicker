@@ -1,6 +1,7 @@
 // A save of the current version 11 as written on yard-save-v11: the version 10 player gone on in the yard stages
-// (8-1 at three stars, 8-4 at two, hard 3-1 at two, each with a time and its chest claimed). Made from v10.ts through
-// that build's parseSave with fixtures/generator.txt's version 11 values over it. No player's data.
+// (8-1 at three stars, 8-4 at two, hard 3-1 at two, each with a time and its chest claimed; all five
+// stages of season 1's trial). Made from v10.ts through that build's parseSave with fixtures/generator.txt's
+// version 11 values over it. No player's data.
 export const V11 = {
   version: 11,
   firstRunDone: true,
@@ -68,7 +69,7 @@ export const V11 = {
   prefs: { vision: 'redGreen', motion: 'reduce', stick: 'fixed', hand: 'left', keys: { pause: ['KeyQ'], kick: ['KeyK', 'Space'] },
     pad: { pause: [9] }, at: 1796634000000 },
   dyes: { owned: [[65], [2], []], worn: [7, 2, 0], at: 1796720400000 },
-  trial: { season: 1, best: 37, claimed: 1, cleared: [0] },
+  trial: { season: 1, best: 37, claimed: 1, cleared: [0], stages: 5 },
   lastDay: 0,
   back: { day: 0, tier: 0, given: 0, giftDay: 0 },
   codes: [],

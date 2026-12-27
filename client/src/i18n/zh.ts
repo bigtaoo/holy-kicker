@@ -38,6 +38,7 @@ export const zh: Table<typeof en> = {
     hardTitle: '困难 {n}：{name}',
     starRule: '通关 · 不复活 · 生命不低于 {n}%',
     stageLocked: '先通关 {stage}',
+    trialStages: '本季已通过 {n}/{total} 关',
   },
   arena: {
     title: '竞技场',

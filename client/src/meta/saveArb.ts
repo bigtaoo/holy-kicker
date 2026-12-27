@@ -15,6 +15,7 @@ import { grantDye, wearDye } from './dyes';
 import { newBack } from './back';
 import { keepCodes } from './codes';
 import { newProgress } from './events';
+import { TRIAL_STAGES } from './trial';
 
 // Random saves for the property tests (saveProps.test.ts); nothing in the game imports it. Every
 // generator takes a seeded Rand, so a failing case is replayed from its seed.
@@ -147,7 +148,7 @@ export function randomSave(r: Rand): SaveData {
     dyes: { owned: MONK_IDS.map(() => (r.chance(0.4) ? [1 + r.int(2 ** DYES - 1)] : [])), worn: MONK_IDS.map(() => r.int(DYES + 1)),
       at: r.chance(0.5) ? 1796000000000 + r.int(1e9) : 0 },
     trial: { season: r.int(4), best: r.int(BALANCE.waves + 1), claimed: r.int(2 ** BALANCE.trial.steps.length),
-      cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [] },
+      cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [], ...(r.chance(0.4) && { stages: 1 + r.int(TRIAL_STAGES) }) },
     lastDay: r.chance(0.7) ? day + r.int(20) : 0,
     back: r.chance(0.3) ? { day: day - r.int(30), tier: r.int(2), given: r.int(4), giftDay: r.chance(0.5) ? day : 0 } : newBack(),
     codes: Array.from({ length: r.int(4) }, () => r.int(2 ** 32).toString(16).padStart(8, '0')),
@@ -236,7 +237,8 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         if (r.chance(0.3))
           s.trial = { ...s.trial, best: Math.min(BALANCE.waves, s.trial.best + r.int(20)),
             claimed: s.trial.claimed | (1 << r.int(BALANCE.trial.steps.length)),
-            cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y) };
+            cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y),
+            ...(r.chance(0.5) && { stages: Math.min(TRIAL_STAGES, (s.trial.stages ?? 0) + 1) }) };
         break;
       case 8: // a daily challenge and a welcome gift
         s.streak++;

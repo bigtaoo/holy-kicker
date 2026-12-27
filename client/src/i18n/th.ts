@@ -38,6 +38,7 @@ export const th: Table<typeof en> = {
     hardTitle: 'ยาก {n}: {name}',
     starRule: 'ผ่าน · ไม่ฟื้นคืนชีพ · พลังชีวิต {n}%+',
     stageLocked: 'ผ่าน {stage} ก่อน',
+    trialStages: 'ด่านที่ผ่านในซีซันนี้: {n}/{total}',
   },
   arena: {
     title: 'สนามประลอง',

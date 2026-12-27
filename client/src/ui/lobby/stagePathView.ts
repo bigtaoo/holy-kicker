@@ -32,6 +32,8 @@ export interface StagePathDeps extends Pick<ChapterHead, 'playable' | 'waiting' 
   form: P.PathForm;
   /** The picked stage, already checked (pickOf); null in a chapter still locked. */
   picked: number | null;
+  /** The foot's line in place of the star rule: the season's trial on the hard track. */
+  note?: string | null;
   /** The leaderboard's button, when there is one to show. */
   ranks: Container | null;
   pick(stage: number): void;
@@ -72,7 +74,8 @@ export function stagePathCard(d: StagePathDeps): Container {
     if (chest) card.addChild(chest);
   });
   if (form.rule !== null) {
-    const rule = fit(label(t('lobby.starRule', { n: BALANCE.stars.lowest }), 48, CARD.accent), P.FOOT_W, 60);
+    const foot = d.note ? label(d.note, 48, CARD.quiet) : label(t('lobby.starRule', { n: BALANCE.stars.lowest }), 48, CARD.accent);
+    const rule = fit(foot, P.FOOT_W, 60);
     rule.y = form.rule;
     card.addChild(rule);
   }

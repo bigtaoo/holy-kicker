@@ -65,6 +65,9 @@ export function stageContract(name: string, open: Open<Store>): void {
         { e: 'run_end', t: NOW, p: { ...end, stage: 2, yards: 4, doors: 'coin,elite,sutra' } },
         { e: 'run_end', t: NOW, p: { ...end, stage: 2, yards: 1, won: false, wave: 6, tenths: 700, doors: 'coin' } },
         { e: 'run_end', t: NOW, p: { ...end, stage: 5, hard: true, yards: 4 } },
+        // a season trial's stage: rows of its own, and no try at the hard chapter
+        { e: 'run_end', t: NOW, p: { ...end, stage: 2, hard: true, trial: true, yards: 4 } },
+        { e: 'run_end', t: NOW, p: { ...end, stage: 2, hard: true, trial: true, yards: 2, won: false, wave: 9, tenths: 900 } },
         { e: 'run_end', t: NOW, p: { ...end, wave: 50, waves: 50 } },
         { e: 'door', t: NOW, p: door },
         { e: 'door', t: NOW, p: { ...door, yard: 2 } },
@@ -73,6 +76,7 @@ export function stageContract(name: string, open: Open<Store>): void {
       expect(s.stages).toEqual([
         { stage: '3-2', runs: 2, won: 1, gaveUp: 0, wonSecs: 240, lostSecs: 70, yards: [0, 1, 0, 0, 1],
           doors: [{ signs: 'coin,elite', took: 'coin', n: 2 }] },
+        { stage: 'H3-2 trial', runs: 2, won: 1, gaveUp: 0, wonSecs: 240, lostSecs: 90, yards: [0, 0, 1, 0, 1], doors: [] },
         { stage: 'H3-5', runs: 1, won: 1, gaveUp: 0, wonSecs: 240, lostSecs: 0, yards: [0, 0, 0, 0, 1], doors: [] },
       ]);
       expect(s.boards.map((b) => [b.board, b.runs, b.won])).toEqual([['c3', 1, 1]]);

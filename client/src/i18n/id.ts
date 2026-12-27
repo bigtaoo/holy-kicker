@@ -38,6 +38,7 @@ export const id: Table<typeof en> = {
     hardTitle: 'Sulit {n}: {name}',
     starRule: 'Tamat · Tak jatuh · Darah {n}%+',
     stageLocked: 'Tamatkan {stage} dulu',
+    trialStages: 'Tahap tamat musim ini: {n} dari {total}',
   },
   arena: {
     title: 'Arena',

@@ -38,6 +38,7 @@ export const tr: Table<typeof en> = {
     hardTitle: 'Zor {n}: {name}',
     starRule: 'Geç · Dirilmeden · Can %{n}+',
     stageLocked: 'Önce {stage} bölümünü geç',
+    trialStages: 'Bu sezon geçilen seviye: {n}/{total}',
   },
   arena: {
     title: 'Arena',

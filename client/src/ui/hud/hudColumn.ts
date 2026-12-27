@@ -175,7 +175,9 @@ export class HudColumn {
     const lines = on && !this.hushed;
     // a run of several yards counts those; an arena run (no last wave) counts up alone
     waveText.text = this.yards > 1 ?
-      t(this.yardDone === null ? 'run.hall' : 'run.yard', { n: this.yard, total: this.yards })
+      `${this.hard === 'trial' ? `${t('trial.title')} · ` : ''}${
+        t(this.yardDone === null ? 'run.hall' : 'run.yard', { n: this.yard, total: this.yards })
+      }`
       : this.total === 0 ?
       t('arena.wave', { wave: this.wave })
       : this.hard === 'trial' ?

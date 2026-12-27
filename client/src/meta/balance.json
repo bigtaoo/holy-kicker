@@ -269,9 +269,9 @@
   "trial": {
     "mutators": ["swift", "elites", "glass"],
     "steps": [
-      { "wave": 20, "copper": 2000 },
-      { "wave": 35, "jade": 30 },
-      { "wave": 50, "jade": 60, "dye": true }
+      { "wave": 20, "stage": 2, "copper": 2000 },
+      { "wave": 35, "stage": 4, "jade": 30 },
+      { "wave": 50, "stage": 5, "jade": 60, "dye": true }
     ]
   },
   "dyes": {

@@ -6,7 +6,7 @@ import { noteMastery, rankUps } from '../../../meta/mastery';
 import type { SaveData } from '../../../meta/save';
 import type { RunTally } from '../../../meta/taskPool';
 import { tomorrowOf, type Tomorrow } from '../../../meta/tomorrow';
-import { recordTrial } from '../../../meta/trial';
+import { recordTrial, recordTrialStage } from '../../../meta/trial';
 import { afterRun } from '../../../meta/welcome';
 import type { RunResult } from '../../../net/backend';
 import { offered } from '../../../net/offers';
@@ -91,7 +91,11 @@ export function settleTrial(k: SettleKit, s: SimState, waves: number, foes: FoeI
   const now = Date.now();
   const save = h.save();
   const run = { kills: k.kills, evolved: evolvedIn(s.players[0]), foes };
-  h.commit(afterRun(recordTrial({ ...save, ...countRun(save, run) }, now, waves), now, k.tally(s, waves, 0)).save);
+  const played = { ...save, ...countRun(save, run) };
+  const { stage } = s.config;
+  // a stage counts when it is won, the open field by its waves
+  const kept = stage === undefined ? recordTrial(played, now, waves) : s.outcome === 'won' ? recordTrialStage(played, now, stage) : played;
+  h.commit(afterRun(kept, now, k.tally(s, waves, 0)).save);
   void h.ads.midgame(k.inter('results_lobby')).then(() => h.showLobby('trial'));
 }
 

@@ -77,6 +77,7 @@ function keepsProgress(m: SaveData, x: SaveData): void {
   expect(m.dyes.at, 'dyes').toBeGreaterThanOrEqual(x.dyes.at);
   expect(m.trial.cleared).toEqual(expect.arrayContaining(x.trial.cleared));
   if (m.trial.season === x.trial.season) expect(m.trial.best, 'trial').toBeGreaterThanOrEqual(x.trial.best);
+  if (m.trial.season === x.trial.season) expect(m.trial.stages ?? 0, 'trial stages').toBeGreaterThanOrEqual(x.trial.stages ?? 0);
   expect(m.trial.season, 'trial').toBeGreaterThanOrEqual(x.trial.season);
   expect(m.prefs.at, 'prefs').toBeGreaterThanOrEqual(x.prefs.at);
   // a code either save was paid stays paid (the newest CODES_KEPT), the same event's lanterns never drop

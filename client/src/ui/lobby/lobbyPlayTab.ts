@@ -11,7 +11,7 @@ import type { EconomyUi } from '../economy/lobbyEconomy';
 import type { PatrolLook } from '../economy/economyPanels';
 import { spot } from '../layout/spots';
 import { arenaCard, showsArena } from './arenaCard';
-import { chapterCard, hasTrackSwitch, trackSwitch, type ChapterCardDeps } from './chapterCard';
+import { chapterCard, hasTrackSwitch, trackSwitch, trialFoot, type ChapterCardDeps } from './chapterCard';
 import type { LobbyActions } from './lobbyActions';
 import { eventWidth, isWide, pathForm, PLAY_H, PLAY_W, playSpots } from './lobbyLayout';
 import { playButton, type PlayButton } from './lobbyPlay';
@@ -78,6 +78,7 @@ export function playTab(view: Container, w: number, h: number, d: PlayTabDeps): 
       form,
       path,
       picked,
+      note: path.hard ? trialFoot(d.save) : null,
       ranks: open ? d.boards.button(n, path.hard, true) : null,
       playable: playableChapters(d.save),
       waiting: (dir) => (dir < 0 ? stageChestsIn(d.save, path.hard, 1, n - 1) : stageChestsIn(d.save, path.hard, n + 1)),

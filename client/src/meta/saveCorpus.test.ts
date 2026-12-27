@@ -8,6 +8,7 @@ import { newProgress } from './events';
 import { newStages } from './stages';
 import { newSave, parseSave, SAVE_VERSION, type SaveData } from './save';
 import { leaderOf, mergeSaves } from './saveMerge';
+import { trialStagesWon } from './trial';
 import { MemoryStore, SAVE_KEY, SaveStore } from './saveStore';
 import { earnedSutras, unlockedRelics } from './unlocks';
 
@@ -106,6 +107,12 @@ describe.each(VERSIONS)('a version %i save', (v) => {
     expect(s.hardStages.stars).toEqual(pad(want.hard, want.stars.length));
     expect(s.hardStages.claimed).toEqual(pad(want.hardClaimed));
     if (v < 11) expect([...s.stages.times, ...s.hardStages.times].some(Boolean)).toBe(false);
+  });
+
+  it('comes out with its season trial, and the stages that is worth', () => {
+    if (raw.trial) expect(s.trial).toEqual(raw.trial);
+    // wave 37 on the open field is four stages; the version 11 player won the fifth in the yards
+    expect(trialStagesWon(s.trial)).toBe(v < 10 ? 0 : v === 10 ? 4 : 5);
   });
 
   it('keeps every gear copy, every relic it had unlocked and every monk', () => {
