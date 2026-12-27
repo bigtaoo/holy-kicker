@@ -181,6 +181,43 @@ export function weekIdOf(ms: number): string {
   return `w${year}-${String(n).padStart(2, '0')}`;
 }
 
+/** The seed of the week `id` names, the open field's and the stage's. */
+export function weeklySeed(id: string): number {
+  return dailySeed(0x40000000 + Number(id.slice(1, 5)) * 100 + Number(id.slice(6)));
+}
+
+/**
+ * The stage weeklies' loadouts, one a week in this order, then from the top again (stageWeekly). Picked by bots without
+ * gear on the chapters' boss stages (docs/live-ops.md "As stages"): each won at least a quarter of its runs, on
+ * seeds of the measurement's own, not on any week's. Once stages are live an edit here also changes the running
+ * week's record and the closed ones', and another length moves every week to another entry.
+ */
+export const STAGE_WEEKLIES: readonly Readonly<ChallengeLoadout>[] = [
+  { relic: 'fish', monk: 'fat', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
+  { relic: 'fish', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 2 },
+  { relic: 'beads', monk: 'novice', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
+  { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 },
+  { relic: 'ball', monk: 'fat', sutras: ['halo', 'roar', 'focus'], chapter: 1 },
+  { relic: 'bowl', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 2 },
+  { relic: 'staff', monk: 'fat', sutras: ['halo', 'roar', 'focus'], chapter: 4 },
+  { relic: 'staff', monk: 'novice', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
+  { relic: 'bowl', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 },
+  { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 4 },
+];
+
+/**
+ * The stage weekly of the week `ms` falls in, for `engine`: the server lists it, unless the week was picked by hand
+ * (weeklies.ts), and the client makes the same one up for ?challenge.
+ */
+export function stageWeekly(ms: number, engine: number): Challenge {
+  const start = weekStart(ms);
+  const id = weekIdOf(start);
+  const pick = STAGE_WEEKLIES[Math.floor((start + 3 * DAY_MS) / WEEK_MS) % STAGE_WEEKLIES.length];
+  const loadout = { ...pick, sutras: [...pick.sutras] };
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: weeklySeed(id), chapter: loadout.chapter, stage: WEEKLY_STAGE,
+    waves: STAGES.waves, mutator: null, loadout, engine };
+}
+
 export const CHALLENGE_ID = /^(d\d{8}|w\d{4}-\d{2})$/;
 export const CHALLENGE_BOARD = new RegExp(String.raw`^(d\d{8}|w\d{4}-\d{2})-e\d{1,6}-c[1-9]\d?${BOARD_SUFFIX}$`);
 

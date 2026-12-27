@@ -3,8 +3,8 @@ import { ENGINE_VERSION, type SimState } from '@hk/engine';
 import type { Challenge, ChallengeBoardReply, ChallengeList, ReplayWire } from '@hk/protocol';
 import { newSave, type SaveData } from '../../meta/save';
 import type { RunResult } from '../../net/backend';
-import { DAILY_STAGE, STAGES, STAGE_CHALLENGES_FROM, WEEKLY_STAGE, dailySeed, ymdOf } from '@hk/protocol';
-import { dailyOf, playsStages } from '../../../../server/src/challenge';
+import { DAILY_STAGE, STAGES, STAGE_CHALLENGES_FROM, STAGE_WEEKLIES, WEEKLY_STAGE, WEEK_MS, dailySeed, ymdOf } from '@hk/protocol';
+import { dailyOf, playsStages, weeklyOf } from '../../../../server/src/challenge';
 import { setStagesLive } from '../../meta/stagesLive';
 import { ChallengeFlow, localDaily } from './challengeFlow';
 import { double } from '../../testkit/double';
@@ -342,5 +342,16 @@ describe('challenges as stages', () => {
     await settle();
     expect(flow.daily(player)?.challenge).toMatchObject({ stage: DAILY_STAGE, waves: STAGES.waves });
     expect(flow.weekly(player)?.challenge).toMatchObject({ stage: WEEKLY_STAGE, waves: STAGES.waves });
+  });
+
+  it("makes up the server's own weekly as a stage, every week of its list", async () => {
+    setStagesLive(true);
+    for (let k = 1; k <= STAGE_WEEKLIES.length; k++) {
+      const now = Date.parse('2026-12-21T09:30:00Z') + k * WEEK_MS;
+      const flow = new ChallengeFlow({ ...fakeNet(null), online: false }, () => {}, true, false, () => now);
+      flow.refresh();
+      await settle();
+      expect(flow.weekly(player)?.challenge).toEqual(weeklyOf(now, ENGINE_VERSION, true));
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { LIMITS, STAGES, WEEKLY_STAGE, challengeBoardId, dailyChallenge, weekIdOf, weekStart, WEEK_MS, type Challenge, type ChallengeList,
+import { LIMITS, challengeBoardId, dailyChallenge, stageWeekly, weekIdOf, weekStart, WEEK_MS, type Challenge, type ChallengeList,
   type ChallengeRunReply, type ReplayWire, type TopRun } from '@hk/protocol';
 import type { RelicId, Replay, SimState } from '@hk/engine';
 import { ENGINE_VERSION } from '../../engineVersion';
@@ -341,15 +341,19 @@ export function localDaily(now: number, stages = stageChallenges()): Challenge {
   return dailyChallenge(now, ENGINE_VERSION, MUTATOR_IDS, stages);
 }
 
-/** The challenges as the device makes them up (?challenge offline): the daily, and the ISO week's weekly with a fixed loadout. */
+/**
+ * The challenges as the device makes them up (?challenge offline): the daily, and the ISO week's weekly, as a stage the
+ * server's own (its stageWeekly), on the open field one with a fixed loadout.
+ */
 function madeUp(now: number): ChallengeList {
   const stages = stageChallenges(true);
-  const daily = localDaily(now, stages);
-  const week = weekStart(now);
+  return { now, challenges: [localDaily(now, stages), stages ? stageWeekly(now, ENGINE_VERSION) : openWeekly(now)] };
+}
+
+function openWeekly(now: number): Challenge {
+  const start = weekStart(now);
   const id = weekIdOf(now);
   const loadout = { relic: 'bowl', monk: 'novice', sutras: ['lotus', 'roar'], chapter: 2 };
-  const weekly: Challenge = { id, kind: 'weekly', start: week, end: week + WEEK_MS, seed: Number(id.slice(1).replace('-', '')), chapter: 2,
-    ...(stages ? { stage: WEEKLY_STAGE, waves: STAGES.waves } : { waves: BALANCE.waves }), mutator: 'swift', loadout,
-    engine: ENGINE_VERSION };
-  return { now, challenges: [daily, weekly] };
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: Number(id.slice(1).replace('-', '')), chapter: 2, waves: BALANCE.waves,
+    mutator: 'swift', loadout, engine: ENGINE_VERSION };
 }
