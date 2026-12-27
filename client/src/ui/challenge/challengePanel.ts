@@ -12,7 +12,7 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import type { DailyView, WeeklyView } from './challengeFlow';
 import { isWideFrame } from '../hud/hudLayout';
 import { railButton } from '../lobby/lobbyRail';
-import { breakAtPause, claimCard, mutatorLine, ruleLines, weeklyPage, weeklyRules, type Rules } from './weeklyPage';
+import { breakAtPause, claimCard, mutatorLine, ruleLines, weeklyPage, weeklyRules, weeklyRulesEnd, type Rules } from './weeklyPage';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
@@ -59,6 +59,8 @@ const DAILY_SPLIT = 470;
 const WEEKLY_SPLIT = 665;
 /** The first line under the tabs, where the right-hand column starts. */
 const FIRST_LINE = 165;
+/** What the box keeps under the weekly's rules: a gap of 20 and the back button's row. */
+const FOOT = 170;
 
 export class ChallengeUi {
   private open = false;
@@ -141,7 +143,10 @@ export class ChallengeUi {
     const dailySplit = daily && split(DAILY_SPLIT, daily);
     const weeklySplit = weekly && split(WEEKLY_SPLIT, weekly);
     const dailyH = daily ? DAILY_H + daily.grow - dailySplit!.lift : 0;
-    const weeklyH = weekly ? WEEKLY_H + weekly.grow - weeklySplit!.lift : 0;
+    // the weekly's right-hand column is short: longer rules, on the left, end lower
+    const weeklyH = weekly
+      ? Math.max(WEEKLY_H + weekly.grow - weeklySplit!.lift, weeklyRulesEnd(lobby.weekly!, weekly) + FOOT)
+      : 0;
     const boxH = tab === 'weekly' ? weeklyH : dailyH;
     const tallest = Math.max(dailyH, weeklyH);
     const scale = Math.min(1, (h - 40) / tallest);

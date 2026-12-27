@@ -84,6 +84,12 @@ export function weeklyRules(w: WeeklyView, width: number): Rules {
   return { view, grow: Math.max(0, view.height + 24 - 3 * (w.challenge.mutator ? 46 : 54)) };
 }
 
+/** Where the rules start, down from the page's top: under the mutator's line, or in its place. */
+const rulesTop = (w: WeeklyView): number => mutatorLine(w.challenge.mutator) ? 492 : 455;
+
+/** Where the weekly's rules end, down from the page's top. */
+export const weeklyRulesEnd = (w: WeeklyView, rules: Rules): number => rulesTop(w) + rules.view.height;
+
 export interface WeeklyPageActions {
   play: () => void;
   /** Opens the week's board; null without a name on the boards. */
@@ -115,7 +121,7 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
   add(l.sutras.map((s) => t(`spell.${s}.name` as never)).join(' · '), 48, COLORS.dim, 412);
   const mutator = mutatorLine(w.challenge.mutator);
   if (mutator) add(mutator, 48, COLORS.saffron, 462);
-  rules.view.y = top + (mutator ? 492 : 455);
+  rules.view.y = top + rulesTop(w);
   box.addChild(rules.view);
   add(t('weekly.rewards'), 48, COLORS.text, 665);
   weeklyTiers().forEach((tier, i) => box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + 740 + i * 68, icons)));
