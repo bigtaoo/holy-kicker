@@ -176,7 +176,7 @@ veterans something past hard mode that costs no new art.
   elite wave), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
   the base health, double XP). Sutra cards only is still an idea. The daily's rotates by the UTC
   day (`dailyMutator` in `server/src/challenge.ts`), so no two days in a row share one; a weekly
-  has one when its entry in `server/src/weeklies.ts` names it (the rotation's fallback weeks
+  has one when its entry in `server/src/weeklies.ts` names it (the rotations' fallback weeks
   have none). The panel shows it in saffron above the rules ("Swift horde: the horde moves
   faster"); a client that does not know a newer server's mutator id is on an older engine and
   sees "update" anyway. The server refuses a run whose config's mutator is not the record's.
@@ -206,10 +206,31 @@ everything else stays:
   stage and its map, the results the yard he fell in, or the clear time. A friend's weekly link dares with
   the clear time once there is one, with the wave before that. The replay viewer names the yard beside the
   wave; a jump to the next wave goes over the walk between two yards (`replayWatch.ts`).
-- **To settle before it is turned on**: the weekly loadouts, picked for 50 waves on an open field
-  (`server/src/weeklies.ts` and the rotation in `challenge.ts`), have to be picked again with the
-  stages' numbers; and how hard the daily is with little gear, above all with `glass`: a bot in almost no
-  gear died in the first wave of stage 2-2 on 3 of 6 seeds (2 of 6 without a mutator).
+- **The weekly's loadouts**: ten of its own (`STAGE_WEEKLIES` in `server/src/challengeWire.ts`), one a week in
+  this order and then from the top; the open field keeps its rotation (`rotationLoadout`), and a week picked by
+  hand in `weeklies.ts` overrides both. The open field's loadouts do not carry over: of the ten weeks its
+  rotation had next, the skilled bot without gear won none of 8 runs in six. The ten were picked from bot
+  runs on stage 5 of each chapter (2026-12-27; no gear, no mutator, seeds of their own):
+
+  | | Chapter | Relic, monk | Sutra left out | Bot wins |
+  | --- | --- | --- | --- | --- |
+  | 1 | 1 | fish, fat | halo | 3 of 4 |
+  | 2 | 2 | fish, kicker | lotus | 5 of 8 |
+  | 3 | 1 | beads, novice | halo | 2 of 4 |
+  | 4 | 3 | staff, kicker | lotus | 3 of 8 |
+  | 5 | 1 | ball, fat | lotus | 5 of 8 |
+  | 6 | 2 | bowl, kicker | lotus | 3 of 8 |
+  | 7 | 4 | staff, fat | lotus | 2 of 8 |
+  | 8 | 1 | staff, novice | halo | 3 of 8 |
+  | 9 | 3 | bowl, kicker | lotus | 3 of 8 |
+  | 10 | 4 | staff, kicker | lotus | 3 of 8 |
+
+  Chapter 5 is not in it (2 wins in 140 runs), nor the novice with the ball, who dies in the first waves.
+- **To settle before it is turned on**: a bot run of each coming week on **its own seed**. Everyone plays the
+  week's one seed, and four or eight runs on other seeds do not show that this one can be cleared; a week whose
+  seed cannot gets another `seed` in `weeklies.ts` before it opens. And how hard the daily is with little gear,
+  above all with `glass`: a bot in almost no gear died in the first wave of stage 2-2 on 3 of 6 seeds (2 of 6
+  without a mutator).
 
 ### The weekly loadout
 
@@ -331,8 +352,8 @@ later week ranks above every earlier one, and only a score better than the sessi
 
 - **Server** (all but the cross-runtime check): challenge records (`GET /v1/challenge`,
    the daily from the UTC date, the weekly from `server/src/weeklies.ts` with a rotation as the
-   fallback), boards keyed by challenge, engine version and chapter, run plus replay intake (a
-   weekly keeps each install's best: `lower` for a run no better), the re-simulation queue with
+   fallback, one for the open field and one for the stages), boards keyed by challenge, engine version
+   and chapter, run plus replay intake (a weekly keeps each install's best: `lower` for a run no better), the re-simulation queue with
    the pick timeline, the top 3 verified weekly runs with their replays
    (`GET /v1/challenge/boards/<board>/replays/<tag>`), and last week's tiers as a `mark` on
    every board's rows (`server/src/marks.ts`). There is no settlement job: once a week is closed

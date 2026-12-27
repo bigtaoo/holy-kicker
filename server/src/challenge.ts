@@ -1,6 +1,7 @@
 import { ENGINE_VERSION, MONK_IDS, MUTATOR_IDS, RELIC_IDS, SUTRA_IDS } from '@hk/engine';
 import { CHALLENGE_ID, DAILY_WAVES, DAY_MS, LATE_MS, STAGES, STAGE_CHALLENGES_FROM, WEEKLY_STAGE, WEEK_MS, dailyChallenge, dailySeed,
-  stageForm, weekIdOf, weekStart, ymdOf, type Challenge, type ChallengeLoadout, type ReplayWire, type RunEntry } from './protocol';
+  stageForm, stageWeekly, weekIdOf, weekStart, weeklySeed, ymdOf, type Challenge, type ChallengeLoadout, type ReplayWire,
+  type RunEntry } from './protocol';
 import { rankedConfig } from './resim';
 import { WEEKLIES } from './weeklies';
 
@@ -9,7 +10,7 @@ export { DAILY_WAVES, DAY_MS, LATE_MS, WEEK_MS, dailySeed, weekIdOf, weekStart, 
 // The challenge list (docs/live-ops.md "Challenges"). A daily is a formula of its UTC day, so
 // there is nothing to store or schedule: every server answers the same record for the same
 // day. A weekly runs Monday 00:00 UTC to Monday with a fixed loadout, picked by hand in
-// weeklies.ts or, for a week without one there, from a rotation by week.
+// weeklies.ts or, for a week without one there, from a rotation by week, one for each form below.
 //
 // Both have two forms: an open field, or a stage of the chapter (docs/yard-design.md section 9), the daily
 // its second and the weekly its last. Which one a client is listed, and its run held against, goes by its engine
@@ -29,10 +30,8 @@ export function dailyOf(ms: number, engine = ENGINE_VERSION, stages = false): Ch
 const WEEKLY_WAVES = 50;
 
 /**
- * A week's loadout when weeklies.ts has none: relics, monks, left-out sutras and chapters cycling at different lengths.
- * To pick again with the stages' numbers (Y3): these were picked for 50 waves on an open field. Once the stages'
- * numbers stand, measure which of them a boss stage can be cleared with, without gear, and pick again before
- * STAGE_CHALLENGES_FROM is set (weeklies.ts too).
+ * An open-field week's loadout when weeklies.ts has none: relics, monks, left-out sutras and chapters cycling at
+ * different lengths. The stage form has a list of its own (challengeWire.ts STAGE_WEEKLIES).
  */
 export function rotationLoadout(start: number): ChallengeLoadout {
   const i = Math.floor((start + 3 * DAY_MS) / WEEK_MS);
@@ -45,16 +44,19 @@ export function rotationLoadout(start: number): ChallengeLoadout {
   };
 }
 
-/** The weekly of the week `ms` falls in: the hand-picked record if there is one (its mutator too), else the rotation's (none). */
+/**
+ * The weekly of the week `ms` falls in: the hand-picked record if there is one (its mutator too), in both forms,
+ * else the form's own rotation (no mutator).
+ */
 export function weeklyOf(ms: number, engine = ENGINE_VERSION, stages = false): Challenge {
   const start = weekStart(ms);
   const id = weekIdOf(start);
   const picked = WEEKLIES[id];
+  if (stages && !picked) return stageWeekly(ms, engine);
   const loadout = picked
     ? { relic: picked.relic, monk: picked.monk, sutras: [...picked.sutras], chapter: picked.chapter }
     : rotationLoadout(start);
-  const seed = picked?.seed ?? dailySeed(0x40000000 + Number(id.slice(1, 5)) * 100 + Number(id.slice(6)));
-  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed, chapter: loadout.chapter,
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: picked?.seed ?? weeklySeed(id), chapter: loadout.chapter,
     ...(stages ? { stage: WEEKLY_STAGE, waves: STAGES.waves } : { waves: WEEKLY_WAVES }), mutator: picked?.mutator ?? null, loadout,
     engine };
 }

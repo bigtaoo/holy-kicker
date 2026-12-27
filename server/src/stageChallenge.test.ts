@@ -93,8 +93,10 @@ describe('the list of challenges', () => {
 
   it('gives a client on an engine with stages the second and the last stage of a chapter', async () => {
     const [day, week] = today.body.challenges;
+    // the stage form's own loadout; id, seed and hours are the open field's
+    const loadout = { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 };
     expect(await list(setup().deps, `?engine=${ENGINE_VERSION}`)).toStrictEqual({ status: 200,
-      body: { now: NOW, challenges: [{ ...day, stage: 2, waves: 17 }, { ...week, stage: 5, waves: 17 }] } });
+      body: { now: NOW, challenges: [{ ...day, stage: 2, waves: 17 }, { ...week, stage: 5, waves: 17, chapter: 3, loadout }] } });
   });
 
   it('waits for the engine the switch names, on both sides', () => {
