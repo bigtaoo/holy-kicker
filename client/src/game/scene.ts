@@ -39,6 +39,11 @@ export function playsFresh(p: StagePick | null): boolean {
   return !p || (isFirstStage(p) && !p.live);
 }
 
+/** What the scene holds while a stage of the save's own path is played: from the lobby, as a new save's first run, or resumed. */
+export function liveStage(chapter: number, stage: number, hard = false): Pick<SceneOptions, 'yard' | 'stage' | 'kit'> {
+  return { yard: 'five', stage: { chapter, stage, hard, live: true }, kit: null };
+}
+
 type GroundKind = 'earth' | 'earth_soft' | 'grass' | 'flat';
 const GROUNDS: readonly GroundKind[] = ['earth', 'earth_soft', 'grass', 'flat'];
 

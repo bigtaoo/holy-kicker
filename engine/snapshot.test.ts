@@ -66,6 +66,34 @@ describe('snapshot', () => {
     goesOn(stage, at, 1500);
   }, 400_000);
 
+  it('goes on with a stage from the middle of its third yard and from its hall', () => {
+    const live = new Engine({ ...DEFAULT_RUN, ...stageConfig(3, 2), seed: 6 });
+    const bot = new Bot(0, 'skilled', 6);
+    // on to the moment, the hero kept standing: this is about the state, not his luck
+    const to = (there: (s: Engine['state']) => boolean) => {
+      for (let i = 0; i < 12_000 && !there(live.state); i++) {
+        live.state.players[0].hp = live.state.players[0].maxHp;
+        live.step([bot.command(live.state)]);
+      }
+      expect(there(live.state)).toBe(true);
+    };
+    const beside = (ticks: number) => {
+      const back = resumeEngine(JSON.parse(JSON.stringify(takeSnapshot(live.state))) as Snapshot)!;
+      expect(back.state.yard).toEqual(live.state.yard);
+      for (let t = 0; t < ticks; t++) {
+        const cmd = bot.command(live.state);
+        live.step([cmd]);
+        back.step([cmd]);
+      }
+      expect(hashState(back.state)).toBe(hashState(live.state));
+    };
+    to((s) => s.yard!.n === 3 && s.wave === 10 && s.waveKills > 50);
+    expect(live.state.yard!.plot).toBeDefined();
+    beside(450);
+    to((s) => s.yard!.n === 5 && (s.elites.length > 0 || s.boss !== null));
+    beside(150);
+  }, 400_000);
+
   it('shares nothing with the live state', () => {
     const e = new Engine(CHAPTER);
     play(e, new Bot(0, 'skilled', 1), 600);

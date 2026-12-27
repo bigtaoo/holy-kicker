@@ -93,7 +93,7 @@ yard 1 ─ doors ─ yard 2 ─ doors ─ yard 3 ─ doors ─ yard 4 ─ hall d
   20 waves took a median 5:26 (p90 5:52). Pass line: median 5–6.5 minutes, p90 under 8, in every
   stage of every chapter, the won runs judged; a yard's median 45–75 s; the hall at most 22 % of the run.
 - **Losing** pays by yards cleared (section 9). One rewarded-ad revive a stage, as now.
-- **Left mid-way**, a stage is offered again at the next launch (`meta/resume.ts`, unchanged).
+- **Left mid-way**, a stage is offered again at the next launch (`meta/resume.ts`; built 2026-12-27).
 
 ### The hall by stage
 
@@ -345,9 +345,11 @@ or differs from it:
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
   *Built (2026-12-26)* on the save's own stages, behind the development switch `?stages` (docs/design.md
   "Chapter path"). **What has to change when the stages ship**: `stagesLive` in `client/src/meta/stagesLive.ts`
-  answers true; a new save's first run is stage 1-1 (section 10), not the short open-field run; a stage
-  closed halfway can be resumed (`RunFlow.keep` skips the yards). Done since (2026-12-27): the pay, what a stage counts, what a
-  fifth stage's results name, and hard mode's locked line, which asks for 12 of the 15 stars (`lobby.hardLockedStages`).
+  answers true. Done since (2026-12-27): the pay, what a stage counts, what a
+  fifth stage's results name, and hard mode's locked line, which asks for 12 of the 15 stars (`lobby.hardLockedStages`);
+  a new save's first run is its own stage 1-1 (section 10, `client/src/ui/shell/shellOpening.ts`), and a save that played
+  the short run and won no stage opens in the lobby on 1-1; a stage closed halfway is offered again at the next launch
+  (`RunFlow.keep`, `client/src/meta/resume.ts`) and paid once. A dev link's stages, challenges and trials are not kept.
 - **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
   `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
   small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.

@@ -3,7 +3,7 @@ import type { MonkId } from '@hk/engine';
 import type { Art, Game } from '../../game/Game';
 import { DragStick, STICK_RADIUS } from '../../game/dragStick';
 import type { LevelSettings, QualityMode } from '../../game/quality';
-import { playsFresh, type SceneOptions } from '../../game/scene';
+import { liveStage, playsFresh, type SceneOptions } from '../../game/scene';
 import { BALANCE } from '../../meta/balance';
 import { EXPERIMENTS, enroll, experimentTag, forcedArms } from '../../meta/experiments';
 import { backQuiet } from '../../meta/back';
@@ -264,7 +264,7 @@ export class Shell {
       relobby: (save) => this.relobby(save),
       play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
       playStage: (chapter, stage, hard) => {
-        Object.assign(this.scene, { yard: 'five', stage: { chapter, stage, hard, live: true }, kit: null });
+        Object.assign(this.scene, liveStage(chapter, stage, hard));
         void this.play(chapter, undefined, null, 'yard');
       },
       settingsAgain: () => this.showLobby('settings'),

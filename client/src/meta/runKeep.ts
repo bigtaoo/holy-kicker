@@ -27,7 +27,7 @@ export function loadRun(kv: KeyValueStore): SavedRun | null {
     const raw = JSON.parse(text) as Partial<Stored> | null;
     if (!raw?.snap) return null;
     const state = restoreState(raw.snap);
-    // only a chapter run with its one hero is kept
+    // only a chapter's or a stage's run with its one hero is kept
     if (!state || !(state.config?.waves > 0) || state.players?.length !== 1 || !(state.wave >= 1)) return null;
     return { state, freeRevives: count(raw.freeRevives), kills: count(raw.kills), elites: count(raw.elites), bosses: count(raw.bosses) };
   } catch {
