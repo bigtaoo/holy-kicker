@@ -14,9 +14,11 @@ export interface StageReward {
   stars: number;
   copper: number;
   drops: readonly Drop[];
-  /** What the stage's chest held; null when it gave none. */
-  chest: { copper: number; jade: number } | null;
-  /** It opened something new (a relic, a monk, hard mode), which the full results tell. */
+  /** Its chest now waits on the lobby's path, whose tap pays it (meta/stageClear.ts openStageChest). */
+  chest: boolean;
+  /** Lanterns for a running lantern fair (meta/events.ts). */
+  lanterns?: number;
+  /** It brought something the full results have to tell (a relic, a monk, hard mode, a first run's gift). */
   opens?: boolean;
 }
 
@@ -24,6 +26,12 @@ export interface StageReward {
 export function endsOnStrip(stage: number, reward: StageReward | null): reward is StageReward {
   return reward !== null && stage < STAGE.count && !reward.opens;
 }
+
+/** The ad's double beside the copper: not offered (no ad, no copper), a button, an ad playing, or paid. */
+export type DoubleOffer = 'hidden' | 'offered' | 'playing' | 'paid';
+
+/** The copper the strip shows: twice the stage's once the ad has paid. */
+export const shownCopper = (reward: StageReward, offer: DoubleOffer): number => reward.copper * (offer === 'paid' ? 2 : 1);
 
 export interface Box {
   /** The middle. */

@@ -6,7 +6,7 @@ import { beadRow, litBeads, type Bead } from './beads';
 // Where they all sit and which are lit; pure, so it is tested without Pixi (view: stageStringView.ts).
 
 /** The string's length in the yards; the hall's is shorter, as no yard is left to fill. */
-export const STAGE_STRING_W = 470;
+const STAGE_STRING_W = 470;
 /** The room each kind of bead takes along the cord, and its radius. */
 const DONE = { room: 50, r: 19 };
 const AHEAD = { room: 38, r: 12 };

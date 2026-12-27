@@ -12,6 +12,7 @@ export const corgiId: Table<typeof corgiEn> = {
     chapterTitle: 'Planet {n}: {name}',
     unlockAtChapter: 'Tamatkan planet {n} untuk membuka',
     hardLocked: 'Tamatkan planet ini dengan 3 bintang untuk membuka mode sulit',
+    hardLockedStages: 'Raih {n} dari {of} bintang di planet ini untuk membuka mode sulit',
     relic: 'Senjata',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiId: Table<typeof corgiEn> = {
     cleared: 'Planet tamat!',
     hardCleared: 'Planet sulit tamat!',
     hardUnlocked: '3 bintang! Mode sulit planet ini terbuka',
+    hardUnlockedStages: '{n} bintang! Mode sulit planet ini terbuka',
     copper: 'Baut +{n}',
     nextChapter: 'Planet berikutnya',
     grit: 'Tekad ×{n}: percobaan berikutnya di sini lebih kuat',

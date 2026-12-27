@@ -11,6 +11,7 @@ export const corgiEs: Table<typeof corgiEn> = {
     chapterTitle: 'Planeta {n}: {name}',
     unlockAtChapter: 'Supera el planeta {n} para desbloquear',
     hardLocked: 'Supera este planeta con 3 estrellas para abrir el modo difícil',
+    hardLockedStages: 'Consigue {n} de {of} estrellas en este planeta para abrir el modo difícil',
     relic: 'Arma',
   },
   monk: {
@@ -253,6 +254,7 @@ export const corgiEs: Table<typeof corgiEn> = {
     cleared: '¡Planeta superado!',
     hardCleared: '¡Planeta difícil superado!',
     hardUnlocked: '¡3 estrellas! Modo difícil de este planeta abierto',
+    hardUnlockedStages: '¡{n} estrellas! Modo difícil de este planeta abierto',
     copper: 'Tornillos +{n}',
     nextChapter: 'Siguiente planeta',
     grit: 'Tesón ×{n}: tu próximo intento en este planeta será más fuerte',

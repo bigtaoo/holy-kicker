@@ -12,6 +12,7 @@ export const corgiPl: Table<typeof corgiEn> = {
     chapterTitle: 'Planeta {n}: {name}',
     unlockAtChapter: 'Ukończ planetę {n}, by odblokować',
     hardLocked: 'Ukończ tę planetę na 3 gwiazdki, by otworzyć tryb trudny',
+    hardLockedStages: 'Zdobądź {n} z {of} gwiazdek na tej planecie, by otworzyć tryb trudny',
     relic: 'Broń',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiPl: Table<typeof corgiEn> = {
     cleared: 'Planeta ukończona!',
     hardCleared: 'Trudna planeta ukończona!',
     hardUnlocked: '3 gwiazdki! Tryb trudny tej planety otwarty',
+    hardUnlockedStages: '{n} gwiazdek! Tryb trudny tej planety otwarty',
     copper: 'Śrubki +{n}',
     nextChapter: 'Następna planeta',
     grit: 'Zawziętość ×{n}: następna próba na tej planecie jest silniejsza',

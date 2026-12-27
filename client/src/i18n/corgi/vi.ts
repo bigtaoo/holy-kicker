@@ -12,6 +12,7 @@ export const corgiVi: Table<typeof corgiEn> = {
     chapterTitle: 'Hành tinh {n}: {name}',
     unlockAtChapter: 'Qua hành tinh {n} để mở',
     hardLocked: 'Qua hành tinh này với 3 sao để mở chế độ Khó',
+    hardLockedStages: 'Đạt {n}/{of} sao trên hành tinh này để mở chế độ Khó',
     relic: 'Vũ khí',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiVi: Table<typeof corgiEn> = {
     cleared: 'Qua hành tinh!',
     hardCleared: 'Qua hành tinh khó!',
     hardUnlocked: '3 sao! Đã mở chế độ Khó của hành tinh này',
+    hardUnlockedStages: '{n} sao! Đã mở chế độ Khó của hành tinh này',
     copper: 'Ốc vít +{n}',
     nextChapter: 'Hành tinh tiếp theo',
     grit: 'Kiên cường ×{n}: lần thử tiếp theo ở đây mạnh hơn',

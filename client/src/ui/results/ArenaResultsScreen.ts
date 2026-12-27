@@ -2,8 +2,6 @@ import { Container, type Text, type Texture } from 'pixi.js';
 import { t } from '../../i18n';
 import type { ArenaReward } from '../../meta/arena';
 import { iconSprite, type IconSheet } from '../hud/buildBar';
-import { StageStringView } from '../hud/stageStringView';
-import { STAGE_STRING_W } from '../hud/stageString';
 import { clockTenths } from '../hud/clearTime';
 import { menuCover } from '../lobby/lobbyBars';
 import { blockTop } from './ResultsScreen';
@@ -18,6 +16,7 @@ import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 import { spot } from '../layout/spots';
 import { ribbon } from './resultsNews';
+import { stageLine } from './stageLine';
 import { StepReveal } from './stepReveal';
 
 // The results of an arena run (docs/design.md "Arena"): the wave reached and the time survived, a
@@ -51,17 +50,6 @@ const CARD_W = 920;
 const INNER_W = 840;
 const BTN_W = 450;
 const BTN_H = 140;
-
-/** A stage's string of yards, large and centred. */
-function stageLine(y: NonNullable<ArenaRun['yards']>): Container {
-  const string = new StageStringView();
-  string.set(y.n, y.total, y.done);
-  const c = new Container();
-  c.addChild(string.view);
-  c.pivot.x = STAGE_STRING_W / 2;
-  c.scale.set(1.65);
-  return c;
-}
 
 export class ArenaResultsScreen implements Screen {
   readonly results = true;

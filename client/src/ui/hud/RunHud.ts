@@ -174,8 +174,8 @@ export class RunHud implements Screen {
   }
 
   /** The run was a stage, and won: what it paid on a strip, with the way on under it. */
-  showStrip(reward: StageReward, actions: StageStripActions): void {
-    this.strip = new StageStripView(reward, actions, this.icons, this.keys);
+  showStrip(reward: StageReward, actions: StageStripActions, adAvailable?: Promise<boolean>): void {
+    this.strip = new StageStripView(reward, actions, this.icons, this.keys, adAvailable);
     this.view.addChild(this.strip.view);
     if (this.frame) this.drawOverlay(this.frame);
   }

@@ -39,8 +39,8 @@ const at = (run: LiveRun) => {
   return { chapter, stage, hard: !!hard };
 };
 const strip = (run: LiveRun) => run.until(() => run.texts().includes(t('results.nextStage')));
-async function toLobby(run: LiveRun, button = 'results.lobby'): Promise<void> {
-  await tapWhenUp(run, button);
+async function toLobby(run: LiveRun): Promise<void> {
+  await tapWhenUp(run, 'results.lobby');
   await run.until(() => run.shell.place() === 'lobby');
   await run.tick(5);
 }
@@ -100,7 +100,11 @@ describe('a stage from the lobby', { timeout: 60_000 }, () => {
     expect(save.stars[1]).toBe(3);
     expect(sent.to('/v1/runs')).toHaveLength(1);
     expect(sent.events('run_end')).toEqual([expect.objectContaining({ chapter: 2, stage: 5, won: true })]);
-    await toLobby(run, 'common.continue');
+    // the main button goes on to chapter 3; the other one leads here
+    const collect = run.texts().find((x) => x.startsWith('Collect '));
+    tap(findTap(run.app.stage, collect!)!);
+    await run.until(() => run.shell.place() === 'lobby');
+    await run.tick(5);
     expect(run.texts()).toContain(play('3-1'));
   });
 

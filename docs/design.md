@@ -676,7 +676,8 @@ under it (the user's pick of three layouts, 2026-12-25). Its facts and places ar
 - Stars stand under each stage, the chapter's total under the title, and one line at the foot says
   how the three are won, in their order.
 - **A chest at each stage's corner**: dark until the stage is cleared, on a saffron disc with a red
-  dot while it waits, gone once taken. It opens on a tap of its own, apart from its stage.
+  dot while it waits, gone once taken. It opens on a tap of its own, apart from its stage, and that tap is
+  the only thing that pays it; the run's strip and results just show it.
 - The arrows and the title are the wave card's (`ui/lobby/chapterHead.ts`); the leaderboard's button
   stands at the total's right.
 - Landscape has less room over PLAY than the card is tall, so there it moves up to stay clear of it.

@@ -255,6 +255,7 @@ export const runPl: Table<typeof runEn> = {
     lobby: 'Wróć do lobby',
     stage: 'Poziom {n}',
     nextStage: 'Następny poziom',
+    stageCleared: 'Poziom ukończony!',
     yards: 'Oczyszczone dziedzińce: {n}/{total}',
     mergeStep: 'Ekwipunek do połączenia ×{n}',
     goMerge: 'Połącz',

@@ -12,6 +12,7 @@ export const corgiTr: Table<typeof corgiEn> = {
     chapterTitle: 'Gezegen {n}: {name}',
     unlockAtChapter: 'Açmak için {n}. gezegeni geç',
     hardLocked: 'Zor modu açmak için bu gezegeni 3 yıldızla geç',
+    hardLockedStages: 'Zor modu açmak için bu gezegende {of} yıldızdan {n} tanesini topla',
     relic: 'Silah',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiTr: Table<typeof corgiEn> = {
     cleared: 'Gezegen geçildi!',
     hardCleared: 'Zor gezegen geçildi!',
     hardUnlocked: '3 yıldız! Bu gezegenin zor modu açıldı',
+    hardUnlockedStages: '{n} yıldız! Bu gezegenin zor modu açıldı',
     copper: 'Cıvata +{n}',
     nextChapter: 'Sonraki gezegen',
     grit: 'Azim ×{n}: bu gezegendeki sonraki deneme daha güçlü',

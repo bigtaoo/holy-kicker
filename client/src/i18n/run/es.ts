@@ -255,6 +255,7 @@ export const runEs: Table<typeof runEn> = {
     lobby: 'Volver al lobby',
     stage: 'Nivel {n}',
     nextStage: 'Siguiente nivel',
+    stageCleared: '¡Nivel superado!',
     yards: 'Patios despejados: {n}/{total}',
     mergeStep: 'Equipo para fusionar ×{n}',
     goMerge: 'Fusionar',

@@ -254,6 +254,7 @@ export const runPt: Table<typeof runEn> = {
     lobby: 'Voltar ao lobby',
     stage: 'Fase {n}',
     nextStage: 'Próxima fase',
+    stageCleared: 'Fase concluída!',
     yards: 'Pátios limpos: {n}/{total}',
     mergeStep: 'Equipamento para fundir ×{n}',
     goMerge: 'Fundir',

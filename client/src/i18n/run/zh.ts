@@ -254,6 +254,7 @@ export const runZh: Table<typeof runEn> = {
     lobby: '回大厅',
     stage: '第 {n} 关',
     nextStage: '下一关',
+    stageCleared: '本关通过！',
     yards: '清空院子 {n}/{total}',
     mergeStep: '可合成装备 ×{n}',
     goMerge: '去合成',

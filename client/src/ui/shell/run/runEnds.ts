@@ -114,8 +114,8 @@ export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: nu
 }
 
 /**
- * A yard run's end (?direct&yard, or a stage from the lobby): how far it came, on the arena's card, with nothing paid, and
- * again in the same mode. A stage was reported, and a won one of the lobby's kept, before this (runFlow.ts, stageEnd.ts).
+ * The end of a yard run with nothing of the save's in it (?direct&yard, a prototype's or a stage from a link): how far it
+ * came, on the arena's card, with nothing paid, and again in the same mode. A stage from the lobby pays (stageEnd.ts).
  */
 export function settleYard(h: RunHost, s: SimState): void {
   h.perf()?.end();

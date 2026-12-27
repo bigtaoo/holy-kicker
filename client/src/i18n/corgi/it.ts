@@ -11,6 +11,7 @@ export const corgiIt: Table<typeof corgiEn> = {
     chapterTitle: 'Pianeta {n}: {name}',
     unlockAtChapter: 'Completa il pianeta {n} per sbloccarlo',
     hardLocked: 'Completa questo pianeta con 3 stelle per aprire la modalità difficile',
+    hardLockedStages: 'Ottieni {n} stelle su {of} su questo pianeta per aprire la modalità difficile',
     relic: 'Arma',
   },
   monk: {
@@ -253,6 +254,7 @@ export const corgiIt: Table<typeof corgiEn> = {
     cleared: 'Pianeta completato!',
     hardCleared: 'Pianeta difficile completato!',
     hardUnlocked: '3 stelle! Modalità difficile del pianeta aperta',
+    hardUnlockedStages: '{n} stelle! Modalità difficile del pianeta aperta',
     copper: 'Bulloni +{n}',
     nextChapter: 'Pianeta successivo',
     grit: 'Tenacia ×{n}: il prossimo tentativo su questo pianeta è più forte',

@@ -11,6 +11,7 @@ export const monkId: Table<typeof monkEn> = {
     chapterTitle: 'Bab {n}: {name}',
     unlockAtChapter: 'Tamatkan bab {n} untuk membuka',
     hardLocked: 'Tamatkan bab ini dengan 3 bintang untuk membuka mode sulit',
+    hardLockedStages: 'Raih {n} dari {of} bintang di bab ini untuk membuka mode sulit',
     relic: 'Pusaka',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkId: Table<typeof monkEn> = {
     cleared: 'Bab tamat!',
     hardCleared: 'Bab sulit tamat!',
     hardUnlocked: '3 bintang! Mode sulit bab ini terbuka',
+    hardUnlockedStages: '{n} bintang! Mode sulit bab ini terbuka',
     copper: 'Tembaga +{n}',
     nextChapter: 'Bab berikutnya',
     grit: 'Tekad ×{n}: percobaan berikutnya di sini lebih kuat',

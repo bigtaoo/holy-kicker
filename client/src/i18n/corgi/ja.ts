@@ -12,6 +12,7 @@ export const corgiJa: Table<typeof corgiEn> = {
     chapterTitle: '惑星{n}：{name}',
     unlockAtChapter: '惑星{n}クリアで解放',
     hardLocked: 'この惑星を星3でクリアするとハードモード解放',
+    hardLockedStages: 'この惑星で星を{of}個中{n}個集めるとハードモード解放',
     relic: '武器',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiJa: Table<typeof corgiEn> = {
     cleared: '惑星クリア！',
     hardCleared: 'ハード惑星クリア！',
     hardUnlocked: '星3！この惑星のハードモード解放',
+    hardUnlockedStages: '星{n}個！この惑星のハードモード解放',
     copper: 'ボルト +{n}',
     nextChapter: '次の惑星へ',
     grit: '不屈 ×{n}：次の挑戦はもっと強くなる',

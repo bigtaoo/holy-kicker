@@ -10,7 +10,7 @@ import { unlockedRelics } from './unlocks';
 // BALANCE.stages.yardWaves waves, so a stage of five pays a chapter's twenty in the time of twenty.
 
 /** The yards of a stage and its hall. */
-const YARDS = 5;
+export const YARDS = 5;
 
 export interface StageResult {
   chapter: number;
@@ -33,10 +33,10 @@ export interface StagePay {
   copper: number;
   xp: number;
   stars: number;
-  /** The stage's chest, on its first clear. */
+  /** The stage's chest, on its first clear: what waits on the lobby's path, whose tap pays it (stageClear.ts openStageChest). */
   chest: { copper: number; jade: number } | null;
   drops: Drop[];
-  /** Whether the loss adds to the grit (only on the first uncleared stage, which the caller knows). */
+  /** Whether the loss got far enough to add to the grit (only on the first uncleared stage: stageSettle.ts). */
   grit: boolean;
 }
 

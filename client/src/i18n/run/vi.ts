@@ -255,6 +255,7 @@ export const runVi: Table<typeof runEn> = {
     lobby: 'Về sảnh',
     stage: 'Màn {n}',
     nextStage: 'Màn tiếp theo',
+    stageCleared: 'Đã qua màn!',
     yards: 'Đã dọn sân: {n}/{total}',
     mergeStep: 'Trang bị có thể ghép ×{n}',
     goMerge: 'Đi ghép',
