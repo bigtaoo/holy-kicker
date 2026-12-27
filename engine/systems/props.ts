@@ -29,8 +29,11 @@ export function mapSystem(s: SimState, events: SimEvent[]): void {
     if (!s.yard) keepNear(s, p);
     kick(s, events);
     if (s.yard) {
-      markStep(s, events, (pay) => burnAltar(s, events, pay));
-      if (map === 5) erupt(s);
+      // in a yard without the mark the ground is there for the late mobs alone
+      if (s.yard.stage?.sign === 'mark') {
+        markStep(s, events, (pay) => burnAltar(s, events, pay));
+        if (map === 5) erupt(s);
+      }
     } else if (map === 1) altar(s, events, p);
     else if (map === 2) float(s, 'bubble', MAP_RULES.bubble.max, MAP_RULES.bubble.every, MAP_RULES.bubble.radius);
     else if (map === 3) float(s, 'pillar', MAP_RULES.pillar.count, MAP_RULES.pillar.every, MAP_RULES.pillar.radius);

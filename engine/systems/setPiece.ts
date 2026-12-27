@@ -7,7 +7,7 @@ import { extraKind, MARSH, mapOf, TEMPLE, type MobKind } from '../config';
 import type { SimEvent } from '../events';
 import { CLEAR, terrainOf } from '../obstacles';
 import { teleport, type Body, type SimState } from '../state';
-import { STAGE, stageRun } from '../stage';
+import { ownEvent, STAGE, stageRun } from '../stage';
 import { YARD, yardGates, yardHalf, YARD_SIDES, type SetKind, type SetPiece, type Yard } from '../yard';
 import { riseAgain } from './combat';
 import { standing } from './ghost';
@@ -31,8 +31,7 @@ export function setOn(s: SimState, wave: number): SetKind | null {
   const c = s.config;
   if (!stageRun(c) || c.firstRun || !STAGE.set.waves.includes(wave)) return null;
   if (c.chapter === 1 && (c.stage ?? 1) === 1) return null;
-  const sign = s.yard?.stage?.sign;
-  if (sign === 'coin' || sign === 'bell' || sign === 'mark') return null;
+  if (ownEvent(s.yard?.stage?.sign)) return null;
   return OF_MAP[mapOf(c.chapter)] ?? null;
 }
 

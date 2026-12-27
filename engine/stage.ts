@@ -1,6 +1,7 @@
 import { CHAPTER_RAMP, ladder, LADDER, rampChapter } from './chapters';
 import type { RunConfig } from './config';
 import type { Door, SignId } from './doors';
+import { LATE } from './maps';
 import { ticks, toFp } from './math/fixed';
 import { HARD_HURT, ofChapter, ofRow, STAGE_ROWS } from './stageRows';
 import type { SiteKind } from './variety';
@@ -75,6 +76,8 @@ export const STAGE = {
     mosquitoes: { count: 12, held: 12 },
     pair: { count: 2, held: 5 },
   },
+  /** The late mobs (docs/yard-late-mobs.md; systems/late.ts; their own numbers: maps.ts LATE) come from yard `yard` on to the hall. */
+  late: { yard: 2 },
   hall: {
     /** From the hero's entrance to the foe's, through the far gate. */
     foeTicks: ticks(3),
@@ -135,6 +138,14 @@ export function stageRun(c: RunConfig): boolean {
 /** Whether wave `wave` of the run is its hall. */
 export function hallWave(c: RunConfig, wave: number): boolean {
   return stageRun(c) && wave > STAGE.waves;
+}
+
+/** Whether a door's sign gives its yard an event of its own: neither a map's set wave nor the late mobs come into it. */
+export const ownEvent = (sign: SignId | null | undefined): boolean => sign === 'coin' || sign === 'bell' || sign === 'mark';
+
+/** Whether the late mobs come into yard `y` of the run. */
+export function lateYard(c: RunConfig, y: Yard): boolean {
+  return stageRun(c) && c.chapter >= LATE.mask.from && y.n >= STAGE.late.yard && y.n < YARD.yards && !ownEvent(y.stage?.sign);
 }
 
 /** Entry of the run's stage in a STAGE table. */

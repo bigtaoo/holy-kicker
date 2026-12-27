@@ -51,6 +51,11 @@ export function wallPoint(s: SimState, b: Body): void {
  */
 function yardPoint(s: SimState, y: Yard, b: Body): void {
   const at = s.ai.int(100) < YARD.sidePercent ? y.side : y.stage && y.n > 1 ? LATER_SIDES[s.ai.int(LATER_SIDES.length)] : s.ai.int(4);
+  sidePoint(s, at, b);
+}
+
+/** Puts `b` in a gate of the yards' side `at` (an index of YARD_SIDES). */
+export function sidePoint(s: SimState, at: number, b: Body): void {
   const g = yardGates(s.config.wide === true)[at * 3 + s.ai.int(3)];
   const along = s.ai.range(-YARD.gateHalf, YARD.gateHalf);
   const depth = YARD.inset + s.ai.range(0, YARD.gateDepth);
