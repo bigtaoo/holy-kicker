@@ -210,7 +210,8 @@ everything else stays:
   this order and then from the top; the open field keeps its rotation (`rotationLoadout`), and a week picked by
   hand in `weeklies.ts` overrides both. The open field's loadouts do not carry over: of the ten weeks its
   rotation had next, the skilled bot without gear won none of 8 runs in six. The ten were picked from bot
-  runs on stage 5 of each chapter (2026-12-27; no gear, no mutator, seeds of their own):
+  runs on stage 5 of each chapter (2026-12-27; no gear, no mutator, seeds of their own, before the set waves of
+  [yard-map-waves.md](yard-map-waves.md) came to maps 1, 2 and 4, which eight of the ten play on):
 
   | | Chapter | Relic, monk | Sutra left out | Bot wins |
   | --- | --- | --- | --- | --- |
