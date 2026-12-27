@@ -95,7 +95,7 @@ from the sibling project `D:\daydayup`; look there first before inventing platfo
   `?direct&yard=8-3` plays stage 3 of chapter 8 in walled yards (`?direct&yard` stage 1-1; the prototype's `=five`, `=single`, `=open`: docs/yard.md;
   nothing is saved, `?yard` alone does nothing);
   `?monk=fat` (or `novice`) plays as that monk whatever the save says; `?challenge` shows a daily
-  and a weekly challenge made up on the device when offline (online the server's record wins);
+  and a weekly challenge made up on the device when offline (online the server's record wins), with `?stages` as yard stages;
   `?challenge=settle` treats the weeks in the save as closed, so their reward card shows now.
   `?stages` puts the yard stages in the lobby: the save's own path, played by PLAY and kept when won (docs/design.md "Chapter path"; without it the lobby plays the open-field chapters, as every release does);
   `?gate=stop` (or `reload`) shows the kill switch's page instead of the game (docs/platforms.md "Kill switch"; `node build/gate.mjs` sets its rules on the server).

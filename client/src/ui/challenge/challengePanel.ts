@@ -1,10 +1,9 @@
 import { Container } from 'pixi.js';
-import { challengeBoardId, topPercent, type Challenge } from '@hk/protocol';
+import { challengeBoardId, STAGES, topPercent, type Challenge } from '@hk/protocol';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
-import { BALANCE } from '../../meta/balance';
 import { reachedWave } from '../shell/run/runSummary';
-import { milestonePay } from '../../meta/challenge';
+import { milestonePay, milestonesOf } from '../../meta/challenge';
 import { THEME } from '../../theme';
 import { rowName } from './boardNames';
 import type { BoardUi } from './boardUi';
@@ -12,7 +11,8 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import type { DailyView, WeeklyView } from './challengeFlow';
 import type { ChallengeLobby, ChallengeTab } from './challengeUi';
 import { isWideFrame } from '../hud/hudLayout';
-import { breakAtPause, mutatorLine, ruleLines, weeklyPage, weeklyRules, type Rules } from './weeklyPage';
+import { breakAtPause, mutatorLine, placeLine, ruleLines, stageRule, weeklyPage, weeklyRules, weeklyRulesEnd,
+  type Rules } from './weeklyPage';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
@@ -46,6 +46,8 @@ const WEEKLY_H = 1490;
  */
 const DAILY_SPLIT = 470;
 const WEEKLY_SPLIT = 665;
+/** What the box keeps under a page's last line: a gap and the back button. */
+const FOOT = 170;
 /** The first line under the tabs, where the right-hand column starts. */
 const FIRST_LINE = 165;
 
@@ -58,7 +60,7 @@ export function challengePanel(o: ChallengePanelOptions, w: number, h: number): 
   const box = new Container();
   // each tab's wrapped rules push what follows down, and each page's box ends under its own
   // buttons; the box's top stays put when the tab changes, where the taller page's would be
-  const daily = lobby.daily ? dailyRules(mutatorLine(lobby.daily.challenge.mutator)) : null;
+  const daily = lobby.daily ? dailyRules(lobby.daily) : null;
   const weekly = lobby.weekly ? weeklyRules(lobby.weekly, BOX_W) : null;
   const wide = isWideFrame({ w, h });
   // on a landscape frame the right-hand column rises by `lift`, and so does the box's foot
@@ -66,7 +68,9 @@ export function challengePanel(o: ChallengePanelOptions, w: number, h: number): 
   const dailySplit = daily && split(DAILY_SPLIT, daily);
   const weeklySplit = weekly && split(WEEKLY_SPLIT, weekly);
   const dailyH = daily ? DAILY_H + daily.grow - dailySplit!.lift : 0;
-  const weeklyH = weekly ? WEEKLY_H + weekly.grow - weeklySplit!.lift : 0;
+  // a stage has a rule more: its landscape box still ends under the rules, which reach below the right-hand column
+  const foot = weekly && lobby.weekly!.challenge.stage !== undefined ? weeklyRulesEnd(lobby.weekly!, weekly) + FOOT : 0;
+  const weeklyH = weekly ? Math.max(WEEKLY_H + weekly.grow - weeklySplit!.lift, foot) : 0;
   const boxH = tab === 'weekly' ? weeklyH : dailyH;
   const tallest = Math.max(dailyH, weeklyH);
   const scale = Math.min(1, (h - 40) / tallest);
@@ -119,8 +123,7 @@ function weeklyBody(o: ChallengePanelOptions, box: Container, top: number, wk: W
     play: () => o.play(wk.challenge, chapter),
     ranks: fetchBoard && (() =>
       o.boards.show(
-        { id: wk.board, title: t('weekly.title'), sub: t('lobby.chapterTitle', { n: chapter, name: chapterName(chapter) }),
-          color: COLORS.saffron },
+        { id: wk.board, title: t('weekly.title'), sub: placeLine(wk.challenge, chapter), color: COLORS.saffron },
         fetchBoard,
         watch && ((row, topRun, from) => watch(wk.board, topRun, rowName(row), from)),
       )),
@@ -136,8 +139,11 @@ function dailyBody(o: ChallengePanelOptions, box: Container, top: number,
   rules.view.y = top + (mutatorLine(d.challenge.mutator) ? 203 : 225);
   box.addChild(rules.view);
   add(t('challenge.milestones'), 48, COLORS.text, 470 + grow);
-  BALANCE.challenge.milestones.forEach((m, i) =>
-    box.addChild(milestoneRow(o.icons, milestonePay(m, d.chapter), top + grow + 560 + i * 90, d.state === 'done'))
+  const stage = d.challenge.stage !== undefined;
+  milestonesOf(stage).forEach((m, i) =>
+    box.addChild(
+      milestoneRow(o.icons, milestoneName(m.wave, stage), milestonePay(m, d.chapter), top + grow + 560 + i * 90, d.state === 'done'),
+    )
   );
   // the streak and what its next day pays, then where the day stands: time left, done (with the
   // board share once known, or the day's best offline), or update
@@ -169,8 +175,7 @@ function dailyBody(o: ChallengePanelOptions, box: Container, top: number,
   if (fetchBoard) {
     buttons.push(button(t('board.button'), 360, 140, () => {
       const id = challengeBoardId(d.challenge.id, d.challenge.engine, d.chapter, THEME);
-      o.boards.show({ id, title: t('challenge.title'), sub: t('lobby.chapterTitle', { n: d.chapter, name: chapterName(d.chapter) }),
-        color: COLORS.saffron }, fetchBoard);
+      o.boards.show({ id, title: t('challenge.title'), sub: placeLine(d.challenge, d.chapter), color: COLORS.saffron }, fetchBoard);
     }, { fill: COLORS.panelLocked, size: 52 }));
   }
   buttons.forEach((b, i) => {
@@ -199,11 +204,17 @@ function streakRow(icons: IconSheet, d: DailyView, y: number): Container {
   return row;
 }
 
-/** "Clear wave N" and what it pays, copper and jade, on one row. */
-function milestoneRow(icons: IconSheet, m: { wave: number; copper: number; jade: number }, y: number, dim: boolean): Container {
+/** What a milestone asks: a wave cleared, or on a stage the yard it ends (its last is the hall). */
+function milestoneName(wave: number, stage: boolean): string {
+  if (!stage) return t('challenge.wave', { wave });
+  return wave >= STAGES.waves ? t('challenge.hall') : t('challenge.yard', { n: wave / STAGES.yardWaves });
+}
+
+/** A milestone's `text` and what it pays, copper and jade, on one row. */
+function milestoneRow(icons: IconSheet, text: string, m: { copper: number; jade: number }, y: number, dim: boolean): Container {
   const row = new Container();
   row.y = y;
-  const name = label(t('challenge.wave', { wave: m.wave }), 48, dim ? COLORS.dim : COLORS.text, { align: 'left' });
+  const name = fit(label(text, 48, dim ? COLORS.dim : COLORS.text, { align: 'left' }), 450);
   name.anchor.set(0, 0.5);
   name.x = -400;
   row.addChild(name);
@@ -223,15 +234,19 @@ function milestoneRow(icons: IconSheet, m: { wave: number; copper: number; jade:
   return row;
 }
 
-/** The daily's rules: they once had 56 a line; 24 more keeps them off the milestones' title. */
 /**
  * The daily's rules, headed by its mutator line if any: a long one ("Elite waves: one more elite on
  * every elite wave") breaks at its colon at full size instead of shrinking, and what it adds over
- * the one line it once had moves the page down.
+ * the one line it once had moves the page down. The rules once had 56 a line; 24 more keeps them
+ * off the milestones' title.
  */
-function dailyRules(mutator: string | null): Rules {
+function dailyRules(d: DailyView): Rules {
+  const mutator = mutatorLine(d.challenge.mutator);
   const width = BOX_W - 100;
-  const rules = ruleLines(['challenge.rule1', 'challenge.rule2', 'challenge.rule3'], width);
+  const rules = ruleLines(
+    [...stageRule(d.challenge, d.chapter), t('challenge.rule1'), t('challenge.rule2'), t('challenge.rule3')],
+    width,
+  );
   if (!mutator) return { view: rules, grow: Math.max(0, rules.height + 24 - 3 * 56) };
   const view = new Container();
   const head = label(mutator, 48, COLORS.saffron, { lineHeight: 58 });

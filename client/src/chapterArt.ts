@@ -243,13 +243,14 @@ async function freeChapterArt(art: Art, chapter: number): Promise<void> {
 /**
  * Everything a run of `chapter` as `monk` draws: frees what no chapter near it draws first (so a
  * phone never holds every chapter's horde), loads the chapter's art and the monk's rig, then
- * sends them to the GPU now rather than the first time a mob or the boss comes on.
+ * sends them to the GPU now rather than the first time a mob or the boss comes on. A run in yards the
+ * scene does not ask for (a challenge's stage, its replay) says so with `yards`.
  */
-export async function loadRunArt(renderer: Renderer, platform: Platform, scene: Scene, art: Art, chapter: number,
-  monk: MonkId): Promise<void> {
+export async function loadRunArt(renderer: Renderer, platform: Platform, scene: Scene, art: Art, chapter: number, monk: MonkId,
+  yards = false): Promise<void> {
   await freeChapterArt(art, chapter);
   await Promise.all([loadChapterArt(platform, scene, art, chapter), loadMonkArt(platform, art, monk),
-    scene.yard && scene.yard !== 'open' ? loadYardArt(platform, art, mapOf(chapter)) : null]);
+    yards || (scene.yard && scene.yard !== 'open') ? loadYardArt(platform, art, mapOf(chapter)) : null]);
   warmTextures(renderer, art);
   // art that joined the late queue (the temple mobs) uploads once it is in, not on its first draw
   if (!lateArtReady()) void lateArt().then(() => warmTextures(renderer, art));

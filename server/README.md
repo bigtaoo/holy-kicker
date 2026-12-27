@@ -97,11 +97,11 @@ engine's own `stageConfig` for that chapter and stage, no development field (`pl
 caps, up to 3 revives; the first run's config only on 1-1 in normal mode. The verdict is `config` when
 the replay's stage is another than the entry's, or when an older engine has no stages.
 
-**Stage challenges** (docs/live-ops.md "As stages"; off, no release's client can play them). The daily
+**Stage challenges** (docs/live-ops.md "As stages"; built on both sides, off in every release). The daily
 as stage 2 of the player's furthest chapter and the weekly as the fifth stage of its chapter, both 17
 waves: a record with a `stage` is one, a record without is today's. One constant turns them on,
-`STAGE_CHALLENGES_FROM` in src/challenge.ts: null, or the first `ENGINE_VERSION` whose client plays
-them. `GET /v1/challenge` answers stage records only to a client that names such an engine
+`STAGE_CHALLENGES_FROM` in src/challengeWire.ts, read by the client too (its offline daily takes the same
+form): null, or the first `ENGINE_VERSION` whose client plays them. `GET /v1/challenge` answers stage records only to a client that names such an engine
 (`?engine=`); one that names none, a malformed one or an older one gets today's records, and a run is
 checked against the form its replay's engine was given. Set it in the push that raises
 `ENGINE_VERSION`: boards are per engine, so no board then mixes the two forms. A stage challenge's run

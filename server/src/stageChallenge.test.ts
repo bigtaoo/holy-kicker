@@ -1,10 +1,11 @@
 import { ENGINE_VERSION, Engine, SIGN_IDS, STATS, stageConfig, type RunConfig } from '@hk/engine';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { DAY_MS, STAGE_CHALLENGES_FROM, WEEK_MS, challengeFor, dailyOf, misfit, playsStages, weeklyOf } from './challenge';
+import { DAY_MS, WEEK_MS, challengeFor, dailyOf, misfit, playsStages, weeklyOf } from './challenge';
 import { ahead, challengeUpdate, type ChallengeDoc } from './challengeDocs';
 import { engineFor } from './engines';
 import { MemoryStore } from './memoryStore';
-import { STAGES, challengeBoardId, type Challenge, type ChallengeBoardReply, type ReplayWire, type RunEntry } from './protocol';
+import { STAGES, STAGE_CHALLENGES_FROM, challengeBoardId, type Challenge, type ChallengeBoardReply, type ReplayWire,
+  type RunEntry } from './protocol';
 import { ResimQueue } from './resimQueue';
 import { route, type Deps, type Req } from './routes';
 import { checkChallengeRun } from './rules';

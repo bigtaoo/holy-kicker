@@ -1,6 +1,6 @@
 import { ENGINE_VERSION, MONK_IDS, MUTATOR_IDS, RELIC_IDS, SUTRA_IDS } from '@hk/engine';
-import { CHALLENGE_ID, DAILY_WAVES, DAY_MS, LATE_MS, STAGES, WEEK_MS, dailyChallenge, dailySeed, weekIdOf, weekStart, ymdOf, type Challenge,
-  type ChallengeLoadout, type ReplayWire, type RunEntry } from './protocol';
+import { CHALLENGE_ID, DAILY_WAVES, DAY_MS, LATE_MS, STAGES, STAGE_CHALLENGES_FROM, WEEKLY_STAGE, WEEK_MS, dailyChallenge, dailySeed,
+  stageForm, weekIdOf, weekStart, ymdOf, type Challenge, type ChallengeLoadout, type ReplayWire, type RunEntry } from './protocol';
 import { rankedConfig } from './resim';
 import { WEEKLIES } from './weeklies';
 
@@ -12,18 +12,12 @@ export { DAILY_WAVES, DAY_MS, LATE_MS, WEEK_MS, dailySeed, weekIdOf, weekStart, 
 // weeklies.ts or, for a week without one there, from a rotation by week.
 //
 // Both have two forms: an open field, or a stage of the chapter (docs/yard-design.md section 9), the daily
-// its second and the weekly its last. Which one a client is listed, and its run held against, goes by its engine.
-
-/**
- * The first ENGINE_VERSION whose clients play stage challenges; null: none does, and every client is listed
- * open fields. Set it to the new ENGINE_VERSION in the very push that raises it (server/README.md "Stage
- * challenges"): boards are per engine, so on one engine a board must never have held the other form.
- */
-export const STAGE_CHALLENGES_FROM: number | null = null;
+// its second and the weekly its last. Which one a client is listed, and its run held against, goes by its engine
+// (challengeWire.ts STAGE_CHALLENGES_FROM).
 
 /** Whether a client on `engine` (null: it named none, as every one before stages) gets the stage form. */
 export function playsStages(engine: number | null, from: number | null = STAGE_CHALLENGES_FROM): boolean {
-  return from !== null && engine !== null && engine >= from && ENGINE_VERSION >= from;
+  return stageForm(engine, ENGINE_VERSION, from);
 }
 
 /** The daily of the UTC day `ms` falls on (on an open field it ends as a win on wave 20's mid-boss, about 5 minutes). */
@@ -33,8 +27,6 @@ export function dailyOf(ms: number, engine = ENGINE_VERSION, stages = false): Ch
 
 /** An open-field weekly's waves: one full chapter run. */
 const WEEKLY_WAVES = 50;
-/** The stage a stage weekly plays: the chapter's last, its boss. */
-const WEEKLY_STAGE = STAGES.count;
 
 /**
  * A week's loadout when weeklies.ts has none: relics, monks, left-out sutras and chapters cycling at different lengths.

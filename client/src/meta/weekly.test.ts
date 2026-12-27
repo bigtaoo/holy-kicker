@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ENGINE_VERSION } from '@hk/engine';
-import { LATE_MS, type Challenge } from '@hk/protocol';
+import { ENGINE_VERSION, stageConfig } from '@hk/engine';
+import { LATE_MS, STAGES, WEEKLY_STAGE, type Challenge } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { challengeSetup } from './challenge';
 import { newSave, parseSave, type SaveData } from './save';
@@ -93,6 +93,28 @@ describe('weekly challenge', () => {
     expect(paid.weeks).toEqual([]);
     // twice pays once
     expect(claimWeek(paid, claim)).toBe(paid);
+  });
+
+  it("on a stage: the engine's own stage, and the week keeps its fastest clear through lost and slower runs", () => {
+    const staged: Challenge = { ...weekly, stage: WEEKLY_STAGE, waves: STAGES.waves };
+    expect(challengeSetup(player(), staged)).toMatchObject({ ...stageConfig(2, WEEKLY_STAGE), revives: 0, bonus: {}, firstRun: false });
+    const won = { waves: STAGES.waves, kills: 1 };
+    const lost = settleWeekly(player(), staged, BOARD, { waves: 9, kills: 1 });
+    expect(weekOf(lost.save, staged.id)).not.toHaveProperty('time');
+    const slow = settleWeekly(lost.save, staged, BOARD, won, 3300);
+    expect(slow).toMatchObject({ before: 9, beforeTime: null });
+    const fast = settleWeekly(slow.save, staged, BOARD, won, 3000);
+    expect(fast.beforeTime).toBe(3300);
+    const after = settleWeekly(settleWeekly(fast.save, staged, BOARD, won, 3100).save, staged, BOARD, { waves: 4, kills: 1 });
+    expect(after).toMatchObject({ before: STAGES.waves, beforeTime: 3000 });
+    const week = weekOf(after.save, staged.id)!;
+    expect(week).toMatchObject({ best: STAGES.waves, time: 3000 });
+    // kept in the save; a time that cannot be one is dropped, its week is not
+    expect(parseSave(JSON.stringify(after.save)).weeks).toEqual([week]);
+    const { time: _, ...bare } = week;
+    expect(parseWeeks([{ ...week, time: -3 }])).toEqual([bare]);
+    // an open-field week notes no time
+    expect(weekOf(settleWeekly(player(), weekly, BOARD, won, 3000).save, weekly.id)).not.toHaveProperty('time');
   });
 
   it('reads back only well-formed weeks', () => {

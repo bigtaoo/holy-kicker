@@ -181,11 +181,13 @@ veterans something past hard mode that costs no new art.
   faster"); a client that does not know a newer server's mutator id is on an older engine and
   sees "update" anyway. The server refuses a run whose config's mutator is not the record's.
 
-### As stages (built on the server, off)
+### As stages (built, off)
 
 When the run becomes 100 short stages (docs/yard-design.md section 9), both challenges become one: 17
-waves, four yards and a hall. The server's side is built and switched off (server/README.md "Stage
-challenges"); the client's is not. What changes against the table above, everything else stays:
+waves, four yards and a hall. Server and client are built and switched off by one constant both read,
+`STAGE_CHALLENGES_FROM` in `server/src/challengeWire.ts` (server/README.md "Stage challenges"). A development
+build plays them with `?challenge&stages`, made up on the device. What changes against the table above,
+everything else stays:
 
 - **Daily**: the second stage of the player's furthest chapter with the day's seed, doors and mutator.
   It is that chapter's stage 2 even for a player who has not reached it there. The first finished run of
@@ -197,9 +199,17 @@ challenges"); the client's is not. What changes against the table above, everyth
   board of clears only would show most players nothing.
 - **The same doors for everyone**: the signs offered follow from seed, chapter and stage alone, not from
   what the player does or owns. Which door a player takes is their own choice.
+- **The daily's milestones** stand at the ends of yards 1, 2 and 3 and at the hall (waves 4, 8, 12 and 17,
+  `challenge.stageMilestones` in `client/src/meta/balance.json`) instead of waves 5, 10, 15 and 20, which a
+  stage never reaches. Each pays what its open-field twin pays, so the day's total is unchanged: 500 copper, 7 jade.
+- **What the player sees**: the rules line names the stage ("Stage 2-5: 4 yards and a boss hall, 17 waves"), a board's head the
+  stage and its map, the results the yard he fell in, or the clear time. A friend's weekly link dares with
+  the clear time once there is one, with the wave before that. The replay viewer names the yard beside the
+  wave; a jump to the next wave goes over the walk between two yards (`replayWatch.ts`).
 - **To settle before it is turned on**: the weekly loadouts, picked for 50 waves on an open field
   (`server/src/weeklies.ts` and the rotation in `challenge.ts`), have to be picked again with the
-  stages' numbers; the daily's milestones, whose wave 20 a stage of 17 waves never reaches.
+  stages' numbers; and how hard the daily is with little gear, above all with `glass`: a bot in almost no
+  gear died in the first wave of stage 2-2 on 3 of 6 seeds (2 of 6 without a mutator).
 
 ### The weekly loadout
 

@@ -311,7 +311,7 @@ export class Shell {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);
-    });
+    }, typeof c === 'object' && c?.stage !== undefined);
   }
 
   /** The run's flow, its chunk fetched on first use (runKit.ts); a failed fetch is tried again on the next call. */
@@ -333,19 +333,25 @@ export class Shell {
     return this.runsLoading;
   }
 
-  /** Runs `then` once `chapter`'s art, `monk`'s rig and the run's code are in; on a failure, the lobby (the next tap tries again). */
-  private withArt(chapter: number, monk: MonkId, then: () => void | Promise<void>): Promise<void> {
+  /**
+   * Runs `then` once `chapter`'s art (`yards`: its walls too), `monk`'s rig and the run's code are in; on a failure, the
+   * lobby (the next tap tries again).
+   */
+  private withArt(chapter: number, monk: MonkId, then: () => void | Promise<void>, yards = false): Promise<void> {
     if (this.loading) return Promise.resolve();
     this.loading = true;
-    return Promise.all([loadRunArt(this.app.renderer, this.platform, this.scene, this.art, chapter, monk), this.runFlow()]).then(() => {
-      this.loading = false;
-      // what `then` throws or rejects with rejects the returned promise, the same for a sync or an async one
-      return then();
-    }, (err: unknown) => {
-      this.loading = false;
-      console.error(err);
-      this.showLobby();
-    });
+    return Promise.all([loadRunArt(this.app.renderer, this.platform, this.scene, this.art, chapter, monk, yards), this.runFlow()]).then(
+      () => {
+        this.loading = false;
+        // what `then` throws or rejects with rejects the returned promise, the same for a sync or an async one
+        return then();
+      },
+      (err: unknown) => {
+        this.loading = false;
+        console.error(err);
+        this.showLobby();
+      },
+    );
   }
 
   /** Watches a weekly's top run in the run view (ui/challenge/replayWatch.ts), with its sounds; Back goes to the lobby. */
@@ -353,11 +359,13 @@ export class Shell {
     void this.withArt(v.replay.config.chapter, v.replay.config.monk, async () => {
       const { replayScreen } = await import('./run/runKit');
       const { app, platform, art, scene, stick, sound, quality } = this;
+      // the lobby goes at once, as for a run: left up under the wipe it would draw the art freed below
+      this.setScreen(null);
       this.setScreen(
         replayScreen(v, { app, platform, art, scene, stick, sound, quality, ui: this.screens.ui, back: () => this.showLobby() }),
       );
       this.lobbyArt.free();
-    });
+    }, !!v.replay.config.yard);
   }
 
   /** A rewarded ad offered at `at` (shellReports.ts). */

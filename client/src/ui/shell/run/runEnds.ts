@@ -62,9 +62,13 @@ export function settleChallenge(k: SettleKit, s: SimState, run: RunResult, waves
   h.commit(save);
   if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
   const tomorrow = !done.weekly && done.reward.counted ? tomorrowFor(h, save) : null;
-  const dare = weeklyLink(h.platform, done, run.won, run.tenths);
+  const at = s.yard?.stage;
+  const stage = at
+    ? { name: stageName(s.config.chapter, s.config.stage! - 1, false), cleared: at.cleared, yards: yardCount(s.config) }
+    : undefined;
+  const dare = weeklyLink(h.platform, { ...done, stage }, run.won, run.tenths);
   h.setScreen(
-    new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
+    new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered), stage }, {
       double: async () => {
         const paid = await h.rewarded('challenge_double');
         if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });
