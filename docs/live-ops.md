@@ -181,6 +181,26 @@ veterans something past hard mode that costs no new art.
   faster"); a client that does not know a newer server's mutator id is on an older engine and
   sees "update" anyway. The server refuses a run whose config's mutator is not the record's.
 
+### As stages (built on the server, off)
+
+When the run becomes 100 short stages (docs/yard-design.md section 9), both challenges become one: 17
+waves, four yards and a hall. The server's side is built and switched off (server/README.md "Stage
+challenges"); the client's is not. What changes against the table above, everything else stays:
+
+- **Daily**: the second stage of the player's furthest chapter with the day's seed, doors and mutator.
+  It is that chapter's stage 2 even for a player who has not reached it there. The first finished run of
+  the UTC day still counts and is ranked by `runScore` on a board per chapter: a clear before any loss,
+  the faster clear first, then the furthest wave.
+- **Weekly**: a chapter's fifth stage, its boss, with the fixed loadout, ranked by clear time, unlimited
+  tries, one row per install with its best run. A lost run still enters, below every clear (the furthest
+  wave first, then the shorter run): participation and the rank tiers count finished runs, and a
+  board of clears only would show most players nothing.
+- **The same doors for everyone**: the signs offered follow from seed, chapter and stage alone, not from
+  what the player does or owns. Which door a player takes is their own choice.
+- **To settle before it is turned on**: the weekly loadouts, picked for 50 waves on an open field
+  (`server/src/weeklies.ts` and the rotation in `challenge.ts`), have to be picked again with the
+  stages' numbers; the daily's milestones, whose wave 20 a stage of 17 waves never reaches.
+
 ### The weekly loadout
 
 Fairness and learning both need every player to have the same options, so the weekly

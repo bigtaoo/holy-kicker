@@ -1,5 +1,6 @@
 import { BOARD_SUFFIX, boardSuffix, type Game } from './game';
 import type { BoardReply, ReplayWire, RunEntry } from './protocol';
+import { STAGES } from './stageWire';
 
 // The challenges' wire format (docs/live-ops.md "Challenges"), re-exported by protocol.ts so the
 // client reads it as @hk/protocol. Pure, like the rest of the protocol.
@@ -28,7 +29,12 @@ export interface Challenge {
   seed: number;
   /** The chapter played: the same for everyone, or 'furthest', each player's furthest unlocked one. */
   chapter: number | 'furthest';
-  /** Waves the run plays (the chapter's full 50 until the engine can end a run early). */
+  /**
+   * The stage of the chapter it is played on (docs/yard-design.md): walled yards and `waves` 17. None:
+   * an open field, as every challenge a client that names no engine is listed (challenge.ts STAGE_CHALLENGES_FROM).
+   */
+  stage?: number;
+  /** Waves the run plays, a win on the last: 20 or the chapter's full 50 on an open field, a stage's 17. */
   waves: number;
   /** The run's mutator (RunConfig.mutator, engine/mutators.ts), null for none. */
   mutator: string | null;
@@ -38,7 +44,10 @@ export interface Challenge {
   engine: number;
 }
 
-/** `GET /v1/challenge`: the open challenges, and the server's clock to count their time left from. */
+/**
+ * `GET /v1/challenge?engine=<ENGINE_VERSION>`: the open challenges in the form that engine's clients play
+ * (no engine named: open fields), and the server's clock to count their time left from.
+ */
 export interface ChallengeList {
   now: number;
   challenges: Challenge[];
@@ -126,19 +135,22 @@ export function dailySeed(ymd: number): number {
   return 1 + ((h >>> 0) % 0x7ffffffe);
 }
 
-/** A daily's waves. */
+/** An open-field daily's waves. */
 export const DAILY_WAVES = 20;
+/** The stage a stage daily plays of each player's furthest chapter: its first mid-boss. */
+export const DAILY_STAGE = 2;
 
 /**
  * The daily of the UTC day `ms` falls on, for `engine`, whose mutators (MUTATOR_IDS) take turns a
  * day each: the server lists it (challenge.ts) and the client makes the same one up offline.
+ * `stages`: on DAILY_STAGE instead of the open field, the same day, seed and mutator.
  */
-export function dailyChallenge(ms: number, engine: number, mutators: readonly string[]): Challenge {
+export function dailyChallenge(ms: number, engine: number, mutators: readonly string[], stages = false): Challenge {
   const start = Math.floor(ms / DAY_MS) * DAY_MS;
   const ymd = ymdOf(start);
   const mutator = mutators[Math.floor(start / DAY_MS) % mutators.length];
-  return { id: `d${ymd}`, kind: 'daily', start, end: start + DAY_MS, seed: dailySeed(ymd), chapter: 'furthest', waves: DAILY_WAVES, mutator,
-    loadout: null, engine };
+  return { id: `d${ymd}`, kind: 'daily', start, end: start + DAY_MS, seed: dailySeed(ymd), chapter: 'furthest',
+    ...(stages ? { stage: DAILY_STAGE, waves: STAGES.waves } : { waves: DAILY_WAVES }), mutator, loadout: null, engine };
 }
 
 /** Monday 00:00 UTC of the week `ms` falls in (1970-01-01 was a Thursday). */

@@ -1,6 +1,6 @@
 import { ENGINE_VERSION } from '@hk/engine';
 import { boardReplay } from './boardDocs';
-import { challengeFor, misfit } from './challenge';
+import { challengeFor, misfit, playsStages } from './challenge';
 import type { CloudVault } from './cloudVault';
 import { holdingsOf, nearCap, unowned, type RunKind } from './owned';
 import { challengeBoardId, ranks, type ReplayWire, type RunEntry } from './protocol';
@@ -70,7 +70,8 @@ export async function runRoute(method: string, path: string, body: unknown, d: D
     if (!c.ok) return bad(c.reason);
     const { replay, cloud } = c.value;
     if (!d.allow('install', c.value.run.install)) return INSTALL_LIMITED;
-    const challenge = challengeFor(c.value.challenge, d.now());
+    // held against the form its engine's clients are listed
+    const challenge = challengeFor(c.value.challenge, d.now(), playsStages(replay.engine, d.stagesFrom));
     if (!challenge) return bad('closed');
     const why = misfit(challenge, c.value.run, replay);
     if (why) return bad(why);

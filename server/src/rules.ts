@@ -173,9 +173,9 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
   const last = v.stage === undefined ? LIMITS.waves : STAGES.waves;
   if (!isInt(v.wave, 1, arena ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== last))
     return { ok: false, reason: 'bad wave' };
-  // a challenge has no stage yet, nor has the arena
+  // the arena has no stage; a stage challenge is won on the stage's last wave like any other (stageOf)
   const stage = stageOf(v, v.wave, v.won);
-  if (!stage || (stage.stage !== undefined && (arena || anyWin))) return { ok: false, reason: 'bad stage' };
+  if (!stage || (stage.stage !== undefined && arena)) return { ok: false, reason: 'bad stage' };
   if (!isInt(v.tenths, v.wave * LIMITS.minSecondsPerWave * 10, LIMITS.maxSeconds * 10)) return { ok: false, reason: 'bad time' };
   if (!isInt(v.level, 1, LIMITS.maxLevel) || !isInt(v.kills, 0, LIMITS.maxKills)) return { ok: false, reason: 'bad stats' };
   if (!isShort(v.monk, 16) || !isShort(v.relic, 16)) return { ok: false, reason: 'bad build' };

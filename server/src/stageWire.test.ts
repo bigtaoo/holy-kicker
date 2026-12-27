@@ -56,8 +56,8 @@ describe('the stage wire', () => {
     for (const b of bad) expect(checkRun({ ...STAGED, ...b }).ok, JSON.stringify(b)).toBe(false);
     // an open-field run still wins on its last wave only
     expect(checkRun({ ...RUN, wave: 17 }).ok).toBe(false);
-    // no challenge is a stage yet
-    expect(checkChallengeRun({ challenge: 'd20261226', run: STAGED, replay: null })).toEqual({ ok: false, reason: 'bad stage' });
+    // a challenge may be one (stageChallenge.test.ts), once its replay is there
+    expect(checkChallengeRun({ challenge: 'd20261226', run: STAGED, replay: null })).toEqual({ ok: false, reason: 'bad replay' });
   });
 
   it('knows how many yards and doors a wave can stand at', () => {

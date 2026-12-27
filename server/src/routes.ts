@@ -6,7 +6,7 @@ import { bookOf, gateRoute, type GateBook } from './gate';
 import type { CodeDeps } from './codes';
 import { LIVEOPS_PATHS, liveopsRoute } from './liveops';
 import { withVault } from './liveStats';
-import { openChallenges } from './challenge';
+import { openChallenges, playsStages } from './challenge';
 import { marked } from './marks';
 import { BEACONS, BOARD_SUFFIX, CHALLENGE_BOARD, HOSTS, LIMITS, isGame, keptGame, loadBucket, type Beacon, type Host, type ReplayWire,
   type RunEntry } from './protocol';
@@ -54,6 +54,8 @@ export interface Deps {
   boardReplay?: (run: RunEntry, replay: ReplayWire | null) => ReplayWire | null;
   /** Whether a challenge run is drawn for a spot check (app.ts draws SPOT_SHARE of them); none draws none. */
   spotCheck?: () => boolean;
+  /** The first engine whose clients play stage challenges, for the tests; challenge.ts STAGE_CHALLENGES_FROM without. */
+  stagesFrom?: number | null;
   /** Last week's weekly tiers by tag, for the marks beside the names on the boards (marks.ts WeekMarks); none without. */
   marks?: { current(): Promise<ReadonlyMap<string, number>> };
   /** Where collected replays go (replayShelf.ts); none collects nothing. `collect` overrides COLLECT (tests). */
@@ -200,7 +202,9 @@ export async function route(req: Req, d: Deps): Promise<Reply> {
   }
 
   if (method === 'GET' && path === '/v1/challenge') {
-    return { status: 200, body: { now: d.now(), challenges: openChallenges(d.now()) } };
+    const engine = /^\d{1,6}$/.exec(req.query.get('engine') ?? '');
+    const stages = playsStages(engine ? Number(engine[0]) : null, d.stagesFrom);
+    return { status: 200, body: { now: d.now(), challenges: openChallenges(d.now(), stages) } };
   }
 
   const cboard = path.startsWith('/v1/challenge/boards/') ? path.slice('/v1/challenge/boards/'.length) : null;

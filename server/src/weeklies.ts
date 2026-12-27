@@ -8,6 +8,8 @@ import type { MutatorId } from '@hk/engine';
 // lotus, halo, roar, focus; chapters 1-5; mutators elites, swift, glass (engine/mutators.ts).
 // `seed` and `mutator` are optional (else one made from the week, and none).
 // challenge.test.ts checks every entry.
+// To pick again with the stages' numbers (Y3): the loadouts below were picked for 50 waves on an open field, not for
+// a boss stage. Do it before STAGE_CHALLENGES_FROM (challenge.ts) is set, for its rotationLoadout too.
 
 export interface WeeklyPick {
   relic: string;

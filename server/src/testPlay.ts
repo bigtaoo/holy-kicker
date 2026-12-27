@@ -10,17 +10,18 @@ export const INSTALL = 'abcdefgh1234';
 
 /**
  * A real run of `c`: the bot plays on the challenge's seed with what a client would set up (a
- * weekly's loadout, else chapter 1 as the starting monk, and the challenge's mutator), and gives up after `ticks` (or falls
- * first). Returns the run and its replay as sent.
+ * weekly's loadout, else chapter 1 as the starting monk, the challenge's stage if it has one, and its mutator), and gives
+ * up after `ticks` (or falls first). Returns the run and its replay as sent.
  */
-export function playRun(c: Challenge, ticks = 2400, install = INSTALL): { run: RunEntry; replay: ReplayWire } {
+export function playRun(c: Challenge, ticks = 2400, install = INSTALL, style?: BotStyle): { run: RunEntry; replay: ReplayWire } {
   const l = c.loadout;
   const loadout: Partial<RunConfig> = l
     ? { relic: l.relic as RelicId, monk: l.monk as MonkId, sutras: l.sutras as SutraId[], chapter: l.chapter, bonus: {} }
     : {};
   const config: RunConfig = { ...DEFAULT_RUN, seed: c.seed, waves: c.waves, revives: 0, firstRun: false,
-    mutator: c.mutator as MutatorId | null, ...loadout };
-  return play(config, ticks, install);
+    mutator: c.mutator as MutatorId | null, ...loadout,
+    ...(c.stage !== undefined ? stageConfig(l?.chapter ?? DEFAULT_RUN.chapter, c.stage) : {}) };
+  return play(config, ticks, install, style);
 }
 
 /** A real chapter-1 run as a client sends it to the chapter boards: all the waves, one revive; the bot gives up after `ticks`. */
@@ -43,7 +44,7 @@ export function mostStats(chapter: number, hard: boolean): RunConfig['bonus'] {
 }
 
 /** A stage lasts five to six minutes: ticks enough for a slow one. */
-const STAGE_TICKS = 30 * 60 * 15;
+export const STAGE_TICKS = 30 * 60 * 15;
 
 /**
  * A real stage run as a client sends it (docs/yard-design.md), its stage, yards and doors filled in from
