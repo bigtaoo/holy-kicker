@@ -349,7 +349,7 @@ or differs from it:
   fifth stage's results name, and hard mode's locked line, which asks for 12 of the 15 stars (`lobby.hardLockedStages`);
   a new save's first run is its own stage 1-1 (section 10, `client/src/ui/shell/shellOpening.ts`), and a save that played
   the short run and won no stage opens in the lobby on 1-1; a stage closed halfway is offered again at the next launch
-  (`RunFlow.keep`, `client/src/meta/resume.ts`) and paid once. A dev link's stages, challenges and trials are not kept.
+  (`RunFlow.keep`, `client/src/meta/resume.ts`) and paid once. A dev link's stages and challenges are not kept.
 - **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
   `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
   small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
