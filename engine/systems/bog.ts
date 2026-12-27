@@ -53,7 +53,7 @@ export function mosquitoRing(s: SimState, p: Player, events: SimEvent[] | null):
     const m = join(s, 'mosquito', p.x + Math.trunc((cosB(a) * k.radius) / TRIG_ONE), p.y + Math.trunc((sinB(a) * k.radius) / TRIG_ONE));
     m.t = k.hover;
   }
-  events?.push({ type: 'mosquitoes', x: p.x, y: p.y });
+  events?.push({ type: 'mosquitoes', x: p.x, y: p.y, radius: MARSH.mosquito.radius });
 }
 
 /** Whether mob `m` keeps out of the horde step this tick: an open clam sits, a latched leech rides, a mosquito hovers. */

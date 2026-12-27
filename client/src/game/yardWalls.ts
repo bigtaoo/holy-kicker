@@ -1,5 +1,4 @@
 import { Container, Graphics, Sprite, TilingSprite, type Texture } from 'pixi.js';
-import { YARD_SIDES } from '@hk/engine';
 import { outside } from './arenaView';
 import type { YardArt } from './artTypes';
 import type { Field } from './arenaWalls';
@@ -7,9 +6,9 @@ import { FRONT_H, SIDE_W, STEP, YARD_ART, yardPlan, type Mouth, type Prop } from
 import type { YardSet } from './yardSets';
 
 // Draws a yard's walls and gates (yardPlan.ts says where) from its map's art (yardSets.ts): a
-// wall under its coping, gatehouses in the top wall, lantern posts at the other gates. A side the horde
-// comes from burns ghost fire in its lanterns and pours violet mist through its gates over the ground.
-// Everything is made once; a frame sets the sides' alphas and drifts the mist and the flames.
+// wall under its coping, gatehouses in the top wall, lantern posts at the other gates. A gate the horde
+// comes by burns ghost fire in its lanterns and pours violet mist over the ground.
+// Everything is made once; a frame sets the gates' alphas and drifts the mist and the flames.
 
 const LIGHT = 0x8f78ea;
 const LIGHT_HEART = 0xd6ccff;
@@ -31,9 +30,9 @@ const FLAME_H = 46;
 
 export class YardWalls {
   readonly view = new Container();
-  /** Each side's light: the mist and glow under the walls, the flames in the lanterns over them. */
-  private readonly low = YARD_SIDES.map(() => new Container());
-  private readonly high = YARD_SIDES.map(() => new Container());
+  /** Each gate's light: the mist and glow under the walls, the flames in its lanterns over them. */
+  private readonly low: Container[];
+  private readonly high: Container[];
   /** The doors' light, in the top wall's archways under its stone. */
   private readonly doors = new Container();
   private readonly mists: Sprite[] = [];
@@ -42,6 +41,8 @@ export class YardWalls {
 
   constructor(f: Field, private readonly art: YardArt) {
     const plan = yardPlan(f);
+    this.low = f.gates.map(() => new Container());
+    this.high = f.gates.map(() => new Container());
     const shade = new Graphics();
     // the light falls from the top left: the top and the left wall shade the yard's edge
     shade.rect(-f.w, -f.h, 2 * f.w, SHADE_W).rect(-f.w, -f.h + SHADE_W, SHADE_W, 2 * f.h - SHADE_W).fill({ color: SHADE, alpha: 0.3 });
@@ -59,10 +60,10 @@ export class YardWalls {
     this.view.addChild(...this.high);
   }
 
-  /** Side `side`'s light at `level`, 0 to 1. */
-  light(side: number, level: number): void {
-    this.low[side].alpha = level;
-    this.high[side].alpha = level;
+  /** Gate `gate`'s light at `level`, 0 to 1. */
+  light(gate: number, level: number): void {
+    this.low[gate].alpha = level;
+    this.high[gate].alpha = level;
   }
 
   /** A door's warm light in the top wall's archway at (x, y), on the field's edge, and over the ground before it; dark until shown. */
@@ -110,11 +111,11 @@ export class YardWalls {
     const size = p.kind === 'gate' ? gate : lamp;
     s.setSize(size.w, size.h);
     this.view.addChild(s);
-    if (p.side < 0) return;
+    if (p.gate < 0) return;
     if (p.kind === 'gate') {
       const g = new Graphics();
       opening(g, this.art.set, p, LIGHT, 0.75);
-      this.low[p.side].addChild(g);
+      this.low[p.gate].addChild(g);
       return;
     }
     const x = p.x + window.x;
@@ -125,7 +126,7 @@ export class YardWalls {
     flame.position.set(x, y + window.h - 2);
     flame.scale.set(Math.min(FLAME_H, 1.8 * window.h) / flame.texture.height);
     this.flames.push(flame);
-    this.high[p.side].addChild(glow, flame);
+    this.high[p.gate].addChild(glow, flame);
   }
 
   /** The light in a gate's opening and the mist it pours into the yard. */
@@ -141,7 +142,7 @@ export class YardWalls {
       at.addChild(this.mist(f.open, -(Math.abs(m.turn) === Math.PI ? FRONT_H : SIDE_W) * 1.2, LIGHT, 1),
         ...this.pour(f.open, LIGHT, LIGHT_HEART));
     }
-    this.low[m.side].addChild(at);
+    this.low[m.gate].addChild(at);
   }
 
   /** The light through an archway, brightest at its foot, and what it pours out. */

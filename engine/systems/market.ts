@@ -71,13 +71,18 @@ export function pairUp(s: SimState, p: Player, events: SimEvent[] | null): void 
   const oy = Math.trunc((sinB(a + BRAD_QUARTER) * k.gap) / (2 * TRIG_ONE));
   const wi = joinIndex(s, 'wuchang', cx - ox, cy - oy);
   const bi = joinIndex(s, 'wuchang', cx + ox, cy + oy);
-  const w = s.mobs[wi];
-  const b = s.mobs[bi];
-  w.vx = bi;
-  w.vy = 0;
-  b.vx = wi;
-  b.vy = 1;
+  chain(s, wi, bi);
   events?.push({ type: 'pair', x: cx, y: cy });
+}
+
+/** The Wuchang at `white` and `black` in s.mobs are a pair from now on. */
+export function chain(s: SimState, white: number, black: number): void {
+  const w = s.mobs[white];
+  const b = s.mobs[black];
+  w.vx = black;
+  w.vy = 0;
+  b.vx = white;
+  b.vy = 1;
 }
 
 /** The ghost peddler turns up MARKET.peddler.near from p, on his screen (one at a time). */

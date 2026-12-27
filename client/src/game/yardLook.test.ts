@@ -1,21 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { TICK_RATE, YARD, type Yard } from '@hk/engine';
+import { STAGE, TICK_RATE, YARD, type Yard } from '@hk/engine';
 import { DIM_HALF, DIM_HOLD, GATE_DIM, clampAxis, clampView, gateLevel, yardDim, yardTint } from './yardLook';
 
 const yard = (o: Partial<Yard> = {}): Yard => ({ n: 1, side: 0, next: 2, sideT: YARD.sideTicks, pause: 0, quota: 100, ...o });
 
 describe('gate light', () => {
+  /** Every gate's light, three to a side. */
+  const lights = (y: Yard) => Array.from({ length: 12 }, (_, gate) => gateLevel(y, gate, 0));
+  const all = (side: number, level: number) => [0, 1, 2].map((i) => [side * 3 + i, level] as const);
+
   it("burns on the horde's side only, the others dim", () => {
-    expect([0, 1, 2, 3].map((side) => gateLevel(yard(), side, 0))).toEqual([1, GATE_DIM, GATE_DIM, GATE_DIM]);
+    const now = lights(yard());
+    for (const [gate, level] of [...all(0, 1), ...all(1, GATE_DIM), ...all(2, GATE_DIM), ...all(3, GATE_DIM)])
+      expect(now[gate]).toBe(level);
   });
 
   it("blinks the next side's gates while they warn, from dim to full and back", () => {
     const seen: number[] = [];
     for (let sideT = YARD.warnTicks; sideT > 0; sideT--) {
-      const y = yard({ sideT });
-      seen.push(gateLevel(y, 2, 0));
-      expect(gateLevel(y, 0, 0)).toBe(1);
-      expect(gateLevel(y, 1, 0)).toBe(GATE_DIM);
+      const now = lights(yard({ sideT }));
+      seen.push(now[6]);
+      expect([now[7], now[8]]).toEqual([now[6], now[6]]);
+      expect([now[0], now[3]]).toEqual([1, GATE_DIM]);
     }
     expect(seen[0]).toBeCloseTo(GATE_DIM, 6);
     expect(Math.max(...seen)).toBeGreaterThan(0.95);
@@ -23,8 +29,22 @@ describe('gate light', () => {
     expect(Math.min(...seen.slice(seen.indexOf(Math.max(...seen))))).toBeLessThan(GATE_DIM + 0.1);
   });
 
+  it("blinks the map's own set wave's gates alone until it comes, then burns while it runs in", () => {
+    const set = { kind: 'rats' as const, gates: [4], left: STAGE.set.rats.count, t: 9, rest: 0 };
+    const at = (o: Partial<typeof set>, sideT: number) => lights(yard({ sideT, set: { ...set, ...o } }));
+    const seen = Array.from({ length: 24 }, (_, i) => at({}, YARD.sideTicks - i));
+    expect(Math.min(...seen.map((l) => l[4]))).toBeLessThan(GATE_DIM + 0.1);
+    expect(Math.max(...seen.map((l) => l[4]))).toBeGreaterThan(0.95);
+    for (const l of seen) expect([l[0], l[3], l[5]]).toEqual([1, GATE_DIM, GATE_DIM]);
+    expect(at({ left: 3 }, YARD.sideTicks - 6)[4]).toBe(1);
+    expect(at({ left: 0 }, YARD.sideTicks - 6)[4]).toBe(GATE_DIM);
+    // on the side the horde comes by it stands out too
+    const lit = Array.from({ length: 24 }, (_, i) => at({ gates: [1] }, YARD.sideTicks - i)[1]);
+    expect(Math.min(...lit)).toBeLessThan(GATE_DIM + 0.1);
+  });
+
   it('is out while the doors stand open', () => {
-    for (let side = 0; side < 4; side++) expect(gateLevel(yard({ pause: YARD.pauseTicks }), side, 0)).toBe(0);
+    expect(Math.max(...lights(yard({ pause: YARD.pauseTicks })))).toBe(0);
   });
 });
 

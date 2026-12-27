@@ -74,6 +74,22 @@ export interface Yard {
   plot?: Plot;
   /** A stage run's own state (stage.ts), missing in the empty yards. */
   stage?: StageRun;
+  /** The map's set piece on its way or standing (systems/setPiece.ts), missing while there is none. */
+  set?: SetPiece;
+}
+
+/** What a stage of maps 1, 2 and 4 sends through its gates as the map's set wave: a key of STAGE.set. */
+export type SetKind = 'rats' | 'mosquitoes' | 'pair';
+
+export interface SetPiece {
+  kind: SetKind;
+  /** The gates it comes in by: indexes of yardGates. */
+  gates: number[];
+  /** Its mobs still to come in, and the ticks until the next of them do: the whole warning before the first. */
+  left: number;
+  t: number;
+  /** The mobs of the horde resting for it, up to its STAGE.set `held`. */
+  rest: number;
 }
 
 export interface YardGate {

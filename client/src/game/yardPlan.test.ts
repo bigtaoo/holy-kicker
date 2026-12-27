@@ -25,8 +25,8 @@ describe.each([['on a phone', false], ['on a landscape screen', true]] as const)
     }
   });
 
-  it('light each gate with its own side, as the engine numbers them, and into the yard', () => {
-    expect(plan.mouths.map((m) => m.side)).toEqual(yardGates(wide).map((g) => g.side));
+  it('light each gate on its own, as the engine numbers them, and into the yard', () => {
+    expect(plan.mouths.map((m) => m.gate)).toEqual(yardGates(wide).map((_, i) => i));
     for (const m of plan.mouths) {
       // a picture's down, turned
       const into = { x: -Math.sin(m.turn), y: Math.cos(m.turn) };
@@ -35,7 +35,7 @@ describe.each([['on a phone', false], ['on a landscape screen', true]] as const)
   });
 
   it('put an archway in every top gate, two posts at every other and one at each corner, the nearest last', () => {
-    const lit = (kind: string, side: number) => plan.props.filter((p) => p.kind === kind && p.side === side).length;
+    const lit = (kind: string, side: number) => plan.props.filter((p) => p.kind === kind && Math.floor(p.gate / 3) === side).length;
     expect(YARD_SIDES.map((_, side) => [lit('gate', side), lit('post', side)])).toEqual([[3, 0], [0, 6], [0, 6], [0, 6]]);
     expect(lit('post', -1)).toBe(4);
     for (let i = 1; i < plan.props.length; i++) expect(plan.props[i].y).toBeGreaterThanOrEqual(plan.props[i - 1].y);

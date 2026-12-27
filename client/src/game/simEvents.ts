@@ -1,4 +1,4 @@
-import { DROPS, EVOLVE, FP, MARSH, TICK_RATE, type SimEvent, type SimState } from '@hk/engine';
+import { DROPS, EVOLVE, FP, TICK_RATE, type SimEvent, type SimState } from '@hk/engine';
 import { mapOf } from '@hk/engine/chapters';
 import type { ArsenalView } from './arsenalView';
 import { latchFx, mosquitoFx, snowburstFx, thawFx } from './bogFrostFx';
@@ -121,7 +121,7 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         v.summons.on(e);
         break;
       case 'mosquitoes':
-        mosquitoFx(v.fx.pool, e.x / FP, e.y / FP, MARSH.mosquito.radius / FP);
+        mosquitoFx(v.fx.pool, e.x / FP, e.y / FP, e.radius / FP);
         break;
       case 'latch':
         latchFx(v.fx.pool, e.x / FP, e.y / FP);

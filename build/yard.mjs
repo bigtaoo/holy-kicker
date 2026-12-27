@@ -9,8 +9,9 @@ import { clock, habit, print, printFights, printRooms, printRuns, setupOf, summa
 //
 // npm run yard -- lines[=P1,P2:3,length:1/5,...] [seeds=N] [from=N] [ch=3,8] [stage=1,3,5] [gear=...] [portrait|landscape] [rows]
 //   The pass lines of the stages (docs/yard-design.md "Proof"; build/yardLines.mjs): P1 P2 P3 P4 P7 P8 length yards hall
-//   mow crowd stand signs, on stages 1, 3 and 5 of their chapters or on those named, for all lines or after a line's
-//   name. 24 seeds (the default here) to try a number, 96 to settle it; `rows` prints what they rest on.
+//   mow crowd stand signs, on stages 1, 3 and 5 of their chapters or on those named (the later game's lines on any
+//   chapter), for all lines or after a line's name. 24 seeds (the default here) to try a number, 96 to settle it; `rows`
+//   prints what they rest on.
 //
 // npm run yard -- plans[=ring,avenue,...] [seeds=N] [from=N] [gear=...] [portrait|landscape]
 //   P6: every plan of stones and ponds (engine/plans.ts) beside the same stage in open yards (build/yardPlans.mjs).

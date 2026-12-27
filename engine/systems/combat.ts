@@ -22,6 +22,7 @@ import { mobStill } from './still';
 import { resetMob } from './marsh';
 import { split } from './snow';
 import { firesBurst, guardHeal, hitPercent, thunderStun } from './synergyHits';
+import { restsForSet } from '../stage';
 import { SYNERGY } from '../synergy';
 import { jarBreaks } from './temple';
 import { bossThins, fewKind, gemShare, runMobHp, runNewcomer } from './waves';
@@ -287,8 +288,8 @@ function wrathPush(m: Mob, by: Player): void {
  * wave's newcomer of its place, so the opening's crowd takes in the new kinds as it is felled);
  * a paper effigy tears into scraps as it goes, a ghost jar breaks into wisps. A skeleton, a shard or a scrap falls
  * for good, a skeleton splitting into shards. In a boss fight with the horde thinned enough
- * (WAVES.bossHordePercent) it rests at health 0 until the next wave. `crit`: the felling hit was a
- * crit (what it fills of the Holy Kick's charge: kick.ts killFill).
+ * (WAVES.bossHordePercent) it rests at health 0 until the next wave, and for a yard's set piece until that is over.
+ * `crit`: the felling hit was a crit (what it fills of the Holy Kick's charge: kick.ts killFill).
  */
 export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, gem: boolean, crit = false): void {
   const m = s.mobs[i];
@@ -316,16 +317,22 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   }
   if (m.kind === 'effigy') tear(s, m.x, m.y);
   if (m.kind === 'jar') jarBreaks(s, m.x, m.y);
-  if (bossThins(s)) {
+  if (bossThins(s) || (!extraKind(m.kind) && restsForSet(s.yard))) {
     m.hp = 0;
     m.haste = 0;
     return;
   }
+  // the opening's frail crowd comes back close, so the screen stays full
+  riseAgain(s, i, by, pct < 100);
+}
+
+/** Mob i of the horde rises again with the wave's health, as the newcomer of its place; `close`: near the hero p, if its kind may. */
+export function riseAgain(s: SimState, i: number, p: Player, close: boolean): void {
+  const m = s.mobs[i];
   recast(s, m, i);
   m.hp = curseHp(s, runMobHp(s.config, s.wave, m.kind));
   resetMob(s, m);
-  // the opening's frail crowd comes back close, so the screen stays full
-  comeBack(s, by, m, pct < 100 && !fewKind(m.kind));
+  comeBack(s, p, m, close && !fewKind(m.kind));
 }
 
 /** How many in a hundred of mob m's kind leave a gem. */

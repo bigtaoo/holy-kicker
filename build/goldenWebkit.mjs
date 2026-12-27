@@ -42,6 +42,7 @@ const RUNS = [
   ['fat', { ...SNOW, monk: 'fat' }, 4800], ['novice', { ...SNOW, monk: 'novice' }, 4800],
   ...['elites', 'swift', 'glass'].map((mutator) => [mutator, { ...MARSH, mutator }, 4800]),
   ['stage', { ...MARSH, ...stageConfig(8, 3), revives: 9 }, 4800],
+  ...[6, 7, 9].map((c) => ['set' + c, { ...MARSH, ...stageConfig(c, 3), revives: 9, bonus: { maxHp: 1_000_000 } }, 4800]),
 ];
 
 function stick(tick, owner) {

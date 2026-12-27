@@ -40,6 +40,8 @@ const VARIED: RunConfig = { ...ACT2, variety: true };
 
 /** A stage in walled yards (stage.ts): chapter 8's third, its waves by kills, its doors and the next yards behind them. */
 const STAGE_RUN: RunConfig = { ...MARSH, ...stageConfig(8, 3), revives: 9 };
+/** Stages of maps 1, 2 and 4 with a hero strong enough to meet their own set wave on wave 7 (systems/setPiece.ts). */
+const SET_RUNS: RunConfig[] = [6, 7, 9].map((c) => ({ ...STAGE_RUN, ...stageConfig(c, 3), bonus: { maxHp: 1_000_000 } }));
 
 /** A scripted stick: circles, stops and dashes, the same for every run; takes any level-up card. */
 function stick(tick: number, owner = 0): PlayerCommand {
@@ -137,6 +139,7 @@ describe('Engine', () => {
     expect(MUTATED.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_MUTATED);
     expect(run(VARIED, 4800, 4800).hashes[0]).toBe(GOLDEN_VARIED);
     expect(run(STAGE_RUN, 4800, 4800).hashes[0]).toBe(GOLDEN_STAGE);
+    expect(SET_RUNS.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_SETS);
     // Some 75 000 ticks: a few seconds plain, far more under coverage instrumentation.
   }, 120_000);
 
@@ -168,3 +171,4 @@ const GOLDEN_NOVICE = 2123167878;
 const GOLDEN_MUTATED = [1115682187, 839075704, 3386147873];
 const GOLDEN_VARIED = 2191926129;
 const GOLDEN_STAGE = 3079158469;
+const GOLDEN_SETS = [2734450395, 696580619, 1113699633];

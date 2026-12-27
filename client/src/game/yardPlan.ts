@@ -1,4 +1,3 @@
-import { YARD_SIDES } from '@hk/engine';
 import { inSideWall, type Field } from './arenaWalls';
 
 // Where a yard's walls and gates stand (engine yard.ts), in world units, without Pixi; yardWalls.ts
@@ -37,19 +36,19 @@ interface Flank {
   h: number;
 }
 
-/** A gatehouse or a post by the middle of its foot, and the side whose light it carries (-1: a corner's, none). */
+/** A gatehouse or a post by the middle of its foot, and the gate whose light it carries (-1: a corner's, none). */
 export interface Prop {
   kind: 'gate' | 'post';
   x: number;
   y: number;
-  side: number;
+  gate: number;
 }
 
-/** A gate's opening: the middle of its threshold on the field's edge, and the turn that points a picture's down into the yard. */
+/** Gate `gate`'s opening: the middle of its threshold on the field's edge, and the turn that points a picture's down into the yard. */
 export interface Mouth {
   x: number;
   y: number;
-  side: number;
+  gate: number;
   turn: number;
 }
 
@@ -85,23 +84,21 @@ export function yardPlan(f: Field): YardPlan {
     const x = sign < 0 ? -outer : f.w;
     for (const [a, b] of between(-f.h, f.h, column, f.open)) plan.flanks.push({ x, y: a, h: b - a });
     // the corners
-    for (const y of [-f.h + STEP, foot + STEP]) plan.props.push({ kind: 'post', x: sign * (f.w + SIDE_W / 2), y, side: -1 });
+    for (const y of [-f.h + STEP, foot + STEP]) plan.props.push({ kind: 'post', x: sign * (f.w + SIDE_W / 2), y, gate: -1 });
   }
-  const perSide = f.gates.length / YARD_SIDES.length;
-  f.gates.forEach((g, i) => {
-    const side = Math.floor(i / perSide);
+  f.gates.forEach((g, gate) => {
     const half = f.open / 2;
     if (inSideWall(f, g)) {
       const x = Math.sign(g.x) * (f.w + SIDE_W / 2);
-      plan.mouths.push({ x: g.x, y: g.y, side, turn: Math.sign(g.x) * (Math.PI / 2) });
-      plan.props.push({ kind: 'post', x, y: g.y - half + LAP, side }, { kind: 'post', x, y: g.y + half + LAMP.h - 3 * LAP, side });
+      plan.mouths.push({ x: g.x, y: g.y, gate, turn: Math.sign(g.x) * (Math.PI / 2) });
+      plan.props.push({ kind: 'post', x, y: g.y - half + LAP, gate }, { kind: 'post', x, y: g.y + half + LAMP.h - 3 * LAP, gate });
     } else if (g.y < 0) {
-      plan.mouths.push({ x: g.x, y: g.y, side, turn: 0 });
-      plan.props.push({ kind: 'gate', x: g.x, y: g.y + STEP, side });
+      plan.mouths.push({ x: g.x, y: g.y, gate, turn: 0 });
+      plan.props.push({ kind: 'gate', x: g.x, y: g.y + STEP, gate });
     } else {
-      plan.mouths.push({ x: g.x, y: g.y, side, turn: Math.PI });
+      plan.mouths.push({ x: g.x, y: g.y, gate, turn: Math.PI });
       for (const end of [-1, 1])
-        plan.props.push({ kind: 'post', x: g.x + end * (half + LAMP.w / 2 - LAP), y: foot + STEP, side });
+        plan.props.push({ kind: 'post', x: g.x + end * (half + LAMP.w / 2 - LAP), y: foot + STEP, gate });
     }
   });
   plan.props.sort((a, b) => a.y - b.y);
