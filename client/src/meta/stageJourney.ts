@@ -18,7 +18,7 @@ import { sutraBits } from './unlocks';
 // the first `stars` runs replay the first cleared stage short of three stars, the others try the first uncleared one.
 // The runs are the bot's own (`botPlays`), or drawn from win rates (`modelPlays`), which takes no time at all and
 // tells what a journey comes to if the stages are as hard as they should be.
-// The save knows chapters, not stages, until the stages have a lobby (Y4): the stages' stars are kept here, and
+// The save's own stages (save v11, stages.ts) are not used here yet: the stages' stars are kept here, and
 // put into the save as a chapter's share of them, so that blessings come as they should; see `mirror`.
 
 const PER = BALANCE.stages.perChapter;

@@ -1,8 +1,8 @@
 # The yards, measured
 
 What was measured of the walled yards on the branch `yard-prototype`: first the empty yards of the prototype,
-then the stages built on them ("The stages" below). None of it is part of the game yet: no lobby entry, no save, no
-leaderboard, and `ENGINE_VERSION` stays where it was, since a run without `RunConfig.yard` plays to
+then the stages built on them ("The stages" below). None of it is part of the game yet: the lobby's path, the save's
+stages, the server's boards and the sounds are on the branch too, but only a development build shows them (`?stages`), and `ENGINE_VERSION` stays where it was, since a run without `RunConfig.yard` plays to
 the same bit as before. The prototype asked one thing: **played in a small walled yard, does today's first run
 still feel like mowing, or does it turn into standing still?**
 
