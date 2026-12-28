@@ -13,6 +13,7 @@ const STAGES_SHIPPED: boolean = false;
 
 let asked: boolean | null = null;
 let sentBack = false;
+let askedChallenges: boolean | null = null;
 
 /** boot.ts reads the URL's `?stages`; a test sets it by hand. */
 export function setStagesLive(v: boolean): void {
@@ -32,4 +33,12 @@ export const stagesLive = (): boolean => (import.meta.env.DEV && asked !== null 
  * The release switch goes by the engine alone, not by `stagesLive()`: a player sent back to the open field gets
  * the same daily and weekly as everyone on that engine, since a board holds one form only.
  */
-export const stageChallenges = (made = false): boolean => stageForm(ENGINE_VERSION, ENGINE_VERSION) || (made && stagesLive());
+export const stageChallenges = (made = false): boolean => {
+  const own = import.meta.env.DEV && askedChallenges !== null ? askedChallenges : stageForm(ENGINE_VERSION, ENGINE_VERSION);
+  return own || (made && stagesLive());
+};
+
+/** A test states the challenges' form by hand (testkit/seedRandom.ts); null hands it back to the release switch. */
+export function setStageChallenges(v: boolean | null): void {
+  askedChallenges = v;
+}

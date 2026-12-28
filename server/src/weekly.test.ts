@@ -149,7 +149,7 @@ function setup(now = NOW) {
   const store = new MemoryStore();
   const resim = new ResimQueue(store, engineFor, () => now, () => {}, (fn) => setTimeout(fn, 0));
   const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim,
-    marks: new WeekMarks(store, () => now) };
+    marks: new WeekMarks(store, () => now), stagesFrom: null };
   return { store, resim, deps };
 }
 

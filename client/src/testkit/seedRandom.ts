@@ -13,9 +13,11 @@
  *   read a few frames after it opens are its settled ones; a motion test turns it back on.
  * - The lobby plays the open field, as in a release before the yard stages (meta/stagesLive.ts),
  *   whatever its release switch says: a test of the stages asks for them with setStagesLive(true).
+ * - The daily the device makes up is an open field, whatever the challenges' switch says: a test of it as
+ *   released calls setStageChallenges(null).
  */
 import { afterEach, beforeEach, vi } from 'vitest';
-import { setSentBack, setStagesLive } from '../meta/stagesLive';
+import { setSentBack, setStageChallenges, setStagesLive } from '../meta/stagesLive';
 import { setMotionInstant } from '../ui/motion/policy';
 
 /** A Wednesday, mid-week and mid-day in every time zone, away from day and week ends. */
@@ -38,6 +40,7 @@ function pin(): void {
   setMotionInstant(true);
   setStagesLive(false);
   setSentBack(false);
+  setStageChallenges(false);
   vi.useFakeTimers({ toFake: ['Date'], now: TEST_NOW, shouldAdvanceTime: true });
 }
 

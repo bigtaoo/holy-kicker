@@ -44,11 +44,10 @@ beforeAll(() => {
   // whole stages are played: seconds each, more on a busy machine
 }, 300_000);
 
-function setup(now = NOW, stagesFrom: number | null | 'as released' = ENGINE_VERSION) {
+function setup(now = NOW, stagesFrom: number | null = ENGINE_VERSION) {
   const store = new MemoryStore();
   const resim = new ResimQueue(store, engineFor, () => now, () => {}, (fn) => setTimeout(fn, 0));
-  const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim,
-    ...(stagesFrom === 'as released' ? {} : { stagesFrom }) };
+  const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim, stagesFrom };
   return { store, resim, deps };
 }
 
@@ -79,9 +78,8 @@ describe('the list of challenges', () => {
   };
 
   it('has no stage in it for anybody while the switch is off', async () => {
-    expect(STAGE_CHALLENGES_FROM).toBeNull();
     for (const query of ['', `?engine=${ENGINE_VERSION}`, `?engine=${ENGINE_VERSION + 1}`])
-      expect(await list(setup(NOW, 'as released').deps, query), query).toStrictEqual(today);
+      expect(await list(setup(NOW, null).deps, query), query).toStrictEqual(today);
   });
 
   it('keeps answering a client that names no engine, an older or a malformed one as before, once it is on', async () => {
@@ -89,6 +87,11 @@ describe('the list of challenges', () => {
     for (const query of ['', '?engine=', `?engine=${ENGINE_VERSION - 1}`, '?engine=x', '?engine=-1', '?engine=1e9',
       `?engine=${ENGINE_VERSION}.5`])
       expect(await list(deps, query), query).toStrictEqual(today);
+  });
+
+  it('is switched on, if at all, from an engine this server has', () => {
+    expect(STAGE_CHALLENGES_FROM ?? 0).toBeLessThanOrEqual(ENGINE_VERSION);
+    expect(playsStages(ENGINE_VERSION)).toBe(STAGE_CHALLENGES_FROM !== null);
   });
 
   it('gives a client on an engine with stages the second and the last stage of a chapter', async () => {
@@ -105,7 +108,7 @@ describe('the list of challenges', () => {
     expect(playsStages(null, ENGINE_VERSION)).toBe(false);
     // the server's own engine has to be there too: the record names it
     expect(playsStages(ENGINE_VERSION + 1, ENGINE_VERSION + 1)).toBe(false);
-    expect(playsStages(ENGINE_VERSION)).toBe(false);
+    expect(playsStages(ENGINE_VERSION, null)).toBe(false);
   });
 });
 
@@ -238,7 +241,7 @@ describe('the boards of stage challenges', () => {
   }, 120_000);
 
   it('refuse a stage run while the switch is off, and from an engine it does not reach', async () => {
-    for (const from of ['as released', null, ENGINE_VERSION + 1] as const) {
+    for (const from of [null, ENGINE_VERSION + 1]) {
       const { deps, store } = setup(NOW, from);
       expect((await send(deps, WEEKLY, long)).status, String(from)).toBe(400);
       expect(store.challenges.size).toBe(0);
@@ -246,7 +249,7 @@ describe('the boards of stage challenges', () => {
     // on, an open-field run is the one refused
     const field = weeklyOf(NOW);
     const open = playRun(field, 900);
-    expect((await send(setup(NOW, 'as released').deps, field, open)).status).toBe(200);
+    expect((await send(setup(NOW, null).deps, field, open)).status).toBe(200);
     expect((await send(setup().deps, field, open)).status).toBe(400);
     expect(challengeFor(WEEKLY.id, NOW + WEEK_MS, true)).toBeNull();
   });

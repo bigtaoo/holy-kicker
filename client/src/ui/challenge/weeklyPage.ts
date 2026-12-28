@@ -1,7 +1,9 @@
 import { Container, type Text } from 'pixi.js';
+import type { SutraId } from '@hk/engine';
 import { mutatorOf } from '@hk/engine/mutators';
 import { STAGES, type Challenge } from '@hk/protocol';
 import { BALANCE } from '../../meta/balance';
+import { sutraName } from '../cards/cardText';
 import { reachedWave } from '../shell/run/runSummary';
 import type { Invite } from '../../meta/invite';
 import type { WeekClaim } from '../../meta/weekly';
@@ -95,6 +97,9 @@ export function placeLine(c: Challenge, chapter: number): string {
   return `${t('results.stage', { n: stageName(chapter, c.stage - 1, false) })} · ${name}`;
 }
 
+/** The spells and the passive a weekly's hero starts with, by name. */
+export const sutraLine = (c: Challenge): string => c.loadout!.sutras.map((s) => sutraName(s as SutraId)).join(' · ');
+
 /** Where the weekly's rules start: under the mutator's line, or in its place. */
 const rulesTop = (w: WeeklyView): number => mutatorLine(w.challenge.mutator) ? 492 : 455;
 
@@ -138,7 +143,7 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
     box.addChild(s);
   });
   add(`${t(`relic.${l.relic}.name` as never)} · ${t(`monk.${l.monk}.name` as never)}`, 48, COLORS.saffron, 360);
-  add(l.sutras.map((s) => t(`spell.${s}.name` as never)).join(' · '), 48, COLORS.dim, 412);
+  add(sutraLine(w.challenge), 48, COLORS.dim, 412);
   const mutator = mutatorLine(w.challenge.mutator);
   if (mutator) add(mutator, 48, COLORS.saffron, 462);
   rules.view.y = top + rulesTop(w);

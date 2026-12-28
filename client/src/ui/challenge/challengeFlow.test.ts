@@ -3,9 +3,9 @@ import { ENGINE_VERSION, type SimState } from '@hk/engine';
 import type { Challenge, ChallengeBoardReply, ChallengeList, ReplayWire } from '@hk/protocol';
 import { newSave, type SaveData } from '../../meta/save';
 import type { RunResult } from '../../net/backend';
-import { DAILY_STAGE, STAGES, STAGE_CHALLENGES_FROM, STAGE_WEEKLIES, WEEKLY_STAGE, WEEK_MS, dailySeed, ymdOf } from '@hk/protocol';
+import { DAILY_STAGE, STAGES, STAGE_WEEKLIES, WEEKLY_STAGE, WEEK_MS, dailySeed, ymdOf } from '@hk/protocol';
 import { dailyOf, playsStages, weeklyOf } from '../../../../server/src/challenge';
-import { setStagesLive } from '../../meta/stagesLive';
+import { setStageChallenges, setStagesLive } from '../../meta/stagesLive';
 import { ChallengeFlow, localDaily } from './challengeFlow';
 import { double } from '../../testkit/double';
 
@@ -327,11 +327,14 @@ describe('challenges as stages', () => {
     for (const stages of [false, true]) expect(localDaily(START, stages)).toEqual(dailyOf(START, ENGINE_VERSION, stages));
   });
 
-  it('is an open field as released, and with ?stages alone', () => {
-    expect(STAGE_CHALLENGES_FROM).toBeNull();
-    setStagesLive(true);
-    expect(localDaily(START)).toEqual(dailyOf(START, ENGINE_VERSION, playsStages(ENGINE_VERSION)));
-    expect(localDaily(START)).not.toHaveProperty('stage');
+  it("is the server's own form as released, and ?stages alone does not change it", () => {
+    for (const live of [false, true]) {
+      setStagesLive(live);
+      setStageChallenges(false);
+      expect(localDaily(START)).not.toHaveProperty('stage');
+      setStageChallenges(null);
+      expect(localDaily(START)).toEqual(dailyOf(START, ENGINE_VERSION, playsStages(ENGINE_VERSION)));
+    }
   });
 
   it('?challenge with ?stages makes both up as stages', async () => {

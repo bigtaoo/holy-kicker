@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STAGES, WEEKLY_STAGE, type Challenge } from '@hk/protocol';
+import { STAGES, STAGE_WEEKLIES, WEEKLY_STAGE, type Challenge } from '@hk/protocol';
 import { weeklyOf } from '../../../../server/src/challenge';
 import { ENGINE_VERSION } from '../../engineVersion';
 import { t } from '../../i18n';
@@ -7,7 +7,7 @@ import { inviteCode } from '../../meta/invite';
 import { clockTenths } from '../hud/clearTime';
 import { chapterName } from '../../i18n/chapterName';
 import { weeklyLink } from '../shell/run/runShare';
-import { inviteLine, placeLine, stageRule } from './weeklyPage';
+import { inviteLine, placeLine, stageRule, sutraLine } from './weeklyPage';
 
 // The weekly as a stage in words (docs/yard-design.md section 9): what it plays, and a friend's dare, which
 // races the clock once the friend cleared it.
@@ -26,6 +26,15 @@ describe('the weekly as a stage', () => {
       t('challenge.stageRule', { stage: `${chapter}-${WEEKLY_STAGE}`, yards: STAGES.yards, waves }),
     ]);
     expect(stageRule(open, chapter)).toEqual([]);
+  });
+
+  it('names every spell and passive a week starts with', () => {
+    for (const loadout of STAGE_WEEKLIES) {
+      const line = sutraLine({ ...staged, loadout });
+      expect(line.split(' · ')).toHaveLength(loadout.sutras.length);
+      expect(line).not.toMatch(/\.name/); // t() hands an unknown key back as it is
+      expect(line).toContain(t('passive.focus.name'));
+    }
   });
 
   it("heads its board with the stage; an open field's with the chapter", () => {

@@ -53,9 +53,10 @@ const ANY_REPLAY: ReplayWire = { engine: ENGINE_VERSION, config: { seed: 5, wave
 
 /**
  * The server, with the client's fetch pointed at it (restored by vi.unstubAllGlobals). `stagesFrom`: the engine
- * from which its challenges are yard stages; as released (protocol STAGE_CHALLENGES_FROM) by default.
+ * from which its challenges are yard stages; none by default, whatever the release switch (protocol
+ * STAGE_CHALLENGES_FROM) says, as every client test starts on the open field (seedRandom.ts).
  */
-export function boardServer(now: () => number = Date.now, stagesFrom?: number): BoardServer {
+export function boardServer(now: () => number = Date.now, stagesFrom: number | null = null): BoardServer {
   const store = new MemoryStore();
   const queue = new ResimQueue(store, engineFor, now);
   const held: (() => void)[] = [];
@@ -112,7 +113,7 @@ export function boardServer(now: () => number = Date.now, stagesFrom?: number): 
     resim,
     boardReplay: (_run, replay) => replay,
     marks: { current: async () => srv.marks },
-    ...(stagesFrom === undefined ? {} : { stagesFrom }),
+    stagesFrom,
   };
   const answer = (method: string, path: string, body: unknown, headers: Record<string, string>) => {
     const [pathname, query = ''] = path.split('?');

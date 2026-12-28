@@ -150,7 +150,7 @@ function setup(now = NOW) {
   const store = new MemoryStore();
   const logs: string[] = [];
   const resim = new ResimQueue(store, engineFor, () => now, (l) => logs.push(l), (fn) => setTimeout(fn, 0));
-  const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim };
+  const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => now, allow: () => true, resim, stagesFrom: null };
   return { store, resim, deps, logs };
 }
 
