@@ -1,21 +1,35 @@
-// Whether the lobby shows and plays the yard stages (docs/yard-design.md section 9) in place of the open-field
-// chapters. Not for players yet: only a development build's `?stages` turns it on. At release `stagesLive` answers
-// true and the switch goes; what else has to change then is listed in docs/yard-design.md section 9.
-
 import { stageForm } from '@hk/protocol';
 import { ENGINE_VERSION } from '../engineVersion';
 
-let on = false;
+// Whether the player's path is the yard stages of docs/yard-design.md (section 9), and not the open-field
+// chapters. `stagesLive()` is the one question the rest of the client asks. What it answers:
+//   - STAGES_SHIPPED: what every build plays, the release switch (docs/release.md "Release day of the yard stages");
+//   - in development `?stages` plays them whatever the constant says; no release bundle reads it (check:releaseswitches);
+//   - over both, the operator can send a build back to the open field without a deploy (net/gate.ts `field`).
+// The save holds both forms' progress (stages.ts, stageClear.ts), so switching either way loses nothing.
 
-/** boot.ts reads the URL's switch; a test sets it by hand. */
+/** The release switch: true ships the yard stages. Off, the operator's way back does nothing and every release plays the open field. */
+const STAGES_SHIPPED: boolean = false;
+
+let asked: boolean | null = null;
+let sentBack = false;
+
+/** boot.ts reads the URL's `?stages`; a test sets it by hand. */
 export function setStagesLive(v: boolean): void {
-  on = v;
+  asked = v;
 }
 
-export const stagesLive = (): boolean => import.meta.env.DEV && on;
+/** The kill switch's answer (net/gate.ts). Only between runs: boot.ts sets it before the first screen and in the lobby. */
+export function setSentBack(v: boolean): void {
+  sentBack = v;
+}
+
+export const stagesLive = (): boolean => (import.meta.env.DEV && asked !== null ? asked : STAGES_SHIPPED) && !sentBack;
 
 /**
- * Whether a challenge this device makes up is a stage, as the server would list it to this engine: by the release
+ * Whether the challenges are yard stages (docs/live-ops.md "As stages") and not an open field: the release
  * switch they share (protocol STAGE_CHALLENGES_FROM), or in development `?challenge` (`made`) with `?stages`.
+ * The release switch goes by the engine alone, not by `stagesLive()`: a player sent back to the open field gets
+ * the same daily and weekly as everyone on that engine, since a board holds one form only.
  */
 export const stageChallenges = (made = false): boolean => stageForm(ENGINE_VERSION, ENGINE_VERSION) || (made && stagesLive());

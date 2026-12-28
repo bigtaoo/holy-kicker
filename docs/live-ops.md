@@ -186,7 +186,11 @@ veterans something past hard mode that costs no new art.
 When the run becomes 100 short stages (docs/yard-design.md section 9), both challenges become one: 17
 waves, four yards and a hall. Server and client are built and switched off by one constant both read,
 `STAGE_CHALLENGES_FROM` in `server/src/challengeWire.ts` (server/README.md "Stage challenges"). A development
-build plays them with `?challenge&stages`, made up on the device. What changes against the table above,
+build plays them with `?challenge&stages`, made up on the device. The form follows the engine alone, not the
+lobby's: a player the operator sent back to the open field (docs/platforms.md "Kill switch") still gets the
+stage daily and weekly once the switch names their engine, with the same boards, pay and milestones as everyone,
+since a board holds one form only. If the yards themselves are broken, that way back is not enough: stop the
+build or ship a fix (docs/release.md "Release day of the yard stages"). What changes against the table above,
 everything else stays:
 
 - **Daily**: the second stage of the player's furthest chapter with the day's seed, doors and mutator.

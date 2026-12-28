@@ -345,8 +345,8 @@ or differs from it:
 - **Lobby.** The chapter card becomes the chapter's path: five nodes (four lanterns and the boss in
   its moon gate) with stars under each, the next one lit; PLAY starts the lit one. Both layouts.
   *Built (2026-12-26)* on the save's own stages, behind the development switch `?stages` (docs/design.md
-  "Chapter path"). **What has to change when the stages ship**: `stagesLive` in `client/src/meta/stagesLive.ts`
-  answers true. Done since (2026-12-27): the pay, what a stage counts, what a
+  "Chapter path"). **What has to change when the stages ship**: `STAGES_SHIPPED` in `client/src/meta/stagesLive.ts`
+  becomes true (the whole day: [release.md](release.md) "Release day of the yard stages"). Done since (2026-12-27): the pay, what a stage counts, what a
   fifth stage's results name, and hard mode's locked line, which asks for 12 of the 15 stars (`lobby.hardLockedStages`);
   a new save's first run is its own stage 1-1 (section 10, `client/src/ui/shell/shellOpening.ts`), and a save that played
   the short run and won no stage opens in the lobby on 1-1; a stage closed halfway is offered again at the next launch
@@ -369,7 +369,8 @@ or differs from it:
   without end, its own board. It replaces both the 3200 arena, where the bots fell half the kills, and
   the 50-wave chapter as the long run.
 - **The open-field chapters are retired** one release after the stages ship (section 14). Until then
-  they are the fallback behind the kill switch.
+  they are the fallback behind the kill switch. *Built (2026-12-28)*: a `field` rule sends a build back to them
+  and forth again with nothing lost ([platforms.md](platforms.md) "Kill switch").
 - **Save, version 11.** A cleared chapter becomes its five stages cleared with the chapter's stars. On
   the first uncleared chapter, a best wave of 10, 20, 30 or 40 clears stages 1 to 4 with one star.
   Claimed chests map one to one (wave 10 → stage 1, … wave 50 → stage 5). Hard mode the same. Clear
@@ -549,8 +550,8 @@ days at this autumn's pace and are estimates.
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
 | **Y3 Journey** (done) | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`; a stage's real pay, its counts and the ad's double on `yard-pay`, 2026-12-27; the late mobs of chapters 11 and up on `yard-late-mobs`; the first run as 1-1 and a stage gone on with on `yard-first-stage`; the season trial's stages on `yard-trial`, 2026-12-27) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
-| **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`; a stage's real pay, its counts and the ad's double on `yard-pay`, 2026-12-27; the late mobs of chapters 11 and up on `yard-late-mobs`; the first run as 1-1 and a stage gone on with on `yard-first-stage`; the season trial's stages on `yard-trial`, 2026-12-27; the endless yard on `yard-arena`, 2026-12-28) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back (switch and way back built 2026-12-28, off: `STAGES_SHIPPED`; the day's checklist: [release.md](release.md)). Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 
 Y2's engine work, Y4's art for the four other maps and the lobby's chapter path can run as parallel

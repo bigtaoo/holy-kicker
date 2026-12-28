@@ -11,8 +11,11 @@
  * the next test pins them again.
  * - UI motion shows its end at once (ui/motion/policy.ts), so a screen's bounds, alphas and text
  *   read a few frames after it opens are its settled ones; a motion test turns it back on.
+ * - The lobby plays the open field, as in a release before the yard stages (meta/stagesLive.ts),
+ *   whatever its release switch says: a test of the stages asks for them with setStagesLive(true).
  */
 import { afterEach, beforeEach, vi } from 'vitest';
+import { setSentBack, setStagesLive } from '../meta/stagesLive';
 import { setMotionInstant } from '../ui/motion/policy';
 
 /** A Wednesday, mid-week and mid-day in every time zone, away from day and week ends. */
@@ -33,6 +36,8 @@ function seeded(seed: number): () => number {
 function pin(): void {
   Math.random = seeded(0x5eed);
   setMotionInstant(true);
+  setStagesLive(false);
+  setSentBack(false);
   vi.useFakeTimers({ toFake: ['Date'], now: TEST_NOW, shouldAdvanceTime: true });
 }
 

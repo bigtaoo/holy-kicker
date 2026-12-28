@@ -1,14 +1,16 @@
 import { t } from '../i18n';
 import type { KeyValueStore } from '../meta/saveStore';
-import { GATE_HOSTS, gateAction, type GateAction, type Host } from '@hk/protocol';
+import { GATE_HOSTS, gateAction, gateField, type GateAction, type GateAnswer, type Host } from '@hk/protocol';
 
 // The remote kill switch (docs/platforms.md "Kill switch"): before the first screen the web and
 // Playgama builds ask the backend whether this build may play (the wire: server/src/gateWire.ts).
-//   GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>  →  { action: 'play' | 'reload' | 'stop' }
+//   GET /v1/gate?h=<host>&g=<game>&b=<build>&e=<engine>  →  { action: 'play' | 'reload' | 'stop', field?: true }
 // The operator sets the rules with build/gate.mjs. `reload` asks a web player to load the current
 // deploy; `stop` keeps a broken build from starting a run. Offline, slow or failing, the game plays
 // (fail open), except that a stop this build once got is remembered on the device until the server
 // answers otherwise, so a build that ruins saves stays stopped when it starts offline.
+// Beside the action the answer can send the build back from the yard stages to the open field (`field`,
+// meta/stagesLive.ts), remembered the same way: without an answer the device's last word for this build holds.
 
 /** Where the device remembers a stop, and the build it last reloaded away from. */
 export const GATE_KEY = 'hk.gate';
@@ -27,6 +29,8 @@ export interface GateBuild {
 interface Remembered {
   /** The build the server last told to stop. */
   stop?: string;
+  /** The build the server last sent back to the open field. */
+  field?: string;
   /** The build a reload left, so a reload that brings the same build back is not offered again. */
   reloaded?: string;
 }
@@ -39,25 +43,36 @@ export function gateUrl(q: GateBuild): string {
 }
 
 export class Gate {
+  private sentBack = false;
+  private pretended = false;
+
   constructor(
     private readonly q: GateBuild,
     private readonly kv: KeyValueStore,
-    private readonly fetcher: Fetch | null = typeof fetch === 'function' ? fetch : null,
+    // not the bare function: a browser's fetch throws when it is called as this object's method
+    private readonly fetcher: Fetch | null = typeof fetch === 'function' ? (url, init) => fetch(url, init) : null,
     private readonly timeoutMs = GATE_TIMEOUT_MS,
   ) {}
 
-  /** Whether this build may play. `pretend` is the dev switch ?gate=stop|reload. */
+  /** Whether the last check sent this build back to the open field, whatever its action was; false before the first. */
+  get field(): boolean {
+    return this.sentBack || this.pretended;
+  }
+
+  /** Whether this build may play, and beside it `field`. `pretend` is the dev switch ?gate=stop|reload|field. */
   async check(pretend?: string | null): Promise<GateAction> {
     if (pretend === 'stop' || pretend === 'reload') return pretend;
+    this.pretended ||= pretend === 'field';
     if (!GATE_HOSTS.includes(this.q.host)) return 'play';
-    const told = await this.ask();
+    const answer = await this.ask();
     const mem = this.remembered();
-    if (!told) return mem.stop === this.q.build ? 'stop' : 'play';
-    if (told === 'stop') {
-      this.remember({ ...mem, stop: this.q.build });
-      return 'stop';
-    }
-    if (mem.stop) this.remember({ ...mem, stop: undefined });
+    // unanswered, this launch's last word holds as well, for a device that could not keep it
+    this.sentBack = answer ? answer.field === true : this.sentBack || mem.field === this.q.build;
+    if (!answer) return mem.stop === this.q.build ? 'stop' : 'play';
+    const told = answer.action;
+    const now = { ...mem, stop: told === 'stop' ? this.q.build : undefined, field: this.sentBack ? this.q.build : undefined };
+    if (now.stop !== mem.stop || now.field !== mem.field) this.remember(now);
+    if (told === 'stop') return 'stop';
     // a portal serves the build it was given: only the web can reload into a newer one
     if (told === 'reload' && this.q.host !== 'web') return 'play';
     // the reload brought this same build back (a cache, a deploy not out yet): say it is broken instead of looping
@@ -70,7 +85,7 @@ export class Gate {
     this.remember({ ...this.remembered(), reloaded: this.q.build });
   }
 
-  private async ask(): Promise<GateAction | null> {
+  private async ask(): Promise<GateAnswer | null> {
     if (!this.q.base || !this.fetcher) return null;
     const abort = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -81,7 +96,9 @@ export class Gate {
     const asked = (async () => {
       try {
         const res = await this.fetcher!(gateUrl(this.q), { signal: abort.signal });
-        return res.ok ? gateAction(await res.json()) : null;
+        const reply = res.ok ? await res.json() : null;
+        const action = gateAction(reply);
+        return action && { action, ...(gateField(reply) ? { field: true as const } : {}) };
       } catch {
         return null;
       }
@@ -130,6 +147,8 @@ export class GateRecheck {
     /** Puts the gate's page up (showGate). */
     private readonly show: (action: Exclude<GateAction, 'play'>) => void,
     private readonly inRun: () => boolean,
+    /** An answer came in between runs, before its page if it has one: the open field may be on or off now (Gate.field). */
+    private readonly heard: () => void = () => undefined,
   ) {
     // the boot asked just now
     this.asked = now();
@@ -142,11 +161,12 @@ export class GateRecheck {
     this.asked = this.now();
     void this.gate.check().then((action) => {
       this.asking = false;
-      if (action === 'play') return;
       if (this.inRun()) {
         this.asked = -Infinity;
         return;
       }
+      this.heard();
+      if (action === 'play') return;
       this.done = true;
       this.show(action);
     }, () => {

@@ -688,8 +688,8 @@ under it (the user's pick of three layouts, 2026-12-25). Its facts and places ar
 - In portrait the taller card pushes the rails down, so the technique's badge gives way to their labels
   (`badgeDy`).
 
-It shows the save's own stages, normal or hard (`pathOf` in `stagePath.ts`), and PLAY starts the picked one. `?stages`
-(development only, `meta/stagesLive.ts`) turns it on; without it the lobby shows and plays the wave chapters, whose
+It shows the save's own stages, normal or hard (`pathOf` in `stagePath.ts`), and PLAY starts the picked one. `STAGES_SHIPPED`
+in `meta/stagesLive.ts` (off) turns it on in a release, `?stages` in development; without it the lobby shows and plays the wave chapters, whose
 progress counts on the path too. The bosses' faces are cut from their own art by
 `tools/boss_faces.py`.
 
