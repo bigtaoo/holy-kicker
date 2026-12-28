@@ -434,6 +434,7 @@ export class RunWatch {
     if (s.wave !== this.shownWave) {
       this.shownWave = s.wave;
       hud.setWave(s.wave);
+      if (s.wave > 0) this.d.keepRun();
       if (hallWave(s.config, s.wave)) hud.say(t('site.sign.hall'), t('run.hallComes'));
       else if (isEliteWave(s.wave, s.config.waves)) hud.say(t('run.elite'));
     }

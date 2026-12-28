@@ -28,6 +28,21 @@ export interface ResumeInfo {
   waves: number;
   /** A season trial's run (meta/trialRun.ts): named as the trial, not as its hard chapter. */
   trial?: boolean;
+  /** A stage's run: named by the stage, and by its yard `n` of `total` (the last is the `hall`) as the HUD counts, not by its waves. */
+  stage?: { name: string; n: number; total: number; hall: boolean };
+}
+
+/** Which run it was. */
+function titleOf({ chapter: n, hard, trial, stage }: ResumeInfo): string {
+  if (stage) return t('results.stage', { n: stage.name });
+  if (trial) return t('trial.title');
+  return t(hard ? 'lobby.hardTitle' : 'lobby.chapterTitle', { n, name: chapterName(n) });
+}
+
+/** How far it had come. */
+function reachedIn({ hard, wave, waves, trial, stage }: ResumeInfo): string {
+  if (stage) return t(stage.hall ? 'run.hall' : 'run.yard', { n: stage.n, total: stage.total });
+  return trial ? t('trial.run', { n: wave }) : t(hard ? 'run.hardWave' : 'run.wave', { wave, total: waves });
 }
 
 export class ResumeScreen implements Screen {
@@ -64,24 +79,18 @@ export class ResumeScreen implements Screen {
     this.view.addChild(back);
     this.reveal.reset();
 
-    const { chapter: n, hard, wave, waves, trial } = this.run;
+    const { hard } = this.run;
     const box = new Container();
     box.position.set(f.w / 2, f.h / 2);
     box.addChild(panel(860, 820));
-    const name = chapterName(n);
     const lines: [Container, number][] = [
       [fit(label(t('run.unfinished'), 72), 760), -320],
       // hard mode's red wears the outline red always has on the dark card
       [
-        fit(
-          label(trial ? t('trial.title') : hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 56,
-            hard ? COLORS.danger : COLORS.saffron, hard ? CARD_STROKE : {}),
-          760,
-        ),
+        fit(label(titleOf(this.run), 56, hard ? COLORS.danger : COLORS.saffron, hard ? CARD_STROKE : {}), 760),
         -200,
       ],
-      [fit(label(trial ? t('trial.run', { n: wave }) : t(hard ? 'run.hardWave' : 'run.wave', { wave, total: waves }), 48, COLORS.dim), 760),
-        -120],
+      [fit(label(reachedIn(this.run), 48, COLORS.dim), 760), -120],
       [label(t('run.unfinishedAsk'), 48, COLORS.text, { wordWrap: true, wordWrapWidth: 720, breakWords: true, align: 'center' }), -10],
     ];
     for (const [view, y] of lines) {

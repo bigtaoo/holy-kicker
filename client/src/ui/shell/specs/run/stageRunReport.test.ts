@@ -140,7 +140,8 @@ describe('a stage run', { timeout: 60_000 }, () => {
   });
 
   it('names its stage when it is gone on with, and an open-field run names none', () => {
-    const resumed = (left: SavedRun) => {
+    const resumed = (left: SavedRun, how: unknown[] = []) => {
+      const scene = {};
       const root = new Container();
       const setScreen = (s: Screen) => {
         s.layout(uiFrame(computeViewport(1080, 1920)));
@@ -150,16 +151,23 @@ describe('a stage run', { timeout: 60_000 }, () => {
       const track = vi.fn();
       const play = vi.fn();
       offerResume(
-        { net: { track }, play, giveUp: vi.fn(), setScreen, device: 'touch',
+        { scene, net: { track }, play, giveUp: vi.fn(), setScreen, device: 'touch',
           lobbyArt: { ready: () => new Promise(() => {}), bakeMenu: () => null } } as unknown as OpeningHost,
         left,
       );
       tap(findTap(root, t('common.continue'))!);
-      expect(play).toHaveBeenCalledWith(left.state.config.chapter, left);
-      return track.mock.calls;
+      expect(play).toHaveBeenCalledWith(left.state.config.chapter, left, ...how);
+      return { sent: track.mock.calls, scene };
     };
     const left = (config: object) => ({ state: { ...new Engine({ ...DEFAULT_RUN, ...config }).state, wave: 6 } }) as unknown as SavedRun;
-    expect(resumed(left({ ...stageConfig(4, 5), hard: true }))).toEqual([['run_resume', { chapter: 4, hard: true, wave: 6, stage: 5 }]]);
-    expect(resumed(left({ chapter: 4, hard: true }))).toEqual([['run_resume', { chapter: 4, hard: true, wave: 6 }]]);
+    // a stage goes on as the save's own; an open-field run asks for no mode
+    expect(resumed(left({ ...stageConfig(4, 5), hard: true }), [null, 'yard'])).toEqual({
+      sent: [['run_resume', { chapter: 4, hard: true, wave: 6, stage: 5 }]],
+      scene: { yard: 'five', stage: { chapter: 4, stage: 5, hard: true, live: true }, kit: null },
+    });
+    expect(resumed(left({ chapter: 4, hard: true }))).toEqual({
+      sent: [['run_resume', { chapter: 4, hard: true, wave: 6 }]],
+      scene: {},
+    });
   });
 });
