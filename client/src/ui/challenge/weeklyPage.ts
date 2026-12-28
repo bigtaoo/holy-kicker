@@ -36,30 +36,40 @@ export interface Rules {
   grow: number;
 }
 
-/** Rule lines at size 48 in dim, each wrapped at `width` into even lines, stacked down from y 0. */
-export function ruleLines(keys: readonly string[], width: number): Container {
+/** The room between two rules, and between a mutator's line and the first. */
+const RULE_GAP = 6;
+const HEAD_GAP = 9;
+
+/** `text` at size 48 in `fill`, never smaller: wrapped at `width` into even lines, its top at y 0. */
+function ruleLine(text: string, fill: number, width: number): Text {
   const size = 48;
   const lineH = size + 10;
+  const l = label(text, size, fill, { lineHeight: lineH });
+  const one = l.width;
+  if (one > width && !breakAtPause(l, text, width)) {
+    Object.assign(l.style, { wordWrap: true, breakWords: true, wordWrapWidth: width });
+    const h = l.height;
+    // the lines evened out, so no word (or character) is left alone on the last, as long as that adds no line
+    for (let w = one / Math.round(h / lineH) + size;; w += size) {
+      l.style.wordWrapWidth = Math.min(w, width);
+      if (w >= width || l.height <= h) break;
+    }
+  }
+  l.anchor.set(0.5, 0);
+  return l;
+}
+
+/** The rules in dim, stacked down from y 0 under the mutator's line `head` in saffron, if any; each wrapped at `width`. */
+export function ruleLines(head: string | null, keys: readonly string[], width: number): Container {
   const c = new Container();
   let y = 0;
-  keys.forEach((key, i) => {
-    const text = t(key as never);
-    const l = label(text, size, COLORS.dim, { lineHeight: lineH });
-    const one = l.width;
-    if (one > width && !breakAtPause(l, text, width)) {
-      Object.assign(l.style, { wordWrap: true, breakWords: true, wordWrapWidth: width });
-      const h = l.height;
-      // the lines evened out, so no word (or character) is left alone on the last, as long as that adds no line
-      for (let w = one / Math.round(h / lineH) + size;; w += size) {
-        l.style.wordWrapWidth = Math.min(w, width);
-        if (w >= width || l.height <= h) break;
-      }
-    }
-    l.anchor.set(0.5, 0);
+  const put = (l: Text, gap: number) => {
     l.y = y;
     c.addChild(l);
-    y += l.height + (i < keys.length - 1 ? 6 : 0);
-  });
+    y += l.height + gap;
+  };
+  if (head) put(ruleLine(head, COLORS.saffron, width), HEAD_GAP);
+  for (const key of keys) put(ruleLine(t(key as never), COLORS.dim, width), RULE_GAP);
   return c;
 }
 
@@ -78,11 +88,19 @@ ${text.slice(at).trimStart()}`;
   return false;
 }
 
-/** The weekly's rules: (with a mutator) they once had 46 a line, else 54; 24 more keeps them off the rewards title. */
+/** The weekly's rules, headed by its mutator line if any. */
 export function weeklyRules(w: WeeklyView, width: number): Rules {
-  const view = ruleLines(['weekly.rule1', 'weekly.rule2', 'weekly.rule3'], width - 100);
-  return { view, grow: Math.max(0, view.height + 24 - 3 * (w.challenge.mutator ? 46 : 54)) };
+  const mutator = mutatorLine(w.challenge.mutator);
+  const view = ruleLines(mutator, ['weekly.rule1', 'weekly.rule2', 'weekly.rule3'], width - 100);
+  // the block once had 197 with a mutator, else 162; 24 more keeps it off the rewards title
+  return { view, grow: Math.max(0, view.height + 24 - (mutator ? 197 : 162)) };
 }
+
+/** Where the rules block starts, down from the page's top: a mutator's line is brighter and stands closer. */
+const rulesTop = (w: WeeklyView): number => mutatorLine(w.challenge.mutator) ? 440 : 455;
+
+/** Where the weekly's rules end, down from the page's top. */
+export const weeklyRulesEnd = (w: WeeklyView, rules: Rules): number => rulesTop(w) + rules.view.height;
 
 export interface WeeklyPageActions {
   play: () => void;
@@ -113,12 +131,13 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
   });
   add(`${t(`relic.${l.relic}.name` as never)} · ${t(`monk.${l.monk}.name` as never)}`, 48, COLORS.saffron, 360);
   add(l.sutras.map((s) => t(`spell.${s}.name` as never)).join(' · '), 48, COLORS.dim, 412);
-  const mutator = mutatorLine(w.challenge.mutator);
-  if (mutator) add(mutator, 48, COLORS.saffron, 462);
-  rules.view.y = top + (mutator ? 492 : 455);
+  rules.view.y = top + rulesTop(w);
   box.addChild(rules.view);
   add(t('weekly.rewards'), 48, COLORS.text, 665);
-  weeklyTiers().forEach((tier, i) => box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + 740 + i * 68, icons)));
+  tierRows(icons).forEach((row, i) => {
+    row.y = top + rules.grow + 740 + i * 68;
+    box.addChild(row);
+  });
   if (w.state === 'update') add(t('weekly.update'), 48, COLORS.danger, 1025);
   else if (w.invite) add(inviteLine(w.invite.waves, w.best, w.challenge.waves), 48, COLORS.gold, 1025);
   else
@@ -149,27 +168,41 @@ function inviteLine(friend: number, best: number, last: number): string {
   return best > friend ? t('weekly.inviteBeaten', named) : t('weekly.inviteVs', named);
 }
 
-/** A reward tier's row: its name at the left, its jade at the right; the medal it earns beside the name. */
-function tierRow(name: string, jade: number, tier: number, y: number, icons: IconSheet): Container {
+/**
+ * How far the pay beside a list's `names` moves right, so the widest name ends 20 clear of it; `room`
+ * is what the names have up to the pay. Each row then moves left by half of it and stays centred.
+ */
+export function payShift(names: readonly Text[], room: number): number {
+  return Math.max(0, ...names.map((n) => n.width + 20 - room));
+}
+
+/** The reward tiers' rows: a tier's name at the left, its jade at the right; the medal it earns beside the name. */
+function tierRows(icons: IconSheet): Container[] {
+  const tiers = weeklyTiers();
+  const names = tiers.map((tier) => label(t(tier.key as never), 48, COLORS.text, { align: 'left' }));
+  const shift = payShift(names, 544);
+  return tiers.map((tier, i) => tierRow(names[i], tier.jade, i, shift, icons));
+}
+
+function tierRow(text: Text, jade: number, tier: number, shift: number, icons: IconSheet): Container {
   const row = new Container();
-  row.y = y;
+  row.x = -shift / 2;
   const medal = markMedal(tier, 22);
   if (medal) {
     medal.x = -380;
     row.addChild(medal);
   }
-  const text = label(name, 48, COLORS.text, { align: 'left' });
   text.anchor.set(0, 0.5);
   text.x = -340;
   row.addChild(text);
   const s = iconSprite(icons, 'jade', 52);
   if (s) {
-    s.x = 230;
+    s.x = 230 + shift;
     row.addChild(s);
   }
   const n = label(`+${jade}`, 48, COLORS.jade);
   n.anchor.set(0, 0.5);
-  n.x = 270;
+  n.x = 270 + shift;
   row.addChild(n);
   return row;
 }

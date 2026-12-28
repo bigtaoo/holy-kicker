@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container, type Text } from 'pixi.js';
 import { challengeBoardId, topPercent, type Challenge, type TopRun } from '@hk/protocol';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
@@ -12,7 +12,7 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import type { DailyView, WeeklyView } from './challengeFlow';
 import { isWideFrame } from '../hud/hudLayout';
 import { railButton } from '../lobby/lobbyRail';
-import { breakAtPause, claimCard, mutatorLine, ruleLines, weeklyPage, weeklyRules, type Rules } from './weeklyPage';
+import { claimCard, mutatorLine, payShift, ruleLines, weeklyPage, weeklyRules, weeklyRulesEnd, type Rules } from './weeklyPage';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
@@ -59,6 +59,8 @@ const DAILY_SPLIT = 470;
 const WEEKLY_SPLIT = 665;
 /** The first line under the tabs, where the right-hand column starts. */
 const FIRST_LINE = 165;
+/** What the box keeps under the weekly's rules: a gap of 20 and the back button's row. */
+const FOOT = 170;
 
 export class ChallengeUi {
   private open = false;
@@ -141,7 +143,10 @@ export class ChallengeUi {
     const dailySplit = daily && split(DAILY_SPLIT, daily);
     const weeklySplit = weekly && split(WEEKLY_SPLIT, weekly);
     const dailyH = daily ? DAILY_H + daily.grow - dailySplit!.lift : 0;
-    const weeklyH = weekly ? WEEKLY_H + weekly.grow - weeklySplit!.lift : 0;
+    // the weekly's right-hand column is short: longer rules, on the left, end lower
+    const weeklyH = weekly
+      ? Math.max(WEEKLY_H + weekly.grow - weeklySplit!.lift, weeklyRulesEnd(lobby.weekly!, weekly) + FOOT)
+      : 0;
     const boxH = tab === 'weekly' ? weeklyH : dailyH;
     const tallest = Math.max(dailyH, weeklyH);
     const scale = Math.min(1, (h - 40) / tallest);
@@ -214,9 +219,17 @@ export class ChallengeUi {
     rules.view.y = top + (mutatorLine(d.challenge.mutator) ? 203 : 225);
     box.addChild(rules.view);
     add(t('challenge.milestones'), 48, COLORS.text, 470 + grow);
-    BALANCE.challenge.milestones.forEach((m, i) =>
-      box.addChild(this.milestoneRow(milestonePay(m, d.chapter), top + grow + 560 + i * 90, d.state === 'done'))
+    const done = d.state === 'done';
+    const { milestones } = BALANCE.challenge;
+    const names = milestones.map((m) =>
+      label(t('challenge.wave', { wave: m.wave }), 48, done ? COLORS.dim : COLORS.text, { align: 'left' })
     );
+    const shift = payShift(names, 462);
+    milestones.forEach((m, i) => {
+      const row = this.milestoneRow(names[i], milestonePay(m, d.chapter), shift, done);
+      row.y = top + grow + 560 + i * 90;
+      box.addChild(row);
+    });
     // the streak and what its next day pays, then where the day stands: time left, done (with the
     // board share once known, or the day's best offline), or update
     let y = 920 + grow;
@@ -275,11 +288,10 @@ export class ChallengeUi {
     return row;
   }
 
-  /** "Clear wave N" and what it pays, copper and jade, on one row. */
-  private milestoneRow(m: { wave: number; copper: number; jade: number }, y: number, dim: boolean): Container {
+  /** `name` ("Clear wave N") and what it pays, copper and jade, on one row; the pay moves right by `shift` (payShift). */
+  private milestoneRow(name: Text, m: { copper: number; jade: number }, shift: number, dim: boolean): Container {
     const row = new Container();
-    row.y = y;
-    const name = label(t('challenge.wave', { wave: m.wave }), 48, dim ? COLORS.dim : COLORS.text, { align: 'left' });
+    row.x = -shift / 2;
     name.anchor.set(0, 0.5);
     name.x = -400;
     row.addChild(name);
@@ -294,28 +306,15 @@ export class ChallengeUi {
       l.x = x + 40;
       row.addChild(l);
     };
-    chip('copper', m.copper, COLORS.copper, 90);
-    chip('jade', m.jade, COLORS.jade, 290);
+    chip('copper', m.copper, COLORS.copper, 90 + shift);
+    chip('jade', m.jade, COLORS.jade, 290 + shift);
     return row;
   }
 }
 
-/** The daily's rules: they once had 56 a line; 24 more keeps them off the milestones' title. */
-/**
- * The daily's rules, headed by its mutator line if any: a long one ("Elite waves: one more elite on
- * every elite wave") breaks at its colon at full size instead of shrinking, and what it adds over
- * the one line it once had moves the page down.
- */
+/** The daily's rules, headed by its mutator line if any; the lines a long one adds move the page down with them. */
 function dailyRules(mutator: string | null): Rules {
-  const width = BOX_W - 100;
-  const rules = ruleLines(['challenge.rule1', 'challenge.rule2', 'challenge.rule3'], width);
-  if (!mutator) return { view: rules, grow: Math.max(0, rules.height + 24 - 3 * 56) };
-  const view = new Container();
-  const head = label(mutator, 48, COLORS.saffron, { lineHeight: 58 });
-  if (head.width > width && !breakAtPause(head, mutator, width)) fit(head, width);
-  head.anchor.set(0.5, 0);
-  // the rules once started 38 under the line's centre, the line's top 29 above it
-  rules.y = Math.max(67, head.height + 9);
-  view.addChild(head, rules);
-  return { view, grow: Math.max(0, rules.y - 67 + rules.height + 24 - 3 * 56) };
+  const view = ruleLines(mutator, ['challenge.rule1', 'challenge.rule2', 'challenge.rule3'], BOX_W - 100);
+  // the block once had 235 with a mutator, else 168; 24 more keeps it off the milestones' title
+  return { view, grow: Math.max(0, view.height + 24 - (mutator ? 235 : 168)) };
 }

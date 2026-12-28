@@ -34,6 +34,10 @@ above the window's edge, the monk on Gear less than 15% covered, and Train's emp
 the tab bar under 15% of the room on 16:9 and the phone (30% on 4:3). Its save has Train's
 totals to show, which the sweep's has not.
 
+Both read one language. What a longer one does to a panel's height is judged for the challenge
+panel by `client/src/ui/challenge/challengePanel.test.ts`: every language, daily and weekly, with
+each mutator, must end its lines above the back button.
+
 `build/layoutSweep.mjs` starts its own Vite dev server for this checkout on a free port
 from 5194 up, unless `--url` names one. It then drives the system Chrome through
 playwright-core, the same way `tools/record_video.mjs` does. Chrome opens in a window of
