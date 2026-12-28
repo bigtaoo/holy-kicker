@@ -33,6 +33,17 @@ describe('gate', () => {
     expect(urls[0]).toBe('https://api.test/v1/gate?h=web&g=monk&b=0.0.1%2Babc1234&e=58');
   });
 
+  it("asks with the page's own fetch, which refuses to be called as another object's method", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async function(this: unknown, url: string) {
+      if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+      urls.push(url);
+      return { ok: true, json: async () => ({ action: 'stop' }) };
+    });
+    expect(await new Gate(BUILD, new MemoryStore()).check()).toBe('stop');
+    expect(urls).toEqual([gateUrl(BUILD)]);
+  });
+
   it('reads only the known actions', () => {
     expect(gateAction({ action: 'stop' })).toBe('stop');
     expect(gateAction({ action: 'reload' })).toBe('reload');
