@@ -183,12 +183,13 @@ With the switch off nothing above changes. With it on:
 - **Which chapter** is read afresh for each run, as before: a hard chapter cleared on the path in mid-season moves the
   trial's later stages a chapter on, and the stages won stay won.
 - **What the player sees**: the page says how many of the five stages are won, the HUD Trial and the yard, the lobby's hard
-  path the trial's line at its foot. A trial stage touches neither the path nor its stars, is not kept
-  for the next launch (unlike a stage of the path: its tries are free) and still ends back on the Trial page.
+  path the trial's line at its foot. A trial stage touches neither the path nor its stars and still ends back on the
+  Trial page. One closed halfway is offered at the next launch like a path stage, by its yard, and goes on or is given
+  up as the trial's.
 - **On the server** its `run_end` carries `trial` and `stage`: a row of its own among the stages (`H1-2 trial`), out of the
   boards and the first clears.
 
-Bot win rates, and the stages where the elites mutator has no effect yet: [yard.md](yard.md) "The season trial's stages".
+Bot win rates, the elites mutator's in every stage among them: [yard.md](yard.md) "The season trial's stages".
 
 ### Offering lamps
 

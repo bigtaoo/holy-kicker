@@ -173,7 +173,7 @@ veterans something past hard mode that costs no new art.
   out free. Training's free revives are off too.
 - **Mutators** are one per challenge, from a small list the engine knows (`RunConfig.mutator`,
   `engine/mutators.ts`, numbers in `MUTATORS`): `elites` (one more of the first elite on every
-  elite wave), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
+  elite wave, in a stage's yards as well), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
   the base health, double XP). Sutra cards only is still an idea. The daily's rotates by the UTC
   day (`dailyMutator` in `server/src/challenge.ts`), so no two days in a row share one; a weekly
   has one when its entry in `server/src/weeklies.ts` names it (the rotations' fallback weeks

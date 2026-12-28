@@ -95,10 +95,13 @@ export function offerResume(h: OpeningHost, left: SavedRun): void {
   const giveUp = () => h.giveUp(left);
   // a stage goes on, or settles, as the one it is: its results' buttons play from the scene
   const inStage = c.yard === 'five' && c.stage !== undefined;
-  if (inStage) Object.assign(h.scene, liveStage(c.chapter, c.stage!, c.hard));
+  // but the season trial's stage is not the path's: it goes on, or settles, as the trial (runFlow.ts reads it off the config)
+  const trial = isTrialRun(c);
+  const onPath = inStage && !trial;
+  if (onPath) Object.assign(h.scene, liveStage(c.chapter, c.stage!, c.hard));
   // won (kept in the moment before its results), or fallen with no revive left, there is nothing to go on with
   if (outcome === 'won' || (outcome === 'lost' && players[0].revives === 0)) return giveUp();
-  const run: ResumeInfo = { chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial: isTrialRun(c) };
+  const run: ResumeInfo = { chapter: c.chapter, hard: c.hard, wave: left.state.wave, waves: c.waves, trial };
   if (inStage) {
     run.stage = { name: stageName(c.chapter, c.stage! - 1, c.hard), n: left.state.yard?.n ?? 1, total: yardCount(c),
       hall: hallWave(c, left.state.wave) };
@@ -106,8 +109,8 @@ export function offerResume(h: OpeningHost, left: SavedRun): void {
   h.setScreen(
     new ResumeScreen(run, { resume: () => {
       h.net.track('run_resume', { chapter: c.chapter, hard: c.hard, wave: Math.max(1, left.state.wave), ...stageProps(left.state),
-        ...(isTrialRun(c) && { trial: true }) });
-      void (inStage ? h.play(c.chapter, left, null, 'yard') : h.play(c.chapter, left));
+        ...(trial && { trial: true }) });
+      void (onPath ? h.play(c.chapter, left, null, 'yard') : h.play(c.chapter, left));
     }, giveUp }, h.lobbyArt.ready().then(() => h.lobbyArt.bakeMenu()), h.device === 'desktop'),
   );
 }

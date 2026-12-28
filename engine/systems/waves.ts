@@ -162,6 +162,12 @@ export function eliteKinds(chapter: number, wave: number, last: number, hard = f
   return kinds;
 }
 
+/** The elites coming on elite wave `wave` of a stage's yard: one, the first of the open field's, and with the elites mutator more of it. */
+export function yardElites(chapter: number, wave: number, last: number, mutator: MutatorId | null = null): EliteKind[] {
+  const [first] = eliteKinds(chapter, wave, last);
+  return new Array<EliteKind>(1 + (mutator === 'elites' ? MUTATORS.elites.more : 0)).fill(first);
+}
+
 /** Chapter `chapter`'s packs, its map's (CHAPTER_PACKS). */
 export function chapterPack(chapter: number): Pack {
   return CHAPTER_PACKS[mapOf(chapter) - 1];

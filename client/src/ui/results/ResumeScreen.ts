@@ -26,7 +26,7 @@ export interface ResumeInfo {
   hard: boolean;
   wave: number;
   waves: number;
-  /** A season trial's run (meta/trialRun.ts): named as the trial, not as its hard chapter. */
+  /** A season trial's run (meta/trialRun.ts): named as the trial, not as its hard chapter or that chapter's stage. */
   trial?: boolean;
   /** A stage's run: named by the stage, and by its yard `n` of `total` (the last is the `hall`) as the HUD counts, not by its waves. */
   stage?: { name: string; n: number; total: number; hall: boolean };
@@ -34,8 +34,8 @@ export interface ResumeInfo {
 
 /** Which run it was. */
 function titleOf({ chapter: n, hard, trial, stage }: ResumeInfo): string {
-  if (stage) return t('results.stage', { n: stage.name });
   if (trial) return t('trial.title');
+  if (stage) return t('results.stage', { n: stage.name });
   return t(hard ? 'lobby.hardTitle' : 'lobby.chapterTitle', { n, name: chapterName(n) });
 }
 
