@@ -10,7 +10,8 @@ import { newStages } from '../../../../meta/stages';
 import { setStagesLive } from '../../../../meta/stagesLive';
 import { newTrial, trialChapter, trialCopper, trialMutator } from '../../../../meta/trial';
 import { lobbyRig, words } from '../../../../testkit/lobbyRig';
-import { endRun, rawKeys, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
+import type { MemoryStore } from '../../../../meta/saveStore';
+import { endRun, rawKeys, rigShell, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 import { stageName } from '../../../lobby/stagePath';
 
 // The season trial as yard stages (docs/economy.md "As stages"), behind their dev switch, on the real Shell: Start
@@ -45,6 +46,19 @@ async function begin(rig: ShellRig, stage: number): Promise<void> {
   await rig.tick(3);
 }
 
+/** The page is closed in wave `wave` of the stage in play, and opened again: the resume offer. */
+async function reopen(rig: ShellRig, wave: number): Promise<ShellRig> {
+  const s = rig.shell.run!.engine.state;
+  Object.assign(s, { wave });
+  s.yard!.n = Math.ceil(wave / YARD.waves);
+  rig.platform.hide();
+  await rig.tick(1);
+  const next = await rigShell({ storage: rig.platform.storage as MemoryStore });
+  await next.shell.start();
+  await next.tick(3);
+  return next;
+}
+
 /** The stage in play ends, back on the Trial page. */
 async function finish(rig: ShellRig, outcome: 'won' | 'lost'): Promise<void> {
   endRun(rig, outcome);
@@ -77,11 +91,6 @@ describe('the season trial as yard stages', { timeout: 60_000 }, () => {
     expect(run['yard'], 'the walls are drawn').toBeTruthy();
     expect(track).toHaveBeenCalledWith('run_start', expect.objectContaining({ trial: true, stage: 1, hard: true }));
     expect(rig.texts().some((s) => s.startsWith(t('trial.title')) && s.includes(`1/${YARD.yards}`)), rig.texts().join('|')).toBe(true);
-
-    // it is not kept for the next launch, unlike a stage of the path: its tries are free
-    rig.platform.hide();
-    await rig.tick(1);
-    expect(loadRun(rig.platform.storage)).toBeNull();
 
     await finish(rig, 'won');
     expect(track).toHaveBeenCalledWith('run_end', expect.objectContaining({ trial: true, stage: 1, won: true }));
@@ -120,6 +129,49 @@ describe('the season trial as yard stages', { timeout: 60_000 }, () => {
     expect(ownsDye(save, 'kicker', seasonDye(SEASON))).toBe(true);
     expect(save.trial).toMatchObject({ claimed: 0b111, cleared: [SEASON] });
     expect(rig.faults).toEqual([]);
+  });
+
+  it("closed halfway, is offered as the trial, and goes on and counts as the trial's, not the path's", async () => {
+    const rig = await lobbyRig({ ...veteran(), trial: { ...newTrial(SEASON), stages: 1 } });
+    await openTrial(rig);
+    await begin(rig, 2);
+    const { config } = rig.shell.run!.engine.state;
+    const next = await reopen(rig, 9);
+    const before = next.store.load();
+    expect(next.texts()).toContain(t('trial.title'));
+    expect(next.texts()).toContain(t('run.yard', { n: 3, total: BALANCE.stages.perChapter }));
+    expect(rawKeys(next.texts())).toEqual([]);
+
+    await tapWhenUp(next, 'common.continue');
+    await next.until(() => next.shell.place() === 'run');
+    const run = next.shell.run!;
+    expect(run.engine.state).toMatchObject({ wave: 9, config });
+    expect(run['yard'], 'the walls are drawn').toBeTruthy();
+    await finish(next, 'won');
+    const save = next.store.load();
+    expect(save.trial).toEqual({ ...newTrial(SEASON), stages: 2 });
+    expect([save.stages, save.hardStages, save.hardBest, save.hardStars, save.grit])
+      .toEqual([before.stages, before.hardStages, before.hardBest, before.hardStars, before.grit]);
+    expect(loadRun(next.platform.storage)).toBeNull();
+    expect(next.faults).toEqual([]);
+  });
+
+  it('given up from the offer, is a lost try at the trial', async () => {
+    const rig = await lobbyRig(veteran());
+    await openTrial(rig);
+    await begin(rig, 1);
+    const next = await reopen(rig, 9);
+    const track = vi.spyOn(next.net, 'track');
+    const before = next.store.load();
+    await tapWhenUp(next, 'run.giveUp');
+    await next.until(() => next.shell.place() === 'lobby');
+    await next.until(() => words(next).includes(t('trial.title')));
+    expect(track).toHaveBeenCalledWith('run_end', expect.objectContaining({ trial: true, stage: 1, won: false }));
+    const save = next.store.load();
+    expect(save.trial).toEqual(before.trial);
+    expect([save.stages, save.hardStages]).toEqual([before.stages, before.hardStages]);
+    expect(loadRun(next.platform.storage)).toBeNull();
+    expect(next.faults).toEqual([]);
   });
 
   it('takes a season begun on the open field on: wave 36 is four stages, its first two milestones waiting', async () => {

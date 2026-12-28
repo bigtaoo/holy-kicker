@@ -4,7 +4,8 @@ import { MONK_STATS } from './content';
 import { Engine } from './Engine';
 import { MUTATOR_IDS, MUTATORS, mutatorBonus, mutatorOf, mutatorSpeed } from './mutators';
 import { gainXp } from './systems/build';
-import { eliteKinds } from './systems/waves';
+import { stageConfig } from './stage';
+import { eliteKinds, isEliteWave, startAt } from './systems/waves';
 import { beginWave } from './systems/waveStep';
 
 // The challenge mutators (docs/live-ops.md "Challenges"): one rule bent for everyone in the run.
@@ -25,6 +26,28 @@ describe('mutators', () => {
     const e = new Engine({ ...RUN, mutator: 'elites' });
     beginWave(e.state, 10);
     expect(e.state.elites).toHaveLength(1 + MUTATORS.elites.more);
+  });
+
+  it('elites: a yard of a stage takes one elite and one more of it, in every stage and in no other mutator', () => {
+    for (const chapter of [1, 2, 5, 20]) {
+      for (const n of [1, 2, 3, 4, 5]) {
+        const { waves } = stageConfig(chapter, n);
+        // the elites waiting in each elite wave of the yards before the hall
+        const comes = (mutator: RunConfig['mutator'], hard: boolean) =>
+          Array.from({ length: waves - 1 }, (_, i) => i + 1).filter((w) => isEliteWave(w, waves)).map((wave) => {
+            const e = new Engine({ ...DEFAULT_RUN, ...stageConfig(chapter, n), seed: 5, firstRun: false, hard, mutator });
+            startAt(e.state, wave);
+            beginWave(e.state, wave);
+            return e.state.elites.map((b) => b.kind);
+          });
+        const alone = comes(null, true);
+        expect(alone).toHaveLength(3);
+        for (const kinds of alone) expect(kinds).toHaveLength(1);
+        for (const m of ['swift', 'glass'] as const) expect(comes(m, true)).toEqual(alone);
+        for (const hard of [true, false])
+          expect(comes('elites', hard)).toEqual(alone.map(([kind]) => new Array(1 + MUTATORS.elites.more).fill(kind)));
+      }
+    }
   });
 
   it('swift: the horde walks faster, nothing else does', () => {

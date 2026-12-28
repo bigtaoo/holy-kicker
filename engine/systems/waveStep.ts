@@ -24,7 +24,7 @@ import { ratTide, ratWave } from './temple';
 import { hallWave, stageRun, yardWave } from '../stage';
 import { burstHorde, waveQuota, yardHorde, yardOver, yardTick } from './yardStep';
 import { bossOf, chapterElite, chapterPack, eliteKinds, hordeSize, isBossWave, isEliteWave, isMidBoss, isPackWave, isShrineWave, midBossOf,
-  newEliteOf, runMobHp, runNewcomer, rushOf, twinHp, waveFoeHp } from './waves';
+  newEliteOf, runMobHp, runNewcomer, rushOf, twinHp, waveFoeHp, yardElites } from './waves';
 
 /** Starts wave `wave`: the horde grows to its size, and its elite or boss arrives. */
 export function beginWave(s: SimState, wave: number): void {
@@ -90,9 +90,9 @@ export function beginWave(s: SimState, wave: number): void {
   if (hallWave(s.config, wave)) return;
   const more = eliteSign(s, wave);
   if (isEliteWave(wave, last) && s.elites.length <= (more === 'came' ? 1 : 0)) {
-    const kinds = eliteKinds(s.config.chapter, wave, last, s.config.hard, s.config.mutator ?? null);
-    // a stage's yard takes one of them
-    for (const kind of stageRun(s.config) ? kinds.slice(0, 1) : kinds) eliteIn(s, kind);
+    const { chapter, hard, mutator } = s.config;
+    const kinds = stageRun(s.config) ? yardElites(chapter, wave, last, mutator) : eliteKinds(chapter, wave, last, hard, mutator);
+    for (const kind of kinds) eliteIn(s, kind);
   }
   if (more === 'comes') s.yard!.stage!.hunt = eliteIn(s, chapterElite(s.config.chapter));
   if (isMidBoss(wave, last) && s.config.chapter >= 2) {

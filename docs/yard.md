@@ -274,36 +274,39 @@ only if they fail are the rows fitted again.
 ## The season trial's stages
 
 The trial ([economy.md](economy.md) "Season trial", "As stages") plays the hard stages above with a mutator and no revives.
-Its hardest case is a player who has cleared chapter 20 and goes through hard mode with what they wear then. Measured
-2026-12-27 on 3,200 runs: the gear of 20-5 (`build/yardGear.json`), all five stages of five hard chapters, half portrait, half
+Its hardest case is a player who has cleared chapter 20 and goes through hard mode with what they wear then. Measured on
+the gear of 20-5 (`build/yardGear.json`), all five stages of five hard chapters, half portrait, half
 landscape; 80 runs a cell for the skilled bot, 40 for the other two (`human` is the skilled one with a person's limits).
+The `elites` rows and all of H15 and H20 are of 2026-12-28, with the late mobs of chapters 11 and up and the second elite in
+the yards; H1 to H10 of the other rows are of 2026-12-27, since nothing in them has changed (the casual bot's 120 runs without a
+mutator, played again on the same seeds, gave the same wins stage for stage).
 
 | won, % | | H1 | H5 | H10 | H15 | H20 |
 |---|---|---|---|---|---|---|
-| skilled | no mutator | 100 | 100 | 100 | 86 | 40 |
-| | swift | 100 | 100 | 100 | 89 | 33 |
-| | elites | 99 | 100 | 100 | 85 | 43 |
-| | glass | 100 | 100 | 100 | 93 | 56 |
-| human | no mutator | 100 | 100 | 100 | 85 | 38 |
-| | swift | 98 | 100 | 100 | 83 | 30 |
-| | elites | 100 | 100 | 100 | 85 | 35 |
-| | glass | 98 | 100 | 100 | 100 | 45 |
-| casual | no mutator | 68 | 98 | 98 | 43 | 13 |
-| | swift | 65 | 100 | 100 | 43 | 3 |
-| | elites | 68 | 98 | 98 | 40 | 5 |
-| | glass | 58 | 98 | 100 | 68 | 30 |
+| skilled | no mutator | 100 | 100 | 100 | 90 | 44 |
+| | swift | 100 | 100 | 100 | 84 | 31 |
+| | elites | 100 | 100 | 100 | 94 | 44 |
+| | glass | 100 | 100 | 100 | 94 | 63 |
+| human | no mutator | 100 | 100 | 100 | 78 | 25 |
+| | swift | 98 | 100 | 100 | 83 | 20 |
+| | elites | 100 | 100 | 100 | 85 | 38 |
+| | glass | 98 | 100 | 100 | 93 | 43 |
+| casual | no mutator | 68 | 98 | 98 | 48 | 10 |
+| | swift | 65 | 100 | 100 | 40 | 5 |
+| | elites | 65 | 100 | 100 | 45 | 5 |
+| | glass | 58 | 98 | 100 | 63 | 35 |
 
 - **All three can be won.** Up to H10 there is hardly a loss but the casual bot's in H1; H15 takes the casual bot two or three
   tries a stage. H20 is a wall for him with this gear, mutator or none; a player who
   gets there has had nineteen hard chapters since to gear up in, which was not measured.
-- **Measured before the late mobs of chapters 11 and up** were in the yards; H15 and H20 were not measured again since.
-- **The mutator matters less than the chapter.** `swift` costs up to 10 points in H20. `glass` helps from H15 on: with
+- **The mutator matters less than the chapter.** `swift` costs up to 13 points in H20. `glass` helps from H15 on: with
   this gear its double XP seems worth more than the base health it takes. Only the casual bot in H1 clearly loses by it.
+- **`elites` holds in every stage** since 2026-12-28: each of a stage's three elite waves (one in each yard after the first) brings one
+  more of the yard's elite (`yardElites` in `systems/waves.ts`), beside what the elites' halls of stages 1 and 3 add. Before, it did
+  nothing in stages 2, 4 and 5, nor in the stage daily, always a second stage. It costs next to nothing: 5 points at most
+  against no mutator, and the human bot won more with it, which on 40 runs a cell may be chance.
 - **Stage 4 is the hard one in H20**: 11 of the skilled bot's 64 runs, none of the casual one's 32.
-- **`elites` does nothing in stages 2, 4 and 5.** A yard takes one elite whatever the mutator adds (`systems/waveStep.ts`), and only
-  the halls of stages 1 and 3 are elites' (`systems/hallStep.ts`): in H1, H2, H13 and H20 the same seed gave the very same run with and
-  without it in those three. So an elites season's rule is told but not met in the three stages with a milestone; the stage daily,
-  always a second stage, has the same gap by the same code. Open: no engine rule was changed for this.
+- **The late mobs moved little**: without a mutator H15 and H20 are within 13 points of the day before, up and down.
 
 ## Calibration
 
