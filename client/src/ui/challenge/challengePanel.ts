@@ -11,7 +11,7 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import type { DailyView, WeeklyView } from './challengeFlow';
 import type { ChallengeLobby, ChallengeTab } from './challengeUi';
 import { isWideFrame } from '../hud/hudLayout';
-import { breakAtPause, mutatorLine, placeLine, ruleLines, stageRule, weeklyPage, weeklyRules, weeklyRulesEnd,
+import { breakAtPause, mutatorLine, placeLine, ruleLines, stageRule, weeklyPage, weeklyRows, weeklyRules, weeklyRulesEnd,
   type Rules } from './weeklyPage';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
@@ -36,9 +36,8 @@ export interface ChallengePanelOptions {
 }
 
 const BOX_W = 960;
-/** Each page's box before its rules' grow: Back 40 under the page's own buttons (daily's at 1240, weekly's at 1235). */
+/** The daily's box before its rules' grow: Back 40 under the page's own buttons (at 1240); the weekly's: weeklyRows. */
 const DAILY_H = 1500;
-const WEEKLY_H = 1490;
 /**
  * A landscape frame is too short for a page's column: from its second half's title (the daily's
  * milestones, the weekly's rewards) down, the page stands in a right-hand column level with the
@@ -70,7 +69,7 @@ export function challengePanel(o: ChallengePanelOptions, w: number, h: number): 
   const dailyH = daily ? DAILY_H + daily.grow - dailySplit!.lift : 0;
   // a stage has a rule more: its landscape box still ends under the rules, which reach below the right-hand column
   const foot = weekly && lobby.weekly!.challenge.stage !== undefined ? weeklyRulesEnd(lobby.weekly!, weekly) + FOOT : 0;
-  const weeklyH = weekly ? Math.max(WEEKLY_H + weekly.grow - weeklySplit!.lift, foot) : 0;
+  const weeklyH = weekly ? Math.max(weeklyRows(lobby.weekly!.challenge).height + weekly.grow - weeklySplit!.lift, foot) : 0;
   const boxH = tab === 'weekly' ? weeklyH : dailyH;
   const tallest = Math.max(dailyH, weeklyH);
   const scale = Math.min(1, (h - 40) / tallest);

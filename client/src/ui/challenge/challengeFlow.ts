@@ -89,7 +89,7 @@ export interface ChallengeSettled {
   reply: Promise<ChallengeRunReply | 'outdated' | 'off' | null>;
   /** A weekly run: the week's best waves before it (0 for the first) and, on a stage, the fastest clear before it. */
   weekly?: { before: number; id: string; beforeTime: number | null };
-  /** A run on a stage: its name ("3-2"), and the yards cleared of all, the hall among them (runEnds.ts fills it in). */
+  /** A run on a stage: its name ("3-2"), the yards cleared (never the hall), and all it has, the hall among them (runEnds.ts). */
   stage?: { name: string; cleared: number; yards: number };
   /** A daily made up on the device: the day's best waves before this run. */
   local?: { before: number };

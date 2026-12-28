@@ -40,6 +40,7 @@ What has been run for real, when, and how long it took. Fill in a row the day it
 | Lever | Status | Took | Notes |
 | --- | --- | --- | --- |
 | Kill switch: a real page hears a rule | **未演练 on the live server** | — | builds without the fix of 2026-12-28 never ask (docs/platforms.md "Kill switch"): a stop or a reload does not reach them, use the Cloudflare rollback. On a local server a page heard `field`, kept it offline and lost it with the rule |
+| The yard stages back to the open field (`field`), and forward again | rehearsed on a local server 2026-12-28 with the release web build, stages on; **未演练 on the live server** | set or remove 0.3 s; the server answers the new rule within 15 s | four pages, both layouts: two heard it at a reload, one on its way back to the lobby, one was back too soon to ask (section below). Wave card, open-field best and boards and the old arena were back; with the rule gone, so were the path, its stars and the endless best. Nothing in the saves was lost either way |
 | Kill switch: set a rule, see it, remove it (asked with `curl`, not by a page) | 已演练 2026-12-10 | set or remove 1–3 s; the server answers the new rule within ~15 s | `stop --build=0.0.0+r7drill --host=web`: that build got `stop`, a real build `play`; removed, `play` again |
 | Cloudflare rollback of `holy-kicker-web`, then forward again | 已演练 2026-12-10 | command 35 s back, 22 s forward; the page changed ~4 s after each | 5326edce → 6258658d (one version back) → 5326edce; the old build's chunks served 200; it was live ~1 min |
 | Server back to `holykicker-api:previous`, then forward again | 已演练 2026-12-10 (by hand, same image) | command 18 s; `/health` down 19 s (502, then 530 until the tunnel restarted) | the box had no `:previous` (see "Server"), so the drill tagged the running image first: the by-hand command was run, not a step back to an older build |
@@ -266,9 +267,11 @@ For after their release ([release.md](release.md) "Release day of the yard stage
 chapters stay in the build for one release as the way back. Progress is kept both ways. The arena goes with
 them: its button plays the old arena again, whose best and board are apart from the endless yard's.
 
-- **Web and the Playgama catalog**: `node build/gate.mjs field --all` (or `--build=`, `--host=`), minutes. A
-  player hears it at the next launch or the next time in the lobby, never in a run. `remove <id>` brings
-  the stages in again. Look at it in a fresh tab: the lobby shows the wave card, not the path.
+- **Web and the Playgama catalog**: `node build/gate.mjs field --all` (or `--build=`, `--host=`). A
+  player hears it at the next launch, or on the way back to the lobby when the last ask is 10 minutes old or more
+  (`GATE_RECHECK_MS`), never in a run: someone who stays in one long run or in the lobby keeps the stages until
+  then. `remove <id>` brings the stages in again, heard the same way. Rehearsed locally 2026-12-28 ("Status of the
+  levers"). Look at it in a fresh tab: the lobby shows the wave card, not the path.
 - **The Playgama sandbox** never reaches our server: upload a build with `STAGES_SHIPPED` false.
 - **iOS** does not ask the gate: publish a hot update of a commit with `STAGES_SHIPPED` false
   (`ota-ios`, as any other). If the bundle itself is broken, name it in `revoke` as well: a device then goes back
