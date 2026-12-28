@@ -38,6 +38,7 @@ export const de: Table<typeof en> = {
     hardTitle: 'Schwer {n}: {name}',
     starRule: 'Sieg · Nie gefallen · LP {n}%+',
     stageLocked: 'Schaffe zuerst {stage}',
+    trialStages: 'Level geschafft diese Saison: {n} von {total}',
   },
   arena: {
     title: 'Arena',

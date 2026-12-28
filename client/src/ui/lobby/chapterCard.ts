@@ -6,7 +6,7 @@ import { gritBonus } from '../../meta/loadout';
 import { hardOpenAt, isCleared, playableChapters, track } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
 import { stagesLive } from '../../meta/stagesLive';
-import { trialChapter, trialMutator, trialOpen } from '../../meta/trial';
+import { trialChapter, trialMutator, trialOpen, trialStage } from '../../meta/trial';
 import type { BoardUi } from '../challenge/boardUi';
 import { lockIcon, type IconSheet } from '../hud/buildBar';
 import { cardLinesLayout, CHESTS_TOP } from './chapterCardLayout';
@@ -19,6 +19,7 @@ import { sutraName } from '../cards/cardText';
 import { heldInscriptions } from '../../meta/inscriptions';
 import { inscriptionName } from '../gear/inscriptionText';
 import { CARD, CARD_STROKE } from './playCard';
+import { stageName } from './stagePath';
 import { statLines } from '../gear/statText';
 import { starRow } from '../widgets/stars';
 import { badge } from '../widgets/badges';
@@ -148,6 +149,15 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
   });
   if (arrows.length > 0) card.addChild(...arrows);
   return card;
+}
+
+/** The stage path's foot on the hard track: the season trial's next stage and its twist, short enough to stay at full
+ *  size; null before the trial opens. */
+export function trialFoot(save: SaveData): string | null {
+  if (!trialOpen(save)) return null;
+  const now = Date.now();
+  const stage = stageName(trialChapter(save), trialStage(save, now) - 1, true);
+  return `${t('trial.tab')} ${stage} · ${t(`mutator.${trialMutator(save, now)}` as Key)}`;
 }
 
 /** The card's lines under the stars, each its text and colour. */

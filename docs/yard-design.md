@@ -350,7 +350,8 @@ or differs from it:
   fifth stage's results name, and hard mode's locked line, which asks for 12 of the 15 stars (`lobby.hardLockedStages`);
   a new save's first run is its own stage 1-1 (section 10, `client/src/ui/shell/shellOpening.ts`), and a save that played
   the short run and won no stage opens in the lobby on 1-1; a stage closed halfway is offered again at the next launch
-  (`RunFlow.keep`, `client/src/meta/resume.ts`) and paid once. A dev link's stages and challenges are not kept.
+  (`RunFlow.keep`, `client/src/meta/resume.ts`) and paid once. A dev link's stages, challenges and the season
+  trial's stages (their tries are free) are not kept.
 - **The HUD** of a stage: the yard counter and the kill bar where the wave line was. *Built (2026-12-26,
   `client/src/ui/hud/stageString.ts`)* as a string of beads: a gold coin for each yard cleared, the yard's quota as
   small beads that fill, one bead for each yard to come and the hall's gate at the end. A lost stage's results show the same string.
@@ -360,7 +361,8 @@ or differs from it:
 - **Weekly challenge**: one boss stage with the fixed loadout, unlimited tries, ranked by clear time.
   It was a 13-minute chapter; a 6-minute stage means more tries and a tighter board.
 - **Season trial**: the season's hard chapter with its mutator and no revives; the milestones move
-  from waves 20, 35 and 50 to its stages 2, 4 and 5.
+  from waves 20, 35 and 50 to its stages 2, 4 and 5. *Built (2026-12-27)*, played one stage at a time, behind the
+  same switch as the path ([economy.md](economy.md) "Season trial", "As stages").
 - **Boards**: one per chapter and mode, the fifth stage's clear time. The other stages keep a personal
   best. A hundred boards would each be empty at our traffic.
 - **Arena** becomes the endless yard: one yard with the yard's rules (size, lit side, density), waves
@@ -547,7 +549,7 @@ days at this autumn's pace and are estimates.
 | **Y1 Rules** (done, with Y1.5's stricter lines) | On the prototype's engine: the gateless entered wall, `fieldMax`, the hall, the stage's own waves and elites, doors and their rewards (shrine, wayside and curse cards moved), bots that pick doors, the later chapters in `npm run yard` | P1–P5, P7, P8 | 5–7 |
 | **Y2 Obstacles** (done) | Grid, flow field, stone and water, movement kinds per mob, kick bursts on stone, plans by anchors with the plan test, the maps' mechanics in yards, bots that read obstacles | P6, the determinism lint, golden runs | 7–10 |
 | **Y3 Journey** (done) | `STAGE` tables for 100 stages, hard mode, grit, copper, drops and chests by stage, the journey bot on stages | P2 again, P9 | 5–8 |
-| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`; a stage's real pay, its counts and the ad's double on `yard-pay`, 2026-12-27; the late mobs of chapters 11 and up on `yard-late-mobs`, 2026-12-27) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
+| **Y4 Client and meta** (the first four are drawn, 2026-12-26, branch `yard-client`; the lobby's path plays the save's stages behind `?stages` and a won one is kept, save v11 is in; the yard bar and the reward strip are built on `yard-hud`; a stage's real pay, its counts and the ad's double on `yard-pay`, 2026-12-27; the late mobs of chapters 11 and up on `yard-late-mobs`; the first run as 1-1 and a stage gone on with on `yard-first-stage`; the season trial's stages on `yard-trial`, 2026-12-27) | Doors, signs, obstacles and the four other maps' walls; the HUD's yard bar; the reward strip and Next stage; the lobby's chapter path; save v11 and the old-save corpus; challenges, trial, boards, server and dashboard by stage; analytics; strings in en and zh, both themes; both layouts and the layout sweep | `npm run check`, smoke, the layout baseline only shrinking | 15–22 |
 | **Y5 Release** | Web first, for everyone (no experiment arm: 10–30 new players a version cannot split). Open-field chapters stay one release behind the kill switch as the way back. Then Playgama, then the iOS hot update; boards and the weekly start new with the engine version | Read after two weeks: runs per session, the share of first sessions that start a second run, session length against Playgama's 5:00, day 1 | 3–5 |
 | **Y6 Co-op** | [coop.md](coop.md) on yards | its own | 18–25 |
 

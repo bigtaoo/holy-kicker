@@ -30,6 +30,8 @@ export interface ProbeSetup {
   first?: boolean;
   /** The chapter's hard mode. */
   hard?: boolean;
+  /** The season trial's mutator (RunConfig.mutator). */
+  mutator?: RunConfig['mutator'];
   /** The stats of his gear and training, and the sutras he has earned (build/yardGear.json). */
   bonus?: RunConfig['bonus'];
   sutras?: SutraId[];
@@ -188,10 +190,10 @@ function fieldConfig(field: YardField, setup: ProbeSetup): Partial<RunConfig> & 
 }
 
 export function playYard(field: YardField, style: BotStyle, seed: number, wide: boolean, setup?: ProbeSetup): YardRunStats {
-  const { chapter, first, hard, bonus, sutras, relic, monk } = setup ?? { chapter: 1, first: true };
+  const { chapter, first, hard, mutator, bonus, sutras, relic, monk } = setup ?? { chapter: 1, first: true };
   const config: RunConfig = { ...DEFAULT_RUN, seed, waves: 20, chapter, revives: 0, firstRun: first === true, ...(wide ? { wide } : {}),
-    ...(hard ? { hard } : {}), ...(bonus ? { bonus } : {}), ...(sutras ? { sutras } : {}), ...(relic ? { relic } : {}),
-    ...(monk ? { monk } : {}), ...fieldConfig(field, { ...setup, chapter }) };
+    ...(hard ? { hard } : {}), ...(mutator ? { mutator } : {}), ...(bonus ? { bonus } : {}), ...(sutras ? { sutras } : {}),
+    ...(relic ? { relic } : {}), ...(monk ? { monk } : {}), ...fieldConfig(field, { ...setup, chapter }) };
   const e = new Engine(config);
   const s = e.state;
   const bot = new Bot(0, style, seed);

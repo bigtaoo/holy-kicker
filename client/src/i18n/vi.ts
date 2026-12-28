@@ -38,6 +38,7 @@ export const vi: Table<typeof en> = {
     hardTitle: 'Khó {n}: {name}',
     starRule: 'Thắng · Không gục · Máu {n}%+',
     stageLocked: 'Hãy vượt qua {stage} trước',
+    trialStages: 'Số màn đã qua mùa này: {n}/{total}',
   },
   arena: {
     title: 'Đấu trường',

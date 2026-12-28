@@ -6,19 +6,24 @@ import { socketed } from './inscriptions';
 import { formOf } from './mastery';
 import { earnedSutras } from './progress';
 import type { SaveData } from './save';
+import { stagesLive } from './stagesLive';
 import { runTechnique } from './techniques';
-import { trialSetup } from './trial';
+import { trialSetup, trialStage } from './trial';
 
 // A season trial run (trial.ts) as the game sets it up: the player's own loadout as a daily
 // challenge has it (gear, training, blessings, inscriptions; no grit or head start, so a
 // season's bar is the same however many tries it took), in hard mode with the season's
-// mutator, with no revives. Apart from trial.ts, which the save reads.
+// mutator, with no revives; its next yard stage once the stages are played (stagesLive.ts).
+// Apart from trial.ts, which the save reads.
+
+/** A stage's waves, its boss's among them: the engine's stageConfig, not imported here for the first screen's weight. */
+const STAGE_WAVES = BALANCE.stages.yardWaves * (BALANCE.stages.perChapter - 1) + 1;
 
 export function trialRun(save: SaveData, now: number): RunSetup {
   const t = trialSetup(save, now);
   return {
     chapter: t.chapter,
-    waves: t.waves,
+    ...(stagesLive() ? { waves: STAGE_WAVES, yard: 'five', stage: trialStage(save, now) } : { waves: t.waves }),
     revives: t.revives,
     hard: t.hard,
     mutator: t.mutator,

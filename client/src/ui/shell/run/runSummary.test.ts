@@ -22,6 +22,13 @@ describe('runSummary', () => {
     expect(keepable(s, { autoplay: true, record: 0 }, false)).toBe(false);
     expect(keepable(s, { autoplay: false, record: 30 }, false)).toBe(false);
     expect(keepable(s, { autoplay: false, record: 0 }, true)).toBe(false);
+    // a stage of the path is kept, in hard mode too; the season trial's is not, though its open-field run is
+    const played = { autoplay: false, record: 0 };
+    const trial = { ...s.config, hard: true, mutator: 'glass' as const };
+    expect(keepable({ ...s, config: { ...s.config, stage: 2 } }, played, false)).toBe(true);
+    expect(keepable({ ...s, config: { ...s.config, stage: 2, hard: true } }, played, false)).toBe(true);
+    expect(keepable({ ...s, config: { ...trial, stage: 2 } }, played, false)).toBe(false);
+    expect(keepable({ ...s, config: trial }, played, false)).toBe(true);
   });
 
   it('counts the waves cleared: all of a won run, the ones before the fall otherwise', () => {

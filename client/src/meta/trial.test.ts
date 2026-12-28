@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from './balance';
 import { dyeIndex, ownsDye } from './dyes';
 import { newSave, parseSave, type SaveData } from './save';
-import { claimTrial, mergeTrial, newTrial, parseTrial, recordTrial, thisTrial, trialChapter, trialClaimable, trialCopper, trialMutator,
-  seasonMutator, trialOpen, trialSetup, trialWaiting } from './trial';
+import { claimTrial, mergeTrial, newTrial, parseTrial, recordTrial, recordTrialStage, thisTrial, TRIAL_STAGES, trialChapter, trialClaimable,
+  trialCopper, trialMutator, seasonMutator, trialOpen, trialSetup, trialStage, trialStagesWon, trialWaiting } from './trial';
 
 const T = BALANCE.trial;
 const DAY = 24 * 3600 * 1000;
@@ -125,5 +125,61 @@ describe('the stored trial', () => {
     const c = { season: 3, best: 5, claimed: 0, cleared: [] };
     expect(mergeTrial(a, c)).toEqual({ ...c, cleared: [0] });
     expect(mergeTrial(c, a)).toEqual({ ...c, cleared: [0] });
+  });
+});
+
+describe('the season trial as yard stages', () => {
+  const won = (n: number, s = veteran()) => {
+    for (let i = 1; i <= n; i++) s = recordTrialStage(s, NOW, i);
+    return s;
+  };
+
+  it('opens each stage by winning the one before, and plays the last again once all are won', () => {
+    expect(trialStage(veteran(), NOW)).toBe(1);
+    expect(veteran().trial).not.toHaveProperty('stages');
+    for (let n = 1; n <= TRIAL_STAGES; n++) {
+      expect(trialStagesWon(won(n).trial)).toBe(n);
+      expect(trialStage(won(n), NOW)).toBe(Math.min(TRIAL_STAGES, n + 1));
+    }
+    expect(recordTrialStage(won(TRIAL_STAGES), NOW, TRIAL_STAGES).trial.stages).toBe(TRIAL_STAGES);
+  });
+
+  it('counts only the next stage: one already won changes nothing, one ahead skips nothing', () => {
+    expect(recordTrialStage(won(3), NOW, 2).trial).toEqual(won(3).trial);
+    // stage 4 begun as the season ended and won in the next one
+    const later = recordTrialStage(won(3), inSeason(2), 4);
+    expect(later.trial).toEqual({ season: 2, best: 0, claimed: 0, cleared: [] });
+    expect(trialStage(later, inSeason(2))).toBe(1);
+  });
+
+  it('pays the milestones at stages 2, 4 and 5, the same amounts as the waves and each once', () => {
+    expect(T.steps.map((s) => s.stage)).toEqual([2, 4, 5]);
+    expect([0, 1, 2, 3, 4, 5].map((n) => trialWaiting(won(n).trial).length)).toEqual([0, 0, 1, 1, 2, 3]);
+    const byStages = claimTrial(won(TRIAL_STAGES), NOW);
+    const byWaves = claimTrial(recordTrial(veteran(), NOW, BALANCE.waves), NOW);
+    expect(byStages).not.toBeNull();
+    // the same save but for how it was earned
+    const earned = { ...byWaves!.save.trial, best: 0, stages: TRIAL_STAGES };
+    expect(byStages).toEqual({ ...byWaves!, save: { ...byWaves!.save, trial: earned } });
+    expect(claimTrial(byStages!.save, NOW)).toBeNull();
+  });
+
+  it('counts what the open field reached as stages, and pays no milestone twice for it', () => {
+    const at = (wave: number) => trialStagesWon(recordTrial(veteran(), NOW, wave).trial);
+    expect([0, 19, 20, 34, 35, 49, 50].map(at)).toEqual([0, 0, 2, 2, 4, 4, 5]);
+    const paid = claimTrial(recordTrial(veteran(), NOW, 36), NOW)!.save;
+    expect(trialStage(paid, NOW)).toBe(5);
+    expect(trialWaiting(paid.trial)).toEqual([]);
+    expect(trialWaiting(recordTrialStage(paid, NOW, 5).trial)).toEqual([2]);
+  });
+
+  it('keeps the stages through the save and a merge, and drops them with the season', () => {
+    expect(parseSave(JSON.stringify(won(3))).trial.stages).toBe(3);
+    expect(parseTrial({ season: 1, stages: 99 }).stages).toBe(TRIAL_STAGES);
+    for (const bad of [0, -1, 'x', null, NaN]) expect(parseTrial({ season: 1, stages: bad })).not.toHaveProperty('stages');
+    expect(mergeTrial(won(1).trial, won(4).trial).stages).toBe(4);
+    expect(mergeTrial(won(4).trial, veteran().trial).stages).toBe(4);
+    expect(mergeTrial(won(4).trial, { ...newTrial(), season: 2 })).toEqual({ ...newTrial(), season: 2 });
+    expect(thisTrial(won(4), inSeason(2))).not.toHaveProperty('stages');
   });
 });

@@ -84,6 +84,8 @@ it('writes the fixture', async () => {
     const list = (at: Record<number, number>) => track.stars.map((_, i) => at[i] ?? 0);
     over.stages = { stars: list({ 35: 3, 38: 2 }), times: list({ 35: 1480, 38: 1655 }), claimed: per((i) => (i === 7 ? 0b1001 : 0)) };
     over.hardStages = { stars: list({ 10: 2 }), times: list({ 10: 1710 }), claimed: per((i) => (i === 2 ? 1 : 0)) };
+    // and season 1's trial, at wave 37 on the open field, won to its last stage
+    over.trial = { season: 1, best: 37, claimed: 0b1, cleared: [0], stages: 5 };
   }
   const monks = (engine as unknown as { MONK_IDS?: string[] }).MONK_IDS;
   if (monks && !monks.includes('fat')) over.monk = monks[1];

@@ -164,6 +164,32 @@ in place of a rebirth.
   and claims again. Merging two saves keeps the better best of one season and every claim.
 - The chapter card on the hard track names this season's trial once it is open.
 
+#### As stages (built, off)
+
+When the run becomes 100 short stages ([yard-design.md](yard-design.md) section 9), the trial is that hard chapter's five
+stages, behind the same switch as the lobby's path (`client/src/meta/stagesLive.ts`; `?stages` in a development build).
+With the switch off nothing above changes. With it on:
+
+- **Stage by stage.** Each run is one stage, opened by winning the one before; a lost one is simply tried again. Start
+  names the stage it plays (`H1-3`); once all five are won it plays the fifth again, for nothing. The mutator,
+  no revives, the player's own loadout and the season stay.
+- **Milestones** move from waves 20, 35 and 50 to stages 2, 4 and 5 (`stage` in `balance.json` `trial.steps`): the end of
+  the first mid-boss, the second and the boss. Each pays what its wave paid, once: the season's total is the same.
+- **What the open field reached counts**, for a season that is half over when the stages ship: wave 20 as stage 2, wave 35
+  as stage 4, the clear as stage 5 (`trialStagesWon`). Nothing paid is paid again.
+- **The save** keeps the season's stages won in `trial.stages` (version 11, left out while none is); the old best wave
+  stays beside it. Merging takes the more stages of one season. A stage counts only as the next one of the season it
+  ends in, so one begun before the season turned cannot skip any.
+- **Which chapter** is read afresh for each run, as before: a hard chapter cleared on the path in mid-season moves the
+  trial's later stages a chapter on, and the stages won stay won.
+- **What the player sees**: the page says how many of the five stages are won, the HUD Trial and the yard, the lobby's hard
+  path the trial's line at its foot. A trial stage touches neither the path nor its stars, is not kept
+  for the next launch (unlike a stage of the path: its tries are free) and still ends back on the Trial page.
+- **On the server** its `run_end` carries `trial` and `stage`: a row of its own among the stages (`H1-2 trial`), out of the
+  boards and the first clears.
+
+Bot win rates, and the stages where the elites mutator has no effect yet: [yard.md](yard.md) "The season trial's stages".
+
 ### Offering lamps
 
 `meta/lamps.ts`, `ui/economy/lampPanel.ts`, `balance.json` `lamps`. The late game's copper sink
