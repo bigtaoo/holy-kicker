@@ -243,7 +243,10 @@ Confirm it landed:
 7. **Check it**, in a fresh tab on h.gamestao.com: a new save starts in stage 1-1; a save with cleared
    chapters shows them with their stars on the path; the daily and weekly name a stage;
    `https://hk.gamestao.com/v1/challenge?engine=<new>` answers records with a `stage`, `?engine=68` without.
-   Play one stage to its end and find it on the dashboard under the new build.
+   Play one stage to its end and find it on the dashboard under the new build. The arena's button plays the
+   endless yard (docs/yard.md "The endless yard"), on a board of its own (`/v1/boards/endless`).
+   Decide before the iOS update what Game Center's arena board shows: `hk.arena` still sends the old arena's
+   best (`client/src/platform/ios/gameServices.ts`), which no longer grows.
 8. **Try the way back once** on the live build before relying on it: `node build/gate.mjs field --build=<new build>
    --host=web`, reload the tab (the wave card is back), `remove <id>`, reload (the path is back). For those minutes
    real players on that build are sent back too, and lose nothing.

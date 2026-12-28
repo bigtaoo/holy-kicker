@@ -60,6 +60,7 @@ export const V11 = {
   dailyBest: { id: 'd20261017', waves: 33 },
   arena: false,
   arenaBest: { waves: 0, tenths: 0 },
+  endlessBest: { waves: 0, tenths: 0 },
   arms: { first20: 'short' },
   mastery: { ball: 412, staff: 163, fish: 37, beads: 0, bowl: 0 },
   forms: { ball: 2, staff: 1, fish: 0, beads: 0, bowl: 0 },

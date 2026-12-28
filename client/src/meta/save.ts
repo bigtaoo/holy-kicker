@@ -128,6 +128,8 @@ export interface SaveData {
   arena: boolean;
   /** The best arena run (arena.ts), zeros for none. */
   arenaBest: ArenaScore;
+  /** The best run on the endless yard, which the arena's button plays with the yard stages. */
+  endlessBest: ArenaScore;
   /** The experiments this save was offered (experiments.ts): id → arm, '' when it was not enrolled (an older player). */
   arms: Record<string, string>;
   /** Waves cleared per relic towards its mastery ranks, and the form picked per relic (mastery.ts). */
@@ -213,6 +215,7 @@ export function newSave(): SaveData {
     dailyBest: { id: '', waves: 0 },
     arena: false,
     arenaBest: { waves: 0, tenths: 0 },
+    endlessBest: { waves: 0, tenths: 0 },
     arms: {},
     mastery: newMastery(),
     forms: newForms(),
@@ -442,6 +445,7 @@ export function readSave(raw: Record<string, unknown> | null): SaveData {
     dailyBest: dailyBestOf(raw.dailyBest),
     arena: raw.arena === true,
     arenaBest: arenaScoreOf(raw.arenaBest),
+    endlessBest: arenaScoreOf(raw.endlessBest),
     arms: armsOf(raw.arms),
     mastery: parseMastery(raw.mastery),
     forms: parseForms(raw.forms),

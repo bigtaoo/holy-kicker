@@ -24,6 +24,9 @@ describe('runSummary', () => {
     expect(keepable(s, { autoplay: false, record: 0 }, true)).toBe(false);
     // a yard stage, as the season trial plays them
     expect(keepable({ ...s, config: { ...s.config, stage: 2 } }, { autoplay: false, record: 0 }, false)).toBe(true);
+    // the arena's button, on either of its fields
+    expect(keepable({ ...s, config: { ...s.config, arena: true } }, { autoplay: false, record: 0 }, false)).toBe(false);
+    expect(keepable({ ...s, config: { ...s.config, yard: 'endless' } }, { autoplay: false, record: 0 }, false)).toBe(false);
   });
 
   it('counts the waves cleared: all of a won run, the ones before the fall otherwise', () => {

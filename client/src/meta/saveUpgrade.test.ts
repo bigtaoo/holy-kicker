@@ -84,6 +84,7 @@ describe('a save from the live build before lobby chests', () => {
       dailyBest: { id: '', waves: 0 },
       arena: false,
       arenaBest: { waves: 0, tenths: 0 },
+      endlessBest: { waves: 0, tenths: 0 },
       arms: {},
       mastery: newMastery(),
       forms: newForms(),

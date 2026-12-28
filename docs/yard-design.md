@@ -366,7 +366,8 @@ or differs from it:
   best. A hundred boards would each be empty at our traffic.
 - **Arena** becomes the endless yard: one yard with the yard's rules (size, lit side, density), waves
   without end, its own board. It replaces both the 3200 arena, where the bots fell half the kills, and
-  the 50-wave chapter as the long run.
+  the 50-wave chapter as the long run. *Built (2026-12-28)*, behind the same switch as the path
+  ([yard.md](yard.md#the-endless-yard)).
 - **The open-field chapters are retired** one release after the stages ship (section 14). Until then
   they are the fallback behind the kill switch. *Built (2026-12-28)*: a `field` rule sends a build back to them
   and forth again with nothing lost ([platforms.md](platforms.md) "Kill switch").

@@ -1,5 +1,5 @@
-import { DEFAULT_RUN, Engine, STATS, stageConfig, takeReplay, type LocalInputSource, type MonkId, type MutatorId, type RelicId,
-  type RunConfig, type SutraId } from '@hk/engine';
+import { DEFAULT_RUN, Engine, STATS, endlessConfig, stageConfig, takeReplay, type LocalInputSource, type MonkId, type MutatorId,
+  type RelicId, type RunConfig, type SutraId } from '@hk/engine';
 import { Bot, type BotStyle } from '@hk/engine/bot/bot';
 import { LIMITS, type Challenge, type ReplayWire, type RunEntry } from './protocol';
 import { chapterCaps } from './statCaps';
@@ -36,6 +36,12 @@ export function playArena(ticks = 2400, install = INSTALL, seed = 77): { run: Ru
   const played = play({ ...DEFAULT_RUN, seed, waves: LIMITS.arenaWaves, revives: 0, firstRun: false, mutator: null, chapter: 1,
     arena: true }, ticks, install);
   return { ...played, run: { ...played.run, arena: true } };
+}
+
+/** A real run in the endless yard as a client sends it: the arena's loadout on the engine's own yard for it. */
+export function playEndless(ticks = 2400, install = INSTALL, seed = 78): { run: RunEntry; replay: ReplayWire } {
+  const played = play({ ...DEFAULT_RUN, seed, revives: 0, firstRun: false, mutator: null, ...endlessConfig() }, ticks, install);
+  return { ...played, run: { ...played.run, endless: true } };
 }
 
 /** The most every engine stat can carry in a run of `chapter` (the caps name copper too, which is none). */

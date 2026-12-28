@@ -166,16 +166,19 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
   if (!game) return { ok: false, reason: 'bad game' };
   if (!isInt(v.chapter, 1, LIMITS.chapters) || typeof v.hard !== 'boolean' || typeof v.won !== 'boolean')
     return { ok: false, reason: 'bad board' };
-  // an arena run: chapter 1's horde, normal mode, never won, endless
+  // an arena or endless yard run (one or the other): chapter 1's horde, normal mode, never won, without end
   const arena = v.arena === true;
-  if (v.arena !== undefined && typeof v.arena !== 'boolean') return { ok: false, reason: 'bad board' };
-  if (arena && (v.chapter !== 1 || v.hard || v.won)) return { ok: false, reason: 'bad board' };
+  const endless = v.endless === true;
+  if ([v.arena, v.endless].some((x) => x !== undefined && typeof x !== 'boolean') || (arena && endless))
+    return { ok: false, reason: 'bad board' };
+  const unending = arena || endless;
+  if (unending && (v.chapter !== 1 || v.hard || v.won)) return { ok: false, reason: 'bad board' };
   const last = v.stage === undefined ? LIMITS.waves : STAGES.waves;
-  if (!isInt(v.wave, 1, arena ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== last))
+  if (!isInt(v.wave, 1, unending ? LIMITS.arenaWaves : LIMITS.waves) || (v.won && !anyWin && v.wave !== last))
     return { ok: false, reason: 'bad wave' };
-  // the arena has no stage; a stage challenge is won on the stage's last wave like any other (stageOf)
+  // neither has a stage; a stage challenge is won on the stage's last wave like any other (stageOf)
   const stage = stageOf(v, v.wave, v.won);
-  if (!stage || (stage.stage !== undefined && arena)) return { ok: false, reason: 'bad stage' };
+  if (!stage || (stage.stage !== undefined && unending)) return { ok: false, reason: 'bad stage' };
   if (!isInt(v.tenths, v.wave * LIMITS.minSecondsPerWave * 10, LIMITS.maxSeconds * 10)) return { ok: false, reason: 'bad time' };
   if (!isInt(v.level, 1, LIMITS.maxLevel) || !isInt(v.kills, 0, LIMITS.maxKills)) return { ok: false, reason: 'bad stats' };
   if (!isShort(v.monk, 16) || !isShort(v.relic, 16)) return { ok: false, reason: 'bad build' };
@@ -198,6 +201,7 @@ export function checkRun(v: unknown, anyWin = false): Checked<RunEntry> {
       monk: v.monk,
       relic: v.relic,
       ...(arena ? { arena } : {}),
+      ...(endless ? { endless } : {}),
       ...stage,
       ...(name ?? {}),
     },

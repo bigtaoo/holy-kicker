@@ -3,6 +3,7 @@
 // up, its gems fly in, and after a pause the hero enters the next yard. waveStep.ts runs them and
 // starts the waves.
 import { SETUP } from '../config';
+import { endlessRun } from '../endless';
 import type { SimEvent } from '../events';
 import { newPlot } from '../obstacles';
 import { teleport, underground, type SimState } from '../state';
@@ -32,6 +33,7 @@ export function newYard(s: SimState, n: number): Yard {
   const side = n > 1 ? otherSide(s, ENTRANCE_SIDE) : s.ai.int(YARD_SIDES.length);
   const y: Yard = { n, side, next: stage ? nextSide(s, n, side) : otherSide(s, side), sideT: YARD.sideTicks, pause: 0, quota: 0 };
   if (stage) y.stage = stage;
+  if (endlessRun(s.config)) y.runs = Array.from({ length: s.config.players }, () => ({ x: 0, y: 0, t: 0 }));
   const plot = newPlot(s, n);
   if (plot) y.plot = plot;
   return y;
@@ -46,13 +48,13 @@ function nextSide(s: SimState, n: number, side: number): number {
 
 /**
  * The mobs wave `wave` keeps in a yard, `horde` being the chapter's own on it: a stage has a table of its own,
- * never more than YARD.fieldMax, and fewer in its hall.
+ * never more than YARD.fieldMax (nor does an endless yard), and fewer in its hall.
  */
 export function yardHorde(s: SimState, wave: number, horde: number): number {
   const own = stageHorde(s.config)
     ? curseHorde(s, STAGE.horde.field[yardWave(Math.min(wave, STAGE.waves)) - 1])
     : Math.trunc((horde * YARD.hordePercent) / 100);
-  if (!s.yard?.stage) return own;
+  if (!s.yard?.stage && !endlessRun(s.config)) return own;
   const held = Math.min(own, YARD.fieldMax);
   return hallWave(s.config, wave) ? Math.trunc((held * STAGE.hall.hordePercent) / 100) : held;
 }

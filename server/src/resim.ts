@@ -17,8 +17,8 @@ export type EngineModule =
   Pick<typeof CURRENT,
     'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE'
       | 'hashState' | 'replayEngine'>
-  // engines before 58 have no inscriptions and the older ones no stages, so a config carrying them is no run of theirs
-  & Partial<Pick<typeof CURRENT, 'validInscriptions' | 'stageConfig'>>;
+  // engines before 58 have no inscriptions and the older ones no stages or endless yard, so a config carrying them is no run of theirs
+  & Partial<Pick<typeof CURRENT, 'validInscriptions' | 'stageConfig' | 'endlessConfig'>>;
 
 /** This server's own engine. */
 export const CURRENT_ENGINE: EngineModule = CURRENT;
@@ -138,10 +138,11 @@ const CHAPTER_REVIVES = 3;
 /**
  * The replay's config as a RunConfig the chapter run `run` could have had, or null: all the
  * chapter's waves, the run's chapter, mode, relic and monk, no mutator, and the revives a player
- * can have; a first run (the fixed seed) is allowed. A stage or arena run is read by its own rules.
+ * can have; a first run (the fixed seed) is allowed. A stage, arena or endless yard run is read by its own rules.
  */
 export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
   if (run.stage !== undefined) return stageRunConfig(c, run, E);
+  if (run.endless) return endlessRunConfig(c, run, E);
   if (yarded(c)) return null;
   if (run.arena || c.arena === true) return run.arena ? arenaConfig(c, run, E) : null;
   // the caps of the run's own chapter and mode (a run claiming another chapter fails below anyway)
@@ -177,15 +178,30 @@ function stageRunConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModu
  * endless waves on chapter 1, normal mode, no revive, no mutator, the run's relic and monk.
  */
 export function arenaConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+  const base = c.arena === true ? unendingConfig(c, run, E) : null;
+  return base && { ...base, arena: true };
+}
+
+/** The same for a run in the endless yard: the arena's rules on the walled yard that engine `E` sets up for it. */
+function endlessRunConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule): RunConfig | null {
+  const rules = E.endlessConfig?.();
+  if (!rules || c.yard !== rules.yard || c.stage !== undefined || c.arena !== undefined) return null;
+  const base = unendingConfig(c, run, E);
+  // played as the arena is, without the run variety
+  return base && !base.variety ? { ...base, ...rules } : null;
+}
+
+/** What a run without end is on any field: see arenaConfig. */
+function unendingConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule): RunConfig | null {
   const base = commonConfig(c, E, CHALLENGE_CAPS, LIMITS.arenaWaves);
-  if (!base || c.arena !== true || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic ||
+  if (!base || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic ||
     base.monk !== run.monk) return null;
   if (c.revives !== 0 || c.hard !== false || (c.mutator ?? null) !== null || (c.firstRun !== undefined && c.firstRun !== false))
     return null;
-  return { ...base, revives: 0, hard: false, firstRun: false, mutator: null, arena: true };
+  return { ...base, revives: 0, hard: false, firstRun: false, mutator: null };
 }
 
-/** How a kind of run's config is read on engine `E`: rankedConfig for challenges, chapterConfig for chapter, stage and arena boards. */
+/** How a kind of run's config is read on engine `E`: rankedConfig for challenges, chapterConfig for every other board. */
 export type ConfigFit = (c: Record<string, unknown>, run: RunEntry, E: EngineModule) => RunConfig | null;
 
 const card = (c: { kind: string; id: string }) => `${c.kind}:${c.id}`;

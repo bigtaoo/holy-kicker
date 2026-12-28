@@ -4,6 +4,7 @@ import { curseSpeed } from './curses';
 // which the map systems use for walking and spawning, so it can call them without a cycle.
 import { walledRun } from '../walls';
 import { HORDE, PACE } from '../config';
+import { endlessSpeed } from '../endless';
 import type { SimEvent } from '../events';
 import { SpatialGrid } from '../grid';
 import { dist, dist2 } from '../math/fixed';
@@ -55,7 +56,8 @@ function stunned(s: SimState): void {
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
   const c = s.config;
-  const speedOf = (i: number) => curseSpeed(s, mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator));
+  const pace = endlessSpeed(c, s.wave);
+  const speedOf = (i: number) => curseSpeed(s, Math.trunc((mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator) * pace) / 100));
   const stopOf = (i: number) => stopDist(s.mobs[i]);
   const still = (i: number) => mobStill(s.mobs[i]);
   const gait = (i: number) => gaitOf(s.mobs[i].kind);

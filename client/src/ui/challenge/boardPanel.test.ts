@@ -1,5 +1,7 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { boardId, endlessBoardId } from '@hk/protocol';
 import { setLocale } from '../../i18n';
+import { setStagesLive } from '../../meta/stagesLive';
 import { installHeadless } from '../../testkit/headless';
 import { findTap, tap } from '../../testkit/testShell';
 import { resultOf } from './boardPanel';
@@ -33,5 +35,18 @@ describe('the button of a chapter', () => {
 
   it('is not there offline', () => {
     expect(new BoardUi(null, () => {}).button(4, false, true)).toBeNull();
+  });
+});
+
+describe('the button of the Arena card', () => {
+  beforeAll(() => installHeadless());
+  afterEach(() => setStagesLive(false));
+
+  it.each([[false, boardId(1, false, 'monk', true)], [true, endlessBoardId('monk')]])('with the yard stages %s asks for %s', (live, id) => {
+    setStagesLive(live);
+    const fetchBoard = vi.fn(() => new Promise<never>(() => {}));
+    const b = new BoardUi(fetchBoard, () => {}).arenaButton()!;
+    tap(findTap(b, 'board.button') ?? b);
+    expect(fetchBoard).toHaveBeenCalledWith(id);
   });
 });

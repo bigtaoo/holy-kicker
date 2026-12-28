@@ -137,6 +137,7 @@ export function randomSave(r: Rand): SaveData {
     dailyBest: r.chance(0.5) ? { id: `d${day}`, waves: r.int(BALANCE.waves) } : { id: '', waves: 0 },
     arena: r.chance(0.2),
     arenaBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
+    endlessBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
     arms: r.chance(0.3) ? { first20: r.pick(['short', 'control', '']) } : {},
     tester: r.chance(0.1),
     lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null,

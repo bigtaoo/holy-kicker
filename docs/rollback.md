@@ -263,7 +263,8 @@ All of these are **未演练**.
 ## The yard stages: back to the open field
 
 For after their release ([release.md](release.md) "Release day of the yard stages"): the open-field
-chapters stay in the build for one release as the way back. Progress is kept both ways.
+chapters stay in the build for one release as the way back. Progress is kept both ways. The arena goes with
+them: its button plays the old arena again, whose best and board are apart from the endless yard's.
 
 - **Web and the Playgama catalog**: `node build/gate.mjs field --all` (or `--build=`, `--host=`), minutes. A
   player hears it at the next launch or the next time in the lobby, never in a run. `remove <id>` brings

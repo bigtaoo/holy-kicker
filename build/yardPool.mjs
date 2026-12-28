@@ -14,8 +14,9 @@ const CACHE = join(tmpdir(), 'hk-yard-cache');
 const CACHE_DAYS = 7;
 /** The share of the cores that play; the machine stays usable meanwhile. */
 const CORES = 0.6;
-/** What a number of the STAGE table starts with on the command line. */
+/** What a number of the STAGE table, and of the ENDLESS one, starts with on the command line. */
 const STAGE_KEY = 'stage.';
+const ENDLESS_KEY = 'endless.';
 
 if (!isMainThread && workerData?.yardProbe) {
   const { playYard } = await import(workerData.yardProbe);
@@ -29,7 +30,7 @@ function tuned(source, edits, wide) {
     if (!re.test(out)) throw new Error(`no number ${key} in the YARD table`);
     out = out.replace(re, to);
   };
-  for (const [key, value] of Object.entries(edits).filter(([k]) => !k.startsWith(STAGE_KEY))) {
+  for (const [key, value] of Object.entries(edits).filter(([k]) => !k.startsWith(STAGE_KEY) && !k.startsWith(ENDLESS_KEY))) {
     if (key === 'size') {
       const [w, h = w] = value.split('x').map(Number);
       const name = wide ? 'halfWide' : 'half';
@@ -40,17 +41,19 @@ function tuned(source, edits, wide) {
 }
 
 /**
- * The STAGE table's source with the command line's numbers in it: `stage.reach=30` for every stage,
- * `stage.hurt=100,110,...` one each, `stage.hall.gems=20` in a group.
+ * The source of the STAGE table (or, with its own `start`, the ENDLESS one) with the command line's numbers in it:
+ * `stage.reach=30` for every stage, `stage.hurt=100,110,...` one each, `stage.hall.gems=20` in a group.
  */
-function tunedStage(source, edits) {
+function tunedStage(source, edits, start = STAGE_KEY) {
   let out = source;
-  for (const [key, value] of Object.entries(edits).filter(([k]) => k.startsWith(STAGE_KEY) && !ROW.includes(k.slice(STAGE_KEY.length)))) {
+  const table = start.slice(0, -1).toUpperCase();
+  const rows = start === STAGE_KEY ? ROW : [];
+  for (const [key, value] of Object.entries(edits).filter(([k]) => k.startsWith(start) && !rows.includes(k.slice(start.length)))) {
     // `stage.hall.gems` is the first `gems` from the group `hall` on
-    const path = key.slice(STAGE_KEY.length).split('.');
+    const path = key.slice(start.length).split('.');
     const name = path.pop();
     const from = path.length ? out.search(new RegExp(`\\b${path[0]}: \\{`)) : 0;
-    if (from < 0) throw new Error(`no group ${path[0]} in the STAGE table`);
+    if (from < 0) throw new Error(`no group ${path[0]} in the ${table} table`);
     const head = out.slice(0, from);
     let tail = out.slice(from);
     const list = new RegExp(`\\b${name}: \\[([\\d, ]+)\\]`);
@@ -62,7 +65,7 @@ function tunedStage(source, edits) {
         return `${name}: [${all.map((_n, i) => given[i] ?? given[given.length - 1]).join(', ')}]`;
       });
     } else if (one.test(tail)) tail = tail.replace(one, `${name}: $1${given[0]}`);
-    else throw new Error(`no number ${name} in the STAGE table`);
+    else throw new Error(`no number ${name} in the ${table} table`);
     out = head + tail;
   }
   return out;
@@ -122,6 +125,7 @@ export async function openProbe(edits, wide) {
         setup: (b) => {
           swap(b, /engine[\\/]yard\.ts$/, (source) => tuned(source, edits, wide));
           swap(b, /engine[\\/]stage\.ts$/, (source) => rowed(tunedStage(source, edits)));
+          swap(b, /engine[\\/]endless\.ts$/, (source) => tunedStage(source, edits, ENDLESS_KEY));
           swap(b, /engine[\\/]systems[\\/]waveStep\.ts$/, dense);
         },
       }],

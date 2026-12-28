@@ -47,8 +47,8 @@ export const YARD = {
   enterGuard: ticks(1),
 };
 
-/** 'five': YARD.yards yards of YARD.waves waves each; 'single': all waves in one yard. */
-export type YardMode = 'five' | 'single';
+/** 'five': YARD.yards yards of YARD.waves waves each; 'single': all waves in one yard; 'endless': waves without end (endless.ts). */
+export type YardMode = 'five' | 'single' | 'endless';
 
 /** The walls and their gates, clockwise. */
 export const YARD_SIDES = ['top', 'right', 'bottom', 'left'] as const;
@@ -76,6 +76,15 @@ export interface Yard {
   stage?: StageRun;
   /** The map's set piece on its way or standing (systems/setPiece.ts), missing while there is none. */
   set?: SetPiece;
+  /** Each hero's running in an endless yard, by owner (a stage's is StageRun.runs); missing in every other. */
+  runs?: Running[];
+}
+
+/** A hero's running (systems/running.ts): his eased way and the ticks he has kept it up. */
+export interface Running {
+  x: number;
+  y: number;
+  t: number;
 }
 
 /** What a stage of maps 1, 2 and 4 sends through its gates as the map's set wave: a key of STAGE.set. */
@@ -139,12 +148,13 @@ export function yardWarns(y: Yard): boolean {
   return y.pause === 0 && y.sideT <= YARD.warnTicks;
 }
 
-/** How far the hero is through the yard, 0 to 100: its waves done and the kills of the one going on. */
+/** How far the hero is through the yard, 0 to 100: its waves done and the kills of the one going on; in an endless yard that one alone. */
 export function yardProgress(s: SimState): number {
   const y = s.yard;
   if (!y) return 0;
   if (y.pause > 0) return 100;
-  const waves = s.config.yard === 'five' ? YARD.waves : s.config.waves;
+  const mode = s.config.yard;
+  const waves = mode === 'five' ? YARD.waves : mode === 'endless' ? 1 : s.config.waves;
   const done = (s.wave - 1) % waves;
   const kills = y.quota > 0 ? Math.min(100, Math.trunc((s.waveKills * 100) / y.quota)) : 0;
   return Math.trunc((done * 100 + kills) / waves);

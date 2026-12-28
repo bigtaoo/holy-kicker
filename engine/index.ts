@@ -12,6 +12,7 @@ export { INSCRIPTION, INSCRIPTION_IDS, MAX_INSCRIPTIONS, inscribed, inscriptionO
   type InscriptionId } from './inscriptions';
 export { MUTATOR_IDS, MUTATORS, mutatorOf, type MutatorId } from './mutators';
 export { ARENA, ARENA_GATES, arenaRun } from './arena';
+export { ENDLESS, endlessConfig, endlessHurt, endlessRun } from './endless';
 export { YARD, YARD_SIDES, yardCount, yardGates, yardHalf, yardProgress, yardRun, yardWarns, type Yard, type YardGate,
   type YardMode } from './yard';
 export { type Block, type Terrain } from './terrain';

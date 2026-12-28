@@ -24,7 +24,8 @@ the walls and gates (shared with the arena) in `engine/walls.ts`.
 - A wave ends once its horde has been felled 8.5 times over (6.8 times in landscape, 6.5 until Y1), or after 22.5 s.
 - Mode `five`: the doors open after waves 4, 8, 12 and 16. The small mobs burst, their gems fly to
   the hero, and after 1.5 s he stands at the entrance of the next yard. Elites come along through a
-  gate. Mode `single` plays all 20 waves in one yard.
+  gate. Mode `single` plays all 20 waves in one yard. Mode `endless` is one yard without an end
+  ("The endless yard" below).
 - As in the arena: no shrines, ground hazards, run variety, rat tide or other set pieces (a stage has the map's own set wave,
   [yard-map-waves.md](yard-map-waves.md), and from chapter 11 on the late mobs, [yard-late-mobs.md](yard-late-mobs.md)).
 
@@ -32,7 +33,8 @@ the walls and gates (shared with the arena) in `engine/walls.ts`.
 
 `npm run dev -w client -- --port 5204 --strictPort --host`, then on the computer `http://localhost:5204/` or
 on a phone in the same network `http://<the computer's address>:5204/` with `?direct&yard` (five yards),
-`?direct&yard=single` (one yard) or `?direct&yard=open` (the same run on the open field). Each is a fresh
+`?direct&yard=single` (one yard) or `?direct&yard=open` (the same run on the open field); `?direct&arena&stages` is
+the endless yard, with the save's own gear. Each of the first three is a fresh
 account's first run whatever the save says, and leaves nothing in it. The view is
 `client/src/game/yardView.ts` (the camera, the dark between yards) over the pure `yardLook.ts`; `yardWalls.ts` draws the
 walls and the gates' light where the pure `yardPlan.ts` puts them. Their art (`client/public/art/yard/`) is generated and
@@ -43,7 +45,7 @@ draw what stands inside, `doorView.ts` the doors (sheets packed by `tools/pack_y
 
 `npm run yard` plays the bots on the open field and in both modes and judges the five pass lines;
 its header lists the arguments. `corner` camps in a corner, `gate` walks from one lit gate to the
-next and stands there. On 24 seeds (2026-12-24, landscape at Y1's 3200x2000 and 680 %):
+next and stands there. `endless`, `arena` and `plain` are the runs without an end ("The endless yard"). On 24 seeds (2026-12-24, landscape at Y1's 3200x2000 and 680 %):
 
 | | kills/min | mobs on screen | hurt/min | won | median, p90 |
 |---|---|---|---|---|---|
@@ -307,6 +309,81 @@ mutator, played again on the same seeds, gave the same wins stage for stage).
   against no mutator, and the human bot won more with it, which on 40 runs a cell may be chance.
 - **Stage 4 is the hard one in H20**: 11 of the skilled bot's 64 runs, none of the casual one's 32.
 - **The late mobs moved little**: without a mutator H15 and H20 are within 13 points of the day before, up and down.
+
+## The endless yard
+
+The arena's successor for when the stages are live (`engine/endless.ts`; [design.md](design.md) "Arena"): one yard with this page's rules, chapter 1's
+horde on the temple ground, and waves until the hero falls. No doors, obstacles, variety or set pieces; elites on every
+5th wave, mid-bosses on 20 and 35. Runs are ranked by waves, then by time, on a board of their own.
+
+A wave takes 22.5 s at most, and the chapter's health and hurt grow too slowly past wave 40 to end anybody, so the
+table `ENDLESS` goes on where the chapter's stops:
+
+| | from wave | each wave |
+|---|---|---|
+| a blow | 20 | +5 % |
+| the horde's speed | 30 | +6 %, up to 400 % (500 a second; a hero without gear runs 420) |
+| the Holy Kick's untouchable time | 30 | -2 %, none left from wave 80 |
+| the health of mobs and elites | 40 | +20 % |
+| running round without a stop | (any) | +25 % to a blow for every 10 s, up to +200 % (the stages' rule, `STAGE.chase`) |
+
+**Why the kick's rule.** With the rest of the table but not this row a few circling runs still never ended, whatever a blow took. One of
+them, played again: he kicked 160 to 200 times a minute and each kick left him untouchable for 2 s, so after the first five minutes
+no blow landed, with the horde standing on him. Every other run keeps the kick as it is.
+
+**Measured** 2026-12-28 on 96 seeds a row (the open field on 24, stopped after 20 minutes). "No gear" is a new account; "best gear" is what
+the journey wears at 20-5 (`build/yardGear.json`). An hour is the bots' limit.
+
+| | kills/min, minutes 0-5 | 5-10 | whole run | lasted: median, p90, most | wave, median | still going |
+|---|---|---|---|---|---|---|
+| **Portrait, no gear** open, casual | 1094 | 2494 | | | | 24/24 at 20 min |
+| old arena, casual | 566 | 1180 | 1305 | 30:36, 39:47, 52:26 | 122 | 0 |
+| old arena, skilled | 570 | 1164 | 1302 | 33:44, 50:26, 60:00 | 136 | 3/96 |
+| old arena, still | 653 | 1464 | 1353 | 9:46, 29:40, 41:16 | 40 | 0 |
+| old arena, circle | 809 | 2030 | 2296 | 40:34, 60:00, 60:00 | 163 | 14/96 |
+| endless, casual | 2211 | 4221 | 3794 | 14:30, 16:59, 20:03 | 50 | 0 |
+| endless, skilled | 2168 | 4092 | 3755 | 15:15, 17:20, 19:02 | 51 | 0 |
+| endless, still | 1775 | 3557 | 3112 | 13:37, 15:38, 18:23 | 44 | 0 |
+| endless, corner | 1360 | 1993 | 2244 | 18:10, 20:13, 22:28 | 50 | 0 |
+| endless, kite | 2999 | 8005 | 5626 | 10:26, 13:24, 16:03 | 45 | 0 |
+| endless, circle | 3743 | 8911 | 5808 | 8:01, 12:10, 17:29 | 42 | 0 |
+| **Landscape, no gear** open, casual | 1076 | 2459 | | | | 24/24 at 20 min |
+| old arena, casual | 560 | 1169 | 1298 | 31:30, 43:42, 52:54 | 126 | 0 |
+| old arena, skilled | 564 | 1168 | 1315 | 33:10, 50:17, 60:00 | 133 | 2/96 |
+| old arena, still | 651 | 1441 | 1365 | 11:13, 30:07, 44:30 | 46 | 0 |
+| old arena, circle | 804 | 2078 | 2375 | 40:34, 60:00, 60:00 | 163 | 22/96 |
+| endless, casual | 1873 | 3539 | 3130 | 13:26, 16:00, 18:28 | 48 | 0 |
+| endless, skilled | 1814 | 3409 | 3160 | 14:35, 16:45, 17:47 | 50 | 0 |
+| endless, still | 1519 | 2903 | 2465 | 12:35, 14:40, 17:01 | 42 | 0 |
+| endless, corner | 1117 | 1679 | 1822 | 16:58, 18:42, 20:32 | 49 | 0 |
+| endless, kite | 2557 | 5787 | 4157 | 9:29, 11:43, 13:28 | 44 | 0 |
+| endless, circle | 3105 | 7014 | 4377 | 6:51, 10:41, 15:06 | 36 | 0 |
+| **Portrait, best gear** endless, casual | 3185 | 6935 | 5651 | 16:06, 18:49, 24:26 | 68 | 0 |
+| skilled | 3151 | 6370 | 5501 | 17:44, 23:14, 31:09 | 71 | 0 |
+| still | 2858 | 7350 | 5484 | 14:43, 18:34, 22:26 | 62 | 0 |
+| corner | 1506 | 2975 | 3420 | 24:12, 29:08, 39:20 | 70 | 0 |
+| kite | 7262 | 11483 | 9592 | 9:05, 11:26, 13:35 | 60 | 0 |
+| circle | 8280 | 11227 | 10386 | 8:17, 10:14, 11:55 | 60 | 0 |
+| **Landscape, best gear** endless, casual | 2680 | 5849 | 4761 | 15:26, 18:36, 24:57 | 67 | 0 |
+| skilled | 2599 | 5399 | 4683 | 16:57, 23:16, 30:12 | 71 | 0 |
+| still | 2240 | 5452 | 4295 | 14:47, 19:21, 23:49 | 62 | 0 |
+| corner | 1340 | 2567 | 2875 | 22:40, 26:29, 33:24 | 69 | 0 |
+| kite | 5576 | 9016 | 7780 | 8:49, 10:42, 12:05 | 60 | 0 |
+| circle | 6525 | 9266 | 8370 | 7:58, 9:22, 10:13 | 58 | 0 |
+
+- **It ends.** All 2,304 runs did, the longest after 39:20, against 41 of the old arena's 768 still going after an hour. The styles
+  left out here, `gate` and `kitewide`, had no run over 16 minutes on 24 seeds.
+- **It is dense from the start**: twice (landscape 1.7 times) the open field's kills a minute in the first five minutes and 1.7 (1.4)
+  times in the next five; three to four times the old arena's.
+- **Circling and kiting fell the most and fall the soonest.** They no longer reach the furthest waves, as circling did in the old arena.
+- **Standing still pays less than moving**, in kills over the whole run and in waves, by a fifth without gear. With the best gear in
+  portrait the kills are nearly even (3 %), and in minutes 5 to 10 he is ahead.
+- **The corner camper lasts longest**: 17 to 24 minutes where the casual bot has 13 to 16, with 40 % fewer kills a minute, and he
+  reaches about the same wave (at most two more). As the board ranks by waves, then by time, a camper can tie with a mover there. Not changed.
+- **Copper** stays at the arena's 40 a minute up to 1200. The casual bot's median run is now worth about 580 without gear and 640
+  with the best, where the old arena paid him the whole 1200, and only the longest runs with the best gear, a skilled bot's or a corner camper's, come to the cap. A run
+  takes half as long, so an hour of play pays the same. Whether that still fits is open.
+- **Not measured**: real phones, and people.
 
 ## Calibration
 

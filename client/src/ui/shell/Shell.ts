@@ -312,7 +312,11 @@ export class Shell {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);
-    }, left ? left.state.config.stage !== undefined : c === 'trial' ? stagesLive() : typeof c === 'object' && c?.stage !== undefined);
+    }, left ?
+      left.state.config.yard !== undefined
+      : c === 'trial' || c === 'arena'
+      ? stagesLive()
+      : typeof c === 'object' && c?.stage !== undefined);
   }
 
   /** The run's flow, its chunk fetched on first use (runKit.ts); a failed fetch is tried again on the next call. */

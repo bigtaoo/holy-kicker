@@ -134,6 +134,8 @@ export interface EndCount {
   short?: boolean;
   /** An arena run (its `waves` past a chapter's): a board row of its own. */
   arena?: boolean;
+  /** One in the endless yard (run_end `endless`): the same, a row of its own. */
+  endless?: boolean;
   /** A season trial run (a hard chapter with the season's mutator, run_end `trial`): a board row of its own, never the hard chapter's. */
   trial?: boolean;
   n: number;
@@ -145,7 +147,7 @@ export function shortRun(waves: unknown): boolean {
   return n > 0 && n < LIMITS.waves;
 }
 
-/** Whether a `run_end`'s `waves` is an arena run's (protocol LIMITS.arenaWaves), endless and on a board of its own. */
+/** Whether a `run_end`'s `waves` is an arena or endless yard run's (protocol LIMITS.arenaWaves), without end and on a board of its own. */
 export function arenaEnd(waves: unknown): boolean {
   return Number(waves) > LIMITS.waves;
 }
@@ -339,7 +341,7 @@ export function boardsOf(ends: EndCount[]): Stats['boards'] {
   type Row = { runs: number; won: number; lost: [number, number][]; at: Map<number, { died: number; quit: number }> };
   const boards = new Map<string, Row>();
   for (const e of ends) {
-    const b = e.arena ? 'arena' : boardId(e.chapter, e.hard) + (e.trial ? ' trial' : e.short ? ' short' : '');
+    const b = e.endless ? 'endless' : e.arena ? 'arena' : boardId(e.chapter, e.hard) + (e.trial ? ' trial' : e.short ? ' short' : '');
     const row: Row = boards.get(b) ?? { runs: 0, won: 0, lost: [], at: new Map() };
     row.runs += e.n;
     if (e.won) row.won += e.n;
