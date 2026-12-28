@@ -142,7 +142,7 @@ maps 1, 2 and 4 on both screens. The casual bot's wins of stage 3, in percent:
 
 ## 6. Seen on the way, not part of this
 
-- The late mobs of chapters 11 and up (mask, serpent, fuse) do not come in a stage either: `lateSystem`
-  returns in a yard. That gap touches every map and wants a decision of its own.
+- The late mobs of chapters 11 and up (mask, serpent, fuse) did not come in a stage either. They do now, and
+  leave the yard to a set wave while it is on: [yard-late-mobs.md](yard-late-mobs.md).
 - The death screen's "next goal" (`client/src/ui/hud/deathInfo.ts`, `nearestGoal`) still asks
   for shrine waves, with no check for a stage, so it can promise a shrine that never comes.

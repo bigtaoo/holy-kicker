@@ -4,7 +4,7 @@ import { newGround, type Prop, type PropKind } from '../hazard';
 import { dist2 } from '../math/fixed';
 import { TRIG_ONE } from '../math/trig';
 import { dryAt } from '../obstacles';
-import type { StageRun } from '../stage';
+import { lateYard, type StageRun } from '../stage';
 import type { SimState } from '../state';
 import { yardGates, yardHalf } from '../yard';
 import { blowPct, hpPct } from './hazards';
@@ -16,9 +16,9 @@ import { yardCopper } from './variety';
 // map 5's vents stand at fixed places, and map 4's soldiers march in by one gate and out by the one
 // opposite. The mechanics' own rules (props.ts, hazards.ts) are the open field's.
 
-/** The ground of the yard the heroes enter: the map's under its mark, none in any other. */
+/** The ground of the yard the heroes enter: the map's under its mark, one the late mobs strike on where they come, none in any other. */
 export function markYard(s: SimState, st: StageRun): void {
-  if (st.sign === 'mark') s.ground = newGround(s.config.players);
+  if (st.sign === 'mark' || (s.yard && lateYard(s.config, s.yard))) s.ground = newGround(s.config.players);
   else delete s.ground;
 }
 

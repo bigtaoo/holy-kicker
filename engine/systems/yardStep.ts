@@ -6,7 +6,7 @@ import { SETUP } from '../config';
 import type { SimEvent } from '../events';
 import { newPlot } from '../obstacles';
 import { teleport, underground, type SimState } from '../state';
-import { hallWave, ofYard, STAGE, stageHorde, type StageRun, yardWave } from '../stage';
+import { hallWave, lateYard, ofYard, STAGE, stageHorde, type StageRun, yardWave } from '../stage';
 import { ENTRANCE_SIDE, LATER_SIDES, YARD, YARD_SIDES, yardHalf, type Yard } from '../yard';
 import { choosing } from './build';
 import { castYard, coinGem, coinYard } from './coinYard';
@@ -173,6 +173,8 @@ export function burstHorde(s: SimState, events: SimEvent[]): void {
   s.spawns.length = 0;
   s.bullets.length = 0;
   s.zones.length = 0;
+  // a mask's mark or a serpent's trail would strike heroes who stand at the open doors
+  if (s.yard && s.ground && lateYard(s.config, s.yard)) s.ground.hazards.length = 0;
   sweepGems(s);
 }
 

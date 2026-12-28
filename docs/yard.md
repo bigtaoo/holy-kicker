@@ -26,7 +26,7 @@ the walls and gates (shared with the arena) in `engine/walls.ts`.
   the hero, and after 1.5 s he stands at the entrance of the next yard. Elites come along through a
   gate. Mode `single` plays all 20 waves in one yard.
 - As in the arena: no shrines, ground hazards, run variety, rat tide or other set pieces (a stage has the map's own set wave,
-  [yard-map-waves.md](yard-map-waves.md)).
+  [yard-map-waves.md](yard-map-waves.md), and from chapter 11 on the late mobs, [yard-late-mobs.md](yard-late-mobs.md)).
 
 ## Playing it
 

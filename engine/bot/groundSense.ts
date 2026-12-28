@@ -2,6 +2,7 @@ import { LATE, MAP_RULES } from '../config';
 import { dist, dist2, toFp } from '../math/fixed';
 import { TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
+import { crossTicks } from '../systems/late';
 
 // What the balance bot reads off the late ground (docs/content.md "Map mechanics", "Late mobs"):
 // hazards warning or striking count like a marked zone; a lit fuse ghost's dash and a crossing
@@ -44,7 +45,10 @@ export function groundDanger(s: SimState, x: number, y: number, seek: boolean): 
       // dashing: its way ahead; lit or counting down where it stands: its blast round it
       if (m.vx !== 0 || m.vy !== 0) lane(m.x, m.vx, m.y, m.vy, -m.t, LATE.fuse.radius + MARGIN);
       else add(m.x, m.y, LATE.fuse.radius + MARGIN, MARKED);
-    } else if (m.kind === 'serpent' && m.t < 0) lane(m.x, m.vx, m.y, m.vy, -m.t, LATE.serpent.radius + MARGIN);
+    } else if (m.kind === 'serpent' && m.t < 0) {
+      // one that still waits at a yard's gate has the whole way ahead of it
+      lane(m.x, m.vx, m.y, m.vy, Math.min(-m.t, crossTicks(s)), LATE.serpent.radius + MARGIN);
+    }
   }
   const a = g.altar;
   if (seek && a) {

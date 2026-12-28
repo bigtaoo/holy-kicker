@@ -43,10 +43,12 @@ const RUNS = [
   ...['elites', 'swift', 'glass'].map((mutator) => [mutator, { ...MARSH, mutator }, 4800]),
   ['stage', { ...MARSH, ...stageConfig(8, 3), revives: 9 }, 4800],
   ...[6, 7, 9].map((c) => ['set' + c, { ...MARSH, ...stageConfig(c, 3), revives: 9, bonus: { maxHp: 1_000_000 } }, 4800]),
+  // a stick that runs longer at a time, for the late mobs
+  ['late-yards', { ...MARSH, ...stageConfig(16, 3), revives: 9, bonus: { maxHp: 1_000_000 } }, 4800, 90],
 ];
 
-function stick(tick, owner) {
-  const phase = Math.floor(tick / 45) % 4;
+function stick(tick, owner, pace = 45) {
+  const phase = Math.floor(tick / pace) % 4;
   const a = tick * 0.05;
   const [x, y] = phase === 0 ? [Math.cos(a), Math.sin(a)] : phase === 1 ? [0, 0] : phase === 2 ? [1, 0.2] : [-0.5, -0.8];
   return { owner, tick, ...quantizeMove(x, y), pick: tick % 3 };
@@ -54,11 +56,11 @@ function stick(tick, owner) {
 
 /** Plays a run live (Node's side): its commands and a hash every 30 ticks. */
 export function live(i) {
-  const [, config, ticks] = RUNS[i];
+  const [, config, ticks, pace] = RUNS[i];
   const engine = new Engine(config);
   const hashes = [];
   for (let t = 1; t <= ticks; t++) {
-    for (let o = 0; o < config.players; o++) engine.submit(stick(t, o));
+    for (let o = 0; o < config.players; o++) engine.submit(stick(t, o, pace));
     engine.advance();
     if (t % 30 === 0) hashes.push(hashState(engine.state));
   }
