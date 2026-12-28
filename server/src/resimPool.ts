@@ -54,19 +54,24 @@ export class ResimPool implements Verifier {
   private startFailures = 0;
   private broken = false;
 
+  private readonly script: URL | string;
+
   /**
-   * `script`: the module a worker runs (the server's bundle); `slots` workers, started as they
+   * `script`: the module a worker runs (the server's bundle): a path, or a file URL, as a URL or
+   * its text (`import.meta.url`, which `new Worker` refuses as a string); `slots` workers, started as they
    * are first needed; `fallback`: who verifies once workers cannot start.
    */
   constructor(
-    private readonly script: URL | string,
+    script: URL | string,
     private readonly fallback: Verifier,
     readonly slots = 1,
     private readonly log: (line: string) => void = () => {},
     private readonly timeoutMs = VERIFY_TIMEOUT_MS,
     private readonly limits: ResourceLimits = WORKER_LIMITS,
     private readonly startTimeoutMs = START_TIMEOUT_MS,
-  ) {}
+  ) {
+    this.script = typeof script === 'string' && script.startsWith('file:') ? new URL(script) : script;
+  }
 
   async verify(kind: ResimKind, replay: ReplayWire, run: RunEntry): Promise<Verdict> {
     for (;;) {
@@ -124,8 +129,11 @@ export class ResimPool implements Verifier {
     for (;;) {
       if (this.closed) throw new Error(CLOSED);
       if (this.broken) return null;
-      const slot = this.free.pop() ?? (this.all.size < this.slots ? this.spawn() : null);
+      const room = this.all.size < this.slots;
+      const slot = this.free.pop() ?? (room ? this.spawn() : null);
       if (slot) return slot;
+      // the thread could not even be made: try again, or go to the fallback once that is too often
+      if (room) continue;
       await new Promise<void>((r) => this.waiting.push(r));
     }
   }
@@ -136,8 +144,16 @@ export class ResimPool implements Verifier {
     this.waiting.shift()?.();
   }
 
-  private spawn(): Slot {
-    const worker = new Worker(this.script, { workerData: { role: RESIM_ROLE }, resourceLimits: this.limits });
+  /** A new worker, or null (counted as a failed start) when Node makes no thread of the script. */
+  private spawn(): Slot | null {
+    let worker: Worker;
+    try {
+      worker = new Worker(this.script, { workerData: { role: RESIM_ROLE }, resourceLimits: this.limits });
+    } catch (err) {
+      this.log(`resim worker not made: ${err instanceof Error ? err.message : String(err)}`);
+      this.failedStart();
+      return null;
+    }
     const slot: Slot = { worker, ready: false, started: null, job: null };
     slot.started = setTimeout(() => this.lose(slot, new Error(`not ready in ${this.startTimeoutMs} ms`)), this.startTimeoutMs);
     this.all.add(slot);
@@ -165,6 +181,15 @@ export class ResimPool implements Verifier {
     if (slot.job) this.arm(slot);
   }
 
+  /** Counts a worker that never got ready; after MAX_START_FAILURES in a row the pool stops starting them. */
+  private failedStart(): void {
+    if (++this.startFailures < MAX_START_FAILURES || this.broken) return;
+    this.broken = true;
+    this.log(`resim workers failed to start ${this.startFailures} times in a row: re-simulating on the API thread until a restart`);
+    // the runs waiting for a worker go to the fallback
+    for (const wake of this.waiting.splice(0)) wake();
+  }
+
   /** Ends a worker that failed or ran too long: its job fails, and a new worker takes its place when needed. */
   private lose(slot: Slot, err: Error): void {
     if (!this.all.delete(slot)) return;
@@ -172,10 +197,7 @@ export class ResimPool implements Verifier {
     if (i >= 0) this.free.splice(i, 1);
     if (slot.started) clearTimeout(slot.started);
     if (!this.closed) this.log(`resim worker lost${slot.ready ? '' : ' before it was ready'}: ${err.message}`);
-    if (!slot.ready && !this.closed && ++this.startFailures >= MAX_START_FAILURES && !this.broken) {
-      this.broken = true;
-      this.log(`resim workers failed to start ${this.startFailures} times in a row: re-simulating on the API thread until a restart`);
-    }
+    if (!slot.ready && !this.closed) this.failedStart();
     const job = slot.job;
     slot.job = null;
     if (job) {
