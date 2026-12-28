@@ -145,7 +145,7 @@ describe('Engine', () => {
     expect(SET_RUNS.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_SETS);
     expect(run(LATE_YARDS, 4800, 4800, LATE_PACE).hashes[0]).toBe(GOLDEN_LATE_YARDS);
     // Some 80 000 ticks: a few seconds plain, far more under coverage instrumentation.
-  }, 120_000);
+  }, 400_000);
 
   it('plays a chapter the same way twice', () => {
     const a = run(CHAPTER, 1200);

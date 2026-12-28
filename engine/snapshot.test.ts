@@ -43,12 +43,12 @@ function goesOn(config: RunConfig, at: number, after: number): void {
 describe('snapshot', () => {
   it('goes on from a chapter run as the run would have', () => {
     goesOn(CHAPTER, 2400, 1200);
-  }, 30_000);
+  });
 
   it('goes on with every relic and a later chapter', () => {
     for (const relic of ['staff', 'fish', 'beads', 'bowl'] as const) goesOn({ ...CHAPTER, relic, seed: 5 }, 1800, 450);
     goesOn({ ...CHAPTER, chapter: 3, hard: true, monk: 'fat', sutras: ['roar', 'focus'] }, 2400, 600);
-  }, 60_000);
+  });
 
   it("goes on with a stage's run, over the doors of its yards", () => {
     const stage: RunConfig = { ...DEFAULT_RUN, ...stageConfig(3, 2), seed: 6 };
