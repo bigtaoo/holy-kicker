@@ -125,6 +125,12 @@ answers 503 and the tool changes nothing. The game asks again on its way back to
 every 10 minutes and never in a run, so a page left open for hours still hears a stop. A stopped
 build never starts the cloud save's pass either. Dev: `?gate=stop` (or `reload`) shows the page.
 
+*No build before the fix of 2026-12-28 ever asked it*, though the client half dates from 2026-12-07: it called
+the page's `fetch` as its own method, which a browser refuses ("Illegal invocation"), and failing open hid
+it. The tests' fake `fetch` did not mind, and the drill of 2026-12-10 asked the server with `curl` only. The
+fakes now refuse as a browser does. A stop or a reload reaches only builds that hold the fix; for an
+older one see docs/rollback.md "Kill switch".
+
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.
 

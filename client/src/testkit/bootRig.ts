@@ -28,7 +28,9 @@ export function fakeServer(calls: string[] = []): FakeServer {
   const server: FakeServer = { calls, batches: [], slots: new Map(), hang: false, fetch: null as never };
   let next = 0;
   const reply = (status: number, body?: unknown) => new Response(body === undefined ? '' : JSON.stringify(body), { status });
-  server.fetch = (async (input: string, init: RequestInit = {}) => {
+  server.fetch = (async function(this: unknown, input: string, init: RequestInit = {}) {
+    // a browser's fetch refuses to be another object's method (net/gate.ts once called it so, and never asked)
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
     const url = new URL(String(input));
     const path = url.pathname;
     server.calls.push(`${init.method ?? 'GET'} ${path}`);
