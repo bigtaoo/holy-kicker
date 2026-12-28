@@ -1,5 +1,6 @@
 import type { SimState } from '@hk/engine';
 import type { SceneOptions } from '../../../game/scene';
+import { arenaRun } from '../../../meta/arenaRun';
 import { isTrialRun } from '../../../meta/trialRun';
 import { tenthsOf } from '../../hud/clearTime';
 
@@ -7,12 +8,12 @@ import { tenthsOf } from '../../hud/clearTime';
 // and what an ended run counts for.
 
 /**
- * Whether a run is kept for resuming (meta/resume.ts): not the sandbox, an arena run, a dev bot's, a recording,
+ * Whether a run is kept for resuming (meta/resume.ts): not the sandbox, an arena run (nor the endless yard's), a dev bot's, a recording,
  * a challenge or one of the season trial's yard stages, whose tries are free (a stage of the path is kept).
  */
 export function keepable(s: SimState, scene: Pick<SceneOptions, 'autoplay' | 'record'>, challenge: boolean): boolean {
   const c = s.config;
-  return c.waves > 0 && !c.arena && !scene.autoplay && !scene.record && !challenge && !(c.stage !== undefined && isTrialRun(c));
+  return c.waves > 0 && !arenaRun(c) && !scene.autoplay && !scene.record && !challenge && !(c.stage !== undefined && isTrialRun(c));
 }
 
 /** The waves an ended run fully cleared: all of a won one, the ones before the wave it fell on otherwise. */

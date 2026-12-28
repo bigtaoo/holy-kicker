@@ -3,7 +3,7 @@ import { judgeLines } from './yardLines.mjs';
 import { judgePlans } from './yardPlans.mjs';
 import { openProbe, playJobs } from './yardPool.mjs';
 import { SIGN_NAMES } from './yardCrowd.mjs';
-import { clock, habit, print, printFights, printRooms, printRuns, setupOf, summary, usualGear } from './yardStats.mjs';
+import { clock, habit, print, printFights, printLengths, printRooms, printRuns, setupOf, summary, usualGear } from './yardStats.mjs';
 
 // The yards' measurement (engine/yard.ts, engine/stage.ts, engine/bot/yardProbe.ts). Three ways to call it:
 //
@@ -16,21 +16,25 @@ import { clock, habit, print, printFights, printRooms, printRuns, setupOf, summa
 // npm run yard -- plans[=ring,avenue,...] [seeds=N] [from=N] [gear=...] [portrait|landscape]
 //   P6: every plan of stones and ponds (engine/plans.ts) beside the same stage in open yards (build/yardPlans.mjs).
 //
-// npm run yard [-- SEEDS] [open|five|single|stage|dense ...] [style ...] [ch=N] [stage=N] [sign=S] [gear=...]
+// npm run yard [-- SEEDS] [open|five|single|stage|dense|endless|arena|plain ...] [style ...] [ch=N] [stage=N] [sign=S] [gear=...]
 //                       [hard] [portrait|landscape] [runs]
 //   Bots side by side on the same seeds. As it is: the prototype's run (chapter 1's first, twenty waves) on the
 //   open field and in the empty yards, and the prototype's own pass lines. `stage` plays a chapter's stage, `dense` the
 //   open field with a yard's horde, `runs` lists every run. gear=journey (what the casual journey's hero
 //   brings to his first try at the stage: the default but in 1-1), none, or first (a new player's first run, the default
-//   in 1-1). `hard` plays the chapter in its hard mode.
+//   in 1-1). `hard` plays the chapter in its hard mode. `endless` is the endless yard (engine/endless.ts), `arena` the old
+//   arena and `plain` the open field without end: a run of theirs goes on until the hero falls (an hour at most), on
+//   chapter 1's horde whatever ch= says, which then only names whose gear he wears.
 //   sign=bell (or sign=all, each in turn) also plays the styles taking that door wherever it shows, beside their usual choice.
 //
 // `killPercent=500 sidePercent=80 sideTicks=8 gateDepth=200` play with other numbers of the YARD table (in
 // its own units: seconds, world units), as does `size=1700` or `size=2800x1600` (the yard's sides), so a
 // number can be tried without editing the engine; `stage.reach=30` or `stage.hurt=100,110,120,130,140` do the
 // same for the STAGE table (one number stands for every stage), `stage.hall.gems=20` for a number of one of its
-// groups. Runs already played with the same engine come from a cache (build/yardPool.mjs).
-const FIELDS = ['open', 'five', 'single', 'dense', 'stage'];
+// groups, `endless.hurt.percent=8` for the ENDLESS table's. Runs already played with the
+// same engine come from a cache (build/yardPool.mjs).
+const FIELDS = ['open', 'five', 'single', 'dense', 'stage', 'endless', 'arena', 'plain'];
+const WITHOUT_END = ['endless', 'arena', 'plain'];
 const PROTOTYPE = ['open', 'five', 'single'];
 const STYLES = ['casual', 'greedy', 'skilled', 'human', 'still', 'corner', 'gate', 'kite', 'kitewide', 'circle'];
 const PROTOTYPE_STYLES = ['casual', 'skilled', 'still', 'corner', 'gate'];
@@ -113,6 +117,7 @@ async function sideBySide({ seeds, screens, chapter, stage, signs, gear, pick, h
     print(`${screen}, ${seeds} seeds`, rows, share);
     printFights(rows);
     printRooms(rows);
+    printLengths(rows, WITHOUT_END);
     if (runs) { for (const [name, own] of Object.entries(lists)) printRuns(name, own); }
     if (prototype) judge(rows, fields.filter((f) => PROTOTYPE.includes(f)), share);
   }
@@ -121,7 +126,7 @@ async function sideBySide({ seeds, screens, chapter, stage, signs, gear, pick, h
 
 /** The camping styles need a yard: on the open field both stand where `still` does. */
 function stylesOn(field, styles) {
-  return field === 'open' || field === 'dense' ? styles.filter((s) => s !== 'corner' && s !== 'gate') : styles;
+  return ['open', 'dense', 'arena', 'plain'].includes(field) ? styles.filter((s) => s !== 'corner' && s !== 'gate') : styles;
 }
 
 /** The five pass lines of the prototype's plan, for each yard mode measured with the open field beside it. */

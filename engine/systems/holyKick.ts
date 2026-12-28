@@ -1,4 +1,5 @@
 import { walledRun, wallLimit, within } from '../walls';
+import { endlessGuard } from '../endless';
 import type { SimEvent } from '../events';
 import { KICK, kickReady, MONK_KICK, type Flyer } from '../kick';
 import { dist, dist2 } from '../math/fixed';
@@ -40,7 +41,7 @@ function kick(s: SimState, events: SimEvent[], p: Player): boolean {
   const vy = Math.trunc((dy * KICK.speed) / d);
   const { kind, x, y } = m;
   kickPose(p, m.x - p.x || dx);
-  p.hurtCd = Math.max(p.hurtCd, MONK_KICK.kickGuard);
+  p.hurtCd = Math.max(p.hurtCd, endlessGuard(s.config, s.wave, MONK_KICK.kickGuard));
   downMob(s, events, i, p, true);
   const f = launch(s, events, p, kind, x, y, vx, vy, i);
   events.push({ type: 'holyKick', owner: p.owner, id: f.id, x, y, dx: vx, dy: vy });

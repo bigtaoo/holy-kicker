@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { t } from '../../../../i18n';
 import { arenaCopper } from '../../../../meta/arena';
 import { clockTenths } from '../../../hud/clearTime';
 import { newSave } from '../../../../meta/save';
+import { setStagesLive } from '../../../../meta/stagesLive';
 import { lobbyRig } from '../../../../testkit/lobbyRig';
 import { clearedChapterOne, endRun, findTap, rawKeys, tap, tapNamed, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
 
@@ -24,6 +25,8 @@ async function fall(rig: ShellRig, wave: number, tenths: number): Promise<void> 
 }
 
 describe('the arena', { timeout: 30000 }, () => {
+  afterEach(() => setStagesLive(false));
+
   it('is not on the switch before the first clear', async () => {
     const rig = await lobbyRig({ cleared: 0, chapter: 1, best: newSave().best });
     await rig.until(() => findTap(rig.app.stage, 'play') !== null);
@@ -64,6 +67,35 @@ describe('the arena', { timeout: 30000 }, () => {
     await tapWhenUp(rig, 'common.continue');
     await rig.until(() => rig.shell.place() === 'lobby');
     await rig.until(() => rig.texts().includes(t('arena.about')));
+    expect(rig.faults).toEqual([]);
+  });
+
+  it('plays the endless yard with the yard stages on, with a best of its own', async () => {
+    setStagesLive(true);
+    const rig = await lobbyRig({ ...clearedChapterOne(), arena: true, arenaBest: { waves: 30, tenths: 9000 } });
+    await rig.until(() => rig.texts().includes(t('arena.about')));
+    // the arena's best does not stand for the yard's
+    expect(rig.texts()).toContain(t('lobby.notPlayed'));
+    await tapNamed(rig, 'play');
+    await rig.until(() => rig.shell.place() === 'run');
+    const { config } = rig.shell.run!.engine.state;
+    expect(config).toMatchObject({ yard: 'endless', waves: 999, chapter: 1, revives: 0, hard: false, firstRun: false });
+    // the yard's walls and gates are drawn: their art came with the run
+    expect(rig.shell['art'].yard?.front).toBeDefined();
+    expect(config.arena).toBeUndefined();
+    expect(config.stage).toBeUndefined();
+    await rig.until(() => rig.texts().includes(t('arena.wave', { wave: 1 })));
+    const before = rig.store.load();
+    await fall(rig, 7, 1500);
+    const after = rig.store.load();
+    expect(after.endlessBest.waves).toBe(7);
+    expect(after.arenaBest).toEqual({ waves: 30, tenths: 9000 });
+    expect(after.copper - before.copper).toBe(arenaCopper(after.endlessBest.tenths));
+    expect(rig.texts()).toContain(t('results.newBest'));
+    // again: the same yard
+    await tapWhenUp(rig, 'results.again');
+    await rig.until(() => rig.shell.place() === 'run');
+    expect(rig.shell.run!.engine.state.config.yard).toBe('endless');
     expect(rig.faults).toEqual([]);
   });
 

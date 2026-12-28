@@ -359,6 +359,11 @@ wave and time, its Ranks, what it is, the copper a minute pays) and PLAY starts 
 - **Results.** `ui/results/ArenaResultsScreen.ts`: the wave reached, the time survived, a new best or
   the best that stands, the board's place, the copper with the double offer, Play again (the
   arena again) and Continue (the lobby).
+- **With the yard stages live** (`stagesLive`, `client/src/meta/stagesLive.ts`) the same button, card, HUD and results
+  play the **endless yard** instead: one yard with the yards' rules and waves without end
+  (`engine/endless.ts`; rules and bot numbers in [yard.md](yard.md#the-endless-yard)). Pay, loadout and unlock stay the arena's.
+  Its best is a field of its own (`save.endlessBest`) and so is its board (`endless`): a wave there is not a wave of the
+  3200 field, so the old best and board stay as they are and are only no longer shown.
 
 ## Meta progression
 

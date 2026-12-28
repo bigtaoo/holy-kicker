@@ -58,7 +58,8 @@ export async function runRoute(method: string, path: string, body: unknown, d: D
     if (!d.allow('install', c.value.run.install)) return INSTALL_LIMITED;
     // a stage run no board takes: nothing to check, nothing kept
     const kept = !ranks(c.value.run) ? null : (d.boardReplay ?? boardReplay)(c.value.run, replay);
-    const run = kept ? await vetted(d, cloud, c.value.run, kept, c.value.run.arena ? 'challenge' : c.value.run) : c.value.run;
+    const unending = c.value.run.arena || c.value.run.endless;
+    const run = kept ? await vetted(d, cloud, c.value.run, kept, unending ? 'challenge' : c.value.run) : c.value.run;
     if (typeof run === 'string') return bad(`not owned: ${run}`);
     const tag = tagOf(run.install);
     const { at, ...r } = await d.store.submitRun(run, tag, kept, d.now());

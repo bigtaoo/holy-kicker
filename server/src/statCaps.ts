@@ -66,7 +66,7 @@ function gritCap(): Sum {
   return out;
 }
 
-/** What a challenge or arena run can carry: gear, training and blessings. */
+/** What a challenge, arena or endless yard run can carry: gear, training and blessings. */
 export const CHALLENGE_CAPS: StatCaps = Object.freeze(sum(gearCap(), trainingCap(), blessingCap()));
 /** A chapter run past chapter 1 or in hard mode: the challenge's and the grit. */
 export const CHAPTER_CAPS: StatCaps = Object.freeze(sum(CHALLENGE_CAPS, gritCap()));

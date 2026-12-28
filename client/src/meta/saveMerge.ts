@@ -107,6 +107,7 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     dailyBest: dailyOf(lead.dailyBest, trail.dailyBest),
     arena: lead.arena,
     arenaBest: arenaBetter(trail.arenaBest, lead.arenaBest) ? trail.arenaBest : lead.arenaBest,
+    endlessBest: arenaBetter(trail.endlessBest, lead.endlessBest) ? trail.endlessBest : lead.endlessBest,
     // an experiment the save that played more was offered keeps its arm; one only the other was offered comes
     // along, unless the other is a fresh save meeting an older one: a new device enrolled before the cloud
     // answered (boot.ts CLOUD_WAIT_MS) must not carry its arm onto a returning player (docs/experiments.md)

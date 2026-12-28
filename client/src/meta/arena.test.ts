@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ARENA } from '@hk/engine';
-import { arenaBetter, arenaCopper, arenaOpen, arenaSetup, chooseArena, settleArena, showsArena } from './arena';
+import { ARENA, DEFAULT_RUN, endlessConfig } from '@hk/engine';
+import { arenaBetter, arenaCopper, arenaOpen, chooseArena, settleArena, showsArena } from './arena';
+import { arenaBestOf, arenaRun, arenaSetup } from './arenaRun';
 import { BALANCE } from './balance';
 import { chooseTrack, selectChapter } from './progress';
 import { newSave, parseSave, type SaveData } from './save';
+import { mergeSaves } from './saveMerge';
+import { setStagesLive } from './stagesLive';
 
 // The arena (docs/design.md "Arena"): open after the first clear, an endless run with no revive that
 // pays copper for the minutes survived, a best kept by wave and then time, and a card the chapter
@@ -58,6 +61,37 @@ describe('the arena', () => {
     const worse = settleArena(first.save, { waves: 6, tenths: 2400, kills: 0 });
     expect(worse.reward.newBest).toBe(false);
     expect(worse.save.arenaBest).toEqual({ waves: 8, tenths: 1800 });
+  });
+
+  it('plays the endless yard instead while the yard stages are live, its best apart', () => {
+    const s = settleArena(cleared(), { waves: 30, tenths: 9000, kills: 0 }).save;
+    setStagesLive(true);
+    try {
+      const setup = arenaSetup(s);
+      expect(setup).toMatchObject({ ...endlessConfig(), revives: 0, hard: false, firstRun: false });
+      expect(setup.arena).toBeUndefined();
+      expect(arenaBestOf(s)).toEqual({ waves: 0, tenths: 0 });
+      const on = settleArena(s, { waves: 9, tenths: 2400, kills: 0 }, true);
+      expect(on.reward).toEqual({ copper: arenaCopper(2400), before: { waves: 0, tenths: 0 }, newBest: true });
+      expect(arenaBestOf(on.save)).toEqual({ waves: 9, tenths: 2400 });
+      expect(on.save.arenaBest).toEqual(s.arenaBest);
+      const back = parseSave(JSON.stringify(on.save));
+      expect(back.endlessBest).toEqual({ waves: 9, tenths: 2400 });
+      // two devices keep the better of each
+      const other = settleArena(cleared(), { waves: 12, tenths: 100, kills: 0 }, true).save;
+      const both = mergeSaves(back, other);
+      expect([both.arenaBest.waves, both.endlessBest.waves]).toEqual([30, 12]);
+    } finally {
+      setStagesLive(false);
+    }
+    expect(arenaBestOf(s).waves).toBe(30);
+  });
+
+  it('knows its runs on either field', () => {
+    expect(arenaRun({ ...DEFAULT_RUN, arena: true })).toBe(true);
+    expect(arenaRun({ ...DEFAULT_RUN, ...endlessConfig() })).toBe(true);
+    expect(arenaRun({ ...DEFAULT_RUN, yard: 'single' })).toBe(false);
+    expect(arenaRun(DEFAULT_RUN)).toBe(false);
   });
 
   it('keeps the arena in the save through a reload', () => {

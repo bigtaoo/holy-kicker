@@ -1,8 +1,9 @@
 import type { Container } from 'pixi.js';
-import { boardId, stageBoardId, type BoardReply, type BoardRow, type TopRun } from '@hk/protocol';
+import { boardId, endlessBoardId, stageBoardId, type BoardReply, type BoardRow, type TopRun } from '@hk/protocol';
 import { ARENA } from '@hk/engine/arena';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
+import { stagesLive } from '../../meta/stagesLive';
 import { THEME } from '../../theme';
 import type { IconSheet } from '../hud/buildBar';
 import { LOBBY_KIT } from '../lobby/lobbyParts';
@@ -59,10 +60,11 @@ export class BoardUi {
     return button(t('board.button'), 200, 80, () => this.show(view), { fill: COLORS.panelLocked, size: 48 });
   }
 
-  /** The button that opens the arena's board, or null offline. */
+  /** The button that opens the arena's board (the endless yard's, once the button plays that), or null offline. */
   arenaButton(): Container | null {
     if (!this.fetchBoard) return null;
-    const view = { id: boardId(ARENA.chapter, false, THEME, true), title: t('arena.title'), sub: '', color: COLORS.jade };
+    const view = { id: stagesLive() ? endlessBoardId(THEME) : boardId(ARENA.chapter, false, THEME, true), title: t('arena.title'), sub: '',
+      color: COLORS.jade };
     return button(t('board.button'), 200, 80, () => this.show(view), { fill: COLORS.panelLocked, size: 48 });
   }
 

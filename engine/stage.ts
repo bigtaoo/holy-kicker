@@ -1,11 +1,12 @@
 import { CHAPTER_RAMP, ladder, LADDER, rampChapter } from './chapters';
 import type { RunConfig } from './config';
 import type { Door, SignId } from './doors';
+import { endlessHurt } from './endless';
 import { LATE } from './maps';
 import { ticks, toFp } from './math/fixed';
 import { HARD_HURT, ofChapter, ofRow, STAGE_ROWS } from './stageRows';
 import type { SiteKind } from './variety';
-import { YARD, type SetPiece, type Yard } from './yard';
+import { YARD, type Running, type SetPiece, type Yard } from './yard';
 
 // Stages (docs/yard-design.md): a chapter is five stages, each a whole run of four yards and a hall
 // (RunConfig.stage with yard 'five'). This file holds their numbers and the difficulty of a stage's
@@ -122,7 +123,7 @@ export interface StageRun {
   /** The Elite door's own elite while it stands (Elite.id), its two picks owed when it falls; null else. */
   hunt: number | null;
   /** Each hero's running (systems/running.ts), by owner: his eased way and the ticks he has kept it up. */
-  runs: { x: number; y: number; t: number }[];
+  runs: Running[];
   /** Yards cleared. */
   cleared: number;
   /** In the hall: ticks until the foe comes in, 0 once it has. */
@@ -207,7 +208,7 @@ export function runLadder(c: RunConfig, table: readonly number[], share: number,
 /** Percent of a hurt's value a hero takes on wave `wave` of the run. */
 export function runHurt(c: RunConfig, wave: number): number {
   const pct = rampChapter(runLadder(c, LADDER.hurt, STAGE.share, ofChapter(c, HARD_HURT)), curveWave(c, wave));
-  if (!stageRun(c)) return pct;
+  if (!stageRun(c)) return Math.trunc((pct * endlessHurt(c, wave)) / 100);
   const own = Math.trunc((pct * (c.firstRun ? STAGE.firstHurt : ofRow(c, STAGE_ROWS.hurt))) / 100);
   return c.wide ? Math.trunc((own * STAGE.hurtWide) / 100) : own;
 }

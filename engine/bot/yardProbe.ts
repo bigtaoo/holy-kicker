@@ -1,6 +1,8 @@
+import { ARENA } from '../arena';
 import { DEFAULT_RUN, type RunConfig } from '../config';
 import type { SutraId } from '../content';
 import type { SignId } from '../doors';
+import { endlessConfig } from '../endless';
 import { Engine } from '../Engine';
 import type { HurtSource } from '../events';
 import { TICK_RATE, toFp } from '../math/fixed';
@@ -17,9 +19,10 @@ import { onScreen } from './yardSense';
 /**
  * 'stage': four yards with doors and a hall; 'five' and 'single': the empty yards; 'open':
  * today's field; 'dense': that field with DENSE percent of the horde, which only the tool's own bundle
- * of the engine knows how to play (build/yardPool.mjs).
+ * of the engine knows how to play (build/yardPool.mjs). Without end, each on chapter 1's horde with the gear of the
+ * setup: 'endless' the endless yard (endless.ts), 'arena' the old one (arena.ts), 'plain' the open field.
  */
-export type YardField = 'open' | 'dense' | 'stage' | YardMode;
+export type YardField = 'open' | 'dense' | 'stage' | 'arena' | 'plain' | YardMode;
 
 /** What the hero of a probe run brings. Left out: the prototype's run, a new player's first in chapter 1. */
 export interface ProbeSetup {
@@ -58,7 +61,7 @@ interface RoomStats {
 
 export interface YardRunStats {
   won: boolean;
-  /** It neither won nor lost within MAX_MINUTES. */
+  /** It neither won nor lost within MAX_MINUTES (ENDLESS_MINUTES without end, PLAIN_MINUTES on the open field). */
   timeout: boolean;
   wave: number;
   level: number;
@@ -97,6 +100,8 @@ export interface YardRunStats {
   hurtBy: Partial<Record<HurtSource, number>>;
   /** His lowest health over the run, in percent (a clear's stars). */
   lowest: number;
+  /** His kills by each of the MARKS he lived to: runs that last differently compare by them. */
+  marks: number[];
   /** The elites and the bosses he felled. */
   elites: number;
   bosses: number;
@@ -105,6 +110,11 @@ export interface YardRunStats {
 export const WALL_ZONE = toFp(200);
 const NEAR = toFp(300);
 const MAX_MINUTES = 12;
+const ENDLESS_MINUTES = 60;
+/** The open field only shows the pace of its kills: no run without end is played there. */
+const PLAIN_MINUTES = 20;
+/** The minutes a run's kills are read at. */
+export const MARKS = [5, 10, 20];
 /** The seconds within which a mob should have come near the hero (docs/yard-design.md P6). */
 const LATE_MOB = 6;
 /** Mobs are counted this often. */
@@ -186,6 +196,9 @@ function fieldConfig(field: YardField, setup: ProbeSetup): Partial<RunConfig> & 
       ...(setup.row ? { probeRow: setup.row } : {}) };
   }
   if (field === 'dense') return { probeHorde: DENSE };
+  if (field === 'endless') return { ...endlessConfig(), firstRun: false };
+  if (field === 'arena' || field === 'plain')
+    return { waves: ARENA.waves, chapter: ARENA.chapter, firstRun: false, ...(field === 'arena' ? { arena: true } : {}) };
   return field === 'open' ? {} : { yard: field };
 }
 
@@ -200,12 +213,13 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
   bot.want = setup?.sign;
   const r: YardRunStats = { won: false, timeout: false, wave: 1, level: 1, seconds: 0, kills: 0, hurt: 0, screen: 0, near: 0, moving: 0,
     wallTime: 0, wallHurt: 0, yards: [], late: 0, yard: 0, rooms: [], most: 0, mobs: 0, slow: 0, doors: [], signs: [], alive: false,
-    gateTime: 0, hurtBy: {}, lowest: 100, elites: 0, bosses: 0 };
+    gateTime: 0, hurtBy: {}, lowest: 100, marks: [], elites: 0, bosses: 0 };
   let samples = 0;
   const track = follow(r);
   let opened = 0;
   let doorsAt = 0;
-  while (s.outcome === 'playing' && s.tick < MAX_MINUTES * 60 * TICK_RATE) {
+  const minutes = field === 'plain' ? PLAIN_MINUTES : config.waves === ARENA.waves ? ENDLESS_MINUTES : MAX_MINUTES;
+  while (s.outcome === 'playing' && s.tick < minutes * 60 * TICK_RATE) {
     const command = bot.command(s);
     const wall = atWall(s, wide);
     if (command.moveMag > 0) r.moving++;
@@ -255,6 +269,7 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
         if (wall) r.wallHurt += v.value;
       }
     }
+    if (s.tick === MARKS[r.marks.length] * 60 * TICK_RATE) r.marks.push(r.kills);
   }
   if (field === 'five' || field === 'stage') r.yards.push((s.tick - opened) / TICK_RATE);
   const ticks = Math.max(1, s.tick);

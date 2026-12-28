@@ -1,8 +1,8 @@
-import { stageConfig, SUTRA_IDS, techniqueOf, type SimState, type YardMode } from '@hk/engine';
+import { endlessRun, stageConfig, SUTRA_IDS, techniqueOf, type SimState, type YardMode } from '@hk/engine';
 import { withDye, setupOf, type RunSetup } from '../../../game/runSetup';
 import { isFirstStage, type StagePick } from '../../../game/scene';
 import { BALANCE } from '../../../meta/balance';
-import { arenaSetup } from '../../../meta/arena';
+import { arenaSetup } from '../../../meta/arenaRun';
 import { challengeSetup } from '../../../meta/challenge';
 import type { Loadout } from '../../../meta/loadout';
 import { formOf } from '../../../meta/mastery';
@@ -80,7 +80,7 @@ export function trackStart(h: RunHost, save: SaveData, s: SimState, o: StartPick
     ...(s.config.form && { form: s.config.form }),
     ...(from && { [from]: true }),
     ...(c && { challenge: c.id }),
-    ...(arena && { arena }),
+    ...(arena && (endlessRun(s.config) ? { endless: true } : { arena })),
     ...(trialing && { trial: true }),
     ...(technique && { technique }),
     ...(s.config.inscriptions?.length ? { inscriptions: s.config.inscriptions.join(',') } : {}),

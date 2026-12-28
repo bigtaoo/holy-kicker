@@ -1,5 +1,6 @@
 import type { Application } from 'pixi.js';
 import type { SimState } from '@hk/engine';
+import { arenaBestOf, arenaRun } from '../../../meta/arenaRun';
 import { FAST_SPEED, Game, type Art } from '../../../game/Game';
 import type { DragStick } from '../../../game/dragStick';
 import type { LevelSettings } from '../../../game/quality';
@@ -231,7 +232,7 @@ export class RunFlow {
     // the arena's against its best's time
     hud.setTimer(
       arena
-        ? save.arenaBest.tenths
+        ? arenaBestOf(save).tenths
         : stagePick?.live
         ? stageBest(save, stagePick)
         : trialing
@@ -424,7 +425,7 @@ export class RunFlow {
     const { run, waves, counted } = end;
     const kit = settleKit(this.count);
     if (end.challenge) return settleChallenge(kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
-    if (s.config.arena) return settleArena(kit, s, run, waves, rank, foes);
+    if (arenaRun(s.config)) return settleArena(kit, s, run, waves, rank, foes);
     if (isTrialRun(s.config)) return settleTrial(kit, s, waves, foes);
     settleChapter(kit, { s, run, waves, counted, rank, fall: from.fall, foes });
   }

@@ -88,7 +88,7 @@ export function holdingsOf(text: string | null): Holdings | null {
   };
 }
 
-/** What kind of ranked run a config belongs to: its own chapter and mode, or a challenge or arena run (no grit, no head start). */
+/** What kind of ranked run a config belongs to: its own chapter and mode, or a challenge, arena or endless run (no grit, no head start). */
 export type RunKind = { chapter: number; hard: boolean } | 'challenge';
 
 /**

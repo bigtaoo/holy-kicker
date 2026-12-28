@@ -3,7 +3,7 @@ import { ENGINE_VERSION } from '@hk/engine';
 import type { Challenge } from '@hk/protocol';
 import { runConfig, setupOf } from '../game/runSetup';
 import { DEFAULT_SCENE } from '../game/scene';
-import { arenaSetup } from './arena';
+import { arenaSetup } from './arenaRun';
 import { BALANCE } from './balance';
 import { challengeSetup } from './challenge';
 import { emptyInventory } from './gear';

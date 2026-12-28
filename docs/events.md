@@ -274,7 +274,7 @@ instead.
 |---|---|---|---|
 | `chapter` | number | The chapter played. | always |
 | `hard` | boolean | Hard mode. | always |
-| `waves` | number | Waves the run has: 50 for a chapter, fewer for a short first run or a daily, 999 for the arena (`wireOk`, `server/src/rules.ts`). | always |
+| `waves` | number | Waves the run has: 50 for a chapter, fewer for a short first run or a daily, 999 for the arena and the endless yard (`wireOk`, `server/src/rules.ts`). | always |
 | `stage` | number 1–5 | The stage of its chapter ([Stage runs](#stage-runs)). | stage runs |
 | `monk` | string | The monk played. | always |
 | `relic` | string | The relic carried. | always |
@@ -282,7 +282,8 @@ instead.
 | `again` | `true` | Started from the results' "play again" (or its power-up step). | from that button |
 | `next` | `true` | Started from the results' "next chapter". | from that button |
 | `challenge` | string | The challenge id (`d20261019`). | challenge runs |
-| `arena` | `true` | An arena run. | arena runs |
+| `arena` | `true` | An arena run on the old walled field. | arena runs |
+| `endless` | `true` | An arena run on the endless yard ([yard.md](yard.md#the-endless-yard)); never together with `arena`. | the arena's button with the yard stages on |
 | `technique` | string | The spell the hero started with by technique (docs/mastery.md). | a technique applies |
 | `inscriptions` | string | Inscription ids, comma-joined. | inscriptions set |
 
@@ -331,7 +332,8 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 | `gaveUp` | boolean | The run ended while still playing (given up). | always |
 | `cause` | `crowd`, `touch`, `charge`, `slam`, `emerge`, `bullet`, `zone`, `chase`, `level` | What felled the hero (`DeathCause`, `client/src/ui/hud/deathInfo.ts`). | lost runs, when known |
 | `challenge` | string | The challenge id. | challenge runs |
-| `arena` | `true` | An arena run. | arena runs |
+| `arena` | `true` | An arena run on the old walled field. | arena runs |
+| `endless` | `true` | An arena run on the endless yard ([yard.md](yard.md#the-endless-yard)); never together with `arena`. | the arena's button with the yard stages on |
 | `stage`, `yards`, `doors` | number 1–5, number 0–4, string | The stage, the yards cleared and the signs taken ([Stage runs](#stage-runs)). | stage runs |
 
 **Read by**:
@@ -354,6 +356,7 @@ A run ended: won, lost, or given up. A run given up from the resume screen count
 - `foldProgress` (`server/src/players.ts`) folds `chapter`, `hard`, `won` and `waves` into
   "First clears".
 - The build fields are validated (`runBuildOk`, `server/src/rules.ts`) but not read, except `kicks` (above).
+- `endless` puts the run in a row of its own under "Boards" (`statsOf`, `server/src/stats.ts`).
 - Not read: `tenths`, `level`, `kills`, `monk`, `relic`, `cause`, `challenge`, `arena`.
 
 ## run_resume
@@ -803,10 +806,10 @@ Where the event doc comment in `server/src/eventWire.ts` (above `EVENT_NAMES`, a
    the comment.
 6. **`run_start` props**: the comment names only `challenge`, `technique`, `form`,
    `inscriptions`, and `waves` through runWire.ts. The code always sends `chapter`, `hard`,
-   `monk` and `relic`. It also sends `again` or `next`, and `arena`.
+   `monk` and `relic`. It also sends `again` or `next`, and `arena` or `endless`.
 7. **`run_end` props**: besides `cause`, `challenge`, `waves` and the build fields, the code
    always sends `chapter`, `hard`, `won`, `wave`, `tenths`, `level`, `kills`, `monk`, `relic`
-   and `gaveUp`, plus `arena` on arena runs. The server reads `gaveUp` and `won`, but the
+   and `gaveUp`, plus `arena` or `endless` on arena runs. The server reads `gaveUp` and `won`, but the
    comment names neither.
 8. **`anomaly` `place`**: `AnomalyProps` says `run`, `lobby`, `results` or `other`. Boot-time
    errors, `boot_fail` and `ota_fail` send `boot`.

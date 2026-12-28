@@ -144,6 +144,33 @@ export function printRooms(rows) {
   }
 }
 
+/** Of the groups on `fields`, runs without end: how long they lasted and the waves they reached. */
+export function printLengths(rows, fields) {
+  const own = Object.entries(rows).filter(([name]) => fields.includes(name.split(' ')[0]));
+  if (!own.length) return;
+  console.log(`${HEAD} lasted: least   p10 median   p90  most | wave median  p90 most | still going | kills/min to minute 5, 10, 20`);
+  for (const [name, { rs }] of own) {
+    const [t, w] = [rs.map((r) => r.seconds), rs.map((r) => r.wave)];
+    console.log(
+      `${name.padEnd(NAME)}${
+        [at(t, 0), at(t, 0.1), median(t), at(t, 0.9), at(t, 1)].map((s) => clock(s).padStart(6)).join('').padStart(38)
+      } |${n(median(w), 12)}${n(at(w, 0.9), 5)}${n(at(w, 1), 5)} | ${`${rs.filter((r) => r.timeout).length}/${rs.length}`.padEnd(11)} | ${
+        pace(rs)
+      }`,
+    );
+  }
+}
+
+/** Kills a minute from each mark (yardProbe.ts MARKS) to the next, over the runs that lived to it. */
+function pace(rs) {
+  return [5, 10, 20].map((minute, i, all) => {
+    const lived = rs.filter((r) => r.marks.length > i);
+    const from = i ? all[i - 1] : 0;
+    const kills = lived.reduce((sum, r) => sum + r.marks[i] - (i ? r.marks[i - 1] : 0), 0);
+    return `${lived.length ? Math.round(kills / lived.length / (minute - from)) : '-'} (${lived.length})`.padStart(10);
+  }).join('');
+}
+
 /** Every run on a line of its own. */
 export function printRuns(name, done) {
   for (const { seed, r } of done) {

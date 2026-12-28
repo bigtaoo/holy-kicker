@@ -1,18 +1,13 @@
-import { ARENA } from '@hk/engine/arena';
-import type { RunSetup } from '../game/runSetup';
 import { BALANCE } from './balance';
-import { challengeBonus } from './challenge';
-import { earnedSutras } from './progress';
 import { countRun } from './codex';
-import { formOf } from './mastery';
-import { socketed } from './inscriptions';
 import type { SaveData } from './save';
-import { runTechnique } from './techniques';
 
 // The arena (docs/design.md "Arena"): a lobby mode of its own, open once chapter 1 is cleared. One
 // endless run inside walls (the engine's arena.ts), the horde coming in through gates; it lasts until
 // the hero falls, with no revive, and pays copper for the minutes survived. Its best is a board of its
 // own. No chests, stars, chapter progress or grit: the same field for everyone, for co-op later.
+// Once the yard stages are live the same button plays the endless yard instead (docs/yard.md "The endless yard",
+// the engine's endless.ts; arenaRun.ts), with a best and a board of its own: its waves are not the arena's.
 
 export interface ArenaBalance {
   /** Chapters cleared before the arena opens. */
@@ -33,23 +28,9 @@ export function arenaOpen(save: SaveData): boolean {
   return save.cleared >= BALANCE.arena.unlockCleared;
 }
 
-/** An arena run: the chapter's horde, the worn gear, training and blessings (no grit or novice bonus), and no revive. */
-export function arenaSetup(save: SaveData): RunSetup {
-  return {
-    chapter: ARENA.chapter,
-    waves: ARENA.waves,
-    revives: 0,
-    relic: save.relic,
-    sutras: earnedSutras(save),
-    bonus: challengeBonus(save),
-    hard: false,
-    monk: save.monk,
-    firstRun: false,
-    arena: true,
-    ...formOf(save),
-    technique: runTechnique(save),
-    inscriptions: socketed(save),
-  };
+/** Which field's best is kept where. */
+function bestKey(endless: boolean): 'endlessBest' | 'arenaBest' {
+  return endless ? 'endlessBest' : 'arenaBest';
 }
 
 /** Copper for `tenths` survived. */
@@ -71,17 +52,18 @@ export interface ArenaReward {
 }
 
 /**
- * Pays an ended arena run that reached `run.waves` waves in `run.tenths`, keeps the best, and counts the run
- * (its kills, its evolutions).
+ * Pays an ended arena run (`endless`: on the endless yard), which reached `run.waves` waves in `run.tenths`, keeps that field's best, and
+ * counts the run (its kills, its evolutions).
  */
-export function settleArena(save: SaveData,
-  run: ArenaScore & { kills: number; evolved?: readonly string[]; foes?: readonly string[] }): { save: SaveData; reward: ArenaReward } {
+export function settleArena(save: SaveData, run: ArenaScore & { kills: number; evolved?: readonly string[]; foes?: readonly string[] },
+  endless = false): { save: SaveData; reward: ArenaReward } {
   const copper = arenaCopper(run.tenths);
-  const before = save.arenaBest;
+  const key = bestKey(endless);
+  const before = save[key];
   const newBest = arenaBetter(run, before);
   return {
     save: { ...save, copper: save.copper + copper, ...countRun(save, run),
-      arenaBest: newBest ? { waves: run.waves, tenths: run.tenths } : before },
+      [key]: newBest ? { waves: run.waves, tenths: run.tenths } : before },
     reward: { copper, before, newBest },
   };
 }

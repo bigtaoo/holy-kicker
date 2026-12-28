@@ -1,4 +1,4 @@
-import type { SimState } from '@hk/engine';
+import { endlessRun, type SimState } from '@hk/engine';
 import { LIMITS, ranks, type BoardName, type Challenge, type PropValue } from '@hk/protocol';
 import { BALANCE } from '../../../meta/balance';
 import { isTrialRun } from '../../../meta/trialRun';
@@ -75,21 +75,21 @@ export function runEnd(i: RunEndInput): RunEnd {
   // a run shorter than the chapter (an experiment's first run) is never on a board, nor timed;
   // a challenge's is on its own (a daily's 20 waves)
   const counted = i.ranked && !c && !trial && s.config.waves === BALANCE.waves;
-  // an arena run (meta/arena.ts) goes to the arena's board, never counted as a chapter's
-  const arena = s.config.arena === true;
+  // an arena run (meta/arena.ts) goes to the arena's board, one on the endless yard to that yard's: never counted as a chapter's
+  const arena: Record<string, true> | null = s.config.arena ? { arena: true } : endlessRun(s.config) ? { endless: true } : null;
   // a stage run is never counted as an open-field one; its chapter's stage board takes a won last stage only
   const staged = run.stage !== undefined && !c && !trial && ranks(run);
-  const boarded = counted || (i.ranked && (arena || staged));
+  const boarded = counted || (i.ranked && (arena !== null || staged));
   const name = (boarded || (i.ranked && c)) && plausible(run) ? i.name : null;
   // a portal guest is told why the run is on no board
   const note = boarded && i.online && !i.named ? 'guest' : null;
   return {
-    run: arena ? { ...run, arena } : run,
-    track: arena ? { ...track, arena } : track,
+    run: { ...run, ...arena },
+    track: { ...track, ...arena },
     waves: clearedWaves(s),
     counted,
     note,
-    board: boarded && name ? { ...run, ...name, ...(arena && { arena }) } : null,
+    board: boarded && name ? { ...run, ...name, ...arena } : null,
     challenge: c ? { run: { ...run, ...name }, ranked: !!name } : null,
   };
 }

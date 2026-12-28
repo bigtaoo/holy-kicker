@@ -2,6 +2,7 @@ import { ACTS, actRule, BOSS, CHAPTERS, CARP, CHAPTER_BOSSES, DEMON, ELITE_PAIRS
   CHAPTER_ELITES, CHAPTER_MOBS, CHAPTER_PACKS, ELITE, EMPOWERED, EMPOWERED_CARP, HARD, HORDE, isNight, NIGHT_TABLES, nightSlot, ladder,
   LADDER, mapOf, MOB_KINDS, PACE, SHRINE, rampChapter, TOAD_KING, WAVES, WITCH, WOLF_LEADER, YAKSHA, type BossKind, type EliteKind,
   type MobKind, type Pack, type RunConfig } from '../config';
+import { endlessHealth } from '../endless';
 import { MUTATORS, type MutatorId } from '../mutators';
 import { newElite, underground, type SimState } from '../state';
 import { YARD } from '../yard';
@@ -68,9 +69,9 @@ function kindHp(kind: MobKind, wave: number, ladderPct: number, share: number): 
   return Math.max(1, Math.trunc((hp * MOB_KINDS[kind].hpPercent * ladderPct * share) / 1000000));
 }
 
-/** mobHp for run `c`: on a stage the 50 waves' curve pressed into its own (stage.ts). */
+/** mobHp for run `c`: on a stage the 50 waves' curve pressed into its own (stage.ts), in an endless yard growing on (endless.ts). */
 export function runMobHp(c: RunConfig, wave: number, kind: MobKind = 'chaser'): number {
-  if (!stageRun(c)) return mobHp(wave, kind, c.chapter, c.hard);
+  if (!stageRun(c)) return Math.trunc((mobHp(wave, kind, c.chapter, c.hard) * endlessHealth(c, wave)) / 100);
   return kindHp(kind, curveWave(c, wave), runHp(c, wave), fewKind(kind) || stageHorde(c) ? 100 : openingShare(wave, c.chapter));
 }
 
@@ -109,7 +110,7 @@ export function runNewcomer(c: RunConfig, wave: number, n: number): MobKind {
 
 /** Health `hp` of an elite or mid-boss of run `c` coming on wave `wave` of the chapters' curve. */
 export function runFoeHp(c: RunConfig, hp: number, wave: number): number {
-  if (!stageRun(c)) return waveFoeHp(hp, c.chapter, wave, c.hard);
+  if (!stageRun(c)) return Math.trunc((waveFoeHp(hp, c.chapter, wave, c.hard) * endlessHealth(c, wave)) / 100);
   const own = Math.trunc((hp * (100 + WAVES.foeHpPerWave * (wave - WAVES.foeHpWave))) / 100);
   return Math.trunc((own * runLadder(c, LADDER.foe, STAGE.share, HARD.foe)) / 100);
 }

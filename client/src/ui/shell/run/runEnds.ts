@@ -1,4 +1,4 @@
-import { ARENA, TICK_RATE, WAVES, yardCount, type SimState } from '@hk/engine';
+import { ARENA, endlessRun, TICK_RATE, WAVES, yardCount, type SimState } from '@hk/engine';
 import { settleArena as settleArenaRun } from '../../../meta/arena';
 import { countRun, evolvedIn } from '../../../meta/codex';
 import { mergeFoes, type FoeId } from '../../../meta/foes';
@@ -109,7 +109,7 @@ export function tomorrowFor(h: RunHost, save: SaveData): Tomorrow | null {
 export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: number, rank: Promise<RankNote>, foes: FoeId[]): void {
   const h = k.host;
   const { save, reward } = settleArenaRun(h.save(), { waves: run.wave, tenths: run.tenths, kills: k.kills, evolved: evolvedIn(s.players[0]),
-    foes });
+    foes }, endlessRun(s.config));
   h.commit(afterRun(save, Date.now(), k.tally(s, waves, 0)).save);
   h.setScreen(new ArenaResultsScreen({ wave: run.wave, tenths: run.tenths, reward }, { double: async () => {
     const paid = await h.rewarded('double');
