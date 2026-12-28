@@ -46,8 +46,9 @@ export interface OpeningHost {
 export async function firstScreen(h: OpeningHost, direct: boolean): Promise<void> {
   h.portal.loaded(); // before the first run's gameplayStart: CrazyGames ignores one sent while loading
   let left = direct ? null : await loadLeftRun(h.platform.storage);
-  // a run left in its first waves is not worth a question: it starts over; a stage has no path to go back to without ?stages
-  if (left && (left.state.wave < RESUME_FROM_WAVE || (left.state.config.yard && !stagesLive()))) {
+  // a run left in its first waves is not worth a question: it starts over; a stage is
+  // offered, and paid as one, even when the player has been sent back to the open field since (meta/stagesLive.ts)
+  if (left && left.state.wave < RESUME_FROM_WAVE) {
     dropRun(h.platform.storage);
     left = null;
   }

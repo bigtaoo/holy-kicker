@@ -16,9 +16,15 @@ export type GateAction = (typeof GATE_ACTIONS)[number];
 /** The hosts that ask: iOS has its hot update's stop and revoke, GameDistribution is offline, the rest are shelved. */
 export const GATE_HOSTS: readonly Host[] = ['web', 'playgama'];
 
+/**
+ * What a rule can do. `field` is no action of the answer: it sends the builds it fits back from the yard stages to the
+ * open field (GateAnswer.field), beside whatever the other rules say.
+ */
+const GATE_RULES = ['stop', 'reload', 'field'] as const;
+
 export interface GateRule {
-  /** `stop` keeps the build from starting; `reload` asks a web player to load the current deploy. */
-  action: Exclude<GateAction, 'play'>;
+  /** `stop` keeps the build from starting; `reload` asks a web player to load the current deploy; `field` plays the open field. */
+  action: (typeof GATE_RULES)[number];
   /** Only builds on this host; every asking host without. */
   host?: Host;
   /** Only this game (game.ts); both without. */
@@ -42,6 +48,8 @@ export type GateChange = { add: GateRule } | { remove: string } | { clear: true 
 
 export interface GateAnswer {
   action: GateAction;
+  /** The build plays the open field, not the yard stages; left out unless a rule says so, and a build that does not know it ignores it. */
+  field?: true;
 }
 
 /** What a build says about itself when it asks. */
@@ -65,18 +73,26 @@ export function gateAction(reply: unknown): GateAction | null {
   return (GATE_ACTIONS as readonly unknown[]).includes(a) ? (a as GateAction) : null;
 }
 
+/** Whether a reply sends the build back to the open field; anything but a clear yes is no. */
+export const gateField = (reply: unknown): boolean => (reply as { field?: unknown } | null)?.field === true;
+
+/** Whether the asked build is one the rule names. */
+const fits = (r: GateRule, q: GateAsk): boolean =>
+  (r.host === undefined || r.host === q.host) &&
+  (r.game === undefined || r.game === q.game) &&
+  (r.build === undefined || r.build === q.build) &&
+  (r.engineBelow === undefined || q.engine < r.engineBelow);
+
 /** The asked build's action: a stop beats a reload, and no rule that fits means play. */
 export function gateFor(rules: readonly GateRule[], q: GateAsk): GateAction {
-  let action: GateAction = 'play';
-  for (const r of rules) {
-    if (r.host !== undefined && r.host !== q.host) continue;
-    if (r.game !== undefined && r.game !== q.game) continue;
-    if (r.build !== undefined && r.build !== q.build) continue;
-    if (r.engineBelow !== undefined && !(q.engine < r.engineBelow)) continue;
-    if (r.action === 'stop') return 'stop';
-    action = r.action;
-  }
-  return action;
+  const told = new Set(rules.filter((r) => fits(r, q)).map((r) => r.action));
+  return told.has('stop') ? 'stop' : told.has('reload') ? 'reload' : 'play';
+}
+
+/** The whole answer: the action, and beside it the open field when a rule sends the build there. */
+export function gateAnswer(rules: readonly GateRule[], q: GateAsk): GateAnswer {
+  const field = rules.some((r) => r.action === 'field' && fits(r, q));
+  return { action: gateFor(rules, q), ...(field ? { field } : {}) };
 }
 
 /** A build's question from its query string, or null when it does not make sense (a host that does not ask included). */
@@ -93,7 +109,7 @@ export function checkGateRule(raw: unknown): Checked<GateRule> {
   const r = raw as Record<string, unknown> | null;
   if (!r || typeof r !== 'object' || Array.isArray(r)) return { ok: false, reason: 'bad rule' };
   if (Object.keys(r).some((k) => !RULE_FIELDS.has(k))) return { ok: false, reason: 'unknown field' };
-  if (r.action !== 'stop' && r.action !== 'reload') return { ok: false, reason: 'bad action' };
+  if (!(GATE_RULES as readonly unknown[]).includes(r.action)) return { ok: false, reason: 'bad action' };
   if (r.host !== undefined && !GATE_HOSTS.includes(r.host as Host)) return { ok: false, reason: 'bad host' };
   if (r.game !== undefined && !isGame(r.game)) return { ok: false, reason: 'bad game' };
   if (r.build !== undefined && (typeof r.build !== 'string' || !BUILD.test(r.build))) return { ok: false, reason: 'bad build' };
@@ -103,7 +119,7 @@ export function checkGateRule(raw: unknown): Checked<GateRule> {
   if (r.note !== undefined && (typeof r.note !== 'string' || r.note.length > GATE_LIMITS.note)) return { ok: false, reason: 'bad note' };
   // a rule over every build must say so: a slip of the flags cannot stop the whole game
   if (r.build === undefined && r.engineBelow === undefined && r.all !== true) return { ok: false, reason: 'rule too wide' };
-  const rule: GateRule = { action: r.action };
+  const rule: GateRule = { action: r.action as GateRule['action'] };
   for (const k of ['host', 'game', 'build', 'engineBelow', 'all', 'note'] as const)
     if (r[k] !== undefined) Object.assign(rule, { [k]: r[k] });
   return { ok: true, value: rule };

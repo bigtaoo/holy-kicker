@@ -11,6 +11,7 @@ and the docs, not from a run. The first time one is used, fix this page with wha
 | Situation | First lever (minutes) | Then |
 | --- | --- | --- |
 | Web build broken for everyone (blank screen, crash at boot) | Cloudflare rollback of `holy-kicker-web` | revert on `main` so the next push does not bring it back; `gate reload` for tabs still on it |
+| The yard stages turn out bad (once shipped) | kill switch `field --all` | "The yard stages: back to the open field" below |
 | Web build breaks some devices, or corrupts saves | kill switch `stop --build=` (that build, host `web`) | fix forward; `remove` the rule once the fix is live |
 | Server broken (`/health` down, 5xx) | server rollback to `holykicker-api:previous` | fix forward through CI |
 | Server wrote bad data | server rollback, then a Mongo restore of last night's archive | — |
@@ -38,7 +39,8 @@ What has been run for real, when, and how long it took. Fill in a row the day it
 
 | Lever | Status | Took | Notes |
 | --- | --- | --- | --- |
-| Kill switch: set a rule, see it, remove it | 已演练 2026-12-10 | set or remove 1–3 s; the server answers the new rule within ~15 s | `stop --build=0.0.0+r7drill --host=web`: that build got `stop`, a real build `play`; removed, `play` again |
+| Kill switch: a real page hears a rule | **未演练 on the live server** | — | builds without the fix of 2026-12-28 never ask (docs/platforms.md "Kill switch"): a stop or a reload does not reach them, use the Cloudflare rollback. On a local server a page heard `field`, kept it offline and lost it with the rule |
+| Kill switch: set a rule, see it, remove it (asked with `curl`, not by a page) | 已演练 2026-12-10 | set or remove 1–3 s; the server answers the new rule within ~15 s | `stop --build=0.0.0+r7drill --host=web`: that build got `stop`, a real build `play`; removed, `play` again |
 | Cloudflare rollback of `holy-kicker-web`, then forward again | 已演练 2026-12-10 | command 35 s back, 22 s forward; the page changed ~4 s after each | 5326edce → 6258658d (one version back) → 5326edce; the old build's chunks served 200; it was live ~1 min |
 | Server back to `holykicker-api:previous`, then forward again | 已演练 2026-12-10 (by hand, same image) | command 18 s; `/health` down 19 s (502, then 530 until the tunnel restarted) | the box had no `:previous` (see "Server"), so the drill tagged the running image first: the by-hand command was run, not a step back to an older build |
 | Mongo restore of last night's archive into a scratch database | 已演练 2026-12-10 | dump 3 s (2.7 MB), restore 47 s | a dump taken by hand (the nightly ones had all failed, see "Server") into `restore.*`: 14,990 documents in 12 collections and 31 indexes, every count equal to `holykicker`'s; `restore` dropped |
@@ -118,6 +120,10 @@ node build/gate.mjs stop --engine-below=58 --host=playgama
 ```
 
 ```powershell
+node build/gate.mjs field --all --note="yards crash on old iPads"
+```
+
+```powershell
 node build/gate.mjs remove 3f2a9c01
 ```
 
@@ -130,7 +136,8 @@ node build/gate.mjs clear
 - `--all` (every build) must be given on purpose; narrow it with `--host` (`web`, `playgama`) and
   `--game` (`monk`, `corgi`).
 - The build id is the dashboard's build column, `version+sha`.
-- Try a rule on a dev build first: `?gate=stop` (or `reload`) shows the page without the server.
+- Try a rule on a dev build first: `?gate=stop` (or `reload`) shows the page without the server,
+  `?stages&gate=field` the lobby sent back.
 
 Status: the client and server halves have tests (`client/src/net/gate.test.ts`,
 `server/src/gate.test.ts`). **已演练 2026-12-10** on the live server: `--dry`, then
@@ -252,6 +259,25 @@ A build in the App Store cannot be taken back. The ways out:
 - Removing the app from sale stops new downloads only.
 
 All of these are **未演练**.
+
+## The yard stages: back to the open field
+
+For after their release ([release.md](release.md) "Release day of the yard stages"): the open-field
+chapters stay in the build for one release as the way back. Progress is kept both ways.
+
+- **Web and the Playgama catalog**: `node build/gate.mjs field --all` (or `--build=`, `--host=`), minutes. A
+  player hears it at the next launch or the next time in the lobby, never in a run. `remove <id>` brings
+  the stages in again. Look at it in a fresh tab: the lobby shows the wave card, not the path.
+- **The Playgama sandbox** never reaches our server: upload a build with `STAGES_SHIPPED` false.
+- **iOS** does not ask the gate: publish a hot update of a commit with `STAGES_SHIPPED` false
+  (`ota-ios`, as any other). If the bundle itself is broken, name it in `revoke` as well: a device then goes back
+  to its shell's own bundle, which plays the open field as long as the shell was built before the stages.
+- **GameDistribution** is offline: upload a build with `STAGES_SHIPPED` false (docs/store.md "GameDistribution").
+- **The daily and weekly do not go back with it.** They follow the engine version, so on an engine with stage
+  challenges a player sent back still gets them as stages (docs/live-ops.md "As stages"). If the yards
+  break the game itself, use `stop`, or a rollback of the build. Never set `STAGE_CHALLENGES_FROM` back for an engine
+  that has boards already: they would mix both forms. Raise the engine version with it instead.
+- **Before rolling the server back** past the release that knows `field`, remove the `field` rules.
 
 ## After a rollback
 

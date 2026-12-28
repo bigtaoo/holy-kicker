@@ -11,6 +11,7 @@ import { runPast } from '../../../meta/falls';
 import { loadout } from '../../../meta/loadout';
 import { stageLoadout } from '../../../meta/stageSettle';
 import { copperPerWave, isCleared, runWaves, stage, type Tab } from '../../../meta/progress';
+import { stagesLive } from '../../../meta/stagesLive';
 import { dropRun, type SavedRun } from '../../../meta/resume';
 import { keepRun, loadRun } from '../../../meta/runKeep';
 import { newSave, type SaveData } from '../../../meta/save';
@@ -333,7 +334,8 @@ export class RunFlow {
     if (!game || !hud || !at) return false;
     // told and kept now, as the page may be closed on the strip
     const reward = this.tellStage(game)?.strip ?? null;
-    if (!endsOnStrip(at.stage, reward)) return false;
+    // sent back to the open field since it began, no stage follows this one
+    if (!endsOnStrip(at.stage, reward) || (at.live && !stagesLive())) return false;
     const leave = (then: () => void) => {
       if (this.game !== game) return;
       this.close(game);

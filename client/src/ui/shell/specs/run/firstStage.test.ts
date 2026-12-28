@@ -117,14 +117,18 @@ describe('a save between the two', { timeout: 60_000 }, () => {
     expect(run.sim().config.stage).toBeUndefined();
   });
 
-  it('without the switch drops a stage kept while it was on: there is no path to go back to', async () => {
+  it('sent back to the open field with 1-1 kept is offered it, and given up it was the first run', async () => {
     const run = await launch();
     run.sim().wave = 9;
     run.platform.hide();
     await run.tick(1);
     expect(loadRun(run.platform.storage)?.state.config.stage).toBe(1);
     setStagesLive(false);
-    const next = await liveRun({ storage: run.platform.storage as MemoryStore });
-    expect(next.sim().config.yard).toBeUndefined();
+    const next = await rigShell({ storage: run.platform.storage as MemoryStore });
+    await next.shell.start();
+    await tapWhenUp(next, 'run.giveUp');
+    await next.until(() => next.store.load().firstRunDone);
+    expect(loadRun(next.platform.storage)).toBeNull();
+    expect(next.faults).toEqual([]);
   });
 });

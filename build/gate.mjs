@@ -1,12 +1,14 @@
 // The kill switch's rules on hk.gamestao.com (docs/platforms.md "Kill switch", server/src/gateWire.ts):
 // every web and Playgama build asks GET /v1/gate before its first screen and on its way back to the
 // lobby, and a rule here can stop it (a page asking the player to come back later) or send a web
-// player to the current deploy. The server takes a change at once; builds remember a stop.
+// player to the current deploy, or send it back from the yard stages to the open field (`field`, beside
+// the other two: docs/release.md "Release day of the yard stages"). The server takes a change at once; builds remember a stop.
 //   node build/gate.mjs                                    list the rules, each with its id
 //   node build/gate.mjs stop --build=0.0.1+e552959 --note="blank screen on iOS 17"
 //   node build/gate.mjs stop --engine-below=58 --host=playgama
 //   node build/gate.mjs reload --build=0.0.1+e552959      a web player on that build loads the current deploy
 //   node build/gate.mjs stop --all --game=corgi           every build of a game (or host): `--all` says so on purpose
+//   node build/gate.mjs field --all --game=monk            builds that ship the yard stages play the open field
 //   node build/gate.mjs remove 3f2a9c01                    take the rule with that id away
 //   node build/gate.mjs clear                              no rules: every build plays
 // A rule names a build (`version+sha`, the dashboard's build column), an engine below which it
@@ -102,7 +104,7 @@ async function change(body) {
 
 async function main() {
   if (command === 'list') return show((await admin('GET')).rules);
-  if (command === 'stop' || command === 'reload') return change({ add: ruleOf(command) });
+  if (['stop', 'reload', 'field'].includes(command)) return change({ add: ruleOf(command) });
   if (command === 'remove') {
     const id = rest[0] ?? '';
     if (!/^[0-9a-f]{8}$/.test(id)) fail('remove needs a rule id, as `list` shows it (8 hex digits)');
@@ -114,7 +116,7 @@ async function main() {
     return change({ remove: id });
   }
   if (command === 'clear') return change({ clear: true });
-  fail(`unknown command ${command}: list, stop, reload, remove <id> or clear`);
+  fail(`unknown command ${command}: list, stop, reload, field, remove <id> or clear`);
 }
 
 await main().catch((e) => {

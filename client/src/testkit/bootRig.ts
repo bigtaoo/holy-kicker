@@ -18,6 +18,8 @@ export interface FakeServer {
   hang: boolean;
   /** What GET /v1/gate answers (net/gate.ts); a 404 (so play) when unset. */
   gate?: 'play' | 'reload' | 'stop';
+  /** Whether that answer sends the build back to the open field. */
+  field?: true;
   fetch: typeof fetch;
 }
 
@@ -28,7 +30,9 @@ export function fakeServer(calls: string[] = []): FakeServer {
   const server: FakeServer = { calls, batches: [], slots: new Map(), hang: false, fetch: null as never };
   let next = 0;
   const reply = (status: number, body?: unknown) => new Response(body === undefined ? '' : JSON.stringify(body), { status });
-  server.fetch = (async (input: string, init: RequestInit = {}) => {
+  server.fetch = (async function(this: unknown, input: string, init: RequestInit = {}) {
+    // a browser's fetch refuses to be another object's method (net/gate.ts once called it so, and never asked)
+    if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
     const url = new URL(String(input));
     const path = url.pathname;
     server.calls.push(`${init.method ?? 'GET'} ${path}`);
@@ -36,7 +40,7 @@ export function fakeServer(calls: string[] = []): FakeServer {
     const body = typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {};
     if (path === '/v1/events') server.batches.push(body as never);
     if (path === '/v1/runs') return reply(200, { rank: 1 });
-    if (path === '/v1/gate' && server.gate) return reply(200, { action: server.gate });
+    if (path === '/v1/gate' && server.gate) return reply(200, { action: server.gate, field: server.field });
     if (!path.startsWith('/v1/cloud/')) return reply(path === '/v1/events' ? 200 : 404, path === '/v1/events' ? {} : undefined);
     const op = path.split('/').pop();
     if (op === 'new') {

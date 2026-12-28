@@ -220,6 +220,37 @@ Confirm it landed:
 - After a new shell, the next hot update counts from that shell (`<new shell>.1`). Updates made
   for the old shell are dropped on the App Store update (`resetWhenUpdate`).
 
+## Release day of the yard stages
+
+**未演练.** The stages (docs/yard-design.md) are built and off in every release. The day they go live, on a
+**Monday**, in one push to `main`:
+
+1. **Before that Monday**: the kill switch's fix and the `field` rule are live on the web and the server in an
+   earlier release, and a real page has heard a rule (docs/rollback.md "Status of the levers"). Without that
+   there is no quick way back.
+2. **The engine version**: raise `ENGINE_VERSION` (`engine/Engine.ts`) if the live one has never played a stage,
+   which holds for 68. Boards and the weekly start new with it.
+3. **The constant**: `STAGES_SHIPPED = true` in `client/src/meta/stagesLive.ts`. The tests hold either way.
+4. **The challenges**: `STAGE_CHALLENGES_FROM` in `server/src/challengeWire.ts` = that new `ENGINE_VERSION`,
+   in the same push, never an engine that is live already: its boards hold open-field runs. Two tests pin it at
+   null (`server/src/stageChallenge.test.ts`, `client/src/ui/challenge/challengeFlow.test.ts`). Each coming
+   week needs a bot run first (server/README.md "Stage challenges"). To ship the stages without it is safe:
+   the challenges stay open-field, and turn with a later engine version.
+5. `npm run check`, `npm run smoke` and `npm run sweep:layout` with the switch on, before the push.
+6. **Order**: the server first, then the web. CI does that (`deploy-web` waits for `deploy-server`): the server must know
+   the new engine and the stage records before a client asks. By hand, keep the same order. Then
+   Playgama, then the iOS hot update (docs/yard-design.md section 14), as their own sections say.
+7. **Check it**, in a fresh tab on h.gamestao.com: a new save starts in stage 1-1; a save with cleared
+   chapters shows them with their stars on the path; the daily and weekly name a stage;
+   `https://hk.gamestao.com/v1/challenge?engine=<new>` answers records with a `stage`, `?engine=68` without.
+   Play one stage to its end and find it on the dashboard under the new build.
+8. **Try the way back once** on the live build before relying on it: `node build/gate.mjs field --build=<new build>
+   --host=web`, reload the tab (the wave card is back), `remove <id>`, reload (the path is back). For those minutes
+   real players on that build are sent back too, and lose nothing.
+9. **If it goes wrong**: docs/rollback.md "The yard stages: back to the open field".
+
+One release later the open-field chapters, the constant and the `field` rule go (docs/yard-design.md section 9).
+
 ## After any release
 
 - Note what went out where, with the time: the build id, the engine version, and for Playgama

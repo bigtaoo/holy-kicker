@@ -24,6 +24,7 @@ import { ResultsScreen } from '../../results/ResultsScreen';
 import type { RankNote } from '../../results/resultsParts';
 import type { PoseInput } from '../../results/resultsPose';
 import type { ShareOffer } from '../../share/shareOffer';
+import { playPath } from './pathOn';
 import { dailyOffer, tomorrowFor, type SettleKit } from './runEnds';
 import { reachedWave } from './runSummary';
 
@@ -68,10 +69,10 @@ export function settleChapter(k: SettleKit, e: ChapterEnd): void {
     review: buildReview(p),
     share,
     pose: poseOf(k, s),
-    again: () => h.play(chapter, undefined, 'again'),
+    again: () => playPath(h, chapter, 'again'),
     // a first clear's way on is the chapter it opened
     onward: reward.firstClear && (h.save().chapter !== chapter || h.save().hard !== hard)
-      ? { chapter: h.save().chapter, go: () => h.play(h.save().chapter, undefined, 'next') }
+      ? { chapter: h.save().chapter, go: () => playPath(h, h.save().chapter, 'next') }
       : null,
   });
 }

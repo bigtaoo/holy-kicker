@@ -6,6 +6,7 @@ import { EXPERIMENTS } from './meta/experiments';
 import { newSave, type SaveData } from './meta/save';
 import { MemoryStore, SAVE_KEY, SaveStore } from './meta/saveStore';
 import { SETTINGS_KEY } from './meta/settings';
+import { setSentBack, setStagesLive, stagesLive } from './meta/stagesLive';
 import { AnomalyStash } from './net/anomalyStash';
 import { Backend } from './net/backend';
 import { OUTBOX_KEY } from './net/boardOutbox';
@@ -309,6 +310,34 @@ describe('the experiment arm and the cloud save', () => {
     expect(r.log).toContain('GET /v1/gate');
     expect(r.log.some((l) => l.includes('/v1/cloud/'))).toBe(false);
     expect(started).toBe(false);
+  });
+
+  it('sends a returning player to the open field before the first screen, and brings the stages in again without the rule', async () => {
+    const kv = new MemoryStore();
+    kv.setItem(SAVE_KEY, JSON.stringify(played()));
+    const lobby = async (field?: true) => {
+      // each launch traces the calls afresh
+      vi.restoreAllMocks();
+      const r = rig({ storage: kv });
+      r.server.gate = 'play';
+      r.server.field = field;
+      setStagesLive(true);
+      let live: boolean | null = null;
+      const { shell } = await r.go((s) => {
+        if (s === 'shell') live = stagesLive();
+      });
+      expect(shell.place()).toBe('lobby');
+      expect(stagesLive()).toBe(live);
+      return live;
+    };
+    try {
+      expect(await lobby()).toBe(true);
+      expect(await lobby(true)).toBe(false);
+      expect(await lobby()).toBe(true);
+    } finally {
+      setStagesLive(false);
+      setSentBack(false);
+    }
   });
 
   it('starts within the 4 s cap when the backend never answers and the font never comes', async () => {

@@ -127,6 +127,28 @@ answers 503 and the tool changes nothing. The game asks again on its way back to
 every 10 minutes and never in a run, so a page left open for hours still hears a stop. A stopped
 build never starts the cloud save's pass either. Dev: `?gate=stop` (or `reload`) shows the page.
 
+*No release before the yard stages' branch ever asked it (found 2026-12-28)*: the client called the
+page's `fetch` as its own method, which a browser refuses ("Illegal invocation"), and failing open hid
+it; the tests' fake `fetch` did not mind, and the drill of 2026-12-10 asked the server with `curl`. Fixed
+with the way back below, with tests whose `fetch` refuses as a browser's does. A stop or a reload
+reaches only builds that hold the fix.
+
+**The way back from the yard stages** is a third kind of rule, `field` (docs/yard-design.md section 14):
+the builds it fits play the open-field chapters instead of the stages. The answer carries it beside
+the action, `{ action, field: true }`, so it holds together with a stop or a reload and an older client
+ignores it. Like them it names a build, an engine below, or `all`, narrowed by host and game. It
+only takes stages away: a build that ships none (`STAGES_SHIPPED` in `client/src/meta/stagesLive.ts`)
+plays the open field whatever the server says. It fails open: with no answer the device's last word
+for this build holds (`hk.gate`), and with none the build plays what it ships. It is heard before the first
+screen and on the way back to the lobby, never in a run; a player who goes from stage to stage without
+the lobby hears it at the next lobby or launch, as a stop. Nothing is lost either way: both forms'
+progress stands in one save, and a run kept halfway is offered in its own form at the next launch,
+whichever form the lobby is in (tests: `client/src/meta/stageSwitch.test.ts`,
+`client/src/ui/shell/specs/run/stageSwitch.test.ts`). `node build/gate.mjs field --all` sets it, `remove <id>`
+takes it back; dev: `?stages&gate=field`. A server from before it answers an action no client knows when it finds
+such a rule, which plays: remove the `field` rules before rolling the server back past it. The hosts that
+never ask go back their own way (docs/rollback.md "The yard stages: back to the open field").
+
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.
 

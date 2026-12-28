@@ -7,6 +7,7 @@ import { doubleCopper, runStars } from '../../../meta/progress';
 import type { SaveData } from '../../../meta/save';
 import { settleStage } from '../../../meta/stageSettle';
 import { stageCleared, stageNumber, stageOpen, stageTrack } from '../../../meta/stages';
+import { stagesLive } from '../../../meta/stagesLive';
 import { offered } from '../../../net/offers';
 import { tenthsOf } from '../../hud/clearTime';
 import { buildReview } from '../../hud/buildReview';
@@ -15,6 +16,7 @@ import { stageBar } from '../../hud/stageGoal';
 import type { StageReward } from '../../hud/stageStrip';
 import { stageName } from '../../lobby/stagePath';
 import type { RankNote } from '../../results/resultsParts';
+import { playPath } from './pathOn';
 import type { SettleKit } from './runEnds';
 import { payRun, poseOf, showResults, type ResultsPage } from './runResults';
 
@@ -77,16 +79,21 @@ export function endStage(k: SettleKit, e: StageEnd): StageOut {
       showResults(k, { ...paid, time: won ? { tenths, best } : null,
         stage: { name: stageName(at.chapter, at.stage - 1, !!at.hard), n: s.yard?.n ?? 1, total, done: stageBar(s),
           cleared: won ? total - 1 : cleared } }, { waves: e.waves, rank: e.rank, fall: won ? null : e.fall, cards, review: buildReview(p),
-        share: null, pose: poseOf(k, s), again: () => h.play(at.chapter, undefined, 'again', 'yard'),
+        share: null, pose: poseOf(k, s),
+        again: () => (stagesLive() ? h.play(at.chapter, undefined, 'again', 'yard') : playPath(h, at.chapter, 'again')),
         onward: won ? nextStage(k, at, n + 1) : null }),
   };
 }
 
-/** The way on from a won stage: stage `n` of the path, when it is open. */
+/**
+ * The way on from a won stage: stage `n` of the path, when it is open. A stage kept from before the players were sent back
+ * to the open field (meta/stagesLive.ts) leads on only to a chapter it opened, else to the lobby.
+ */
 function nextStage(k: SettleKit, at: StagePick, n: number): ResultsPage['onward'] {
   const h = k.host;
   if (!stageOpen(h.save(), n, !!at.hard)) return null;
   const chapter = Math.ceil(n / BALANCE.stages.perChapter);
+  if (!stagesLive()) return chapter === at.chapter ? null : { chapter, go: () => playPath(h, chapter, 'next') };
   return {
     chapter,
     label: chapter === at.chapter ? 'results.nextStage' : undefined,
