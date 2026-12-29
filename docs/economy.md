@@ -45,7 +45,9 @@ altar's copper on map 1 (content.md "Map mechanics") and a relic's mastery, 50 j
   cleared chapter per hour, one item per 6 h, 12 h cap).
 - Rewarded ad on results doubles copper; this is the main ad placement.
 - **Yard stages** (in no release yet, `?stages`): a cleared yard pays as `stages.yardWaves` open-field waves in copper, xp and
-  drops, a lost stage the yards it cleared; a stage's chest is paid by the tap on the lobby's path, grit
+  drops, a lost stage the yards it cleared; its doors add to the copper or take from it as a chapter run's sites do ("Run variety"),
+  the Coin and a won Bell a yard's (4 waves), the Stele half a yard's for every yard cleared under it, the altar's mark half a yard's,
+  the Merchant's wares −2 or −3 waves each; a stage's chest is paid by the tap on the lobby's path, grit
   belongs to the first uncleared stage alone (docs/yard-design.md section 9, `client/src/meta/stageSettle.ts`).
 - **Copper chests** (shop, `balance.json` `shop.copperChest`): 3 a day, each one piece of gear
   from the highest cleared chapter for 500 × the chapter multiplier, what a full clear of that

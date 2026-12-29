@@ -254,8 +254,8 @@ he has no wins to lose there.
   instead of the Sutra 8.7 ± 4.0, instead of the Medicine 3.8 ± 4.5. Its yard is the plain horde with neither a pick nor more gems, so he
   ends 0.8 levels lower, and most of the runs it loses are lost in the hall.
 - **Copper plays no part.** The price is settled after the run and never stops a purchase, so none is left over in a run and no price can
-  move this line. As built a stage does not settle it at all: `settleStage` leaves out the run's `variety.copper`, so the
-  wares are free there, and what the Coin, the Bell and the Stele promise is not paid.
+  move this line. (Until later that day a stage did not settle it at all: the wares were free, and what the Coin, the Bell and the
+  Stele promise was never paid. `stagePay` now does both, yard-design.md "What a stage pays".)
 
 **What would mend it**, each tried in a copy of the engine on 192 seeds. **None is adopted.** The last two columns are the bot's wins over all 768 runs a screen
 of stage 3, whether the door showed or not, portrait / landscape; today 53.1 / 51.2 % for the usual casual bot, 49.0 / 49.5 % for the one who takes the Merchant.
@@ -270,7 +270,7 @@ of stage 3, whether the door showed or not, portrait / landscape; today 53.1 / 5
 - Both of the first two bring it inside the line on both screens; chance does not let them be told apart. Neither moves stage 3: the usual casual bot
   walks through that door in 2 of 2993, since a safe sign always comes first for him.
 - **Proposed: the free pick**, `SIGN_YARD.picks.merchant: 1` and the sign's name in `payYard`'s list. It is the smaller change and the one a player sees.
-  Its price: the Merchant then pays what the Sutra pays, and the wares on top, so it should cost its copper, which a stage does not take yet.
+  Its price: the Merchant then pays what the Sutra pays, and the wares on top, and they cost their copper (2 or 3 waves a ware).
 - The gems need a second rule beside the Coin's, and the door then does what the Coin's does.
 
 **The seeds matter as much as the door.** On these 192 the casual bot wins stage 3 in 53 % of his runs, landscape 51; the 96 seeds of `cells` gave 58 and 57 with the
@@ -288,11 +288,16 @@ save knows stages (Y4). `seeds=6 days=90` says how many journeys and how long, `
   the last row for the rest). A hundred stages take seconds then, not hours: the way to see what a win rate, a pay or a drop comes to in days.
   `grit=3` is what a loss there adds to the next try's win rate, in points, `clean=55` the clears in a hundred that bring the third star. Both are
   measured: with the first guesses, 1 and 30, the model came out a week later than the bots.
-- **What it comes to** (2026-12-29, 13 journeys, seeds 61 to 73): chapter 20 on day 60 in the median, 52 to 63 in all; chapter 1 on day 2 (1 to 3),
-  chapter 3 on day 6 (5 to 11), chapter 5 on day 12, chapter 10 on day 28 (24 to 31), chapter 15 on day 44. 476 runs, 38 minutes a day,
-  38 hours in all, 294 of the 300 stars. Just before the seven numbers of that day ("Every stage its row") the same seeds took 62 days (58 to 73)
+- **What it comes to** (2026-12-29, 13 journeys, seeds 61 to 73, the doors' copper paid): chapter 20 on day 59 in the median, 52 to 62 in all;
+  chapter 1 on day 2 (1 to 3), chapter 3 on day 6 (5 to 9), chapter 5 on day 11, chapter 10 on day 27 (24 to 32), chapter 15 on day 44.
+  468 runs, 38 minutes a day, 37 hours in all, 295 of the 300 stars.
+- **What the doors' copper does to it.** They bring the casual bot 3.1 waves of copper a run on average, beside the 18 his yards pay: 17 % more
+  (300 runs with the journey's gear, chapters 2, 5, 9, 13 and 17; none came out below 0, since he hardly ever visits the Merchant).
+  The same seeds without it, earlier that day, took 60 days (52 to 63) and 476 runs, one day more, which is within chance.
+  `modelPlays` draws no doors.
+- **Earlier the same day**: just before the seven numbers of that day ("Every stage its row") the same seeds took 62 days (58 to 73)
   and seeds 41 to 53 took 61 (52 to 68); on 2026-12-27, before the set waves and the late mobs, 60 and 61.
-- **`yardGear.json` still describes the middle hero**: made anew from these journeys, each stat stays within a point or two of the file in the mean
+- **`yardGear.json` still describes the middle hero**: made anew from the 60-day journeys, each stat stays within a point or two of the file in the mean
   over the hundred stages, and the sutras are the same everywhere. Single chapters differ by up to 17 points of attack or magnet,
   up and down. The file was left as it is.
 - **`gear`** writes what the hero brought to each stage (the median of the journeys) into `yardGear.json`. The stages are tuned

@@ -37,13 +37,21 @@ describe('the stage journey', () => {
       seen.push(run);
       // clears the first stage without its third star, and never the second
       const won = run.stage === 1;
-      return { won, yards: won ? 5 : 1, seconds: 300, lowest: 10, kills: 100, elites: 1, bosses: 0 };
+      return { won, yards: won ? 5 : 1, seconds: 300, lowest: 10, kills: 100, elites: 1, bosses: 0, wayside: 0 };
     });
     const at = (stage: number) => seen.filter((r) => r.stage === stage);
     expect(at(2).map((r) => r.tries)).toEqual(at(2).map((_, i) => i));
     expect(at(2).at(-1)!.bonus.maxHp! - at(1).at(-1)!.bonus.maxHp!).toBeGreaterThanOrEqual(
       at(2).at(-1)!.tries * BALANCE.stages.grit.maxHp!,
     );
+  });
+
+  it("pays the doors' copper into the journey", () => {
+    const copperIn = (wayside: number) =>
+      stageJourney({ ...PLAN, days: 1, lobby: false },
+        () => ({ won: true, yards: 5, seconds: 300, lowest: 60, kills: 100, elites: 1, bosses: 1, wayside })).days[0].copperIn;
+    expect(copperIn(4)).toBeGreaterThan(copperIn(0));
+    expect(copperIn(-4)).toBeLessThan(copperIn(0));
   });
 
   it('has the bot play a stage for real, with what the player brings', () => {

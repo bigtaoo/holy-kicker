@@ -306,7 +306,8 @@ or differs from it:
 
 - **Copper per minute stays.** A cleared yard pays 40 × the chapter's multiplier, so a stage pays 200
   in chapter 1 for about 5.5 minutes where the chapter paid 500 for 13. A lost stage pays its cleared
-  yards: every session pays, however short.
+  yards: every session pays, however short. The doors bring the casual bot 17 % on top (3.1 waves a run to the yards' 18);
+  the journey's length hardly notices (P9).
 - **Gear drops per minute stay**: a stage's drop chances are the chapter's scaled by its length; a
   chapter's fifth stage always drops one.
 - **Chests**: one per stage on its first clear, five a chapter as now (they replace the chests of waves
@@ -327,7 +328,11 @@ or differs from it:
   where the hall's foe fell. The run's `run_end` is sent as the strip comes up (`RunFlow.tellStage`), and
   `endStage` in `ui/shell/run/stageEnd.ts` pays and keeps it in the same moment, so a page closed on the strip loses nothing.
 - **What a stage pays** *(built 2026-12-27, `settleStage` in `client/src/meta/stageSettle.ts`)*. Copper, xp and drops are
-  `stagePay`'s, reckoned on the save as it was before the clear; a lost stage pays the yards it cleared. They go
+  `stagePay`'s, reckoned on the save as it was before the clear; a lost stage pays the yards it cleared. **The doors' copper**
+  (the run's `variety.copper`: + Coin, Bell, Stele and the altar's mark, − the Merchant's wares) is settled with it as in a chapter run
+  *(since 2026-12-29)*: in waves of copper, with training's bonus, won or lost, never below none. The strip's copper includes it, and the
+  results name it on their "Wayside" line. A ware costs 2 or 3 waves where a yard pays 4, so a run that buys much and falls early may be paid
+  no copper. They go
   into one save with the clear and the grit. The grit belongs to the first uncleared stage alone, in and out: only there
   does it strengthen the hero, only a loss there adds to it, only its clear ends it. Won or lost, the stage counts what a
   chapter's run counts, by the same code (`creditRun` in `progress.ts`, `payRun` in `ui/shell/run/runResults.ts`): runs,
@@ -491,7 +496,7 @@ set waves and the late mobs in, and seven numbers of `engine/stageRows.ts` moved
 | P6 | **Passes**, all 46 plans (Y2) | Each plan under all four yards against the same stage with open ones: kills a minute 91 to 102 %, mobs on screen 92 to 104 %, landscape 92 to 103 %, 96 to 106 %. **Not as first asked:** "every mob within 6 s" fails without a stone in sight (77 to 87 % of the mobs of an open yard take longer), so the line compares: at most 5 points more of them are late among the stones, landscape 3 |
 | P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1028, open field at 250 % 2077, empty yard 1989; landscape 991, 1990, 1694 |
 | P8 | **Passes** | Median 2.9 s, p90 4.4 s; landscape 2.9 s, 4.6 s |
-| P9 | **Passes** | Chapter 20 on day 60 in the median of 13 journeys (52 to 63; 2026-12-29). 476 runs, 38 minutes a day |
+| P9 | **Passes** | Chapter 20 on day 59 in the median of 13 journeys (52 to 62; 2026-12-29, the doors' copper paid; 60 without). 468 runs, 38 minutes a day |
 | Crowd | **Passes** | 26 to 33 mobs on screen, 183 to 310 % of the open map's, landscape 45 to 57, 229 to 327 %. Kills a minute 345 to 664 %, landscape 270 to 530 %. The first yard alone 100 to 143 % of its stage, landscape 92 to 127 % |
 | Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 51 to 72 s, landscape 58 to 72 s. The hall 11 to 19 % of the run with 63 to 94 % of yard 4's mobs, landscape 12 to 20 %, 57 to 78 %. The whole 5:06 to 5:25, p90 at most 5:58, landscape 5:08 to 5:31, 6:20 |
 | Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2. **Since 2026-12-29 the Merchant fails in portrait**, −14 on 192 seeds (below) |

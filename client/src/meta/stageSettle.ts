@@ -20,7 +20,7 @@ export interface StageAt {
 }
 
 /** A finished stage, as the run left it. */
-export interface StageRun extends StageAt, Pick<RunResult, 'evolved' | 'foes' | 'kills' | 'relic'> {
+export interface StageRun extends StageAt, Pick<RunResult, 'evolved' | 'foes' | 'kills' | 'relic' | 'wayside'> {
   won: boolean;
   /** The yards cleared, the hall among them: a win counts as all of them, whatever this says. */
   yards: number;
@@ -71,6 +71,7 @@ export function settleStage(save: SaveData, run: StageRun, rand: () => number = 
     revived: run.revived,
     yards: won ? YARDS : run.yards,
     fresh: !stageCleared(save, n, hard),
+    wayside: run.wayside,
   }, rand);
   const cleared = won ? clearStage(save, { chapter, stage, hard, stars: pay.stars, tenths: run.tenths }).save : save;
   const grit = gritAfter(save, run, pay.grit);
@@ -87,7 +88,8 @@ export function settleStage(save: SaveData, run: StageRun, rand: () => number = 
       copper: pay.copper,
       offering: 0,
       altar: 0,
-      wayside: 0,
+      wayside: pay.wayside,
+      // the Stele's pay comes with the doors'
       curses: 0,
       chests: chest ? [{ ...chestPay(climb(chapter, hard), stage - 1), index: stage - 1 }] : [],
       xp: pay.xp,

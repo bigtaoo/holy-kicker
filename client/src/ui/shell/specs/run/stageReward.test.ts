@@ -155,6 +155,30 @@ describe('a stage from the lobby pays', { timeout: 60_000 }, () => {
     expect(run.faults).toEqual([]);
   });
 
+  it("the copper of its doors too, on the strip and on the results' line", async () => {
+    const won = await stageRun(1);
+    const start = won.store.load().copper;
+    won.sim().variety!.copper = 4;
+    endRun(won, 'won');
+    await strip(won);
+    await won.tick(120);
+    const copper = won.store.load().copper - start;
+    // five yards and the Coin's one more
+    expect(copper % 6).toBe(0);
+    expect(won.texts()).toContain(paid(copper));
+
+    const lost = await stageRun(1);
+    const before = lost.store.load().copper;
+    lost.sim().variety!.copper = -2;
+    await lose(lost, 2);
+    // a ware for half a yard, of two yards
+    const left = lost.store.load().copper - before;
+    expect(left).toBe(copper / 4);
+    expect(lost.texts()).toContain(paid(left));
+    expect(lost.texts()).toContain(t('site.results.wayside', { n: `${-left / 3}` }));
+    expect([...won.faults, ...lost.faults]).toEqual([]);
+  });
+
   it("the fifth on the results, which lead on to the next chapter's first", async () => {
     const run = await stageRun(4);
     const before = run.store.load();

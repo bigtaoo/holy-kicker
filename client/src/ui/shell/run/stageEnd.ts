@@ -66,7 +66,7 @@ export function endStage(k: SettleKit, e: StageEnd): StageOut {
   const tenths = tenthsOf(s.tick);
   const cleared = s.yard?.stage?.cleared ?? 0;
   const { save, reward, waves, opens } = settleStage(before, { chapter: at.chapter, stage: at.stage, hard: at.hard, won, yards: cleared,
-    lowest: p.lowest, revived, tenths, evolved: evolvedIn(p), foes: e.foes, kills: k.kills, relic: p.relicId });
+    lowest: p.lowest, revived, tenths, evolved: evolvedIn(p), foes: e.foes, kills: k.kills, relic: p.relicId, wayside: s.variety?.copper });
   const total = yardCount(s.config);
   // the lanterns' clear bonus is a chapter's, so its last stage's
   const { paid, cards } = payRun(k, s, { reward, played: save, waves, won: won && at.stage === BALANCE.stages.perChapter });
