@@ -57,8 +57,8 @@ export const SIGNS: Readonly<Record<SignId, SignRule>> = {
 
 /** What the signs do to their yard and what they pay (docs/yard-design.md "Doors"). */
 export const SIGN_YARD = {
-  /** Free picks: paid by a cleared Sutra or map's-mark yard, by the Elite door's elite as it falls, by the altar for blood. */
-  picks: { sutra: 1, mark: 1, elite: 2, blood: 2 },
+  /** Free picks: paid by a cleared Sutra, map's-mark or Merchant yard, by the Elite door's elite as it falls, by the altar for blood. */
+  picks: { sutra: 1, mark: 1, merchant: 1, elite: 2, blood: 2 },
   /** Copper a yard pays on top, in percent of a yard's: Coin, a won Bell, and every yard cleared under a Stele's curse. */
   copper: { coin: 100, bell: 100, stele: 50 },
   /** The wave of its yard the Elite's second elite comes on, and the one the Bell's trial starts with. */

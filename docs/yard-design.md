@@ -157,7 +157,7 @@ A sign says two things: what waits in the next yard and what clearing it pays.
 | **Medicine** | half the health back as he walks in, then the plain horde | full health | always |
 | **Coin** | a swarm yard: mobs of half the health that leave half again as many gems | one more yard's copper | the second run |
 | **Elite** | one elite more, hunted for its cards | two picks, when that elite falls (not when the yard is cleared): one that lives follows him to the next yard and pays there; the hall takes it, and its picks, away | 1-2 |
-| **Merchant** | the plain horde | the wandering merchant's two wares, for the run's copper | 1-2 |
+| **Merchant** | the plain horde | the wandering merchant's two wares, for the run's copper, then a free pick, bought or not | 1-2 |
 | **Blood altar** | the plain horde | give half the health for two picks, or walk on | chapter 1 cleared |
 | **Bell** | the trial runs in it (fell 200 in 20 s, or no blow for 15 s) | one more yard's copper if won | chapter 1 cleared |
 | **Stele** | a curse from here to the stage's end | the curse's copper (half a yard's for every yard cleared under it) | chapter 2 |
@@ -499,7 +499,7 @@ set waves and the late mobs in, and seven numbers of `engine/stageRows.ts` moved
 | P9 | **Passes** | Chapter 20 on day 59 in the median of 13 journeys (52 to 62; 2026-12-29, the doors' copper paid; 60 without). 468 runs, 38 minutes a day |
 | Crowd | **Passes** | 26 to 33 mobs on screen, 183 to 310 % of the open map's, landscape 45 to 57, 229 to 327 %. Kills a minute 345 to 664 %, landscape 270 to 530 %. The first yard alone 100 to 143 % of its stage, landscape 92 to 127 % |
 | Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 51 to 72 s, landscape 58 to 72 s. The hall 11 to 19 % of the run with 63 to 94 % of yard 4's mobs, landscape 12 to 20 %, 57 to 78 %. The whole 5:06 to 5:25, p90 at most 5:58, landscape 5:08 to 5:31, 6:20 |
-| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2. **Since 2026-12-29 the Merchant fails in portrait**, −14 on 192 seeds (below) |
+| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2. The Merchant failed in portrait on 192 seeds, −14; since 2026-12-29 its yard pays a free pick: −7 / +2 (below) |
 | Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 92 % or more, landscape 99 % or more. The still and corner bots fell 37 to 64 % of the mover's kills, landscape 42 to 70 % |
 
 **The lines again, 2026-12-29**, with the set waves and the late mobs in (`npm run yard -- lines`, 24 seeds; none of its stages is one whose number
@@ -511,11 +511,11 @@ moved that day). P3, P4, P8, crowd, yards, hall, mow and stand pass on both scre
   53 %, landscape 51.
 - **P1 passes but in 18-5 landscape** (58 against 50 %); on 96 seeds it passes there too, 43 against 52 %, and 46 against 47 % in portrait, still the closest.
 - **Length:** the median win of 1-5 and 13-1 in portrait is 18 and 2 seconds under the five minutes.
-- **Signs: the Merchant fails in portrait, every other door passes.** On these 24 seeds four of eighteen were over 12 points, on 30 to 78 runs
+- **Signs: every door passes, the Merchant since its yard pays a free pick.** On these 24 seeds four of eighteen were over 12 points, on 30 to 78 runs
   each: the Merchant −21 and the Medicine −13 in portrait (−5 and −4 in landscape), the Blood +13 (−7), the Stele +15 (−6 in portrait).
-  On more seeds only the Merchant stays over: −14.0 ± 3.3 in portrait on 192 seeds, −5.9 ± 3.5 in landscape (± is the standard error). The
-  Medicine is at −10 / −9, the Blood at −5 / −3, the Stele at −4 / −11 on 96. It is the door that is weak, not the bot that shops badly: its yard
-  pays nothing that lasts, and all three wares at once do not mend it. **Proposed, not adopted:** a free pick for its cleared yard,
+  On more seeds only the Merchant stayed over: −14.0 ± 3.3 in portrait on 192 seeds, −5.9 ± 3.5 in landscape (± is the standard error). The
+  Medicine is at −10 / −9, the Blood at −5 / −3, the Stele at −4 / −11 on 96. It was the door that was weak, not the bot that shopped badly: its yard
+  paid nothing that lasts, and all three wares at once did not mend it. **Adopted the same day:** a free pick for its cleared yard,
   `SIGN_YARD.picks.merchant: 1`, which brings it to −6.5 ± 3.6 and +2.3 ± 3.2 ([yard.md](yard.md) "The Merchant's door").
 
 **What Y1 had passed too easily.** It judged stage 3 only, by the gear of the chapter's first visit. Its length line passed

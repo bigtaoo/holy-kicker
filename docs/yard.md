@@ -227,7 +227,8 @@ The plan for the cards is to deepen the spells it has, take the passives their e
 
 ## The Merchant's door
 
-Is it a losing choice (2026-12-29)? Stage 3 of chapters 3, 8, 13 and 18, the casual bot, by the `signs` line's method: he takes the sign wherever
+**It was a losing choice, and since 2026-12-29 its cleared yard pays a free pick**, which brings it inside the line. This section is the measurement
+behind that; "today" in it is the door before the pick. Stage 3 of chapters 3, 8, 13 and 18, the casual bot, by the `signs` line's method: he takes the sign wherever
 it shows, against his own choice on the same seeds, counting only the runs where he took it. In points of runs won, ± one standard error
 of the paired difference, the runs in brackets. The line allows 12.
 
@@ -239,7 +240,7 @@ of the paired difference, the runs in brackets. The line allows 12.
 | Blood | 96 | −4.6 ± 5.5 (108) | −2.7 ± 5.5 (110) | −3.7 ± 3.9 (218) |
 | Stele | 96 | −4.4 ± 3.4 (136) | −11.0 ± 4.4 (136) | −7.7 ± 2.8 (272) |
 
-The seeds are 9000 to 9095, and for the Merchant 9096 to 9191 as well, the same in every chapter. So it loses, by about 10 points, and in portrait it is over the
+The seeds are 9000 to 9095, and for the Merchant 9096 to 9191 as well, the same in every chapter. So it lost, by about 10 points, and in portrait it was over the
 line. The Medicine loses as surely, but inside it. The skilled bot wins 93 % with the Merchant and 95 % without (−2.1 ± 1.6, 234 runs):
 he has no wins to lose there.
 
@@ -257,7 +258,7 @@ he has no wins to lose there.
   move this line. (Until later that day a stage did not settle it at all: the wares were free, and what the Coin, the Bell and the
   Stele promise was never paid. `stagePay` now does both, yard-design.md "What a stage pays".)
 
-**What would mend it**, each tried in a copy of the engine on 192 seeds. **None is adopted.** The last two columns are the bot's wins over all 768 runs a screen
+**What would mend it**, each tried in a copy of the engine on 192 seeds; the free pick is the one adopted. The last two columns are the bot's wins over all 768 runs a screen
 of stage 3, whether the door showed or not, portrait / landscape; today 53.1 / 51.2 % for the usual casual bot, 49.0 / 49.5 % for the one who takes the Merchant.
 
 | Change | Portrait | Landscape | Both | Against today's Merchant | Usual bot | Takes the Merchant |
@@ -269,7 +270,8 @@ of stage 3, whether the door showed or not, portrait / landscape; today 53.1 / 5
 
 - Both of the first two bring it inside the line on both screens; chance does not let them be told apart. Neither moves stage 3: the usual casual bot
   walks through that door in 2 of 2993, since a safe sign always comes first for him.
-- **Proposed: the free pick**, `SIGN_YARD.picks.merchant: 1` and the sign's name in `payYard`'s list. It is the smaller change and the one a player sees.
+- **Adopted: the free pick**, `SIGN_YARD.picks.merchant: 1`, dealt after his wares, whether or not he buys. It is the smaller change and the one a player
+  sees. The engine with it plays the same runs as the copy that was measured (138 of 138 compared).
   Its price: the Merchant then pays what the Sutra pays, and the wares on top, and they cost their copper (2 or 3 waves a ware).
 - The gems need a second rule beside the Coin's, and the door then does what the Coin's does.
 

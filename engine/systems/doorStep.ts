@@ -45,13 +45,14 @@ export function setDoors(s: SimState, y: Yard, st: StageRun, events: SimEvent[])
 
 /**
  * What clearing yard `y` pays: a free pick for the first one (not in a first run), else what its sign
- * said. The Merchant's wares and the altar's trade come as cards (dealPicks), the Bell has paid as its
- * trial was won, the Elite pays as it falls (payHunt), and a curse of the Stele's pays for every yard
- * cleared under it.
+ * said. The Merchant's wares, before his pick, and the altar's trade come as cards (dealPicks), the
+ * Bell has paid as its trial was won, the Elite pays as it falls (payHunt), and a curse of the Stele's
+ * pays for every yard cleared under it.
  */
 function payYard(s: SimState, y: Yard, st: StageRun): void {
   const { sign } = st;
-  const picks = y.n === 1 ? (s.config.firstRun ? 0 : 1) : sign === 'sutra' || sign === 'mark' ? SIGN_YARD.picks[sign] : 0;
+  const pays = sign === 'sutra' || sign === 'mark' || sign === 'merchant' ? SIGN_YARD.picks[sign] : 0;
+  const picks = y.n === 1 ? (s.config.firstRun ? 0 : 1) : pays;
   st.picks = st.picks.map((n) => n + picks);
   if (sign === 'merchant' || sign === 'blood') st.hands.fill(sign);
   if (sign === 'coin') yardCopper(s, SIGN_YARD.copper.coin);
