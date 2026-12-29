@@ -160,6 +160,17 @@ skilled bot stands where P2 judges him; Y2's numbers are in commit `20c17693`, Y
 The bot with a player's reactions wins 96, 88, 91 and 88 % of 3-3, 8-3, 13-3 and 18-3 (landscape 94, 84, 90, 88 %). The skilled one wins stages 5 less
 often: 86, 80, 86 and 82 % in portrait. A cell near 50 % is known on 96 seeds only to about ±10 points.
 
+**Stage 5 of every chapter** (2026-12-29, with the set waves and the late mobs; the casual bot's first tries in the journey's gear, 96 seeds from 9000
+a cell; the reference is 35 to 55 %):
+
+| won, % | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| portrait | 45 | 50 | 42 | 40 | 48 | 43 | **43** | 47 | 44 | 35 | 42 | **39** | 33 | 57 | 33 | 54 | **37** | 47 | 45 | 61 |
+| landscape | 50 | 47 | 49 | 42 | 38 | 39 | **45** | 33 | 43 | 33 | 51 | **38** | 33 | 57 | 41 | 54 | **43** | 52 | 51 | 58 |
+
+Landscape is not the harder screen: 45 % in the mean against 44, and the late mobs' chapters 11 to 20 stand at 48 there. The bold cells are on new hurts
+("Every stage its row") and 144 other seeds; before, 7-5, 12-5 and 17-5 were won in 24, 24 and 27 %, landscape 22, 27 and 33.
+
 1-1 is played as a first run, by the casual bot alone: he wins 98 % (landscape 100 %), the standing one none.
 
 **Y1's rules by the same yardstick** (the baseline, 24 seeds, the same bots, gear by the stage):
@@ -226,9 +237,13 @@ save knows stages (Y4). `seeds=6 days=90` says how many journeys and how long, `
   the last row for the rest). A hundred stages take seconds then, not hours: the way to see what a win rate, a pay or a drop comes to in days.
   `grit=3` is what a loss there adds to the next try's win rate, in points, `clean=55` the clears in a hundred that bring the third star. Both are
   measured: with the first guesses, 1 and 30, the model came out a week later than the bots.
-- **What it comes to** (13 journeys, seeds 61 to 73): chapter 20 on day 60 in the median, 55 to 65 in all; chapter 1 on day 1 or 2,
-  chapter 3 by day 8, chapter 10 by day 34. 476 runs, 38 minutes a day, 37 hours in all, 297 of the 300 stars. Seeds 41 to 53
-  came to day 61.
+- **What it comes to** (2026-12-29, 13 journeys, seeds 61 to 73): chapter 20 on day 60 in the median, 52 to 63 in all; chapter 1 on day 2 (1 to 3),
+  chapter 3 on day 6 (5 to 11), chapter 5 on day 12, chapter 10 on day 28 (24 to 31), chapter 15 on day 44. 476 runs, 38 minutes a day,
+  38 hours in all, 294 of the 300 stars. Just before the seven numbers of that day ("Every stage its row") the same seeds took 62 days (58 to 73)
+  and seeds 41 to 53 took 61 (52 to 68); on 2026-12-27, before the set waves and the late mobs, 60 and 61.
+- **`yardGear.json` still describes the middle hero**: made anew from these journeys, each stat stays within a point or two of the file in the mean
+  over the hundred stages, and the sutras are the same everywhere. Single chapters differ by up to 17 points of attack or magnet,
+  up and down. The file was left as it is.
 - **`gear`** writes what the hero brought to each stage (the median of the journeys) into `yardGear.json`. The stages are tuned
   with that gear and the gear comes from journeys at the tuned win rates, so after a change of either the other is made again.
 
@@ -243,19 +258,39 @@ What makes a stage hard is a table of its own, `engine/stageRows.ts`: twenty cha
 **How the hurts were set.** The casual bot plays every stage with the journey's gear at several hurts, every stage on seeds of its own.
 A logistic fit over all the runs together (one slope, a level per stage, an effect per seed) gives the hurt at which he wins his target, and
 whole journeys then show how many tries each stage takes, grit and all. The even stages were moved until both were right.
-From chapter 4 on the targets are about 58, 27, 43 to 50, 25 and 39 % of first tries; the first three chapters are kinder. Tries a stage in the journeys:
+From chapter 4 on the targets are about 58, 27, 43 to 50, 25 and 39 % of first tries; the first three chapters are kinder. Tries a stage in the
+journeys of 2026-12-29:
 
 | chapter | stage 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| 1 | 1.0 | 1.2 | 1.6 | 1.9 | 1.9 |
-| 2 | 1.3 | 2.2 | 1.5 | 2.4 | 2.5 |
-| 3 | 2.0 | 2.2 | 2.2 | 2.1 | 2.2 |
-| 4 to 20 | 1.8 | 3.8 | 1.8 | 3.6 | 2.2 |
+| 1 | 1.0 | 1.2 | 1.4 | 2.5 | 1.7 |
+| 2 | 1.3 | 2.5 | 1.7 | 2.4 | 1.9 |
+| 3 | 2.1 | 3.3 | 1.8 | 1.3 | 1.8 |
+| 4 to 20 | 1.7 | 3.6 | 1.8 | 3.3 | 2.3 |
 
 The second and the fourth stage, each ending at a mid-boss, are the hard ones: those of the first, third and fifth lie within P2's
 bands, so the journey's length is set by the other two. Won in 46 and 39 % of first tries they brought chapter 20 a week early,
 in 31 and 28 % still two days. They are gentler up to chapter 7, since a wall would cost players, who mostly leave in the
-first chapters. A few still take more than the design's four tries in the mean: 5-4, 14-2, 15-2 and 20-2 about five.
+first chapters. A few still take more than the design's four tries in the mean: over the 39 journeys of that day 11-2, 11-4 and 12-2 took
+4.7 to 4.9, and 5-2, 6-2, 12-4, 13-4, 17-4 and 20-4 just over four. A single set of 13 is known only to about ±1 try.
+The longest any journey stood before one stage was 18 tries (11-2).
+
+**Seven numbers moved on 2026-12-29**, after the set waves and the late mobs had come in. Stages 5 were measured in every chapter, the even
+ones only where the journeys had stalled; a number was changed where the miss was over two standard errors. The casual bot's first
+tries, portrait / landscape, before on 96 seeds (from 20000), after on 144 (48 of them, from 60000, not used to choose the number):
+
+| | hurt | before | after | target |
+|---|---|---|---|---|
+| 7-5 | 265 → 205 | 28 / 23 % | 43 / 45 % | 39 % |
+| 12-5 | 265 → 235 | 34 / 31 % | 39 / 38 % | 39 % |
+| 17-5 | 315 → 285 | 34 / 35 % | 37 / 43 % | 39 % |
+| 13-4 | 605 → 455 | 11 / 11 % | 23 / 22 % | 25 % |
+| 14-4 | 625 → 545 | 22 / 15 % | 28 / 26 % | 25 % |
+| 20-2 | 1155 → 1005 | 19 / 21 % | 26 / 31 % | 27 % |
+| `HARD_HURT`, chapter 15 | 125 → 100 | 34 % | 50 % | about 50 % (the skilled bot, below) |
+
+Looked at and left: 11-2 (35 / 34 %), 12-2 (19 / 25), 6-2 (31 / 18) and 20-4 (26 / 22) are on target within chance, whatever the journeys' tries say. So is
+13-5 (39 / 39 on these seeds). 14-5 and 20-5 are a little easy (57 to 61 %).
 
 **Grit is smaller in a stage** (`BALANCE.stages.grit`: 1 % attack and 1 % health for each loss, where a chapter's run gives 3 and 4). A stage is
 half as long as a chapter's run was and is won in fewer tries; the old step added 3 to 4 points of win rate a loss up to chapter 10, which made
@@ -268,7 +303,29 @@ gear that has just been won. A row is a measurement, not a curve; smoothing it m
   the next round, on others, disagreed by up to 20 points.
 - **Hard mode cannot take the open field's percents.** At 250 % health the timer ends the late yards and the hall kills:
   the skilled bot won 88 to 100 % in chapter 1 and 0 to 13 % in chapters 8 and 12. At 160 %, and with a hurt per chapter, the
-  skilled bot with the gear of a chapter later wins about half of his tries (51 % in portrait, 45 % in landscape, five runs a stage and screen).
+  skilled bot with the gear of a chapter later wins about half of his tries: 54 % in portrait, 49 % in landscape (2026-12-29, with set waves and late
+  mobs; 24 seeds a stage and screen from 9000, stages 5 on 48, the stages with new numbers on 96 others). His wins by stage, and by chapter over its five stages:
+
+  | won, % | stage 1 | 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|---|
+  | portrait | 68 | 43 | 58 | 43 | 56 |
+  | landscape | 60 | 38 | 56 | 36 | 54 |
+
+  | chapter | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | won, % | 65 | 50 | 46 | 45 | 55 | 35 | 46 | 54 | 56 | 57 | 58 | 52 | 48 | 45 | 50 | 51 | 53 | 48 | 67 | 46 |
+
+  Chapter 6 is the hardest and 19 the easiest; 19-1, 19-3 and 19-5 are won in 83 to 92 %, 19-2 in 33 and 17. 14-4 stays hard,
+  26 and 17 %, on its new hurt. None of these was moved: a chapter has one `HARD_HURT`, and it is right for the rest of them.
+- **With what a player really wears after nineteen hard chapters** hard mode is easy but for its end. The gear is the middle hero's at his first
+  try of hard 20-4, when the journey goes on through hard mode at one try in two won: against `yardGear.json`'s 20-5 attack 281 instead
+  of 257, area 20 for 14, health 238 for 229, the same sutras. The skilled bot, 24 seeds, portrait / landscape (2026-12-29, before that day's changes):
+
+  | won, % | 5 | 10 | 15 | 18 | 19 | 20 |
+  |---|---|---|---|---|---|---|
+  | stage 2 | 100 / 100 | 100 / 100 | 88 / 88 | 67 / 75 | 75 / 63 | 42 / 46 |
+  | stage 3 | 100 / 100 | 100 / 100 | 92 / 100 | 88 / 96 | 92 / 96 | 63 / 67 |
+  | stage 5 | 100 / 100 | 100 / 100 | 92 / 88 | 92 / 92 | 92 / 92 | 54 / 67 |
 
 After a change that moves the difficulty (a mob, a spell, a plan, the gear) the lines come first (`npm run yard -- lines`):
 only if they fail are the rows fitted again.
@@ -276,8 +333,8 @@ only if they fail are the rows fitted again.
 ## The season trial's stages
 
 The trial ([economy.md](economy.md) "Season trial", "As stages") plays the hard stages above with a mutator and no revives.
-Its hardest case is a player who has cleared chapter 20 and goes through hard mode with what they wear then. Measured on
-the gear of 20-5 (`build/yardGear.json`), all five stages of five hard chapters, half portrait, half
+Its hardest case is a player who has cleared chapter 20 and goes through hard mode with what they wear then. The first table is
+measured on the gear of 20-5 (`build/yardGear.json`), all five stages of five hard chapters, half portrait, half
 landscape; 80 runs a cell for the skilled bot, 40 for the other two (`human` is the skilled one with a person's limits).
 The `elites` rows and all of H15 and H20 are of 2026-12-28, with the late mobs of chapters 11 and up and the second elite in
 the yards; H1 to H10 of the other rows are of 2026-12-27, since nothing in them has changed (the casual bot's 120 runs without a
@@ -298,16 +355,50 @@ mutator, played again on the same seeds, gave the same wins stage for stage).
 | | elites | 65 | 100 | 100 | 45 | 5 |
 | | glass | 58 | 98 | 100 | 63 | 35 |
 
-- **All three can be won.** Up to H10 there is hardly a loss but the casual bot's in H1; H15 takes the casual bot two or three
-  tries a stage. H20 is a wall for him with this gear, mutator or none; a player who
-  gets there has had nineteen hard chapters since to gear up in, which was not measured.
+**With the gear a player really has there**, after nineteen hard chapters (2026-12-29, on that day's numbers; 12 seeds from 60000 a stage and screen,
+120 runs a cell):
+
+| won, % | | H15 | H20 |
+|---|---|---|---|
+| skilled | no mutator | 98 | 59 |
+| | swift | 98 | 47 |
+| | elites | 99 | 56 |
+| | glass | 99 | 70 |
+| human | no mutator | 95 | 54 |
+| | swift | 97 | 46 |
+| | elites | 98 | 58 |
+| | glass | 98 | 66 |
+| casual | no mutator | 90 | 18 |
+| | swift | 79 | 17 |
+| | elites | 80 | 18 |
+| | glass | 92 | 33 |
+
+- **All three can be won.** Up to H10 there is hardly a loss but the casual bot's in H1; with the real gear H15 is no hurdle either. H20 takes the
+  skilled bot two tries a stage and is a wall for the casual one, mutator or none: 17 to 33 %, three to six tries a stage.
 - **The mutator matters less than the chapter.** `swift` costs up to 13 points in H20. `glass` helps from H15 on: with
   this gear its double XP seems worth more than the base health it takes. Only the casual bot in H1 clearly loses by it.
 - **`elites` holds in every stage** since 2026-12-28: each of a stage's three elite waves (one in each yard after the first) brings one
   more of the yard's elite (`yardElites` in `systems/waves.ts`), beside what the elites' halls of stages 1 and 3 add. Before, it did
   nothing in stages 2, 4 and 5, nor in the stage daily, always a second stage. It costs next to nothing: 5 points at most
   against no mutator, and the human bot won more with it, which on 40 runs a cell may be chance.
-- **Stage 4 is the hard one in H20**: 11 of the skilled bot's 64 runs, none of the casual one's 32.
+- **Stage 4 is the hard one in H20, and the elites are not why.** With the gear of 20-5 the skilled bot won 11 of 64 runs over the four mutators;
+  he wins even less without one (6 % of 96). With the real gear and `elites` he wins 30 %, three or four tries. Stages 2 and 4 end at a mid-boss
+  and carry the highest hurts from chapter 4 on (840 and 1005 in chapter 20, against 415 to 535 in the odd stages), and `HARD_HURT` comes on top; he falls
+  in the hall, to the crowd rather than its foe, the casual bot in waves 13 to 17.
+- **Proposed, not done: chapter 20's `HARD_HURT` from 115 to 100.** Measured with `elites`, the real gear and seeds from 30000 (96 a cell in
+  stages 2 and 4, 24 in the others), portrait / landscape, now and at 100; 20-2 still had its old hurt of 1155:
+
+  | won, % | skilled | human | casual |
+  |---|---|---|---|
+  | 20-1 | 71 / 67 → 75 / 79 | 54 / 63 → 67 / 79 | 21 / 33 → 33 / 38 |
+  | 20-2 | 48 / 40 → 58 / 46 | 31 / 43 → 43 / 50 | 8 / 13 → 11 / 20 |
+  | 20-3 | 58 / 63 → 67 / 67 | 63 / 58 → 71 / 71 | 25 / 25 → 25 / 38 |
+  | **20-4** | 29 / 30 → 35 / 40 | 19 / 28 → 25 / 43 | 5 / 4 → 6 / 7 |
+  | 20-5 | 58 / 67 → 75 / 75 | 50 / 50 → 63 / 75 | 25 / 21 → 33 / 38 |
+
+  It takes most of a try off stage 4 for a good player and leaves it a wall for the casual one. Hard chapter 20 itself,
+  in the gear of 20-5, would go from 37 to 49 % for the skilled bot (48 seeds a stage and screen, the same seeds, the old 20-2). A lower
+  `STAGE.hardHp` would ease every chapter.
 - **The late mobs moved little**: without a mutator H15 and H20 are within 13 points of the day before, up and down.
 
 ## The endless yard

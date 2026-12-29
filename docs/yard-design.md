@@ -477,7 +477,8 @@ table (Y3, 2026-12-27; the tables behind them are in [yard.md](yard.md) "The sta
 | P9 | Is the journey still about 60 days? | `npm run journey`: chapter 20 between day 55 and 65 for the casual player | Stage shares, grit, drop rates |
 
 **What Y3 found** (every stage with its own row; first tries in the journey's gear, stages 1, 3 and 5 of chapters 3, 8, 13 and 18 where none
-is named; portrait | landscape; P3, P8, crowd, yards and the hard rules on 24 seeds, the rest on 96). P6 and P7 are Y2's:
+is named; portrait | landscape; P3, P8, crowd, yards and the hard rules on 24 seeds, the rest on 96). P6 and P7 are Y2's. P9 and hard mode were measured again on 2026-12-29, with the
+set waves and the late mobs in, and seven numbers of `engine/stageRows.ts` moved ([yard.md](yard.md) "Every stage its row"):
 
 | # | Verdict | Numbers |
 |---|---|---|
@@ -490,11 +491,23 @@ is named; portrait | landscape; P3, P8, crowd, yards and the hard rules on 24 se
 | P6 | **Passes**, all 46 plans (Y2) | Each plan under all four yards against the same stage with open ones: kills a minute 91 to 102 %, mobs on screen 92 to 104 %, landscape 92 to 103 %, 96 to 106 %. **Not as first asked:** "every mob within 6 s" fails without a stone in sight (77 to 87 % of the mobs of an open yard take longer), so the line compares: at most 5 points more of them are late among the stones, landscape 3 |
 | P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1028, open field at 250 % 2077, empty yard 1989; landscape 991, 1990, 1694 |
 | P8 | **Passes** | Median 2.9 s, p90 4.4 s; landscape 2.9 s, 4.6 s |
-| P9 | **Passes** | Chapter 20 on day 60 in the median of 13 journeys (55 to 65); the seeds before, day 61. 476 runs, 38 minutes a day |
+| P9 | **Passes** | Chapter 20 on day 60 in the median of 13 journeys (52 to 63; 2026-12-29). 476 runs, 38 minutes a day |
 | Crowd | **Passes** | 26 to 33 mobs on screen, 183 to 310 % of the open map's, landscape 45 to 57, 229 to 327 %. Kills a minute 345 to 664 %, landscape 270 to 530 %. The first yard alone 100 to 143 % of its stage, landscape 92 to 127 % |
 | Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 51 to 72 s, landscape 58 to 72 s. The hall 11 to 19 % of the run with 63 to 94 % of yard 4's mobs, landscape 12 to 20 %, 57 to 78 %. The whole 5:06 to 5:25, p90 at most 5:58, landscape 5:08 to 5:31, 6:20 |
 | Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2 |
 | Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 92 % or more, landscape 99 % or more. The still and corner bots fell 37 to 64 % of the mover's kills, landscape 42 to 70 % |
+
+**The lines again, 2026-12-29**, with the set waves and the late mobs in (`npm run yard -- lines`, 24 seeds; none of its stages is one whose number
+moved that day). P3, P4, P8, crowd, yards, hall, mow and stand pass on both screens. The others:
+
+- **P2, stage 3: at the upper edge.** On 96 seeds (from 9000) the casual bot, the Sutra first, wins 46, 64, 59 and 63 % in chapters 3, 8, 13 and 18, landscape
+  55, 50, 61 and 61 %, where the line asks for 40 to 60. Every miss is within chance, but the mean went from about 51 to 58 %, landscape about 57. The skilled bot
+  stays over 80 %. The rows were left: a little easy, and no row is off by itself.
+- **P1 passes but in 18-5 landscape** (58 against 50 %); on 96 seeds it passes there too, 43 against 52 %, and 46 against 47 % in portrait, still the closest.
+- **Length:** the median win of 1-5 and 13-1 in portrait is 18 and 2 seconds under the five minutes.
+- **Signs: four of eighteen are over 12 points**, on 30 to 78 runs each: the Merchant −21 and the Medicine −13 in portrait (−5 and −4 in landscape), the Blood
+  +13 (−7), the Stele +15 (−6 in portrait). They fall on one screen only and mostly change sign, but the Merchant has cost wins in every
+  measurement: the one to measure on 96 seeds.
 
 **What Y1 had passed too easily.** It judged stage 3 only, by the gear of the chapter's first visit. Its length line passed
 by putting 1-1, where every run is won, in with stage 3. Its P3 checked less than the table asked for (neither the hall nor the single yard).
@@ -506,7 +519,7 @@ some stages, held 8 to 15 % of yard 4's. Measured again with the new lines, Y1's
 
 - **The timer still ends the last yard of stages 3 and 5 in chapters 13 and 18** (a median of 72 s) for the casual bot. Elsewhere the lower
   quotas from chapter 8 on (`STAGE.horde.late`) let him open the gates himself.
-- **A few even stages take about five tries** in the journeys (5-4, 14-2, 15-2, 20-2), one more than the design's four. Players will tell whether that is a wall.
+- **A few even stages take about five tries** in the journeys (11-2, 11-4, 12-2), one more than the design's four. Players will tell whether that is a wall.
 - **Taking the Elite's door wherever it shows is worth 12 points in portrait**, the most the line allows.
 
 **The frames** (P5). Chrome at 390×844, 3× pixels, the CPU slowed, the bot playing yard 4 and the hall of 8-5, 18-5 and 20-5 against
@@ -534,7 +547,7 @@ What a slowed desktop cannot show: a phone's graphics chip, its heat, and Safari
 which drove it into the walls, and left its doors and cards partly to chance. It now looks a second ahead, keeps off the walls with the horde
 in reach, takes the Coin first and builds towards evolutions ([yard.md](yard.md) "The stages"). `human`, the same bot with a person's
 reaction and a person's screen, wins within 10 points of it, so the skill the stage rewards is not reaction time. A stage rewards
-skill, about 90 % against about 50 % on the same numbers, and leaves such a player little to beat. That is hard mode's part: there he wins 48 % of his tries over all 100 stages (chapters 38 to 52 %, but 74 % in chapter 1 and 70 % in chapter 19).
+skill, about 90 % against about 50 % on the same numbers, and leaves such a player little to beat. That is hard mode's part: there, in the gear of a chapter later, he wins 51 % of his tries over all 100 stages (chapters 45 to 58 %, but 35 % in chapter 6, 65 % in chapter 1 and 67 % in chapter 19).
 
 Not for bots: whether a person likes choosing doors, and whether the reward strip keeps people playing
 (the share of won stages followed by another, against today's 71 % after a results screen). Those are

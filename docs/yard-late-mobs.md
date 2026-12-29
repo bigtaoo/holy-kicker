@@ -88,7 +88,8 @@ without them, where such runs were on record (chapters 11 to 14 and 16 to 19), a
 | Circling wide, the same | 5 → 10 | 2 → 2 | 144 |
 
 - **A player who fights loses at most a point or two**, no more than chance would give. The trial before the build had shown 54 → 48 % for
-  stage 3 in landscape; that did not come back. Stage 5 in landscape lost 8 points on 24 seeds a chapter, too few to tell from chance: the row to watch.
+  stage 3 in landscape; that did not come back. Stage 5 in landscape lost 8 points on 24 seeds a chapter, too few to tell from chance. On 96 seeds
+  (2026-12-29) chapters 11 to 20 stand at 46 % there, 48 with that day's changes ([yard.md](yard.md) "The stages").
 - **Length and kills do not move:** within 2 s and 2 % for those who fight.
 - **One blow** of the mask or the serpent takes 12 to 49 % of full health, the most on a hero who has run long; an ordinary mob's reaches
   74 % there. All three together did at most 0.5 % of the casual bot's harm in the trial.
@@ -110,7 +111,8 @@ without them, where such runs were on record (chapters 11 to 14 and 16 to 19), a
 - **P1 (the gate camper wins no more than casual): fails as it did before the late mobs**, on 24 seeds in 9 cells of 30 in portrait and 10 in
   landscape, most of them stage 5. The late mobs did not cause it: he wins a little less with them.
 
-**Not measured:** hard mode, challenges, co-op, the journey through all hundred stages, real phones and players.
+**Measured since** (2026-12-29): hard mode, the season trial and the journey ([yard.md](yard.md)), the weekly challenges' loadouts
+([live-ops.md](live-ops.md)). **Not measured:** co-op, real phones and players.
 
 ## 5. Where it is
 

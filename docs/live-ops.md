@@ -214,26 +214,37 @@ everything else stays:
   this order and then from the top; the open field keeps its rotation (`rotationLoadout`), and a week picked by
   hand in `weeklies.ts` overrides both. The open field's loadouts do not carry over: of the ten weeks its
   rotation had next, the skilled bot without gear won none of 8 runs in six. The ten were picked from bot
-  runs on stage 5 of each chapter (2026-12-27; no gear, no mutator, seeds of their own, before the set waves of
-  [yard-map-waves.md](yard-map-waves.md) came to maps 1, 2 and 4, which eight of the ten play on):
+  runs on stage 5 of each chapter on 2026-12-27, before the set waves of [yard-map-waves.md](yard-map-waves.md)
+  came to maps 1, 2 and 4, which eight of them play on. Measured again with those on 2026-12-29: no gear, no
+  mutator, the same 24 seeds (50000 to 50023) for every loadout, wins of 24 in portrait / landscape. `human` is
+  the skilled bot with a person's limits; the last column names seeds both bots won on both screens:
 
-  | | Chapter | Relic, monk | Sutra left out | Bot wins |
-  | --- | --- | --- | --- | --- |
-  | 1 | 1 | fish, fat | halo | 3 of 4 |
-  | 2 | 2 | fish, kicker | lotus | 5 of 8 |
-  | 3 | 1 | beads, novice | halo | 2 of 4 |
-  | 4 | 3 | staff, kicker | lotus | 3 of 8 |
-  | 5 | 1 | ball, fat | lotus | 5 of 8 |
-  | 6 | 2 | bowl, kicker | lotus | 3 of 8 |
-  | 7 | 4 | staff, fat | lotus | 2 of 8 |
-  | 8 | 1 | staff, novice | halo | 3 of 8 |
-  | 9 | 3 | bowl, kicker | lotus | 3 of 8 |
-  | 10 | 4 | staff, kicker | lotus | 3 of 8 |
+  | | Chapter | Relic, monk | Sutra left out | Skilled | Human | Seeds that can be won |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | 1 | fish, fat | halo | 18 / 18 | 13 / 13 | 50000, 50001, 50002 and seven more |
+  | 2 | 2 | fish, kicker | lotus | 12 / 7 | 8 / 3 | 50007, 50012, 50018 |
+  | 3 | 1 | beads, novice | halo | 13 / 13 | 9 / 10 | 50000, 50010, 50011 and three more |
+  | 4 | 3 | staff, kicker | lotus | 9 / 6 | 6 / 8 | 50007, 50011, 50017, 50018 |
+  | 5 | 1 | ball, fat | lotus | 7 / 11 | 4 / 12 | none on both screens |
+  | 6 | 2 | bowl, kicker | lotus | 10 / 8 | 5 / 4 | 50018 |
+  | **7** | 4 | staff, fat | lotus | **1 / 2** | **1 / 1** | none |
+  | 8 | 1 | staff, novice | halo | 16 / 14 | 14 / 12 | 50000, 50001, 50005 and four more |
+  | 9 | 3 | bowl, kicker | lotus | 9 / 7 | 3 / 6 | 50017, 50018 |
+  | 10 | 4 | staff, kicker | lotus | 10 / 7 | 4 / 2 | 50007, 50018 |
 
   Chapter 5 is not in it (2 wins in 140 runs), nor the novice with the ball, who dies in the first waves.
-- **To settle before it is turned on**: a bot run of each coming week on **its own seed**. Everyone plays the
-  week's one seed, and four or eight runs on other seeds do not show that this one can be cleared; a week whose
-  seed cannot gets another `seed` in `weeklies.ts` before it opens. And how hard the daily is with little gear,
+- **The seventh loadout is too hard** and should be replaced before it is turned on; the other nine keep the rule
+  they were picked by, a quarter of the skilled bot's runs. Proposed: **chapter 2, beads, kicker, without the
+  lotus** (skilled 10 / 6, human 4 / 2, seeds 50007 and 50018). The staff in its place is a little easier (10 / 8 and
+  6 / 4) but is already in two rows with that monk. The fat monk wins 0 to 3 of 48 in chapters 2 and 4 with any
+  relic he was tried with, the novice 0 or 1. The best of chapter 4 is the fish with the kicker, 8 / 4.
+- **To settle before it is turned on**: the seeds. Everyone plays the week's one seed. On the own seeds of the 20 weeks from
+  2026-12-28 (2026-12-29; skilled, human and casual, both screens) **nobody won seven weeks**: 2027-02 and 2027-12
+  (loadout 7), 2027-04 and 2027-14 (9), 2027-05 and 2027-15 (10), 2027-17 (2). 2027-01 (6) was won only by the casual bot in
+  landscape. Such a week needs another `seed`, one of the table's. An entry in `weeklies.ts` is played on the open
+  field too, so it can only be written there once stages are live, or stages get a list of seeds of their own; the
+  weeks after 2027-19 and any loadout changed until then are to be run again.
+  And how hard the daily is with little gear,
   above all with `glass`: a bot in almost no gear died in the first wave of stage 2-2 on 3 of 6 seeds (2 of 6
   without a mutator).
 
