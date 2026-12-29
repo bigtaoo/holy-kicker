@@ -19,6 +19,8 @@ import { HudXp } from './hudXp';
 import { HudKick } from './hudKick';
 import type { Spot } from '../../game/dragStick';
 import { HudVariety } from './hudVariety';
+import { StageStripView, type StageStripActions } from './stageStripView';
+import type { StageReward } from './stageStrip';
 import type { CardText } from '../cards/cardText';
 import type { StoryLine } from './story';
 import type { Dir8 } from './gatherNudge';
@@ -56,6 +58,8 @@ export class RunHud implements Screen {
   private readonly variety = new HudVariety();
   private buttons: { pause: Container; fast: Container } | null = null;
   private frame: UiFrame | null = null;
+  /** A won stage's rewards and its two buttons; null until it is won. */
+  private strip: StageStripView | null = null;
   /** The wave counter and the dim lines under it. */
   private readonly column: HudColumn;
   private wave = 0;
@@ -144,7 +148,9 @@ export class RunHud implements Screen {
   private drawOverlay(f: UiFrame): void {
     this.overlay.removeChildren().forEach((c) => c.destroy({ children: true }));
     const paused = this.pause.shown;
-    const offer = this.offer.open;
+    // a won stage's strip leaves nothing to pause, speed up or learn, and takes the buttons' corner
+    const strip = this.strip;
+    const offer = this.offer.open || strip !== null;
     if (this.buttons) this.buttons.pause.visible = this.buttons.fast.visible = !this.down && !offer;
     this.hint = null;
     this.column.hush(offer);
@@ -152,6 +158,7 @@ export class RunHud implements Screen {
     // a panel covers the middle, so a banner then waits out its time unseen
     this.banners.draw(!paused && !this.down && !offer ? this.overlay : null, f);
     this.offer.draw(f, this.overlay);
+    strip?.layout(f);
     // a panel pops in when it opens, not on every redraw while it is up
     const panel = this.down ? 'down' : paused ? 'pause' : null;
     const enter = panel !== null && panel !== this.panelShown;
@@ -164,6 +171,13 @@ export class RunHud implements Screen {
       this.downSpinner = panel.spinner;
       this.overlay.addChild(panel.view);
     }
+  }
+
+  /** The run was a stage, and won: what it paid on a strip, with the way on under it. */
+  showStrip(reward: StageReward, actions: StageStripActions, adAvailable?: Promise<boolean>): void {
+    this.strip = new StageStripView(reward, actions, this.icons, this.keys, adAvailable);
+    this.view.addChild(this.strip.view);
+    if (this.frame) this.drawOverlay(this.frame);
   }
 
   /** Wave 0 is the sandbox, which has no counter and no levels. */
@@ -187,6 +201,11 @@ export class RunHud implements Screen {
   /** The run's clock under the counter against a best in tenths (0 for none); null hides it. */
   setTimer(best: number | null): void {
     this.column.setTimer(best);
+  }
+
+  /** The yard the hero is in, of how many, and how far through it he is in percent, null for a stage's hall (hudColumn.ts). */
+  setYard(n: number, total: number, done: number | null, stage = false): void {
+    this.column.setYard(n, total, done, stage);
   }
 
   /** The simulated tick the clock reads. */
@@ -224,14 +243,14 @@ export class RunHud implements Screen {
     this.xp.set(level, share);
   }
 
-  /** The run's wayside trial and curses (engine 67), every frame; `bossUp` hides the trial. */
-  setVariety(v: Variety | undefined, bossUp: boolean): void {
-    this.variety.update(v, bossUp, this.barUp);
+  /** The run's wayside trial and curses (engine 67), every frame; `bossUp` hides the trial, `kills` is what a felling one asks for. */
+  setVariety(v: Variety | undefined, bossUp: boolean, kills?: number): void {
+    this.variety.update(v, bossUp, this.barUp, kills);
   }
 
   /** The Holy Kick's charge out of `full`, every frame; undefined shows no ring. */
   setKick(charge: number | undefined, full: number): void {
-    this.kick.set(charge, full);
+    this.kick.set(this.strip ? undefined : charge, full);
   }
 
   /** The kick's ring on screen, for the stick (DragStick.kickAt); null while it does not show. */
@@ -270,8 +289,8 @@ export class RunHud implements Screen {
   }
 
   /** One short line across the middle: a card the first run took or its player picked first, its first elite down. */
-  say(line: string): void {
-    this.banners.say(line);
+  say(line: string, under: string | null = null): void {
+    this.banners.say(line, under);
   }
 
   /** A stamp with rays where the banner goes: the first elite down. */
@@ -336,6 +355,7 @@ export class RunHud implements Screen {
     this.clock += dt;
     if (this.downSpinner) spin(this.downSpinner, this.clock);
     this.offer.update(dt);
+    this.strip?.update(dt);
     this.hint?.update(this.clock);
     if (this.pause.update(dt)) this.relayout();
     // a banner waits out the card choice and the picked card's exit
@@ -354,7 +374,7 @@ export class RunHud implements Screen {
 
   /** The game went to the background: opens the pause panel unless a panel is already up. */
   pauseForHost(): void {
-    if (!this.pause.shown && !this.down && !this.offer.open) this.setPaused(true);
+    if (!this.pause.shown && !this.down && !this.offer.open && !this.strip) this.setPaused(true);
   }
 
   private relayout(): void {
@@ -392,6 +412,7 @@ export class RunHud implements Screen {
    * Escape gives up on the death panel, Escape (or P) pauses and resumes, and Enter resumes.
    */
   key(code: string, repeat: boolean): void {
+    if (this.strip) return this.strip.key(code, repeat);
     if (this.offer.open && !this.pause.shown && !this.down) return this.offer.key(code, repeat);
     const k = panelKey(code, repeat);
     if (!k || this.down === 'playing') return;

@@ -1,4 +1,5 @@
-import { DROPS, EVOLVE, FP, MARSH, TICK_RATE, type SimEvent, type SimState } from '@hk/engine';
+import { DROPS, EVOLVE, FP, TICK_RATE, type SimEvent, type SimState } from '@hk/engine';
+import { mapOf } from '@hk/engine/chapters';
 import type { ArsenalView } from './arsenalView';
 import { latchFx, mosquitoFx, snowburstFx, thawFx } from './bogFrostFx';
 import type { BossStage } from './bossStage';
@@ -11,7 +12,7 @@ import type { HitFeedback } from './hitFeedback';
 import type { HordeView } from './hordeView';
 import type { KickView } from './kickView';
 import type { KillCamView } from './killCamView';
-import { altarFx, burstFx, lateMobFx, propBreakFx, soldiersFx } from './groundFx';
+import { altarFx, burstFx, jarBreakFx, lateMobFx, propBreakFx, soldiersFx } from './groundFx';
 import { drumFx, escapeFx, hookedFx, pairFx, peddlerFx, rageFx } from './marketPeakFx';
 import type { LowHealthView } from './lowHealthView';
 import type { Shake } from './shake';
@@ -120,7 +121,7 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
         v.summons.on(e);
         break;
       case 'mosquitoes':
-        mosquitoFx(v.fx.pool, e.x / FP, e.y / FP, MARSH.mosquito.radius / FP);
+        mosquitoFx(v.fx.pool, e.x / FP, e.y / FP, e.radius / FP);
         break;
       case 'latch':
         latchFx(v.fx.pool, e.x / FP, e.y / FP);
@@ -134,6 +135,9 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       // the late ground (groundFx.ts): its blows, props breaking, the map's moments, the late mobs winding up
       case 'burst':
         burstFx(v.fx.pool, e.kind, e.x / FP, e.y / FP, e.radius / FP);
+        break;
+      case 'jarBreak':
+        jarBreakFx(v.fx.pool, mapOf(s.config.chapter), e.x / FP, e.y / FP);
         break;
       case 'propBreak':
         propBreakFx(v.fx.pool, e.kind, e.x / FP, e.y / FP);
@@ -162,6 +166,9 @@ export function reactTo(v: EventViews, events: readonly SimEvent[], s: SimState)
       case 'drum':
         drumFx(v.fx.pool, e.x / FP, e.y / FP);
         v.horde.beat(e.x / FP, e.y / FP, e.radius / FP);
+        break;
+      case 'yardOpen': // the doors swing open
+        v.shake.blow();
         break;
       case 'hooked':
         hookedFx(v.fx.pool, e.x / FP, e.y / FP);

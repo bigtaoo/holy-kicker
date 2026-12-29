@@ -1,6 +1,8 @@
 import { ELITE, HURT, WOLF_LEADER } from '../config';
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
+import { chargePercent } from '../stage';
+import { waysOf } from '../obstacles';
 import type { Elite, SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
 import { stepToadKing } from './marsh';
@@ -51,7 +53,8 @@ function stepElite(s: SimState, e: Elite, events: SimEvent[], hurt: HurtFn): voi
     e.x += e.vx;
     e.y += e.vy;
     const lane2 = ELITE.laneHalf * ELITE.laneHalf;
-    for (const p of s.players) if (!p.dead && dist2(p.x - e.x, p.y - e.y) < lane2) hurt(p.owner, HURT.charge, 'charge', e.x, e.y);
+    const value = Math.trunc((HURT.charge * chargePercent(s.config, s.wave)) / 100);
+    for (const p of s.players) if (!p.dead && dist2(p.x - e.x, p.y - e.y) < lane2) hurt(p.owner, value, 'charge', e.x, e.y);
     if (e.t >= DASH_TICKS) enter(e, 'rest');
   } else if (e.phase === 'rest') {
     if (e.t >= ELITE.rest) {
@@ -77,7 +80,7 @@ function stepElite(s: SimState, e: Elite, events: SimEvent[], hurt: HurtFn): voi
       e.vy = Math.trunc(((p.y - e.y) * ELITE.dashSpeed) / d);
     } else {
       stepHorde([e], s.players, { speed: walkSpeed(s, e, wolf ? WOLF_LEADER.speed : ELITE.speed), stopDist: ELITE.stopDist, sep: 0,
-        queue: false });
+        queue: false, way: waysOf(s) });
     }
   }
 }

@@ -1,12 +1,16 @@
 import { CURSE_IDS, SITE_KINDS, VARIETY, WARE_IDS, type CurseId, type SiteKind, type Variety, type WareId } from '../config';
 import type { Card } from '../content';
 import type { SimEvent, WaysideResult } from '../events';
+import { bloodPicks, SIGN_YARD, trialKills } from '../doors';
 import { dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
 import { deal, handDone } from './build';
+import { coinKills } from './coinYard';
 import { curseHeal } from './curses';
 import { kickFull } from '../kick';
+import { stageRun, yardWave } from '../stage';
+import { YARD } from '../yard';
 import { bossUp, isBossWave, isEliteWave, isMidBoss, isShrineWave } from './waves';
 
 // Run variety (docs/run-variety.md, engine 67): on VARIETY.siteWaves a wayside site stands near the
@@ -15,6 +19,8 @@ import { bossUp, isBossWave, isEliteWave, isMidBoss, isShrineWave } from './wave
 // (siteCard takes the pick), the bell sets a trial (fell VARIETY.trial.kills in time, or take no
 // blow) that pays copper. Never on an elite, boss or shrine wave; the bell's trial
 // waits while a boss stands. Every draw is from s.ai; nothing here runs without s.variety.
+// On a stage (stage.ts) no site stands on the field and no wave brings one: the signs over the
+// doors do (doors.ts), with the same cards (signHand), trial and curses.
 
 function event(events: SimEvent[], kind: SiteKind, result: WaysideResult, x: number, y: number): void {
   events.push({ type: 'wayside', kind, result, x, y });
@@ -54,17 +60,20 @@ function spotNear(s: SimState, p: Player): { x: number; y: number } {
   return { x: p.x + Math.trunc((cosB(a) * r) / TRIG_ONE), y: p.y + Math.trunc((sinB(a) * r) / TRIG_ONE) };
 }
 
+/** What a site of `kind` offers: a merchant's wares or the curses of a stele not held yet, as indexes. */
+function goodsOf(s: SimState, v: Variety, kind: SiteKind): number[] {
+  if (kind === 'merchant') return distinct(s, VARIETY.merchant.wares, WARE_IDS.length, 0);
+  if (kind !== 'stele') return [];
+  let held = 0;
+  for (const c of v.curses) held |= 1 << CURSE_IDS.indexOf(c.id);
+  return distinct(s, VARIETY.curse.offer, CURSE_IDS.length, held);
+}
+
 function place(s: SimState, v: Variety, events: SimEvent[], kind: SiteKind): void {
   const p = s.players.find((q) => !q.dead) ?? s.players[0];
   const at = spotNear(s, p);
-  let goods: number[] = [];
-  if (kind === 'merchant') goods = distinct(s, VARIETY.merchant.wares, WARE_IDS.length, 0);
-  if (kind === 'stele') {
-    let held = 0;
-    for (const c of v.curses) held |= 1 << CURSE_IDS.indexOf(c.id);
-    goods = distinct(s, VARIETY.curse.offer, CURSE_IDS.length, held);
-    if (goods.length === 0) return;
-  }
+  const goods = goodsOf(s, v, kind);
+  if (kind === 'stele' && goods.length === 0) return;
   v.site = { kind, x: at.x, y: at.y, t: 0, life: VARIETY.site.life, goods };
   v.met++;
   event(events, kind, 'up', at.x, at.y);
@@ -101,15 +110,19 @@ function healthOf(s: SimState): number {
   return hp;
 }
 
+function startTrial(s: SimState, v: Variety, events: SimEvent[], x: number, y: number): void {
+  const fell = s.ai.int(2) === 0;
+  const t = VARIETY.trial;
+  v.trial = { kind: fell ? 'fell' : 'unhit', left: fell ? t.fellTicks : t.unhitTicks, felled: 0, hp: healthOf(s) };
+  event(events, 'bell', 'trial', x, y);
+}
+
 function open(s: SimState, v: Variety, events: SimEvent[], p: Player): void {
   const site = v.site!;
   v.site = null;
   v.opened++;
   if (site.kind === 'bell') {
-    const fell = s.ai.int(2) === 0;
-    const t = VARIETY.trial;
-    v.trial = { kind: fell ? 'fell' : 'unhit', left: fell ? t.fellTicks : t.unhitTicks, felled: 0, hp: healthOf(s) };
-    event(events, 'bell', 'trial', site.x, site.y);
+    startTrial(s, v, events, site.x, site.y);
     return;
   }
   p.offer = handOf(site.kind, site.goods);
@@ -143,13 +156,12 @@ function standing(s: SimState, v: Variety, events: SimEvent[]): void {
 function trialStep(s: SimState, v: Variety, events: SimEvent[]): void {
   const t = v.trial!;
   if (bossUp(s)) return;
-  const lead = s.players.find((q) => !q.dead) ?? s.players[0];
   let won: boolean;
   let lost: boolean;
   t.left--;
   if (t.kind === 'fell') {
     for (const e of events) if (e.type === 'mobDown' || e.type === 'eliteDown') t.felled++;
-    won = t.felled >= VARIETY.trial.kills;
+    won = t.felled >= trialKills(s.config);
     lost = !won && t.left <= 0;
   } else {
     const hp = healthOf(s);
@@ -157,18 +169,58 @@ function trialStep(s: SimState, v: Variety, events: SimEvent[]): void {
     t.hp = hp;
     won = !lost && t.left <= 0;
   }
-  if (!won && !lost) return;
+  if (won || lost) trialDone(s, v, events, won);
+}
+
+function trialDone(s: SimState, v: Variety, events: SimEvent[], won: boolean): void {
+  const lead = s.players.find((q) => !q.dead) ?? s.players[0];
   v.trial = null;
   event(events, 'bell', won ? 'won' : 'lost', lead.x, lead.y);
   if (!won) return;
-  v.copper += VARIETY.trial.prize;
+  if (stageRun(s.config)) yardCopper(s, SIGN_YARD.copper.bell);
+  else v.copper += VARIETY.trial.prize;
+}
+
+/** The yard is cleared with its trial still on: nobody is left to strike him, nor to fell. */
+export function closeTrial(s: SimState, events: SimEvent[]): void {
+  const v = s.variety;
+  if (v?.trial) trialDone(s, v, events, v.trial.kind === 'unhit');
+}
+
+/** `percent` percent of the copper a cleared yard pays goes to the run's, in its waves of copper. */
+export function yardCopper(s: SimState, percent: number): void {
+  if (s.variety) s.variety.copper += Math.trunc((YARD.waves * percent) / 100);
+}
+
+/** The cards of the door sign `kind` (Merchant, Blood altar, Stele) open for hero `p`. */
+export function signHand(s: SimState, events: SimEvent[], p: Player, kind: SiteKind): void {
+  const v = s.variety;
+  if (!v) return;
+  v.met++;
+  v.opened++;
+  p.hand = false;
+  p.offer = handOf(kind, goodsOf(s, v, kind));
+  event(events, kind, 'open', p.x, p.y);
+}
+
+/** What the door's sign does while its yard is fought: the swarm yard's kills, and the Bell's trial as its wave starts. */
+function signStep(s: SimState, v: Variety, events: SimEvent[]): void {
+  const sign = s.yard?.stage?.sign;
+  if (sign === 'coin') coinKills(s, events);
+  // the tick after a wave has begun is the first with waveT 0
+  if (sign !== 'bell' || s.waveT !== 0 || yardWave(s.wave) !== SIGN_YARD.bellWave) return;
+  const lead = s.players.find((q) => !q.dead) ?? s.players[0];
+  v.met++;
+  v.opened++;
+  startTrial(s, v, events, lead.x, lead.y);
 }
 
 /** Sites and trials, once the tick's kills are in (before the waves). */
 export function varietySystem(s: SimState, events: SimEvent[]): void {
   const v = s.variety;
   if (!v || s.outcome !== 'playing') return;
-  if (s.wave !== v.wave) waveStart(s, v, events);
+  if (stageRun(s.config)) signStep(s, v, events);
+  else if (s.wave !== v.wave) waveStart(s, v, events);
   if (v.site) standing(s, v, events);
   if (v.trial) trialStep(s, v, events);
 }
@@ -193,6 +245,8 @@ export function siteCard(s: SimState, events: SimEvent[], p: Player, index: numb
   } else if (card.id === 'blood') {
     p.hp = Math.max(1, p.hp - Math.max(1, Math.trunc((p.hp * VARIETY.bloodPercent) / 100)));
     p.offer = deal(s, p);
+    const st = s.yard?.stage;
+    if (st) st.picks[p.owner] += bloodPicks(s.config) - 1;
     result = 'blood';
   } else if (card.id !== 'walk') {
     ware(s, events, p, card.id as WareId);

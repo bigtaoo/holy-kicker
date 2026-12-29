@@ -2,7 +2,7 @@ import { MongoBulkWriteError, MongoClient, MongoServerError, type Collection, ty
 import type { Audience } from './audience';
 import { counted, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { challengeUpdate, freshDoc, settleDoc, standing, topRuns, waiting } from './challengeDocs';
-import { boardStanding, boardUpdate, holdsPlace, newBest, ownState, settleBoardDoc, shown, type BoardDoc } from './boardDocs';
+import { boardStanding, boardUpdate, holdsPlace, newBest, ownState, settleBoardDoc, shown, unranked, type BoardDoc } from './boardDocs';
 import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch,
   type Game, type GateRule, type PickWire, type Host, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
 import { dayOf } from './rules';
@@ -177,6 +177,8 @@ export class MongoStore implements Store {
   }
 
   async submitRun(run: RunEntry, tag: string, replay: ReplayWire | null, now: number): Promise<RunTaken> {
+    const none = unranked(run, now);
+    if (none) return none;
     const board = runBoard(run);
     const _id = `${board}/${tag}`;
     const old = await this.best.findOne({ _id }, NO_REPLAY);

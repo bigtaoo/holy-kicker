@@ -18,6 +18,8 @@ export interface FakeServer {
   hang: boolean;
   /** What GET /v1/gate answers (net/gate.ts); a 404 (so play) when unset. */
   gate?: 'play' | 'reload' | 'stop';
+  /** Whether that answer sends the build back to the open field. */
+  field?: true;
   fetch: typeof fetch;
 }
 
@@ -38,7 +40,7 @@ export function fakeServer(calls: string[] = []): FakeServer {
     const body = typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {};
     if (path === '/v1/events') server.batches.push(body as never);
     if (path === '/v1/runs') return reply(200, { rank: 1 });
-    if (path === '/v1/gate' && server.gate) return reply(200, { action: server.gate });
+    if (path === '/v1/gate' && server.gate) return reply(200, { action: server.gate, field: server.field });
     if (!path.startsWith('/v1/cloud/')) return reply(path === '/v1/events' ? 200 : 404, path === '/v1/events' ? {} : undefined);
     const op = path.split('/').pop();
     if (op === 'new') {

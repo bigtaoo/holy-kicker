@@ -5,6 +5,7 @@ import type { FoeId } from './foes';
 import { addDrops, grantRelics, rollDrops, type Drop } from './gear';
 import { noteMastery } from './mastery';
 import type { SaveData } from './save';
+import { hardStagesOpen, withChapters } from './stages';
 import { trainingStats } from './training';
 import { earnedSutras, newUnlocks, sutraBits, unlockedRelics, type Unlock } from './unlocks';
 import type { Haul } from './haul';
@@ -48,6 +49,17 @@ export interface RunResult {
 
 interface ChestReward extends Chest {
   index: number;
+}
+
+/** A stage's run, as the results name it: its name ("8-3"), and the yards it went through. */
+export interface StageNote {
+  name: string;
+  /** The yard it ended in, of how many (the hall among them), and how much of that yard was done (null: all). */
+  n: number;
+  total: number;
+  done: number | null;
+  /** The yards cleared, without the hall. */
+  cleared: number;
 }
 
 export interface Reward {
@@ -103,6 +115,8 @@ export interface Reward {
   /** Lanterns the run added to a running lantern track, and a copper bounty's rate in percent, set after settling (events.ts eventRun). */
   lanterns?: number;
   bounty?: number;
+  /** The stage the run played, in place of the wave it reached, set after settling. */
+  stage?: StageNote | null;
   /** An ended lantern track's steps the run's first lanterns for a new one paid (events.ts eventRun's `carried`). */
   carried?: Haul | null;
 }
@@ -136,9 +150,9 @@ export function isCleared(save: SaveData, chapter: number, hard = false): boolea
   return hard ? (save.hardBest[chapter - 1] ?? 0) >= BALANCE.waves : save.cleared >= chapter;
 }
 
-/** A chapter's hard mode opens with three stars on its normal mode. */
+/** A chapter's hard mode opens with three stars on its normal mode, or twelve on its five yard stages (stages.ts). */
 export function hardOpenAt(save: SaveData, chapter: number): boolean {
-  return (save.stars[chapter - 1] ?? 0) >= 3;
+  return (save.stars[chapter - 1] ?? 0) >= 3 || hardStagesOpen(save, chapter);
 }
 
 /** Hard chapters cleared, in any order. */
@@ -237,13 +251,6 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   // the merchant's price comes out of the run's copper, never below none
   const copper = Math.max(0, Math.round((base * more) / 100) + offering + altar + wayside + curses);
 
-  let level = save.level;
-  let xp = save.xp + waves * BALANCE.xpPerWave;
-  while (xp >= xpToNext(level)) {
-    xp -= xpToNext(level);
-    level++;
-  }
-
   const won = waves >= BALANCE.waves;
   // the short first run, played to its end: paid like the waves it cleared, but no clear, stars or grit
   const intro = !won && first && waves >= short;
@@ -260,12 +267,8 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   const best = was.best.map((b, k) => (k === i ? Math.max(b, waves) : b));
   const claimedAll = was.chests.map((c, k) => (k === i ? claimed : c));
   const starsAll = was.stars.map((v, k) => (k === i ? Math.max(v, stars) : v));
-  const next: SaveData = {
+  const { save: next, ...counted } = creditRun(save, {
     ...save,
-    firstRunDone: true,
-    level,
-    xp,
-    copper: save.copper + copper,
     // a first clear on the normal track moves the lobby on to the chapter it just unlocked
     chapter: !hard && firstClear ? Math.min(BALANCE.chapters, run.chapter + 1) : save.chapter,
     hard: !hard && firstClear ? false : save.hard,
@@ -276,14 +279,8 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
     hardBest: hard ? best : save.hardBest,
     hardChests: hard ? claimedAll : save.hardChests,
     hardStars: hard ? starsAll : save.hardStars,
-    runs: save.runs + 1,
-    kills: save.kills + Math.max(0, Math.floor(run.kills ?? 0)),
-    ...codexOf(save, run),
-    gear: grantRelics(addDrops(save.gear, drops), relics),
     grit,
-  };
-  next.sutras = sutraBits(earnedSutras(next));
-  if (run.relic) ({ mastery: next.mastery, jade: next.jade } = noteMastery(next, run.relic, waves));
+  }, run, { waves, copper, drops });
   const reward = {
     copper,
     offering,
@@ -292,16 +289,13 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
     curses,
     chests,
     xp: waves * BALANCE.xpPerWave,
-    levelsGained: level - save.level,
     firstClear,
     intro,
     stars,
     bestStars,
     hardUnlocked,
     hard,
-    unlocks: newUnlocks(save, next),
-    newCodex: tabLock(next, 'codex') ? [] : next.codex.filter((id) => !save.codex.includes(id)),
-    newcomer: save.cleared === 0,
+    ...counted,
     newBest: waves > was.best[i],
     best: was.best[i],
     drops,
@@ -311,8 +305,46 @@ export function settleRun(save: SaveData, run: RunResult, rand: () => number = M
   return { save: next, reward };
 }
 
+/** What creditRun tells of the run for its reward. */
+export type Counted = Pick<Reward, 'levelsGained' | 'unlocks' | 'newCodex' | 'newcomer'>;
+
+/**
+ * What every run of the climb counts, a chapter's and a stage's alike (stageSettle.ts): `paid` (the waves it
+ * stands for, its copper and drops) and what it did, put into `now`, the save with the run's own clear,
+ * chests and grit in it already; `was` is the save before the run, which the unlocks are told against.
+ */
+export function creditRun(was: SaveData, now: SaveData, run: Pick<RunResult, 'evolved' | 'foes' | 'kills' | 'relic'>,
+  paid: { waves: number; copper: number; drops: readonly Drop[] }): Counted & { save: SaveData } {
+  let level = was.level;
+  let xp = was.xp + paid.waves * BALANCE.xpPerWave;
+  while (xp >= xpToNext(level)) {
+    xp -= xpToNext(level);
+    level++;
+  }
+  const next: SaveData = {
+    ...now,
+    firstRunDone: true,
+    level,
+    xp,
+    copper: was.copper + paid.copper,
+    runs: was.runs + 1,
+    kills: was.kills + Math.max(0, Math.floor(run.kills ?? 0)),
+    ...codexOf(was, run),
+    gear: grantRelics(addDrops(was.gear, paid.drops), unlockedRelics(now)),
+  };
+  next.sutras = sutraBits(earnedSutras(next));
+  if (run.relic) ({ mastery: next.mastery, jade: next.jade } = noteMastery(next, run.relic, paid.waves));
+  return {
+    save: withChapters(next),
+    levelsGained: level - was.level,
+    unlocks: newUnlocks(was, next),
+    newCodex: tabLock(next, 'codex') ? [] : next.codex.filter((id) => !was.codex.includes(id)),
+    newcomer: was.cleared === 0,
+  };
+}
+
 /** The rewarded ad on the results screen pays the run's copper a second time. */
-export function doubleCopper(save: SaveData, reward: Reward): SaveData {
+export function doubleCopper(save: SaveData, reward: Pick<Reward, 'copper'>): SaveData {
   return { ...save, copper: save.copper + reward.copper };
 }
 

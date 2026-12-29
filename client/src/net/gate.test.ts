@@ -82,6 +82,52 @@ describe('gate', () => {
     expect(await new Gate(BUILD, kv, backend(new Error('offline')).fetcher).check()).toBe('play');
   });
 
+  it('hears the open field beside any action, and remembers it for this build until an answer comes without it', async () => {
+    const kv = new MemoryStore();
+    const asked = async (reply: unknown, build = BUILD) => {
+      const gate = new Gate(build, kv, backend(reply).fetcher);
+      expect(gate.field).toBe(false);
+      return [await gate.check(), gate.field];
+    };
+    const offline = new Error('offline');
+    expect(await asked(offline)).toEqual(['play', false]);
+    expect(await asked({ action: 'play', field: true })).toEqual(['play', true]);
+    // offline, failing or nonsense: what was said last holds, for this build alone
+    for (const reply of [offline, 500, { action: 'explode' }]) expect(await asked(reply)).toEqual(['play', true]);
+    expect(await asked(offline, { ...BUILD, build: '0.0.1+def5678' })).toEqual(['play', false]);
+    // a stop and the open field are kept and lifted apart
+    expect(await asked({ action: 'stop', field: true })).toEqual(['stop', true]);
+    expect(await asked(offline)).toEqual(['stop', true]);
+    expect(await asked({ action: 'play', field: true })).toEqual(['play', true]);
+    expect(await asked({ action: 'stop' })).toEqual(['stop', false]);
+    expect(await asked(offline)).toEqual(['stop', false]);
+    expect(await asked({ action: 'reload', field: true })).toEqual(['reload', true]);
+    expect(await asked({ action: 'play' })).toEqual(['play', false]);
+    expect(await asked(offline)).toEqual(['play', false]);
+  });
+
+  it('sends no other host to the open field, and lets the dev switch pretend it', async () => {
+    const { urls, fetcher } = backend({ action: 'play', field: true });
+    const ios = new Gate({ ...BUILD, host: 'ios' }, new MemoryStore(), fetcher);
+    expect([await ios.check(), ios.field]).toEqual(['play', false]);
+    expect(urls).toEqual([]);
+    const dev = new Gate({ ...BUILD, base: null }, new MemoryStore());
+    expect([await dev.check('field'), dev.field]).toEqual(['play', true]);
+    // and holds it through the lobby's next ask
+    expect([await dev.check(), dev.field]).toEqual(['play', true]);
+  });
+
+  it('answers for this launch even when the device cannot keep it', async () => {
+    const broken = { getItem: () => null, setItem: () => {
+      throw new Error('full');
+    }, removeItem: () => undefined };
+    const { fetcher } = backend({ action: 'play', field: true });
+    const gate = new Gate(BUILD, broken, fetcher);
+    expect([await gate.check(), gate.field]).toEqual(['play', true]);
+    fetcher.mockRejectedValue(new Error('offline'));
+    expect([await gate.check(), gate.field]).toEqual(['play', true]);
+  });
+
   it('reloads on the web only, and never into the same build twice', async () => {
     const kv = new MemoryStore();
     const gate = new Gate(BUILD, kv, backend({ action: 'reload' }).fetcher);
@@ -137,8 +183,9 @@ describe('GateRecheck', () => {
     const at = { now: 1_000, run: false };
     const check = vi.fn(async () => answers.shift() ?? 'play');
     const shown: string[] = [];
-    const r = new GateRecheck({ check }, () => at.now, (a) => shown.push(a), () => at.run);
-    return { at, check, shown, r };
+    const heard = vi.fn();
+    const r = new GateRecheck({ check }, () => at.now, (a) => shown.push(a), () => at.run, heard);
+    return { at, check, shown, heard, r };
   }
   const settle = () => new Promise((done) => setTimeout(done, 0));
 
@@ -165,17 +212,28 @@ describe('GateRecheck', () => {
   });
 
   it('never puts the page over a run: an answer that lands in one waits for the next lobby, which asks at once', async () => {
-    const { at, check, shown, r } = rig('reload', 'reload');
+    const { at, check, shown, heard, r } = rig('reload', 'reload');
     at.now += GATE_RECHECK_MS;
     r.lobby();
     at.run = true;
     await settle();
     expect(shown).toEqual([]);
+    // nor does the path change under it
+    expect(heard).not.toHaveBeenCalled();
     at.run = false;
     r.lobby();
     await settle();
     expect(check).toHaveBeenCalledTimes(2);
     expect(shown).toEqual(['reload']);
+    expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it('tells of every answer that comes in the lobby, a plain play too', async () => {
+    const { at, heard, r } = rig('play');
+    at.now += GATE_RECHECK_MS;
+    r.lobby();
+    await settle();
+    expect(heard).toHaveBeenCalledOnce();
   });
 
   it('asks again later when the gate throws', async () => {

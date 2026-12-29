@@ -1,4 +1,4 @@
-import { isShrineWave, type HurtSource, type MonkId } from '@hk/engine';
+import { isShrineWave, type HurtSource, type MonkId, type SimState } from '@hk/engine';
 import { BALANCE } from '../../meta/balance';
 import type { RunPast } from '../../meta/falls';
 import { chestWaves } from '../../meta/progress';
@@ -78,6 +78,11 @@ export function expectedLevel(wave: number): number {
 /** The cause of a fall on `wave` at `level`, from the last blow's source (null if none was seen). */
 export function deathCause(src: HurtSource | null, level: number, wave: number): DeathCause {
   return level <= expectedLevel(wave) - BALANCE.fall.levelGap ? 'level' : causeOf(src);
+}
+
+/** The wave a fall is judged by; 0 on a stage, which shows no waves and has levels of its own. */
+export function fallWave(s: SimState): number {
+  return s.yard?.stage ? 0 : s.wave;
 }
 
 /** Order among goals equally near: the chapter clear first, the shrine last. */

@@ -1,6 +1,6 @@
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-import { Engine, mapOf, quantizeMove, startAt, takeReplay, TICK_RATE, type LocalInputSource, type MonkId, type PlayerCommand, type Replay,
-  type SimEvent, type SimState } from '@hk/engine';
+import { Engine, FP, mapOf, quantizeMove, serpentGate, startAt, takeReplay, terrainOf, TICK_RATE, type LocalInputSource, type MonkId,
+  type PlayerCommand, type Replay, type SimEvent, type SimState } from '@hk/engine';
 import type { Platform } from '../platform/types';
 import { STICK_RADIUS, type DragStick } from './dragStick';
 import { hoverMove, steer } from './hoverSteer';
@@ -17,11 +17,11 @@ import { makeShadow, shadowTexture, sizeShadow } from './shadow';
 import type { SceneOptions } from './scene';
 import type { LevelSettings } from './quality';
 import { computeViewport, type Viewport, wideScreen } from './viewport';
-import { uiFrame } from '../ui/layout/uiLayout';
+import { uiFrame, type UiFrame } from '../ui/layout/uiLayout';
 import { LEFT_HAND_SHIFT, hudRows } from '../ui/hud/hudLayout';
 import { handed } from '../ui/layout/hands';
 import { Autoplay, RUSH_SPEED } from './autoplay';
-import { LOCKED_CAMERA, SMOOTH_CAMERA, ease, snapToPixel } from './camera';
+import { LOCKED_CAMERA, SMOOTH_CAMERA, ease, snapToPixel, type Vec } from './camera';
 import { Shake } from './shake';
 import { FixedStep, lerpX, lerpY } from './fixedStep';
 import { releaseBaked } from './bake';
@@ -30,6 +30,8 @@ import type { Art } from './artTypes';
 import { wornRig } from './dyedRig';
 import { frameWork } from './frameWork';
 import { openingZoom, SlowMo, type BeatKind } from './slowMo';
+import { WonWalk } from './wonWalk';
+import { YardView } from './yardView';
 import { drawStick, heroBacking, hurtTint, layStage, makeRing, sideGround, stickSprites } from './stageArt';
 import { DevReadout } from './devReadout';
 import { sortSteadily } from './steadySort';
@@ -88,6 +90,7 @@ export class Game {
    * and the world's transform the numbers fade under it by.
    */
   private hudBands: [HudBand, HudBand, HudBand] | null = null;
+  private uiScale = 1; // screen pixels per UI unit
   private readonly hudView: HudView = { band: null, x: 0, y: 0, k: 1 };
   private readonly world = new Container({ isRenderGroup: true }); // y-sorted each frame: a group keeps the stage's list cached
   private readonly playMask = new Graphics();
@@ -100,6 +103,13 @@ export class Game {
   private readonly shadowPose = { x: 0, y: 0, rx: 0, ry: 0 };
   /** The bodies, weapons, spells and effects in the world, the kill cam and the low-health look (runViews.ts). */
   private readonly v: RunViews;
+  /** The yards' walls, gates and doors (yardView.ts); null on any other run. */
+  private readonly yard: YardView | null;
+  /** The hero's walk out of a won stage; null until its way opens. */
+  private wonWalk: WonWalk | null = null;
+  /** What a won stage's strip covers of the frame's foot, in UI units and in pixels. */
+  private wayFoot: ((f: UiFrame) => number) | null = null;
+  private foot = 0;
   /** World point the camera centres on; trails the hero under the smooth camera. */
   private readonly camPos = { x: 0, y: 0 };
   readonly shake = new Shake(); // the shell turns it off for players who set it so
@@ -164,7 +174,7 @@ export class Game {
 
     sortSteadily(this.world);
     const stage = art.stages[Math.min(mapOf(setup.chapter), art.stages.length) - 1];
-    const mist = layStage(this.world, app.renderer, stage, { chapter: setup.chapter, cam: this.camPos,
+    const { ground, mist } = layStage(this.world, app.renderer, stage, { chapter: setup.chapter, cam: this.camPos,
       heroAt: () => this.hero.view.position, deco: scene.deco, mist: scene.mist, arena: !!s.config.arena });
     const shadowTex = shadowTexture(app.renderer);
     const monk = setup.monk ?? 'kicker';
@@ -181,6 +191,9 @@ export class Game {
         this.hurtFlash = HURT_FLASH;
         this.alarmT = ALARM_TIME;
       } });
+    this.yard = s.yard && art.yard ?
+      new YardView(this.world, ground, setup.chapter, !!s.config.wide, s.yard, art.yard, shadowTex, () => terrainOf(this.engine.state)) :
+      null;
     this.taps = stick.taps;
     this.offKey = platform.onKey?.((code, repeat) => code === 'Space' && !repeat && (this.kickKey = true));
 
@@ -232,6 +245,8 @@ export class Game {
     const f = uiFrame(vp, this.platform.safeInsets());
     // a landscape frame lifts the bars to just under the build strip (hudLayout.ts)
     this.bars.y = f.y - vp.playY + (hudRows(f).bossTop - BOSS_BAR_TOP) * f.scale;
+    this.uiScale = f.scale;
+    this.foot = this.wayFoot ? vp.playY + vp.playH - f.y - (f.h - this.wayFoot(f)) * f.scale : 0;
     const rows = hudRows(f);
     const shift = handed() === 'left' ? LEFT_HAND_SHIFT : 0;
     const band = (bar: number) => hudBand(f.x - vp.playX, f.y - vp.playY, f.scale, rows.waveY, bar, shift);
@@ -307,6 +322,8 @@ export class Game {
       const cam = this.v.downCam.step(this.paused ? 0 : real, this.stick.presses);
       const dt = s.outcome === 'won' && !this.paused && !this.watchEnd ? real : cam;
       this.draw(this.loop.alpha, dt, this.paused ? 0 : this.v.downCam.busy ? dt : real);
+      // last, as going through the door ends this game
+      if (!this.paused) this.wonWalk?.update(real, this.moveInput());
       return;
     }
     // the Holy Kick's hit-stop: a beat with the sim and the view held
@@ -338,10 +355,26 @@ export class Game {
     return this.autoplay?.rushing(this.engine.state) ?? false;
   }
 
-  /** The local stick, keys or hovering mouse for the next tick, quantized at the input edge. */
-  private command() {
+  /**
+   * Opens the way out of a won stage's hall: the hero walks on, in the view alone, and `through` is called
+   * once as he goes through the door. `foot` is what the strip covers of the frame's foot, UI units.
+   */
+  openWay(foot: (f: UiFrame) => number, through: () => void): void {
+    this.wonWalk = new WonWalk(this.engine.state, this.loop.alpha, through);
+    this.wayFoot = foot;
+    this.screenKey = '';
+  }
+
+  /** Where the player steers now: the stick, the keys or a hovering mouse; nowhere while the bot plays. */
+  private moveInput(): Vec {
+    if (this.autoplay) return { x: 0, y: 0 };
     const hover = (at: { x: number; y: number }) => hoverMove(this.world.toLocal(at), this.hero.view.position);
-    const m = steer(this.stick.origin() !== null, this.stick.read(), this.platform.readKeys(), this.platform.hover, hover);
+    return steer(this.stick.origin() !== null, this.stick.read(), this.platform.readKeys(), this.platform.hover, hover);
+  }
+
+  /** The player's command for the next tick, quantized at the input edge. */
+  private command() {
+    const m = this.moveInput();
     const revive = this.reviving;
     const pick = this.picking;
     const act = this.acting;
@@ -358,13 +391,15 @@ export class Game {
 
   /** Draws the sim state `alpha` of the way through its last tick; dt is the frame's view time, real its real time. */
   private draw(alpha: number, dt: number, real: number): void {
-    const s = this.engine.state;
+    const walk = this.wonWalk; // a won stage's hero walks on in the view alone
+    const s = walk?.drawn ?? this.engine.state;
     const p = s.players[0];
-    const hx = lerpX(p, alpha);
-    const hy = lerpY(p, alpha);
-    this.v.feedback.frame(dt, hx, hy, p.moving && !p.dead, p.facing);
+    const hx = walk?.at.x ?? lerpX(p, alpha);
+    const hy = walk?.at.y ?? lerpY(p, alpha);
+    const { moving, facing } = walk ?? p;
+    this.v.feedback.frame(dt, hx, hy, moving && !p.dead, facing);
     this.hero.holdStaff(this.v.staff.advance(dt));
-    this.hero.update(dt, p.facing, p.moving, s, alpha);
+    this.hero.update(dt, facing, moving, s, alpha);
     this.hero.view.position.set(hx, hy);
     this.hero.view.zIndex = this.scene.heroOnTop ? (this.scene.heroOverFx ? HERO_OVER_FX_Z : HERO_TOP_Z) : hy;
     // a red flash that fades, not a see-through blink: a 10 Hz strobe over the crowd is tiring
@@ -387,6 +422,13 @@ export class Game {
     const fxDt = this.slow.kind === 'elite' ? real : dt;
     drawEffects(this.v, s, alpha, dt, fxDt, hx, hy, this.alarm);
 
+    // into another yard the camera cuts with the hero, in the dark
+    if (this.yard && walk) this.yard.wayOut = walk.openT;
+    const step = walk?.step ?? { x: (p.x - p.px) / FP, y: (p.y - p.py) / FP };
+    if (s.yard && this.yard?.draw(s.yard, walk ? 0 : alpha, dt, real, { x: hx, y: hy }, step, serpentGate(s))) {
+      this.camPos.x = hx;
+      this.camPos.y = hy;
+    }
     const vp = this.vp; // camera: eases after the hero, on whole pixels; locked on in a paused replay, whose seek passes no view time
     ease(this.camPos, hx, hy, dt,
       (this.scene.cam === 'lock' || (this.watchEnd > 0 && this.paused) ? LOCKED_CAMERA : SMOOTH_CAMERA).camEase);
@@ -399,17 +441,21 @@ export class Game {
     this.heroShadow.position.set(shade.x, shade.y);
     sizeShadow(this.heroShadow, shade.rx, shade.ry);
     // the first run starts a little closer, so its opening crowd fills the screen
-    const k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
+    let k = vp.scale * cam.zoom * this.slow.zoom * (s.config.firstRun ? openingZoom(s.tick / TICK_RATE) : 1);
+    const hud = this.hudView;
+    const eliteBar = this.v.elites?.bar?.view;
+    const bossUp = this.bars.children.some((c) => c.visible && c !== eliteBar);
+    hud.band = this.hudBands?.[bossUp ? 2 : eliteBar?.visible ? 1 : 0] ?? null;
+    if (this.yard) {
+      const under = hud.band ? Math.max(hud.band.bottom, hud.band.column) : 0;
+      k *= this.yard.frame(cam, { w: vp.playW / 2 / k, h: vp.playH / 2 / k, hud: under / k, ui: this.uiScale / k, foot: this.foot / k });
+    }
     this.world.scale.set(k);
     this.world.position.set(snapToPixel(vp.playW / 2 - cam.x * k + sh.x, res), snapToPixel(vp.playH / 2 - cam.y * k + sh.y, res));
     this.bars.alpha = motionInstant() ?
       (this.barsCovered ? 0 : 1)
       : Math.max(0, Math.min(1, this.bars.alpha + (this.barsCovered ? -real : real) / BARS_FADE));
-    // the numbers fade under the HUD by this frame's camera, once the bars for this frame are shown
-    const hud = this.hudView;
-    const eliteBar = this.v.elites?.bar?.view;
-    const bossUp = this.bars.children.some((c) => c.visible && c !== eliteBar);
-    hud.band = this.hudBands?.[bossUp ? 2 : eliteBar?.visible ? 1 : 0] ?? null;
+    // the numbers fade under the HUD by this frame's camera
     hud.x = this.world.x;
     hud.y = this.world.y;
     hud.k = this.world.scale.y;

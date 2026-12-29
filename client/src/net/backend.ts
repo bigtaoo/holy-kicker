@@ -1,7 +1,8 @@
-import { liveAnswer, REDEEM_STATUS, redeemAnswer } from '@hk/protocol';
+import { liveAnswer, ranks, REDEEM_STATUS, redeemAnswer } from '@hk/protocol';
 import type { BoardName, BoardReply, ChallengeBoardReply, ChallengeList, ChallengeRun, ChallengeRunReply, CodeRedeem, EventBatch, EventName,
-  Host, LiveEvent, NameEntry, PropValue, RedeemAnswer, RedeemError, ReplayEnd, ReplayWire, Report, RunEntry, RunPost,
-  RunReplay } from '@hk/protocol';
+  Host, LiveEvent, NameEntry, PropValue, RedeemAnswer, RedeemError, ReplayEnd, ReplayWire, Report, RunEntry, RunPost, RunReplay,
+  RunReply } from '@hk/protocol';
+import { ENGINE_VERSION } from '../engineVersion';
 import type { Sharing } from '../meta/privacy';
 import type { Platform } from '../platform/types';
 import { THEME } from '../theme';
@@ -63,7 +64,7 @@ export interface RunRank {
   board: string;
   rank: number;
   best: boolean;
-  status?: 'pending' | 'lower' | 'unverified';
+  status?: RunReply['status'];
 }
 
 /**
@@ -248,10 +249,11 @@ export class Backend {
   /**
    * Enters a finished run on its board with its replay, which the server re-simulates before the
    * run shows (a run without one is not kept); the reply has the install's rank there, why it has
-   * none, or null offline or with no place on the board.
+   * none, or null offline or with no place on the board. A stage run no board takes (stageWire.ts
+   * ranks) is not sent, and the server's `unranked` for one it knows better about is no place either.
    */
   async submitRun(run: RunResult, replay: ReplayWire | null = null): Promise<RunRank | RunMiss | null> {
-    if (!this.base) return null;
+    if (!this.base || !ranks(run)) return null;
     if (!this.boards) return 'off';
     const cloud = this.proof ? await this.proof().catch(() => null) : null;
     const entry: RunPost = { ...run, install: this.install, host: this.platform.host, build: this.build, game: THEME, replay,
@@ -260,6 +262,7 @@ export class Backend {
     const r = await this.enter(entry);
     if (r === null) return 'queued';
     if (r === 'refused' || r.status === 'unverified') return 'unverified';
+    if (r.status === 'unranked') return null;
     return typeof r.rank === 'number' && r.rank > 0 ? (r as RunRank) : null;
   }
 
@@ -317,9 +320,12 @@ export class Backend {
     return (await this.send('GET', `/v1/boards/${id}`)) as BoardReply | null;
   }
 
-  /** The open challenges and the server's clock, or null offline (the lobby then shows no challenge card). */
+  /**
+   * The open challenges, in the form this engine plays (protocol STAGE_CHALLENGES_FROM), and the server's clock; null
+   * offline (no challenge card then).
+   */
   async challenges(): Promise<ChallengeList | null> {
-    const r = (await this.send('GET', '/v1/challenge')) as Partial<ChallengeList> | null;
+    const r = (await this.send('GET', `/v1/challenge?engine=${ENGINE_VERSION}`)) as Partial<ChallengeList> | null;
     return r && typeof r.now === 'number' && Array.isArray(r.challenges) ? (r as ChallengeList) : null;
   }
 

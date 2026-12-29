@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { GATE_LIMITS, checkGateChange, gateAsk, gateFor, type GateRule } from './protocol';
+import { GATE_LIMITS, checkGateChange, gateAnswer, gateAsk, type GateRule } from './protocol';
 import type { Reply, Req } from './routes';
 import type { Store } from './store';
 
@@ -113,7 +113,7 @@ export async function gateRoute(req: Req, book: GateBook, admin: boolean): Promi
     if (req.method !== 'GET') return { status: 404 };
     const ask = gateAsk(req.query);
     if (!ask) return { status: 400, body: { error: 'bad ask' } };
-    return { status: 200, body: { action: gateFor(await book.current(), ask) } };
+    return { status: 200, body: gateAnswer(await book.current(), ask) };
   }
   if (!admin) return { status: 401 };
   if (req.method !== 'GET' && req.method !== 'POST') return { status: 404 };

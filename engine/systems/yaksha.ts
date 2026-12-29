@@ -1,6 +1,7 @@
 import { HURT, YAKSHA } from '../config';
 import type { SimEvent } from '../events';
 import { dist } from '../math/fixed';
+import { waysOf } from '../obstacles';
 import type { Elite, SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
 
@@ -30,6 +31,6 @@ export function stepYaksha(s: SimState, e: Elite, events: SimEvent[]): void {
     e.t = 0;
     e.shots++;
   } else {
-    stepHorde([e], s.players, { speed: walkSpeed(s, e, YAKSHA.speed), stopDist: YAKSHA.stopDist, sep: 0, queue: false });
+    stepHorde([e], s.players, { speed: walkSpeed(s, e, YAKSHA.speed), stopDist: YAKSHA.stopDist, sep: 0, queue: false, way: waysOf(s) });
   }
 }

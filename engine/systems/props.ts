@@ -5,6 +5,7 @@ import { dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
 import type { Player, SimState } from '../state';
 import { blowPct, groundOn, hazardSystem, hpPct, leadHero } from './hazards';
+import { markStep } from './yardMark';
 
 // Each map's own mechanic from act 2 (docs/content.md "Map mechanics"; tuning in MAP_RULES),
 // and the 'maps' step that runs them with the hazards. Map 1 lights an incense altar to stand in
@@ -25,9 +26,15 @@ export function mapSystem(s: SimState, events: SimEvent[]): void {
   const p = leadHero(s);
   const map = mapOf(s.config.chapter);
   if (!p.dead) {
-    keepNear(s, p);
+    if (!s.yard) keepNear(s, p);
     kick(s, events);
-    if (map === 1) altar(s, events, p);
+    if (s.yard) {
+      // in a yard without the mark the ground is there for the late mobs alone
+      if (s.yard.stage?.sign === 'mark') {
+        markStep(s, events, (pay) => burnAltar(s, events, pay));
+        if (map === 5) erupt(s);
+      }
+    } else if (map === 1) altar(s, events, p);
     else if (map === 2) float(s, 'bubble', MAP_RULES.bubble.max, MAP_RULES.bubble.every, MAP_RULES.bubble.radius);
     else if (map === 3) float(s, 'pillar', MAP_RULES.pillar.count, MAP_RULES.pillar.every, MAP_RULES.pillar.radius);
     else if (map === 4) soldiers(s, events, p);
@@ -106,12 +113,20 @@ function altar(s: SimState, events: SimEvent[], p: Player): void {
     g.altar = { x: at.x, y: at.y, t: 0, life: k.life };
     events.push({ type: 'mapEvent', kind: 'altar', x: at.x, y: at.y });
   }
+  burnAltar(s, events);
+}
+
+/** The lit altar's tick: filled, it counts toward the run's altars and does `pay`. */
+function burnAltar(s: SimState, events: SimEvent[], pay?: () => void): void {
+  const g = s.ground!;
+  const k = MAP_RULES.altar;
   const a = g.altar;
   if (!a) return;
   const inside = s.players.some((h) => !h.dead && dist2(h.x - a.x, h.y - a.y) <= k.radius * k.radius);
   a.t = inside ? a.t + 1 : Math.max(0, a.t - 1);
   if (a.t >= k.need) {
     g.altars++;
+    pay?.();
     events.push({ type: 'mapEvent', kind: 'altarDone', x: a.x, y: a.y });
     g.altar = null;
   } else if (--a.life <= 0) g.altar = null;
@@ -162,6 +177,13 @@ function vents(s: SimState): void {
     // staggered, but each a full eruption's wind-up and glow (2 warn) away from its first, so a new vent never looks as if one were due
     g.props.push({ kind: 'vent', x: at.x, y: at.y, radius: k.size, hp: 1, solid: false, t: 1 + s.ai.int(k.beat - 2 * k.warn) });
   }
+  erupt(s);
+}
+
+/** Every vent whose beat is up erupts. */
+function erupt(s: SimState): void {
+  const g = s.ground!;
+  const k = MAP_RULES.vent;
   for (const q of g.props) {
     if (--q.t > 0) continue;
     q.t = k.beat;

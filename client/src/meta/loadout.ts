@@ -19,11 +19,14 @@ export interface Loadout {
   inscriptions: InscriptionId[];
 }
 
-/** A run of chapter `chapter` (the lobby's by default) on the given track. */
-export function loadout(save: SaveData, chapter = save.chapter, hard = save.hard): Loadout {
+/**
+ * A run of chapter `chapter` (the lobby's by default) on the given track; `gritStep`: what each lost
+ * try there adds (a stage's: BALANCE.stages.grit).
+ */
+export function loadout(save: SaveData, chapter = save.chapter, hard = save.hard, gritStep = BALANCE.grit.bonus): Loadout {
   const gear = gearStats(save);
   const trained = trainingStats(save);
-  const grit = gritBonus(save, chapter, hard);
+  const grit = gritBonus(save, chapter, hard, gritStep);
   const novice = noviceBonus(save, chapter, hard);
   const blessed = blessingBonus(save);
   const bonus: Partial<Record<Stat, number>> = {};
@@ -35,10 +38,11 @@ export function loadout(save: SaveData, chapter = save.chapter, hard = save.hard
 }
 
 /** What the grit adds to a run of chapter `chapter`: only the first uncleared one of the climb has it. */
-export function gritBonus(save: SaveData, chapter = save.chapter, hard = save.hard): Partial<Record<Stat, number>> {
+export function gritBonus(save: SaveData, chapter = save.chapter, hard = save.hard,
+  step = BALANCE.grit.bonus): Partial<Record<Stat, number>> {
   if (save.grit === 0 || !atFrontier(save, chapter, hard)) return {};
   const out: Partial<Record<Stat, number>> = {};
-  for (const [stat, n] of Object.entries(BALANCE.grit.bonus) as [Stat, number][]) out[stat] = n * save.grit;
+  for (const [stat, n] of Object.entries(step) as [Stat, number][]) out[stat] = n * save.grit;
   return out;
 }
 

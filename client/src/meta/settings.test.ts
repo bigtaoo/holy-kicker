@@ -53,4 +53,13 @@ describe('settings', () => {
     expect(kick.due()).toBe(false);
     expect(toldOnce(kv, 'pairsTold').due()).toBe(true);
   });
+
+  it('tells a hint for one run alone when it is not to be kept', () => {
+    const kv = memory();
+    const kick = toldOnce(kv, 'kickTold', false);
+    kick.done();
+    expect(kick.due()).toBe(false);
+    expect(loadSettings(kv).kickTold).toBe(false);
+    expect(toldOnce(kv, 'kickTold').due()).toBe(true);
+  });
 });

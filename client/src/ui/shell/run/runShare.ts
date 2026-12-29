@@ -4,10 +4,12 @@ import type { PropValue } from '@hk/protocol';
 import type { Art } from '../../../game/Game';
 import { t } from '../../../i18n';
 import { inviteCode, inviteOf } from '../../../meta/invite';
+import { fasterOf } from '../../../meta/weekly';
 import type { Platform } from '../../../platform/types';
 import { THEME } from '../../../theme';
 import type { ChallengeSettled } from '../../challenge/challengeFlow';
 import type { BuildReview } from '../../hud/buildReview';
+import { clockTenths } from '../../hud/clearTime';
 import { cardDay, siteOf, topSpells, type CardKind } from '../../share/shareCard';
 import { shareOffer, type ShareOffer } from '../../share/shareOffer';
 import { reachedWave } from './runSummary';
@@ -43,7 +45,7 @@ export interface RunFacts {
  */
 export function runShare(h: ShareHost, s: SimState, run: RunFacts, invite: WeeklyLink | null = null): ShareOffer | null {
   const link = invite?.url ?? h.platform.cardLink?.() ?? null;
-  const said = invite ? t('weekly.shareText', { ...invite }) : `${t('shareCard.text', { wave: run.wave })}${link ? ` ${link}` : ''}`;
+  const said = invite ? dareText(invite) : `${t('shareCard.text', { wave: run.wave })}${link ? ` ${link}` : ''}`;
   const card = {
     ...run,
     won: s.outcome === 'won',
@@ -67,15 +69,27 @@ export function runShare(h: ShareHost, s: SimState, run: RunFacts, invite: Weekl
 export interface WeeklyLink {
   url: string;
   wave: number;
+  /** On a stage the week's fastest clear (tenths of a simulated second), named instead of the wave. */
+  time?: number;
 }
 
-/** A weekly run's invite link and the wave it names; null for a daily or where the host makes no links. */
-export function weeklyLink(platform: Pick<Platform, 'inviteLink'>, done: Pick<ChallengeSettled, 'weekly' | 'waves' | 'last'>, won: boolean,
-  tenths: number): WeeklyLink | null {
+/** What goes out with a dare: the wave reached, or a stage's clear time. */
+const dareText = (d: WeeklyLink): string =>
+  d.time === undefined
+    ? t('weekly.shareText', { wave: d.wave, url: d.url })
+    : t('weekly.shareTime', { time: clockTenths(d.time), url: d.url });
+
+/** A weekly run's invite link and the wave (a cleared stage: the time) it names; null for a daily or where the host makes no links. */
+export function weeklyLink(platform: Pick<Platform, 'inviteLink'>, done: Pick<ChallengeSettled, 'weekly' | 'waves' | 'last' | 'stage'>,
+  won: boolean, tenths: number): WeeklyLink | null {
   const w = done.weekly;
   const best = Math.max(w?.before ?? 0, done.waves);
-  const url = w && platform.inviteLink?.(inviteCode(inviteOf(w.id, best, won && done.waves >= best ? tenths : null)));
-  return url ? { url, wave: reachedWave(best, done.last) } : null;
+  const ran = won && done.waves >= best ? tenths : null;
+  // a stage is cleared often, so its dare is the week's fastest clear, not this run's
+  const time = done.stage ? fasterOf(w?.beforeTime, ran) : ran;
+  const url = w && platform.inviteLink?.(inviteCode(inviteOf(w.id, best, time)));
+  if (!url) return null;
+  return { url, wave: reachedWave(best, done.last), ...(done.stage && time !== null ? { time } : {}) };
 }
 
 /** Copies the weekly invite (the results' Challenge a friend), where the host makes links and copies. */
@@ -83,7 +97,7 @@ export function weeklyInvite(h: Pick<ShareHost, 'platform' | 'net'>, invite: Wee
   if (!invite || !h.platform.copyText) return undefined;
   const copy = h.platform.copyText.bind(h.platform);
   return async () => {
-    const ok = await copy(t('weekly.shareText', { ...invite }));
+    const ok = await copy(dareText(invite));
     h.net.track('share', { to: 'link', from: 'weekly', ok });
     return ok;
   };

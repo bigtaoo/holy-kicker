@@ -12,11 +12,15 @@ import type { SaveData } from './save';
 // player's furthest hard chapter, with no revives. Its milestones pay once a season: copper,
 // jade, and for the clear the season's dye on every monk (dyes.ts) and the season's mark. It
 // gives no stars, chests or grit and counts as no hard clear. Tries are free and unlimited.
+// As yard stages (docs/yard-design.md section 9, behind meta/stagesLive.ts) the season is that chapter's
+// five stages, each opened by winning the one before; what the open field reached counts as stages won.
 // Pure: (save, now) in, save out.
 
 interface TrialStep {
   /** Waves the run must reach. */
   wave: number;
+  /** The stage that must be won, where the trial is played in yard stages. */
+  stage: number;
   /** Copper, times the copper multiplier of the highest cleared stage (as the merit path). */
   copper?: number;
   jade?: number;
@@ -27,7 +31,7 @@ interface TrialStep {
 export interface TrialBalance {
   /** The mutator of season s is mutators[s % length]. */
   mutators: MutatorId[];
-  /** In rising `wave`. */
+  /** In rising `wave` and `stage`. */
   steps: TrialStep[];
 }
 
@@ -35,6 +39,8 @@ export interface Trial {
   season: number;
   /** The most waves a run of this season's trial reached. */
   best: number;
+  /** The stages won in order this season, 1 to 5; left out while none is (always, on the open field). */
+  stages?: number;
   /** Bit i: step i was paid this season. */
   claimed: number;
   /** Seasons whose trial was cleared, rising, the latest 64 kept (the marks). */
@@ -43,12 +49,20 @@ export interface Trial {
 
 const T = BALANCE.trial;
 const MARKS = 64;
+/** The trial's stages: the chapter's. */
+export const TRIAL_STAGES = BALANCE.stages.perChapter;
 
 export function newTrial(season = 0): Trial {
   return { season, best: 0, claimed: 0, cleared: [] };
 }
 
 const count = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0);
+
+/** `t` with `stages` won; none is left out, so a save without stages reads as it always did. */
+function withStages(t: Trial, stages: number): Trial {
+  const { stages: _, ...rest } = t;
+  return stages > 0 ? { ...rest, stages } : rest;
+}
 
 function marksOf(v: readonly unknown[]): number[] {
   const seasons = v.filter((x): x is number => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 99999);
@@ -58,19 +72,20 @@ function marksOf(v: readonly unknown[]): number[] {
 export function parseTrial(v: unknown): Trial {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return newTrial();
   const raw = v as Record<string, unknown>;
-  return {
+  return withStages({
     season: count(raw.season, 99999),
     best: count(raw.best, BALANCE.waves),
     claimed: count(raw.claimed, 2 ** T.steps.length - 1),
     cleared: marksOf(Array.isArray(raw.cleared) ? raw.cleared : []),
-  };
+  }, count(raw.stages, TRIAL_STAGES));
 }
 
-/** Two saves' trials: the same season keeps the more waves and every claim, another the later; the marks of both. */
+/** Two saves' trials: the same season keeps the more waves and stages and every claim, another the later; the marks of both. */
 export function mergeTrial(lead: Trial, other: Trial): Trial {
   const cleared = marksOf([...lead.cleared, ...other.cleared]);
   if (lead.season !== other.season) return { ...(other.season > lead.season ? other : lead), cleared };
-  return { season: lead.season, best: Math.max(lead.best, other.best), claimed: lead.claimed | other.claimed, cleared };
+  const both = { season: lead.season, best: Math.max(lead.best, other.best), claimed: lead.claimed | other.claimed, cleared };
+  return withStages(both, Math.max(lead.stages ?? 0, other.stages ?? 0));
 }
 
 export function trialOpen(save: SaveData): boolean {
@@ -118,9 +133,33 @@ export function recordTrial(save: SaveData, now: number, waves: number): SaveDat
   return { ...save, trial: { ...t, best: Math.max(t.best, Math.min(BALANCE.waves, Math.max(0, Math.floor(waves)))) } };
 }
 
+/** The stages of this season's trial that count as won: those won, or what the open field's best wave is worth. */
+export function trialStagesWon(t: Trial): number {
+  return T.steps.reduce((n, s) => (s.wave <= t.best ? Math.max(n, s.stage) : n), t.stages ?? 0);
+}
+
+/** The stage the trial plays next, from 1: the one after those won; the last again once all are. */
+export function trialStage(save: SaveData, now: number): number {
+  return Math.min(TRIAL_STAGES, trialStagesWon(thisTrial(save, now)) + 1);
+}
+
+/**
+ * The save after stage `stage` of the trial was won. Only the next one opens another: a stage begun in the season
+ * before and won in this one cannot skip those it has not won yet.
+ */
+export function recordTrialStage(save: SaveData, now: number, stage: number): SaveData {
+  const t = thisTrial(save, now);
+  return { ...save, trial: stage === trialStagesWon(t) + 1 && stage <= TRIAL_STAGES ? withStages(t, stage) : t };
+}
+
+/** Whether step `s` is reached, by the open field's waves or by the stages won. */
+export function trialReached(t: Trial, s: TrialStep): boolean {
+  return s.wave <= t.best || s.stage <= (t.stages ?? 0);
+}
+
 /** Steps reached and not yet paid. */
 export function trialWaiting(t: Trial): number[] {
-  return T.steps.flatMap((s, i) => (s.wave <= t.best && !(t.claimed & (1 << i)) ? [i] : []));
+  return T.steps.flatMap((s, i) => (trialReached(t, s) && !(t.claimed & (1 << i)) ? [i] : []));
 }
 
 export function trialClaimable(save: SaveData, now: number): number {

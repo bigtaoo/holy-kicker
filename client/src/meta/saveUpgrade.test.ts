@@ -12,6 +12,7 @@ import { newDyes } from './dyes';
 import { newTrial } from './trial';
 import { newBack } from './back';
 import { newProgress } from './events';
+import { newStages } from './stages';
 
 // A save written by the build live on CrazyGames before progress chests moved to the lobby
 // (baee706): it paid every chest a run reached, so it has `chests` and `hardChests` but no
@@ -83,6 +84,7 @@ describe('a save from the live build before lobby chests', () => {
       dailyBest: { id: '', waves: 0 },
       arena: false,
       arenaBest: { waves: 0, tenths: 0 },
+      endlessBest: { waves: 0, tenths: 0 },
       arms: {},
       mastery: newMastery(),
       forms: newForms(),
@@ -101,6 +103,9 @@ describe('a save from the live build before lobby chests', () => {
       codes: [],
       event: newProgress(),
       lamps: 0,
+      // chapter 1 is stages 1 to 5, chapter 2's wave 31 its first three; the chests were paid
+      stages: { ...newStages(), stars: pad([1, 1, 1, 1, 1, 1, 1, 1], newStages().stars.length), claimed: pad([31, 7]) },
+      hardStages: newStages(),
       sutras: 1, // Lotus Steps (wave 25) stored by the unlock re-pacing
       best: pad(LIVE.best),
       chests: pad(LIVE.chests),

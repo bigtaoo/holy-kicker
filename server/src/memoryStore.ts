@@ -2,7 +2,7 @@ import type { Audience } from './audience';
 import { counted, dayOffset, emptyDayZero, foldDayZero, foldProgress, retag, type Player } from './players';
 import { ahead, challengeUpdate, freshDoc, settleDoc, standing, topRuns, waiting, type ChallengeDoc,
   type ChallengeEntry } from './challengeDocs';
-import { boardStanding, boardUpdate, boardWaiting, holdsPlace, newBest, ownState, provisionalRank, settleBoardDoc, shown,
+import { boardStanding, boardUpdate, boardWaiting, holdsPlace, newBest, ownState, provisionalRank, settleBoardDoc, shown, unranked,
   type BoardDoc } from './boardDocs';
 import { RESIM_TOP, WATCH_TOP, keptGame, runBoard, type Beacon, type BoardName, type BoardReply, type ChallengeBoardReply, type EventBatch,
   type Game, type GateRule, type Host, type PickWire, type ReplayWire, type Report, type ReportSummary, type RunEntry } from './protocol';
@@ -10,6 +10,7 @@ import { anomalyKey, sessionDevice, type AnomalyCount, type PerfSnap } from './p
 import { dayOf } from './rules';
 import { tallyLive, type LiveTally } from './liveStats';
 import { tallyEconomy, type EconomyTally } from './economy';
+import { tallyStage, type StageTally } from './stageStats';
 import { ALL_INSTALLS, StatsFold, arenaEnd, inCohort, shortRun, windowOf, type BeaconCount, type Cohort, type DayCounts, type EndCount,
   type Stats } from './stats';
 import { type Store, PRUNED_EVENTS, pruneDue, pruneKeepFrom, type RunTaken, type Forgotten, type ResimRef, type ResimLoad, resimRefs,
@@ -77,6 +78,8 @@ export class MemoryStore implements Store {
   }
 
   async submitRun(run: RunEntry, tag: string, replay: ReplayWire | null, now: number): Promise<RunTaken> {
+    const none = unranked(run, now);
+    if (none) return none;
     const board = runBoard(run);
     const key = `${board}/${tag}`;
     const old = this.best.get(key) ?? null;
@@ -142,6 +145,7 @@ export class MemoryStore implements Store {
     const anomalies: AnomalyCount[] = [];
     const live: LiveTally = new Map();
     const economy: EconomyTally = new Map();
+    const stages: StageTally = new Map();
     for (const b of this.events) {
       const day = dayOf(b.at);
       if (!mine(b.host, b.game) || day < list[0] || day > last) continue;
@@ -153,12 +157,15 @@ export class MemoryStore implements Store {
         if (e.e === 'anomaly') anomalies.push({ ...anomalyKey(day, b.build, e.p ?? {}), n: 1 });
         tallyLive(live, e.e, e.p);
         tallyEconomy(economy, e.e, e.p, b.install);
+        tallyStage(stages, e.e, e.p);
         if (e.e === 'run_start') inc(counts.runs, day);
         if (e.e !== 'run_end') continue;
         inc(counts.ended, day);
         const p = e.p ?? {};
+        if (p.stage !== undefined) continue;
         ends.push({ chapter: Number(p.chapter) || 0, hard: p.hard === true, won: p.won === true, gaveUp: p.gaveUp === true,
-          wave: Number(p.wave) || 0, short: shortRun(p.waves), arena: arenaEnd(p.waves), trial: p.trial === true, n: 1 });
+          wave: Number(p.wave) || 0, short: shortRun(p.waves), arena: arenaEnd(p.waves), endless: p.endless === true,
+          trial: p.trial === true, n: 1 });
       }
     }
     const beacons: BeaconCount[] = [];
@@ -167,7 +174,7 @@ export class MemoryStore implements Store {
       if (day >= list[0] && day <= last && mine(h as Host, (of || undefined) as Game | undefined))
         beacons.push({ day, build, step, n, ...(Object.keys(t).length ? { t: { ...t } } : {}) });
     }
-    return fold.result(host, game, cohort, counts, ends, beacons, snaps, anomalies, live, economy);
+    return fold.result(host, game, cohort, counts, ends, beacons, snaps, anomalies, live, economy, stages);
   }
 
   async addReport(report: Report, now: number): Promise<string> {

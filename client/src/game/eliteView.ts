@@ -2,6 +2,7 @@ import { Graphics, type Container, type Renderer, type Sprite } from 'pixi.js';
 import { DASH_TICKS, DOOR_GOD, ELITE, FP, THREATS, TOAD_KING, WOLF_LEADER, YAKSHA, type Elite, type EliteKind } from '@hk/engine';
 import { AffixBadges } from './affixBadge';
 import type { BossBar } from './bossBar';
+import type { EliteBar } from './eliteBar';
 import type { FxPool } from './fx';
 import { lerpX, lerpY } from './fixedStep';
 import { MobView, type MobLook } from './mobView';
@@ -172,6 +173,8 @@ export class EliteView {
 export class EliteCrowd {
   private readonly views: EliteView[] = [];
   private readonly ids: number[] = [];
+  /** The health of the elites that stood together since the field was last without one. */
+  private full = 0;
 
   constructor(private readonly make: (k: number, kind: EliteKind) => EliteView, readonly bar: BossBar | null) {
     if (bar) bar.view.visible = false;
@@ -183,8 +186,8 @@ export class EliteCrowd {
     return k >= 0 ? this.views[k] : null;
   }
 
-  /** `twins` shows the shared bar over the elites' health out of `twinsHp`; `solo`, a lone elite's own (the first run's). */
-  draw(elites: readonly Elite[], alpha: number, dt: number, hx: number, hy: number, twins: boolean, twinsHp: number, solo = false): void {
+  /** `bar`: what the one bar over the elites' health shows (eliteBar.ts), null for none. */
+  draw(elites: readonly Elite[], alpha: number, dt: number, hx: number, hy: number, bar: EliteBar | null): void {
     for (let k = 0; k < this.ids.length; k++) if (!elites.some((e) => e.id === this.ids[k])) this.ids[k] = -1;
     for (const e of elites) {
       if (this.ids.includes(e.id)) continue;
@@ -198,16 +201,20 @@ export class EliteCrowd {
     }
     for (let k = 0; k < this.views.length; k++) {
       const e = elites.find((x) => x.id === this.ids[k]) ?? null;
-      this.views[k].draw(e, alpha, dt, hx, hy, twins);
+      this.views[k].draw(e, alpha, dt, hx, hy, !!bar?.boss);
     }
     if (!this.bar) return;
-    const one = solo && !twins && elites.length === 1;
-    this.bar.view.visible = (twins || one) && elites.length > 0;
-    if (!this.bar.view.visible) return;
-    this.bar.rename(one ? 'run.eliteBar' : 'boss.twins');
+    this.bar.view.visible = bar !== null && elites.length > 0;
     let hp = 0;
-    for (const e of elites) hp += e.hp;
-    this.bar.set(hp, one ? elites[0].maxHp : twinsHp);
+    let full = 0;
+    for (const e of elites) {
+      hp += e.hp;
+      full += e.maxHp;
+    }
+    this.full = elites.length === 0 ? 0 : Math.max(this.full, full);
+    if (!bar || !this.bar.view.visible) return;
+    this.bar.rename(bar.name);
+    this.bar.set(hp, bar.hp ?? this.full);
   }
 }
 

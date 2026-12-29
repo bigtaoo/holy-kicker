@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesTh: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'พ่อค้าเร่', blood: 'แท่นบูชาเลือด', bell: 'ระฆังทดสอบ', stele: 'ศิลาคำสาป' },
+    sign: {
+      sutra: 'พระสูตร',
+      medicine: 'ยา',
+      coin: 'เหรียญ',
+      elite: 'ล่าอีลีท',
+      merchant: 'พ่อค้า',
+      blood: 'แท่นบูชาเลือด',
+      bell: 'ระฆังทดสอบ',
+      stele: 'ศิลาคำสาป',
+      mark: 'ลานผีสิง',
+      hall: 'โถงใหญ่',
+    },
     title: { merchant: 'พ่อค้าเร่', blood: 'แท่นบูชาเลือด', stele: 'ศิลาคำสาป' },
     near: { merchant: 'มีพ่อค้ารออยู่ใกล้ๆ', blood: 'มีแท่นบูชาเลือดอยู่ใกล้ๆ', bell: 'มีระฆังทดสอบแขวนอยู่ใกล้ๆ', stele: 'ศิลาคำสาปผุดขึ้นใกล้ๆ' },
     ware: {
@@ -13,7 +25,7 @@ export const monkSitesTh: Table<typeof monkSitesEn> = {
       reroll: { name: 'สุ่มใหม่สำรอง', desc: 'สุ่มการ์ดใหม่เพิ่ม 1 ครั้ง' },
     },
     price: 'ราคา {n} ทองแดง',
-    give: { name: 'ถวายเลือด', desc: 'เสียพลังชีวิต {n}%', more: 'แล้วเลือกการ์ด' },
+    give: { name: 'ถวายเลือด', desc: 'เสียพลังชีวิต {n}%', more: 'แล้วเลือกการ์ด', moreMany: 'แล้วเลือกการ์ด {n} ใบ' },
     walk: { name: 'เดินผ่าน', desc: 'ไม่รับอะไร' },
     curse: {
       iron: { name: 'เนื้อเหล็ก', desc: 'ศัตรูพลังชีวิต +{n}%' },

@@ -63,10 +63,16 @@ export type Device = (typeof DEVICES)[number];
  * `perf` is a frame-rate snapshot of the battle so far (see PerfProps); `anomaly` one thing gone
  * wrong on the device, sent as it happens (see AnomalyProps). `offer` (a rewarded ad offered), the
  * interstitial `ad` and the runs' `waves` are in runWire.ts.
+ *
+ * A stage run's events (docs/yard-design.md; stageWire.ts holds the shapes): its `run_start`, `run_resume`,
+ * `run_end`, `leave`, `alive` and `perf` name the `stage` (1 to 5) beside `chapter` and `hard`, and its
+ * `run_end` how far it came, `yards` (cleared, 0 to 4) and `doors` (the signs taken, `coin,elite,sutra`).
+ * `door` is one door walked through: `chapter`, `hard`, `stage`, `yard` (the one it leaves, 1 to 3), `signs`
+ * (all that stood there, `coin,elite`) and `took` (the one taken). The hall's door has no sign and sends none.
  */
 
 export const EVENT_NAMES = ['session', 'run_start', 'run_end', 'tutorial', 'buy', 'ad', 'claim', 'share', 'leave', 'iap', 'perf', 'anomaly',
-  'alive', 'run_resume', 'offer', 'title'] as const;
+  'alive', 'run_resume', 'offer', 'title', 'door'] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 /**

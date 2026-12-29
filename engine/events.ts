@@ -1,5 +1,6 @@
 import type { BossKind, NightMove, SpellKind } from './config';
 import type { CardKind } from './content';
+import type { SignId } from './doors';
 import type { HazardKind, PropKind } from './hazard';
 import type { SiteKind } from './variety';
 
@@ -59,11 +60,11 @@ export type SimEvent =
   | { type: 'emerge'; index: number; x: number; y: number }
   /** A wolf leader howled at (x, y): the mobs within `radius` run fast for a while. */
   | { type: 'howl'; x: number; y: number; radius: number }
-  /** A rat tide comes in at (x, y), running along `dir` (-1 left, 1 right). */
+  /** A rat tide comes in at (x, y), in a stage by the gate there, running along `dir` (-1 left, 1 right). */
   | { type: 'rats'; x: number; y: number; dir: number }
-  /** A ring of mosquitoes comes in around (x, y). */
-  | { type: 'mosquitoes'; x: number; y: number }
-  /** A Wuchang pair comes in around (x, y). */
+  /** Mosquitoes come in within `radius` of (x, y): in a ring round the hero, in a stage by the gate there. */
+  | { type: 'mosquitoes'; x: number; y: number; radius: number }
+  /** A Wuchang pair comes in around (x, y), in a stage by the two gates beside it. */
   | { type: 'pair'; x: number; y: number }
   /** The ghost peddler turns up at (x, y). */
   | { type: 'peddler'; x: number; y: number }
@@ -144,6 +145,13 @@ export type SimEvent =
   | { type: 'cards'; owner: number; action: 'reroll' | 'ban' | 'skip'; ad?: boolean; id?: string }
   /** A wave began (not sent for wave 1, which the run starts on). */
   | { type: 'wave'; wave: number }
+  /** The walled yards (yard.ts): yard `yard` is done and its doors open; the horde now comes from side `side`. */
+  | { type: 'yardOpen'; yard: number }
+  | { type: 'yardSide'; side: number }
+  /** A stage (stage.ts): the doors of cleared yard `yard` opened; a hero walked through the one signed `sign`; the hall's foe came in. */
+  | { type: 'doorsOpen'; yard: number }
+  | { type: 'doorTaken'; yard: number; sign: SignId | 'hall' }
+  | { type: 'hallFoe' }
   /** Holy Kick (kick.ts): a player's charge filled; they kicked body `id` toward (dx, dy); a body launched
    * the `n`th of its kick's chain at (x, y); a body burst at (x, y) on a wall (`wall`) or a big foe; the kick's last body came down. */
   | { type: 'kickReady'; owner: number }
@@ -173,6 +181,8 @@ export type SimEvent =
   | { type: 'burst'; kind: HazardKind; x: number; y: number; radius: number }
   /** A prop broke at (x, y) (systems/props.ts). */
   | { type: 'propBreak'; kind: PropKind; x: number; y: number }
+  /** A yard's jar broke at (x, y) (systems/jars.ts) and `heals`, or spilt gems. */
+  | { type: 'jarBreak'; x: number; y: number; heals: boolean }
   /** A map mechanic (systems/props.ts): the incense altar was lit or paid out, the ghost soldiers set off, at (x, y). */
   | { type: 'mapEvent'; kind: 'altar' | 'altarDone' | 'soldiers'; x: number; y: number }
   /**

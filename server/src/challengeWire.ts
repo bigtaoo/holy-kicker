@@ -1,5 +1,6 @@
 import { BOARD_SUFFIX, boardSuffix, type Game } from './game';
 import type { BoardReply, ReplayWire, RunEntry } from './protocol';
+import { STAGES } from './stageWire';
 
 // The challenges' wire format (docs/live-ops.md "Challenges"), re-exported by protocol.ts so the
 // client reads it as @hk/protocol. Pure, like the rest of the protocol.
@@ -28,7 +29,12 @@ export interface Challenge {
   seed: number;
   /** The chapter played: the same for everyone, or 'furthest', each player's furthest unlocked one. */
   chapter: number | 'furthest';
-  /** Waves the run plays (the chapter's full 50 until the engine can end a run early). */
+  /**
+   * The stage of the chapter it is played on (docs/yard-design.md): walled yards and `waves` 17. None:
+   * an open field, as every challenge a client that names no engine is listed (STAGE_CHALLENGES_FROM).
+   */
+  stage?: number;
+  /** Waves the run plays, a win on the last: 20 or the chapter's full 50 on an open field, a stage's 17. */
   waves: number;
   /** The run's mutator (RunConfig.mutator, engine/mutators.ts), null for none. */
   mutator: string | null;
@@ -38,7 +44,10 @@ export interface Challenge {
   engine: number;
 }
 
-/** `GET /v1/challenge`: the open challenges, and the server's clock to count their time left from. */
+/**
+ * `GET /v1/challenge?engine=<ENGINE_VERSION>`: the open challenges in the form that engine's clients play
+ * (no engine named: open fields), and the server's clock to count their time left from.
+ */
 export interface ChallengeList {
   now: number;
   challenges: Challenge[];
@@ -126,19 +135,37 @@ export function dailySeed(ymd: number): number {
   return 1 + ((h >>> 0) % 0x7ffffffe);
 }
 
-/** A daily's waves. */
+/**
+ * The release switch of the stage challenges, the server's and the client's one: the first ENGINE_VERSION whose
+ * clients play them; null: none does, and every client is listed open fields and makes one up offline. Set it to
+ * the new ENGINE_VERSION in the very push that raises it (server/README.md "Stage challenges"): boards are per
+ * engine, so on one engine a board must never have held the other form.
+ */
+export const STAGE_CHALLENGES_FROM: number | null = null;
+
+/** Whether a client on `engine` (null: it named none) gets the stage form from a server on `served`. */
+export function stageForm(engine: number | null, served: number, from: number | null = STAGE_CHALLENGES_FROM): boolean {
+  return from !== null && engine !== null && engine >= from && served >= from;
+}
+
+/** An open-field daily's waves. */
 export const DAILY_WAVES = 20;
+/** The stage a stage daily plays of each player's furthest chapter: its first mid-boss. */
+export const DAILY_STAGE = 2;
+/** The stage a stage weekly plays: the chapter's last, its boss. */
+export const WEEKLY_STAGE = STAGES.count;
 
 /**
  * The daily of the UTC day `ms` falls on, for `engine`, whose mutators (MUTATOR_IDS) take turns a
  * day each: the server lists it (challenge.ts) and the client makes the same one up offline.
+ * `stages`: on DAILY_STAGE instead of the open field, the same day, seed and mutator.
  */
-export function dailyChallenge(ms: number, engine: number, mutators: readonly string[]): Challenge {
+export function dailyChallenge(ms: number, engine: number, mutators: readonly string[], stages = false): Challenge {
   const start = Math.floor(ms / DAY_MS) * DAY_MS;
   const ymd = ymdOf(start);
   const mutator = mutators[Math.floor(start / DAY_MS) % mutators.length];
-  return { id: `d${ymd}`, kind: 'daily', start, end: start + DAY_MS, seed: dailySeed(ymd), chapter: 'furthest', waves: DAILY_WAVES, mutator,
-    loadout: null, engine };
+  return { id: `d${ymd}`, kind: 'daily', start, end: start + DAY_MS, seed: dailySeed(ymd), chapter: 'furthest',
+    ...(stages ? { stage: DAILY_STAGE, waves: STAGES.waves } : { waves: DAILY_WAVES }), mutator, loadout: null, engine };
 }
 
 /** Monday 00:00 UTC of the week `ms` falls in (1970-01-01 was a Thursday). */
@@ -152,6 +179,43 @@ export function weekIdOf(ms: number): string {
   const year = new Date(thursday).getUTCFullYear();
   const n = Math.floor((thursday - Date.UTC(year, 0, 1)) / WEEK_MS) + 1;
   return `w${year}-${String(n).padStart(2, '0')}`;
+}
+
+/** The seed of the week `id` names, the open field's and the stage's. */
+export function weeklySeed(id: string): number {
+  return dailySeed(0x40000000 + Number(id.slice(1, 5)) * 100 + Number(id.slice(6)));
+}
+
+/**
+ * The stage weeklies' loadouts, one a week in this order, then from the top again (stageWeekly). Picked by bots without
+ * gear on the chapters' boss stages (docs/live-ops.md "As stages"): each won at least a quarter of its runs, on
+ * seeds of the measurement's own, not on any week's. Once stages are live an edit here also changes the running
+ * week's record and the closed ones', and another length moves every week to another entry.
+ */
+export const STAGE_WEEKLIES: readonly Readonly<ChallengeLoadout>[] = [
+  { relic: 'fish', monk: 'fat', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
+  { relic: 'fish', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 2 },
+  { relic: 'beads', monk: 'novice', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
+  { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 },
+  { relic: 'ball', monk: 'fat', sutras: ['halo', 'roar', 'focus'], chapter: 1 },
+  { relic: 'bowl', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 2 },
+  { relic: 'staff', monk: 'fat', sutras: ['halo', 'roar', 'focus'], chapter: 4 },
+  { relic: 'staff', monk: 'novice', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
+  { relic: 'bowl', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 },
+  { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 4 },
+];
+
+/**
+ * The stage weekly of the week `ms` falls in, for `engine`: the server lists it, unless the week was picked by hand
+ * (weeklies.ts), and the client makes the same one up for ?challenge.
+ */
+export function stageWeekly(ms: number, engine: number): Challenge {
+  const start = weekStart(ms);
+  const id = weekIdOf(start);
+  const pick = STAGE_WEEKLIES[Math.floor((start + 3 * DAY_MS) / WEEK_MS) % STAGE_WEEKLIES.length];
+  const loadout = { ...pick, sutras: [...pick.sutras] };
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: weeklySeed(id), chapter: loadout.chapter, stage: WEEKLY_STAGE,
+    waves: STAGES.waves, mutator: null, loadout, engine };
 }
 
 export const CHALLENGE_ID = /^(d\d{8}|w\d{4}-\d{2})$/;

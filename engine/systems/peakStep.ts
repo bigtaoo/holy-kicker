@@ -1,7 +1,8 @@
 // The Demon Peak's per-tick mob step (the mobs and their rules: peak.ts): drums beat, eye pillars
 // sweep their beam, soul hooks aim and pull. Kept apart from peak.ts, which the horde step and
 // combat read for stillness, since this step hurts heroes through players.ts.
-import { arenaRun, keepIn } from '../arena';
+import { CLEAR, clearOf } from '../obstacles';
+import { keepIn, walledRun } from '../walls';
 import { PEAK } from '../config';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
@@ -70,7 +71,8 @@ function stepHook(s: SimState, m: Mob, events: SimEvent[]): void {
       const step = Math.min(k.pull, d - k.near);
       p.x += Math.trunc(((m.x - p.x) * step) / d);
       p.y += Math.trunc(((m.y - p.y) * step) / d);
-      if (arenaRun(s.config)) keepIn(p);
+      clearOf(s, p, CLEAR.hero);
+      if (walledRun(s.config)) keepIn(s.config, p);
       if (++m.t === 0) m.t = hookTimer(s);
     }
     return;

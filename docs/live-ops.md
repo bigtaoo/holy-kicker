@@ -173,13 +173,80 @@ veterans something past hard mode that costs no new art.
   out free. Training's free revives are off too.
 - **Mutators** are one per challenge, from a small list the engine knows (`RunConfig.mutator`,
   `engine/mutators.ts`, numbers in `MUTATORS`): `elites` (one more of the first elite on every
-  elite wave), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
+  elite wave, in a stage's yards as well), `swift` (the horde walks at 125 %; elites and bosses as before) and `glass` (half
   the base health, double XP). Sutra cards only is still an idea. The daily's rotates by the UTC
   day (`dailyMutator` in `server/src/challenge.ts`), so no two days in a row share one; a weekly
-  has one when its entry in `server/src/weeklies.ts` names it (the rotation's fallback weeks
+  has one when its entry in `server/src/weeklies.ts` names it (the rotations' fallback weeks
   have none). The panel shows it in saffron above the rules ("Swift horde: the horde moves
   faster"); a client that does not know a newer server's mutator id is on an older engine and
   sees "update" anyway. The server refuses a run whose config's mutator is not the record's.
+
+### As stages (built, off)
+
+When the run becomes 100 short stages (docs/yard-design.md section 9), both challenges become one: 17
+waves, four yards and a hall. Server and client are built and switched off by one constant both read,
+`STAGE_CHALLENGES_FROM` in `server/src/challengeWire.ts` (server/README.md "Stage challenges"). A development
+build plays them with `?challenge&stages`, made up on the device. The form follows the engine alone, not the
+lobby's: a player the operator sent back to the open field (docs/platforms.md "Kill switch") still gets the
+stage daily and weekly once the switch names their engine, with the same boards, pay and milestones as everyone,
+since a board holds one form only. If the yards themselves are broken, that way back is not enough: stop the
+build or ship a fix (docs/release.md "Release day of the yard stages"). What changes against the table above,
+everything else stays:
+
+- **Daily**: the second stage of the player's furthest chapter with the day's seed, doors and mutator.
+  It is that chapter's stage 2 even for a player who has not reached it there. The first finished run of
+  the UTC day still counts and is ranked by `runScore` on a board per chapter: a clear before any loss,
+  the faster clear first, then the furthest wave.
+- **Weekly**: a chapter's fifth stage, its boss, with the fixed loadout, ranked by clear time, unlimited
+  tries, one row per install with its best run. A lost run still enters, below every clear (the furthest
+  wave first, then the shorter run): participation and the rank tiers count finished runs, and a
+  board of clears only would show most players nothing.
+- **The same doors for everyone**: the signs offered follow from seed, chapter and stage alone, not from
+  what the player does or owns. Which door a player takes is their own choice.
+- **The daily's milestones** stand at the ends of yards 1, 2 and 3 and at the hall (waves 4, 8, 12 and 17,
+  `challenge.stageMilestones` in `client/src/meta/balance.json`) instead of waves 5, 10, 15 and 20, which a
+  stage never reaches. Each pays what its open-field twin pays, so the day's total is unchanged: 500 copper, 7 jade.
+- **What the player sees**: the rules line names the stage ("Stage 2-5: 4 yards and a boss hall, 17 waves"), a board's head the
+  stage and its map, the results the yard he fell in, or the clear time. A friend's weekly link dares with
+  the clear time once there is one, with the wave before that. The replay viewer names the yard beside the
+  wave; a jump to the next wave goes over the walk between two yards (`replayWatch.ts`).
+- **The weekly's loadouts**: ten of its own (`STAGE_WEEKLIES` in `server/src/challengeWire.ts`), one a week in
+  this order and then from the top; the open field keeps its rotation (`rotationLoadout`), and a week picked by
+  hand in `weeklies.ts` overrides both. The open field's loadouts do not carry over: of the ten weeks its
+  rotation had next, the skilled bot without gear won none of 8 runs in six. The ten were picked from bot
+  runs on stage 5 of each chapter on 2026-12-27, before the set waves of [yard-map-waves.md](yard-map-waves.md)
+  came to maps 1, 2 and 4, which eight of them play on. Measured again with those on 2026-12-29: no gear, no
+  mutator, the same 24 seeds (50000 to 50023) for every loadout, wins of 24 in portrait / landscape. `human` is
+  the skilled bot with a person's limits; the last column names seeds both bots won on both screens:
+
+  | | Chapter | Relic, monk | Sutra left out | Skilled | Human | Seeds that can be won |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | 1 | fish, fat | halo | 18 / 18 | 13 / 13 | 50000, 50001, 50002 and seven more |
+  | 2 | 2 | fish, kicker | lotus | 12 / 7 | 8 / 3 | 50007, 50012, 50018 |
+  | 3 | 1 | beads, novice | halo | 13 / 13 | 9 / 10 | 50000, 50010, 50011 and three more |
+  | 4 | 3 | staff, kicker | lotus | 9 / 6 | 6 / 8 | 50007, 50011, 50017, 50018 |
+  | 5 | 1 | ball, fat | lotus | 7 / 11 | 4 / 12 | none on both screens |
+  | 6 | 2 | bowl, kicker | lotus | 10 / 8 | 5 / 4 | 50018 |
+  | **7** | 4 | staff, fat | lotus | **1 / 2** | **1 / 1** | none |
+  | 8 | 1 | staff, novice | halo | 16 / 14 | 14 / 12 | 50000, 50001, 50005 and four more |
+  | 9 | 3 | bowl, kicker | lotus | 9 / 7 | 3 / 6 | 50017, 50018 |
+  | 10 | 4 | staff, kicker | lotus | 10 / 7 | 4 / 2 | 50007, 50018 |
+
+  Chapter 5 is not in it (2 wins in 140 runs), nor the novice with the ball, who dies in the first waves.
+- **The seventh loadout is too hard** and should be replaced before it is turned on; the other nine keep the rule
+  they were picked by, a quarter of the skilled bot's runs. Proposed: **chapter 2, beads, kicker, without the
+  lotus** (skilled 10 / 6, human 4 / 2, seeds 50007 and 50018). The staff in its place is a little easier (10 / 8 and
+  6 / 4) but is already in two rows with that monk. The fat monk wins 0 to 3 of 48 in chapters 2 and 4 with any
+  relic he was tried with, the novice 0 or 1. The best of chapter 4 is the fish with the kicker, 8 / 4.
+- **To settle before it is turned on**: the seeds. Everyone plays the week's one seed. On the own seeds of the 20 weeks from
+  2026-12-28 (2026-12-29; skilled, human and casual, both screens) **nobody won seven weeks**: 2027-02 and 2027-12
+  (loadout 7), 2027-04 and 2027-14 (9), 2027-05 and 2027-15 (10), 2027-17 (2). 2027-01 (6) was won only by the casual bot in
+  landscape. Such a week needs another `seed`, one of the table's. An entry in `weeklies.ts` is played on the open
+  field too, so it can only be written there once stages are live, or stages get a list of seeds of their own; the
+  weeks after 2027-19 and any loadout changed until then are to be run again.
+  And how hard the daily is with little gear,
+  above all with `glass`: a bot in almost no gear died in the first wave of stage 2-2 on 3 of 6 seeds (2 of 6
+  without a mutator).
 
 ### The weekly loadout
 
@@ -301,8 +368,8 @@ later week ranks above every earlier one, and only a score better than the sessi
 
 - **Server** (all but the cross-runtime check): challenge records (`GET /v1/challenge`,
    the daily from the UTC date, the weekly from `server/src/weeklies.ts` with a rotation as the
-   fallback), boards keyed by challenge, engine version and chapter, run plus replay intake (a
-   weekly keeps each install's best: `lower` for a run no better), the re-simulation queue with
+   fallback, one for the open field and one for the stages), boards keyed by challenge, engine version
+   and chapter, run plus replay intake (a weekly keeps each install's best: `lower` for a run no better), the re-simulation queue with
    the pick timeline, the top 3 verified weekly runs with their replays
    (`GET /v1/challenge/boards/<board>/replays/<tag>`), and last week's tiers as a `mark` on
    every board's rows (`server/src/marks.ts`). There is no settlement job: once a week is closed

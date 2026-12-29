@@ -16,6 +16,7 @@ import { keepCodes } from './codes';
 import { mergeEvents, schedule } from './events';
 import { lampsCost } from './lamps';
 import { trainCost } from './training';
+import type { StageTrack } from './stages';
 
 // Two saves of the same player into one (docs/cloud-save.md "Merging two saves"): the cloud
 // save's copy and this device's. Progress takes the furthest of the two field by field, so a
@@ -45,6 +46,9 @@ const either = (a: readonly number[], b: readonly number[]) => (a.length >= b.le
 const earliest = (a: number, b: number) => (a && b ? Math.min(a, b) : a || b);
 /** Per chapter the faster of two clear times, 0 (none) losing to any time. */
 const fastest = (a: readonly number[], b: readonly number[]) => a.map((v, i) => earliest(v, b[i] ?? 0));
+/** Per yard stage the best of both; what only the chapter fields of an older build's save show comes with readSave below. */
+const stagesOf = (a: StageTrack, b: StageTrack): StageTrack => ({ stars: most(a.stars, b.stars), times: fastest(a.times, b.times),
+  claimed: either(a.claimed, b.claimed) });
 /** The streak of the save that played the daily last; the same day keeps the longer one. */
 const streakOf = (a: SaveData, b: SaveData) => (b.streakDay > a.streakDay || (b.streakDay === a.streakDay && b.streak > a.streak) ? b : a);
 /** The later daily's best (ids sort by date); the same daily keeps the more waves. */
@@ -75,6 +79,8 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     hardOpened: either(lead.hardOpened, trail.hardOpened),
     times: fastest(lead.times, trail.times),
     hardTimes: fastest(lead.hardTimes, trail.hardTimes),
+    stages: stagesOf(lead.stages, trail.stages),
+    hardStages: stagesOf(lead.hardStages, trail.hardStages),
     runs: Math.max(lead.runs, trail.runs),
     kills: Math.max(lead.kills, trail.kills),
     // a node trained on either device stays (charged with the lamps below)
@@ -101,6 +107,7 @@ export function mergeSaves(mine: SaveData, other: SaveData, now: number = Date.n
     dailyBest: dailyOf(lead.dailyBest, trail.dailyBest),
     arena: lead.arena,
     arenaBest: arenaBetter(trail.arenaBest, lead.arenaBest) ? trail.arenaBest : lead.arenaBest,
+    endlessBest: arenaBetter(trail.endlessBest, lead.endlessBest) ? trail.endlessBest : lead.endlessBest,
     // an experiment the save that played more was offered keeps its arm; one only the other was offered comes
     // along, unless the other is a fresh save meeting an older one: a new device enrolled before the cloud
     // answered (boot.ts CLOUD_WAIT_MS) must not carry its arm onto a returning player (docs/experiments.md)

@@ -2,6 +2,7 @@ import { CASTER, EMERGE, FROST, HURT, MONK, SHOOTER, TOAD_KING } from '../config
 import type { HurtFn, SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { cosB, sinB, TRIG_ONE } from '../math/trig';
+import { waysOf } from '../obstacles';
 import { teleport, type Elite, type Mob, type SimState } from '../state';
 import { nearestPlayer, stepHorde, walkSpeed } from './horde';
 import { clamTimer } from './bog';
@@ -95,7 +96,7 @@ export function stepToadKing(s: SimState, e: Elite): void {
     e.phase = 'aim';
     e.t = 0;
   } else {
-    stepHorde([e], s.players, { speed: walkSpeed(s, e, k.speed), stopDist: k.stopDist, sep: 0, queue: false });
+    stepHorde([e], s.players, { speed: walkSpeed(s, e, k.speed), stopDist: k.stopDist, sep: 0, queue: false, way: waysOf(s) });
   }
 }
 

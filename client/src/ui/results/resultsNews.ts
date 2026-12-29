@@ -11,7 +11,7 @@ import { flowRows } from './resultsRows';
 import { starRow } from '../widgets/stars';
 import { statLines } from '../gear/statText';
 import { COLORS, shade } from '../widgets/colors';
-import { lanternGlyph } from '../economy/eventPanel';
+import { lanternGlyph } from '../economy/economyBits';
 import { label } from '../widgets/text';
 import { dyeName } from '../panels/dyePanel';
 
@@ -104,7 +104,8 @@ export function newsChips(r: Reward, doubled: boolean, icons: IconSheet): Chip[]
   if (r.hardUnlocked) {
     const stars = starRow(3, 24);
     stars.scale.set(0.95);
-    chips.push({ icon: stars, text: t('results.hardUnlocked'), rim: COLORS.danger });
+    chips.push({ icon: stars, text: r.stage ? t('results.hardUnlockedStages', { n: BALANCE.stages.hardStars }) : t('results.hardUnlocked'),
+      rim: COLORS.danger });
   }
   for (const id of r.newCodex) chips.push({ icon: icon('codex'), text: t(`evolve.${id}.name`), rim: COLORS.text });
   if (r.grit > 0) chips.push({ icon: icon('train_attack'), text: t('results.grit', { n: r.grit }), rim: COLORS.trim });

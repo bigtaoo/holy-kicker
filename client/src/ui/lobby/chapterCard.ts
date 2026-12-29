@@ -1,15 +1,16 @@
 import { Container } from 'pixi.js';
 import { t, type Key } from '../../i18n';
-import { chapterName } from '../../i18n/chapterName';
 import { BALANCE } from '../../meta/balance';
 import { arenaOpen, showsArena } from '../../meta/arena';
 import { gritBonus } from '../../meta/loadout';
 import { hardOpenAt, isCleared, playableChapters, track } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
-import { trialChapter, trialMutator, trialOpen } from '../../meta/trial';
-import type { BoardUi } from '../challenge/boardPanel';
+import { stagesLive } from '../../meta/stagesLive';
+import { trialChapter, trialMutator, trialOpen, trialStage } from '../../meta/trial';
+import type { BoardUi } from '../challenge/boardUi';
 import { lockIcon, type IconSheet } from '../hud/buildBar';
 import { cardLinesLayout, CHESTS_TOP } from './chapterCardLayout';
+import { chapterArrows, chapterTitle } from './chapterHead';
 import { chestRow } from './chestRow';
 import { chestsWaitingIn } from '../../meta/progressChests';
 import { reachedWave } from '../shell/run/runSummary';
@@ -18,6 +19,7 @@ import { sutraName } from '../cards/cardText';
 import { heldInscriptions } from '../../meta/inscriptions';
 import { inscriptionName } from '../gear/inscriptionText';
 import { CARD, CARD_STROKE } from './playCard';
+import { stageName } from './stagePath';
 import { statLines } from '../gear/statText';
 import { starRow } from '../widgets/stars';
 import { badge } from '../widgets/badges';
@@ -52,6 +54,12 @@ export function hasTrackSwitch(save: SaveData): boolean {
   return save.cleared > 0;
 }
 
+/** How a hard mode still locked opens: by the chapter's three stars, or by enough of its stages' (meta/stagesLive.ts). */
+const hardLockedText = () =>
+  stagesLive()
+    ? t('lobby.hardLockedStages', { n: BALANCE.stages.hardStars, of: BALANCE.stages.perChapter * 3 })
+    : t('lobby.hardLocked');
+
 /** Normal, hard and (once open) the arena side by side, the shown one lit, the tracks not shown
  *  badged with the chests waiting on them; a hard mode still locked shows a lock and says how to open it. */
 export function trackSwitch(d: ChapterCardDeps): Container {
@@ -64,7 +72,7 @@ export function trackSwitch(d: ChapterCardDeps): Container {
     const on = !arena && d.save.hard === hard;
     const locked = hard && !open;
     const b = button(t(key), w, 90, () => {
-      if (locked) d.toast(t('lobby.hardLocked'));
+      if (locked) d.toast(hardLockedText());
       else if (!on) d.chooseTrack(hard);
     }, { fill: on ? (hard ? COLORS.danger : COLORS.saffron) : COLORS.panelLocked, size: 52, textFill: on ? COLORS.text : COLORS.dim });
     b.x = (i - (three ? 1 : 0.5)) * step;
@@ -99,15 +107,7 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
   back.y = (370 + shift) / 2;
   card.addChild(back);
   const progress = track(save, hard);
-  const name = chapterName(n);
-  // one line only: a second would cover the line under it, so a long name shrinks instead
-  const title = fit(
-    label(hard ? t('lobby.hardTitle', { n, name }) : t('lobby.chapterTitle', { n, name }), 64, hard ? COLORS.danger : COLORS.text,
-      CARD_STROKE),
-    640,
-    100,
-  );
-  title.y = 70;
+  const title = chapterTitle(n, hard);
   // a cleared chapter shows its stars; otherwise the wave the best run reached (the save keeps
   // waves cleared, the chests count those; the leaderboard and the HUD name the wave reached)
   const best = progress.best[n - 1] ?? 0;
@@ -141,24 +141,23 @@ export function chapterCard(d: ChapterCardDeps, n: number, open: boolean): Conta
     l.y = layout.ys[i];
     card.addChild(l);
   });
-  // chapter arrows: through the cleared chapters and the first uncleared one; once there is more
-  // than one, both stand, the one with nowhere to go faded, so the title stays centred between them
-  const playable = playableChapters(save);
-  const arrow = (dir: -1 | 1) => {
-    const target = n + dir;
-    if (playable < 2) return;
-    const can = target >= 1 && target <= playable;
-    const b = button(dir < 0 ? '‹' : '›', 90, 100, () => {
-      if (can) d.selectChapter(target);
-    }, { fill: COLORS.panelLocked, size: 80 });
-    b.position.set(dir * 385, 70);
-    if (!can) b.alpha = 0.3;
-    else b.addChild(badge(dir * 30, -50, dir < 0 ? chestsWaitingIn(save, hard, 1, n - 1) : chestsWaitingIn(save, hard, n + 1)));
-    card.addChild(b);
-  };
-  arrow(-1);
-  arrow(1);
+  const arrows = chapterArrows({
+    chapter: n,
+    playable: playableChapters(save),
+    waiting: (dir) => (dir < 0 ? chestsWaitingIn(save, hard, 1, n - 1) : chestsWaitingIn(save, hard, n + 1)),
+    select: (c) => d.selectChapter(c),
+  });
+  if (arrows.length > 0) card.addChild(...arrows);
   return card;
+}
+
+/** The stage path's foot on the hard track: the season trial's next stage and its twist, short enough to stay at full
+ *  size; null before the trial opens. */
+export function trialFoot(save: SaveData): string | null {
+  if (!trialOpen(save)) return null;
+  const now = Date.now();
+  const stage = stageName(trialChapter(save), trialStage(save, now) - 1, true);
+  return `${t('trial.tab')} ${stage} · ${t(`mutator.${trialMutator(save, now)}` as Key)}`;
 }
 
 /** The card's lines under the stars, each its text and colour. */

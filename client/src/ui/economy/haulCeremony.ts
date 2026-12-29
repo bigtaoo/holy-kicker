@@ -129,19 +129,3 @@ export function haulCuesBetween(plan: HaulPlan, from: number, to: number): UiCue
   if ((plan.tiers[0] ?? 0) >= GLOW_TIER + 1 && hit((plan.flips[0] ?? 0) + CEREMONY.flip / 2)) cues.push('levelUp');
   return cues;
 }
-
-/** A chest waiting to be opened jiggles now and then: its tilt and hop `t` seconds in, still between jiggles. */
-export function jiggleAt(t: number, period = 2.6): { rot: number; hop: number } {
-  const u = ((t % period) + period) % period;
-  const q = u / 0.5;
-  if (q >= 1) return { rot: 0, hop: 0 };
-  return { rot: 0.12 * Math.sin(q * 3 * 2 * Math.PI) * (1 - q), hop: 16 * Math.sin(Math.PI * q) };
-}
-
-/** The chest icon an opened haul came out of, from what the lobby reported, or null (a patrol). */
-export function haulChest(p: Readonly<Record<string, unknown>>): string | null {
-  if (p.item === 'chest') return p.kind === 'copper' ? 'chest' : `chest_${String(p.kind)}`;
-  if (p.what === 'gift') return 'chest_free';
-  if (p.what === 'progressChest') return 'chest';
-  return null;
-}

@@ -1,4 +1,4 @@
-import { ARENA, TICK_RATE, WAVES, type SimState } from '@hk/engine';
+import { ARENA, endlessRun, TICK_RATE, WAVES, yardCount, type SimState } from '@hk/engine';
 import { settleArena as settleArenaRun } from '../../../meta/arena';
 import { countRun, evolvedIn } from '../../../meta/codex';
 import { mergeFoes, type FoeId } from '../../../meta/foes';
@@ -6,12 +6,16 @@ import { noteMastery, rankUps } from '../../../meta/mastery';
 import type { SaveData } from '../../../meta/save';
 import type { RunTally } from '../../../meta/taskPool';
 import { tomorrowOf, type Tomorrow } from '../../../meta/tomorrow';
-import { recordTrial } from '../../../meta/trial';
+import { recordTrial, recordTrialStage } from '../../../meta/trial';
 import { afterRun } from '../../../meta/welcome';
 import type { RunResult } from '../../../net/backend';
 import { offered } from '../../../net/offers';
 import type { InterPlace, PropValue } from '@hk/protocol';
+import { t } from '../../../i18n';
+import { tenthsOf } from '../../hud/clearTime';
+import { stageBar } from '../../hud/stageGoal';
 import { menuBackdrop } from '../../lobby/lobbyBars';
+import { stageName } from '../../lobby/stagePath';
 import { ArenaResultsScreen } from '../../results/ArenaResultsScreen';
 import { ChallengeResultsScreen } from '../../results/ChallengeResultsScreen';
 import type { ResultsActions } from '../../results/ResultsScreen';
@@ -19,7 +23,7 @@ import type { RankNote } from '../../results/resultsParts';
 import type { CardKind } from '../../share/shareCard';
 import type { ShareOffer } from '../../share/shareOffer';
 import type { RunHost } from './runFlow';
-import { reachedWave } from './runSummary';
+import { clearedWaves, reachedWave } from './runSummary';
 import { weeklyInvite, weeklyLink, type WeeklyLink } from './runShare';
 
 // The ends of the runs that are not a chapter's (runResults.ts settles those): a daily or weekly
@@ -58,9 +62,13 @@ export function settleChallenge(k: SettleKit, s: SimState, run: RunResult, waves
   h.commit(save);
   if (done.reward.streak) h.net.track('claim', { what: 'streak', n: done.reward.streak, jade: done.reward.streakJade });
   const tomorrow = !done.weekly && done.reward.counted ? tomorrowFor(h, save) : null;
-  const dare = weeklyLink(h.platform, done, run.won, run.tenths);
+  const at = s.yard?.stage;
+  const stage = at
+    ? { name: stageName(s.config.chapter, s.config.stage! - 1, false), cleared: at.cleared, yards: yardCount(s.config) }
+    : undefined;
+  const dare = weeklyLink(h.platform, { ...done, stage }, run.won, run.tenths);
   h.setScreen(
-    new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered) }, {
+    new ChallengeResultsScreen({ ...done, time: run.won ? run.tenths : null, tomorrow, ranks: rankUps(done.save, mastered), stage }, {
       double: async () => {
         const paid = await h.rewarded('challenge_double');
         if (paid) h.commit({ ...h.save(), copper: h.save().copper + done.reward.copper });
@@ -83,7 +91,11 @@ export function settleTrial(k: SettleKit, s: SimState, waves: number, foes: FoeI
   const now = Date.now();
   const save = h.save();
   const run = { kills: k.kills, evolved: evolvedIn(s.players[0]), foes };
-  h.commit(afterRun(recordTrial({ ...save, ...countRun(save, run) }, now, waves), now, k.tally(s, waves, 0)).save);
+  const played = { ...save, ...countRun(save, run) };
+  const { stage } = s.config;
+  // a stage counts when it is won, the open field by its waves
+  const kept = stage === undefined ? recordTrial(played, now, waves) : s.outcome === 'won' ? recordTrialStage(played, now, stage) : played;
+  h.commit(afterRun(kept, now, k.tally(s, waves, 0)).save);
   void h.ads.midgame(k.inter('results_lobby')).then(() => h.showLobby('trial'));
 }
 
@@ -97,7 +109,7 @@ export function tomorrowFor(h: RunHost, save: SaveData): Tomorrow | null {
 export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: number, rank: Promise<RankNote>, foes: FoeId[]): void {
   const h = k.host;
   const { save, reward } = settleArenaRun(h.save(), { waves: run.wave, tenths: run.tenths, kills: k.kills, evolved: evolvedIn(s.players[0]),
-    foes });
+    foes }, endlessRun(s.config));
   h.commit(afterRun(save, Date.now(), k.tally(s, waves, 0)).save);
   h.setScreen(new ArenaResultsScreen({ wave: run.wave, tenths: run.tenths, reward }, { double: async () => {
     const paid = await h.rewarded('double');
@@ -107,6 +119,33 @@ export function settleArena(k: SettleKit, s: SimState, run: RunResult, waves: nu
     again: () => h.play(ARENA.chapter, undefined, 'again', 'arena'), share: k.share(s, run, 'arena', run.wave) },
     offered(k.track, 'double', h.ads.rewardedAvailable(), reward.copper > 0), rank, h.art.icons, h.device === 'desktop',
     menuBackdrop(h.app.renderer, h.art.lobby)));
+}
+
+/**
+ * The end of a yard run with nothing of the save's in it (?direct&yard, a prototype's or a stage from a link): how far it
+ * came, on the arena's card, with nothing paid, and again in the same mode. A stage from the lobby pays (stageEnd.ts).
+ */
+export function settleYard(h: RunHost, s: SimState): void {
+  h.perf()?.end();
+  const wave = reachedWave(clearedWaves(s), s.config.waves);
+  const at = s.yard?.stage ? h.scene.stage : null;
+  const yards = at && s.yard?.stage
+    ? { n: s.yard.n, total: yardCount(s.config), done: stageBar(s), cleared: s.yard.stage.cleared }
+    : undefined;
+  const title = at
+    ? t('results.stage', { n: stageName(at.chapter, at.stage - 1, !!at.hard) })
+    : s.yard && s.config.yard === 'five'
+    ? t('run.yard', { n: s.yard.n, total: yardCount(s.config) })
+    : t('run.wave', { wave, total: s.config.waves });
+  h.setScreen(new ArenaResultsScreen(
+    { wave, tenths: tenthsOf(s.tick), reward: { copper: 0, before: { waves: 0, tenths: 0 }, newBest: false }, title, yards },
+    { double: async () => false, next: () => h.showLobby(), again: () => h.play(s.config.chapter, undefined, 'again', 'yard') },
+    Promise.resolve(false),
+    Promise.resolve(null),
+    h.art.icons,
+    h.device === 'desktop',
+    menuBackdrop(h.app.renderer, h.art.lobby),
+  ));
 }
 
 /** Today's daily challenge, offered after a lost chapter run while it is still to play today. */

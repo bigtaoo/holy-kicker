@@ -1,5 +1,6 @@
 import { DROPS } from '../config';
 import { dist, dist2 } from '../math/fixed';
+import { CLEAR, dryAt } from '../obstacles';
 import type { Gem, Player, SimState } from '../state';
 
 // Experience gems. A horde survivor drops a gem per kill, so two rules keep a long run bounded
@@ -32,7 +33,9 @@ function spawn(s: SimState, x: number, y: number, value: number, cell: number): 
   return g;
 }
 
-export function dropGem(s: SimState, x: number, y: number, value: number): void {
+export function dropGem(s: SimState, fromX: number, fromY: number, value: number): void {
+  // a ghost felled inside a stone, or a flyer over a pond, leaves its gem beside it
+  const { x, y } = dryAt(s, fromX, fromY, CLEAR.gem);
   const cell = cellOf(Math.floor(x / DROPS.cell), Math.floor(y / DROPS.cell));
   const here = s.gemCells.get(cell);
   if (here) {

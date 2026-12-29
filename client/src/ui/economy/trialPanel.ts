@@ -3,10 +3,13 @@ import { formatAmount, t, type Key } from '../../i18n';
 import { BALANCE } from '../../meta/balance';
 import { seasonDye } from '../../meta/dyes';
 import type { SaveData } from '../../meta/save';
-import { thisTrial, trialChapter, trialCopper, trialMutator, trialOpen, trialWaiting } from '../../meta/trial';
+import { stagesLive } from '../../meta/stagesLive';
+import { thisTrial, TRIAL_STAGES, trialChapter, trialCopper, trialMutator, trialOpen, trialReached, trialStage, trialStagesWon,
+  trialWaiting } from '../../meta/trial';
 import type { TasksBox } from './achievePanel';
 import { iconSprite, lockIcon, type IconSheet } from '../hud/buildBar';
 import { dyeDisc, dyeName } from '../panels/dyePanel';
+import { stageName } from '../lobby/stagePath';
 import { reachedWave } from '../shell/run/runSummary';
 import { COLORS } from '../widgets/colors';
 import { button } from '../widgets/button';
@@ -16,9 +19,10 @@ import { moonGateBack, moonGateLip } from '../widgets/moonGate';
 import { TEMPLE } from '../widgets/palette';
 
 // The season trial page of the tasks panel (meta/trial.ts, docs/economy.md "Season trial"): this
-// season's rules (the hard chapter, the mutator, no revives), the best wave this season, the
-// milestones as tiles (the wave, what it pays), the season's dye that the clear gives, the seasons
-// cleared, and one Claim for every milestone reached, or Start trial. The season's dye hangs in a
+// season's rules (the hard chapter, the mutator, no revives), the best wave this season (as yard stages:
+// the stages won, and Start names the one it plays), the milestones as tiles (the wave or stage, what
+// it pays), the season's dye that the clear gives, the seasons cleared, and one Claim for every
+// milestone reached, or Start trial. The season's dye hangs in a
 // moon gate (under the prize in portrait, beside the milestones in landscape), its lip bronze and
 // a lock at its foot until chapter 20 is cleared, when the page shows what opens it. Builders
 // only, like economyPanels.ts.
@@ -57,7 +61,10 @@ function stepTile(save: SaveData, season: number, i: number, reached: boolean, c
   const lit = reached && !claimed;
   const tile = new Container();
   tile.addChild(paperSlip(TILE_W, TILE_H, lit ? 'lit' : 'unlit', 20, lit ? COLORS.saffron : COLORS.panelLocked));
-  const wave = fit(label(t('trial.step', { n: s.wave }), 48, lit ? SLIP_INK.text : SLIP_INK.dim), TILE_W - 20);
+  const wave = fit(
+    label(stagesLive() ? t('results.stage', { n: s.stage }) : t('trial.step', { n: s.wave }), 48, lit ? SLIP_INK.text : SLIP_INK.dim),
+    TILE_W - 20,
+  );
   wave.y = -60;
   tile.addChild(wave);
   const [icon, amount] = s.jade ? ['jade', formatAmount(s.jade)] : ['copper', formatAmount(trialCopper(save, i))];
@@ -97,12 +104,13 @@ export function trialRows(save: SaveData, now: number, box: TasksBox, top: numbe
   const tr = thisTrial(save, now);
   const season = tr.season; // the saved one while the clock is behind it
   // the save keeps waves cleared (the milestones count those), the line the wave reached, as the chapter card
-  if (open && tr.best > 0) line(t('trial.best', { n: reachedWave(tr.best, BALANCE.waves) }), y0 + 400, COLORS.saffron);
+  if (open && stagesLive()) line(t('lobby.trialStages', { n: trialStagesWon(tr), total: TRIAL_STAGES }), y0 + 400, COLORS.saffron);
+  else if (open && tr.best > 0) line(t('trial.best', { n: reachedWave(tr.best, BALANCE.waves) }), y0 + 400, COLORS.saffron);
 
   const steps = BALANCE.trial.steps;
   const pitch = TILE_W + 30;
   steps.forEach((s, i) => {
-    const tile = stepTile(save, season, i, open && s.wave <= tr.best, (tr.claimed & (1 << i)) !== 0, icons);
+    const tile = stepTile(save, season, i, open && trialReached(tr, s), (tr.claimed & (1 << i)) !== 0, icons);
     tile.position.set((i - (steps.length - 1) / 2) * pitch, y0 + 540);
     c.addChild(tile);
   });
@@ -127,6 +135,10 @@ export function trialRows(save: SaveData, now: number, box: TasksBox, top: numbe
   else {
     const b = waiting > 0
       ? button(t('merit.claim', { n: waiting }), 760, 120, a.claimTrial, { fill: COLORS.saffron, size: 48 })
+      : stagesLive()
+      ? button(`${t('trial.start')} · ${stageName(trialChapter(save), trialStage(save, now) - 1, true)}`, 760, 120, a.startTrial, {
+        size: 52,
+      })
       : button(t('trial.start'), 600, 120, a.startTrial, { size: 52 });
     b.y = y;
     c.addChild(b);

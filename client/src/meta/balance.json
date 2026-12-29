@@ -2,6 +2,7 @@
   "chapters": 20,
   "hardStage": 6,
   "stars": { "lowest": 50 },
+  "stages": { "perChapter": 5, "hardStars": 12, "blessingStars": 50, "yardWaves": 4, "gritYards": 1, "grit": {"attack": 1, "maxHp": 1} },
   "waves": 50,
   "revives": 1,
   "ads": { "interstitialMinutes": 3 },
@@ -268,9 +269,9 @@
   "trial": {
     "mutators": ["swift", "elites", "glass"],
     "steps": [
-      { "wave": 20, "copper": 2000 },
-      { "wave": 35, "jade": 30 },
-      { "wave": 50, "jade": 60, "dye": true }
+      { "wave": 20, "stage": 2, "copper": 2000 },
+      { "wave": 35, "stage": 4, "jade": 30 },
+      { "wave": 50, "stage": 5, "jade": 60, "dye": true }
     ]
   },
   "dyes": {
@@ -320,6 +321,12 @@
       { "wave": 10, "copper": 100, "jade": 1 },
       { "wave": 15, "copper": 150, "jade": 2 },
       { "wave": 20, "copper": 200, "jade": 3 }
+    ],
+    "stageMilestones": [
+      { "wave": 4, "copper": 50, "jade": 1 },
+      { "wave": 8, "copper": 100, "jade": 1 },
+      { "wave": 12, "copper": 150, "jade": 2 },
+      { "wave": 17, "copper": 200, "jade": 3 }
     ],
     "weekly": { "participation": 10, "tiers": [10, 30, 80] },
     "streak": { "jade": 2, "cap": 7 }

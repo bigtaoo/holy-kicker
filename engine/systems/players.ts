@@ -14,16 +14,18 @@ import { FORM } from '../forms';
 import { bowlInAir, throwBowl } from './bowl';
 import { bigTarget, bossIndex, kickTarget, launchBall, markOf, nearestTarget, targetAt } from './combat';
 import { spawnPoint } from './horde';
-import { arenaRun, keepIn } from '../arena';
+import { CLEAR, clearOf } from '../obstacles';
+import { keepIn, walledRun } from '../walls';
 import { dashStep } from './kickMoves';
 import { runFill } from '../kick';
+import { curveWave, runHurt } from '../stage';
 import { breakBell, pickBlast } from './spells';
 import { fishStart, tap } from './fish';
-import { openingShare } from './waves';
+import { blowShare } from './waves';
 import { staffStart, sweep } from './staff';
 import { holyKick } from './holyKick';
 import { ban, reroll, skip } from './cardActions';
-import { groundMove, groundStill, groundTop } from './running';
+import { groundMove, groundStill, groundTop, yardChase, yardMove } from './running';
 
 // The hero: moves with the stick (easing into and out of a run), auto-kicks the cuju at the
 // nearest enemy (the boss first) or swings the staff when one comes close (systems/staff.ts) or taps the
@@ -76,12 +78,14 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
       p.moving = false;
       p.still = 0;
       if (s.ground) groundStill(s, p);
+      if (s.yard) yardMove(s, p, 0);
       continue;
     }
     if (p.dash) {
       // the novice's Flying Kick carries him instead of his legs
       dashStep(s, events, p);
-      if (arenaRun(s.config)) keepIn(p);
+      if (walledRun(s.config)) keepIn(s.config, p);
+      clearOf(s, p, CLEAR.hero);
       p.moving = true;
       p.live++;
       p.moved++;
@@ -101,8 +105,10 @@ export function movePlayers(s: SimState, events: SimEvent[]): void {
     p.vy += Math.trunc(((ty - p.vy) * ease) / 1000);
     p.x += p.vx;
     p.y += p.vy;
-    if (arenaRun(s.config)) keepIn(p);
+    if (walledRun(s.config)) keepIn(s.config, p);
+    clearOf(s, p, CLEAR.hero);
     if (s.ground) groundMove(s, p, top);
+    if (s.yard) yardMove(s, p, top);
     p.moving = p.moveMag > HERO.moveMag;
     p.live++;
     if (p.moving) p.moved++;
@@ -131,7 +137,8 @@ export function hurtPlayer(s: SimState, events: SimEvent[], owner: number, value
   p.hurtCd = Math.trunc((HERO.hurtCooldown * (100 + stat(p, 'guard'))) / 100);
   p.action = 'hurt';
   p.actionT = 0;
-  const dealt = s.config.waves > 0 ? Math.min(p.hp, curseHurt(s, chapterHurt(s.config.chapter, value, s.wave, s.config.hard))) : 0;
+  const blow = Math.trunc((value * runHurt(s.config, s.wave)) / 100);
+  const dealt = s.config.waves > 0 ? Math.min(p.hp, curseHurt(s, Math.trunc((blow * yardChase(s, p)) / 100))) : 0;
   p.hp -= dealt;
   p.lowest = Math.min(p.lowest, Math.trunc((p.hp * 100) / p.maxHp));
   events.push({ type: 'hurt', owner, value: dealt, src, x, y });
@@ -241,10 +248,12 @@ export function contactSystem(s: SimState, events: SimEvent[]): void {
   }
 }
 
-/** A horde mob's blow this wave; a mob of chapter 1's bigger opening horde hits for its share (openingShare). */
+/** A horde mob's blow this wave; a mob of chapter 1's bigger opening horde hits for its share (blowShare). */
 export function mobHurt(s: SimState): number {
   return Math.max(1,
-    Math.trunc(((HURT.mob + Math.trunc(s.wave / 10) * HURT.mobPerTenWaves) * openingShare(s.wave, s.config.chapter)) / 100));
+    Math.trunc(
+      ((HURT.mob + Math.trunc(curveWave(s.config, s.wave) / 10) * HURT.mobPerTenWaves) * blowShare(s.config, s.wave)) / 100,
+    ));
 }
 
 /**

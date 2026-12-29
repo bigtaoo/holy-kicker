@@ -29,6 +29,17 @@ describe('eventCue', () => {
     expect(eventCue({ ...hit, ball: true, crit: true }, 0)).toBe('crit');
   });
 
+  it('gives a yard sounds of its own, one for each moment', () => {
+    // the doors open in the tick their yard is cleared: one sound for both, and not the ready kick's bell
+    expect(eventCue({ type: 'yardOpen', yard: 1 }, 0)).toBe('gateOpen');
+    expect(eventCue({ type: 'doorsOpen', yard: 1 }, 0)).toBeNull();
+    expect(eventCue({ type: 'kickReady', owner: 0 }, 0)).toBe('bell');
+    expect(eventCue({ type: 'yardSide', side: 1 }, 0)).toBeNull();
+    expect(eventCue({ type: 'doorTaken', yard: 1, sign: 'sutra' }, 0)).toBe('gateShut');
+    expect(eventCue({ type: 'hallFoe' }, 0)).toBe('hallFoe');
+    expect(eventCue({ type: 'jarBreak', x: 0, y: 0, heals: false }, 0)).toBe('jar');
+  });
+
   it('gives every spell a voice', () => {
     for (const kind of ['nova', 'meteor', 'field', 'chain'] as const) {
       expect(eventCue({ type: 'cast', kind, x: 0, y: 0, radius: 1 }, 0)).not.toBeNull();

@@ -1,5 +1,6 @@
 import { Container } from 'pixi.js';
 import { t } from '../../i18n';
+import { arenaBestOf } from '../../meta/arenaRun';
 import { BALANCE } from '../../meta/balance';
 import type { ChapterCardDeps } from './chapterCard';
 import { iconSprite } from '../hud/buildBar';
@@ -25,7 +26,7 @@ export function arenaCard(d: ChapterCardDeps): Container {
   card.addChild(back);
   const title = fit(label(t('arena.title'), 64, COLORS.jade, CARD_STROKE), 640, 100);
   title.y = 70;
-  const best = save.arenaBest;
+  const best = arenaBestOf(save);
   const status = label(best.waves > 0 ? t('arena.best', { wave: best.waves, time: clockTenths(best.tenths) }) : t('lobby.notPlayed'), 48,
     CARD.quiet);
   status.y = 155;

@@ -36,6 +36,9 @@ export const ja: Table<typeof en> = {
     normal: 'ノーマル',
     hard: 'ハード',
     hardTitle: 'ハード {n}：{name}',
+    starRule: 'クリア・復活なし・HP{n}%以上',
+    stageLocked: '先に{stage}をクリアしよう',
+    trialStages: '今シーズンのクリア：{n}/{total}ステージ',
   },
   arena: {
     title: 'アリーナ',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ENGINE_VERSION } from '@hk/engine';
-import type { Challenge } from '@hk/protocol';
+import { ENGINE_VERSION, stageConfig } from '@hk/engine';
+import { DAILY_STAGE, STAGES, type Challenge } from '@hk/protocol';
 import { BALANCE } from './balance';
 import { challengeBonus, challengeChapter, challengeSetup, challengeState, hoursLeft, milestonePay, settleChallenge, streakJade,
   streakOn } from './challenge';
@@ -127,5 +127,37 @@ describe('daily challenge', () => {
     expect(hoursLeft(daily.end, daily.end - 90 * 60_000)).toBe(2);
     expect(hoursLeft(daily.end, daily.end - 1000)).toBe(1);
     expect(hoursLeft(daily.end, daily.end)).toBe(0);
+  });
+});
+
+// docs/yard-design.md section 9: the challenge played as a yard stage
+describe('a daily on a stage', () => {
+  const staged: Challenge = { ...daily, stage: DAILY_STAGE, waves: STAGES.waves };
+
+  it("is set up with the engine's own stage, and with nothing of one on an open field", () => {
+    const save = player();
+    const setup = challengeSetup(save, staged);
+    expect({ yard: setup.yard, stage: setup.stage, waves: setup.waves, chapter: setup.chapter }).toEqual(
+      stageConfig(challengeChapter(save, staged), DAILY_STAGE),
+    );
+    expect(setup.revives).toBe(0);
+    expect(setup).not.toHaveProperty('variety');
+    const open = challengeSetup(save, daily);
+    expect(open).not.toHaveProperty('yard');
+    expect(open).not.toHaveProperty('stage');
+  });
+
+  it('has its milestones at the ends of three yards and of the hall, for the same pay in all', () => {
+    const { milestones, stageMilestones } = BALANCE.challenge;
+    const { yardWaves, waves } = STAGES;
+    expect(stageMilestones.map((m) => m.wave)).toEqual([yardWaves, 2 * yardWaves, 3 * yardWaves, waves]);
+    const pay = (l: readonly { copper: number; jade: number }[]) => l.map(({ copper, jade }) => ({ copper, jade }));
+    expect(pay(stageMilestones)).toEqual(pay(milestones));
+    const all = settleChallenge(player(), staged, 1, { waves, kills: 0 }).reward;
+    expect(all.reached).toEqual(stageMilestones.map((m) => milestonePay(m, 1)));
+    // a yard short of its last wave pays nothing for it
+    expect(settleChallenge(player(), staged, 1, { waves: 2 * yardWaves - 1, kills: 0 }).reward.reached.map((m) => m.wave)).toEqual([
+      yardWaves,
+    ]);
   });
 });

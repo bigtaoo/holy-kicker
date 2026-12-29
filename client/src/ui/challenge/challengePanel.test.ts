@@ -1,10 +1,11 @@
 import { Sprite, Text, type Container } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MUTATOR_IDS } from '@hk/engine/mutators';
+import { STAGES } from '@hk/protocol';
 import { loadLocale, LOCALES, setLocale, t } from '../../i18n';
 import { deviceWith, findTap, rigShell } from '../../testkit/testShell';
 import { LobbyScreen } from '../lobby/LobbyScreen';
-import type { ChallengeLobby } from './challengePanel';
+import type { ChallengeLobby } from './challengeUi';
 
 // The challenge panel in every language. In landscape a page stands in two columns over one back
 // button, and the box once took its height from the right-hand one: the weekly's rules, on the left,
@@ -66,9 +67,10 @@ describe.each([[1280, 720], [1920, 1080], [1024, 768], [390, 844]])('the challen
     for (const locale of LOCALES) {
       expect(await loadLocale(locale), locale).toBe(true);
       setLocale(locale);
-      for (const tab of ['daily', 'weekly'] as const) {
+      for (const [tab, stage] of [['daily', undefined], ['weekly', undefined], ['daily', 3], ['weekly', 3]] as const) {
         for (const mutator of [null, ...MUTATOR_IDS]) {
-          const shown: ChallengeLobby = { ...lobby, [tab]: { ...lobby[tab]!, challenge: { ...lobby[tab]!.challenge, mutator } } };
+          const challenge = { ...lobby[tab]!.challenge, mutator, ...(stage && { stage, waves: STAGES.waves }) };
+          const shown: ChallengeLobby = { ...lobby, [tab]: { ...lobby[tab]!, challenge } };
           Object.assign(ui, { current: () => shown, open: true, tab });
           const frame = screen['frame']!;
           const page = ui.overlay(frame.w, frame.h)!;
@@ -79,9 +81,10 @@ describe.each([[1280, 720], [1920, 1080], [1024, 768], [390, 844]])('the challen
           icons += all.filter((p) => p instanceof Sprite).length;
           for (const l of all) {
             const gap = (top - l.getBounds().maxY) / k;
-            if (l instanceof Text && !(gap >= CLEAR)) faults.push(`${locale} ${tab} ${mutator}: "${l.text}" ${Math.round(gap)} over Back`);
+            if (l instanceof Text && !(gap >= CLEAR))
+              faults.push(`${locale} ${tab} ${stage ? 'stage ' : ''}${mutator}: "${l.text}" ${Math.round(gap)} over Back`);
           }
-          faults.push(...clashes(all, k).map((c) => `${locale} ${tab} ${mutator}: ${c}`));
+          faults.push(...clashes(all, k).map((c) => `${locale} ${tab} ${stage ? 'stage ' : ''}${mutator}: ${c}`));
           page.destroy({ children: true });
         }
       }

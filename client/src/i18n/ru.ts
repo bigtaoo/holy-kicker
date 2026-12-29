@@ -36,6 +36,9 @@ export const ru: Table<typeof en> = {
     normal: 'Обычный',
     hard: 'Сложный',
     hardTitle: 'Сложная {n}: {name}',
+    starRule: 'Победа · Не упасть · ОЗ {n}%+',
+    stageLocked: 'Сначала пройди {stage}',
+    trialStages: 'Пройдено уровней в сезоне: {n} из {total}',
   },
   arena: {
     title: 'Арена',

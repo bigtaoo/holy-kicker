@@ -6,6 +6,7 @@ import { newWeekly } from './goals';
 import type { Task } from './taskPool';
 import { canMerge, ITEM_IDS, merge, TIERS, type Tier } from './gear';
 import { ACHIEVED_BITS, readSave, SAVE_VERSION, type SaveData } from './save';
+import type { StageTrack } from './stages';
 import { unlockedRelics } from './unlocks';
 import { openTechniques } from './techniques';
 import { FOE_IDS } from './foes';
@@ -14,6 +15,7 @@ import { grantDye, wearDye } from './dyes';
 import { newBack } from './back';
 import { keepCodes } from './codes';
 import { newProgress } from './events';
+import { TRIAL_STAGES } from './trial';
 
 // Random saves for the property tests (saveProps.test.ts); nothing in the game imports it. Every
 // generator takes a seeded Rand, so a failing case is replayed from its seed.
@@ -46,6 +48,18 @@ const per = (f: (i: number) => number) => Array.from({ length: BALANCE.chapters 
 const FULL = 2 ** BALANCE.chests.length - 1;
 const GOALS = BALANCE.achievements.length;
 const DYES = BALANCE.dyes.list.length;
+const PER = BALANCE.stages.perChapter;
+
+/** Yard stages cleared one after another up to somewhere, some with a time and some with their chest claimed. */
+function randomStages(r: Rand): StageTrack {
+  const upTo = r.chance(0.4) ? 0 : r.int(BALANCE.chapters * PER + 1);
+  const stars = Array.from({ length: BALANCE.chapters * PER }, (_, i) => (i < upTo ? 1 + r.int(3) : 0));
+  return {
+    stars,
+    times: stars.map((s) => (s && r.chance(0.5) ? 1200 + r.int(1500) : 0)),
+    claimed: per((c) => stars.slice(c * PER, (c + 1) * PER).reduce((bits, s, k) => bits | (s && r.chance(0.7) ? 1 << k : 0), 0)),
+  };
+}
 
 /** Random prefs, changed at some time or never. */
 function randomPrefs(r: Rand): Prefs {
@@ -123,6 +137,7 @@ export function randomSave(r: Rand): SaveData {
     dailyBest: r.chance(0.5) ? { id: `d${day}`, waves: r.int(BALANCE.waves) } : { id: '', waves: 0 },
     arena: r.chance(0.2),
     arenaBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
+    endlessBest: r.chance(0.3) ? { waves: 1 + r.int(80), tenths: 150 + r.int(20000) } : { waves: 0, tenths: 0 },
     arms: r.chance(0.3) ? { first20: r.pick(['short', 'control', '']) } : {},
     tester: r.chance(0.1),
     lesson: r.chance(0.5) ? r.pick(SPELL_IDS) : null,
@@ -134,7 +149,7 @@ export function randomSave(r: Rand): SaveData {
     dyes: { owned: MONK_IDS.map(() => (r.chance(0.4) ? [1 + r.int(2 ** DYES - 1)] : [])), worn: MONK_IDS.map(() => r.int(DYES + 1)),
       at: r.chance(0.5) ? 1796000000000 + r.int(1e9) : 0 },
     trial: { season: r.int(4), best: r.int(BALANCE.waves + 1), claimed: r.int(2 ** BALANCE.trial.steps.length),
-      cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [] },
+      cleared: r.chance(0.3) ? [0, 1 + r.int(3)] : [], ...(r.chance(0.4) && { stages: 1 + r.int(TRIAL_STAGES) }) },
     lastDay: r.chance(0.7) ? day + r.int(20) : 0,
     back: r.chance(0.3) ? { day: day - r.int(30), tier: r.int(2), given: r.int(4), giftDay: r.chance(0.5) ? day : 0 } : newBack(),
     codes: Array.from({ length: r.int(4) }, () => r.int(2 ** 32).toString(16).padStart(8, '0')),
@@ -142,6 +157,8 @@ export function randomSave(r: Rand): SaveData {
       ? { id: r.pick(['lantern2026', 'fair2']), points: r.int(1200), claimed: r.int(1024), day: 20261221 + r.int(10), today: r.int(120) }
       : newProgress(),
     lamps: r.chance(0.3) ? r.int(BALANCE.lamps.count + 1) : 0,
+    stages: randomStages(r),
+    hardStages: randomStages(r),
   });
 }
 
@@ -150,7 +167,7 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
   let s = clone(save);
   for (let n = 0; n < steps; n++) {
     const c = s.cleared;
-    switch (r.int(11)) {
+    switch (r.int(12)) {
       case 0: // a run: copper, kills, maybe a clear
         s.runs++;
         s.kills += r.int(3000);
@@ -221,7 +238,8 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         if (r.chance(0.3))
           s.trial = { ...s.trial, best: Math.min(BALANCE.waves, s.trial.best + r.int(20)),
             claimed: s.trial.claimed | (1 << r.int(BALANCE.trial.steps.length)),
-            cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y) };
+            cleared: [...new Set([...s.trial.cleared, s.trial.season])].sort((x, y) => x - y),
+            ...(r.chance(0.5) && { stages: Math.min(TRIAL_STAGES, (s.trial.stages ?? 0) + 1) }) };
         break;
       case 8: // a daily challenge and a welcome gift
         s.streak++;
@@ -236,6 +254,15 @@ export function play(r: Rand, save: SaveData, steps = 1 + r.int(6)): SaveData {
         s.back = s.back.day ? { ...s.back, given: Math.min(3, s.back.given + 1) } : s.back;
         s.lastDay = Math.max(s.lastDay, 20261001 + r.int(60));
         break;
+      case 10: { // a yard stage cleared, and maybe its chest claimed
+        const t = r.chance(0.3) ? s.hardStages : s.stages;
+        const i = r.chance(0.7) ? Math.max(0, t.stars.indexOf(0)) : r.int(t.stars.length);
+        const time = 1000 + r.int(1500);
+        t.stars[i] = Math.max(t.stars[i], 1 + r.int(3));
+        t.times[i] = t.times[i] ? Math.min(t.times[i], time) : time;
+        if (r.chance(0.7)) t.claimed[Math.floor(i / PER)] |= 1 << i % PER;
+        break;
+      }
       default: // spent
         s.jade = Math.max(0, s.jade - r.int(500));
         s.copper = Math.max(0, s.copper - r.int(5000));
@@ -274,5 +301,9 @@ export function newerBuild(r: Rand, save: SaveData): Record<string, unknown> {
   const dyes = raw.dyes as { owned: number[][] } & Record<string, unknown>;
   if (r.chance(0.5)) dyes.owned[0] = [(dyes.owned[0][0] ?? 0) + 2 ** (DYES + r.int(5)), ...(r.chance(0.5) ? [1 + r.int(7)] : [])];
   if (r.chance(0.3)) dyes.shine = r.int(3);
+  const stages = raw.stages as StageTrack & Record<string, unknown>;
+  if (r.chance(0.5)) stages.stars = [...stages.stars, ...Array.from({ length: PER }, () => r.int(4))];
+  if (r.chance(0.5)) stages.claimed = stages.claimed.map((v) => v + (r.chance(0.3) ? 2 ** (PER + r.int(3)) : 0));
+  if (r.chance(0.3)) stages.doors = [r.int(9)];
   return raw;
 }

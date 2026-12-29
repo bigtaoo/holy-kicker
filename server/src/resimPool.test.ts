@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -45,6 +46,14 @@ afterAll(async () => {
 });
 
 const PLAYED = playChapter();
+/** A port nothing listens on: the server process reads 0 as its default one. */
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((done) => probe.listen(0, '127.0.0.1', done));
+  const { port } = probe.address() as AddressInfo;
+  await new Promise((done) => probe.close(done));
+  return port;
+}
 const onThread = (): Verifier => new SlicedVerifier(engineFor);
 /** A long run: the most a bot plays of chapter 1 in four minutes of game time, with three revives. */
 const LONG = play({ ...DEFAULT_RUN, seed: 31, waves: LIMITS.waves, revives: 3, firstRun: false, mutator: null, chapter: 1 }, 30 * 240);
@@ -127,6 +136,20 @@ describe("the worker pool, on the server's bundle", () => {
     }
   });
 
+  it('falls back the same way when no thread can be made of its script at all', async () => {
+    const lines: string[] = [];
+    // `new Worker` throws on this one at once, instead of a worker that dies
+    const pool = new ResimPool('https://localhost/server.mjs', onThread(), 1, (l) => lines.push(l));
+    try {
+      const [a, b] = await Promise.all([pool.verify('board', PLAYED.replay, PLAYED.run), pool.verify('board', PLAYED.replay, PLAYED.run)]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      expect(lines.filter((l) => l.includes('not made'))).toHaveLength(MAX_START_FAILURES);
+      expect(lines.filter((l) => l.includes('failed to start'))).toHaveLength(1);
+    } finally {
+      await pool.close();
+    }
+  });
+
   it('fails the run it is on and the ones waiting when it closes', async () => {
     const pool = new ResimPool(BUNDLE, onThread(), 1);
     // closed in the same turn as a verify is asked for, before it reaches its worker
@@ -145,6 +168,41 @@ describe("the worker pool, on the server's bundle", () => {
     expect(a).toMatchObject({ status: 'rejected', reason: expect.objectContaining({ message: expect.stringContaining('closed') }) });
     expect(b).toMatchObject({ status: 'rejected', reason: expect.objectContaining({ message: expect.stringContaining('closed') }) });
     expect(performance.now() - t0).toBeLessThan(5_000);
+  });
+});
+
+describe('the server as its image runs it', () => {
+  it('starts its own workers and puts a verified run on the board', async () => {
+    // index.ts names the worker's script itself, which no test through openApp or the pool covers
+    const port = await freePort();
+    const child = spawn(process.execPath, [BUNDLE], {
+      env: { ...process.env, PORT: String(port), HK_MONGO_URI: '', HK_REPLAY_DIR: '', HK_RESIM_WORKERS: '1' },
+    });
+    let said = '';
+    try {
+      await new Promise<void>((done, fail) => {
+        const on = (chunk: Buffer) => {
+          said += chunk.toString();
+          if (said.includes(`api on :${port}`)) done();
+        };
+        child.stdout.on('data', on);
+        child.stderr.on('data', on);
+        child.on('exit', (code) => fail(new Error(`the server ended (${code}): ${said}`)));
+      });
+      const url = `http://127.0.0.1:${port}`;
+      const sent = await fetch(`${url}/v1/runs`, { method: 'POST', body: JSON.stringify({ ...PLAYED.run, replay: PLAYED.replay }) });
+      expect(sent.status).toBe(200);
+      let total = 0;
+      // asked no more than once a second: the server limits each address
+      for (const end = Date.now() + 40_000; total === 0 && !said.includes('refused') && Date.now() < end;) {
+        await new Promise((r) => setTimeout(r, 1_000));
+        total = ((await (await fetch(`${url}/v1/boards/c1`)).json()) as BoardReply).total;
+      }
+      expect(said).not.toContain('resim');
+      expect(total).toBe(1);
+    } finally {
+      child.kill();
+    }
   });
 });
 

@@ -72,7 +72,7 @@ export class HudVariety {
   }
 
   /** Every frame: the run's variety, and whether a boss's or an elite's bar is up. */
-  update(v: Variety | undefined, bossUp: boolean, barUp: boolean): void {
+  update(v: Variety | undefined, bossUp: boolean, barUp: boolean, kills: number = VARIETY.trial.kills): void {
     const bar = this.bar;
     const f = this.frame;
     if (!bar || !f) return;
@@ -83,7 +83,7 @@ export class HudVariety {
       if (this.trialKey !== trial.kind) {
         this.trialKey = trial.kind;
         const name = this.name!;
-        name.text = fell ? t('site.trial.fell', { n: VARIETY.trial.kills }) : t('site.trial.unhit');
+        name.text = fell ? t('site.trial.fell', { n: kills }) : t('site.trial.unhit');
         fit(name, BAR_W - (fell ? 220 : 60));
         name.position.set(fell ? -80 : 0, BAR_H / 2 - 6);
       }
@@ -92,7 +92,7 @@ export class HudVariety {
       const w = Math.max(0, (BAR_W - 24) * trial.left / full);
       this.fill!.clear().roundRect(-BAR_W / 2 + 12, BAR_H - 22, w, 12, 6).fill(TEMPLE.goldLeaf);
       this.count!.visible = fell;
-      if (fell) this.count!.text = `${Math.min(trial.felled, VARIETY.trial.kills)}/${VARIETY.trial.kills}`;
+      if (fell) this.count!.text = `${Math.min(trial.felled, kills)}/${kills}`;
     } else if (!trial) this.trialKey = '';
     const key = v?.curses.map((c) => c.id).join() ?? '';
     if (key !== this.curseKey) {

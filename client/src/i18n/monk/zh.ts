@@ -11,6 +11,7 @@ export const monkZh: Table<typeof monkEn> = {
     chapterTitle: '第 {n} 章：{name}',
     unlockAtChapter: '通关第 {n} 章解锁',
     hardLocked: '三星通关本章解锁困难模式',
+    hardLockedStages: '在本章拿到 {n}/{of} 颗星解锁困难模式',
     relic: '法器',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkZh: Table<typeof monkEn> = {
     cleared: '通关！',
     hardCleared: '困难通关！',
     hardUnlocked: '三星！本章困难模式已解锁',
+    hardUnlockedStages: '集齐 {n} 颗星！本章困难模式已解锁',
     copper: '铜钱 +{n}',
     nextChapter: '下一章',
     grit: '愈挫愈勇 ×{n}：下次再打本章更强',

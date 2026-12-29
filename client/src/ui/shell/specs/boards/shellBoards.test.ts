@@ -5,7 +5,7 @@ import { chapterName } from '../../../../i18n/chapterName';
 import { API, boardServer, type BoardServer } from '../../../../testkit/boardServer';
 import { lobbyRig } from '../../../../testkit/lobbyRig';
 import { findTap, tapWhenUp, type ShellRig } from '../../../../testkit/testShell';
-import { diceName } from '../../../challenge/boardPanel';
+import { diceName } from '../../../challenge/boardNames';
 
 // The chapter boards as a player meets them: the Ranks button on the lobby's chapter card opens
 // the board of that chapter and mode, which the server's own router answers (testkit/boardServer.ts).

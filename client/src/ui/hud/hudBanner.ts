@@ -86,8 +86,10 @@ export class HudBanner {
     if (boss) this.showPlate(!story ? null : t(story.who === MONK ? 'boss.twins' : story.who));
   }
 
-  say(line: string): void {
-    this.show({ lines: [[line, 72]], story: null, t: BANNER_TIME, record: false, age: 0, boss: false });
+  /** One line, and a smaller one under it. */
+  say(line: string, under: string | null = null): void {
+    const lines: [string, number][] = under === null ? [[line, 72]] : [[line, 72], [under, 56]];
+    this.show({ lines, story: null, t: BANNER_TIME, record: false, age: 0, boss: false });
   }
 
   speak(story: StoryLine): void {

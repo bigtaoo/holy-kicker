@@ -114,3 +114,20 @@ export const MAP_RULES = {
   },
   vent: { count: 5, beat: ticks(4), radius: toFp(150), warn: ticks(1), hurtPercent: 150, mobPercent: 50, size: toFp(60) },
 };
+
+/**
+ * The same mechanics in the yard behind a door with the map's mark (docs/yard-design.md "Yard kinds";
+ * systems/yardMark.ts): where they stand and when they come, in place of MAP_RULES' rings round the hero.
+ * Places are percents of the yard's half width and half height; those of a stone or a pond move beside it.
+ */
+export const MARK = {
+  /** Each wave's altar burns in one of the corners; filled, it pays this percent of a yard's copper. */
+  altar: { at: ticks(1), life: ticks(16), copper: 50, corners: [[-60, -60], [60, -60], [-60, 60], [60, 60]] },
+  /** The bubbles come in by the gates and drift inward at `drift` a tick, no nearer the middle than `stop`. */
+  bubble: { every: ticks(3), max: 5, drift: perTick(60), stop: toFp(260) },
+  pillar: { every: ticks(6), spots: [[-55, -30], [55, -30], [0, 5], [-55, 45], [55, 45]] },
+  soldiers: { at: ticks(3), len: toFp(800) },
+  vent: { spots: [[-50, -45], [50, -45], [0, 0], [-50, 45], [50, 45]] },
+  /** A pillar never stands up again this near a hero. */
+  clear: toFp(200),
+} as const;

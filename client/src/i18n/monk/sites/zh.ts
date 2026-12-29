@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesZh: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: '云游商人', blood: '血祭坛', bell: '试炼钟', stele: '诅咒碑' },
+    sign: {
+      sutra: '经书',
+      medicine: '良药',
+      coin: '铜钱',
+      elite: '猎杀精英',
+      merchant: '云游商人',
+      blood: '血祭坛',
+      bell: '试炼钟',
+      stele: '诅咒碑',
+      mark: '凶院',
+      hall: '大殿',
+    },
     title: { merchant: '云游商人', blood: '血祭坛', stele: '诅咒碑' },
     near: { merchant: '附近有位云游商人', blood: '附近立着一座血祭坛', bell: '附近挂着一口试炼钟', stele: '附近升起一块诅咒碑' },
     ware: {
@@ -13,7 +25,7 @@ export const monkSitesZh: Table<typeof monkSitesEn> = {
       reroll: { name: '备用重抽', desc: '多一次卡牌重抽' },
     },
     price: '花费 {n} 铜钱',
-    give: { name: '献血', desc: '失去 {n}% 生命', more: '然后选一张卡' },
+    give: { name: '献血', desc: '失去 {n}% 生命', more: '然后选一张卡', moreMany: '然后选 {n} 张卡' },
     walk: { name: '离开', desc: '什么都不拿' },
     curse: {
       iron: { name: '铁皮', desc: '敌人生命 +{n}%' },

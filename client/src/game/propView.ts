@@ -39,9 +39,9 @@ export class PropView {
   }
 
   /** Places every prop, the altar and the soldiers; their shadows go on `floor`. */
-  draw(g: Ground, alpha: number, floor: Graphics): void {
+  draw(g: Ground | undefined, alpha: number, floor: Graphics): void {
     let used = 0, glows = 0;
-    for (const q of g.props) {
+    for (const q of g?.props ?? []) {
       if (!this.art) {
         this.shape(used++, q);
         continue;
@@ -54,9 +54,9 @@ export class PropView {
     for (let i = used; i < this.sprites.length; i++) this.sprites[i].visible = false;
     for (let i = used; i < this.shapes.length; i++) this.shapes[i].visible = false;
     for (let i = glows; i < this.glows.length; i++) this.glows[i].visible = false;
-    this.drawAltar(g, floor);
+    this.drawAltar(g?.altar, floor);
     let men = 0;
-    for (const h of g.hazards) if (h.kind === 'soldiers' && h.len > 0) men = this.column(h, alpha, men);
+    for (const h of g?.hazards ?? []) if (h.kind === 'soldiers' && h.len > 0) men = this.column(h, alpha, men);
     for (let i = men; i < this.men.length; i++) this.men[i].visible = false;
   }
 
@@ -91,8 +91,7 @@ export class PropView {
     return i + 1;
   }
 
-  private drawAltar(g: Ground, floor: Graphics): void {
-    const a = g.altar;
+  private drawAltar(a: Ground['altar'] | undefined, floor: Graphics): void {
     if (!this.altar) return;
     this.altar.visible = !!a;
     if (!a) return;

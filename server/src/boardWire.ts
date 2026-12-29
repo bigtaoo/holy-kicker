@@ -1,11 +1,12 @@
 import { boardSuffix, type Game } from './game';
 import type { Host, ReplayWire } from './protocol';
+import type { StageFields } from './stageWire';
 
 // The leaderboards on the wire: a finished run sent, where it ranks, a board's rows and the
 // players' names on them. Re-exported by protocol.ts so the client reads it as @hk/protocol.
 
-/** A finished chapter run sent to the leaderboard. */
-export interface RunEntry {
+/** A finished chapter, stage, arena or endless yard run sent to the leaderboard. */
+export interface RunEntry extends StageFields {
   install: string;
   host: Host;
   build: string;
@@ -24,6 +25,8 @@ export interface RunEntry {
   relic: string;
   /** An arena run (chapter 1's horde inside walls, endless): on the arena's board, ranked by waves, then time survived. */
   arena?: boolean;
+  /** A run in the endless yard (docs/yard.md), which stands in the arena's place: ranked as the arena's are, on its own board. */
+  endless?: boolean;
   /** The portal account's name (CrazyGames only), or the player's dice name; see NameEntry. */
   name?: string;
   dice?: number;
@@ -55,9 +58,10 @@ export interface RunReply {
   best: boolean;
   /**
    * `pending`: kept, shown once re-simulated; `lower`: no better than the install's best; `unverified`: a
-   * better run with no replay the server can check, not kept.
+   * better run with no replay the server can check, not kept; `unranked`: a stage run no board takes
+   * (a lost one or one of stages 1 to 4, stageWire.ts ranks), not kept, with `board` '' and `rank` 0.
    */
-  status: 'pending' | 'lower' | 'unverified';
+  status: 'pending' | 'lower' | 'unverified' | 'unranked';
   tag: string;
 }
 
@@ -66,19 +70,35 @@ export function boardId(chapter: number, hard: boolean, game?: Game, arena = fal
   return arena ? `arena${boardSuffix(game)}` : `c${chapter}${hard ? 'h' : ''}${boardSuffix(game)}`;
 }
 
-/** The board a run goes on: its chapter and mode's, or the arena's. */
-export function runBoard(r: Pick<RunEntry, 'chapter' | 'hard' | 'game' | 'arena'>): string {
+/**
+ * The board of a chapter's stages (`s3h-corgi`): the clear times of its last one, apart from the open
+ * field's board of that chapter and mode.
+ */
+export function stageBoardId(chapter: number, hard: boolean, game?: Game): string {
+  return `s${chapter}${hard ? 'h' : ''}${boardSuffix(game)}`;
+}
+
+/** The endless yard's board (`endless-corgi`), apart from the arena's: another field, so its scores do not compare. */
+export function endlessBoardId(game?: Game): string {
+  return `endless${boardSuffix(game)}`;
+}
+
+/** The board a run goes on: its chapter and mode's, that of the chapter's stages, the arena's or the endless yard's. */
+export function runBoard(r: Pick<RunEntry, 'chapter' | 'hard' | 'game' | 'arena' | 'endless' | 'stage'>): string {
+  if (r.endless) return endlessBoardId(r.game);
+  if (r.stage !== undefined) return stageBoardId(r.chapter, r.hard, r.game);
   return boardId(r.chapter, r.hard, r.game, r.arena === true);
 }
 
 /**
  * What a run ranks by, higher is better: a win beats any loss, then further waves, then less
- * time; an arena run (never won) further waves, then more time. One integer so the database
+ * time (so the stage boards, whose runs are all won on one wave, go by clear time); an arena or
+ * endless yard run (never won) further waves, then more time. One integer so the database
  * sorts on a single indexed field.
  */
-export function runScore(r: Pick<RunEntry, 'won' | 'wave' | 'tenths' | 'arena'>): number {
+export function runScore(r: Pick<RunEntry, 'won' | 'wave' | 'tenths' | 'arena' | 'endless'>): number {
   const tenths = Math.min(999_999, Math.max(0, r.tenths));
-  if (r.arena) return r.wave * 1e6 + tenths;
+  if (r.arena || r.endless) return r.wave * 1e6 + tenths;
   return (r.won ? 1 : 0) * 1e9 + r.wave * 1e6 + (999_999 - tenths);
 }
 

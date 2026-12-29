@@ -44,6 +44,9 @@ altar's copper on map 1 (content.md "Map mechanics") and a relic's mastery, 50 j
 - Patrol gives mostly gear and only a little copper (*tune*: 5 % of a full clear of the highest
   cleared chapter per hour, one item per 6 h, 12 h cap).
 - Rewarded ad on results doubles copper; this is the main ad placement.
+- **Yard stages** (in no release yet, `?stages`): a cleared yard pays as `stages.yardWaves` open-field waves in copper, xp and
+  drops, a lost stage the yards it cleared; a stage's chest is paid by the tap on the lobby's path, grit
+  belongs to the first uncleared stage alone (docs/yard-design.md section 9, `client/src/meta/stageSettle.ts`).
 - **Copper chests** (shop, `balance.json` `shop.copperChest`): 3 a day, each one piece of gear
   from the highest cleared chapter for 500 × the chapter multiplier, what a full clear of that
   chapter pays. Training is gated by level (node n needs level n), not by copper, so in the
@@ -161,6 +164,33 @@ in place of a rebirth.
   and claims again. Merging two saves keeps the better best of one season and every claim.
 - The chapter card on the hard track names this season's trial once it is open.
 
+#### As stages (built, off)
+
+When the run becomes 100 short stages ([yard-design.md](yard-design.md) section 9), the trial is that hard chapter's five
+stages, behind the same switch as the lobby's path (`client/src/meta/stagesLive.ts`; `?stages` in a development build).
+With the switch off nothing above changes. With it on:
+
+- **Stage by stage.** Each run is one stage, opened by winning the one before; a lost one is simply tried again. Start
+  names the stage it plays (`H1-3`); once all five are won it plays the fifth again, for nothing. The mutator,
+  no revives, the player's own loadout and the season stay.
+- **Milestones** move from waves 20, 35 and 50 to stages 2, 4 and 5 (`stage` in `balance.json` `trial.steps`): the end of
+  the first mid-boss, the second and the boss. Each pays what its wave paid, once: the season's total is the same.
+- **What the open field reached counts**, for a season that is half over when the stages ship: wave 20 as stage 2, wave 35
+  as stage 4, the clear as stage 5 (`trialStagesWon`). Nothing paid is paid again.
+- **The save** keeps the season's stages won in `trial.stages` (version 11, left out while none is); the old best wave
+  stays beside it. Merging takes the more stages of one season. A stage counts only as the next one of the season it
+  ends in, so one begun before the season turned cannot skip any.
+- **Which chapter** is read afresh for each run, as before: a hard chapter cleared on the path in mid-season moves the
+  trial's later stages a chapter on, and the stages won stay won.
+- **What the player sees**: the page says how many of the five stages are won, the HUD Trial and the yard, the lobby's hard
+  path the trial's line at its foot. A trial stage touches neither the path nor its stars and still ends back on the
+  Trial page. One closed halfway is offered at the next launch like a path stage, by its yard, and goes on or is given
+  up as the trial's.
+- **On the server** its `run_end` carries `trial` and `stage`: a row of its own among the stages (`H1-2 trial`), out of the
+  boards and the first clears.
+
+Bot win rates, the elites mutator's in every stage among them: [yard.md](yard.md) "The season trial's stages".
+
 ### Offering lamps
 
 `meta/lamps.ts`, `ui/economy/lampPanel.ts`, `balance.json` `lamps`. The late game's copper sink
@@ -201,7 +231,7 @@ and nothing a run reads (no stats, no jade, no engine).
 | Placement | Where | Note |
 |---|---|---|
 | Revive | Run | Once per run |
-| Double results | Results | Main revenue |
+| Double results | Results, and beside the copper on a won yard stage's strip (docs/yard-design.md section 9; in no release yet) | Main revenue |
 | Patrol double / instant | Lobby | Brings players back |
 | Ad chest | Shop | 3 per day |
 | Reroll | Run, level-up hand | 2 per run, only once the 2 free rerolls are spent (docs/content.md "Card actions"); hidden offline and on an ad-free host or after the ad-free card (`AdHost.adFree`) |

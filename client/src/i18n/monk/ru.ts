@@ -11,6 +11,7 @@ export const monkRu: Table<typeof monkEn> = {
     chapterTitle: 'Глава {n}: {name}',
     unlockAtChapter: 'Пройди главу {n}, чтобы открыть',
     hardLocked: 'Пройди главу на 3 звезды, чтобы открыть сложный режим',
+    hardLockedStages: 'Собери {n} из {of} звёзд в этой главе, чтобы открыть сложный режим',
     relic: 'Реликвия',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkRu: Table<typeof monkEn> = {
     cleared: 'Глава пройдена!',
     hardCleared: 'Сложная глава пройдена!',
     hardUnlocked: '3 звезды! Сложный режим главы открыт',
+    hardUnlockedStages: '{n} звёзд! Сложный режим главы открыт',
     copper: 'Медь +{n}',
     nextChapter: 'Следующая глава',
     grit: 'Упорство ×{n}: следующая попытка здесь сильнее',

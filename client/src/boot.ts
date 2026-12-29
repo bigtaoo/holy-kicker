@@ -29,6 +29,7 @@ import { privacyToast } from './ui/panels/privacyUi';
 import { DISPLAY_FAMILY, DISPLAY_FILE, setDisplayFont } from './ui/widgets/fonts';
 import { Shell } from './ui/shell/Shell';
 import { deviceOffline, watchNetwork } from './ui/layout/media';
+import { setSentBack, setStagesLive, stagesLive } from './meta/stagesLive';
 import { setStill } from './ui/motion/policy';
 import { holdLate, lateArt } from './lateArt';
 import { THEME, themedStore } from './theme';
@@ -104,6 +105,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   const query = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   // dev: ?still shows every UI tween's end at once (ui/motion/policy.ts)
   if (import.meta.env.DEV) setStill(query.has('still'));
+  // dev: ?stages puts the yard stages in the lobby, played and kept with the save (meta/stagesLive.ts)
+  if (import.meta.env.DEV && query.has('stages')) setStagesLive(true);
   const api = apiBase(platform.host, import.meta.env.DEV, query, import.meta.env.VITE_HK_API);
   // a host that blocks the backend plays offline, but its own analytics still follow the privacy answer
   const base = platform.backendBlocked ? null : api;
@@ -165,6 +168,8 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
     showGate(verdict, reloadPage);
     return new Promise<never>(() => undefined);
   }
+  // the yard stages or the open field, before the shell picks its first screen
+  setSentBack(gate.field);
   stage('shell');
   await merged;
   // the events this device goes by (meta/events.ts): the last schedule the server sent, then its fresh one
@@ -183,7 +188,12 @@ async function bootGame(platform: Platform, scene: SceneOptions, opts: BootOptio
   }, takeEarlyErrors());
   shell.onFault = (err) => anomalies.error(err);
   // a build left open hears a stop or a reload on its way back to the lobby, never in a run
-  const recheck = new GateRecheck(gate, Date.now, (v) => showGate(v, reloadPage), () => shell.place() === 'run');
+  // and is sent to the open field or back there, between two runs
+  const recheck = new GateRecheck(gate, Date.now, (v) => showGate(v, reloadPage), () => shell.place() === 'run', () => {
+    const was = stagesLive();
+    setSentBack(gate.field);
+    if (stagesLive() !== was) shell.redrawLobby();
+  });
   shell.onLobby = () => recheck.lobby();
   // Settings › Account & data › Delete my data: the server's copy and the device's, then a fresh start
   if (privacy && base) shell.forgetMe = () => forgetMe({ net, cloud, store, kv: platform.storage, restart: reloadPage });

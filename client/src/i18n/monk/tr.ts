@@ -11,6 +11,7 @@ export const monkTr: Table<typeof monkEn> = {
     chapterTitle: 'Bölüm {n}: {name}',
     unlockAtChapter: 'Açmak için {n}. bölümü geç',
     hardLocked: 'Zor modu açmak için bu bölümü 3 yıldızla geç',
+    hardLockedStages: 'Zor modu açmak için bu bölümde {of} yıldızdan {n} tanesini topla',
     relic: 'Emanet',
   },
   monk: {
@@ -253,6 +254,7 @@ export const monkTr: Table<typeof monkEn> = {
     cleared: 'Bölüm geçildi!',
     hardCleared: 'Zor bölüm geçildi!',
     hardUnlocked: '3 yıldız! Bu bölümün zor modu açıldı',
+    hardUnlockedStages: '{n} yıldız! Bu bölümün zor modu açıldı',
     copper: 'Bakır +{n}',
     nextChapter: 'Sonraki bölüm',
     grit: 'Azim ×{n}: buradaki sonraki deneme daha güçlü',

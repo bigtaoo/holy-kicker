@@ -112,6 +112,20 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return e.owner === local ? 'pick' : null;
     case 'wave':
       return 'wave';
+    // a yard (engine yard.ts) cleared: its bar drawn and its leaves thrown open; a side's turn is quiet
+    case 'yardOpen':
+      return 'gateOpen';
+    case 'yardSide':
+      return null;
+    // a stage's doors (engine stage.ts) open in the tick its yard is cleared, so that one sound stands for both: a
+    // second would only blur the first, and their signs come up while the cards are dealt
+    case 'doorsOpen':
+      return null;
+    case 'doorTaken':
+      return 'gateShut';
+    case 'hallFoe':
+      return 'hallFoe';
+    // a won hall's far door opens in this same moment (wonWalk.ts), under the temple bell
     case 'cleared':
       return 'cleared';
     // the Holy Kick (engine kick.ts): a heavy kick, a thump per body sent on, a boom on a burst;
@@ -177,6 +191,8 @@ export function eventCue(e: SimEvent, local: number): Cue | null {
       return 'serpent';
     case 'burst':
       return e.kind === 'fuse' ? 'boom' : e.kind === 'mask' ? 'slam' : 'thump';
+    case 'jarBreak':
+      return 'jar';
     case 'propBreak':
       return e.kind === 'pillar' ? 'clang' : 'thump';
     case 'mapEvent':

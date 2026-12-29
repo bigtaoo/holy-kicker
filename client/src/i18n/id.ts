@@ -36,6 +36,9 @@ export const id: Table<typeof en> = {
     normal: 'Normal',
     hard: 'Sulit',
     hardTitle: 'Sulit {n}: {name}',
+    starRule: 'Tamat · Tak jatuh · Darah {n}%+',
+    stageLocked: 'Tamatkan {stage} dulu',
+    trialStages: 'Tahap tamat musim ini: {n} dari {total}',
   },
   arena: {
     title: 'Arena',

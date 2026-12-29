@@ -14,6 +14,7 @@ import { meritRows } from './meritPanel';
 import { lampRows, type LampActions } from './lampPanel';
 import { trialRows, type TrialActions } from './trialPanel';
 import { boardRows } from './taskRows';
+import { hoursText } from './economyBits';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
 import { button } from '../widgets/button';
@@ -46,12 +47,6 @@ const BAR_W = 760;
 const WIDE_COL = 460;
 /** A quick patrol button's width: room for its label, beside the ad badge, at the design minimum of 48. */
 const QUICK_W = 440;
-
-/** Hours as "3h 12m". */
-export function hoursText(hours: number): string {
-  const h = Math.floor(hours);
-  return t('patrol.time', { h, m: Math.floor((hours - h) * 60) });
-}
 
 export interface PatrolPanelActions {
   collect(double: boolean): void;

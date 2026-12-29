@@ -1,6 +1,6 @@
 import * as CURRENT from '@hk/engine';
 import type { Engine, RunConfig } from '@hk/engine';
-import { LIMITS, type PickWire, type ReplayWire, type RunEntry } from './protocol';
+import { LIMITS, STAGES, type PickWire, type ReplayWire, type RunEntry } from './protocol';
 import { CARD_RULES, CHALLENGE_CAPS, chapterCaps, withinCap, type StatCaps } from './statCaps';
 
 // Re-simulating a challenge or chapter-board run (docs/live-ops.md "Submitting and verifying a run"): the replay
@@ -17,8 +17,8 @@ export type EngineModule =
   Pick<typeof CURRENT,
     'ENGINE_VERSION' | 'DEFAULT_RUN' | 'MONK_IDS' | 'MUTATOR_IDS' | 'RELIC_IDS' | 'SPELL_IDS' | 'STATS' | 'SUTRA_IDS' | 'TICK_RATE'
       | 'hashState' | 'replayEngine'>
-  // engines before 58 have no inscriptions, so a config carrying them is no run of theirs
-  & Partial<Pick<typeof CURRENT, 'validInscriptions'>>;
+  // engines before 58 have no inscriptions and the older ones no stages or endless yard, so a config carrying them is no run of theirs
+  & Partial<Pick<typeof CURRENT, 'validInscriptions' | 'stageConfig' | 'endlessConfig'>>;
 
 /** This server's own engine. */
 export const CURRENT_ENGINE: EngineModule = CURRENT;
@@ -39,6 +39,8 @@ type Common = Omit<RunConfig, 'revives' | 'hard' | 'firstRun' | 'mutator'>;
 function commonConfig(c: Record<string, unknown>, E: EngineModule, caps: StatCaps, maxWaves: number = LIMITS.waves): Common | null {
   const d = E.DEFAULT_RUN;
   const { MONK_IDS, RELIC_IDS, STATS, SUTRA_IDS } = E;
+  // development only: no player picks the plan his yards stand on
+  if (c.plan !== undefined) return null;
   if (!isInt(c.seed, 1, 0x7fffffff) || c.players !== 1 || !isInt(c.waves, 1, maxWaves)) return null;
   if (c.mobs !== d.mobs || c.sep !== d.sep || c.queue !== d.queue || c.elite !== true || c.boss !== true || c.threats !== false)
     return null;
@@ -100,15 +102,34 @@ function sameCards(v: unknown): boolean {
   return Object.keys(o).length === keys.length && keys.every((k) => o[k] === CARD_RULES[k]);
 }
 
-/** The replay's config as a RunConfig a challenge run could have had, or null: no revives, normal mode, a known mutator or none. */
-export function rankedConfig(c: Record<string, unknown>, _run?: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+/** Whether a config is of a run in walled yards: a stage (stageRules), or the engine's sandbox yards, which no player plays. */
+const yarded = (c: Record<string, unknown>) => c.yard !== undefined || c.stage !== undefined;
+
+/**
+ * What engine `E` sets up for stage `stage` of the chapter `base` plays, or null when the config is not that
+ * stage's: its number, walled yards and waves, and no arena.
+ */
+function stageRules(c: Record<string, unknown>, base: Common, stage: number, E: EngineModule): Partial<RunConfig> | null {
+  if (!E.stageConfig || !isInt(stage, 1, STAGES.count) || c.stage !== stage || c.arena !== undefined) return null;
+  const rules = E.stageConfig(base.chapter, stage);
+  return c.yard === rules.yard && base.waves === rules.waves ? rules : null;
+}
+
+/**
+ * The replay's config as a RunConfig the challenge run `run` could have had, or null: no revives, normal mode,
+ * a known mutator or none, and the run's stage if it names one (which challenge that fits: challenge.ts misfit).
+ */
+export function rankedConfig(c: Record<string, unknown>, run?: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+  const stage = run?.stage;
+  if (stage === undefined && yarded(c)) return null;
   const base = commonConfig(c, E, CHALLENGE_CAPS);
   if (!base || !isInt(c.revives, 0, 0) || c.hard !== false || (c.firstRun !== undefined && c.firstRun !== false)) return null;
   // a challenge is played without the run variety (client runSetup.ts)
   if (base.variety) return null;
   const mutator = c.mutator ?? null;
   if (mutator !== null && !oneOf(mutator, E.MUTATOR_IDS)) return null;
-  return { ...base, revives: 0, hard: false, firstRun: false, mutator };
+  const rules = stage === undefined ? {} : stageRules(c, base, stage, E);
+  return rules && { ...base, ...rules, revives: 0, hard: false, firstRun: false, mutator };
 }
 
 /** Revives a chapter run may start with: the one every run has (balance.json `revives`) and the two training gives (`reviveNodes`). */
@@ -117,9 +138,12 @@ const CHAPTER_REVIVES = 3;
 /**
  * The replay's config as a RunConfig the chapter run `run` could have had, or null: all the
  * chapter's waves, the run's chapter, mode, relic and monk, no mutator, and the revives a player
- * can have; a first run (the fixed seed) is allowed.
+ * can have; a first run (the fixed seed) is allowed. A stage, arena or endless yard run is read by its own rules.
  */
 export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+  if (run.stage !== undefined) return stageRunConfig(c, run, E);
+  if (run.endless) return endlessRunConfig(c, run, E);
+  if (yarded(c)) return null;
   if (run.arena || c.arena === true) return run.arena ? arenaConfig(c, run, E) : null;
   // the caps of the run's own chapter and mode (a run claiming another chapter fails below anyway)
   const base = commonConfig(c, E, chapterCaps(run.chapter, run.hard === true));
@@ -131,19 +155,53 @@ export function chapterConfig(c: Record<string, unknown>, run: RunEntry, E: Engi
 }
 
 /**
+ * The replay's config as a RunConfig the stage run `run` could have had (docs/yard-design.md), or null:
+ * the walled yards of the run's own chapter and stage with their waves, as engine `E` sets them up, and
+ * its mode, relic and monk, no mutator, and the stats and revives a chapter run can have. Only the very
+ * first stage can be a first run.
+ */
+function stageRunConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+  const { chapter, stage } = run;
+  if (stage === undefined) return null;
+  const base = commonConfig(c, E, chapterCaps(chapter, run.hard));
+  if (!base || base.chapter !== chapter || base.relic !== run.relic || base.monk !== run.monk) return null;
+  const rules = stageRules(c, base, stage, E);
+  if (!rules) return null;
+  if (!isInt(c.revives, 0, CHAPTER_REVIVES) || c.hard !== run.hard || (c.mutator ?? null) !== null) return null;
+  if (c.firstRun !== undefined && typeof c.firstRun !== 'boolean') return null;
+  if (c.firstRun === true && (chapter !== 1 || stage !== 1 || run.hard)) return null;
+  return { ...base, ...rules, revives: c.revives, hard: run.hard, firstRun: c.firstRun === true, mutator: null };
+}
+
+/**
  * The replay's config as a RunConfig the arena run `run` could have had, or null: the arena's
  * endless waves on chapter 1, normal mode, no revive, no mutator, the run's relic and monk.
  */
 export function arenaConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule = CURRENT_ENGINE): RunConfig | null {
+  const base = c.arena === true ? unendingConfig(c, run, E) : null;
+  return base && { ...base, arena: true };
+}
+
+/** The same for a run in the endless yard: the arena's rules on the walled yard that engine `E` sets up for it. */
+function endlessRunConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule): RunConfig | null {
+  const rules = E.endlessConfig?.();
+  if (!rules || c.yard !== rules.yard || c.stage !== undefined || c.arena !== undefined) return null;
+  const base = unendingConfig(c, run, E);
+  // played as the arena is, without the run variety
+  return base && !base.variety ? { ...base, ...rules } : null;
+}
+
+/** What a run without end is on any field: see arenaConfig. */
+function unendingConfig(c: Record<string, unknown>, run: RunEntry, E: EngineModule): RunConfig | null {
   const base = commonConfig(c, E, CHALLENGE_CAPS, LIMITS.arenaWaves);
-  if (!base || c.arena !== true || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic ||
+  if (!base || base.waves !== LIMITS.arenaWaves || base.chapter !== 1 || base.relic !== run.relic ||
     base.monk !== run.monk) return null;
   if (c.revives !== 0 || c.hard !== false || (c.mutator ?? null) !== null || (c.firstRun !== undefined && c.firstRun !== false))
     return null;
-  return { ...base, revives: 0, hard: false, firstRun: false, mutator: null, arena: true };
+  return { ...base, revives: 0, hard: false, firstRun: false, mutator: null };
 }
 
-/** How a kind of run's replay config is read (rankedConfig for challenges, chapterConfig for the chapter boards) on engine `E`. */
+/** How a kind of run's config is read on engine `E`: rankedConfig for challenges, chapterConfig for every other board. */
 export type ConfigFit = (c: Record<string, unknown>, run: RunEntry, E: EngineModule) => RunConfig | null;
 
 const card = (c: { kind: string; id: string }) => `${c.kind}:${c.id}`;
@@ -202,7 +260,14 @@ export class Resim {
     if (hashState(s) !== this.replay.hash) return { ok: false, why: 'hash' };
     if ((s.outcome === 'won') !== r.won || Math.max(1, s.wave) !== r.wave) return { ok: false, why: 'outcome' };
     if (s.players[0].level !== r.level || Math.round((s.tick * 10) / TICK_RATE) !== r.tenths) return { ok: false, why: 'stats' };
+    if (r.stage !== undefined && !this.sameStage(s.yard?.stage)) return { ok: false, why: 'outcome' };
     return { ok: true, picks: this.picks };
+  }
+
+  /** Whether the replay cleared the yards and took the doors the stage run says it did, where it says. */
+  private sameStage(st: { cleared: number; taken: readonly string[] } | null | undefined): boolean {
+    const { yards, doors } = this.run;
+    return !!st && (yards === undefined || yards === st.cleared) && (doors === undefined || doors.join() === st.taken.join());
   }
 }
 

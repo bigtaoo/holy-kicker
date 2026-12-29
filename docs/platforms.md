@@ -75,6 +75,8 @@ portal:
   board runs waiting, then reloads as a new install (`client/src/net/forgetMe.ts`). Settings
   (language, sound, the privacy answer) and an ad-free purchase stay. Without a connection nothing
   is deleted anywhere and the panel says so. An emailed request still goes through the admin route.
+- **Stage boards** (docs/yard-design.md; no release sends to them yet) are apart from the open field's:
+  `s<N>` for chapter N, `s<N>h` in hard mode, by its fifth stage's clear time (server/README.md "Stage runs").
 - **Leaderboard loadouts** are held against the player's own cloud save: a ranked run names its slot
   (a pass written just before, `CloudSync.prove`), and the server refuses a run whose relic, monk,
   sutras, technique, relic form, inscriptions or stats (gear, training, blessings) that save does not
@@ -131,6 +133,22 @@ it. The tests' fake `fetch` did not mind, and the drill of 2026-12-10 asked the 
 fakes now refuse as a browser does. A stop or a reload reaches only builds that hold the fix; for an
 older one see docs/rollback.md "Kill switch".
 
+**The way back from the yard stages** is a third kind of rule, `field` (docs/yard-design.md section 14):
+the builds it fits play the open-field chapters instead of the stages. The answer carries it beside
+the action, `{ action, field: true }`, so it holds together with a stop or a reload and an older client
+ignores it. Like them it names a build, an engine below, or `all`, narrowed by host and game. It
+only takes stages away: a build that ships none (`STAGES_SHIPPED` in `client/src/meta/stagesLive.ts`)
+plays the open field whatever the server says. It fails open: with no answer the device's last word
+for this build holds (`hk.gate`), and with none the build plays what it ships. It is heard before the first
+screen and on the way back to the lobby, never in a run; a player who goes from stage to stage without
+the lobby hears it at the next lobby or launch, as a stop. Nothing is lost either way: both forms'
+progress stands in one save, and a run kept halfway is offered in its own form at the next launch,
+whichever form the lobby is in (tests: `client/src/meta/stageSwitch.test.ts`,
+`client/src/ui/shell/specs/run/stageSwitch.test.ts`). `node build/gate.mjs field --all` sets it, `remove <id>`
+takes it back; dev: `?stages&gate=field`. A server from before it answers an action no client knows when it finds
+such a rule, which plays: remove the `field` rules before rolling the server back past it. The hosts that
+never ask go back their own way (docs/rollback.md "The yard stages: back to the open field").
+
 WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-save.md); then
 `code2session` login (the app secret must not ship) and its cloud save are planned.
 
@@ -138,12 +156,12 @@ WeChat reaches our server once the backend has an ICP-filed domain (docs/cloud-s
 portal, so a host can be added without touching the game.
 
 **Save contents** (well under 50 KB; the full list is `SaveData` in `client/src/meta/save.ts`,
-version 10): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
+version 11): player level and XP, copper, jade, gear counts per item and tier (the best is worn),
 training nodes bought, per-chapter best wave, stars, times, claimed chests and last fall (the
 wave of the latest lost run, cleared by a win), the same for hard mode, unlocked relics / sutras /
 codex entries, monks, relic mastery and forms, inscriptions, the technique, the enemy codex
 (`foes`), daily tasks and ad counts, the week's goals, the merit path's season, the challenge
-weeks and streak, the arena's best, patrol start time, lifetime kills and claimed achievements,
+weeks and streak, the arena's best, the yard stages' stars, times and chests, patrol start time, lifetime kills and claimed achievements,
 experiment arms, accessibility and control prefs, dyes, the season trial, the return gift
 (`lastDay`, `back`), redeemed gift codes, the event track, the offering lamps, save version.
 Fields added without a version bump (M3's and M4's) take their defaults on load.

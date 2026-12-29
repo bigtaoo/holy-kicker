@@ -16,6 +16,7 @@ import { fit, label } from '../widgets/text';
 import { panel } from '../widgets/panel';
 import { spot } from '../layout/spots';
 import { ribbon } from './resultsNews';
+import { stageLine } from './stageLine';
 import { StepReveal } from './stepReveal';
 
 // The results of an arena run (docs/design.md "Arena"): the wave reached and the time survived, a
@@ -37,6 +38,10 @@ export interface ArenaRun {
   wave: number;
   tenths: number;
   reward: ArenaReward;
+  /** A run that pays nothing (a yard run's, ?direct&yard): the title over its card, which shows no copper. */
+  title?: string;
+  /** A stage's: its string of yards as the run left it, in place of the wave (stageString.ts), and how many he cleared. */
+  yards?: { n: number; total: number; done: number | null; cleared: number };
 }
 
 type Offer = 'hidden' | 'offered' | 'playing' | 'paid';
@@ -128,18 +133,21 @@ export class ArenaResultsScreen implements Screen {
   /** The card's contents, centred on x 0 with their top at y 0. */
   private body(): Container {
     const c = new Container();
-    const { wave, tenths, reward } = this.run;
+    const { wave, tenths, reward, yards } = this.run;
     const add = (text: string, size: number, fill: number, y: number) => {
       const l = fit(label(text, size, fill, { wordWrap: true, wordWrapWidth: INNER_W, breakWords: true }), INNER_W);
       l.y = y;
       c.addChild(l);
     };
-    add(t('arena.title'), 68, COLORS.saffron, 20);
-    const big = label(String(wave), 170, reward.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
+    add(this.run.title ?? t('arena.title'), 68, COLORS.saffron, 20);
+    const big = yards
+      ? stageLine(yards)
+      : label(String(wave), 170, reward.newBest ? COLORS.gold : COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
     big.y = 160;
     c.addChild(big);
     this.big = big;
-    add(t('results.waves'), 48, COLORS.dim, 270);
+    // the hall is the string's last bead, not a yard
+    add(yards ? t('results.yards', { n: yards.cleared, total: yards.total - 1 }) : t('results.waves'), 48, COLORS.dim, 270);
     add(t('arena.survived', { time: clockTenths(tenths) }), 56, COLORS.text, 350);
     let y = 440;
     // the best (or a new one) and the board's place, side by side
@@ -168,7 +176,7 @@ export class ArenaResultsScreen implements Screen {
       add(t(MISS[rank]), 48, COLORS.dim, y + 30);
       y += 130;
     }
-    c.addChild(this.paid(y + 20));
+    if (this.run.title === undefined) c.addChild(this.paid(y + 20));
     if (this.offer === 'paid') add(t('results.doubled'), 48, COLORS.copper, y + 104);
     return c;
   }

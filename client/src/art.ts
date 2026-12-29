@@ -222,6 +222,29 @@ export async function loadMonkArt(platform: Platform, art: Art, monk: MonkId): P
 }
 
 /**
+ * Loads the walls and gates of map `map`'s yards into `art`, in place of another map's. The table of the sets
+ * comes with the run's code: it reaches the engine, which stays out of the first screen (engine/README.md).
+ */
+export async function loadYardArt(platform: Platform, art: Art, map: number): Promise<void> {
+  const { yardSet } = await import('./game/yardSets');
+  const set = yardSet(map);
+  if (art.yard?.set === set) return;
+  if (set.pack) await platform.loadPack(set.pack);
+  const [front, side, mist, props, stones, signs] = await Promise.all([
+    loadPic(`${set.dir}/front.png`),
+    loadPic(`${set.dir}/side.png`),
+    loadPic('art/yard/mist.png'),
+    loadDeco(platform, `${set.dir}/props`),
+    loadDeco(platform, `${set.dir}/stones`),
+    loadDeco(platform, 'art/yard/signs'),
+  ]);
+  // one map's set at a time: the last run's goes (no run is on screen while one loads)
+  const old = art.yard?.set.dir;
+  art.yard = { set, front, side, mist, props: props.frames, stones: stones.frames, signs: signs.frames };
+  if (old) await Promise.all(['front', 'side', 'props', 'stones'].map((name) => Assets.unload(`${old}/${name}.png`)));
+}
+
+/**
  * Gives `tex` mipmaps, for art drawn well below its own size: a phone shows the mobs, the rigs
  * and the icons at a quarter to a half of their texels, and shrinking without mipmaps picks
  * single texels out of them, which sparkles. Set before its first draw, when the GPU copy is

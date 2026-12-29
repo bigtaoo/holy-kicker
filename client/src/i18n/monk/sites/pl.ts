@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesPl: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Wędrowny kupiec', blood: 'Ołtarz krwi', bell: 'Dzwon próby', stele: 'Przeklęta stela' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Lekarstwo',
+      coin: 'Moneta',
+      elite: 'Łowy na elitę',
+      merchant: 'Kupiec',
+      blood: 'Ołtarz krwi',
+      bell: 'Dzwon próby',
+      stele: 'Przeklęta stela',
+      mark: 'Nawiedzony dziedziniec',
+      hall: 'Sala',
+    },
     title: { merchant: 'Wędrowny kupiec', blood: 'Ołtarz krwi', stele: 'Przeklęta stela' },
     near: { merchant: 'W pobliżu czeka kupiec', blood: 'W pobliżu stoi ołtarz krwi', bell: 'W pobliżu wisi dzwon próby',
       stele: 'W pobliżu wyrasta przeklęta stela' },
@@ -14,7 +26,7 @@ export const monkSitesPl: Table<typeof monkSitesEn> = {
       reroll: { name: 'Zapasowe losowanie', desc: 'Jedno losowanie kart więcej' },
     },
     price: 'Kosztuje {n} miedzi',
-    give: { name: 'Oddaj krew', desc: 'Strać {n}% zdrowia', more: 'potem wybierz kartę' },
+    give: { name: 'Oddaj krew', desc: 'Strać {n}% zdrowia', more: 'potem wybierz kartę', moreMany: 'potem wybierz {n} karty' },
     walk: { name: 'Idź dalej', desc: 'Nic nie bierz' },
     curse: {
       iron: { name: 'Żelazne ciało', desc: 'Wrogowie mają {n}% więcej zdrowia' },

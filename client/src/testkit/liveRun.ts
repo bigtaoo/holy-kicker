@@ -10,8 +10,10 @@ import type { Container } from 'pixi.js';
 import type { Game } from '../game/Game';
 import { CARD_LOCK } from '../ui/cards/cardGate';
 import { cardText } from '../ui/cards/cardText';
+import { t } from '../i18n';
 import type { SaveData } from '../meta/save';
-import { clearedChapterOne, deviceWith, findTap, pastTitle, rigShell, settle, tapNamed, type RigOptions, type ShellRig } from './testShell';
+import { clearedChapterOne, deviceWith, findTap, pastTitle, rigShell, settle, tapNamed, tapWhenUp, type RigOptions,
+  type ShellRig } from './testShell';
 
 /** One sim tick of real time (30 Hz): a frame this long steps the engine once. */
 export const TICK_MS = 1000 / 30;
@@ -21,8 +23,11 @@ export interface LiveRun extends ShellRig {
   sim(): SimState;
   /** Every command the view has sent the engine this run, in order. */
   commands(): readonly PlayerCommand[];
-  /** The stick from here on: the bot's, held still, a fixed push, or one worked out from the state each tick. */
-  steer(how: 'bot' | 'still' | Vec2 | ((s: SimState) => Vec2)): void;
+  /**
+   * The stick from here on: the bot's (`kicks`: with its Holy Kicks too, on Space), held still, a fixed push, or one
+   * worked out from the state each tick.
+   */
+  steer(how: 'bot' | 'kicks' | 'still' | Vec2 | ((s: SimState) => Vec2)): void;
   /** Runs frames until the sim has stepped `n` more ticks; throws if it stops (a card open, paused, over). */
   ticks(n: number): Promise<void>;
   /** Runs tick-long frames until `done` holds; throws, with what is on screen, after `max` frames. */
@@ -32,6 +37,8 @@ export interface LiveRun extends ShellRig {
 export interface LiveOptions extends RigOptions {
   /** The save the device holds; a player past chapter 1 by default, so the run starts from the lobby. */
   save?: Partial<SaveData>;
+  /** Plays the open daily or weekly from its panel instead of the lobby's PLAY. */
+  challenge?: 'daily' | 'weekly';
 }
 
 /** Starts a run through the shell (the lobby's PLAY, or the first run on a fresh save) and holds the stick still. */
@@ -42,7 +49,8 @@ export async function liveRun(o: LiveOptions = {}): Promise<LiveRun> {
   await rig.until(() => rig.shell.place() === 'run' || rig.shell.place() === 'lobby' || findTap(rig.app.stage, 'titlePlay') !== null);
   if (findTap(rig.app.stage, 'titlePlay')) await pastTitle(rig);
   if (rig.shell.place() === 'lobby') {
-    await tapNamed(rig, 'play');
+    if (o.challenge) await playChallenge(rig, o.challenge);
+    else await tapNamed(rig, 'play');
     await rig.until(() => rig.shell.place() === 'run');
   }
   // the run's first frames: the HUD lays out, the views draw the sim once
@@ -50,12 +58,14 @@ export async function liveRun(o: LiveOptions = {}): Promise<LiveRun> {
   const game = () => rig.shell.run!;
   const sim = () => game().engine.state;
   let stick: (s: SimState) => Vec2 = () => ({ x: 0, y: 0 });
-  rig.platform.readKeys = () => stick(sim());
+  // the hosts are asked for keys on the results too, where no run is left to steer
+  rig.platform.readKeys = () => (rig.shell.run ? stick(sim()) : { x: 0, y: 0 });
   const steer: LiveRun['steer'] = (how) => {
-    if (how === 'bot') {
+    if (how === 'bot' || how === 'kicks') {
       const bot = new Bot(0, 'skilled', sim().config.seed);
       stick = (s) => {
         const c = bot.command(s);
+        if (c.kick && how === 'kicks') rig.platform.press('Space');
         const a = (c.moveBrad / 65536) * 2 * Math.PI;
         return c.moveMag ? { x: Math.cos(a), y: Math.sin(a) } : { x: 0, y: 0 };
       };
@@ -87,6 +97,16 @@ export async function liveRun(o: LiveOptions = {}): Promise<LiveRun> {
   };
   const commands = () => (game().engine.input as LocalInputSource).history;
   return Object.assign(rig, { game, sim, commands, steer, ticks, untilSim });
+}
+
+/** From the lobby through the challenge panel into the open daily or weekly. */
+async function playChallenge(rig: ShellRig, kind: 'daily' | 'weekly'): Promise<void> {
+  await tapWhenUp(rig, 'challenge.tile');
+  if (kind === 'weekly') {
+    await tapWhenUp(rig, 'weekly.tab');
+    await rig.until(() => rig.texts().includes(t('weekly.loadout')));
+  }
+  await tapWhenUp(rig, 'lobby.play');
 }
 
 /** Waits (stepping the sim) for a level-up or shrine offer to open, then for its cards to take taps. */

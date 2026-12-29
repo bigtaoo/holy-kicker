@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesVi: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Thương nhân lang thang', blood: 'Bàn thờ máu', bell: 'Chuông thử thách', stele: 'Bia nguyền rủa' },
+    sign: {
+      sutra: 'Kinh Phật',
+      medicine: 'Thuốc',
+      coin: 'Đồng xu',
+      elite: 'Săn tinh anh',
+      merchant: 'Thương nhân',
+      blood: 'Bàn thờ máu',
+      bell: 'Chuông thử thách',
+      stele: 'Bia nguyền rủa',
+      mark: 'Sân ma ám',
+      hall: 'Đại điện',
+    },
     title: { merchant: 'Thương nhân lang thang', blood: 'Bàn thờ máu', stele: 'Bia nguyền rủa' },
     near: { merchant: 'Có thương nhân chờ gần đây', blood: 'Có bàn thờ máu gần đây', bell: 'Có chuông thử thách gần đây',
       stele: 'Bia nguyền rủa trồi lên gần đây' },
@@ -14,7 +26,7 @@ export const monkSitesVi: Table<typeof monkSitesEn> = {
       reroll: { name: 'Đổi thêm', desc: 'Thêm một lần đổi thẻ' },
     },
     price: 'Giá {n} đồng',
-    give: { name: 'Hiến máu', desc: 'Mất {n}% máu', more: 'rồi chọn một thẻ' },
+    give: { name: 'Hiến máu', desc: 'Mất {n}% máu', more: 'rồi chọn một thẻ', moreMany: 'rồi chọn {n} thẻ' },
     walk: { name: 'Đi tiếp', desc: 'Không lấy gì' },
     curse: {
       iron: { name: 'Da sắt', desc: 'Kẻ địch thêm {n}% máu' },

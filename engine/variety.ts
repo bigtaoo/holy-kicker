@@ -113,9 +113,9 @@ export const VARIETY = {
   affix: { from: 3, early: 60, act2: 100, second: 50 },
 };
 
-/** Whether a run of this config plays the variety: never a first run, the arena or the sandbox, whatever the flag says. */
+/** Whether a run of this config plays the variety: never a first run, the arena, a yard or the sandbox, whatever the flag says. */
 export function varietyOn(c: RunConfig): boolean {
-  return !!c.variety && !c.firstRun && !c.arena && c.waves > 0;
+  return !!c.variety && !c.firstRun && !c.arena && !c.yard && c.waves > 0;
 }
 
 export function newVariety(): Variety {

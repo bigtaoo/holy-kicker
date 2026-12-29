@@ -1,4 +1,4 @@
-import { arenaSystem } from './arena';
+import { arenaSystem } from './walls';
 import { toFp } from './math/fixed';
 import { HERO, newVariety, SETUP, varietyOn, type RunConfig } from './config';
 import type { HurtFn, SimEvent } from './events';
@@ -28,6 +28,9 @@ import { emergeSystem, shooterSystem } from './systems/marsh';
 import { casterSystem, spawnSystem } from './systems/snow';
 import { beginWave, waveSystem } from './systems/waveStep';
 import { varietySystem } from './systems/variety';
+import { newYard } from './systems/yardStep';
+import { yardRun } from './yard';
+import { stageRun } from './stage';
 import { monkBonus } from './systems/monks';
 import { mutatorBonus } from './mutators';
 import { FORM, formFlag } from './forms';
@@ -148,7 +151,8 @@ export class Engine {
 function setup(s: SimState): void {
   const c = s.config;
   setupGround(s);
-  if (varietyOn(c)) s.variety = newVariety();
+  if (varietyOn(c) || (stageRun(c) && !c.firstRun)) s.variety = newVariety();
+  if (yardRun(c)) s.yard = newYard(s, 1);
   for (let i = 0; i < c.players; i++) {
     const p = newPlayer(i, i * SETUP.heroGap, 0, HERO.hp, c.revives, c.relic, mutatorBonus(monkBonus(c.bonus, c.monk), c.mutator), c.monk);
     p.hp = p.maxHp = maxHpOf(p);

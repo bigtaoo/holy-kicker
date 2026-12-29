@@ -1,6 +1,7 @@
 import type { Texture } from 'pixi.js';
 import type { MobSheet } from './mobView';
 import type { StageArt } from './stageArt';
+import type { YardSet } from './yardSets';
 import type { MonkId, NightKind } from '@hk/engine';
 import type { TaoAsset } from './tao/TaoActor';
 import type { PatrolArt } from '../ui/economy/patrolScene';
@@ -59,6 +60,8 @@ export interface Art {
   peak: PeakArt | null;
   /** The late mobs and the maps' props (art pack ch1): null until a run from chapter 6 on loads them, and in the corgi's builds. */
   late: LateArt | null;
+  /** The yards' walls and gates (tools/yard_walls.py): only once a run in a yard loads them. */
+  yard?: YardArt;
   /**
    * The baked bosses, each loaded only for the two chapters that fight it (its own, and the
    * next as the empowered mid-boss) and freed again when a run of a chapter far from those starts.
@@ -84,6 +87,22 @@ export interface LateArt {
   fuse: MobSheet;
   /** altar, bubble, pillar, vent, soldier and patch (a soft disc to tint). */
   props: ReadonlyMap<string, Texture>;
+}
+
+export interface YardArt {
+  /** Whose map's these are, and what the light has to fit in them. */
+  set: YardSet;
+  /** The wall's face under its coping, seamless along x, and the coping from above, seamless along y. */
+  front: Texture;
+  side: Texture;
+  /** The light through a gate, white to tint. */
+  mist: Texture;
+  /** gate, post and flame. */
+  props: ReadonlyMap<string, Texture>;
+  /** What stands in the yard, by its picture (stonePlan.ts), and `breakable`. */
+  stones: ReadonlyMap<string, Texture>;
+  /** The doors' signs, every map's (doorPlan.ts signIcon). */
+  signs: ReadonlyMap<string, Texture>;
 }
 
 interface MarshArt {

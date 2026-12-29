@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arenaSetup } from './arena';
+import { arenaSetup } from './arenaRun';
 import { BALANCE } from './balance';
 import { challengeSetup } from './challenge';
 import { chooseForm, chosenForm, formChoices, formOf, formOpen, mastered, masteryProgress, mergeMastery, newMastery, noteMastery,

@@ -9,6 +9,7 @@ import type { Palm, Cymbal, Dart, Talisman, Bomb, Knife, Ring, Bead, Lotus, Bowl
 import type { SpellId } from './content';
 import type { Dummy, Lantern, Lion } from './summons';
 import type { Variety } from './variety';
+import type { Yard } from './yard';
 
 export type { HeroAction, PassiveSlot, Player, SpellSlot } from './player';
 export { newPlayer } from './player';
@@ -278,6 +279,8 @@ export interface SimState {
   ground?: Ground;
   /** Run variety (variety.ts, systems/variety.ts): only on a run with RunConfig.variety, else missing (old runs hash as they did). */
   variety?: Variety;
+  /** The walled yard he is in (yard.ts): only on a run with RunConfig.yard, else missing. */
+  yard?: Yard;
   volleyT: number;
   zoneT: number;
   spellT: number;

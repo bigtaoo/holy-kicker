@@ -7,7 +7,7 @@ export type MutatorId = 'elites' | 'swift' | 'glass';
 export const MUTATOR_IDS: readonly MutatorId[] = ['elites', 'swift', 'glass'];
 
 export const MUTATORS = {
-  /** Elite-heavy: every elite wave brings this many more of its first elite. */
+  /** Elite-heavy: every elite wave brings this many more of its first elite, a stage's yard as well (waves.ts yardElites). */
   elites: { more: 1 },
   /** A faster horde: mobs walk at this percent of their speed (elites and bosses as before). */
   swift: { speedPercent: 125 },

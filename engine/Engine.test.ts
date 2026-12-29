@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_RUN, type RunConfig } from './config';
 import { Engine, ENGINE_VERSION, STEP_ORDER } from './Engine';
 import { hashState } from './hash';
+import { stageConfig } from './stage';
 import { LocalInputSource, ReplayInputSource, quantizeMove, type PlayerCommand } from './input';
 
 // The determinism contract: the same config and commands give the same state, bit for bit,
@@ -37,19 +38,27 @@ const MUTATED: RunConfig[] = (['elites', 'swift', 'glass'] as const).map((mutato
 /** Chapter 7 with run variety (engine 67): its first site, and elites with the new affixes. */
 const VARIED: RunConfig = { ...ACT2, variety: true };
 
-/** A scripted stick: circles, stops and dashes, the same for every run; takes any level-up card. */
-function stick(tick: number, owner = 0): PlayerCommand {
-  const phase = Math.floor(tick / 45) % 4;
+/** A stage in walled yards (stage.ts): chapter 8's third, its waves by kills, its doors and the next yards behind them. */
+const STAGE_RUN: RunConfig = { ...MARSH, ...stageConfig(8, 3), revives: 9 };
+/** Stages of maps 1, 2 and 4 with a hero strong enough to meet their own set wave on wave 7 (systems/setPiece.ts). */
+const SET_RUNS: RunConfig[] = [6, 7, 9].map((c) => ({ ...STAGE_RUN, ...stageConfig(c, 3), bonus: { maxHp: 1_000_000 } }));
+/** Chapter 16's third stage with that hero: all three late mobs come in its second yard, for a stick that runs LATE_PACE at a time. */
+const LATE_YARDS: RunConfig = { ...STAGE_RUN, ...stageConfig(16, 3), bonus: { maxHp: 1_000_000 } };
+const LATE_PACE = 90;
+
+/** A scripted stick: circles, stops and dashes of `pace` ticks each, the same for every run; takes any level-up card. */
+function stick(tick: number, owner = 0, pace = 45): PlayerCommand {
+  const phase = Math.floor(tick / pace) % 4;
   const a = tick * 0.05;
   const [x, y] = phase === 0 ? [Math.cos(a), Math.sin(a)] : phase === 1 ? [0, 0] : phase === 2 ? [1, 0.2] : [-0.5, -0.8];
   return { owner, tick, ...quantizeMove(x, y), pick: tick % 3 };
 }
 
-function run(config: RunConfig, ticks: number, every = 30): { engine: Engine; hashes: number[] } {
+function run(config: RunConfig, ticks: number, every = 30, pace?: number): { engine: Engine; hashes: number[] } {
   const engine = new Engine(config);
   const hashes: number[] = [];
   for (let t = 1; t <= ticks; t++) {
-    for (let o = 0; o < config.players; o++) engine.submit(stick(t, o));
+    for (let o = 0; o < config.players; o++) engine.submit(stick(t, o, pace));
     engine.advance();
     if (t % every === 0) hashes.push(hashState(engine.state));
   }
@@ -132,8 +141,11 @@ describe('Engine', () => {
     expect(run(NOVICE, 4800, 4800).hashes[0]).toBe(GOLDEN_NOVICE);
     expect(MUTATED.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_MUTATED);
     expect(run(VARIED, 4800, 4800).hashes[0]).toBe(GOLDEN_VARIED);
-    // Some 70 000 ticks: a few seconds plain, far more under coverage instrumentation.
-  }, 120_000);
+    expect(run(STAGE_RUN, 4800, 4800).hashes[0]).toBe(GOLDEN_STAGE);
+    expect(SET_RUNS.map((c) => run(c, 4800, 4800).hashes[0])).toEqual(GOLDEN_SETS);
+    expect(run(LATE_YARDS, 4800, 4800, LATE_PACE).hashes[0]).toBe(GOLDEN_LATE_YARDS);
+    // Some 80 000 ticks: a few seconds plain, far more under coverage instrumentation.
+  }, 400_000);
 
   it('plays a chapter the same way twice', () => {
     const a = run(CHAPTER, 1200);
@@ -162,3 +174,6 @@ const GOLDEN_FAT = 3037384087;
 const GOLDEN_NOVICE = 2123167878;
 const GOLDEN_MUTATED = [1115682187, 839075704, 3386147873];
 const GOLDEN_VARIED = 2191926129;
+const GOLDEN_STAGE = 3079158469;
+const GOLDEN_SETS = [2734450395, 696580619, 1113699633];
+const GOLDEN_LATE_YARDS = 3338419698;

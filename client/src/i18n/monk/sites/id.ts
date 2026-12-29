@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesId: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Pedagang kelana', blood: 'Altar darah', bell: 'Lonceng ujian', stele: 'Prasasti kutukan' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Obat',
+      coin: 'Koin',
+      elite: 'Buru Elit',
+      merchant: 'Pedagang',
+      blood: 'Altar darah',
+      bell: 'Lonceng ujian',
+      stele: 'Prasasti kutukan',
+      mark: 'Halaman angker',
+      hall: 'Aula',
+    },
     title: { merchant: 'Pedagang kelana', blood: 'Altar darah', stele: 'Prasasti kutukan' },
     near: { merchant: 'Seorang pedagang menunggu di dekat sini', blood: 'Altar darah berdiri di dekat sini',
       bell: 'Lonceng ujian tergantung di dekat sini', stele: 'Prasasti kutukan muncul di dekat sini' },
@@ -14,7 +26,7 @@ export const monkSitesId: Table<typeof monkSitesEn> = {
       reroll: { name: 'Kocok ulang cadangan', desc: 'Satu kocok ulang kartu lagi' },
     },
     price: 'Harga {n} tembaga',
-    give: { name: 'Beri darah', desc: 'Kehilangan {n}% nyawa', more: 'lalu pilih kartu' },
+    give: { name: 'Beri darah', desc: 'Kehilangan {n}% nyawa', more: 'lalu pilih kartu', moreMany: 'lalu pilih {n} kartu' },
     walk: { name: 'Lewati', desc: 'Tidak ambil apa pun' },
     curse: {
       iron: { name: 'Daging besi', desc: 'Nyawa musuh +{n}%' },

@@ -1,8 +1,9 @@
-import type { SimState } from '@hk/engine';
-import { LIMITS, type BoardName, type Challenge, type PropValue } from '@hk/protocol';
+import { endlessRun, type SimState } from '@hk/engine';
+import { LIMITS, ranks, type BoardName, type Challenge, type PropValue } from '@hk/protocol';
 import { BALANCE } from '../../../meta/balance';
 import { isTrialRun } from '../../../meta/trialRun';
 import type { RunResult } from '../../../net/backend';
+import { stageEndProps, stageFields } from '../../../net/stageProps';
 import { clearedWaves, runSummary } from './runSummary';
 
 // What an ended run counts for (runFlow.ts settle), pure: what `run_end` tracks, whether the run
@@ -41,7 +42,7 @@ export interface RunEnd {
   waves: number;
   /** A full chapter run under the normal rules: on its board and timed. */
   counted: boolean;
-  /** The chapter board's entry (with its name), or null when none is sent. */
+  /** The entry of the run's board (its chapter's, its chapter's stages' or the arena's), with its name; null when none is sent. */
   board: RunResult | null;
   /** Why a counted run has no rank: a portal guest. */
   note: 'guest' | null;
@@ -56,11 +57,14 @@ function plausible(run: Pick<RunResult, 'wave' | 'tenths'>): boolean {
 
 export function runEnd(i: RunEndInput): RunEnd {
   const { s, challenge: c } = i;
-  const run = runSummary(s, i.chapter, i.hard, i.kills);
+  const plain = runSummary(s, i.chapter, i.hard, i.kills);
+  // a stage run's stage, yards and doors; an open-field run gains nothing
+  const run = { ...plain, ...stageFields(s) };
   // a season trial's (meta/trialRun.ts) is on no board, nor timed
   const trial = isTrialRun(s.config);
   const track = {
-    ...run,
+    ...plain,
+    ...stageEndProps(s),
     waves: s.config.waves,
     ...i.build,
     gaveUp: s.outcome === 'playing',
@@ -71,19 +75,21 @@ export function runEnd(i: RunEndInput): RunEnd {
   // a run shorter than the chapter (an experiment's first run) is never on a board, nor timed;
   // a challenge's is on its own (a daily's 20 waves)
   const counted = i.ranked && !c && !trial && s.config.waves === BALANCE.waves;
-  // an arena run (meta/arena.ts) goes to the arena's board, never counted as a chapter's
-  const arena = s.config.arena === true;
-  const boarded = counted || (i.ranked && arena);
+  // an arena run (meta/arena.ts) goes to the arena's board, one on the endless yard to that yard's: never counted as a chapter's
+  const arena: Record<string, true> | null = s.config.arena ? { arena: true } : endlessRun(s.config) ? { endless: true } : null;
+  // a stage run is never counted as an open-field one; its chapter's stage board takes a won last stage only
+  const staged = run.stage !== undefined && !c && !trial && ranks(run);
+  const boarded = counted || (i.ranked && (arena !== null || staged));
   const name = (boarded || (i.ranked && c)) && plausible(run) ? i.name : null;
   // a portal guest is told why the run is on no board
   const note = boarded && i.online && !i.named ? 'guest' : null;
   return {
-    run: arena ? { ...run, arena } : run,
-    track: arena ? { ...track, arena } : track,
+    run: { ...run, ...arena },
+    track: { ...track, ...arena },
     waves: clearedWaves(s),
     counted,
     note,
-    board: boarded && name ? { ...run, ...name, ...(arena && { arena }) } : null,
+    board: boarded && name ? { ...run, ...name, ...arena } : null,
     challenge: c ? { run: { ...run, ...name }, ranked: !!name } : null,
   };
 }

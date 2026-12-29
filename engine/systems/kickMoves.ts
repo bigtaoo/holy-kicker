@@ -1,4 +1,5 @@
 import { HERO } from '../config';
+import { endlessGuard } from '../endless';
 import type { SimEvent } from '../events';
 import { KICK, MONK_KICK } from '../kick';
 import { dist, dist2 } from '../math/fixed';
@@ -32,7 +33,7 @@ export function bellyBump(s: SimState, events: SimEvent[], p: Player): boolean {
   near.sort((a, b) => a.d - b.d || a.i - b.i);
   near.length = Math.min(near.length, MONK_KICK.ringBodies);
   kickPose(p, 0);
-  p.hurtCd = Math.max(p.hurtCd, MONK_KICK.ringGuard);
+  p.hurtCd = Math.max(p.hurtCd, endlessGuard(s.config, s.wave, MONK_KICK.ringGuard));
   events.push({ type: 'kickRing', owner: p.owner, x: p.x, y: p.y, radius: MONK_KICK.ringReach, n: near.length });
   // the big ones first, while the elites' target numbers still stand
   const big = s.elites.filter((e) => dist2(e.x - p.x, e.y - p.y) <= r2);
@@ -72,7 +73,7 @@ export function flyingKick(s: SimState, events: SimEvent[], p: Player): boolean 
   const vy = Math.trunc((sinB(a) * step) / TRIG_ONE);
   kickPose(p, vx);
   p.dash = { vx, vy, left: MONK_KICK.dashTicks, hit: [] };
-  p.hurtCd = Math.max(p.hurtCd, MONK_KICK.dashTicks + MONK_KICK.dashGuard);
+  p.hurtCd = Math.max(p.hurtCd, endlessGuard(s.config, s.wave, MONK_KICK.dashTicks + MONK_KICK.dashGuard));
   events.push({ type: 'kickDash', owner: p.owner, x: p.x, y: p.y, dx: vx, dy: vy, ticks: MONK_KICK.dashTicks });
   return true;
 }

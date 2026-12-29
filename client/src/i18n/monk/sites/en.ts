@@ -3,6 +3,19 @@
 export const monkSitesEn = {
   site: {
     name: { merchant: 'Wandering Merchant', blood: 'Blood Altar', bell: 'Trial Bell', stele: 'Curse Stele' },
+    /** Over a yard's door (docs/yard-design.md "Doors"), short: what waits behind it. */
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Medicine',
+      coin: 'Coin',
+      elite: 'Elite Hunt',
+      merchant: 'Merchant',
+      blood: 'Blood Altar',
+      bell: 'Trial Bell',
+      stele: 'Curse Stele',
+      mark: 'Haunted Yard',
+      hall: 'The Hall',
+    },
     /** The offer's title over a site's cards. */
     title: { merchant: 'Wandering merchant', blood: 'Blood altar', stele: 'Curse stele' },
     /** Said when one appears. */
@@ -18,7 +31,7 @@ export const monkSitesEn = {
       reroll: { name: 'Spare Reroll', desc: 'One more card reroll' },
     },
     price: 'Costs {n} copper',
-    give: { name: 'Give Blood', desc: 'Lose {n}% of your health', more: 'then pick a card' },
+    give: { name: 'Give Blood', desc: 'Lose {n}% of your health', more: 'then pick a card', moreMany: 'then pick {n} cards' },
     walk: { name: 'Walk On', desc: 'Take nothing' },
     curse: {
       iron: { name: 'Iron Flesh', desc: 'Enemies have {n}% more health' },

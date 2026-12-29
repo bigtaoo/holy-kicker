@@ -10,7 +10,8 @@ import { iconSprite, lockIcon } from '../hud/buildBar';
 import { railButton, setRailSub } from '../lobby/lobbyRail';
 import type { TasksView } from './achievePanel';
 import type { EconomyHost } from './economyHost';
-import { hoursText, type Live } from './economyPanels';
+import { hoursText } from './economyBits';
+import type { Live } from './economyPanels';
 
 // The economy's buttons on the Play tab's rails (lobbyEconomy.ts): Patrol and Tasks on the left,
 // the welcome or return gift on the right. Each opens its panel through `show` or `openTasks`.

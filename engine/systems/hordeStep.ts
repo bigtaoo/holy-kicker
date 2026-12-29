@@ -2,12 +2,14 @@
 import { curseSpeed } from './curses';
 // mobs left far behind or kept off screen come back around their hero. Kept apart from horde.ts,
 // which the map systems use for walking and spawning, so it can call them without a cycle.
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import { HORDE, PACE } from '../config';
+import { endlessSpeed } from '../endless';
 import type { SimEvent } from '../events';
 import { SpatialGrid } from '../grid';
 import { dist, dist2 } from '../math/fixed';
 import { mutatorSpeed } from '../mutators';
+import { gaitOf, waysOf } from '../obstacles';
 import { type Player, type SimState, underground } from '../state';
 import { bogSystem } from './bog';
 import { frostSystem, mobSpeed } from './frost';
@@ -54,12 +56,14 @@ function stunned(s: SimState): void {
  */
 export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]): void {
   const c = s.config;
-  const speedOf = (i: number) => curseSpeed(s, mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator));
+  const pace = endlessSpeed(c, s.wave);
+  const speedOf = (i: number) => curseSpeed(s, Math.trunc((mutatorSpeed(mobSpeed(s.mobs[i]), c.mutator) * pace) / 100));
   const stopOf = (i: number) => stopDist(s.mobs[i]);
   const still = (i: number) => mobStill(s.mobs[i]);
+  const gait = (i: number) => gaitOf(s.mobs[i].kind);
   const heavy = (i: number) => s.mobs[i].kind === 'beast' || s.mobs[i].kind === 'eyepillar';
   stepHorde(s.mobs, s.players, { speed: HORDE.speed, speedOf, stopDist: HORDE.stopDist, stopOf, still, heavy, sep: grid.cell,
-    queue: c.queue }, grid);
+    queue: c.queue, way: waysOf(s), gait }, grid);
   templeSystem(s, events);
   bogSystem(s, events);
   frostSystem(s, events);
@@ -71,7 +75,7 @@ export function hordeSystem(s: SimState, grid: SpatialGrid, events: SimEvent[]):
   // ice pillars stand in the way (systems/props.ts)
   if (s.ground?.props.length) { for (const m of s.mobs) if (m.hp > 0) pushOut(s.ground.props, m); }
   // walls keep every mob near: nothing is left behind or outrun
-  if (arenaRun(c)) return;
+  if (walledRun(c)) return;
   const far = HORDE.respawnDist * HORDE.respawnDist;
   const lagging = c.chapter >= PACE.from;
   let back = lagging && s.tick % PACE.lagEvery === 0;

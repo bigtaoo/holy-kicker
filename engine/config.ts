@@ -4,6 +4,7 @@ import type { MonkId, RelicId, SpellId, StatBonus, SutraId } from './content';
 import type { InscriptionId } from './inscriptions';
 import type { MutatorId } from './mutators';
 import type { NightKind } from './night';
+import type { YardMode } from './yard';
 
 // Run configuration (what a match is set up with, part of a replay) and the tuning numbers,
 // all converted once at load into FP units per tick and whole ticks.
@@ -68,6 +69,15 @@ export interface RunConfig {
    * no last wave. Missing on chapter runs.
    */
   arena?: boolean;
+  /**
+   * A run in walled yards (yard.ts): four and a hall with `stage`, the endless one (endless.ts), else the empty
+   * yards, five or one. Missing on every other run.
+   */
+  yard?: YardMode;
+  /** Development and measuring only: every yard of a stage run stands on this plan (plans.ts). */
+  plan?: string;
+  /** A stage run (stage.ts): stage 1 to 5 of `chapter`, four yards and a hall, with yard 'five'. Missing on every other run. */
+  stage?: number;
   /**
    * The technique (docs/mastery.md "Techniques"): a spell every hero starts the run with at
    * level 1, raised by later level-ups as usual. Never on a first run; a sutra's spell only with

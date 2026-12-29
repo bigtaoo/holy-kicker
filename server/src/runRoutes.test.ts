@@ -33,7 +33,7 @@ async function setup(save: Record<string, unknown> | null = {}, over: Partial<De
   }
   const resim = new ResimQueue(store, engineFor, () => NOW, () => {}, (fn) => setTimeout(fn, 0));
   const deps: Deps = { store, tagSalt: 'salt', adminKey: 'key', now: () => NOW, allow: () => true, resim,
-    cloud: { vault, gcKey: async () => null }, boardReplay: (_run, replay) => replay, ...over };
+    cloud: { vault, gcKey: async () => null }, boardReplay: (_run, replay) => replay, stagesFrom: null, ...over };
   return { store, vault, resim, deps, kept };
 }
 

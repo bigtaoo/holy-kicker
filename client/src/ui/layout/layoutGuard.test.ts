@@ -4,9 +4,10 @@ import { auditLayout, AUDIT_DEFAULTS, type AuditFinding } from '../../dev/layout
 import { t } from '../../i18n';
 import type { Tab } from '../../meta/progress';
 import type { SaveData } from '../../meta/save';
-import { deviceWith, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
+import { deviceWith, endRun, rigShell, tapNamed, tapWhenUp, type ShellRig } from '../../testkit/testShell';
 import { TAB_H, TOP_H } from '../lobby/lobbyLayout';
 import { LobbyScreen } from '../lobby/LobbyScreen';
+import { setStagesLive } from '../../meta/stagesLive';
 import type { Screen } from './uiLayout';
 
 // The layout sweep (build/layoutSweep.mjs) judges every screen in a real browser, but it needs a
@@ -105,6 +106,13 @@ const PANELS: Record<string, (s: LobbyScreen) => void> = {
     s.openTab('gear');
     s['gearOpen'] = 'robe';
   },
+  // the chapter card as the yard stages' path, behind its dev switch: two of its stages won, their chests waiting, the third next
+  path: (s) => {
+    setStagesLive(true);
+    const { stages } = s['save'];
+    s['save'] = { ...s['save'], stages: { ...stages, stars: stages.stars.map((n, i) => (i === 25 ? 3 : i === 26 ? 2 : n)) } };
+    s.openTab('play');
+  },
   // last, as it changes the save the stops after it would show: the lamps open after chapter 10,
   // a late player 40 lamps in with copper for the next
   lamps: (s) => {
@@ -144,6 +152,7 @@ function reset(s: LobbyScreen): void {
   s['gearOpen'] = null;
   s['econ']['modal'] = null;
   s['challenge']['open'] = false;
+  setStagesLive(false);
 }
 
 async function show(rig: ShellRig, open: (s: LobbyScreen) => void): Promise<LobbyScreen> {
@@ -266,6 +275,30 @@ describe.each(VIEWPORTS)('the layout at %ix%i', (w, h) => {
     await tapWhenUp(rig, 'build.tab');
     await rig.tick(3);
     found.push(...judged(rig, scale()).map((f) => `results.build: ${f}`));
+    expect(found).toEqual([]);
+    expect(rig.faults).toEqual([]);
+  });
+
+  it("keeps a stage's yard bar, its reward strip and a lost one's results inside the frame", { timeout: 30_000 }, async () => {
+    const rig = await rigAt(w, h, '?direct&yard=8-3');
+    await rig.shell.start(true);
+    await rig.until(() => rig.shell.place() === 'run');
+    await rig.tick(30);
+    const scale = () => rig.shell['screen']?.view.scale.x ?? 1;
+    const found = judged(rig, scale()).map((f) => `stage.hud: ${f}`);
+    endRun(rig, 'won');
+    await rig.until(() => rig.texts().includes(t('results.lobby')));
+    await rig.tick(60);
+    found.push(...judged(rig, scale()).map((f) => `stage.won: ${f}`));
+    await tapWhenUp(rig, 'results.nextStage');
+    await rig.until(() => rig.shell.run?.engine.state.config.stage === 4);
+    rig.shell.run!.engine.state.players[0].revives = 0;
+    endRun(rig, 'lost');
+    await rig.until(() => rig.shell.place() === 'results' || rig.texts().includes(t('run.giveUp')));
+    if (rig.shell.place() === 'run') await tapWhenUp(rig, 'run.giveUp');
+    await rig.until(() => rig.shell.place() === 'results');
+    await rig.tick(30);
+    found.push(...judged(rig, scale()).map((f) => `stage.lost: ${f}`));
     expect(found).toEqual([]);
     expect(rig.faults).toEqual([]);
   });

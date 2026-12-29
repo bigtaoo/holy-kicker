@@ -15,6 +15,7 @@ export const corgiEn: Table<typeof monkEn> = {
     chapterTitle: 'Planet {n}: {name}',
     unlockAtChapter: 'Clear planet {n} to unlock',
     hardLocked: 'Clear this planet with 3 stars to open hard mode',
+    hardLockedStages: 'Earn {n} of {of} stars on this planet to open hard mode',
     relic: 'Weapon',
   },
   monk: {
@@ -257,6 +258,7 @@ export const corgiEn: Table<typeof monkEn> = {
     cleared: 'Planet cleared!',
     hardCleared: 'Hard planet cleared!',
     hardUnlocked: '3 stars! Hard mode open for this planet',
+    hardUnlockedStages: '{n} stars! Hard mode open for this planet',
     copper: 'Bolts +{n}',
     nextChapter: 'Next planet',
     grit: 'Grit ×{n}: your next try on this planet is stronger',

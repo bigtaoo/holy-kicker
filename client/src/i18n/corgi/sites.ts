@@ -7,6 +7,18 @@ import type { monkSitesEn } from '../monk/sites/en';
 export const corgiSitesEn: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Supply Drone', blood: 'Overcharge Pad', bell: 'Challenge Beacon', stele: 'Hazard Totem' },
+    sign: {
+      sutra: 'Codex',
+      medicine: 'Medkit',
+      coin: 'Bolts',
+      elite: 'Elite Hunt',
+      merchant: 'Supply Drone',
+      blood: 'Overcharge Pad',
+      bell: 'Beacon',
+      stele: 'Hazard Totem',
+      mark: 'Haunted Yard',
+      hall: 'The Hall',
+    },
     title: { merchant: 'Supply drone', blood: 'Overcharge pad', stele: 'Hazard totem' },
     near: {
       merchant: 'A supply drone hovers nearby',
@@ -20,7 +32,7 @@ export const corgiSitesEn: Table<typeof monkSitesEn> = {
       reroll: { name: 'Spare Reroll', desc: 'One more card reroll' },
     },
     price: 'Costs {n} bolts',
-    give: { name: 'Overcharge', desc: 'Lose {n}% of your health', more: 'then pick a card' },
+    give: { name: 'Overcharge', desc: 'Lose {n}% of your health', more: 'then pick a card', moreMany: 'then pick {n} cards' },
     walk: { name: 'Move On', desc: 'Take nothing' },
     curse: {
       iron: { name: 'Armored Foes', desc: 'Enemies have {n}% more health' },
@@ -39,6 +51,18 @@ export const corgiSitesEn: Table<typeof monkSitesEn> = {
 export const corgiSitesZh: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: '补给无人机', blood: '超载平台', bell: '挑战信标', stele: '危险图腾' },
+    sign: {
+      sutra: '训练手册',
+      medicine: '医疗包',
+      coin: '螺丝',
+      elite: '猎杀精英',
+      merchant: '补给无人机',
+      blood: '超载平台',
+      bell: '挑战信标',
+      stele: '危险图腾',
+      mark: '凶院',
+      hall: '大厅',
+    },
     title: { merchant: '补给无人机', blood: '超载平台', stele: '危险图腾' },
     near: { merchant: '附近有架补给无人机', blood: '附近有个超载平台', bell: '附近有个挑战信标', stele: '附近升起危险图腾' },
     ware: {
@@ -47,7 +71,7 @@ export const corgiSitesZh: Table<typeof monkSitesEn> = {
       reroll: { name: '备用重抽', desc: '多一次卡牌重抽' },
     },
     price: '花费 {n} 螺丝',
-    give: { name: '超载', desc: '失去 {n}% 生命', more: '然后选一张卡' },
+    give: { name: '超载', desc: '失去 {n}% 生命', more: '然后选一张卡', moreMany: '然后选 {n} 张卡' },
     walk: { name: '离开', desc: '什么都不拿' },
     curse: {
       iron: { name: '装甲敌人', desc: '敌人生命 +{n}%' },

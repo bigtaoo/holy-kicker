@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesPt: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Mercador errante', blood: 'Altar de sangue', bell: 'Sino da prova', stele: 'Estela amaldiçoada' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Remédio',
+      coin: 'Moeda',
+      elite: 'Caça à elite',
+      merchant: 'Mercador',
+      blood: 'Altar de sangue',
+      bell: 'Sino da prova',
+      stele: 'Estela maldita',
+      mark: 'Pátio assombrado',
+      hall: 'O salão',
+    },
     title: { merchant: 'Mercador errante', blood: 'Altar de sangue', stele: 'Estela amaldiçoada' },
     near: { merchant: 'Um mercador espera por perto', blood: 'Um altar de sangue ergue-se por perto',
       bell: 'Um sino da prova pende por perto', stele: 'Uma estela amaldiçoada surge por perto' },
@@ -14,7 +26,7 @@ export const monkSitesPt: Table<typeof monkSitesEn> = {
       reroll: { name: 'Troca extra', desc: 'Mais uma troca de cartas' },
     },
     price: 'Custa {n} cobre',
-    give: { name: 'Dar sangue', desc: 'Perca {n}% da sua vida', more: 'e escolha uma carta' },
+    give: { name: 'Dar sangue', desc: 'Perca {n}% da sua vida', more: 'e escolha uma carta', moreMany: 'e escolha {n} cartas' },
     walk: { name: 'Seguir', desc: 'Não levar nada' },
     curse: {
       iron: { name: 'Carne de ferro', desc: 'Inimigos com {n}% mais vida' },

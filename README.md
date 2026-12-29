@@ -104,6 +104,7 @@ first-screen weight (`check:firstload`). Not in check:
 - [docs/devices.md](docs/devices.md) — the device test matrix: what automation covers, what needs a
   real device.
 - [docs/coop.md](docs/coop.md) — online co-op, a plan not yet built.
+- [docs/yard.md](docs/yard.md) — the walled-yard prototype (branch `yard-prototype`) and its bot runs.
 
 ## Credentials
 

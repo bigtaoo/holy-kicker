@@ -25,6 +25,26 @@ function fakeContext() {
   return { ctx: ctx as unknown as AudioContext, made, values };
 }
 
+/** Seconds until the last part of `cue`'s voice ends. */
+function length(cue: Cue): number {
+  const kit = new Kit(fakeContext().ctx, {} as AudioNode, { duration: 2 } as AudioBuffer, 0);
+  VOICES[cue](kit);
+  return kit.end;
+}
+
+/** Seconds until the last noise in `cue`'s voice ends. */
+function noiseEnd(cue: Cue): number {
+  let end = 0;
+  const kit = new Kit(fakeContext().ctx, {} as AudioNode, { duration: 2 } as AudioBuffer, 0);
+  const noise = kit.noise.bind(kit);
+  kit.noise = (dur, gain, o = {}) => {
+    end = Math.max(end, (o.at ?? 0) + dur);
+    noise(dur, gain, o);
+  };
+  VOICES[cue](kit);
+  return end;
+}
+
 describe('procedural voices', () => {
   it('every cue builds a short voice from finite values', () => {
     for (const cue of Object.keys(CUES) as Cue[]) {
@@ -39,12 +59,15 @@ describe('procedural voices', () => {
   });
 
   it('keeps the UI cues brief, the chest the longest of them', () => {
-    const length = (cue: Cue) => {
-      const kit = new Kit(fakeContext().ctx, {} as AudioNode, { duration: 2 } as AudioBuffer, 0);
-      VOICES[cue](kit);
-      return kit.end;
-    };
     for (const cue of ['uiOpen', 'uiClose', 'uiTab', 'deal', 'coin'] as const) expect(length(cue), cue).toBeLessThan(0.4);
     expect(length('chest')).toBeGreaterThan(length('stamp'));
+  });
+
+  it("keeps a yard's sounds dry: done in half a second or so, their noise only at a stroke", () => {
+    for (const cue of ['gateOpen', 'gateShut', 'hallFoe'] as const) expect(length(cue), cue).toBeLessThan(0.6);
+    expect(length('jar')).toBeLessThan(0.15);
+    // the drum's and the doors' last stroke falls at 0.2 s or so
+    for (const cue of ['gateOpen', 'hallFoe'] as const) expect(noiseEnd(cue), cue).toBeLessThan(0.26);
+    for (const cue of ['gateShut', 'jar'] as const) expect(noiseEnd(cue), cue).toBeLessThan(0.1);
   });
 });

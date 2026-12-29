@@ -1,52 +1,50 @@
 import type { Application } from 'pixi.js';
-import { techniqueOf, type SimState } from '@hk/engine';
+import type { SimState } from '@hk/engine';
+import { arenaBestOf, arenaRun } from '../../../meta/arenaRun';
 import { FAST_SPEED, Game, type Art } from '../../../game/Game';
 import type { DragStick } from '../../../game/dragStick';
 import type { LevelSettings } from '../../../game/quality';
-import { rankedRun, type SceneOptions } from '../../../game/scene';
+import { playsFresh, rankedRun, type SceneOptions, type StagePick } from '../../../game/scene';
 import { eventCue } from '../../../game/soundCues';
 import { BALANCE } from '../../../meta/balance';
-import { evolvedIn } from '../../../meta/codex';
 import { bestTime } from '../../../meta/clearTimes';
 import { runPast } from '../../../meta/falls';
 import { loadout } from '../../../meta/loadout';
+import { stageLoadout } from '../../../meta/stageSettle';
 import { copperPerWave, isCleared, runWaves, stage, type Tab } from '../../../meta/progress';
+import { stagesLive } from '../../../meta/stagesLive';
 import { dropRun, type SavedRun } from '../../../meta/resume';
 import { keepRun, loadRun } from '../../../meta/runKeep';
-import type { SaveData } from '../../../meta/save';
-import { runTally, type RunTally } from '../../../meta/taskPool';
+import { newSave, type SaveData } from '../../../meta/save';
 import { isTrialRun, trialRun } from '../../../meta/trialRun';
 import { loadSettings, toldOnce } from '../../../meta/settings';
 import type { Platform, Portal } from '../../../platform/types';
 import type { PacedAds } from '../../../platform/adPacing';
 import { within } from '../../../platform/adTimeout';
 import type { Sound } from '../../../audio/Sound';
-import type { Backend, RunResult } from '../../../net/backend';
-import { runBuild } from '../../../net/leaveProps';
+import type { Backend } from '../../../net/backend';
 import { offered } from '../../../net/offers';
 import type { PerfReport } from '../../../net/perfReport';
+import { doorProps, stageProps } from '../../../net/stageProps';
 import type { RunReplays } from '../../../net/runReplays';
-import type { Challenge, Device, InterPlace, OfferPlace, PropValue, ReplayWire } from '@hk/protocol';
+import type { Challenge, Device, OfferPlace } from '@hk/protocol';
 import { timerShown } from '../../hud/clearTime';
 import type { ChallengeFlow } from '../../challenge/challengeFlow';
-import type { RankNote } from '../../results/resultsParts';
 import { RunHud } from '../../hud/RunHud';
+import { endsOnStrip, stripFoot } from '../../hud/stageStrip';
 import { runSwitches } from '../../hud/pausePanel';
 import { kickSpot } from '../../hud/kickHint';
 import { keepLanguage } from '../../panels/settingsPanel';
 import { canReport, reportProblem } from '../../panels/problemReport';
 import type { PlayerName } from '../../challenge/playerName';
-import type { DownInfo } from '../../hud/deathInfo';
 import { DOWN_AD_WAIT_MS, RunWatch } from './runWatch';
 import { startReach } from './startHold';
 import { keepable } from './runSummary';
-import { runEnd } from './runEnd';
-import { runShare, type WeeklyLink } from './runShare';
-import { settleArena, settleChallenge, settleTrial, type SettleKit } from './runEnds';
+import { reportRun, settleKit, UNSEEN, type RunCount, type RunSeen } from './runCount';
+import { settleArena, settleChallenge, settleTrial, settleYard } from './runEnds';
 import { settleChapter } from './runResults';
 import { runSetupFor, trackStart } from './runStart';
-import type { CardKind } from '../../share/shareCard';
-import type { ShareOffer } from '../../share/shareOffer';
+import { endStage, stageBest, stripDouble, type StageOut } from './stageEnd';
 import type { Screen } from '../../layout/uiLayout';
 import { reducedMotion } from '../../layout/media';
 import { noteFoes, type FoeId } from '../../../meta/foes';
@@ -89,8 +87,8 @@ export interface RunHost {
   raiseUi(): void;
 }
 
-/** What a run that is not a chapter's plays: a daily or weekly challenge, the arena, or the season trial. */
-export type RunPick = Challenge | 'arena' | 'trial' | null;
+/** What a run that is not a chapter's plays: a daily or weekly challenge, the arena, the season trial, or the yard prototype. */
+export type RunPick = Challenge | 'arena' | 'trial' | 'yard' | null;
 
 /** Seconds between two buzzes: a swarm's hits would otherwise rattle the phone without a break. */
 const BUZZ_GAP = 0.4;
@@ -103,6 +101,10 @@ export class RunFlow {
   private met: FoeId[] = [];
   chapter = 1;
   private hard = false; // the run in play is hard mode
+  private yard = false; // it is in the yards (?direct&yard, or a stage from the lobby)
+  private ranked = false; // a run under the normal rules, which may go on a board; a link's yards never
+  /** A stage's end, reported and paid: a won one's as its strip comes up, before the run leaves the screen. */
+  private told: StageOut | null = null;
   /** Free revives (training) left in this run; they come before the rewarded-ad one. */
   private freeRevives = 0;
   kills = 0; // enemies defeated in this run, for the daily tasks
@@ -125,26 +127,35 @@ export class RunFlow {
   /** `pick`: a run of that daily challenge (its own setup, no revives, never kept for the next launch), or of the arena (the same). */
   start(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, pick: RunPick = null): void {
     const h = this.host;
-    const save = h.save();
+    const yard = (this.yard = pick === 'yard');
+    const stagePick = yard ? h.scene.stage : null;
+    this.told = null;
+    const live = !!stagePick?.live; // a stage from the lobby: the save's own run
+    // the yard prototype and a link's 1-1 play a fresh account's first run, whatever the save says; a link's later stage
+    // plays with the gear it was tuned with (dev/stageKit.ts), else the save's
+    const fresh = yard && playsFresh(stagePick);
+    const save = fresh ? newSave() : h.save();
     const arena = !left && pick === 'arena';
     const trial = !left && pick === 'trial' ? trialRun(save, Date.now()) : null;
     // a trial kept and resumed looks as a fresh one: none of the hard chapter's record, no clock
     const trialing = left ? isTrialRun(left.state.config) : !!trial;
     const c = h.challenge.begin(left || typeof pick === 'string' ? null : pick);
     this.chapter = chapter; // a trial's caller passes trialChapter, whose art is loaded
-    this.hard = left ? left.state.config.hard : !!trial || (!c && !arena && (h.scene.hard || save.hard));
+    this.hard = left ? left.state.config.hard : !!trial || (yard ? !!stagePick?.hard : !c && !arena && (h.scene.hard || save.hard));
     h.setScreen(null);
     // no run draws the lobby
     h.freeLobbyArt();
-    const lo = loadout(save, chapter, this.hard);
+    const lo = live && stagePick ? stageLoadout(save, stagePick) : loadout(save, chapter, this.hard);
     const waves = h.scene.waves ? runWaves(save, chapter, this.hard, h.scene.wave) : 0;
     this.freeRevives = left ? left.freeRevives : c || arena || trial ? 0 : lo.freeRevives;
-    const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo };
+    const begun = { chapter, hard: this.hard, waves, left, c, arena, trial, loadout: lo, stage: stagePick,
+      yard: yard && h.scene.yard !== 'open' ? h.scene.yard ?? undefined : undefined };
     const game = (this.game = new Game(h.app, h.platform, h.art, h.scene, h.stick, runSetupFor(h, save, begun), left?.state));
-    h.replays.begin(game, rankedRun(h.scene) && !h.scene.record);
+    const ranked = (this.ranked = rankedRun(h.scene) && !h.scene.record && (!yard || live));
+    h.replays.begin(game, ranked);
     this.kills = left?.kills ?? 0;
     this.downs = { elites: left?.elites ?? 0, bosses: left?.bosses ?? 0 };
-    h.perf()?.start(rankedRun(h.scene) && !h.scene.record, chapter);
+    h.perf()?.start(ranked, chapter, game.engine.state.config);
     const quality = h.quality();
     if (quality) game.applyQuality(quality);
     // the system's reduce-motion wish turns it off for the run; the pause switch can still turn it on
@@ -155,6 +166,8 @@ export class RunFlow {
         if (e.type === 'mobDown') this.kills++;
         else if (e.type === 'eliteDown') this.downs.elites++;
         else if (e.type === 'bossDown') this.downs.bosses++;
+        const door = doorProps(game.engine.state, e);
+        if (door) h.net.track('door', door);
         const cue = eventCue(e, 0);
         if (cue) h.sound.play(cue);
         if (cue === 'levelUp' || cue === 'hurt') this.buzz(cue === 'hurt');
@@ -174,7 +187,7 @@ export class RunFlow {
       cardAct: (a) => this.game?.act(a),
       // a reroll by ad only online and where ads play (docs/content.md "Card actions")
       adReroll: h.net.online && !h.ads.adFree()
-        ? { ready: () => offered(this.track, 'reroll', h.ads.rewardedAvailable()), play: () => h.rewarded('reroll') }
+        ? { ready: () => offered(settleKit(this.count).track, 'reroll', h.ads.rewardedAvailable()), play: () => h.rewarded('reroll') }
         : null,
       setLanguage: (locale) => keepLanguage(h.platform.storage, locale),
       switches: runSwitches(h.platform.storage, h.sound, game.shake, !!h.platform.vibrate),
@@ -188,7 +201,7 @@ export class RunFlow {
     h.raiseUi();
     h.setScreen(hud);
     // the first run teaches moving; a replayed first chapter, a resumed run or a dev bot's does not
-    const teach = !save.firstRunDone && h.scene.waves && !left && !h.scene.autoplay && !h.scene.record;
+    const teach = !save.firstRunDone && h.scene.waves && (fresh || live || !yard) && !left && !h.scene.autoplay && !h.scene.record;
     const reach = startReach(h.platform, h.stick, h.device === 'desktop');
     this.watch = new RunWatch(game, hud, {
       chapter,
@@ -199,15 +212,18 @@ export class RunFlow {
       net: h.net,
       // the death panel asks the host only when it would offer the ad's revive, and waits on its answer only briefly
       ads: { ...h.ads,
-        rewardedAvailable: () => offered(this.track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
+        rewardedAvailable: () =>
+          offered(settleKit(this.count).track, 'revive', within(h.ads.rewardedAvailable(), DOWN_AD_WAIT_MS).catch(() => false)) },
       // a challenge earns none of the chapter's chests and leaves its best and its last fall alone
-      past: c || arena || trialing ? undefined : runPast(save, chapter, this.hard),
+      past: c || arena || trialing || stagePick ? undefined : runPast(save, chapter, this.hard),
       freeRevives: () => this.freeRevives,
       kills: () => this.kills,
-      pairHint: toldOnce(h.platform.storage, 'pairsTold'),
-      kickHint: { ...toldOnce(h.platform.storage, 'kickTold'), key: h.platform.input?.keyBinds.kick[0] ?? 'Space', spot: kickSpot(save) },
+      pairHint: toldOnce(h.platform.storage, 'pairsTold', live || !yard),
+      kickHint: { ...toldOnce(h.platform.storage, 'kickTold', live || !yard), key: h.platform.input?.keyBinds.kick[0] ?? 'Space',
+        spot: kickSpot(save) },
       keepRun: () => this.keep(),
       end: () => this.end(),
+      won: () => this.wonStage(),
       cheer: () => h.sound.play('cleared'),
       gong: () => h.sound.play('bell'),
       // a pause panel opened while the run waits keeps it until Resume
@@ -217,7 +233,9 @@ export class RunFlow {
     // the arena's against its best's time
     hud.setTimer(
       arena
-        ? save.arenaBest.tenths
+        ? arenaBestOf(save).tenths
+        : stagePick?.live
+        ? stageBest(save, stagePick)
         : trialing
         ? null
         : timerShown(isCleared(save, chapter, this.hard), !!c)
@@ -227,15 +245,20 @@ export class RunFlow {
     if (!this.watch.held) h.portal.gameplayStart();
     // a resumed fight waits on the pause panel until the player looks (a card choice or the death panel holds it anyway)
     const s = game.engine.state;
+    // the prototype's plain yards report nothing, a stage's link does
+    if (yard && !stagePick) return;
     if (!left) trackStart(h, save, s, begun, from, trialing);
     else if (s.outcome === 'playing' && s.players[0].offer.length === 0) hud.pauseForHost();
   }
 
-  /** Keeps the run in play for the next launch (meta/resume.ts); not the sandbox or a dev bot's run. */
+  /**
+   * Keeps the run in play for the next launch (meta/resume.ts); not the sandbox, a dev bot's run or a link's yards,
+   * nor a stage already paid (tellStage), whose strip may still be up.
+   */
   private keep(): void {
     const s = this.game?.engine.state;
     const { scene, platform, challenge } = this.host;
-    if (!s || !keepable(s, scene, !!challenge.run)) return;
+    if (!s || (this.yard && (!scene.stage?.live || this.told)) || !keepable(s, scene, !!challenge.run)) return;
     keepRun(platform.storage, { state: s, freeRevives: this.freeRevives, kills: this.kills, ...this.downs });
   }
 
@@ -302,97 +325,116 @@ export class RunFlow {
     }
   }
 
-  /** Ends the run in play as a give-up: paid out, and on to its results. */
-  end(): void {
-    if (!this.game) return;
-    const s = this.game.engine.state;
-    const replay = this.host.challenge.capture(this.game);
+  /**
+   * A won stage: its reward strip comes up over the open hall, and the run ends by one of its buttons or
+   * the hero walking on (docs/yard-design.md section 9). False when it ends on the results instead.
+   */
+  private wonStage(): boolean {
+    const { host: h, game, hud } = this;
+    const at = this.yard ? h.scene.stage : null;
+    if (!game || !hud || !at) return false;
+    // told and kept now, as the page may be closed on the strip
+    const reward = this.tellStage(game)?.strip ?? null;
+    // sent back to the open field since it began, no stage follows this one
+    if (!endsOnStrip(at.stage, reward) || (at.live && !stagesLive())) return false;
+    const leave = (then: () => void) => {
+      if (this.game !== game) return;
+      this.close(game);
+      then();
+    };
+    const next = () => leave(() => {
+      h.scene.stage = { ...at, stage: at.stage + 1 };
+      h.play(at.chapter, undefined, 'next', 'yard');
+    });
+    const { double, available } = stripDouble(settleKit(this.count), reward);
+    hud.showStrip(reward, { next, lobby: () => leave(() => h.showLobby()), double }, available);
+    game.openWay(stripFoot, next);
+    return true;
+  }
+
+  /** What the run in play leaves for its end: read while it still stands, once. */
+  private left(game: Game): RunSeen {
+    const replay = this.host.challenge.capture(game);
     void this.host.replays.end();
-    this.game.destroy();
+    return { fall: this.watch?.fall ?? null, replay, kicks: this.watch?.kicks ?? null };
+  }
+
+  /** Reports a stage's run and pays it (stageEnd.ts), once: what its strip or its results show. Nothing for a prototype yard. */
+  private tellStage(game: Game): StageOut | null {
+    const s = game.engine.state;
+    const at = this.host.scene.stage;
+    if (this.told || !at || !stageProps(s).stage) return this.told;
+    this.told = this.settleStage(s, at, this.ranked, this.left(game), new Set(this.watch?.foes));
+    return this.told;
+  }
+
+  /** Reports and pays the stage run that ended in `s`, `foes` the enemies it met. Its kept copy goes first: a stage pays once. */
+  private settleStage(s: SimState, at: StagePick, ranked: boolean, seen: RunSeen, foes: Set<FoeId>): StageOut {
+    if (at.live) dropRun(this.host.platform.storage);
+    noteFoes(s, foes);
+    const { end, rank } = reportRun(this.count, s, ranked, seen);
+    return endStage(settleKit(this.count), { s, at, waves: end.waves, rank, fall: seen.fall, foes: [...foes] });
+  }
+
+  /** Takes the run in play off screen, over. */
+  private close(game: Game): void {
+    game.destroy();
     this.game = null;
     this.hud = null;
     // the death panel already told the portal
     if (!this.watch?.downShown) this.host.portal.gameplayStop();
-    const fall = this.watch?.fall ?? null;
     this.met = [...(this.watch?.foes ?? [])];
-    const kicks = this.watch?.kicks ?? null;
     this.watch = null;
-    this.settle(s, fall, replay, kicks);
+  }
+
+  /** Ends the run in play as a give-up: paid out, and on to its results. */
+  end(): void {
+    const game = this.game;
+    if (!game) return;
+    const s = game.engine.state;
+    if (this.yard) {
+      const results = this.tellStage(game)?.results;
+      this.close(game);
+      return results ? results() : settleYard(this.host, s);
+    }
+    const seen = this.left(game);
+    this.close(game);
+    this.settle(s, seen);
   }
 
   /** The last run, left unfinished, given up from the resume screen: settled like a give-up in the run. */
   giveUp(left: SavedRun): void {
     const c = left.state.config;
     [this.chapter, this.hard, this.kills, this.downs] = [c.chapter, c.hard, left.kills, { elites: left.elites, bosses: left.bosses }];
-    this.settle(left.state);
+    // the resume screen put a kept stage's pick in the scene (shellOpening.ts)
+    const { scene } = this.host;
+    const at = scene.stage?.live && stageProps(left.state).stage ? scene.stage : null;
+    if (at) this.settleStage(left.state, at, rankedRun(scene), UNSEEN, new Set()).results?.();
+    else this.settle(left.state);
   }
 
   // Pays out the run that ended in `s` (`waves` fully cleared), tells the backend, enters it on its board when no dev switch
   // bent the rules, with its replay for the server to check (the results show the rank once it comes), and
-  // shows the results, with what felled the hero (`fall`) and the kicks its watch saw (`kicks`, null for a run given up from
-  // the resume screen).
-  private settle(s: SimState, fall: DownInfo | null = null, replay: ReplayWire | null = null, kicks: number | null = null): void {
+  // shows the results, by what was seen of it (`from`).
+  private settle(s: SimState, from: RunSeen = UNSEEN): void {
     const h = this.host;
-    const cause = fall?.cause;
     dropRun(h.platform.storage);
     const seen = new Set(this.met);
     noteFoes(s, seen);
     const foes = [...seen];
     this.met = [];
-    const end = runEnd({
-      s,
-      chapter: this.chapter,
-      hard: this.hard,
-      kills: this.kills,
-      ranked: rankedRun(h.scene),
-      challenge: h.challenge.run,
-      name: h.names.board(h.save()),
-      named: h.names.ranked(),
-      online: h.net.online,
-      cause,
-      build: kicks === null ? runBuild(s, this.kills) : { ...runBuild(s, this.kills), kicks },
-    });
+    const { end, rank } = reportRun(this.count, s, rankedRun(h.scene), from);
     const { run, waves, counted } = end;
-    h.perf()?.end();
-    h.net.track('run_end', end.track);
-    const rank: Promise<RankNote> = end.board ? h.net.submitRun(end.board, replay) : Promise.resolve(end.note);
-    void h.net.flush();
-    if (end.challenge) return settleChallenge(this.kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
-    if (s.config.arena) return settleArena(this.kit, s, run, waves, rank, foes);
-    if (isTrialRun(s.config)) return settleTrial(this.kit, s, waves, foes);
-    settleChapter(this.kit, { s, run, waves, counted, rank, fall, foes });
+    const kit = settleKit(this.count);
+    if (end.challenge) return settleChallenge(kit, s, end.challenge.run, waves, end.challenge.ranked, foes);
+    if (arenaRun(s.config)) return settleArena(kit, s, run, waves, rank, foes);
+    if (isTrialRun(s.config)) return settleTrial(kit, s, waves, foes);
+    settleChapter(kit, { s, run, waves, counted, rank, fall: from.fall, foes });
   }
 
-  /** What the run that ended in `s` offers to share (ui/share/): its card, `wave` reached, `stars` won, `invite` the weekly dare. */
-  private share(s: SimState, run: RunResult, kind: CardKind, wave: number, stars = 0, invite: WeeklyLink | null = null): ShareOffer | null {
-    const review = buildReview(s.players[0]);
-    return runShare(this.host, s, { kind, chapter: this.chapter, hard: this.hard && kind === 'chapter', wave, tenths: run.tenths,
-      kills: this.kills, stars, review }, invite);
-  }
-
-  /**
-   * What the run that ended in `s` adds to the task boards (meta/taskPool.ts): `mastery` the waves its
-   * relic's mastery counted, `chapter` a chapter run's.
-   */
-  private tally(s: SimState, waves: number, stars: number, mastery = 0, chapter = 0): RunTally {
-    const { relic, monk, hard } = s.config;
-    const evolved = evolvedIn(s.players[0]);
-    const technique = techniqueOf(s.config);
-    return runTally({ waves, kills: this.kills, ...this.downs, evolved: evolved.length, stars, relic, monk, hard, mastery,
-      technique: technique !== null && evolved.includes(technique), chapter });
-  }
-
-  /** What the settling of a challenge's, the arena's or a trial's run needs from this one (runEnds.ts). */
-  private get kit(): SettleKit {
-    return { host: this.host, chapter: this.chapter, hard: this.hard, kills: this.kills, track: this.track, inter: (at) => this.inter(at),
-      tally: (...a) => this.tally(...a), share: (...a) => this.share(...a) };
-  }
-
-  /** Reports an offer to analytics. */
-  private readonly track = (e: 'offer', p: Record<string, PropValue>) => this.host.net.track(e, p);
-
-  /** Reports the interstitial that started after the button at `at`. */
-  private inter(at: InterPlace): () => void {
-    return () => this.host.net.track('ad', { kind: 'inter', at });
+  /** What the shell counted of this run, for its end (runCount.ts). */
+  private get count(): RunCount {
+    const { host, chapter, hard, kills, downs } = this;
+    return { host, chapter, hard, kills, downs };
   }
 }

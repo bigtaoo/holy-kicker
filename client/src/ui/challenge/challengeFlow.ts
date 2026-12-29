@@ -1,5 +1,5 @@
-import { LIMITS, challengeBoardId, dailyChallenge, weekIdOf, weekStart, WEEK_MS, type Challenge, type ChallengeList, type ChallengeRunReply,
-  type ReplayWire, type TopRun } from '@hk/protocol';
+import { LIMITS, challengeBoardId, dailyChallenge, stageWeekly, weekIdOf, weekStart, WEEK_MS, type Challenge, type ChallengeList,
+  type ChallengeRunReply, type ReplayWire, type TopRun } from '@hk/protocol';
 import type { RelicId, Replay, SimState } from '@hk/engine';
 import { ENGINE_VERSION } from '../../engineVersion';
 import { MUTATOR_IDS } from '@hk/engine/mutators';
@@ -7,13 +7,15 @@ import type { Game } from '../../game/Game';
 import { evolvedIn } from '../../meta/codex';
 import { challengeChapter, challengeDay, challengeState, dailyBestOf, hoursLeft, settleChallenge, streakJade, streakOn,
   type ChallengeReward, type ChallengeState } from '../../meta/challenge';
+import { BALANCE } from '../../meta/balance';
 import type { Invite } from '../../meta/invite';
+import { stageChallenges } from '../../meta/stagesLive';
 import type { SaveData } from '../../meta/save';
 import { claimWeek, closedWeeks, settleWeekly, weekClaim, weekOf, weeklyState, type WeekClaim, type WeekEntry,
   type WeeklyState } from '../../meta/weekly';
 import type { Backend, RunResult } from '../../net/backend';
 import { THEME } from '../../theme';
-import type { ChallengeLobby } from './challengePanel';
+import type { ChallengeLobby } from './challengeUi';
 import type { ReplayView } from './replayWatch';
 import type { Tomorrow } from '../../meta/tomorrow';
 
@@ -59,6 +61,8 @@ export interface WeeklyView {
   board: string;
   /** The player's best waves this week, 0 before a finished run. */
   best: number;
+  /** On a stage: the week's fastest clear in tenths of a simulated second, null before one. */
+  time: number | null;
   /** Time until it closes, on the server's clock, in whole days and the hours past them. */
   days: number;
   hours: number;
@@ -83,8 +87,10 @@ export interface ChallengeSettled {
    * `off`: the leaderboards are off in Settings.
    */
   reply: Promise<ChallengeRunReply | 'outdated' | 'off' | null>;
-  /** A weekly run: the week's best waves before it (0 for the first). */
-  weekly?: { before: number; id: string };
+  /** A weekly run: the week's best waves before it (0 for the first) and, on a stage, the fastest clear before it. */
+  weekly?: { before: number; id: string; beforeTime: number | null };
+  /** A run on a stage: its name ("3-2"), the yards cleared (never the hall), and all it has, the hall among them (runEnds.ts). */
+  stage?: { name: string; cleared: number; yards: number };
   /** A daily made up on the device: the day's best waves before this run. */
   local?: { before: number };
   /** A run that cleared every wave: its time in tenths of a simulated second (runFlow fills it in). */
@@ -198,6 +204,7 @@ export class ChallengeFlow {
       state,
       board: challengeBoardId(c.id, c.engine, c.loadout!.chapter, THEME),
       best: weekOf(save, c.id)?.best ?? 0,
+      time: weekOf(save, c.id)?.time ?? null,
       days: Math.floor(h / 24),
       hours: h % 24,
       reply: this.replies.get(c.id) ?? null,
@@ -312,12 +319,12 @@ export class ChallengeFlow {
       return reply;
     };
     if (c.loadout) {
-      const week = settleWeekly(save, c, challengeBoardId(c.id, c.engine, chapter, THEME), result);
+      const week = settleWeekly(save, c, challengeBoardId(c.id, c.engine, chapter, THEME), result, run.won ? run.tenths : null);
       const reward = { counted: true, reached: [], copper: 0, jade: 0, streak: 0, streakJade: 0 };
       // every weekly run goes and the server keeps the best: the save's best may be one the server never
       // got (an older build carried a clear on the old engine's board over to the new one)
       return { save: week.save, reward, chapter, waves, last: c.waves, hours: hoursLeft(c.end, this.serverNow()), reply: send(true),
-        weekly: { before: week.before, id: c.id } };
+        weekly: { before: week.before, id: c.id, beforeTime: week.beforeTime } };
     }
     const before = dailyBestOf(save, c);
     const settled = settleChallenge(save, c, chapter, result);
@@ -329,18 +336,24 @@ export class ChallengeFlow {
   }
 }
 
-/** The UTC day's daily as the server makes it (server/src/challenge.ts dailyOf, both @hk/protocol dailyChallenge). */
-export function localDaily(now: number): Challenge {
-  return dailyChallenge(now, ENGINE_VERSION, MUTATOR_IDS);
+/** The UTC day's daily as the server makes it (its dailyOf, both @hk/protocol dailyChallenge), a stage when `stages`. */
+export function localDaily(now: number, stages = stageChallenges()): Challenge {
+  return dailyChallenge(now, ENGINE_VERSION, MUTATOR_IDS, stages);
 }
 
-/** The challenges as the device makes them up (?challenge offline): the daily, and the ISO week's weekly with a fixed loadout. */
+/**
+ * The challenges as the device makes them up (?challenge offline): the daily, and the ISO week's weekly, as a stage the
+ * server's own (its stageWeekly), on the open field one with a fixed loadout.
+ */
 function madeUp(now: number): ChallengeList {
-  const daily = localDaily(now);
-  const week = weekStart(now);
+  const stages = stageChallenges(true);
+  return { now, challenges: [localDaily(now, stages), stages ? stageWeekly(now, ENGINE_VERSION) : openWeekly(now)] };
+}
+
+function openWeekly(now: number): Challenge {
+  const start = weekStart(now);
   const id = weekIdOf(now);
   const loadout = { relic: 'bowl', monk: 'novice', sutras: ['lotus', 'roar'], chapter: 2 };
-  const weekly: Challenge = { id, kind: 'weekly', start: week, end: week + WEEK_MS, seed: Number(id.slice(1).replace('-', '')), chapter: 2,
-    waves: 50, mutator: 'swift', loadout, engine: ENGINE_VERSION };
-  return { now, challenges: [daily, weekly] };
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: Number(id.slice(1).replace('-', '')), chapter: 2, waves: BALANCE.waves,
+    mutator: 'swift', loadout, engine: ENGINE_VERSION };
 }

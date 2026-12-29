@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesFr: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Marchand errant', blood: 'Autel de sang', bell: 'Cloche d’épreuve', stele: 'Stèle maudite' },
+    sign: {
+      sutra: 'Sutra',
+      medicine: 'Remède',
+      coin: 'Pièce',
+      elite: 'Chasse d’élite',
+      merchant: 'Marchand',
+      blood: 'Autel de sang',
+      bell: 'Cloche',
+      stele: 'Stèle maudite',
+      mark: 'Cour hantée',
+      hall: 'La salle',
+    },
     title: { merchant: 'Marchand errant', blood: 'Autel de sang', stele: 'Stèle maudite' },
     near: { merchant: 'Un marchand attend tout près', blood: 'Un autel de sang se dresse tout près',
       bell: 'Une cloche d’épreuve pend tout près', stele: 'Une stèle maudite surgit tout près' },
@@ -14,7 +26,7 @@ export const monkSitesFr: Table<typeof monkSitesEn> = {
       reroll: { name: 'Relance en plus', desc: 'Une relance de cartes de plus' },
     },
     price: 'Coûte {n} cuivre',
-    give: { name: 'Donner son sang', desc: 'Perds {n}% de ta santé', more: 'puis choisis une carte' },
+    give: { name: 'Donner son sang', desc: 'Perds {n}% de ta santé', more: 'puis choisis une carte', moreMany: 'puis choisis {n} cartes' },
     walk: { name: 'Passer', desc: 'Ne rien prendre' },
     curse: {
       iron: { name: 'Chair de fer', desc: 'Ennemis : +{n}% de santé' },

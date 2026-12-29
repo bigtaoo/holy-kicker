@@ -8,7 +8,7 @@ import { IDLE_SHOT, KillCam, focusPoint, mixColor, mulColor, tagY, type KillCamS
 import { SHADOW_Z } from './shadow';
 import type { Shake } from './shake';
 import { t } from '../i18n';
-import { deathCause } from '../ui/hud/deathInfo';
+import { deathCause, fallWave } from '../ui/hud/deathInfo';
 import { COLORS } from '../ui/widgets/colors';
 import { label } from '../ui/widgets/text';
 
@@ -113,7 +113,7 @@ export class KillCamView {
     this.hero.y = hy;
     this.hero.dir = this.mark.x > hx ? -1 : 1;
     this.tag.removeChildren().forEach((c) => c.destroy());
-    const words = label(t(`run.fall.${deathCause(b.src, p.level, s.wave)}.cause`, { wave: s.wave }), 48, COLORS.text, {
+    const words = label(t(`run.fall.${deathCause(b.src, p.level, fallWave(s))}.cause`, { wave: s.wave }), 48, COLORS.text, {
       stroke: { color: COLORS.outline, width: 8 },
     });
     words.anchor.set(0.5);

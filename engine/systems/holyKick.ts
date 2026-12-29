@@ -1,13 +1,16 @@
-import { ARENA, arenaRun } from '../arena';
+import { walledRun, wallLimit, within } from '../walls';
+import { endlessGuard } from '../endless';
 import type { SimEvent } from '../events';
 import { KICK, kickReady, MONK_KICK, type Flyer } from '../kick';
 import { dist, dist2 } from '../math/fixed';
 import { atan2B, cosB, normBrad, sinB, TRIG_ONE } from '../math/trig';
 import type { Player } from '../player';
+import { inStone } from '../obstacles';
 import { playerOf, type SimState } from '../state';
 import { choosing } from './build';
 import { bossIndex, downMob, eliteAt, targetAt } from './combat';
 import { superArmor } from './elite';
+import { kickJars } from './jars';
 import { felled, hurt, kickable, kickPose, launch } from './kickHit';
 import { bellyBump, flyingKick } from './kickMoves';
 import { creditTo, SRC_KICK } from '../tally';
@@ -38,7 +41,7 @@ function kick(s: SimState, events: SimEvent[], p: Player): boolean {
   const vy = Math.trunc((dy * KICK.speed) / d);
   const { kind, x, y } = m;
   kickPose(p, m.x - p.x || dx);
-  p.hurtCd = Math.max(p.hurtCd, MONK_KICK.kickGuard);
+  p.hurtCd = Math.max(p.hurtCd, endlessGuard(s.config, s.wave, MONK_KICK.kickGuard));
   downMob(s, events, i, p, true);
   const f = launch(s, events, p, kind, x, y, vx, vy, i);
   events.push({ type: 'holyKick', owner: p.owner, id: f.id, x, y, dx: vx, dy: vy });
@@ -74,14 +77,19 @@ function fly(s: SimState, events: SimEvent[], f: Flyer): boolean {
   f.x += f.vx;
   f.y += f.vy;
   f.travel -= KICK.speed;
-  if (arenaRun(s.config)) {
-    const lim = ARENA.half - ARENA.inset;
-    if (Math.abs(f.x) > lim || Math.abs(f.y) > lim) {
-      f.x = Math.max(-lim, Math.min(lim, f.x));
-      f.y = Math.max(-lim, Math.min(lim, f.y));
+  if (walledRun(s.config)) {
+    const lim = wallLimit(s.config);
+    if (Math.abs(f.x) > lim.w || Math.abs(f.y) > lim.h) {
+      f.x = within(f.x, lim.w);
+      f.y = within(f.y, lim.h);
       burst(s, events, p, f, true);
       return false;
     }
+  }
+  kickJars(s, events, f.x, f.y);
+  if (inStone(s, f.x, f.y)) {
+    burst(s, events, p, f, true);
+    return false;
   }
   const last = bossIndex(s);
   for (let i = 0; i <= last; i++) {

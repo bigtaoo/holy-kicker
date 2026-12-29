@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesJa: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: '行商人', blood: '血の祭壇', bell: '試練の鐘', stele: '呪いの石碑' },
+    sign: {
+      sutra: '経典',
+      medicine: '薬',
+      coin: '銅銭',
+      elite: 'エリート討伐',
+      merchant: '行商人',
+      blood: '血の祭壇',
+      bell: '試練の鐘',
+      stele: '呪いの石碑',
+      mark: '怪異の庭',
+      hall: '広間',
+    },
     title: { merchant: '行商人', blood: '血の祭壇', stele: '呪いの石碑' },
     near: { merchant: '近くに行商人がいる', blood: '近くに血の祭壇がある', bell: '近くに試練の鐘がある',
       stele: '近くに呪いの石碑が現れた' },
@@ -14,7 +26,7 @@ export const monkSitesJa: Table<typeof monkSitesEn> = {
       reroll: { name: '予備の引き直し', desc: 'カードの引き直し+1' },
     },
     price: '{n} 銅銭',
-    give: { name: '血を捧げる', desc: '体力を {n}% 失う', more: 'その後カードを1枚選ぶ' },
+    give: { name: '血を捧げる', desc: '体力を {n}% 失う', more: 'その後カードを1枚選ぶ', moreMany: 'その後カードを{n}枚選ぶ' },
     walk: { name: '立ち去る', desc: '何も取らない' },
     curse: {
       iron: { name: '鉄の肉', desc: '敵の体力 +{n}%' },

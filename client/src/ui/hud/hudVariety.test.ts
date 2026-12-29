@@ -49,6 +49,8 @@ describe('HudVariety', () => {
     hud.update(v, false, false);
     expect(hud.shown).toBe(true);
     expect(texts(bar)).toEqual([`12/${VARIETY.trial.kills}`, t('site.trial.fell', { n: VARIETY.trial.kills })]);
+    hud.update(v, false, false, 200);
+    expect(texts(bar)[0]).toBe('12/200');
     const y = bar.y;
     hud.update(v, false, true);
     expect(bar.y).toBeGreaterThan(y);

@@ -3,7 +3,7 @@ import type { MonkId } from '@hk/engine';
 import type { Art, Game } from '../../game/Game';
 import { DragStick, STICK_RADIUS } from '../../game/dragStick';
 import type { LevelSettings, QualityMode } from '../../game/quality';
-import type { SceneOptions } from '../../game/scene';
+import { liveStage, playsFresh, type SceneOptions } from '../../game/scene';
 import { BALANCE } from '../../meta/balance';
 import { EXPERIMENTS, enroll, experimentTag, forcedArms } from '../../meta/experiments';
 import { backQuiet } from '../../meta/back';
@@ -14,6 +14,7 @@ import type { SaveData } from '../../meta/save';
 import { prefsInForce } from '../layout/prefsInForce';
 import type { SaveStore } from '../../meta/saveStore';
 import { loadSettings } from '../../meta/settings';
+import { stagesLive } from '../../meta/stagesLive';
 import { pacedAds, type PacedAds } from '../../platform/adPacing';
 import { bracketed } from '../../platform/brackets';
 import type { Platform, Portal } from '../../platform/types';
@@ -263,6 +264,10 @@ export class Shell {
       forget: this.forgetMe,
       relobby: (save) => this.relobby(save),
       play: (chapter, c) => void this.play(chapter, undefined, null, c ?? null),
+      playStage: (chapter, stage, hard) => {
+        Object.assign(this.scene, liveStage(chapter, stage, hard));
+        void this.play(chapter, undefined, null, 'yard');
+      },
       settingsAgain: () => this.showLobby('settings'),
       setQuality: (quality) => this.onQualityMode(quality),
       watchReplay: (v) => this.watchReplay(v),
@@ -298,13 +303,20 @@ export class Shell {
   private play(chapter: number, left?: SavedRun, from: 'again' | 'next' | null = null, c: RunPick = null): Promise<void> {
     // the tap starts the perf event's ready time
     this.perf?.tapped();
+    // a stage played from the lobby leaves the scene with it, so the open field's run loads no yard art
+    if (c !== 'yard' && this.scene.stage?.live) Object.assign(this.scene, { yard: null, stage: null });
     return this.withArt(chapter,
       left?.state.config.monk ?? (typeof c === 'string' ? undefined : (c?.loadout?.monk as MonkId | undefined)) ?? this.scene.monk ??
-        this.save.monk, () => {
+        // the yard prototype and a link's 1-1 play a fresh account's first run, the kicker's
+        (c === 'yard' && playsFresh(this.scene.stage) ? 'kicker' : this.save.monk), () => {
       // a run other than the one resumed after a fault starts with a clean slate
       if (!left) this.faultedRun = false;
       this.runs?.start(chapter, left, from, c);
-    });
+    }, left ?
+      left.state.config.yard !== undefined
+      : c === 'trial' || c === 'arena'
+      ? stagesLive()
+      : typeof c === 'object' && c?.stage !== undefined);
   }
 
   /** The run's flow, its chunk fetched on first use (runKit.ts); a failed fetch is tried again on the next call. */
@@ -326,19 +338,25 @@ export class Shell {
     return this.runsLoading;
   }
 
-  /** Runs `then` once `chapter`'s art, `monk`'s rig and the run's code are in; on a failure, the lobby (the next tap tries again). */
-  private withArt(chapter: number, monk: MonkId, then: () => void | Promise<void>): Promise<void> {
+  /**
+   * Runs `then` once `chapter`'s art (`yards`: its walls too), `monk`'s rig and the run's code are in; on a failure, the
+   * lobby (the next tap tries again).
+   */
+  private withArt(chapter: number, monk: MonkId, then: () => void | Promise<void>, yards = false): Promise<void> {
     if (this.loading) return Promise.resolve();
     this.loading = true;
-    return Promise.all([loadRunArt(this.app.renderer, this.platform, this.scene, this.art, chapter, monk), this.runFlow()]).then(() => {
-      this.loading = false;
-      // what `then` throws or rejects with rejects the returned promise, the same for a sync or an async one
-      return then();
-    }, (err: unknown) => {
-      this.loading = false;
-      console.error(err);
-      this.showLobby();
-    });
+    return Promise.all([loadRunArt(this.app.renderer, this.platform, this.scene, this.art, chapter, monk, yards), this.runFlow()]).then(
+      () => {
+        this.loading = false;
+        // what `then` throws or rejects with rejects the returned promise, the same for a sync or an async one
+        return then();
+      },
+      (err: unknown) => {
+        this.loading = false;
+        console.error(err);
+        this.showLobby();
+      },
+    );
   }
 
   /** Watches a weekly's top run in the run view (ui/challenge/replayWatch.ts), with its sounds; Back goes to the lobby. */
@@ -352,7 +370,7 @@ export class Shell {
         replayScreen(v, { app, platform, art, scene, stick, sound, quality, ui: this.screens.ui, back: () => this.showLobby() }),
       );
       this.lobbyArt.free();
-    });
+    }, !!v.replay.config.yard);
   }
 
   /** A rewarded ad offered at `at` (shellReports.ts). */

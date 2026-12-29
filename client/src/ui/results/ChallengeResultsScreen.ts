@@ -2,8 +2,8 @@ import { Container, Graphics, type Text, type Texture } from 'pixi.js';
 import { topPercent, type ChallengeRunReply } from '@hk/protocol';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
-import { BALANCE } from '../../meta/balance';
-import { milestonePay, type ChallengeReward } from '../../meta/challenge';
+import { fasterOf } from '../../meta/weekly';
+import { milestonePay, milestonesOf, type ChallengeReward } from '../../meta/challenge';
 import type { ChallengeSettled } from '../challenge/challengeFlow';
 import type { Tomorrow } from '../../meta/tomorrow';
 import { tomorrowText } from './resultsNext';
@@ -48,6 +48,8 @@ type Link = 'idle' | 'copying' | 'copied' | 'failed';
 
 const CARD_W = 920;
 const INNER_W = 840;
+/** What a stage's line of yards takes under the wave reached. */
+const YARDS_H = 64;
 const BADGE_R = 66;
 
 export class ChallengeResultsScreen implements Screen {
@@ -76,13 +78,15 @@ export class ChallengeResultsScreen implements Screen {
   private readonly hours: number;
   private readonly tomorrow: Tomorrow | null;
   /** A weekly run: the week's best waves before it. */
-  private readonly weekly: { before: number; id: string } | undefined;
+  private readonly weekly: { before: number; id: string; beforeTime: number | null } | undefined;
   /** A daily made up on the device: the day's best waves before it. */
   private readonly local: { before: number } | undefined;
   /** A run that cleared every wave: its time in tenths of a simulated second, as the boards count it. */
   private readonly time: number | null;
   /** The mastery ranks the daily's waves reached, shown as the chapter results show them. */
   private readonly ranks: NonNullable<ChallengeSettled['ranks']>;
+  /** The stage played and its yards; null on an open field. */
+  private readonly stage: ChallengeSettled['stage'] | null;
 
   constructor(
     run: ChallengeSettled,
@@ -99,6 +103,7 @@ export class ChallengeResultsScreen implements Screen {
     this.time = run.time ?? null;
     this.tomorrow = run.tomorrow ?? null;
     this.ranks = run.ranks ?? [];
+    this.stage = run.stage ?? null;
     const reward = this.reward;
     void run.reply.then((r) => {
       if (r && !this.view.destroyed) {
@@ -174,16 +179,22 @@ export class ChallengeResultsScreen implements Screen {
       c.addChild(l);
     };
     add(t(this.weekly ? 'weekly.title' : 'challenge.title'), 68, COLORS.saffron, 20);
-    add(t('lobby.chapterTitle', { n: this.chapter, name: chapterName(this.chapter) }), 48, COLORS.dim, 95);
+    const stage = this.stage;
+    const place = chapterName(this.chapter);
+    add(stage ? `${t('results.stage', { n: stage.name })} · ${place}` : t('lobby.chapterTitle', { n: this.chapter, name: place }), 48,
+      COLORS.dim, 95);
     // the wave reached, as every other screen names a run
     const big = label(String(reachedWave(this.waves, this.last)), 170, COLORS.text, { stroke: { color: COLORS.outline, width: 12 } });
     big.y = 230;
     c.addChild(big);
     add(t('results.waves'), 48, COLORS.dim, 340);
-    if (this.weekly) return this.weeklyBody(c, add, this.weekly.before);
-    c.addChild(this.milestones(480));
+    // on a stage its yards have a line of their own, and what follows moves down by it
+    if (stage) add(t('results.yards', { n: stage.cleared, total: stage.yards - 1 }), 48, COLORS.text, 340 + YARDS_H);
+    const down = stage ? YARDS_H : 0;
+    if (this.weekly) return this.weeklyBody(c, add, this.weekly, 460 + down);
+    c.addChild(this.milestones(480 + down));
     // under the milestones' pay, clear of it
-    let y = 680;
+    let y = 680 + down;
     if (r.counted) {
       c.addChild(this.paid(y));
       if (this.offer === 'paid') {
@@ -235,10 +246,15 @@ export class ChallengeResultsScreen implements Screen {
   }
 
   /** A weekly run's lines under its waves: a new best or the best that stands, the week's rank, when rewards come. */
-  private weeklyBody(c: Container, add: (text: string, size: number, fill: number, y: number) => void, before: number): Container {
+  private weeklyBody(c: Container, add: (text: string, size: number, fill: number, y: number) => void,
+    week: { before: number; beforeTime: number | null }, y: number): Container {
     const rep = this.reply;
-    let y = 460;
-    if (this.waves > before && rep?.status !== 'lower') add(t('weekly.newBest'), 60, COLORS.gold, y);
+    const before = week.before;
+    // a stage is cleared more than once in a week, so its best is a time once it is
+    const fastest = this.stage ? fasterOf(week.beforeTime, this.time) : null;
+    const better = this.waves > before || (fastest !== null && fastest !== week.beforeTime);
+    if (better && rep?.status !== 'lower') add(t('weekly.newBest'), 60, COLORS.gold, y);
+    else if (fastest !== null) add(t('weekly.bestTime', { time: clockTenths(fastest) }), 52, COLORS.text, y);
     else if (before > 0) add(t('weekly.bestStands', { wave: reachedWave(Math.max(before, this.waves), this.last) }), 52, COLORS.text, y);
     y += 100;
     if (rep && rep.rank > 0) {
@@ -280,7 +296,7 @@ export class ChallengeResultsScreen implements Screen {
   private milestones(y: number): Container {
     const row = new Container();
     row.y = y;
-    const list = BALANCE.challenge.milestones;
+    const list = milestonesOf(this.stage !== null);
     this.row = { view: row, lit: [] };
     list.forEach((m, i) => {
       const lit = this.waves >= m.wave;

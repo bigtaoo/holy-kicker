@@ -12,6 +12,7 @@ export const corgiKo: Table<typeof corgiEn> = {
     chapterTitle: '행성 {n}: {name}',
     unlockAtChapter: '행성 {n} 클리어 시 해금',
     hardLocked: '이 행성을 별 3개로 클리어하면 어려움 모드가 열려요',
+    hardLockedStages: '이 행성에서 별 {of}개 중 {n}개를 모으면 어려움 모드가 열려요',
     relic: '무기',
   },
   monk: {
@@ -254,6 +255,7 @@ export const corgiKo: Table<typeof corgiEn> = {
     cleared: '행성 클리어!',
     hardCleared: '어려움 행성 클리어!',
     hardUnlocked: '별 3개! 이 행성의 어려움 모드 열림',
+    hardUnlockedStages: '별 {n}개! 이 행성의 어려움 모드 열림',
     copper: '볼트 +{n}',
     nextChapter: '다음 행성',
     grit: '불굴 ×{n}: 여기서 다음 도전은 더 강해져요',

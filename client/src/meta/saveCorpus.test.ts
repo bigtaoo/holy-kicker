@@ -5,8 +5,10 @@ import { SAVES } from './fixtures';
 import { ITEM_IDS, TIERS } from './gear';
 import { newBack } from './back';
 import { newProgress } from './events';
+import { newStages } from './stages';
 import { newSave, parseSave, SAVE_VERSION, type SaveData } from './save';
 import { leaderOf, mergeSaves } from './saveMerge';
+import { trialStagesWon } from './trial';
 import { MemoryStore, SAVE_KEY, SaveStore } from './saveStore';
 import { earnedSutras, unlockedRelics } from './unlocks';
 
@@ -23,6 +25,28 @@ const VERSIONS = Object.keys(SAVES).map(Number);
 function oldRelics(raw: Raw): string[] {
   return RELIC_IDS.filter((_, i) => i <= (raw.cleared as number));
 }
+
+/** Stage stars from one string per chapter, "31120" its five stages; the rest are uncleared. */
+const stars = (...chapters: string[]) => pad([...chapters.join('')].map(Number), newStages().stars.length);
+const hardStars = stars('11111', '11111', '10000');
+
+/** The yard stages each save comes out with (docs/yard-design.md section 9): normal, hard, and the chests claimed of both. */
+const STAGES: Record<number, { stars: number[]; claimed: number[]; hard: number[]; hardClaimed: number[] }> = {};
+// three chapters at the one star of the saves before stars; chapter 4's wave 37 is its first three stages
+for (const v of [1, 2])
+  STAGES[v] = { stars: stars('11111', '11111', '11111', '11100'), claimed: [31, 31, 31, 3], hard: [], hardClaimed: [] };
+// all five chapters of then, with hard mode open: three stars each; hard chapters 1 and 2, and wave 18 of the third
+for (const v of [3, 4])
+  STAGES[v] = { stars: stars('33333', '33333', '33333', '33333', '33333'), claimed: [31, 31, 31, 31, 31], hard: hardStars,
+    hardClaimed: [31, 31, 1] };
+// from here on chests open in the lobby: chapter 2's second one and most of hard mode's still wait
+STAGES[5] = { ...STAGES[4], claimed: [31, 29, 31, 31, 31], hardClaimed: [31] };
+for (const v of [6, 7, 8, 9, 10])
+  STAGES[v] = { stars: stars('33333', '33333', '33333', '22222', '11111', '22222', '11111', '11100'),
+    claimed: [31, 29, 31, 31, 31, 31, 31, 1], hard: stars('22222', '11111', '10000'), hardClaimed: [31] };
+// the version 10 player went on in the yards: 8-1 better, 8-4 cleared, hard 3-1 better, each chest claimed
+STAGES[11] = { stars: stars('33333', '33333', '33333', '22222', '11111', '22222', '11111', '31120'),
+  claimed: [31, 29, 31, 31, 31, 31, 31, 9], hard: stars('22222', '11111', '20000'), hardClaimed: [31, 0, 1] };
 
 describe('the save corpus', () => {
   it('has a save of every version up to this one', () => {
@@ -74,6 +98,21 @@ describe.each(VERSIONS)('a version %i save', (v) => {
     expect(s.hardChests).toEqual(pad(nums(raw.hardChests)));
     expect(s.hardOpened).toEqual(pad(nums(raw.hardOpened ?? raw.hardChests)));
     expect(s.hardFell).toEqual(pad(nums(raw.hardFell)));
+  });
+
+  it('comes out with the yard stages its chapters are worth, and no time carried over', () => {
+    const want = STAGES[v];
+    expect(s.stages.stars).toEqual(want.stars);
+    expect(s.stages.claimed).toEqual(pad(want.claimed));
+    expect(s.hardStages.stars).toEqual(pad(want.hard, want.stars.length));
+    expect(s.hardStages.claimed).toEqual(pad(want.hardClaimed));
+    if (v < 11) expect([...s.stages.times, ...s.hardStages.times].some(Boolean)).toBe(false);
+  });
+
+  it('comes out with its season trial, and the stages that is worth', () => {
+    if (raw.trial) expect(s.trial).toEqual(raw.trial);
+    // wave 37 on the open field is four stages; the version 11 player won the fifth in the yards
+    expect(trialStagesWon(s.trial)).toBe(v < 10 ? 0 : v === 10 ? 4 : 5);
   });
 
   it('keeps every gear copy, every relic it had unlocked and every monk', () => {

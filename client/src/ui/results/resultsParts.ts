@@ -12,6 +12,7 @@ import { fallFigures, fallIcon } from '../hud/fallIcons';
 import { dropLines, dropName, TIER_COLORS } from '../gear/gearText';
 import { ribbon } from './resultsNews';
 import { goalShare } from './resultsReveal';
+import { stageLine } from './stageLine';
 import { reachedWave } from '../shell/run/runSummary';
 import { starRow } from '../widgets/stars';
 import { COLORS, shade } from '../widgets/colors';
@@ -63,17 +64,33 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
     Object.assign([c, h] as Part, { stars, ribbon: rib, seal });
   // a won run (a replay too: it may bring a star) is a clear, gold on the first one
   const won = r.stars > 0;
-  const name = r.intro ? t('results.introDone') : won ? t(r.hard ? 'results.hardCleared' : 'results.cleared') : t('results.fallen');
+  const name = r.intro
+    ? t('results.introDone')
+    : won
+    ? t(r.stage && !r.firstClear ? 'results.stageCleared' : r.hard ? 'results.hardCleared' : 'results.cleared')
+    : t('results.fallen');
   const title = fit(label(name, 72, r.firstClear || r.intro ? COLORS.saffron : COLORS.text), width);
   title.y = 40;
   // the wave reached, as the HUD, the record banner, the lobby and the boards name it; the save keeps the waves cleared
-  const big = label(String(reachedWave(waves, r.intro ? waves : BALANCE.waves)), 180, r.newBest ? COLORS.gold : COLORS.text, {
+  const { stage } = r;
+  const reached = stage ? stage.name : String(reachedWave(waves, r.intro ? waves : BALANCE.waves));
+  const big = label(reached, stage ? 150 : 180, r.newBest ? COLORS.gold : COLORS.text, {
     stroke: { color: COLORS.outline, width: 12 },
   });
   big.y = 180;
-  const caption = label(t('results.waves'), 48, COLORS.dim, {}, true);
+  const caption = stage
+    ? fit(label(t('results.yards', { n: stage.cleared, total: stage.total - 1 }), 48, COLORS.dim), width)
+    : label(t('results.waves'), 48, COLORS.dim, {}, true);
   caption.y = 310;
   c.addChild(title, big, caption);
+  // a stage has its string of yards between its name and the count
+  if (stage) {
+    big.y = 146;
+    caption.y = 322;
+    const line = stageLine(stage);
+    line.y = 248;
+    c.addChild(line);
+  }
   // a clear or a new best is sealed beside the number (docs/art-direction.md section 13; the monk's alone)
   if (THEME !== 'corgi' && !r.intro && (won || r.newBest)) {
     seal = new Container();
@@ -82,7 +99,8 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
   }
   // a won run's stars, and what the next one asks while the chapter lacks it; a newcomer's card
   // stops at the stars (no hint, time, badges or board: the essentials only)
-  let top = 350;
+  const down = stage ? 34 : 0; // the string of yards takes a line of its own
+  let top = 350 + down;
   // the short first run won: what comes next, the whole chapter
   if (r.intro) {
     const next = fit(label(t('results.introNext', { n: BALANCE.waves }), 48, COLORS.dim), width);
@@ -92,24 +110,24 @@ export function headerPart(r: Reward, waves: number, rank: RankNote, width: numb
   }
   if (r.stars > 0 && r.newcomer) {
     const row = starRow(r.stars, STAR);
-    row.y = 390;
+    row.y = 390 + down;
     c.addChild(row);
-    return out(450, row);
+    return out(450 + down, row);
   }
   if (r.newcomer) return out(top);
   let stars: Container | null = null;
   if (r.stars > 0) {
     stars = starRow(r.stars, STAR);
-    stars.y = 390;
+    stars.y = 390 + down;
     c.addChild(stars);
-    top = 450;
+    top = 450 + down;
     const next = Math.max(r.stars, r.bestStars) + 1;
     if (next <= 3) {
       const hint = fit(label(next === 2 ? t('results.starNext2') : t('results.starNext3', { n: BALANCE.stars.lowest }), 48, COLORS.dim),
         width);
-      hint.y = 484;
+      hint.y = 484 + down;
       c.addChild(hint);
-      top = 530;
+      top = 530 + down;
     }
   }
   // a won run's time, as the boards count it

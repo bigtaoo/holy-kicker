@@ -2,7 +2,7 @@ import { mapOf, MARSH } from '../config';
 import type { SimEvent } from '../events';
 import { dist, dist2 } from '../math/fixed';
 import { BRAD_FULL, cosB, sinB, TRIG_ONE } from '../math/trig';
-import { arenaRun } from '../arena';
+import { walledRun } from '../walls';
 import type { Mob, Player, SimState } from '../state';
 import { standing } from './ghost';
 import { nearestPlayer } from './horde';
@@ -38,7 +38,7 @@ export function latched(m: Mob): boolean {
 export function mosquitoWave(s: SimState, wave: number): boolean {
   const c = s.config;
   const k = MARSH.mosquito;
-  if (c.waves === 0 || arenaRun(c) || mapOf(c.chapter) !== 2 || wave < k.from || (wave - k.from) % k.every !== 0) return false;
+  if (c.waves === 0 || walledRun(c) || mapOf(c.chapter) !== 2 || wave < k.from || (wave - k.from) % k.every !== 0) return false;
   return !isBossWave(wave, c.waves) && !isMidBoss(wave, c.waves);
 }
 
@@ -53,7 +53,7 @@ export function mosquitoRing(s: SimState, p: Player, events: SimEvent[] | null):
     const m = join(s, 'mosquito', p.x + Math.trunc((cosB(a) * k.radius) / TRIG_ONE), p.y + Math.trunc((sinB(a) * k.radius) / TRIG_ONE));
     m.t = k.hover;
   }
-  events?.push({ type: 'mosquitoes', x: p.x, y: p.y });
+  events?.push({ type: 'mosquitoes', x: p.x, y: p.y, radius: MARSH.mosquito.radius });
 }
 
 /** Whether mob `m` keeps out of the horde step this tick: an open clam sits, a latched leech rides, a mosquito hovers. */

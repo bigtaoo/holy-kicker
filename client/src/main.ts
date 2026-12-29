@@ -1,5 +1,6 @@
 import { boot } from './boot';
 import { recordCanvas } from './dev/recorder';
+import { stageKit } from './dev/stageKit';
 import { DEFAULT_SCENE, parseScene } from './game/scene';
 import { WebPlatform } from './platform/web/WebPlatform';
 
@@ -7,7 +8,10 @@ import { WebPlatform } from './platform/web/WebPlatform';
 // ?ads=fake fakes an ad host; ?record=SECONDS with ?autoplay records a store video (dev/recorder.ts).
 // The URL switches work in development only: a release plays the default scene, as the other hosts do.
 const scene = import.meta.env.DEV ? parseScene(location.search) : DEFAULT_SCENE;
-boot(new WebPlatform(), scene, { direct: import.meta.env.DEV && new URLSearchParams(location.search).has('direct') })
+const start = () => boot(new WebPlatform(), scene, { direct: import.meta.env.DEV && new URLSearchParams(location.search).has('direct') });
+(import.meta.env.DEV && scene.stage
+  ? stageKit(scene.stage.chapter, scene.stage.stage).then((kit) => (scene.kit = kit)).then(start)
+  : start())
   .then((hooks) => {
     if (import.meta.env.DEV && scene.record)
       recordCanvas(hooks.app.canvas, scene.record, () => !!hooks.shell.run && !hooks.shell.run.rushing);

@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { replayEngine, type Engine, type Replay } from '@hk/engine';
+import { hallWave, replayEngine, yardCount, type Engine, type Replay, type SimState } from '@hk/engine';
 import type { PickWire } from '@hk/protocol';
 import type { Game } from '../../game/Game';
 import { t } from '../../i18n';
@@ -36,6 +36,14 @@ export interface ReplayHost {
 const SPEEDS = [1, 2, 4];
 const TIMELINE_H = 300;
 const BAR_H = 150;
+
+/** Where the replay stands: its wave, in a stage after the yard (the one behind him on the walk to the next), or the hall. */
+export function whereLabel(s: SimState): string {
+  const wave = t('board.wave', { wave: Math.max(1, s.wave) });
+  if (!s.yard?.stage) return wave;
+  const at = { n: s.yard.n, total: yardCount(s.config) };
+  return hallWave(s.config, s.wave) ? t('run.hall', at) : `${t('run.yard', at)} · ${wave}`;
+}
 
 export class ReplayScreen implements Screen {
   readonly view = new Container();
@@ -83,8 +91,7 @@ export class ReplayScreen implements Screen {
     this.view.addChild(new Graphics().rect(0, -f.h, f.w, f.h + 170).fill({ color: COLORS.bg, alpha: 0.75 }));
     const who = fit(label(t('weekly.replayOf', { name: this.w.name }), 52, COLORS.saffron), f.w - 80);
     who.position.set(f.w / 2, 60);
-    const wave = label(this.seek ? t('weekly.seeking') : ended ? t('weekly.ended') : t('board.wave', { wave: Math.max(1, s.wave) }), 48,
-      COLORS.text);
+    const wave = label(this.seek ? t('weekly.seeking') : ended ? t('weekly.ended') : whereLabel(s), 48, COLORS.text);
     wave.position.set(f.w / 2, 125);
     this.view.addChild(who, wave);
     // bottom: the timeline, and the controls under it
@@ -164,7 +171,7 @@ export class ReplayScreen implements Screen {
   /** What the screen shows that the run changes: the wave, the pick lit, paused, seeking, over. */
   private stateKey(): string {
     const s = this.game.engine.state;
-    return `${s.wave}|${pickAt(this.w.picks, s.tick)}|${this.game.paused}|${!!this.seek}|${s.tick >= this.end}`;
+    return `${s.yard?.n ?? 0}|${s.wave}|${pickAt(this.w.picks, s.tick)}|${this.game.paused}|${!!this.seek}|${s.tick >= this.end}`;
   }
 
   /** The replay takes the keys itself (ui/shell/focusNav.ts). */

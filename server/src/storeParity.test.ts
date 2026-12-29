@@ -10,6 +10,7 @@ import { MongoStore } from './mongoStore';
 import { LIMITS, type ClientEvent, type EventBatch } from './protocol';
 import type { Store } from './store';
 import { MemoryStore } from './memoryStore';
+import { stageContract } from './stageContract';
 import { storeContract, vaultContract, type Open } from './storeContract';
 
 // The store contract against both stores. The Mongo leg needs a Mongo to talk to: CI runs one as a
@@ -18,6 +19,7 @@ import { storeContract, vaultContract, type Open } from './storeContract';
 const MONGO = process.env.HK_TEST_MONGO_URL;
 
 storeContract('MemoryStore', async () => ({ it: new MemoryStore() }));
+stageContract('MemoryStore', async () => ({ it: new MemoryStore() }));
 vaultContract('MemoryVault', async () => ({ it: new MemoryVault() }));
 liveVaultContract('MemoryLiveVault', async () => ({ it: new MemoryLiveVault() }));
 
@@ -40,6 +42,7 @@ function inMongo<T extends { close(): Promise<void> }>(open: (uri: string, db: s
 
 if (MONGO) {
   storeContract('MongoStore', inMongo((uri, db) => MongoStore.open(uri, db)));
+  stageContract('MongoStore', inMongo((uri, db) => MongoStore.open(uri, db)));
   vaultContract('MongoVault', inMongo((uri, db) => MongoVault.open(uri, db)));
   liveVaultContract('MongoLiveVault', inMongo((uri, db) => MongoLiveVault.open(uri, db)));
 } else {

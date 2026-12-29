@@ -22,9 +22,10 @@ import { mobStill } from './still';
 import { resetMob } from './marsh';
 import { split } from './snow';
 import { firesBurst, guardHeal, hitPercent, thunderStun } from './synergyHits';
+import { restsForSet } from '../stage';
 import { SYNERGY } from '../synergy';
 import { jarBreaks } from './temple';
-import { bossThins, fewKind, mobHp, newcomer, openingShare } from './waves';
+import { bossThins, fewKind, gemShare, runMobHp, runNewcomer } from './waves';
 
 // Hit targets and damage. Targets are numbered: the horde mobs first (by index), then the
 // elites, then the boss, so a ball can remember "the one I hit last" as a plain integer.
@@ -287,8 +288,8 @@ function wrathPush(m: Mob, by: Player): void {
  * wave's newcomer of its place, so the opening's crowd takes in the new kinds as it is felled);
  * a paper effigy tears into scraps as it goes, a ghost jar breaks into wisps. A skeleton, a shard or a scrap falls
  * for good, a skeleton splitting into shards. In a boss fight with the horde thinned enough
- * (WAVES.bossHordePercent) it rests at health 0 until the next wave. `crit`: the felling hit was a
- * crit (what it fills of the Holy Kick's charge: kick.ts killFill).
+ * (WAVES.bossHordePercent) it rests at health 0 until the next wave, and for a yard's set piece until that is over.
+ * `crit`: the felling hit was a crit (what it fills of the Holy Kick's charge: kick.ts killFill).
  */
 export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, gem: boolean, crit = false): void {
   const m = s.mobs[i];
@@ -303,10 +304,8 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   fillCharge(s, events, by, killFill(by, m.x, m.y, crit));
   guardHeal(s, by);
   if (!bursting && firesBurst(s, by)) burst(s, events, by, m.x, m.y);
-  const pct = fewKind(m.kind) ? MIX.swarmGemPercent : openingShare(s.wave, s.config.chapter);
-  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
-  if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
-  m.ate = 0;
+  const pct = gemPercent(s, m);
+  leaveGems(s, m, gem);
   m.stun = 0;
   if (!fewKind(m.kind) && !tempKind(m.kind)) s.waveKills++;
   if (tempKind(m.kind)) {
@@ -318,16 +317,35 @@ export function downMob(s: SimState, events: SimEvent[], i: number, by: Player, 
   }
   if (m.kind === 'effigy') tear(s, m.x, m.y);
   if (m.kind === 'jar') jarBreaks(s, m.x, m.y);
-  if (bossThins(s)) {
+  if (bossThins(s) || (!extraKind(m.kind) && restsForSet(s.yard))) {
     m.hp = 0;
     m.haste = 0;
     return;
   }
-  recast(s, m, i);
-  m.hp = curseHp(s, mobHp(s.wave, m.kind, s.config.chapter, s.config.hard));
-  resetMob(s, m);
   // the opening's frail crowd comes back close, so the screen stays full
-  comeBack(s, by, m, pct < 100 && !fewKind(m.kind));
+  riseAgain(s, i, by, pct < 100);
+}
+
+/** Mob i of the horde rises again with the wave's health, as the newcomer of its place; `close`: near the hero p, if its kind may. */
+export function riseAgain(s: SimState, i: number, p: Player, close: boolean): void {
+  const m = s.mobs[i];
+  recast(s, m, i);
+  m.hp = curseHp(s, runMobHp(s.config, s.wave, m.kind));
+  resetMob(s, m);
+  comeBack(s, p, m, close && !fewKind(m.kind));
+}
+
+/** How many in a hundred of mob m's kind leave a gem. */
+function gemPercent(s: SimState, m: Mob): number {
+  return fewKind(m.kind) ? MIX.swarmGemPercent : gemShare(s.config, s.wave);
+}
+
+/** Mob m, down, leaves its gem (`gem`: unless it was swallowed) and what it ate. */
+export function leaveGems(s: SimState, m: Mob, gem: boolean): void {
+  const pct = gemPercent(s, m);
+  if (gem && (pct >= 100 || s.drop.chance(pct, 100))) dropGem(s, m.x, m.y, MOB_GEM * gemsOf(m));
+  if (m.ate > 0) dropGem(s, m.x, m.y, Math.trunc((m.ate * (100 + TEMPLE.hungry.bonusPercent)) / 100));
+  m.ate = 0;
 }
 
 /** Gems mob m drops: a tomb beast several, a clam its pearl, the rest one. */
@@ -341,7 +359,7 @@ function gemsOf(m: Mob): number {
  * joining later (maps 4 and 5 keep their mobs' kinds).
  */
 export function recast(s: SimState, m: Mob, n: number): void {
-  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) <= 3) m.kind = newcomer(s.config.chapter, s.wave, n);
+  if (s.config.waves > 0 && !extraKind(m.kind) && mapOf(s.config.chapter) <= 3) m.kind = runNewcomer(s.config, s.wave, n);
 }
 
 function aim(b: Ball, tx: number, ty: number): void {

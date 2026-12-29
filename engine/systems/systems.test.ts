@@ -52,6 +52,16 @@ describe('horde', () => {
     expect(mobs[1].x).toBeGreaterThanOrEqual(u(135));
     expect(mobs[2].y).toBe(u(390));
   });
+
+  it('never queues on the way round a stone, or one file of mobs would pass its corner', () => {
+    const s = bare();
+    const step = (way?: () => ReturnType<typeof body>) => {
+      const mobs = [body(u(100), 0), body(u(135), 0)];
+      stepHorde(mobs, s.players, { ...P, stopDist: u(10), sep: u(50), queue: true, way });
+      return mobs[1].x;
+    };
+    expect(step(() => body(0, 0))).toBeLessThan(step());
+  });
 });
 
 describe('balls', () => {

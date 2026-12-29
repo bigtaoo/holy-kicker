@@ -4,7 +4,7 @@ import type { SaveData } from '../../meta/save';
 import type { KeyValueStore } from '../../meta/saveStore';
 import type { Backend } from '../../net/backend';
 import type { Portal } from '../../platform/types';
-import { diceName } from './boardPanel';
+import { diceName } from './boardNames';
 
 // The player's name on the boards (server/README.md "Names"). Nobody types one: a player
 // signed in to a portal account (CrazyGames) goes by its name; a guest on a host with accounts

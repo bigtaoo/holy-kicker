@@ -5,6 +5,18 @@ import type { monkSitesEn } from './en';
 export const monkSitesRu: Table<typeof monkSitesEn> = {
   site: {
     name: { merchant: 'Странствующий торговец', blood: 'Алтарь крови', bell: 'Колокол испытания', stele: 'Проклятая стела' },
+    sign: {
+      sutra: 'Сутра',
+      medicine: 'Лекарство',
+      coin: 'Монета',
+      elite: 'Охота на элиту',
+      merchant: 'Торговец',
+      blood: 'Алтарь крови',
+      bell: 'Колокол',
+      stele: 'Проклятая стела',
+      mark: 'Проклятый двор',
+      hall: 'Зал',
+    },
     title: { merchant: 'Странствующий торговец', blood: 'Алтарь крови', stele: 'Проклятая стела' },
     near: { merchant: 'Рядом ждёт торговец', blood: 'Рядом стоит алтарь крови', bell: 'Рядом висит колокол испытания',
       stele: 'Рядом встаёт проклятая стела' },
@@ -14,7 +26,7 @@ export const monkSitesRu: Table<typeof monkSitesEn> = {
       reroll: { name: 'Запасная замена', desc: 'Ещё одна замена карт' },
     },
     price: 'Стоит {n} меди',
-    give: { name: 'Отдать кровь', desc: 'Потеряй {n}% здоровья', more: 'и выбери карту' },
+    give: { name: 'Отдать кровь', desc: 'Потеряй {n}% здоровья', more: 'и выбери карту', moreMany: 'и выбери {n} карты' },
     walk: { name: 'Пройти мимо', desc: 'Ничего не брать' },
     curse: {
       iron: { name: 'Железная плоть', desc: 'У врагов на {n}% больше здоровья' },
