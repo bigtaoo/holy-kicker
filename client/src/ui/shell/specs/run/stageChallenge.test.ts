@@ -59,7 +59,7 @@ describe('a challenge on a stage', { timeout: 120_000 }, () => {
       srv.tag(sent.run.install));
     expect(board.mine?.rank).toBe(1);
     // the first yard's milestone, for the same pay an open field's first gives
-    await run.until(() => run.texts().includes(t('results.yards', { n: 1, total: YARD.yards })));
+    await run.until(() => run.texts().includes(t('results.yards', { n: 1, total: YARD.yards - 1 })));
     expect(run.texts()).toContain(t('challenge.title'));
     expect(run.store.load().dailyBest.waves).toBeGreaterThanOrEqual(STAGES.yardWaves);
     expect(run.faults).toEqual([]);

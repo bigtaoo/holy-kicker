@@ -189,7 +189,7 @@ export class ChallengeResultsScreen implements Screen {
     c.addChild(big);
     add(t('results.waves'), 48, COLORS.dim, 340);
     // on a stage its yards have a line of their own, and what follows moves down by it
-    if (stage) add(t('results.yards', { n: stage.cleared, total: stage.yards }), 48, COLORS.text, 340 + YARDS_H);
+    if (stage) add(t('results.yards', { n: stage.cleared, total: stage.yards - 1 }), 48, COLORS.text, 340 + YARDS_H);
     const down = stage ? YARDS_H : 0;
     if (this.weekly) return this.weeklyBody(c, add, this.weekly, 460 + down);
     c.addChild(this.milestones(480 + down));

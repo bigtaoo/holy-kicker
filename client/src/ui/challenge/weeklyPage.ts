@@ -1,7 +1,9 @@
 import { Container, type Text } from 'pixi.js';
+import type { SutraId } from '@hk/engine';
 import { mutatorOf } from '@hk/engine/mutators';
 import { STAGES, type Challenge } from '@hk/protocol';
 import { BALANCE } from '../../meta/balance';
+import { sutraName } from '../cards/cardText';
 import { reachedWave } from '../shell/run/runSummary';
 import type { Invite } from '../../meta/invite';
 import type { WeekClaim } from '../../meta/weekly';
@@ -95,6 +97,9 @@ export function placeLine(c: Challenge, chapter: number): string {
   return `${t('results.stage', { n: stageName(chapter, c.stage - 1, false) })} · ${name}`;
 }
 
+/** The spells and the passive a weekly's hero starts with, by name. */
+export const sutraLine = (c: Challenge): string => c.loadout!.sutras.map((s) => sutraName(s as SutraId)).join(' · ');
+
 /** Where the weekly's rules start: under the mutator's line, or in its place. */
 const rulesTop = (w: WeeklyView): number => mutatorLine(w.challenge.mutator) ? 492 : 455;
 
@@ -109,6 +114,16 @@ export function weeklyRules(w: WeeklyView, width: number): Rules {
   );
   return { view, grow: Math.max(0, view.height + 24 - 3 * (w.challenge.mutator ? 46 : 54)) };
 }
+
+/**
+ * The page under its rewards title, down from the box's top before the rules' grow: the tiers' first row and
+ * their step, the player's best, the buttons, and the box's height. A stage has a rule more than the open
+ * field, so its rows stand closer: the box still fits a 360x640 phone over the ad banner at full size.
+ */
+const ROWS = { tiers: 740, step: 68, best: 1025, buttons: 1235, height: 1490 };
+const STAGE_ROWS: typeof ROWS = { tiers: 732, step: 60, best: 983, buttons: 1193, height: 1434 };
+
+export const weeklyRows = (c: Challenge): typeof ROWS => c.stage === undefined ? ROWS : STAGE_ROWS;
 
 export interface WeeklyPageActions {
   play: () => void;
@@ -128,6 +143,7 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
     box.addChild(l);
   };
   const l = w.challenge.loadout!;
+  const rows = weeklyRows(w.challenge);
   add(t('weekly.loadout'), 48, COLORS.text, 165);
   // the loadout's icons on one row, and their names under it
   const ids = [l.relic, `monk_${l.monk}`, ...l.sutras];
@@ -138,22 +154,24 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
     box.addChild(s);
   });
   add(`${t(`relic.${l.relic}.name` as never)} · ${t(`monk.${l.monk}.name` as never)}`, 48, COLORS.saffron, 360);
-  add(l.sutras.map((s) => t(`spell.${s}.name` as never)).join(' · '), 48, COLORS.dim, 412);
+  add(sutraLine(w.challenge), 48, COLORS.dim, 412);
   const mutator = mutatorLine(w.challenge.mutator);
   if (mutator) add(mutator, 48, COLORS.saffron, 462);
   rules.view.y = top + rulesTop(w);
   box.addChild(rules.view);
   add(t('weekly.rewards'), 48, COLORS.text, 665);
-  weeklyTiers().forEach((tier, i) => box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + 740 + i * 68, icons)));
-  if (w.state === 'update') add(t('weekly.update'), 48, COLORS.danger, 1025);
-  else if (w.invite) add(inviteLine(w.invite, w), 48, COLORS.gold, 1025);
+  weeklyTiers().forEach((tier, i) =>
+    box.addChild(tierRow(t(tier.key as never), tier.jade, i, top + rules.grow + rows.tiers + i * rows.step, icons))
+  );
+  if (w.state === 'update') add(t('weekly.update'), 48, COLORS.danger, rows.best);
+  else if (w.invite) add(inviteLine(w.invite, w), 48, COLORS.gold, rows.best);
   else
     add(w.time !== null ?
       t('weekly.bestTime', { time: clockTenths(w.time) }) :
       w.best > 0
       ? t('weekly.best', { wave: reachedWave(w.best, w.challenge.waves) })
-      : t('weekly.noBest'), 48, w.best > 0 ? COLORS.saffron : COLORS.dim, 1025);
-  let y = 1080;
+      : t('weekly.noBest'), 48, w.best > 0 ? COLORS.saffron : COLORS.dim, rows.best);
+  let y = rows.best + 55;
   if (w.reply && w.state === 'open') {
     add(t('weekly.rank', { rank: w.reply.rank, total: w.reply.total }), 48, COLORS.text, y);
     y += 52;
@@ -163,7 +181,7 @@ export function weeklyPage(box: Container, top: number, width: number, w: Weekly
   if (w.state === 'open') buttons.push(button(t('lobby.play'), 420, 125, actions.play, { fill: COLORS.saffron, size: 60 }));
   if (actions.ranks) buttons.push(button(t('board.button'), 360, 125, actions.ranks, { fill: COLORS.panelLocked, size: 52 }));
   buttons.forEach((b, i) => {
-    b.position.set(buttons.length === 1 ? 0 : i === 0 ? -200 : 220, top + rules.grow + 1235);
+    b.position.set(buttons.length === 1 ? 0 : i === 0 ? -200 : 220, top + rules.grow + rows.buttons);
     box.addChild(b);
   });
 }

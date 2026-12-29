@@ -222,34 +222,45 @@ Confirm it landed:
 
 ## Release day of the yard stages
 
-**未演练.** The stages (docs/yard-design.md) are built and off in every release. The day they go live, on a
-**Monday**, in one push to `main`:
+The stages (docs/yard-design.md) are built and off in every release. **Rehearsed 2026-12-28 on one computer**:
+the switch on in a throwaway commit (engine 69), steps 2 to 5, and steps 7 and 8 with the release web build
+against a local server. **Still 未演练**: the push and its deploys, the live server, Playgama and iOS with the switch
+on, a real phone. The day they go live, on a **Monday**, in one push to `main`:
 
 1. **Before that Monday**: the kill switch's fix and the `field` rule are live on the web and the server in an
    earlier release, and a real page has heard a rule (docs/rollback.md "Status of the levers"). Without that
-   there is no quick way back.
+   there is no quick way back. The server also needs its fix of 2026-12-28 ("the re-simulation workers start from
+   the bundle's own URL"): without it the built server refuses every board and challenge run, and the boards stay empty.
 2. **The engine version**: raise `ENGINE_VERSION` (`engine/Engine.ts`) if the live one has never played a stage,
-   which holds for 68. Boards and the weekly start new with it.
+   which holds for 68, and the number `engine/Engine.test.ts` expects; no golden hash moves. Boards and the weekly
+   start new with it. Then freeze the version before it: `node server/fixtures/engines/freeze.mjs`, and commit the
+   `e68.*` it writes (server/README.md "Older engines"); `oldEngines.test.ts` fails until then.
 3. **The constant**: `STAGES_SHIPPED = true` in `client/src/meta/stagesLive.ts`. The tests hold either way.
 4. **The challenges**: `STAGE_CHALLENGES_FROM` in `server/src/challengeWire.ts` = that new `ENGINE_VERSION`,
-   in the same push, never an engine that is live already: its boards hold open-field runs. Two tests pin it at
-   null (`server/src/stageChallenge.test.ts`, `client/src/ui/challenge/challengeFlow.test.ts`). Each coming
-   week needs a bot run first (server/README.md "Stage challenges"). To ship the stages without it is safe:
-   the challenges stay open-field, and turn with a later engine version.
+   in the same push, never an engine that is live already: its boards hold open-field runs. The tests hold either
+   way. Each coming week needs a bot run first (server/README.md "Stage challenges"). To ship the stages without
+   it is safe: the challenges stay open-field, and turn with a later engine version.
 5. `npm run check`, `npm run smoke` and `npm run sweep:layout` with the switch on, before the push.
 6. **Order**: the server first, then the web. CI does that (`deploy-web` waits for `deploy-server`): the server must know
    the new engine and the stage records before a client asks. By hand, keep the same order. Then
-   Playgama, then the iOS hot update (docs/yard-design.md section 14), as their own sections say.
+   Playgama, then the iOS hot update (docs/yard-design.md section 14), as their own sections say. From the server's
+   deploy on, a build still on 68 (Playgama and iOS until their turn, a web tab not yet reloaded) asks for an
+   update where the daily and weekly were: keep that gap short. The corgi has no yard art, so none of its builds
+   may ship with the switch on.
 7. **Check it**, in a fresh tab on h.gamestao.com: a new save starts in stage 1-1; a save with cleared
    chapters shows them with their stars on the path; the daily and weekly name a stage;
    `https://hk.gamestao.com/v1/challenge?engine=<new>` answers records with a `stage`, `?engine=68` without.
-   Play one stage to its end and find it on the dashboard under the new build. The arena's button plays the
+   Play one stage to its end and find it on the dashboard under the new build ("stages"). Only a won fifth stage goes
+   on a chapter's board (`/v1/boards/s1`), so play the endless yard or a challenge to see a board work: the row
+   says "checking" and must be on the board within a minute (locally 3 to 11 s). One that never comes was
+   refused, and the problem reports say "re-simulation refused the run". The arena's button plays the
    endless yard (docs/yard.md "The endless yard"), on a board of its own (`/v1/boards/endless`).
    Decide before the iOS update what Game Center's arena board shows: `hk.arena` still sends the old arena's
    best (`client/src/platform/ios/gameServices.ts`), which no longer grows.
 8. **Try the way back once** on the live build before relying on it: `node build/gate.mjs field --build=<new build>
-   --host=web`, reload the tab (the wave card is back), `remove <id>`, reload (the path is back). For those minutes
-   real players on that build are sent back too, and lose nothing.
+   --host=web`, reload the tab (the wave card is back), `remove <id>`, reload (the path is back). Give each change
+   15 s before the reload, the server's own reading of its rules. For those minutes real players on that build
+   are sent back too, and lose nothing.
 9. **If it goes wrong**: docs/rollback.md "The yard stages: back to the open field".
 
 One release later the open-field chapters, the constant and the `field` rule go (docs/yard-design.md section 9).
