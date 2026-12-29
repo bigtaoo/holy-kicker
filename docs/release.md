@@ -238,7 +238,9 @@ on, a real phone. The day they go live, on a **Monday**, in one push to `main`:
 3. **The constant**: `STAGES_SHIPPED = true` in `client/src/meta/stagesLive.ts`. The tests hold either way.
 4. **The challenges**: `STAGE_CHALLENGES_FROM` in `server/src/challengeWire.ts` = that new `ENGINE_VERSION`,
    in the same push, never an engine that is live already: its boards hold open-field runs. The tests hold either
-   way. Each coming week needs a bot run first (server/README.md "Stage challenges"). To ship the stages without
+   way. The weeklies' seeds are checked to week 2027-19 (`STAGE_SEEDS` beside it; docs/live-ops.md "As stages").
+   For later weeks, or if the engine's stages or a loadout have changed since, run `node build/stageWeeks.mjs` first and list a
+   seed for each week it names. To ship the stages without
    it is safe: the challenges stay open-field, and turn with a later engine version.
 5. `npm run check`, `npm run smoke` and `npm run sweep:layout` with the switch on, before the push.
 6. **Order**: the server first, then the web. CI does that (`deploy-web` waits for `deploy-server`): the server must know

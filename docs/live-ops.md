@@ -227,24 +227,36 @@ everything else stays:
   | 4 | 3 | staff, kicker | lotus | 9 / 6 | 6 / 8 | 50007, 50011, 50017, 50018 |
   | 5 | 1 | ball, fat | lotus | 7 / 11 | 4 / 12 | none on both screens |
   | 6 | 2 | bowl, kicker | lotus | 10 / 8 | 5 / 4 | 50018 |
-  | **7** | 4 | staff, fat | lotus | **1 / 2** | **1 / 1** | none |
+  | 7 | 2 | staff, kicker | lotus | 10 / 8 | 6 / 4 | 50005, 50007, 50018 |
   | 8 | 1 | staff, novice | halo | 16 / 14 | 14 / 12 | 50000, 50001, 50005 and four more |
   | 9 | 3 | bowl, kicker | lotus | 9 / 7 | 3 / 6 | 50017, 50018 |
   | 10 | 4 | staff, kicker | lotus | 10 / 7 | 4 / 2 | 50007, 50018 |
 
   Chapter 5 is not in it (2 wins in 140 runs), nor the novice with the ball, who dies in the first waves.
-- **The seventh loadout is too hard** and should be replaced before it is turned on; the other nine keep the rule
-  they were picked by, a quarter of the skilled bot's runs. Proposed: **chapter 2, beads, kicker, without the
-  lotus** (skilled 10 / 6, human 4 / 2, seeds 50007 and 50018). The staff in its place is a little easier (10 / 8 and
-  6 / 4) but is already in two rows with that monk. The fat monk wins 0 to 3 of 48 in chapters 2 and 4 with any
-  relic he was tried with, the novice 0 or 1. The best of chapter 4 is the fish with the kicker, 8 / 4.
-- **To settle before it is turned on**: the seeds. Everyone plays the week's one seed. On the own seeds of the 20 weeks from
-  2026-12-28 (2026-12-29; skilled, human and casual, both screens) **nobody won seven weeks**: 2027-02 and 2027-12
-  (loadout 7), 2027-04 and 2027-14 (9), 2027-05 and 2027-15 (10), 2027-17 (2). 2027-01 (6) was won only by the casual bot in
-  landscape. Such a week needs another `seed`, one of the table's. An entry in `weeklies.ts` is played on the open
-  field too, so it can only be written there once stages are live, or stages get a list of seeds of their own; the
-  weeks after 2027-19 and any loadout changed until then are to be run again.
-  And how hard the daily is with little gear,
+- **The rule** the ten were picked by: the skilled bot wins at least a quarter of its runs on each screen. The seventh was
+  chapter 4, staff, fat monk, without the lotus, and won 1 and 2 of 24; it was replaced on 2026-12-29. On 96 seeds (50000 to
+  50095), wins in portrait / landscape, where a quarter is 24:
+
+  | Instead of it | Skilled | Human | Seeds both bots won on both screens |
+  | --- | --- | --- | --- |
+  | chapter 2, beads, kicker, without the lotus | 38 / **15** | 9 / 7 | 50007, 50018, 50060 |
+  | **chapter 2, staff, kicker, without the lotus** (taken) | 38 / 24 | 15 / 9 | 50005, 50007, 50018, 50045, 50064 |
+
+  The staff stands exactly on the line, and is now in three rows with that monk (chapters 2, 3 and 4). The other nine rows
+  were measured on the 24 seeds alone; 2, 4, 9 and 10 won 6 or 7 of 24 in landscape, so 96 seeds could put one under it. The
+  fat monk wins 0 to 3 of 48 in chapters 2 and 4 with any relic he was tried with, the novice 0 or 1. The best of
+  chapter 4 is the fish with the kicker, 8 / 4 of 24.
+- **The weekly's seeds**: everyone plays the week's one seed, so it must be one that can be won: the skilled or the human
+  bot wins it on both screens. Of the 20 weeks from 2026-12-28 (2026-53 to 2027-19) eight do on their own seed. The other
+  twelve have a seed in `STAGE_SEEDS`, beside `STAGE_WEEKLIES`: 2027-01, -02, -04, -05, -06, -10, -12, -14, -15, -17, -18 and -19
+  (on their own seeds neither bot won seven of them at all, and -02, -06, -10, -18 and -19 on one screen only). Both bots win the
+  new seeds on both screens, but for 2027-15, which the human bot wins in portrait only. The open field and the weeks
+  picked by hand in `weeklies.ts` never read the list.
+- **To check further weeks**, from the first one not covered: `node build/stageWeeks.mjs weeks=20 from=2027-05-17 find`. It plays
+  each week's own record and prints the line to add for a week that needs a seed. Run it for all weeks from the
+  release day again when a loadout or anything the stages play by has changed (`from=` that Monday): a seed holds for one
+  loadout and one set of rules. The bots play without gear, as the weekly does.
+- **To settle before it is turned on**: how hard the daily is with little gear,
   above all with `glass`: a bot in almost no gear died in the first wave of stage 2-2 on 3 of 6 seeds (2 of 6
   without a mutator).
 

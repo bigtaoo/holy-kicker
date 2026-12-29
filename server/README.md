@@ -111,8 +111,9 @@ the record's seed and mutator: no revives, no `variety`, no more stats than `CHA
 checked at the door, since a run outside the top 100 enters without a re-simulation. The doors offered
 need no field: they follow from seed, chapter and stage. The stage weekly's loadout comes from a list of ten,
 `STAGE_WEEKLIES` in src/challengeWire.ts, by the week (`stageWeekly`, which the client's `?challenge&stages` reads
-too); an entry in src/weeklies.ts overrides it. Before the switch goes on, each coming week still needs a bot run
-on its own seed: the ten were measured on others. Boards, ids, limits and re-simulation are the
+too); an entry in src/weeklies.ts overrides it. Its seed is the week's own (`weeklySeed`), as on the open field, but for the weeks
+listed in `STAGE_SEEDS` beside it, whose own seed no bot won on both screens. `node build/stageWeeks.mjs` plays the coming weeks by
+bots and finds a seed for one that needs it (docs/live-ops.md "As stages"). Boards, ids, limits and re-simulation are the
 other challenges' (below).
 
 **Older engines.** A client not yet updated, or a run queued across a deploy, records on an older

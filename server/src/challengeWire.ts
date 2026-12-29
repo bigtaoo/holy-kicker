@@ -181,7 +181,7 @@ export function weekIdOf(ms: number): string {
   return `w${year}-${String(n).padStart(2, '0')}`;
 }
 
-/** The seed of the week `id` names, the open field's and the stage's. */
+/** The seed of the week `id` names: the open field's, and the stage's but for the weeks in STAGE_SEEDS. */
 export function weeklySeed(id: string): number {
   return dailySeed(0x40000000 + Number(id.slice(1, 5)) * 100 + Number(id.slice(6)));
 }
@@ -199,11 +199,32 @@ export const STAGE_WEEKLIES: readonly Readonly<ChallengeLoadout>[] = [
   { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 },
   { relic: 'ball', monk: 'fat', sutras: ['halo', 'roar', 'focus'], chapter: 1 },
   { relic: 'bowl', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 2 },
-  { relic: 'staff', monk: 'fat', sutras: ['halo', 'roar', 'focus'], chapter: 4 },
+  { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 2 },
   { relic: 'staff', monk: 'novice', sutras: ['lotus', 'roar', 'focus'], chapter: 1 },
   { relic: 'bowl', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 3 },
   { relic: 'staff', monk: 'kicker', sutras: ['halo', 'roar', 'focus'], chapter: 4 },
 ];
+
+/**
+ * The stage weeklies' own seeds, for the weeks whose weeklySeed neither the skilled nor the human bot wins on both
+ * screens: everyone plays the one seed. Any other week keeps its weeklySeed, and the open field never reads this.
+ * `node build/stageWeeks.mjs` plays the weeks and finds a seed for one that needs it (docs/live-ops.md "As stages"); a
+ * seed holds for its week's loadout alone.
+ */
+export const STAGE_SEEDS: Readonly<Record<string, number>> = {
+  'w2027-01': 50018,
+  'w2027-02': 50005,
+  'w2027-04': 50017,
+  'w2027-05': 50044,
+  'w2027-06': 50000,
+  'w2027-10': 50035,
+  'w2027-12': 50007,
+  'w2027-14': 50024,
+  'w2027-15': 50010,
+  'w2027-17': 50012,
+  'w2027-18': 50011,
+  'w2027-19': 50045,
+};
 
 /**
  * The stage weekly of the week `ms` falls in, for `engine`: the server lists it, unless the week was picked by hand
@@ -214,8 +235,8 @@ export function stageWeekly(ms: number, engine: number): Challenge {
   const id = weekIdOf(start);
   const pick = STAGE_WEEKLIES[Math.floor((start + 3 * DAY_MS) / WEEK_MS) % STAGE_WEEKLIES.length];
   const loadout = { ...pick, sutras: [...pick.sutras] };
-  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: weeklySeed(id), chapter: loadout.chapter, stage: WEEKLY_STAGE,
-    waves: STAGES.waves, mutator: null, loadout, engine };
+  return { id, kind: 'weekly', start, end: start + WEEK_MS, seed: STAGE_SEEDS[id] ?? weeklySeed(id), chapter: loadout.chapter,
+    stage: WEEKLY_STAGE, waves: STAGES.waves, mutator: null, loadout, engine };
 }
 
 export const CHALLENGE_ID = /^(d\d{8}|w\d{4}-\d{2})$/;

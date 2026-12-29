@@ -1,7 +1,7 @@
 import { ENGINE_VERSION, MONK_IDS, RELIC_IDS, SUTRA_IDS } from '@hk/engine';
 import { describe, expect, it } from 'vitest';
-import { WEEK_MS, misfit, weeklyOf } from './challenge';
-import { STAGES, STAGE_WEEKLIES, WEEKLY_STAGE, stageWeekly, type Challenge } from './protocol';
+import { WEEK_MS, misfit, weekIdOf, weekStart, weeklyOf } from './challenge';
+import { STAGES, STAGE_SEEDS, STAGE_WEEKLIES, WEEKLY_STAGE, stageWeekly, weeklySeed, type Challenge } from './protocol';
 import { playRun } from './testPlay';
 import { WEEKLIES } from './weeklies';
 
@@ -20,7 +20,7 @@ const TEN = [
   '3 staff kicker halo+roar+focus',
   '1 ball fat halo+roar+focus',
   '2 bowl kicker halo+roar+focus',
-  '4 staff fat halo+roar+focus',
+  '2 staff kicker halo+roar+focus',
   '1 staff novice lotus+roar+focus',
   '3 bowl kicker halo+roar+focus',
   '4 staff kicker halo+roar+focus',
@@ -83,6 +83,35 @@ describe("the stage weekly's loadouts", () => {
       expect(c).toMatchObject({ waves: 50, mutator: null });
       expect(c).not.toHaveProperty('stage');
     }
-    expect(weeks(MONDAY, 10, true).map((c) => c.seed)).toEqual(field.map((c) => c.seed));
+  });
+});
+
+describe("the stage weekly's seeds", () => {
+  /** Two years of weeks, more than the list reaches. */
+  const YEARS = 104;
+
+  it("are the listed one for a week in STAGE_SEEDS and the week's own for every other", () => {
+    const list = weeks(MONDAY, YEARS, true);
+    for (const c of list) {
+      expect(c.seed, c.id).toBe(c.id in STAGE_SEEDS ? STAGE_SEEDS[c.id] : weeklySeed(c.id));
+      // the client makes the same record up from the shared file
+      expect(stageWeekly(c.start, ENGINE_VERSION), c.id).toEqual(c);
+    }
+    // every line of the list names a week that comes, so none is a slip of the pen
+    const ids = new Set(list.map((c) => c.id));
+    expect(Object.keys(STAGE_SEEDS).filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it('are seeds a run takes, each for one week alone, and not the one the week had', () => {
+    const seeds = Object.entries(STAGE_SEEDS);
+    expect(new Set(seeds.map(([, seed]) => seed)).size).toBe(seeds.length);
+    for (const [id, seed] of seeds) {
+      expect(Number.isInteger(seed) && seed > 0 && seed < 0x7fffffff, id).toBe(true);
+      expect(seed, id).not.toBe(weeklySeed(id));
+    }
+  });
+
+  it('leave the open field on the seed of its week', () => {
+    for (const c of weeks(weekStart(MONDAY), YEARS, false)) expect(c.seed, c.id).toBe(weeklySeed(weekIdOf(c.start)));
   });
 });
