@@ -12,11 +12,11 @@ and the docs, not from a run. The first time one is used, fix this page with wha
 | --- | --- | --- |
 | Web build broken for everyone (blank screen, crash at boot) | Cloudflare rollback of `holy-kicker-web` | revert on `main` so the next push does not bring it back; `gate reload` for tabs still on it |
 | The yard stages turn out bad (once shipped) | kill switch `field --all` | "The yard stages: back to the open field" below |
-| Web build breaks some devices, or corrupts saves | kill switch `stop --build=` (that build, host `web`) | fix forward; `remove` the rule once the fix is live |
+| Web build breaks some devices, or corrupts saves | kill switch `stop --build=` (that build, host `web`); a build from before 2026-12-28 does not hear it: Cloudflare rollback | fix forward; `remove` the rule once the fix is live |
 | Server broken (`/health` down, 5xx) | server rollback to `holykicker-api:previous` | fix forward through CI |
 | Server wrote bad data | server rollback, then a Mongo restore of last night's archive | — |
 | Playgama **sandbox** (the monk) broken | re-upload the previous build's zip and make it live | the kill switch cannot reach it |
-| Playgama **catalog** (the corgi, frozen) broken | kill switch `stop --host=playgama --game=corgi` | the owner rolls back in the console, or a fixed catalog update |
+| Playgama **catalog** (the corgi, frozen) broken | the owner rolls back in the console | a fixed catalog update; its build is older than the kill switch and does not hear it |
 | iOS hot update broken | `ota-ios` with `stop`, plus `revoke` of the bad version | publish a fixed commit with the bad version in `revoke` |
 | iOS shell broken | none quick: expedited review of a fixed build | a hot update if the fault is in the web layer |
 | An engine change splits or breaks the weekly board | fix forward on the next Monday | rolling back the web moves web players to the old engine's board, which is still there |
@@ -39,7 +39,7 @@ What has been run for real, when, and how long it took. Fill in a row the day it
 
 | Lever | Status | Took | Notes |
 | --- | --- | --- | --- |
-| Kill switch: a real page hears a rule | **未演练 on the live server** | — | builds without the fix of 2026-12-28 never ask (docs/platforms.md "Kill switch"): a stop or a reload does not reach them, use the Cloudflare rollback. On a local server a page heard `field`, kept it offline and lost it with the rule |
+| Kill switch: a real page hears a rule | **未演练 on the live server** | — | builds from before the fix of 2026-12-28 never ask ("Kill switch" below): use the Cloudflare rollback for them. On a local server a page showed `stop`, and played again without the rule; another heard `field`, kept it offline and lost it with the rule |
 | The yard stages back to the open field (`field`), and forward again | rehearsed on a local server 2026-12-28 with the release web build, stages on; **未演练 on the live server** | set or remove 0.3 s; the server answers the new rule within 15 s | four pages, both layouts: two heard it at a reload, one on its way back to the lobby, one was back too soon to ask (section below). Wave card, open-field best and boards and the old arena were back; with the rule gone, so were the path, its stars and the endless best. Nothing in the saves was lost either way |
 | Kill switch: set a rule, see it, remove it (asked with `curl`, not by a page) | 已演练 2026-12-10 | set or remove 1–3 s; the server answers the new rule within ~15 s | `stop --build=0.0.0+r7drill --host=web`: that build got `stop`, a real build `play`; removed, `play` again |
 | Cloudflare rollback of `holy-kicker-web`, then forward again | 已演练 2026-12-10 | command 35 s back, 22 s forward; the page changed ~4 s after each | 5326edce → 6258658d (one version back) → 5326edce; the old build's chunks served 200; it was live ~1 min |
@@ -88,6 +88,8 @@ run is not stopped before that run ends.
 
 It does **not** reach:
 
+- any build from before the fix of 2026-12-28: they never ask, web and Playgama alike
+  (docs/platforms.md "Kill switch"). Use the Cloudflare rollback for the web;
 - the Playgama sandbox (`backendBlocked`, the monk's only Playgama home);
 - iOS (use the hot update's stop and revoke);
 - GameDistribution (offline);
@@ -141,7 +143,7 @@ node build/gate.mjs clear
   `?stages&gate=field` the lobby sent back.
 
 Status: the client and server halves have tests (`client/src/net/gate.test.ts`,
-`server/src/gate.test.ts`). **已演练 2026-12-10** on the live server: `--dry`, then
+`server/src/gate.test.ts`). **已演练 2026-12-10** on the live server, the server half only (no page asked it): `--dry`, then
 `stop --build=0.0.0+r7drill --host=web`, checked with
 `curl "https://hk.gamestao.com/v1/gate?h=web&g=monk&b=0.0.0%2Br7drill&e=63"` (`stop`; a real build
 still `play`), then `remove <id>`. Each command takes a second or three; the server's answer
@@ -224,10 +226,11 @@ after a Cloudflare rollback (step 1 above). As a rollback it is **未演练**.
   shared checkout: `git worktree add <dir> <good sha>`, then `npm ci`, `npm run build:playgama`,
   zip, upload, and make it live. Uploading is routine; uploading an older build to go back is
   **未演练**.
-- **Catalog (the corgi, frozen)**: first `node build/gate.mjs stop --host=playgama --game=corgi
-  --build=<bad id>` (the catalog reaches the server; whether its CSP lets the gate through is
-  untested, **未演练**). Then rolling back to the latest release is something **only a person in
-  the Playgama console** can do; no tool does it. A fixed `send_playgama_catalog_update` is the
+- **Catalog (the corgi, frozen)**: the kill switch does not reach it: its build was frozen before the
+  client half was written. Rolling back to the latest release is something **only a person in
+  the Playgama console** can do; no tool does it. For a later build that asks, `stop --host=playgama
+  --game=corgi --build=<bad id>` comes first (whether the catalog's CSP lets the gate through is
+  untested, **未演练**). A fixed `send_playgama_catalog_update` is the
   other way, and it needs the owner's yes.
 
 ## iOS

@@ -3,17 +3,20 @@
 The face image is a skin-coloured patch drawn over the head; its frame ended in a hard edge, which
 read as a faint rectangle on the forehead wherever the monk stood in front of something bright (the
 title screen's moon). This ramps the patch's alpha to nothing over its outer FEATHER pixels, as the
-hurt and strain faces already do. Run once after pack_tao.py rewrites an atlas, then tools/webp.py.
-usage: python tools/feather_face.py
+hurt and strain faces already do. The head part needs skin under the patch for that (its "hidden"
+area in the split spec): over a hole the ramp shows the figure's dark outline as a box round the face.
+Run once per rewritten atlas (a second run ramps the ramp), then tools/webp.py.
+usage: python tools/feather_face.py [hero | fat | novice ...]   (default: all three)
 """
 import json
 import os
+import sys
 
 import numpy as np
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "client", "public", "art")
-RIGS = ["hero", os.path.join("monks", "fat"), os.path.join("monks", "novice")]
+RIGS = {"hero": "hero", "fat": os.path.join("monks", "fat"), "novice": os.path.join("monks", "novice")}
 FEATHER = 7
 
 
@@ -33,5 +36,5 @@ def feather(rig: str) -> None:
 
 
 if __name__ == "__main__":
-    for r in RIGS:
-        feather(r)
+    for name in sys.argv[1:] or RIGS:
+        feather(RIGS[name])

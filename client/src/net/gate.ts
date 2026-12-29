@@ -49,7 +49,7 @@ export class Gate {
   constructor(
     private readonly q: GateBuild,
     private readonly kv: KeyValueStore,
-    // not the bare function: a browser's fetch throws when it is called as this object's method
+    // wrapped: a browser's fetch throws "Illegal invocation" when called as this object's method
     private readonly fetcher: Fetch | null = typeof fetch === 'function' ? (url, init) => fetch(url, init) : null,
     private readonly timeoutMs = GATE_TIMEOUT_MS,
   ) {}

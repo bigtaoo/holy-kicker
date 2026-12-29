@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container, type Text } from 'pixi.js';
 import { challengeBoardId, STAGES, topPercent, type Challenge } from '@hk/protocol';
 import { t } from '../../i18n';
 import { chapterName } from '../../i18n/chapterName';
@@ -11,7 +11,7 @@ import { iconSprite, type IconSheet } from '../hud/buildBar';
 import type { DailyView, WeeklyView } from './challengeFlow';
 import type { ChallengeLobby, ChallengeTab } from './challengeUi';
 import { isWideFrame } from '../hud/hudLayout';
-import { breakAtPause, mutatorLine, placeLine, ruleLines, stageRule, weeklyPage, weeklyRows, weeklyRules, weeklyRulesEnd,
+import { mutatorLine, payShift, placeLine, ruleLines, stageRule, weeklyPage, weeklyRows, weeklyRules, weeklyRulesEnd,
   type Rules } from './weeklyPage';
 import { COLORS } from '../widgets/colors';
 import { backdrop, panel } from '../widgets/panel';
@@ -45,10 +45,10 @@ const DAILY_H = 1500;
  */
 const DAILY_SPLIT = 470;
 const WEEKLY_SPLIT = 665;
-/** What the box keeps under a page's last line: a gap and the back button. */
-const FOOT = 170;
 /** The first line under the tabs, where the right-hand column starts. */
 const FIRST_LINE = 165;
+/** What the box keeps under the weekly's rules: a gap of 20 and the back button's row. */
+const FOOT = 170;
 
 /** The panel over a `w` x `h` frame. */
 export function challengePanel(o: ChallengePanelOptions, w: number, h: number): Container {
@@ -67,9 +67,10 @@ export function challengePanel(o: ChallengePanelOptions, w: number, h: number): 
   const dailySplit = daily && split(DAILY_SPLIT, daily);
   const weeklySplit = weekly && split(WEEKLY_SPLIT, weekly);
   const dailyH = daily ? DAILY_H + daily.grow - dailySplit!.lift : 0;
-  // a stage has a rule more: its landscape box still ends under the rules, which reach below the right-hand column
-  const foot = weekly && lobby.weekly!.challenge.stage !== undefined ? weeklyRulesEnd(lobby.weekly!, weekly) + FOOT : 0;
-  const weeklyH = weekly ? Math.max(weeklyRows(lobby.weekly!.challenge).height + weekly.grow - weeklySplit!.lift, foot) : 0;
+  // the weekly's right-hand column is short: longer rules, on the left, end lower
+  const weeklyH = weekly
+    ? Math.max(weeklyRows(lobby.weekly!.challenge).height + weekly.grow - weeklySplit!.lift, weeklyRulesEnd(lobby.weekly!, weekly) + FOOT)
+    : 0;
   const boxH = tab === 'weekly' ? weeklyH : dailyH;
   const tallest = Math.max(dailyH, weeklyH);
   const scale = Math.min(1, (h - 40) / tallest);
@@ -139,11 +140,15 @@ function dailyBody(o: ChallengePanelOptions, box: Container, top: number,
   box.addChild(rules.view);
   add(t('challenge.milestones'), 48, COLORS.text, 470 + grow);
   const stage = d.challenge.stage !== undefined;
-  milestonesOf(stage).forEach((m, i) =>
-    box.addChild(
-      milestoneRow(o.icons, milestoneName(m.wave, stage), milestonePay(m, d.chapter), top + grow + 560 + i * 90, d.state === 'done'),
-    )
-  );
+  const done = d.state === 'done';
+  const milestones = milestonesOf(stage);
+  const names = milestones.map((m) => label(milestoneName(m.wave, stage), 48, done ? COLORS.dim : COLORS.text, { align: 'left' }));
+  const shift = payShift(names, 462);
+  milestones.forEach((m, i) => {
+    const row = milestoneRow(o.icons, names[i], milestonePay(m, d.chapter), shift, done);
+    row.y = top + grow + 560 + i * 90;
+    box.addChild(row);
+  });
   // the streak and what its next day pays, then where the day stands: time left, done (with the
   // board share once known, or the day's best offline), or update
   let y = 920 + grow;
@@ -209,11 +214,10 @@ function milestoneName(wave: number, stage: boolean): string {
   return wave >= STAGES.waves ? t('challenge.hall') : t('challenge.yard', { n: wave / STAGES.yardWaves });
 }
 
-/** A milestone's `text` and what it pays, copper and jade, on one row. */
-function milestoneRow(icons: IconSheet, text: string, m: { copper: number; jade: number }, y: number, dim: boolean): Container {
+/** A milestone's `name` and what it pays, copper and jade, on one row; the pay moves right by `shift` (payShift). */
+function milestoneRow(icons: IconSheet, name: Text, m: { copper: number; jade: number }, shift: number, dim: boolean): Container {
   const row = new Container();
-  row.y = y;
-  const name = fit(label(text, 48, dim ? COLORS.dim : COLORS.text, { align: 'left' }), 450);
+  row.x = -shift / 2;
   name.anchor.set(0, 0.5);
   name.x = -400;
   row.addChild(name);
@@ -228,31 +232,19 @@ function milestoneRow(icons: IconSheet, text: string, m: { copper: number; jade:
     l.x = x + 40;
     row.addChild(l);
   };
-  chip('copper', m.copper, COLORS.copper, 90);
-  chip('jade', m.jade, COLORS.jade, 290);
+  chip('copper', m.copper, COLORS.copper, 90 + shift);
+  chip('jade', m.jade, COLORS.jade, 290 + shift);
   return row;
 }
 
-/**
- * The daily's rules, headed by its mutator line if any: a long one ("Elite waves: one more elite on
- * every elite wave") breaks at its colon at full size instead of shrinking, and what it adds over
- * the one line it once had moves the page down. The rules once had 56 a line; 24 more keeps them
- * off the milestones' title.
- */
+/** The daily's rules, headed by its mutator line if any; the lines a long one adds move the page down with them. */
 function dailyRules(d: DailyView): Rules {
   const mutator = mutatorLine(d.challenge.mutator);
-  const width = BOX_W - 100;
-  const rules = ruleLines(
+  const view = ruleLines(
+    mutator,
     [...stageRule(d.challenge, d.chapter), t('challenge.rule1'), t('challenge.rule2'), t('challenge.rule3')],
-    width,
+    BOX_W - 100,
   );
-  if (!mutator) return { view: rules, grow: Math.max(0, rules.height + 24 - 3 * 56) };
-  const view = new Container();
-  const head = label(mutator, 48, COLORS.saffron, { lineHeight: 58 });
-  if (head.width > width && !breakAtPause(head, mutator, width)) fit(head, width);
-  head.anchor.set(0.5, 0);
-  // the rules once started 38 under the line's centre, the line's top 29 above it
-  rules.y = Math.max(67, head.height + 9);
-  view.addChild(head, rules);
-  return { view, grow: Math.max(0, rules.y - 67 + rules.height + 24 - 3 * 56) };
+  // the block once had 235 with a mutator, else 168; 24 more keeps it off the milestones' title
+  return { view, grow: Math.max(0, view.height + 24 - (mutator ? 235 : 168)) };
 }
