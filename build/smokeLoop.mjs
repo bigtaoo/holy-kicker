@@ -41,14 +41,41 @@ export async function tap(page, name, ms = 10_000) {
 const RETAP_MS = 8000;
 
 /**
+ * Taps the button `name` from inside the page, in the very task that wrote the page's place anew, and
+ * only if that place is still `screen` with the button at rest; returns whether it tapped. Between a
+ * look and a mouse click sent from here the page can change screens, so a second tap cannot be sent
+ * that way. The game writes its buttons at most 250 ms apart, on a frame, however long that takes.
+ */
+const tapInPage = (page, screen, name) =>
+  page.evaluate(([screen, name]) => new Promise((done) => {
+    const html = document.documentElement;
+    const written = new MutationObserver(() => {
+      written.disconnect();
+      const at = JSON.parse(html.dataset.hkSpots ?? '{}')[name];
+      if (html.dataset.hkScreen !== screen || !at) return done(false);
+      const canvas = document.elementFromPoint(at[0], at[1]);
+      for (const type of ['pointermove', 'pointerdown', 'pointerup']) {
+        canvas?.dispatchEvent(
+          new PointerEvent(type, { clientX: at[0], clientY: at[1], pointerId: 1, pointerType: 'mouse', isPrimary: true,
+            button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerdown' ? 1 : 0, bubbles: true, cancelable: true,
+            composed: true }),
+        );
+      }
+      html.dataset.hkScreen = 'tapped';
+      done(true);
+    });
+    written.observe(html, { attributeFilter: ['data-hk-spots'] });
+  }), [screen, name]);
+
+/**
  * Taps the button `name` until `test` holds for the page's look (a tap can land while the screen
- * is still coming in); throws after `ms`. On a runner's software GL (WebKit on Linux) a screen
- * change takes seconds of frames, and a second tap at the same place lands on whatever comes next
- * (the lobby's play button sits under the results' buttons, and the results stay drawn, their
- * buttons at rest, while the lobby fades in over them). So a tap is sent again only while the
- * screen it was sent on is still the page's place RETAP_MS later, in a look the game wrote after
- * the tap (the place is wiped on each tap); once the place moves on, it waits for `test`. A pressed
- * button's own squash moves its spot a pixel or two, so a changed look is no sign the tap was taken.
+ * is still coming in); throws after `ms`. A taken tap can show nothing for long: a run frees the lobby's
+ * art, so the results stay up, their buttons at rest, until it is loaded again (LobbyArtLoad), on a CI
+ * runner more than RETAP_MS; and the lobby's play button sits under the results' buttons. So a tap
+ * is sent again only while the screen it was sent on is still the page's place RETAP_MS later, in a look
+ * the game wrote after the tap (the place is wiped on each tap), and from inside the page (tapInPage), where
+ * the lobby cannot come in under it; once the place moves on, it waits for `test`. A pressed button's
+ * own squash moves its spot a pixel or two, so a changed look is no sign the tap was taken.
  */
 export async function tapUntil(page, name, test, ms, what) {
   const end = Date.now() + ms;
@@ -56,13 +83,14 @@ export async function tapUntil(page, name, test, ms, what) {
   while (Date.now() < end) {
     const l = await look(page);
     if (test(l)) return l;
-    const again = !tapped || (l.screen === tapped.screen && Date.now() - tapped.at >= RETAP_MS);
-    if (l.spots[name] && again) {
+    if (!tapped && l.spots[name]) {
       await page.mouse.click(l.spots[name][0], l.spots[name][1]);
       await page.evaluate(() => {
         document.documentElement.dataset.hkScreen = 'tapped';
       });
       tapped = { screen: l.screen, at: Date.now() };
+    } else if (tapped && l.screen === tapped.screen && l.spots[name] && Date.now() - tapped.at >= RETAP_MS) {
+      if (await tapInPage(page, l.screen, name)) tapped.at = Date.now();
     } else if (tapped && l.screen !== 'tapped' && l.screen !== tapped.screen) {
       // the place moved on: a later tap is sent from that place's own look, never this one's
       tapped = { screen: 'moved', at: Date.now() };
@@ -127,8 +155,8 @@ export async function pauseFor(page, name) {
   await waitFor(page, (l) => l.spots[name], 1, `the ${name} button`);
 }
 
-/** From the results to the lobby. */
-const toLobby = (page, button) => tapUntil(page, button, (l) => l.screen === 'lobby' && l.spots.play, 30_000, 'the lobby');
+/** From the results to the lobby, once its art is loaded again. */
+const toLobby = (page, button) => tapUntil(page, button, (l) => l.screen === 'lobby' && l.spots.play, 60_000, 'the lobby');
 
 /** Waits for a run to be on screen and drawing. */
 async function fighting(page, what) {
