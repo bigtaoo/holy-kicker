@@ -15,7 +15,11 @@ import { panel } from '../widgets/panel';
 // survived pays. No chests or stars: the arena pays only copper.
 
 const INNER_W = 840;
+/** The room for a description of two lines and no more: a taller card would push the side buttons onto PLAY. */
 const CARD_H = 420;
+/** The room between the ranks button and the best's line, and between the button and the description. */
+const RANKS_GAP = 16;
+const LINE_GAP = 4;
 
 /** The arena's card, top at 0. */
 export function arenaCard(d: ChapterCardDeps): Container {
@@ -32,16 +36,22 @@ export function arenaCard(d: ChapterCardDeps): Container {
   status.y = 155;
   card.addChild(title, status);
   const ranks = d.boards.arenaButton();
+  let right = INNER_W / 2;
+  let aboutTop = 210;
   if (ranks) {
     // where the chapter card has its Ranks, so the switch does not move it
     ranks.position.set(340, 160);
-    // the best's line keeps clear of it
-    fit(status, 560);
+    const box = ranks.getLocalBounds();
+    right = ranks.x + box.minX - RANKS_GAP;
+    aboutTop = ranks.y + box.maxY + LINE_GAP;
     card.addChild(ranks);
   }
+  // the best's line ends before the button: moved left only as far as it must, smaller only when it fills the card
+  fit(status, right + INNER_W / 2);
+  status.x = Math.min(0, right - status.width / 2);
   const about = label(t('arena.about'), 48, CARD.accent, { wordWrap: true, wordWrapWidth: INNER_W, breakWords: true, align: 'center' });
-  about.y = 265;
-  fit(about, INNER_W, 130);
+  fit(about, INNER_W);
+  about.y = aboutTop + about.height / 2;
   card.addChild(about);
   // the pay, after the copper icon
   const pay = new Container();

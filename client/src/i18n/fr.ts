@@ -42,7 +42,7 @@ export const fr: Table<typeof en> = {
   },
   arena: {
     title: 'Arène',
-    about: 'Des vagues sans fin entre les murs. Les ennemis entrent par les portes, et pas de réanimation.',
+    about: 'Des vagues sans fin entrent par les portes. Pas de réanimation.',
     best: 'Record : vague {wave} · {time}',
     perMinute: '+{n} par minute survécue',
     wave: 'Arène · vague {wave}',

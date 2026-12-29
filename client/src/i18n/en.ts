@@ -42,7 +42,7 @@ export const en = {
   },
   arena: {
     title: 'Arena',
-    about: 'Endless waves inside the walls. Enemies pour in through the gates, and there are no revives.',
+    about: 'Endless waves pour in through the gates. No revives.',
     best: 'Best: wave {wave} · {time}',
     perMinute: '+{n} per minute survived',
     wave: 'Arena · wave {wave}',

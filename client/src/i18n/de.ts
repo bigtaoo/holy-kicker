@@ -42,7 +42,7 @@ export const de: Table<typeof en> = {
   },
   arena: {
     title: 'Arena',
-    about: 'Endlose Wellen zwischen Mauern. Gegner strömen durch die Tore, und es gibt keine Wiederbelebung.',
+    about: 'Endlose Wellen strömen durch die Tore. Keine Wiederbelebung.',
     best: 'Bestwert: Welle {wave} · {time}',
     perMinute: '+{n} pro überlebter Minute',
     wave: 'Arena · Welle {wave}',
