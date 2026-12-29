@@ -494,7 +494,7 @@ set waves and the late mobs in, and seven numbers of `engine/stageRows.ts` moved
 | P9 | **Passes** | Chapter 20 on day 60 in the median of 13 journeys (52 to 63; 2026-12-29). 476 runs, 38 minutes a day |
 | Crowd | **Passes** | 26 to 33 mobs on screen, 183 to 310 % of the open map's, landscape 45 to 57, 229 to 327 %. Kills a minute 345 to 664 %, landscape 270 to 530 %. The first yard alone 100 to 143 % of its stage, landscape 92 to 127 % |
 | Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 51 to 72 s, landscape 58 to 72 s. The hall 11 to 19 % of the run with 63 to 94 % of yard 4's mobs, landscape 12 to 20 %, 57 to 78 %. The whole 5:06 to 5:25, p90 at most 5:58, landscape 5:08 to 5:31, 6:20 |
-| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2 |
+| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2. **Since 2026-12-29 the Merchant fails in portrait**, −14 on 192 seeds (below) |
 | Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 92 % or more, landscape 99 % or more. The still and corner bots fell 37 to 64 % of the mover's kills, landscape 42 to 70 % |
 
 **The lines again, 2026-12-29**, with the set waves and the late mobs in (`npm run yard -- lines`, 24 seeds; none of its stages is one whose number
@@ -502,12 +502,16 @@ moved that day). P3, P4, P8, crowd, yards, hall, mow and stand pass on both scre
 
 - **P2, stage 3: at the upper edge.** On 96 seeds (from 9000) the casual bot, the Sutra first, wins 46, 64, 59 and 63 % in chapters 3, 8, 13 and 18, landscape
   55, 50, 61 and 61 %, where the line asks for 40 to 60. Every miss is within chance, but the mean went from about 51 to 58 %, landscape about 57. The skilled bot
-  stays over 80 %. The rows were left: a little easy, and no row is off by itself.
+  stays over 80 %. The rows were left: a little easy, and no row is off by itself. The seeds are part of it: on 192 others the same numbers give
+  53 %, landscape 51.
 - **P1 passes but in 18-5 landscape** (58 against 50 %); on 96 seeds it passes there too, 43 against 52 %, and 46 against 47 % in portrait, still the closest.
 - **Length:** the median win of 1-5 and 13-1 in portrait is 18 and 2 seconds under the five minutes.
-- **Signs: four of eighteen are over 12 points**, on 30 to 78 runs each: the Merchant −21 and the Medicine −13 in portrait (−5 and −4 in landscape), the Blood
-  +13 (−7), the Stele +15 (−6 in portrait). They fall on one screen only and mostly change sign, but the Merchant has cost wins in every
-  measurement: the one to measure on 96 seeds.
+- **Signs: the Merchant fails in portrait, every other door passes.** On these 24 seeds four of eighteen were over 12 points, on 30 to 78 runs
+  each: the Merchant −21 and the Medicine −13 in portrait (−5 and −4 in landscape), the Blood +13 (−7), the Stele +15 (−6 in portrait).
+  On more seeds only the Merchant stays over: −14.0 ± 3.3 in portrait on 192 seeds, −5.9 ± 3.5 in landscape (± is the standard error). The
+  Medicine is at −10 / −9, the Blood at −5 / −3, the Stele at −4 / −11 on 96. It is the door that is weak, not the bot that shops badly: its yard
+  pays nothing that lasts, and all three wares at once do not mend it. **Proposed, not adopted:** a free pick for its cleared yard,
+  `SIGN_YARD.picks.merchant: 1`, which brings it to −6.5 ± 3.6 and +2.3 ± 3.2 ([yard.md](yard.md) "The Merchant's door").
 
 **What Y1 had passed too easily.** It judged stage 3 only, by the gear of the chapter's first visit. Its length line passed
 by putting 1-1, where every run is won, in with stage 3. Its P3 checked less than the table asked for (neither the hall nor the single yard).
