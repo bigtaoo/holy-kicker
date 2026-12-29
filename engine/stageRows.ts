@@ -13,20 +13,20 @@ export const STAGE_ROWS = {
     [355, 985, 395, 820, 620],
     [360, 685, 350, 645, 420],
     [365, 465, 330, 585, 330],
-    [275, 550, 250, 415, 265],
+    [275, 550, 250, 415, 205],
     [260, 595, 265, 625, 340],
     [275, 700, 250, 575, 305],
     [275, 555, 275, 560, 335],
     [335, 610, 320, 515, 275],
-    [270, 535, 255, 315, 265],
-    [240, 570, 215, 605, 255],
-    [235, 730, 300, 625, 295],
+    [270, 535, 255, 315, 235],
+    [240, 570, 215, 455, 255],
+    [235, 730, 300, 545, 295],
     [365, 850, 340, 390, 300],
     [420, 900, 385, 520, 350],
-    [370, 565, 345, 480, 315],
+    [370, 565, 345, 480, 285],
     [460, 1070, 360, 435, 360],
     [405, 1110, 400, 735, 425],
-    [535, 1155, 460, 840, 415],
+    [535, 1005, 460, 840, 415],
   ],
   /** The stage's share of its chapter's LADDER.hp extra (over 100 %), in percent: how long its mobs stand. */
   hpShare: [
@@ -78,7 +78,7 @@ export const STAGE_ROWS = {
 
 /** What hard mode makes of a stage's hurt, in percent, a number per chapter: a skilled player with the gear of a chapter
  * later wins it about every other time. Ramped in over the waves like the chapter's own (CHAPTER_RAMP). */
-export const HARD_HURT: readonly number[] = [335, 155, 170, 200, 110, 165, 120, 100, 130, 115, 135, 115, 120, 145, 125, 175, 120, 100, 120,
+export const HARD_HURT: readonly number[] = [335, 155, 170, 200, 110, 165, 120, 100, 130, 115, 135, 115, 120, 145, 100, 175, 120, 100, 120,
   115];
 
 /** The entry of the run's chapter in a table with one a chapter; past the last chapter, the last one's. */

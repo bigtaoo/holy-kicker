@@ -138,7 +138,8 @@ maps 1, 2 and 4 on both screens. The casual bot's wins of stage 3, in percent:
   and 1-5's median win ended at 4:58.
 - **Unchanged:** each yard's length, the skilled bot (over 80 % everywhere) and the signs (at most 12 points; measured with 24
   mosquitoes). All 46 plans keep their mowing with the pieces in. `templeGate` missed by a point on 24 seeds and passes on 96.
-- **Not measured:** hard mode, the weekly challenges' bots, the journey through all hundred stages, real phones and players.
+- **Measured since** (2026-12-29): hard mode and the journey ([yard.md](yard.md) "The journey", "Every stage its row"), the weekly challenges'
+  loadouts ([live-ops.md](live-ops.md)). **Not measured:** real phones and players.
 
 ## 6. Seen on the way, not part of this
 
