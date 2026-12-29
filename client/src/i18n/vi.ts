@@ -42,7 +42,7 @@ export const vi: Table<typeof en> = {
   },
   arena: {
     title: 'Đấu trường',
-    about: 'Những đợt quái bất tận trong tường thành. Kẻ địch tràn vào qua các cổng, không có hồi sinh.',
+    about: 'Những đợt quái bất tận tràn vào qua cổng, không có hồi sinh.',
     best: 'Kỷ lục: đợt {wave} · {time}',
     perMinute: '+{n} mỗi phút sống sót',
     wave: 'Đấu trường · đợt {wave}',

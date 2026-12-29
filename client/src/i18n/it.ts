@@ -42,7 +42,7 @@ export const it: Table<typeof en> = {
   },
   arena: {
     title: 'Arena',
-    about: 'Ondate infinite tra le mura. I nemici entrano dalle porte e non ci sono rianimazioni.',
+    about: 'Ondate infinite entrano dalle porte, senza rianimazioni.',
     best: 'Record: ondata {wave} · {time}',
     perMinute: '+{n} per minuto sopravvissuto',
     wave: 'Arena · ondata {wave}',

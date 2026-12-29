@@ -42,7 +42,7 @@ export const pl: Table<typeof en> = {
   },
   arena: {
     title: 'Arena',
-    about: 'Niekończące się fale w murach. Wrogowie wlewają się przez bramy, a wskrzeszeń nie ma.',
+    about: 'Niekończące się fale prą przez bramy. Bez wskrzeszeń.',
     best: 'Rekord: fala {wave} · {time}',
     perMinute: '+{n} za każdą przetrwaną minutę',
     wave: 'Arena · fala {wave}',

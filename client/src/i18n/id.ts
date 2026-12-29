@@ -42,7 +42,7 @@ export const id: Table<typeof en> = {
   },
   arena: {
     title: 'Arena',
-    about: 'Gelombang tanpa akhir di dalam tembok. Musuh menyerbu lewat gerbang, dan tidak ada hidup lagi.',
+    about: 'Gelombang tanpa akhir datang dari gerbang, tanpa hidup lagi.',
     best: 'Terbaik: gelombang {wave} · {time}',
     perMinute: '+{n} per menit bertahan',
     wave: 'Arena · gelombang {wave}',

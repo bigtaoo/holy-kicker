@@ -42,7 +42,7 @@ export const ja: Table<typeof en> = {
   },
   arena: {
     title: 'アリーナ',
-    about: '壁に囲まれた終わりなきウェーブ。敵は門から押し寄せ、復活はありません。',
+    about: '終わりなきウェーブが門から押し寄せ、復活はありません。',
     best: 'ベスト：ウェーブ {wave} · {time}',
     perMinute: '生き残った1分ごとに +{n}',
     wave: 'アリーナ · ウェーブ {wave}',

@@ -42,7 +42,7 @@ export const es: Table<typeof en> = {
   },
   arena: {
     title: 'Arena',
-    about: 'Oleadas sin fin entre muros. Los enemigos entran por las puertas y no hay reanimaciones.',
+    about: 'Oleadas sin fin entran por las puertas y no hay reanimaciones.',
     best: 'Récord: oleada {wave} · {time}',
     perMinute: '+{n} por minuto sobrevivido',
     wave: 'Arena · oleada {wave}',
