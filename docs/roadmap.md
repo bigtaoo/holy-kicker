@@ -6,16 +6,18 @@ the way the sessions name it (E3, U3, M2 …). This page links to the detailed d
 repeat them. When a piece ships, its entry moves to [changelog.md](changelog.md) and its status
 here changes.
 
-Status words: **built** (in local `main`), **shipped** (pushed and live on the hosts), **running**
-(a session is on it), **open** (no session yet). "Not recorded" means no doc says that part yet;
-read it as a gap, not a decision.
+Status words: **built** (in `main`, live on no host: switched off or not released), **shipped**
+(pushed and live on the hosts), **running** (a session is on it), **open** (no session yet). "Not
+recorded" means no doc says that part yet; read it as a gap, not a decision.
 
-State on 2026-12-11: `ENGINE_VERSION` 65 (`engine/Engine.ts`), `SAVE_VERSION` 10
-(`client/src/meta/save.ts`). Every planned line (E1–E6, U1–U6, M1–M4, S1–S4, D1–D2) is built in
-local `main`; the last push to origin (83e3a7ec, 2026-12-08) carried engine 59 and M1–M3. Everything
-since waits for the one big update (below). Five maps play in turn over twenty chapters
-(docs/content.md "Maps (5)"). The corgi theme is frozen (docs/reskin.md "Frozen"): new art is drawn
-for the monk only, but new world words still go into both themes' string tables.
+State on 2026-12-30: `ENGINE_VERSION` 68 (`engine/Engine.ts`), `SAVE_VERSION` 11
+(`client/src/meta/save.ts`). Every planned line (E1–E6, U1–U6, M1–M4, S1–S4, D1–D2) and the wave
+after them (R1–R7, G1–G4, A1–A4 and the others in the second table) shipped in the big update of
+2026-12-14 (8c54214a). The yard stages (Y1–Y4) are built and in `main` since 2026-12-29 (56d4a4a2),
+switched off: every release still plays the open-field chapters ("Yards" below). Local `main` and
+origin are the same commit, and no branch holds work that `main` lacks. Five maps play in turn over
+twenty chapters (docs/content.md "Maps (5)"). The corgi theme is frozen (docs/reskin.md "Frozen"):
+new art is drawn for the monk only, but new world words still go into both themes' string tables.
 
 ## Rules for every line
 
@@ -25,9 +27,9 @@ for the monk only, but new world words still go into both themes' string tables.
   old-engine tests (`server/src/engines.test.ts`, `OLD_ENGINES`; server/README.md "Older engines").
 - A meta session may raise `SAVE_VERSION` (docs/cloud-save.md "Older builds").
 - An iOS hot update waits until its commit's CI is green.
-- Nothing is pushed to origin until the big update; sessions merge (never rebase) into local `main`.
+- Sessions merge (never rebase) into local `main`; a push needs `npm run check` green.
 
-## Built, waiting for the big update
+## Shipped in the big update: the planned lines
 
 | Piece | What | Detail |
 | --- | --- | --- |
@@ -54,7 +56,11 @@ The Holy Kick decision (2026-12-07: it stays) is settled; what it decided for th
 the monks is in docs/art-direction.md section 12 and docs/kick.md "Current design". Its leftovers
 are in docs/kick.md "Still open".
 
-## Running now: the wave before the big update (R1–R7, 2026-12-10)
+## Shipped in the big update: the wave before it (2026-12-10 to 2026-12-14)
+
+The Status column is each session's own record from the days before the release, when "merged into
+local main" was as far as a piece could go. All of it went out on 2026-12-14; what a row calls open
+or waiting is still so unless "Open" below says otherwise.
 
 | Session | What | Status |
 | --- | --- | --- |
@@ -79,22 +85,69 @@ are in docs/kick.md "Still open".
 | G3 | every run is different (engine 67) | merged into local main: on chapter runs past the first (not challenges, the trial or the arena) wayside sites on waves 23 and 38 (a merchant selling tea, kick wine and a reroll for the run's copper, a blood altar, a trial bell), curse steles on waves 12 and 32 from chapter 2 (six curses, paid in copper, capped at 60 % of the waves'), elites with affixes from chapter 3 and three new ones (frost, mending, blink); warm stickers with a ring and an edge arrow, the trial's bar and the curse seals in the HUD, the results' wayside and curse lines; `run_end` `sites`, `opened`, `curses`, `affixes`; docs/run-variety.md, docs/economy.md "Run variety", docs/changelog.md "Engine 67" |
 | G4 | monk personality (engine 68) | merged into local main: each monk is dealt one passive only he can draw, feeding his kick (One-Inch Strike for the kicker's crits, Heavy Stomp around the fat monk every 1.5 s, Swift Wind while the novice runs), outside the four passive slots; the card's "only" note, the Codex, the monk panel's own-card line, the HUD's tenth badge; the fat monk's health +50 % → +20 %, the kicker +15 %; journeys' spread 25 → 13 days; the novice's chapter 12 is not fixed; docs/monk-personality.md, docs/changelog.md "Engine 68" |
 
-## The big update (aimed at Monday 2026-12-14)
+## The big update (shipped Monday 2026-12-14)
 
 One release the owner can read in the data, rather than piecemeal pushes
-([release.md](release.md)):
+([release.md](release.md)). Split the data at these:
 
-1. Merge the R sessions into local `main`; `npm run check` green.
-2. Push origin `main`; CI green deploys the server, then the web build.
-3. The iOS hot update (`ota-ios.yml`), only after that commit's CI is green.
-4. Upload the monk's Playgama sandbox (zipped with Python's zipfile; release.md "Playgama").
-5. Note the commit and the time per host, so the data can be split there.
+| Host | Build | When |
+| --- | --- | --- |
+| Server and web | 8c54214a (engines 60–68; the server re-simulates chapter runs with their run variety) | 2026-12-14 |
+| iOS, hot update | 8c54214a | 2026-12-14 12:07 UTC |
+| Playgama | 8c54214a, as the first build of a new app (release.md "Playgama"); its page published for qualification | 2026-12-14 |
 
-What to read afterwards: survival from 60 to 150 s on the first run (docs/design.md "The first
-three minutes"); retention and run counts from chapter 3 on; how often players kick and which monk
-they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the monk on Playgama.
+What was to be read afterwards: survival from 60 to 150 s on the first run (docs/design.md "The
+first three minutes"); retention and run counts from chapter 3 on; how often players kick and which
+monk they play; the `kickhint` arms (docs/experiments.md "kickhint"). Read on 2026-12-30 (the dash,
+30 days to 2026-12-29, all hosts): 71 new installs, 31 of them started a run, none came back the
+next day, and each `kickhint` arm holds 14 to 16 installs. That is too few players to answer any of
+the four. Two cautions for that window: a `run_end` whose build held five passives was refused from
+2026-12-14 to 2026-12-26 (fixed in a811bf79), so long and won runs are undercounted; and every
+ranked run was refused by the re-simulation from 2026-12-07 until the fix of 2026-12-28 (ad4a1ad4)
+went live the next day.
+
+## Since the big update
+
+Shipped to the web and the server with each green push; no engine change, so docs/changelog.md has
+no section for them.
+
+| When | What | Commit |
+| --- | --- | --- |
+| 2026-12-15 | a new save goes straight into its first run, no title screen (also an iOS hot update that day) | a5017831 |
+| 2026-12-18 | iOS 1.1 (build 59, made from 3008d7b1) released: 15 languages, Game Center boards and achievements (docs/ios.md, docs/store.md) | 3008d7b1 |
+| 2026-12-21 | the desktop's first run lets go of its hold when the mouse moves; Playgama's telemetry gets the run's beat, the leave and the boot steps | 953bce99, 9755ef7e |
+| 2026-12-22 | five rounds of polish on the run's banners and labels; the bomb's sound without a noise tail | 318227af, fede27e0 |
+| 2026-12-26 | the server takes a `run_end` with five passives | a811bf79 |
+| 2026-12-28 | the kill switch is asked again (builds since 2026-12-07 never asked), the weekly panel's overlap, the monk's shadow under him | de0739e4 |
+| 2026-12-29 | the yard stages merged, switched off, with save v11; the release day rehearsed; the server's re-simulation workers start again; the stage weeklies' loadouts and seeds | 56d4a4a2, 879607bf |
+| 2026-12-30 | the Merchant's door pays a free pick, a stage's results settle its doors' copper (both behind the switch) | 3346ed36 |
 
 ## Open
+
+- **Yards: release (Y5), then co-op (Y6)**. A run becomes a stage of four walled yards and a hall,
+  5–6 minutes, a chapter five stages, 100 stages in all ([yard-design.md](yard-design.md); what is
+  built and measured: [yard.md](yard.md)). Y1 rules, Y2 obstacles, Y3 the 100 stages' own numbers
+  and Y4 client and meta (the lobby's path, real pay, the first run as 1-1, the season trial's
+  stages, the endless yard in the arena's place, stage challenges) are built and in `main`, off:
+  `STAGES_SHIPPED` false in `client/src/meta/stagesLive.ts`, `STAGE_CHALLENGES_FROM` null in
+  `server/src/challengeWire.ts`. Left:
+  - **Y5**, the release, on a Monday in one push: engine 69, both switches, the server before the
+    web, then Playgama, then the iOS hot update ([release.md](release.md) "Release day of the yard
+    stages"; rehearsed on one computer 2026-12-28). Not rehearsed: the push and its deploys, the
+    live server, Playgama and iOS with the switch on. The kill switch's way back to the open field
+    (`field`) has not been heard by a real page on the live server (docs/rollback.md "Status of the
+    levers"), which step 1 of the checklist asks for;
+  - never played on a real phone, and the frame rate is not measured again under Y3's horde sizes
+    (docs/yard.md);
+  - known soft spots in the numbers: a few stages take the bots about five tries, the last yard of
+    chapters 13 and 18's stages 3 and 5 ends on its clock, hard chapter 20's `HARD_HURT` stays at
+    115 (the owner's call, 2026-12-29);
+  - what to read two weeks after it: yard-design.md section 14, the Y5 row;
+  - **Y6**, online co-op on yards, is a plan only ([coop.md](coop.md)).
+- **Hosts behind `main`**: the iOS app has had no hot update since 2026-12-15 (a5017831), and iOS
+  1.1 itself is 3008d7b1; Playgama's builds are uploaded by hand and the last one made is 318227af
+  (2026-12-22). Neither has the fixes after those dates. Not recorded in the repository: which build
+  Playgama's page serves today.
 
 - **D3, release and real devices** (needs the owner's hands; runs before each release):
   - not yet seen on a real phone: the novice's flying kick, the first-run kick hint, the iOS
@@ -109,18 +162,13 @@ they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the
   - replay collection (`COLLECT` in `server/src/replayShelf.ts`) runs at 100 % until 2027-03-31
     (extended on 2026-12-08);
   - R7's production steps: the off-site R2 bucket, the repository's watch secret and variable
-    (docs/rollback.md "Status of the levers");
-  - R6's first push: the Secret `SERVER_DEPLOY_HOST` set before it (docs/release.md "First push
-    after the CI hardening").
+    (docs/rollback.md "Status of the levers"; `WATCH_ENABLED` is still not set on 2026-12-30, so
+    `watch.yml` skips).
 - **Stances**: daily tasks keep the device's local midnight (decided 2026-12-10); no dye purchase
   on iOS for now, decided by the dyes' use on the dash's Economy section (docs/design.md "Open
   questions (undecided)"); docs/kick.md "Still open".
 - **Not built, on purpose**: jade packs and a paid battle pass (docs/economy.md "Ads and
-  monetization"); online co-op is a plan only ([coop.md](coop.md)).
-- **Yards (being built, in no release)**: a run becomes a stage of five walled yards, 5–6 minutes, a
-  chapter five stages ([yard-design.md](yard-design.md), 2026-12-24; build order Y1–Y6 and the
-  checks that gate each step in its sections 13 and 14). The rules (Y1) and the obstacles (Y2) are built, on the
-  branch `yard-prototype` only ([yard.md](yard.md)).
+  monetization").
 - **iOS deep link, then In-App Events**: the 1.1 event ("The Holy Kick Is Here", 6847541827, kept
   as a draft) was dropped on 2026-12-16 because App Review requires an event deep link and the app
   claims no URL scheme or universal link. A later shell build adds one (Capacitor's `appUrlOpen`,
@@ -129,4 +177,4 @@ they play; the `kickhint` arms (docs/experiments.md "kickhint"). Then retest the
 - **Art left in section 15**: the paper slips for panel content, prices on lacquer buttons, the
   eave line on the bars and a few hard-coded fills (docs/art-direction.md section 15 step 4).
 
-Not recorded: anything planned after the big update beyond reading its data.
+Not recorded: anything planned after the yards' release beyond reading its data and Y6.
