@@ -225,6 +225,59 @@ landscape. Added one after another on Y1's rules and the same 24 seeds a chapter
 
 The plan for the cards is to deepen the spells it has, take the passives their evolutions need, and take Alms Rice.
 
+## The Merchant's door
+
+**It was a losing choice, and since 2026-12-29 its cleared yard pays a free pick**, which brings it inside the line. This section is the measurement
+behind that; "today" in it is the door before the pick. Stage 3 of chapters 3, 8, 13 and 18, the casual bot, by the `signs` line's method: he takes the sign wherever
+it shows, against his own choice on the same seeds, counting only the runs where he took it. In points of runs won, ± one standard error
+of the paired difference, the runs in brackets. The line allows 12.
+
+| Sign | Seeds | Portrait | Landscape | Both |
+|---|---|---|---|---|
+| Merchant | 192 | **−14.0 ± 3.3** (215) | −5.9 ± 3.5 (220) | −9.9 ± 2.4 (435) |
+| Merchant | the first 96 | −16.4 ± 4.6 (116) | −6.0 ± 4.9 (117) | −11.2 ± 3.4 (233) |
+| Medicine | 96 | −10.2 ± 2.1 (323) | −8.7 ± 2.1 (323) | −9.4 ± 1.5 (646) |
+| Blood | 96 | −4.6 ± 5.5 (108) | −2.7 ± 5.5 (110) | −3.7 ± 3.9 (218) |
+| Stele | 96 | −4.4 ± 3.4 (136) | −11.0 ± 4.4 (136) | −7.7 ± 2.8 (272) |
+
+The seeds are 9000 to 9095, and for the Merchant 9096 to 9191 as well, the same in every chapter. So it lost, by about 10 points, and in portrait it was over the
+line. The Medicine loses as surely, but inside it. The skilled bot wins 93 % with the Merchant and 95 % without (−2.1 ± 1.6, 234 runs):
+he has no wins to lose there.
+
+**Why: the door is weak, not the shopper.** From the 233 runs of the first 96 seeds:
+
+- **The wares are worth next to nothing at a cleared yard.** The casual bot bought in 227 shops: the wine 146 times, the reroll 73, the tea 8. He has 93 % of
+  his health there on average (under 60 % in 10 of 227), so the tea has nothing to heal; the kick is 59 % charged when he takes the wine;
+  he uses 0.14 rerolls a run and has two for free.
+- **Shopping better does not help.** Against today's Merchant on the same runs, buying nothing costs 2.1 ± 1.9 points, and getting **all three wares
+  at once** changes −0.4 ± 2.1. With all three the door still stands at −11.6 ± 3.3 (portrait −15.5).
+- **What it displaces lasts.** It pushes out the Coin (153 of 435 runs), the Sutra (150) and the Medicine (130). Instead of the Coin it costs 15.7 ± 4.0 points,
+  instead of the Sutra 8.7 ± 4.0, instead of the Medicine 3.8 ± 4.5. Its yard is the plain horde with neither a pick nor more gems, so he
+  ends 0.8 levels lower, and most of the runs it loses are lost in the hall.
+- **Copper plays no part.** The price is settled after the run and never stops a purchase, so none is left over in a run and no price can
+  move this line. (Until later that day a stage did not settle it at all: the wares were free, and what the Coin, the Bell and the
+  Stele promise was never paid. `stagePay` now does both, yard-design.md "What a stage pays".)
+
+**What would mend it**, each tried in a copy of the engine on 192 seeds; the free pick is the one adopted. The last two columns are the bot's wins over all 768 runs a screen
+of stage 3, whether the door showed or not, portrait / landscape; today 53.1 / 51.2 % for the usual casual bot, 49.0 / 49.5 % for the one who takes the Merchant.
+
+| Change | Portrait | Landscape | Both | Against today's Merchant | Usual bot | Takes the Merchant |
+|---|---|---|---|---|---|---|
+| none | −14.0 ± 3.3 | −5.9 ± 3.5 | −9.9 ± 2.4 | | 53.1 / 51.2 % | 49.0 / 49.5 % |
+| its cleared yard pays one free pick | −6.5 ± 3.6 | +2.3 ± 3.2 | −2.1 ± 2.4 | +7.8 ± 2.3 | 53.1 / 51.2 % | 51.0 / 51.8 % |
+| its mobs leave 150 % of the gems | −5.1 ± 3.4 | +1.4 ± 3.2 | −1.8 ± 2.3 | +8.0 ± 2.3 | 53.1 / 51.0 % | 51.4 / 51.6 % |
+| 125 % of the gems | −7.4 ± 3.6 | −2.3 ± 3.2 | −4.8 ± 2.4 | +5.1 ± 2.5 | 53.1 / 51.2 % | 50.8 / 50.5 % |
+
+- Both of the first two bring it inside the line on both screens; chance does not let them be told apart. Neither moves stage 3: the usual casual bot
+  walks through that door in 2 of 2993, since a safe sign always comes first for him.
+- **Adopted: the free pick**, `SIGN_YARD.picks.merchant: 1`, dealt after his wares, whether or not he buys. It is the smaller change and the one a player
+  sees. The engine with it plays the same runs as the copy that was measured (138 of 138 compared).
+  Its price: the Merchant then pays what the Sutra pays, and the wares on top, and they cost their copper (2 or 3 waves a ware).
+- The gems need a second rule beside the Coin's, and the door then does what the Coin's does.
+
+**The seeds matter as much as the door.** On these 192 the casual bot wins stage 3 in 53 % of his runs, landscape 51; the 96 seeds of `cells` gave 58 and 57 with the
+same engine, and give them again.
+
 ## The journey
 
 `npm run journey -- stages` plays whole journeys through the hundred stages (`client/src/meta/stageJourney.ts`,
@@ -237,11 +290,16 @@ save knows stages (Y4). `seeds=6 days=90` says how many journeys and how long, `
   the last row for the rest). A hundred stages take seconds then, not hours: the way to see what a win rate, a pay or a drop comes to in days.
   `grit=3` is what a loss there adds to the next try's win rate, in points, `clean=55` the clears in a hundred that bring the third star. Both are
   measured: with the first guesses, 1 and 30, the model came out a week later than the bots.
-- **What it comes to** (2026-12-29, 13 journeys, seeds 61 to 73): chapter 20 on day 60 in the median, 52 to 63 in all; chapter 1 on day 2 (1 to 3),
-  chapter 3 on day 6 (5 to 11), chapter 5 on day 12, chapter 10 on day 28 (24 to 31), chapter 15 on day 44. 476 runs, 38 minutes a day,
-  38 hours in all, 294 of the 300 stars. Just before the seven numbers of that day ("Every stage its row") the same seeds took 62 days (58 to 73)
+- **What it comes to** (2026-12-29, 13 journeys, seeds 61 to 73, the doors' copper paid): chapter 20 on day 59 in the median, 52 to 62 in all;
+  chapter 1 on day 2 (1 to 3), chapter 3 on day 6 (5 to 9), chapter 5 on day 11, chapter 10 on day 27 (24 to 32), chapter 15 on day 44.
+  468 runs, 38 minutes a day, 37 hours in all, 295 of the 300 stars.
+- **What the doors' copper does to it.** They bring the casual bot 3.1 waves of copper a run on average, beside the 18 his yards pay: 17 % more
+  (300 runs with the journey's gear, chapters 2, 5, 9, 13 and 17; none came out below 0, since he hardly ever visits the Merchant).
+  The same seeds without it, earlier that day, took 60 days (52 to 63) and 476 runs, one day more, which is within chance.
+  `modelPlays` draws no doors.
+- **Earlier the same day**: just before the seven numbers of that day ("Every stage its row") the same seeds took 62 days (58 to 73)
   and seeds 41 to 53 took 61 (52 to 68); on 2026-12-27, before the set waves and the late mobs, 60 and 61.
-- **`yardGear.json` still describes the middle hero**: made anew from these journeys, each stat stays within a point or two of the file in the mean
+- **`yardGear.json` still describes the middle hero**: made anew from the 60-day journeys, each stat stays within a point or two of the file in the mean
   over the hundred stages, and the sutras are the same everywhere. Single chapters differ by up to 17 points of attack or magnet,
   up and down. The file was left as it is.
 - **`gear`** writes what the hero brought to each stage (the median of the journeys) into `yardGear.json`. The stages are tuned

@@ -157,7 +157,7 @@ A sign says two things: what waits in the next yard and what clearing it pays.
 | **Medicine** | half the health back as he walks in, then the plain horde | full health | always |
 | **Coin** | a swarm yard: mobs of half the health that leave half again as many gems | one more yard's copper | the second run |
 | **Elite** | one elite more, hunted for its cards | two picks, when that elite falls (not when the yard is cleared): one that lives follows him to the next yard and pays there; the hall takes it, and its picks, away | 1-2 |
-| **Merchant** | the plain horde | the wandering merchant's two wares, for the run's copper | 1-2 |
+| **Merchant** | the plain horde | the wandering merchant's two wares, for the run's copper, then a free pick, bought or not | 1-2 |
 | **Blood altar** | the plain horde | give half the health for two picks, or walk on | chapter 1 cleared |
 | **Bell** | the trial runs in it (fell 200 in 20 s, or no blow for 15 s) | one more yard's copper if won | chapter 1 cleared |
 | **Stele** | a curse from here to the stage's end | the curse's copper (half a yard's for every yard cleared under it) | chapter 2 |
@@ -306,7 +306,8 @@ or differs from it:
 
 - **Copper per minute stays.** A cleared yard pays 40 × the chapter's multiplier, so a stage pays 200
   in chapter 1 for about 5.5 minutes where the chapter paid 500 for 13. A lost stage pays its cleared
-  yards: every session pays, however short.
+  yards: every session pays, however short. The doors bring the casual bot 17 % on top (3.1 waves a run to the yards' 18);
+  the journey's length hardly notices (P9).
 - **Gear drops per minute stay**: a stage's drop chances are the chapter's scaled by its length; a
   chapter's fifth stage always drops one.
 - **Chests**: one per stage on its first clear, five a chapter as now (they replace the chests of waves
@@ -327,7 +328,11 @@ or differs from it:
   where the hall's foe fell. The run's `run_end` is sent as the strip comes up (`RunFlow.tellStage`), and
   `endStage` in `ui/shell/run/stageEnd.ts` pays and keeps it in the same moment, so a page closed on the strip loses nothing.
 - **What a stage pays** *(built 2026-12-27, `settleStage` in `client/src/meta/stageSettle.ts`)*. Copper, xp and drops are
-  `stagePay`'s, reckoned on the save as it was before the clear; a lost stage pays the yards it cleared. They go
+  `stagePay`'s, reckoned on the save as it was before the clear; a lost stage pays the yards it cleared. **The doors' copper**
+  (the run's `variety.copper`: + Coin, Bell, Stele and the altar's mark, − the Merchant's wares) is settled with it as in a chapter run
+  *(since 2026-12-29)*: in waves of copper, with training's bonus, won or lost, never below none. The strip's copper includes it, and the
+  results name it on their "Wayside" line. A ware costs 2 or 3 waves where a yard pays 4, so a run that buys much and falls early may be paid
+  no copper. They go
   into one save with the clear and the grit. The grit belongs to the first uncleared stage alone, in and out: only there
   does it strengthen the hero, only a loss there adds to it, only its clear ends it. Won or lost, the stage counts what a
   chapter's run counts, by the same code (`creditRun` in `progress.ts`, `payRun` in `ui/shell/run/runResults.ts`): runs,
@@ -491,10 +496,10 @@ set waves and the late mobs in, and seven numbers of `engine/stageRows.ts` moved
 | P6 | **Passes**, all 46 plans (Y2) | Each plan under all four yards against the same stage with open ones: kills a minute 91 to 102 %, mobs on screen 92 to 104 %, landscape 92 to 103 %, 96 to 106 %. **Not as first asked:** "every mob within 6 s" fails without a stone in sight (77 to 87 % of the mobs of an open yard take longer), so the line compares: at most 5 points more of them are late among the stones, landscape 3 |
 | P7 | Numbers only: **density makes the mowing**, walls do not | Kills a minute in chapter 1: open field 1028, open field at 250 % 2077, empty yard 1989; landscape 991, 1990, 1694 |
 | P8 | **Passes** | Median 2.9 s, p90 4.4 s; landscape 2.9 s, 4.6 s |
-| P9 | **Passes** | Chapter 20 on day 60 in the median of 13 journeys (52 to 63; 2026-12-29). 476 runs, 38 minutes a day |
+| P9 | **Passes** | Chapter 20 on day 59 in the median of 13 journeys (52 to 62; 2026-12-29, the doors' copper paid; 60 without). 468 runs, 38 minutes a day |
 | Crowd | **Passes** | 26 to 33 mobs on screen, 183 to 310 % of the open map's, landscape 45 to 57, 229 to 327 %. Kills a minute 345 to 664 %, landscape 270 to 530 %. The first yard alone 100 to 143 % of its stage, landscape 92 to 127 % |
 | Yards | **Passes**, every stage by itself, 1-1, 1-3 and 1-5 too | Yards 51 to 72 s, landscape 58 to 72 s. The hall 11 to 19 % of the run with 63 to 94 % of yard 4's mobs, landscape 12 to 20 %, 57 to 78 %. The whole 5:06 to 5:25, p90 at most 5:58, landscape 5:08 to 5:31, 6:20 |
-| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2 |
+| Signs | **Passes**; the Elite's door stands at the edge | Stage 3, casual, portrait / landscape, in points: Sutra 0 / 0, Medicine −9 / −9, Coin −1 / 0, Elite +12 / +10, Merchant −11 / −8, Bell −3 / −6, Blood −1 / +3, Stele −7 / −2, Mark −9 / −2. The Merchant failed in portrait on 192 seeds, −14; since 2026-12-29 its yard pays a free pick: −7 / +2 (below) |
 | Hard rules | **Pass** | Of the empty yard's kills and mobs on screen the mover keeps 92 % or more, landscape 99 % or more. The still and corner bots fell 37 to 64 % of the mover's kills, landscape 42 to 70 % |
 
 **The lines again, 2026-12-29**, with the set waves and the late mobs in (`npm run yard -- lines`, 24 seeds; none of its stages is one whose number
@@ -502,12 +507,16 @@ moved that day). P3, P4, P8, crowd, yards, hall, mow and stand pass on both scre
 
 - **P2, stage 3: at the upper edge.** On 96 seeds (from 9000) the casual bot, the Sutra first, wins 46, 64, 59 and 63 % in chapters 3, 8, 13 and 18, landscape
   55, 50, 61 and 61 %, where the line asks for 40 to 60. Every miss is within chance, but the mean went from about 51 to 58 %, landscape about 57. The skilled bot
-  stays over 80 %. The rows were left: a little easy, and no row is off by itself.
+  stays over 80 %. The rows were left: a little easy, and no row is off by itself. The seeds are part of it: on 192 others the same numbers give
+  53 %, landscape 51.
 - **P1 passes but in 18-5 landscape** (58 against 50 %); on 96 seeds it passes there too, 43 against 52 %, and 46 against 47 % in portrait, still the closest.
 - **Length:** the median win of 1-5 and 13-1 in portrait is 18 and 2 seconds under the five minutes.
-- **Signs: four of eighteen are over 12 points**, on 30 to 78 runs each: the Merchant −21 and the Medicine −13 in portrait (−5 and −4 in landscape), the Blood
-  +13 (−7), the Stele +15 (−6 in portrait). They fall on one screen only and mostly change sign, but the Merchant has cost wins in every
-  measurement: the one to measure on 96 seeds.
+- **Signs: every door passes, the Merchant since its yard pays a free pick.** On these 24 seeds four of eighteen were over 12 points, on 30 to 78 runs
+  each: the Merchant −21 and the Medicine −13 in portrait (−5 and −4 in landscape), the Blood +13 (−7), the Stele +15 (−6 in portrait).
+  On more seeds only the Merchant stayed over: −14.0 ± 3.3 in portrait on 192 seeds, −5.9 ± 3.5 in landscape (± is the standard error). The
+  Medicine is at −10 / −9, the Blood at −5 / −3, the Stele at −4 / −11 on 96. It was the door that was weak, not the bot that shopped badly: its yard
+  paid nothing that lasts, and all three wares at once did not mend it. **Adopted the same day:** a free pick for its cleared yard,
+  `SIGN_YARD.picks.merchant: 1`, which brings it to −6.5 ± 3.6 and +2.3 ± 3.2 ([yard.md](yard.md) "The Merchant's door").
 
 **What Y1 had passed too easily.** It judged stage 3 only, by the gear of the chapter's first visit. Its length line passed
 by putting 1-1, where every run is won, in with stage 3. Its P3 checked less than the table asked for (neither the hall nor the single yard).

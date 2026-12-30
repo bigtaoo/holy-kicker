@@ -105,6 +105,8 @@ export interface YardRunStats {
   /** The elites and the bosses he felled. */
   elites: number;
   bosses: number;
+  /** Waves of copper a stage's doors paid him, less what the Merchant took. */
+  wayside: number;
 }
 
 export const WALL_ZONE = toFp(200);
@@ -213,7 +215,7 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
   bot.want = setup?.sign;
   const r: YardRunStats = { won: false, timeout: false, wave: 1, level: 1, seconds: 0, kills: 0, hurt: 0, screen: 0, near: 0, moving: 0,
     wallTime: 0, wallHurt: 0, yards: [], late: 0, yard: 0, rooms: [], most: 0, mobs: 0, slow: 0, doors: [], signs: [], alive: false,
-    gateTime: 0, hurtBy: {}, lowest: 100, marks: [], elites: 0, bosses: 0 };
+    gateTime: 0, hurtBy: {}, lowest: 100, marks: [], elites: 0, bosses: 0, wayside: 0 };
   let samples = 0;
   const track = follow(r);
   let opened = 0;
@@ -281,6 +283,7 @@ export function playYard(field: YardField, style: BotStyle, seed: number, wide: 
   r.level = s.players[0].level;
   r.seconds = s.tick / TICK_RATE;
   r.lowest = s.players[0].lowest;
+  r.wayside = s.variety?.copper ?? 0;
   r.screen /= Math.max(1, samples);
   r.near /= Math.max(1, samples);
   r.moving = (r.moving * 100) / ticks;

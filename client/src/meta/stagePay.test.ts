@@ -26,6 +26,24 @@ describe('what a stage pays', () => {
     expect(stagePay(SAVE, run({ won: false, yards: 0 }), never)).toMatchObject({ copper: 0, xp: 0, stars: 0, drops: [], grit: false });
   });
 
+  it("adds the doors' waves of copper, with training's bonus, and takes the wares' price down to nothing", () => {
+    // the Coin's yard, then the same with tea and wine bought on the way
+    expect(stagePay(SAVE, run({ wayside: 4 }), never)).toMatchObject({ copper: 240, wayside: 40 });
+    expect(stagePay(SAVE, run({ chapter: 5, wayside: -1 }), never)).toMatchObject({ copper: 190 * chapterMul(5),
+      wayside: -10 * chapterMul(5) });
+    const trained = { ...SAVE, trained: BALANCE.training.nodes };
+    const plain = stagePay(trained, run(), never);
+    const coin = stagePay(trained, run({ wayside: 4 }), never);
+    expect(plain.copper).toBeGreaterThan(200);
+    expect(coin.wayside).toBe(Math.round(plain.copper / 5));
+    expect(coin.copper).toBe(plain.copper + coin.wayside);
+    // one yard cleared, all three wares bought
+    expect(stagePay(SAVE, run({ won: false, yards: 1, wayside: -8 }), never)).toMatchObject({ copper: 0, wayside: -80 });
+    // the doors pay copper alone
+    const { copper: _c, wayside: _w, ...rest } = stagePay(SAVE, run({ wayside: 8 }), never);
+    expect(stagePay(SAVE, run(), never)).toMatchObject(rest);
+  });
+
   it('opens a chest on the first clear alone, a richer one from stage to stage', () => {
     BALANCE.chests.forEach((c, i) => {
       expect(stagePay(SAVE, run({ stage: i + 1 }), never).chest).toEqual({ copper: c.copper, jade: c.jade });

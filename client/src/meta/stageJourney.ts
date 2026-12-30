@@ -50,6 +50,8 @@ export interface StageOutcome {
   kills: number;
   elites: number;
   bosses: number;
+  /** Waves of copper his doors paid, less what the Merchant took. */
+  wayside: number;
 }
 
 export interface StagePlan extends LobbyPlan {
@@ -85,7 +87,7 @@ export function botPlays(style: BotStyle): (run: StageTry) => StageOutcome {
   return ({ seed, chapter, stage, first, bonus, sutras, relic, monk }) => {
     const r = playYard('stage', style, seed, false, { chapter, stage, ...(first ? { first } : { bonus, sutras }), relic, monk });
     return { won: r.won, yards: r.won ? PER : Math.max(0, r.yard - 1), seconds: r.seconds, lowest: r.lowest, kills: r.kills,
-      elites: r.elites, bosses: r.bosses };
+      elites: r.elites, bosses: r.bosses, wayside: r.wayside };
   };
 }
 
@@ -107,7 +109,7 @@ export function modelPlays(model: StageModel, seed: number): (run: StageTry) => 
     // a lost run ends in the last two yards or the hall more often than not
     const yards = won ? PER : Math.min(4, Math.floor(1 + 4 * Math.sqrt(rand())));
     return { won, yards, seconds: won ? 325 : 45 + yards * 65, lowest: won && rand() * 100 < model.clean ? 60 : 20, kills: 160 * yards,
-      elites: 1 + Math.floor(yards / 2), bosses: won ? 1 : 0 };
+      elites: 1 + Math.floor(yards / 2), bosses: won ? 1 : 0, wayside: 0 };
   };
 }
 
@@ -166,7 +168,8 @@ export function stageJourney(plan: StagePlan, play: (run: StageTry) => StageOutc
           monk: s.monk });
         runs++;
         minutes += o.seconds / 60;
-        const pay = stagePay(s, { chapter, stage, hard: false, won: o.won, yards: o.yards, lowest: o.lowest, revived: false, fresh }, rand);
+        const pay = stagePay(s, { chapter, stage, hard: false, won: o.won, yards: o.yards, lowest: o.lowest, revived: false, fresh,
+          wayside: o.wayside }, rand);
         const relics = unlockedRelics(s);
         let { level, xp } = s;
         for (xp += pay.xp; xp >= xpToNext(level); level++) xp -= xpToNext(level);

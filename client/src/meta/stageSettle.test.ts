@@ -131,6 +131,21 @@ describe('a lost stage', () => {
 });
 
 describe('any finished stage', () => {
+  it.each([true, false])("pays or charges the doors' copper, and names their share (won: %s)", (won) => {
+    const before = player(1);
+    const [none, coin, wares] = [undefined, 4, -5].map((wayside) => settleStage(before, run(1, 2, { won, yards: 3, wayside }), NONE));
+    expect(none.reward.wayside).toBe(0);
+    expect(coin.reward.wayside).toBeGreaterThan(0);
+    expect(wares.reward.wayside).toBeLessThan(0);
+    for (const { save, reward } of [none, coin, wares]) {
+      expect(reward.copper).toBe(none.reward.copper + reward.wayside);
+      expect(save.copper).toBe(before.copper + reward.copper);
+      // the Stele's pay is in the doors' copper already
+      expect(reward.curses).toBe(0);
+      expect({ ...save, copper: 0 }).toEqual({ ...none.save, copper: 0 });
+    }
+  });
+
   it.each([true, false])('counts what a run on the open field counts (won: %s)', (won) => {
     const before = player(1);
     const { save, reward } = settleStage(before, run(1, 2, { won, yards: 3, kills: 120, foes: ['jar'], evolved: [] }), NONE);

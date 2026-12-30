@@ -230,6 +230,25 @@ describe('behind the doors', () => {
     expect(r.copper).toBe(-VARIETY.merchant.price[wares[0] as keyof typeof VARIETY.merchant.price]);
   });
 
+  it('Merchant pays a free pick for its yard as well, dealt after his wares, bought or not', () => {
+    for (const buys of [true, false]) {
+      const r = new Run(stage(1, 2), [['merchant'], ['sutra']]).enter();
+      expect(r.st.picks).toEqual([0]);
+      r.clear();
+      expect(r.st.picks).toEqual([SIGN_YARD.picks.merchant]);
+      const hands: string[][] = [];
+      r.pick = (ids) => {
+        hands.push(ids);
+        return buys || !ids.includes('walk') ? 0 : ids.indexOf('walk');
+      };
+      r.until(() => hands.length === 2);
+      expect(hands[0]).toContain('walk');
+      expect(hands[1]).not.toContain('walk');
+      expect(r.st.picks).toEqual([0]);
+      if (!buys) expect(r.copper).toBe(0);
+    }
+  });
+
   it('Blood altar trades half the health for its picks, or nothing', () => {
     for (const id of ['blood', 'walk']) {
       const r = new Run(stage(2, 1), [['blood'], ['medicine']]).enter().clear();
