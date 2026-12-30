@@ -26,6 +26,8 @@ export const monkSitesTr: Table<typeof monkSitesEn> = {
       reroll: { name: 'Yedek yenileme', desc: 'Bir kart yenilemesi daha' },
     },
     price: '{n} bakır',
+    paid: 'Bu turun bakırından düşülür',
+    full: 'Canın zaten dolu',
     give: { name: 'Kan ver', desc: 'Canının %{n} kadarını kaybet', more: 'sonra bir kart seç', moreMany: 'sonra {n} kart seç' },
     walk: { name: 'Devam et', desc: 'Hiçbir şey alma' },
     curse: {

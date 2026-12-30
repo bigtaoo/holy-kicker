@@ -118,8 +118,10 @@ Numbers in `AFFIX` (`engine/acts.ts`), drawn badges in `game/affixBadge.ts` like
   signs are cool: a frost elite's cyan ring on the ground at its slowing radius, a blink's pale violet
   circle filling where it will land.
 - **The offer**: the card panel as for a shrine, with titles *Wandering merchant*, *Blood altar*,
-  *Curse stele*; a ware card shows its price in copper, a curse card its rule and its pay ("+n copper a
-  wave from now on").
+  *Curse stele*; the merchant's says under its title that the wares are paid from this run's copper; a ware
+  card shows its price in copper (the tea's also that a hero at full health has nothing to heal), a curse
+  card its rule and its pay ("+n copper a wave from now on"). A hand no level dealt (a yard's free pick,
+  the altar's, the shrine's insight) is headed *Bonus pick!* instead of *Level up!* (`runWatch.ts`).
 - **The HUD** (`ui/hud/hudVariety.ts`): a trial's bar and count in the boss bar's row (portrait: it
   takes the build strip's row under the bead bar; landscape top centre), hidden while a boss stands;
   held curses as vermilion seals stacked up the right side; a word when a site appears ("A merchant

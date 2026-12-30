@@ -238,7 +238,7 @@ function evolveText(id: SpellId | RelicId, form: FormId | undefined): CardText {
  */
 export function cardText(card: Card, p: Player, ins: readonly InscriptionId[] = [], perWave = 0, trade = 1): CardText {
   if (card.kind === 'shrine') return shrineText(card.id);
-  if (card.kind === 'wayside' || card.kind === 'curse') return siteText(card, perWave, trade);
+  if (card.kind === 'wayside' || card.kind === 'curse') return siteText(card, perWave, trade, p.hp >= p.maxHp);
   // a relic's awakening reads its form; a spell's evolution has none
   if (card.kind === 'evolve') return evolveText(card.id as SpellId | RelicId, isRelic(card.id) ? p.form : undefined);
   const levelTag = (level: number) => t('card.level', { a: level, b: level + 1 });

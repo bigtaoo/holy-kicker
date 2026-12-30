@@ -163,6 +163,8 @@ export class RunWatch {
   private clearWait: number | null = null;
   /** The offer whose cards the HUD shows; null when none are up. */
   private shownOffer: readonly Card[] | null = null;
+  /** The hero levelled up since the last pick, so the hand up is that level's; true for a hand already up when the watch begins. */
+  private levelled = true;
   tutorial: Tutorial | null;
   /** Level-ups left that take a card by themselves (the first run's opening, BALANCE.firstRun). */
   private autoPicks: number;
@@ -245,6 +247,9 @@ export class RunWatch {
         this.game.slowMo();
         this.hud.say(t('card.gained', { name: cardText({ kind: e.kind, id: e.id }, this.game.engine.state.players[0]).name }));
       }
+      // a pick or a skip ends its level's hand; the next level's, dealt in the same tick, says so after it
+      if ((e.type === 'pick' || (e.type === 'cards' && e.action === 'skip')) && e.owner === 0) this.levelled = false;
+      if (e.type === 'levelUp' && e.owner === 0) this.levelled = true;
       if (e.type === 'hallFoe') this.hud.say(hallFoes(this.game.engine.state));
       if (e.type === 'wayside') this.wayside(e.kind, e.result);
       // a pick that lights a synergy tier says which (docs/cards.md)
@@ -372,7 +377,7 @@ export class RunWatch {
         // the hand-picked one says its name with its blast (see)
         if (!p.hand) hud.say(t('card.gained', { name: cardText(p.offer[i], p).name }));
       } else {
-        const title = offerTitle(s);
+        const [title, sub] = offerTitle(s, this.levelled);
         const ins = this.game.engine.state.config.inscriptions ?? [];
         const texts = p.offer.map((c) => cardText(c, p, ins, d.perWave, bloodPicks(this.game.engine.state.config)));
         // the evolution badge, explained on the first card that wears one and has a line to spare (and no inscription note)
@@ -384,11 +389,14 @@ export class RunWatch {
         // the first run's first card of its own: the hand comes sooner, and the pick blasts the crowd
         const hand = actionable(p) ? { ...actionsLeft(s, p), heal: cardRules(s.config).skipHeal } : null;
         // a site's hand wears no suggestion: its trade is the player's to weigh
-        hud.showOffer(title, texts, fixed ? -1 : suggestCard(p, !!this.d.steer, ins), !!this.d.novice && !fixed, p.hand, hand);
+        hud.showOffer(title, texts, fixed ? -1 : suggestCard(p, !!this.d.steer, ins), !!this.d.novice && !fixed, p.hand, hand, sub);
       }
-    } else if (p.offer.length === 0 && this.shownOffer) {
-      this.shownOffer = null;
-      hud.hideOffer();
+    } else if (p.offer.length === 0) {
+      this.levelled = false;
+      if (this.shownOffer) {
+        this.shownOffer = null;
+        hud.hideOffer();
+      }
     }
     if (s.outcome === 'playing' && this.downShown) {
       this.downShown = false;
@@ -451,12 +459,16 @@ export class RunWatch {
   }
 }
 
-/** An offer's title: a shrine's blessing, a wayside site's trade (by what its cards are) or a level-up. */
-function offerTitle(s: SimState): string {
+/**
+ * An offer's title: a shrine's blessing, a wayside site's trade (by what its cards are), a level-up, or
+ * without one (`levelled`) a bonus pick: a yard's, the altar's, the shrine's insight. The merchant's comes
+ * with a line of its own under it: what the wares are paid from.
+ */
+function offerTitle(s: SimState, levelled: boolean): [title: string, sub?: string] {
   const offer = s.players[0].offer;
-  if (offer[0].kind === 'shrine') return t('card.shrine');
-  if (offer.some((c) => c.kind === 'curse')) return t('site.title.stele');
-  if (offer.some((c) => c.kind === 'wayside' && c.id === 'blood')) return t('site.title.blood');
-  if (offer[0].kind === 'wayside') return t('site.title.merchant');
-  return t('card.levelUp');
+  if (offer[0].kind === 'shrine') return [t('card.shrine')];
+  if (offer.some((c) => c.kind === 'curse')) return [t('site.title.stele')];
+  if (offer.some((c) => c.kind === 'wayside' && c.id === 'blood')) return [t('site.title.blood')];
+  if (offer[0].kind === 'wayside') return [t('site.title.merchant'), t('site.paid')];
+  return [t(levelled ? 'card.levelUp' : 'card.bonus')];
 }

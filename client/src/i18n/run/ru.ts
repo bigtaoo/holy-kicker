@@ -191,6 +191,7 @@ export const runRu: Table<typeof runEn> = {
       banHint: 'Нажми на заклинание или пассивку, чтобы убрать её из забега',
     },
     levelUp: 'Новый уровень!',
+    bonus: 'Бонусный выбор!',
     pickOne: 'Выбери одно',
     suggested: 'Совет',
     gained: 'Изучено: {name}',

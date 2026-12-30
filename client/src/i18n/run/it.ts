@@ -190,6 +190,7 @@ export const runIt: Table<typeof runEn> = {
       banHint: 'Tocca un incantesimo o un passivo per escluderlo dalla partita',
     },
     levelUp: 'Nuovo livello!',
+    bonus: 'Scelta bonus!',
     pickOne: 'Scegline uno',
     suggested: 'Consigliato',
     gained: 'Imparato: {name}',

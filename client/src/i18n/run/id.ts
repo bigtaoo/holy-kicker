@@ -190,6 +190,7 @@ export const runId: Table<typeof runEn> = {
       banHint: 'Ketuk mantra atau pasif untuk melarangnya di permainan ini',
     },
     levelUp: 'Naik level!',
+    bonus: 'Pilihan bonus!',
     pickOne: 'Pilih satu',
     suggested: 'Saran',
     gained: 'Dipelajari: {name}',

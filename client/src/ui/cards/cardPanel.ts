@@ -287,6 +287,7 @@ export function cardPanel(
   keys: { focus: number } | null = null,
   nudge: CardNudgeState | null = null,
   room = 0,
+  sub = t('card.pickOne'),
 ): CardPanel {
   const view = new Container();
   const shade = backdrop(f.w, f.h, PAPER_CARDS ? 0.78 : 0.7, PAPER_CARDS ? TEMPLE.nightDeep : 0x000000);
@@ -328,7 +329,8 @@ export function cardPanel(
   // the lit lacquer: the deep one sinks into the night shade behind the heading
   const swash = PAPER_CARDS ? swashUnder(heading, f.w - 40, TEMPLE.lacquerLit) : null;
   if (swash) view.addChild(swash.view);
-  const hint = label(t('card.pickOne'), 52, PAPER_CARDS ? TEMPLE.cream : COLORS.text);
+  const hint = label(sub, 52, PAPER_CARDS ? TEMPLE.cream : COLORS.text);
+  fit(hint, f.w - 80);
   hint.position.set(f.w / 2, top - 90);
   view.addChild(heading, hint);
   const headingY = heading.y;

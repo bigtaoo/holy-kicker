@@ -190,6 +190,7 @@ export const runPt: Table<typeof runEn> = {
       banHint: 'Toque num feitiço ou passivo para bani-lo nesta partida',
     },
     levelUp: 'Subiu de nível!',
+    bonus: 'Escolha extra!',
     pickOne: 'Escolha um',
     suggested: 'Recomendado',
     gained: 'Aprendido: {name}',

@@ -26,6 +26,8 @@ export const monkSitesVi: Table<typeof monkSitesEn> = {
       reroll: { name: 'Đổi thêm', desc: 'Thêm một lần đổi thẻ' },
     },
     price: 'Giá {n} đồng',
+    paid: 'Trừ vào đồng của lượt này',
+    full: 'Máu đang đầy',
     give: { name: 'Hiến máu', desc: 'Mất {n}% máu', more: 'rồi chọn một thẻ', moreMany: 'rồi chọn {n} thẻ' },
     walk: { name: 'Đi tiếp', desc: 'Không lấy gì' },
     curse: {

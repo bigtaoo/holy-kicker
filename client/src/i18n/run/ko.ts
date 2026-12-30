@@ -190,6 +190,7 @@ export const runKo: Table<typeof runEn> = {
       banHint: '주문이나 패시브를 누르면 이번 판에서 제외돼요',
     },
     levelUp: '레벨 업!',
+    bonus: '보너스 선택!',
     pickOne: '하나를 고르세요',
     suggested: '추천',
     gained: '습득: {name}',

@@ -15,6 +15,12 @@ describe('siteText', () => {
     expect(siteText({ kind: 'wayside', id: 'tea' }, 10).lines[0]).toContain(String(VARIETY.merchant.teaPercent));
   });
 
+  it('says on the tea alone that a whole hero has nothing to heal', () => {
+    expect(siteText({ kind: 'wayside', id: 'tea' }, 10).note).toBeUndefined();
+    expect(siteText({ kind: 'wayside', id: 'tea' }, 10, 1, true).note).toBe('You are at full health');
+    expect(siteText({ kind: 'wayside', id: 'wine' }, 10, 1, true).note).toBeUndefined();
+  });
+
   it('writes every curse rule with its numbers and the copper it pays a wave', () => {
     const pay = Math.round((10 * BALANCE.curseWavePercent) / 100);
     for (const id of CURSE_IDS) {

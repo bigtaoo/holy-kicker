@@ -32,6 +32,8 @@ export const corgiSitesEn: Table<typeof monkSitesEn> = {
       reroll: { name: 'Spare Reroll', desc: 'One more card reroll' },
     },
     price: 'Costs {n} bolts',
+    paid: "Paid from this run's bolts",
+    full: 'You are at full health',
     give: { name: 'Overcharge', desc: 'Lose {n}% of your health', more: 'then pick a card', moreMany: 'then pick {n} cards' },
     walk: { name: 'Move On', desc: 'Take nothing' },
     curse: {
@@ -71,6 +73,8 @@ export const corgiSitesZh: Table<typeof monkSitesEn> = {
       reroll: { name: '备用重抽', desc: '多一次卡牌重抽' },
     },
     price: '花费 {n} 螺丝',
+    paid: '从本局赚的螺丝里扣',
+    full: '生命已满',
     give: { name: '超载', desc: '失去 {n}% 生命', more: '然后选一张卡', moreMany: '然后选 {n} 张卡' },
     walk: { name: '离开', desc: '什么都不拿' },
     curse: {

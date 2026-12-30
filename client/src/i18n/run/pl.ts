@@ -191,6 +191,7 @@ export const runPl: Table<typeof runEn> = {
       banHint: 'Dotknij czaru lub pasywki, by zablokować ją w tej rozgrywce',
     },
     levelUp: 'Awans!',
+    bonus: 'Dodatkowy wybór!',
     pickOne: 'Wybierz jedno',
     suggested: 'Polecane',
     gained: 'Nauczono: {name}',

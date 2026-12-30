@@ -117,6 +117,21 @@ describe('the level-up card panel', () => {
     expect(chipY(['A row that runs so far', 'five'])).toBeGreaterThan(clear);
   });
 
+  it('asks for a pick under the title, or says the line it is given', () => {
+    const line = (sub?: string) => {
+      const all: string[] = [];
+      const walk = (n: Container) => {
+        if ('text' in n) all.push((n as Text).text);
+        for (const c of n.children) walk(c);
+      };
+      walk(cardPanel(FRAME, 'Level up', [text('A')], new Map(), () => {}, null, null, 0, sub).view);
+      return all;
+    };
+    expect(line()).toContain('Pick one');
+    expect(line('Paid later')).toContain('Paid later');
+    expect(line('Paid later')).not.toContain('Pick one');
+  });
+
   it("prints a card's teaching note under its effects in the quieter ink", () => {
     const card = { ...text('A'), note: 'Evolves with B' };
     const panel = cardPanel(FRAME, 'Level up', [card], new Map(), () => {});

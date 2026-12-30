@@ -25,6 +25,8 @@ export const monkSitesTh: Table<typeof monkSitesEn> = {
       reroll: { name: 'สุ่มใหม่สำรอง', desc: 'สุ่มการ์ดใหม่เพิ่ม 1 ครั้ง' },
     },
     price: 'ราคา {n} ทองแดง',
+    paid: 'หักจากทองแดงของรอบนี้',
+    full: 'พลังชีวิตเต็มแล้ว',
     give: { name: 'ถวายเลือด', desc: 'เสียพลังชีวิต {n}%', more: 'แล้วเลือกการ์ด', moreMany: 'แล้วเลือกการ์ด {n} ใบ' },
     walk: { name: 'เดินผ่าน', desc: 'ไม่รับอะไร' },
     curse: {

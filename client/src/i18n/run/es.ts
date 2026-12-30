@@ -191,6 +191,7 @@ export const runEs: Table<typeof runEn> = {
       banHint: 'Toca un hechizo o pasivo para vetarlo en esta partida',
     },
     levelUp: '¡Subes de nivel!',
+    bonus: '¡Elección extra!',
     pickOne: 'Elige uno',
     suggested: 'Recomendado',
     gained: 'Aprendido: {name}',

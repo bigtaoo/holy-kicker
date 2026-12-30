@@ -191,6 +191,7 @@ export const runVi: Table<typeof runEn> = {
       banHint: 'Chạm một phép hoặc nội tại để loại khỏi lượt này',
     },
     levelUp: 'Lên cấp!',
+    bonus: 'Chọn thêm!',
     pickOne: 'Chọn một',
     suggested: 'Gợi ý',
     gained: 'Đã học: {name}',

@@ -266,10 +266,10 @@ export class RunHud implements Screen {
   /**
    * The level-up or shrine cards under `title`, a hand tapping card `suggest` for a player who
    * hesitates (sooner if `soon`) and, if `tagged`, a tag on it from the start, and under them the
-   * actions `hand` allows; they stay until hideOffer.
+   * actions `hand` allows; `sub` takes the place of "Pick one" under the title. They stay until hideOffer.
    */
-  showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false, hand: HandActs | null = null): void {
-    this.offer.show(title, cards, suggest, tagged, soon, hand);
+  showOffer(title: string, cards: CardText[], suggest = 0, tagged = false, soon = false, hand: HandActs | null = null, sub?: string): void {
+    this.offer.show(title, cards, suggest, tagged, soon, hand, sub);
     // a pause that landed in the frame before the cards came up closes for real, or the run would
     // stay paused under them and the pick never step
     if (this.pause.shown) this.setPaused(false);

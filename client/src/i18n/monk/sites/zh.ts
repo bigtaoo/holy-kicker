@@ -25,6 +25,8 @@ export const monkSitesZh: Table<typeof monkSitesEn> = {
       reroll: { name: '备用重抽', desc: '多一次卡牌重抽' },
     },
     price: '花费 {n} 铜钱',
+    paid: '从本局赚的铜钱里扣',
+    full: '生命已满',
     give: { name: '献血', desc: '失去 {n}% 生命', more: '然后选一张卡', moreMany: '然后选 {n} 张卡' },
     walk: { name: '离开', desc: '什么都不拿' },
     curse: {

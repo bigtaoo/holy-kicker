@@ -26,6 +26,8 @@ export const monkSitesFr: Table<typeof monkSitesEn> = {
       reroll: { name: 'Relance en plus', desc: 'Une relance de cartes de plus' },
     },
     price: 'Coûte {n} cuivre',
+    paid: 'Pris sur le cuivre de cette partie',
+    full: 'Ta santé est au maximum',
     give: { name: 'Donner son sang', desc: 'Perds {n}% de ta santé', more: 'puis choisis une carte', moreMany: 'puis choisis {n} cartes' },
     walk: { name: 'Passer', desc: 'Ne rien prendre' },
     curse: {

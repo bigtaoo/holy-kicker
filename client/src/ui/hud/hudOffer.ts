@@ -32,6 +32,8 @@ export class HudOffer {
   /** The open cards; null when none are up. */
   cards: CardText[] | null = null;
   private title = '';
+  /** The line under the title; undefined for the panel's own ("Pick one"). */
+  private sub: string | undefined;
   /** Seconds since the cards opened (they rise in locked), and their panel in this layout. */
   private age = 0;
   private panel: CardPanel | null = null;
@@ -74,11 +76,13 @@ export class HudOffer {
     return this.cards !== null || this.hold > 0;
   }
 
-  /** Opens `cards` under `title`, with the actions `hand` allows; the caller redraws. */
-  show(title: string, cards: CardText[], suggest: number, tagged: boolean, soon: boolean, hand: HandActs | null = null): void {
+  /** Opens `cards` under `title` (and the line `sub`), with the actions `hand` allows; the caller redraws. */
+  show(title: string, cards: CardText[], suggest: number, tagged: boolean, soon: boolean, hand: HandActs | null = null,
+    sub?: string): void {
     this.nudge = { suggest, touched: false, tagged, soon };
     this.cards = cards;
     this.title = title;
+    this.sub = sub;
     this.age = 0;
     this.focus.focus = 0;
     this.picked = false;
@@ -98,7 +102,7 @@ export class HudOffer {
     this.panel = null;
     if (this.cards && !this.picked) {
       this.panel = cardPanel(f, this.title, this.cards, this.icons, (i) => this.pick(i), this.keys() ? this.focus : null, this.nudge,
-        this.hand ? ACT_ROOM : 0);
+        this.hand ? ACT_ROOM : 0, this.sub);
       this.panel.update(this.age);
       overlay.addChild(this.panel.view);
       const row = this.hand && cardActionRow(f, this.panel.bottom, this.hand, this.ad, this.banning, {

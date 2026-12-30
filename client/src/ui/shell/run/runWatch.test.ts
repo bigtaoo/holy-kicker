@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_RUN, Engine, FIRST_RUN_PICK, FP, TICK_RATE, WAVES, isEliteWave, type SimEvent } from '@hk/engine';
+import { DEFAULT_RUN, Engine, FIRST_RUN_PICK, FP, TICK_RATE, WAVES, isEliteWave, type Card, type SimEvent } from '@hk/engine';
 import { t } from '../../../i18n';
 import { BALANCE } from '../../../meta/balance';
 import type { RunPast } from '../../../meta/falls';
@@ -204,6 +204,57 @@ describe('RunWatch', () => {
     const { game, w } = watch(false);
     w.see([{ type: 'eliteDown', id: 1, x: 0, y: 0 }]);
     expect(game.slowMo).not.toHaveBeenCalled();
+  });
+
+  it('titles a hand by what dealt it: a level gained, or a bonus pick', () => {
+    const { game, hud, w } = watch(false);
+    const p = game.engine.state.players[0];
+    const deal = () => {
+      p.offer = [{ kind: 'spell', id: 'palm' }, { kind: 'spell', id: 'bolt' }];
+      w.update(1 / 30);
+      return hud.calls.showOffer.at(-1)![0];
+    };
+    const pick: SimEvent = { type: 'pick', owner: 0, kind: 'spell', id: 'palm' };
+    const level: SimEvent = { type: 'levelUp', owner: 0, level: 2 };
+    // a hand already up when the watch begins (a resumed run)
+    expect(deal()).toBe(t('card.levelUp'));
+    // two levels at once: the second hand comes in the first one's tick
+    w.see([pick, level]);
+    expect(deal()).toBe(t('card.levelUp'));
+    // rerolled, it stays that level's
+    w.see([{ type: 'cards', owner: 0, action: 'reroll' }]);
+    expect(deal()).toBe(t('card.levelUp'));
+    // a yard's pick straight after it, picked or skipped, and one after a while without cards
+    w.see([pick]);
+    expect(deal()).toBe(t('card.bonus'));
+    w.see([pick, level, { type: 'cards', owner: 0, action: 'skip' }]);
+    expect(deal()).toBe(t('card.bonus'));
+    p.offer = [];
+    w.update(1 / 30);
+    expect(deal()).toBe(t('card.bonus'));
+    // another hero's level is not this one's
+    w.see([{ ...level, owner: 1 }]);
+    expect(deal()).toBe(t('card.bonus'));
+  });
+
+  it("says under the merchant's title what the wares are paid from, and marks the tea a whole hero has no use for", () => {
+    const { game, hud, w } = watch(false);
+    const p = game.engine.state.players[0];
+    const wares = (): Card[] => [{ kind: 'wayside', id: 'tea' }, { kind: 'wayside', id: 'wine' }, { kind: 'wayside', id: 'walk' }];
+    const notes = () => (hud.calls.showOffer.at(-1)![1] as { note?: string }[]).map((c) => c.note);
+    p.offer = wares();
+    w.update(1 / 30);
+    expect(hud.calls.showOffer.at(-1)![0]).toBe(t('site.title.merchant'));
+    expect(hud.calls.showOffer.at(-1)![6]).toBe(t('site.paid'));
+    expect(notes()).toEqual([t('site.full'), undefined, undefined]);
+    p.hp = p.maxHp - 1;
+    p.offer = wares();
+    w.update(1 / 30);
+    expect(notes()).toEqual([undefined, undefined, undefined]);
+    // the altar takes blood, not copper: the panel's own line
+    p.offer = [{ kind: 'wayside', id: 'blood' }, { kind: 'wayside', id: 'walk' }];
+    w.update(1 / 30);
+    expect(hud.calls.showOffer.at(-1)![6]).toBeUndefined();
   });
 
   it('deals every card on a later run', () => {

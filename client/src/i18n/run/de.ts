@@ -191,6 +191,7 @@ export const runDe: Table<typeof runEn> = {
       banHint: 'Tippe einen Zauber oder ein Passiv an, um ihn für diesen Lauf zu sperren',
     },
     levelUp: 'Stufenaufstieg!',
+    bonus: 'Bonuswahl!',
     pickOne: 'Wähle eins',
     suggested: 'Tipp',
     gained: 'Gelernt: {name}',

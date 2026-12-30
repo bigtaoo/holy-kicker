@@ -190,6 +190,7 @@ export const runZh: Table<typeof runEn> = {
       banHint: '点一张卡，它本局不再出现',
     },
     levelUp: '升级！',
+    bonus: '额外选卡！',
     pickOne: '选择一项',
     suggested: '推荐',
     gained: '习得：{name}',

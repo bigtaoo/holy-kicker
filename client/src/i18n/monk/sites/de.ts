@@ -26,6 +26,8 @@ export const monkSitesDe: Table<typeof monkSitesEn> = {
       reroll: { name: 'Extra-Neuwurf', desc: 'Ein Karten-Neuwurf mehr' },
     },
     price: 'Kostet {n} Kupfer',
+    paid: 'Bezahlt vom Kupfer dieses Laufs',
+    full: 'Deine Gesundheit ist voll',
     give: { name: 'Blut geben', desc: 'Verliere {n}% Gesundheit', more: 'dann wähle eine Karte', moreMany: 'dann wähle {n} Karten' },
     walk: { name: 'Weitergehen', desc: 'Nichts nehmen' },
     curse: {

@@ -26,6 +26,8 @@ export const monkSitesPl: Table<typeof monkSitesEn> = {
       reroll: { name: 'Zapasowe losowanie', desc: 'Jedno losowanie kart więcej' },
     },
     price: 'Kosztuje {n} miedzi',
+    paid: 'Płacisz miedzią z tej rozgrywki',
+    full: 'Masz pełne zdrowie',
     give: { name: 'Oddaj krew', desc: 'Strać {n}% zdrowia', more: 'potem wybierz kartę', moreMany: 'potem wybierz {n} karty' },
     walk: { name: 'Idź dalej', desc: 'Nic nie bierz' },
     curse: {

@@ -26,6 +26,8 @@ export const monkSitesId: Table<typeof monkSitesEn> = {
       reroll: { name: 'Kocok ulang cadangan', desc: 'Satu kocok ulang kartu lagi' },
     },
     price: 'Harga {n} tembaga',
+    paid: 'Dipotong dari tembaga permainan ini',
+    full: 'Nyawamu sudah penuh',
     give: { name: 'Beri darah', desc: 'Kehilangan {n}% nyawa', more: 'lalu pilih kartu', moreMany: 'lalu pilih {n} kartu' },
     walk: { name: 'Lewati', desc: 'Tidak ambil apa pun' },
     curse: {

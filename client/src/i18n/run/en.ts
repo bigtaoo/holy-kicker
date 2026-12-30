@@ -189,6 +189,8 @@ export const runEn = {
       banHint: 'Tap a spell or passive to ban it for this run',
     },
     levelUp: 'Level up!',
+    /** Over a hand nobody levelled up for: a yard's, the altar's, the shrine's insight. */
+    bonus: 'Bonus pick!',
     pickOne: 'Pick one',
     suggested: 'Top pick',
     gained: 'Learned: {name}',

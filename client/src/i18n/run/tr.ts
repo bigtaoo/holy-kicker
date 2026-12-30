@@ -190,6 +190,7 @@ export const runTr: Table<typeof runEn> = {
       banHint: 'Bu oyunda bir daha gelmemesi için bir büyüye ya da pasife dokun',
     },
     levelUp: 'Seviye atladın!',
+    bonus: 'Bonus seçim!',
     pickOne: 'Birini seç',
     suggested: 'Öneri',
     gained: 'Öğrenildi: {name}',

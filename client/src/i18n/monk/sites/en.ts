@@ -31,6 +31,10 @@ export const monkSitesEn = {
       reroll: { name: 'Spare Reroll', desc: 'One more card reroll' },
     },
     price: 'Costs {n} copper',
+    /** Under the merchant's title: the wares are settled with the run's pay, not out of the purse. */
+    paid: "Paid from this run's copper",
+    /** On the tea, for a hero it would not heal. */
+    full: 'You are at full health',
     give: { name: 'Give Blood', desc: 'Lose {n}% of your health', more: 'then pick a card', moreMany: 'then pick {n} cards' },
     walk: { name: 'Walk On', desc: 'Take nothing' },
     curse: {

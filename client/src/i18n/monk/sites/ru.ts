@@ -26,6 +26,8 @@ export const monkSitesRu: Table<typeof monkSitesEn> = {
       reroll: { name: 'Запасная замена', desc: 'Ещё одна замена карт' },
     },
     price: 'Стоит {n} меди',
+    paid: 'Вычтется из меди за этот забег',
+    full: 'Здоровье уже полное',
     give: { name: 'Отдать кровь', desc: 'Потеряй {n}% здоровья', more: 'и выбери карту', moreMany: 'и выбери {n} карты' },
     walk: { name: 'Пройти мимо', desc: 'Ничего не брать' },
     curse: {

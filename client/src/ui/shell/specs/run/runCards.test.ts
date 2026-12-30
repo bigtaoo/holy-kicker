@@ -143,7 +143,8 @@ describe('a sutra shrine on a live run', { timeout: 30_000 }, () => {
     await run.tick(30);
     expect(run.sim().players[0].offer.length).toBeGreaterThan(0);
     expect(run.sim().players[0].offer.every((c) => c.kind !== 'shrine')).toBe(true);
-    expect(run.texts()).toContain(t('card.levelUp'));
+    expect(run.texts()).toContain(t('card.bonus'));
+    expect(run.texts()).not.toContain(t('card.levelUp'));
     expect(run.texts()).not.toContain(t('card.shrine'));
     expect(run.faults).toEqual([]);
   });

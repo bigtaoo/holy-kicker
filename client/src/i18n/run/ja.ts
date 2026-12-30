@@ -190,6 +190,7 @@ export const runJa: Table<typeof runEn> = {
       banHint: '呪文かパッシブを押すと、このランでは出なくなる',
     },
     levelUp: 'レベルアップ！',
+    bonus: 'ボーナス選択！',
     pickOne: '1つ選ぼう',
     suggested: 'おすすめ',
     gained: '習得：{name}',

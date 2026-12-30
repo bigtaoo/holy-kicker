@@ -190,6 +190,7 @@ export const runTh: Table<typeof runEn> = {
       banHint: 'แตะเวทหรือพาสซีฟเพื่อตัดออกจากรอบนี้',
     },
     levelUp: 'เลเวลอัป!',
+    bonus: 'เลือกโบนัส!',
     pickOne: 'เลือก 1 อย่าง',
     suggested: 'แนะนำ',
     gained: 'ได้เรียนรู้: {name}',

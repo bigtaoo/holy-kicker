@@ -190,6 +190,7 @@ export const runFr: Table<typeof runEn> = {
       banHint: 'Touche un sort ou un passif pour le bannir de la partie',
     },
     levelUp: 'Niveau supérieur !',
+    bonus: 'Choix bonus !',
     pickOne: 'Choisis-en un',
     suggested: 'Conseillé',
     gained: 'Appris : {name}',
